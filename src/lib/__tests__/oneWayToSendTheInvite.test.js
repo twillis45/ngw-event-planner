@@ -6,6 +6,7 @@
 jest.mock('../api/rsvp', () => ({ checkRsvpCapability: jest.fn() }));
 jest.mock('../commApi', () => ({ commApi: { createMessage: jest.fn() } }));
 jest.mock('../publicAppUrl', () => ({ publicAppUrl: () => 'https://example.test/app/' }));
+jest.mock('../apiAuth', () => ({ isSignedIn: jest.fn().mockResolvedValue(false) })); // signed out: a 409 says sign in
 
 const { checkRsvpCapability } = require('../api/rsvp');
 const { commApi } = require('../commApi');
@@ -98,6 +99,8 @@ describe('the nudge', () => {
     expect(commApi.createMessage).toHaveBeenCalledWith('cust-1', 'CLIENT', {
       message_type: 'standard', author_role: 'planner', author_name: 'Rosa',
       body: 'b', deliver_email: true, recipient_email: 'ada@example.test', recipient_name: 'Ada', subject: 'Can you make it?', reply_to: 'rosa@example.test',
+      // Her row (owner bug 12/4/2026): the server makes the nudge's reply link hers.
+      guest_id: 'g1',
     });
   });
   test('its refusals, in words', async () => {

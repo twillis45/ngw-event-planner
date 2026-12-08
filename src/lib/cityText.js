@@ -1,5 +1,5 @@
 import US_CITIES from './usCities';
-import { zip5 } from './placeZip';
+import { zip5, placeZip } from './placeZip';
 
 // CITY-LEAK-1 — shared gate for "is this a city name, or a whole venue/address
 // string?" Guards every seam where a remembered city crosses events (the
@@ -28,12 +28,6 @@ export function isPlausibleCityText(v) {
 // lib/weather.js geocodeVenue) will silently resolve to the wrong one with no
 // error. Require "City, ST" (or the full state name) or a 5-digit ZIP; reject
 // a bare city outright rather than guess.
-const US_STATE_ABBR = new Set([
-  'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'DC', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA',
-  'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM',
-  'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA',
-  'WV', 'WI', 'WY',
-]);
 export const US_STATE_NAME_TO_ABBR = {
   alabama: 'AL', alaska: 'AK', arizona: 'AZ', arkansas: 'AR', california: 'CA', colorado: 'CO',
   connecticut: 'CT', delaware: 'DE', 'district of columbia': 'DC', florida: 'FL', georgia: 'GA',
@@ -45,6 +39,139 @@ export const US_STATE_NAME_TO_ABBR = {
   'south carolina': 'SC', 'south dakota': 'SD', tennessee: 'TN', texas: 'TX', utah: 'UT', vermont: 'VT',
   virginia: 'VA', washington: 'WA', 'west virginia': 'WV', wisconsin: 'WI', wyoming: 'WY',
 };
+
+const US_STATE_ABBR = new Set(Object.values(US_STATE_NAME_TO_ABBR));
+/** A US state's two-letter code, as written ("MD"). */
+export const isUsStateAbbr = (s) => US_STATE_ABBR.has(String(s || ''));
+/** The 50 states and DC, as codes: the list pricing, weather and the "City, ST" geo string check against. */
+export const US_STATES = [...US_STATE_ABBR];
+
+// ─── readState — THE ONE STATE READER, AND ITS ONE TABLE (owner 12/7/2026) ───
+// Every door that asks "is this a US state?" asks here: the typed address, the
+// plan-from-a-sentence parser, the "City, ST" gate (parseVenueLocation), the
+// lookup row (nominatimToSuggestion), the stored state of an event. The table
+// above is the only list of the states in the app; US_STATES, isUsStateAbbr and
+// the stoplist below are views of it, never copies. The five digits after a
+// state are read by lib/placeZip, the one ZIP reader.
+//
+// WHAT COUNTS, by how it is written:
+//   - a full name ("Maryland", "west virginia", "District of Columbia"), any case;
+//   - an UPPERCASE code ("MD", "IN"): always, at the end of the text;
+//   - a lower or Title-case code ("md", "Md", "mD"): "Md" is how a host types
+//     Maryland ("Greenbelt, Md 20770"). Unless the code is also an English word;
+//   - an AP form ("Penn.", "Calif.", "N.Y.", "D.C.") — see AP_FORMS below;
+//   - a territory (PR, GU, VI, AS, MP, or "Puerto Rico"): read, but not a member
+//     of US_STATES, which stays the 50 states and DC that pricing and weather use.
+// WHERE it counts (`position`):
+//   'end' (default) — the state is the last thing in the text, optionally followed
+//                     by its ZIP: a typed address is read from its end, so a street
+//                     or town NAME that holds a state word ("Oregon Ave",
+//                     "Washington St", "Ohio Dr") is never read as the state.
+//   'whole'         — the entire text is the state ("Maryland", "Md.").
+//   'anywhere'      — mid-sentence, but only when a ZIP follows the state at once
+//                     ("…, MD 21401 on July 4"): a state alone mid-sentence is a
+//                     word, with a ZIP behind it is an address.
+// `state` pins the read to a code the sentence already resolved; then every
+// spelling of that code counts, even a word-like one ("springfield va 22150").
+//
+// Returns { code, kind: 'state'|'territory', index, end, zip, form } or null:
+// index/end bound the state's own text, zip is '' when none follows.
+
+const TERRITORY_NAME_TO_ABBR = {
+  'puerto rico': 'PR', guam: 'GU', 'virgin islands': 'VI', 'u.s. virgin islands': 'VI',
+  'american samoa': 'AS', 'northern mariana islands': 'MP',
+};
+const TERRITORY_ABBR = new Set(Object.values(TERRITORY_NAME_TO_ABBR));
+// Names compared with spaces and dots removed, so "New  York" and "U.S. Virgin Islands" match.
+const nameKey = (n) => n.toLowerCase().replace(/[.\s]/g, '');
+const NAME_KEY = {};
+for (const [n, c] of [...Object.entries(US_STATE_NAME_TO_ABBR), ...Object.entries(TERRITORY_NAME_TO_ABBR)]) NAME_KEY[nameKey(n)] = c;
+
+// AP STYLE (the Associated Press state abbreviations hosts and addresses use),
+// the forms longer than the postal code. Without its period each is an ordinary
+// word ("mass", "wash", "ind", "ore", "penn"), so readState asks for evidence
+// (a period, a comma before, or a ZIP after) before it believes one.
+const AP_FORMS = {
+  ala: 'AL', ariz: 'AZ', ark: 'AR', calif: 'CA', colo: 'CO', conn: 'CT', del: 'DE', fla: 'FL', ill: 'IL',
+  ind: 'IN', kan: 'KS', kans: 'KS', mass: 'MA', mich: 'MI', minn: 'MN', miss: 'MS', mont: 'MT', neb: 'NE',
+  nebr: 'NE', nev: 'NV', okla: 'OK', ore: 'OR', penn: 'PA', tenn: 'TN', tex: 'TX', wash: 'WA', wis: 'WI',
+  wisc: 'WI', wyo: 'WY', wva: 'WV',
+};
+// DOTTED LETTERS count only for the codes AP itself writes with dots. Any other
+// "X.Y." is not a state: "M.D." is a doctor, "P.A." a physician assistant,
+// "O.R." an operating room, "U.S." a country.
+const AP_DOTTED = new Set(['dc', 'nh', 'nj', 'nm', 'ny', 'nc', 'nd', 'ri', 'sc', 'sd', 'wva']);
+
+// THE CODES THAT ARE ALSO WORDS. A lowercase "in", "or", "me", "oh", "hi", "ok"
+// or "id" in a typed line is almost always the word ("Hall in 46201" is not
+// Indiana), so these count only after a comma ("Hall, in 46201"); in capitals
+// they always count. The first 23 were measured against /usr/share/dict (web2)
+// on 9/26/2026 — deliberately the most permissive list, because over-listing is
+// the safe direction: it only asks for more evidence. "co", "ms", "mt" are the
+// title abbreviations (Co., Ms., Mt.); "as" and "vi" are the territories that
+// are words. smartParseEvent reads this same set, so a code is a word in one
+// place or in none.
+export const STATE_CODE_IS_A_WORD = new Set(['al', 'ak', 'ar', 'as', 'ca', 'co', 'de', 'ga', 'hi', 'id', 'in',
+  'la', 'ma', 'me', 'mi', 'mo', 'ms', 'mt', 'ne', 'oh', 'ok', 'or', 'pa', 'ut', 'vi', 'wa', 'wi', 'wy']);
+
+// One written token (or the words of a full name) → { code, form } or null.
+function stateForm(raw) {
+  const bare = raw.replace(/\.$/, '');
+  const key = nameKey(raw);
+  const dotted = /[A-Za-z]\./.test(bare);
+  if (NAME_KEY[key]) return { code: NAME_KEY[key], form: 'name' };
+  if (AP_FORMS[key]) return dotted && key !== 'wva' ? null : { code: AP_FORMS[key], form: 'ap' };
+  if (key.length !== 2) return null;
+  const code = key.toUpperCase();
+  if (!US_STATE_ABBR.has(code) && !TERRITORY_ABBR.has(code)) return null;
+  if (dotted) return AP_DOTTED.has(key) ? { code, form: 'dotted' } : null;
+  return { code, form: bare === bare.toUpperCase() ? 'upper' : 'code' };
+}
+
+// The state that ENDS `head` (trailing space and commas ignored), or null.
+// `zip`: a ZIP follows it in the caller's text.
+function stateAtEnd(head, { pinned, zip }) {
+  const h = head.replace(/[\s,]+$/, '');
+  const toks = [...h.matchAll(/[^\s,]+/g)];
+  for (let n = Math.min(4, toks.length); n >= 1; n -= 1) {   // the longest name first: "West Virginia", not "Virginia"
+    const first = toks[toks.length - n];
+    const raw = h.slice(first.index);
+    if (/,/.test(raw)) continue;                              // a name never spans a comma
+    const hit = stateForm(raw);
+    if (!hit || (n > 1 && hit.form !== 'name')) continue;
+    if (pinned && hit.code !== pinned) continue;
+    const before = h.slice(0, first.index);
+    const ev = { comma: /,\s*$/.test(before), whole: !before.trim(), zip, period: /\.$/.test(raw) };
+    const ok = pinned
+      || hit.form === 'name' || hit.form === 'upper' || hit.form === 'dotted'
+      || (hit.form === 'code' && (!STATE_CODE_IS_A_WORD.has(hit.code.toLowerCase()) || ev.comma))
+      || (hit.form === 'ap' && (ev.period || ev.comma || ev.zip || ev.whole));
+    if (ok) {
+      return { code: hit.code, kind: TERRITORY_ABBR.has(hit.code) ? 'territory' : 'state', index: first.index, end: first.index + raw.length, form: hit.form, whole: ev.whole };
+    }
+  }
+  return null;
+}
+
+export function readState(text, { position = 'end', state = '' } = {}) {
+  const t = String(text == null ? '' : text);
+  const pinned = US_STATE_ABBR.has(state) || TERRITORY_ABBR.has(state) ? state : '';
+  if (position === 'anywhere') {
+    const re = /(?:^|[\s,])(\d{5})(?:-\d{4})?(?![\d-])/g;
+    for (let m = re.exec(t); m; m = re.exec(t)) {
+      const hit = stateAtEnd(t.slice(0, m.index), { pinned, zip: true });
+      const zip = hit && placeZip({ typed: t.slice(0, m.index + m[0].length) });
+      if (hit && zip) return { code: hit.code, kind: hit.kind, index: hit.index, end: hit.end, zip, form: hit.form };
+    }
+    return null;
+  }
+  const tz = position === 'end' ? /(?:^|[\s,])(\d{5})(?:-\d{4})?\s*$/.exec(t) : null;
+  const zip = tz ? placeZip({ typed: t }) : '';
+  if (tz && !zip) return null;
+  const hit = stateAtEnd(tz ? t.slice(0, tz.index) : t, { pinned, zip: !!zip });
+  if (!hit || (position === 'whole' && !hit.whole)) return null;
+  return { code: hit.code, kind: hit.kind, index: hit.index, end: hit.end, zip, form: hit.form };
+}
 
 // parseVenueLocation(input) → { zip } | { city, state } | null (invalid — reject).
 export function parseVenueLocation(v) {
@@ -64,11 +191,9 @@ export function parseVenueLocation(v) {
   // MD" became the town, and the hero asked "Pick the place in Sandy Point State
   // Park." on every save. "College Park" and "Highland Park" are towns.
   if (/\b(?:state|national|county|regional|memorial)\s+(?:park|forest|beach|seashore)\b/i.test(city)) return null;
-  const abbr = stateRaw.toUpperCase();
-  if (US_STATE_ABBR.has(abbr)) return { city, state: abbr };
-  const byName = US_STATE_NAME_TO_ABBR[stateRaw.toLowerCase()];
-  if (byName) return { city, state: byName };
-  return null;
+  // The state is the reader's, over the whole "City, ST": it must be everything after the comma.
+  const hit = readState(s);
+  return hit && hit.index === s.length - stateRaw.length && hit.end === s.length ? { city, state: hit.code } : null;
 }
 
 // ─── splitTrailingPlace — "Name — City, ST" / "Name, City, ST" (11/16/2026) ──

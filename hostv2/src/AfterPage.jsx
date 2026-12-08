@@ -6,6 +6,8 @@
 // second copy of a fact.
 import AfterGuestLines from './AfterGuestLines.jsx';
 import { planHeadroomLine, expectedHeadroom, afterSpendVerdict } from '@app/lib/budgetCopy';
+import { moneyFigures, moneyText } from '@app/lib/moneyFigures';
+import { formatMoney } from '@app/lib/currency';
 import { applyReconciliation, isReconciled } from '@app/lib/hostIntel';
 import { BRAND } from '@app/lib/brand';
 import { giftCashTotal, isAbsentGiver } from '@app/lib/giftLog';
@@ -17,6 +19,10 @@ import { partPath } from '@app/lib/partPath';
 import { AFTER_PART, afterPathState, afterStepFor } from '@app/lib/afterPart';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
+
+// A money row is an estimate when the plan priced it (not a vendor, her own
+// line, a priced crab order or a chosen stay).
+const rowIsEst = (r) => r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind);
 
 // The page's own blocks, shared by the stage as it is today (AfterStage) and by
 // After as a path (AfterPartPage, ?parts=new). `ui` says how a block is framed:
@@ -86,7 +92,9 @@ function blocks(p, ui) {
               <button key={r.label} className="line line-go" style={{ width: '100%', background: 'none', border: 'none', font: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'pointer', padding: 0 }}
                 onClick={r.go} aria-label={'Open ' + r.label}>
                 <span>{r.label} <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span></span>
-                <span className="amt">{fmt(r.got)} <span className="of">of ~{fmt(r.est)}</span></span>
+                {/* One mark, after the figure, from the row's source (budget audit
+                    class F, 12/5/2026): a booked vendor's price is not a guess. */}
+                <span className="amt">{fmt(r.got)} <span className="of">of {formatMoney(r.est, { estimate: rowIsEst(r) })}{rowIsEst(r) ? ' est.' : ''}</span></span>
               </button>
             ))}
             {/* Same missing-on-purpose food row as the Budget sheet — this
@@ -101,12 +109,12 @@ function blocks(p, ui) {
             <div className="line total">
               <span>{isPast ? 'Recorded spent' : 'Expected total'}</span>
               <span className={'amt' + (money.planned && (isPast ? afterSpendVerdict(money).state === 'inside' : (expectedHeadroom(money) || 0) >= 0) ? ' under' : '')}>
-                {/* The rows above each wear "~" (est.); this total is the
+                {/* The estimated rows above say "est."; this total is the
                     sum of them, so it wears the marker too (app-wide
                     estimate pass 2026-07-29) — a total is not firmer than
                     its parts. Suppressed once the event is past, where
                     "Spent, all in" is real money, not a projection. */}
-                {fmt(isPast ? money.spent : money.expected)}{money.planned ? ' · against ' + fmt(money.planned) : ''}
+                {isPast ? fmt(money.spent) : moneyText(moneyFigures(money), 'expected')}{money.planned ? ' · against ' + fmt(money.planned) : ''}
               </span>
             </div>
           </ui.Card>
@@ -343,7 +351,7 @@ const LEGACY = {
 };
 
 function LegacyAfter(p) {
-  const { isPast, money, spend, elegantMode, ttHead, titleHead, setSheet } = p;
+  const { isPast, money, spend, elegantMode, ttHead, titleHead, setSheet, headerMenu } = p;
   const b = blocks(p, LEGACY);
   return (
     <section role="main">
@@ -355,7 +363,7 @@ function LegacyAfter(p) {
           another plan but back through Plan. It wears Plan's own title
           block: the same door (the title opens the events sheet), the same
           name, the Sample chip in its first row. Not a new surface. */}
-      {elegantMode && (ttHead ? titleHead(null) : titleHead(
+      {elegantMode && (!headerMenu ? titleHead(null) : titleHead(
         <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
           <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
         </button>
@@ -423,7 +431,7 @@ const focusOn = (id) => () => {
 };
 
 function AfterPartPage(p) {
-  const { event, profile, isPast, money, spend, guests, fmt, elegantMode, ttHead, titleHead, setSheet, hostRowsGo,
+  const { event, profile, isPast, money, spend, guests, fmt, elegantMode, ttHead, titleHead, setSheet, headerMenu, hostRowsGo,
     giftsAsked, albumAsked, recapDraft, albumDraft, setRecapPreview, lessonDraft } = p;
   const { recordTurnout, saveLesson } = writers(p);
   const s = afterPathState(event, { isPast, profile, planned: guests, giftsAsked, albumAsked, recapDraft, albumDraft });
@@ -442,13 +450,13 @@ function AfterPartPage(p) {
   };
   if (routed) go.engine = go[routed];
   const rows = (money.committed > 0 || money.planned > 0) ? hostRowsGo().map((r) => ({
-    key: 'money-' + r.label, label: r.label, val: fmt(r.got) + ' of ~' + fmt(r.est), go: r.go,
+    key: 'money-' + r.label, label: r.label, val: fmt(r.got) + ' of ' + formatMoney(r.est, { estimate: rowIsEst(r) }) + (rowIsEst(r) ? ' est.' : ''), go: r.go,
   })) : [];
   // The total, as the stage prints it: what was spent (past) or is expected, against the budget.
   if (rows.length) rows.push({ key: 'money-total', label: isPast ? 'Recorded spent' : 'Expected total',
-    val: fmt(isPast ? money.spent : money.expected) + (money.planned ? ' · against ' + fmt(money.planned) : '') });
+    val: (isPast ? fmt(money.spent) : moneyText(moneyFigures(money), 'expected')) + (money.planned ? ' · against ' + fmt(money.planned) : '') });
   const nav = (acts) => (<>
-    {elegantMode && (ttHead ? titleHead(null) : titleHead(
+    {elegantMode && (!headerMenu ? titleHead(null) : titleHead(
       <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
         <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
       </button>

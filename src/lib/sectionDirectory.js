@@ -76,7 +76,7 @@ export function sectionGroups(state) {
       { k: 'guests', label: 'Guests & invite', sub: 'Who’s coming, and what they need' },
       // "Food, drinks & supplies" (owner, 11/29/2026): a host on live found "spread" confusing.
       { k: 'food', label: 'Food, drinks & supplies', sub: 'Menu, shopping list and who brings what' },
-      { k: 'budget', label: 'Your money', sub: 'Planned, spoken for, and spent' },
+      { k: 'budget', label: 'Your money', sub: 'Budget, expected, and spent' },
       { k: 'vendors', label: 'People you’re hiring', sub: 'Bookings, deposits, day-of arrival' },
       { k: 'space', label: 'Space, seats & helpers', sub: 'Tables, chairs, rentals, who’s helping' },
       // THE FURNITURE-LABEL DEFECT (2026-08-08 drive, fixed 2026-08-21): a
@@ -176,4 +176,27 @@ export function sectionGroups(state) {
 /** Total number of doors — the Sections hero's star, and a real derived number. */
 export function sectionDoorCount(state) {
   return sectionGroups(state).reduce((n, g) => n + g.rows.length, 0);
+}
+
+// ─── WHEN A SECTION IS DONE, GO TO THE NEXT (owner, 12/5/2026) ──────────────
+// "Other than next the section completion should go to the next." When the
+// section she is on turns Done because of what she did, the shell takes her to
+// the next section that still has open work. This picks it, and nothing else
+// does: no surface keeps its own "next".
+//
+// `rows` is Your plan's own list, in the order it is drawn ([{ k, status }]),
+// with the status it shows: 'now' (Needs you), 'open', 'done', or null for a
+// tool that has none (Calendar, Messages…). Open work is 'now' or 'open'. The
+// search starts after `from` and wraps once; it never returns `from`. Null when
+// nothing else is open. An unknown `from` starts from the top.
+const OPEN_WORK = new Set(['now', 'open']);
+export function nextOpenSection(rows, from) {
+  const list = Array.isArray(rows) ? rows.filter((r) => r && r.k != null) : [];
+  if (!list.length) return null;
+  const at = list.findIndex((r) => r.k === from);
+  for (let i = 1; i <= list.length; i++) {
+    const r = list[(Math.max(at, -1) + i + list.length) % list.length];
+    if (r.k !== from && OPEN_WORK.has(r.status)) return r.k;
+  }
+  return null;
 }

@@ -37,7 +37,7 @@ describe('checking a guest in', () => {
 describe('at the table', () => {
   test('grouped by need, from the shared tag reader; who said no is not at the table', () => {
     expect(tableNeeds(EV)).toEqual([
-      { need: 'Tree nut allergy', names: ['Bo Reed'] },
+      { need: 'Nut allergy', names: ['Bo Reed'] },
       { need: 'Vegetarian', names: ['Cy Lane', 'Di Moss'] },
     ]);
   });

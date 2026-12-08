@@ -9,6 +9,53 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 390x844 and 1194x834, dark and light (a finished section goes to the next, owner 12/5/2026).
+  '**/aFinishedSectionGoesToTheNext.spec.mjs',
+  // Its own viewports, 390x844, 375x667, 1194x834 and 834x1194, dark and light (the whole invite shows while you design it, owner 12/5/2026).
+  '**/theWholeInviteShowsWhileYouDesign.spec.mjs',
+  // Its own viewport, 390x844 (a helper message says each thing once, owner live check 12/5/2026).
+  '**/aHelperMessageSaysEachThingOnce.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834 (done looks done, owner notes 12/5/2026, batch A).
+  '**/doneLooksDone.spec.mjs',
+  // Its own viewports, 390x844, 834x1194 and 1194x834 (the reasons list, owner 12/5/2026, batch A).
+  '**/everyPartSaysWhy.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834 (every per-head line names one count, live check of v2026.12.05.17).
+  '**/everyPerHeadNamesOneCount.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834, dark and light (a shopping row keeps its name column, live check of v2026.12.05.17).
+  '**/aShoppingRowKeepsItsNameColumn.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834 (food defaults to the grocery store, owner ruling 12/5/2026).
+  '**/foodDefaultsToTheGroceryStore.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834, dark and light, and the 5277 rsvpsync bundle (contact comes with the name, owner 12/5/2026).
+  '**/contactComesWithTheName.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834, dark and light (gray copy reads at 7:1, owner option B, 12/5/2026).
+  '**/copyReadsAtSevenToOne.spec.mjs',
+  // Its own viewport, 1194x834, dark and light (the receipt opens in the detail pane, owner design R2, 12/5/2026).
+  '**/aReceiptOpensInThePane.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834 (nothing shows around a pinned bar, live check 12/5/2026).
+  '**/nothingShowsAroundAPinnedBar.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (the sign-in work runs once, live check 12/5/2026).
+  '**/theSignInWorkRunsOnce.spec.mjs',
+  // Its own viewports, 390 and 1194, on the 5244 synctest bundle (two devices' checks combine, owner decision 7, 12/5/2026).
+  '**/twoDevicesChecksCombine.spec.mjs',
+  // Its own viewports, 390 and 1194, on the 5244 synctest bundle (a reply changed on two devices is said, owner decision 7, 12/5/2026).
+  '**/aReplyChangedOnTwoDevicesIsSaid.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (an edit from another device arrives on return, 12/5/2026).
+  '**/anEditFromAnotherDeviceArrivesOnReturn.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834, on its own 5244 bundle too (nothing rests under the bottom bar, live check 12/4/2026).
+  '**/nothingRestsUnderTheBottomBar.spec.mjs',
+  // Its own viewports, 390 and 1194x834, both shells (the over-budget panel sits where you stand, owner 12/4/2026).
+  '**/theOverBudgetPanelSitsWhereYouStand.spec.mjs',
+  // Its own viewports, 820 to 1920, dark and light (the iPad pane says what it shows, live check 12/4/2026).
+  '**/theIpadPaneSaysWhatItShows.spec.mjs',
+  '**/theSweepHoldsTheShell.spec.mjs',
+  // Its own viewports, 390 and 1194 (her edited words survive a voice tap; Copy waits like Send, invite audit 12/4/2026).
+  '**/theInviteKeepsHerWordsAndItsGate.spec.mjs',
+  // Its own viewports, 390 and 1194 (one Search button on every phone tab, owner-approved renders 12/4/2026).
+  '**/thePhoneHasOneSearchButton.spec.mjs',
+  // Its own viewports, 390 and 1194 (a text counts when she marks it sent, renders r2-7, 12/4/2026).
+  '**/aTextCountsWhenSheMarksItSent.spec.mjs',
+  // Its own viewports, 390 and 1194 (a texted invite carries her own link, owner GO 12/5/2026).
+  '**/textInvitesCarryHerLink.spec.mjs',
   // Its own viewports, 390 and 1194 (the new shell and part pages are the default, 12/1/2026).
   '**/theNewShellIsTheDefault.spec.mjs',
   // Its own viewports, 390, 834, 1194 and 1440 (the RSVP footer flows below the page, live check 12/3/2026).
@@ -27,6 +74,8 @@ const SELF_PINNED = [
   '**/aSharedLinkHasNoLateGuests.spec.mjs',
   // Its own viewport, 390 (a shared-link guest is nudged by text, owner 12/3/2026).
   '**/aSharedLinkGuestIsNudgedByText.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (a signed-in host is never told to sign in, owner's iPad 12/8/2026).
+  '**/theReplyLinkNeverAsksASignedInHostToSignIn.spec.mjs',
   // Its own viewports, 390 and 1194 (the nudge's wait is said, owner OK 12/3/2026).
   '**/theNudgeWaitIsSaid.spec.mjs',
   // Its own viewports, 1194x834, 834x1194 and 390, dark and light (the invite's message stands apart, owner 12/3/2026).
@@ -87,6 +136,8 @@ const SELF_PINNED = [
   '**/theNewShellKeepsEveryFeature.spec.mjs',
   '**/theNextStepKeepsItsWordBudget.spec.mjs',
   '**/theNewShellsNoticesSitInThePage.spec.mjs',
+  // Pins 860x430, 932x430, 740x360, 667x375 and 375x667 (a phone held sideways wears the shell, 12/4/2026).
+  '**/aPhoneOnItsSideWearsTheShell.spec.mjs',
   // Pins 1194x834, 834x1194 and their neighbours (the iPad shell, ?shell=new,
   // S2/S3; owner 11/29/2026, UX_13).
   '**/theIpadShellHasASidebar.spec.mjs',
@@ -269,6 +320,10 @@ const SELF_PINNED = [
   '**/theInviteNamesItsEvent.spec.mjs',
   '**/theKitAsksForTheCouplesSheSaid.spec.mjs',
   '**/theKitKeepsTheOwnersRulings.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834, dark and light (the budget numbers agree, owner-approved A–L, 12/5/2026).
+  '**/theBudgetNumbersAgree.spec.mjs',
+  // Its own viewports, 1194x834, 834x1194 and 390x844, dark and light (the month lists the picked day, owner option C, 12/6/2026).
+  '**/theMonthListsThePickedDay.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,
@@ -472,6 +527,8 @@ const VIEWPORT_INDEPENDENT = [
   '**/aSendWaitsForTheSave.spec.mjs',
   // Its own viewports, 390 and 1194, on its own 5277 bundle (each guest gets one line, Guests path audit F-07/F-08/F-11/F-12).
   '**/eachGuestGetsOneLine.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (a reply through her own invite keeps her row, owner bug 12/4/2026).
+  '**/aReplyKeepsTheInvitedGuest.spec.mjs',
   // Its own viewports, 390 and 1194, on its own 5277 bundle (a conflict says what each choice does, owner's iPad 12/3/2026).
   '**/aConflictSaysWhatEachChoiceDoes.spec.mjs',
   // Its own viewports, 390 and 1194, on its own 5277 bundle (Retry is this plan's own, owner's report 12/3/2026).

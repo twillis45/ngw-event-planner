@@ -88,7 +88,8 @@ for (const c of CASES) {
 
     test('Your money: the Food row and the drinks row', async ({ page }) => {
       await boot(page, seed('e2e-door-money-' + c.want, { foodChoices: c.choices }));
-      for (const row of ['Open Food', 'Open Bar / Beverage']) {
+      // "Drinks" is the host's word for the bar row (budget audit H, 12/5/2026).
+      for (const row of ['Open Food', 'Open Drinks']) {
         await openSectionByName(page, 'Your money');
         await settled(page);
         await partSurface(page).getByRole('button', { name: row, exact: true }).first().click();

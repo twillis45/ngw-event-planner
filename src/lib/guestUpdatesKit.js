@@ -99,7 +99,7 @@ export function useGuestUpdates(eventId) {
     setBusy('post'); setErr(''); setLine('');
     const r = await postAnnouncement(eventId, body);
     setBusy(''); setConfirm(false);
-    if (!r.ok) { setErr(r.status === 429 || r.status === 422 ? r.reason : 'That didn’t post. Try again.'); return false; }
+    if (!r.ok) { setErr(r.kind === 'gated' || r.status === 429 || r.status === 422 ? r.reason : 'That didn’t post. Try again.'); return false; }
     try { trackEvent(ANALYTICS.GUEST_UPDATE_POSTED, { emailing: r.emailing || 0 }); } catch (_e) { /* counter only */ }
     setLine(postedLine(r.emailing));
     load();

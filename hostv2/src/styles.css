@@ -1151,7 +1151,9 @@ button{font-family:inherit}
 :root[data-theme="light"] .sheet .vcard{ border-color:var(--line); box-shadow:var(--panel-shadow); }
 /* Who's confirmed (the board's triage block): its frame moved out of an inline
    style so the light panel above can replace it. Dark paints what it did. */
-.who-confirmed{ margin-top:var(--sp-3); padding:var(--sp-3); border:1px solid var(--line-soft); border-radius:var(--r-md); min-width:0; }
+/* Card headings sit on one inset, --sp-4, in both themes (owner 12/4/2026: "Fixes
+   have to be systematic"; theSweepHoldsTheShell). Dark had it at --sp-3. */
+.who-confirmed{ margin-top:var(--sp-3); padding:var(--sp-4); border:1px solid var(--line-soft); border-radius:var(--r-md); min-width:0; }
 .decopt-right{ display:flex; align-items:center; gap:10px; flex:0 0 auto; }
 /* WHY THIS PICK on hover of "our pick" (Figma combined design): a tooltip, not a line. */
 .decopt-badge-wrap{ position:relative; display:inline-flex; outline:none; }
@@ -2019,7 +2021,18 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
    restore — on exactly the 24px rise it had before. Reduced motion kills the
    whole animation, which is safe: the resting state IS `transform:none;
    opacity:1`, so there is nothing to restore. */
-@keyframes sheetrise{from{transform:translateY(var(--from-y,24px)); opacity:.4} to{transform:none; opacity:1}}
+/* ONE ENTRANCE, ONE NAME (12/4/2026). The centered panel (640-1023) used to
+   rise with its own `panelrise`, and the docked card had `animation:none`; a
+   turn across those bands changed the animation's NAME, and a new name is a
+   new animation, so the open sheet ran its entrance again mid-task (dropped
+   to 40% and slid up from 320px below; anOpenSheetHoldsOnATurn). Now every
+   sheet keeps `sheetrise`, and where a sheet rests is `--sheet-at` (none, or
+   the panel's centring), read by the keyframe. A turn changes `--sheet-at`;
+   the finished animation's held end state follows it and nothing replays.
+   Registered non-inheriting, so a surface inside a panel that rises with this
+   keyframe (a part page) never picks up the panel's centring. */
+@property --sheet-at{ syntax:'*'; inherits:false; }
+@keyframes sheetrise{from{transform:var(--sheet-at, translate(0,0)) translateY(var(--from-y,24px)); opacity:.4} to{transform:var(--sheet-at, translate(0,0)); opacity:1}}
 /* A part page rises like the sheet it replaces (coordinator ruling 12/2/2026):
    the same keyframe, duration and curve, from the row that opened it
    (PartsKitV2 writes --from-y and --sheet-ms). Under a card it holds still,
@@ -2057,7 +2070,14 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
    containment and the same hidden scrollbar. */
 .sheet-body{
   overflow-y:auto; overflow-x:clip; overscroll-behavior:contain; scrollbar-width:none;
-  padding:18px var(--sp-5) calc(var(--sheet-pad-b) + env(safe-area-inset-bottom, 0px));
+  padding:var(--sheet-pad-t) var(--sp-5) calc(var(--sheet-pad-b) + env(safe-area-inset-bottom, 0px));
+  /* A BAR PINNED IN THE SHEET READS THIS (live check 12/5/2026). Sticky pins
+     `top:0` at the PADDING edge, so a bar pinned at 0 left this whole strip
+     open above it and the list showed through as it scrolled under. Every bar
+     pinned in a sheet lifts itself by this one value instead of its own copy:
+     .fo-bar here, .trim-gap in shoppingList.css. Guarded by
+     e2e/nothingShowsAroundAPinnedBar.spec.mjs. */
+  --sheet-pad-t:18px;
 }
 @media(min-width:700px){ .sheet{border-radius:26px 26px 46px 46px} }
 .sheet-head{display:flex; align-items:center; justify-content:space-between; padding-bottom:8px; margin-bottom:8px; touch-action:none; user-select:none; -webkit-user-select:none}
@@ -3068,9 +3088,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    countdown still lands. Kept at its original scale deliberately — not an oversight. */
 .inv2-count{ font-family:var(--serif); font-variant-numeric:lining-nums tabular-nums; font-feature-settings:"lnum" 1,"tnum" 1; font-size:clamp(88px,30cqw,124px); font-weight:700; text-align:center;
   line-height:1; margin:8px 0 0; transition:font-size var(--ms-slow) var(--ease-standard), margin var(--ms-slow) var(--ease-standard); }
-.inv2.answered .inv2-countwrap{ max-height:24px; margin:6px 0 0; }
-.inv2.answered .inv2-count{ display:inline; font-size:11px; font-family:inherit; font-weight:800; letter-spacing:.16em; margin:0; }
-.inv2.answered .inv2-countlab{ display:inline; margin-left:5px; }
+/* No .answered shrink (owner, 12/6/2026): the countdown keeps its size after a reply. */
 /* Guest-visible brand moment — the wordmark + machined brand period, a maker's
    mark below the stationery card (in the app-chrome footer, alongside the
    privacy line), so it uses the app's steel brand period like the real header
@@ -4679,15 +4697,12 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
     width:min(680px, calc(100% - 80px)); max-height:min(760px, 84%);
     border-radius:20px;
     box-shadow:inset 0 1px 0 var(--sheen), 0 8px 32px var(--shadow-50);
-    animation:panelrise var(--ms-sheet) var(--ease-standard);
+    /* Rises with the sheet's own `sheetrise` (above), centred by --sheet-at. */
+    --sheet-at:translate(-50%,-50%);
   }
-  /* Origin-aware, exactly like `sheetrise` — and it had to be said twice
-     because the centered-panel breakpoint swaps the keyframe, not just the
-     geometry. Wiring only `sheetrise` gave the sheet an origin at phone and
-     rail widths and left tablet/landscape on the old constant, which is a gap
-     in the FEATURE that happened to surface as a failing test. Same
-     `--from-y`, same 24px default, so an un-originated open is unchanged. */
-  @keyframes panelrise{from{transform:translate(-50%,calc(-50% + var(--from-y,24px))); opacity:.4} to{transform:translate(-50%,-50%); opacity:1}}
+  /* (`panelrise`, its own keyframe here until 12/4/2026, is gone: a second
+     name is what replayed the entrance on a turn. The panel's origin and
+     travel are sheetrise's, centred by --sheet-at above.) */
 }
 
 /* DAY-OF IN THE ELEGANT SYSTEM (T2 ruling 2026-07-23, Figma 598:60/602:60): the hero
@@ -5611,8 +5626,16 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    under 44 per tablet size against 24 at 390 — because this floor was gated on
    width alone. "6 / 8 / 12 / 20" were 34.8 wide, "+ Add a day" 32 tall, "Pin to
    top" 41. Owner ruling 11/20/2026: 44x44 on both axes on touch. A coarse
-   pointer is a thumb at any width; a mouse at a desk is still not judged. */
-@media (max-width: 480px), (pointer: coarse){
+   pointer is a thumb at any width; a mouse at a desk is still not judged.
+   ANY coarse pointer, not only the primary one (live check, 12/5/2026): with a
+   trackpad or Magic Keyboard attached, iPadOS reports `pointer: fine`, and at
+   1194x834 "Change the budget" and "Mark done" fell back to their 32px desk
+   size while the screen still took a thumb. UX_13 §3: with a pointer on a
+   tablet, targets stay 44 tall, as on touch. A desktop mouse has no coarse
+   pointer, so it stays compact. Guard: everyTapIsFortyFourSquare, "an iPad
+   with a trackpad attached". This block, the rows' block below and the short
+   screen's chip spacing all key on this one condition. */
+@media (max-width: 480px), (any-pointer: coarse){
   /* MEASURED, not assumed: a full sweep of every button/link/role=button on the
      home and create screens at 393px found these classes already clearing the
      floor. They are held here so they cannot regress, not because they were
@@ -5654,7 +5677,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    policy links ("Privacy · Terms · Refunds") 17-41, three targets inside 24px
    of each other, so the inline-link exemption does not reach them, and the
    headcount ask's "Start a guest list ›" text button, 18 tall. */
-@media (max-width: 480px), (pointer: coarse){
+@media (max-width: 480px), (any-pointer: coarse){
   .frow, .place-line { min-height: var(--tap-min); }
   /* The tappable stat rows (Space's "Rent tables need 2", the food sheet's
      "Your choices") stood 42-43 on CI's tablet project, where the runner's
@@ -6155,6 +6178,18 @@ button.vc-pill::after{
 .stagewrap--responsive-data[data-rail="1"] .grow .gm-meal{
   display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
+
+/* A PHONE HELD SIDEWAYS IS NOT THE DATA TIER'S WIDTH (12/4/2026). The tracks
+   above need about 648px of roster (name floor, avatar, reply, kids, meal and
+   the Dietary floor); beside the short band's side list the roster is 380-600,
+   and the Dietary track fell to 0 (its tag ran into the reply chip). There the
+   roster is the phone's: one wrapping line of chips under the name, no column
+   header. */
+.stagewrap--responsive-data[data-rail="1"][data-shortside="1"] .grow > button{ display:block !important; }
+.stagewrap--responsive-data[data-rail="1"][data-shortside="1"] .grow .gmeta{ display:flex !important; flex-wrap:wrap !important; gap:var(--sp-2) !important; }
+.stagewrap--responsive-data[data-rail="1"][data-shortside="1"] .grow .gm-kids,
+.stagewrap--responsive-data[data-rail="1"][data-shortside="1"] .grow .gm-meal{ display:inline; overflow:visible; white-space:normal; }
+.stagewrap--responsive-data[data-rail="1"][data-shortside="1"] .ghead{ display:none; }
 
 /* NO HEADER ROW YET, deliberately. The tracks below line up across rows
    because the name slot has a fixed basis, so .gmeta starts at the same x in
@@ -8542,6 +8577,11 @@ button.vc-pill::after{
 .cal-time{ color:var(--ink); }
 .cal-vendor .cal-dot{ background:var(--hue-deep, #9a6a3a); }
 .cal-item.is-done .cal-text{ color:var(--muted); text-decoration:line-through; }
+/* A step's name is a button, and a line drawn on the row does not reach into it
+   (owner, 12/6/2026: "Finished items need to be crossed"). */
+.cal-item.is-done .cal-open{ color:var(--muted); text-decoration:line-through; }
+.cal-done-row{ list-style:none; }
+.cal-done-fold{ background:none; border:0; padding:var(--sp-2) 0; min-height:44px; font:inherit; font-size:var(--t-body-s); color:var(--muted); cursor:pointer; }
 .cal-tag{ margin-left:auto; flex:0 0 auto; font-size:var(--t-meta); font-weight:700; color:var(--muted); }
 .cal-item.is-late .cal-tag{ color:var(--warn); }   /* amber means late (UX_12 color; calendar decision 11/29/2026), not red */
 .cal-empty{ margin:var(--sp-1) 0 0; font-size:var(--t-meta); color:var(--muted); }
@@ -8607,8 +8647,11 @@ button.vc-pill::after{
 .cal-month{ display:flex; flex-direction:column; gap:4px; }
 .cal-row{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px; }
 .cal-dow span{ text-align:center; font-size:var(--t-meta); font-weight:750; color:var(--muted); }
-.cal-cell{ position:relative; min-height:48px; padding:4px; border:1px solid var(--line-soft); border-radius:var(--r-md);
-  background:transparent; color:var(--ink); font:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; }
+/* A day is its number over one dots row of fixed height, so every cell keeps one
+   height however busy the day is, and the numbers line up across a row whether
+   or not a day has dots (owner, 12/6/2026, option C). */
+.cal-cell{ position:relative; height:48px; padding:4px; border:1px solid var(--line-soft); border-radius:var(--r-md);
+  background:transparent; color:var(--ink); font:inherit; cursor:pointer; display:grid; grid-template-rows:auto 12px; row-gap:4px; justify-items:center; align-content:center; }
 .cal-cell.is-out{ border-style:dashed; }   /* muted text, not opacity: stays above 4.5:1 */
 .cal-cell.is-out .cal-num{ color:var(--muted); font-weight:500; }
 .cal-cell.is-today{ border-color:var(--steel, #4a6b7c); }
@@ -8616,17 +8659,15 @@ button.vc-pill::after{
 .cal-cell.has-event{ border-width:2px; border-color:var(--steel, #4a6b7c); }
 .cal-num{ font-size:var(--t-meta); font-weight:700; }
 /* Month dots (owner, 11/29/2026): one per thing due, up to three, then +N; amber is late. */
-.cal-dots{ display:flex; align-items:center; gap:4px; min-height:8px; }
+.cal-dots{ display:flex; align-items:center; gap:4px; height:12px; line-height:1; }
 .cal-mdot{ width:6px; height:6px; border-radius:50%; background:var(--muted); }
 .cal-mdot.is-late{ background:var(--warn); }
 .cal-more{ font-size:var(--t-caption-min); font-weight:700; color:var(--muted); }
-/* iPad: each day names its first two items. Hidden on a phone's narrow cells. */
-.cal-names{ display:none; }
+/* iPad: dots only, as on a phone (owner, 12/6/2026, option C); the cells are a
+   little taller and the number reads larger. Tap a day to list it under the grid. */
 @media (min-width:700px){
-  .cal-cell{ align-items:stretch; min-height:72px; }
-  .cal-cell .cal-num, .cal-cell .cal-dots{ align-self:center; }
-  .cal-names{ display:flex; flex-direction:column; gap:1px; min-width:0; text-align:left; }
-  .cal-names span{ font-size:11px; line-height:1.25; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cal-cell{ height:60px; }
+  .cal-num{ font-size:var(--t-body-s); }
 }
 .cal-sub{ width:100%; padding:var(--sp-4); border:1px solid var(--line-soft); border-radius:var(--r-md); }
 .cal-sub .mini{ min-height:44px; }
@@ -8856,7 +8897,7 @@ button.vc-pill::after{
    (measured 1133x744: pointer 693, touch 759). The spacing around the chips was
    set for 28px pills; at 46 the boxes carry their own air, so it tightens here.
    The chips keep their full tap boxes. */
-@media (max-height:860px) and (pointer:coarse){
+@media (max-height:860px) and (any-pointer:coarse){
   .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .bento .tile-a .bar{ margin:8px 0 4px; }
   .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .bento .tile-a .bar + div{ margin-top:4px; row-gap:2px; }
   .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .bento :is(.tile-b, .tile-c){ padding-block:8px; }
@@ -9645,8 +9686,10 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 .frow.got .r-sub b{color:var(--muted)}
 
 .fopen{margin:var(--sp-1) 0 var(--sp-2); border:1px solid var(--line); border-radius:var(--r-lg); background:var(--bg);
-  overflow:clip; scroll-margin-top:var(--sp-2)}
-.fo-bar{position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:var(--sp-1); min-height:52px;
+  overflow:clip; scroll-margin-top:calc(var(--sp-2) + var(--pinned-below, 0px))}
+/* --pinned-below: the bottom of a bar already pinned in this block (the trim
+   gap, shoppingList.css), so this one pins under it instead of hidden by it. */
+.fo-bar{position:sticky; top:calc(var(--pinned-below, 0px) - var(--sheet-pad-t, 0px)); z-index:2; display:flex; align-items:center; gap:var(--sp-1); min-height:52px;
   padding:0 4px 0 0; background:var(--bg); border-bottom:1px solid var(--line-soft)}
 .fopen-bring .fo-bar{padding-left:var(--sp-4)}
 .fo-bar .fcheck-hit{min-height:52px; padding-top:var(--sp-3)}
@@ -9948,6 +9991,12 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .stagewrap[data-shell="new"] > .shell-cta{ flex:none; order:3; padding:8px 20px 12px; background:var(--bg); }
 .stagewrap[data-shell="new"] > .shell-cta:empty{ display:none; }
 .stagewrap[data-shell="new"] > .shell-cta .cta{ display:block; width:100%; max-width:none; margin:0; }
+/* NOTHING RESTS UNDER THE BOTTOM BAR (live check of v2026.12.04.12): the bar
+   takes the lit button's partners too ("Change the budget", "Mark done"),
+   stacked under it at full width, so none is left half under the bar's edge.
+   e2e nothingRestsUnderTheBottomBar. */
+.stagewrap[data-shell="new"] > .shell-cta{ display:flex; flex-direction:column; gap:var(--sp-2); }
+.stagewrap[data-shell="new"] > .shell-cta .mini{ width:100%; min-height:var(--tap-min); margin:0; justify-content:center; }
 .stagewrap[data-shell="new"] > .shell-tabs{ position:relative; order:4; flex:none; }
 /* The privacy note, a row in the page like the other notices. */
 .shell-note{ display:flex; align-items:flex-start; gap:12px; margin:12px 20px 0; padding:12px 12px 12px 16px; background:var(--card); border-radius:var(--r-md); }
@@ -9982,9 +10031,6 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .board[data-shell-view="plan"] .ef-sect{ text-transform:none; letter-spacing:normal; font-size:20px; font-weight:700; color:var(--ink); }
 .yp-title{ margin:0; font-size:32px; font-weight:800; letter-spacing:-.02em; line-height:1.1; color:var(--ink); }
 .yp-sub{ margin:4px 0 0; font-size:var(--t-body-s); color:var(--muted); }
-.yp-search{ display:flex; align-items:center; gap:8px; width:100%; min-height:44px; margin:12px 0 0; padding:0 12px; box-sizing:border-box;
-  background:var(--card); border:0; border-radius:var(--r-md); color:var(--muted); font:inherit; font-size:var(--t-body-s); text-align:left; cursor:text; }
-.yp-search .srail-i{ width:18px; height:18px; flex:none; }
 .yp-prog{ display:block; min-height:44px; margin:4px 0 0; padding:0; background:none; border:0; color:var(--muted); font:inherit; font-size:var(--t-meta); text-align:left; cursor:pointer; }
 .yp-g{ margin-top:24px; }
 .yp-gt{ margin:0 0 8px; font-size:20px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }
@@ -10013,6 +10059,27 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 :root{ --rail-w-side:260px; }
 .stagewrap[data-shell="side"]:not([data-railmin="1"]){ --rail-w:var(--rail-w-side); }
 .stagewrap[data-shell="side"]{ --shell-list-w:400px; }
+/* A PHONE HELD SIDEWAYS (owner, 12/4/2026, option A): 640-1023 wide and
+   wider than tall wears the same sidebar, packed for a short screen so the
+   parts start on its first screen. 220 wide, so the pane keeps 447-712. The
+   plan's name is the board's title here (it opens her plans and holds Rename),
+   so the sidebar does not repeat it; Find stays. The four places sit two by
+   two, labels only, each still a 44px row. No "Icons only": the list is
+   already narrow. */
+.stagewrap[data-shell="side"][data-shortside="1"]{ --rail-w:calc(220px + var(--safe-l)); padding-right:var(--safe-r); }
+/* THE NOTCH (12/4/2026): sideways, the notch is on one edge and iOS insets it
+   (on a real iPhone, both edges). The side list widens by the left inset and
+   pads its rows clear of it; the stagewrap gives the right inset back, so the
+   pane, its top bar and a part page (fixed inside .app) end short of it. */
+.stagewrap[data-shortside="1"] > .srail{ padding-left:calc(var(--sp-2) + var(--safe-l)); }
+.stagewrap[data-shortside="1"] .gk.gk-v2:not(.gk-stage){ right:var(--safe-r); }
+.stagewrap[data-shortside="1"] > .srail{ padding-top:var(--sp-3); padding-bottom:var(--sp-5); }
+.stagewrap[data-shortside="1"] .srail .srail-g{ margin-bottom:var(--sp-3); }
+.stagewrap[data-shortside="1"] .srail .srail-plan{ display:none; }
+.stagewrap[data-shortside="1"] .srail .srail-g[aria-label="Places"]{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:4px; }
+.stagewrap[data-shortside="1"] .srail .srail-place{ justify-content:center; padding-left:var(--sp-2); padding-right:var(--sp-2); text-align:center; }
+.stagewrap[data-shortside="1"] .srail .srail-place .srail-i{ display:none; }
+.stagewrap[data-shortside="1"] .srail .srail-kbd{ display:none; }
 /* The sidebar's labels are sentence case, like every heading here (UX_12 §9). */
 .stagewrap[data-shell] .srail .srail-t{ text-transform:none; letter-spacing:normal; font-size:var(--t-meta); font-weight:650; color:var(--muted); }
 .stagewrap[data-shell] .srail .srail-row .srail-l{ flex:1 1 auto; }
@@ -10047,6 +10114,14 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 /* The panes run edge to edge beside the sidebar: the content column's measure
    cap belongs to the one-column board, not to two panes. */
 .stagewrap[data-shell="side"]{ column-gap:0; }
+/* ...so a sheet starts where the pane starts. "The sheet stops at the rail"
+   offsets it by the rail AND the old grid gap (--sp-5); with no gap here that
+   left a 20px strip between the sidebar and the scrim, where the pane's sticky
+   bar showed through unscrimmed: the dark block at the One-Event Pass sheet's
+   top-left edge on the iPad (owner's iPad review, 12/4/2026). Not when a card
+   docks beside a part page: that column starts at the page's edge (below). */
+.stagewrap[data-shell="side"][data-rail="1"]:not([data-parts-beside]) .sheet-scrim,
+.stagewrap[data-shell="side"][data-rail="1"]:not([data-parts-beside]) .sheet{ left:var(--rail-w); }
 .stagewrap[data-shell="side"] .content:has(> .board[data-shell-view="next"]){ max-width:none; margin:0; padding:0; }
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > :not(.hero):not(.keep-ask):not(.engine-error):not(#whats-counted):not(.shell-pane):not(.shell-panebar):not(.shell-wc):not(.shell-pane-empty):not(.shell-pane-run),
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > :not(.escreen):not(.then-fold){ display:none !important; }
@@ -10107,8 +10182,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    part of either pane: with the hero's box gone it would lay out as an item. */
 .stagewrap[data-shell="side"] .board[data-shell-view] > .hero::before,
 .stagewrap[data-shell="side"] .board[data-shell-view] > .hero::after{ display:none !important; }
-.stagewrap[data-shell="side"] .board[data-shell-view="plan"] .yp-g,
-.stagewrap[data-shell="side"] .board[data-shell-view="plan"] .yp-search{ display:none !important; }
+.stagewrap[data-shell="side"] .board[data-shell-view="plan"] .yp-g{ display:none !important; }
 
 /* UPRIGHT: ONE PANE. The bar on top, the board under it, the sidebar off to
    the left until the menu button slides it in over a dimmed page. */
@@ -10240,6 +10314,15 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
   .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-run,
   .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-empty{ width:100%; margin-inline:auto; }
 }
+/* In light "Then, in order" is a card (the light recipe above: border, 16px
+   inset). The rule over it zeroed the top inset, so beside the sidebar under
+   1280 the heading sat on the card's top border (live check 12/4/2026). It
+   takes the inset every other card heading has (theIpadPaneSaysWhatItShows). */
+:root[data-theme="light"] .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold{ padding-top:var(--sp-4); }
+/* Beside the sidebar on the iPad the header draws no ☰ (live check 12/4/2026).
+   Its first row keeps the ☰'s height, so the date line sits where it did and
+   clears the pane's top bar. (From 1280 the ☰ is there and sets the same height.) */
+.stagewrap[data-shell="side"] .tt-head > .tt-r1{ min-height:var(--tap-min,46px); }
 
 /* THE QUESTION AND A QUIET PANEL BESIDE IT (owner, 12/1/2026: "How can we achieve
    the same and improve the layout?", option B). From 1280 wide, what comes next
@@ -10335,8 +10418,10 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .stagewrap[data-parts-beside] .sheet{
   left:var(--parts-beside-x, calc(var(--rail-w) + var(--sp-5) + var(--parts-list-w)));
   border-left:1px solid var(--line-soft); box-shadow:none;
-  /* A column, not a card rising over the board: it is simply there. */
-  animation:none;
+  /* A column, not a card rising over the board: it is simply there. A zero
+     duration, not `animation:none`: none and back is a new animation, so
+     turning the screen below 1024 would make the card rise again (12/4/2026). */
+  animation-duration:0s;
 }
 /* Nothing to drag: a column does not slide away. Done and Escape close it. */
 .stagewrap[data-parts-beside] .sheet-grabber{ display:none; }
@@ -10427,6 +10512,7 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .receipt-total{display:grid; gap:var(--sp-2); margin:var(--sp-4) 0; padding:var(--sp-4); border:1px solid var(--line); border-radius:12px}
 .receipt-total .rt-head{font-weight:700; font-size:var(--t-row)}
 .receipt-total .fine{margin:0}
+.receipt-total .rt-refused{color:var(--ink)}
 .rt-row{display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2)}
 .rt-row .mini{min-height:44px}
 .paid-entry{display:grid; gap:var(--sp-3)}
@@ -10438,6 +10524,58 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .pe-name .fine{font-weight:400; color:var(--muted)}
 .paid-entry .receipt-total{margin:0}
 
+/* ── THE OVER-BUDGET PANEL (owner-approved renders, 12/4/2026) ─────────────
+   One panel, under the hero or in Where you stand (HostShellV2 overPanelEl):
+   the overrun in the warn color (a real warning, amber), the two figures it is
+   measured on, one bar on one scale (bought so far in green, still expected in
+   a neutral that reads at 3:1, a tick at the budget line), the expected cost by
+   part as 44px doors, and on iPad one line defining "Expected". Tokens only. */
+.bop{ display:block; width:100%; margin:var(--sp-3) 0 var(--sp-2); }
+.bop-top{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:var(--sp-1) var(--sp-3); }
+.bop-head{ font-size:var(--t-label); font-weight:700; color:var(--warn); }
+.bop-figs{ font-size:var(--t-note); font-weight:600; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+.bop-track{ position:relative; margin:var(--sp-2) 0 var(--sp-1); padding:var(--sp-1) 0; }
+.bop-bar{ display:flex; height:var(--sp-2); border-radius:var(--r-pill); overflow:hidden; }
+.bop-bar > i{ display:block; height:100%; }
+.bop-bought{ background:var(--ok); }
+.bop-still{ background:var(--muted); }
+/* The tick crosses the bar's segments; the grey still-expected one is close
+   to it in value (1.2:1). A 2px halo in the surface color cuts it out, so it
+   reads at 3:1 against every segment (theOverBudgetPanelSitsWhereYouStand). */
+.bop-tick{ position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--ink-soft); border-radius:1px; box-shadow:0 0 0 2px var(--bop-surface, var(--bg)); }
+/* In light, Where you stand sits on a panel (--card), not the page: the halo
+   takes the panel's color there, so it cuts the bar without drawing a box. */
+:root[data-theme="light"] .bento .bop{ --bop-surface:var(--card); }
+.bop-legend{ display:flex; flex-wrap:wrap; gap:var(--sp-1) var(--sp-3); font-size:var(--t-note); color:var(--muted); }
+.bop-legend > span{ display:inline-flex; align-items:center; gap:var(--sp-1); }
+.bop-dot{ display:inline-block; width:var(--sp-2); height:var(--sp-2); border-radius:50%; background:var(--ok); }
+.bop-tickkey{ display:inline-block; width:2px; height:var(--sp-3); background:var(--ink-soft); border-radius:1px; }
+.bop-parts{ list-style:none; margin:var(--sp-2) 0 0; padding:0; }
+.bop-parts > li + li{ border-top:1px solid var(--hair-08); }
+.bop-part{ display:flex; align-items:center; gap:var(--sp-2); width:100%; min-height:var(--tap-min); padding:0; margin:0;
+  background:none; border:none; color:var(--ink); font:inherit; font-size:var(--t-row-sub); text-align:left; cursor:pointer; }
+.bop-part .bop-pl{ flex:1 1 auto; min-width:0; font-weight:600; }
+.bop-part .bop-pl small{ font-size:inherit; font-weight:500; color:var(--muted); }
+.bop-part .bop-pa{ flex:0 0 auto; font-weight:650; font-variant-numeric:tabular-nums; }
+.bop-part .chev{ flex:0 0 auto; color:var(--muted); }
+.bop-part:hover .bop-pl{ color:var(--steel-soft); }
+.bop-part:focus-visible{ outline:2px solid var(--steel); outline-offset:2px; border-radius:var(--r-md); }
+.bop-note{ margin:var(--sp-2) 0 0; font-size:var(--t-note); color:var(--muted); }
+@media (max-width:743px){ .bop-note{ display:none; } }
+/* In Where you stand the tile is a column: its label, then the panel. The
+   elegant bento flattens a tile's children (display:contents) and right-aligns
+   its figures; the panel keeps its own box. */
+.hero.elegant .bento .tile-c.bop-tile{ flex-direction:column; align-items:stretch; flex-wrap:nowrap; cursor:default; }
+.hero.elegant .bento .tile-c.bop-tile > .bop{ display:block; margin-top:var(--sp-1); }
+/* The step chips: done is a green ✓ in muted text; open is outlined and bold. */
+.part-chips .chip[data-chip-state="open"]{ border-color:var(--ink-soft); }
+.part-chips .chip[data-chip-state="done"] .chip-mark::before{ content:"✓"; color:var(--ok); font-weight:700; }
+/* The ✓ keeps the old dot's footprint (5px + the chip's 5px gap): drawn at
+   full size it was 11.7px wide, and at 1133x744 "Date & time" and "Where it
+   happens" no longer fit one 271px row, so the chips took a fourth row and
+   pushed the old board's fold handle off the first screen (PR #467's CI). */
+.part-chips .chip[data-chip-state="done"] .chip-mark{ font-size:.8em; line-height:1; margin:0 -2px; }
+.part-chips .chip[data-chip-state="open"] .chip-mark{ display:none; }
 /* NOTHING TAPPABLE WITHIN 12px OF A CLIP, ON A PART PAGE (UX_11 cohesion
    rules, owner-ratified; coordinator ruling, #417 flip triage, 12/3/2026).
    The kit's grouped list (.gk .grp) clips with overflow:hidden to round its
@@ -10453,3 +10591,153 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
    the navbar 6px into it (margin 0 -6px), which left "‹ Your plan" 10px from
    the scrolling view's edge on the phone ("backbtn … in view"). */
 [data-parts-kit] .view > .navbar{ margin-left:0; margin-right:0; }
+
+/* ── ONE SEARCH BUTTON ON EVERY PHONE TAB (owner-approved renders, 12/4/2026;
+   its own row, ruling A, 12/4/2026) ──
+   The new shell's phone: a 44×44 round button 20px from the top and right of
+   Next step, Your plan, The Day and After, in its own row above the title (the
+   large-title pattern UX_12 adapts: trailing buttons sit in the bar row above
+   the large title). It is in the page's flow, so it scrolls away with the
+   title, nothing sits under it (the sign-in row, the privacy row, a long
+   name), and the title keeps the page's full width. The kit's round-button
+   look (.gk .pageacts .ic): card fill, ink glyph; never lit. */
+.phone-search-slot{ display:flex; align-items:center; justify-content:flex-end; gap:var(--sp-2); margin:calc(20px - var(--sp-4)) 0 var(--sp-2); }
+/* Signed out, the sign-in row shares the Search row, left of the button (option
+   1, owner-approved renders 12/5/2026). A little tighter, so "Not saved yet."
+   stays on one line at 360; every target is still 44px. */
+.phone-search-slot > .keep-ask{ flex:1 1 auto; min-width:0; margin:0; gap:var(--sp-1); padding-left:var(--sp-3); }
+.phone-search-slot > .keep-ask .keep-ask-t{ white-space:nowrap; }
+.phone-search-slot > .keep-ask .cta{ padding:0 var(--sp-3); }
+/* Top-aligned in its row (live check on .9): signed out, the sign-in row that
+   shares the row on Next step and Your plan is taller than 44px, and centering
+   put the button 5px lower there than on The Day and After. At the row's top it
+   sits at one height on every tab; the sign-in row keeps its full height. */
+.phone-search{ display:grid; place-items:center; flex:none; align-self:flex-start; width:44px; height:44px; margin:0; padding:0;
+  border:0; border-radius:22px; background:var(--card); color:var(--ink); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.phone-search .srail-i{ width:22px; height:22px; }
+.phone-search:focus-visible{ outline:2px solid var(--steel-soft, currentColor); outline-offset:2px; }
+.day-head{ display:flex; align-items:center; margin:0; }
+.day-title{ margin:0; font-size:32px; font-weight:800; letter-spacing:-.02em; line-height:1.1; color:var(--ink); }
+/* ── THE PAPERS AND THEIR FOIL (owner-approved invite renders r2b and the foil
+   spec, round 3; coordinator 12/4/2026) ─────────────────────────────────────
+   A paper (lib/inviteTone INVITE_PAPERS) is a palette with a finish: the sheet
+   carries data-paper, data-finish (suede | paper) and data-foil (on | off), and
+   the palette's seven variables, the foil's one ink as --hue/--hue-deep. Foil
+   on adds --foil (rules, the masthead's rule and diamond), the spec's gradient
+   verbatim; the name is always the foil's one flat ink (owner 12/2, "one ink
+   from its left to its right"). Taupe has no gradient yet, so it is foil off.
+     · the paper is its own flat color; its texture (the spec's suede or paper
+       fiber, SVG turbulence) sits under the copy, as the stock's grain does;
+     · its labels are in sentence case (coordinator: "When", "Where", no
+       capitals), at a reading letter-spacing;
+     · no letterpress: the words are one ink; with foil on the name is embossed
+       with the spec's drop-shadows instead;
+     · foil off, forced colors and PRINT draw the rules in the foil's one flat
+       ink too (the honest flat version).
+   Guarded by e2e/aPaperCardWearsItsFoil.spec.mjs. */
+.inv2 .inv2-sheet[data-paper]{ background:var(--stock-paper); }
+.inv2 .inv2-sheet[data-paper]::after{ background:none; }
+.inv2 .inv2-sheet[data-finish="suede"]::before{ opacity:1;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95 0.55' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.22 -0.099'/%3E%3C/filter%3E%3Cfilter id='d' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7 0.4' numOctaves='2' seed='10' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.3 0.186'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='m' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.011' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.22 -0.110'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+  background-size:480px 480px, 900px 900px; background-position:137px 61px, 412px 233px; }
+.inv2 .inv2-sheet[data-finish="paper"]::before{ opacity:1;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='p' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.47  0 0 0 0 0.38  0 0 0 0 0.24  0 0 0 0.34 -0.122'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-size:480px 480px; background-position:203px 349px; }
+/* Outranks the palette's light-paper letterpress (.inv2:not(.inv2-dark) … [data-pal] .lp). */
+.inv2.inv2 .inv2-sheet[data-paper][data-pal] .lp, .inv2.inv2 .inv2-sheet[data-paper][data-pal] .lp-display{ text-shadow:none; }
+.inv2 .inv2-sheet[data-paper] .inv2-mast, .inv2 .inv2-sheet[data-paper] .inv2-label,
+.inv2 .inv2-sheet[data-paper] .inv2-eyebrow{ text-transform:none; letter-spacing:.02em; font-size:12.5px; font-weight:700; }
+.inv2 .inv2-sheet[data-paper][data-pal] .inv2-name{ color:var(--hue); }
+.inv2 .inv2-sheet[data-paper] .inv2-mast .mr{ opacity:1; }
+.inv2 .inv2-sheet[data-foil="on"] .inv2-rule, .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr,
+.inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr::after{ background-image:var(--foil); }
+/* FINISH (round 3, 2c; renders B1/B2): it presses the foil only (the name
+   here: the app has no monogram), light from the top-left. Embossed is the
+   spec's drop-shadows (the papers' look before round 3); Debossed reverses
+   the two edges; Flat (data-press="flat") and foil off (no data-press) press
+   nothing. The name stays the foil's one flat ink (owner 12/2). */
+.inv2 .inv2-sheet[data-press="embossed"][data-finish="suede"] .inv2-name{
+  filter:drop-shadow(-0.6px -0.6px 0 rgba(24,8,18,.6)) drop-shadow(0.7px 0.8px 0 rgba(255,232,196,.30)) drop-shadow(0 0 3px rgba(16,4,12,.55)); }
+.inv2 .inv2-sheet[data-press="embossed"][data-finish="paper"] .inv2-name{
+  filter:drop-shadow(-0.5px -0.5px 0 rgba(90,64,24,.35)) drop-shadow(0.7px 0.8px 0 rgba(255,255,255,.9)) drop-shadow(0 0 2.5px rgba(120,92,48,.28)); }
+.inv2 .inv2-sheet[data-press="debossed"][data-finish="suede"] .inv2-name{
+  filter:drop-shadow(0.6px 0.6px 0 rgba(24,8,18,.6)) drop-shadow(-0.7px -0.8px 0 rgba(255,232,196,.30)) drop-shadow(0 0 3px rgba(16,4,12,.55)); }
+.inv2 .inv2-sheet[data-press="debossed"][data-finish="paper"] .inv2-name{
+  filter:drop-shadow(0.5px 0.5px 0 rgba(90,64,24,.35)) drop-shadow(-0.7px -0.8px 0 rgba(255,255,255,.9)) drop-shadow(0 0 2.5px rgba(120,92,48,.28)); }
+/* LABELS FOLLOW THE FOIL (owner, 12/4/2026), Silver/Pewter and Rose gold only:
+   the labels, link and ring are --hue (the label ink), the Yes button is
+   --yes on --on-hue (--hue-deep is the label ink there), and the outlined buttons
+   and the field borders take the renders' --outline and --field. Gold looks
+   are unchanged. Guarded by e2e/aPaperWearsItsMetal.spec.mjs. */
+.inv2 .inv2-sheet[data-metal="silver"] .inv2-replies:not(.chosen) .inv2-yes, .inv2 .inv2-sheet[data-metal="silver"] .cta,
+.inv2 .inv2-sheet[data-metal="rose"] .inv2-replies:not(.chosen) .inv2-yes, .inv2 .inv2-sheet[data-metal="rose"] .cta{
+  background:var(--yes); border-color:var(--yes); }
+/* Every paper, gold included (WCAG 1.4.11, coordinator 12/4/2026): the
+   outlined buttons and the field edge clear 3:1, from paperPalette (one source). */
+.inv2 .inv2-sheet[data-paper] .inv2-replies .chip:not(.inv2-yes){ border-color:var(--outline); }
+.inv2 .inv2-sheet[data-paper] .field{ border-color:var(--field); }
+.inv2 .inv2-sheet[data-metal="silver"] :focus-visible, .inv2 .inv2-sheet[data-metal="rose"] :focus-visible,
+.inv2 .inv2-sheet[data-metal="silver"] .field:focus, .inv2 .inv2-sheet[data-metal="rose"] .field:focus{ outline-color:var(--hue); }
+@media (forced-colors:active){
+  .inv2 .inv2-sheet[data-paper] .inv2-name{ filter:none; }
+  .inv2 .inv2-sheet[data-paper] .inv2-rule, .inv2 .inv2-sheet[data-paper] .inv2-mast .mr{ background-image:none; }
+}
+/* PRINT, the honest flat version. The app's print rule hides `body *` and
+   re-shows its own .printsheet; the guest's invite page has none, so the invite
+   printed as a blank page (measured 12/4/2026). On a page with no print sheet
+   the invite prints; a paper prints on its color (print-color-adjust: exact),
+   its words in its ink and its foil in its one ink, no texture, no gradient. */
+@media print{
+  body:not(:has(.printsheet)) .inv2, body:not(:has(.printsheet)) .inv2 *{ visibility:visible; }
+  .inv2 .inv2-sheet[data-paper]{ background:var(--stock-paper) !important; box-shadow:none !important;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .inv2 .inv2-sheet[data-paper]::before, .inv2 .inv2-sheet[data-paper]::after{ display:none; }
+  .inv2 .inv2-sheet[data-paper] .inv2-name{ filter:none; }
+  .inv2 .inv2-sheet[data-paper] .inv2-rule, .inv2 .inv2-sheet[data-paper] .inv2-mast .mr,
+  .inv2 .inv2-sheet[data-paper] .inv2-mast .mr::after{ background-image:none !important; background-color:var(--hue); }
+}
+
+/* THE SMALL TITLE (UX_12 §2, render 12/5/2026): the phone's Next step names
+   its event on one line once the large title has scrolled away. Over the top
+   of the page, not in the flow, so nothing moves when it shows; 44px tall,
+   the page color and the tab bar's hairline. Its right 64px clear the Search
+   row's slot (UX_12, the 44px round button at the top right of every phone
+   tab): the name is centered between equal insets and never runs under it. */
+.stagewrap[data-shell="new"]{ --ctitle-h:44px; }
+.stagewrap[data-shell="new"] > .shell-ctitle{ position:absolute; top:0; left:0; right:0; z-index:31; box-sizing:border-box;
+  height:calc(var(--ctitle-h) + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) 64px 0;
+  display:flex; align-items:center; justify-content:center; background:var(--bg); border-bottom:1px solid var(--line-soft);
+  opacity:0; transform:translateY(-6px); pointer-events:none; transition:opacity .18s var(--ease-out), transform .18s var(--ease-out); }
+.stagewrap[data-shell="new"] > .shell-ctitle.on{ opacity:1; transform:none; pointer-events:auto; }
+.shell-ctitle-b{ max-width:100%; min-height:44px; margin:0; padding:0 4px; background:none; border:0; color:var(--ink); font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.shell-ctitle-t{ display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:17px; font-weight:800; letter-spacing:-.01em; line-height:1.2; }
+@media (prefers-reduced-motion: reduce){ .stagewrap[data-shell="new"] > .shell-ctitle{ transition:none; transform:none; } }
+/* Search in the small title (owner-approved option 1, PR #495): the one button,
+   moved into the right slot while the title shows, at the x it has in its row.
+   Glyph only: the bar is its surface, so no round fill sits on the hairline.
+   Its row holds a hidden placeholder of the same size. */
+.stagewrap[data-shell="new"] > .shell-ctitle > .phone-search{ position:absolute; right:20px; top:env(safe-area-inset-top,0px);
+  height:var(--ctitle-h); background:none; border-radius:0; }
+.phone-search-ph{ visibility:hidden; }
+/* A jump on the page (a link, a focus move) lands below the small title. */
+.stagewrap[data-shell="new"]:has(> .shell-ctitle) > .app{ scroll-padding-top:calc(var(--ctitle-h) + env(safe-area-inset-top,0px)); }
+
+/* THE REASONS LIST (owner, 12/5/2026): what decides "handled". A handled part
+   reads complete, in ink with a green ✓; an open part says why, in muted. */
+.tt-part.is-done{ color:var(--ink); font-weight:600; }
+.tt-part .rk-ck, .rk-open .rk-ck{ color:var(--ok); font-weight:700; }
+.tt-part .rk-why{ display:block; font-size:12px; font-weight:500; color:var(--muted); line-height:1.3; }
+/* The upright iPad's first screen holds Where you stand and the fold above the
+   bar (aTallIPadGetsItsOwnBoard). The reason line under each part costs height,
+   so its gaps give way first: the bar-to-label gap tightens, the reason sets tight. */
+.stagewrap[data-tall="1"] .tt-part{ gap:4px; }
+.stagewrap[data-tall="1"] .tt-part .rk-why{ line-height:1.15; }
+.rk-open{ list-style:none; margin:var(--sp-3) 0 0; padding:0; display:flex; flex-direction:column; gap:var(--sp-1); font-size:14px; }
+.rk-open li{ display:flex; align-items:baseline; gap:var(--sp-2); color:var(--ink); font-weight:600; }
+.rk-open li > i{ display:inline-block; width:8px; height:8px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--steel-soft); flex:0 0 auto; }
+.rk-open li.is-now > i{ background:var(--steel-soft); }
+.rk-open li.is-now .rk-nm{ font-weight:750; }
+.rk-open .rk-why{ margin-left:auto; color:var(--muted); font-weight:500; font-size:13px; }
+.rk-open.rk-row{ flex-direction:row; flex-wrap:wrap; gap:var(--sp-1) var(--sp-4); margin:var(--sp-2) 0 2px; }
+.rk-open.rk-row .rk-why{ margin-left:0; }
+.rk-open.rk-row .rk-why::before{ content:'· '; }

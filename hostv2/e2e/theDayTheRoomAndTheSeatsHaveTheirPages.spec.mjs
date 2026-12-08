@@ -126,6 +126,12 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
     await expect(kit.getByText('We set this one, not you.')).toBeVisible();
     // The sheet's own "that's right", held by the page.
     await kit.locator('[data-date-editor="all"]').getByRole('button', { name: 'that’s right' }).click();
+    // That finished Date & time, so she goes on to the next open section with
+    // one line (a finished section goes to the next, owner 12/5/2026); back on
+    // the page, the time reads done.
+    await expect(page.locator('[data-parts-kit]:not([data-under]) [data-done]')).toContainText(/Date( & time)? is done\./);
+    await openDate(page);
+    await ensurePath(kit);
     await expect(kit.locator('[data-step="time"]')).toHaveAttribute('data-state', 'done');
     await expect(kit.locator('[data-step="time"] .val')).toHaveText('6:00 PM');
   });
@@ -133,8 +139,12 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
   test(`${at}: Space leads with what to bring and links to the owners`, async ({ page }) => {
     await boot(page, vp, PLANS.room);
     const kit = await openPart(page, 'Space, seats & helpers', 'space');
-    await expect(kit.locator('[data-part-hero] .lbl')).toHaveText('What to bring');
+    // The figure alone, then the What to bring list (owner's iPad review,
+    // 12/4/2026): no "What to bring" eyebrow over it and no "Still to get: …"
+    // sentence repeating the list's own heading and rows.
     await expect(kit.locator('[data-part-hero] .fig')).toHaveText(/^\d+ still to get$|^All covered$/);
+    await expect(kit.locator('[data-part-hero] .lbl')).toHaveCount(0);
+    await expect(kit.locator('[data-part-guide]')).toHaveCount(0);
     await expect(kit.locator('[data-bring-source]')).toContainText('Sized for 6 guests');
     await oneLit(kit, 'bring');
     // The engine's rain route is about the place (Venue's), so it lights The place.
@@ -179,7 +189,13 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
     // Spread everyone (from ⋯): the room fills in place.
     await kit.getByRole('button', { name: 'More', exact: true }).click();
     await page.locator('[data-more="seating"] [data-row="spread"]').click();
+    // Everyone seated finishes Who sits where: she goes on to the next open
+    // section with one line (owner 12/5/2026), and the room is full when she
+    // comes back.
+    await expect(page.locator('[data-parts-kit]:not([data-under]) [data-done]')).toContainText('Who sits where is done.');
+    await openPart(page, 'Who sits where', 'seating');
     await expect(kit.locator('[data-part-hero] .fig')).toHaveText('6 of 6');
+    await ensurePath(kit);
     await expect(kit.locator('[data-step="seated"]')).toHaveAttribute('data-state', 'done');
     // A table opens the old sheet one tap down.
     await kit.locator('[data-part-rows="tables"] [data-row]').first().click();

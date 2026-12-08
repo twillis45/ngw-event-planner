@@ -7,7 +7,7 @@
 // only a browser proves the Shop tab shows it, once, above the drinks.
 //
 // Owner, 11/24/2026: option A (word check) now; note wording approved.
-import { test, expect, settled, sheetSettled, openSectionByName, toFoodSheet } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, toFoodSheet, storePicked, openEveryGroup } from './fixtures.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -18,14 +18,23 @@ const tapText = (page, src) => page.evaluate((s) => {
   return (el.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 80);
 }, src);
 
+// The store picker sits one tap in since the shopping package (12/4/2026): the
+// list's one price line, "Prices: typical · Change", opens the Prices sheet,
+// and "Check store prices" is there. Picking a store returns to the list.
+const openPrices = async (page) => {
+  await page.evaluate(() => { const b = document.querySelector('[data-price-change]'); if (b) b.click(); });
+  await page.waitForTimeout(300);
+  await tapText(page, 'Check store prices');
+};
+
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 
 // e2e:build always bakes REACT_APP_API_BASE_URL and the build guard refuses any
 // other bundle, so the store layer is always offered here: an absent offer is a
 // failure, never a skip (no-silent-skips, 12/4/2026). The unconfigured promise is
 // a unit test: src/lib/__tests__/anUnconfiguredBuildPromisesNoStore.test.js.
-const storeLayerOffered = (page) => page.evaluate(() => [...document.querySelectorAll('button')]
-  .some((x) => /Check store prices/i.test(x.innerText || '')));
+// The price line's Change shows when store pricing is configured (it opens "Check store prices").
+const storeLayerOffered = (page) => page.evaluate(() => !!document.querySelector('[data-price-change]'));
 
 const BOOZE = /\b(beer|wine|seltzer|bubbly|champagne)\b/i;
 
@@ -79,14 +88,13 @@ const openPriced = async (page, barProduct) => {
   await tapText(page, 'The list[\\s\\S]*item');
   await sheetSettled(page);
   expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
   await page.waitForTimeout(900);
   await tapText(page, 'Harris Teeter');
-  await sheetSettled(page);
-  await page.evaluate(() => [...document.querySelectorAll('.fg-head')].forEach((h) => h.click()));
-  await page.waitForTimeout(700);
+  await storePicked(page, 'Harris Teeter — Test Store');
+  await openEveryGroup(page);
   await settled(page);
   return bodyText(page);
 };

@@ -14,12 +14,12 @@ import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath } from '@app/lib/partPath';
-import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState, spentEstimateNote, shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
-import { perHeadText, perHeadRange } from '@app/lib/perHead';
+import { shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
+import { moneyFigures, moneyBar, moneyText } from '@app/lib/moneyFigures';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
-import { allInTotal } from '@app/lib/planCosts';
-import { formatCurrency } from '@app/lib/currency';
+import { allInTotal, perHeadLine } from '@app/lib/planCosts';
+import { formatCurrency, formatMoney } from '@app/lib/currency';
 import { confirmVenue } from '@app/lib/venueFor';
 import { unparkVenuePatch } from '@app/lib/venuePark';
 import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
@@ -32,7 +32,8 @@ import SeatingPartPage, { SEATING_TITLE } from './SeatingPartPage.jsx';
 import ChecklistPartPage, { CHECKLIST_TITLE } from './ChecklistPartPage.jsx';
 import RisksPartPage, { RISKS_TITLE } from './RisksPartPage.jsx';
 import MeaningPartPage, { MEANING_TITLE } from './MeaningPartPage.jsx';
-import { led, engineGo } from './partsEngine.js';
+import { engineGo } from './partsEngine.js';
+import { partPathFor } from './partPathFor.js';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 
@@ -41,12 +42,14 @@ const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
 const range = (lo, hi) => (Math.round(lo) === Math.round(hi) ? usd(lo) : usd(lo) + '–' + usd(hi));
 const cap = (t) => { const x = String(t || ''); return x.charAt(0).toUpperCase() + x.slice(1); };
-const SOURCE = { vendor: 'Vendor record', budget: 'Your budget line', estimate: 'Estimated', price: 'Your price' };
+// Where a cost row's figure comes from, in her words (budget audit classes F, H):
+// a booked vendor's price is firm; an estimate says "est." after its figure.
+const SOURCE = { vendor: 'Booked price', budget: 'Added by you', estimate: '', price: 'Your price' };
 
 // ── FOOD, DRINKS & SUPPLIES ──────────────────────────────────────────────────
 function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, common, hero }) {
-  const s = foodPathState(event, foodPlan, { noKitchen });
-  const path = partPath(FOOD_PART, s, led(engine));
+  // The page's path, from the one builder the sidebar's status reads (partPathFor).
+  const { s, path } = partPathFor('food', { event, foodPlan, noKitchen, engine });
   const fp = foodPlan || {};
   const call = s.approachCall;
   const pick = (opt) => save({ patch: settleChoicePatch(event, call.id, opt, 'host', call), msg: 'Food: ' + shortPick(opt) + '.' });
@@ -72,7 +75,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   const est = fp.hasRealCount ? (() => { try { return allInTotal(fp, capacity); } catch { return null; } })() : null;
   const lead = !s.qs.length && (
     <p className="fine" data-part-lead>
-      {est && (est.low || est.high) ? <>{hero ? 'Estimate' : <><b>{range(est.low, est.high)}</b> estimate</>}, all in · {(() => { try { return perHeadText(perHeadRange(est.low, est.high, fp.guests), usd); } catch { return ''; } })()} · {fp.guests} guests{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : 'Sized to a typical guess until you have a count. '}
+      {est && (est.low || est.high) ? <>{hero ? 'Estimate' : <><b>{range(est.low, est.high)}</b> estimate</>}, all in · {(() => { try { return perHeadLine(est.low, est.high, event, usd); } catch { return ''; } })()}{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : 'Sized to a typical guess until you have a count. '}
       <button className="link" data-how onClick={a.estimate}>How we got this</button>
     </p>
   );
@@ -93,7 +96,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
       more={[
         noKitchen ? [] : [
           { key: 'copy', label: 'Copy the shopping list', go: a.copyList },
-          { key: 'instacart', label: 'Search Instacart', go: a.instacart },
+          { key: 'instacart', label: 'Search on Instacart', go: a.instacart },
           { key: 'prices', label: 'Check store prices', go: a.list },
           { key: 'share', label: 'Share, print or email the list', go: a.list },
         ],
@@ -108,8 +111,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
 
 // ── VENUE ────────────────────────────────────────────────────────────────────
 function VenuePage({ event, save, engine, a, common }) {
-  const s = venuePathState(event);
-  const path = partPath(VENUE_PART, s, led(engine));
+  const { s, path } = partPathFor('venue', { event, engine });
   const vf = s.vf;
   const q = s.qs[0] || null;
   const questionEl = q === 'where' ? (<>
@@ -151,17 +153,19 @@ function VenuePage({ event, save, engine, a, common }) {
 
 // ── YOUR MONEY ───────────────────────────────────────────────────────────────
 function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
-  const s = moneyPathState(event, spend);
-  const path = partPath(MONEY_PART, s, led(engine));
+  const { s, path } = partPathFor('money', { event, spend, engine });
   const q = s.qs[0] || null;
   const questionEl = q === 'budget' ? (<>
     <h2 className="gk-q">How much do you want to spend?</h2>
     <div className="partcapture" data-budget-ask>{a.budgetAsk}</div>
   </>) : null;
-  const booked = Math.max(0, s.committed - s.spent);
-  // The bar: spent, booked but not paid, and the room left (the sheet's money bar).
-  const scale = Math.max(s.budget, s.committed, s.spent, 1);
-  const bar = [['spent', s.spent], ['booked', booked], ['room', Math.max(0, s.budget - Math.max(s.committed, s.spent))]].filter(([, n]) => n > 0);
+  // THE ONE BAR MODEL (budget audit classes A, D, E, owner-approved 12/5/2026):
+  // the sheet's bar, from moneyFigures. Its room was budget − committed, a left
+  // of its own beside a headline of budget − expected, and its lead ("$142 spent
+  // · $150 booked, not paid · of $600") added up to nothing on the page.
+  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent });
+  const mb = moneyBar(mf);
+  const bar = mb ? [...mb.segments.map((g) => [g.key, g.amount]), ['room', Math.max(0, mf.headroom)]].filter(([, n]) => n > 0) : [];
   // THE GUEST COUNT IT IS SIZED FOR (coordinator ruling 12/2/2026): the old
   // sheet's "· sized for N guests", as a quiet line under the headline figure.
   // The same reader and the same rule (lib sizingRange: a band, or a planned
@@ -169,11 +173,11 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
   const sized = (() => { try { const r = sizingRange(event); return r && (r.spread || r.plannedOverRoster) ? r.label : null; } catch { return null; } })();
   const lead = !q && (<>
     {s.isSet && sized && <p className="fine" data-money-sized>This budget is sized for {sized} guests.</p>}
-    {s.isSet && bar.length > 0 && <div className="hbar partbar" data-money-bar role="img" aria-label={usd(s.spent) + ' spent, ' + usd(booked) + ' booked, of ' + usd(s.budget)}>
-      {bar.map(([k, n]) => <i key={k} className={k} style={{ flex: n / scale }} />)}
+    {mb && bar.length > 0 && <div className="hbar partbar" data-money-bar role="img" aria-label={mb.key}>
+      {bar.map(([k, n]) => <i key={k} className={k} style={{ flex: n / mb.scale }} />)}
     </div>}
     <p className="fine" data-part-lead>
-      <b>{usd(s.spent)}</b> spent{spentEstimateNote(s) ? ' (' + spentEstimateNote(s) + ')' : ''} · <b>{usd(booked)}</b> booked, not paid{s.isSet ? <> · of <b>{usd(s.budget)}</b></> : null}. <button className="link" data-how onClick={a.budget}>How we got this</button>
+      {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> expected{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : (s.isSet ? <>Your budget is <b>{moneyText(mf, 'planned')}</b>; nothing is priced yet. </> : null)}<button className="link" data-how onClick={a.budget}>How we got this</button>
     </p>
   </>);
   const disagree = ((spend && spend.moneyDiscrepancies) || []).length > 0;
@@ -182,7 +186,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
     <EngineBlock engine={engine} />
     {disagree && <p className="fine warn" data-money-disagree>Your payment records disagree. <button className="link" onClick={a.vendors}>Review vendor payments</button></p>}
     {(costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
-      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: r.fromList ? 'From your shopping list' : SOURCE[r.source] || '', val: usd(r.est), go: r.go || a.budget }))} /></>}
+      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: r.fromList ? 'From your shopping list' : SOURCE[r.source] || '', val: formatMoney(r.est, { estimate: r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) }) + (r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? ' est.' : ''), go: r.go || a.budget }))} /></>}
     {sponsors && <PartRows data="sponsors" rows={[{ key: 'sponsors', label: 'Sponsors', go: a.sponsors }]} />}
   </>);
   return (
@@ -276,7 +280,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
   const a = actions || {};
   const line = status ? (
     <p className={status.ok ? 'done' : 'fine'} role="status" aria-live="polite" data-done>
-      {status.msg}{status.action && <> <button className="link" onClick={status.onAction}>{status.action}</button></>}
+      {status.msg}{status.action && <> <button className="link" onClick={status.onAction}>{status.action}</button></>}{status.dismiss && <> <button className="link" onClick={status.dismiss}>Got it</button></>}
     </p>
   ) : null;
   const nav = (acts) => (<>

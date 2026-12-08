@@ -37,13 +37,19 @@ export function risksPart(rows, lead) {
   };
 }
 
-export default function RisksPartPage({ risks, a, common, auto = false, split = false }) {
+// The page's rows, its lead and its path, in one place: the page and the
+// shell's sidebar status (partPathFor) read the same model.
+export function risksModel(risks) {
   // Each row's tier from the one severity table (lib/riskSeverity), as the sheet reads it.
   const rows = ((risks && risks.rows) || [])
     .map((x) => ({ ...x, sev: normalizeRiskSeverity(x.r && x.r.severity), tierLabel: riskSeverityLabel(x.r && x.r.severity) }))
     .sort((p, q) => TIER[p.sev] - TIER[q.sev]);
   const lead = rows[0] || null;
-  const path = partPath(risksPart(rows, lead), {});
+  return { rows, lead, path: partPath(risksPart(rows, lead), {}) };
+}
+
+export default function RisksPartPage({ risks, a, common, auto = false, split = false }) {
+  const { rows, lead, path } = risksModel(risks);
   const leadId = lead ? lead.focusKey : null;
   // From 1024 beside the sidebar the lead risk opens beside the list.
   useEffect(() => { if (auto && leadId != null) a.openRisk(leadId, { lead: true }); }, [auto, leadId]); // eslint-disable-line react-hooks/exhaustive-deps

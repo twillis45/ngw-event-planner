@@ -1,41 +1,86 @@
-// hostv4 SEND THE INVITE (owner, 11/25/2026: "Use the hostv2 sign-in for
+// SEND THE INVITE (owner, 11/25/2026: "Use the hostv2 sign-in for
 // sending in hostv4"). The send sheet of the feature map, built on the shared
-// steps both shells send with:
+// send steps:
 //   - the account: the session hostv2 signed in (same origin); signed out, it
 //     says so and opens the current app to sign in;
 //   - the reply link, checked before anything goes out (lib/inviteSend);
 //   - who gets what (lib/inviteBatch): email to everyone with an address, then
 //     texts one at a time for those with only a phone; or one guest at a time;
 //   - "I sent it another way", a record only.
+// A TEXT COUNTS WHEN SHE MARKS IT SENT (renders frames r2-7 and r2-7b;
+// coordinator ruling 12/4/2026): opening the messages app records nothing.
+// The texts are a list she swipes (TextQueue: right Sent, left Skip, or tap a
+// name); a guest one at a time is texted, then "Mark sent". Each mark has Undo,
+// back through the same edit (invitesReachedEdit's undo).
 // Every send is recorded on the plan through the same edits hostv2 saves.
 // The invite picture hostv2 draws and uploads is not drawn here yet, so the
 // email carries the HTML card the server builds (the designed fallback).
 import { useState } from 'react';
+import { guestContactEdit } from '@app/lib/guestEdits';
 import { isCommApiConfigured } from '@app/lib/commApi';
 import { emailInviteTo, invitesReachedEdit, inviteSentFields, isRetryable } from '@app/lib/inviteSend';
-import { useSendReady, NotReady } from './sendKit.jsx';
-import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, inviteSubjectAndBody, sendFailedLine, reachReason, mergeRun } from '@app/lib/inviteBatch';
+import { useSendReady, useGuestLinks, NotReady } from './sendKit.jsx';
+import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, inviteSubjectAndBody, sendFailedLine, reachReason, mergeRun, invitedRowLine } from '@app/lib/inviteBatch';
 import { guestToldMap } from '@app/lib/guestTold';
 import { withLink, textMessageBody, sentSnapshot } from '@app/lib/inviteMessageDraft';
 import { recordHandoff } from '@app/lib/sendLedger';
 import { readyToSend } from '@app/lib/sendGate';
 import Sheet from './Sheet.jsx';
+import TextQueue from './TextQueue.jsx';
+import { trackInviteSent } from '@app/lib/flowAnalytics';
 
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const names = (xs) => xs.map((g) => g.name || 'A guest').join(', ');
+// One guest's email or phone, saved when she leaves the field or presses Enter.
+function ReachField({ g, onSave }) {
+  const [v, setV] = useState('');
+  const [kept, setKept] = useState('');
+  const name = g.name || 'this guest';
+  const done = () => { if (v.trim() && v !== kept) { setKept(v); onSave(v); } };
+  return (
+    <input className="gk-field" type="text" inputMode="email" autoComplete="off" data-reach-field={g.id}
+      aria-label={'Email or phone for ' + name} placeholder={'Email or phone for ' + name.split(/\s+/)[0]}
+      value={v} onChange={(e) => setV(e.target.value)} onBlur={done}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); done(); } }} />
+  );
+}
+
 export default function SendSheet({ ev, draft, subject, voice, hostName, save, onDone, title = 'Send the invite' }) {
-  const { acct, link, ready, check } = useSendReady(ev);
+  const { acct, link, ready, check, recheck } = useSendReady(ev);
   // Who it goes to is fixed when the sheet opens, so the labels hold still as each send is recorded.
-  const [r] = useState(() => inviteRecipients(ev.guests, guestToldMap(ev)));
+  const [base] = useState(() => inviteRecipients(ev.guests, guestToldMap(ev)));
+  // CONTACT COMES WITH THE NAME (owner, 12/5/2026): a guest she can't reach yet
+  // takes an email or phone right here. Those she fills are read again from the
+  // plan, so each joins the email or text list without leaving the sheet.
+  const [filled, setFilled] = useState([]);
+  const extra = filled.length ? inviteRecipients((ev.guests || []).filter((g) => g && filled.includes(g.id)), guestToldMap(ev)) : null;
+  const r = !extra ? base : {
+    ...base,
+    email: [...base.email, ...extra.email], text: [...base.text, ...extra.text], unreachable: [...base.unreachable, ...extra.unreachable],
+    noContact: [...base.noContact.filter((g) => !filled.includes(g.id)), ...extra.noContact],
+  };
+  const fillContact = (g, typed) => {
+    const i = (ev.guests || []).findIndex((x) => x && x.id === g.id);
+    const ed = i < 0 ? null : guestContactEdit(ev, i, typed);
+    if (!ed) return;
+    save(ed);
+    setFilled((f) => (f.includes(g.id) ? f : [...f, g.id]));
+  };
   const [step, setStep] = useState('idle'); // idle | sending | done
   const [progress, setProgress] = useState([0, 0]);
   const [result, setResult] = useState(null);
-  const [queueAt, setQueueAt] = useState(null);
+  const [texting, setTexting] = useState(false);
+  // The last text she marked sent, for its Undo line: { name, undo }.
+  const [marked, setMarked] = useState(null);
   const [oneOpen, setOneOpen] = useState(false);
   const [oneState, setOneState] = useState({});
+  // One-guest rows whose Text she opened: each then offers "Mark sent".
+  const [opened, setOpened] = useState({});
   // Why nothing went out when the plan is not in the account yet (lib/sendGate).
   const [gateErr, setGateErr] = useState(null);
   const [copied, setCopied] = useState(false);
+  // Each texted guest's own reply link (owner GO, 12/5/2026), asked once.
+  const own = useGuestLinks(ev, ev.guests, link, ready);
 
 
   const full = withLink(draft, link.url);
@@ -45,6 +90,20 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
   const reached = (list, via) => {
     const at = new Date().toISOString();
     save(invitesReachedEdit(ev, list, via, at, sentSnapshot({ subject: email.subject, body: email.body, voice, at })));
+    trackInviteSent(via, list.length);   // counted as the shell counts it; Undo counts it back
+  };
+  // Sent, by her mark: the record and its Undo, through one edit.
+  const markSent = (g) => {
+    const at = new Date().toISOString();
+    const ed = invitesReachedEdit(ev, [g], 'text', at, sentSnapshot({ subject: email.subject, body: email.body, voice, at }));
+    save(ed);
+    trackInviteSent('text', 1);
+    setMarked({ id: g.id, name: g.name || 'This guest', undo: ed.undo });
+  };
+  const undoMark = () => { if (!marked) return; save({ patch: marked.undo(ev), msg: null }); setMarked(null); };
+  const textedLive = (g) => {
+    const live = (ev.guests || []).find((x) => x && x.id === g.id);
+    return !!live && String(live.invitedVia || '').split('+').includes('text');
   };
   const sendOne = (g) => emailInviteTo(ev, g, { subject: email.subject, body: email.body, hostName, replyTo: acct.email });
 
@@ -102,14 +161,13 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
   const noneLine = none.length === 1
     ? (none[0].name || 'One guest') + ' has no email or phone yet.'
     : names(none) + ' have no email or phone yet.';
-  const current = queueAt != null ? r.text[queueAt] : null;
   const rows = inviteContacts(ev.guests);
   // THE ONE LIT BUTTON is the step she is on: the emails, else the texts, else the text queue.
   const emailLit = canEmail && ready && r.email.length > 0 && step === 'idle';
   const retryLit = retryList.length > 0;
-  const textsLit = ready && r.text.length > 0 && queueAt == null && step !== 'sending' && !emailLit && !retryLit;
+  const textsLit = ready && r.text.length > 0 && !texting && step !== 'sending' && !emailLit && !retryLit;
 
-  const gate = <NotReady acct={acct} link={link} check={check} />;
+  const gate = <NotReady acct={acct} link={link} check={check} recheck={recheck} />;
   let body;
   // Signed out, "I already sent it another way" still records it (owner,
   // 11/29/2026: "Yes, allow it"), so her path goes on to Replies and The count;
@@ -122,7 +180,8 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
     {r.alreadyInvited > 0 && <p className="fine">{plural(r.alreadyInvited, 'guest is', 'guests are')} already invited.</p>}
     {none.length > 0 && <div className="who" data-who="none"><b>Can’t reach yet · {none.length}</b><span>{names(none)}</span></div>}
     {none.length > 0 && (<div data-no-contact>
-      <p className="fine warn">{noneLine} Add an email or phone in Guests, or copy the invite and send it yourself.</p>
+      <p className="fine warn">{noneLine} Add an email or phone here, or copy the invite and send it yourself.</p>
+      {none.map((g) => <ReachField key={g.id} g={g} onSave={(v) => fillContact(g, v)} />)}
       <button className="link" data-copy-for onClick={copyFor}>{copied ? 'Copied. Paste it into a message to ' + (none.length === 1 ? (none[0].name || 'them') : 'them') + '.' : 'Copy the invite' + (none.length === 1 && none[0].name ? ' for ' + none[0].name : '')}</button>
     </div>)}
     {r.unreachable.length > 0 && <p className="fine warn">{names(r.unreachable)}: the address doesn’t look right — fix it in Guests.</p>}
@@ -139,13 +198,11 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
       </p>
     )}
     {retryLit && <button className="primary" data-send-retry onClick={retry}>{'Try again for ' + (retryList.length === 1 ? (retryList[0].name || '1 guest') : retryList.length + ' guests')}</button>}
-    {textsLit && <button className="primary" data-send-texts onClick={() => setQueueAt(0)}>{r.email.length && canEmail ? 'Then text the other ' + r.text.length : 'Text ' + plural(r.text.length, 'guest', 'guests') + ', one at a time'}</button>}
-    {current && (<>
-      <p className="fine">{queueAt + 1} of {r.text.length}: {current.name || 'this guest'}. Your messages app opens with the invite; tap send there.</p>
-      <a className="primary" data-text-one href={smsHref(current, textBody)} onClick={() => { reached([current], 'text'); setQueueAt((i) => i + 1); }}>Text {current.name || 'them'}</a>
-      <button className="link" onClick={() => setQueueAt((i) => i + 1)}>Skip</button>
-    </>)}
-    {queueAt != null && !current && r.text.length > 0 && <p className="fine" role="status">That’s everyone with only a phone number.</p>}
+    {textsLit && <button className="primary" data-send-texts onClick={() => setTexting(true)}>{r.email.length && canEmail ? 'Then text the other ' + r.text.length : 'Text ' + plural(r.text.length, 'guest', 'guests') + ', one at a time'}</button>}
+    {texting && <TextQueue list={r.text} body={textBody} own={own} isSent={textedLive} onSent={markSent} />}
+    {marked && (
+      <p className="done" role="status" data-text-marked>{marked.name} marked sent by you. <button className="link" data-undo-sent onClick={undoMark}>Undo</button></p>
+    )}
     <button className="link" aria-expanded={oneOpen} onClick={() => setOneOpen((o) => !o)}>{oneOpen ? 'Hide the guest list' : 'Send to one guest at a time'}</button>
     {oneOpen && (
       <div className="grp" data-one>
@@ -155,9 +212,10 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
           const why = reachReason(g, { canEmail });
           return (
             <div className="row one" key={g.id}>
-              <span className="nm">{g.name || 'A guest'}<small>{st === 'sent' ? 'Emailed just now.' : st && st !== 'sending' ? st : g.invitedVia ? 'Invited by ' + g.invitedVia.replace('+', ' and ') : why || 'Not invited yet'}</small></span>
+              <span className="nm">{g.name || 'A guest'}<small>{st === 'sent' ? 'Emailed just now.' : st && st !== 'sending' ? st : invitedRowLine(g) || why || 'Not invited yet'}</small></span>
               {g.email && canEmail && <button className="link" disabled={st === 'sending' || st === 'sent'} onClick={() => emailOne(g)}>{st === 'sending' ? 'Sending…' : 'Email'}</button>}
-              {g.phone && <a className="link" href={smsHref(g, textBody)} onClick={() => reached([g], 'text')}>Text</a>}
+              {g.phone && <a className="link" data-one-text href={smsHref(g, textBody, own)} onClick={() => setOpened((m) => ({ ...m, [g.id]: true }))}>Text</a>}
+              {g.phone && opened[g.id] && !textedLive(g) && <button className="link" data-one-mark-sent onClick={() => markSent(g)}>Mark sent</button>}
             </div>
           );
         })}

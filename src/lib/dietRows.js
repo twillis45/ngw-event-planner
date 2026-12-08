@@ -40,14 +40,34 @@ const ANSWER_TAGS = Object.freeze({
   peanut: 'Nut allergy', peanuts: 'Nut allergy', 'tree nuts': 'Nut allergy', 'tree nut': 'Nut allergy',
   milk: 'Dairy-free', 'wheat / gluten': 'Gluten-free', wheat: 'Gluten-free', gluten: 'Gluten-free',
   'no alcohol': 'Alcohol-free',
+  celiac: 'Gluten-free', coeliac: 'Gluten-free', 'celiac disease': 'Gluten-free',
 });
 
 const countOf = (map, k) => Number((map || {})[k]) || 0;
 
+// A phrase ("severe nut allergy", "allergic to peanuts", "no nuts", "celiac")
+// names an allergen inside other words. Word boundaries, so "nutmeg", "coconut",
+// "doughnut" and "fishing trip" name nothing. Shellfish is listed before fish,
+// and `\bfish\b` cannot match inside "shellfish".
+const PHRASE_TAGS = Object.freeze([
+  ['Nut allergy', /\b(peanuts?|tree ?nuts?|nuts?|almonds?|cashews?|walnuts?|pecans?|pistachios?|hazelnuts?)\b/i],
+  ['Shellfish', /\b(shellfish|shrimps?|crabs?|lobsters?|clams?|oysters?|mussels?|scallops?|prawns?)\b/i],
+  ['Fish allergy', /\bfish\b/i],
+  ['Gluten-free', /\b(gluten|celiac|coeliac|wheat)\b/i],
+  ['Dairy-free', /\b(dairy|lactose)\b/i],
+  ['Egg allergy', /\beggs?\b/i],
+  ['Soy allergy', /\b(soya?|tofu|edamame)\b/i],
+  ['Sesame allergy', /\b(sesame|tahini)\b/i],
+  ['Halal', /\bhalal\b/i],
+  ['Kosher', /\bkosher\b/i],
+]);
+/** Every DIET_TAG a phrase names, in PHRASE_TAGS order. */
+const phraseTags = (s) => PHRASE_TAGS.filter(([, re]) => re.test(String(s || ''))).map(([tag]) => tag);
+
 // A guest's free text ("gluten free please", a meal pick, an invite chip) → a
 // DIET_TAG, or null. Moved here from HostShellV2 (parity: App.js:10831, tagFor)
 // so the vocabulary and the rule that reads guests into it are one file.
-export const dietTagFor = (s) => {
+const directTagFor = (s) => {
   const t = String(s || '').trim().toLowerCase();
   if (!t) return null;
   if (ANSWER_TAGS[t]) return ANSWER_TAGS[t];
@@ -56,6 +76,50 @@ export const dietTagFor = (s) => {
     return tl === t || tl.startsWith(t) || (t.length > 2 && tl.startsWith(t.replace(/ (allergy|free)$/, '')));
   }) || null;
 };
+export const dietTagFor = (s) => directTagFor(s) || phraseTags(s)[0] || null;
+
+// ─── ONE READER OF "WHAT DOES THIS PERSON NEED TO AVOID" ─────────────────────
+// Every capture field a guest's needs can live in (needs, allergens, diets,
+// meal) and a plus-one's (plusOneNeeds, plusOneMeal), read once. A guest and
+// their plus-one are two people, two heads. Readers that count, alert, draft
+// or flag read this instead of each picking its own fields. It does not skip
+// anyone who said no: whether that matters is each reader's call.
+// A short answer ("Peanut", "Veg") is one tag; a phrase may name several.
+const tagsOfPart = (p) => [...new Set([directTagFor(p), ...phraseTags(p)].filter(Boolean))];
+const personOf = (who, name, noteParts, structured, meal, text) => {
+  const tags = new Set();
+  const items = [];
+  for (const p of [...noteParts, ...structured].map((x) => String(x || '').trim()).filter(Boolean)) {
+    if (!items.some((i) => i.toLowerCase() === p.toLowerCase())) items.push(p);
+    tagsOfPart(p).forEach((t) => tags.add(t));
+  }
+  const m = String(meal || '').trim();
+  // A meal is a dish she chose, not a need: only an exact diet name tags it
+  // ("Vegetarian"); "Shrimp pasta" is not a shellfish allergy.
+  const mealTag = m && m !== '—' ? directTagFor(m) : null;
+  const mealTags = mealTag ? [mealTag] : [];
+  mealTags.forEach((t) => tags.add(t));
+  const all = [...tags].sort((a, b) => DIET_TAGS.indexOf(a) - DIET_TAGS.indexOf(b));
+  return { who, name, tags: all, allergies: all.filter((t) => ALLERGY_TAGS.includes(t)), text, items, meal: m };
+};
+/**
+ * The people a guest row stands for, each with the DIET_TAGS they need
+ * (`tags`), the ALLERGY_TAGS among them (`allergies`), their raw notes (`text`),
+ * every distinct thing written for them (`items`) and their `meal`. The plus-one
+ * is listed only when they have notes or a meal.
+ */
+export function personNeeds(guest) {
+  const g = guest || {};
+  const name = String(g.name || '').trim();
+  const list = (a) => (Array.isArray(a) ? a : []);
+  const out = [personOf('guest', name, String(g.needs || '').split(','), [...list(g.diets), ...list(g.allergens)], g.meal, String(g.needs || '').trim())];
+  const po = String(g.plusOneNeeds || '').trim();
+  const poMeal = String(g.plusOneMeal || '').trim();
+  if (po || (poMeal && poMeal !== '—')) {
+    out.push(personOf('plusOne', (name || 'A guest') + ' +1', po.split(','), [], poMeal, po));
+  }
+  return out;
+}
 
 // ─── THE GUEST ROWS COUNT, IN EITHER MODE (Wanda audit P0-13, 11/22/2026) ──
 // A headcount event can still carry guest rows, and a row's meal ("Vegetarian",
@@ -66,29 +130,54 @@ export function guestDietCounts(event) {
   const out = {};
   for (const g of (Array.isArray(event && event.guests) ? event.guests : [])) {
     if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
-    const parts = [
-      ...String(g.needs || '').split(','), ...String(g.plusOneNeeds || '').split(','), String(g.meal || ''),
-      ...(Array.isArray(g.diets) ? g.diets : []), ...(Array.isArray(g.allergens) ? g.allergens : []),
-    ];
-    const seen = new Set();
-    for (const p of parts) {
-      const tag = dietTagFor(p);
-      if (tag && !seen.has(tag)) { seen.add(tag); out[tag] = (out[tag] || 0) + 1; }
-    }
+    // Per person, not per row: guest Peanut + plus-one "nut allergy" is two heads.
+    for (const p of personNeeds(g)) for (const tag of p.tags) out[tag] = (out[tag] || 0) + 1;
   }
   return out;
 }
 
+// The allergies: a reported one is a safety fact, not a preference. Gluten-free
+// is one (owner, 12/6/2026: "add celiac"): a celiac guest is not a preference.
+export const ALLERGY_TAGS = Object.freeze(['Nut allergy', 'Shellfish', 'Egg allergy', 'Soy allergy', 'Fish allergy', 'Sesame allergy', 'Gluten-free']);
 /**
  * The ONE dietary count every surface reads: the host's own tally wins for any
- * tag she has given a number to (zero included); every other tag comes from the
- * guest rows.
+ * tag she has given a number to (zero included: she can correct a guest who
+ * tapped Vegetarian by mistake); every other tag comes from the guest rows.
+ * EXCEPT AN ALLERGY (owner, 12/6/2026: a guest's shellfish allergy read as 0
+ * because the host had set Shellfish to 0): a host's lower number cannot erase
+ * an allergy a guest reported, so an allergy counts the higher of the two.
  */
 export function dietCountsFor(event) {
   const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
   const merged = { ...guestDietCounts(event) };
-  for (const [k, v] of Object.entries(host)) merged[k] = Number(v) || 0;
+  for (const [k, v] of Object.entries(host)) {
+    merged[k] = ALLERGY_TAGS.includes(k) ? Math.max(Number(v) || 0, merged[k] || 0) : Number(v) || 0;
+  }
   return merged;
+}
+
+// ─── A NEED REPORTED AFTER NOTING REOPENS IT (owner, 12/6/2026) ──────────────
+// "Guest replied as shellfish allergy and app ignored after food and shopping
+// was marked done." Noting dietary needs now records which guest-reported
+// needs it covered (dietaryNotedTags). A need a guest reports later, that the
+// host has neither noted nor counted, is unnoted, and dietaryNoted reads false
+// until she notes again. An event noted before this record existed can't say
+// what she saw, so there only an ALLERGY she never counted reopens it: a
+// preference she has likely seen stays noted rather than reopen every old plan.
+/** The guest-reported needs the host has not noted or counted, in DIET_TAGS order. */
+export function unnotedGuestNeeds(event) {
+  const guest = guestDietCounts(event);
+  const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
+  const recorded = Array.isArray(event && event.dietaryNotedTags);
+  const noted = new Set(recorded ? event.dietaryNotedTags : []);
+  return Object.keys(guest).filter((k) => guest[k] > 0 && !noted.has(k) && !((Number(host[k]) || 0) > 0)
+    && (recorded || !(event && event.dietaryNoted) || ALLERGY_TAGS.includes(k)))
+    .sort((a, b) => DIET_TAGS.indexOf(a) - DIET_TAGS.indexOf(b));
+}
+/** The patch that notes dietary needs: noted, and which guest-reported needs that covered. */
+export function notedDietaryPatch(event) {
+  const guest = guestDietCounts(event);
+  return { dietaryNoted: true, dietaryNotedTags: Object.keys(guest).filter((k) => guest[k] > 0) };
 }
 
 /**
@@ -149,7 +238,8 @@ export function anyDietFlagged(event) {
  * @returns {{ counts: Object<string, number>, answered: number, unanswered: number }}
  */
 export function mealTally(event) {
-  const gs = (event && event.guests) || [];
+  // A guest who said no isn't coming and has no meal to pick (12/4/2026).
+  const gs = ((event && event.guests) || []).filter((g) => !(g && /^n/i.test(String(g.rsvp || ''))));
   const counts = {};
   gs.forEach((g) => {
     const m = String((g && g.meal) || '').trim();
@@ -157,6 +247,14 @@ export function mealTally(event) {
   });
   const answered = Object.values(counts).reduce((a, b) => a + b, 0);
   return { counts, answered, unanswered: answered ? Math.max(0, gs.length - answered) : 0 };
+}
+
+/** The open meals, said of the guests (owner's iPad review, 12/4/2026): "3
+ *  guests haven’t picked a meal". A person is never "unanswered". '' at 0. */
+export function mealsOpenLine(n) {
+  const k = Number(n) || 0;
+  if (k <= 0) return '';
+  return k === 1 ? '1 guest hasn’t picked a meal' : k + ' guests haven’t picked a meal';
 }
 
 /** AT THE TABLE (B6, 11/26/2026): who needs what, by name, grouped by need, in
@@ -167,18 +265,16 @@ export function tableNeeds(event) {
   const by = new Map();
   for (const g of (Array.isArray(event && event.guests) ? event.guests : [])) {
     if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
-    const parts = [
-      ...String(g.needs || '').split(','), String(g.meal || ''),
-      ...(Array.isArray(g.diets) ? g.diets : []), ...(Array.isArray(g.allergens) ? g.allergens : []),
-    ].map((p) => String(p || '').trim()).filter(Boolean);
-    const seen = new Set();
-    for (const p of parts) {
-      const need = dietTagFor(p) || p;
-      const key = need.toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      if (!by.has(key)) by.set(key, { need, names: [] });
-      by.get(key).names.push(String(g.name || '').trim() || 'A guest');
+    for (const p of personNeeds(g)) {
+      const seen = new Set();
+      const needs = [...p.tags, ...p.items.filter((i) => !tagsOfPart(i).length), ...(p.meal && !directTagFor(p.meal) ? [p.meal] : [])];
+      for (const need of needs) {
+        const key = need.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (!by.has(key)) by.set(key, { need, names: [] });
+        by.get(key).names.push(p.name || 'A guest');
+      }
     }
   }
   return [...by.values()];

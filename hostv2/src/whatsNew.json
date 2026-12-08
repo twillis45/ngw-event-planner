@@ -1,11 +1,439 @@
 [
   {
+    "date": "2026-12-08",
+    "through": "v2026.12.08.2",
+    "headline": "A sample plan says it once",
+    "bullets": [
+      "On a sample plan, the send message no longer repeats “This is a sample plan.” twice in a row."
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "through": "v2026.12.08.1",
+    "headline": "Sending and the date step now say what is true",
+    "bullets": [
+      "If your plan isn’t saved online yet, the reply-link message now says so and offers Try again, instead of asking you to sign in when you already are. On a sample plan it says nothing can be sent from a sample.",
+      "The Updates page and a failed send say the same thing, in the same words.",
+      "Date & time: typing only the last day sets that one day, and the button says what it does."
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "through": "v2026.12.07.5",
+    "headline": "Venue address search keeps your list and tells you when it can’t look something up",
+    "bullets": [
+      "When an address lookup fails, it now says so (“We couldn’t look that up. Type the address and we’ll save it as typed.”) instead of showing an empty list.",
+      "A slow, older answer can no longer replace the list for what you typed last.",
+      "Town and state read correctly for more places, and “Md” after a comma reads as Maryland. Editing the street after you pick an address keeps your pick."
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "through": "v2026.12.07.4",
+    "headline": "Every screen now reads a guest’s allergy the same way",
+    "bullets": [
+      "An allergy written in a sentence, like “severe nut allergy” or “allergic to peanuts,” now counts. A plus-one’s allergy counts as its own guest, so a guest and a plus-one with nut allergies show as 2.",
+      "The day-of alert now catches allergies picked on the invite, not only ones with the word “allergy” typed in, and counts plus-ones.",
+      "The dietary note to your caterer now names chosen allergens and plus-ones. Before, it could say “No special dietary needs” when there were some."
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "through": "v2026.12.07.3",
+    "headline": "Finishing Venue on the Space sheet moves you on when you close it",
+    "bullets": [
+      "When the last Venue check is answered on the Space, seats & helpers sheet, closing that sheet now says “Venue is done.” with Undo and takes you to the next section that still needs something. Before, you landed back on a finished Venue page."
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "through": "v2026.12.07.2",
+    "headline": "The month shows dots, the day you tap lists everything, and finished steps fold away",
+    "bullets": [
+      "In Month, each day now shows dots instead of the names of what’s due, on an iPad too: one dot for each thing due, up to three, then a count like +2. An amber dot means something is late. Every day is the same size, and the dates line up across each week.",
+      "Today is picked when the month opens. Tap any day to pick it, and everything due that day is listed in full under the month, with no words cut off.",
+      "A step you’ve finished is crossed out. In Week and on a picked day, finished steps fold under a line like “2 done” after the open ones; tap it to see them."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.10",
+    "headline": "Choosing a hashtag finishes Make it yours and moves you on",
+    "bullets": [
+      "When the hashtag is the last thing left in Make it yours, choosing one now marks the section done, says “Make it yours is done.” with Undo, and takes you to the next section that still needs something. Before, it was marked done but you stayed on the same page."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.9",
+    "headline": "A guest’s allergy reopens Food, even after you finished it",
+    "bullets": [
+      "When a guest replies with an allergy after you noted dietary needs, Dietary needs in Food opens again and names it, for example “New from a reply: shellfish.” Tap “That’s everyone — noted” to cover it. Before, a late allergy never reopened a finished Food plan.",
+      "A count of 0 you set for an allergy no longer hides a guest who reported one. Preferences such as vegan still follow your own count.",
+      "A guest who writes “celiac” now counts as gluten-free, and gluten-free is treated as an allergy."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.8",
+    "headline": "A guest’s yes says each thing once",
+    "bullets": [
+      "After a guest says yes, their invitation no longer repeats the event’s name and date under “You’re in,” and the head count shows once: “You + 1 other going.”",
+      "The days-to-go number keeps its full size after a reply. It used to shrink to a small line."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.7",
+    "headline": "When you finish a section, the next one opens",
+    "bullets": [
+      "When you settle the last open item in a section, such as the last call in Calls to make or the last answer in Make it yours, the app now takes you to the next section in Your plan that still needs something. Before, you stayed on a finished page with nothing to tap. A line at the top of the new page says which section is done, and its Undo puts your answer back and takes you back to that section.",
+      "Opening a section that is already done still shows it as before. Nothing moves you to a different tab: when you confirm the last item before guests arrive on The Day, you stay on The Day, and the line says the rest of the day opens on the day itself."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.6",
+    "headline": "Costco estimates start from each item’s own price",
+    "bullets": [
+      "If you picked Costco, each food item’s estimate now starts from that item’s own price, not a general price list that sometimes read the wrong food. Collard greens cooked with smoked turkey were priced like a turkey, and a carved buffet tray like raw turkey.",
+      "Meat at Costco now costs the item’s own price: a February 2026 price check found Costco chicken and beef cost about the same as at a grocery store. Everything else is about 10% less. The estimate leaves out the $65 yearly membership.",
+      "For 15 guests, this changes 16 of 47 kinds of event, almost all up. The most: Holiday Party about $85 more, Dinner Party and Anniversary about $63 more each, and Watch Party about $48 more, since its wings were priced like cheap chicken. The Cookout dips about $3."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.5",
+    "headline": "The whole invite shows while you design it",
+    "bullets": [
+      "The page where you pick your invite’s look is now called “Design your invite,” and every button that opens it uses that name.",
+      "The preview shows the whole invite, from the top to the reply buttons, shrunk to fit above the look’s controls. When you try another look or change the layout, you see the whole result without scrolling.",
+      "Tap the look’s name under the preview to see all the looks at once."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.3",
+    "headline": "Helper messages say each thing once",
+    "bullets": [
+      "A message to a helper now names your event once. On a copied plan it said “(copy)” twice, with the date in a second set of parentheses right after it. “Draft everyone’s part today” names the event once too."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.2",
+    "headline": "Finished things look finished",
+    "bullets": [
+      "When every step of a page is done, its “Start to finish” row now shows the same green check as the steps inside it, and on iPad, checking off a step in your checklist moves straight on to the next one.",
+      "On Who sits where, a new “Use 3” button keeps our table count as your own number, so the Tables step can be marked done without tapping − and +. The count beside “Your plan” now says “sections done,” so it no longer looks like it disagrees with the plan-parts count on the progress bar. When every plan part is handled, the bar says “All 6 plan parts handled” on every screen.",
+      "Every part of your plan is now listed with a check when it’s handled, or why it’s still open (“16 to buy,” “$738 over”): under the progress bar on iPad, and behind “What’s counted” on your phone. In the sidebar, Date & time and If it rains now say Done exactly when the progress bar does."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.1",
+    "headline": "Every per-head figure names the same guest count",
+    "bullets": [
+      "The food page, the food list and Your money now all divide by the same guest count and name it. On a guest list that is the replies: “0–6 guests” while you wait, “7 guests” once five say yes and bring two kids. The food page used to say 6, and Your money said 16 beside the list’s 15.",
+      "On a phone, a shopping row’s price stacks its estimate over its range, so the item’s name keeps room, and “Not pescatarian” stays on one line."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.19",
+    "headline": "Crab orders count kids and remember male or female",
+    "bullets": [
+      "In The crab order, each line now keeps whether it is male or female crabs, so an order like “2 dozen large male” plus “1 half bushel large female” reads that way on the order and in its summary. Tapping a male or female price sets it, or pick Male, Female or Either under Add to the order. Either leaves it off, and lines you added before read as they always did.",
+      "Kids are counted now, and a box called “Crabs for your pickers” shows what you need next to what you ordered. Set Kids picking next to Pickers with the − and + buttons. Each kid counts as about 2 crabs and each adult as about 4 for large crabs, and until you set it, the number is a guess from the kids on your event. The box marks the gap Under, On target or Over, and when you are short it names the smallest thing to add, such as “≈ 1 half bushel of large covers it.”",
+      "Removing a line and adding the same size again no longer gives two lines the same identity, so changing one line’s count or price leaves the other alone."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.18",
+    "headline": "A pasted email or phone saves apart from the name, with or without a comma",
+    "bullets": [
+      "Pasting a name with an email or phone after it now saves them separately, with or without a comma. “Ana Diaz ana@example.com” adds Ana Diaz with her email, and a name with a number in it, like “Table 4”, stays as typed."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.17",
+    "headline": "Your money adds up on every screen",
+    "bullets": [
+      "On November 24, 2026, we said counts and money matched on every screen. For money, they didn’t: the bar under your budget had its own “left”, “spoken for” was a third total, and spent could read $141.50 on one screen and $142 on the next.",
+      "Now every money screen shows the same figures: spent, booked, still estimated, and left. Money you’ve paid or agreed keeps its cents; estimates show whole dollars. The first three add up to what the plan is expected to cost, and left is your budget minus that cost, the same in the headline and on the bar. Booked means you agreed a price and haven’t paid all of it; estimated means nothing is bought or booked yet.",
+      "Before you set a budget, Where you stand suggests the figure the budget question does, and each choice says whether it covers your plan. A shopping row with a range shows the figure its total counts, such as “about $50 ($20–$80) est.”, and per-head figures name the guest count they divide by."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.16",
+    "headline": "Food now defaults to your regular grocery store",
+    "bullets": [
+      "Until you pick how you’re buying the food, the plan now assumes your regular grocery store, not a butcher. Each meat or seafood row lists the grocery store first, so the store run and its receipt start there too, and “How it’s sourced” says “Grocery · one-stop” as our pick.",
+      "Your food estimate goes up a little with it, never down. For 15 guests, 36 of 47 kinds of event don’t change at all. The biggest changes, in the middle of the range: The Cookout about $20 more (5%), Juneteenth Cookout about $18 more (4%), and Engagement Party and Holiday Party about $13 more (1–2%). Everything else moves $8 or less.",
+      "If you already picked butcher or Costco, nothing changes: your pick and your numbers stay as they were. If you picked grocery, your meat and seafood now use the same grocery prices as above. The grocery prices are based on the store prices we researched, which put grocery meat about 6% above a butcher’s, not 18%. Meat whose price we already took from grocery stores, like the Thanksgiving turkey, keeps that price."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.15",
+    "headline": "A guest’s email or phone goes in with their name",
+    "bullets": [
+      "On Guests, the add box now has an “Email or phone (optional)” field right under the name. A name alone is still enough. Pasting a list? Put one guest per line: the name, then an email or phone. You see each guest as they will be saved before anything is added, and a phone or email typed after a name is no longer saved as part of the name, on the old Guests sheet too.",
+      "A guest with no email or phone says “Add email or phone” on their row. Tap it and the guest opens with the phone field right under the name, ready to type.",
+      "When you send the invite, anyone it can’t reach has a box right there for an email or phone, so you can fill it in without leaving."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.14",
+    "headline": "Gray text is easier to read in light and dark",
+    "bullets": [
+      "The smaller gray lines, such as the notes under a heading and the line under each row, are now darker in light and brighter in dark, so they are easier to read.",
+      "Buttons are unchanged. In light, links and the back button are one shade deeper in the same steel blue."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.13",
+    "headline": "Long event names no longer push the question under the bottom bar",
+    "bullets": [
+      "On your phone, when your event’s name runs to three lines, a question in Next step now opens with all of its answers above the bottom bar. Before, the last answers could sit under the bar until you scrolled.",
+      "Once the large name scrolls away, the name shows on one line at the top. Tap it to go back to the top.",
+      "Search stays at the top right while the name is up there, so it’s always one tap away. It also sits at the same height on every tab now."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.11",
+    "headline": "Store prices are easier to find",
+    "bullets": [
+      "On your shopping list, the button beside “Prices: typical” now says “Check a store near you.” It opens the same choice as before: typical prices, or prices from a store near you. Once you pick a store, the button says “Change.”"
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.9",
+    "headline": "Search is one tap away on every phone screen",
+    "bullets": [
+      "On your phone, a round search button now sits in its own row at the top right of Next step, Your plan, The Day and After. It opens the same search as ⌘K and the iPad’s side list. If you aren’t signed in, “Not saved yet.” sits in that row too, beside it.",
+      "The “Search your plan” box at the top of Your plan is gone, since the button does the same thing.",
+      "The Day now opens with its name at the top, like the other screens."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.8",
+    "headline": "Two phones on one plan keep both people’s changes",
+    "bullets": [
+      "When you and someone else change the same plan on two devices, the changes now combine item by item. If you check off drinks while they check off the cake, both checks stay, and you are no longer asked to choose between “Keep mine” and “Use the newer version” for changes like these. If you both changed the same thing at the same time, such as the name, the app tells you so you can check it. If a guest’s reply was changed on both devices, the other device’s answer is kept, and the app tells you both answers and waits until you tap “Use mine” or “Got it.” You are still asked when a change you made offline and one made on the other device are to the same thing.",
+      "If you each type a different price for the same item, both prices are kept and the item counts at its estimate for now. The item says “Two prices entered”; open it and tap the one to keep, or type the price you paid."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.7",
+    "headline": "A guest who replies from your text stays one guest",
+    "bullets": [
+      "When you text an invite or a nudge to one guest, the link in it is now that guest’s own, as it already is in an email. If they reply under a nickname or a different number, the reply still lands on their row in your list instead of making a second guest. If their link can’t be fetched, the text uses your shared link as before."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.6",
+    "headline": "An item you open stays on top of the over-budget bar",
+    "bullets": [
+      "When you trim your shopping list on your phone and open an item, its bar with Close and the check box now sits just under the over-budget bar as you scroll. Before, the over-budget bar covered it, so you couldn’t close or check off the item without scrolling back up."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.5",
+    "headline": "Your store receipts are kept",
+    "bullets": [
+      "When you finish a store run, “Add the receipt total” sits under it. Type the total, and if some of it wasn’t for the party, say how much. The rest is shared across what you bought there, and the prices you typed stay as they are.",
+      "Your money lists each receipt with its store, day and total. Edit it to change the total, or delete it to put those items back to their estimates. Both have Undo."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.3",
+    "headline": "Edits from your other devices show when you come back to the tab",
+    "bullets": [
+      "If you leave the app open on your computer and change your plan on your phone, the computer now shows the change as soon as you come back to that tab. Before, you had to reload the page to see it."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.2",
+    "headline": "The over-budget bar covers your list as it scrolls",
+    "bullets": [
+      "When you trim your shopping list, the bar at the top that shows how far over budget you are now covers the list as it scrolls under it. Before, buttons and lines from the list could peek out above and around it, and the list could open with its Share and Change buttons half under it."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.04.19",
+    "headline": "Buttons on an iPad stay easy to tap with a keyboard attached",
+    "bullets": [
+      "With a trackpad or Magic Keyboard on your iPad, small buttons such as “Change the budget” and “Mark done” used to shrink to their desk size. They now stay full size for your finger, as they are without the keyboard. On a computer with a mouse nothing changes."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.04.18",
+    "headline": "Text your invite one guest at a time, and mark each one sent",
+    "bullets": [
+      "Texts are now a list. Text opens your messages with the invite written. Swipe right once it’s sent, or left to skip, or tap a name for both.",
+      "A text, for the invite or the RSVP nudge, counts only when you mark it sent, not when your messages open, and the guest’s row says “texted by you”. Undo takes a mark back.",
+      "In Send to one guest at a time, Text opens your messages, then Mark sent records it."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.04.17",
+    "headline": "Buttons at the bottom of your phone stay together",
+    "bullets": [
+      "On your phone, when your next step has a second button, like “Change the budget” or “Mark done”, it now sits in the bar at the bottom with the main button, right under it. Before, it could sit half under that bar until you scrolled."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.16",
+    "headline": "Your shopping list, ready for the store",
+    "bullets": [
+      "Your list’s total is honest: a store’s price counts when its package size works out in your list’s amounts, the bar at the bottom shows what you’ve paid and what is still an estimate, and one receipt total no longer counts a price you already typed twice.",
+      "At the store, swipe an item right to mark it bought, with Undo, or left to skip it. “Done at” a store marks the rest bought and offers the next store. On an iPad turned sideways, an item opens in its own pane beside the list.",
+      "When your expected total runs over your budget, trim mode lists the biggest costs first and says what each skip takes off, until you’re back inside your budget."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.15",
+    "headline": "A phone on its side gets the new layout too",
+    "bullets": [
+      "Turn your phone sideways and the list down the side shows your places and each part of your plan, with the page beside it, the way an iPad does. It used to open the old screen.",
+      "Turn it back and you’re on the same page. In Guests, a number you were typing and hadn’t saved stays put when you turn the phone; it used to reset.",
+      "On a phone with a notch, the list and the page keep clear of it, whichever way you turn."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.14",
+    "headline": "Paper cards for your invite, and message styles you can swipe",
+    "bullets": [
+      "New paper cards: Plum suede, Taupe suede and Ivory paper. Under the card, Foil picks gold, silver or rose gold, or turns it off, and Finish picks flat, embossed or debossed. The labels and reply buttons follow the foil.",
+      "Message now shows your words as a card. Swipe, or tap ‹ and ›, to try each style, or pick one from Style. If you wrote your own words, it asks before it replaces them.",
+      "Printing an invite no longer gives a blank page. A paper card prints, and shows in the invite email, flat: its color, its words and the gold as one ink."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.13",
+    "headline": "Turning your screen keeps your page still",
+    "bullets": [
+      "Turn your phone or iPad while a page is open over your plan and it stays put. It used to fade and slide up again, as if it had just opened."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.12",
+    "headline": "When your plan runs over budget, you see by how much and where",
+    "bullets": [
+      "When the plan is expected to cost more than your budget, your next step now says both numbers: what the plan is expected to cost and what your budget is.",
+      "A panel shows how far over you are, what you’ve bought so far against your budget line, and what each part of the plan is expected to cost. Tap a part to open it, or tap “Trim the shopping list” or “Change the budget”.",
+      "In Where you stand, finished steps show a green check, and the steps that still need you are outlined and named."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.11",
+    "headline": "Try a look on your invite before you use it",
+    "bullets": [
+      "Design now shows your invite card itself. Swipe it, or tap ‹ and ›, to try each look on. Nothing changes until you tap “Use”.",
+      "“See them all” shows every look at once. On an iPad keyboard, ← and → step through them and Enter uses the one shown.",
+      "Layout and Colors are menus under the card. Layout is Classic or At a glance; Colors swaps a palette’s paper, words and accent."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.10",
+    "headline": "When the server is down, the app now says so",
+    "bullets": [
+      "If the app can’t reach your account, Updates, guests’ questions and what the app sent now say “check your connection” within seconds. Before, they could stay on “Loading…”.",
+      "Send no longer sits on “Checking your account…”. It says it couldn’t reach your account, and Try again asks once more. Nothing goes out until it answers.",
+      "You stay signed in while this happens."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.9",
+    "headline": "The side list says where each part really stands",
+    "bullets": [
+      "Each part in the side list now shows the same status as its own page, and says Done only when every step there is done. People you’re hiring, Space and Who sits where now show one too.",
+      "Things to bring have their whole names, like “Rent folding chairs,” and Food says how many guests haven’t picked a meal.",
+      "On an iPad, the One-Event Pass sheet now meets the side list, with no dark strip at its edge."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.8",
+    "headline": "A guest who replies from their invite stays one guest",
+    "bullets": [
+      "When a guest replies through the invite you emailed them, the reply now lands on their own line, even if they type a different name, email or phone.",
+      "Their line shows what they gave, such as Replied as “Maggie A.”. Your own details stay until you choose “Use these details” or “Keep yours”.",
+      "Reminder emails now carry each guest’s own reply link too, and a reply with an exact email or phone already on your list goes to that guest."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.7",
+    "headline": "Your invite opens on the page guests see",
+    "bullets": [
+      "Your invite now starts with the page guests open. Tap it to change how it looks.",
+      "Message, Rules and Design are one row each, and each opens its own page. Plus-ones, kids, gifts and the reply-by date are on Rules.",
+      "Anything missing is fixed right in its row, and a suggested start time is confirmed with one tap on “That’s right”."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.6",
+    "headline": "Send names the real reason, and you stay signed in",
+    "bullets": [
+      "When a send can’t go out, the sheet now names why: you’re offline, a change is still saving, your sign-in ran out, or the plan is saved to another account. It mentions your connection only when you’re offline.",
+      "Invites, nudges, updates to guests, a vendor’s details and a helper’s job all check the same way before anything is sent.",
+      "Signed in, Messages no longer tells you to sign in when your sign-in just needs renewing; it renews it and loads. Signing out on one device no longer signs you out on the others."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.5",
+    "headline": "A tidier iPad screen",
+    "bullets": [
+      "On an iPad held sideways, the bar at the top of Next step now says Next step. It used to name a part of your plan that wasn’t the one on screen.",
+      "On an iPad held sideways, the extra menu button beside the list of places is gone from every page, The Day included. Held upright, the menu button stays.",
+      "In the light look, “Then, in order” now has the same room above it as the other cards. In the dark look, so does “Who’s confirmed” on Your plan."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.2",
+    "headline": "Your own invite words stay yours",
+    "bullets": [
+      "Once you’ve edited your invite’s words, tapping a tone like Tighter now asks before replacing them. “Keep my words” leaves them as they are.",
+      "Whatever message you see is the one that goes out, by email or text.",
+      "Until the day, the time and the place are set, “Copy the invite” and “Edit the words” show what’s still missing, the same as Send."
+    ]
+  },
+  {
     "date": "2026-12-04",
     "through": "v2026.12.04.1",
-    "headline": "Each part of your plan has its own page",
+    "headline": "A new layout, and each part of your plan has its own page",
     "bullets": [
-      "When you tap a part of your plan, its page rises from the row you tapped, so you can see where you came from.",
-      "Everything that was on a part’s old screen is still there: tap ⋯ at the top of its page.",
+      "The new layout is now everyone’s. On a phone, four tabs along the bottom take you to Next step, Your plan, The Day and After. On an iPad, a list down the side holds those places and each part of your plan.",
+      "Guests, Food, your venue, your money and the other main parts now open as their own pages. Each rises from the row you tapped, and everything from its old screen is under ⋯ at the top. Tools like Calendar, Split the costs and Co-hosts still open as a sheet.",
       "On an iPad, a screen reader now hears each part in the side list with where it stands, like “Venue, Done.”"
     ]
   },
@@ -79,18 +507,9 @@
     "through": "v2026.12.03.6",
     "headline": "A plan from your other account says where it lives",
     "bullets": [
-      "A plan made while you were signed in to another account is no longer called changed or missing. You & settings says which account it’s saved to, and your changes here wait on this device until you sign in there.",
+      "A plan made while you were signed in to another account is no longer called changed or missing, and it’s never saved into the account you’re in now. You & settings says which account it’s saved to, and your changes here wait on this device until you sign in there.",
       "From there you can switch to that account, save a copy to the account you’re in (named “(copy)”, without the original’s replies, invite records or pass), or remove it from this device. Its own account always keeps it.",
-      "Retry now shows only for a plan with its own unsent change, and says only how that plan went."
-    ]
-  },
-  {
-    "date": "2026-12-03",
-    "through": "v2026.12.03.6",
-    "headline": "Retry only tries the plan you’re looking at",
-    "bullets": [
-      "Retry now shows only when this plan has a change waiting, and it tells you about this plan alone. Before, it could appear on a plan that was already synced and report another plan's problem.",
-      "A plan made while signed in to a different account is never saved into the account you're signed in to now. Its changes wait on this device for its own account."
+      "Retry now shows only when this plan has a change waiting, and it tells you about this plan alone. Before, it could appear on a plan that was already synced and report another plan’s problem."
     ]
   },
   {
@@ -153,7 +572,7 @@
     "headline": "Sending the invite saves your changes first",
     "bullets": [
       "When you add or change a guest’s email and tap Send right away, the invite now waits a moment for your change to save, then goes out. Before, it could say “not saved to your account yet” and send nothing.",
-      "If your changes can’t save, nothing is sent, and the sheet says why and what to do.",
+      "If your changes can’t save, nothing is sent, and the sheet says so.",
       "A guest with no email or phone is now named under “Can’t reach yet”, with “Copy the invite” so you can send it yourself."
     ]
   },
@@ -268,7 +687,7 @@
     "headline": "Common problems read the same in every plan",
     "bullets": [
       "The final headcount, running out of ice or drinks, weather, a vendor who cancels, setup running late and cleanup now read the same way in every kind of event, each with one short fix and a page to open.",
-      "Each shows only when it applies: weather only when part of your event is outside, a vendor cancelling only once you’ve booked one."
+      "Each shows only when it applies: weather only when part of your event is outside, a vendor canceling only once you’ve booked one."
     ]
   },
   {
@@ -402,15 +821,6 @@
     "bullets": [
       "When dinner starts after people arrive, the note you send reads \"2:00 PM, dinner at 3:00 PM\", exactly like your guests' page.",
       "After the party, tapping Record it with no number no longer records zero people. It asks you to add a count."
-    ]
-  },
-  {
-    "date": "2026-12-01",
-    "headline": "Your plan has a new home",
-    "bullets": [
-      "On a phone, four tabs along the bottom take you to Next step, Your plan, The Day and After. On an iPad, the same places are in a list down the side.",
-      "Your plan lists every part of your event, with what still needs you. Food, your venue, your money and the other parts now open as their own pages, one question at a time.",
-      "Nothing was taken away: everything you could do before is still there."
     ]
   },
   {

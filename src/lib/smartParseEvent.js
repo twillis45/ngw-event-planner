@@ -14,7 +14,7 @@ import { ALL_PLAYBOOKS } from './playbooks';
 import { matchVacationArea } from './vacationAreas';
 import { matchLandmark } from './knowledge/landmarkGazetteer';
 import { resolveCanonicalType, GENERIC_GATHERING_WORDS } from './eventTaxonomyAdapter';
-import { parseVenueLocation, resolveSpokenCity, US_STATE_NAME_TO_ABBR } from './cityText';
+import { parseVenueLocation, resolveSpokenCity, US_STATE_NAME_TO_ABBR, readState, isUsStateAbbr, STATE_CODE_IS_A_WORD } from './cityText';
 import { resolveHoliday } from './holidayDates.mjs';
 // ── EVERY DATE THIS PARSER EMITS IS A LOCAL CALENDAR DATE ───────────────────
 //
@@ -1129,8 +1129,7 @@ export function parseSmartEventText(text, opts = {}) {
   //
   // ORDER MATTERS: this runs only after every capitalised form has failed, so a
   // host who does use the shift key gets the identical answer she got before.
-  const _ST_IS_ALSO_A_WORD = new Set(['al', 'ak', 'ar', 'ca', 'de', 'ga', 'hi', 'id', 'in',
-    'la', 'me', 'ma', 'mi', 'mo', 'ne', 'oh', 'ok', 'or', 'pa', 'ut', 'wa', 'wi', 'wy']);
+  // The codes that are also English words are cityText's one set (STATE_CODE_IS_A_WORD).
   const _titleCase = (v) => String(v || '').replace(/\b[a-z]/g, (c) => c.toUpperCase());
   // Longest-first from the LEFT: the whitelist decides where the town begins.
   const _cityTail = (phrase) => {
@@ -1158,7 +1157,7 @@ export function parseSmartEventText(text, opts = {}) {
     const _ENDS = '(?=\\s*(?:[,.;]|$|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\\d))';
     const reB = new RegExp("(?:\\b(?:in|at|near)\\s+|,\\s*)([a-z][a-z.'’-]*(?:\\s+[a-z][a-z.'’-]*){0,2})[\\s,]+([a-z]{2})\\b" + _ENDS, 'g');
     while ((m = reB.exec(t)) !== null) {
-      if (_ST_IS_ALSO_A_WORD.has(m[2])) continue;
+      if (STATE_CODE_IS_A_WORD.has(m[2])) continue;
       const r = tryLoc(_titleCase(m[1]), m[2]);
       if (r) return r;
     }
@@ -1274,14 +1273,16 @@ export function parseSmartEventText(text, opts = {}) {
   // dropped the ZIP. A bare ZIP is the ZIP; otherwise only five digits written
   // straight after the state that resolved count, so a house number, a budget
   // or a headcount can never be read as one.
+  // The "<STATE> <ZIP>" rule is cityText's readState, the one reader that
+  // typedPlaceEdit uses too (owner 12/4/2026: one source). It is pinned to the
+  // state this sentence resolved, so the code counts in any case here
+  // ("springfield, va 22150"), and read anywhere in the sentence.
   const venueZip = (() => {
     if (!loc) return '';
     if (loc.zip) return loc.zip;
     if (!loc.state) return '';
-    const names = Object.keys(US_STATE_NAME_TO_ABBR).filter((n) => US_STATE_NAME_TO_ABBR[n] === loc.state)
-      .map((n) => n.replace(/\s+/g, '\\s+'));
-    const m = t.match(new RegExp('\\b(?:' + [loc.state, ...names].join('|') + ')\\.?\\s*,?\\s*(\\d{5})(?:-\\d{4})?\\b', 'i'));
-    return m && !(venueAddress && venueAddress.includes(m[1])) ? m[1] : '';
+    const hit = readState(t, { position: 'anywhere', state: loc.state });
+    return hit && !(venueAddress && venueAddress.includes(hit.zip)) ? hit.zip : '';
   })();
 
   // ── Destination modifier — a real signal, surfaced as a SUGGESTION ───────
@@ -1497,7 +1498,7 @@ export function parseSmartEventText(text, opts = {}) {
     const pk = t.match(new RegExp(`\\b(?:state|national|county|regional|memorial)\\s+(?:park|forest|beach|seashore)\\s*,\\s*([A-Z]{2}|${names})\\b`, 'i'));
     if (!pk) return null;
     const said = pk[1].trim();
-    return /^[A-Z]{2}$/.test(said) ? (Object.values(US_STATE_NAME_TO_ABBR).includes(said) ? said : null)
+    return /^[A-Z]{2}$/.test(said) ? (isUsStateAbbr(said) ? said : null)
       : (US_STATE_NAME_TO_ABBR[said.toLowerCase()] || null);
   })();
 

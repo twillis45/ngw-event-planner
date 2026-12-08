@@ -253,17 +253,20 @@ for (const vp of [PHONE, DESK]) {
 // The same button on the default path: Your invite → Design this page in the
 // Guests kit (audit F-24), whose framed preview has its own "See the full
 // invite" / "Show less" (src/guestsKit/InvitePreview.jsx).
+// MOVED (owner-approved invite renders, frame r2-1, 12/4/2026): Design this
+// page's card is the Looks deck, the frame alone; the button lives on the
+// preview on Your invite, a page back. Same button, same floors.
 for (const vp of [PHONE, DESK]) {
-  test(`6. default (Design this page), dark at ${vp[0]}: "Show less" in the invite preview reads at 4.5:1, hovered and at rest`, async ({ page }) => {
+  test(`6. default (Your invite), dark at ${vp[0]}: "Show less" in the invite preview reads at 4.5:1, hovered and at rest`, async ({ page }) => {
     await sample(page, vp, 'dark');
     await page.goto('./?theme=dark&open=invite');
     await settled(page);
-    await page.locator('[data-guests-kit="invite"]').getByRole('button', { name: /Design this page/ }).first().click();
-    await expect(page.locator('[data-view="invite-design"]')).toBeVisible({ timeout: 15_000 });
-    const btn = page.locator('[data-view="invite-design"]').getByRole('button', { name: 'See the full invite' });
+    const kit = page.locator('[data-guests-kit="invite"]');
+    await expect(kit.locator('[data-preview-frame]')).toBeVisible({ timeout: 15_000 });
+    const btn = kit.getByRole('button', { name: 'See the full invite' });
     await expect(btn).toBeVisible();
     await btn.click();
-    const less = page.locator('[data-view="invite-design"]').getByRole('button', { name: 'Show less' });
+    const less = kit.getByRole('button', { name: 'Show less' });
     await expect(less).toBeVisible();
     await less.scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);

@@ -50,9 +50,10 @@ test('a missing place opens hostv2’s own Venue sheet, and Back returns to the 
   await boot(page, { ...EV, venue: '', venueKind: '' });
   await kit(page).locator('.action .primary').click();
   await expect(page.locator('[data-guests-kit="invite"]')).toBeVisible();
-  // One button: the step's own (UX_12), not a link beside it saying the same.
-  await expect(kit(page).getByRole('button', { name: 'Set where it is' })).toHaveCount(1);
-  await kit(page).locator('.action .primary', { hasText: 'Set where it is' }).click();
+  // The place is typed in its row (renders frame 2, 12/4/2026); a lookup, with
+  // its ZIP, is hostv2's own Venue page, one link in that row.
+  await expect(kit(page).getByRole('button', { name: 'Look it up' })).toHaveCount(1);
+  await kit(page).locator('[data-gap="place"]').getByRole('button', { name: 'Look it up' }).click();
   // Venue is a part page (the default since 12/1/2026); partTitle reads its
   // heading, or the old sheet's under ?parts=old.
   await expect(partTitle(page)).toHaveText('Venue');
@@ -119,8 +120,8 @@ test('the preview frame shows hostv2’s own guest page', async ({ page }) => {
 // hostv2's floating toast sat over the "No reply yet" group at 390, across the
 // list and the guest at 1194, and over the message on Design this page, for its
 // 6 seconds; taps in that window hit the toast. UX_12 §1.3: "Confirmations never
-// cover a control." Inside the kit the line is the kit's own, in the page where
-// hostv4 shows it, with its Undo; the floating toast stays away.
+// cover a control." Inside the kit the line is the kit's own, in the page,
+// with its Undo; the floating toast stays away.
 for (const [w, h] of [[390, 844], [1194, 834]])
 test(`a saved answer says so in the page, covering nothing, and Undo puts it back — ${w}x${h}`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h });

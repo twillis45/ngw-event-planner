@@ -11,7 +11,7 @@
 // the same lib this screen calls; here the signed-out note is what renders.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn } from './fixtures.mjs';
+import { dateIn, standInForMessages } from './fixtures.mjs';
 
 const BASE = previewUrl(5255);
 const API = 'https://gold07-mock.invalid';
@@ -24,8 +24,8 @@ const CODE = 'e2einvitelist000001';   // checkRsvpCapability needs 16+ character
 // ?parts=old. With the part pages on (the default) Guests is the Guests kit
 // (F-04): the whole-list send and one guest at a time are its Send sheet
 // (theInviteHasOnePath, "the default shell · the owner's phone path …", which
-// sees email and text split and "Send to one guest"); the voices are Your
-// invite's "How it sounds", tested at the foot ("the default path: …").
+// sees email and text split and "Send to one guest"); the voices are
+// Message's Style card, tested at the foot ("the default path: …").
 const hostEvent = () => ({
   id: EVENT_ID, name: 'Vida’s Friendsgiving', type: 'Friendsgiving',
   date: dateIn(12), createdAt: new Date().toISOString(),
@@ -91,7 +91,15 @@ test('?parts=old · the guest list is invited: email where it can go, one text a
   expect(body.startsWith('Hi Jordan, ')).toBe(true);
   expect(body).toContain(`rsvp=${CODE}`);
 
+  // MIGRATED (coordinator ruling, 12/4/2026: a text counts when she marks it
+  // Sent; the Text tap proves nothing, UX_07/UX_08): opening messages records
+  // nothing, and "Mark sent" does.
+  await standInForMessages(page);
   await one.click();
+  await expect(block.locator('[data-invite-text-queue]')).toContainText('1 of 1: Jordan Ellis');
+  expect((await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0])).guests.find((g) => g.id === 'g2').invitedAt).toBeUndefined();
+  expect(await page.evaluate(() => (window.__NGW_TRACK__ || []).filter((t) => t.event === 'invite_sent'))).toEqual([]);
+  await block.locator('[data-invite-text-mark]').click();
   await expect(block).toContainText('That’s everyone with only a phone number.');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
   const jordan = saved.guests.find((g) => g.id === 'g2');
@@ -103,6 +111,23 @@ test('?parts=old · the guest list is invited: email where it can go, one text a
   // local preview PostHog never loads; lib/analytics records to its dev tap.
   const sent = await page.evaluate(() => (window.__NGW_TRACK__ || []).filter((t) => t.event === 'invite_sent'));
   expect(sent).toEqual([{ event: 'invite_sent', via: 'text', count: 1 }]);
+
+  // A mark she can take back (coordinator ruling, 12/4/2026): Undo applies the
+  // one invitesReachedEdit undo; Jordan and the first-send credit come off, and
+  // the queue steps back to him.
+  const done = block.locator('[data-text-marked]');
+  await expect(done).toContainText('Jordan Ellis marked sent by you.');
+  await done.locator('[data-undo-sent]').click();
+  await expect(done).toHaveCount(0);
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
+  await expect.poll(async () => (await stored()).guests.find((g) => g.id === 'g2').invitedAt).toBeUndefined();
+  expect((await stored()).guests.find((g) => g.id === 'g2').invitedVia).toBeUndefined();
+  expect((await stored()).invitesSentAt ?? null).toBeNull();                  // the plan had none before
+  expect(await page.evaluate(() => (window.__NGW_TRACK__ || []).filter((t) => /^invite_sent/.test(t.event)))).toEqual([
+    { event: 'invite_sent', via: 'text', count: 1 },
+    { event: 'invite_sent_undone', via: 'text', count: 1 },
+  ]);
+  await expect(block.locator('[data-invite-text-queue]')).toContainText('1 of 1: Jordan Ellis');
 });
 
 // Owner, 11/19/2026: "check copy for text, each version doesn't change much."
@@ -183,13 +208,25 @@ test('?parts=old · one guest at a time: text a guest the batch would only email
   await expect(maya).toContainText('Not invited yet');
   const text = maya.locator('[data-invite-one-text]');
   expect((await text.getAttribute('href')).startsWith('sms:4105550101?&body=')).toBe(true);
+  // MIGRATED (coordinator ruling, 12/4/2026: a text counts when she marks it
+  // Sent; the Text tap proves nothing, UX_07/UX_08): opening messages records
+  // nothing, and "Mark sent" does.
+  await standInForMessages(page);
   await text.click();
-  await expect(maya).toContainText('Invited by text');
+  await expect(maya).toContainText('Not invited yet');
+  await maya.locator('[data-invite-one-mark]').click();
+  // MIGRATED (coordinator ruling, 12/4/2026): a text is her mark, so the row
+  // says "texted by you" (lib/inviteBatch TEXTED_BY_YOU), not the phone tap.
+  await expect(maya).toContainText('Invited · texted by you');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
   expect(saved.guests.find((g) => g.id === 'g1').invitedVia).toBe('text');
+  // Undo, the same one edit: Maya is back to not invited.
+  await block.locator('[data-text-marked] [data-undo-sent]').click();
+  await expect(maya).toContainText('Not invited yet');
+  expect((await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0])).guests.find((g) => g.id === 'g1').invitedAt).toBeUndefined();
 });
 
-// ── The voices on the default path: Your invite's "How it sounds" ───────────
+// ── The voices on the default path: Message's "Style" ──────────────────────
 // ?open=invite lands on Your invite in the Guests kit (audit F-24). The reply
 // link goes in when it is sent, so the message shown keeps the day and place.
 const openYourInvite = async (page, ev) => {
@@ -203,18 +240,28 @@ const openYourInvite = async (page, ev) => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
   await page.goto(`${BASE}?elegant=1&open=invite`);
-  const voices = page.locator('[data-guests-kit="invite"]').getByRole('group', { name: 'How it sounds' });
-  await expect(voices).toBeVisible({ timeout: 20_000 });
-  return voices;
+  // The voices are on Message, pushed from Your invite's Message row (renders frame 4a, 12/4/2026).
+  await page.locator('[data-guests-kit="invite"] [data-invite-row="message"]').click({ timeout: 20_000 });
+  // MIGRATED (renders frame r2-5, 12/4/2026): the voice buttons became a swipe
+  // card; its tap path, "Style: As written ⌄", picks each voice here.
+  const msg = page.locator('[data-guests-kit="invite-message"]');
+  await expect(msg.locator('[data-style-menu]')).toBeVisible({ timeout: 20_000 });
+  return msg;
+};
+const styleMenu = async (page, msg) => {
+  await msg.locator('[data-style-menu]').click();
+  return page.getByRole('menu', { name: 'Style' });
 };
 
 test('the default path: on Your invite, each voice is its own message, and none of them drops the day or the place', async ({ page }) => {
-  const voices = await openYourInvite(page, hostEvent());
-  const msg = page.locator('[data-guests-kit="invite"] [data-message]');
+  const card = await openYourInvite(page, hostEvent());
+  const msg = card.locator('[data-message]');
   const seen = new Set();
-  for (const voice of ['As written', 'Tighter', 'Warmer', 'Playful', 'Formal']) {
-    await voices.getByRole('button', { name: voice, exact: true }).click();
-    await expect(voices.getByRole('button', { name: voice, exact: true })).toHaveAttribute('aria-pressed', 'true');
+  for (const [i, voice] of ['As written', 'Tighter', 'Warmer', 'Playful', 'Formal'].entries()) {
+    const menu = await styleMenu(page, card);
+    if (i === 0) await page.keyboard.press('Escape');
+    else await menu.getByRole('menuitemradio', { name: voice, exact: true }).click();
+    await expect(card.locator('[data-style-name]')).toHaveText(`${voice} · ${i + 1} of 5`);
     const t = await msg.innerText();
     expect(t, voice).toContain('4:00 PM');
     expect(t, voice).toContain('Vida’s place');
@@ -224,7 +271,8 @@ test('the default path: on Your invite, each voice is its own message, and none 
 });
 
 test('the default path: a repast offers no Playful voice on Your invite', async ({ page }) => {
-  const voices = await openYourInvite(page, { ...hostEvent(), id: 'e2e-invite-repast-kit', name: 'Repast for Mr. Lewis', type: 'Repast', honoree: 'Mr. Lewis' });
-  await expect(voices.getByRole('button', { name: 'Formal', exact: true })).toBeVisible();
-  await expect(voices.getByRole('button', { name: 'Playful', exact: true })).toHaveCount(0);
+  const msg = await openYourInvite(page, { ...hostEvent(), id: 'e2e-invite-repast-kit', name: 'Repast for Mr. Lewis', type: 'Repast', honoree: 'Mr. Lewis' });
+  const menu = await styleMenu(page, msg);
+  await expect(menu.getByRole('menuitemradio', { name: 'Formal', exact: true })).toBeVisible();
+  await expect(menu.getByRole('menuitemradio', { name: 'Playful', exact: true })).toHaveCount(0);
 });

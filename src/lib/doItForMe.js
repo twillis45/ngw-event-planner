@@ -6,6 +6,7 @@
 // honoree, head count). An AI key can polish later; the honest baseline is here.
 
 import { eventClock, eventTimeLine } from './eventWhen';
+import { personNeeds } from './dietRows';
 import { isVendorBooked } from './workstreams';
 import { transportDecision } from './travelPlan';
 import { venueFor } from './venueFor';
@@ -631,7 +632,9 @@ export function draftHelperBrief(event, profile, opts = {}) {
     if (!byOwner.has(owner)) { byOwner.set(owner, []); order.push(owner); }
     byOwner.get(owner).push({ t: fmtClock(r.time), seg });
   }
-  const lines = [`Here’s the plan for ${name}${date ? ` — ${date}` : ''}`, 'Thanks for helping out — here’s everyone’s part:', ''];
+  // The subject names the event; the shell shows it as the first line, so the
+  // body does not name it again (owner live check 12/5/2026, D9: "(copy)" twice).
+  const lines = [`Thanks for helping out${date ? ` on ${date}` : ''} — here’s everyone’s part:`, ''];
   if (order.length === 0) {
     lines.push('(The run of the day isn’t filled in yet — I’ll send it once it is.)');
   } else {
@@ -673,7 +676,12 @@ export function draftHelperConfirm(event, profile, helper, responsibilities, day
   const name = (event.name ? String(event.name) : '').trim() || subjectThing(event);
   const first = String(helper.name || 'there').trim().split(/\s+/)[0] || 'there';
   const items = (Array.isArray(responsibilities) ? responsibilities : []).map(r => r.label).filter(Boolean);
-  const lines = [`Hi ${first} — quick check-in for ${name}${date ? ` (${date})` : ''}.`];
+  // The subject names the event and the shell shows it as the first line
+  // (openDraft), so the opener says only the date, once and outside
+  // parentheses. It named the event again with the date in parentheses: on a
+  // copied plan, "Spring Fling (copy) (Sunday, December 20)" under "Quick
+  // confirm for Spring Fling (copy)" (owner live check 12/5/2026, D9).
+  const lines = [`Hi ${first} — checking in${date ? ` before ${date}` : ''}.`];
   if (items.length) {
     lines.push('', `You're on for:`);
     items.forEach(i => lines.push(`  • ${i}`));
@@ -703,14 +711,17 @@ export function draftDietaryNote(event, profile, opts = {}) {
   const guests = Array.isArray(event.guests) ? event.guests : (Array.isArray(opts.guests) ? opts.guests : []);
   const host = hostName(profile);
   const coming = guests.filter((g) => g && g.rsvp === 'Yes').length;
-  const withNeeds = guests.filter((g) => g && String(g.needs || '').trim());
+  // One reader of needs: chosen allergens, diets, and a plus-one are named too.
+  const withNeeds = guests.filter(Boolean).flatMap((g) => personNeeds(g))
+    .map((p) => ({ name: p.name, text: [...p.items, ...(p.tags.length && p.meal && !p.items.some((i) => i.toLowerCase() === p.meal.toLowerCase()) ? [p.meal] : [])].join(', ') }))
+    .filter((p) => p.text);
   const lines = [];
   if (withNeeds.length === 0) {
     lines.push(`Quick note for the food${coming ? ` — we’re expecting about ${coming}` : ''}.`);
     lines.push('No special dietary needs to flag so far — I’ll let you know if that changes.');
   } else {
     lines.push(`A few dietary notes for the food${coming ? ` (about ${coming} guests)` : ''}:`);
-    for (const g of withNeeds) lines.push(`• ${(g.name ? String(g.name) : 'A guest').trim()}: ${String(g.needs).trim()}`);
+    for (const g of withNeeds) lines.push(`• ${g.name || 'A guest'}: ${g.text}`);
     lines.push('', 'Thanks so much for accommodating these!');
   }
   if (host) lines.push('', host);

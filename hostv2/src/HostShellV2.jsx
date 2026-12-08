@@ -28,6 +28,11 @@ const SHELL_TABS = [
   ['day', 'The Day', <><circle cx="12" cy="12" r="3.5" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" /></>],
   ['after', 'After', <><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4h4" /><path d="M12 8v4l3 2" /></>],
 ];
+// THE PANE'S TITLE, ONE SOURCE (owner 12/4/2026: "Fixes have to be systematic").
+// Every pane bar (the upright iPad's, the sidebar's list and detail) names the
+// place the pane shows, from here. It read the question's part ("Vendors") over
+// "Pay your caterer." on 12/4 because the detail bar had its own reader.
+const paneTitle = (view) => (SHELL_TABS.find(([id]) => id === view) || [null, ''])[1];
 const areaLabelFor = (id) => AREA_LABELS[id]
   || (id ? String(id).charAt(0).toUpperCase() + String(id).slice(1) : 'Area');
 
@@ -37,7 +42,7 @@ const areaLabelFor = (id) => AREA_LABELS[id]
 // (lib/eventIdentity), real sample events, real budget + run-of-show data.
 // Nothing invented — where data is missing, the UI says so.
 import { reportFailure, recordPassFunnel } from '@app/lib/failureTelemetry';
-import { Fragment, useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore, cloneElement } from 'react';
+import { Fragment, useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore, cloneElement, createElement } from 'react';
 import { createPortal } from 'react-dom';
 import PhotoStrip from './PhotoStrip.jsx';
 import CityField from './CityField.jsx';
@@ -57,7 +62,7 @@ import { buildCrabProcurement } from '@app/lib/procurement';
 import { buildAssembleRevealStages, unresolvedBlockerStages } from '@app/lib/assembleRevealEngines';
 import { buildExperienceContext } from '@app/lib/experienceContext';
 import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles } from '@app/lib/helperResponsibility';
-import { buildCrabPlan, defaultCountPerUnit, lineCrabCount, recommendCrabOrder } from '@app/lib/crabPlan';
+import { buildCrabPlan, crabSex, defaultCountPerUnit, lineCrabCount, recommendCrabOrder } from '@app/lib/crabPlan';
 import { buildVendorPlan } from '@app/lib/vendorPlan';
 // A VISIBLE freshness tag on the food estimates (per-screen audit: "add a
 // freshness tag, not just a footer disclaimer" — so the commodity-price engine
@@ -136,7 +141,9 @@ import { formatPhoneUS, phoneForStore, phoneHref, isMalformedEmail, emailProblem
 import ContactInput from './ContactInput.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
+import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
+import { partPathFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
@@ -145,7 +152,7 @@ import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
 import { dayState } from '@app/lib/dayState';
 import { todaysRos, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
 import { afterOwed } from '@app/lib/afterOwed';
-import { eventDatesPatch, eventSpanLabel, eventStartTimePatch } from '@app/lib/eventDates';
+import { eventDatesPatch, eventSpanLabel, eventStartTimePatch, dateEditorSays } from '@app/lib/eventDates';
 import { duplicateEvent } from '@app/lib/duplicateEvent'; // copies the PLAN, resets the STATE — see that file
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay } from '@app/lib/taskLead';
@@ -170,7 +177,6 @@ import MustHaves from './MustHaves';
 import { lodgingStage, lodgingIntel, kitchenConsequence, lodgingCompare, extractPhotoUrls, lodgingRecommendation, lodgingSearchLinks, appliedByEveryDoor, lodgingSearchBlocked, extractListingMeta, unfurlListing, isUnfurlConfigured, stayFromPick, backupFromRunnerUp, extractListingCandidates, candidatesFromGroups, rankCandidates, lodgingIsHeld, KITCHEN_ANSWERS } from '@app/lib/lodgingIntel';
 import { accessNeedsFor } from '@app/lib/accessNeeds';
 import { heardNotUsedFor, acknowledgeClausePatch, heardVendorIntents } from '@app/lib/heardClauses';
-import { timeOfDayFor } from '@app/lib/knownFacts';
 import { kidsCountAfterRoster } from '@app/lib/kidsCountAfterRoster';
 import { hostNameFor } from '@app/lib/hostNameFor';
 import { similarPlanLine } from '@app/lib/heardFoods';
@@ -205,8 +211,8 @@ import { deriveEventCompressionSummary } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
-import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptSplit, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
-import { formatCurrency, roundCurrency } from '@app/lib/currency';
+import { shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
+import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
@@ -217,6 +223,7 @@ import { serviceStyle } from '@app/lib/serviceStyle';
 import { marketFor } from '@app/lib/marketFor';
 import { metroForPlace } from '@app/lib/metroForPlace';
 import CostSplitSheet, { splitRowSub } from './CostSplitSheet.jsx';
+import ReceiptSheet from './ReceiptSheet.jsx';
 import FamilyLinkSheet from './FamilyLinkSheet.jsx';
 import CalendarSheet from './CalendarSheet.jsx';
 import RemindersSheet, { hasDayReminders } from './RemindersSheet.jsx';
@@ -231,10 +238,10 @@ import { claimCohostInvites } from '@app/lib/api/cohosts';
 import { isMultiDecision, answerList, answerText } from '@app/lib/decisionType';
 import { unfilledBlanks } from '@app/lib/guestFacing';
 import { expectedFromPlanned } from '@app/lib/attendanceModel';
-import { estimateTotalRange, notIncludedFor } from '@app/lib/budgetEstimator';
+import { notIncludedFor } from '@app/lib/budgetEstimator';
 import { venueParked, parkVenuePatch, unparkVenuePatch } from '@app/lib/venuePark';
 import { venueLeadsStay } from '@app/lib/venueLeadsStay'; // owner ruling 11/20/2026: the venue leads the stay
-import { dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally } from '@app/lib/dietRows';
+import { dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine, notedDietaryPatch } from '@app/lib/dietRows';
 import { rosBasisNote } from '@app/lib/rosBasis';
 import { parseStartMinutes } from '@app/lib/eventWhen';
 import { BRAND } from '@app/lib/brand';
@@ -255,10 +262,11 @@ import InviteDesignSheet from './InviteDesignSheet.jsx';
 import { inviteStyleLabel } from '@app/lib/inviteTone';
 import HostPhotoRow from './HostPhotoRow.jsx';
 import { kitPageForSheet, kitSheetForDoor, inviteDoorFor } from './sendingDoors.js';
-import { whatDiffersLine } from '@app/lib/conflictSummary';
+import { whatDiffersLine, bothChangedLine, repliesChangedLine, answeredAgainLine } from '@app/lib/conflictSummary';
+import { resolvePaidConflict, keepMyReplies, settlePaidConflicts } from '@app/lib/mergePlan';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
-import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested, trackMessagesViewOpened } from '@app/lib/flowAnalytics';
+import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested, trackMessagesViewOpened, trackInviteSent } from '@app/lib/flowAnalytics';
 import { readArrival, rememberArrival, arrivalFor, spendArrival } from '@app/lib/acquisition';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { geoPlanNote, regionForZip, regionForAddress, priceStateFor, ADD_STATE_NUDGE } from '@app/lib/knowledge/geoCostIndex';
@@ -303,7 +311,7 @@ import { storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 // threw after the "1 of N" notice and before the tab opened (owner, 11/18/2026).
 const icSearchTerm = (line) => storeSearchTerm(line);
 import { parseSmartEventText, HOST_TYPES } from '@app/lib/smartParseEvent';
-import { townFieldsToPersist, bareTownFields, bareTownNote, townChipFields } from '@app/lib/townFieldsToPersist';
+import { townChipFields } from '@app/lib/townFieldsToPersist';
 import { readPlace } from '@app/lib/readPlace';
 import { createSetDown, undoThatBringsBack, settleCountRow, carrySettled } from './setDown.js';
 import { shouldShowWelcome, isRealHostEvent, LS_WELCOMED } from '@app/lib/welcomeGate';
@@ -320,6 +328,11 @@ import { isFoodPricesConfigured, getFoodPriceFactor } from '@app/lib/foodPrices'
 // Northeast that never throws and never looks wrong. `layerForLine` reads the
 // decision the engine recorded (`geoBasis`) instead of re-deriving it.
 import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsNoAlcohol, noAlcoholNote } from '@app/lib/priceLayers';
+import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
+import { rowWords, amountLine } from './shoppingRowWords';
+import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
+import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
+import './shoppingList.css';
 import { isStorePricesConfigured, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
 import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost } from '@app/lib/vendorAccountability/derive';
 import { deriveVendorPromiseConflicts } from '@app/lib/vendorAccountability/conflicts';
@@ -334,6 +347,7 @@ import { pickDroppableBudgetRow, cheaperBarOption } from '@app/lib/budgetSwap';
 import { eventContextNudge } from '@app/lib/eventContextNudges';
 import { derivePlaceIntelligence, placeIsOutdoors, outdoorsGuess } from '@app/lib/placeIntelligence';
 import { budgetHeroCopy, estimateShortfallNote, stayOnTopOfTheRangeNote, expectedHeadroom, afterSpendVerdict, budgetAskCopy, notIncludedLine } from '@app/lib/budgetCopy';
+import { budgetOverPanel, openStepsNeedYou, moneyPartLabel } from '@app/lib/budgetOverPanel';
 import { CRAB_REFERENCE_MARKET } from '@app/lib/crabServing';
 import { priceSourceNote } from '@app/lib/priceBasis';
 import { rosOverlapCount, rosSlotTime } from '@app/lib/rosOverlap';
@@ -360,8 +374,8 @@ import { confidencePersona, confidenceFor } from '@app/lib/confidenceGrammar';
 // knowledge/timingProvenance.js. Two surfaces phrasing it differently is how
 // this product ended up with six readers of "is the budget set".
 import { timingDisagreementNote } from '@app/lib/knowledge/timingProvenance';
-import { orientation as deriveOrientation, segmentsText, hairlineLabel, planRibbon } from '@app/lib/eventOrientation';
-import { stagewrapClass, showsRail, isTallTablet, navLayout } from '@app/lib/responsiveSurface';
+import { orientation as deriveOrientation, segmentsText, hairlineLabel, hairlineTail, planRibbon } from '@app/lib/eventOrientation';
+import { stagewrapClass, showsRail, isTallTablet, navLayout, shellFor } from '@app/lib/responsiveSurface';
 import { isSupabaseConfigured, supabase, authRedirectUrl } from '@app/lib/supabaseClient';
 import { syncProfile as cloudSyncProfile, saveProfile as cloudSaveProfile, installProfileOnlineFlush } from '@app/lib/api/profile';
 import { loadEvents as cloudLoadEvents, saveEvent as cloudSaveEvent, deleteEvent as cloudDeleteEvent, getPendingEventIds, resolveConflict, accountCopyOf, undoKeepMine, undoUseTheirs, cloudCopyIsStale, sameEventContent, forgetAccountCache, accountOfPlan, planCopy, removeFromDevice } from '@app/lib/api/events';
@@ -371,12 +385,13 @@ import { buildVendorBriefPayload } from '@app/lib/vendorBrief';
 import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref } from '@app/lib/vendorDetailsMessage';
 import { summarizeWhoIsConfirmed, whoIsConfirmedLines, whoIsConfirmedGroups } from '@app/lib/whoIsConfirmed';
 import { mintVendorBriefLinkResult, mintStatusClass, isVendorBriefApiConfigured, fetchVendorConfirmations } from '@app/lib/api/vendorBrief';
+import { isSendGated } from '@app/lib/sendGated';
 import { mintHelperLinkResult, isHelperLinkApiConfigured, fetchHelperConfirmations, emailHelperJob, helperEmailWords } from '@app/lib/api/helperLink';
 import { helperJobMessage, helperLinkPatch, helperHandoffPatch, helperMintWhy } from '@app/lib/helperJob';
 import { appEmailWords, messageEmailResult } from '@app/lib/appEmail';
 import PolicyLinks from './PolicyLinks.jsx';
 import { VersionAndWhatsNew } from './WhatsNew.jsx';
-import { mergeGuestReplies, confirmSameGuest, keepSeparateGuest, sameGuestAskLine, renamedGuestPatch } from '@app/lib/guestMerge';
+import { mergeGuestReplies, replyFromServerRow, confirmSameGuest, keepSeparateGuest, sameGuestAskLine, renamedGuestPatch } from '@app/lib/guestMerge';
 import { importPreview, importApplyEdit, importUndoEdit, importPlatformLabel } from '@app/lib/guestImport';
 import { MAX_DATE_OPTIONS, dateOptionsOf, datePollTally, dateOptionPatch, nextDateOptionId } from '@app/lib/datePoll';
 
@@ -385,11 +400,13 @@ import { BAR_COVER_ID } from '@app/lib/playbooks/cashBarCover';
 import { CATERED_COURSE_ID } from '@app/lib/playbooks/cateredCourse';
 import { SPONSOR_TYPES, sponsorsOf, sponsorTotals, addSponsor, markSponsor, draftSponsorAsk, draftSponsorReport } from '@app/lib/sponsors';
 import { detectCoupleNames } from '@app/lib/guestSplit';
-import { knownStateCode, preferState, nominatimToSuggestion } from '@app/lib/addressSuggest';
+import { knownStateCode, preferState, keepPickAfterEdit } from '@app/lib/addressSuggest';
+import { nominatimSuggestions, latestOnly, LOOKUP_FAILED } from '@app/lib/addressLookup';
 import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
 import { worryLabel } from '@app/lib/worryLabel';
+import { typedPlaceEdit, typedAddressFields, isRealPlace, PLACE_PROBLEM } from '@app/lib/typedPlaceEdit';
 import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
@@ -404,14 +421,14 @@ import { riskTargetFor, stepTargetFor } from '@app/lib/stepTarget';
 import { withSettled, withoutSettled, unsettledActions } from '@app/lib/settledAsks';
 import { urgencyOf } from '@app/lib/urgency';
 import { COUNT_LABELS } from '@app/lib/itemCounts';
-import { perHead, perHeadRange, perHeadText } from '@app/lib/perHead';
-import { budgetChoices } from '@app/lib/budgetChoices';
+import { perHead, perHeadBasis } from '@app/lib/perHead';
+import { budgetChoices, suggestedBudget } from '@app/lib/budgetChoices';
 import { datePremiumLine } from '@app/lib/estimatorFactors';
-import { listTotal, allInTotal } from '@app/lib/planCosts';
+import { listTotal, allInTotal, perHeadLine } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
-import { planPartsProgress, planPartsLine } from '@app/lib/planProgress';
-import { moneyFigures, headroomLabel, MONEY_LABELS } from '@app/lib/moneyFigures';
+import { planPartsProgress, planPartsLine, planPartsCount } from '@app/lib/planProgress';
+import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, estNote } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
 import { effectiveAnswers, eventFromSentence } from '@app/lib/eventFromSentence';
@@ -425,7 +442,7 @@ import { parseMin } from '@app/lib/dayAlerts';
 // on the root as a data attribute rather than forking JSX at every call site:
 // layout is the stylesheet's job, and one attribute lets it do that job.
 import { useBreakpoint, useWideScreen, usePortrait } from '@app/lib/viewport';
-import { sectionGroups, ASK_LABEL, LODGING_LABEL } from '@app/lib/sectionDirectory';
+import { sectionGroups, nextOpenSection, ASK_LABEL, LODGING_LABEL } from '@app/lib/sectionDirectory';
 import { sectionIcon } from './sectionIcons';
 import PlanSwitcherSheet from './PlanSwitcherSheet.jsx';
 import SearchPalette from './SearchPalette.jsx';
@@ -500,6 +517,7 @@ import { isGuestPhotosApiConfigured, fetchEventGuestPhotos } from '@app/lib/api/
 import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/lib/guestInbox';
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
+import { randomId } from '@app/lib/eventIds';
 
 
 const fmt = formatCurrency;
@@ -853,6 +871,23 @@ function Panel({ on, children }) {
   return on ? <div className="panel">{children}</div> : <>{children}</>;
 }
 
+// TWO BARS PINNED IN ONE SCROLLER (live check v2026.12.05.2, 390): a bar
+// pinned inside a block that already has a pinned bar must pin under it, not
+// at the same top, or the outer one (drawn over it) hides it whole. The outer
+// bar's height is the one thing CSS cannot know, so it publishes it on its
+// block as --pinned-h; the inner bars' `top` reads it (shoppingList.css).
+// Stable, so React runs it once per mount and its cleanup on unmount.
+function publishPinnedHeight(el) {
+  const block = el && el.parentElement;
+  if (!block) return undefined;
+  const put = () => block.style.setProperty('--pinned-h', el.offsetHeight + 'px');
+  put();
+  if (typeof ResizeObserver === 'undefined') return () => block.style.removeProperty('--pinned-h');
+  const ro = new ResizeObserver(put);
+  ro.observe(el);
+  return () => { ro.disconnect(); block.style.removeProperty('--pinned-h'); };
+}
+
 // ── Sheet hero (host request 2026-07-11) — the ONE pattern every count-bearing
 // sheet opens with: eyebrow, 38px star, warm honest mega-sub, optional grounding.
 // Markup matches the food/vendors/guests heroes exactly; figures always come
@@ -950,26 +985,28 @@ function LodgeDeck({ options, guests, isRec, write }) {
 // REACT_APP_GOOGLE_MAPS_KEY), else OSM Nominatim. Extracted from the venue
 // field's original fetchAddrSugs so the venue and every other address field
 // share the exact same provider + result shape.
-export async function fetchAddressSuggestions(query, { state } = {}) {
+// Returns { sugs, failed }: a lookup that FAILED (a 429, an error page, no
+// network) is told apart from one that found nothing, so the input can say so
+// (lib/addressLookup, owner report 12/7/2026).
+export async function lookupAddresses(query, { state } = {}) {
   const q = String(query || '').trim();
-  if (q.length < 3) return [];
+  if (q.length < 3) return { sugs: [], failed: false };
   try {
     if (window.google && window.google.maps && window.google.maps.places) {
       return await new Promise(res => {
         const svc = new window.google.maps.places.AutocompleteService();
         svc.getPlacePredictions({ input: q, componentRestrictions: { country: 'us' } }, preds => {
-          res((preds || []).slice(0, 5).map(p => ({ label: p.description, city: '' })));
+          res({ sugs: (preds || []).slice(0, 5).map(p => ({ label: p.description, city: '' })), failed: false });
         });
       });
     }
     const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=us&q=' + encodeURIComponent(q));
-    const j = await r.json();
-    // The host's state first (lib/addressSuggest): "Pasadena" otherwise offers
-    // California to a host planning in Maryland. Each result is read whole —
-    // street, town, state, ZIP, coordinates (nominatimToSuggestion, 11/21/2026).
-    return preferState((Array.isArray(j) ? j : []).map(nominatimToSuggestion), state);
-  } catch { return []; }
+    // Each result is read whole — street, town, state, ZIP, coordinates — and
+    // the host's state leads (lib/addressLookup). Anything but an answer throws.
+    return { sugs: await nominatimSuggestions(r, state), failed: false };
+  } catch { return { sugs: [], failed: true }; }
 }
+export async function fetchAddressSuggestions(query, opts) { return (await lookupAddresses(query, opts)).sugs; }
 
 // Reusable address input with its OWN debounced suggestion dropdown. Each
 // instance keeps its own suggestions, so several address fields on one screen
@@ -977,10 +1014,18 @@ export async function fetchAddressSuggestions(query, { state } = {}) {
 // the chosen {label, city} (defaults to onChange(label)).
 function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel, className, style, inputStyle }) {
   const [sugs, setSugs] = useState([]);
+  const [failed, setFailed] = useState(false);
   const timer = useRef(null);
+  const latest = useRef(latestOnly());   // a slower, earlier answer never overwrites a newer list
   const run = (q) => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(async () => { setSugs(await fetchAddressSuggestions(q)); }, 380);
+    setFailed(false);
+    timer.current = setTimeout(async () => {
+      const id = latest.current.next();
+      const r = await lookupAddresses(q);
+      if (!latest.current.isLatest(id)) return;
+      setSugs(r.sugs); setFailed(r.failed);
+    }, 380);
   };
   return (
     <div style={{ position: 'relative', flex: 1, ...style }}>
@@ -988,6 +1033,7 @@ function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel
         aria-label={ariaLabel} autoComplete="off"
         onChange={e => { onChange(e.target.value); run(e.target.value); }}
         onKeyDown={e => { if (e.key === 'Enter' && onEnter) { onEnter(e.target.value); setSugs([]); } }} />
+      {failed && sugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
       {sugs.length > 0 && (
         <div style={{ marginTop: 6 }}>
           {sugs.map((sg, si) => (
@@ -1126,8 +1172,10 @@ const OPEN_ON_LOAD = (() => {
   try {
     const u = new URL(window.location.href);
     const kind = u.searchParams.get('open');
-    // `?open=invite` lands on "Your invite" (11/24/2026).
-    if (kind !== 'pass' && kind !== 'settings' && kind !== 'invite') return null;
+    // `?open=invite` lands on "Your invite" (11/24/2026). `?open=trim` lands on
+    // the shopping list in trim mode (shopping package slice 6, 12/4/2026), the
+    // same as the budget panel's openShopping({ trim: true }).
+    if (kind !== 'pass' && kind !== 'settings' && kind !== 'invite' && kind !== 'trim') return null;
     u.searchParams.delete('open');
     window.history.replaceState(null, '', u.toString());
     return kind === 'invite' ? 'invite-design' : kind;
@@ -1404,7 +1452,7 @@ export default function HostShellV2() {
   // "Sign out" and the welcome's call this, so there is one path and one set of
   // words after it.
   const signOutHere = async () => {
-    try { await signOutThisDevice(() => supabase.auth.signOut()); toast('Signed out. Changes you make here are kept and saved to your account when you sign in.'); } catch { toast('Couldn’t sign out.'); }
+    try { await signOutThisDevice(() => supabase.auth.signOut({ scope: 'local' })); toast('Signed out. Changes you make here are kept and saved to your account when you sign in.'); } catch { toast('Couldn’t sign out.'); }
   };
   // A SIGNED-IN WELCOME HAS AN ACCOUNT (bug 4): a host signed in with no plans
   // opens on the welcome, which has no appbar, so she had no way to her account.
@@ -1598,13 +1646,29 @@ export default function HostShellV2() {
   const ttHead = tallTablet || phonePill;
   // The docked bar: the 768–1023 portrait bar, or the phone's pill.
   const barShown = navMode === 'bar' || phonePill;
-  // The phone's four tabs replace its pill (?shell=new only).
-  const shellTabs = shellNew && phonePill;
-  // THE IPAD SHELL (?shell=new, S2/S3; owner 11/29/2026, UX_13 §1): from 1024
-  // wide a sidebar replaces the tab bar, in the rail's column; 768-1023 held
-  // upright is one pane with a menu button that slides the same sidebar in.
-  const shellSide = shellNew && (navMode === 'rail' || navMode === 'tall-rail');
-  const shellPane = shellNew && navMode === 'bar';
+  // WHICH SHELL, FROM GEOMETRY ALONE (owner, 12/4/2026): shellFor() is the one
+  // map from the navigation layout to the shell, so no screen is left on the
+  // old board unless ?shell=old asks for it. The phone's four tabs replace its
+  // pill; THE IPAD SHELL (S2/S3; owner 11/29/2026, UX_13 §1): from 1024 wide a
+  // sidebar replaces the tab bar, in the rail's column; 768-1023 held upright
+  // is one pane with a menu button that slides the same sidebar in; a phone
+  // held sideways (640-1023, wider than tall) gets the sidebar beside one pane,
+  // packed for a short screen (shortSide).
+  const shellKind = shellNew ? shellFor(navMode) : null;
+  const shellTabs = shellKind === 'new';
+  const shellSide = shellKind === 'side';
+  const shellPane = shellKind === 'pane';
+  const shortSide = shellSide && navMode === 'short-rail';
+  // On the iPad (1024-1279) the sidebar is the menu, so the pane's header draws
+  // no ☰ beside it (live check 12/4/2026, theIpadPaneSaysWhatItShows). From
+  // 1280 the ☰ stays: the Menu sheet is pinned there (theShellListsWearTheFrame).
+  const sideIsTheMenu = shellSide && bp !== 'desktop';
+  // ONE MENU PER LAYOUT (owner 12/4/2026: "Fixes have to be systematic"). Every
+  // board header's ☰ (Next step, Your plan, The Day, After) reads this one flag:
+  // it is drawn only where nothing else on screen is the menu. The tall header
+  // (phone tabs or pill, the tall iPad's bar) and the iPad's sidebar are.
+  // Where it is not drawn, the header keeps its Sample line on its own.
+  const headerMenu = !ttHead && !sideIsTheMenu;
   const shellOn = shellTabs || shellSide || shellPane;
   const splashSeenRecently = (() => {
     const now = Date.now();
@@ -1752,6 +1816,14 @@ export default function HostShellV2() {
   // older render (a save result lands after the edit's own Undo toast). Lets a
   // follow-up notice keep that Undo instead of wiping it (Nielsen re-run N4).
   const toastActionRef = useRef(null);
+  // The newest render's write path and plan, for a toast's action tapped later
+  // (a merge's "Use mine"): never a stale render's copy of the plan.
+  const patchLatestRef = useRef(null);
+  // A NOTICE THAT WAITS FOR HER (#492, 12/5/2026): a merge that replaced a
+  // reply of hers with the other device's is said until she answers it ("Use
+  // mine") or dismisses it. Another line may cover it for a moment; when that
+  // one goes, this comes back.
+  const replyNoticeRef = useRef(null);
   useEffect(() => { toastActionRef.current = toastAction; }, [toastAction]);
   // Confirmation semantics (CONFIRM-GREEN, 2026-07-16): one tone drives the toast's
   // color so "you did it" reads green everywhere from ONE place, instead of per-call
@@ -1843,13 +1915,11 @@ export default function HostShellV2() {
   const [venueErr, setVenueErr] = useState(null);
   // Venue validation: a real place has letters and substance — not "", "1",
   // or stray digits. Same gate the address row uses.
-  const validPlace = (v) => {
-    const t = String(v || '').trim();
-    if (/^\d{5}(-\d{4})?$/.test(t)) return true; // a ZIP is a real place
-    return t.length >= 3 && /[a-zA-Z]/.test(t) && !/^\d+$/.test(t);
-  };
+  const validPlace = isRealPlace; // lib/typedPlaceEdit: one gate for a real place
   const [cityDraft, setCityDraft] = useState('');
   const [addrSugs, setAddrSugs] = useState([]);
+  const [addrFailed, setAddrFailed] = useState(false);
+  const addrLatest = useRef(latestOnly());
   const [pendingCity, setPendingCity] = useState('');
   // The suggestion the host picked, held until Save writes its parts.
   const [pendingPick, setPendingPick] = useState(null);
@@ -1869,51 +1939,43 @@ export default function HostShellV2() {
   const fetchAddrSugs = (q) => {
     clearTimeout(addrTimer.current);
     const query = String(q || '').trim();
-    if (query.length < 3) { setAddrSugs([]); return; }
+    setAddrFailed(false);
+    if (query.length < 3) { addrLatest.current.next(); setAddrSugs([]); return; }
     // ONE fetcher (it was a second hand copy of fetchAddressSuggestions), and
-    // it now knows the state this event is in.
+    // it now knows the state this event is in. Only the latest answer lands.
     addrTimer.current = setTimeout(async () => {
-      setAddrSugs(await fetchAddressSuggestions(query, { state: knownStateCode(event) }));
+      const id = addrLatest.current.next();
+      const r = await lookupAddresses(query, { state: knownStateCode(event) });
+      if (!addrLatest.current.isLatest(id)) return;
+      setAddrSugs(r.sugs); setAddrFailed(r.failed);
     }, 380);
   };
   const pickAddr = (sug) => {
     setVenueDraft(sug.line || sug.label);
     setPendingCity(sug.city || '');
-    setPendingPick(sug.street ? sug : null);
+    setPendingPick(sug);   // a pick with no street keeps its town, state and ZIP too (typedPlaceEdit)
     setAddrSugs([]);
   };
   const saveVenue = () => {
-    if (!validPlace(venueDraft)) { setVenueErr('Give guests a real place — a name or an address, not just a number.'); return; }
-    const v = venueDraft.trim();
-    // pendingCity comes from the address-autocomplete pick (already "City, ST"
-    // when Nominatim returned a state) — setVenue (the constitution's ONE write
-    // path) owns kind inference + the strict city gate for it.
-    // Naming the place ends "I'll sort this" (50-host run, 11/16/2026): a host
-    // who parked the venue and later typed it kept the parked flag in her data.
     // A PICKED ADDRESS IS STORED WHOLE (owner report, iPad, 11/21/2026): its
-    // street, town, state, ZIP and coordinates. A street saved as typed is
-    // saved, and the host is told plainly the ZIP was not found; none is made up.
-    // AT HOME, THE ONE ADDRESS ASK READS WHAT SHE TYPED WITH THE SENTENCE'S
-    // READER (lib/readPlace through townFieldsToPersist, owner 11/24/2026): a
-    // full address, a city or a ZIP each lands where the sentence puts it. The
-    // place stays her home. Text it cannot read at all goes the old way.
-    const homeFields = (!pendingPick && venueFor(event).isHome && venueFor(event).needsCityForWeather) ? townFieldsToPersist(v) : null;
-    const homeRead = homeFields && (homeFields.venueAddress || homeFields.venueCity || homeFields.venueZip) ? homeFields : null;
-    // A BARE CITY IS A TOWN, NOT A PLACE (cohesion G4, owner 11/24/2026):
-    // "Springfield, VA" typed here was saved as the place's NAME, and guests
-    // read a city as a place to go. Only a town (or a ZIP) is saved as the
-    // town; the name stays empty and is asked for later.
-    const townOnly = (!pendingPick && !homeRead) ? bareTownFields(v) : null;
-    const patch = pendingPick ? setVenue(event, { resolved: pendingPick, typed: v })
-      : homeRead ? homeRead
-      : townOnly ? townOnly
-      : setVenue(event, { name: v, locationText: pendingCity });
-    const after = venueFor({ ...event, ...patch });
-    const msg = pendingPick
-      ? (after.zip ? `Address on the plan: ${after.fullAddress}.` : `Address on the plan: ${after.fullAddress}. The lookup had no ZIP for it.`)
-      : townOnly ? bareTownNote(townOnly)
-      : (after.address && !after.zip ? 'Saved as typed — we couldn’t find the ZIP.' : 'Venue on the plan — invites, maps, and the rain note now carry it.');
-    patchEvent({ ...patch, ...(venueParked(event) ? unparkVenuePatch(event) : {}) }, msg);
+    // street, town, state, ZIP and coordinates, with a ZIP she typed after
+    // picking winning. A place typed without a pick saves through
+    // lib/typedPlaceEdit, the one rule the guests kit's Your invite uses too
+    // (renders frame 2, 12/4/2026): her home's address read by the sentence's
+    // reader, a bare town kept as a town, anything else the place's name, and
+    // "I'll sort this" ended.
+    if (!pendingPick || !pendingPick.street) {
+      const ed = typedPlaceEdit(event, venueDraft, { city: pendingCity, pick: pendingPick });
+      if (ed.error) { setVenueErr(ed.error); return; }
+      patchEvent(ed.patch, ed.msg);
+    } else {
+      if (!validPlace(venueDraft)) { setVenueErr(PLACE_PROBLEM); return; }
+      const v = venueDraft.trim();
+      const patch = setVenue(event, { resolved: pendingPick, typed: v });
+      const after = venueFor({ ...event, ...patch });
+      const msg = after.zip ? `Address on the plan: ${after.fullAddress}.` : `Address on the plan: ${after.fullAddress}. The lookup had no ZIP for it.`;
+      patchEvent({ ...patch, ...(venueParked(event) ? unparkVenuePatch(event) : {}) }, msg);
+    }
     setVenueErr(null); setVenueDraft(''); setPendingCity(''); setPendingPick(null); setAddrSugs([]);
   };
   // ── ONE VENUE CAPTURE, FOUR DOORS (board wave 2, 2026-08-07) ───────────────
@@ -1955,11 +2017,12 @@ export default function HostShellV2() {
         <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>
           <span className="field-label">{venueFor(event).needsCityForWeather ? 'Your street, city and state' : 'The place’s name or street address'}</span>
           <input className="field ex-ph" data-venue-field style={{ maxWidth: 'none', width: '100%' }} placeholder={venueFor(event).needsCityForWeather ? 'For example: 42 Elm Ct, Springfield, VA' : 'For example: Elm Court Hall, or 42 Elm Ct'}
-            value={venueDraft} onChange={e => { setVenueDraft(e.target.value); setVenueErr(null); setPendingCity(''); setPendingPick(null); fetchAddrSugs(e.target.value); }} autoFocus={autoFocus} />
+            value={venueDraft} onChange={e => { setVenueDraft(e.target.value); setVenueErr(null); setPendingCity(''); setPendingPick(p => keepPickAfterEdit(p, e.target.value)); fetchAddrSugs(e.target.value); }} autoFocus={autoFocus} />
         </label>
         {/* Not lit while there is nothing to save (Wanda audit P1-2). */}
         <button className={ctaClass} onClick={saveVenue} disabled={!String(venueDraft || '').trim()}>Save</button>
       </div>
+      {addrFailed && addrSugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
       {addrSugs.length > 0 && (
         <div style={{ marginTop: 6 }}>
           {addrSugs.map((sg, si) => (
@@ -2288,7 +2351,7 @@ export default function HostShellV2() {
 
   // Effective values: manual correction wins, then the parse, then the
   // playbook's own typical. The rules, and the reports behind each, live in
-  // lib/eventFromSentence (effectiveAnswers), shared with hostv4's Create.
+  // lib/eventFromSentence (effectiveAnswers).
   const createSaid = { fType, fGuests, fDate, fEndDate, fName, fCity, fBudget, fIsDestination, fOvernight, fTravelMode };
   const {
     effType, effGuests, effDate, effEndDate, effName, effCityText, effBudget,
@@ -2361,6 +2424,16 @@ export default function HostShellV2() {
   // is from the first render.
   const keepDraftOnSignIn = useRef(() => {});
   const cohostRepull = useRef(false);   // the co-host claim's one extra sync per session
+  // THE SIGN-IN WORK RUNS ONCE PER ACCOUNT (live check, 12/5/2026). Supabase
+  // tells this page "signed in" far more often than anyone signs in: at boot
+  // (beside getSession), whenever the tab comes back into view, and whenever
+  // ANY page of this site boots its own account client — the broadcast to
+  // other tabs and frames. Your invite frames the guest page, a page of this
+  // app, so every load of that frame re-ran the whole run below (claim,
+  // profile, pull); the pull re-stamped the plan, the frame re-keyed and
+  // booted, and it announced again: 168 claims in 30 seconds. The account id
+  // the run last ran for; a sign-out clears it, another account replaces it.
+  const signedInAs = useRef(null);
   // In-app account deletion (issue #100, D-12; Apple 5.1.1(v), Google Play).
   const [acctDelete, setAcctDelete] = useState(null);   // null | { text, busy, error }
   useEffect(() => {
@@ -2405,8 +2478,18 @@ export default function HostShellV2() {
         cohostRepull.current = true;
         hydrate();
       }).catch(() => {});
+      pullPlans(true);
+    };
+    // The plan pull: cloud events into ngw-events, new ones nudged, edits from
+    // other devices adopted, queued writes flushed. Sign-in runs it with the
+    // sign-in upload (`signIn`); coming back to the tab runs it alone (below).
+    let pulling = false;
+    let lastPull = 0;
+    const pullPlans = (signIn) => {
+      pulling = true;
+      lastPull = Date.now();
       // Pull cloud events into ngw-events; if any are new to this device, nudge.
-      cloudLoadEvents().then(evs => {
+      return cloudLoadEvents().then(evs => {
         if (dead || !Array.isArray(evs)) return;
         // SYNC-HONESTY-1: a successful cloud pull is real evidence every
         // returned event is in the cloud — stamp them synced. Sign-in is also
@@ -2457,8 +2540,9 @@ export default function HostShellV2() {
         // sign-in, after the host had stopped thinking about it. The tombstone
         // outranks the cloud until the cloud confirms the row is gone.
         const tombstoned = readDeletedIds();
-        const fresh = evs.filter(e => e && e.id && !known.has(e.id) && !tombstoned.has(e.id)
-          && String(e.recordKind || 'host_event') === 'host_event' && !/^demo-/.test(String(e.id)) && String(e.name || '').trim());
+        // isRealHostEvent is the one "the host's own plan" test (it refuses sample
+        // ids too: lib/samplePlan). This line kept its own copy of it.
+        const fresh = evs.filter(e => e && !known.has(e.id) && !tombstoned.has(e.id) && isRealHostEvent(e));
         if (fresh.length) setHydratedEvents(fresh);
 
         // ── AN EDIT MADE ON ANOTHER DEVICE HAS TO ARRIVE ────────────────────
@@ -2610,6 +2694,7 @@ export default function HostShellV2() {
         // the welcome here — and loadEvents already persisted them locally,
         // so the load-time gate agrees on the next visit.
         if (evs.some(isRealHostEvent)) setWelcome(false);
+        if (!signIn) return;   // the upload below belongs to sign-in, never to a return to the tab
 
         // ── AND THE OTHER DIRECTION (2026-08-08) ────────────────────────────
         // hydrate() pulled cloud -> local and NOTHING ever pushed local ->
@@ -2663,11 +2748,18 @@ export default function HostShellV2() {
             })
             .catch(() => {});
         }
-      }).catch(() => {});
+      }).catch(() => {}).finally(() => { pulling = false; });
+    };
+    // True the first time this page sees this account signed in (see signedInAs).
+    const firstFor = (s) => {
+      const id = (s && s.user && s.user.id) || null;
+      if (!id || signedInAs.current === id) return false;
+      signedInAs.current = id;
+      return true;
     };
     supabase.auth.getSession().then(({ data }) => {
       const s = data && data.session ? data.session : null;
-      if (!dead) { setSession(s); setAuthChecked(true); if (s) { hydrate(); trackAccountSession(s.user).catch(() => {}); } }
+      if (!dead) { setSession(s); setAuthChecked(true); if (s && firstFor(s)) { hydrate(); trackAccountSession(s.user).catch(() => {}); } }
     }).catch(() => { if (!dead) setAuthChecked(true); });
     // A plan made signed out moves into the store BEFORE hydrate reads it, so
     // the sign-in upload below sends it to the account like any other plan
@@ -2678,11 +2770,31 @@ export default function HostShellV2() {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
       if (dead) return;
       setSession(s || null);
-      if (s) { try { keepDraftOnSignIn.current(); } catch { /* the draft stays in memory */ } hydrate(); }
-      if (_e === 'SIGNED_IN' && s) trackAccountSession(s.user).catch(() => {});
+      if (!s) signedInAs.current = null;
+      if (s && firstFor(s)) {
+        try { keepDraftOnSignIn.current(); } catch { /* the draft stays in memory */ }
+        hydrate();
+        trackAccountSession(s.user).catch(() => {});
+      }
       if (_e === 'SIGNED_OUT') resetAnalytics().catch(() => {});
     });
-    return () => { dead = true; try { sub && sub.subscription && sub.subscription.unsubscribe(); } catch { /* gone */ } };
+    // BACK TO THE TAB, THE PLANS ARE PULLED AGAIN (12/5/2026). Supabase's own
+    // "signed in" on a return used to re-run the whole sign-in work, and with it
+    // the pull; now that runs once per account, so a laptop tab left open would
+    // show the plan as it was before she edited it on her phone. The pull alone:
+    // no claim, no profile, no upload, no session count. At most once in 30
+    // seconds (the sign-in pull counts), and never while one is still out.
+    const onVisible = () => {
+      if (dead || document.visibilityState !== 'visible' || !signedInAs.current) return;
+      if (pulling || Date.now() - lastPull < 30000) return;
+      pullPlans(false);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      dead = true;
+      document.removeEventListener('visibilitychange', onVisible);
+      try { sub && sub.subscription && sub.subscription.unsubscribe(); } catch { /* gone */ }
+    };
   }, []);
   // SYNC-HONESTY-1: when the connection comes back, retry anything queued
   // while offline. installOnlineFlush is a no-op when nothing's queued.
@@ -3070,6 +3182,12 @@ export default function HostShellV2() {
   // about a retired step. It now lives in lib/taskEngine (timelineStepResolved),
   // read by this checklist and by taskLead.taskIsOverdue alike.
   const isTimelineStepResolved = (t) => timelineStepResolved(event, t);
+  // ONE "ALL DONE" FOR THE CHECKLIST (12/5/2026): the list's "All N done" reads
+  // the count its hero, its page and Your plan's row read (checklistProgress:
+  // ticked, or handled by the plan). It counted ticks alone, so Your plan said
+  // Done, and a finished section moved her on, while the list still showed the
+  // plan's steps as open.
+  const checklistAllDone = () => { const p = checklistProgress(event); return p.total > 0 && p.open === 0; };
 
   // "Coming up" — the human-intelligence layer for CALM states: name what's
   // next and WHEN IT'S DUE even when nothing is urgent. Sources: the decision
@@ -3163,7 +3281,7 @@ export default function HostShellV2() {
       .sort((a, b) => ((a.due || '9999') < (b.due || '9999') ? -1 : 1))
       .slice(0, 3);
   }, [decisionBoard, event, travel]);
-  const [crabAdd, setCrabAdd] = useState({ size: 'large', unit: 'dozen', qty: 1, price: '' });
+  const [crabAdd, setCrabAdd] = useState({ size: 'large', unit: 'dozen', qty: 1, price: '', sex: null });
   const [foodTune, setFoodTune] = useState(null); // the shopping item opened in place (one at a time)
   // An opened item scrolls to the top of the sheet, under its own name bar
   // (owner, render f-2b, 11/24/2026). Instant under reduced motion.
@@ -3738,6 +3856,37 @@ export default function HostShellV2() {
   }, [event.id, vf.city, vf.state, blsRegion]); // eslint-disable-line react-hooks/exhaustive-deps
   const [paymentEntry, setPaymentEntry] = useState(null);
   const [receiptDraft, setReceiptDraft] = useState(''); // the list's one receipt total, while it is typed
+  const [receiptRefused, setReceiptRefused] = useState(''); // why that total can't be shared, in plain words
+  // The receipt sheet's draft (owner designs R1–R4, 12/5/2026): { open, key, from, receiptId, store, lineIds,
+  // total, notOn, not }. Done closes it and keeps the draft for the same run, as the box's own draft does.
+  const [rcpt, setRcpt] = useState(null);
+  const [storeMenuOpen, setStoreMenuOpen] = useState(false); // the list's "All stores ⌄" menu
+  // THREE PANES ON AN iPAD (approved renders, 12/4/2026; UX_13): at iPad
+  // landscape and wider in the new shell's side layout, an opened shopping item
+  // shows in a detail pane beside the list instead of in place.
+  // Narrowed after the 7-project run (12/4/2026): the renders show the panes on
+  // an iPad held landscape with room for three columns (1194). At 1024 the
+  // detail pane would be 343px; a portrait iPad is not landscape; a computer
+  // keeps the item in place, as the renders leave it.
+  const [paneRoom, setPaneRoom] = useState(() => {
+    try { return window.matchMedia('(min-width: 1100px) and (orientation: landscape)').matches; } catch { return false; }
+  });
+  useEffect(() => {
+    let mq = null;
+    try { mq = window.matchMedia('(min-width: 1100px) and (orientation: landscape)'); } catch { return undefined; }
+    const on = () => setPaneRoom(mq.matches);
+    if (mq.addEventListener) mq.addEventListener('change', on); else if (mq.addListener) mq.addListener(on);
+    return () => { if (mq.removeEventListener) mq.removeEventListener('change', on); else if (mq.removeListener) mq.removeListener(on); };
+  }, []);
+  const shopPanes = shellSide && bp === 'tablet-land' && paneRoom;
+  // TRIM MODE (slice 6, owner-approved 12/4/2026): the budget panel's lit "Trim
+  // the shopping list" opens the list through openShopping({ trim: true }).
+  const [shopTrim, setShopTrim] = useState(OPEN_ON_LOAD === 'trim');
+  // A row being swiped at the store ({ id, dx, dir }), and the gesture's own
+  // bookkeeping. `swipedAt` swallows the click a finished swipe would send.
+  const [rowSwipe, setRowSwipe] = useState(null);
+  const swipeRef = useRef(null);
+  const swipedAt = useRef(0);
   const [budgetFoldOpen, setBudgetFoldOpen] = useState(false); // budget editor folds once a number exists
   const [foodSect, setFoodSect] = useState({}); // dietary/choices/sourcing folds
   // "What's in the estimate" — the meta block's disclosure (owner picked board
@@ -4194,6 +4343,129 @@ export default function HostShellV2() {
     if (eventId) { try { localStorage.setItem(LS_LAST_EVENT, eventId); } catch {} }
   }, [eventId, welcome, stage, eventIsTheHostsOwn]);
   useEffect(() => { appRef.current?.scrollTo({ top: 0 }); }, [stage, eventId]);
+  // A QUESTION OPENS WITH ITS ANSWERS CLEAR OF THE BAR (live check 12/5/2026).
+  // On a phone, a long name (three lines), the sign-in row or a short screen
+  // pushed the last answers of a Next step question under the bottom bar at
+  // rest; the page scrolled them clear, but she met the question with its
+  // answers cut. Measured: the question and its answers alone fit above the bar
+  // on every question at 390x844 and 375x667; it is what sits above them that
+  // overflows. So when a new question would rest under the bar, the page opens
+  // scrolled just far enough, to the nearest line of the head (never mid-line),
+  // and never past the question itself. Once per question; a scroll of hers
+  // is never undone. THE RULE (owner, 12/5/2026): a question block taller than
+  // the room between the small title and the bar (the food question at
+  // 375x667: 588 > 567) is not scrolled at all; the page stays at rest and the
+  // small title waits for her own scroll.
+  // Measured after every render (the bar's button and the sign-in row arrive
+  // a render or two after the question), until she scrolls (userScrollAt: a
+  // touch, wheel or key of hers). After the scroll-to-top above, so a new
+  // stage or event starts at the top and then fits. Her first tap on the page
+  // or first key ends it too, so nothing she opens in place is scrolled away.
+  // And it is never a fight: any scroll that is not the fit's own (a link, a
+  // focus move, a screen reader, an automation's scroll-into-view) ends it
+  // where that scroll put the page. WebKit CI on PR #495: the fit pulled
+  // Playwright's scroll-into-view back until each click timed out. While it is
+  // live, the browser's scroll anchoring is off on the page, so a scroll it did
+  // not make can only be someone else's; layout changes reach it through the
+  // ResizeObserver below instead.
+  const fitAsk = useRef({ key: null, at: 0, tap: 0, run: null, live: false, last: 0 });
+  // Where the large name ends on screen (its tap target included), or 0 with
+  // no large name.
+  const nameBottom = (app) => {
+    const els = [...app.querySelectorAll('.hero.elegant [data-tt-head] .tt-name, .hero.elegant [data-tt-head] .tt-title')].filter((el) => el.getClientRects().length);
+    return els.length ? Math.max(...els.map((el) => el.getBoundingClientRect().bottom)) : null;
+  };
+  useEffect(() => { fitAsk.current.run = () => {
+    const app = appRef.current;
+    if (!app) return;
+    const f = fitAsk.current;
+    const off = () => { if (f.live) { f.live = false; app.style.overflowAnchor = ''; } };
+    const center = bp === 'mobile' && app.querySelector('.hero.elegant .escreen.on > .ecenter');
+    const ask = center && center.querySelector('.ask');
+    if (!ask) { off(); return; }
+    const key = `${event.id}|${ask.textContent}`;
+    if (key !== f.key) { f.key = key; f.at = Date.now(); }
+    if (userScrollAt.current >= f.at || f.tap >= f.at) { off(); return; }
+    const target = (() => {
+      const top0 = app.getBoundingClientRect().top - app.scrollTop;
+      const bars = [...document.querySelectorAll('[data-shell-cta], [data-shell-tabs]')].filter((b) => b.getClientRects().length);
+      const box = app.getBoundingClientRect();
+      const room = Math.min(box.bottom, ...bars.map((b) => b.getBoundingClientRect().top)) - box.top;
+      const controls = [...center.querySelectorAll('button, a[href], input, select, textarea, [role="button"]')]
+        .filter((el) => !bars.some((b) => b.contains(el)) && el.getClientRects().length);
+      if (!controls.length) return 0;
+      const last = Math.max(...controls.map((el) => el.getBoundingClientRect().bottom)) - top0;
+      const need = last + 12 - room;
+      if (need <= 0) return 0;
+      // A line below the name opens under the small title (UX_12 §2), so the
+      // cut sits the title's height higher: nothing rests under the title.
+      const ct = document.querySelector('[data-shell-ctitle]');
+      const ctH = ct ? ct.offsetHeight : 0;
+      const nameEnd = (nameBottom(app) ?? 0) - top0;
+      const at = (t) => (t >= nameEnd ? t - ctH : t);
+      // The question's own line: the block of the center that holds it.
+      const askLine = [...center.children].find((el) => el.contains(ask)) || ask;
+      const askTop = askLine.getBoundingClientRect().top - top0;
+      if (last + 12 - askTop > room - ctH) return 0;
+      // Scrolled at all, it rests past the large title, so the small title
+      // shows and Search with it (option 1, PR #495): any scroll carries the
+      // Search row off first, and resting between that and the large title's
+      // end left Search nowhere (live: the privacy row arrived above the
+      // title, the fit went to 384, and the title's tap target still showed).
+      const lines = [...app.querySelectorAll('[data-keep-ask], [data-tt-head] > *, [data-pp-prog], .escreen.on > .ecenter > *')]
+        .filter((el) => el.getBoundingClientRect().height > 0).map((el) => el.getBoundingClientRect().top - top0)
+        .filter((t) => t <= askTop && t >= nameEnd).map(at).filter((s) => s >= need);
+      return Math.round(Math.max(0, lines.length ? Math.min(...lines) : at(askTop)));
+    })();
+    // A page too short to scroll that far gets the room below the first
+    // screen, so the cut lands on a line, not through the name.
+    const esc = center.parentElement;
+    const cur = parseFloat(esc.style.marginBottom) || 0;
+    const extra = Math.max(0, Math.ceil(target - (app.scrollHeight - app.clientHeight - cur)));
+    if (extra !== cur) esc.style.marginBottom = extra ? extra + 'px' : '';
+    if (app.scrollTop !== target) app.scrollTop = target;
+    if (!f.live) { f.live = true; app.style.overflowAnchor = 'none'; }
+    f.last = app.scrollTop;
+  }; fitAsk.current.run(); });
+  // And when the page's height changes with no render (the rows below the
+  // first screen settling in): the scroll it needs may not exist yet at render.
+  useEffect(() => {
+    const app = appRef.current;
+    if (!app || typeof ResizeObserver === 'undefined') return;
+    const again = () => { if (fitAsk.current.run) fitAsk.current.run(); if (fitAsk.current.peek) fitAsk.current.peek(); };
+    // A scroll the live fit did not make ends it, unless the page only got
+    // shorter under it (scrollTop clamped up to the new end): that is layout.
+    const scrolled = () => {
+      const f = fitAsk.current;
+      const top = app.scrollTop;
+      const clamped = top < f.last && top >= app.scrollHeight - app.clientHeight - 1;
+      if (f.live && Math.abs(top - f.last) > 1 && !clamped) f.tap = Date.now();
+      again();
+    };
+    const ro = new ResizeObserver(again);
+    ro.observe(app); [...app.children].forEach((c) => ro.observe(c));
+    const tap = () => { fitAsk.current.tap = Date.now(); };
+    app.addEventListener('pointerdown', tap, { passive: true });
+    window.addEventListener('keydown', tap);
+    app.addEventListener('scroll', scrolled, { passive: true });
+    return () => { ro.disconnect(); app.removeEventListener('pointerdown', tap); window.removeEventListener('keydown', tap); app.removeEventListener('scroll', scrolled); };
+  }, [stage]);
+  // THE SMALL TITLE (UX_12 §2: "Large titles on top-level screens, collapsing
+  // to an inline title when she scrolls"). On the phone's Next step, once the
+  // large name has scrolled under the top edge (by her or by the fit above),
+  // a slim bar at the top carries the name on one line. A tap goes back to the
+  // top, where the full name and, signed out, the "Not saved yet" row are.
+  const [smallTitle, setSmallTitle] = useState(false);
+  useEffect(() => { fitAsk.current.peek = () => {
+    const app = appRef.current;
+    const ct = document.querySelector('[data-shell-ctitle]');
+    const end = app && bp === 'mobile' && ct ? nameBottom(app) : null;
+    // Within half a pixel: the fit rests on a whole pixel, so a large title
+    // that ends exactly at the foot can read 44.3 (live: the privacy row's
+    // late arrival left the title off with the large one gone).
+    const on = end != null && end <= app.getBoundingClientRect().top + ct.offsetHeight + 0.5;
+    setSmallTitle((o) => (o === on ? o : on));
+  }; fitAsk.current.peek(); });
   // ── RENAME IN PLACE (owner, 11/24/2026, renders 4a, 4b, 12a, 12b) ────────
   // 'title' (the board's title becomes the field) or 'sheet' (the events
   // sheet's current row does). One field, EventNameField, for both and for
@@ -4650,11 +4922,6 @@ export default function HostShellV2() {
     if (newest && newest.id) { didResume.current = true; switchEvent(newest.id); }
   }, [hydratedEvents, resumePointer, eventId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Feature-detected ONCE, not per render: whether this browser has a system
-  // share sheet at all. Desktop Safari and most desktop browsers do not, so the
-  // "Share the list" button must be absent there rather than present and dead.
-  // `typeof` guard because this file is also imported by node-side tests.
-  const canShareLists = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   // Asked ONCE, on mount, so the Instacart tap needs no await before it can
   // navigate — see instacart.js:instacartConfigured for the defect that forced
@@ -4675,10 +4942,17 @@ export default function HostShellV2() {
     return () => window.removeEventListener('pageshow', onShow);
   }, []);
 
-  const dismissToast = () => {
-    clearTimeout(toastTimer.current);
+  // The toast line with nothing new to say: the waiting notice, if any, else nothing.
+  const toastIdle = () => {
+    const r = replyNoticeRef.current;
+    if (r) { setToastMsg(r.msg); setToastAction(r.action); setToastTone(null); setToastMeta({ dismiss: true }); return; }
     setToastMsg(null); setToastAction(null); setToastTone(null);
   };
+  const dismissToast = () => {
+    clearTimeout(toastTimer.current);
+    toastIdle();
+  };
+  const dismissReplyNotice = () => { replyNoticeRef.current = null; dismissToast(); };
   /**
    * toast(msg, action, tone, { sticky })
    *
@@ -4717,17 +4991,18 @@ export default function HostShellV2() {
     setToastMsg(msg);
     setToastAction(busy ? null : (action || ((opts && opts.sticky) ? { label: 'Got it', fn: dismissToast } : null)));
     setToastTone(tone || null);   // 'ok' ⇒ green confirmation; else neutral
-    setToastMeta({ title: (opts && opts.title) || null, spotlight: !!(opts && opts.spotlight), busy });
+    setToastMeta({ title: (opts && opts.title) || null, spotlight: !!(opts && opts.spotlight), busy, dismiss: !!(opts && opts.dismiss) });
     clearTimeout(toastTimer.current);
     if (busy || (opts && opts.sticky)) return;
     // An actionable toast lingers a little longer — the host needs a beat to
     // read it AND decide; a plain notice keeps the original rhythm.
-    toastTimer.current = setTimeout(() => { setToastMsg(null); setToastAction(null); setToastTone(null); }, action ? 6500 : 3400);
+    toastTimer.current = setTimeout(toastIdle, action ? 6500 : 3400);
   };
   // The toast's one action (Undo, Got it), wherever the line is shown.
   const runToastAction = () => {
     const fn = toastAction && toastAction.fn;
-    setToastMsg(null); setToastAction(null); setToastTone(null); clearTimeout(toastTimer.current);
+    if (toastAction && toastAction.notice) replyNoticeRef.current = null;
+    clearTimeout(toastTimer.current); toastIdle();
     if (fn) fn();
   };
   const endBusyToast = () => {
@@ -5216,7 +5491,7 @@ export default function HostShellV2() {
   // so a friend-or-family "vendor" never starts life looking like a paid
   // booking with paperwork due.
   const addVendorCategory = (category, name) => {
-    const v = { id: 'v-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), category, name: name || '' };
+    const v = { id: 'v-' + Date.now().toString(36) + randomId(4), category, name: name || '' };
     patchEvent({ vendors: [...(event.vendors || []), v] }, (name || category) + ' added — open it to add what you know.');
     setSheet(s => ({ ...s, focus: v.id }));
   };
@@ -5248,6 +5523,11 @@ export default function HostShellV2() {
     // fresh one could show two different "how far over" dollar amounts on
     // the same sheet (found in the per-screen audit).
   const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, committedEstimated: spend.committedEstimated || 0, spent: spend.spent, spentEstimated: spend.spentEstimated || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0 };
+  // THE OVER-BUDGET PANEL (owner-approved renders, 12/4/2026): its one reader,
+  // lib/budgetOverPanel. Null unless the plan is expected over a set budget.
+  const overPanel = useMemo(() => { try { return budgetOverPanel({ planned: money.planned, spend }); } catch (_e) { return null; } },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [spend, money.planned]);
   // ── A BLANK SLOT BESIDE A NUMBER THE APP ALREADY HAS ─────────────────────
   // The WHERE YOU STAND strip rendered the budget as an em-dash under the line
   // "you haven't set one yet — tap to lock a number in", on the same scroll
@@ -5262,34 +5542,20 @@ export default function HostShellV2() {
   // with teeth: every engine downstream sizes off the committed budget, so a
   // host who never agreed to $13,200 would have a plan built as though they
   // had. Suggested is not set, and the slot says which.
+  // THE SUGGESTED BUDGET IS THE ONE THE QUESTION LIGHTS (budget audit class C,
+  // owner-approved 12/5/2026): this recomputed the band's middle ($200) while
+  // the budget question one tap away lit the plan's cost rounded up ($300).
+  // lib/budgetChoices answers both, at the same regional prices.
   const suggestedTotal = useMemo(() => {
     if (money.planned) return null;                 // a real budget beats a guess
-    try {
-      // `guestNumber`, not `guestCountResolved` — the same accessor the budget
-      // ask itself uses two thousand lines down, so the slot and the ask can
-      // never resolve a different headcount for one event. The first cut here
-      // called guestCountResolved, which answered 0 on a freshly created
-      // event (the parse stores no `guestCount` key at all) while the ask was
-      // happily rendering "For 30 at a birthday" from the other accessor —
-      // the slot silently stayed blank and the test failed for a reason that
-      // had nothing to do with the copy it was guarding.
-      // It is called rather than read from `guests` below: this memo runs
-      // during render, before that const is initialised.
-      const g = guestNumber(event);
-      if (!g || !event.type) return null;
-      const e = estimateTotalRange({
-        type: event.type, guestCount: g, date: event.date, timeOfDay: timeOfDayFor(event),
-        isDestination: !!event.isDestination, nights: spanNights(event),
-      });
-      const mid = e ? Math.round(((e.lowTotal + e.highTotal) / 2) / 100) * 100 : 0;
-      return mid > 0 ? mid : null;
-    } catch (_e) { return null; }
-  }, [event, money.planned]);
+    try { return suggestedBudget(event, foodPP); } catch (_e) { return null; }
+  }, [event, money.planned, foodPP]); // eslint-disable-line react-hooks/exhaustive-deps
   // The HOST money breakdown — hostSpending's own plan-priced terms, shared by
   // the Budget sheet and After. NEVER planner category rows (Rule 4): the host
   // model is one number plus where the plan says it's going.
   const hostSpendRows = () => (spend.categories || []).map(c => ({
-    ...c, label: c.source === 'estimate' && c.label === 'Catering' ? 'Food' : c.label, est: c.expected, got: c.spent,
+    // The host's word for each part, from the one reader (budget audit class H).
+    ...c, label: moneyPartLabel(c), est: c.expected, got: c.spent,
     // "How we got this" names the list (owner ruling, 12/2/2026).
     fromList: c.source === 'estimate' && ['Catering', 'Bar / Beverage', 'Supplies'].includes(c.label),
     kind: c.source === 'vendor' ? 'vendors' : c.source === 'budget' ? 'budget'
@@ -5745,7 +6011,12 @@ export default function HostShellV2() {
   const planHorizon = nextPlanAttentionDate(plan, ledgerExpiry, undefined, event);
   const planHorizonShort = planHorizon ? new Date(planHorizon.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null;
   // The dated-work phrase the hairline prints, shared with the tall ribbon's foot.
-  const horizonPhrase = planHorizonShort ? (planHorizon.days <= 0 ? 'dated work needs you now' : `next dated work: ${planHorizonShort}`) : null;
+  // When the dated work is due now, the phrase NAMES the open steps ("Shopping
+  // and Budget need you"), never "dated work needs you now", which named none
+  // (owner, 12/4/2026; UX_06). The plan parts are the one progress reader's.
+  const openStepsPhrase = openStepsNeedYou(planParts ? planParts.parts.filter((x) => !x.handled).map((x) => areaLabelFor(x.id)) : []);
+  const horizonIsSteps = !!(planHorizonShort && planHorizon.days <= 0 && openStepsPhrase);
+  const horizonPhrase = planHorizonShort ? (planHorizon.days <= 0 ? openStepsPhrase : `next dated work: ${planHorizonShort}`) : null;
   const ledgerExpiryShort = ledgerExpiry ? (() => {
     try { return new Date(ledgerExpiry.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return null; }
   })() : null;
@@ -6164,9 +6435,12 @@ export default function HostShellV2() {
   // typing appended: 10 → "105", "1015").
   const [guestDraft, setGuestDraft] = useState(null);
   // `?open=invite` under ?parts=new lands on the kit's "Your invite", its name
-  // (audit F-24, 12/3/2026); "Design this page" is one tap down from it.
+  // (audit F-24, 12/3/2026); "Design your invite" is one tap down from it.
   const [sheet, setSheet] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
+    : OPEN_ON_LOAD === 'trim' ? { kind: 'food', legacy: true }
     : OPEN_ON_LOAD ? { kind: OPEN_ON_LOAD } : null));   // deep-link landing: {kind, focus}
+  // The receipt sheet (R2) closes with the sheet under it; its draft stays.
+  useEffect(() => { setRcpt((cur) => (cur && cur.open ? { ...cur, open: false } : cur)); }, [sheet && sheet.kind]); // eslint-disable-line react-hooks/exhaustive-deps
   // (Here, after `sheet`: an effect reading state declared later crashes the shell at boot.)
   // THE DECIDED LINE CLEARS ON HER NEXT ACTION (owner, render 2, 11/24/2026):
   // any tap or key outside the line itself. Tab and Shift only move focus (to
@@ -6289,7 +6563,7 @@ export default function HostShellV2() {
   // sheet cannot start widening silently.
   const stageMode = stagewrapClass({ stage, sheet: sheet && sheet.kind });
   // Same surface identity, one band wider: is the persistent section rail up?
-  const railUp = showsRail({ bp, portrait: elegantMode && portrait, stage, sheet: sheet && sheet.kind });
+  const railUp = showsRail({ bp, portrait: elegantMode && portrait, stage, sheet: sheet && sheet.kind, shell: shellKind });
   // The tall iPad's first-screen slots (Where you stand, the fold control).
   const [ttStandSlot, setTtStandSlot] = useState(null);
   // The stay open in Travel & where everyone stays' editor (cohesion G2).
@@ -6315,6 +6589,23 @@ export default function HostShellV2() {
   const tallNowPart = (tallRibbon && (tallRibbon.parts.find((p) => p.now) || {}).id) || undefined;
   // The pass row's right side, for THIS event (passStatus): the menu's row
   // and the tall iPad's index row say it the same way.
+  // THE REASONS LIST (owner, 12/5/2026, "what decides handled"): every plan
+  // part, a handled one with ✓, an open one with its reason (the ledger's
+  // `why`, planRibbon). The phone lists it under the strip; the sideways iPad
+  // runs it as a row under the hairline. The upright iPad says it on the ribbon.
+  // On the phone it stays closed until "What’s counted ▾" is tapped (owner,
+  // 12/5/2026), so Next step keeps its word budget.
+  const partReasons = (rib, row) => (rib ? (
+    <ul className={'rk-open' + (row ? ' rk-row' : '')} data-part-reasons aria-label="What decides handled">
+      {rib.parts.map((p) => (
+        <li key={p.id} className={p.handled ? 'is-done' : p.now ? 'is-now' : 'is-open'} data-reason-part={p.id} data-state={p.handled ? 'done' : 'open'}>
+          {p.handled ? <span className="rk-ck">✓</span> : <i aria-hidden="true" />}
+          <span className="rk-nm">{areaLabelFor(p.id)}</span>
+          {!p.handled && p.why ? <span className="rk-why" data-part-why>{p.why}</span> : null}
+        </li>
+      ))}
+    </ul>
+  ) : null);
   const passNote = () => {
     let st = null;
     try { st = passStatus(event); } catch { st = null; }
@@ -6332,7 +6623,22 @@ export default function HostShellV2() {
   // THE FOUR TABS (?shell=new, phone): places, never actions. Next step and
   // Your plan are the Plan stage's two views; The Day and After are stages.
   const shellView = stage === 'plan' ? planView : stage;
-  const toShellCta = (el) => (shellOn && shellView === 'next' && shellCtaSlot ? createPortal(el, shellCtaSlot) : el);
+  // NOTHING RESTS UNDER THE BOTTOM BAR (live check of v2026.12.04.12): the
+  // phone's bar took the lit button and left its partners ("Change the
+  // budget", "Mark done") at the page's foot, which IS the bar's top edge, so
+  // they sat half under it until she scrolled. At the foot, the bar takes the
+  // whole group, lit first, the rest stacked under it. In the iPad's pane bar
+  // (one action at the top) the partners stay in the page, as before. Guard:
+  // e2e nothingRestsUnderTheBottomBar.
+  const shellCtaAtFoot = !!(shellTabs && shellView === 'next' && shellCtaSlot);
+  const toShellCta = (el, ...partners) => {
+    const rest = partners.filter(Boolean);
+    // Children, not an array: the partners carry no keys.
+    const group = (first) => (rest.length ? createElement(Fragment, null, first, ...rest) : first);
+    if (!(shellOn && shellView === 'next' && shellCtaSlot)) return group(el);
+    if (shellCtaAtFoot) return createPortal(group(el), shellCtaSlot);
+    return group(createPortal(el, shellCtaSlot));
+  };
   const goShellTab = (id) => {
     setSheet(null); setShellMenu(false);
     if (id === 'next' || id === 'plan') { setPlanView(id); setStage('plan'); } else setStage(id);
@@ -6341,11 +6647,70 @@ export default function HostShellV2() {
   // EACH PART'S STATE, FROM THE ONE LEDGER (planRibbon): a section row's state
   // is its parts' (Needs you, Open, Done), never a guess. Your plan's rows and
   // the iPad sidebar's read it here, so the two never disagree.
-  const shellSectionOf = (id) => (id === 'location' ? 'venue' : sectionForPart(id));
+  const shellSectionOf = sectionOfPart;
   const shellPartsOf = (k) => ((shellRibbon && shellRibbon.parts) || []).filter((p) => shellSectionOf(p.id) === k);
   const shellLooseParts = () => ((shellRibbon && shellRibbon.parts) || []).filter((p) => !shellSectionOf(p.id));
-  const shellPartState = (ps) => (!ps.length ? null : ps.some((p) => p.now) ? 'now' : ps.some((p) => !p.handled) ? 'open' : 'done');
   const SHELL_STATE = { now: 'Needs you', open: 'Open', done: 'Done' };
+  // ONE STATUS RULE (owner's iPad review, 12/4/2026: the sidebar said Venue
+  // "Done" over the page's "3 of 4 done"). A row whose section has a part page
+  // takes its status from that page's own Start to finish (partPathFor, the
+  // builder the page reads, given the same inputs): Done when every step is
+  // done, Needs you when not and the board's question is about it, else Open.
+  // A plan part with no page (If it rains, Where everyone stays, the crab
+  // order, the dinner) keeps its ledger state, one step. A tool or a place
+  // (Calendar, Messages, Co-hosts, the pass, settings) has no status.
+  // "Your plan · N of M handled" counts the rows that show a status.
+  const partDinnerIds = () => new Set(groupDinnerSteps(event.timeline, dinnerStepIds).filter(x => x.inGroup && x.t).map(x => x.t.id));
+  // The engine's lead step for a part, as the part page is given it (engineFor):
+  // the first action on the board's queue that lands on one of its steps.
+  const partEngineLead = (part) => {
+    for (const a of (queue || [])) {
+      let step = null;
+      try { step = engineStepFor(part, a, event, foodPlan); } catch { step = null; }
+      if (step) return { lead: { step, label: '' } };
+    }
+    return null;
+  };
+  let shellPathsMemo = null;
+  const shellPagePath = (page) => {
+    if (!shellPathsMemo) shellPathsMemo = {};
+    if (!(page in shellPathsMemo)) {
+      shellPathsMemo[page] = (() => {
+        try {
+          const r = partPathFor(page, {
+            event, engine: partEngineLead(page), foodPlan, noKitchen, capacity, spend,
+            a: { helpers, seatingPlan: seating, proposal: (() => { try { return proposeStartTime(event, wx); } catch { return null; } })(),
+              guestCount: (() => { try { return guestCountFor(event).count; } catch { return null; } })(),
+              serviceStyle: (() => { try { return serviceStyle(event); } catch { return null; } })() },
+            calls: { board: decisionBoard },
+            risks: { rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) },
+            dinnerIds: partDinnerIds(),
+          });
+          return r ? { path: r.path, asking: pageAsks(page, r) } : null;
+        } catch { return null; }
+      })();
+    }
+    return shellPathsMemo[page];
+  };
+  const pageStatus = (page, needsYou) => { const r = shellPagePath(page); return r ? pathStatus(r.path, needsYou, r.asking) : null; };
+  // THE SIDEBAR FOLLOWS THE PLAN PART (owner, 12/5/2026): a row that is a
+  // plan part (Date & time, If it rains, the stay, the crab order) reads the
+  // part's verdict, never a page's; only a section with a page of its own
+  // reads that page (sectionRowStatus, partPathFor.js).
+  const shellRowState = (k) => sectionRowStatus(k, shellPartsOf(k), pageStatus);
+  const shellLooseState = (p) => sectionRowStatus(null, [p]);
+  // The section doors, once: a plan the ledger counts a rain part for has its
+  // If it rains door, whether the place or only the type says outdoors.
+  const shellDoors = () => sectionGroups({ event, travel, crab, outdoor: outdoorsForDoors(outdoor, (shellRibbon && shellRibbon.parts) || []), passCents: devicePassPriceCents() });
+  const shellHandled = () => {
+    const rows = shellDoors().flatMap((g) => g.rows);
+    return statusTally([...shellLooseParts().map(shellLooseState), ...rows.map((r) => shellRowState(r.k))]);
+  };
+  // THE UNIT, SAID (owner notes 12/5/2026: the sidebar read "1 of 11 handled"
+  // while the ribbon read "6 of 7 handled"). This line counts SECTIONS, each by
+  // its own page's Start to finish (the row's Done tag); the ribbon counts the
+  // ledger's PLAN PARTS (planPartsProgress). Two units, so two names.
+  const shellHandledLine = () => { const t = shellHandled(); return t.total && t.done === t.total ? `All ${t.total} sections done` : `${t.done} of ${t.total} sections done`; };
   // LABEL IN NAME (WCAG 2.5.3; #417 flip, 12/3/2026): a sidebar row is named by
   // what it shows, its label and then its state ("Venue, Done"), through
   // aria-labelledby, so a collapsed rail (label display:none) still names it.
@@ -6378,10 +6743,9 @@ export default function HostShellV2() {
   // the same thing. An open part goes to its exact fix (its route); a handled
   // part has no route, so it opens its section (owner, 11/24/2026: "These
   // should allow click to section").
-  // Keyed by SECTION, listing the parts it holds: a section directory, not a
-  // second label map (AREA_LABELS is the one map from part ids to host copy).
-  const SECTION_PARTS = { venue: ['venueaddress'], guests: ['headcount', 'thankyous'], food: ['food', 'shopping'], budget: ['budget'],
-    vendors: ['vendors', 'payments'], lodging: ['lodging'], rain: ['rain'], crabs: ['crabs'], celebration: ['moment'] };
+  // SECTION_PARTS (partPathFor.js) is keyed by SECTION, listing the parts it
+  // holds: a section directory, not a second label map (AREA_LABELS is the one
+  // map from part ids to host copy).
   const sectionForPart = (id) => Object.keys(SECTION_PARTS).find((k) => SECTION_PARTS[k].includes(id)) || null;
   const partCanOpen = (c) => !!c && (c.id === 'datetime' || c.id === 'date' || c.id === 'location' || !!c.route || !!sectionForPart(c.id));
   const openPart = (c) => {
@@ -6561,7 +6925,12 @@ export default function HostShellV2() {
   // an origin for free, including the ones not written yet.
   const lastTapRef = useRef(null);
   const reconciledRef = useRef(new Set());   // events whose catch-up pass has already run this session
-  const lastUndoRef = useRef(null);          // the last undoable edit: { eventId, prev, msg, at } (patchEvent's followsLast)
+  const lastUndoRef = useRef(null);          // the last undoable edit: { eventId, prev, msg, at, inSheet, settles } (patchEvent's followsLast)
+  // Whether her last tap was inside the shell's sheet (a card or a whole list
+  // over or beside a part page), for the finished-section move: a record, save
+  // or post made there keeps the sheet and its result (see WHEN A SECTION IS DONE).
+  const tapInSheetRef = useRef(false);
+  const checkingRef = useRef(false);         // a step being checked off (toggleTask), like decidingRef for a call
   // The ranked index's FLIP pair. `qidxKeys` is the order as a string, so the
   // effect fires when the RANKING changes rather than on every render — the
   // measure is cheap but not free, and re-measuring on unrelated state is how
@@ -6636,8 +7005,11 @@ export default function HostShellV2() {
   }, []);
   useEffect(() => {
     const onDown = (e) => { lastTapRef.current = { y: e.clientY, t: Date.now() }; };
+    // A click, not a pointerdown: a key that presses a button, or Enter in a form, clicks it too.
+    const onClick = (e) => { tapInSheetRef.current = !!(e.target && e.target.closest && e.target.closest('.sheet[role="dialog"]')); };
     document.addEventListener('pointerdown', onDown, true);
-    return () => document.removeEventListener('pointerdown', onDown, true);
+    document.addEventListener('click', onClick, true);
+    return () => { document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('click', onClick, true); };
   }, []);
 
   // Measured in a LAYOUT effect, before paint, and the animation is restarted
@@ -6849,12 +7221,117 @@ export default function HostShellV2() {
   // Your checklist (Wave 2 group C1): docked beside the list, one step.
   const besideRisk = besideOne && sheet.kind === 'risks' ? riskRows.find(x => String(x.focusKey) === besideOne) || null : null;
   const besideTask = besideOne && sheet.kind === 'tasks' ? ((event && event.timeline) || []).find(t => t && String(t.id) === besideOne) || null : null;
+  // ONE ADVANCE RULE (owner notes, 12/5/2026, D3): checking off a step moves on
+  // to the step up next. On one column the page's Up next is recomputed from the
+  // plan, so it moved on; beside the list (1024 and up) the card was pinned to
+  // the step it opened on (sheet.focus), so once that step was done it showed
+  // only "✓ N done". A docked step that is finished hands the card back to its
+  // page, whose lead (the same up-next step the phone shows) takes the card.
+  const besideTaskFinished = !!(besideTask && (besideTask.done || besideTask.retired));
+  useEffect(() => {
+    if (besideTaskFinished) setSheet((s) => (s && s.kind === 'tasks' && s.from ? s.from : s));
+  }, [besideTaskFinished]); // eslint-disable-line react-hooks/exhaustive-deps
   // THE CARD OPENS OVER ITS PAGE (owner, 11/30/2026: at 834 a vendor's card
   // floated over the home board): with no room beside it, the page it came
   // from stays mounted under the card, out of reach (inert) until it closes.
   // (Any sheet the page opened: `legacy` one tap down, or `over` it, like Food's diet.)
   const partsUnder = partsNew && !partsBeside && !partsKitPage && sheet && !guestsKitPage && partOf(sheet.from) ? partOf(sheet.from) : null;
   const kitLayer = !!(guestsKitPage || partsKitPage);
+  // ─── WHEN A SECTION IS DONE, GO TO THE NEXT (owner, 12/5/2026) ────────────
+  // "Other than next the section completion should go to the next." Next step
+  // already moves on (ADVANCE ON SELECTION). Every section page, the Guests kit
+  // and the cards opened over a page left her on a finished page with no button.
+  // The rule, approved 12/5/2026: when the section she is on turns Done because
+  // of her own edit, she goes to the next section with open work, in Your
+  // plan's order (lib nextOpenSection, the one picker), and one quiet line there
+  // says "✓ <section> is done." with Undo. Undo runs the edit's own Undo and
+  // returns her to the section she finished. Opening a section that is already
+  // Done, or a change from another device, never moves her. The Day and After
+  // are places, not sections: nothing here switches a tab.
+  const SECTION_OF_PAGE = Object.fromEntries(Object.entries(SECTION_PAGE).map(([k, p]) => [p, k]));
+  // Your plan's rows, in the order it draws them, with the status it shows.
+  const planRowsInOrder = () => [
+    ...shellLooseParts().map((p) => ({ k: 'part:' + p.id, status: shellLooseState(p), label: areaLabelFor(p.id), part: p })),
+    ...sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).flatMap((g) => g.rows)
+      .filter((r) => r.k !== 'pass').map((r) => ({ k: r.k, status: shellRowState(r.k), label: r.label })),
+  ];
+  // The section she is on: a part page, the page under or beside its card, or the Guests kit.
+  const onSection = (() => {
+    if (!shellOn) return null;
+    if (guestsKitPage) return 'guests';
+    const page = partsKitPage || partsBeside || partsUnder;
+    if (page === 'date') { const p = shellLooseParts().find((x) => x.id === 'datetime' || x.id === 'date'); return p ? 'part:' + p.id : null; }
+    return page ? SECTION_OF_PAGE[page] || null : null;
+  })();
+  const sectionSeenRef = useRef({ k: null, status: null });
+  // The page she was on when a sheet opened over it, its state then, and the sheet.
+  const underSheetRef = useRef({ k: null, status: null, kind: null, at: 0 });
+  useEffect(() => {
+    // Read after the render: the rows' statuses use values declared further down.
+    const onSectionRows = onSection ? planRowsInOrder() : null;
+    const onSectionStatus = onSectionRows ? ((onSectionRows.find((r) => r.k === onSection) || {}).status || null) : null;
+    const prev = sectionSeenRef.current;
+    sectionSeenRef.current = { k: onSection, status: onSectionStatus };
+    // Moves her on from the section she finished: the next open one, or Your plan.
+    const moveOn = (rows, undo) => {
+      const fin = rows.find((r) => r.k === onSection);
+      const nextK = nextOpenSection(rows, onSection);
+      if (nextK) {
+        const r = rows.find((x) => x.k === nextK);
+        if (r && r.part) openPart(r.part); else goToSection(nextK);
+      } else goShellTab('plan');
+      toast('✓ ' + (fin ? fin.label : 'That section') + ' is done.', { label: 'Undo', fn: undo }, 'ok');
+    };
+    // FINISHED ON ANOTHER SECTION'S SHEET, MOVED ON WHEN IT CLOSES (owner,
+    // 12/7/2026, "Option A"). Venue's last step is answered on Space, seats &
+    // helpers. The record keeps that sheet open with its result (the rule
+    // below); closing it, back onto the finished page, moves her on. A sheet of
+    // the page's own section (Your money's) still closes back to its page.
+    const under = underSheetRef.current;
+    // A part page is itself the `sheet` (partsKitPage); a sheet OVER it is any
+    // other sheet while she is still on the section (partsUnder / partsBeside).
+    if (sheet && !partsKitPage) {
+      // Remember the sheet over the page (the page itself was recorded before it opened).
+      if (!under.kind) underSheetRef.current = { ...under, kind: sheet.kind || null, at: Date.now() };
+    } else {
+      underSheetRef.current = { k: onSection, status: onSectionStatus, kind: null, at: 0 };
+      const crossSection = under.kind && under.kind !== under.k && Object.prototype.hasOwnProperty.call(SECTION_PAGE, under.kind);
+      // Only her own edit on that sheet finished it: a synced change never moves her.
+      const mine = lastUndoRef.current && lastUndoRef.current.eventId === eventId && lastUndoRef.current.at >= under.at;
+      if (crossSection && mine && onSection && under.k === onSection && under.status !== 'done' && onSectionStatus === 'done') {
+        // Undo returns to the page she finished (she is on it now).
+        const page = sheetNowRef.current;
+        const prior = toastActionRef.current;
+        moveOn(onSectionRows || [], () => { try { if (prior && prior.fn) prior.fn(); } finally { setSheet(page || null); } });
+        return;
+      }
+    }
+    // Only a change seen while she stays on the section: not the opening of one.
+    if (!onSection || prev.k !== onSection || prev.status === 'done' || onSectionStatus !== 'done') return;
+    // Only her own edit (patchEvent's last undoable write, just now): a reply or
+    // a synced change from another device never moves her.
+    const last = lastUndoRef.current;
+    if (!last || last.eventId !== eventId || Date.now() - last.at > 4000) return;
+    // ONLY HER FINISHING ACTION MOVES HER (CI on #502, 12/6/2026): a payment
+    // recorded on Your money's sheet finished the section, and the sheet was
+    // replaced by the next section before she saw "$12.50 actually spent"
+    // (moneyHasOneOwner, whatsSpentHasOneSource). A record, save
+    // or post made inside the shell's sheet keeps the sheet and its result, and
+    // closing it is back one level, to the page. What moves her: an edit on the
+    // section's page itself, or a step checked or a call chosen (the section's
+    // own items) on a card or list over it.
+    if (last.inSheet && !last.settles) {
+      // A sheet that is ANOTHER SECTION's own (Space over Venue) moves her on when
+      // it closes (above); the section's own sheets (Your money's, Food's lists)
+      // keep the close-back-to-the-page rule.
+      return;
+    }
+    // Undo returns to the page she finished (a card returns to its page).
+    const cur = sheetNowRef.current;
+    const back = cur && cur.legacy && cur.from ? cur.from : cur;
+    const prior = toastActionRef.current;
+    moveOn(onSectionRows || [], () => { try { if (prior && prior.fn) prior.fn(); } finally { setSheet(back || null); } });
+  });
   // The calendar's own sheets (a step, a date of her own, "Add a date") are the
   // same kit Sheet, so Back closes them first too (live check of #358: it closed
   // the calendar with them).
@@ -7038,7 +7515,10 @@ export default function HostShellV2() {
       // (iPad landscape, 388px of sheet once the estimate's button grew to a
       // 44px target, W7 12/3/2026) it scrolls to its head like the others.
       const sec = sheet.kind === 'bringing' ? 'bringing' : sheet.kind === 'food' ? 'list' : 'choices';
-      const target = el.querySelector('[data-food-section="' + sec + '"]');
+      // In trim mode the pinned gap leads the list's panel: land on the gap,
+      // not on the list's head under it (live check 12/5/2026, 390: landing on
+      // the head pinned the gap over it, with Share and Change half under it).
+      const target = (sec === 'list' && el.querySelector('[data-trim-gap]')) || el.querySelector('[data-food-section="' + sec + '"]');
       const off = target ? target.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : 0;
       if (target && (sec !== 'choices' || off > el.clientHeight - 60)) el.scrollTop = Math.max(0, Math.round(off - 8));
     }
@@ -7254,6 +7734,13 @@ export default function HostShellV2() {
       next + (next === 1 ? ' table' : ' tables') + ' now'
       + (bumped.length ? ' — ' + bumped.length + (bumped.length === 1 ? ' person needs' : ' people need') + ' a seat again' : '') + '.');
   };
+  // KEEP OUR ESTIMATE AS HERS (owner notes, 12/5/2026, D4): "3 tables · our
+  // estimate" had only − and +, so the Tables step could not finish without
+  // nudging the count and back. One tap writes the count she sees as her number.
+  const keepTableCount = () => {
+    const n = clampTableCount(seating.tableCount);
+    patchEvent({ tables: n }, n + (n === 1 ? ' table' : ' tables') + ' — your number now.');
+  };
   const saveTableName = (num) => {
     const raw = String((tableNameDraft && tableNameDraft.value) || '').trim();
     patchEvent({ tableNames: renameTable(event.tableNames, num, raw) },
@@ -7407,7 +7894,7 @@ export default function HostShellV2() {
     if (!name) { toast('Give them a name first.'); return; }
     if (!job) { toast('Say what they’ve got — that’s what lands on the day plan.'); return; }
     const row = {
-      id: 'help-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+      id: 'help-' + Date.now().toString(36) + '-' + randomId(4),
       task: job, owner: name, done: false,
       // Day-of work: no lead to work back from, and the category the day board reads.
       week: 'Day of', leadDays: 0, category: 'event-day',
@@ -7774,8 +8261,10 @@ export default function HostShellV2() {
 
   // ONE cultural nudge per surface, where the decision happens (the lib's own
   // timing doctrine) — never ambient on Plan. Dismiss uses the lib's field.
-  const nudgeFor = (surface) => {
+  const nudgeFor = (surface, opts) => {
     let n = null; try { n = eventContextNudge(event, surface); } catch { n = null; }
+    // `route: false` where the CTA would open the page the tip already sits on.
+    if (n && opts && opts.route === false) n = { ...n, route: null };
     if (!n) return null;
     return (
       // flex-wrap + a real min-width floor: at the migrated type scale the two
@@ -8177,6 +8666,8 @@ export default function HostShellV2() {
   // "Try again" on a draft whose reply link wasn't ready: the link goes into its
   // place in every version of the words, and the hand-offs come back.
   const retryDraftLink = async () => {
+    // Signed in, an unpublished plan's one fix is its waiting save (guestsKit/linkNotReady).
+    if (session && sheet && sheet.linkReason === 'unpublished') { try { await flushSync(undefined, { onlyId: event.id }); } catch { /* the check below says what is true */ } }
     const checked = await verifiedRsvpUrl({ withReason: true });
     if (!checked || !checked.url) return;
     const url = checked.url;
@@ -8239,14 +8730,15 @@ export default function HostShellV2() {
 
   // Tasks: toggle done on the SAME timeline the readiness engine reads —
   // catching up genuinely closes the "Catch up on overdue planning" card.
-  // ONE TICK FOR A STEP (B2, 11/26/2026): lib/stepToggle, the same tick
-  // hostv4's day-before "Tonight" calls. It flips the step, marks what a shop
+  // ONE TICK FOR A STEP (B2, 11/26/2026): lib/stepToggle. It flips the step, marks what a shop
   // step names bought (raw feeds truth; unchecking never un-buys), records the
   // fact a tick stands for (factsATickRecords), and says when a send step sent
   // nothing; its message counts what is still open the way the checklist does.
   const toggleTask = (i) => {
     const ed = stepToggleEdit(event, i, foodPlan && foodPlan.list);
-    if (ed) patchEvent(ed.patch, ed.msg);
+    if (!ed) return;
+    checkingRef.current = true;
+    try { patchEvent(ed.patch, ed.msg); } finally { checkingRef.current = false; }
   };
 
   // No timeline yet → draft one from the playbook's REAL task list, honoring
@@ -8846,6 +9338,21 @@ export default function HostShellV2() {
       .map(it => layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }));
   }, [foodPlan, priceIdx]);
   const priceCoverage = useMemo(() => layerCoverage(priceLayerRows), [priceLayerRows]);
+  // ── WHICH PRICE COUNTS ON THE LIST (shopping package, 12/4/2026) ──────────
+  // lib/shoppingPriceRule. With a store picked, a bundle splits by shelf share
+  // (the plan's own estimate, shared; its total does not move), and a line's
+  // store total counts only where packs × shelf price is computable in the
+  // plan's unit. The store is session-only, so these are the list's own
+  // figures: Your money keeps reading the plan's estimates.
+  const shopPlan = useMemo(() => {
+    if (!foodPlan || !priceIdx || !priceIdx.size) return foodPlan;
+    const shelfOf = (it) => { const L = layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }); return L.layer === 'store' ? L.exact : null; };
+    const list = splitBundles(foodPlan.list || [], shelfOf);
+    return list === foodPlan.list ? foodPlan : { ...foodPlan, list };
+  }, [foodPlan, priceIdx]);
+  const shopStoreTotals = useMemo(() => (shopPlan && priceIdx && priceIdx.size
+    ? storeTotalsOf(shopPlan.list || [], (it) => layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }))
+    : {}), [shopPlan, priceIdx]);
   // A STORE THAT SELLS NO ALCOHOL (owner, 11/24/2026). The picked store priced
   // groceries and no alcohol line, so the bar fell back to its averages; the
   // Shop list says why once, above the drinks. Same rows as the coverage count.
@@ -8898,22 +9405,24 @@ export default function HostShellV2() {
             ? { color: 'var(--ok)', background: 'var(--ok-tint)' } : undefined}
           onClick={closeDrill}>Done</button>
       ) : sheet.kind !== 'food' ? null : (
-        <span className="ftotal-r">
-          {priceCoverage.storeTotal > 0
-            ? `${fmt(priceCoverage.storeSum)} priced at your store`
-            : shopTally.bought > 0
-              // lib/shoppingSpent: the one sum Your money's spent reads too (12/2/2026).
-              // Bought is not "in the cart" (owner, 12/2/2026): it says bought while
-              // any of it is an estimate, paid once it is all what she typed.
-              ? (() => {
-                const sh = shoppingSpent(event, foodPlan);
-                const head = sh.estimated <= 0 ? `${fmt(sh.total)} paid`
-                  : sh.firm <= 0 ? `${fmt(sh.total)} bought (est.)`
-                  : `${fmt(sh.total)} bought (${fmt(sh.estimated)} est.)`;
-                return `${head} · ${fmt(sh.toBuy)} still to buy`;
-              })()
-              : 'nothing bought yet'}
-        </span>
+        (() => {
+          // PAID VS ESTIMATED (shopping package, approved renders 12/4/2026):
+          // "$8.47 paid · about $136 still estimated". Paid is only what she
+          // typed; everything else counts by the price rule (a computable store
+          // total, else the estimate). With everything bought it takes two
+          // lines: "… estimated / plan $166". lib/shoppingPriceRule shoppingBar.
+          const b = shoppingBar(event, shopPlan, shopStoreTotals);
+          const est = Math.round(b.estimated);
+          const paidPart = b.paid > 0 ? `${fmt(b.paid)} paid` : '';
+          const estPart = est > 0 ? `about ${fmt(est)} ${b.allBought ? 'estimated' : 'still estimated'}` : '';
+          const line1 = [paidPart, estPart].filter(Boolean).join(' · ') || 'nothing priced yet';
+          return (
+            <span className={'ftotal-r' + (b.allBought ? ' two' : '')} data-shop-bar>
+              <span className="ft-a">{line1}</span>
+              {b.allBought ? <span className="ft-b">plan {fmt(Math.round(b.plan))}</span> : null}
+            </span>
+          );
+        })()
       )}
     </div>
   ) : null;
@@ -8953,6 +9462,97 @@ export default function HostShellV2() {
     vendors: () => setSheet({ kind: 'vendors' }),
     budget: () => setSheet({ kind: 'budget' }),
     lodging: () => goToLodgingCockpit(),
+  };
+  // ── THE SHOPPING LIST'S ONE DOOR FROM THE MONEY (owner, 12/4/2026) ──────────
+  // openShopping({ trim: true }) is the over-budget panel's "Trim the shopping
+  // list": it opens the list (the food page's list section) with `sheet.trim`
+  // set, which the sheet carries as data-trim. The trim mode itself (biggest
+  // first; Essential items stay but never top the list) is the shopping list's
+  // own work: the shopping package's trim mode (slice 6) reads `shopTrim`, set
+  // here, and pins the gap on top with the lines biggest first. Any other open
+  // is the list as it always is, with no store picked and no item open.
+  // With part pages (the default since #417) the list is the Food page's own
+  // "one tap down" sheet (its `list` action: legacy, from the page), so Back
+  // returns to the Food page. Without them it is the food sheet's list section.
+  // (One function since the merge of budget-panel #467 and the shopping package:
+  // each had written its own.)
+  const openShopping = ({ trim = false } = {}) => {
+    setShopTrim(!!trim);
+    setShopStore(null);
+    setFoodTune(null);
+    setSheet(partsNew
+      ? { kind: 'food', legacy: true, focus: null, trim: !!trim, from: { kind: 'food' } }
+      : { kind: 'food', focus: null, trim: !!trim });
+  };
+  // A part of the plan's expected cost opens its own place: the list's parts
+  // open the shopping list, the others the surface Your money's rows open.
+  const goMoneyPart = (pt) => {
+    if (!pt) return;
+    if (pt.onList) { openShopping(); return; }
+    if (pt.kind === 'vendors') { setSheet({ kind: 'vendors', focus: pt.vendorIds.length === 1 ? pt.vendorIds[0] : null }); return; }
+    if (pt.kind === 'budget') {
+      setPaymentEntry({ eventId: event.id, rowId: pt.budgetRowIds[0], category: '', amount: '', error: '' });
+      setSheet({ kind: 'budget' }); return;
+    }
+    const go = GO_SPEND[pt.kind];
+    if (go) go(); else setSheet({ kind: 'budget' });
+  };
+  // ── WHERE THE OVER-BUDGET PANEL SITS (owner-approved renders, 12/4/2026) ──
+  // iPad landscape and up, where Where you stand is the column beside the hero
+  // (the old shell's board; UX_13): the panel replaces that column's budget
+  // line, and the hero keeps only its sentence. The new shell's Your plan
+  // holds Where you stand without a hero, so the panel is there too. Every
+  // other layout (the phone, the tall iPad, the new shell's Next step, a
+  // part's page) has it under the hero. One panel on screen, never two.
+  const standBeside = elegantMode && !shellOn && railUp && (bp === 'desktop' || bp === 'tablet-land') && !tallTablet;
+  const standHoldsPanel = !!overPanel && !isPastEvent(event) && (standBeside || (shellOn && shellView === 'plan'));
+  // UNDER THE HANDLE (PR #467's CI, 12/4/2026): where the stand column shares
+  // the first screen with the old board's fold handle (tablet-land; desktop
+  // has no handle), the panel there (453px) pushed the handle to y=985–1056 on
+  // a 744–820 screen. Measured, light theme with touch at 1133x744: even the
+  // label with the head and figures line ran the handle 16px past its limit;
+  // only the tile's one-line readout fits (it names the expected total and the
+  // overrun). So there the stand column keeps that line and the whole panel
+  // sits right under the handle; the hero's sentence stays on the first
+  // screen. Same condition as the handle's own render below.
+  const foldUp = elegantMode && (askMode || (listIsCalm && !isPastEvent(event) && days !== null && days > 0));
+  const bopUnderFold = standHoldsPanel && standBeside && bp === 'tablet-land' && foldUp;
+  const standShowsPanel = standHoldsPanel && !bopUnderFold;
+  const overPanelEl = (where) => {
+    const p = overPanel;
+    if (!p) return null;
+    return (
+      <div className="bop" data-bop={where}>
+        <div className="bop-top">
+          <span className="bop-head" data-bop-head="">{p.head}</span>
+          <span className="bop-figs" data-bop-figures="">{p.figures}</span>
+        </div>
+        <div className="bop-track" role="img"
+          aria-label={`${p.legend}; ${fmt(Math.max(0, p.expected - p.spent))} still expected; ${p.tick} at ${fmt(p.budget)}`}>
+          <div className="bop-bar" data-bop-bar="">
+            <i className="bop-bought" data-bop-bought="" style={{ width: p.bar.boughtPct + '%' }} />
+            <i className="bop-still" data-bop-still="" style={{ width: p.bar.stillPct + '%' }} />
+          </div>
+          <span className="bop-tick" data-bop-tick="" style={{ left: p.bar.budgetPct + '%' }} />
+        </div>
+        <div className="bop-legend" data-bop-legend="">
+          <span><i className="bop-dot" aria-hidden="true" />{p.legend}</span>
+          <span><i className="bop-tickkey" aria-hidden="true" />{p.tick}</span>
+        </div>
+        <ul className="bop-parts" aria-label="Expected cost by part">
+          {p.parts.map((pt) => (
+            <li key={pt.key}>
+              <button type="button" className="bop-part" data-bop-part={pt.label} onClick={() => goMoneyPart(pt)}>
+                <span className="bop-pl">{pt.label}{pt.onList ? <small> · on the shopping list</small> : null}</span>
+                <span className="bop-pa">{fmt(pt.amount)}</span>
+                <span className="chev" aria-hidden="true">›</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="bop-note" data-bop-note="">Expected = what the plan will cost when everything on it is bought, at the prices you chose.</p>
+      </div>
+    );
   };
   const hostRowsGo = () => hostSpendRows().map(r => ({ ...r, go: r.kind === 'budget' ? () => {
     setPaymentEntry({ eventId: event.id, rowId: r.budgetRowIds[0], category: '', amount: '', error: '' });
@@ -9002,34 +9602,109 @@ export default function HostShellV2() {
   const boughtPayableLines = () => ((foodPlan && foodPlan.list) || []).filter((it) => it && !it.skipped
     && (event.foodGot || {})[it.id] && !it.friendBrings && !it.broughtByCommunity && !it.excludeFromFoodTotal && !it.added
     && shoppingLineCost(it) > 0);
-  // ONE RECEIPT TOTAL for a store run: shared across the ticked lines still at an
-  // estimate, by their estimates, to the cent (lib/shoppingSpent receiptSplit).
+  // ── A RECEIPT IS KEPT (owner designs R1–R4 and R6, 12/5/2026; solo host) ──
+  // ONE WRITE PATH for every receipt: the run's sheet, its Edit from Your money,
+  // and the list's own box below all save through writeReceipt, which shares
+  // the total (lib/shoppingSpent receiptSplit) and keeps the record
+  // (event.foodReceipts) in one patchEvent, so the normal Undo takes back both.
+  const itemsWord = (n) => n + (n === 1 ? ' item' : ' items');
+  // What one receipt covers, said ONE way: every line on it, a line she typed
+  // herself included. The save toast and its Receipts card both say this, so
+  // they can't count differently (owner 12/5/2026).
+  const receiptCovers = (rec) => itemsWord(rec.lineIds.length);
+  const writeReceipt = ({ id, store, total, notForParty, lineIds }) => {
+    const r = receiptSave(event, foodPlan, { id: id || 'rc-' + randomId(8), store: store || null, at: new Date().toISOString(), total, notForParty: notForParty || 0, lineIds });
+    if (r.ok) patchEvent(r.patch, 'Receipt ' + fmt(r.forParty) + ' saved · ' + receiptCovers(r.record));
+    return r;
+  };
+  const openReceipt = ({ key, from, store, lineIds, rec }) => {
+    if (from === 'run') setFoodTune(null);
+    setRcpt((cur) => (cur && cur.key === key && !rec ? { ...cur, open: true }
+      : { open: true, key, from, store, lineIds, receiptId: rec ? rec.id : null,
+        total: rec ? paidText(rec.total) : '', notOn: !!(rec && rec.notForParty > 0), not: rec && rec.notForParty > 0 ? paidText(rec.notForParty) : '' }));
+  };
+  const saveReceiptDraft = () => {
+    if (!rcpt) return;
+    const r = writeReceipt({ id: rcpt.receiptId, store: rcpt.store, total: rcpt.total, notForParty: rcpt.notOn ? rcpt.not : 0, lineIds: rcpt.lineIds });
+    if (r.ok) setRcpt(null);
+  };
+  const deleteReceipt = (rec) => {
+    const d = receiptDelete(event, rec.id);
+    patchEvent(d.patch, 'Receipt deleted · ' + itemsWord(d.n) + ' back to their estimates');
+  };
+  // The part of a receipt that was for the party, to the cent.
+  const receiptParty = (rec) => roundCurrency((Number(rec.total) || 0) - (Number(rec.notForParty) || 0));
+  // "Add the receipt total" under a finished run (R1): quiet, never lit, and only
+  // while the run has a bought line at an estimate and no receipt of its own.
+  const runReceiptAdd = (runKey, runName, runIds) => {
+    if (receiptFor(event, runIds) || !receiptLines(event, foodPlan, { lineIds: runIds }).lines.length) return null;
+    const here = !!(rcpt && rcpt.open && rcpt.key === runKey);
+    return (
+      <button type="button" className="run-receipt" data-run-receipt aria-current={here && shopPanes ? 'true' : undefined}
+        onClick={() => openReceipt({ key: runKey, from: 'run', store: runName, lineIds: runIds })}>Add the receipt total</button>
+    );
+  };
+  // R4: one card per receipt in Your money, with Edit and Delete.
+  const receiptCards = () => {
+    const list = foodReceiptsOf(event);
+    if (!list.length) return null;
+    const byId = new Map(((foodPlan && foodPlan.list) || []).map((it) => [it.id, it]));
+    return (
+      <section className="rc-list" data-receipts>
+        <h3 className="pe-h">Receipts</h3>
+        {list.map((rec) => {
+          const store = rec.store || 'Shopping list';
+          let day = '';
+          try { day = rec.at ? new Date(rec.at).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : ''; } catch { day = ''; }
+          const names = rec.lineIds.map((id) => byId.get(id)).filter(Boolean).map((it) => it.short || it.item);
+          return (
+            <div className="rc-card" key={rec.id} data-receipt-card={rec.id}>
+              <div className="rc-top"><b className="rc-store">{store}</b><b className="rc-total">{fmt(rec.total)}</b></div>
+              <p className="rc-sub">{[day, rec.notForParty > 0 ? fmt(rec.notForParty) + ' wasn’t for the party · ' + fmt(receiptParty(rec)) + ' for the party' : null].filter(Boolean).join(' · ')}</p>
+              <p className="rc-sub">Covered {receiptCovers(rec)}{names.length ? ': ' + names.join(', ') : ''}</p>
+              <div className="rc-acts">
+                <button type="button" className="mini" aria-label={'Edit the ' + store + ' receipt'}
+                  onClick={() => openReceipt({ key: 'edit:' + rec.id, from: 'money', store: rec.store, lineIds: rec.lineIds, rec })}>Edit</button>
+                <button type="button" className="mini" aria-label={'Delete the ' + store + ' receipt'} onClick={() => deleteReceipt(rec)}>Delete</button>
+              </div>
+            </div>
+          );
+        })}
+      </section>
+    );
+  };
+  // ONE RECEIPT TOTAL for the list: shared across the ticked lines still at an
+  // estimate, by their estimates, to the cent (lib/shoppingSpent receiptSplit),
+  // through the same writeReceipt as the run's sheet.
   // Shown only when there are two or more to share across.
   const receiptBlock = () => {
     if (!foodPlan) return null;
-    const probe = receiptSplit(event, foodPlan, 1);
-    const n = probe.ids.length;
+    const probe = receiptLines(event, foodPlan);
+    const n = probe.lines.length;
     if (n < 2) return null;
-    const est = (foodPlan.list || []).filter((it) => probe.ids.includes(it.id)).reduce((t, it) => t + shoppingLineCost(it), 0);
+    const est = probe.lines.reduce((t, it) => t + shoppingLineCost(it), 0);
     const apply = () => {
-      const r = receiptSplit(event, foodPlan, receiptDraft);
-      if (!r.ids.length) return;
-      const amt = Number(String(receiptDraft).replace(/[$,\s]/g, ''));
-      patchEvent(r.patch, 'Receipt ' + fmt(amt) + ' shared across ' + r.ids.length + ' items — each now reads what you paid.');
-      setReceiptDraft('');
+      const r = writeReceipt({ store: null, total: receiptDraft });
+      if (r.refused) { setReceiptRefused(r.refused); return; }
+      if (!r.ok) return;
+      setReceiptDraft(''); setReceiptRefused('');
     };
     return (
       <div className="receipt-total" data-receipt-total>
         <div className="rt-head">Enter the receipt total</div>
-        <p className="fine">One number for the {n} items still at an estimate ({fmt(est)} est.). It’s shared across them by their estimates and saved as what you paid.</p>
+        <p className="fine">{probe.typed > 0
+          // A full receipt counts a typed line once (lib/shoppingSpent receiptSplit, 12/4/2026).
+          ? `The whole receipt. The ${fmt(probe.typed)} you already entered comes off first; the rest is shared across the ${n} items still at an estimate (${fmt(est)} est.) and saved as what you paid.`
+          : `One number for the ${n} items still at an estimate (${fmt(est)} est.). It’s shared across them by their estimates and saved as what you paid.`}</p>
         <div className="rt-row">
           <span className="f-paid-box">$
-            <input type="text" inputMode="decimal" autoComplete="off" aria-label="Receipt total" placeholder={String(Math.round(est))}
-              value={receiptDraft} onChange={(e) => setReceiptDraft(e.target.value)}
+            <input type="text" inputMode="decimal" autoComplete="off" aria-label="Receipt total" placeholder={String(Math.round(est + probe.typed))}
+              value={receiptDraft} onChange={(e) => { setReceiptDraft(e.target.value); setReceiptRefused(''); }}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } }} />
           </span>
           <button type="button" className="mini lit" onClick={apply}>Split across {n} items</button>
         </div>
+        {receiptRefused ? <p className="fine rt-refused" role="alert" data-receipt-refused>{receiptRefused}</p> : null}
       </div>
     );
   };
@@ -9127,6 +9802,51 @@ export default function HostShellV2() {
   const openInstacart = (url) => {
     if (appleTouch()) { try { window.location.assign(url); return; } catch (_e) { /* fall back to a tab */ } }
     try { window.open(url, '_blank'); } catch (_e) { /* same-tab nav is fine */ }
+  };
+  // Trim mode ends when the food page closes or another sheet replaces it.
+  // (Declared here, below `sheet`: its dependency list reads it on every render.)
+  useEffect(() => { if (!sheet || sheet.kind !== 'food') setShopTrim(false); }, [sheet && sheet.kind]); // eslint-disable-line react-hooks/exhaustive-deps
+  // ── THE LIST AS TEXT, FOR THE SHARE SHEET (shopping package, 12/4/2026) ──
+  // The same engines as Print and the old Copy (foodShopItems +
+  // draftShoppingList), so every way out carries the identical list.
+  const shopListDraft = () => {
+    let shopItems = []; try { shopItems = foodShopItems(foodPlan, event); } catch { shopItems = []; }
+    try {
+      let anchor = ''; try { anchor = eventGeoQuery(event, profile); } catch { anchor = ''; }
+      const d = draftShoppingList(event, profile, { items: shopItems, anchor });
+      return typeof d === 'string' ? { subject: '', body: d } : { subject: d.subject || '', body: d.body || '' };
+    } catch (_e) { return { subject: '', body: '' }; }
+  };
+  // Copy: the list as text in the draft view, where she can change it and copy it
+  // (the same "Your shopping list" draft the old Copy opened; edits stay with this
+  // plan). It opens over the list, not over the Share sheet.
+  const copyShopList = () => {
+    const d = shopListDraft();
+    if (!d.body) { toast('Nothing to copy yet.'); return; }
+    closeSheet();
+    openDraft('Your shopping list', d.subject ? d : d.body);
+  };
+  // Mail: the host's own mail app, through mailto (a deep handoff; nothing is sent from here).
+  const mailShopList = () => {
+    const d = shopListDraft();
+    if (!d.body) { toast('Nothing to email yet.'); return; }
+    const subj = d.subject || `${event.name || 'Event'} shopping list`;
+    const crlf = String(d.body).replace(/\r\n|\r|\n/g, '\r\n');
+    try {
+      window.location.href = 'mailto:?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(crlf);
+      toast('Opening your mail app.');
+    } catch (_e) { toast('Couldn’t open your mail app. Try Copy.'); }
+  };
+  // Messages: a new message in the host's own Messages app (sms: body only, no
+  // recipient; she picks who). A deep handoff; nothing is sent from here.
+  const textShopList = () => {
+    const d = shopListDraft();
+    if (!d.body) { toast('Nothing to text yet.'); return; }
+    const text = [d.subject, d.body].filter(Boolean).join('\n\n');
+    try {
+      window.location.href = 'sms:?&body=' + encodeURIComponent(text);
+      toast('Opening Messages.');
+    } catch (_e) { toast('Couldn’t open Messages. Try Copy.'); }
   };
   const searchInstacart = async () => {
                         if (sendingCart) return;
@@ -9406,7 +10126,7 @@ export default function HostShellV2() {
   // + lib/download), with V2's guest fields mapped back to the canonical
   // column keys so the file round-trips through the NGW Native import.
   const exportGuestsCsv = () => {
-    // The same file hostv4's "Download the list" makes (lib/guestEdits).
+    // The file is built in lib/guestEdits.
     const f = guestListCsv(event);
     downloadCSV(f.filename, f.content);
     toast(f.msg);
@@ -9791,8 +10511,42 @@ export default function HostShellV2() {
     // stale stamp here would make this device's own next edit read as someone
     // else's newer write and be refused. A provenance-only patch, not an edit —
     // it goes nowhere near the cloud and shows nothing.
-    if (res && res.ok && res.updatedAt && ev && ev.id) {
+    // CHANGES COMBINE PER ITEM (owner decision 7, 12/5/2026): a refused save
+    // was merged with the other device's copy (lib/api/events, lib/mergePlan),
+    // and `merged` is the plan the account now has. Her copy becomes it, unless
+    // she edited again meanwhile: that edit's own save is merged the same way,
+    // so the merged version is never stamped on a copy that lacks it.
+    // Read from the committed store, not this render's state (patchEvent's rule).
+    if (res && res.ok && res.merged && ev && ev.id) {
+      const list = readCustomEvents();
+      const now = list.find(c => c && c.id === ev.id);
+      if (now && sameEventContent(now, ev)) {
+        const next = list.map(c => (c && c.id === ev.id) ? res.merged : c);
+        const saved = saveCustomEvents(next, { reason: 'hostshell:merged-save', eventId: ev.id });
+        if (saved && saved.ok) { committedCustomSnapshot.current = JSON.stringify(next); setCustoms(next); }
+      }
+    } else if (res && res.ok && res.updatedAt && ev && ev.id) {
       setCustoms(list => list.map(c => (c && c.id === ev.id) ? { ...c, _cloudUpdatedAt: res.updatedAt } : c));
+    }
+    // Where both devices changed the same thing, the merge kept one: said, never silent.
+    // A guest's reply both changed is the other device's (it may be the guest's
+    // own answer): said with both values, and "Use mine" puts hers back.
+    const both = res && res.ok ? bothChangedLine(res.collisions) : null;
+    const replies = res && res.ok && Array.isArray(res.replies) && res.replies.length ? res.replies : null;
+    const said = [replies ? repliesChangedLine(replies) : null, both].filter(Boolean).join(' ');
+    if (said && !replies) toast(said);
+    if (said && replies) {
+      const notice = { msg: said, action: { label: 'Use mine', notice: true, fn: () => {
+        const L = patchLatestRef.current;
+        if (!L || !ev || L.eventId !== ev.id) { replyNoticeRef.current = notice; toast('Open that plan to put your answer back.'); return; }
+        // A reply that changed again since is never overwritten: kept, and said.
+        const { patch, skipped } = keepMyReplies(L.event, replies);
+        const again = answeredAgainLine(skipped);
+        if (skipped.length === replies.length) { toast(again); return; }
+        L.patchEvent(patch, (replies.length - skipped.length === 1 ? 'Your answer is back.' : 'Your answers are back.') + (again ? ' ' + again : ''));
+      } } };
+      replyNoticeRef.current = notice;
+      toast(notice.msg, notice.action, null, { sticky: true, dismiss: true });
     }
     if (res && res.ok) { syncCueShown.current = false; return; }
     // A refusal is an answer, told once: what happened, and where the edit is.
@@ -9950,7 +10704,8 @@ export default function HostShellV2() {
     // The asks this write sets down are saved IN it (cause 2), before the Undo
     // snapshot below, so the answer's Undo restores the ask with the answer.
     const carried = carrySettled(obj, event, pendingSatisfiedRef.current);
-    obj = carried.obj;
+    // Any price entered on an item settles its two-price ask (lib/mergePlan).
+    obj = settlePaidConflicts(event, carried.obj);
     const undoable = !!msg && !(opts && opts.noUndo);
     let undoPrev = null;
     if (undoable) { undoPrev = {}; for (const k of Object.keys(obj || {})) undoPrev[k] = event[k]; }
@@ -9989,7 +10744,7 @@ export default function HostShellV2() {
         savedEv = own;
       }
     } else if (activeCustom) {
-      // One edit to one saved event: the same function hostv4 saves through.
+      // One edit to one saved event.
       // It reads the committed list, so back-to-back edits build on the
       // preceding successful write, even before React has rendered it.
       result = patchSavedEvent(eventId, obj, { fallback: customs, reason: 'hostshell:patch-event' });
@@ -10051,7 +10806,11 @@ export default function HostShellV2() {
         // receipt (now saying both) must not move to a toast and leave the
         // board's Undo restoring only half (Wanda audit follow-up, 11/22/2026).
         const toHero = folds ? !!last.toHero : (askModeRef.current && stage === 'plan' && !sheet);
-        lastUndoRef.current = { eventId, prev: undoPrev, msg, at: Date.now(), toHero };
+        // Where and how she made it, for the finished-section move: a write that
+        // folds into her last edit keeps that edit's tap and kind.
+        const how = folds ? { inSheet: !!last.inSheet, settles: !!last.settles }
+          : { inSheet: tapInSheetRef.current, settles: decidingRef.current || checkingRef.current };
+        lastUndoRef.current = { eventId, prev: undoPrev, msg, at: Date.now(), toHero, ...how };
         const undoFn = () => { lastUndoRef.current = null; return patchEvent(undoPrev, 'Undone.', { noUndo: true }); };
         // ONE UNDO, THE LAST EDIT'S (audit 2 P0-1, 11/22/2026). "Budget set to
         // $400 · Undo" stayed up through a venue save and a food pick, beside
@@ -10091,6 +10850,7 @@ export default function HostShellV2() {
     }
     return { ok: true };
   };
+  patchLatestRef.current = { patchEvent, eventId, event };
 
   // ── Guest replies land here. TWO sources, ONE merge (the ORIGINAL's
   // name-match rules: exact → last+first(≥3) → first-only(≥4)):
@@ -10178,29 +10938,10 @@ export default function HostShellV2() {
         }
         const rows = read.rows;
         if (!rows.length) return;
-        // Server snake_case → the merge's field names (production's normalize).
-        const subs = rows.map(r => ({
-          name: r.guest_name, rsvp: r.rsvp, meal: r.meal, needs: r.needs,
-          plusOne: r.plus_one, plusOneMeal: r.plus_one_meal, plusOneNeeds: r.plus_one_needs,
-          kids: r.kids, note: r.note, idempotencyKey: r.idempotency_key,
-          // A reply the guest deleted from her invite (11/11/2026): the merge
-          // takes the copy it made off this list.
-          withdrawn: r.withdrawn === true,
-          // Structured details (2026-07-27 fix): before migration 015 the server
-          // dropped these, so a remote guest's allergy answer never landed here.
-          allergens: r.allergens, diets: r.diets, access: r.access,
-          picksCrabs: typeof r.picks_crabs === 'boolean' ? r.picks_crabs : undefined,
-          // The rental pick rides the same rail (migration 016) — an opinion for
-          // the host's shortlist, never a booking.
-          lodgingPick: r.lodging_pick || undefined,
-          // The date poll's ticks (migration 034) ride the same rail.
-          datePicks: Array.isArray(r.date_picks) ? r.date_picks : undefined,
-          phone: r.phone, email: r.email, mailingAddress: r.mailing_address,
-          // Each reply's own time, so the merge applies a changed answer last.
-          at: r.updated_at || r.submitted_at,
-          // Her own link's row (migration 036): the merge answers that row by id.
-          guestId: r.guest_id || undefined,
-        }));
+        // Server snake_case → the merge's field names, through the ONE mapping
+        // (lib/guestMerge replyFromServerRow): her own link's guest_id rides
+        // along, so her reply answers her row whatever she typed.
+        const subs = rows.map(replyFromServerRow);
         const { guests: gs, merged, added, yesCount, withdrawn } = mergeGuestReplies(event.guests || [], subs);
         if (!dead) announceReplies(gs, merged + added, yesCount, withdrawn);
       } catch { /* offline or unauthorized — the local queue path still works */ }
@@ -10319,8 +11060,8 @@ export default function HostShellV2() {
     setHelperSend({ taskId, busy: true });
     const r = await mintHelperLinkResult(event.id, resp.helperName);
     if (!r.ok) { setHelperSend({ taskId, error: helperMintWhy(r.kind, first) }); return; }
-    // The message, text-or-share and email are lib/helperJob (B3, 11/26/2026),
-    // the same send hostv4's "Your day crew" makes. EMAIL GOES FROM THE APP
+    // The message, text-or-share and email are lib/helperJob (B3, 11/26/2026).
+    // EMAIL GOES FROM THE APP
     // (owner, 11/20/2026): a helper with an email has its own button, "Email
     // <name> their job" (emailHelperFor); this one is the phone's text, or the
     // share sheet when there is no number.
@@ -10467,7 +11208,7 @@ export default function HostShellV2() {
   // Host-attested, exactly like `handed_off`. The app writes down what the host
   // says and never upgrades it into a claim of its own.
   const markTold = (guestId, name, channel) => {
-    // A record only; the same edit hostv4 saves (lib/guestEdits).
+    // A record only (lib/guestEdits).
     const ed = toldEdit(event, guestId, name, channel, new Date().toISOString());
     patchEvent(ed.patch, ed.msg);
   };
@@ -10589,7 +11330,7 @@ export default function HostShellV2() {
   // A LOCKED COUNT MOVES WITH THE HOST'S EDIT (single-source audit 11/18/2026):
   // guestCountFor reads guestCount first, so writing only the estimate left a
   // locked 40 on screen under a toast saying 41.
-  // Guest edits are built in lib/guestEdits, so hostv4 changes a plan the same way.
+  // Guest edits are built in lib/guestEdits.
   const setGuests = (n) => { const ed = countEdit(event, n); return patchEvent(ed.patch, ed.msg); };
   // The count RESOLUTION rows — shared by the 'count' editor and the guests
   // editor's drift bridge (W14): when the caterer's number and the confirmed
@@ -10907,7 +11648,7 @@ export default function HostShellV2() {
             </button>
           )}
           <div className="actions-row" style={{ marginTop: 6 }}>
-            <button className="cta" onClick={() => patchEvent({ dietaryNoted: true }, dietaryNotedReceipt(event))}>That’s everyone — noted</button>
+            <button className="cta" onClick={() => patchEvent(notedDietaryPatch(event), dietaryNotedReceipt(event))}>That’s everyone — noted</button>
           </div>
           <p className="grounding" style={{ margin: 0 }}>
             Vegetarian and vegan counts add a real, priced main to the menu; the others flag which lines to double-check. Counts live on the plan — change them anytime.
@@ -10959,11 +11700,13 @@ export default function HostShellV2() {
       const committedEnd = (event.endDate && String(event.endDate) > String(event.date || '')) ? String(event.endDate).slice(0, 10) : '';
       const endShown = endDraft !== null ? endDraft : committedEnd;
       const dateDirty = (dateDraft !== null && dateDraft !== (event.date || '')) || (endDraft !== null && endDraft !== committedEnd);
+      const dateSays = dateEditorSays({ dateShown, endShown, datesToConfirm: event.datesToConfirm, dirty: dateDirty });
       const confirmDate = () => {
-        const v = dateDraft !== null ? dateDraft : (event.date || '');
-        if (!v) return;
-        const endV = endDraft !== null ? endDraft : committedEnd;
-        if (endV && endV <= v) { toast('The last day has to come after the first day (' + usShortDate(v) + ').'); return; }
+        // The editor's own verdict (lib/eventDates dateEditorSays): the day it writes, or why
+        // not. A lone "To" is the one day. Said, never a silent return.
+        const says = dateEditorSays({ dateShown, endShown, datesToConfirm: event.datesToConfirm, dirty: true });
+        if (says.guard) { toast(says.guard); return; }
+        const v = says.date, endV = says.endDate;
         // DATE-GUARDRAIL: a malformed value (stray keystrokes, a corrupted paste, a broken
         // segment in the native picker) can otherwise write straight through to event.date
         // and render as "739158d ago". eventDateStatus is the one shared verdict.
@@ -11081,19 +11824,12 @@ export default function HostShellV2() {
               onChange={e => setEndDraft(e.target.value || '')} />
           </label>
         </div>
-        <p className="grounding" style={{ width: '100%', margin: 'var(--sp-1) 0 0' }}>
-          {(() => {
-            const shown = { date: dateShown, endDate: endShown };
-            const n = spanNights(shown);
-            if (n > 0) return 'Dates · ' + eventSpanLabel(shown);
-            // Owed days: the line above already asks; do not call it one day.
-            return event.datesToConfirm ? 'Set “To” to the last day.' : 'One day. Set “To” if it runs longer.';
-          })()}
-        </p>
+        {/* The line, the button and the guard are ONE verdict (lib/eventDates dateEditorSays). */}
+        <p className="grounding" style={{ width: '100%', margin: 'var(--sp-1) 0 0' }}>{dateSays.line}</p>
         {/* CONFIRM (host report): a date change waits for a yes before it moves the plan. */}
-        {dateDirty && (
-          <button className="mini" style={{ color: 'var(--steel)', fontWeight: 700, minHeight: 'var(--tap-min)' }} onClick={confirmDate}>
-            {endShown && endShown > dateShown ? 'Move everything to these dates' : 'Move everything to this date'}
+        {dateSays.button && (
+          <button className="mini" style={{ color: 'var(--steel-soft)', fontWeight: 700, minHeight: 'var(--tap-min)' }} onClick={confirmDate}>
+            {dateSays.button}
           </button>
         )}
         </>)}
@@ -11316,7 +12052,7 @@ export default function HostShellV2() {
       try { return lodgingBasisFor(event); } catch (_e) { return null; }
     })();
     // ONE BUDGET QUESTION (11/26/2026): the band, its tiers and the stay's floor
-    // come from lib/budgetChoices, the answer hostv4 reads too.
+    // come from lib/budgetChoices.
     const _bc = (() => { try { return budgetChoices(event, foodPP); } catch (_e) { return null; } })();
     const est = _bc ? _bc.est : null;
     // HOST MODEL: one number (event.totalBudget). Offered three ways — the
@@ -11399,6 +12135,31 @@ export default function HostShellV2() {
 
     // AGREED — a budget is set: show it + change, not the chips. Same deliberate 6 / 14 / 20
     // rhythm as PROPOSED (Figma 344:61) so the two states share one skeleton.
+    // OVER, EXPECTED (owner-approved renders, 12/4/2026): the ask said "Bring
+    // the plan inside your budget." and offered only "Change the number". The
+    // sentence names both figures; the panel (here, unless Where you stand holds
+    // it beside this hero) shows the bar and the parts; trimming the shopping
+    // list is the main action when the list carries expected cost.
+    if (isSet && !budgetChanging && !forceChange && overPanel && !isPastEvent(event)) {
+      const trim = <button className="cta" data-bop-trim="" onClick={() => openShopping({ trim: true })}>Trim the shopping list</button>;
+      const change = <button className={overPanel.trimMain ? 'mini' : 'cta'} data-bop-change="" onClick={() => setBudgetChanging(true)}>Change the budget</button>;
+      const lit = (inPage ? (el) => el : toShellCta);
+      return (
+        <AskColumn>
+          <Grounding><span data-bop-sentence="">{overPanel.sentence}</span></Grounding>
+          {(inPage || !standHoldsPanel) && overPanelEl('hero')}
+          {roomsNote}
+          {/* Stacked, the lit one first: side by side the quiet button was
+              squeezed past its own border beside a full-width lit one (1194). */}
+          {/* On the phone the bar takes both (toShellCta's partners): the
+              quiet one left in the page rested half under the bar. */}
+          {(inPage || !shellCtaAtFoot || !overPanel.trimMain)
+            ? <><CtaRow>{overPanel.trimMain ? lit(trim) : lit(change)}</CtaRow>
+              {overPanel.trimMain && <CtaRow>{change}</CtaRow>}</>
+            : toShellCta(trim, change)}
+        </AskColumn>
+      );
+    }
     if (isSet && !budgetChanging && !forceChange) {
       return (
         <AskColumn>
@@ -11415,7 +12176,7 @@ export default function HostShellV2() {
       // ── THE BUDGET QUESTION IN THE NEW STRUCTURE (owner, 11/26/2026: "As
       // rendered is fine"; UX_12 decisions A + T2, v4 paused) ──────────────
       // One question, its choices, one button. The choices are the shared
-      // answer (lib/budgetChoices, the list hostv4 shows): Lean, Mid-range,
+      // answer (lib/budgetChoices): Lean, Mid-range,
       // All-out, and "Covers your plan" when the plan's lines cost more than
       // any tier; the lit figure is picked. The picked figure is the big
       // number with its per-head (T2), marked as an estimate where the
@@ -11445,10 +12206,11 @@ export default function HostShellV2() {
             options={[
               ...choices.map((c) => ({
                 value: c.amount,
-                // The note says "Covers your plan" on the tier that does. The
-                // added "covers" row is NAMED that already, so it never says it
-                // twice (live check .16: label and note both read it).
-                label: (c.key !== 'covers' && ask.covers && c.lit) ? <>{c.label}<small className="optnote">Covers your plan</small></> : c.label,
+                // Each tier says how it sits against the plan's own cost
+                // (lib/budgetChoices, budget audit class K): "Less than your
+                // plan's $268", or "Covers your plan's $268" on the lit one. The
+                // added "covers" row is NAMED that already, so it carries none.
+                label: c.note ? <>{c.label}<small className="optnote">{c.note}</small></> : c.label,
                 // Owner, 11/26/2026: "Per head for each". The shared answer's own per-head.
                 sub: <>{fmt(c.amount)}{c.perHead ? <small className="optper">{c.perHead}</small> : null}</>,
               })),
@@ -11557,8 +12319,7 @@ export default function HostShellV2() {
     // they create after arriving from an invite or a vendor brief, then spent.
     const arrivedFrom = !redoId ? arrival : null;
     // THE EVENT, FROM HER SENTENCE (owner, 11/26/2026: "start Create"). Built by
-    // lib/eventFromSentence, the same builder hostv4's Create uses, so the same
-    // words make the same plan in both apps. What it keeps, and why, is there.
+    // lib/eventFromSentence. What it keeps, and why, is there.
     const ev = eventFromSentence({
       text: smartText, parsed, said: createSaid, profile, customs,
       id: newId, rsvpCode: priorCode || mintRsvpToken(), arrivedFrom,
@@ -11731,6 +12492,31 @@ export default function HostShellV2() {
     && activeCustom && isRealHostEvent(activeCustom) && !isDemoEvent(activeCustom) && !activeCustom.demoSeed
     && !(MOVE_NOTICE ? moveAskedBefore : keepAskedBefore).includes(activeCustom.id) && !keepAskClosed.includes(activeCustom.id)
     && splitAccountCopies([activeCustom]).deviceOnly.length > 0) ? activeCustom : null;
+  // ONE ROW, BOTH THEMES, ONE SIZE (owner ruling 25, 11/21/2026: "s2"). The
+  // line, a primary Sign in, and a ✕ that is exactly the old "Not now"
+  // (closeKeepAsk, no analytics). Doctrine 02, ruling 25. On the new shell's
+  // phone, "Not saved yet." sits in the Search row (option 1, 12/5/2026); the
+  // move notice is too long for it and stays in the page.
+  const keepAskInSlot = !!(keepAskEvent && shellTabs && !MOVE_NOTICE);
+  // THE ONE SEARCH BUTTON (#468), rendered in one place at a time: in its row
+  // at the top of the tab, or, while the small title shows, in the title's
+  // right slot (owner-approved option 1, PR #495): a long name opens the
+  // question scrolled, which carried the row, and Search with it, off the
+  // screen. Its row keeps a hidden placeholder of the same size meanwhile, so
+  // nothing below it moves when it goes up into the bar.
+  const phoneSearchBtn = (
+    <button type="button" className="phone-search" data-phone-search aria-label="Search" title="Search"
+      onClick={() => { setSheet(null); setPaletteOpen(true); }}>
+      {sectionIcon('search')}
+    </button>
+  );
+  const keepAskRow = keepAskEvent ? (
+    <div className="keep-ask" data-keep-ask data-move-notice={MOVE_NOTICE ? '' : undefined}>
+      <p className="keep-ask-t">{MOVE_NOTICE || <b>Not saved yet.</b>}</p>
+      <button className="cta" onClick={() => { setKeepAskClosed(c => [...c, keepAskEvent.id]); openKeepSignIn(); }}>Sign in to save</button>
+      <button className="keep-ask-x" aria-label="Dismiss" onClick={() => closeKeepAsk(keepAskEvent.id)}>✕</button>
+    </div>
+  ) : null;
   useEffect(() => {
     const id = keepAskEvent && keepAskEvent.id;
     if (!id) return;
@@ -11798,8 +12584,8 @@ export default function HostShellV2() {
   const ros = useMemo(() => {
     // ROS day dimension (P1, 2026-07-28): mid-span the Day stage runs TODAY's
     // rows — day K keeps day-K rows plus the dayless single-day cues on day 1.
-    // Pre-event and single-day: the full program. lib/dayOfEdits todaysRos, the
-    // reader hostv4's The Day uses too (11/26/2026).
+    // Pre-event and single-day: the full program. lib/dayOfEdits todaysRos
+    // (11/26/2026).
     try { return todaysRos(event, new Date()); } catch { return Array.isArray(event.ros) ? event.ros : []; }
   }, [event]);
   // Day-of ruling state 3: solemn events drop the count, soften verbs, lean the serif.
@@ -11936,6 +12722,8 @@ export default function HostShellV2() {
     guestPhotoList, guestQuestionsWaiting,
     // ?parts=new: After as a path (Wave 3, AfterPage.jsx AfterPartPage).
     partsNew,
+    // One menu per layout: After's header draws its ☰ only when headerMenu.
+    headerMenu,
   };
   // DAY-OF resume: entering The Day on the day itself picks up at the first
   // cue not already done (event.rosDone persists across reloads — the same
@@ -12114,7 +12902,7 @@ export default function HostShellV2() {
   // THE DAY'S WEATHER (owner, 11/26/2026: "Yes build the weather line and rain
   // actions"). On the day, the forecast for any event: the plain line, and what
   // it asks of arrivals (rain: a spot for wet coats, a note to guests; snow or
-  // ice: the path). lib/weather dayWeather, the one hostv4's The Day reads.
+  // ice: the path). lib/weather dayWeather.
   // `title` names the day when the card rides in the day-before plan
   // (lib/dayBefore dayWeatherLabel: "Tomorrow’s weather").
   const dayWeatherCard = (title) => {
@@ -12244,9 +13032,10 @@ export default function HostShellV2() {
                           nothing dated is pending. */}
                       <span>{hoverSeg
                         ? (hoverSeg.handled ? 'handled' : 'still open')
-                        : (done >= total ? 'this one’s still open' : ((queue[0] && (queue[0].level === 'critical' || queue[0].status === 'overdue' || queue[0].dueInDays < 0)) ? 'this one first'
-                          : (horizonPhrase || 'more in your plan')))}</span>
+                        : (done >= total ? hairlineTail(orient) : ((queue[0] && (queue[0].level === 'critical' || queue[0].status === 'overdue' || queue[0].dueInDays < 0)) ? 'this one first'
+                          : (horizonIsSteps ? <span data-open-steps="">{horizonPhrase}</span> : (horizonPhrase || 'more in your plan'))))}</span>
                     </div>
+                    {!ttHead && partReasons(shellRibbon, true)}
                     {/* What's counted opens here at the rail widths (owner F3): the
                         door is in the narrow Where you stand card, so the panel opens
                         under the hero's own "N of 7 plan parts handled" line. */}
@@ -12257,20 +13046,20 @@ export default function HostShellV2() {
 
   // THE DAY (stage day) renders from DayPage.jsx; these are what it reads.
   const dayPageProps = {
-    partsNew,
+    partsNew, shellTabs,
     SheetHero, cueMins, cuesAfterNow, dayAlerts, dayAllDone, dayHelpers, dayIdx, dayStarted, dayView,
     dayWeatherCard, dayofDoneOpen, dayofHidden, days, doorsOpen, elegantMode, event, eventIsTheHostsOwn,
     feedback, fmt12h, foodPlan, guests, isPast, liveDay, money, moveRosRow, nowActive, nowCue, nowMin,
     nudgeFor, openCues, openDraft, outdoor, patchEvent, profile, ros, rosBasis, rosDragId, rosNudge,
     rosOverId, rosOverlaps, rosRowFromPoint, rosState, rowEnter, setDayIdx, setDayView, setDayofDoneOpen,
     setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
-    toggleTask, ttHead, vf, writeRosCue, writeStartTime, wx
+    toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx
   };
   return (
     <div className={['stagewrap', stageMode].filter(Boolean).join(' ')}
       data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'}
-      data-railmin={railUp && railMin ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}
-      data-shell={shellTabs ? 'new' : shellSide ? 'side' : shellPane ? 'pane' : undefined}
+      data-railmin={railUp && railMin && !shortSide ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}
+      data-shell={shellKind || undefined} data-shortside={shortSide ? '1' : undefined}
       data-shellmenu={shellPane ? (shellMenu ? '1' : '0') : undefined}
       data-plain={elegantMode ? undefined : '1'}
       data-parts-beside={partsBeside || undefined}>
@@ -12297,7 +13086,9 @@ export default function HostShellV2() {
               the rail rather than about the plan — and it keeps its label when
               collapsed only as an aria-label, since the whole point is that
               nothing in the narrow rail carries text. */}
-          {!shellPane && <button className="srail-row srail-min" onClick={toggleRailMin}
+          {/* Not on a phone held sideways: its side list is already narrow, and
+              the row would push the parts off its first screen (12/4/2026). */}
+          {!shellPane && !shortSide && <button className="srail-row srail-min" onClick={toggleRailMin}
             aria-expanded={!railMin} aria-label={railMin ? 'Widen the menu' : 'Icons only'}
             title={railMin ? 'Widen the menu' : 'Icons only'}>
             <svg className="srail-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"
@@ -12367,22 +13158,22 @@ export default function HostShellV2() {
               ))}
             </div>
           )}
-          {sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).map((g, gi) => (
+          {shellDoors().map((g, gi) => (
             <div className="srail-g" key={g.title}>
               {/* The new shell's first group is the plan's parts, headed by the
                   one progress line, which opens What's counted (UX_13 §1). */}
               {shellOn && gi === 0 && shellRibbon && !dayHero && !isPast ? (
                 <button type="button" className="srail-t srail-prog" data-side-prog aria-expanded={handledOpen} aria-controls="whats-counted"
                   onClick={() => { setShellMenu(false); if (shellView !== 'next' && shellView !== 'plan') goShellTab('next'); setHandledOpen((o) => !o); }}>
-                  {'Your plan · ' + (shellRibbon.allHandled ? `All ${shellRibbon.total} handled` : `${shellRibbon.done} of ${shellRibbon.total} handled`)}
+                  {'Your plan · ' + shellHandledLine()}
                 </button>
               ) : <div className="shelf-label srail-t">{g.title}</div>}
               {shellOn && gi === 0 && shellLooseParts().map((p) => (
                 <button key={'part-' + p.id} type="button" className="srail-row" data-yp-part={p.id} data-shell-row
-                  aria-labelledby={'side-l-part-' + p.id + (shellPartState([p]) ? ' side-comma side-st-part-' + p.id : '')} title={areaLabelFor(p.id)} onClick={() => { setShellMenu(false); openPart(p); }}>
+                  aria-labelledby={'side-l-part-' + p.id + (shellLooseState(p) ? ' side-comma side-st-part-' + p.id : '')} title={areaLabelFor(p.id)} onClick={() => { setShellMenu(false); openPart(p); }}>
                   {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
                   <span className="srail-l" id={'side-l-part-' + p.id}>{areaLabelFor(p.id)}</span>
-                  {shellStateTag(shellPartState([p]), 'side-st-part-' + p.id)}
+                  {shellStateTag(shellLooseState(p), 'side-st-part-' + p.id)}
                 </button>
               ))}
               {g.rows.map((r) => {
@@ -12396,7 +13187,7 @@ export default function HostShellV2() {
                        that span is display:none and leaves the a11y tree with it,
                        so a row named only by its text would go nameless exactly
                        when its icon is all the user has. */
-                    aria-labelledby={shellOn ? 'side-l-' + r.k + (shellPartState(shellPartsOf(r.k)) ? ' side-comma side-st-' + r.k : '') : undefined}
+                    aria-labelledby={shellOn ? 'side-l-' + r.k + (shellRowState(r.k) ? ' side-comma side-st-' + r.k : '') : undefined}
                     aria-label={shellOn ? undefined : (r.k === 'pass' ? r.label + ' · ' + passNote() : r.label)} title={r.label}
                     onClick={() => { setShellMenu(false); goToSection(r.k); }}>
                     {sectionIcon(r.k)}
@@ -12408,7 +13199,7 @@ export default function HostShellV2() {
                           its pass row says it on every rail. */}
                       {r.k === 'pass' && <span className="srail-note" data-pass-note>{' · ' + passNote()}</span>}
                     </span>
-                    {shellOn && shellStateTag(shellPartState(shellPartsOf(r.k)), 'side-st-' + r.k)}
+                    {shellOn && shellStateTag(shellRowState(r.k), 'side-st-' + r.k)}
                   </button>
                 );
               })}
@@ -12463,7 +13254,7 @@ export default function HostShellV2() {
             aria-expanded={shellMenu} aria-controls="shell-side" onClick={() => setShellMenu(true)}>
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
           </button>
-          <span className="shell-pane-t">{(SHELL_TABS.find(([id]) => id === shellView) || [null, ''])[1]}</span>
+          <span className="shell-pane-t">{paneTitle(shellView)}</span>
           {shellView === 'next' && <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />}
         </div>
       )}
@@ -12499,13 +13290,32 @@ export default function HostShellV2() {
       {/* has-nextbar: the .next-bar is absolutely positioned over the scroll area,
           so the container reserves room for it exactly while it shows — same
           condition as its render below. See the note at .next-bar in styles.css. */}
-      <div className={'app' + (stage === 'day' ? ' dark-stage' : '') + (elegantMode ? ' app-elegant' : '') + ((wxImpact || travelWx) && stage === 'plan' ? ' has-wxpill' : '') + (stage === 'plan' && !heroInView && !ttHead && !shellOn ? ' has-nextbar' : '')} id="app" ref={appRef} inert={splash !== 'gone'}
+      <div className={'app' + (stage === 'day' ? ' dark-stage' : '') + (elegantMode ? ' app-elegant' : '') + ((wxImpact || travelWx) && stage === 'plan' ? ' has-wxpill' : '') + (stage === 'plan' && !heroInView && !ttHead && !shellOn ? ' has-nextbar' : '') + (shellTabs ? ' has-phone-search' : '')} id="app" ref={appRef} inert={splash !== 'gone'}
         data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}>
         {/* dash-hold: same mechanism as .welcome.splash-hold — any one-shot
             entrance animation in here (sweepcard's cardin, etc.) pauses at
             frame one while the splash is up and releases the instant it
             starts fading, instead of completing invisibly underneath it. */}
         <div className={'content' + (splash === 'up' ? ' dash-hold' : '')}>
+          {/* ── ONE SEARCH BUTTON ON EVERY PHONE TAB (owner-approved renders,
+              12/4/2026, artifact B8Wv6YL7m79o8oyuFp7cMj) ──────────────────────
+              A 44×44 round button at the top right of Next step, Your plan, The
+              Day and After, in the same place on each, in its own row above
+              the title (ruling A, 12/4/2026: nothing sits under it, and the
+              title keeps the full width), scrolling away with the title. The kit's round-button look (card fill, ink glyph, the
+              search icon); never lit. It opens the one Search sheet, as ⌘K and
+              the iPad's sidebar row do. It replaced the "Search your plan" field
+              on Your plan: one door per screen (UX_11 rule 8). */}
+          {shellTabs && (stage === 'plan' || stage === 'day' || stage === 'after') && (
+            <div className="phone-search-slot">
+              {/* Signed out, the sign-in row shares this row, left of the button
+                  (option 1, owner-approved renders 12/5/2026): stacked under it,
+                  it cost 56px and pushed the budget question's last answer under
+                  the bottom bar. The move notice's long line stays in the page. */}
+              {keepAskInSlot && keepAskRow}
+              {smallTitle ? <span className="phone-search phone-search-ph" aria-hidden="true" /> : phoneSearchBtn}
+            </div>
+          )}
           {/* Persistent, not a toast: she is still typing when it fails, and a
               message that disappears is how a silent save failure stays silent.
               Offers the one action that actually preserves her work. */}
@@ -12753,9 +13563,11 @@ export default function HostShellV2() {
               {shellSide && planView === 'next' && (<>
                 <div className="shell-pane shell-pane-list" data-shell-pane="list" aria-hidden="true" />
                 <div className="shell-pane shell-pane-detail" data-shell-pane="detail" aria-hidden="true" />
-                <div className="shell-panebar shell-panebar-list" data-shell-panebar="list"><h2 className="shell-pane-t">Next step</h2></div>
+                <div className="shell-panebar shell-panebar-list" data-shell-panebar="list"><h2 className="shell-pane-t">{paneTitle('next')}</h2></div>
                 <div className="shell-panebar shell-panebar-detail" data-shell-panebar="detail">
-                  <span className="shell-pane-t">{(() => { const n = shellRibbon && shellRibbon.parts.find((p) => p.now); return n ? areaLabelFor(n.id) : ''; })()}</span>
+                  {/* The bar names the place, from paneTitle like every pane bar
+                      (live check 12/4/2026, theIpadPaneSaysWhatItShows). */}
+                  <span className="shell-pane-t">{paneTitle('next')}</span>
                   <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />
                 </div>
                 {handledOpen && !dayHero && !isPast && <div className="wc-slot shell-wc" ref={setWcSlot} />}
@@ -12787,30 +13599,20 @@ export default function HostShellV2() {
 
               {plan._error && <div className="engine-error">Engine error: {plan._error}</div>}
 
-              {keepAskEvent && (
-                /* ONE ROW, BOTH THEMES, ONE SIZE (owner ruling 25, 11/21/2026: "s2").
-                   The line, a primary Sign in, and a ✕ that is exactly the old
-                   "Not now" (closeKeepAsk, no analytics). Doctrine 02, ruling 25. */
-                <div className="keep-ask" data-keep-ask data-move-notice={MOVE_NOTICE ? '' : undefined}>
-                  <p className="keep-ask-t">{MOVE_NOTICE || <b>Not saved yet.</b>}</p>
-                  <button className="cta" onClick={() => { setKeepAskClosed(c => [...c, keepAskEvent.id]); openKeepSignIn(); }}>Sign in to save</button>
-                  <button className="keep-ask-x" aria-label="Dismiss" onClick={() => closeKeepAsk(keepAskEvent.id)}>✕</button>
-                </div>
-              )}
+              {/* On the new shell's phone it sits in the Search row instead (keepAskInSlot). */}
+              {keepAskEvent && !keepAskInSlot && keepAskRow}
 
               {/* ── YOUR PLAN (?shell=new, phone; owner 11/29/2026) ────────────────
                   The Plan stage's second place: every section with its state, in
-                  the rail's own groups (sectionGroups, the one directory), the
-                  search field that replaces the bar's magnifier, and below it the
+                  the rail's own groups (sectionGroups, the one directory), and
+                  below it the
                   board the question screen no longer carries (Where you stand,
                   Who's confirmed, the risks, Set aside). Each ledger part
                   (planRibbon, the one progress reader) lands on exactly one row,
                   so a row's state is the part's, never a guess. */}
               {shellOn && planView === 'plan' && (() => {
-                const groups = sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() });
-                const partsOf = shellPartsOf;
+                const groups = shellDoors();
                 const loose = shellLooseParts();
-                const stateOf = shellPartState;
                 const st = shellStateTag;
                 const when = event.date ? (() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); } catch { return ''; } })() : '';
                 const showProg = !!shellRibbon && !dayHero && !isPast;
@@ -12819,13 +13621,10 @@ export default function HostShellV2() {
                     <div className="yp-head" data-yp-head>
                       <h2 className="yp-title">Your plan</h2>
                       <p className="yp-sub">{[String(event.name || '').trim(), when].filter(Boolean).join(' · ')}</p>
-                      <button type="button" className="yp-search" data-yp-search onClick={() => { setSheet(null); setPaletteOpen(true); }}>
-                        {sectionIcon('search')}<span>Search your plan</span>
-                      </button>
                       {showProg && (
                         <button type="button" className="yp-prog" data-yp-prog aria-expanded={handledOpen} aria-controls="whats-counted"
                           onClick={() => setHandledOpen((o) => !o)}>
-                          {shellRibbon.allHandled ? `All ${shellRibbon.total} handled` : `${shellRibbon.done} of ${shellRibbon.total} handled`}
+                          {shellHandledLine()}
                           <span className="pp-dot" aria-hidden="true"> · </span>
                           <span className="pp-wc">{handledOpen ? 'What’s counted ▴' : 'What’s counted ▾'}</span>
                         </button>
@@ -12845,12 +13644,12 @@ export default function HostShellV2() {
                               <button key={'part-' + p.id} type="button" className="yp-row" data-yp-part={p.id} onClick={() => openPart(p)}>
                                 {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
                                 <span className="yp-name">{areaLabelFor(p.id)}</span>
-                                {st(stateOf([p]))}
+                                {st(shellLooseState(p))}
                                 <span className="chev" aria-hidden="true">›</span>
                               </button>
                             ))}
                             {rows.map((r) => {
-                              const s0 = stateOf(partsOf(r.k));
+                              const s0 = shellRowState(r.k);
                               return (
                                 <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} onClick={() => goToSection(r.k)}>
                                   {sectionIcon(r.k)}
@@ -12913,12 +13712,14 @@ export default function HostShellV2() {
                         const st = p.now ? 'now' : p.handled ? 'done' : 'open';
                         return (
                           <button key={p.id} type="button" className={'tt-part is-' + st} data-part={p.id} data-state={st}
+                            data-reason-part={p.id}
                             aria-label={areaLabelFor(p.id) + (p.handled ? ' — handled' : p.now ? ' — still open, and the question above is about it' : ' — still open') + '. Open it.'}
                             onClick={() => openPart(p)}>
                             <i aria-hidden="true" />
                             {/* No NOW tag on any tall iPad (owner ruling 10, 11/23/2026,
                                 every surface): the current part's name is bold instead. */}
-                            <span className="tt-pl">{p.handled ? '✓ ' : ''}{areaLabelFor(p.id)}</span>
+                            <span className="tt-pl">{p.handled ? <span className="rk-ck">✓ </span> : ''}{areaLabelFor(p.id)}</span>
+                            {!p.handled && p.why ? <span className="rk-why" data-part-why>{p.why}</span> : null}
                           </button>
                         );
                       })}
@@ -12931,7 +13732,7 @@ export default function HostShellV2() {
                       <span className="tt-rib-l">
                       <button type="button" className="tt-rib-count" aria-expanded={handledOpen} aria-controls="whats-counted"
                         onClick={() => setHandledOpen((o) => !o)}>
-                        {tallRibbon.allHandled ? `All ${tallRibbon.total} handled` : `${tallRibbon.done} of ${tallRibbon.total} handled`}
+                        {planPartsCount(tallRibbon)}
                       </button>
                       {/* THE DENOMINATOR MOVES, SO SAY WHEN (audit C P1-8): the
                           ledger's next change (phaseProgress nextLedgerChange, e.g.
@@ -12958,7 +13759,7 @@ export default function HostShellV2() {
                 {tallRibbon && phonePill && !dayHero && !isPast && (
                   <div className="pp-prog" data-pp-prog>
                     <button type="button" className="pp-prog-b" aria-expanded={handledOpen} aria-controls="whats-counted"
-                      aria-label={(tallRibbon.allHandled ? `All ${tallRibbon.total}` : `${tallRibbon.done} of ${tallRibbon.total}`) + ' parts of your plan handled. What’s counted.'}
+                      aria-label={planPartsCount(tallRibbon, 'parts of your plan') + '. What’s counted.'}
                       onClick={() => setHandledOpen((o) => !o)}>
                       <span className="pp-segs" aria-hidden="true">
                         {tallRibbon.parts.map((p) => (
@@ -12966,11 +13767,14 @@ export default function HostShellV2() {
                         ))}
                       </span>
                       <span className="pp-line" data-pp-line>
-                        {tallRibbon.allHandled ? `All ${tallRibbon.total} handled` : `${tallRibbon.done} of ${tallRibbon.total} handled`}
+                        {planPartsCount(tallRibbon)}
                         <span className="pp-dot" aria-hidden="true"> · </span>
                         <span className="pp-wc">{handledOpen ? 'What’s counted ▴' : 'What’s counted ▾'}</span>
                       </span>
                     </button>
+                    {/* Closed at rest on the phone (owner, 12/5/2026: the word budget);
+                        "What’s counted ▾" opens it with the panel. */}
+                    {handledOpen && partReasons(tallRibbon, false)}
                   </div>
                 )}
                 {handledOpen && tallRibbon && phonePill && !dayHero && !isPast && !(shellTabs && planView === 'plan') && <div className="wc-slot" ref={setWcSlot} />}
@@ -12980,13 +13784,18 @@ export default function HostShellV2() {
                    so rename in place has a title to act on. Every board layout wears
                    it, the iPad in landscape included (owner, 11/24/2026: at 1000-1279
                    it still showed the one-line eyebrow). The tall iPad and the phone
-                   reach titleHead in the branch above. The ☰ stays the menu. */
-                titleHead(
+                   reach titleHead in the branch above. The ☰ stays the menu, except
+                   beside the new shell's sidebar on the iPad (sideIsTheMenu, live
+                   check 12/4/2026): the sidebar is the menu there, so a second ☰
+                   in the pane is not drawn (theIpadPaneSaysWhatItShows). */
+                titleHead(!headerMenu ? null : (
                   <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
                     <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
                   </button>
-                )
-              ) : elegantMode && (askMode || dayHero || justCleared || isPast || (listIsCalm && !isPast && days !== null && days > 0)) ? (
+                ))
+              ) : elegantMode && (askMode || dayHero || justCleared || isPast || (listIsCalm && !isPast && days !== null && days > 0)) ? (!headerMenu ? (
+                !eventIsTheHostsOwn ? <div className="tt-r1 tt-r1-solo"><span className="tt-chip" data-sample-event>Sample</span></div> : null
+              ) : (
                 <button className="ev-eyebrow" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
                   <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
                   {/* A SAMPLE SAYS SO (owner, 11/16/2026). A built-in sample's plan —
@@ -13004,7 +13813,7 @@ export default function HostShellV2() {
                   })()}</span>
                   <span className="eb-caret" aria-hidden="true">▾</span>
                 </button>
-              ) : (
+              )) : (
               /* Event masthead — kicker / readable title / quiet venue.
                   (The old all-caps eyebrow crushed long names into three
                   unreadable letterspaced lines.) Theme/colors (event.theme)
@@ -14194,7 +15003,27 @@ export default function HostShellV2() {
                             </div>
                           );
                         })()}
-                        {a.cta && !(isHero && wired) && !decHeroActions && !coiHero && !coiTaskDone && (() => {
+                        {/* MARK IT DONE WHERE IT IS SHOWN (owner, live, 11/18/2026: "Can't
+                            get past this screen"). 692 of 813 playbook steps can only be
+                            completed by a tick (no plan field satisfies them — taskEngine),
+                            and a board card only routed: its button opened a section that
+                            could not complete the step, and the tick lived in the checklist
+                            sheet. A card that IS an open checklist step now ticks it here,
+                            through the same toggleTask the checklist uses. */}
+                        {(() => {
+                          const markDone = (() => {
+                            if (decHeroActions || coiHero || coiTaskDone) return null;
+                            const norm = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
+                            // By id when the action names its step (tier 2's taskId, a route's
+                            // taskId); else by the card's title, which may be cut short.
+                            const rid = stepRowIdOf(a);
+                            const head = norm(a.title).replace(/[.…]+$/, '');
+                            const ti = (event.timeline || []).findIndex((t) => t && !t.done
+                              && ((rid && t.id === rid) || (head.length >= 12 && norm(t.task).startsWith(head))));
+                            if (ti < 0) return null;
+                            return <button className="mini" data-mark-step-done onClick={() => toggleTask(ti)}>Mark done</button>;
+                          })();
+                          if (!(a.cta && !(isHero && wired) && !decHeroActions && !coiHero && !coiTaskDone)) return markDone;
                           // In-place settles wear `.stay` (glyph doctrine: no arrow on a
                           // non-navigating CTA) — which also makes them visible to the
                           // Layer-2 loop-advance probe (2026-07-22).
@@ -14210,25 +15039,10 @@ export default function HostShellV2() {
                              now, so the four render sites can't drift apart again. */
                           : ctaLabelFor(a.cta, a.route, event)
                         }</button>;
-                          return isHero ? toShellCta(heroBtn) : heroBtn; })()}
-                        {/* MARK IT DONE WHERE IT IS SHOWN (owner, live, 11/18/2026: "Can't
-                            get past this screen"). 692 of 813 playbook steps can only be
-                            completed by a tick (no plan field satisfies them — taskEngine),
-                            and a board card only routed: its button opened a section that
-                            could not complete the step, and the tick lived in the checklist
-                            sheet. A card that IS an open checklist step now ticks it here,
-                            through the same toggleTask the checklist uses. */}
-                        {(() => {
-                          if (decHeroActions || coiHero || coiTaskDone) return null;
-                          const norm = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
-                          // By id when the action names its step (tier 2's taskId, a route's
-                          // taskId); else by the card's title, which may be cut short.
-                          const rid = stepRowIdOf(a);
-                          const head = norm(a.title).replace(/[.…]+$/, '');
-                          const ti = (event.timeline || []).findIndex((t) => t && !t.done
-                            && ((rid && t.id === rid) || (head.length >= 12 && norm(t.task).startsWith(head))));
-                          if (ti < 0) return null;
-                          return <button className="mini" data-mark-step-done onClick={() => toggleTask(ti)}>Mark done</button>;
+                          // The tick goes with the lit button: on the phone the bar takes
+                          // both (toShellCta's partners), so "Mark done" never rests half
+                          // under it (e2e nothingRestsUnderTheBottomBar).
+                          return isHero ? toShellCta(heroBtn, markDone) : <>{heroBtn}{markDone}</>;
                         })()}
                         {/* SNOOZE — set it down without losing it. The reason a zero state can
                             be believed: a host who has decided to leave a thing can SAY so, and
@@ -14360,6 +15174,8 @@ export default function HostShellV2() {
                   <span className="efold-label">The rest of your plan</span>
                 </button>
               )}
+              {/* The over-budget panel, right under the handle (see bopUnderFold). */}
+              {bopUnderFold && overPanelEl('fold')}
               {/* THEN — the wired hero's path (queue positions 2+), folded below the first
                   screen (host "push THEN rows below fold"). Same rows, same routes — just not
                   competing with the one thing. */}
@@ -15094,8 +15910,14 @@ export default function HostShellV2() {
                                     <button key={c.id || ix} type="button" className="chip"
                                       onClick={e => { e.stopPropagation(); openPart(c); }}
                                       aria-label={areaLabelFor(c.id) + (c.handled ? ' — handled' : ' — still open') + '. Open it.'}
-                                      style={{ padding: '5px 11px', fontSize: 'var(--t-pill)', fontWeight: c.handled ? 550 : 700, letterSpacing: '.02em', display: 'inline-flex', alignItems: 'center', gap: 5, color: c.handled ? 'var(--faint)' : isNext ? 'var(--steel-soft)' : 'var(--ink-soft)' }}>
-                                      <span aria-hidden="true" style={{ width: 5, height: 5, borderRadius: '50%', display: 'inline-block', background: c.handled ? 'var(--ok)' : 'var(--faint)', opacity: c.handled ? 0.9 : 0.55 }} />
+                                      data-chip-state={c.handled ? 'done' : 'open'}
+                                      /* DONE AND OPEN READ APART (owner-approved renders, 12/4/2026):
+                                         a done step is a green ✓ in muted text; an open step is
+                                         outlined and bold (.part-chips .chip[data-chip-state], styles.css).
+                                         The ✓ is drawn by CSS, so the chip's text stays the step's
+                                         name; its aria-label says handled or still open. */
+                                      style={{ padding: '5px 11px', fontSize: 'var(--t-pill)', fontWeight: c.handled ? 550 : 700, letterSpacing: '.02em', display: 'inline-flex', alignItems: 'center', gap: 5, color: c.handled ? 'var(--muted)' : isNext ? 'var(--steel-soft)' : 'var(--ink-soft)' }}>
+                                      <span className="chip-mark" aria-hidden="true" />
                                       {areaLabelFor(c.id)}
                                     </button>
                                   );
@@ -15143,6 +15965,17 @@ export default function HostShellV2() {
                       : 'no count yet — the plan can’t size food or seats'}</div>
                   </div>
                 </button>
+                {/* OVER, EXPECTED, BESIDE THE HERO (owner-approved renders, 12/4/2026):
+                    where Where you stand is the column beside the hero (iPad
+                    landscape and up) or the new shell's Your plan, the panel
+                    replaces the one-line readout. A div, not the tile's button:
+                    the panel holds its own doors (no button in a button). */}
+                {standShowsPanel ? (
+                <div className="tile tile-c bop-tile" data-bop-tile="">
+                  <div className="t-label">Budget</div>
+                  {overPanelEl('stand')}
+                </div>
+                ) : (
                 <button className="tile tile-c" onClick={() => setSheet({ kind: 'budget' })}>
                   <div className="t-label">Budget</div>
                   <div>
@@ -15163,15 +15996,11 @@ export default function HostShellV2() {
                     {/* over-budget warn moved from inline style to the .over class so
                         the numeral <b> rule can defer to it (b stays warn, not gray). */}
                     <div className={'t-sub' + ((expectedHeadroom(money) ?? 0) < 0 && !isPast ? ' over' : '')}>
-                      {/* "spoken for" carries its own est. marker now (app-wide
-                          estimate pass, 2026-07-29). It is the biggest number on
-                          the tile and a MIXTURE — real spend plus every not-yet-
-                          bought term, all guesses — so a fully-estimated plan
-                          read exactly as firm as one paid in full. Same marker
-                          vocabulary as `spent` right beside it: "(est.)" when the
-                          whole figure is a guess, "· $N est." when only part is.
-                          Never a second vocabulary (UX_08). */}
-                      {money.planned ? <><b>{fmt(money.spokenFor)}</b> spoken for · <b>{fmt(money.spent)}</b> spent{money.spentEstimated > 0 ? (money.spentEstimated >= money.spent ? ' (est.)' : ` · ${fmt(money.spentEstimated)} est.`) : ''}{(expectedHeadroom(money) ?? 0) < 0 ? <>{' · '}<span className="over-seg">{fmt(-expectedHeadroom(money)) + ' over, expected'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>
+                      {/* ONE MODEL, NO "SPOKEN FOR" (budget audit classes A, B, E,
+                          owner-approved 12/5/2026): what is left of the budget
+                          after what the plan is expected to cost, then expected
+                          and spent, all from moneyFigures, each printed by its kind. */}
+                      {money.planned ? (() => { const mf = moneyFigures(money); return <>{mf.headroom >= 0 ? <><b>{moneyText(mf, 'headroom')}</b> left · </> : null}<b>{moneyText(mf, 'expected')}</b> expected{estNote(mf.expected, money.expectedEstimated)} · <b>{moneyText(mf, 'spent')}</b> spent{estNote(mf.spent, money.spentEstimated)}{mf.headroom < 0 ? <>{' · '}<span className="over-seg">{moneyText(mf, 'headroom') + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>; })()
                         : (suggestedTotal
                           /* NO POPULATION. This read "mid-range for an event
                              this size", and the comment here claimed it shared
@@ -15187,11 +16016,12 @@ export default function HostShellV2() {
                              tier `estimate`, confidence `low`.
                              So this says what the number IS. Same figure, same
                              claim, both surfaces (UX_08). */
-                          ? 'the middle of a planning band · est. — tap to use it or set your own'
+                          ? (money.expected > 0 ? 'suggested, covers your plan · est. Tap to use it or set your own.' : 'suggested · est. Tap to use it or set your own.')
                           : 'you haven’t set one yet — tap to lock a number in')}
                     </div>
                   </div>
                 </button>
+                )}
               </div>)}
 
               {/* ── THE CONTEXT PANE — the column's SELECTED state ──────────────
@@ -15935,8 +16765,10 @@ export default function HostShellV2() {
                       // maps/geo through venueFor; the name stays the name.
                       // A picked address keeps the ZIP, town and state the lookup
                       // returned (addressPickFields → placeZip, 12/3/2026); a line
-                      // typed by hand is saved as typed.
-                      patchEvent(addressPickFields(event, addressPick, addressDraft) || { venueAddress: addressDraft.trim() }, 'Address on the plan — invites and the rain note now carry it.'); setAddressOpen(false); setAddressDraft(''); setAddressPick(null);
+                      // typed by hand is saved as typed and keeps the ZIP, state
+                      // and town at its end (lib/typedPlaceEdit typedAddressFields,
+                      // the one reader, 12/4/2026).
+                      patchEvent(addressPickFields(event, addressPick, addressDraft) || typedAddressFields(addressDraft), 'Address on the plan — invites and the rain note now carry it.'); setAddressOpen(false); setAddressDraft(''); setAddressPick(null);
                     }}>
                     Save
                   </button>
@@ -16224,9 +17056,19 @@ export default function HostShellV2() {
           before the question it answers (theRoomsReachTheBudgetScreen). */}
       {/* ── THE FOUR TABS (owner, 11/29/2026; UX_12 §2) ──────────────────────
           ?shell=new on the phone: four places, never actions. Create is
-          "+ New plan" in the plan switcher; All sections and Search live in
-          Your plan (⌘K still opens search). Only the selected tab wears the
+          "+ New plan" in the plan switcher; All sections live in Your plan.
+          Search is the round button at the top right of every tab (owner,
+          12/4/2026; ⌘K still opens it). Only the selected tab wears the
           accent. Without the switch the pill below is unchanged. */}
+      {shellTabs && bp === 'mobile' && shellView === 'next' && (
+        <div className={'shell-ctitle' + (smallTitle ? ' on' : '')} data-shell-ctitle data-on={smallTitle ? '' : undefined} aria-hidden={smallTitle ? undefined : true} inert={smallTitle ? undefined : true}>
+          <button type="button" className="shell-ctitle-b" aria-label={`${event.name || 'This event'}. Back to the top`}
+            onClick={() => { const a = appRef.current; if (a) a.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+            <span className="shell-ctitle-t">{event.name || 'This event'}</span>
+          </button>
+          {smallTitle && phoneSearchBtn}
+        </div>
+      )}
       {shellTabs && (
         <nav className="shell-tabs" data-shell-tabs aria-label="Places in your plan">
           {SHELL_TABS.map(([id, label, glyph]) => (
@@ -16248,7 +17090,7 @@ export default function HostShellV2() {
         <GuestsKitV2 event={event} page={guestsKitPage} sample={!eventIsTheHostsOwn}
           backTo={(() => { const f = sheet.from; return f ? (f.kind === 'guests-kit' ? GUESTS_KIT_TITLE[f.page] : f.kind === 'guests' ? GUESTS_KIT_TITLE.guests : f.kind === 'sections' ? 'All sections' : PART_TITLE[f.kind === 'parts-kit' ? f.page : PART_OF_KIND[f.kind]] || 'Back') : 'Your plan'; })()}
           onBack={closeSheet}
-          status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
+          status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
           push={(pg) => setSheet((s) => ({ kind: 'guests-kit', page: pg, from: s && s.kind === 'guests' ? { kind: 'guests-kit', page: 'guests', from: s.from } : s }))}
           openSheet={kitSheetForDoor(sheet)}
           qr={sheet.kind === 'guests-kit' && sheet.qr && qrDataUrl ? { dataUrl: qrDataUrl, onShare: shareInviteLink, onDone: closeSheet } : null}
@@ -16377,13 +17219,13 @@ export default function HostShellV2() {
             // A docked step card holds the step's action (live check of #393).
             cardOwnsAction={!!besideTask}
             // Under a card (below 1024) the page is out of reach, so the shell keeps the line.
-            status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
+            status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
             engine={engineFor(partPage)}
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
             risks={{ rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) }}
-            dinnerIds={new Set(groupDinnerSteps(event.timeline, dinnerStepIds).filter(x => x.inGroup && x.t).map(x => x.t.id))}
+            dinnerIds={partDinnerIds()}
             // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each part
             // page opens with the figure its sheet's hero shows, from the SAME
             // expressions (no second formula): Food's all-in range (or "Eaten
@@ -16393,8 +17235,11 @@ export default function HostShellV2() {
                 : (foodPlan && foodPlan.hasRealCount) ? (() => { try { const t = allInTotal(foodPlan, capacity); return { figure: fmt(t.low) + '–' + fmt(t.high) }; } catch { return null; } })()
                 : null,
               money: (() => {
-                const left = expectedHeadroom(money);
-                return left == null ? null : { label: headroomLabel(moneyFigures(money)) + (money.expectedEstimated > 0 ? ' (est.)' : ''), figure: fmt(Math.abs(left)), tone: left < 0 ? 'warn' : null };
+                // The one money model, printed by its kind (budget audit class E;
+                // owner ruling on cents, 12/5/2026).
+                const mf = moneyFigures(money);
+                const left = mf.headroom;
+                return left == null ? null : { label: headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : ''), figure: moneyText(mf, 'headroom'), tone: left < 0 ? 'warn' : null };
               })(),
             }}
             actions={{
@@ -16477,6 +17322,7 @@ export default function HostShellV2() {
               decor: supplGroupName && !noKitchen ? () => { setFoodGroupsOpen(m => ({ ...m, [supplGroupName]: true })); legacy('food')(); } : null,
               // Who sits where: the table count is this page's (stepTableCount), the rest one tap down.
               stepTables: (d) => stepTableCount(d),
+              keepTables: () => keepTableCount(),
               spread: autoSeatByGroup,
               seating: legacy('seating'),
               floorPlan: () => { setSeatView('plan'); legacy('seating')(); },
@@ -16513,7 +17359,7 @@ export default function HostShellV2() {
       {sheet && !kitLayer && (
         <>
           <div className="sheet-scrim" onClick={closeSheet} />
-          <div className="sheet" role="dialog" aria-modal={partsBeside ? 'false' : 'true'} aria-labelledby="sheet-title" tabIndex={-1} ref={sheetRef} {...sheetSwipe}>
+          <div className="sheet" role="dialog" aria-modal={partsBeside ? 'false' : 'true'} aria-labelledby="sheet-title" data-trim={sheet.trim ? '1' : undefined} tabIndex={-1} ref={sheetRef} {...sheetSwipe}>
             {/* ── THE FOOTER DOCKS BELOW THE SCROLLER (owner, 11/21/2026) ──────
                 A bar pinned OVER a scrolling sheet always has something under
                 it: at 860x430 and 1024x768 "Copy the shopping list", "Search
@@ -16548,7 +17394,7 @@ export default function HostShellV2() {
                 {/* WHERE THE RAIL IS UP, THE RAIL IS THE LIST (cohesion F4, owner
                     11/24/2026): "‹ Sections" beside it was a third door to the same
                     list (with ☰). It stays below the rail, 44 px tall (#46). */}
-                {!sheet.from && !railUp && sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() })
+                {!sheet.from && !railUp && shellDoors()
                   .some(g => g.rows.some(r => r.k === (sheet.kind === 'bringing' || sheet.kind === 'foodplan' ? 'food' : sheet.kind))) && (
                   /* sheet-back: the 44px hit area comes from a ::after in the
                      stylesheet, NOT from padding or min-height here. Measured at
@@ -16562,7 +17408,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -17485,9 +18331,20 @@ export default function HostShellV2() {
                           // shared AddressField autocomplete like the venue field;
                           // parking/load-in/contact/rules are free-text notes.
                           // The arrival row's picked address keeps its ZIP, town and
-                          // state (addressPickFields → placeZip, 12/3/2026).
-                          const picked = noteField === 'venueAddress' ? addressPickFields(event, placeNotePick, placeNoteDraft) : null;
-                          const save = () => { patchEvent(picked || { [noteField]: placeNoteDraft.trim() }, s.label + ' saved.'); setPlaceNoteOpen(null); setPlaceNotePick(null); };
+                          // state (addressPickFields → placeZip, 12/3/2026). A line
+                          // typed with no pick keeps the ZIP, state and town at its
+                          // end (typedAddressFields), and the Venue row's typed name
+                          // is saved by typedPlaceEdit, the one rule for a typed
+                          // place (12/4/2026): never a raw write without its ZIP.
+                          const picked = noteField === 'venueAddress' ? (addressPickFields(event, placeNotePick, placeNoteDraft) || typedAddressFields(placeNoteDraft)) : null;
+                          const save = () => {
+                            if (noteField === 'venue') {
+                              const ed = typedPlaceEdit(event, placeNoteDraft);
+                              if (ed.error) { toast(ed.error); return; }
+                              patchEvent(ed.patch, ed.msg);
+                            } else patchEvent(picked || { [noteField]: placeNoteDraft.trim() }, s.label + ' saved.');
+                            setPlaceNoteOpen(null); setPlaceNotePick(null);
+                          };
                           return (
                             <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
                               {noteField === 'venueAddress' ? (
@@ -18736,7 +19593,7 @@ export default function HostShellV2() {
                           // what they write or what they let the host undo.
                           const commitLodging = (cands, msg) => {
                             const add = (cands || []).map((c) => ({
-                              id: 'lodge-' + Math.random().toString(36).slice(2, 8),
+                              id: 'lodge-' + randomId(6),
                               url: c.url,
                               label: c.name || '',
                               beds: c.beds != null ? c.beds : undefined,
@@ -19357,7 +20214,7 @@ export default function HostShellV2() {
                                 }).catch(() => {});
                               }
                               const next = (Array.isArray(event.lodgingOptions) ? event.lodgingOptions : []).concat([{
-                                id: 'lodge-' + Math.random().toString(36).slice(2, 8),
+                                id: 'lodge-' + randomId(6),
                                 label: rf.label.trim(), url: rf.url.trim(),
                                 sleeps: rf.sleeps.trim() ? Number(rf.sleeps) : undefined,
                                 totalPrice: rf.total.trim() ? Number(rf.total) : undefined,
@@ -20244,6 +21101,10 @@ export default function HostShellV2() {
                         style={sp.tableCount <= 1 ? { opacity: .45 } : undefined} aria-label="One table fewer">−</button>
                       <span className="step-val" style={{ minWidth: 20 }}>{sp.tableCount}</span>
                       <button className="mini" onClick={() => stepTableCount(+1)} aria-label="One table more">+</button>
+                      {/* Our estimate, kept as hers in one tap (D4; the part page's own button). */}
+                      {(() => { try { return tableCountBasis(event) !== 'host'; } catch { return false; } })() && (
+                        <button className="mini" data-use-tables onClick={keepTableCount}>Use {sp.tableCount}</button>
+                      )}
                     </span>
                   </div>
                   {/* Optional host-set seats-per-table — the model never fabricates a
@@ -20676,7 +21537,7 @@ export default function HostShellV2() {
                 ))}
                 {/* THE INVITE'S MESSAGE AND WHO IT'S FROM moved to "Your invite"
                     (owner, 11/24/2026): one editor for one field. */}
-                <SettledRow label="Invite page message" value={String(event.deckLine || '').trim() || 'Our line for this event'}
+                <SettledRow label="Design your invite" value={String(event.deckLine || '').trim() || 'Our line for this event'}
                   style={{ margin: '0 0 var(--sp-4)' }} onOpen={() => setSheet({ kind: 'invite-design', from: sheet })} />
                 <div className="actions-row">
                   {(() => {
@@ -20707,7 +21568,13 @@ export default function HostShellV2() {
                     sheet beside the invite's own words, saved on its own tap
                     (not by "Save it"), off until the host turns it on. */}
                 <div style={{ marginTop: 'var(--sp-5)', paddingTop: 'var(--sp-4)', borderTop: '1px solid var(--line-soft)' }}>
-                  <EventHashtag event={{ ...event, ...meaningDraft }} onSet={(tag, msg) => patchEvent({ hashtag: tag }, msg)} />
+                  {/* Picking a tag is Make it yours' own last answer, like a call chosen: it
+                      settles the section, so finishing it here moves her on (live check of
+                      .06.8, 12/6/2026). Removing one settles nothing. */}
+                  <EventHashtag event={{ ...event, ...meaningDraft }} onSet={(tag, msg) => {
+                    decidingRef.current = !!tag;
+                    try { patchEvent({ hashtag: tag }, msg); } finally { decidingRef.current = false; }
+                  }} />
                 </div>
               </>
             )}
@@ -20716,7 +21583,7 @@ export default function HostShellV2() {
               // surface, from lib/sectionDirectory (the list the rail reads too).
               // Its body is AllSectionsSheet (Wave 1 leftovers, owner 12/1/2026).
               <AllSectionsSheet
-                groups={sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() })}
+                groups={shellDoors()}
                 index={ttHead} go={goToSection} passNote={passNote} Hero={SheetHero}
                 onSearch={() => { setSheet(null); setPaletteOpen(true); }} />
             )}
@@ -20987,8 +21854,11 @@ export default function HostShellV2() {
                 money,
                 foodPlan: foodPlan ? {
                   foodLow: foodPlan.foodLow, foodHigh: foodPlan.foodHigh,
-                  perHeadLow: perHead(foodPlan.foodLow, foodPlan.guests),
-                  perHeadHigh: perHead(foodPlan.foodHigh, foodPlan.guests),
+                  // Per head over the one count every per-head line names (lib/perHead).
+                  ...(() => {
+                    const b = (() => { try { return perHeadBasis(event, sizingRange(event)); } catch { return null; } })();
+                    return b ? { perHeadLow: perHead(foodPlan.foodLow, b.heads), perHeadHigh: perHead(foodPlan.foodHigh, b.heads), perHeadGuests: b.label } : {};
+                  })(),
                   guests: foodPlan.guests || guests,
                 } : null,
                 guests: guests || null,
@@ -21166,6 +22036,277 @@ export default function HostShellV2() {
             })()}
             {/* THE ☰ MENU (Figma Nav B): its body is ShellMenuSheet (Wave 1
                 leftovers, owner 12/1/2026). ?shell=new drops the stage row. */}
+            {/* ── SHARE THE LIST (shopping package, approved renders 12/4/2026) ──
+                Every row is a real action (UX_07). Instacart is a SEARCH: no
+                cart key is set for any host today (icReady), so it opens one
+                search per item; the label says so instead of "Order". */}
+            {sheet.kind === 'shop-share' && foodPlan && (
+              <div className="sl" data-shop-share-sheet>
+                <div className="navrows sl-panel">
+                  {[
+                    ['Copy', 'the list as text', copyShopList],
+                    ['Mail', 'opens your mail app', mailShopList],
+                    ['Messages', 'opens a new message', textShopList],
+                    ['Print', 'a paper list', () => {
+                      let items = []; try { items = foodShopItems(foodPlan, event) || []; } catch { items = []; }
+                      if (!items.length) { toast('Nothing to print yet.'); return; }
+                      printSheet('shop');
+                    }],
+                    [sendingCart ? 'Opening…' : 'Search on Instacart', 'one search per item', searchInstacart],
+                  ].map(([label, sub, fn]) => (
+                    <button key={label} type="button" className="navrow sl-row" data-share-act={label} disabled={label === 'Opening…'} onClick={fn}>
+                      <span className="nr-l">{label}</span>
+                      <span className="nr-r">{sub}<span className="chev" aria-hidden="true">›</span></span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {/* ── PRICES: typical, or a store near you (the existing picker). ── */}
+            {sheet.kind === 'shop-prices' && foodPlan && (
+              <div className="sl" data-shop-prices-sheet>
+                <div className="navrows sl-panel" role="radiogroup" aria-label="Prices">
+                  <button type="button" className="navrow sl-row" role="radio" aria-checked={!priceStore} data-price-opt="typical"
+                    onClick={() => { setPriceStore(null); setPriceIdx(null); setStorePicker(null); closeSheet(); }}>
+                    <span className="nr-l">Typical prices</span>
+                    <span className="nr-r">{!priceStore ? '✓' : 'the plan’s estimates'}</span>
+                  </button>
+                  <button type="button" className="navrow sl-row" role="radio" aria-checked={!!priceStore} data-price-opt="store"
+                    onClick={() => { if (!priceStore && !storePicker) setStorePicker({ zip: (() => { const vf = venueFor(event); return vf.zip || (vf.city && vf.state ? `${vf.city}, ${vf.state}` : ''); })(), stores: [], busy: false, reason: null }); }}>
+                    <span className="nr-l">A store near you</span>
+                    <span className="nr-r">{priceStore ? '✓ ' + priceStore.name : ''}</span>
+                  </button>
+                </div>
+                {!noKitchen && (
+                <div className="list-acts">
+                {!noKitchen && isStorePricesConfigured() && (() => {
+                  // Only what she buys is priced at her store: a dish someone
+                  // else brings is not on her list (11/21/2026).
+                  const lines = (foodPlan.list || []).filter(it => it && !it.skipped && it.item && !it.broughtByCommunity);
+                  // ── PICKED: the store, and what it actually reached ────────
+                  if (priceStore) {
+                    // `priceCoverage`, not a local recount — the sheet hero two
+                    // inches above prints the same object through priceNote(),
+                    // and two counts of one list is exactly how they would come
+                    // to disagree.
+                    const cov = priceCoverage;
+                    return (
+                      <div style={{ margin: '0 0 var(--sp-3)' }}>
+                        <div className="actions-row" style={{ margin: 0, alignItems: 'center' }}>
+                          <span className="of" style={{ fontWeight: 700 }}>{priceStore.name}</span>
+                          <button className="mini" onClick={() => {
+                            setPriceStore(null); setPriceIdx(null); setStorePicker(null);
+                            setShopStore((cur) => (cur === PRICED_RUN ? null : cur));
+                          }}>Change</button>
+                        </div>
+                        {/* The sentence that stops the best layer speaking for the
+                            whole sheet. Counted from the rows above, never
+                            estimated — when a store matched two of forty lines it
+                            says two, which is the number that keeps this honest. */}
+                        <Grounding gap={3}>{coverageNote(cov)}</Grounding>
+                        {cov.store > 0 && (
+                          <GuideLine gap={0} style={{ margin: '6px 0 0' }}>
+                            Where the store’s total works out in your list’s own units (packs × shelf price), it counts in your total. Everywhere else the shelf price sits beside the estimate, not instead of it — the store prices its own package, and your list counts your own units.
+                          </GuideLine>
+                        )}
+                      </div>
+                    );
+                  }
+                  // ── CHOOSING ──────────────────────────────────────────────
+                  if (storePicker) {
+                    const p = storePicker;
+                    return (
+                      <div style={{ margin: '0 0 var(--sp-3)' }}>
+                        <div className="actions-row" style={{ margin: '0 0 var(--sp-2)', alignItems: 'flex-start' }}>
+                          {/* A ZIP OR A TOWN (owner, 11/18/2026: "Zip input should
+                              also take city state and use the other city state
+                              lookup list we use in the app"). CityField is that
+                              list (lib/usCitiesFull) with the dropdown that works
+                              on phones; nearbyStores places a "City, ST" with its
+                              state enforced before asking for stores near it. */}
+                          {(() => {
+                            const find = async (v) => {
+                              const q = v != null ? v : p.zip;
+                              if (!parsePlace(q)) return;
+                              setStorePicker(m => ({ ...m, zip: q, busy: true, busyLabel: `Looking for stores near ${q}…`, reason: null, stores: [] }));
+                              const r = await nearbyStores(q);
+                              setStorePicker(m => ({ ...m, busy: false, busyLabel: null, stores: r.stores, reason: r.reason }));
+                            };
+                            return (
+                              <>
+                                <CityField value={p.zip} placeholder="ZIP or town, e.g. Oxon Hill, MD"
+                                  ariaLabel="ZIP code or town to find a store near"
+                                  style={{ maxWidth: 260 }}
+                                  inputStyle={{ fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
+                                  onChange={v => setStorePicker(m => ({ ...m, zip: v, reason: null }))}
+                                  onPick={v => setStorePicker(m => ({ ...m, zip: v, reason: null }))}
+                                  onEnter={find} />
+                                <button className="mini" data-find-stores disabled={p.busy || !parsePlace(p.zip)} onClick={() => find()}>
+                                  {p.busy && !p.stores.length ? 'Looking…' : 'Find stores'}
+                                </button>
+                              </>
+                            );
+                          })()}
+                          <button className="mini" onClick={() => setStorePicker(null)}>Cancel</button>
+                        </div>
+                        {/* ── SAY THE LIMIT BEFORE THEY DO THE WORK ─────────
+                            Probed live 2026-09-23: Baltimore City, Rockville,
+                            McLean and Richmond each return three stores; Bel
+                            Air, Towson, Hagerstown and Wilmington return zero.
+                            One chain family, not every grocer, and a host who
+                            types a ZIP and gets nothing must have known that was
+                            possible — otherwise an accurate empty result reads
+                            as a broken feature.
+
+                            MOVED HERE 2026-09-26 from the offer below, where it
+                            ran four lines above the groceries for every host,
+                            including the ones who never tap. "Before they do the
+                            work" is satisfied better here, not worse: the work
+                            is typing a ZIP, and this sits against the field.
+
+                            EVERY FACT STAYS. The third one — "sits beside your
+                            estimate, never instead of it" — has a test on it and
+                            is the one sentence stopping a host from reading a
+                            shelf price as a replacement for the plan's band.
+                            Density is not a licence to drop a guarantee; that
+                            mistake has already been made twice on this block. */}
+                        <GuideLine gap={0} style={{ margin: '6px 0 0' }}>
+                          Checks {STORE_FAMILY_TEACH}.
+                        </GuideLine>
+                        <p className="grounding" style={{ margin: '3px 0 var(--sp-2)', fontSize: 'var(--t-caption-min)', color: 'var(--faint)' }}>
+                          Coverage is regional — there may be none near you. Where a store’s total works out in your list’s own units, it counts; everywhere else what it finds sits beside your estimate, never instead of it.
+                        </p>
+                        {/* THE WAIT IS VISIBLE (owner, 11/18/2026: "I need the looking
+                            notification to be more attention grabbing. Pulsing or
+                            something"). Finding stores only changed a small
+                            button's text, and the price check after a store tap
+                            showed nothing for several seconds. One status line,
+                            announced to screen readers, with a pulsing mark. */}
+                        {p.busy && (
+                          <div className="store-busy" role="status" aria-live="polite" data-store-busy>
+                            <span className="store-busy-dot" aria-hidden="true" />
+                            <span>{p.busyLabel || 'Looking…'}</span>
+                          </div>
+                        )}
+                        {p.stores.length > 0 && (
+                          <div className="srctier-list">
+                            {p.stores.map(s => (
+                              <button key={s.locationId} className="srctier" disabled={p.busy} onClick={async () => {
+                                setStorePicker(m => ({ ...m, busy: true, busyLabel: `Checking ${lines.length} price${lines.length === 1 ? '' : 's'} at ${s.name}…` }));
+                                // Sent as `{ name: it.item }` — the same string
+                                // priceLayers keys the index on, so the round trip
+                                // cannot drift into matching nothing.
+                                //
+                                // `id` and the event type ride along so the server
+                                // can KEEP each real shelf price as evidence about
+                                // the corpus row it priced (kroger.py,
+                                // `_price_observations`). Before this the prices
+                                // were shown once and discarded, while the corpus
+                                // they could re-verify sat at one August vintage.
+                                // Both are optional on the wire: a line with no
+                                // `id` is priced exactly as before and simply not
+                                // recorded, because matching a product name back
+                                // to a row by string would be a guess.
+                                const r = await storePrices(
+                                  lines.map(it => ({ name: it.item, id: it.id })),
+                                  s.locationId,
+                                  event && event.type,
+                                );
+                                const idx = storePriceIndex(r.results);
+                                setPriceStore(s); setPriceIdx(idx); setStorePicker(null);
+                                // The choice is made: back to the list it prices.
+                                if (sheetNowRef.current && sheetNowRef.current.kind === 'shop-prices') closeSheet();
+                                toast(idx.size
+                                  ? `${s.name}: ${idx.size} of ${lines.length} line${lines.length === 1 ? '' : 's'} priced.`
+                                  : `${s.name} had no prices for these lines — the estimate stands.`);
+                              }}>
+                                <span className="srctier-top">
+                                  <span className="srctier-name">{s.name}</span>
+                                  <span className="srctier-badge">use</span>
+                                </span>
+                                {s.address && <span className="srctier-sub">{s.address}</span>}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        {/* Every failure reads the same from here — no store, no
+                            keys, network down — so each one is NAMED rather than
+                            collapsed into a spinner that stops. */}
+                        {!p.busy && p.reason && (
+                          <Grounding gap={3}>{
+                            p.reason === 'none-nearby' ? `No ${STORE_FAMILY_SHORT} near there — coverage is regional, and plenty of the map has none. The estimate stands.`
+                              : p.reason === 'no-keys' ? 'Store pricing is not switched on for this deployment.'
+                                : p.reason === 'no-zip' ? 'Type a five-digit ZIP, or pick a town from the list (City, ST).'
+                                  : p.reason === 'no-place' ? 'Could not find that town in that state — try its ZIP.'
+                                  : 'Could not reach the store service just now. The estimate stands.'
+                          }</Grounding>
+                        )}
+                      </div>
+                    );
+                  }
+                  // ── THE OFFER ─────────────────────────────────────────────
+                  //
+                  // JUST THE OFFER (owner, 2026-09-26). Its two caveat lines
+                  // moved into the picker above. They are not gone and not
+                  // softened: the limit is still stated BEFORE the host does the
+                  // work, which is the whole reason the 2026-09-23 probe put
+                  // them here — they now sit beside the ZIP field, at the moment
+                  // the host is about to type one, instead of running four lines
+                  // above a list of groceries for every host, including every
+                  // host who never taps. threeLayersOfPrice follows them there
+                  // rather than losing an assertion. Board D carries no
+                  // explainer here at all; this keeps every fact and moves it.
+                  return (
+                    <button className="mini" onClick={() => setStorePicker({ zip: (() => { const vf = venueFor(event); return vf.zip || (vf.city && vf.state ? `${vf.city}, ${vf.state}` : ''); })(), stores: [], busy: false, reason: null })}>
+                      Check store prices
+                    </button>
+                  );
+                })()}
+                {/* Bulk price-lock — parity with legacy's "Use typical prices for
+                    the other N items →" (App.js ~11040-11060). Locks every still-
+                    estimated line to the ENGINE's own honest midpoint
+                    ((low+high)/2) — never a new number. Skips supplies, custom
+                    (added) items, skipped lines, and anything already locked or
+                    unpriced (no low/high at all) — same gate as legacy, so both
+                    apps agree on which lines qualify. */}
+                {!noKitchen && (() => {
+                  const supplGroup = ((foodPlan && foodPlan.groups) || []).find(g => /suppl|paper|setup|gear/i.test(String(g)));
+                  const unpriced = (foodPlan.list || []).filter(it => it && !it.skipped && it.group !== supplGroup && it.locked == null && !it.added && (Number(it.low) || Number(it.high)));
+                  if (bulkPriced && bulkPriced.length > 0) {
+                    const undo = () => {
+                      const next = { ...(event.foodLocked || {}) };
+                      bulkPriced.forEach(id => delete next[id]);
+                      patchEvent({ foodLocked: next }, 'Undid the typical-price lock.');
+                      setBulkPriced(null);
+                    };
+                    return (
+                      <div className="actions-row" style={{ margin: '0 0 10px', alignItems: 'center' }}>
+                        <span className="of" style={{ color: 'var(--ok)', fontWeight: 700 }}>Used typical prices for {bulkPriced.length}</span>
+                        <button className="mini" onClick={undo}>Undo</button>
+                      </div>
+                    );
+                  }
+                  if (unpriced.length < 2) return null;
+                  const priceAll = () => {
+                    const next = { ...(event.foodLocked || {}) };
+                    const realNext = { ...(event.foodReal || {}) };
+                    const ids = unpriced.map(it => it.id);
+                    // Bulk "typical prices" are ESTIMATES, not receipts — mark them so
+                    // the spend readout counts them as estimated, not firm.
+                    unpriced.forEach(it => { next[it.id] = Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2); realNext[it.id] = false; });
+                    patchEvent({ foodLocked: next, foodReal: realNext }, 'Locked ' + ids.length + ' item' + (ids.length === 1 ? '' : 's') + ' to typical prices.');
+                    setBulkPriced(ids);
+                  };
+                  return (
+                    <button className="mini" onClick={priceAll}>
+                      Use typical prices ({unpriced.length})
+                    </button>
+                  );
+                })()}
+                </div>
+                )}
+              </div>
+            )}
             {sheet.kind === 'nav' && (
               <ShellMenuSheet shellOn={shellOn} stage={stage} goPhase={goPhase} eventName={event.name} railUp={railUp} askLabel={ASK_LABEL}
                 onPlans={() => setSheet({ kind: 'events' })}
@@ -21202,7 +22343,8 @@ export default function HostShellV2() {
                 const FIELD = { dozen: 'perDz', half_bushel: 'perHalfBushel', bushel: 'perBushel' };
                 return (KEYS[crabAdd.size] || []).map(k => {
                   const row = crabLadder[k]; const p = row && row[FIELD[crabAdd.unit]];
-                  return p ? { label: (/Female/.test(k) ? 'female' : /Male/.test(k) ? 'male' : 'ref') + ' $' + p, price: p } : null;
+                  const sex = /Female/.test(k) ? 'female' : /Male/.test(k) ? 'male' : null;
+                  return p ? { label: (sex || 'ref') + ' $' + p, price: p, sex } : null;
                 }).filter(Boolean);
               })();
               // POP-1E: the reusable procurement estimate — an explained band
@@ -21285,10 +22427,42 @@ export default function HostShellV2() {
                       extra:   { label: 'Over',      color: 'var(--muted)', tint: 'var(--steel-tint)' },
                     };
                     const m = COV[crab.coverageStatus] || null;
+                    // CRABS FOR YOUR PICKERS (owner, 12/5/2026): once there is an order to
+                    // judge, the status lives in ONE block — what's needed (adults and kids),
+                    // the order, and the gap with its pill. The title stays neutral in every
+                    // state; it used to promise coverage beside an "Under". All figures are
+                    // buildCrabPlan's one kid-aware need.
+                    if (m && crab.needCopy && crab.gapCopy) {
+                      const row = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-3)', padding: 'var(--sp-2) 0', borderTop: '1px solid var(--line)' };
+                      return (
+                        <section className="card" aria-labelledby="crab-need-title" style={{ display: 'flex', flexDirection: 'column', padding: 'var(--pad-card-compact)', marginBottom: 'var(--sp-3)' }}>
+                          <strong id="crab-need-title" role="heading" aria-level={3} style={{ display: 'block', paddingBottom: 'var(--sp-2)', fontSize: 'var(--t-row)', fontWeight: 750, color: 'var(--ink)' }}>Crabs for your pickers</strong>
+                          <div style={row}>
+                            <span className="of" style={{ color: 'var(--ink-soft)' }}>Needed</span>
+                            <span data-testid="crab-needed" style={{ textAlign: 'right', fontWeight: 650, color: 'var(--ink)' }}>{crab.needCopy}</span>
+                          </div>
+                          <div style={row}>
+                            <span className="of" style={{ color: 'var(--ink-soft)' }}>Your order</span>
+                            <span style={{ textAlign: 'right', fontWeight: 650, color: 'var(--ink)' }}>about {crab.totalEstimatedCrabs} crabs</span>
+                          </div>
+                          <div style={row}>
+                            <span className="of" style={{ color: 'var(--ink-soft)' }}>Gap</span>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                              <span data-testid="crab-pill" className="tag" style={{ flex: '0 0 auto', color: m.color, background: m.tint }}>{m.label}</span>
+                              <span data-testid="crab-gap" style={{ textAlign: 'right', fontWeight: 750, color: 'var(--ink)' }}>{crab.gapCopy}</span>
+                            </span>
+                          </div>
+                          {crab.coveredCrabsPerPerson != null && (
+                            <div className="of" style={{ paddingTop: 'var(--sp-2)', borderTop: '1px solid var(--line)', color: 'var(--muted)' }}>About {Math.round(crab.coveredCrabsPerPerson * 10) / 10} crabs per picker.</div>
+                          )}
+                          {crab.fixCopy && <div data-testid="crab-fix" className="of" style={{ paddingTop: 'var(--sp-1)', color: 'var(--ink)', fontWeight: 650 }}>{crab.fixCopy}</div>}
+                        </section>
+                      );
+                    }
+                    // No order to judge yet (no headcount, no lines, no counts): just the copy.
                     return (
                       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', padding: '0 2px 6px' }}>
-                        {m && <span style={{ flex: '0 0 auto', fontSize: 11, fontWeight: 800, color: m.color, background: m.tint, borderRadius: 999, padding: '2px 9px', lineHeight: 1.5 }}>{m.label}</span>}
-                        <span className="v-meta" style={{ margin: 0, color: m ? m.color : undefined }}>{crab.coverageCopy}</span>
+                        <span className="v-meta" style={{ margin: 0 }}>{crab.coverageCopy}</span>
                       </div>
                     );
                   })()}
@@ -21318,7 +22492,7 @@ export default function HostShellV2() {
                     return (
                     <div className="line" key={l.id || i} style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span>{l.quantity}× {UNIT_LABEL[l.unit] || l.unit} {SIZE_LABEL[l.size] || l.size}</span>
+                        <span>{l.quantity}× {UNIT_LABEL[l.unit] || l.unit} {SIZE_LABEL[l.size] || l.size}{crabSex(l) ? ' ' + crabSex(l) : ''}</span>
                         <span style={{ display: 'flex', gap: 6 }}>
                           <button className="mini" style={l.bought ? { color: 'var(--ok)', background: 'var(--ok-tint)' } : undefined}
                             onClick={() => {
@@ -21370,13 +22544,40 @@ export default function HostShellV2() {
                     </div>
                   ))}
                   <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 6px' }}>Who’s actually picking?</div>
-                  <div className={sheet.focus === 'pickers' ? 'rowfocus' : ''} style={{ display: 'flex', gap: 10, alignItems: 'center', borderRadius: 'var(--r-md)', padding: '6px var(--sp-1)' }}>
-                    <input id="crab-headcount" className="field" style={{ maxWidth: 80, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="number" min="0"
-                      placeholder={String(guests || '')} aria-label="Serious crab pickers"
-                      value={cp.crabEatingHeadcount || ''}
-                      onChange={e => { const n = parseInt(e.target.value, 10) || 0; writeCp({ crabEatingHeadcount: n || undefined }, n ? 'Sizing crabs to ' + n + ' pickers — kids and light eaters don’t drive the count.' : 'Back to the full headcount.'); }} />
-                    <span className="of" style={{ flex: 1 }}>serious pickers — kids and light eaters don’t drive the crab count</span>
-                  </div>
+                  {(() => {
+                    // Pickers, and how many of them are kids. Kids are counted at 2
+                    // crabs each (crabPlan.kidsPicking; unset, the engine's estimate),
+                    // clamped to 0..pickers, and saved the same way as the picker count.
+                    const heads = Number(crab.crabEatingHeadcount) || 0;
+                    const kids = Number(crab.kidsPicking) || 0;
+                    const setKids = (n) => {
+                      const k = Math.max(0, Math.min(heads, Math.round(Number(n) || 0)));
+                      writeCp({ kidsPicking: k }, k === 1 ? 'Counting 1 kid at about 2 crabs.' : 'Counting ' + k + ' kids at about 2 crabs each.');
+                    };
+                    const ctl = { width: '100%', minHeight: 44, boxSizing: 'border-box', fontSize: 'var(--t-input)', padding: 'var(--field-pad)' };
+                    const step = { minHeight: 44, minWidth: 44, margin: 0, fontSize: 18 };
+                    return (
+                      <div className={sheet.focus === 'pickers' ? 'rowfocus' : ''} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 'var(--sp-3)', alignItems: 'end', borderRadius: 'var(--r-md)', padding: '6px var(--sp-1)' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                          <label className="of" htmlFor="crab-headcount" style={{ fontWeight: 650 }}>Pickers</label>
+                          <input id="crab-headcount" className="field" style={ctl} type="number" min="0"
+                            placeholder={String(guests || '')}
+                            value={cp.crabEatingHeadcount || ''}
+                            onChange={e => { const n = parseInt(e.target.value, 10) || 0; writeCp({ crabEatingHeadcount: n || undefined }, n ? 'Sizing crabs to ' + n + ' pickers.' : 'Back to the full headcount.'); }} />
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                          <label className="of" htmlFor="crab-kids" style={{ fontWeight: 650 }}>Kids picking</label>
+                          <div style={{ display: 'grid', gridTemplateColumns: '44px minmax(0,1fr) 44px', gap: 6, alignItems: 'center' }}>
+                            <button className="mini" style={step} aria-label="One fewer kid" disabled={!heads || kids <= 0} onClick={() => setKids(kids - 1)}>−</button>
+                            <input id="crab-kids" className="field" style={{ ...ctl, textAlign: 'center' }} type="number" min="0" max={heads || undefined}
+                              disabled={!heads} value={heads ? kids : ''}
+                              onChange={e => setKids(e.target.value)} />
+                            <button className="mini" style={step} aria-label="One more kid" disabled={!heads || kids >= heads} onClick={() => setKids(kids + 1)}>+</button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
                   {crab.pickerNote && <p className="grounding warn-note" style={{ margin: 'var(--sp-1) 0 0' }}>{crab.pickerNote}</p>}
                   {crab.pickerReconcileNote && <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>{crab.pickerReconcileNote}</p>}
                   <div className={'shelf-label' + (sheet.focus === 'order' ? ' rowfocus' : '')} style={{ margin: 'var(--sp-4) 0 6px', borderRadius: 'var(--r-sm)' }}>Add to the order</div>
@@ -21389,21 +22590,27 @@ export default function HostShellV2() {
                   <OptionList ariaLabel="Crab unit"
                     options={['dozen', 'half_bushel', 'bushel'].map(u => ({ label: UNIT_LABEL[u], value: u }))}
                     value={crabAdd.unit} onPick={u => setCrabAdd(a => ({ ...a, unit: u }))} />
+                  {/* Sold by size AND sex (owner, 12/5/2026): Either is no sex. */}
+                  <div className="of" style={{ margin: '10px 0 2px' }}>Male or female</div>
+                  <OptionList ariaLabel="Male or female"
+                    options={[{ label: 'Male', value: 'male' }, { label: 'Female', value: 'female' }, { label: 'Either', value: null }]}
+                    value={crabAdd.sex || null} onPick={sx => setCrabAdd(a => ({ ...a, sex: sx }))} />
                   <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 10, alignItems: 'center' }}>
                     <input className="field" style={{ maxWidth: 70, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="number" min="1" aria-label="How many"
                       value={crabAdd.qty} onChange={e => setCrabAdd(a => ({ ...a, qty: Math.max(1, parseInt(e.target.value, 10) || 1) }))} />
                     <input className="field" style={{ maxWidth: 120, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="number" min="0" placeholder="$ each" aria-label="Price each"
                       value={crabAdd.price} onChange={e => setCrabAdd(a => ({ ...a, price: e.target.value }))} />
                     <button className="cta" onClick={() => {
-                      const l = { id: 'cl-' + lines.length + '-' + crabAdd.size + '-' + crabAdd.unit, size: crabAdd.size, unit: crabAdd.unit, quantity: crabAdd.qty, pricePerUnit: parseFloat(crabAdd.price) || undefined, estimatedCountPerUnit: defaultCountPerUnit(crabAdd.size, crabAdd.unit) || undefined };
+                      // The id never reuses a removed line's: lines.length did, after a remove.
+                      const l = { id: 'cl-' + Date.now().toString(36) + randomId(4) + '-' + crabAdd.size + '-' + crabAdd.unit, size: crabAdd.size, unit: crabAdd.unit, ...(crabAdd.sex ? { sex: crabAdd.sex } : {}), quantity: crabAdd.qty, pricePerUnit: parseFloat(crabAdd.price) || undefined, estimatedCountPerUnit: defaultCountPerUnit(crabAdd.size, crabAdd.unit) || undefined };
                       writeCp({ lines: [...lines, l] }, 'On the order. Coverage and cost updated.');
-                      setCrabAdd(a => ({ ...a, qty: 1, price: '' }));
+                      setCrabAdd(a => ({ ...a, qty: 1, price: '', sex: null }));
                     }}>Add it</button>
                   </div>
                   {refs.length > 0 && (
                     <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
                       {refs.map(r => (
-                        <button key={r.label} className="mini" onClick={() => setCrabAdd(a => ({ ...a, price: String(r.price) }))}>{r.label}</button>
+                        <button key={r.label} className="mini" onClick={() => setCrabAdd(a => ({ ...a, price: String(r.price), sex: r.sex }))}>{r.label}</button>
                       ))}
                     </div>
                   )}
@@ -21430,7 +22637,7 @@ export default function HostShellV2() {
                     );
                   })()}
                   <p className="grounding" style={{ marginTop: 'var(--sp-2)' }}>
-                    Reference prices: {CRAB_REFERENCE_MARKET}, July 2026 — one verified DMV point, not the market. Cost only counts prices you put in. Crabs count toward “spoken for” the moment they’re priced.
+                    Reference prices: {CRAB_REFERENCE_MARKET}, July 2026 — one verified DMV point, not the market. Cost only counts prices you put in. Crabs count as booked the moment they’re priced.
                   </p>
                 </>
               );
@@ -21845,7 +23052,7 @@ export default function HostShellV2() {
                           setAcctDelete({ ...acctDelete, busy: true, error: '' });
                           const res = await deleteAccount(acctDelete.text);
                           if (!res.ok) { setAcctDelete({ ...acctDelete, busy: false, error: res.message }); return; }
-                          try { await supabase.auth.signOut(); } catch { /* the account is already gone */ }
+                          try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* the account is already gone */ }
                           setAcctDelete(null);
                           // THE ACCOUNT'S EVENTS LEAVE WITH IT (live smoke test, 11/7/2026).
                           // The device kept every copy, so signing in again uploaded the
@@ -22207,7 +23414,7 @@ export default function HostShellV2() {
                 setSendingEmail(true);
                 const nowIso = new Date().toISOString();
                 patchEvent({ sendLedger: recordEmailSend(event.sendLedger, sheet.title, 'sending', { at: nowIso, to: emailTarget.to }) }, null, { noUndo: true });
-                let ok = false; let err = null;
+                let ok = false; let err = null; let gated = false;
                 try {
                   // The backend persists the message, then attempts Resend and
                   // patches metadata.delivery with the REAL answer. We read
@@ -22242,11 +23449,11 @@ export default function HostShellV2() {
                   const d = res && res.metadata && res.metadata.delivery;
                   ok = !!(d && d.status === 'accepted');
                   if (!ok) err = (d && d.error) || 'no delivery confirmation';
-                } catch (e) { ok = false; err = (e && e.message) || 'request failed'; }
+                } catch (e) { ok = false; err = (e && e.message) || 'request failed'; gated = isSendGated(e); }
                 patchEvent({
                   sendLedger: recordEmailSend(event.sendLedger, sheet.title, ok ? 'accepted' : 'failed',
                     { at: new Date().toISOString(), to: emailTarget.to, ...(ok ? {} : { error: err }) }),
-                }, ok ? null : 'The email didn’t go out — nothing was sent. Your other ways still work.', { noUndo: true });
+                }, ok ? null : gated ? err : 'The email didn’t go out — nothing was sent. Your other ways still work.', { noUndo: true });
                 if (ok) { logVendorContact(sheet.vendorId); }
                 setSendingEmail(false);
               };
@@ -22259,7 +23466,7 @@ export default function HostShellV2() {
                 const draftSubject = (draftInvite(event, profile, { voice: (sheet.voices && sheet.voices[draftTone]) ? draftTone : 'as-written' }) || {}).subject || 'You’re invited';
                 const { subject, body } = inviteSubjectAndBody(shownDraft(), draftSubject);
                 const cardVersion = await ensureInviteCard(event);
-                // The email and its refusals are lib/inviteSend's, the same as hostv4's.
+                // The email and its refusals are lib/inviteSend's.
                 return emailInviteTo(event, g, { subject, body, cardVersion, hostName: profile && profile.name,
                   replyTo: (session && session.user && session.user.email) || '' });
               };
@@ -22272,7 +23479,7 @@ export default function HostShellV2() {
               const sendNudgeTo = async (g) => {
                 const draftSubject = (draftRsvpChase(event, profile) || {}).subject || 'Can you make it?';
                 const { subject, body } = inviteSubjectAndBody(shownDraft(), draftSubject);
-                // The email and its refusals are lib/inviteSend's, the same as hostv4's.
+                // The email and its refusals are lib/inviteSend's.
                 return emailNudgeTo(event, g, { subject, body, hostName: profile && profile.name,
                   replyTo: (session && session.user && session.user.email) || '' });
               };
@@ -22281,7 +23488,12 @@ export default function HostShellV2() {
               const reachNudge = (reached, via) => {
                 const ed = nudgedEdit(event, reached, via, new Date().toISOString());
                 patchEvent(ed.patch, ed.msg, { noUndo: true });
+                return ed.undo;
               };
+              // A MARK SHE CAN TAKE BACK (coordinator ruling, 12/4/2026): the
+              // queue parts' Undo applies the edit's own undo to the plan as it
+              // is now (lib/inviteSend), not a second path.
+              const undoReach = (undo) => { if (typeof undo === 'function') patchEvent(undo(event), null, { noUndo: true }); };
               // ── THE INVITE MESSAGE (owner, 11/24/2026: renders s2-3 to s2-6) ──
               const mode = sheet.mode || null;
               const isInviteWords = sheet.editTitle === INVITE_EDIT_TITLE;
@@ -22302,24 +23514,21 @@ export default function HostShellV2() {
               const saveInviteDraft = () => {
                 const c = draftVoiceCtx();
                 const offered = sheet.voices ? !!sheet.voices[draftTone] : voicesFor(c.audience, c.sombre).includes(draftTone);
-                // The same edit hostv4 saves (lib/inviteMessageDraft).
+                // The edit is lib/inviteMessageDraft's.
                 const ed = saveDraftEdit({
                   body: shownDraft(), voice: offered ? draftTone : 'as-written', edited: draftBody != null,
                   line: String(event.deckLine || '').trim(), now: new Date().toISOString(),
                 });
                 patchEvent(ed.patch, ed.msg);
               };
+              // The words and the action are the kit's one chooser (guestsKit/linkNotReady):
+              // a signed-in host is never told to sign in, and a sample is said to be one.
+              const lnr = noLink ? linkNotReady({ reason: sheet.linkReason, signedIn: Boolean(session), host: { sample: !eventIsTheHostsOwn, ...(isSupabaseConfigured() ? { openSignIn: openKeepSignIn } : null) }, where: 'shell' }) : null;
               const linkBox = noLink ? (
                 <div className="si-warn" role="alert" data-link-not-ready>
-                  <p><b>Your reply link isn’t ready.</b>{' '}
-                    {/* FREEZE EXCEPTION (integrity, audit F-12, 12/3/2026): the words promise
-                        sign-in only when the Sign in button is there to keep it. */}
-                    {sheet.linkReason === 'unpublished' && !session && isSupabaseConfigured()
-                      ? 'Sign in to save this plan, then try again.'
-                      : 'Check your connection and try again.'} Nothing can go out without it.</p>
-                  {sheet.linkReason === 'unpublished' && !session && isSupabaseConfigured()
-                    ? <div className="actions-row"><button className="cta" onClick={openKeepSignIn}>Sign in to save</button><button className="mini" onClick={retryDraftLink}>Try again</button></div>
-                    : <button className="cta" onClick={retryDraftLink}>Try again</button>}
+                  <p>{lnr.head && <b>{lnr.head} </b>}{lnr.why} {lnr.tail}</p>
+                  {lnr.action === 'sign-in' && <div className="actions-row"><button className="cta" onClick={openKeepSignIn}>{lnr.label}</button><button className="mini" onClick={retryDraftLink}>Try again</button></div>}
+                  {lnr.action === 'try-again' && <button className="cta" onClick={retryDraftLink}>{lnr.label}</button>}
                 </div>
               ) : null;
               const lc = isInviteWords && draftBody != null ? lineChange(event) : null;
@@ -22348,9 +23557,10 @@ export default function HostShellV2() {
               })();
               const reachInvite = (reached, via) => {
                 const at = new Date().toISOString();
-                try { trackEvent(ANALYTICS.INVITE_SENT, { via, count: (reached || []).length }); } catch (_e) { /* a counter never blocks an invite */ }
+                trackInviteSent(via, (reached || []).length);   // lib/flowAnalytics; Undo counts it back
                 const ed = invitesReachedEdit(event, reached, via, at, inviteSnapshotNow(at));
                 patchEvent(ed.patch, ed.msg, { noUndo: true });
+                return ed.undo;
               };
               // THE SEND CONFIRM (owner, 11/24/2026: render s2-4): the message
               // folded, who gets what, then the send. Nothing else on the sheet.
@@ -22372,7 +23582,7 @@ export default function HostShellV2() {
                 <InviteToTheList guests={event.guests} told={guestToldMap(event)}
                   textBody={textMessageBody(shownDraft(), inviteSubject)}
                   canEmail={isCommApiConfigured() && !!session} disabled={noLink}
-                  sendOne={sendInviteTo} onReached={reachInvite} onLead={setDraftListLead} onNotYet={closeSheet} />
+                  sendOne={sendInviteTo} onReached={reachInvite} onUndo={undoReach} onLead={setDraftListLead} onNotYet={closeSheet} />
               </>
               );
               return (
@@ -22565,13 +23775,13 @@ export default function HostShellV2() {
                   <InviteToTheList guests={event.guests} told={guestToldMap(event)}
                     textBody={textMessageBody(shownDraft(), inviteSubject)}
                     canEmail={isCommApiConfigured() && !!session} disabled={noLink}
-                    sendOne={sendInviteTo} onReached={reachInvite} onLead={setDraftListLead} />
+                    sendOne={sendInviteTo} onReached={reachInvite} onUndo={undoReach} onLead={setDraftListLead} />
                 )}
                 {sheet.sendsNudge && (
                   <NudgeTheList event={event} disabled={noLink}
                     textBody={plainText(nudgeTextBody(inviteSubjectAndBody(shownDraft(), (draftRsvpChase(event, profile) || {}).subject).body))}
                     canEmail={isCommApiConfigured() && !!session}
-                    sendOne={sendNudgeTo} onReached={reachNudge} onLead={setDraftListLead} />
+                    sendOne={sendNudgeTo} onReached={reachNudge} onUndo={undoReach} onLead={setDraftListLead} />
                 )}
                 {/* "Message all helpers": each person still gets reviewed and
                     sent individually through the real handoffs above — this
@@ -22659,7 +23869,8 @@ export default function HostShellV2() {
                       report line (tap to review) — same green-dot semantics as
                       the handled sections everywhere else. */}
                   <Panel on={panels}>
-                  {((ROW) => (besideTask ? ROW(besideTask, (event.timeline || []).indexOf(besideTask), 'next') : renderChecklistPhases(ROW)))((t, i, mode) => {
+                  {((ROW) => (besideTask ? ROW(besideTask, (event.timeline || []).indexOf(besideTask), 'next')
+                    : checklistAllDone() && !reopened.isOpen('tasks:all', true) ? null : renderChecklistPhases(ROW)))((t, i, mode) => {
                     // A RETIRED row is off the open list. The reconcile marks a
                     // row retired when the gate that authored it closes — pick
                     // "steam them myself" and the two crab-house pickup rows
@@ -23018,13 +24229,15 @@ export default function HostShellV2() {
                   )}
                   <Panel on={panels}>
                   </Panel>
-                  {(event.timeline || []).some(t => t && t.done && !t.retired) && (() => {
+                  {/* Docked beside the list the card is the one step (owner, 11/30/2026:
+                      "Selected item only"), so the done shelf is the page's, not the card's. */}
+                  {!besideTask && ((event.timeline || []).some(t => t && t.done && !t.retired) || checklistAllDone()) && (() => {
                     // FINISHED WORK COLLAPSES, ONE RULE (owner, 11/24/2026): the
                     // done steps are one green row (DoneFold) until she opens
                     // them; with every step done the whole list is "All N done".
                     const live = (event.timeline || []).filter(t => t && !t.retired);
                     const doneN = live.filter(t => t.done).length;
-                    const allDone = doneN === live.length;
+                    const allDone = checklistAllDone();
                     if (!reopened.isOpen('tasks:all', allDone) && allDone) {
                       return <DoneFold all text={`All ${live.length} done`} onOpen={() => { reopened.reopen('tasks:all'); setDoneOpen(true); }} />;
                     }
@@ -23123,6 +24336,10 @@ export default function HostShellV2() {
                 pinned bar stay. */}
             {(sheet.kind === 'food' || sheet.kind === 'foodplan' || sheet.kind === 'bringing') && (foodPlan ? (
               <>
+                {/* THE TIP LEADS THE FOOD PAGE (approved renders, 12/4/2026). Its
+                    "Open the food plan" would link to the page it sits on, so it
+                    goes; Dismiss stays. */}
+                {(() => { const tip = nudgeFor('food', { route: false }); return tip ? <Panel on={panels}>{tip}</Panel> : null; })()}
                 {/* PRINCIPLES REDESIGN: summary before detail — the bought count
                     leads (the host's real question: "how much is left to do?"),
                     one grounding line carries the rest of the engine's math. */}
@@ -23150,17 +24367,10 @@ export default function HostShellV2() {
                     {foodSpan ? <Grounding gap={ASK_RHYTHM.valueToWhy}>{foodSpan.text}</Grounding> : null}
                   </div>
                 ) : foodPlan.hasRealCount ? (() => {
-                  // N1: the sizing label (lib sizingRange), never the reply band — they differ when a planned count outranks a short roster.
-                  const fSized = (() => { try { return sizingRange(event); } catch { return null; } })();
-                  // A BAND OF ONE IS A NUMBER. With a locked headcount bandLow
-                  // and bandHigh are equal, and the old hero hid that behind
-                  // "sized for 10–10 guests" — which nobody noticed until the
-                  // rewrite put the phrase on its own line and it read "10–10".
-                  const fGuestPhrase = (fSized && fSized.spread)
-                    ? fSized.label
-                    : (foodPlan.bandLow === foodPlan.bandHigh
-                        ? `${foodPlan.bandHigh}`
-                        : `${foodPlan.bandLow}–${foodPlan.bandHigh}`);
+                  // Per head divides by the one head count and names it (budget audit
+                  // class I, 12/5/2026): perHeadLine (lib/planCosts), the one per-head line.
+                  // A silent roster is named by its sizing range (N1 sizingRange),
+                  // never as a settled count (GOLD-07).
                   // shopTally, not itemCount/boughtCount: the hero counts the
                   // list the host ticks, which includes supplies. See the
                   // accessor's note for why the engine's food-only pair stays.
@@ -23230,7 +24440,7 @@ export default function HostShellV2() {
                         line reads that. */}
                     <Grounding gap={ASK_RHYTHM.valueToWhy}>
                       {/* "All in" counts the seating sheet's gear too (lib/planCosts), as Your money does. */}
-                      estimate, all in · {perHeadText(perHeadRange(allInTotal(foodPlan, capacity).low, allInTotal(foodPlan, capacity).high, foodPlan.guests), fmt)} · {fGuestPhrase} guests{allInTotal(foodPlan, capacity).gearHigh > 0 ? ' · seating & gear included' : ''}
+                      estimate, all in · {perHeadLine(allInTotal(foodPlan, capacity).low, allInTotal(foodPlan, capacity).high, event, fmt)}{allInTotal(foodPlan, capacity).gearHigh > 0 ? ' · seating & gear included' : ''}
                     </Grounding>
                     {/* BOTH MONEY TRUTHS, NEITHER PRETENDING TO BE THE OTHER.
                         Host ruling 2026-09-24 ("do one of each") after the review
@@ -23558,7 +24768,7 @@ export default function HostShellV2() {
                               <span className="fstat-l">Dietary needs</span>
                               <RowValue status={rowStatus({ settled: dietSet })} chev>
                                 {anyDiet ? 'noted · ' + dietRowsFor(event).flaggedCount + ' flagged' : dietaryNoted(event) ? 'noted' : 'none yet'}
-                                {mealsOpen > 0 ? ' · ' + mealsOpen + ' meal' + (mealsOpen === 1 ? '' : 's') + ' unanswered' : ''}
+                                {mealsOpen > 0 ? ' · ' + mealsOpenLine(mealsOpen) : ''}
                               </RowValue>
                             </button>
                             {hasSourcing && (
@@ -23706,7 +24916,7 @@ export default function HostShellV2() {
                       </p>
                       {!dietaryNoted(event) && (
                         <button className="mini" style={{ marginTop: 'var(--sp-2)' }}
-                          onClick={() => { patchEvent({ dietaryNoted: true }, dietaryNotedReceipt(event)); closeDiet(); }}>That’s everyone — noted</button>
+                          onClick={() => { patchEvent(notedDietaryPatch(event), dietaryNotedReceipt(event)); closeDiet(); }}>That’s everyone — noted</button>
                       )}
                       {/* The dietary-note drafter lives here now (port of 391:60 —
                           it belongs with dietary needs, not on the calm summary). */}
@@ -23998,9 +25208,50 @@ export default function HostShellV2() {
                 <Panel on={panels}>
                 {/* THE LIST, SECTION 4 OF THE ONE PAGE (owner, 11/24/2026): always
                     open now, so it has no Done of its own. */}
-                <div className="shelf-label" data-food-section="list" style={{ margin: '0 0 var(--sp-2)' }}>
+                {shopTrim && (() => {
+                  // ── THE GAP, PINNED (slice 6): the same expected and budget the
+                  // panel reads (hostSpending + expectedHeadroom). Live: a skip or
+                  // a smaller amount moves it. Amber over; green once it's inside.
+                  const gap = trimGap(money);
+                  if (!gap) return null;
+                  return (
+                    <div ref={publishPinnedHeight} className={'trim-gap ' + gap.state} data-trim-gap={gap.state} role="status" aria-live="polite">
+                      <div className="tg-t">
+                        <b>{gap.head}</b>
+                        <span className="tg-s">{gap.sub}</span>
+                      </div>
+                      {gap.state === 'over'
+                        ? <button type="button" className="mini" onClick={() => setShopTrim(false)}>Done</button>
+                        : <button type="button" className="cta" onClick={() => { setShopTrim(false); closeSheet(); }}>Back to plan</button>}
+                    </div>
+                  );
+                })()}
+                <div className="shelf-label shop-head" data-food-section="list">
                   <span>The list</span>
+                  {/* SHARE, ONE QUIET HEADER BUTTON (approved renders, 12/4/2026).
+                      Our own sheet, because the system share sheet can't hold
+                      an Instacart action: Copy, Mail, Messages, Print and the
+                      Instacart search. */}
+                  {!noKitchen && (
+                    <button type="button" className="mini shop-share" data-shop-share
+                      onClick={() => setSheet((prev) => ({ kind: 'shop-share', from: prev }))}>Share</button>
+                  )}
                 </div>
+                {/* ONE PRICE LINE: what the list's prices are, and Change. The
+                    Prices sheet holds "Typical prices" or "A store near you"
+                    (the existing Kroger-family picker; no new lookup). */}
+                {!noKitchen && isStorePricesConfigured() && (
+                  <div className="shop-line shop-prices" data-price-line>
+                    <span className="sl-k">Prices: <b>{priceStore ? priceStore.name : 'typical'}</b></span>
+                    <button type="button" className="mini" data-price-change
+                      onClick={() => setSheet((prev) => ({ kind: 'shop-prices', from: prev }))}>
+                      {/* SAYS WHAT IT DOES (owner, 12/5/2026: asked where the store
+                          check went; "Change" hid it). Typical prices: the
+                          button names the check. A store picked: Change. */}
+                      {priceStore ? 'Change' : 'Check a store near you'}
+                    </button>
+                  </div>
+                )}
                 {/* ── LAYER 2: PRICE THIS LIST AT A REAL STORE ───────────────
                     The plan's numbers are a national band moved by a regional
                     factor. A store price is the only number on this screen a
@@ -24065,365 +25316,12 @@ export default function HostShellV2() {
                     (foodShopItems + eventGeoQuery), so all three produce the
                     identical list — a second list that disagreed would be worse
                     than no second entry point. */}
-                {!noKitchen && (
-                  <button className="food-act" style={{ width: '100%', marginBottom: 'var(--sp-3)' }} onClick={() => {
-                    let shopItems = []; try { shopItems = foodShopItems(foodPlan, event); } catch { shopItems = []; }
-                    let anchor = ''; try { anchor = eventGeoQuery(event, profile); } catch { anchor = ''; }
-                    openDraft('Your shopping list', draftShoppingList(event, profile, { items: shopItems, anchor }));
-                  }}>Copy the shopping list</button>
-                )}
-                {!noKitchen && (
-                  <button className="food-act" data-list-instacart disabled={sendingCart} style={{ width: '100%', marginBottom: 'var(--sp-3)' }}
-                    onClick={searchInstacart}>{sendingCart ? 'Opening…' : 'Search Instacart'}</button>
-                )}
                 {/* Gated on the same condition as BOTH its children. Without
                     it the wrapper rendered on the summary tab as an empty grid
                     — zero height, but still its own margin — which measured as
                     a stray 14px gap under the action row where the ladder says
                     12 or 16. An empty layout box is invisible until you measure
                     the rhythm, which is the point of measuring it. */}
-                {!noKitchen && (
-                <div className="list-acts">
-                {!noKitchen && isStorePricesConfigured() && (() => {
-                  // Only what she buys is priced at her store: a dish someone
-                  // else brings is not on her list (11/21/2026).
-                  const lines = (foodPlan.list || []).filter(it => it && !it.skipped && it.item && !it.broughtByCommunity);
-                  // ── PICKED: the store, and what it actually reached ────────
-                  if (priceStore) {
-                    // `priceCoverage`, not a local recount — the sheet hero two
-                    // inches above prints the same object through priceNote(),
-                    // and two counts of one list is exactly how they would come
-                    // to disagree.
-                    const cov = priceCoverage;
-                    return (
-                      <div style={{ margin: '0 0 var(--sp-3)' }}>
-                        <div className="actions-row" style={{ margin: 0, alignItems: 'center' }}>
-                          <span className="of" style={{ fontWeight: 700 }}>{priceStore.name}</span>
-                          <button className="mini" onClick={() => {
-                            setPriceStore(null); setPriceIdx(null); setStorePicker(null);
-                            setShopStore((cur) => (cur === PRICED_RUN ? null : cur));
-                          }}>Change</button>
-                        </div>
-                        {/* The sentence that stops the best layer speaking for the
-                            whole sheet. Counted from the rows above, never
-                            estimated — when a store matched two of forty lines it
-                            says two, which is the number that keeps this honest. */}
-                        <Grounding gap={3}>{coverageNote(cov)}</Grounding>
-                        {cov.store > 0 && (
-                          <GuideLine gap={0} style={{ margin: '6px 0 0' }}>
-                            Shelf prices are shown beside the estimate, not instead of it — the store prices its own package, and your list counts your own units.
-                          </GuideLine>
-                        )}
-                      </div>
-                    );
-                  }
-                  // ── CHOOSING ──────────────────────────────────────────────
-                  if (storePicker) {
-                    const p = storePicker;
-                    return (
-                      <div style={{ margin: '0 0 var(--sp-3)' }}>
-                        <div className="actions-row" style={{ margin: '0 0 var(--sp-2)', alignItems: 'flex-start' }}>
-                          {/* A ZIP OR A TOWN (owner, 11/18/2026: "Zip input should
-                              also take city state and use the other city state
-                              lookup list we use in the app"). CityField is that
-                              list (lib/usCitiesFull) with the dropdown that works
-                              on phones; nearbyStores places a "City, ST" with its
-                              state enforced before asking for stores near it. */}
-                          {(() => {
-                            const find = async (v) => {
-                              const q = v != null ? v : p.zip;
-                              if (!parsePlace(q)) return;
-                              setStorePicker(m => ({ ...m, zip: q, busy: true, busyLabel: `Looking for stores near ${q}…`, reason: null, stores: [] }));
-                              const r = await nearbyStores(q);
-                              setStorePicker(m => ({ ...m, busy: false, busyLabel: null, stores: r.stores, reason: r.reason }));
-                            };
-                            return (
-                              <>
-                                <CityField value={p.zip} placeholder="ZIP or town, e.g. Oxon Hill, MD"
-                                  ariaLabel="ZIP code or town to find a store near"
-                                  style={{ maxWidth: 260 }}
-                                  inputStyle={{ fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
-                                  onChange={v => setStorePicker(m => ({ ...m, zip: v, reason: null }))}
-                                  onPick={v => setStorePicker(m => ({ ...m, zip: v, reason: null }))}
-                                  onEnter={find} />
-                                <button className="mini" data-find-stores disabled={p.busy || !parsePlace(p.zip)} onClick={() => find()}>
-                                  {p.busy && !p.stores.length ? 'Looking…' : 'Find stores'}
-                                </button>
-                              </>
-                            );
-                          })()}
-                          <button className="mini" onClick={() => setStorePicker(null)}>Cancel</button>
-                        </div>
-                        {/* ── SAY THE LIMIT BEFORE THEY DO THE WORK ─────────
-                            Probed live 2026-09-23: Baltimore City, Rockville,
-                            McLean and Richmond each return three stores; Bel
-                            Air, Towson, Hagerstown and Wilmington return zero.
-                            One chain family, not every grocer, and a host who
-                            types a ZIP and gets nothing must have known that was
-                            possible — otherwise an accurate empty result reads
-                            as a broken feature.
-
-                            MOVED HERE 2026-09-26 from the offer below, where it
-                            ran four lines above the groceries for every host,
-                            including the ones who never tap. "Before they do the
-                            work" is satisfied better here, not worse: the work
-                            is typing a ZIP, and this sits against the field.
-
-                            EVERY FACT STAYS. The third one — "sits beside your
-                            estimate, never instead of it" — has a test on it and
-                            is the one sentence stopping a host from reading a
-                            shelf price as a replacement for the plan's band.
-                            Density is not a licence to drop a guarantee; that
-                            mistake has already been made twice on this block. */}
-                        <GuideLine gap={0} style={{ margin: '6px 0 0' }}>
-                          Checks {STORE_FAMILY_TEACH}.
-                        </GuideLine>
-                        <p className="grounding" style={{ margin: '3px 0 var(--sp-2)', fontSize: 'var(--t-caption-min)', color: 'var(--faint)' }}>
-                          Coverage is regional — there may be none near you. What it finds sits beside your estimate, never instead of it.
-                        </p>
-                        {/* THE WAIT IS VISIBLE (owner, 11/18/2026: "I need the looking
-                            notification to be more attention grabbing. Pulsing or
-                            something"). Finding stores only changed a small
-                            button's text, and the price check after a store tap
-                            showed nothing for several seconds. One status line,
-                            announced to screen readers, with a pulsing mark. */}
-                        {p.busy && (
-                          <div className="store-busy" role="status" aria-live="polite" data-store-busy>
-                            <span className="store-busy-dot" aria-hidden="true" />
-                            <span>{p.busyLabel || 'Looking…'}</span>
-                          </div>
-                        )}
-                        {p.stores.length > 0 && (
-                          <div className="srctier-list">
-                            {p.stores.map(s => (
-                              <button key={s.locationId} className="srctier" disabled={p.busy} onClick={async () => {
-                                setStorePicker(m => ({ ...m, busy: true, busyLabel: `Checking ${lines.length} price${lines.length === 1 ? '' : 's'} at ${s.name}…` }));
-                                // Sent as `{ name: it.item }` — the same string
-                                // priceLayers keys the index on, so the round trip
-                                // cannot drift into matching nothing.
-                                //
-                                // `id` and the event type ride along so the server
-                                // can KEEP each real shelf price as evidence about
-                                // the corpus row it priced (kroger.py,
-                                // `_price_observations`). Before this the prices
-                                // were shown once and discarded, while the corpus
-                                // they could re-verify sat at one August vintage.
-                                // Both are optional on the wire: a line with no
-                                // `id` is priced exactly as before and simply not
-                                // recorded, because matching a product name back
-                                // to a row by string would be a guess.
-                                const r = await storePrices(
-                                  lines.map(it => ({ name: it.item, id: it.id })),
-                                  s.locationId,
-                                  event && event.type,
-                                );
-                                const idx = storePriceIndex(r.results);
-                                setPriceStore(s); setPriceIdx(idx); setStorePicker(null);
-                                toast(idx.size
-                                  ? `${s.name}: ${idx.size} of ${lines.length} line${lines.length === 1 ? '' : 's'} priced.`
-                                  : `${s.name} had no prices for these lines — the estimate stands.`);
-                              }}>
-                                <span className="srctier-top">
-                                  <span className="srctier-name">{s.name}</span>
-                                  <span className="srctier-badge">use</span>
-                                </span>
-                                {s.address && <span className="srctier-sub">{s.address}</span>}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                        {/* Every failure reads the same from here — no store, no
-                            keys, network down — so each one is NAMED rather than
-                            collapsed into a spinner that stops. */}
-                        {!p.busy && p.reason && (
-                          <Grounding gap={3}>{
-                            p.reason === 'none-nearby' ? `No ${STORE_FAMILY_SHORT} near there — coverage is regional, and plenty of the map has none. The estimate stands.`
-                              : p.reason === 'no-keys' ? 'Store pricing is not switched on for this deployment.'
-                                : p.reason === 'no-zip' ? 'Type a five-digit ZIP, or pick a town from the list (City, ST).'
-                                  : p.reason === 'no-place' ? 'Could not find that town in that state — try its ZIP.'
-                                  : 'Could not reach the store service just now. The estimate stands.'
-                          }</Grounding>
-                        )}
-                      </div>
-                    );
-                  }
-                  // ── THE OFFER ─────────────────────────────────────────────
-                  //
-                  // JUST THE OFFER (owner, 2026-09-26). Its two caveat lines
-                  // moved into the picker above. They are not gone and not
-                  // softened: the limit is still stated BEFORE the host does the
-                  // work, which is the whole reason the 2026-09-23 probe put
-                  // them here — they now sit beside the ZIP field, at the moment
-                  // the host is about to type one, instead of running four lines
-                  // above a list of groceries for every host, including every
-                  // host who never taps. threeLayersOfPrice follows them there
-                  // rather than losing an assertion. Board D carries no
-                  // explainer here at all; this keeps every fact and moves it.
-                  return (
-                    <button className="mini" onClick={() => setStorePicker({ zip: (() => { const vf = venueFor(event); return vf.zip || (vf.city && vf.state ? `${vf.city}, ${vf.state}` : ''); })(), stores: [], busy: false, reason: null })}>
-                      Check store prices
-                    </button>
-                  );
-                })()}
-                {/* Bulk price-lock — parity with legacy's "Use typical prices for
-                    the other N items →" (App.js ~11040-11060). Locks every still-
-                    estimated line to the ENGINE's own honest midpoint
-                    ((low+high)/2) — never a new number. Skips supplies, custom
-                    (added) items, skipped lines, and anything already locked or
-                    unpriced (no low/high at all) — same gate as legacy, so both
-                    apps agree on which lines qualify. */}
-                {!noKitchen && (() => {
-                  const supplGroup = ((foodPlan && foodPlan.groups) || []).find(g => /suppl|paper|setup|gear/i.test(String(g)));
-                  const unpriced = (foodPlan.list || []).filter(it => it && !it.skipped && it.group !== supplGroup && it.locked == null && !it.added && (Number(it.low) || Number(it.high)));
-                  if (bulkPriced && bulkPriced.length > 0) {
-                    const undo = () => {
-                      const next = { ...(event.foodLocked || {}) };
-                      bulkPriced.forEach(id => delete next[id]);
-                      patchEvent({ foodLocked: next }, 'Undid the typical-price lock.');
-                      setBulkPriced(null);
-                    };
-                    return (
-                      <div className="actions-row" style={{ margin: '0 0 10px', alignItems: 'center' }}>
-                        <span className="of" style={{ color: 'var(--ok)', fontWeight: 700 }}>Used typical prices for {bulkPriced.length}</span>
-                        <button className="mini" onClick={undo}>Undo</button>
-                      </div>
-                    );
-                  }
-                  if (unpriced.length < 2) return null;
-                  const priceAll = () => {
-                    const next = { ...(event.foodLocked || {}) };
-                    const realNext = { ...(event.foodReal || {}) };
-                    const ids = unpriced.map(it => it.id);
-                    // Bulk "typical prices" are ESTIMATES, not receipts — mark them so
-                    // the spend readout counts them as estimated, not firm.
-                    unpriced.forEach(it => { next[it.id] = Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2); realNext[it.id] = false; });
-                    patchEvent({ foodLocked: next, foodReal: realNext }, 'Locked ' + ids.length + ' item' + (ids.length === 1 ? '' : 's') + ' to typical prices.');
-                    setBulkPriced(ids);
-                  };
-                  return (
-                    <button className="mini" onClick={priceAll}>
-                      Use typical prices ({unpriced.length})
-                    </button>
-                  );
-                })()}
-                </div>
-                )}
-                {!noKitchen && (
-                  <div className="list-acts" data-list-takeaway>
-                    {/* Copy and Search Instacart lead the list above (one copy
-                        of each, owner 11/24/2026); these are the other ways to
-                        take the list with you. */}
-                    {/* ── ONE TAP TO EVERY LIST APP THE HOST ALREADY HAS ──────
-                        Host asked for print, email, and "integration with anylist
-                        or other apps". Researched 2026-09-24, and the honest
-                        finding is that the per-app integrations mostly do not
-                        exist:
-
-                        · AnyList publishes NO API, no URL scheme, no email-in.
-                          The wrappers that exist are reverse-engineered and want
-                          the host's AnyList PASSWORD, so they are unshippable at
-                          any price.
-                        · Google Keep's API is Workspace-admin only.
-                        · Paprika, Out of Milk and Flipp have no public path.
-                        · Apple Reminders has no documented URL scheme either.
-
-                        What all of them DO have is a share extension. The Web
-                        Share API has been in iOS Safari since 12.2, and one
-                        button reaches Messages, Mail, Notes, Reminders and
-                        AnyList's own importer through the system sheet — no
-                        OAuth, no install prompt, no integration per app.
-
-                        FEATURE-DETECTED, not assumed: desktop Safari and most
-                        desktop browsers have no share sheet, so the button is
-                        absent there rather than present and broken. Copy already
-                        covers that case.
-
-                        BUILT BEFORE THE CALL, and the call is synchronous.
-                        `navigator.share` requires transient user activation, and
-                        awaiting anything first can spend it — the same defect
-                        that was live in the Instacart handler above.
-
-                        AbortError is the host closing the sheet, and also fires
-                        when there is nothing to share to. Neither is a failure,
-                        so neither gets an error toast. */}
-                    {canShareLists && (
-                      <button className="food-act" onClick={() => {
-                        let shopItems = []; try { shopItems = foodShopItems(foodPlan, event); } catch { shopItems = []; }
-                        let text = '';
-                        try {
-                          let anchor = ''; try { anchor = eventGeoQuery(event, profile); } catch { anchor = ''; }
-                          const d = draftShoppingList(event, profile, { items: shopItems, anchor });
-                          text = typeof d === 'string' ? d : [d.subject, d.body].filter(Boolean).join('\n\n');
-                        } catch (_e) { text = ''; }
-                        if (!text) { toast('Nothing to share yet.'); return; }
-                        // No `url`: some targets take only one of text/url, and a
-                        // grocery list is the text. Synchronous — see above.
-                        navigator.share({ title: `${event.name || 'Event'} shopping list`, text })
-                          .catch((e) => {
-                            if (e && e.name === 'AbortError') return;   // closed the sheet
-                            toast('Couldn\u2019t open the share sheet.');
-                          });
-                      }}>Share the list</button>
-                    )}
-                    {/* PRINT AND EMAIL — the two handoffs that need no service and
-                        no key. Both read the SAME engines as Copy and Instacart.
-
-                        Print renders a paper sheet from foodShopItems; email hands
-                        `draftShoppingList`'s own subject and body to the host's mail
-                        app through mailto, which is the only way to send mail from
-                        here without routing a host's list through a third party. */}
-                    <button className="food-act" onClick={() => {
-                      let items = []; try { items = foodShopItems(foodPlan, event) || []; } catch { items = []; }
-                      if (!items.length) { toast('Nothing to print yet.'); return; }
-                      printSheet('shop');
-                    }}>Print</button>
-                    <button className="food-act" onClick={() => {
-                      let shopItems = []; try { shopItems = foodShopItems(foodPlan, event); } catch { shopItems = []; }
-                      let subject = ''; let body = '';
-                      try {
-                        let anchor = ''; try { anchor = eventGeoQuery(event, profile); } catch { anchor = ''; }
-                        const d = draftShoppingList(event, profile, { items: shopItems, anchor });
-                        if (typeof d === 'string') { body = d; } else { subject = d.subject || ''; body = d.body || ''; }
-                      } catch (_e) { body = ''; }
-                      if (!body) { toast('Nothing to email yet.'); return; }
-                      // SYNCHRONOUS, like the Instacart and Share handlers: a
-                      // navigation assigned after an await has lost the transient
-                      // user activation and is refused silently. That cost a whole
-                      // session once — the button sat on "Sending..." forever.
-                      // ── CRLF BEFORE ENCODING ────────────────────────────────
-                      // RFC 6068 wants %0D%0A. A bare \n survives some mail apps
-                      // and collapses the list into one paragraph in others — and
-                      // one-item-per-line is the whole property every paste
-                      // target needs, including AnyList's documented bulk paste.
-                      const crlf = String(body).replace(/\r\n|\r|\n/g, '\r\n');
-                      const subj = subject || `${event.name || 'Event'} shopping list`;
-                      const href = 'mailto:?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(crlf);
-                      // ── NO GUESSED LENGTH LIMIT. A SAFETY NET INSTEAD ──────
-                      // No vendor documents a mailto body limit; every figure in
-                      // circulation is a bug thread (~1,620 pessimistic, ~2,000
-                      // consensus). MEASURED over all 45 playbooks at 20 and 60
-                      // guests, 90 lists: longest 2,830 encoded (The Cookout at
-                      // 60), 52 of 90 over 1,600, 22 over 2,000, NONE over 6,000.
-                      //
-                      // So a threshold is a choice between two bad outcomes: set
-                      // it low and 58% of real lists never email at all, set it
-                      // high and it never fires. Either way the number is
-                      // invented, which this project does not do.
-                      //
-                      // The failure being guarded is that a too-long body is
-                      // TRUNCATED SILENTLY — the host sends half a list and does
-                      // not know. Copying first removes the loss without guessing
-                      // a limit: whatever the mail app does with the body, the
-                      // whole list is on the clipboard and the toast says so.
-                      try { navigator.clipboard.writeText(`${subj}\n\n${body}`); } catch (_e) { /* no clipboard: the mail draft is still the path */ }
-                      try {
-                        window.location.href = href;
-                        toast('Opening your mail app \u00b7 the full list is on your clipboard too');
-                      } catch (_e) { toast('Couldn\u2019t open your mail app \u2014 the list is on your clipboard.'); }
-                    }}>Email</button>
-                    {nudgeFor('food')}
-                  </div>
-                )}
 
                 {(() => {
                   // Skipped lines stay IN the list (parity with legacy's toggleSkip —
@@ -24471,7 +25369,7 @@ export default function HostShellV2() {
                   // leaves the shelves, the counts and the store run, and sits in
                   // its own quiet group below with the bringer's name from the
                   // one record. A skip (not served at all) stays a skip, on its shelf.
-                  const allItems = (foodPlan.list || []).filter((it) => it && !(it.broughtByCommunity && !it.skipped));
+                  const allItems = ((shopPlan || foodPlan).list || []).filter((it) => it && !(it.broughtByCommunity && !it.skipped));
                   // ── Shopping-run mode: "I'm at X" — the list collapses to THIS
                   // store's unbought lines with a walk-in total. Store truth =
                   // the host's pick (foodWhere) first, else the plan's buyAt /
@@ -24502,11 +25400,18 @@ export default function HostShellV2() {
                     ? (layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }).layer === 'store'
                       || grocerish(storeOf(it)) || (Array.isArray(it.where) && it.where.some(grocerish)))
                     : storeOf(it) === shopStore || (Array.isArray(it.where) && it.where.includes(shopStore)));
+                  const inStoreFor = (it, key) => (key === PRICED_RUN
+                    ? (layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }).layer === 'store'
+                      || grocerish(storeOf(it)) || (Array.isArray(it.where) && it.where.some(grocerish)))
+                    : storeOf(it) === key || (Array.isArray(it.where) && it.where.includes(key)));
                   const items = shopStore ? activeAll.filter(inStore) : allItems;
                   const runLeft = shopStore ? items.filter(it => !(event.foodGot || {})[it.id]) : [];
-                  const runLo = runLeft.reduce((t, it) => t + (Number(it.locked != null ? it.locked : it.low) || 0), 0);
-                  const runHi = runLeft.reduce((t, it) => t + (Number(it.locked != null ? it.locked : it.high) || 0), 0);
-                  const groups = (foodPlan.groups && foodPlan.groups.length ? foodPlan.groups : [...new Set(items.map(it => it.group || 'Other'))]);
+                  // Computed store totals where they exist, estimate ranges for the rest.
+                  const runRange = walkInRange(runLeft, event, shopStoreTotals);
+                  const runLo = runRange.lo;
+                  const runHi = runRange.hi;
+                  const TRIM_G = 'Biggest first while you trim';
+                  const groups = shopTrim ? [TRIM_G] : (foodPlan.groups && foodPlan.groups.length ? foodPlan.groups : [...new Set(items.map(it => it.group || 'Other'))]);
                   // The one group that carries the no-alcohol note: the first
                   // one holding an alcohol line, so it is said once.
                   const noAlcoholGroup = noAlcoholHere
@@ -24548,7 +25453,7 @@ export default function HostShellV2() {
                     return out;
                   })();
                   const groupRows = groups.map(g => {
-                    const gItems = items.filter(it => (it.group || 'Other') === g);
+                    const gItems = g === TRIM_G ? trimOrder(items, shopStoreTotals) : items.filter(it => (it.group || 'Other') === g);
                     if (!gItems.length) return null;
                     const gActive = gItems.filter(it => !it.skipped);
                     // A TAG ON EVERY LINE SAYS NOTHING (owner, 12/2/2026): the list carries
@@ -24571,7 +25476,7 @@ export default function HostShellV2() {
                     // Accordion (never-dense): a group opens when tapped, when a
                     // deep-link targets one of its lines, or while tuning one.
                     const focusHere = gItems.some(it => it.id === sheet.focus || it.id === foodTune);
-                    const isOpen = !!foodGroupsOpen[g] || focusHere || !!shopStore; // run mode opens the shelves
+                    const isOpen = !!foodGroupsOpen[g] || focusHere || !!shopStore || g === TRIM_G; // run and trim modes open the shelves
                     const gDone = gBought === gActive.length;
                     // A FINISHED GROUP COLLAPSES (owner, render 8b, 11/24/2026):
                     // one green row until she reopens it. Not in a store run (it
@@ -24582,7 +25487,7 @@ export default function HostShellV2() {
                       if (gItems.some(it => it.id === foodTune)) setFoodTune(null);
                       if (gItems.some(it => it.id === sheet.focus)) setSheet(sh => (sh ? { ...sh, focus: null } : sh));
                     });
-                    if (gDone && gActive.length > 0 && !shopStore && !focusHere && !gReopened) {
+                    if (gDone && gActive.length > 0 && !shopStore && !shopTrim && !focusHere && !gReopened) {
                       return (
                         <DoneFold key={g} text={`${g} · all ${gActive.length} bought` + (gMoneyText ? ' · ' + gMoneyText : '')}
                           onOpen={() => { reopened.reopen('shop:' + g); setFoodGroupsOpen(m => ({ ...m, [g]: true })); }} />
@@ -24665,6 +25570,10 @@ export default function HostShellV2() {
                         const L = layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx });
                         const shelf = L.layer === 'store' ? L : null;
                         const storeName = (priceStore && priceStore.name) || 'Your store';
+                        // THE PRICE RULE (lib/shoppingPriceRule): the store total leads,
+                        // and counts, only where it is computable in the plan's unit.
+                        const fig = lineFigure(it, shopStoreTotals);
+                        const storeLeads = fig.leads === 'store' && !!shelf;
                         const dietText = dietTagText(it.dietFlags);
                         // Keep the FULL normalized alt (name + unitCostRange) — not just its
                         // name — so the chip below can show what picking it would cost, not
@@ -24680,7 +25589,8 @@ export default function HostShellV2() {
                           const m = { ...(event.foodSkip || {}) }; delete m[it.id];
                           patchEvent({ foodSkip: m }, name + ' is back in the total.');
                         };
-                        const toggle = () => { if (it.skipped) { restore(); return; } toggleGot(it, cost); };
+                        const toggle = () => { if (Date.now() - swipedAt.current < 450) return; if (it.skipped) { restore(); return; } toggleGot(it, cost); };
+                        const swipeHere = rowSwipe && rowSwipe.id === it.id ? rowSwipe : null;
                         // Host-added lines carry a single committed cost (event.foodAdd's
                         // cost — never a range), so no invented spread. Blank/$0 at add
                         // time is an honest state, not a fake number: "bringing it" when
@@ -24693,17 +25603,27 @@ export default function HostShellV2() {
                           ? String(it.priceNote || '').replace(/^Priced /, '') || 'priced with its dish' : null;
                         // BOUGHT, NO AMOUNT YET (owner, 12/2/2026): the green range read as
                         // money paid. It says it is an estimate, and that it is bought.
-                        const boughtEst = got && !real && !withDish && !it.added && !it.skipped
+                        const boughtEst = got && !real && !withDish && !it.added && !it.skipped && !storeLeads
                           ? (it.locked != null ? Number(it.locked) : Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2)) : null;
-                        const priceMain = boughtEst != null && boughtEst > 0 ? 'est. ' + fmt(boughtEst)
+                        // AN ESTIMATED ROW SAYS THE FIGURE ITS TOTALS COUNT (budget audit
+                        // class J, owner-approved 12/5/2026): "$20–$80 est." skipped as
+                        // "$50 off". It reads "about $50 ($20–$80) est." now, one number
+                        // when both ends match, the mark after the figure (class F).
+                        const estText = !it.added && it.locked == null && foodPlan.hasRealCount && fig.count > 0 ? lineFigureText(it, shopStoreTotals, fmt) : null;
+                        // Its two pieces, so a narrow row wraps between them, never inside
+                        // either, and the name keeps its column (live check, v2026.12.05.17).
+                        const estParts = estText ? lineFigureParts(it, shopStoreTotals, fmt) : null;
+                        const priceMain = storeLeads && it.locked == null ? fmt(fig.count)
+                          : boughtEst != null && boughtEst > 0 ? fmt(boughtEst) + ' est.'
                           : withDish ? withDish
                           : it.locked != null
                           ? fmt(it.locked)
                           : it.added
                             ? (it.low > 0 ? fmt(it.low) : (it.owner ? 'bringing it' : 'no cost yet'))
-                            : (foodPlan.hasRealCount ? fmt(it.low) + '–' + fmt(it.high) : '—');
-                        const priceSub = boughtEst != null && boughtEst > 0 ? 'bought' : withDish ? null : real ? (paidFromReceipt(event, it.id) ? 'from your receipt' : 'you paid')
-                          : (it.added && it.locked == null) || priceMain === '—' ? null : 'est.';
+                            : (estText || '—');
+                        const priceSub = storeLeads && it.locked == null ? (got ? 'bought · ' : '') + storeName
+                          : boughtEst != null && boughtEst > 0 ? 'bought' : withDish ? null : real ? (paidFromReceipt(event, it.id) ? 'from your receipt' : 'you paid')
+                          : (it.added && it.locked == null) || priceMain === '—' || priceMain === estText ? null : 'est.';
                         // In a run at the store she priced, a line with a shelf price
                         // leads with that store's product and price (render f-3).
                         const runLead = shopStore === PRICED_RUN && shelf;
@@ -24728,29 +25648,17 @@ export default function HostShellV2() {
                           patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false }, foodPaidFrom: paidFromTyped(event, it.id) },
                             name + ' set at ' + fmt(n) + ' — the ' + which + ' of the estimate for where you buy it.');
                         };
-                        if (!opened) {
+                        // In pane mode the opened item's own row stays in the list,
+                        // selected, and the item opens in the detail pane beside it.
+                        const inPane = opened && shopPanes;
+                        let paneRow = null;
+                        if (!opened || inPane) {
                           // ── THE CLOSED ROW: what, how much, where; the price on the right ──
-                          const tags = [];
-                          if (!it.skipped) {
-                            // The allergen marker goes FIRST (2026-09-18): only two tags
-                            // render and this is the one whose absence can hurt somebody.
-                            // Plain English from the shell's one display map (dietTags.js).
-                            if (dietText) tags.push(<span key="diet" className="tag plan">{dietText}</span>);
-                            // Who is carrying it outranks what is left to do (2026-09-24):
-                            // the host's own answer outranks the engine's collective noun.
-                            if (it.broughtByCommunity) tags.push(<span key="bring" className="tag plan">{it.broughtBy || it.broughtByLabel || 'The community'}</span>);
-                            else if (it.owner) tags.push(<span key="own" className="tag plan">{it.owner}</span>);
-                            else if (it.added) tags.push(<span key="yours" className="tag plan">yours</span>);
-                            if (undecidedAffects[it.id]) tags.push(<span key="dec" className="tag essential" title={undecidedAffects[it.id]}>decision open</span>);
-                            if (it.essential && !got && !gAllEssential) tags.push(<span key="ess" className="tag essential">essential</span>);
-                            // WAVE-5 (UX_02 amber budget): "day-of" is an IDENTIFICATION
-                            // label, so it takes the neutral .tag.plan treatment.
-                            if (it.buyAt === 'day-of') tags.push(<span key="dof" className="tag plan">day-of</span>);
-                            if (it.swappedFrom) tags.push(<span key="swap" className="tag plan">swapped</span>);
-                            if (it.badge) tags.push(<span key="badge" className="tag plan">{String(it.badge).toLowerCase()}</span>);
-                          }
-                          const shownTags = tags.slice(0, 2);
-                          if (tags.length > 2) shownTags.push(<span key="more" className="tag plan">+{tags.length - 2}</span>);
+                          // TAGS ARE WORDS ON THE AMOUNT LINE (round 7, approved 12/4/2026):
+                          // "12 lbs · Not pescatarian", "13 servings · Essential". No pills.
+                          // Only a real warning (a diet conflict) is amber; Essential is
+                          // plain (owner, 12/4/2026). shoppingRowWords is the one source.
+                          const words = rowWords(it, { got, allEssential: gAllEssential, decisionOpen: undecidedAffects[it.id] });
                           // The amount in bold, then the per-unit rate. The rate STAYS
                           // (restored 2026-09-24; aRateIsNotFree.spec.mjs): a rate is
                           // what makes a quantity checkable at the counter. The ice
@@ -24769,14 +25677,17 @@ export default function HostShellV2() {
                           // the line got (board ruling 2026-09-27, option A) is printed
                           // verbatim from priceLayers, store or no store.
                           let storeLine = null;
-                          if (shopStore !== PRICED_RUN) {
+                          if (storeLeads) {
+                            storeLine = null; // its math leads the second line, below
+                          } else if (shopStore !== PRICED_RUN) {
                             if (shelf) {
+                              // A reference under the estimate: "Harris Teeter $2.00 · 8 oz".
                               storeLine = (
-                                <>
-                                  <b>{storeName}:</b> ${shelf.exact.toFixed(2)}
+                                <span data-store-ref>
+                                  {storeName} ${shelf.exact.toFixed(2)}
                                   {shelf.size ? ' · ' + shelf.size : ''}
                                   {shelf.onSale ? <> · <span className="f-sale">sale</span></> : null}
-                                </>
+                                </span>
                               );
                             } else if (priceIdx && L.layer !== 'quote') {
                               storeLine = 'No shelf price' + (L.layer === 'regional' ? ' · ' + L.scopeLabel : '');
@@ -24796,8 +25707,9 @@ export default function HostShellV2() {
                           // It STAYS once she has typed one (owner, 12/2/2026: "the original
                           // ask was to allow host to input true cost without the extra
                           // click"), holding what she paid, so a correction is typed here too.
-                          const showPaid = got && !it.skipped && !it.added && !it.broughtByCommunity && !withDish;
-                          const estPaid = it.locked != null ? Number(it.locked) : Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2);
+                          // One Paid field: the selected row drops its own while the pane is open.
+                          const showPaid = got && !it.skipped && !it.added && !it.broughtByCommunity && !withDish && !inPane;
+                          const estPaid = it.locked != null ? Number(it.locked) : Math.round(fig.count);
                           const commitRowPaid = (el) => {
                             const v = String(el.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
                             if (v === '' || !(parseFloat(v) >= 0)) return;
@@ -24806,14 +25718,52 @@ export default function HostShellV2() {
                             patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id) },
                               name + ' — paid ' + fmt(n) + '.');
                           };
-                          return (
+                          const rowEl = (
                             <Fragment key={it.id}>
-                            <div className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '')}
-                              data-food-row={it.id} style={{ animation: rowEnter(i) }}>
+                            <div className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '') + (swipeHere ? ' swiping' : '') + (inPane ? ' selected' : '')}
+                              aria-current={inPane ? 'true' : undefined}
+                              data-food-row={it.id} data-swipe={swipeHere ? swipeHere.dir : undefined}
+                              style={{ animation: rowEnter(i), ...(swipeHere ? { '--sx': swipeHere.dx + 'px' } : null) }}
+                              // ── SWIPE AT THE STORE (slice 4, approved renders 12/4/2026) ──
+                              // Right = bought (Undo in the toast); left = Skip (a plan
+                              // line, amber) or Remove (her own line, red). Touch only
+                              // (rowSwipe): a trackpad's sideways scroll never swipes.
+                              onPointerDown={(e) => {
+                                if (e.pointerType !== 'touch' || it.skipped) return;
+                                swipeRef.current = { id: it.id, x: e.clientX, y: e.clientY, dx: 0, dir: null, pointerType: e.pointerType };
+                              }}
+                              onPointerMove={(e) => {
+                                const r = swipeRef.current;
+                                if (!r || r.id !== it.id) return;
+                                const dx = e.clientX - r.x; const dy = e.clientY - r.y;
+                                const dir = r.dir || swipeIntent({ dx, dy, pointerType: e.pointerType });
+                                if (!dir) return;
+                                r.dir = dx > 0 ? 'right' : 'left'; r.dx = dx;
+                                setRowSwipe({ id: it.id, dx, dir: r.dir });
+                              }}
+                              onPointerUp={() => {
+                                const r = swipeRef.current; swipeRef.current = null;
+                                if (!r || r.id !== it.id || !r.dir) return;
+                                swipedAt.current = Date.now();
+                                setRowSwipe(null);
+                                const out = swipeOutcome({ dx: r.dx, pointerType: r.pointerType }, it, got);
+                                if (out === 'bought') patchEvent({ foodGot: { ...(event.foodGot || {}), [it.id]: true } }, name + ' bought');
+                                else if (out === 'skip') patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : name + ' skipped and out of the total');
+                                else if (out === 'remove') patchEvent({ foodAdd: (event.foodAdd || []).filter((a) => a.id !== it.id) }, name + ' removed');
+                              }}
+                              onPointerCancel={() => { swipeRef.current = null; setRowSwipe(null); }}>
+                              {swipeHere ? (() => {
+                                const lab = swipeLabel(swipeHere.dir, it);
+                                return <span className={'fswipe-l ' + lab.tone + ' ' + swipeHere.dir} aria-hidden="true">{lab.text}</span>;
+                              })() : null}
                               {checkBtn}
-                              <button type="button" className="f-body" aria-expanded="false"
-                                aria-label={it.skipped ? 'Bring back ' + name : 'Open ' + name}
+                              <button type="button" className="f-body" aria-expanded={inPane ? 'true' : 'false'}
+                                aria-label={it.skipped ? 'Bring back ' + name : inPane ? 'Close ' + name : 'Open ' + name}
                                 onClick={() => {
+                                  if (Date.now() - swipedAt.current < 450) return; // the click a swipe sends
+                                  // In the three panes the pane has no close (approved renders):
+                                  // tapping its selected row again closes it.
+                                  if (inPane) { setFoodTune(null); return; }
                                   if (it.skipped) { restore(); return; }
                                   setTuneCost(real ? paidText(it.locked) : ''); setFoodTune(it.id);
                                 }}>
@@ -24827,21 +25777,50 @@ export default function HostShellV2() {
                                     <>
                                       <span className="f-name" style={it.skipped ? { textDecoration: 'line-through', color: 'var(--muted)' } : undefined}>
                                         {name}
-                                        {it.skipped ? <span className="tag plan">skipped — tap to restore</span> : shownTags}
+                                        {it.skipped ? <span className="tag plan">skipped — tap to restore</span> : null}
                                       </span>
-                                      {(qtyText || amtRest.length) ? (
-                                        <span className="v-meta f-amt">
-                                          {qtyText ? <b>{qtyText}</b> : null}
-                                          {amtRest.length ? (qtyText ? ' · ' : '') + amtRest.join(' · ') : ''}
-                                        </span>
-                                      ) : null}
+                                      {(() => {
+                                        // Line one: the amount, then the words. Line two: the
+                                        // store's math when its total counts (the pack size
+                                        // leads it), else the rate and the hints.
+                                        const parts = amountLine(it, words);
+                                        const second = storeLeads ? null : amtRest;
+                                        return (
+                                          <>
+                                            {parts.length ? (
+                                              <span className="v-meta f-amt" data-amount-line>
+                                                {parts.map((w, k) => (
+                                                  <Fragment key={w.key}>
+                                                    {k ? ' · ' : ''}
+                                                    {w.qty ? <b>{w.text}</b> : <span className={w.warn ? 'f-warn' : 'f-word'} data-word={w.key} title={w.key === 'dec' ? undecidedAffects[it.id] : undefined}>{w.text}</span>}
+                                                  </Fragment>
+                                                ))}
+                                              </span>
+                                            ) : null}
+                                            {storeLeads ? (
+                                              <span className="v-meta f-amt2" data-store-math>{storeMathLine(shelf)}</span>
+                                            ) : second && second.length ? (
+                                              <span className="v-meta f-amt2">{second.join(' · ')}</span>
+                                            ) : null}
+                                          </>
+                                        );
+                                      })()}
                                       {storeLine ? <span className="v-meta f-store">{storeLine}</span> : null}
+                                      {(event.paidConflicts || {})[it.id] ? <span className="v-meta f-warn" data-paid-conflict-row={it.id}>Two prices entered · tap to pick one</span> : null}
                                     </>
                                   )}
                                 </span>
                                 <span className="f-price">
-                                  <span className={'amt' + (withDish && !(runLead && !real) ? ' amt-note' : '') + (boughtEst != null && boughtEst > 0 && !(runLead && !real) ? ' amt-est' : '')}>{runLead && !real ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
-                                  {(runLead && !real)
+                                  {(() => {
+                                    const shelfLeads = runLead && !real && !storeLeads;
+                                    const split = !shelfLeads && estParts && priceMain === estText;
+                                    return (
+                                      <span className={'amt' + (withDish && !(runLead && !real) ? ' amt-note' : '') + (boughtEst != null && boughtEst > 0 && !(runLead && !real) ? ' amt-est' : '') + (split ? ' amt-split' : '')}>
+                                        {shelfLeads ? '$' + shelf.exact.toFixed(2) : split ? <><span>{estParts.figure}</span> <span>{estParts.rest}</span></> : priceMain}
+                                      </span>
+                                    );
+                                  })()}
+                                  {(runLead && !real && !storeLeads)
                                     ? <span className="f-price-s">{[shelf.size, shelf.onSale ? 'on sale' : null].filter(Boolean).join(' · ')}</span>
                                     : priceSub ? <span className="f-price-s">{priceSub}</span> : null}
                                 </span>
@@ -24852,7 +25831,7 @@ export default function HostShellV2() {
                               <div className="f-paid-row" data-paid-row={it.id}>
                                 <label className="f-paid-l" htmlFor={'rowpaid-' + it.id}>Paid</label>
                                 <span className="f-paid-box">$
-                                  <input id={'rowpaid-' + it.id} key={'rowpaid-' + it.id + ':' + (real ? it.locked : '')} type="text" inputMode="decimal" autoComplete="off"
+                                  <input id={'rowpaid-' + it.id} key={'rowpaid-' + it.id + ':' + (real ? it.locked : '')} type="text" inputMode="decimal" enterKeyHint="done" autoComplete="off"
                                     defaultValue={real ? paidText(it.locked) : ''}
                                     placeholder={estPaid > 0 ? String(estPaid) : '0'}
                                     aria-label={'What you paid for ' + name}
@@ -24867,6 +25846,8 @@ export default function HostShellV2() {
                             ) : null}
                             </Fragment>
                           );
+                          if (!inPane) return rowEl;
+                          paneRow = rowEl;
                         }
                         // ── THE OPENED ITEM (render f-2): a slim name bar, then
                         // Amount, Price and Where to buy, one lit "Mark … bought",
@@ -24882,11 +25863,25 @@ export default function HostShellV2() {
                         const rate = foodPlan.hasRealCount ? perUnitBand(it.perUnitLow, it.perUnitHigh, it.unitBase) : null;
                         const where = Array.isArray(it.where) ? it.where.slice(0, 4) : [];
                         const buyingAt = storeOf(it);
-                        const priceHead = it.locked == null ? 'Your list uses the estimate'
+                        const priceHead = it.locked == null
+                          ? (storeLeads ? 'Your list uses ' + storeName + '’s ' + fmt(fig.count) : 'Your list uses the estimate')
                           : real ? 'Your list uses what you paid' : 'Your list uses ' + fmt(it.locked);
                         const hasWhere = (shelf && shelf.product) || where.length > 1 || alts.length > 0 || !!it.swappedFrom;
-                        return (
-                          <div key={it.id} className={'fopen' + (got ? ' got' : '')} data-food-row={it.id} data-food-open={it.id}>
+                        const paneAct = got
+                          ? <button type="button" className="mini" data-pane-act onClick={toggle}>Uncheck</button>
+                          : <button type="button" className="cta" data-pane-act onClick={toggle}>Mark {name} bought</button>;
+                        const openEl = (
+                          <div key={it.id} className={'fopen' + (got ? ' got' : '') + (inPane ? ' fo-pane' : '')} data-food-row={inPane ? undefined : it.id} data-food-open={it.id}
+                            role={inPane ? 'region' : undefined} aria-label={inPane ? name : undefined}>
+                            {inPane ? (
+                              <div className="fo-bar fo-pane-bar">
+                                <span className="fo-name">
+                                  {name}
+                                  {dietText ? <span className="tag plan">{dietText}</span> : null}
+                                </span>
+                                {paneAct}
+                              </div>
+                            ) : (
                             <div className="fo-bar">
                               {checkBtn}
                               <span className="fo-name">
@@ -24898,6 +25893,7 @@ export default function HostShellV2() {
                                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                               </button>
                             </div>
+                            )}
                             <section className="fo-sec" data-fo-sec="amount">
                               <h3>Amount{amountHead ? <span className="of">{amountHead}</span> : null}</h3>
                               {/* The engine's own knob: foodQty re-prices the line. */}
@@ -24948,7 +25944,22 @@ export default function HostShellV2() {
                             <section className="fo-sec" data-fo-sec="price">
                               <h3>Price<span className="of">{priceHead}</span></h3>
                               <div className="plist">
-                                <div className={'prow' + (it.locked == null ? ' mine' : '')}>
+                                {/* WHEN THE STORE TOTAL COUNTS it is the first row and the
+                                    estimate below it is the reference (approved render). */}
+                                {storeLeads && (
+                                  <div className={'prow' + (it.locked == null ? ' mine' : '')} data-store-total-row>
+                                    <div className="k">
+                                      <div className="t">{storeName}</div>
+                                      <div className="m">
+                                        <span className="fo-line">{storeMathLine(shelf, { full: true })}{shelf.band ? ' ' + shelf.band.note : ''}</span>
+                                        {shelf.onSale && shelf.was ? <span className="fo-line">On sale, was ${shelf.was.toFixed(2)}</span> : null}
+                                        <span className="fo-line">{it.locked == null ? 'Counts in your total' : 'A reference; your own number counts'}</span>
+                                      </div>
+                                    </div>
+                                    <div className="v">{fmt(fig.count)}</div>
+                                  </div>
+                                )}
+                                <div className={'prow' + (it.locked == null && !storeLeads ? ' mine' : '')}>
                                   <div className="k">
                                     <div className="t">{it.added ? 'Your number' : 'Estimate'}</div>
                                     <div className="m">
@@ -24982,7 +25993,7 @@ export default function HostShellV2() {
                                     and the size travels with it. The arithmetic is printed
                                     when the unit map reconciles the line, and a band that
                                     disagrees is said, never explained. */}
-                                {shelf && (
+                                {shelf && !storeLeads && (
                                   <div className="prow">
                                     <div className="k">
                                       <div className="t">{storeName} shelf price</div>
@@ -24996,6 +26007,27 @@ export default function HostShellV2() {
                                   </div>
                                 )}
                               </div>
+                              {/* TWO PRICES, ONE ON EACH DEVICE (owner decision 7, 12/5/2026):
+                                  the merge kept both and counts the estimate until she
+                                  picks (lib/mergePlan resolvePaidConflict). */}
+                              {(event.paidConflicts || {})[it.id] ? (
+                                <div className="plist" data-paid-conflict={it.id}>
+                                  <div className="prow mine">
+                                    <div className="k">
+                                      <div className="t">Two prices were entered</div>
+                                      <div className="m">One on each device. Until you pick, your list uses the estimate.</div>
+                                    </div>
+                                  </div>
+                                  <div className="chips">
+                                    {(((event.paidConflicts[it.id] || {}).amounts) || []).filter(n => typeof n === 'number').map((n, k) => (
+                                      <button key={k} type="button" className="mini" onClick={() => {
+                                        setTuneCost(paidText(n));
+                                        patchEvent(resolvePaidConflict(event, it.id, n), name + ' — kept $' + n.toFixed(2) + ' as what you paid.');
+                                      }}>Keep ${n.toFixed(2)}</button>
+                                    ))}
+                                  </div>
+                                </div>
+                              ) : null}
                               <label className="fo-cap" htmlFor={'paid-' + it.id}>What you paid · optional</label>
                               <input id={'paid-' + it.id} className="field fo-paid" type="number" min="0" inputMode="decimal" placeholder="$ paid"
                                 aria-label={'What you paid for ' + name}
@@ -25070,7 +26102,10 @@ export default function HostShellV2() {
                                             patchEvent({ foodWhere: { ...(event.foodWhere || {}), [it.id]: w } },
                                               'Buying at ' + w + ' — estimate re-priced to that channel when we have real numbers for it.');
                                           }}>
-                                          {w}
+                                          {/* With a store priced, the grocery choice names it
+                                              (approved renders, 12/4/2026): the store's own name,
+                                              not "Grocery". The value written stays the type. */}
+                                          {shelf && priceStore && /grocery|supermarket/i.test(String(w)) ? priceStore.name : w}
                                         </button>
                                       ))}
                                     </div>
@@ -25110,14 +26145,14 @@ export default function HostShellV2() {
                                 ) : null}
                               </section>
                             ) : null}
-                            <div className="fo-foot">
+                            {inPane ? null : <div className="fo-foot">
                               {got ? (
                                 <button type="button" className="mini" onClick={toggle}>Uncheck {name}</button>
                               ) : (
                                 <button type="button" className="cta" onClick={toggle}>Mark {name} bought</button>
                               )}
                               <p className="fo-note">{got ? 'It counts as bought.' : 'Same as tapping its box. It counts as bought.'}</p>
-                            </div>
+                            </div>}
                             {/* SKIP, ALONE AT THE BOTTOM (owner, 11/24/2026). This
                                 reverses the 9/22/2026 move onto the row: skipping is the
                                 rare act, and the row's second tap now opens the item.
@@ -25125,21 +26160,25 @@ export default function HostShellV2() {
                                 on a line she added (parity with legacy's removeAdded). */}
                             <div className="fo-skip">
                               <div className="fo-skip-row">
+                                {/* Skip alone in gray, Remove (her own line) in red
+                                    (owner, 12/4/2026: skipping is not a warning, so it is
+                                    not amber; amber is for real warnings only). */}
                                 {it.added && (
-                                  <button type="button" className="mini" onClick={() => {
+                                  <button type="button" className="mini fo-remove" onClick={() => {
                                     setFoodTune(null);
                                     patchEvent({ foodAdd: (event.foodAdd || []).filter(a => a.id !== it.id) }, name + ' removed.');
                                   }}>Remove {name}</button>
                                 )}
-                                <button type="button" className="mini" onClick={() => {
+                                <button type="button" className="mini fo-skipb" onClick={() => {
                                   setFoodTune(null);
-                                  patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, name + ' skipped and out of the total.');
+                                  patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : name + ' skipped and out of the total.');
                                 }}>Skip {name}</button>
                               </div>
                               <p className="fo-note">Takes it out of the total. Tap its row to bring it back.</p>
                             </div>
                           </div>
                         );
+                        return paneRow ? <Fragment key={it.id}>{paneRow}{openEl}</Fragment> : openEl;
                       })}
                       </div>
                     </div>
@@ -25147,58 +26186,47 @@ export default function HostShellV2() {
                   });
                   return (
                     <>
-                      {(stores.length > 1 || priceStore) && (
-                        <>
-                        <div className="shelf-label" style={{ margin: '10px 0 6px' }}>Shopping at</div>
-                        {/* ── THESE ARE ORDINARY CHIPS (2026-09-26) ─────────────
-                            They carried `padding:5px 11px; fontSize:--t-pill`
-                            inline, which undid the chip/button unification the
-                            moment it shipped: every other chip in the app is
-                            13.5px on 7px/12px, and these five alone were
-                            smaller. Both 5 and 11 are off the spacing ladder,
-                            and inline styles are exactly where that class hides
-                            — spacingLadder only scans styles.css.
-
-                            Dropping the overrides also hands them the 44px tap
-                            target the .chip::after expander gives every other
-                            chip; at 5px vertical padding these were the
-                            smallest touch targets on the sheet. */}
-                        {/* ── ONE ROW THAT SCROLLS (owner: "let's try scroll") ──
-                            Wrapping put five store filters on two or three
-                            lines — ~108px of vertical on the densest sheet in
-                            the app, most of the last row empty.
-
-                            THE RECORDED RISK, carried here so it is not
-                            rediscovered: a horizontal carousel was REMOVED from
-                            the occasion picker earlier in this project after a
-                            host reported it as a mis-tap risk. Two things
-                            answer that. The rail BLEEDS to the screen edge
-                            (negative margin + matching padding), so a partly
-                            cut chip is always the affordance rather than a
-                            clean edge that looks like the end; and
-                            `touch-action:pan-x pan-y` keeps the sheet's own
-                            vertical scroll alive, which is the gesture a
-                            sideways rail otherwise competes with. */}
-                        <div className="chiprail">
-                          {/* Pressed, a chip says where she is: "I'm at …". */}
-                          {priceStore && (
-                            <button className="chip" aria-pressed={atPriced}
-                              onClick={() => setShopStore(atPriced ? null : PRICED_RUN)}>{atPriced ? 'I’m at ' + priceStore.name : priceStore.name}</button>
-                          )}
-                          {(stores.length > 1 ? stores.slice(0, 5) : []).map(s => (
-                            <button key={s} className="chip" aria-pressed={shopStore === s}
-                              onClick={() => setShopStore(shopStore === s ? null : s)}>{shopStore === s ? 'I’m at ' + s : s}</button>
-                          ))}
-                          {shopStore && <button className="chip" onClick={() => setShopStore(null)}>Everything</button>}
-                        </div>
-                        </>
-                      )}
+                      {(stores.length > 1 || priceStore) && (() => {
+                        // ── ONE LINE, NOT A CHIP RAIL (round 7, approved 12/4/2026) ──
+                        // "All stores ⌄" opens a menu: All stores · the priced store ·
+                        // each store type, a check on the current one, the item count
+                        // on the right. Picking a store is the at-store run, and the
+                        // line reads "I'm at <store> ⌄". 44px tall; it never clips.
+                        const countFor = (key) => (key == null ? activeAll.length : activeAll.filter((it) => inStoreFor(it, key)).length);
+                        const opts = [
+                          [null, 'All stores'],
+                          ...(priceStore ? [[PRICED_RUN, priceStore.name]] : []),
+                          ...stores.map((x) => [x, x]),
+                        ];
+                        const here = shopStore === PRICED_RUN && priceStore ? priceStore.name : shopStore;
+                        return (
+                          <div className="store-pick" data-store-pick>
+                            <button type="button" className="store-line" aria-haspopup="menu" aria-expanded={storeMenuOpen}
+                              onClick={() => setStoreMenuOpen((o) => !o)}>
+                              <span className="sp-t">{here ? 'I’m at ' + here : 'All stores'}</span>
+                              <span className="sp-chev" aria-hidden="true">⌄</span>
+                            </button>
+                            {storeMenuOpen && (
+                              <div className="store-menu" role="menu" aria-label="Where you’re shopping">
+                                {opts.map(([key, label]) => (
+                                  <button key={String(key)} type="button" role="menuitemradio" aria-checked={shopStore === key || (!shopStore && key == null)}
+                                    className="sm-row" onClick={() => { setShopStore(key); setStoreMenuOpen(false); }}>
+                                    <span className="sm-check" aria-hidden="true">{shopStore === key || (!shopStore && key == null) ? '✓' : ''}</span>
+                                    <span className="sm-l">{label}</span>
+                                    <span className="sm-n">{countFor(key)}</span>
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
                       {shopStore && (
                         <>
                           <p className="grounding" style={{ margin: '0 0 10px' }}>
                             {runLeft.length === 0
                               ? 'Everything for ' + runName + ' is bought — nothing left on this run.'
-                              : runLeft.length + ' line' + (runLeft.length === 1 ? '' : 's') + ' left at ' + runName + ' — walk in expecting about ' + fmt(runLo) + (runHi > runLo ? '–' + fmt(runHi) : '') + '. Check them off as you buy — the real price is optional.'}
+                              : runLeft.length + ' left at ' + runName + ' — walk in expecting about ' + fmt(runLo) + (runHi > runLo ? '–' + fmt(runHi) : '')}
                           </p>
                           {/* #8 BULK CHECK-OFF (AnyList/Instacart parity): a real store
                               run is one cart, not 18 taps. One button marks every line
@@ -25206,29 +26234,80 @@ export default function HostShellV2() {
                               tap makes, so it's undoable (patchEvent generic undo) and
                               prices stay optional. Only when 2+ remain (one line is
                               faster tapped directly). */}
-                          {runLeft.length >= 2 && (() => {
-                            const markAllInStore = () => {
-                              const next = { ...(event.foodGot || {}) };
-                              runLeft.forEach(it => { next[it.id] = true; });
-                              let ns = null;
-                              try { ns = hostSpending({ ...event, foodGot: next }, foodPP.priceFactor).spent; } catch { ns = null; }
-                              patchEvent({ foodGot: next }, `Marked all ${runLeft.length} lines at ${runName} bought` + (ns != null ? ` — spent is now ${fmt(ns)}.` : '.'));
-                            };
-                            return (
-                              <button className="mini run-all" style={{ marginBottom: 10 }} onClick={markAllInStore}>
-                                Got everything at {runName} — mark all {runLeft.length} bought
-                              </button>
-                            );
-                          })()}
                         </>
                       )}
                       {/* EVERY GROUP BOUGHT: the whole list is one line (owner,
                           render 8, 11/24/2026) until "Show the list". */}
-                      {(!shopStore && !reopened.isOpen('shop:all', shopTally.done) && shopTally.done
-                        && !items.some(it => it.id === sheet.focus || it.id === foodTune))
-                        ? <DoneFold all text={`All ${shopTally.total} bought`} onOpen={() => reopened.reopen('shop:all')} />
-                        : groupRows}
-                      {receiptBlock()}
+                      {(() => {
+                        // EVERY LINE BOUGHT: the whole list is one line, in a run too
+                        // (owner, render 8; slice 4 step 13).
+                        if (!reopened.isOpen('shop:all', shopTally.done) && shopTally.done
+                          && !items.some(it => it.id === sheet.focus || it.id === foodTune)) {
+                          const allFold = <DoneFold all text={`All ${shopTally.total} bought`} onOpen={() => reopened.reopen('shop:all')} />;
+                          if (!shopStore) return allFold;
+                          // The last run's receipt is offered here too (R1).
+                          const ids = items.map((it) => it.id);
+                          const rec = receiptFor(event, ids);
+                          return (
+                            <div data-run-fold>
+                              {rec ? <DoneFold all text={`All ${shopTally.total} bought · receipt ${fmt(receiptParty(rec))}`} onOpen={() => reopened.reopen('shop:all')} /> : allFold}
+                              {runReceiptAdd('run:' + shopStore, runName, ids)}
+                            </div>
+                          );
+                        }
+                        if (!shopStore) return groupRows;
+                        // ── THE RUN FOLDS WHEN IT'S DONE (slice 4, approved renders) ──
+                        // "13 bought at Harris Teeter · Show": her Paid boxes stay
+                        // reachable through Show. Then the next store with lines left.
+                        const runDone = runLeft.length === 0 && items.length > 0;
+                        const runKey = 'run:' + shopStore;
+                        if (runDone && !reopened.isOpen(runKey, runDone)) {
+                          const nextStore = (() => {
+                            const keys = [...(priceStore ? [PRICED_RUN] : []), ...stores].filter((k) => k !== shopStore);
+                            for (const k of keys) {
+                              const left = activeAll.filter((it) => !(event.foodGot || {})[it.id] && inStoreFor(it, k)).length;
+                              if (left > 0) return { key: k, left, name: k === PRICED_RUN ? priceStore.name : k };
+                            }
+                            return null;
+                          })();
+                          const runRec = receiptFor(event, items.map((it) => it.id));
+                          return (
+                            <div data-run-fold>
+                              <DoneFold all text={runRec ? `${items.length} bought · receipt ${fmt(receiptParty(runRec))}` : `${items.length} bought at ${runName}`} showLabel="Show" onOpen={() => reopened.reopen(runKey)} />
+                              {runReceiptAdd(runKey, runName, items.map((it) => it.id))}
+                              {nextStore ? (
+                                <div className="run-next" data-run-next>
+                                  <span className="rn-t">{nextStore.left} left at {nextStore.name}</span>
+                                  <button type="button" className="mini" onClick={() => setShopStore(nextStore.key)}>Switch to {nextStore.name}</button>
+                                </div>
+                              ) : null}
+                            </div>
+                          );
+                        }
+                        // ONE LIT BUTTON FOR THE RUN: at its foot on a phone; at the top of
+                        // the list column on an iPad's three panes (approved renders).
+                        // Same foodGot write a row tap makes, so the toast's Undo takes it back.
+                        const runDoneBtn = runLeft.length >= 1 ? (
+                              <button type="button" className="cta run-done" data-run-done onClick={() => {
+                                const next = { ...(event.foodGot || {}) };
+                                runLeft.forEach((it) => { next[it.id] = true; });
+                                patchEvent({ foodGot: next }, `Marked ${runLeft.length} bought`);
+                              }}>
+                                {runLeft.length === 1
+                                  ? `Done at ${runName} — mark the last one bought`
+                                  : `Done at ${runName} — mark the other ${runLeft.length} bought`}
+                              </button>
+                            ) : null;
+                        return (
+                          <>
+                            {shopPanes ? runDoneBtn : null}
+                            {groupRows}
+                            {shopPanes ? null : runDoneBtn}
+                          </>
+                        );
+                      })()}
+                      {/* In a store run the run's own receipt (R1) is the way in. */}
+                      {shopStore ? null : receiptBlock()}
                     </>
                   );
                 })()}
@@ -26633,10 +27712,11 @@ export default function HostShellV2() {
               try { swapPick = recovery && recovery.status === 'recovery_available' ? pickDroppableBudgetRow(event, foodPP.priceFactor) : null; } catch { swapPick = null; }
               // ONE BASIS: EXPECTED (owner ruling 11/22/2026, audit 2 D-03): the
               // star reads what the hero copy, the ledger and After read.
-              const left = expectedHeadroom(money);
-              // Each money number has one name (lib/moneyFigures, cause 3): the star
-              // is the ROOM in the budget, and what she still has to pay is said too.
+              // Each money number has one name and one value (lib/moneyFigures,
+              // cause 3; budget audit A–E): the star is the ROOM in the budget,
+              // by its kind, and the parts below add up to what it is measured on.
               const mf = moneyFigures(money);
+              const left = mf.headroom;
               return (
                 <>
                   {/* PRINCIPLES REDESIGN (host directive): summary before detail —
@@ -26663,26 +27743,22 @@ export default function HostShellV2() {
                     const over = left != null && left < 0;
                     const hcState = heroCopy && heroCopy.state;
                     const warmSub = !heroCopy ? null
-                      : hcState === 'over' ? [heroCopy.line, heroCopy.caveat].filter(Boolean).join(' ')
+                      : hcState === 'over' ? ['Review costs before adding more commitments.', heroCopy.caveat].filter(Boolean).join(' ')
                       : hcState === 'near' ? [heroCopy.title, heroCopy.caveat].filter(Boolean).join(' ')
                       : hcState === 'waiting' ? [heroCopy.title, heroCopy.line, heroCopy.caveat].filter(Boolean).join(' ')
                       : heroCopy.caveat || null;
                     return (
                     <SheetHero
                       eyebrow={headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : '')}
-                      star={fmt(Math.abs(left || 0))}
+                      star={moneyText(mf, 'headroom')}
                       tone={over ? 'danger' : hcState === 'near' ? 'warn' : 'ok'}
                       sub={warmSub}
                       grounding={<>
-                        {/* The sheet states the estimated share of BOTH numbers
-                            (app-wide estimate pass, 2026-07-29). "Spoken for" is
-                            a mixture — real spend plus every not-yet-bought term
-                            — and this is the surface that exists to be honest
-                            about money, so it says so in full rather than
-                            leaving the host to infer it from the rows. */}
-                        <b>{fmt(money.expected)}</b> expected{money.expectedEstimated > 0 ? (money.expectedEstimated >= money.expected ? ' (est.)' : ` (${fmt(money.expectedEstimated)} est.)`) : ''} · <b>{fmt(money.spokenFor)}</b> spoken for, of a <b>{fmt(money.planned)}</b> budget{money.spent ? <> · <b>{fmt(money.spent)}</b> actually spent{money.spentEstimated > 0 ? (money.spentEstimated === money.spent
-                          ? <> — all of it still estimated</>
-                          : <> (<b>{fmt(money.spentEstimated)}</b> of it still estimated)</>) : null}</> : null} · <b>{fmt(mf.leftToSpend)}</b> {MONEY_LABELS.leftToSpend.toLowerCase()}{guestPhrase ? ' · sized for ' + guestPhrase : ''}.
+                        {/* ONE SENTENCE, PARTS THAT ADD UP (budget audit class D,
+                            owner-approved 12/5/2026): "$509.50 expected · $250
+                            spoken for · $141.50 actually spent · $368 still to
+                            pay" was four figures that summed to nothing. */}
+                        {moneyPartsLine(mf)}{guestPhrase ? ' Sized for ' + guestPhrase + '.' : ''}
                       </>}
                     />
                     );
@@ -26704,59 +27780,38 @@ export default function HostShellV2() {
                       does not clip: the track turns and the overspend is stated, because a
                       bar pinned at 100% would hide exactly the fact that matters most. */}
                   {money.planned > 0 && (() => {
-                    const planned = money.planned;
-                    const spent = Math.max(0, Math.round(money.spent || 0));
-                    const committed = Math.max(0, Math.round(money.committed || 0));
-                    const pledged = Math.max(0, committed - spent);   // spoken for, not yet paid
-                    const over = committed > planned;
-                    const scale = over ? committed : planned;         // over-budget rescales, never clips
-                    const pct = (n) => scale > 0 ? Math.max(0, Math.min(100, (n / scale) * 100)) : 0;
-                    const free = Math.max(0, planned - committed);
+                    // THE ONE BAR MODEL (budget audit class A, owner-approved
+                    // 12/5/2026): spent, booked and still estimated, on the
+                    // budget's scale, and what is left is budget − expected, the
+                    // star's own figure. It had a left of its own, budget −
+                    // committed ("$308 of $600 not yet spent or booked" under a
+                    // $90 star). Over budget the scale is the expected cost and
+                    // the budget is the line inside it, where everything past it
+                    // IS the overspend; it never clips.
+                    // Money gone is the brighter steel, booked the dimmer one
+                    // (2026-07-30), and still estimated is the steel tint with
+                    // a steel edge, so it reads on the track on its own.
+                    const bar = moneyBar(mf, { estimated: money.expectedEstimated > 0 });
+                    if (!bar) return null;
+                    const FILL = { spent: bar.over ? 'var(--danger)' : 'var(--steel-soft)', booked: bar.over ? 'var(--danger-solid)' : 'var(--steel)', estimated: 'var(--steel-tint)' };
+                    const pct = (x) => Math.max(0, Math.min(100, x));
                     return (
                       <div style={{ margin: '2px 0 var(--sp-4)' }}>
-                        <div className="mbar" role="img"
-                          aria-label={`${fmt(spent)} spent, ${fmt(pledged)} booked and not yet paid, of a ${fmt(planned)} budget`}>
-                          {/* TWO SOLID VALUES, NOT A COLOUR AND ITS TINT (fixed 2026-07-30 after
-                              looking at it at 2.4x). The pledged segment was --steel-tint: a 16%
-                              alpha fill, which is a CHIP BACKGROUND token — it exists to sit behind
-                              text, and as a standalone data mark on the #25262A track it was
-                              invisible. The bar read as an empty track with a grey nub, and was
-                              indistinguishable from the allocation bars directly beneath it.
-                              A chart fill has to be legible on its own, so the two segments are now
-                              separated by VALUE: money actually gone is the brighter tone, money
-                              spoken for but not yet paid is the dimmer one. Reading brightness as
-                              "how real is this" needs no legend to guess at. */}
-                          <i style={{ width: pct(spent) + '%', background: over ? 'var(--danger)' : 'var(--steel-soft)' }} />
-                          <i style={{ width: pct(pledged) + '%', background: over ? 'var(--danger-solid)' : 'var(--steel)' }} />
-                          {/* THE BUDGET LINE MATTERS MOST WHEN IT HAS BEEN CROSSED (fixed
-                              2026-07-30). It used to render only while headroom existed, on
-                              the reasoning that an over-budget track "states it instead" —
-                              it does not. Rescaling to `committed` means the segments always
-                              sum to exactly 100%, so the over state drew a completely full
-                              red bar with nothing marking where the ceiling had been: the
-                              chart carried no proportion at all and the overspend survived
-                              only as text. Now the line sits at the ceiling in both states —
-                              at the right edge while there is room, and inside the bar once
-                              there is not, where everything past it IS the overspend. */}
-                          {(over || free > 0) && (
-                            <span className={'mbar-line' + (over ? ' is-over' : '')}
-                              style={{ left: over ? (planned / committed) * 100 + '%' : '100%' }} />
-                          )}
+                        <div className="mbar" role="img" aria-label={bar.key}>
+                          {bar.segments.map((g) => <i key={g.key} data-mbar-seg={g.key} style={{ width: pct(g.pct) + '%', background: FILL[g.key], ...(g.key === 'estimated' ? { boxShadow: 'inset 0 0 0 1px var(--steel-soft)' } : null) }} />)}
+                          <span className={'mbar-line' + (bar.over ? ' is-over' : '')} style={{ left: pct(bar.linePct) + '%' }} />
                         </div>
                         <div className="mbar-key">
-                          {/* The key swatches must be the SAME values the bar paints, or the legend
-                              explains a chart the host is not looking at. */}
-                          <span><i className="mbar-dot" style={{ background: over ? 'var(--danger)' : 'var(--steel-soft)' }} />{fmt(spent)} spent</span>
-                          {/* UX_11 rule 12: "spoken for" is one figure on this card (the
-                              committed total in the line above). This segment is the
-                              part of it not paid yet, so it says that. */}
-                          {pledged > 0 && <span><i className="mbar-dot" style={{ background: over ? 'var(--danger-solid)' : 'var(--steel)' }} />{fmt(pledged)} booked, not yet paid</span>}
-                          <span className="mbar-cap">{over ? fmt(committed - planned) + ' over ' + fmt(planned) : fmt(free) + ' of ' + fmt(planned) + ' ' + MONEY_LABELS.unpledged}</span>
+                          {/* The key swatches are the SAME values the bar paints. */}
+                          {bar.parts.map((p) => <span key={p.key} data-mbar-part={p.key}>{FILL[p.key] ? <i className="mbar-dot" style={{ background: FILL[p.key] }} /> : null}{p.text}</span>)}
+                          <span className="mbar-cap">{bar.cap}</span>
                         </div>
                       </div>
                     );
                   })()}
-                  <p className="grounding"><b>{fmt(spend.expected || 0)}</b> expected in total, including estimates for things not bought or booked yet. “Spoken for” counts only what you’ve committed to, so the final bill can still change.</p>
+                  {/* The note says what the bar's words mean (class B): no "spoken for". */}
+                  {money.planned > 0 ? <p className="grounding" data-money-note>{MONEY_BAR_NOTE}</p>
+                    : <p className="grounding"><b>{moneyText(mf, 'expected')}</b> expected in total, including estimates for things not bought or booked yet.</p>}
                   {spend.priceSources ? <p className="grounding" data-testid="price-sources">{spend.priceSources.text}</p> : null}
                   {(spend.moneyDiscrepancies || []).length > 0 && (
                     <div className="card" role="note">
@@ -26809,6 +27864,7 @@ export default function HostShellV2() {
                     </div>
                   )}
                   </Panel>
+                  {foodReceiptsOf(event).length ? <Panel on={panels}>{receiptCards()}</Panel> : null}
                   {/* MONEY COMING IN · SPONSORS (owner pick B, 11/21/2026). Pledged
                       vs in hand, kept apart from what you spend: nothing here is
                       read by hostSpending, so it never lowers a total above. */}
@@ -26892,7 +27948,7 @@ export default function HostShellV2() {
                               onClick={r.go} aria-label={'Open ' + r.label}>
                               <div className="line" style={{ padding: '0 0 5px' }}>
                                 <span>{r.label} <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span></span>
-                                <span className="amt">{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? '~' : ''}{fmt(r.est)} <span className="of">{r.source === 'vendor' ? 'Vendor record' : r.source === 'budget' ? 'Your budget line' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : 'Estimated'}</span></span>
+                                <span className="amt">{formatMoney(r.est, { estimate: r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) })}{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? ' est.' : ''} <span className="of">{r.source === 'vendor' ? 'Booked price' : r.source === 'budget' ? 'Added by you' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : ''}</span></span>
                               </div>
                               {/* The 4% floor keeps a small-but-real category findable. It must
                                   not apply to a category costing nothing: while the fill was
@@ -26923,12 +27979,14 @@ export default function HostShellV2() {
                                     prices the printed figure is partly actual rather than a
                                     midpoint of anything. A rate across a headcount is true
                                     in every one of those states; a multiplication is not. */}
-                                {foodPlan.guests > 0 && foodPlan.foodHigh > 0 && (
-                                  // The plan sizes to the attendance CEILING, so it can sit
-                                  // above the host's own number ("21" for her 20). Said, not
-                                  // left to read as a typo (50-host run, 11/16/2026).
-                                  <>Full food and drink plan: ≈ {perHeadText({ low: foodPlan.perGuestLow, high: foodPlan.perGuestHigh }, fmt)} across {foodPlan.guests} {foodPlan.guests === 1 ? 'guest' : 'guests'}{Number(event.guestEstimate) > 0 && foodPlan.guests > Number(event.guestEstimate) ? ` (your ${Number(event.guestEstimate)} plus a little extra)` : ''}. </>
-                                )}
+                                {(() => {
+                                  // ONE PER-HEAD LINE (live check of v2026.12.05.17): this
+                                  // divided by the plan's buy-to count ("across 16 guests")
+                                  // beside a food sheet that said 15. It names the count the
+                                  // food page and food sheet name (lib/planCosts perHeadLine).
+                                  const ph = foodPlan.foodHigh > 0 ? perHeadLine(foodPlan.foodLow, foodPlan.foodHigh, event, fmt) : '';
+                                  return ph ? <>Full food and drink plan: ≈ {ph}. </> : null;
+                                })()}
                                 {foodPlan.realCount > 0
                                   ? <>{foodPlan.realCount} of {foodPlan.itemCount} priced for real, the rest estimated.</>
                                   : <>All {COUNT_LABELS.foodItems(foodPlan.itemCount)} still estimated — add a real price anytime (bought or not).</>}
@@ -27840,7 +28898,7 @@ export default function HostShellV2() {
                       invite card's "Invite page" is the door. Only the people view,
                       which has no card, keeps one here. */}
                   {peopleMode ? (
-                    <SettledRow label="Invite page" value={(event.inviteLayout === 'glance' ? 'At a glance' : 'Classic') + ' · ' + inviteStyleLabel(event.inviteStyle)}
+                    <SettledRow label="Design your invite" value={(event.inviteLayout === 'glance' ? 'At a glance' : 'Classic') + ' · ' + inviteStyleLabel(event.inviteStyle)}
                       style={{ margin: '0 0 10px' }} onOpen={() => setSheet({ kind: 'invite-design', from: sheet })} />
                   ) : null}
                   {inviteRules}
@@ -28405,7 +29463,7 @@ export default function HostShellV2() {
                             contact fields and helper roles cannot drift apart
                             between the two expressions, and no guest ever has
                             two live copies of their own inputs. */}
-                        {/* "Nudged Nov 21 · emailed — Delivered" / "… · text opened on your phone"
+                        {/* "Nudged Nov 21 · emailed — Delivered" / "… · texted by you"
                             (owner ruling, 11/20/2026; words in lib/replyNudge). */}
                         {g.nudgedAt ? (
                           <p className="of" data-guest-nudged={g.id} style={{ margin: '2px 0 0', paddingLeft: 'calc(32px + var(--sp-2))' }}>
@@ -28735,6 +29793,15 @@ export default function HostShellV2() {
                 drawn here: after the scroller, before the footer bar, in flow. */}
             {shellOn && <div className="sheet-line" data-sheet-line ref={setSheetLineSlot} />}
             {pinnedBar}
+            {/* THE RECEIPT (R2): over the list or Your money on a phone; the detail
+                pane beside the list on an iPad's three panes (UX_13). */}
+            {rcpt && rcpt.open && foodPlan && (rcpt.from === 'money' ? sheet.kind === 'budget' : sheet.kind !== 'budget') && !(rcpt.from === 'run' && shopPanes && foodTune) && (
+              <ReceiptSheet event={event} plan={foodPlan} draft={rcpt} pane={rcpt.from === 'run' && shopPanes}
+                onChange={(p) => setRcpt((cur) => (cur ? { ...cur, ...p } : cur))}
+                onSave={saveReceiptDraft}
+                onDone={() => setRcpt((cur) => (cur ? { ...cur, open: false } : cur))}
+                onCancel={() => setRcpt(null)} />
+            )}
           </div>
         </>
       )}
@@ -29004,6 +30071,7 @@ export default function HostShellV2() {
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}
           {toastMeta.title ? <div>{toastMsg}</div> : toastMsg}
           {toastAction && <button className="toast-undo" onClick={runToastAction}>{toastAction.label || 'Undo'}</button>}
+          {toastMeta.dismiss && <button className="toast-undo" onClick={dismissReplyNotice}>Got it</button>}
         </div>
       )}
 

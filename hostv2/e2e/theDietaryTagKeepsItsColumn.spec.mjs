@@ -53,7 +53,12 @@ test('every dietary tag sits in its own cell, clear of the reply chip', async ({
     const rr = reply ? reply.getBoundingClientRect() : null;
     return {
       name: row.querySelector('button > span').innerText,
-      railTier: !!row.closest('.stagewrap--responsive-data[data-rail="1"]'),
+      // The data tier's columns: the rail beside a wide pane. A phone held
+      // sideways (the short band) has the side list but a phone-width pane, so
+      // its roster is the phone's (checked below), not columns.
+      railTier: !!row.closest('.stagewrap--responsive-data[data-rail="1"]:not([data-shortside="1"])'),
+      shortSide: !!row.closest('.stagewrap[data-shortside="1"]'),
+      grid: getComputedStyle(row.querySelector('.gmeta')).display === 'grid',
       cell: { l: cell.left, r: cell.right },
       tags: tags.map((t) => { const b = t.getBoundingClientRect(); return { text: t.innerText, l: b.left, r: b.right, t: b.top, b: b.bottom }; }),
       reply: rr && { l: rr.left, r: rr.right, t: rr.top, b: rr.bottom },
@@ -80,6 +85,9 @@ test('every dietary tag sits in its own cell, clear of the reply chip', async ({
     const row = [...document.querySelectorAll('.grow')].find((x) => x.querySelector('.gm-diet .tag'));
     return { label: h.getBoundingClientRect().left, cell: row.querySelector('.gm-diet').getBoundingClientRect().left };
   });
+  // Sideways: no columns and no column header, so nothing claims a track it lacks.
+  for (const r of rows.filter((x) => x.shortSide)) expect(r.grid, `${r.name}: a sideways phone's roster is a chip run, not columns`).toBe(false);
+  if (rows.some((r) => r.shortSide)) expect(head, 'a sideways phone shows no column header').toBeNull();
   if (rows.some((r) => r.railTier)) {
     expect(head, 'premise: the header shows at the data tier').not.toBeNull();
     expect(Math.abs(head.label - head.cell), 'Dietary header over its column').toBeLessThanOrEqual(6);

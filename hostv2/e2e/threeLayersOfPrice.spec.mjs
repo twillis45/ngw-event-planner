@@ -13,25 +13,16 @@
 // src/lib/__tests__/threeLayersOfPrice.test.js prove the ORDER; only a browser
 // proves a host can see it.
 //
-// ── THIS FILE TESTS ONE OF TWO BUILDS, AND SAYS WHICH ────────────────────────
+// ── THIS FILE DRIVES THE CONFIGURED BUILD ────────────────────────────────────
 // Layer 2 needs a backend: `isStorePricesConfigured()` reads the baked
-// REACT_APP_API_BASE_URL. The repo's `npm run build` bakes none, so CI serves an
-// UNCONFIGURED bundle, and a local `vite build --mode development` (which loads
-// .env.development) serves a configured one.
+// REACT_APP_API_BASE_URL. e2e:build always bakes it and the build guard refuses
+// any other bundle, so the store layer is always offered here: an absent offer
+// is a failure, never a skip (no-silent-skips, 12/4/2026). The unconfigured
+// promise (no button for a store the build cannot reach) is a unit test:
+// src/lib/__tests__/anUnconfiguredBuildPromisesNoStore.test.js.
 //
-// So this spec detects which bundle it is on, prints it, and asserts what is
-// true of THAT bundle:
-//
-//   unconfigured — the offer must be ABSENT. No button promising a store the
-//                  build cannot reach. This is the branch CI runs, and it is a
-//                  real guard: it is exactly how a dead promise would ship.
-//   configured   — the whole feature is driven: picker, ZIP prefill, store
-//                  choice, per-row shelf price, the coverage sentence, and the
-//                  three honest failures.
-//
-// It is NOT a skip. Both branches assert. But be clear about what CI proves:
-// CI proves the unconfigured build stays silent. The configured path is proved
-// on a desk, by running:
+// The whole feature is driven: picker, ZIP prefill, store choice, per-row shelf
+// price, the coverage sentence, and the three honest failures. To run it by hand:
 //
 //   cd hostv2 && npx vite build --mode development \
 //     && npx playwright test --config playwright.config.mjs e2e/threeLayersOfPrice.spec.mjs
@@ -66,8 +57,8 @@ const openedPricedText = async (page, store) => {
 // other bundle, so the store layer is always offered here: an absent offer is a
 // failure, never a skip (no-silent-skips, 12/4/2026). The unconfigured promise is
 // a unit test: src/lib/__tests__/anUnconfiguredBuildPromisesNoStore.test.js.
-const storeLayerOffered = (page) => page.evaluate(() => [...document.querySelectorAll('button')]
-  .some((x) => /Check store prices/i.test(x.innerText || '')));
+// The price line's Change shows when store pricing is configured (it opens "Check store prices").
+const storeLayerOffered = (page) => page.evaluate(() => !!document.querySelector('[data-price-change]'));
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -77,6 +68,15 @@ const tapText = (page, src) => page.evaluate((s) => {
   el.click();
   return (el.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 80);
 }, src);
+
+// The store picker sits one tap in since the shopping package (12/4/2026): the
+// list's one price line, "Prices: typical · Change", opens the Prices sheet,
+// and "Check store prices" is there. Picking a store returns to the list.
+const openPrices = async (page) => {
+  await page.evaluate(() => { const b = document.querySelector('[data-price-change]'); if (b) b.click(); });
+  await page.waitForTimeout(300);
+  await tapText(page, 'Check store prices');
+};
 
 const labels = (page) => page.evaluate(() => [...document.querySelectorAll('button,[role="button"],a')]
   .map((x) => (x.innerText || '').trim().replace(/\s+/g, ' ')).filter(Boolean));
@@ -121,12 +121,13 @@ const openList = async (page, venueCity) => {
   await sheetSettled(page);
 };
 
-test('(premise) the list really opened — and the bundle says whether layer 2 is reachable', async ({ page }) => {
+test('(premise) the list really opened — and layer 2 is reachable', async ({ page }) => {
   // Without this the tests below could pass over a screen that never rendered.
   await openList(page, '21014');
   const t = await bodyText(page);
   expect(t).toMatch(/THE LIST/i);
-  expect(t).toMatch(/Copy the shopping list/i);
+  // The list's header and its Share (Copy lives in the Share sheet since 12/4/2026).
+  expect(t).toMatch(/The list\s*Share/i);
   expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
 });
 
@@ -140,7 +141,7 @@ test('CONFIGURED BUILD OFFERS IT, and says what it will and will not do', async 
   // above a list, because the work IS typing a ZIP. So this test follows them
   // one tap in rather than dropping an assertion: every string it guarded is
   // still guarded, and still guarded BEFORE any lookup runs.
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(400);
   const t = await bodyText(page);
   expect(t).toMatch(/beside your estimate, never instead of it/i);
@@ -156,7 +157,7 @@ test('CONFIGURED BUILD OFFERS IT, and says what it will and will not do', async 
 test('PICKER: opens with the venue ZIP prefilled', async ({ page }) => {
   await openList(page, '21014');
   expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(400);
   const zip = await page.evaluate(() => {
     const i = document.querySelector('input[aria-label="ZIP code or town to find a store near"]');
@@ -185,7 +186,7 @@ test('HAPPY PATH: a store is picked, the sheet says what it reached, the row sho
   });
   await openList(page, '21014');
   expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
   await page.waitForTimeout(800);
@@ -210,7 +211,7 @@ test('HAPPY PATH: a store is picked, the sheet says what it reached, the row sho
   expect(t).toMatch(/\$14\.99/);
   expect(t).toMatch(/12 pk/);
   // The sale and what it was, in the opened item ("On sale, was $18.49").
-  expect(await openedPricedText(page, 'Harris Teeter — Bel Air:')).toMatch(/on sale, was \$18\.49/i);
+  expect(await openedPricedText(page, 'Harris Teeter — Bel Air')).toMatch(/on sale, was \$18\.49/i);
   // THE TWO SENTENCES ABOUT ONE SET OF NUMBERS. The hero and the list must not
   // disagree: before priceNote() composed them, the hero read "these are
   // national average prices" two inches above "2 of 22 lines priced at your
@@ -232,7 +233,7 @@ test('HONEST FAILURE: no keys on the backend says so, and does not invent a pric
   }));
   await openList(page, '21014');
   expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
   await page.waitForTimeout(900);
@@ -248,7 +249,7 @@ test('NO STORE NEARBY: named, not a spinner that stops', async ({ page }) => {
   }));
   await openList(page, '21014');
   expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
   await page.waitForTimeout(900);
@@ -297,7 +298,7 @@ test('A LINE TOTAL, WITH ITS ARITHMETIC — and a reference where the units do n
   });
   await openList(page, '21014');
   expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
   await page.waitForTimeout(800);
@@ -316,10 +317,11 @@ test('A LINE TOTAL, WITH ITS ARITHMETIC — and a reference where the units do n
   await page.waitForTimeout(900);
   // The arithmetic is in each priced line's opened item; the reference price
   // ($9.99 · 8 oz) is on the closed row.
-  const t = (await bodyText(page)) + ' || ' + (await openedPricedText(page, 'Harris Teeter — Bel Air:'));
+  const t = (await bodyText(page)) + ' || ' + (await openedPricedText(page, 'Harris Teeter — Bel Air'));
 
   // THE ROUNDING, DISCLOSED. You cannot buy 4.29 bags of ice.
-  const ice = /(\d+) × 7 lb at \$2\.99 = \$[\d.]+ — covers ([\d.]+), you take home ([\d.]+) lbs/.exec(t);
+  // The pack size leads the math line (shopping package round 7, 12/4/2026).
+  const ice = /7-lb packs · (\d+) × \$2\.99 = \$[\d.]+ — covers ([\d.]+), you take home ([\d.]+) lbs/.exec(t);
   console.log('ICE MATH:', ice && ice[0]);
   expect(ice).toBeTruthy();
   expect(Number(ice[3])).toBeGreaterThanOrEqual(Number(ice[2]));   // enough, and it says by how much
@@ -377,7 +379,7 @@ test('TOWN: a town picked from the list finds stores near it, with its state enf
   });
   await openList(page, '21014');
   expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   const box = page.locator('input[aria-label="ZIP code or town to find a store near"]');
   await box.fill('Oxon Hi');
   await page.getByRole('button', { name: 'Oxon Hill, MD' }).first().click();   // from the app's own city list
@@ -409,7 +411,7 @@ test('WAITING: a pulsing status line names the store search, then the price chec
   });
   await openList(page, '21014');
   expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
 

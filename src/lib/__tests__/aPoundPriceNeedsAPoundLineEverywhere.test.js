@@ -63,7 +63,12 @@ describe('door 2 — the per-item store chip', () => {
     const chipped = playbookFoodPlan({
       id: 'x', type: 'Sunday Dinner', guestCount: 30, guestCountLocked: true,
       guestEstimate: 30, foodChoices: {}, foodLocked: {}, foodSkip: {},
-      foodWhere: { p_chicken: 'Grocery store' },
+      // Butcher (12/5/2026): grocery is now the default tier, so a Grocery chip
+      // matches the base and proves nothing, and Costco stopped reading the
+      // table that day (it prices a line from its own band,
+      // costcoPricesEachLineFromItsOwnPrice.test.js). The butcher chip is the
+      // door that still reads the canonical per-pound table.
+      foodWhere: { p_chicken: 'Butcher' },
     }) || {};
     const b = row(base, 'p_chicken'); const c = row(chipped, 'p_chicken');
     expect(WEIGHT_UNIT_RE.test(String(b.unit || ''))).toBe(true);
@@ -91,7 +96,11 @@ describe('door 3 — the sourcing card', () => {
     expect(p.sourcingKey).toBeTruthy();
     // Batch 4 (owner, 11/24/2026): "Meatballs & sliders" split; the key protein is the meatballs line.
     expect(p.sourcingKey.item).toBe('Meatballs');
-    expect(p.sourcingKey.byTier).toEqual({ butcher: 158, costco: 134, grocery: 186 });
+    // grocery 186 -> 168 on 12/5/2026: the measured 1.064 replaced the editorial
+    // 1.18 (owner decision, option b); 158 x 1.064 = 168.
+    // costco 134 -> 158 the same day: Costco prices meat at its own band x 1.00
+    // (owner ruling, sourcing.js#COSTCO_FACTORS), and meatballs are meat.
+    expect(p.sourcingKey.byTier).toEqual({ butcher: 158, costco: 158, grocery: 168 });
   });
 });
 

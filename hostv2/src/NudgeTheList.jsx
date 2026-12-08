@@ -9,7 +9,7 @@
 // not send texts; the host's tap on "Text …" is recorded as the host's word.
 // Who, who is skipped, and what a row says afterwards: lib/replyNudge.js.
 import { useEffect, useState } from 'react';
-import { sendInviteEmails, smsHref } from '@app/lib/inviteBatch';
+import { sendInviteEmails, smsHref, sendFailedLine } from '@app/lib/inviteBatch';
 import { nudgeRecipients, nudgeCount, NUDGE_GAP_DAYS, linkEmailOnlyLine } from '@app/lib/replyNudge';
 import { trackNudgeRun, trackNudgeText } from '@app/lib/flowAnalytics';
 
@@ -22,7 +22,7 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 // so the sheet's own "Share…" stands down to a quiet button.
 // `disabled` (owner, 11/24/2026): no reply link, nothing goes out; every
 // control waits until the sheet has the link.
-export default function NudgeTheList({ event, textBody, canEmail, sendOne, onReached, onLead, disabled }) {
+export default function NudgeTheList({ event, textBody, canEmail, sendOne, onReached, onUndo, onLead, disabled }) {
   // Who it goes to is fixed when the sheet opens: the run and the queue work
   // through that list, and the counts above them do not shift as each guest's
   // nudge is recorded (a guest just emailed is not "skipped").
@@ -32,6 +32,11 @@ export default function NudgeTheList({ event, textBody, canEmail, sendOne, onRea
   const [result, setResult] = useState(null);
   const [queueAt, setQueueAt] = useState(null);      // index into the text queue while texting
   const [queue, setQueue] = useState([]);
+  // A TEXT COUNTS WHEN SHE MARKS IT SENT (coordinator ruling, 12/4/2026):
+  // Text opens messages and records nothing; "Mark sent" records it, and Undo
+  // takes it back through the shell's one nudgedEdit undo.
+  const [opened, setOpened] = useState({});          // guest id → her Text was opened
+  const [marked, setMarked] = useState(null);        // { id, name, undo, at }
 
   const emailCount = r.email.length;
   const n = nudgeCount(r);
@@ -53,7 +58,21 @@ export default function NudgeTheList({ event, textBody, canEmail, sendOne, onRea
 
   const startTexts = () => { setQueue(r.text); setQueueAt(0); };
   const current = queueAt != null ? queue[queueAt] : null;
-  const textedOne = () => { onReached([current], 'text'); trackNudgeText(); setQueueAt((i) => i + 1); };
+  const textedOne = () => { setOpened((m) => ({ ...m, [current.id]: true })); };
+  const markedOne = () => {
+    const undo = onReached([current], 'text');
+    trackNudgeText();
+    setMarked(typeof undo === 'function' ? { id: current.id, name: current.name || 'This guest', undo, at: queueAt } : null);
+    setQueueAt((i) => i + 1);
+  };
+  const undoMark = () => {
+    if (!marked) return;
+    if (onUndo) onUndo(marked.undo);
+    setQueueAt(marked.at);
+    setOpened((m) => ({ ...m, [marked.id]: false }));
+    setMarked(null);
+  };
+  const openedNow = !!current && !!opened[current.id];
 
   return (
     <div data-nudge-list className={disabled ? 'si-dis' : undefined} style={{ marginTop: 'var(--sp-4)', paddingTop: 'var(--sp-3)', borderTop: '1px solid var(--line)' }}>
@@ -91,7 +110,7 @@ export default function NudgeTheList({ event, textBody, canEmail, sendOne, onRea
       {step === 'done' && result && (
         <p className="grounding" role="status" data-nudge-result style={{ margin: 0 }}>
           {result.sent.length ? `Emailed ${plural(result.sent.length, 'guest', 'guests')} — delivery shows in Messages.` : 'No email went out.'}
-          {result.failed.length ? ` ${result.failed.length} didn’t go out: ${result.failed.map((f) => `${f.name || f.email} (${f.error})`).join(', ')}.` : ''}
+          {result.failed.length ? ' ' + sendFailedLine(result.failed) : ''}
           {result.capped ? ` This event has sent its email for today. The other ${result.notTried.length} go tomorrow — tap this again then.` : ''}
         </p>
       )}
@@ -115,14 +134,20 @@ export default function NudgeTheList({ event, textBody, canEmail, sendOne, onRea
             {queueAt + 1} of {queue.length}: {current.name || 'this guest'}. Your messages app opens with the nudge; tap send there.
           </p>
           <div className="actions-row">
-            <a className="cta" style={{ textDecoration: 'none' }} data-nudge-text-one
+            <a className={openedNow ? 'mini' : 'cta'} style={{ textDecoration: 'none' }} data-nudge-text-one
               href={smsHref(current, textBody)} onClick={textedOne}>Text {current.name || 'them'}</a>
+            {openedNow && <button className="cta" data-nudge-text-mark onClick={markedOne}>Mark sent</button>}
             <button className="mini" onClick={() => setQueueAt((i) => i + 1)}>Skip</button>
           </div>
         </div>
       )}
       {queueAt != null && !current && queue.length > 0 && (
         <p className="grounding" role="status" style={{ margin: 'var(--sp-2) 0 0' }}>That’s everyone with only a phone number.</p>
+      )}
+      {marked && (
+        <p className="grounding" role="status" data-text-marked style={{ margin: 'var(--sp-2) 0 0' }}>
+          {marked.name} marked sent by you. <button className="si-link" data-undo-sent onClick={undoMark}>Undo</button>
+        </p>
       )}
 
       {(r.recentlyNudged > 0 || r.unreachable.length > 0) && (

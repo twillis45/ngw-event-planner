@@ -32,7 +32,7 @@ import { answerText, answerList } from '../decisionType';
 import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
-import { guestDietCounts, dietCountsFor } from '../dietRows';
+import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds } from '../dietRows';
 import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, dietAlternatives, isProteinLine } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
@@ -90,7 +90,7 @@ import { audiencePersona } from '../nextActionRenderer';
 import { quantityBasis } from '../quantities/quantityBasis';
 import { taskSatisfied, roleBooked } from '../taskEngine';
 import { expectedFromPlanned, attendanceShift, implausibleGuestNote } from '../attendanceModel';
-import { SOURCING_TIERS, DEFAULT_SOURCING, sourcingTier, sourcingFactor, isProteinItem, canonicalProteinPrice, nonProteinFactor, extraSupplyStores, canonicalSubstitutes } from '../sourcing';
+import { SOURCING_TIERS, DEFAULT_SOURCING, PRICE_BASE_TIER, sourcingTier, sourcingFactor, costcoFactor, isProteinItem, canonicalProteinPrice, channelMeasured, nonProteinFactor, extraSupplyStores, canonicalSubstitutes } from '../sourcing';
 import { resolveEffectiveItem } from '../effectiveItem'; // FOOD-2A: read-only normalized projection of `list`
 import { buildCrabPlan } from '../crabPlan';
 import { isVendorBooked, bookedVendorIn, hiredVendors, isReconfirmable } from '../workstreams';
@@ -857,14 +857,15 @@ export function eventSizing(event, playbook) {
 // the headcount a plan is sized for reads this, never attendanceBandLabel directly:
 // the band label is the reply/turnout status and diverges from the size exactly when
 // a planned count outranks a short roster (N1). Same as attendanceBandLabel in every
-// other case. → { label, low, high, spread, plannedOverRoster } | null
+// other case. `basis` is the band's ('rsvp' while replies are still owed).
+// → { label, low, high, spread, plannedOverRoster, basis } | null
 export function sizingRange(event, playbook) {
   if (!event) return null;
   const { band, ceiling, plannedOverRoster } = eventSizing(event, playbook);
-  if (plannedOverRoster) return { label: String(ceiling), low: ceiling, high: ceiling, spread: false, plannedOverRoster: true };
+  if (plannedOverRoster) return { label: String(ceiling), low: ceiling, high: ceiling, spread: false, plannedOverRoster: true, basis: band.basis };
   const label = attendanceBandLabel(band);
   if (!label) return null;
-  return { label, low: band.low, high: band.high, spread: !!band.band, plannedOverRoster: false };
+  return { label, low: band.low, high: band.high, spread: !!band.band, plannedOverRoster: false, basis: band.basis };
 }
 
 // playbookContingencyForWeather(event, wx) — surfaces the ALREADY-AUTHORED contingency
@@ -901,6 +902,8 @@ export function playbookContingencyForWeather(event, wx) {
 const NOBODY_HAS_ONE = /^\s*(nobody|no one|none)\b/i;
 export function dietaryNoted(event) {
   if (!event) return false;
+  // A need a guest reported after noting reopens it (owner, 12/6/2026).
+  if (unnotedGuestNeeds(event).length) return false;
   if (event.dietaryNoted) return true;
   const picks = (event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
   const pb = getPlaybook(event.type);
@@ -3193,6 +3196,36 @@ function shortRental(item) {
   // hyphen inside a word, or "Pop-up canopies" truncates to "pop".
   return String(item || '').split(/\s*[(/—]\s*|\s+-\s+/)[0].trim().toLowerCase();
 }
+// THE NAME A SUPPLY ROW PRINTS (owner's iPad review, 12/4/2026). shortRental
+// above is the row's KEY: what a host saved (capacityQty, capacityOwned,
+// capacityHave…) is stored under it, so it never moves. But as a NAME it cut
+// at the first "/", and a describing word shared across the slash lost its
+// noun: "Folding / extra chairs" printed "Rent folding", "Cocktail (high-top)
+// tables" printed "cocktail". The name drops a parenthetical instead of
+// cutting at it, and when the words before a slash only describe a thing, it
+// borrows that thing from after the slash ("folding chairs").
+// Guard: playbooks/__tests__/everySupplyNameIsAWholeNoun.test.js.
+const DESCRIBING_WORDS = new Set(['folding', 'extra', 'cocktail', 'dining', 'reception', 'small', 'large', 'bar', 'food',
+  'card', 'bluetooth', 'picnic', 'portable', 'outdoor', 'indoor', 'round', 'banquet', 'seated', 'styled', 'high-top', 'kids']);
+function supplyName(item) {
+  const raw = String(item || '');
+  const map = { 'Dinner plates': 'plates', 'Wine + water glasses': 'glasses', 'Flatware sets': 'flatware',
+    'Dining chairs': 'chairs', 'Serving platters + utensils': 'platters', 'Folding tables': 'tables',
+    'Coolers': 'coolers', 'Chairs': 'chairs', 'Canopy / tent': 'canopy', 'Pop-up canopy (10x10)': 'canopy',
+    'Pop-up canopies (10x10)': 'canopies', 'Pop-up canopies': 'canopies',
+    'Serving platters + serving utensils': 'platters', 'Serving platters + drink dispenser': 'platters',
+    'Chafing dishes / drink dispensers': 'chafers', 'Dining chairs ': 'chairs' };
+  if (map[raw]) return map[raw];
+  const text = raw.replace(/\s*\([^)]*\)/g, '').split(/\s*—\s*|\s+-\s+/)[0];
+  const parts = text.split(/\s*\/\s*/);
+  let name = parts[0].trim();
+  const last = (s) => s.trim().split(/\s+/).pop().toLowerCase();
+  if (parts.length > 1 && DESCRIBING_WORDS.has(last(name))) {
+    const thing = parts[1].split(/\s+\+\s+|,\s*|\s+or\s+|\s+and\s+/)[0].trim();
+    if (thing && !DESCRIBING_WORDS.has(last(thing))) name = name + ' ' + last(thing);
+  }
+  return name.trim().toLowerCase();
+}
 
 // ── Supply cost + retail intelligence ─────────────────────────────────────────
 // rentalsGap items (chairs, coolers, platters…) carry NO authored cost. Rather than
@@ -3285,10 +3318,12 @@ function capacityGroupFor(key, label) {
   if (/plate|glass|flatware|silverware|cutlery|platter|serveware|serving|bowl|dispenser|pitcher|cooler|napkin|\bcup/.test(k)) return 'SERVICEWARE';
   return 'RENTALS & EXTRAS';
 }
-// One verb per supply, from its supplyIntel kind + owned state. Owned → "Have these";
+// One verb per supply, from its supplyIntel kind + owned state. Owned → "Have the";
 // rentable → "Rent"; bought → "Delivered"; otherwise a neutral "Get".
+// Owned reads "Have the" (owner's iPad review, 12/4/2026): "Have these" sat
+// before singular names ("Have these second screen") and mass nouns.
 function capacityVerbFor(kind, isOwned) {
-  if (isOwned) return 'Have these';
+  if (isOwned) return 'Have the';
   if (kind === 'rent') return 'Rent';
   if (kind === 'buy') return 'Delivered';
   return 'Get';
@@ -3365,7 +3400,9 @@ export function playbookCapacity(event) {
     else if (typeof r.qtyFlat === 'number' && typeof r.qtyPer === 'number') { factor = r.qtyFlat; factorType = 'perN'; }
     else if (typeof r.qtyFlat === 'number') { factor = r.qtyFlat; factorType = 'flat'; }
     if (baseQty == null || baseQty <= 0) continue;
+    // The KEY stays shortRental's (stored host answers); the NAME is supplyName's.
     const short = shortRental(r.item);
+    const name = supplyName(r.item);
     // WHOLE THINGS ONLY (host report 2026-07-28: "cant have 1.2 tables").
     // resolveQuantity scales a per-guest factor and is SHARED with the food plan,
     // where 2.5 lbs of meat is a real answer — but capacity rows are physical
@@ -3376,7 +3413,7 @@ export function playbookCapacity(event) {
     const isOwned = !!owned[short];
     const c = costOf(r.item, qty, isOwned);
     const swaps = capacitySwaps(c.label, c.kind, capacityGroupFor(short, c.label));
-    items.push({ key: short, item: r.item, short, name: short, qty, note: r.note || '', factor, factorType, added: false, owned: isOwned, skipped: !!skip[short], locked: lockOf(short, isOwned), group: capacityGroupFor(short, c.label), verb: capacityVerbFor(c.kind, isOwned), ...c, ...(swaps.length ? { alternatives: swaps } : {}) });
+    items.push({ key: short, item: r.item, short: name, name, qty, note: r.note || '', factor, factorType, added: false, owned: isOwned, skipped: !!skip[short], locked: lockOf(short, isOwned), group: capacityGroupFor(short, c.label), verb: capacityVerbFor(c.kind, isOwned), ...c, ...(swaps.length ? { alternatives: swaps } : {}) });
   }
   // Host-added supplies — SAME costing path (single source: supplyIntel). An optional
   // host-entered cost overrides the table (collapses the line to one number).
@@ -5939,14 +5976,14 @@ export function playbookFoodPlan(event, opts = {}) {
   // Costco cheaper, pre-marinated grocery a convenience premium). One factor, same single
   // source the UI's Sourcing card reads. Untagged/non-protein lines are untouched.
   const sourcing = (event.sourcing && sourcingTier(event.sourcing).id) || DEFAULT_SOURCING;
-  const srcFactor = sourcingFactor(sourcing);
   // A protein with AUTHORED per-tier prices (sourcingPrices) uses the real researched
   // range for the chosen tier — no factor. Everything else falls back to the typical
   // factor (butcher baseline, Costco cheaper, grocery premium).
   // A protein's tier range: its OWN authored sourcingPrices win; otherwise the shared
-  // canonical table fills NON-default tiers (costco/grocery) with researched $/lb. The
-  // DEFAULT tier (butcher) is left null on purpose → keeps the playbook's authored base,
-  // so default costs/tests don't move; only switching channels pulls real per-tier prices.
+  // canonical table fills the other tiers (costco/grocery) with researched $/lb. The
+  // PRICE BASE tier (butcher, PRICE_BASE_TIER) is left null on purpose → keeps the
+  // playbook's authored base. The DEFAULT choice is grocery (owner ruling 12/5/2026),
+  // so a plan with no choice yet prices at grocery like a host who picked it.
   // ── A PER-POUND PRICE MAY ONLY REPLACE A PER-POUND LINE (2026-09-25) ──────
   //
   // `canonicalProteinPrice` returns researched dollars PER POUND. Nothing
@@ -5991,14 +6028,33 @@ export function playbookFoodPlan(event, opts = {}) {
   // property of the TABLE — its numbers are dollars per pound — so it belongs
   // beside the lookup, not copied into each caller that happens to remember.
   const WEIGHT_UNIT_RE = /^(lb|lbs|pound|pounds|oz|ounce|ounces|kg)\b/i;
+  // ── GROCERY TAKES THE AUTHORED BAND TIMES THE MEASURED RATIO (12/5/2026) ──
+  //
+  // Grocery became the DEFAULT tier (owner ruling) and was re-based on the
+  // measured per-channel ratio (owner decision, option b). If grocery still
+  // swapped in the table's per-pound grocery band, every default plan would lose
+  // the line's own authored, cited, governed band: measured, 21 governed
+  // unitCostRange pairs went dead (runtimeGovernanceContract), and the table
+  // re-priced lines it misreads — "Collard greens (+ smoked turkey/ham hock)" at
+  // turkey's $/lb (+77%), a caterer's carved tray at raw turkey (-59%), "Beef
+  // short rib" at pork ribs, boiled crawfish at the live-sack price. So the
+  // grocery tier never reads the table's grocery column per line; that column is
+  // the EVIDENCE for the 1.064 factor (sourcing.js), and srcFactorFor applies it
+  // to the authored band. Costco and the butcher chip still read the table.
   /** The canonical table's price for this line, or null when it cannot apply. */
+  // Costco left the table too (owner ruling 12/5/2026): it priced The Cookout's
+  // collard greens as a turkey and Dinner Party's short rib as ground beef. Only
+  // the per-item butcher chip still reads it.
   const canonicalFor = (p, tier) => (
-    WEIGHT_UNIT_RE.test(String(p.unit || '')) ? canonicalProteinPrice(p.item, tier) : null
+    tier !== 'grocery' && tier !== 'costco' && WEIGHT_UNIT_RE.test(String(p.unit || '')) ? canonicalProteinPrice(p.item, tier) : null
   );
   const srcTierRange = (p) => {
     if (!(p.category === 'food' && isProteinItem(p.item))) return null;
     if (p.sourcingPrices && Array.isArray(p.sourcingPrices[sourcing])) return p.sourcingPrices[sourcing];
-    if (sourcing === DEFAULT_SOURCING) return null;
+    // The PRICE BASE tier keeps the authored band; it is no longer the default
+    // choice (grocery is, owner ruling 12/5/2026), so a saved butcher plan keeps
+    // its money while a new plan prices at grocery.
+    if (sourcing === PRICE_BASE_TIER) return null;
     return canonicalFor(p, sourcing);
   };
   // Per-item store pick (event.foodWhere[id] = a chosen store name, written when
@@ -6013,20 +6069,45 @@ export function playbookFoodPlan(event, opts = {}) {
   // pricing policy" the foodWhere feature was built to avoid).
   const whereMap = (event.foodWhere && typeof event.foodWhere === 'object') ? event.foodWhere : {};
   const WHERE_TIER_RE = { costco: /costco|warehouse|bulk/i, butcher: /butcher/i, grocery: /grocery/i };
+  const pickedTier = (p) => {
+    const picked = whereMap[p.id];
+    return picked ? (Object.keys(WHERE_TIER_RE).find((t) => WHERE_TIER_RE[t].test(picked)) || null) : null;
+  };
   const perItemStoreRange = (p) => {
     if (!(p.category === 'food' && isProteinItem(p.item))) return null;
-    const picked = whereMap[p.id];
-    if (!picked) return null;
-    const tier = Object.keys(WHERE_TIER_RE).find((t) => WHERE_TIER_RE[t].test(picked));
+    const tier = pickedTier(p);
     if (!tier) return null;
     if (p.sourcingPrices && Array.isArray(p.sourcingPrices[tier])) return p.sourcingPrices[tier];
     return canonicalFor(p, tier);
+  };
+  // One protein line's factor on one tier, for a line with no per-tier range. The
+  // plan and the Sourcing card both read it, so the card quotes what the plan charges.
+  const tierFactorFor = (p, tier) => {
+    if (tier === PRICE_BASE_TIER) return 1;
+    // Costco: the line's own band times the measured factor, meat 1.00, else 0.90.
+    if (tier === 'costco') return costcoFactor(p.item);
+    // Grocery's 1.064 is a ratio to the butcher base. Live crawfish and fry
+    // fish have no butcher channel in the table, so no ratio was measured and
+    // their authored (market) band stands. Measured without this: Crawfish
+    // Boil's food rose past its own whole-event ceiling
+    // (foodAloneCostsMoreThanTheEvent, $45 > $43 a guest).
+    // A band written from grocery sources is already the grocery price (owner
+    // ruling 12/5/2026, price bases per line): Thanksgiving's turkey is the Farm
+    // Bureau's $1.34/lb shelf survey. `priceBase` is tagged from the line's
+    // cited sources (aGroceryPricedLineIsNotMarkedUp.test.js).
+    if (tier === 'grocery' && (!channelMeasured(p.item, tier) || p.priceBase === 'grocery')) return 1;
+    return sourcingFactor(tier);
   };
   // Channel factor: proteins use the deep meat factor (unless they have a tier range);
   // non-protein food + drinks use the modest Costco bulk factor (produce/dairy/staples).
   const srcFactorFor = (p) => {
     if (p.category !== 'food' && p.category !== 'beverage') return 1;
-    if (isProteinItem(p.item)) return (perItemStoreRange(p) || srcTierRange(p)) ? 1 : srcFactor;
+    if (isProteinItem(p.item)) {
+      if (perItemStoreRange(p) || srcTierRange(p)) return 1;
+      // The per-row Costco button prices its row the way the Costco tier would.
+      if (pickedTier(p) === 'costco') return tierFactorFor(p, 'costco');
+      return tierFactorFor(p, sourcing);
+    }
     return nonProteinFactor(sourcing);
   };
   // Where-to-shop bias — the chosen tier's store leads the protein rows' store chips.
@@ -6505,14 +6586,10 @@ export function playbookFoodPlan(event, opts = {}) {
   // its dietary/allergy association no matter where the diet info lives.
   const rosterDiets = new Set();
   for (const g of (Array.isArray(event.guests) ? event.guests : [])) {
-    // Read the redesigned invite's STRUCTURED arrays (allergens/diets) AND the
-    // guest's meal AND the legacy free-text `needs` — so a diet flags items no
-    // matter where it was recorded (structured chip, meal pick, or typed note).
-    const structured = [
-      ...(Array.isArray(g && g.allergens) ? g.allergens : []),
-      ...(Array.isArray(g && g.diets) ? g.diets : []),
-    ];
-    const need = [String((g && g.needs) || ''), String((g && g.meal) || ''), ...structured].join(' ').toLowerCase();
+    // personNeeds reads the structured arrays, the meal and the typed note for the
+    // guest AND the plus-one (a second person), so a diet flags wherever it was recorded.
+    for (const person of personNeeds(g)) {
+    const need = [person.text, person.meal, ...person.items].join(' ').toLowerCase();
     if (!need.trim()) continue;
     if (/\bvegan\b/.test(need)) rosterDiets.add('Vegan');
     if (/vegetarian|veggie/.test(need) && !/\bvegan\b/.test(need)) rosterDiets.add('Vegetarian');
@@ -6528,6 +6605,7 @@ export function playbookFoodPlan(event, opts = {}) {
     if (/halal/.test(need)) rosterDiets.add('Halal');
     if (/kosher/.test(need)) rosterDiets.add('Kosher');
     if (/no alcohol|alcohol-free|sober|non-?alcoholic/.test(need)) rosterDiets.add('Alcohol-free');
+    }
   }
   // ── THE PICKER THE HOST ACTUALLY TAPS WAS THE ONE STORE NOBODY READ ───────
   // (2026-09-18) Three places hold a dietary fact: `dietCounts` (the diet
@@ -6890,8 +6968,8 @@ export function playbookFoodPlan(event, opts = {}) {
         // priced in bites. Same guard, so the card cannot quote a number the
         // plan itself now refuses to use; the fall-through below is the
         // authored band scaled by the tier factor, which is what the plan does.
-        : ((t.id !== DEFAULT_SOURCING && canonicalFor(_kpP, t.id))
-          || (Array.isArray(_kpP.unitCostRange) ? _kpP.unitCostRange.map((v) => v * t.factor) : [0, 0]));
+        : ((t.id !== PRICE_BASE_TIER && canonicalFor(_kpP, t.id))
+          || (Array.isArray(_kpP.unitCostRange) ? _kpP.unitCostRange.map((v) => v * tierFactorFor(_kpP, t.id)) : [0, 0]));
       acc[t.id] = Math.round((_keyProtein.units || 1) * ((range[0] + range[1]) / 2) * pf);
       return acc;
     }, {}),

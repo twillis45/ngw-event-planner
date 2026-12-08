@@ -58,7 +58,8 @@ const bringingText = async (page) => {
 // door under ?parts=old.
 const barLine = async (page) => {
   await openMoneySheet(page);
-  const row = page.locator('.sheet').last().getByRole('button', { name: 'Open Bar / Beverage' });
+  // "Drinks" is the host's word for the bar row (moneyPartLabel, budget audit H, 12/5/2026).
+  const row = page.locator('.sheet').last().getByRole('button', { name: 'Open Drinks' });
   if (!(await row.count())) return 0;
   const m = (await row.innerText()).replace(/,/g, '').match(/\$(\d+)/);
   return m ? Number(m[1]) : 0;

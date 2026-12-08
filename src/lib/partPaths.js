@@ -5,13 +5,14 @@
 // to ask, the steps start to finish, and the one button for the step that is
 // now. Every value is read from the lib the old sheet already reads, so the
 // page and the sheet never disagree (UX_11 rule 12).
+import { moneyFigures, moneyText } from './moneyFigures';
 import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, isDietaryChoice, getPlaybook, playbookFoodPlan } from './playbooks';
 import { boardDecisionND } from './decisionND';
 import { decisionIdentityFor } from './selectedAction';
 import { actionRoute } from './taskRoute';
 import { resolveRoute } from './routeResolver';
 import { bringingTally } from './foodBringing';
-import { dietCountsFor, mealTally } from './dietRows';
+import { dietCountsFor, mealTally, mealsOpenLine, unnotedGuestNeeds } from './dietRows';
 import { venueFor } from './venueFor';
 import { venueParked } from './venuePark';
 import { derivePlaceIntelligence } from './placeIntelligence';
@@ -19,7 +20,7 @@ import { isVendorBooked, isVendorConfirmed, hiredVendors, vendorCounts, vendorDe
 import { coiNextAction } from './vendorIntelligence';
 import { SURFACES } from './surfaceRegistry';
 import { budgetFor } from './budgetFor';
-import { formatCurrency } from './currency';
+import { formatCurrency, formatMoney } from './currency';
 import { partQuestions, partPath } from './partPath';
 import { groupBStepFor } from './partPathsB';
 import { afterStepFor } from './afterPart';
@@ -58,9 +59,12 @@ export const FOOD_PART = {
     // And the meals guests have not named yet ride the step, as on the old
     // sheet's Dietary needs row (owner, 11/24/2026, lib/dietRows mealTally):
     // said there, and the step stays open while any are.
-    { k: 'diet', label: 'Dietary needs', done: (s) => (s.dietNoted || !!s.dietPicked) && !s.mealsOpen,
-      value: (s) => [s.dietPicked || s.dietLine || (s.dietNoted ? 'Noted' : 'Not noted yet'),
-        s.mealsOpen ? s.mealsOpen + plural(s.mealsOpen, ' meal', ' meals') + ' unanswered' : null].filter(Boolean).join(' · ') },
+    // A need a guest reported after noting reopens the step and leads its line
+    // (owner, 12/6/2026: a guest's shellfish allergy was ignored once Food was done).
+    { k: 'diet', label: 'Dietary needs', done: (s) => (s.dietNoted || (!!s.dietPicked && !(s.dietNew || []).length)) && !s.mealsOpen,
+      value: (s) => [(s.dietNew || []).length ? 'New from a reply: ' + s.dietNew.map((t) => t.toLowerCase()).join(', ') : null,
+        s.dietPicked || s.dietLine || (s.dietNoted ? 'Noted' : 'Not noted yet'),
+        mealsOpenLine(s.mealsOpen) || null].filter(Boolean).join(' · ') },
     { k: 'bring', label: 'Who brings what', when: (s) => s.bring.total > 0, done: (s) => s.bring.named >= s.bring.total,
       value: (s) => s.bring.named + ' of ' + s.bring.total + ' named' },
     { k: 'list', label: 'The shopping list', when: (s) => !s.noKitchen, done: (s) => s.lines > 0,
@@ -98,6 +102,7 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     approachPicked: !!approachId && picks[approachId] != null,
     menuOpen,
     dietNoted: safe(() => dietaryNoted(ev), false),
+    dietNew: safe(() => unnotedGuestNeeds(ev), []),
     dietLine,
     // The restrictions the host recorded on the dietary question's chips, as
     // picked; "Nobody has one" says nothing to show, and a single "how many"
@@ -188,17 +193,17 @@ export const MONEY_PART = {
   key: 'money',
   questions: [{ k: 'budget', ask: (ev) => !budgetFor(ev).isSet }],
   steps: [
-    { k: 'budget', label: 'Your budget', done: (s) => s.isSet, value: (s) => (s.isSet ? money(s.budget) : 'Not set') },
+    { k: 'budget', label: 'Your budget', done: (s) => s.isSet, value: (s) => (s.isSet ? moneyText(s.mf, 'planned') : 'Not set') },
     // Done only once something is priced (owner, 12/2/2026): a done check
     // beside "Nothing yet" said the opposite of its own value.
     { k: 'cost', label: 'What it should cost', done: (s) => s.isSet && s.expected > 0 && s.expected <= s.budget, now: (s) => s.isSet && s.expected > s.budget,
-      value: (s) => (s.expected ? money(s.expected) : 'Nothing yet'),
-      sub: (s) => (!s.isSet ? '' : s.expected <= s.budget ? money(s.budget - s.expected) + ' left in your budget' : money(s.expected - s.budget) + ' over your budget') },
+      value: (s) => (s.expected ? moneyText(s.mf, 'expected') : 'Nothing yet'),
+      sub: (s) => (!s.isSet ? '' : moneyText(s.mf, 'headroom') + (s.expected <= s.budget ? ' left in your budget' : ' over your budget')) },
     // An estimate says it is one, and where it came from (owner, 12/2/2026).
-    { k: 'spent', label: 'What’s spent', done: (s) => s.spent > 0, value: (s) => (s.spent > 0 ? money(s.spent) + ' so far' : 'Nothing yet'),
+    { k: 'spent', label: 'What’s spent', done: (s) => s.spent > 0, value: (s) => (s.spent > 0 ? moneyText(s.mf, 'spent') + ' so far' : 'Nothing yet'),
       sub: (s) => spentEstimateNote(s) },
     { k: 'owed', label: 'Owed to vendors', done: (s) => s.committed > 0 && s.owed <= 0, now: (s) => s.owed > 0,
-      value: (s) => (s.owed > 0 ? money(s.owed) : s.committed > 0 ? 'Nothing owed' : 'Nothing booked yet'),
+      value: (s) => (s.owed > 0 ? formatMoney(s.owed) : s.committed > 0 ? 'Nothing owed' : 'Nothing booked yet'),
       sub: (s) => (s.owed > 0 ? 'Deposits and balances' : '') },
   ],
   action: (s, current) => {
@@ -225,15 +230,19 @@ export function spentEstimateNote(s) {
 export function moneyPathState(ev, spend) {
   const b = budgetFor(ev);
   const sp = spend || {};
+  // The one money model (budget audit class E, 12/5/2026), each figure printed
+  // by its kind, so the steps print what the sheet and its bar print.
+  const mf = moneyFigures({ planned: b.total, expected: sp.expected, committed: sp.committed, spent: sp.spent });
   return {
     qs: partQuestions(MONEY_PART, ev),
     isSet: !!b.isSet,
-    budget: Number(b.total) || 0,
-    expected: Number(sp.expected) || 0,
-    spent: Number(sp.spent) || 0,
+    budget: mf.planned,
+    expected: mf.expected,
+    spent: mf.spent,
     spentEstimated: Number(sp.spentEstimated) || 0,
-    committed: Number(sp.committed) || 0,
+    committed: mf.committed,
     owed: Number(sp.vendorOwed) || 0,
+    mf,
   };
 }
 

@@ -1,7 +1,6 @@
 // ─── THE GUESTS KIT, IN HOSTV2 (owner, 11/27/2026: "Bring the guest workflow
 // and screens from v4 with v2 styling") ─────────────────────────────────────
-// The shared kit's screens (src/guestsKit: the same files hostv4 shows), framed
-// the way hostv4 frames them, in hostv2's colors (guestsKitSkin.css maps the
+// The shared kit's screens (src/guestsKit), in hostv2's colors (guestsKitSkin.css maps the
 // kit's tokens to hostv2's). Each page is a hostv2 sheet of kind 'guests-kit'
 // whose `from` is the page before it, so the phone's Back walks back one page
 // at a time through hostv2's own overlay history (HostShellV2, closeSheet).
@@ -10,6 +9,8 @@
 import GuestsPage from '@app/guestsKit/GuestsPage.jsx';
 import InvitePage from '@app/guestsKit/InvitePage.jsx';
 import InviteDesignPage from '@app/guestsKit/InviteDesignPage.jsx';
+import InviteMessagePage from '@app/guestsKit/InviteMessagePage.jsx';
+import InviteRulesPage from '@app/guestsKit/InviteRulesPage.jsx';
 import UpdatesPage from '@app/guestsKit/UpdatesPage.jsx';
 import QrSheet from '@app/guestsKit/QrSheet.jsx';
 import { useEffect, useState } from 'react';
@@ -18,7 +19,7 @@ import { KitHostContext } from '@app/guestsKit/kitHost.js';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 
-const TITLE = { guests: 'Guests', invite: 'Your invite', 'invite-design': 'Design this page', updates: 'Updates and questions' };
+const TITLE = { guests: 'Guests', invite: 'Your invite', 'invite-design': 'Design your invite', 'invite-message': 'Message', 'invite-rules': 'Rules', updates: 'Updates and questions' };
 const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 /** Where the kit's layer sits: beside the rail, inside the frame (shared by the part pages). */
@@ -63,17 +64,17 @@ export function useKitBox() {
  * @param {Function} p.onBack    back one page (closeSheet)
  * @param {boolean} p.sample     a sample plan
  * @param {object} p.actions     hostv2's own sheets for the kit's steps (kitHost.js), so nothing points elsewhere
- * @param {object} p.status      hostv2's saved line ({ msg, ok, action, onAction }), shown in the page where hostv4 shows its own
+ * @param {object} p.status      hostv2's saved line ({ msg, ok, action, onAction }), shown in the page
  * @param {string} p.openSheet   a sheet the page opens on, from a hostv2 door (?parts=new): 'sent' (What went out), 'send', 'words', 'copy' (Your invite), 'nudge' (Guests), 'photos', 'everyone' (Updates and questions)
  * @param {object} p.qr          the guest QR over this page ({ dataUrl, onShare, onDone }), ?parts=new
  */
 export default function GuestsKitV2({ event, page, backTo, save, push, onBack, sample, actions, status = null, openSheet = null, qr = null }) {
   const layout = useLayout();
   const box = useKitBox();
-  // The saved line with its Undo, in the kit's own markup, where hostv4 puts it.
+  // The saved line with its Undo, in the kit's own markup.
   const line = status ? (
     <p className={status.ok ? 'done' : 'fine'} role="status" aria-live="polite" data-done>
-      {status.msg}{status.action && <> <button className="link" onClick={status.onAction}>{status.action}</button></>}
+      {status.msg}{status.action && <> <button className="link" onClick={status.onAction}>{status.action}</button></>}{status.dismiss && <> <button className="link" onClick={status.dismiss}>Got it</button></>}
     </p>
   ) : null;
   const navbar = (title, acts) => (<>
@@ -83,15 +84,22 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
   const body = (
     <div className="gk-app pushed" key={page}>
       {page === 'guests' && <GuestsPage key={event.id} ev={event} save={save} sample={sample} nav={(acts) => navbar(TITLE.guests, acts)} status={line} onInvite={() => push('invite')} onUpdates={() => push('updates')} layout={layout} openSheet={openSheet} />}
-      {page === 'invite' && <InvitePage key={event.id} ev={event} save={save} nav={navbar(TITLE.invite)} status={line} onDesign={() => push('invite-design')} openSheet={openSheet} />}
+      {page === 'invite' && <InvitePage key={event.id} ev={event} save={save} nav={navbar(TITLE.invite)} status={line} onDesign={() => push('invite-design')} onMessage={() => push('invite-message')} onRules={() => push('invite-rules')} openSheet={openSheet} />}
       {page === 'invite-design' && <InviteDesignPage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-design'])} status={line} />}
+      {page === 'invite-message' && <InviteMessagePage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-message'])} status={line} />}
+      {page === 'invite-rules' && <InviteRulesPage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-rules'])} status={line} />}
       {page === 'updates' && <UpdatesPage key={event.id} ev={event} save={save} nav={navbar(TITLE.updates)} status={line} openSheet={openSheet} />}
     </div>
   );
+  // `sample` rides in the host context so every send sheet reads it from one place (owner, 12/8/2026).
   return (
-    <KitHostContext.Provider value={actions || null}>
+    <KitHostContext.Provider value={actions ? { ...actions, sample: !!sample } : null}>
       <div className="gk gk-v2" data-guests-kit={page} role="dialog" aria-modal="true" aria-label={TITLE[page]} style={box || undefined}>
-        {layout === 'phone' ? body : <div className={'tablet ' + layout} data-layout={layout}>{body}</div>}
+        {/* ONE FRAME AT EVERY LAYOUT (12/4/2026). The phone used to render the
+            page bare and a tablet wrapped it, so turning a phone on its side (or
+            an iPad across 600) remounted the page and dropped what she had typed.
+            On a phone the frame is display:contents, so it lays out as before. */}
+        <div className={layout === 'phone' ? 'gk-frame' : 'tablet ' + layout} data-layout={layout === 'phone' ? undefined : layout}>{body}</div>
         {qr && <QrSheet ev={event} dataUrl={qr.dataUrl} onShare={qr.onShare} onDone={qr.onDone} />}
       </div>
     </KitHostContext.Provider>

@@ -1,37 +1,25 @@
-// hostv4 DESIGN THIS PAGE (owner, 11/26/2026: "start the card design"). Pushed
+// DESIGN THIS PAGE (owner, 11/26/2026: "start the card design"). Pushed
 // from Your invite. The page a guest opens, shaped here with the fields hostv2's
 // InviteDesignSheet saves, through the same rule (lib/inviteDesign):
-//   - the preview first (the guest's own page, InvitePreview);
-//   - Colors, right under it, or beside it from 1024 wide (owner, 12/2/2026:
-//     "color options for invite need to be closer to preview"): Match my
-//     event, the palettes (best fits first), and how a palette's colors are
-//     arranged;
-//   - Layout: Classic or At a glance;
+//   - THE LOOKS DECK first (owner-approved invite renders, frame r2-1,
+//     12/4/2026; ./LooksDeck.jsx): the guest's own page wearing each look,
+//     swiped side to side, with "Layout: Classic ⌄" and "See them all" under
+//     it. It replaced Colors, Arrange and the Layout buttons. From 1024 wide
+//     it sits in its own column beside the rest (owner, 12/2/2026);
 //   - Your message: the line under the event's name (Start over);
 //   - Who it's from: Hosted by, how guests reach you (a phone or an email).
+// The reply-by date moved to Rules (lib/inviteRules, renders frame 7a, 12/4/2026).
 // Each change saves as it's made, and the preview reloads with it. The photo's
 // upload needs hostv2's sign-in, so it stays there for now and says so.
 import { useMemo, useState } from 'react';
 import { suggestedInviteLine, INVITE_MESSAGE_MAX } from '@app/lib/inviteDeck';
 import { hostNameFor } from '@app/lib/hostNameFor';
 import { contactForStore, contactProblem, formatPhoneUS } from '@app/lib/contactFormat';
-import { inviteDesignEdit, storedInviteMessage, INVITE_LAYOUTS } from '@app/lib/inviteDesign';
-import { replyByEdit, clearReplyByEdit, replyByProblem } from '@app/lib/guestEdits';
-import { INVITE_PALETTES, parseInviteStyle, formatInviteStyle, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey } from '@app/lib/inviteTone';
-import InvitePreview from './InvitePreview.jsx';
+import { inviteDesignEdit, storedInviteMessage } from '@app/lib/inviteDesign';
+import LooksDeck from './LooksDeck.jsx';
 import { readProfile } from './sendKit.jsx';
 import { useKitHost } from './kitHost.js';
 import { useLayout } from './layout.js';
-
-function Swatch({ paper, ink, accent, line }) {
-  return (
-    <svg className="sw" viewBox="0 0 44 32" aria-hidden="true">
-      <circle cx="15" cy="16" r="13" fill={paper} stroke={line || ink} strokeWidth="1" />
-      <circle cx="33" cy="10" r="7" fill={ink} />
-      <circle cx="33" cy="23" r="7" fill={accent} />
-    </svg>
-  );
-}
 
 export default function InviteDesignPage({ ev, save, nav, status }) {
   const kitHost = useKitHost();
@@ -55,67 +43,24 @@ export default function InviteDesignPage({ ev, save, nav, status }) {
     setProblem('');
     save(ed);
   };
-  const layout = ev.inviteLayout === 'glance' ? 'glance' : 'classic';
   const pane = useLayout();
-  const style = parseInviteStyle(ev.inviteStyle || '');
-  const fits = [autoInvitePalette(ev), monthPalette(ev.date)].filter((k) => paletteByKey(k));
-  const palettes = [...fits.map(paletteByKey), ...INVITE_PALETTES.filter((p) => !fits.includes(p.key))].filter((p, i, all) => all.indexOf(p) === i);
-  const arrangements = style.kind === 'palette' ? arrangementsFor(style.key) : [];
   const first = String(host || '').trim().split(/\s+/)[0] || 'you';
   // Signed only when the words are hers (lib/inviteDesign: our suggestion saved unchanged is stored empty).
   const hers = !!storedInviteMessage(ev, message);
-  const [replyProblem, setReplyProblem] = useState('');
-  const replyBy = String(ev.rsvpDeadline || '').trim().slice(0, 10);
-  const pickReplyBy = (iso) => {
-    if (!iso) return;
-    const why = replyByProblem(ev, iso);
-    setReplyProblem(why || '');
-    if (!why) save(replyByEdit(iso));
-  };
   const crestOff = ev.inviteCrest === 'off';
 
   return (
     <main className="view" data-view="invite-design">
       {nav}
       {status}
-      {/* THE COLORS SIT BY THE PREVIEW (owner, 12/2/2026, renders approved):
-          one pane, the colors directly under it; from 1024 (UX_13's split),
-          the preview pinned in its own column beside them (kit.css .dz-*). */}
+      {/* THE LOOKS SIT BY THE CARD (owner, 12/2/2026; renders r2-1, 12/4/2026):
+          one pane, the deck first; from 1024 (UX_13's split), the deck pinned
+          in its own column beside the rest (kit.css .dz-*). */}
       <div className="dz-split" data-design-split>
         <div className="dz-pv" data-design-preview>
-          <InvitePreview ev={ev} height={pane === 'split' ? undefined : 360} />
+          <LooksDeck ev={ev} put={put} height={pane === 'split' ? undefined : 360} />
         </div>
         <div className="dz-ctl">
-          <h3 className="sh">Colors</h3>
-          <div className="swatches" role="group" aria-label="Colors">
-            <button className="swb" aria-pressed={style.kind === 'auto'} onClick={() => put({ inviteStyle: 'auto' })}>
-              <span className="swauto" aria-hidden="true">✦</span><span>Match my event</span>
-            </button>
-            {palettes.map((p) => (
-              <button key={p.key} className="swb" data-palette={p.key} aria-pressed={style.kind === 'palette' && style.key === p.key}
-                onClick={() => put({ inviteStyle: formatInviteStyle(p.key, 0) })}>
-                <Swatch {...p} /><span>{p.name}</span>
-              </button>
-            ))}
-          </div>
-          {arrangements.length > 1 && (<>
-            <h3 className="lbl">Arrange</h3>
-            <div className="swatches" role="group" aria-label="Arrange">
-              {arrangements.map((a, i) => (
-                <button key={a.index} className="swb" aria-pressed={style.arrangement === a.index}
-                  aria-label={`Arrangement ${i + 1}${a.index === 0 ? ', as designed' : ''}`} onClick={() => put({ inviteStyle: formatInviteStyle(style.key, a.index) })}>
-                  <Swatch {...a} />
-                </button>
-              ))}
-            </div>
-          </>)}
-          <p className="fine">{style.kind === 'auto' ? 'Picked for your occasion and its month.' : style.kind === 'palette' ? paletteByKey(style.key).name + '.' : 'The invite’s original paper.'} Anyone who already has your link sees changes next time they open it.</p>
-
-          <h3 className="sh">Layout</h3>
-          <div className="seg" role="group" aria-label="Layout">
-            {INVITE_LAYOUTS.map(([v, l]) => <button key={v} aria-pressed={layout === v} onClick={() => { if (layout !== v) put({ inviteLayout: v }); }}>{l}</button>)}
-          </div>
-
           <h3 className="sh">Your message <span data-message-count>{message.length} / {INVITE_MESSAGE_MAX}</span></h3>
           <textarea className="gk-field" rows={3} aria-label="Your message" maxLength={INVITE_MESSAGE_MAX} value={message}
             onChange={(e) => setMessage(e.target.value)} onBlur={() => put({ message })} placeholder={suggestion} />
@@ -147,15 +92,6 @@ export default function InviteDesignPage({ ev, save, nav, status }) {
             : kitHost && kitHost.photo
             ? <p className="fine"><button className="link" data-add-photo onClick={kitHost.photo}>Add a photo</button></p>
             : <p className="fine">Your photo is added in the current app for now. <a className="link" href="../hostv2/">Open the current app</a></p>}
-
-          <h3 className="sh">Replies by</h3>
-          <div className="addrow" data-reply-by>
-            <input className="gk-field" type="date" aria-label="Replies by" value={replyBy} max={String(ev.date || '').slice(0, 10) || undefined}
-              onChange={(e) => pickReplyBy(e.target.value)} />
-            {replyBy && <button className="link" data-reply-by-clear onClick={() => { setReplyProblem(''); save(clearReplyByEdit()); }}>Take it off</button>}
-          </div>
-          {replyProblem ? <p className="fine warn" data-reply-by-problem>{replyProblem}</p>
-            : <p className="fine">{replyBy ? 'Your invite asks for replies by then, and the nudges read it.' : 'No reply-by date shows on your invite until you set one.'}</p>}
 
           {kitHost && kitHost.hasArtwork && (<>
             <h3 className="sh">Artwork</h3>

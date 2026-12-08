@@ -26,7 +26,7 @@
 // each person clears site data". That is answered by construction and the
 // third test here is the proof: navigation is NETWORK-FIRST, so a cache can
 // only ever answer when the network did not.
-import { test, expect } from './fixtures.mjs';
+import { test, expect, untilInPage } from './fixtures.mjs';
 
 // ── WAIT FOR CONTROL, NOT JUST FOR AN ACTIVE WORKER ───────────────────────
 // Measured 2026-09-27: after the FIRST load `navigator.serviceWorker.controller`
@@ -40,14 +40,23 @@ import { test, expect } from './fixtures.mjs';
 // went offline immediately. The navigation went straight to the network,
 // failed with ERR_INTERNET_DISCONNECTED, and looked exactly like a broken
 // worker. It was a test that did not wait for the thing it was testing.
+//
+// AND THE FIRST WAIT MUST ACTUALLY WAIT (12/4/2026). It was
+// `page.waitForFunction(async () => …)`, and Playwright does not await a
+// predicate's Promise: it read the Promise as truthy and went on at once, so
+// the reload ran while the worker was still installing (measured: no
+// registration, no shell cache, at the moment it "passed"). Control then came
+// only after install, activate and clients.claim() finished, 2-3 s on a quiet
+// machine and past the second 20 s wait under load: 5 of 40 runs at 8 workers
+// on 4 cores, and once in the full desktop sweep. untilInPage awaits the check.
 const controlled = async (page) => {
-  await page.waitForFunction(async () => {
+  await untilInPage(page, async () => {
     const r = await navigator.serviceWorker.getRegistration();
     if (!r || !r.active) return false;
     const k = (await caches.keys()).find((x) => x.startsWith('ngw-shell-'));
     if (!k) return false;
     return (await (await caches.open(k)).keys()).length > 3;
-  }, null, { timeout: 20000 });
+  }, 20000);
   await page.reload();                       // the load that takes control
   await page.waitForFunction(() => !!navigator.serviceWorker.controller,
     null, { timeout: 20000 });
@@ -197,8 +206,7 @@ test('THE KILL SWITCH: ?nosw=1 removes it and it stays removed', async ({ page }
   // claims and this test's title promises the second one.
   await page.goto('?elegant=1');
   const regs = () => page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length);
-  await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistrations()).length === 0,
-    null, { timeout: 15000 });
+  await untilInPage(page, async () => (await navigator.serviceWorker.getRegistrations()).length === 0, 15000);
   for (let i = 0; i < 5; i++) {
     expect(await regs(), `a registration came back on poll ${i + 1}`).toBe(0);
     await page.waitForTimeout(200);

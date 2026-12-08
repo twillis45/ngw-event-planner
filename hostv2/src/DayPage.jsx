@@ -35,8 +35,13 @@ export default function DayPage(props) {
     nudgeFor, openCues, openDraft, outdoor, patchEvent, profile, ros, rosBasis, rosDragId, rosNudge,
     rosOverId, rosOverlaps, rosRowFromPoint, rosState, rowEnter, setDayIdx, setDayView, setDayofDoneOpen,
     setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
-    toggleTask, ttHead, vf, writeRosCue, writeStartTime, wx
+    toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx, shellTabs
   } = props;
+  // THE DAY'S TOP ROW (owner-approved renders 12/4/2026; UX_12 §4): on the
+  // phone's new shell The Day opens with its large title, like every section,
+  // below the round Search button's own row (HostShellV2, data-phone-search),
+  // as on the other three tabs.
+  const dayHead = shellTabs ? <div className="day-head" data-day-head><h2 className="day-title">The Day</h2></div> : null;
   // The live day's path folds to one row; it opens in place (?parts=new).
   const [pathOpen, setPathOpen] = useState(false);
   // After the doors open the day-of card steps aside; its path step still opens it (?parts=new).
@@ -108,8 +113,8 @@ export default function DayPage(props) {
                     </span>
                     <button className="mini" onClick={() => {
                       try {
-                        // lib/dayOfEdits addMomentEdit (B7, 11/26/2026), the add
-                        // hostv4's The Day makes: the WHOLE effective run plus the
+                        // lib/dayOfEdits addMomentEdit (B7, 11/26/2026), the add:
+                        // the WHOLE effective run plus the
                         // moment, rosEdited (WAVE-B's ownership rule). It used to
                         // append to today's rows, which on a trip saved over the
                         // other days.
@@ -133,7 +138,7 @@ export default function DayPage(props) {
   const dayOfRc = (() => { try { return dayOfList(event); } catch { return null; } })();
   const dayOfCard = (eyebrow) => {
                 // What is checked, and each tick, are lib/dayOfEdits (dayOfList,
-                // dayOfTickEdit): the same reads and writes as hostv4's The Day.
+                // dayOfTickEdit).
                 const rc = dayOfRc;
                 if (!rc || !rc.items || !rc.items.length) return null;
                 const checked = (event.safetyChecked && typeof event.safetyChecked === 'object') ? event.safetyChecked : {};
@@ -162,7 +167,11 @@ export default function DayPage(props) {
                   const it = rc.items.find((p) => p.key === key);
                   if (it && it.via === 'step' && !checked[key]) { toggleTask(it.stepIndex); return; }
                   const ed = dayOfTickEdit(event, key);
-                  patchEvent(ed.patch, ed.msg);
+                  // THE LAST CHECK SAYS THE LIST IS DONE (owner, 12/5/2026, "the section
+                  // completion should go to the next"): The Day is a place, so she stays
+                  // on it. Before the day nothing else on it can be done yet, and the line says so.
+                  const finishes = partsNew && it && !it.checked && done === rc.items.length - 1;
+                  patchEvent(ed.patch, finishes ? '✓ ' + DAY_OF_LIST_LABEL + ' is done.' + (liveDay ? '' : ' The rest of the day opens on the day.') : ed.msg);
                 };
                 return (
                   <div className="card dayof-card">
@@ -304,6 +313,7 @@ export default function DayPage(props) {
               walkthrough preview any other day ══════════ */}
           {stage === 'day' && liveDay && (
             <section className="day-sec" role="main">
+              {dayHead}
               {/* DAY-OF NAV DEAD-END (host report 2026-09-13, "no way to get back from
                   day of"): elegantMode hides the floating dock (.dock.dock-retired{display:none})
                   and its documented replacement — the .ev-eyebrow "Menu" button that opens
@@ -312,12 +322,13 @@ export default function DayPage(props) {
                   no way off this screen at all. Same button, same handler, no new surface —
                   restoring the "ONE element every elegant screen keeps" invariant that
                   branch's own comment already claims. */}
-              {/* On a tall iPad the bar is the menu (owner, 11/22/2026); the sample
-                  still says so, on its own line. */}
-              {elegantMode && ttHead && !eventIsTheHostsOwn && (
+              {/* On a tall iPad the bar is the menu (owner, 11/22/2026), and beside
+                  the iPad's sidebar the sidebar is (headerMenu, one menu per layout,
+                  12/4/2026); the sample still says so, on its own line. */}
+              {elegantMode && !headerMenu && !eventIsTheHostsOwn && (
                 <div className="tt-r1 tt-r1-solo"><span className="tt-chip" data-sample-event>Sample</span></div>
               )}
-              {elegantMode && !ttHead && (
+              {elegantMode && headerMenu && (
                 <button className="ev-eyebrow" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
                   <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
                   {/* A SAMPLE SAYS SO (owner, 11/16/2026). A built-in sample's plan —
@@ -363,8 +374,8 @@ export default function DayPage(props) {
               {dayAlerts.filter(a => !(foldDay && a.id === 'heads-next')).map(a => {
                 // THEY'RE HERE (owner, 11/26/2026: "Yes add They're here to hostv2").
                 // A vendor's late or arrival alert carries the one tap that ends it:
-                // lib/dayOfEdits vendorArrivalEdit, the arrivalStatus the alert reads
-                // (hostv4's Vendors today writes the same). No screen here wrote it,
+                // lib/dayOfEdits vendorArrivalEdit, the arrivalStatus the alert reads.
+                // No screen here wrote it,
                 // so "X hasn't arrived" could not be cleared.
                 const arrivalOf = /^(?:ov|confirm)-(.+)$/.exec(String(a.id || ''));
                 return (
@@ -576,15 +587,17 @@ export default function DayPage(props) {
           )}
           {stage === 'day' && !liveDay && (
             <section className="day-sec" role="main">
+              {dayHead}
               {/* Same day-of nav dead-end fix as the liveDay branch above — see
                   that comment. This is the branch a same-day event with no ROS
                   times set yet actually renders (host-confirmed dead end). */}
-              {/* On a tall iPad the bar is the menu (owner, 11/22/2026); the sample
-                  still says so, on its own line. */}
-              {elegantMode && ttHead && !eventIsTheHostsOwn && (
+              {/* On a tall iPad the bar is the menu (owner, 11/22/2026), and beside
+                  the iPad's sidebar the sidebar is (headerMenu, one menu per layout,
+                  12/4/2026); the sample still says so, on its own line. */}
+              {elegantMode && !headerMenu && !eventIsTheHostsOwn && (
                 <div className="tt-r1 tt-r1-solo"><span className="tt-chip" data-sample-event>Sample</span></div>
               )}
-              {elegantMode && !ttHead && (
+              {elegantMode && headerMenu && (
                 <button className="ev-eyebrow" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
                   <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
                   {/* A SAMPLE SAYS SO (owner, 11/16/2026). A built-in sample's plan —

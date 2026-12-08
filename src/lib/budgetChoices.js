@@ -69,7 +69,28 @@ export function budgetChoices(event, prices) {
   const choices = tiers.some((t) => t.amount === cta.lit) ? tiers.slice() : [...tiers, { key: 'covers', label: 'Covers your plan', amount: cta.lit, perHead: per(cta.lit) }];
   choices.sort((a, b) => a.amount - b.amount);
   choices.forEach((c) => { c.lit = c.amount === cta.lit; });
+  // HOW EACH SITS AGAINST THE PLAN (budget audit class K, owner-approved
+  // 12/5/2026): Mid-range $200 sat under the plan's $268 with nothing said, and
+  // "Covers your plan" rode on All-out. A tier under the plan's own cost says
+  // so; the lit one that covers it says that, with the figure. The added
+  // "covers" choice is named that already.
+  const exp = Math.round(Number(expected) || 0);
+  if (exp > 0) choices.forEach((c) => {
+    if (c.amount < exp) c.note = `Less than your plan’s ${formatCurrency(exp)}`;
+    else if (c.lit && c.key !== 'covers') c.note = `Covers your plan’s ${formatCurrency(exp)}`;
+  });
   let notIncluded = [];
   try { notIncluded = notIncludedFor(ev.type, { isDestination: !!ev.isDestination }) || []; } catch (_e) { notIncluded = []; }
   return { guests, est, mustMark, low, typical, high, expected, cta, ask, tiers, choices, notIncluded, stayFloor };
+}
+
+/**
+ * The budget the app suggests before she sets one: the figure the budget
+ * question lights (cta.lit), wherever it is shown (budget audit class C,
+ * 12/5/2026: Where you stand said $200, the band's middle, while the question
+ * lit $300, the plan's cost rounded up). null when there is no band.
+ */
+export function suggestedBudget(event, prices) {
+  const bc = budgetChoices(event, prices);
+  return bc && bc.cta && bc.cta.lit > 0 ? bc.cta.lit : null;
 }

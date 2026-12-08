@@ -1,51 +1,60 @@
-// hostv4 YOUR INVITE, step 1 (owner, 11/25/2026: "start the invite and send
-// flow"). Pushed from Guests. Against the feature map's invite page:
-//   - Before it can go out: the day, the time guests arrive and the place
-//     (lib/inviteGaps, the same check hostv2 runs before any invite leaves);
-//   - the message they get, in each voice (lib/doItForMe draftInvite), and
-//     "Save this version" (the edit hostv2 saves, lib/inviteMessageDraft);
-//   - the rules: plus-ones, kids, mailing addresses, the gift note (lib/guestEdits).
-// Step 4 of G2c-2b (owner, 11/28/2026, UX_12 §8a, render screen 4) adds what the
-// old Guests sheet's invite card did: Edit the words, Copy the invite, What went
-// out (InviteSheets.jsx), the guests added after it went out with the button that
-// invites only them (lib/guestRows lateInvite), and an older gift choice kept as
-// its own option (lib/guestEdits giftChoices).
-// Sending (owner, 11/25/2026: "Use the hostv2 sign-in for sending in hostv4")
-// opens the send sheet, which uses the account hostv2 signed in. Until the
-// day, the time and the place are set, the one button opens the current app
-// to add them: those editors carry rules (a suggested hour is never told to
-// guests until the host confirms it) that v4 does not copy.
+// YOUR INVITE, step 1 (owner, 11/25/2026: "start the invite and send
+// flow"). Pushed from Guests. Step 4 of G2c-2b (owner, 11/28/2026, UX_12 §8a)
+// added Copy the invite, What went out (InviteSheets.jsx) and the guests added
+// after it went out with the button that invites only them (lib/guestRows
+// lateInvite).
+// PREVIEW FIRST (owner-approved invite renders, frames 1, 2 and 7a, 12/4/2026).
+// Measured at 390 on main: the page guests open started 774px down, under the
+// voices, the words and the rules. Now:
+//   - what holds the invite, when anything does, each fact fixed in its own row
+//     (lib/inviteGaps, the same check hostv2 runs before any invite leaves). A
+//     suggested hour is confirmed with one tap, "That's right" (it took 5
+//     through two Date & time screens); the day and the place open the shell's
+//     own sheets, whose rules v4 does not copy;
+//   - the page they open, 240px high; a tap opens its design;
+//   - Message, Rules and Design, one row each with its answer. The words, the
+//     voices and "Replace your edits?" live on Message (InviteMessagePage); the
+//     rules on Rules (InviteRulesPage, lib/inviteRules, their one home);
+//   - Copy the invite and What went out;
+//   - one button: Send. While anything is missing it is off, and the reason is
+//     said above it.
+// The words sent are always what Message shows: her own edit while it stands,
+// else the saved voice's words, else As written from the facts.
 import { useMemo, useState } from 'react';
 import { inviteGaps } from '@app/lib/inviteGaps';
-import { draftInvite, inviteVoicesFor } from '@app/lib/doItForMe';
-import { LINK_PLACEHOLDER, savedInviteDraft, saveDraftEdit, sentSummary } from '@app/lib/inviteMessageDraft';
-import { plusOneEdit, kidsEdit, addressesEdit, giftEdit, giftDetailEdit, giftChoices, GIFT_DETAIL } from '@app/lib/guestEdits';
+import { draftInvite } from '@app/lib/doItForMe';
+import { LINK_PLACEHOLDER, savedInviteDraft, sentSummary } from '@app/lib/inviteMessageDraft';
+import { eventStartTimePatch } from '@app/lib/eventDates';
+import { clock12 } from '@app/lib/clock';
+import { rulesSummary } from '@app/lib/inviteRules';
+import { typedPlaceEdit, isRealPlace } from '@app/lib/typedPlaceEdit';
+import { inviteStyleLabel } from '@app/lib/inviteTone';
 import { lateInvite } from '@app/lib/guestRows';
 import { isPlaceholderName } from '@app/lib/outwardReady';
 import { unnamedStays, stayNameIsOwn } from '@app/lib/stayNames';
-import { WordsSheet, CopySheet, SentSheet } from './InviteSheets.jsx';
+import { WordsSheet, CopySheet, SentSheet, GapRows } from './InviteSheets.jsx';
 import SendSheet from './SendSheet.jsx';
 import InvitePreview from './InvitePreview.jsx';
 import { readProfile } from './sendKit.jsx';
 import { useKitHost } from './kitHost.js';
 
 const chev = <svg className="gk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-const VOICE = { 'as-written': 'As written', tighter: 'Tighter', warmer: 'Warmer', playful: 'Playful', formal: 'Formal' };
-const GAP = { date: 'The day', time: 'The time guests arrive', place: 'Where it is', name: 'The event’s name', address: 'The street address', stays: 'A name for each rental' };
+export const VOICE = { 'as-written': 'As written', tighter: 'Tighter', warmer: 'Warmer', playful: 'Playful', formal: 'Formal' };
+// The order a missing fact is fixed in: the first is the lit button.
+const FIX_ORDER = ['date', 'time', 'place', 'address', 'name', 'stays'];
 
-
-function Seg({ label, value, options, pick }) {
-  return (
-    <div className="rule">
-      <h3 className="lbl">{label}</h3>
-      <div className="seg" role="group" aria-label={label}>
-        {options.map(([l, v]) => <button key={l} aria-pressed={value === v} onClick={() => { if (value !== v) pick(v); }}>{l}</button>)}
-      </div>
-    </div>
-  );
+/** The words the invite sends: her own edit while it stands; else the picked voice
+ *  (As written until she picks one), written from the facts as they are now. */
+export function inviteWords(ev, profile, pick) {
+  const saved = savedInviteDraft(ev);
+  const voice = pick || (saved && saved.voice) || 'as-written';
+  if (saved && saved.edited && saved.body) return { body: saved.body, voice: saved.voice || 'as-written', own: true };
+  let body = '';
+  try { body = draftInvite(ev, profile, { rsvpUrl: LINK_PLACEHOLDER, voice }).body || ''; } catch { body = ''; }
+  return { body, voice, own: false };
 }
 
-export default function InvitePage({ ev, save, nav, status, onDesign, openSheet = null }) {
+export default function InvitePage({ ev, save, nav, status, onDesign, onMessage, onRules, openSheet = null }) {
   const host = useKitHost();
   // EACH RENTAL NAMED (owner, 12/2/2026): guests choose "Where would you rather
   // stay?" from these names, so a generic "Airbnb listing" holds the send too.
@@ -53,11 +62,15 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
   const gaps = [...inviteGaps(ev), ...(unnamed.length ? ['stays'] : [])];
   // THE NAME IS SET HERE (live check, 11/29/2026): a plan made through Create
   // is named after its type ("Thanksgiving Hosting"), which the gate counts as
-  // missing, and the page had no way to fix it short of leaving Guests.
+  // missing.
   const [name, setName] = useState('');
   const nameIsReal = !!name.trim() && !isPlaceholderName({ ...ev, name: name.trim() });
   const saveName = () => { if (nameIsReal) { save({ patch: { name: name.trim() }, msg: 'Named “' + name.trim() + '”.' }); setName(''); } };
-  const focusName = () => { const f = document.getElementById('eventname'); if (f) f.focus(); };
+  // THE PLACE IS SET HERE (renders frame 2, 12/4/2026): typed in its row and saved
+  // through lib/typedPlaceEdit, the rule hostv2's Venue capture uses. A lookup
+  // (a picked address with its ZIP) stays in the shell's Venue sheet.
+  const [place, setPlace] = useState('');
+  const savePlace = () => { const ed = typedPlaceEdit(ev, place); if (!ed.error) { save(ed); setPlace(''); } };
   const [stayNames, setStayNames] = useState({});
   const stayNameOk = (id) => stayNameIsOwn(ev, id, stayNames[id]);
   const saveStayName = (u) => {
@@ -66,125 +79,107 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
     save({ patch: { lodgingOptions: (ev.lodgingOptions || []).filter(Boolean).map((o, i) => (String(o.id || `lodge-${i + 1}`) === u.id ? { ...o, label: v } : o)) }, msg: 'Named rental ' + u.n + ' “' + v + '”.' });
     setStayNames((m) => { const next = { ...m }; delete next[u.id]; return next; });
   };
-  const focusStay = () => { const f = document.querySelector('[data-stay-name] input'); if (f) f.focus(); };
-  const saved = savedInviteDraft(ev);
-  const voices = useMemo(() => { try { return inviteVoicesFor(ev); } catch { return ['as-written']; } }, [ev]);
-  const [voice, setVoice] = useState(() => (saved && voices.includes(saved.voice) ? saved.voice : 'as-written'));
-  // Guests added after the invite went out (lib/guestRows lateInvite): the
-  // button invites only them, and the send sheet is titled the same (audit F-10).
   const late = lateInvite(ev);
-  // The send sheet's title, fixed when it opens (audit F-10): its own sends make
-  // the rest "late", and the title must not change under her. null: closed.
-  // openSheet: the shell opened this page on one of its sheets (?parts=new): "What
-  // went out", and every hostv2 invite door (one invite path, owner report
-  // 12/2/2026): the send sheet (only once nothing is missing, as its button),
-  // the words, the copy.
+  // The send sheet's title, fixed when it opens (audit F-10). null: closed.
+  // openSheet: the shell opened this page on one of its sheets (one invite path,
+  // owner report 12/2/2026): the send (only once nothing is missing), the words,
+  // the copy, what went out.
   const [sending, setSending] = useState(() => (openSheet === 'send' && !gaps.length ? (late ? late.label : 'Send the invite') : null));
-  const [sheet, setSheet] = useState(() => (openSheet === 'sent' ? (ev.invitesSentMessage ? 'sent' : null) : openSheet === 'words' || openSheet === 'copy' ? openSheet : null)); // words | copy | sent
+  const [sheet, setSheet] = useState(() => (openSheet === 'sent' ? (ev.invitesSentMessage ? 'sent' : null) : openSheet === 'words' || openSheet === 'copy' ? openSheet : null));
   const profile = useMemo(readProfile, []);
-  const subject = useMemo(() => { try { return draftInvite(ev, profile, { voice }).subject || 'You’re invited'; } catch { return 'You’re invited'; } }, [ev, profile, voice]);
-  // The words: her saved version when it is the voice shown, else this voice written from the facts.
-  const body = useMemo(() => {
-    if (saved && saved.voice === voice) return saved.body;
-    try { return draftInvite(ev, profile, { rsvpUrl: LINK_PLACEHOLDER, voice }).body || ''; } catch { return ''; }
-  }, [ev, voice, saved, profile]);
-  const isSaved = !!saved && saved.voice === voice && saved.body === body;
-  const gift = (ev.giftWish && ev.giftWish.mode) || null;
+  const words = useMemo(() => inviteWords(ev, profile), [ev, profile]);
+  const subject = useMemo(() => { try { return draftInvite(ev, profile, { voice: words.voice }).subject || 'You’re invited'; } catch { return 'You’re invited'; } }, [ev, profile, words.voice]);
   const wentOut = sentSummary(ev);
+
+  // Each missing fact's own fix, in its row. The first is lit; the rest are outlined.
+  const suggested = gaps.includes('time') && String(ev.startTime || '').trim();
+  const first = FIX_ORDER.find((k) => gaps.includes(k));
+  const cls = (k) => (k === first ? 'primary gk-fixbtn' : 'gk-alt');
+  const toApp = <a className="link" href="../hostv2/">Set it in the current app</a>;
+  const fix = (k) => {
+    if (k === 'time' && suggested) return (<>
+      <p className="fine" data-time-suggested>We suggested {clock12(ev.startTime)}. Guests won’t see an hour until you say it’s right.</p>
+      <button className={cls('time')} data-time-confirm onClick={() => save({ patch: eventStartTimePatch(ev, { confirm: true }), msg: 'Time confirmed: ' + clock12(ev.startTime) + '.' })}>That’s right</button>
+      {host && host.date ? <button className="gk-alt" data-time-change onClick={host.date}>Change</button> : toApp}
+    </>);
+    if (k === 'date' || k === 'time') {
+      if (k === 'time' && gaps.includes('date')) return null;   // one button sets both
+      return host && host.date ? <button className={cls(k)} data-set-day onClick={host.date}>{gaps.includes('date') ? 'Set the day and time' : 'Set the time'}</button> : toApp;
+    }
+    if (k === 'place') return (<>
+      <div className="addrow" data-place-it>
+        <input className="gk-field" aria-label="Where it is" placeholder="Street and city, or the place’s name" value={place}
+          onChange={(e) => setPlace(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') savePlace(); }} />
+        {place.trim() && <button className={cls('place')} data-place-save disabled={!isRealPlace(place)} onClick={savePlace}>Save</button>}
+      </div>
+      {host && host.venue ? <button className="link" data-set-place onClick={host.venue}>Look it up</button> : null}
+    </>);
+    if (k === 'address') {
+      if (gaps.includes('place')) return null;
+      return host && host.venue ? <button className={cls(k)} data-set-place onClick={host.venue}>Add the street address</button> : toApp;
+    }
+    if (k === 'name') return (<>
+      <div className="addrow" data-name-it>
+        <input className="gk-field" id="eventname" aria-label="The event’s name" placeholder="Name it, like “Thanksgiving at ours”" value={name}
+          onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveName(); }} />
+        {name.trim() && <button className={cls('name')} data-name-it-go disabled={!nameIsReal} onClick={saveName}>Save</button>}
+      </div>
+      {name.trim() && !nameIsReal && <p className="fine warn" data-name-plain>Give it its own name, not just the kind of event.</p>}
+    </>);
+    if (k === 'stays') return (<>
+      <p className="fine" data-stays-why>Guests pick where they’d rather stay by these names.</p>
+      {unnamed.map((u) => {
+        const typed = String(stayNames[u.id] || '').trim();
+        return (
+          <div key={u.id} data-stay-name={u.id}>
+            <p className="fine" style={{ margin: '10px 0 4px' }}>Rental {u.n}{/^https:\/\//i.test(u.url) && <>{' · '}<a className="link" href={u.url} target="_blank" rel="noopener noreferrer">Open the listing ↗</a></>}</p>
+            <div className="addrow">
+              <input className="gk-field" aria-label={'A name for rental ' + u.n} placeholder="Like “Cottage by the lake”"
+                value={stayNames[u.id] || ''} onChange={(e) => setStayNames((m) => ({ ...m, [u.id]: e.target.value }))}
+                onKeyDown={(e) => { if (e.key === 'Enter') saveStayName(u); }} />
+              {typed && <button className={cls('stays')} data-name-stays-go disabled={!stayNameOk(u.id)} onClick={() => saveStayName(u)}>Save</button>}
+            </div>
+            {typed && !stayNameOk(u.id) && <p className="fine warn" data-stay-plain>Give it a name of its own, not the site’s or another rental’s.</p>}
+          </div>
+        );
+      })}
+    </>);
+    return null;
+  };
+  const n = gaps.length;
 
   return (<>
     <main className="view" data-view="invite">
       {nav}
       <section data-invite>
         {status}
-        {/* Under the title, not in the bar (Guests audit F-20, owner OK 12/3/2026):
-            a tablet pins .action into the pane's top bar, and the sentence ran
-            across it beside the title. The bar keeps the button alone. */}
-        {!gaps.length && late && <p className="fine" data-late-guests>{late.line}</p>}
         {gaps.length > 0 && (<>
           <h3 className="sh">Before it can go out</h3>
-          <div className="grp" data-invite-check>
-            {['date', 'time', 'place', 'name', 'address', 'stays'].filter((k) => GAP[k] && (gaps.includes(k) || ['date', 'time', 'place'].includes(k))).map((k) => (
-              <div className="row" key={k} data-gap={k} data-ok={gaps.includes(k) ? '0' : '1'}>
-                <span>{GAP[k]}</span>
-                <span className={'val' + (gaps.includes(k) ? ' warnv' : ' ok')}>{gaps.includes(k) ? (k === 'time' && String(ev.startTime || '').trim() ? 'Not confirmed' : k === 'stays' ? (unnamed.length === 1 ? '1 to name' : unnamed.length + ' to name') : 'Missing') : 'Set'}</span>
-              </div>
-            ))}
-          </div>
-          {gaps.includes('name') && (
-            <div className="addrow" data-name-it>
-              <input className="gk-field" id="eventname" aria-label="The event’s name" placeholder="Name it, like “Thanksgiving at ours”" value={name}
-                onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveName(); }} />
-              {name.trim() && <button className="link" disabled={!nameIsReal} onClick={saveName}>Save</button>}
-            </div>
-          )}
-          {gaps.includes('name') && name.trim() && !nameIsReal && <p className="fine warn" data-name-plain>Give it its own name, not just the kind of event.</p>}
-          {unnamed.length > 0 && (<>
-            <p className="fine" data-stays-why>Guests pick where they’d rather stay by these names.</p>
-            {unnamed.map((u) => {
-              const typed = String(stayNames[u.id] || '').trim();
-              return (
-                <div key={u.id} data-stay-name={u.id}>
-                  <p className="fine" style={{ margin: '10px 0 4px' }}>Rental {u.n}{/^https:\/\//i.test(u.url) && <>{' · '}<a className="link" href={u.url} target="_blank" rel="noopener noreferrer">Open the listing ↗</a></>}</p>
-                  <div className="addrow">
-                    <input className="gk-field" aria-label={'A name for rental ' + u.n} placeholder="Like “Cottage by the lake”"
-                      value={stayNames[u.id] || ''} onChange={(e) => setStayNames((m) => ({ ...m, [u.id]: e.target.value }))}
-                      onKeyDown={(e) => { if (e.key === 'Enter') saveStayName(u); }} />
-                    {typed && <button className="link" disabled={!stayNameOk(u.id)} onClick={() => saveStayName(u)}>Save</button>}
-                  </div>
-                  {typed && !stayNameOk(u.id) && <p className="fine warn" data-stay-plain>Give it a name of its own, not the site’s or another rental’s.</p>}
-                </div>
-              );
-            })}
-          </>)}
-          {host && host.date && host.venue ? null : <p className="fine">Add these in the current app for now. <a className="link" href="../hostv2/">Open the current app</a></p>}
+          <div className="grp" data-invite-check><GapRows ev={ev} gaps={gaps} unnamed={unnamed} fix={fix} /></div>
+          <p className="fine" data-send-why>{n === 1 ? '1 thing' : n + ' things'} above before it can go out.</p>
         </>)}
 
-        <h3 className="sh">The message they get</h3>
-        <div className="seg voices" role="group" aria-label="How it sounds">
-          {voices.map((v) => <button key={v} aria-pressed={voice === v} onClick={() => setVoice(v)}>{VOICE[v] || v}</button>)}
+        <InvitePreview ev={ev} height={240} note="What guests open. Tap it to change how it looks." onTap={onDesign} />
+        <div className="grp" data-invite-rows>
+          <button className="row gk-go" data-invite-row="message" onClick={onMessage}><span className="nm">Message<small>{words.own ? 'Your own words' : VOICE[words.voice] || 'As written'}</small></span>{chev}</button>
+          <button className="row gk-go" data-invite-row="rules" onClick={onRules}><span className="nm">Rules<small>{rulesSummary(ev)}</small></span>{chev}</button>
+          <button className="row gk-go" data-invite-row="design" data-open-design onClick={onDesign}><span className="nm">Design<small>{inviteStyleLabel(ev.inviteStyle)}</small></span>{chev}</button>
         </div>
-        <div className="msg" data-message>{body}</div>
-        <p className="fine saveline">The reply link goes in when it’s sent.
-          {isSaved ? <span className="okline" data-draft-saved>Saved.</span>
-            : <button className="link gk-save" onClick={() => save(saveDraftEdit({ body, voice, edited: false, line: String(ev.deckLine || '').trim(), now: new Date().toISOString() }))}>Save this version</button>}
-        </p>
+        {/* In the page, not the bar (Guests audit F-20, owner OK 12/3/2026), and
+            under the rows, so the preview stays first. */}
+        {!gaps.length && late && <p className="fine" data-late-guests>{late.line}</p>}
         <div className="grp" data-invite-words>
-          <button className="row gk-go" data-edit-words onClick={() => setSheet('words')}><span className="nm">Edit the words</span>{chev}</button>
           <div className="row" data-copy-invite><span className="nm">Copy the invite<small>With your reply link in it</small></span><button className="link" onClick={() => setSheet('copy')}>Copy</button></div>
           {wentOut && <button className="row gk-go" data-what-went-out onClick={() => setSheet('sent')}><span className="nm">What went out<small>{wentOut}</small></span>{chev}</button>}
         </div>
-
-        <h3 className="sh">The page they open</h3>
-        <InvitePreview ev={ev} />
-        <div className="grp"><button className="row gk-go" data-open-design onClick={onDesign}><span className="nm">Design this page<small>Layout, your message, who it’s from, colors</small></span>{chev}</button></div>
-
-        <h3 className="sh">Rules</h3>
-        <Seg label="Plus-ones" value={ev.plusOnePolicy || null} options={[['Welcome', 'plus_one_ok'], ['Not this time', 'no_plus_ones']]} pick={(v) => save(plusOneEdit(v))} />
-        <Seg label="Kids" value={ev.kidsPolicy || null} options={[['Welcome', 'kids_welcome'], ['Adults only', 'adults_only']]} pick={(v) => save(kidsEdit(v))} />
-        <Seg label="Ask for mailing addresses" value={!!ev.collectAddresses} options={[['Yes', true], ['No', false]]} pick={(v) => save(addressesEdit(v))} />
-        <Seg label="Gifts" value={gift} options={giftChoices(gift)} pick={(v) => save(giftEdit(ev, v))} />
-        {gift && gift !== 'no_gifts' && (
-          <input key={gift} className="gk-field" aria-label={gift === 'registry' ? 'Registry link' : 'Gift note detail'} placeholder={GIFT_DETAIL[gift] || ''} defaultValue={(ev.giftWish && ev.giftWish.detail) || ''}
-            onBlur={(e) => { if (e.target.value !== ((ev.giftWish && ev.giftWish.detail) || '')) save(giftDetailEdit(ev, e.target.value.trim())); }} />
-        )}
-        <p className="fine">The reply page follows these.</p>
       </section>
     </main>
-    <div className="action">{gaps.length
-      ? (host && host.date && host.venue
-        ? (gaps.every((g) => g === 'name' || g === 'stays')
-          ? (gaps.includes('name')
-            ? <button className="primary" data-name-it-go onClick={focusName}>Name your event</button>
-            : <button className="primary" data-name-stays-go onClick={focusStay}>{unnamed.length === 1 ? 'Name your rental' : 'Name your rentals'}</button>)
-          : <button className="primary" onClick={(gaps.includes('date') || gaps.includes('time')) ? host.date : host.venue}>{(gaps.includes('date') || gaps.includes('time')) ? 'Set the day and time' : 'Set where it is'}</button>)
-        : <a className="primary" href="../hostv2/">Add what’s missing in the current app</a>)
-      : (<>
-        <button className="primary" data-open-send onClick={() => setSending(late ? late.label : 'Send the invite')}>{late ? late.label : ev.invitesSentAt ? 'Send it again' : 'Send the invite'}</button>
-      </>)}</div>
-    {sheet === 'words' && <WordsSheet ev={ev} body={body} voice={voice} save={save} onDone={() => setSheet(null)} />}
-    {sheet === 'copy' && <CopySheet ev={ev} body={body} onDone={() => setSheet(null)} />}
+    <div className="action">
+      <button className="primary" data-open-send disabled={gaps.length > 0} onClick={() => setSending(late ? late.label : 'Send the invite')}>{late ? late.label : ev.invitesSentAt ? 'Send it again' : 'Send the invite'}</button>
+    </div>
+    {sheet === 'words' && <WordsSheet ev={ev} body={words.body} voice={words.voice} save={save} gaps={gaps} unnamed={unnamed} onDone={() => setSheet(null)} />}
+    {sheet === 'copy' && <CopySheet ev={ev} body={words.body} gaps={gaps} unnamed={unnamed} onDone={() => setSheet(null)} />}
     {sheet === 'sent' && <SentSheet ev={ev} onDone={() => setSheet(null)} />}
-    {sending && <SendSheet ev={ev} draft={body} subject={subject} voice={voice} hostName={(profile && profile.name) || ''} save={save} onDone={() => setSending(null)} title={sending} />}
+    {sending && <SendSheet ev={ev} draft={words.body} subject={subject} voice={words.own ? 'own' : words.voice} hostName={(profile && profile.name) || ''} save={save} onDone={() => setSending(null)} title={sending} />}
   </>);
 }

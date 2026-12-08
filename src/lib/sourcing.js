@@ -1,4 +1,5 @@
 import { moneyProvenanceFor } from './budgetEstimator/moneyProvenance.js';
+import { isMeatLine } from './dietAlternatives';
 
 // ─── Provenance markers ─────────────────────────────────────────────────────
 // SOURCING_TIERS re-prices every protein line in the app and had no provenance
@@ -68,14 +69,56 @@ export const PRICE_TABLE_META = {
 //       a derivation of them.
 // So the record stays `estimate` (SOURCING_TIERS_PROVENANCE), and the card shows the
 // live "~$X more" delta, so the note names the convenience trade, not a static price
-// claim. Default tier = 'butcher'.
+// claim.
+//
+// ── GROCERY RE-BASED ON THE MEASURED RATIO (owner decision, 12/5/2026) ──────
+// The owner chose option (b): the grocery factor is the measured per-channel
+// number, 1.064 — the mean of per-item midpoint ratios (grocery / butcher) over
+// comparableRows('grocery') below, rounded to 3 places — not the editorial 1.18.
+// The basis is now NAMED (mean of per-item ratios), which is what (1) above said
+// was missing. Finding (2) now holds for Costco only: the grocery tier no longer
+// reads the table per line (playbooks/index.js#canonicalFor), so 1.064 reaches
+// every protein line without an authored grocery band, the table's own items
+// included. Costco (0.85) did not move — the ruling covered grocery only — so the
+// record stays `estimate`. foodDefaultsToTheGroceryStore.test.js fails if
+// the shipped number, the table and the provenance claim disagree.
+//
+// ── COSTCO PRICES EACH LINE FROM ITS OWN PRICE (owner ruling, 12/5/2026) ────
+// The Costco tier stopped reading the table above (it priced collard greens as a
+// turkey and a beef short rib as ground beef) and stopped shipping 0.85. A Costco
+// line is its own written band times COSTCO_FACTORS: meat 1.00 (WRAL, February
+// 2026: Kirkland chicken $2.99/lb against Harris Teeter's $2.99, beef $5.79
+// against $5.99), everything else 0.90 (Consumer Reports via Supermarket News,
+// 21.4% under Walmart; Consumers' Checkbook, 6-9% under WinCo and Walmart). The
+// tier's `factor` below is the "everything else" number; meat is costcoFactor().
+// Neither counts the $65 annual membership fee. Still `estimate`: two price
+// checks and two store-wide surveys, no seafood measured.
+// costcoPricesEachLineFromItsOwnPrice.test.js holds it.
+export const COSTCO_FACTORS = { meat: 1.0, other: 0.90 };
+// Meat is judged on the item's own name, before any parenthesis: "Collard greens
+// (+ smoked turkey/ham hock)" is greens, "Beef short rib (or salmon ...)" is beef.
+export function costcoFactor(name) {
+  const head = String(name || '').split('(')[0];
+  return isMeatLine(head) ? COSTCO_FACTORS.meat : COSTCO_FACTORS.other;
+}
 export const SOURCING_TIERS = [
   { id: 'butcher', label: 'Fresh butcher',   note: 'Best flavor · pickup day-before', factor: 1.0 },
-  { id: 'costco',  label: 'Costco / bulk',   note: 'Lowest cost · buy in advance',     factor: 0.85 },
-  { id: 'grocery', label: 'Grocery · one-stop', note: 'Fastest · grab it on your regular run', factor: 1.18 },
+  { id: 'costco',  label: 'Costco / bulk',   note: 'Lowest cost · buy in advance',     factor: COSTCO_FACTORS.other },
+  { id: 'grocery', label: 'Grocery · one-stop', note: 'Fastest · grab it on your regular run', factor: 1.064 },
 ];
 
-export const DEFAULT_SOURCING = 'butcher';
+// ── TWO NAMES FOR TWO THINGS (owner ruling, 12/5/2026: "Default food source
+// should be grocery store not butcher") ─────────────────────────────────────
+// DEFAULT_SOURCING is what a plan with NO choice yet uses: the tier the engine
+// prices it at, the store that leads each protein row's chips (and so the store
+// run and the receipt it names), and the "How it's sourced" row's "Our pick".
+// PRICE_BASE_TIER is the tier the playbooks' authored bands are quoted at — the
+// one tier the engine leaves on the authored base, factor 1.0.
+// They used to be one constant. Flipping it alone re-priced every host who had
+// explicitly picked butcher (measured at 15 guests: 15 of 47 playbooks moved), so
+// a saved tier now keeps its money and only the default moved.
+export const DEFAULT_SOURCING = 'grocery';
+export const PRICE_BASE_TIER = 'butcher';
 
 export function sourcingTier(id) {
   return SOURCING_TIERS.find((t) => t.id === id) || SOURCING_TIERS.find((t) => t.id === DEFAULT_SOURCING);
@@ -129,8 +172,8 @@ export function isProteinItem(name) {
 // CANONICAL per-channel protein prices ($/lb), researched once and shared by every
 // playbook — so a Costco/grocery pick re-prices ANY protein with real numbers, not a
 // blanket factor, without re-authoring `sourcingPrices` on 500+ items. An item's own
-// `sourcingPrices` still wins; the DEFAULT tier (butcher) is intentionally NOT overridden
-// here (it keeps the playbook's authored base, so default money math / tests are unchanged).
+// `sourcingPrices` still wins; the PRICE BASE tier (butcher, PRICE_BASE_TIER) is
+// intentionally NOT overridden here (it keeps the playbook's authored base).
 // Sources are real 2025–26 retail price guides (Costco / grocery / butcher). Stamp:
 export const CANONICAL_PROTEIN_PRICES = [
   { key: 'ribs',    re: /\b(rib|ribs|spare ?rib|baby ?back|st\.? ?louis)\b/i,        butcher: [4, 7], costco: [3, 4],  grocery: [5, 8],  sources: ['https://redtablemeats.com/fresh-meat/pork/how-much-are-pork-ribs-at-costco/', 'https://www.eatlikenoone.com/costco-pork-guide.htm'] },
@@ -211,7 +254,9 @@ export const rowBreadth = (row) => String(row.re)
   .split('|').length;
 
 // canonicalProteinPrice(name, tier) → [lo,hi] per-channel range, or null. Used as the
-// ENGINE fallback for proteins lacking their own sourcingPrices, on NON-default tiers.
+// ENGINE fallback for proteins lacking their own sourcingPrices, on the per-item butcher
+// chip. Not for grocery or Costco (12/5/2026): those columns are evidence for a factor,
+// and the engine applies the factor to each line's authored band.
 // Same carrier exclusion as isProteinItem() — "Burger + hot dog buns / bread" (theCookout's
 // p_buns) matches the sausage/beef regexes below on "hot dog"/"burger" alone, which would
 // otherwise reprice a $0.30-0.60 bun at $3-8. Guarded here too so this function is safe to
@@ -223,11 +268,23 @@ export function canonicalProteinPrice(name, tier) {
   return m && Array.isArray(m[tier]) ? m[tier] : null;
 }
 
+// Does the table MEASURE this item on this channel against the butcher base?
+// False only when the item matches a row that lacks the butcher column or the
+// channel's column (fryfish, crawfish: no butcher sells them, 9/25/2026). A
+// channel ratio for those was never measured, so the engine applies none to the
+// grocery tier and the line keeps its own authored band (12/5/2026). An item no
+// row matches is the factor's ordinary population and returns true.
+export function channelMeasured(name, tier) {
+  const s = String(name || '');
+  const m = CANONICAL_PROTEIN_PRICES.find((c) => c.re.test(s));
+  return !m || (Array.isArray(m.butcher) && Array.isArray(m[tier]));
+}
+
 // NON-protein groceries (produce, dairy, fruit, staples, drinks) — a butcher doesn't
 // price these, so only the bulk channel moves them: Costco runs ~21% cheaper overall
 // than the average grocery (Consumer Reports 2026), but produce/dairy savings are
 // modest and waste-prone, so we use a conservative ~10% bulk factor — NOT the deep
-// per-lb meat savings. Butcher (default) + grocery = base, so default cost is unchanged.
+// per-lb meat savings. Butcher + grocery (the default) = base, so they move nothing.
 // Source: https://www.consumerreports.org/money/prices-price-comparison/most-and-least-expensive-supermarkets-a3157951568/
 export const NONPROTEIN_CHANNEL_FACTOR = { butcher: 1.0, costco: 0.90, grocery: 1.0 };
 export function nonProteinFactor(tier) {

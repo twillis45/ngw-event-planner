@@ -80,8 +80,9 @@ const SRC = path.resolve(HERE, '../src');
 const BASELINE = path.join(HERE, 'tokenGate.baseline.json');
 
 // Token SOURCES: the files whose job is to hold the values. theme.js writes
-// every themed custom property from the locked palette.
-const TOKEN_SOURCES = new Set(['theme.js']);
+// every themed custom property from the locked palette; textInks.js holds the
+// host shell's own text inks theme.js reads (copy contrast, 12/5/2026).
+const TOKEN_SOURCES = new Set(['theme.js', 'textInks.js']);
 
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
   const p = path.join(dir, d.name);

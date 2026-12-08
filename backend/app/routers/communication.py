@@ -15,7 +15,7 @@ from typing import Optional, Literal
 
 from fastapi import APIRouter, Header, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from ..db import get_pool
 from ..config import APP_BASE_URL, API_PUBLIC_BASE_URL
@@ -25,8 +25,9 @@ from ..emailer import send_approval_email, send_thread_email, is_email_configure
 from ..email_frame import frame, hue_for, paragraphs_html
 from ..outward import host_name_for, real_host_name
 from ..invite_email import compose_invite_email, invite_gaps
-from ..guest_links import guest_in, link_token
+from ..guest_links import guest_in, her_link_in, link_token
 from .invite_cards import card_url, stored_card_version
+from ..sample_events import refuse_sample_event_id
 from .rsvp import _assert_event_studio_read
 from .. import host_email
 
@@ -240,6 +241,9 @@ async def _assert_event_access(conn, event_id: str, principal: dict, *, claim: b
     an invite link could otherwise auto-claim someone else's event and read all
     guest PII) MUST pass claim=False — see _assert_event_read_access below.
     """
+    # A sample plan is never saved or sent: refuse BEFORE the dev-token skip,
+    # any public.events read and any event_owners insert (app/sample_events.py).
+    refuse_sample_event_id(event_id)
     if not principal or principal.get("via") == "dev_token":
         return
     uid = principal.get("id")
@@ -323,6 +327,53 @@ async def _assert_event_read_access(conn, event_id: str, principal: dict) -> Non
     raises 404/403 instead.
     """
     await _assert_event_access(conn, event_id, principal, claim=False)
+
+
+# ── 0. POST /guest-links: her own link for the texts the host sends ──────────
+# A TEXTED INVITE CARRIES HER OWN LINK TOO (owner GO, 12/5/2026). Texts open in
+# the host's own Messages app, so the server never sends them: her app asks
+# once, when a send sheet opens, for the tokens of the guests it may text, and
+# writes each one's own link (?rsvp=<code>&g=<token>) into her text. The
+# email rule's twin: a token only for a guest on the SAVED event with a phone
+# on her row, the same token her email carries. Non-claiming access check:
+# asking for links never takes an unowned event. Logs nothing about guests.
+class GuestLinksAsk(BaseModel):
+    guest_ids: list[str] = Field(default_factory=list, max_length=1000)
+
+
+def _has_phone(g: dict) -> bool:
+    return len(re.sub(r"\D", "", str((g or {}).get("phone") or ""))) >= 7
+
+
+@router.post("/guest-links")
+async def guest_links_for_texts(
+    event_id: str,
+    payload: GuestLinksAsk,
+    authorization: Optional[str] = Header(default=None),
+    x_planner_token: Optional[str] = Header(default=None),
+):
+    """{links: {guest_id: token}}: only guests on the saved event with a phone;
+    {} before migration 036 or for an event not saved to the account."""
+    principal = await require_planner(authorization, x_planner_token)
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        await _assert_event_access(conn, event_id, principal, claim=False)
+        row = await conn.fetchrow("select data from public.events where id=$1", event_id)
+        if row is None:
+            return {"links": {}}
+        data = row["data"]
+        if isinstance(data, str):
+            data = json.loads(data or "{}")
+        links = {}
+        for gid in dict.fromkeys(str(x or "") for x in payload.guest_ids):
+            g = guest_in(data, gid)
+            if not g or not _has_phone(g):
+                continue
+            tok = await link_token(conn, event_id, data, gid)
+            if not tok:
+                break   # the table isn't there yet: every text keeps the shared link
+            links[gid] = tok
+        return {"links": links}
 
 
 # ── 1. GET /channels (idempotently ensures both exist) ──────────────────────────
@@ -576,6 +627,18 @@ async def create_message(
         if stop_token:
             stop = email_stop_url(stop_token)
             stop_headers = {"List-Unsubscribe": f"<{stop}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}
+        # HER OWN REPLY LINK (owner, 11/29/2026; every email to her, 12/4/2026):
+        # only for a guest on the SAVED event, and only to the address saved on
+        # her row. The invite puts it in its button; any other email (the
+        # nudge) gets it in place of the shared link in the host's words, so a
+        # reply from either lands on her row whatever she types.
+        link = None
+        g = guest_in(event_data, payload.guest_id)
+        if g and str(g.get("email") or "").strip().lower() == str(payload.recipient_email or "").strip().lower():
+            async with (await get_pool()).acquire() as lconn:
+                link = await link_token(lconn, event_id, event_data, payload.guest_id)
+        if link and not payload.invite:
+            body_text = her_link_in(body_text, (event_data or {}).get("rsvpCode"), link)
         html, body_plain = compose_message_email(
             event_data, body_text, payload.recipient_name, sender,
             email_stop_url(stop_token) if stop_token else None)
@@ -589,13 +652,6 @@ async def create_message(
             want = str(payload.invite_card_version or "").strip()
             v = await stored_card_version(event_id) if (code and want) else None
             v = v if v and v == want else None   # never a stale picture
-            # HER OWN REPLY LINK (owner, 11/29/2026): only for a guest on the
-            # SAVED event, and only to the address saved on her row.
-            g = guest_in(event_data, payload.guest_id)
-            link = None
-            if g and str(g.get("email") or "").strip().lower() == str(payload.recipient_email or "").strip().lower():
-                async with (await get_pool()).acquire() as lconn:
-                    link = await link_token(lconn, event_id, event_data, payload.guest_id)
             html, body_plain = compose_invite_email(
                 event_data, body_text, payload.recipient_name, sender,
                 email_stop_url(stop_token) if stop_token else None,

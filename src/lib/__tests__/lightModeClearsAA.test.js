@@ -21,6 +21,10 @@
 // yet, so the value is where the class actually closes. The screen walk stays
 // as the delivery check; this is the coverage one.
 import { light, dark, carbonNeutral } from '../../theme/palette';
+// hostv2's SHIPPED text inks, read from the module theme.js sets them from
+// (copy contrast, 12/5/2026). This file used to hold copies of the hex values,
+// so a change in theme.js left it green on the old pair.
+import { LINEN, DARK_TEXT } from '../../../hostv2/src/textInks';
 
 const lum = (hex) => {
   const h = String(hex).replace('#', '');
@@ -65,8 +69,8 @@ describe('light mode text clears AA on every ground it lands on', () => {
     '--ink (textPrimary)': light.textPrimary,
     '--ink-soft (textSecondary)': light.textSecondary,
     // hostv2's shipped light meta gray (Linen, owner 11/22/2026: "B").
-    '--muted': '#5A534A',
-    '--faint': '#5A534A',
+    '--muted': LINEN.muted,
+    '--faint': LINEN.muted,
     '--ok (successGreen)': light.successGreen,
     '--warn (amber)': light.amber,
     '--danger (dangerRed)': light.dangerRed,
@@ -110,7 +114,7 @@ describe('text on a TINT clears AA too — the ground the first sweep missed', (
     ['--danger on --danger-tint', light.dangerRed, light.dangerRed, 0.10],
     // hostv2's shipped light values (Linen, owner 11/22/2026: "B"):
     // --steel-soft = --ink-soft #34495A, --steel-tint and --progress-tint α .10.
-    ['--steel-soft on --steel-tint', '#34495A', light.steelBlue, 0.10],
+    ['--steel-soft on --steel-tint', LINEN.steelInk, light.steelBlue, 0.10],
     ['--progress on --progress-tint', '#5E4E78', '#5E4E78', 0.10],
     ['--steel on its own --steel-tint', light.steelBlue, light.steelBlue, 0.10],
   ];
@@ -144,17 +148,18 @@ describe('the gray tiers rank by luminance, not by hue', () => {
   // --ink-soft #34495A (the study's #3F5866 sat 1.01 from the meta gray, so it
   // went one step deeper). Read the shipped pair.
   test('light: muted and ink-soft sit a real luminance step apart', () => {
-    const [hi, lo] = [lum('#5A534A'), lum('#34495A')].sort((a, b) => b - a);
+    const [hi, lo] = [lum(LINEN.muted), lum(LINEN.steelInk)].sort((a, b) => b - a);
     expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(1.10);
   });
 
   // Owner, 11/21/2026 (option C, the dark steel glow): the host shell's dark
-  // --muted is #a0a2a6 and --ink-soft #98b2cc, set in hostv2/src/theme.js (the
+  // --muted and --ink-soft are DARK_TEXT in hostv2/src/textInks.js (#b8babd and
+  // #bbccdd since copy contrast, 12/5/2026; were #a0a2a6 and #98b2cc) (the
   // shared palette's #849eb8 stays for the CRA shell). Read the shipped pair.
   test('dark: muted sits a real step darker than ink-soft', () => {
-    expect(lum('#a0a2a6')).toBeLessThan(lum('#98b2cc'));
+    expect(lum(DARK_TEXT.muted)).toBeLessThan(lum(DARK_TEXT.inkSoft));
     // The same real step light holds (1.17 here; the old pair was 1.12).
-    expect((lum('#98b2cc') + 0.05) / (lum('#a0a2a6') + 0.05)).toBeGreaterThanOrEqual(1.10);
+    expect((lum(DARK_TEXT.inkSoft) + 0.05) / (lum(DARK_TEXT.muted) + 0.05)).toBeGreaterThanOrEqual(1.10);
   });
 
   test('and primary outranks secondary in both', () => {

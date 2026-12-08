@@ -10,11 +10,11 @@
 // and names stay on the sheet, one tap down (`legacy`), whose Back returns
 // here. test/partFeatureMap.json maps each of them.
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
-import { partPath } from '@app/lib/partPath';
-import { SEATING_PART, seatingPathState } from '@app/lib/partPathsB';
+import { SEATING_PART } from '@app/lib/partPathsB';
 import { tableCountBasis } from '@app/lib/seatingPlan';
 import { seatingEmptyHeadline } from '@app/lib/sectionHeadlines';
-import { led, engineGo } from './partsEngine.js';
+import { engineGo } from './partsEngine.js';
+import { partPathFor } from './partPathFor.js';
 import { serviceStyle } from '@app/lib/serviceStyle';
 import { guestCountFor } from '@app/lib/guestCountFor';
 
@@ -22,11 +22,10 @@ export const SEATING_TITLE = 'Who sits where';
 const plural = (n, one, many) => (n === 1 ? one : many);
 
 export default function SeatingPartPage({ event, engine, a, common }) {
-  const sp = a.seatingPlan || { tables: [], totals: {}, confirmed: [], unassigned: [], dietChips: [], accessibleSeats: [] };
-  const s = seatingPathState(event, sp);
+  // The page's path, from the one builder the sidebar's status reads (partPathFor).
+  const { s, sp, path } = partPathFor('seating', { event, engine, a });
   // Before anyone says yes, the sheet's own empty headline (lib/sectionHeadlines, one source).
   const empty = seatingEmptyHeadline();
-  const path = partPath(SEATING_PART, s, led(engine));
   const t = sp.totals || {};
   // Where the count came from (the sheet's own words), so the number is never bare.
   const basis = (() => { try { return tableCountBasis(event); } catch { return 'default'; } })();
@@ -60,7 +59,9 @@ export default function SeatingPartPage({ event, engine, a, common }) {
         <button aria-label="One table more" onClick={() => a.stepTables(+1)}>+</button>
       </span>
     </div></div>
-    <p className="fine" data-table-basis>{countWhy}</p>
+    {/* Our estimate, kept as hers in one tap (owner notes, 12/5/2026, D4): the
+        Tables step finishes on her number, and − / + was the only way to it. */}
+    <p className="fine" data-table-basis>{countWhy}{basis !== 'host' && <> <button className="link" data-use-tables onClick={a.keepTables}>Use {n}</button></>}</p>
     {s.confirmed > 0 && <>
       {s.unseated > 0 && <PartRows data="tray" rows={[{ key: 'tray', label: 'Still need a seat', sub: (sp.unassigned || []).slice(0, 4).map((g) => g.name).join(', ') + ((sp.unassigned || []).length > 4 ? ' and ' + ((sp.unassigned || []).length - 4) + ' more' : ''), val: String(s.unseated), warn: true, go: a.seating }]} />}
       <PartRows data="tables" rows={(sp.tables || []).map((tb) => ({

@@ -69,6 +69,13 @@ export async function sendInviteEmails(list, send, onProgress) {
     let r;
     try { r = await send(g); } catch (e) { r = { ok: false, error: (e && e.message) || 'request failed' }; }
     if (r && r.capped) { out.capped = true; out.notTried = items.slice(i); break; }
+    // The send gate said no: nothing can go until it says yes, so the run stops
+    // and every guest left carries the gate's one sentence.
+    if (r && r.gated) {
+      for (const left of items.slice(i)) out.failed.push({ ...left, error: r.error, gated: r.gated });
+      if (onProgress) onProgress(items.length, items.length);
+      break;
+    }
     if (r && r.ok) out.sent.push(g);
     else out.failed.push({ ...g, error: (r && r.error) || 'not sent' });
     if (onProgress) onProgress(i + 1, items.length);
@@ -92,6 +99,20 @@ export function mergeRun(prev, again) {
     notTried: a.notTried,
     capped: a.capped,
   };
+}
+
+// A TEXT IS HER MARK, IN WORDS (coordinator ruling, 12/4/2026): a text invite
+// or nudge is recorded when she marks it sent, so a row says "texted by you",
+// never that the phone opened. The one phrase, read by invitedRowLine here and
+// nudgeRowLine (lib/replyNudge).
+export const TEXTED_BY_YOU = 'texted by you';
+
+/** A guest row's invite line: "Invited by email", "Invited · texted by you", "Invited by email · texted by you"; null when not invited. */
+export function invitedRowLine(guest) {
+  const ways = String((guest && guest.invitedVia) || '').split('+').filter(Boolean);
+  if (!ways.length) return null;
+  const email = ways.some((w) => w !== 'text');
+  return (email ? 'Invited by email' : 'Invited') + (ways.includes('text') ? ' · ' + TEXTED_BY_YOU : '');
 }
 
 /** Write the invite onto each guest it reached. Same array back when none did. */
@@ -154,10 +175,39 @@ export function greetingName(name) {
   return /^(aunt|auntie|uncle|grandma|grandpa|granny|nana|papa|cousin|dr\.?|mr\.?|mrs\.?|ms\.?)$/i.test(w[0]) && w[1] ? w[0] + ' ' + w[1] : w[0];
 }
 
-/** The text for one guest, greeted by first name. */
-export function smsHref(guest, body) {
+/** The invite code in a checked reply link (?rsvp=<code>), or ''. */
+export function rsvpCodeOf(url) {
+  const m = /[?&]rsvp=([A-Za-z0-9_-]+)/.exec(String(url || ''));
+  return m ? m[1] : '';
+}
+
+const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * The words with THIS event's shared reply link made hers: every ?rsvp=<code>
+ * without a guest token gains &g=<token>. The twin of the server's
+ * guest_links.her_link_in, which does the same for her emails. Another
+ * event's link, a longer code, a link already carrying a token, or no token:
+ * left as it is.
+ */
+export function herLinkIn(text, code, token) {
+  const c = String(code || ''), t = String(token || ''), s = String(text || '');
+  if (!c || !t) return s;
+  const pat = new RegExp('\\?rsvp=' + reEsc(c) + '(?![A-Za-z0-9_\\-%])(?!&(?:amp;)?g=)', 'g');
+  return s.replace(pat, () => `?rsvp=${c}&g=${t}`);
+}
+
+/**
+ * The text for one guest, greeted by first name. `own` ({ code, links }, from
+ * the send sheet's useGuestLinks) makes the reply link hers (owner GO,
+ * 12/5/2026): a reply from her text lands on her row, as one from her email
+ * does. Without her token it is the shared link, as before.
+ */
+export function smsHref(guest, body, own) {
   const hi = greetingName(guest && guest.name);
-  const text = (hi ? `Hi ${hi}, ` : '') + String(body || '');
+  const token = own && own.links && guest && guest.id != null ? own.links[String(guest.id)] : '';
+  const words = herLinkIn(String(body || ''), own && own.code, token);
+  const text = (hi ? `Hi ${hi}, ` : '') + words;
   return 'sms:' + digitsOf(guest && guest.phone) + '?&body=' + encodeURIComponent(text);
 }
 
@@ -179,6 +229,8 @@ export function inviteSubjectAndBody(draft, subject) {
 export function sendFailedLine(failed) {
   const list = Array.isArray(failed) ? failed.filter(Boolean) : [];
   if (!list.length) return '';
+  // The send gate's refusal is one whole sentence for the run, said once.
+  if (list.every((f) => f.gated) && new Set(list.map((f) => f.error)).size === 1) return String(list[0].error);
   const who = (f) => f.name || f.email || 'A guest';
   const why = (f) => String(f.error || 'not sent');
   const and = (xs) => (xs.length <= 2 ? xs.join(' and ') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);

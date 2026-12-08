@@ -3,7 +3,7 @@
 // The old Guests sheet's one-guest editor did five things the kit's did not:
 // rename in place (the old name kept so replies still match), call / text /
 // email, a group, nudge this one guest (with how the last nudge went) and
-// "Helping with". Each is here now, in the shared kit, so hostv4 has them too.
+// "Helping with". Each is here now, in the shared kit.
 // Made-up names; nothing is sent (Call, Text and Email only open the phone's
 // apps, and the nudge stops at the sign-in it needs).
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
@@ -71,7 +71,9 @@ test('Helping with names her job; the nudge row says how the last one went and o
   await expect(sheet.locator('[data-helping]')).toHaveText('Helping with: Bring the pies');
   const nudge = sheet.locator('[data-nudge-one]');
   await expect(nudge).toContainText('Nudge Ava');
-  await expect(nudge).toContainText(/Nudged Nov 25 · text opened on your phone/);
+  // MIGRATED (coordinator ruling, 12/4/2026): a text is her mark, so the row
+  // says "texted by you" (lib/inviteBatch TEXTED_BY_YOU), not the phone tap.
+  await expect(nudge).toContainText(/Nudged Nov 25 · texted by you/);
   await nudge.click();
   const ns = kit.locator('.gk-sheet[data-nudge-only="g2"]');
   await expect(ns).toBeVisible();

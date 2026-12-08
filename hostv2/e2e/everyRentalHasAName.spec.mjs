@@ -45,8 +45,9 @@ test('rentals named only “Airbnb listing” hold the send, and naming them her
   const row = inv.locator('[data-invite-check] [data-gap="stays"]');
   await expect(row).toHaveAttribute('data-ok', '0');
   await expect(row).toContainText('2 to name');
-  await expect(inv.locator('[data-open-send]')).toHaveCount(0);
-  await expect(inv.locator('.action .primary')).toHaveText('Name your rentals');
+  // Fixed in its row (renders frame 2, 12/4/2026): Send is off until they are named.
+  await expect(inv.locator('[data-open-send]')).toBeDisabled();
+  await expect(inv.locator('[data-send-why]')).toHaveText('1 thing above before it can go out.');
 
   // The site's label, or another rental's name, is not a name of its own.
   const first = inv.locator('[data-stay-name="lodge-a"] input');
@@ -57,12 +58,12 @@ test('rentals named only “Airbnb listing” hold the send, and naming them her
   await first.fill('The Pine Street House');
   await inv.locator('[data-stay-name="lodge-a"]').getByRole('button', { name: 'Save' }).click();
   await expect(row).toContainText('1 to name');
-  await expect(inv.locator('.action .primary')).toHaveText('Name your rental');
+  await expect(inv.locator('[data-open-send]')).toBeDisabled();
   await inv.locator('[data-stay-name="lodge-c"] input').fill('Hilltop Barn');
   await inv.locator('[data-stay-name="lodge-c"] input').press('Enter');
 
   await expect(inv.locator('[data-invite-check]')).toHaveCount(0);
-  await expect(inv.locator('[data-open-send]')).toBeVisible();
+  await expect(inv.locator('[data-open-send]')).toBeEnabled();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].lodgingOptions.map((o) => o.label));
   expect(saved).toEqual(['The Pine Street House', 'Cottage by the lake', 'Hilltop Barn']);
 });

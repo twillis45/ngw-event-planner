@@ -141,10 +141,10 @@
    "id": "food-shopping-run",
    "part": "food",
    "home": "oneTapDown",
-   "where": "'Bought' step opens the list with Shopping at and mark all",
+   "where": "'Bought' step opens the list with its store line (All stores ⌄, the at-store run) and Done at the store",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "Shopping at"
+    "contains": "data-store-pick"
    },
    "reach": {
     "file": "src/PartsKitV2.jsx",
@@ -169,10 +169,10 @@
    "id": "food-instacart",
    "part": "food",
    "home": "more",
-   "where": "⋯ 'Search Instacart'",
+   "where": "⋯ 'Search on Instacart', and the list's Share sheet",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "Search Instacart"
+    "file": "src/PartsKitV2.jsx",
+    "contains": "Search on Instacart"
    },
    "reach": {
     "file": "src/PartsKitV2.jsx",
@@ -494,7 +494,7 @@
    "where": "The bar under the title",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "booked, not yet paid"
+    "contains": "const bar = moneyBar(mf"
    },
    "reach": {
     "file": "src/PartsKitV2.jsx",
@@ -508,7 +508,7 @@
    "where": "The quiet line under the headline figure: the guest count the budget is sized for (coordinator ruling 12/2/2026)",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "' · sized for ' + guestPhrase"
+    "contains": "' Sized for ' + guestPhrase"
    },
    "reach": {
     "file": "src/PartsKitV2.jsx",
@@ -690,11 +690,11 @@
    "where": "The estimate line keeps all in, per head, guests and seating & gear, with 'How we got this'",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "perHeadRange(allInTotal(foodPlan, capacity)"
+    "contains": "perHeadLine(allInTotal(foodPlan, capacity).low"
    },
    "reach": {
     "file": "src/PartsKitV2.jsx",
-    "contains": "perHeadRange(est.low, est.high, fp.guests)"
+    "contains": "perHeadLine(est.low, est.high, event, usd)"
    }
   },
   {
@@ -707,7 +707,7 @@
     "contains": "venueLeadsStay"
    },
    "reach": {
-    "file": "src/PartsKitV2.jsx",
+    "file": "src/partPathFor.js",
     "contains": "partPath(VENUE_PART, s, led(engine))"
    }
   },
@@ -735,7 +735,7 @@
     "contains": "GO_SPEND"
    },
    "reach": {
-    "file": "src/PartsKitV2.jsx",
+    "file": "src/partPathFor.js",
     "contains": "partPath(MONEY_PART, s, led(engine))"
    }
   },
@@ -791,7 +791,7 @@
     "contains": "Booked so far"
    },
    "reach": {
-    "file": "src/VendorsPartPage.jsx",
+    "file": "src/partPathFor.js",
     "contains": "partPath(VENDORS_PART"
    }
   },
@@ -1183,7 +1183,7 @@
     "contains": "Open now"
    },
    "reach": {
-    "file": "src/CallsPartPage.jsx",
+    "file": "src/partPathFor.js",
     "contains": "partPath(CALLS_PART"
    }
   },
@@ -1375,7 +1375,7 @@
    "home": "path",
    "where": "Every part page folds its path to one row, 'Start to finish · N of M done', which opens the steps in place; the lit button is still the path's lit step",
    "anchor": {
-    "file": "src/PartsKitV2.jsx",
+    "file": "src/partPathFor.js",
     "contains": "partPath(FOOD_PART"
    },
    "reach": {
@@ -1627,7 +1627,7 @@
    "home": "row",
    "where": "'Move everything to this date' with the stranded-rows note and Undo, in the page's editor",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
+    "file": "../src/lib/eventDates.js",
     "contains": "Move everything to this date"
    },
    "reach": {
@@ -2213,7 +2213,7 @@
    "id": "send-design-door",
    "part": "sending",
    "home": "kitPage",
-   "where": "Every 'Invite page' door opens Design this page",
+   "where": "Every door named Design your invite opens it",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": "setSheet({ kind: 'invite-design', from: sheet })"
@@ -2227,28 +2227,28 @@
    "id": "send-design-layout",
    "part": "sending",
    "home": "kitPage",
-   "where": "Layout: Classic or At a glance",
+   "where": "Layout: \"Layout: Classic ⌄\" under the Looks deck card",
    "anchor": {
     "file": "src/InviteDesignSheet.jsx",
     "contains": "aria-label=\"Layout\""
    },
    "reach": {
-    "file": "../src/guestsKit/InviteDesignPage.jsx",
-    "contains": "aria-label=\"Layout\""
+    "file": "../src/guestsKit/LooksDeck.jsx",
+    "contains": "data-layout-menu"
    }
   },
   {
    "id": "send-design-preview",
    "part": "sending",
    "home": "kitPage",
-   "where": "The guest's own page, first",
+   "where": "The guest's own page, first, as the Looks deck's card",
    "anchor": {
     "file": "src/InviteDesignSheet.jsx",
     "contains": "InviteV2"
    },
    "reach": {
-    "file": "../src/guestsKit/InviteDesignPage.jsx",
-    "contains": "<InvitePreview"
+    "file": "../src/guestsKit/LooksDeck.jsx",
+    "contains": "<InvitePreview ev={ev} look={look.value}"
    }
   },
   {
@@ -2325,41 +2325,41 @@
    "id": "send-design-colors",
    "part": "sending",
    "home": "kitPage",
-   "where": "Colors: Match my event and the palettes",
+   "where": "The Looks deck: Match my event and the palettes, swiped, with See them all",
    "anchor": {
     "file": "src/InviteDesignSheet.jsx",
     "contains": "Match my event"
    },
    "reach": {
-    "file": "../src/guestsKit/InviteDesignPage.jsx",
-    "contains": "Match my event"
+    "file": "../src/guestsKit/LooksDeck.jsx",
+    "contains": "inviteLooks(ev)"
    }
   },
   {
    "id": "send-design-arrange",
    "part": "sending",
    "home": "kitPage",
-   "where": "Arrange a palette's colors",
+   "where": "Arrange a palette's colors: \"Colors ⌄\" under its card in the Looks deck, each named from its order",
    "anchor": {
     "file": "src/InviteDesignSheet.jsx",
     "contains": "aria-label=\"Arrange\""
    },
    "reach": {
-    "file": "../src/guestsKit/InviteDesignPage.jsx",
-    "contains": "aria-label=\"Arrange\""
+    "file": "../src/guestsKit/LooksDeck.jsx",
+    "contains": "data-colors-menu"
    }
   },
   {
    "id": "send-design-reply-by",
    "part": "sending",
    "home": "kitPage",
-   "where": "Replies by, with Take it off",
+   "where": "Rules page: Replies by, with Take it off",
    "anchor": {
     "file": "src/InviteDesignSheet.jsx",
     "contains": "label=\"Replies by\""
    },
    "reach": {
-    "file": "../src/guestsKit/InviteDesignPage.jsx",
+    "file": "../src/guestsKit/InviteRulesPage.jsx",
     "contains": "data-reply-by"
    }
   },
@@ -2409,14 +2409,14 @@
    "id": "send-check-rules",
    "part": "sending",
    "home": "kitPage",
-   "where": "Rules: plus-ones, kids, mailing addresses, gifts",
+   "where": "Rules page: plus-ones, kids, mailing addresses, gifts, replies by",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": "<InviteRules event={event} patchEvent={patchEvent} note=\"The RSVP page follows these."
    },
    "reach": {
     "file": "../src/guestsKit/InvitePage.jsx",
-    "contains": "<h3 className=\"sh\">Rules</h3>"
+    "contains": "data-invite-row=\"rules\""
    }
   },
   {
@@ -2437,14 +2437,14 @@
    "id": "send-check-editors",
    "part": "sending",
    "home": "kitPage",
-   "where": "Set the day and time, or where it is: hostv2's own sheets",
+   "where": "Set the day and time, or where it is, in the missing fact's row: hostv2's own sheets",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": "renderVenueCapture({ ctaClass: 'mini', wrapClass: 'actions-row'"
    },
    "reach": {
     "file": "../src/guestsKit/InvitePage.jsx",
-    "contains": "host.date : host.venue"
+    "contains": "data-set-day onClick={host.date}"
    }
   },
   {
@@ -3042,7 +3042,7 @@
    "where": "The invite page's message row: on the sheet, one tap down",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "label=\"Invite page message\""
+    "contains": "label=\"Design your invite\" value={String(event.deckLine"
    },
    "reach": {
     "file": "src/HostShellV2.jsx",

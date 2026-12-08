@@ -225,7 +225,7 @@ const MEALS = {
 
 // ?parts=old: the old food sheet's Dietary needs row. The food page carries the
 // same count on its Dietary needs step (the "part pages" row below).
-test('5, ?parts=old: the Dietary needs row says how many meals are unanswered, and is not settled while they are', async ({ browser }) => {
+test('5, ?parts=old: the Dietary needs row says how many guests haven’t picked a meal, and is not settled while they are', async ({ browser }) => {
   test.setTimeout(90_000);
   const { ctx, page } = await seeded(browser, PHONE, MEALS, { touch: true, partsOld: true });
   await openSectionByName(page, /Food, drinks & supplies/);
@@ -233,14 +233,14 @@ test('5, ?parts=old: the Dietary needs row says how many meals are unanswered, a
   await page.waitForTimeout(500);
   const row = page.locator('.sheet [data-food-section="choices"] .fstat', { hasText: 'Dietary needs' });
   await expect(row).toBeVisible();
-  await expect(row).toContainText('8 meals unanswered');
+  await expect(row).toContainText('8 guests haven’t picked a meal');
   expect(await row.locator('[data-status]').first().getAttribute('data-status'), 'open, not settled').not.toBe('settled');
   await ctx.close();
 });
 
 // SAFETY FACTS SIT ON THE PAGE (flip triage, 12/2/2026): the food page's
 // Dietary needs step says the same count, and is not done while meals are open.
-test('5, part pages: the food page\'s Dietary needs step says how many meals are unanswered, and is not done', async ({ browser }) => {
+test('5, part pages: the food page\'s Dietary needs step says how many guests haven’t picked a meal, and is not done', async ({ browser }) => {
   test.setTimeout(90_000);
   const { ctx, page } = await seeded(browser, PHONE, MEALS, { touch: true });
   await openSectionByName(page, /Food, drinks & supplies/);
@@ -249,7 +249,7 @@ test('5, part pages: the food page\'s Dietary needs step says how many meals are
   const pick = page.locator('[data-parts-kit="food"] [data-question] [data-our-pick]').first();
   if (await pick.count()) { await pick.click(); await settled(page); }
   const step = await partStep(page, 'food', 'diet');
-  await expect(step).toContainText('8 meals unanswered');
+  await expect(step).toContainText('8 guests haven’t picked a meal');
   expect(await step.getAttribute('data-state'), 'open, not done').not.toBe('done');
   await ctx.close();
 });

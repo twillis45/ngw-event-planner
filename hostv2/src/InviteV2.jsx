@@ -82,8 +82,7 @@ function markUrlFor(event) {
 // collected: no Peanut/Milk/Fish/Soy/Sesame, and "Egg" matched nothing
 // downstream. ALLERGENS is the FDA "big-9". DIET_RULES are preferences/rules
 // (a preference is softer than the same-named allergen — the host sees both).
-// The meal, diet and allergen lists are lib/dietOptions (11/25/2026), shared
-// with the host's guest sheet in hostv4.
+// The meal, diet and allergen lists are lib/dietOptions (11/25/2026).
 const ACCESS_NEEDS = ['Step-free / wheelchair', 'Needs an accessible seat'];
 
 
@@ -624,7 +623,10 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
     const n = yesWithHer;
     if (n <= 0) return null;   // owner, 11/11/2026: no "Be the first to say yes"
     // Her own yes counts once she has sent it (Guests audit F-19, 12/3/2026).
-    if (herYes) return n === 1 ? null : `${n} have said yes, you included`;
+    // ONCE (owner, 12/6/2026: "We're repeating information"): after her yes the
+    // "You're in" moment carries the count (goingJoinLine, the same source), so
+    // this line goes quiet rather than say it a second time.
+    if (herYes) return null;
     return n === 1 ? '1 has said yes' : `${n} have said yes`;
   })();
 
@@ -707,7 +709,10 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
       ...(dateChoices.length && datePicks.some((id) => dateChoices.some((o) => o.id === id))
         ? { datePicks: dateChoices.map((o) => o.id).filter((id) => datePicks.includes(id)) } : {}),
       note: note.trim(),
-      ...(linkedName ? { guestToken: linkToken } : {}),
+      // Her link's token rides on every reply that has one, whether or not the
+      // host's row had a name to greet her by (owner bug 12/4/2026). The server
+      // checks it; a bad or foreign one is just the shared link.
+      ...(linkToken ? { guestToken: linkToken } : {}),
       ...(event.collectAddresses && mailingAddress.trim() ? { mailingAddress: mailingAddress.trim() } : {}),
       // Contact rides along ONLY when it's real: a complete US-shaped phone
       // (stored in the roster's one display format) or an email-shaped email.
@@ -967,13 +972,32 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   );
 
   const page = (
-        <section className={'inv2 ' + toneClass + (condensed ? ' answered' : '')} style={twoColumn ? undefined : { paddingTop: 14 }}>
+        // The guest's phone page sits 14px below the top; the host's framed
+        // preview starts on the card itself (coordinator, 12/4/2026: a dark
+        // strip ~15px tall showed above the cream card at 390).
+        <section className={'inv2 ' + toneClass + (condensed ? ' answered' : '')} style={twoColumn || preview ? undefined : { paddingTop: 14 }}>
           {/* ── The stationery — the approved remake: linen stock, letterpress,
               embossed crest, staged reveal, ONE ask, disclosure earned by the
               answer, countdown that condenses but never vanishes. ── */}
           <div className={'inv2-sheet lay-' + (glance ? 'glance' : 'classic')} data-invite-layout={glance ? 'glance' : 'classic'} ref={sheetRef}
             data-pal={colors ? colors.key + (colors.index ? ':' + colors.index : '') : undefined}
-            style={{ ...(colors ? inviteSheetVars(colors) : {}), ...(holdTop != null && rsvp && !submitted && !twoColumn ? { paddingTop: holdTop, justifyContent: 'flex-start' } : {}) }}>
+            // A paper (round 2b, 12/4/2026): its finish, and its foil on or off
+            // (styles.css "THE PAPERS"). Foil on wears the spec's gradient on the
+            // rules where the paper has one; Taupe has none yet, so it reads as
+            // foil off. The name is always the foil's one flat ink.
+            data-paper={colors && colors.finish ? colors.key : undefined}
+            data-finish={colors && colors.finish ? colors.finish : undefined}
+            data-foil={colors && colors.finish ? (colors.foil && colors.foilGradient ? 'on' : 'off') : undefined}
+            // Round 3 (2c): the metal (labels follow it) and the finish, which
+            // presses the foil only, so foil off presses nothing.
+            data-metal={colors && colors.finish ? colors.metal : undefined}
+            data-press={colors && colors.finish && colors.foil ? colors.press : undefined}
+            style={{ ...(colors ? inviteSheetVars(colors) : {}),
+              ...(colors && colors.finish && colors.foil && colors.foilGradient ? { '--foil': colors.foilGradient } : {}),
+              // A metal's text parts that read --hue-deep (labels, links) take
+              // the label ink; the Yes button's own fill moves to --yes.
+              ...(colors && colors.outline ? { '--outline': colors.outline, '--field': colors.field } : {}),
+              ...(colors && colors.finish && colors.metal !== 'gold' ? { '--hue-deep': colors.hue, '--yes': colors.accent } : {}), ...(holdTop != null && rsvp && !submitted && !twoColumn ? { paddingTop: holdTop, justifyContent: 'flex-start' } : {}) }}>
             {/* The invitation itself. On a phone this wrapper has no box
                 (display:contents) and the column reads exactly as before; at 1024
                 and up it is the left column, beside the reply. */}
@@ -1182,12 +1206,13 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
             </div>
             {!glance && days != null && days > 0 && (
               <div {...rv('inv2-countflex')}>
-                {/* condensed state is INLINE-driven — a deployed-build cascade
-                    quirk left the .answered descendant rules matching-but-inert,
-                    so the state carries its own styles (transitions stay CSS). */}
-                <div className="inv2-countwrap" style={condensed ? { maxHeight: 24, margin: '6px 0 0' } : undefined}>
-                  <div className="inv2-count lp-display" style={condensed ? { display: 'inline', fontSize: 11, fontFamily: 'inherit', fontWeight: 800, letterSpacing: '.16em', margin: 0 } : undefined}>{days}</div>
-                  <div className="inv2-label lp inv2-countlab" style={condensed ? { display: 'inline', marginLeft: 5, marginTop: 0 } : { marginTop: 2 }}>{days === 1 ? 'day to go' : 'days to go'}</div>
+                {/* The countdown keeps its size after her reply (owner, 12/6/2026:
+                    "sacrificing the days to go number size"). It shrank to make
+                    room; the "You're in" moment no longer repeats the name, date
+                    and count, which is where the room comes from now. */}
+                <div className="inv2-countwrap">
+                  <div className="inv2-count lp-display">{days}</div>
+                  <div className="inv2-label lp inv2-countlab" style={{ marginTop: 2 }}>{days === 1 ? 'day to go' : 'days to go'}</div>
                 </div>
               </div>
             )}
@@ -1542,10 +1567,8 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                       </div>
                     )}
                     <div className="inv2-eyebrow lp" style={{ color: 'var(--ok)' }}>You’re in</div>
-                    <h3 className="lp-display" style={{ margin: '8px 0 0', fontSize: 23, fontFamily: 'var(--serif)', lineHeight: 1.12 }}>{event.name}</h3>
-                    {event.date && (
-                      <p className="inv2-deck lp" style={{ margin: '4px 0 0' }}>{dfmt(event.date, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
-                    )}
+                    {/* No name or date here (owner, 12/6/2026): the card's title and
+                        When already say both, just above. */}
                     <p className="grounding" style={{ margin: '10px 0 0', fontWeight: 700, color: 'var(--ok)' }}>
                       {goingJoinLine || ('See you there, ' + (first || 'friend') + '.')}
                     </p>

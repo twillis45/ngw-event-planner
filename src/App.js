@@ -23,7 +23,7 @@ import { buildConfirmationPayload } from './lib/vendorBriefConfirm';
 import { snapshotStillLive } from './lib/vendorBriefSunset';
 import { HOME_ARRIVAL, focusTakeoverAllowed } from './lib/homeNav';
 import { withDemoSeeded, withDemoRemoved, isDemoEvent } from './lib/demoSeed';
-import { isPlausibleCityText } from './lib/cityText';
+import { isPlausibleCityText, US_STATE_NAME_TO_ABBR as STATE_NAME_TO_ABBR } from './lib/cityText';
 import { formatPhoneUS, isMalformedEmail } from './lib/contactFormat';
 import { normalizeEventTabRoute, resolveShellTab } from './lib/shellTabs';
 import ImportWizard       from './components/ImportWizard';
@@ -47,7 +47,7 @@ import { feedbackLock, feedbackBudget, feedbackSeal, feedbackAdvance, feedbackCo
 import { hostSpending } from './lib/hostSpending';
 import { buildBudgetRecoveryPlan } from './lib/budgetRecovery';
 import { showsReplyTracking } from './lib/guestMode';
-import { mergeGuestReplies } from './lib/guestMerge';
+import { mergeGuestReplies, replyFromServerRow } from './lib/guestMerge';
 import { GUEST_IMPORT_BATCHES_KEY, VENDOR_IMPORT_BATCHES_KEY, loadImportBatches, persistImportBatches, makeImportBatch, undoLastImportBatch } from './lib/importHistory';
 import { pickDroppableBudgetRow } from './lib/budgetSwap';
 import { computeDayAlerts as computeDayAlertsLib } from './lib/dayAlerts';
@@ -17087,18 +17087,7 @@ const US_CITY_SUGGESTIONS = US_CITIES;
 // Resolve a 2-letter US state from an event for regional food pricing. Prefers the
 // structured `event.state` (Service-Area field), then scans the "City, ST" label
 // and venue free-text for a state token. Null when unknown → neutral pricing.
-const STATE_NAME_TO_ABBR = {
-  alabama: 'AL', alaska: 'AK', arizona: 'AZ', arkansas: 'AR', california: 'CA', colorado: 'CO',
-  connecticut: 'CT', delaware: 'DE', florida: 'FL', georgia: 'GA', hawaii: 'HI', idaho: 'ID',
-  illinois: 'IL', indiana: 'IN', iowa: 'IA', kansas: 'KS', kentucky: 'KY', louisiana: 'LA',
-  maine: 'ME', maryland: 'MD', massachusetts: 'MA', michigan: 'MI', minnesota: 'MN',
-  mississippi: 'MS', missouri: 'MO', montana: 'MT', nebraska: 'NE', nevada: 'NV',
-  'new hampshire': 'NH', 'new jersey': 'NJ', 'new mexico': 'NM', 'new york': 'NY',
-  'north carolina': 'NC', 'north dakota': 'ND', ohio: 'OH', oklahoma: 'OK', oregon: 'OR',
-  pennsylvania: 'PA', 'rhode island': 'RI', 'south carolina': 'SC', 'south dakota': 'SD',
-  tennessee: 'TN', texas: 'TX', utah: 'UT', vermont: 'VT', virginia: 'VA', washington: 'WA',
-  'west virginia': 'WV', wisconsin: 'WI', wyoming: 'WY', 'district of columbia': 'DC',
-};
+// (STATE_NAME_TO_ABBR is lib/cityText's one state table, imported above.)
 // Resolve a 2-letter US state for regional food pricing. Tries (in order): the
 // structured event.state; a "City, ST" / state-token scan across every location
 // field the host might have filled (venue/city/location/address/market); a full
@@ -32045,12 +32034,10 @@ function Guests({ guests = [], setGuests, event = {}, profile, setGuestCount = (
     (async () => {
       const rows = await fetchEventRsvps(event.id);
       if (cancelled || !rows.length) return;
-      // Normalize server snake_case → the data shape the merge below expects.
-      const subs = rows.map(r => ({
-        name: r.guest_name, rsvp: r.rsvp, meal: r.meal, needs: r.needs,
-        plusOne: r.plus_one, plusOneMeal: r.plus_one_meal, plusOneNeeds: r.plus_one_needs,
-        kids: r.kids, note: r.note,
-      }));
+      // Normalize server snake_case through the ONE mapping (lib/guestMerge):
+      // it keeps her own link's guest_id, which this copy used to drop, so a
+      // reply signed with a nickname made a second guest (owner, 12/4/2026).
+      const subs = rows.map(replyFromServerRow);
       const arrivedYeses = subs.filter(d => d && d.rsvp === 'Yes').map(d => String(d.name || '').trim()).filter(Boolean);
       if (arrivedYeses.length) setNewYeses(arrivedYeses);
       // Merge against the CURRENT roster inside the updater (not a stale closure).
@@ -32457,6 +32444,8 @@ function Guests({ guests = [], setGuests, event = {}, profile, setGuestCount = (
                 deliver_email: true,
                 recipient_email: g.email,
                 recipient_name: g.name,
+                // Her row: the server swaps the shared link for her own (guest_links).
+                ...(g.id ? { guest_id: String(g.id) } : {}),
                 subject: `You're invited — ${evName} · please RSVP`,
               });
               if (r?.metadata?.delivery?.status === 'sent') delivered++;
@@ -32586,6 +32575,8 @@ function Guests({ guests = [], setGuests, event = {}, profile, setGuestCount = (
                             deliver_email: true,
                             recipient_email: g.email,
                             recipient_name: g.name,
+                            // Her row: the server swaps the shared link for her own (guest_links).
+                            ...(g.id ? { guest_id: String(g.id) } : {}),
                             subject: `RSVP reminder — ${event?.name || 'our event'}`,
                           });
                           if (r?.metadata?.delivery?.status === 'sent') delivered++;

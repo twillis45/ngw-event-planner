@@ -92,11 +92,11 @@ for (const vp of [[1194, 834], [390, 844]]) {
     // THE SAME FIELD ON THE DEFAULT PATH (#417 flip, 12/4/2026): Your invite →
     // Design this page in the Guests kit. It had a plain input that saved what
     // was typed; it now reads lib/contactFormat like every other contact field.
-    test('“How guests reach you” on Design this page (the default path)', async ({ page }) => {
+    test('“How guests reach you” on Design your invite (the default path)', async ({ page }) => {
       await seed(page, vp);
       await page.goto('?open=invite');   // Your invite, in the Guests kit
       await settled(page);
-      await page.locator('[data-guests-kit="invite"]').getByRole('button', { name: /Design this page/ }).first().click();
+      await page.locator('[data-guests-kit="invite"]').locator('[data-open-design]').click();
       await expect(page.locator('[data-view="invite-design"]')).toBeVisible();
       const f = page.getByRole('textbox', { name: 'How guests reach you' });
       await typeAndLeave(f, '2405550123');

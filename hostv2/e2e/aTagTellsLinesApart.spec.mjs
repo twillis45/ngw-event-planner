@@ -31,12 +31,23 @@ for (const [w, h] of [[1194, 834], [390, 844]]) {
     const row = (nm) => sheet.locator('.frow.food-row').filter({ has: page.locator('.f-name', { hasText: nm }) }).first();
     // A group's only line: nothing to tell it apart from.
     await expect(group('Dessert').locator('.frow.food-row')).toHaveCount(1);
-    await expect(group('Dessert').locator('.tag.essential')).toHaveCount(0);
+    await expect(group('Dessert').locator('[data-word="ess"]')).toHaveCount(0);
     // Every line essential: the tag says nothing.
-    await expect(group('Supplies').locator('.tag.essential')).toHaveCount(0);
+    await expect(group('Supplies').locator('[data-word="ess"]')).toHaveCount(0);
     // Mixed groups keep it where it tells lines apart.
-    for (const nm of ['Soft drinks', 'Juice', 'Bottled water', 'Ice']) await expect(row(nm).locator('.tag.essential')).toHaveCount(1);
-    await expect(row('Beer / wine').locator('.tag.essential')).toHaveCount(0);
-    await expect(group('Food').locator('.tag.essential')).toHaveCount(2);
+    for (const nm of ['Soft drinks', 'Juice', 'Bottled water', 'Ice']) await expect(row(nm).locator('[data-word="ess"]')).toHaveCount(1);
+    await expect(row('Beer / wine').locator('[data-word="ess"]')).toHaveCount(0);
+    await expect(group('Food').locator('[data-word="ess"]')).toHaveCount(2);
+    // ROUND 7 (approved 12/4/2026): a word on the amount line, not a pill, and
+    // OWNER 12/4: Essential is not a warning, so it is never amber. It reads in
+    // the amount line's own secondary color.
+    const ess = row('Soft drinks').locator('[data-word="ess"]');
+    await expect(ess).toHaveText('Essential');
+    await expect(row('Soft drinks').locator('.tag')).toHaveCount(0);
+    const [own, line] = await ess.evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e.closest('[data-amount-line]')).color]);
+    expect(own).toBe(line);
+    const warn = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--warn').trim());
+    expect(warn.length).toBeGreaterThan(0);
+    expect(own).not.toBe(await page.evaluate((w) => { const d = document.createElement('i'); d.style.color = w; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }, warn));
   });
 }

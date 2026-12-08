@@ -34,9 +34,8 @@ describe('budgetHeroCopy states', () => {
     expect(c.title).toBe("You've got about $1,200 left.");
     // Owner ruling 11/22/2026 ("Expected spending"): judged on expected cost;
     // what is booked stays visible as the secondary clause.
-    expect(c.line).toMatch(/based on \$800 expected against your \$2,000 budget/i);
-    expect(c.line).toMatch(/\$800 of it booked so far/);
-    expect(c.line).toMatch(/\$800 spent so far/); // rows' actual IS real spend
+    // Budget audit (12/5/2026, class D): one sentence whose parts add up.
+    expect(c.line).toBe('$800 expected: $800 spent.'); // rows' actual IS real spend
   });
 
   test('4. near budget (inside the headroom threshold) → getting-close copy', () => {
@@ -106,7 +105,7 @@ describe('Your money judges on expected cost', () => {
     expect(c.numbers.expected).toBeGreaterThan(1000);
     expect(c.state).toBe('over');
     expect(c.title).toMatch(/^Expected costs are \$[\d,]+ over your budget\.$/);
-    expect(c.line).toMatch(/booked so far|none of it booked yet/);
+    expect(c.line).toMatch(/^\$1,600 expected: \$200 spent and \$1,400 still estimated\./);
   });
   test('expectedHeadroom is budget less expected, null with no budget', () => {
     expect(expectedHeadroom({ planned: 1000, expected: 1225 })).toBe(-225);
