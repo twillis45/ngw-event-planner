@@ -10123,9 +10123,9 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 /* YOU ARE HERE IN THE SIDEBAR (option B, 12/5/2026): in landscape the sidebar
    is the plan's parts, so the row the Next step is about wears the same steel
    segment and caret the phone's progress does, under its name. */
-.stagewrap[data-shell] .srail .srail-row:has(> .yp-st.is-now) .srail-l{ position:relative; }
-.stagewrap[data-shell] .srail .srail-row:has(> .yp-st.is-now) .srail-l::after{ content:""; position:absolute; left:0; bottom:-5px; width:32px; height:3px; border-radius:2px; background:var(--seg-now); }
-.stagewrap[data-shell] .srail .srail-row:has(> .yp-st.is-now) .srail-l::before{ content:""; position:absolute; left:11px; bottom:-14px;
+.stagewrap[data-shell] .srail .srail-row:has(> .yp-st.is-next) .srail-l{ position:relative; }
+.stagewrap[data-shell] .srail .srail-row:has(> .yp-st.is-next) .srail-l::after{ content:""; position:absolute; left:0; bottom:-5px; width:32px; height:3px; border-radius:2px; background:var(--seg-now); }
+.stagewrap[data-shell] .srail .srail-row:has(> .yp-st.is-next) .srail-l::before{ content:""; position:absolute; left:11px; bottom:-14px;
   border-left:5px solid transparent; border-right:5px solid transparent; border-bottom:6px solid var(--seg-now); }
 .stagewrap[data-railmin="1"] .srail .yp-st,
 .stagewrap[data-railmin="1"] .srail .srail-kbd,

@@ -14,6 +14,7 @@
 // The lib half is src/lib/__tests__/theBudgetFollowsThePlannedCount.test.js.
 // Self-pinned: 390x844 and 1194x834, light. Local plans; anything but a GET is aborted.
 import { test, expect, settled, quietDateIn, openSectionByName, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const FC = { hosting_model: 'Potluck — host makes the main, friends each bring an assigned dish', main_dish: 'Roast turkey', drinks: 'Friends bring a bottle; host covers ice, water, and something alcohol-free' };
 const NAMES = ['Ann Example', 'Ben Example', 'Cara Example', 'Dev Example', 'Eve Example', 'Fay Example'];
@@ -52,7 +53,7 @@ for (const [w, h] of VIEWPORTS) {
     test(`${w} ${key}: the budget question's per-heads and count follow the food sheet's ${want} guests`, async ({ page }) => {
       await boot(page, plan, [w, h]);
       // The food sheet's count.
-      await openSectionByName(page, /Food, drinks & supplies/);
+      await openSectionByName(page, nameRe(PART_NAME.food));
       await toFoodSheet(page);
       const sheetLine = page.locator('.sheet').last().getByText(/estimate, all in ·/).first();
       await expect(sheetLine).toContainText('a head');
@@ -63,7 +64,7 @@ for (const [w, h] of VIEWPORTS) {
       await page.keyboard.press('Escape');
 
       // The budget question.
-      await openSectionByName(page, 'Your money');
+      await openSectionByName(page, PART_NAME.budget);
       const q = page.locator('[data-parts-kit="money"] .optlist[aria-label="Budget"]').first();
       await expect(q).toBeVisible();
       const rows = q.locator('.optrow .optsub');

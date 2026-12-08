@@ -141,7 +141,7 @@ test.describe('status reads in solid chips (owner option B, 12/5/2026)', () => {
           const vis = (e) => e && e.getBoundingClientRect().width > 0;
           let bar, caret;
           const seg = document.querySelector('.pp-seg.is-now'), tt = document.querySelector('.tt-part.is-now > i');
-          const row = [...document.querySelectorAll('.srail .srail-row')].find((e) => vis(e) && e.querySelector('.yp-st.is-now'));
+          const row = [...document.querySelectorAll('.srail .srail-row')].find((e) => vis(e) && e.querySelector('.yp-st.is-next'));
           if (arg === 'phone' && vis(seg)) { bar = getComputedStyle(seg).backgroundColor; caret = getComputedStyle(seg, '::after'); }
           else if (arg === 'tall iPad' && vis(tt)) { bar = getComputedStyle(tt).backgroundColor; caret = getComputedStyle(tt, '::after'); }
           else if (arg === 'landscape iPad' && row) { const l = row.querySelector('.srail-l'); bar = getComputedStyle(l, '::after').backgroundColor; caret = getComputedStyle(l, '::before'); }
