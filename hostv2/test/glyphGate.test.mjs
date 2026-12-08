@@ -22,7 +22,7 @@
 // Baseline history:
 //   12/7/2026  first measurement (W0): 205 text marks (on 184 lines) and 21 <svg>
 //              outside glyphs.jsx (22 before the rail toggle moved into it).
-//   12/7/2026  W1, the calendar: CalendarSheet.jsx 11 -> 0 text marks (205 -> 194).
+//   12/7/2026  W1, the calendar: CalendarPage.jsx (then CalendarSheet.jsx) 11 -> 0 text marks (205 -> 194).
 //              It held no <svg>, so the svg count stays 21.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';

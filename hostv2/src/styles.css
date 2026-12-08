@@ -8578,7 +8578,7 @@ button.vc-pill::after{
 .cal-today{ margin-left:auto; padding:2px 8px; border-radius:999px; background:var(--steel-tint); color:var(--ink); text-transform:none; letter-spacing:0; }
 .cal-items{ list-style:none; margin:var(--sp-2) 0 0; padding:0; display:flex; flex-direction:column; gap:var(--sp-2); }
 .cal-item{ display:flex; align-items:baseline; gap:var(--sp-2); font-size:var(--t-body-s); color:var(--ink); overflow-wrap:anywhere; }
-/* A row's kind is a glyph (CalendarSheet Kind), on the row's first line; its tone says only the event day. */
+/* A row's kind is a glyph (CalendarPage Kind), on the row's first line; its tone says only the event day. */
 .cal-kind{ align-self:flex-start; margin-top:2px; }
 .cal-event .cal-text{ font-weight:750; }
 .cal-wx{ display:flex; align-items:center; gap:var(--sp-1); margin-top:2px; font-size:var(--t-meta); font-weight:500; color:var(--muted); }

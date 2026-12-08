@@ -2,6 +2,15 @@
   {
     "date": "2026-12-08",
     "through": "next",
+    "headline": "The calendar fills the whole screen",
+    "bullets": [
+      "The calendar is a full page now, not a pop-up over your plan. On an iPad it uses the full width next to the sidebar, with Back at the top left and Add a date at the top right.",
+      "Today, Week and Month are the same, and so are the late marks. On a phone, Add a date sits at the foot of the page, like the other pages."
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "through": "next",
     "headline": "The calendar shows done and late with a mark, not only a color",
     "bullets": [
       "A step you’ve finished now shows a tick inside its circle, so done reads without telling green from gray.",

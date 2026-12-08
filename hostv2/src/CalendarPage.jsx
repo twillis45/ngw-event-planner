@@ -1,4 +1,4 @@
-// CalendarSheet — "Calendar" (owner, 11/16/2026: "yes to the calendar view.
+// CalendarPage — "Calendar" (owner, 11/16/2026: "yes to the calendar view.
 // Week and month toggle"; 11/29/2026: the renders approved, Today first).
 //
 // A VIEW of the plan by date (lib/planCalendar): checklist steps on the day
@@ -384,7 +384,7 @@ function Subscribe({ event, signedIn, onSave, onLine, onSignIn }) {
   );
 }
 
-export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program = null, questionsWaiting = 0, onOpenGuests }) {
+export default function CalendarPage({ common = null, event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program = null, questionsWaiting = 0, onOpenGuests }) {
   const today = localISO(getToday());
   const { items, undatedItems } = useMemo(() => calendarItems(event), [event]);
   const noDate = undatedItems.filter((x) => !x.done);
@@ -417,7 +417,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   // open late step is listed here, with its date, in both views.
   const late = useMemo(() => items.filter((it) => it.overdue && !it.done).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)), [items]);
 
-  return (
+  const body = (
     <div data-calendar>
       {/* THE STRONG HEADLINE (owner, 11/29/2026; UX_12 §4): late, else due today,
           else this week, from calendarToday (the Today view's own groups). */}
@@ -436,7 +436,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
           ))}
         </div>
         {view !== 'today' && anchor !== today && <button className="mini" data-cal-back onClick={() => { setAnchor(today); setPicked(today); }}>This {view}</button>}
-        {onSave && <button className="mini" data-cal-add onClick={() => setAdding(true)}>+ Add a date</button>}
+        {onSave && !common && <button className="mini" data-cal-add onClick={() => setAdding(true)}>+ Add a date</button>}
       </div>
       {/* NO DATE YET (gaps 8 and 11): the steps are named, in order, with their
           lead, and each opens its step. With no event date, she is asked for
@@ -606,4 +606,17 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       {adding && onSave && <AddDateSheet event={event} today={today} onSave={onSave} onClose={() => setAdding(false)} />}
     </div>
   );
+  if (!common) return body;
+  // The part-page frame: the back link and title (common.nav), the page, and the
+  // one action, which the kit puts in the pane's bar on a tablet (UX_13 §2).
+  return (<>
+    <main className="view" data-view="calendar">
+      {common.nav(null)}
+      <section className="partpage" data-part="calendar">
+        {common.status}
+        {body}
+      </section>
+    </main>
+    {onSave && <div className="action"><button type="button" className="primary" data-cal-add data-part-action="add-date" onClick={() => setAdding(true)}>Add a date</button></div>}
+  </>);
 }

@@ -49,7 +49,14 @@ export function useKitBox() {
     };
     read();
     window.addEventListener('resize', read);
-    return () => window.removeEventListener('resize', read);
+    // THE PORTRAIT SIDEBAR IS STILL SLIDING SHUT WHEN A PAGE MOUNTS (owner, 12/8/2026,
+    // the calendar at 834: the page began 300px in, the board showing beside it). A
+    // host picks a place from that sidebar, so the layer was measured with it open.
+    // Read again when its slide ends, and once after it could have.
+    const slid = (e) => { if (e.target && e.target.closest && e.target.closest('.srail')) read(); };
+    document.addEventListener('transitionend', slid, true);
+    const later = setTimeout(read, 450);
+    return () => { window.removeEventListener('resize', read); document.removeEventListener('transitionend', slid, true); clearTimeout(later); };
   }, []);
   return box;
 }

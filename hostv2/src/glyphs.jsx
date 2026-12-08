@@ -19,7 +19,7 @@
 //
 // SIZES (px). 16 on rows and chips, 20 on a list's leading mark and on a
 // control, 24 on the tab bar. 12 exists for one job: the dots row of a month
-// cell, where the late ring replaces a dot (see CalendarSheet).
+// cell, where the late ring replaces a dot (see CalendarPage).
 //
 // TONE. A glyph takes the ink of the line it sits in unless it names a tone, and
 // a tone is a TOKEN, never a color: structural --muted, done --ok, attention

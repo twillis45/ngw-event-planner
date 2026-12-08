@@ -84,3 +84,16 @@
 .gk.gk-v2 .partbar .spent { background: var(--steel-soft); }
 .gk.gk-v2 .partbar .booked { background: var(--steel); opacity: 1; }
 .gk.gk-v2 .partbar .estimated { background: var(--steel-tint); box-shadow: inset 0 0 0 1px var(--steel-soft); }
+
+/* THE CALENDAR IS A PAGE (owner, 12/8/2026: "The calendar has to use the entire
+   screen, not a pop up."). It is a page of the part-page frame, so its back
+   link, title and one action ("Add a date", in the pane's bar on a tablet, UX_13
+   §2) are the kit's own. What it does not take from the kit is the 780px
+   reading column: a month grid and a day list are made for the width, so on a
+   tablet the page runs the whole pane, with the kit's own 32px side padding. */
+.gk.gk-v2.gk-part .tablet .view[data-view="calendar"] > *{ max-width:none; }
+.gk.gk-v2.gk-part .tablet .view[data-view="calendar"]{ padding-left:32px; padding-right:32px; }
+.gk.gk-v2.gk-part .tablet:has(.view[data-view="calendar"]) .action{ right:32px; }
+.gk.gk-v2.gk-part .tablet.compact:has(.view[data-view="calendar"]) .view > .navbar{ left:24px; }
+/* Its cards and chips are the shell's, drawn on the page's ground. */
+.gk.gk-v2 [data-view="calendar"] .partpage{ padding-bottom:var(--sp-5); }

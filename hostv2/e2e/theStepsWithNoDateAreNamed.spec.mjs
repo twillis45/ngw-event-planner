@@ -119,7 +119,7 @@ test('Today says how many replies came in since yesterday, and opens Guests', as
 test('Add a date can name who has it', async ({ page }) => {
   const cal = await boot(page, { ...base, id: 'cust-who', name: 'Pie night', date: dateIn(18), guestMode: 'list', timeline: [],
     guests: [{ id: 'a', name: 'Dana Ruiz' }] });
-  await cal.getByRole('button', { name: '+ Add a date' }).click();
+  await page.getByRole('button', { name: 'Add a date', exact: true }).click();
   const sheet = page.getByRole('dialog', { name: 'Add a date' });
   await sheet.getByLabel('What').fill('Pick up the chairs');
   await sheet.getByLabel('Day').fill(dateIn(2));
