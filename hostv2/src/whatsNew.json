@@ -11,7 +11,7 @@
   },
   {
     "date": "2026-12-08",
-    "through": "v2026.12.08.3",
+    "through": "v2026.12.08.4",
     "headline": "A long answer stays inside its row",
     "bullets": [
       "On a plan row, a long value now wraps onto more lines inside the row instead of running past its edge."
