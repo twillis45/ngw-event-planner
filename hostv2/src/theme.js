@@ -12,7 +12,7 @@
 import { dark, light, carbonNeutral } from '@app/theme/palette';
 import { durations, easings } from '@app/design/motion';
 import { color as dsColor } from '@app/design/tokens';
-import { LINEN, DARK_TEXT } from './textInks.js';
+import { LINEN, DARK_TEXT, DARK_STATUS_B } from './textInks.js';
 
 export { LINEN, DARK_TEXT };
 
@@ -110,7 +110,8 @@ export function applyStudioMatte(override) {
   // board pills, the filter chips). Each is the same hue and saturation one
   // HSL lightness step up, to the first value clearing 4.6 on its tint over
   // every ground and glow stop. Surfaces and tints do not move.
-  const DARK_STATUS = { ok: '#77c198', danger: '#f59891', steelSoft: '#b1c2cb', progress: '#c0b1d5' };
+  // ok and the link steel moved to textInks.js DARK_STATUS_B (option B, 12/5/2026).
+  const DARK_STATUS = { danger: '#f59891', progress: '#c0b1d5' };
   try {
     document.documentElement.setAttribute('data-theme', theme);
     document.documentElement.style.setProperty('color-scheme', theme);
@@ -280,11 +281,19 @@ export function applyStudioMatte(override) {
   // moves: dsColor.text.onTint stays for its other consumers.
   // Linen (B): one secondary steel, the same value as --ink-soft. Dark: see
   // DARK_STATUS (#8BA4B1 read 4.08 on its tint under the glow's top stop).
-  set('--steel-soft', isLight ? LINEN.steelInk : DARK_STATUS.steelSoft);
+  // STATUS IN SOLID CHIPS (owner, 12/5/2026, option B): the link steel is its
+  // own color again, split from --ink-soft (textInks.js LINEN.link).
+  set('--steel-soft', isLight ? LINEN.link : DARK_STATUS_B.link);
   // Light takes a lighter wash (owner ruling 25, warm ground): the identity
   // steel on its own α .16 tint read 4.31:1 over the warm --bg; α .12 is 4.55
   // there and 5.14 on a white panel. The steel itself does not move.
-  set('--steel-tint', tint(bundle.steelBlue, isLight ? 0.10 : 0.16));
+  // Light: a solid chip (option B), 7.01 under the link steel.
+  set('--steel-tint', isLight ? LINEN.linkChip : tint(bundle.steelBlue, 0.16));
+  // A LETTER BADGE IS NOT A LINK (owner, PR #504): the shopping list's group
+  // monograms (F, S) keep the pre-split look, the secondary steel on the
+  // steel wash, instead of the link blue on its solid chip.
+  set('--badge-ink', isLight ? LINEN.steelInk : DARK_STATUS_B.badgeInk);
+  set('--badge-tint', tint(bundle.steelBlue, isLight ? 0.10 : 0.16));
   // Audit S1: steel was doing triple duty — identity, selection, AND the
   // "in progress" status tier (booked / renting / vendor-mid …), so a host
   // couldn't tell a status pill from a selected chip. --progress carries ONLY
@@ -302,7 +311,7 @@ export function applyStudioMatte(override) {
   // glow's top stop; #65537f is 4.61 there.
   const progress = isLight ? LINEN.progress : DARK_STATUS.progress;
   set('--progress', progress);
-  set('--progress-tint', tint(progress, isLight ? 0.10 : 0.12));
+  set('--progress-tint', isLight ? LINEN.progressChip : tint(progress, 0.12));
   // Overhead-light material response (brand direction, splash work 2026-07-11):
   // surfaces catch the canvas's top glow as a 1px top sheen. Derived from the
   // steel anchor — same light source as the canvas glow (--canvas-glow).
@@ -337,10 +346,17 @@ export function applyStudioMatte(override) {
   set('--on-steel', dark.textPrimary);
 
   // ── Status anchors (Dark calibrations) ──
-  set('--ok', isLight ? LINEN.ok : DARK_STATUS.ok);
+  set('--ok', isLight ? LINEN.ok : DARK_STATUS_B.ok);
   // Dark green-ink for text ON the --ok fill (the all-quiet NEXT tile). Tokenized
   // (was a #0d2018 literal) — 6.2:1 on the green. (Color audit T2.)
-  set('--on-ok', '#0d2018');
+  // Light (option B, 12/5/2026): the deep --ok fill takes the panel's warm
+  // white, 8.75:1; the dark ink there read 2.28 (the checked-off toast).
+  set('--on-ok', isLight ? LINEN.panel : '#0d2018');
+  // THE TOAST'S OWN PAIR (owner, PR #504: "slightly too dark"): a lighter
+  // green than the --ok text green, its text and the Undo's chip in
+  // --toast-ink, the Undo's label in --toast-bg. 7.02 light, 9.83 dark.
+  set('--toast-bg', isLight ? LINEN.toastBg : DARK_STATUS_B.toastBg);
+  set('--toast-ink', isLight ? LINEN.panel : DARK_STATUS_B.toastInk);
   // ── THE PROGRESS STRIPS (owner, 11/22/2026: "Green should pop more for the
   // progress") ──────────────────────────────────────────────────────────────
   // The seven strips under the board's ask ("5 of 7 · Food and Vendors open")
@@ -349,20 +365,29 @@ export function applyStudioMatte(override) {
   // now a fuller green (green = done only), open a recessive neutral that
   // still shows the denominator. Gate: statusInkClearsItsTint (done 3:1 on
   // every ground, 2:1 against open; open 1.3:1 on its ground).
-  set('--seg-done', isLight ? '#1F8A4C' : '#4FD08A');
-  set('--seg-open', tint(mutedInk, isLight ? 0.30 : 0.35));
+  // ONE BAR GREEN (option B, 12/5/2026): every done segment, the budget
+  // bar's bought part, its legend dot and a checked box read this one token.
+  set('--seg-done', isLight ? LINEN.barGreen : DARK_STATUS_B.barGreen);
+  set('--seg-open', isLight ? LINEN.segOpen : tint(mutedInk, 0.35));
+  // YOU ARE HERE: the segment the Next step is about, a steel bar with a
+  // caret under it, in place of the ink bar (option B).
+  set('--seg-now', isLight ? LINEN.now : DARK_STATUS_B.now);
+  // What is still to come on a bar (the budget bar's still-expected part,
+  // an open part's outline): a cool hue-true track, not the warm meta gray.
+  set('--bar-track', isLight ? LINEN.track : DARK_STATUS_B.track);
   // Status-pill TEXT (--ok on --ok-tint) ran 4.35:1 at α=0.14 — large-text-only.
   // Lightened the tint to α=0.10 (a subtler wash) → 4.64:1, clearing small-text
   // AA for the pill label without touching the green itself (2026-07-13 audit).
   // Dark α .10 -> .07: the meta gray on the green "Free while in preview"
   // panel read 4.39:1 at the glow's top stop (lane F re-run, 11/22/2026).
-  set('--ok-tint', isLight ? tint(LINEN.ok, 0.08) : tint(bundle.successGreen, 0.07));
-  set('--warn', isLight ? LINEN.warn : bundle.amber);
+  // Solid chips in both themes (option B, 12/5/2026).
+  set('--ok-tint', isLight ? LINEN.okChip : DARK_STATUS_B.okChip);
+  set('--warn', isLight ? LINEN.warn : DARK_STATUS_B.warn);
   // Audit I2: was α 0.15 while --ok-tint/--danger-tint are 0.10 — amber chips
   // rendered visibly denser than green/red beside them. Normalized to 0.10.
   // Light: the honey chip is OPAQUE, so it reads the same on a panel and on
   // the page (Linen, B). Dark keeps the 10% wash.
-  set('--warn-tint', isLight ? LINEN.honey : tint(bundle.amber, 0.10));
+  set('--warn-tint', isLight ? LINEN.honey : DARK_STATUS_B.warnChip);
   // WEATHER GLYPH TONES (owner, 11/18/2026: "Color on light is dirty or
   // muted", then "Still a bit dark"; picked B from a four-step ladder). The
   // glyphs first borrowed --warn and --steel-soft, which light mode darkens
@@ -388,7 +413,7 @@ export function applyStudioMatte(override) {
   // this comment used to carry did not reproduce. Measured (WCAG relative
   // luminance, dangerRed #F27A70, α=0.10 composited): 5.27:1 over --card,
   // 4.82:1 over --bg-band, 6.71:1 over --carbon — all clear 4.5:1.
-  set('--danger-tint', isLight ? tint(LINEN.brick, 0.08) : tint(bundle.dangerRed, 0.10));
+  set('--danger-tint', isLight ? LINEN.brickChip : tint(bundle.dangerRed, 0.10));
   // Light: risk is SOLID brick under white (Linen, B), 7.64:1.
   set('--danger-solid', isLight ? LINEN.brick : bundle.dangerSolid);
   // THE HONEY CHIP, ONE VALUE IN BOTH THEMES (owner, 11/22/2026): where a
@@ -452,6 +477,12 @@ export function applyStudioMatte(override) {
   // light stops painting dark ink on carbon (name 1.01:1, buttons 2.75-3.26:1).
   set('--carbon-ink', dark.textPrimary);          // event name, primary button label
   set('--carbon-steel-soft', dsColor.text.onTint); // eyebrow, quiet button labels
+  // The steel wash on the same fixed stage (the reveal's Skip, a quiet
+  // button's hover, here and on the welcome): dark's --steel-tint in both
+  // themes. Light's --steel-tint is a solid light chip (option B, PR #504),
+  // which put --carbon-steel-soft at 2.05:1 under a hovered "Check and share
+  // invite" (revealTextLegible) and the Skip at 1.13:1.
+  set('--carbon-steel-tint', tint(dark.steelBlue, 0.16));
 
   // ── FIXED VALUES, NAMED AT WHAT THEY PAINT TODAY (design batch 3b, 11/21/2026)
   // Each was a literal repeated across styles.css and the JSX, in one role. They

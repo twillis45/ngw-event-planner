@@ -1334,6 +1334,39 @@ const LS_KEEP_ASKED = 'ngw-hostv2-keep-asked';
 const LS_MOVE_ASKED = 'ngw-hostv2-move-asked';
 const MOVE_NOTICE = moveNotice(domainMove());
 
+// THE TOAST RESERVES ITS LINE (owner, PR #504): the toast is drawn in the
+// page's flow (.sheet-line / .shell-line), so its arrival takes its height off
+// the bottom of the page above it, and what read there (the receipt card, just
+// above the bottom bar) went out of view behind it. As the toast arrives the
+// page above scrolls up by that height, so what read there still reads, above
+// the toast; and a control the new edge would cut (an input half shown) comes
+// up whole. Once per toast: the caller calls it only as a toast arrives
+// (toastLineReservedRef), and the flag keeps a second call for the same
+// element from scrolling twice.
+function reserveToastLine(el) {
+  if (!el || el.dataset.lineReserved) return;
+  el.dataset.lineReserved = '1';
+  const line = el.parentElement;
+  if (!line || getComputedStyle(el).position !== 'static') return;
+  const r = line.getBoundingClientRect();
+  if (!r.height) return;
+  let sc = document.elementFromPoint(r.left + r.width / 2, r.top - 1);
+  while (sc && sc !== document.body && sc !== document.documentElement) {
+    const o = getComputedStyle(sc).overflowY;
+    if ((o === 'auto' || o === 'scroll') && sc.scrollHeight > sc.clientHeight) break;
+    sc = sc.parentElement;
+  }
+  if (!sc || sc === document.body || sc === document.documentElement) return;
+  sc.scrollTop += r.height;
+  const edge = sc.getBoundingClientRect().bottom;
+  let more = 0;
+  for (const c of sc.querySelectorAll('button, input, select, textarea, a[href], [role=button]')) {
+    const b = c.getBoundingClientRect();
+    if (b.height && b.height < sc.clientHeight / 2 && b.top < edge - 1 && b.bottom > edge + 1) more = Math.max(more, b.bottom - edge);
+  }
+  if (more) sc.scrollTop += Math.ceil(more);
+}
+
 export default function HostShellV2() {
   const [bootDraft] = useState(readCreateDraft);
   // WHERE SHE LANDS is one rule (lib/landingStage, six root causes cause 4): a
@@ -1805,6 +1838,14 @@ export default function HostShellV2() {
     }));
   };
   const [toastMsg, setToastMsg] = useState(null);
+  // The toast reserves its line ONCE, as it arrives (reserveToastLine). The
+  // same toast is remounted when its line moves (a sheet opens or closes under
+  // it: the portal target changes), and a page that opens with the toast
+  // already in its line was laid out with it, so a remount scrolls nothing.
+  // Scrolling there pushed a door's landing section off the top
+  // (oneRecordForWhoBrings: Bringing landed 88px above the sheet, read "Shop").
+  const toastLineReservedRef = useRef(false);
+  useEffect(() => { if (!toastMsg) toastLineReservedRef.current = false; }, [toastMsg]);
   // Money-move undo (Sprint 1): a toast can carry ONE inline action — a
   // single-level snapshot restore of just the fields the write changed. Not a
   // history system; only money-moving writes (the budget number) set it.
@@ -12175,7 +12216,7 @@ export default function HostShellV2() {
       // disclosure says it must be (UX_08). "A different amount" opens the
       // Change drawer. Why these figures and what they leave out are one tap
       // down ("How we got these"); the rooms and shortfall notes stay in view.
-      const ask = budgetAskCopy({ expected: spend && spend.expected, typical, guests, type: event.type, mustMark: !!(estDisclosure && estDisclosure.mustMark) });
+      const ask = budgetAskCopy({ expected: spend && spend.expected, typical, guests: _bc.guests, named: _bc.guestsLabel, type: event.type, mustMark: !!(estDisclosure && estDisclosure.mustMark) });
       const choices = _bc ? _bc.choices : [];
       const lit = _bc ? _bc.cta.lit : ask.headline;
       const picked = (budgetPick != null && choices.some((c) => c.amount === budgetPick)) ? budgetPick : lit;
@@ -12265,7 +12306,7 @@ export default function HostShellV2() {
             onClick={() => setB(customN)}>Use it</button>
         </CtaRow>
         <Grounding gap={ASK_COMPACT.ctaToFoot}>
-          {est ? `For ${guests} at ${aOccasion(event.type)}: lean runs about ${fmt(est.lowTotal)}, all-out about ${fmt(est.highTotal)}.${est.nightsAdjusted ? ` That covers your ${spanNights(event) + 1} days — food and drinks for the extra days are in the range.` : spanNights(event) > 0 && !est.destinationAdjusted ? ` That prices the main day — your ${spanNights(event) + 1}-day stretch adds food and drinks for each extra day; the menu sizes those.` : ''}` : ''}
+          {est ? `For ${_bc.guestsLabel || _bc.guests} at ${aOccasion(event.type)}: lean runs about ${fmt(est.lowTotal)}, all-out about ${fmt(est.highTotal)}.${est.nightsAdjusted ? ` That covers your ${spanNights(event) + 1} days — food and drinks for the extra days are in the range.` : spanNights(event) > 0 && !est.destinationAdjusted ? ` That prices the main day — your ${spanNights(event) + 1}-day stretch adds food and drinks for each extra day; the menu sizes those.` : ''}` : ''}
           {/* "run wider BECAUSE guests are traveling in" invites exactly the
               reading the proposal branch has a comment about having fixed — a
               host takes it to mean the travel is in the number. It is not: the
@@ -30080,7 +30121,7 @@ export default function HostShellV2() {
           (.shell-line), so it never covers a control (UX_12 §1.3). */}
       {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && sheet && sheetLineSlot ? createPortal(el, sheetLineSlot)
         : shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
-        <div className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite">
+        <div ref={(el) => { if (el && !toastLineReservedRef.current) { toastLineReservedRef.current = true; reserveToastLine(el); } }} className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite">
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}
           {toastMeta.title ? <div>{toastMsg}</div> : toastMsg}

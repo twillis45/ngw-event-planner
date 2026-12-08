@@ -22,7 +22,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import entries from '../src/whatsNew.json';
 import quietFile from '../src/whatsNew.quiet.json';
 import { VersionAndWhatsNew, WhatsNewList } from '../src/WhatsNew.jsx';
-import { latestCalverDate, whatsNewIsBehind } from '../../scripts/calver.mjs';
+import { latestCalverDate, whatsNewIsBehind, PLACEHOLDER_THROUGH, placeholderAllowed } from '../../scripts/calver.mjs';
 
 const ISO = /^\d{4}-\d\d-\d\d$/;
 // Words written for us, not for a host. None may reach this list.
@@ -99,11 +99,34 @@ describe('the guard: never older than the last release', () => {
     for (const t of quietFile.quiet) expect(named.has(t), `${t} is both quiet and an entry's through`).toBe(false);
   });
 
+  // THE PLACEHOLDER IS A PR-ONLY STAND-IN (owner, 12/7/2026): see calver.mjs.
+  // Main must still fail on it, and on a stale real tag.
+  it('the placeholder `through` is not a release, so main and the deploy stay behind on it', () => {
+    const tags = ['v2026.12.07.3'];
+    expect(whatsNewIsBehind([{ date: '2026-12-07', through: PLACEHOLDER_THROUGH }], tags)).toBe(true);
+    expect(whatsNewIsBehind([{ date: '2026-12-07', through: 'v2026.12.07.2' }], tags)).toBe(true);
+    expect(whatsNewIsBehind([{ date: '2026-12-07', through: 'v2026.12.07.4' }], tags)).toBe(false);
+  });
+
+  it('the PR-only switch is off unless it is exactly 1', () => {
+    expect(placeholderAllowed({})).toBe(false);
+    expect(placeholderAllowed({ WHATS_NEW_PLACEHOLDER_OK: '' })).toBe(false);
+    expect(placeholderAllowed({ WHATS_NEW_PLACEHOLDER_OK: 'true' })).toBe(false);
+    expect(placeholderAllowed({ WHATS_NEW_PLACEHOLDER_OK: '1' })).toBe(true);
+  });
+
   it('the real list against the real tags', () => {
     let tags = [];
     try { tags = execFileSync('git', ['tag', '-l', 'v*'], { encoding: 'utf8' }).split('\n').filter(Boolean); } catch { tags = []; }
     const last = latestCalverDate(tags);
-    expect(whatsNewIsBehind(entries, tags, quietFile.quiet), `newest What's new entry covers ${entries[0].through || 'no release (no `through`)'}; the last release is ${[...tags].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).pop()} (${last}). Write the entry for what shipped, or, if it shipped nothing a host can see, name it in whatsNew.quiet.json.`).toBe(false);
+    // ON A PR ONLY: a placeholder `through` stands for the release the merge
+    // will name, which is by definition after every tag that exists now. On
+    // main, in the nightly and in the deploy it is not read this way: it stays
+    // "no release named" and fails (see the fixtures test below).
+    const live = placeholderAllowed()
+      ? entries.map((e) => (e.through === PLACEHOLDER_THROUGH ? { ...e, through: 'v9999.12.31.9999' } : e))
+      : entries;
+    expect(whatsNewIsBehind(live, tags, quietFile.quiet), `newest What's new entry covers ${entries[0].through || 'no release (no `through`)'}; the last release is ${[...tags].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).pop()} (${last}). Write the entry for what shipped, or, if it shipped nothing a host can see, name it in whatsNew.quiet.json.`).toBe(false);
   });
 });
 

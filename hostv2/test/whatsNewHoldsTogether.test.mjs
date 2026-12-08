@@ -11,6 +11,7 @@
 // this one keeps what is on it straight.
 import { describe, it, expect } from 'vitest';
 import entries from '../src/whatsNew.json';
+import { PLACEHOLDER_THROUGH, placeholderAllowed } from '../../scripts/calver.mjs';
 
 const ISO = /^\d{4}-\d\d-\d\d$/;
 const CALVER = /^v\d{4}\.\d\d\.\d\d\.\d+$/;
@@ -131,6 +132,14 @@ describe('src/whatsNew.json', () => {
         return;
       }
       if (i === 0 && e.through === undefined) return; // not released yet
+      // A PR's entries say `next` until the merge stamps the real release in
+      // (scripts/calver.mjs). A run of them at the very top, on a PR run only:
+      // main, the nightly and the deploy refuse it.
+      if (e.through === PLACEHOLDER_THROUGH) {
+        if (!placeholderAllowed()) wrong.push(`entry ${i} "${e.headline}": through is the placeholder "${PLACEHOLDER_THROUGH}", which only a PR may carry; the merge writes the real release (node scripts/calver.mjs stamp-whats-new)`);
+        else if (entries.slice(0, i).some((x) => x.through !== PLACEHOLDER_THROUGH)) wrong.push(`entry ${i} "${e.headline}": a placeholder must sit above every named release`);
+        return;
+      }
       if (typeof e.through !== 'string' || !CALVER.test(e.through)) wrong.push(`entry ${i} "${e.headline}" (${e.date}): through is ${JSON.stringify(e.through)}, not vYYYY.MM.DD.N`);
     });
     expect(wrong, wrong.join('\n')).toEqual([]);

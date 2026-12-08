@@ -11,6 +11,10 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewport, 390x844 (Search Instacart on the item, Supplies out of the queue, Maps per store, owner 12/8/2026).
   '**/theItemSheetSearchesInstacart.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834, light (the budget follows the planned count, owner 12/6/2026).
+  '**/theBudgetFollowsThePlannedCount.spec.mjs',
+  // Its own viewports, 390x844, 834x1194 and 1194x834, dark and light (status reads in solid chips, owner option B, 12/5/2026).
+  '**/statusReadsInSolidChips.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, dark and light (a finished section goes to the next, owner 12/5/2026).
   '**/aFinishedSectionGoesToTheNext.spec.mjs',
   // Its own viewports, 390x844, 375x667, 1194x834 and 834x1194, dark and light (the whole invite shows while you design it, owner 12/5/2026).
