@@ -67,7 +67,8 @@ describe('sign-in uploads the local events', () => {
     expect(BLOCK).toMatch(/isRealHostEvent\)/);
     expect(SYNC).toMatch(/isReal\(e\)/);
     expect(WELCOME).toMatch(/export function isRealHostEvent/);
-    expect(WELCOME).toMatch(/\^demo-/);
+    // (the sample-id rule lives in lib/samplePlan; samplePlanIsOneRule proves it)
+    expect(WELCOME).toMatch(/isSampleEventId/);
   });
 
   test('each event is stamped from its OWN result, never in bulk', () => {
@@ -96,6 +97,6 @@ describe('the capability this replaces', () => {
     // If it ever grows per-id results, this block should be revisited — the
     // reason for not using it would be gone.
     expect(EVENTS_API).toMatch(/export async function migrateLocalToCloud/);
-    expect(EVENTS_API).toMatch(/return \{ migrated, failed, firstError \}/);
+    expect(EVENTS_API).toMatch(/return \{ migrated, failed, skipped, firstError \}/);
   });
 });
