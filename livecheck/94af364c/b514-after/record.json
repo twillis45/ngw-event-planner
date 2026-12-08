@@ -1,0 +1,336 @@
+{
+ "errs": [],
+ "sends": 0,
+ "runs": {
+  "@390": {
+   "month": {
+    "cells": 35,
+    "heights": [
+     48
+    ],
+    "wordyCells": 0,
+    "wordyExample": [],
+    "numTopSpreadPx": 0,
+    "dots": 0,
+    "picked": {
+     "text": "Tuesday, December 8 Call the rental company about the forty folding chairs and the two long banquet tables for the backyard Confirm the final headcount with the caterer, the vegetarian plates and when the warming trays a"
+    },
+    "ellipsis": 0
+   },
+   "doneMonth": {
+    "fold": {
+     "text": "2 done",
+     "expanded": "false"
+    },
+    "items": [
+     {
+      "t": "Borrow the chairs",
+      "present": false
+     },
+     {
+      "t": "Buy the candles",
+      "present": false
+     },
+     {
+      "t": "Iron the tablecloth",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     },
+     {
+      "t": "Polish the silver",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     }
+    ]
+   },
+   "foldTapPx": [
+    69,
+    44
+   ],
+   "doneMonthOpen": {
+    "fold": {
+     "text": "2 done",
+     "expanded": "true"
+    },
+    "items": [
+     {
+      "t": "Borrow the chairs",
+      "present": true,
+      "visible": true,
+      "struckName": true,
+      "struckAny": true,
+      "itemDone": true
+     },
+     {
+      "t": "Buy the candles",
+      "present": true,
+      "visible": true,
+      "struckName": true,
+      "struckAny": true,
+      "itemDone": true
+     },
+     {
+      "t": "Iron the tablecloth",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     },
+     {
+      "t": "Polish the silver",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     }
+    ]
+   },
+   "weekView": "Your plan by date 2 this week 30 days to go. Today Week Month + Add a date No date yet · 1 Clear courses into the staged bus tub (don't wash mid-party) Dec 6 – 12, 2026 Sun Dec 6 Nothing due Mon Dec 7",
+   "doneWeek": {
+    "fold": {
+     "text": "2 done",
+     "expanded": "false"
+    },
+    "items": [
+     {
+      "t": "Borrow the chairs",
+      "present": false
+     },
+     {
+      "t": "Buy the candles",
+      "present": false
+     },
+     {
+      "t": "Iron the tablecloth",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     },
+     {
+      "t": "Polish the silver",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     }
+    ]
+   },
+   "doneWeekOpen": {
+    "fold": {
+     "text": "2 done",
+     "expanded": "true"
+    },
+    "items": [
+     {
+      "t": "Borrow the chairs",
+      "present": true,
+      "visible": true,
+      "struckName": true,
+      "struckAny": true,
+      "itemDone": true
+     },
+     {
+      "t": "Buy the candles",
+      "present": true,
+      "visible": true,
+      "struckName": true,
+      "struckAny": true,
+      "itemDone": true
+     },
+     {
+      "t": "Iron the tablecloth",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     },
+     {
+      "t": "Polish the silver",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     }
+    ]
+   }
+  },
+  "@1194": {
+   "month": {
+    "cells": 35,
+    "heights": [
+     60
+    ],
+    "wordyCells": 0,
+    "wordyExample": [],
+    "numTopSpreadPx": 0,
+    "dots": 0,
+    "picked": {
+     "text": "Tuesday, December 8 Call the rental company about the forty folding chairs and the two long banquet tables for the backyard Confirm the final headcount with the caterer, the vegetarian plates and when the warming trays a"
+    },
+    "ellipsis": 0
+   },
+   "doneMonth": {
+    "fold": {
+     "text": "2 done",
+     "expanded": "false"
+    },
+    "items": [
+     {
+      "t": "Borrow the chairs",
+      "present": false
+     },
+     {
+      "t": "Buy the candles",
+      "present": false
+     },
+     {
+      "t": "Iron the tablecloth",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     },
+     {
+      "t": "Polish the silver",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     }
+    ]
+   },
+   "foldTapPx": [
+    69,
+    44
+   ],
+   "doneMonthOpen": {
+    "fold": {
+     "text": "2 done",
+     "expanded": "true"
+    },
+    "items": [
+     {
+      "t": "Borrow the chairs",
+      "present": true,
+      "visible": true,
+      "struckName": true,
+      "struckAny": true,
+      "itemDone": true
+     },
+     {
+      "t": "Buy the candles",
+      "present": true,
+      "visible": true,
+      "struckName": true,
+      "struckAny": true,
+      "itemDone": true
+     },
+     {
+      "t": "Iron the tablecloth",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     },
+     {
+      "t": "Polish the silver",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     }
+    ]
+   },
+   "weekView": "Your plan by date 2 this week 30 days to go. Today Week Month + Add a date No date yet · 1 Clear courses into the staged bus tub (don't wash mid-party) Dec 6 – 12, 2026 Sun Dec 6 Nothing due Mon Dec 7",
+   "doneWeek": {
+    "fold": {
+     "text": "2 done",
+     "expanded": "false"
+    },
+    "items": [
+     {
+      "t": "Borrow the chairs",
+      "present": false
+     },
+     {
+      "t": "Buy the candles",
+      "present": false
+     },
+     {
+      "t": "Iron the tablecloth",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     },
+     {
+      "t": "Polish the silver",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     }
+    ]
+   },
+   "doneWeekOpen": {
+    "fold": {
+     "text": "2 done",
+     "expanded": "true"
+    },
+    "items": [
+     {
+      "t": "Borrow the chairs",
+      "present": true,
+      "visible": true,
+      "struckName": true,
+      "struckAny": true,
+      "itemDone": true
+     },
+     {
+      "t": "Buy the candles",
+      "present": true,
+      "visible": true,
+      "struckName": true,
+      "struckAny": true,
+      "itemDone": true
+     },
+     {
+      "t": "Iron the tablecloth",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     },
+     {
+      "t": "Polish the silver",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     }
+    ]
+   }
+  }
+ }
+}
