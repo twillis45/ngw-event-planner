@@ -328,6 +328,32 @@ export const MONEY_SOURCES = {
   // Registered so `sourcing.tiers` can cite what its grocery factor is computed
   // from. RECORDED from sourcing.js#CANONICAL_PROTEIN_PRICES as it ships, NOT
   // re-fetched on 12/5/2026: each claim says which table rows read the page.
+  // Costco against supermarkets (owner ruling 12/5/2026: Costco prices each line
+  // from its own written price; sourcing.js#COSTCO_FACTORS). Fetched 12/5/2026.
+  'costco-wral-2026': {
+    org: 'WRAL 5 On Your Side, wholesale club comparisons (Costco, Sam\'s, BJ\'s), February 2026',
+    url: 'https://www.wral.com/consumer/5onyourside/wholesale-club-comparisons-costco-sams-bjs-consumer-february-2026/',
+    recordedAt: '2026-12-05',
+    sourceClass: 'independent',
+    claimType: 'measured_finding',
+    claim: 'Shelf prices collected Feb. 18-24, 2026, Costco Kirkland Signature against Harris Teeter: chicken $2.99/lb against $2.99/lb (ratio 1.00); beef $5.79/lb against $5.99/lb (0.97). Non-meat items ran further below: rice $0.88 against $0.99/lb (0.89), milk $2.43 against $2.99 a gallon (0.81), eggs, butter, coffee and peanut butter 0.57-0.69. Membership $65 a year (Gold Star or Business), $135 Executive.',
+  },
+  'costco-cr-supermarketnews-2026': {
+    org: 'Supermarket News, "Walmart is no longer the king of low grocery prices" (Bill Wilson, March 4, 2026), reporting a Consumer Reports price survey',
+    url: 'https://www.supermarketnews.com/grocery-operations/walmart-is-no-longer-the-king-of-low-grocery-prices',
+    recordedAt: '2026-12-05',
+    sourceClass: 'independent',
+    claimType: 'measured_finding',
+    claim: 'Consumer Reports shelf prices collected in person in late summer 2025: Costco was the cheapest retailer, 21.4% below Walmart (ratio 0.79), and cheapest in every metro breakdown; BJ\'s second at 21% below. The base is Walmart, not the average supermarket.',
+  },
+  'costco-checkbook-2025': {
+    org: 'Consumers\' Checkbook (Puget Sound), "How Much Will You Save on Groceries by Shopping at Costco?", last updated November 2025',
+    url: 'https://www.checkbook.org/puget-sound-area/supermarkets/articles/How-Much-Will-You-Save-on-Groceries-by-Shopping-at-Costco-2071',
+    recordedAt: '2026-12-05',
+    sourceClass: 'independent',
+    claimType: 'measured_finding',
+    claim: 'Costco prices were "only six percent lower than WinCo\'s and nine percent lower than Walmart\'s" (ratios 0.94 and 0.91); not apples to apples, since Costco\'s items were usually larger. Membership $65 a year. No breakdown by category.',
+  },
   'protein-channel-redtable-ribs': {
     org: 'Red Table Meats, "How much are pork ribs at Costco"',
     url: 'https://redtablemeats.com/fresh-meat/pork/how-much-are-pork-ribs-at-costco/',
@@ -922,13 +948,13 @@ export const MONEY_PROVENANCE = {
     tier: 'estimate',
     confidence: 'low',
     verificationStatus: 'cited',
-    sources: ['protein-channel-redtable-ribs', 'protein-channel-eatlikenoone-pork', 'protein-channel-smokedbbq-brisket', 'protein-channel-summeryule-brisket', 'protein-channel-eatlikenoone-chicken', 'protein-channel-beyondforest-meat', 'protein-channel-kitchn-groundbeef', 'protein-channel-eatlikenoone-shrimp', 'protein-channel-eatlikenoone-beef'],
+    sources: ['protein-channel-redtable-ribs', 'protein-channel-eatlikenoone-pork', 'protein-channel-smokedbbq-brisket', 'protein-channel-summeryule-brisket', 'protein-channel-eatlikenoone-chicken', 'protein-channel-beyondforest-meat', 'protein-channel-kitchn-groundbeef', 'protein-channel-eatlikenoone-shrimp', 'protein-channel-eatlikenoone-beef', 'costco-wral-2026', 'costco-cr-supermarketnews-2026', 'costco-checkbook-2025'],
     count: 3,
-    appliesTo: 'sourcing.js#SOURCING_TIERS (butcher 1.0 / costco 0.85 / grocery 1.064), applied by playbooks/index.js#srcFactorFor ONLY to protein lines that resolve no per-tier range',
-    claim: 'Bulk sourcing re-prices a protein line at 0.85x the butcher baseline; a one-stop grocery run at 1.064x — wherever no authored or canonical per-tier price exists for that line. The grocery 1.064 is the mean of per-item midpoint ratios (grocery / butcher) across the 10 rows of CANONICAL_PROTEIN_PRICES that price both channels.',
+    appliesTo: 'sourcing.js#SOURCING_TIERS (butcher 1.0 / grocery 1.064) and sourcing.js#COSTCO_FACTORS (Costco: meat 1.00, everything else 0.90), applied by playbooks/index.js#tierFactorFor ONLY to protein lines that resolve no authored per-tier range',
+    claim: 'Costco re-prices a protein line at its own written band times a measured factor (meat 1.00, everything else 0.90), leaving out the $65 annual membership fee; a one-stop grocery run at 1.064x — wherever no authored per-tier price exists for that line. The grocery 1.064 is the mean of per-item midpoint ratios (grocery / butcher) across the 10 rows of CANONICAL_PROTEIN_PRICES that price both channels.',
     note: 'GROCERY RE-BASED 12/5/2026 (owner decision, option (b): "use the researched data"). It shipped 1.18 until then; it is now 1.064, the mean of per-item midpoint ratios over sourcing.js#comparableRows(\'grocery\'), and the sources above are that table\'s own pages. Other bases of the same table give 1.059 (ratio of channel means), 1.048 (median), 1.083 (low bounds) and 1.046 (high bounds); the mean of per-item ratios was the one this record had always reported, so it is the one named. '
-        + 'COSTCO DID NOT MOVE: 0.85 is still editorial against a measured 0.706 (other bases 0.69-0.74). The ruling covered grocery only, which is why this record stays `estimate` and ungrounded. '
-        + 'WRONG POPULATION: still true for Costco, no longer for grocery. Measured 2026-09-19: playbooks/index.js#srcFactorFor gives a protein line factor 1.0 whenever it resolves a per-tier range (its own authored sourcingPrices, or CANONICAL_PROTEIN_PRICES), so the factors reached exactly the lines that table does not price. From 12/5/2026 the grocery tier no longer reads the table per line (playbooks/index.js#canonicalFor): it prices every protein line without an authored grocery band at that line\'s own authored band times 1.064, except live crawfish and fry fish, whose table rows carry no butcher price, so no ratio was measured and their authored market band stands (sourcing.js#channelMeasured), and except a line whose band was written from grocery sources (`priceBase: \'grocery\'`, tagged from the stores its cited sources priced at: six lines, among them both Thanksgiving turkeys at the Farm Bureau\'s $1.34/lb), which is already the grocery price. The table\'s own items are now inside the population the grocery factor reaches. The Costco factor still reaches only the table\'s complement.',
+        + 'Costco re-based 12/5/2026 (owner ruling): it shipped 0.85 (editorial against the table\'s measured 0.706, other bases 0.69-0.74) and read CANONICAL_PROTEIN_PRICES per line, which priced The Cookout\'s collard greens as a turkey and Dinner Party\'s short rib as ground beef. It now reads no table: meat 1.00 is WRAL\'s February 2026 shelf check (chicken 1.00, beef 0.97 against Harris Teeter); everything else 0.90 sits inside Consumer Reports\' 0.79 (against Walmart, via Supermarket News) and Checkbook\'s 0.91-0.94 (against Walmart and WinCo). The figures leave out the $65 annual membership fee ($135 Executive). The record stays `estimate`: two meats checked at one store, two store-wide surveys measured against discounters rather than a regular grocery, and no seafood measured, yet seafood takes the 0.90. '
+        + 'WRONG POPULATION: still true for Costco, no longer for grocery. Measured 2026-09-19: playbooks/index.js#srcFactorFor gives a protein line factor 1.0 whenever it resolves a per-tier range (its own authored sourcingPrices, or CANONICAL_PROTEIN_PRICES), so the factors reached exactly the lines that table does not price. From 12/5/2026 the grocery tier no longer reads the table per line (playbooks/index.js#canonicalFor): it prices every protein line without an authored grocery band at that line\'s own authored band times 1.064, except live crawfish and fry fish, whose table rows carry no butcher price, so no ratio was measured and their authored market band stands (sourcing.js#channelMeasured), and except a line whose band was written from grocery sources (`priceBase: \'grocery\'`, tagged from the stores its cited sources priced at: six lines, among them both Thanksgiving turkeys at the Farm Bureau\'s $1.34/lb), which is already the grocery price. The table\'s own items are now inside the population the grocery factor reaches, and the same is true of the Costco factors: only an authored sourcingPrices band steps either aside.',
     sufficientWhen: 'A dated channel-price comparison is registered that prices the population this factor actually reaches — protein the canonical table does not cover — and both factors are reconciled to it. The table alone would NOT be enough for promotion to researched: it prices the complement of this factor\'s population, and Costco is still editorial.',
     hostExplanation: true,
   },

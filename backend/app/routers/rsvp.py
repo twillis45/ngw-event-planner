@@ -37,6 +37,7 @@ from ..guest_links import guest_for_token
 from ..db import get_pool
 from ..host_alerts import alert_host
 from ..outward import host_name_for
+from ..sample_events import refuse_sample_event_id
 from ..auth import require_planner
 
 router = APIRouter(tags=["rsvp"])
@@ -765,6 +766,8 @@ async def _assert_event_studio_read(conn, event_id: str, principal: dict) -> Non
 
     Still safe: require_planner gates upstream.
     """
+    # A sample plan is never saved or sent (app/sample_events.py): refuse first.
+    refuse_sample_event_id(event_id)
     if not principal or principal.get("via") == "dev_token":
         return
     uid = principal.get("id")

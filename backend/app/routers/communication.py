@@ -27,6 +27,7 @@ from ..outward import host_name_for, real_host_name
 from ..invite_email import compose_invite_email, invite_gaps
 from ..guest_links import guest_in, her_link_in, link_token
 from .invite_cards import card_url, stored_card_version
+from ..sample_events import refuse_sample_event_id
 from .rsvp import _assert_event_studio_read
 from .. import host_email
 
@@ -240,6 +241,9 @@ async def _assert_event_access(conn, event_id: str, principal: dict, *, claim: b
     an invite link could otherwise auto-claim someone else's event and read all
     guest PII) MUST pass claim=False — see _assert_event_read_access below.
     """
+    # A sample plan is never saved or sent: refuse BEFORE the dev-token skip,
+    # any public.events read and any event_owners insert (app/sample_events.py).
+    refuse_sample_event_id(event_id)
     if not principal or principal.get("via") == "dev_token":
         return
     uid = principal.get("id")

@@ -6,6 +6,7 @@
 jest.mock('../api/rsvp', () => ({ checkRsvpCapability: jest.fn() }));
 jest.mock('../commApi', () => ({ commApi: { createMessage: jest.fn() } }));
 jest.mock('../publicAppUrl', () => ({ publicAppUrl: () => 'https://example.test/app/' }));
+jest.mock('../apiAuth', () => ({ isSignedIn: jest.fn().mockResolvedValue(false) })); // signed out: a 409 says sign in
 
 const { checkRsvpCapability } = require('../api/rsvp');
 const { commApi } = require('../commApi');

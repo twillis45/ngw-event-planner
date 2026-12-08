@@ -1,4 +1,5 @@
 import { moneyProvenanceFor } from './budgetEstimator/moneyProvenance.js';
+import { isMeatLine } from './dietAlternatives';
 
 // ─── Provenance markers ─────────────────────────────────────────────────────
 // SOURCING_TIERS re-prices every protein line in the app and had no provenance
@@ -81,9 +82,28 @@ export const PRICE_TABLE_META = {
 // included. Costco (0.85) did not move — the ruling covered grocery only — so the
 // record stays `estimate`. foodDefaultsToTheGroceryStore.test.js fails if
 // the shipped number, the table and the provenance claim disagree.
+//
+// ── COSTCO PRICES EACH LINE FROM ITS OWN PRICE (owner ruling, 12/5/2026) ────
+// The Costco tier stopped reading the table above (it priced collard greens as a
+// turkey and a beef short rib as ground beef) and stopped shipping 0.85. A Costco
+// line is its own written band times COSTCO_FACTORS: meat 1.00 (WRAL, February
+// 2026: Kirkland chicken $2.99/lb against Harris Teeter's $2.99, beef $5.79
+// against $5.99), everything else 0.90 (Consumer Reports via Supermarket News,
+// 21.4% under Walmart; Consumers' Checkbook, 6-9% under WinCo and Walmart). The
+// tier's `factor` below is the "everything else" number; meat is costcoFactor().
+// Neither counts the $65 annual membership fee. Still `estimate`: two price
+// checks and two store-wide surveys, no seafood measured.
+// costcoPricesEachLineFromItsOwnPrice.test.js holds it.
+export const COSTCO_FACTORS = { meat: 1.0, other: 0.90 };
+// Meat is judged on the item's own name, before any parenthesis: "Collard greens
+// (+ smoked turkey/ham hock)" is greens, "Beef short rib (or salmon ...)" is beef.
+export function costcoFactor(name) {
+  const head = String(name || '').split('(')[0];
+  return isMeatLine(head) ? COSTCO_FACTORS.meat : COSTCO_FACTORS.other;
+}
 export const SOURCING_TIERS = [
   { id: 'butcher', label: 'Fresh butcher',   note: 'Best flavor · pickup day-before', factor: 1.0 },
-  { id: 'costco',  label: 'Costco / bulk',   note: 'Lowest cost · buy in advance',     factor: 0.85 },
+  { id: 'costco',  label: 'Costco / bulk',   note: 'Lowest cost · buy in advance',     factor: COSTCO_FACTORS.other },
   { id: 'grocery', label: 'Grocery · one-stop', note: 'Fastest · grab it on your regular run', factor: 1.064 },
 ];
 
@@ -234,9 +254,9 @@ export const rowBreadth = (row) => String(row.re)
   .split('|').length;
 
 // canonicalProteinPrice(name, tier) → [lo,hi] per-channel range, or null. Used as the
-// ENGINE fallback for proteins lacking their own sourcingPrices, on the Costco tier and
-// the per-item store chips. Not for grocery (12/5/2026): its column is the evidence for
-// the grocery factor, and the engine applies that factor to each line's authored band.
+// ENGINE fallback for proteins lacking their own sourcingPrices, on the per-item butcher
+// chip. Not for grocery or Costco (12/5/2026): those columns are evidence for a factor,
+// and the engine applies the factor to each line's authored band.
 // Same carrier exclusion as isProteinItem() — "Burger + hot dog buns / bread" (theCookout's
 // p_buns) matches the sausage/beef regexes below on "hot dog"/"burger" alone, which would
 // otherwise reprice a $0.30-0.60 bun at $3-8. Guarded here too so this function is safe to

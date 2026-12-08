@@ -32,7 +32,7 @@ import { answerText, answerList } from '../decisionType';
 import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
-import { guestDietCounts, dietCountsFor } from '../dietRows';
+import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds } from '../dietRows';
 import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, dietAlternatives, isProteinLine } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
@@ -90,7 +90,7 @@ import { audiencePersona } from '../nextActionRenderer';
 import { quantityBasis } from '../quantities/quantityBasis';
 import { taskSatisfied, roleBooked } from '../taskEngine';
 import { expectedFromPlanned, attendanceShift, implausibleGuestNote } from '../attendanceModel';
-import { SOURCING_TIERS, DEFAULT_SOURCING, PRICE_BASE_TIER, sourcingTier, sourcingFactor, isProteinItem, canonicalProteinPrice, channelMeasured, nonProteinFactor, extraSupplyStores, canonicalSubstitutes } from '../sourcing';
+import { SOURCING_TIERS, DEFAULT_SOURCING, PRICE_BASE_TIER, sourcingTier, sourcingFactor, costcoFactor, isProteinItem, canonicalProteinPrice, channelMeasured, nonProteinFactor, extraSupplyStores, canonicalSubstitutes } from '../sourcing';
 import { resolveEffectiveItem } from '../effectiveItem'; // FOOD-2A: read-only normalized projection of `list`
 import { buildCrabPlan } from '../crabPlan';
 import { isVendorBooked, bookedVendorIn, hiredVendors, isReconfirmable } from '../workstreams';
@@ -902,6 +902,8 @@ export function playbookContingencyForWeather(event, wx) {
 const NOBODY_HAS_ONE = /^\s*(nobody|no one|none)\b/i;
 export function dietaryNoted(event) {
   if (!event) return false;
+  // A need a guest reported after noting reopens it (owner, 12/6/2026).
+  if (unnotedGuestNeeds(event).length) return false;
   if (event.dietaryNoted) return true;
   const picks = (event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
   const pb = getPlaybook(event.type);
@@ -5974,7 +5976,6 @@ export function playbookFoodPlan(event, opts = {}) {
   // Costco cheaper, pre-marinated grocery a convenience premium). One factor, same single
   // source the UI's Sourcing card reads. Untagged/non-protein lines are untouched.
   const sourcing = (event.sourcing && sourcingTier(event.sourcing).id) || DEFAULT_SOURCING;
-  const srcFactor = sourcingFactor(sourcing);
   // A protein with AUTHORED per-tier prices (sourcingPrices) uses the real researched
   // range for the chosen tier — no factor. Everything else falls back to the typical
   // factor (butcher baseline, Costco cheaper, grocery premium).
@@ -6041,8 +6042,11 @@ export function playbookFoodPlan(event, opts = {}) {
   // the EVIDENCE for the 1.064 factor (sourcing.js), and srcFactorFor applies it
   // to the authored band. Costco and the butcher chip still read the table.
   /** The canonical table's price for this line, or null when it cannot apply. */
+  // Costco left the table too (owner ruling 12/5/2026): it priced The Cookout's
+  // collard greens as a turkey and Dinner Party's short rib as ground beef. Only
+  // the per-item butcher chip still reads it.
   const canonicalFor = (p, tier) => (
-    tier !== 'grocery' && WEIGHT_UNIT_RE.test(String(p.unit || '')) ? canonicalProteinPrice(p.item, tier) : null
+    tier !== 'grocery' && tier !== 'costco' && WEIGHT_UNIT_RE.test(String(p.unit || '')) ? canonicalProteinPrice(p.item, tier) : null
   );
   const srcTierRange = (p) => {
     if (!(p.category === 'food' && isProteinItem(p.item))) return null;
@@ -6065,14 +6069,34 @@ export function playbookFoodPlan(event, opts = {}) {
   // pricing policy" the foodWhere feature was built to avoid).
   const whereMap = (event.foodWhere && typeof event.foodWhere === 'object') ? event.foodWhere : {};
   const WHERE_TIER_RE = { costco: /costco|warehouse|bulk/i, butcher: /butcher/i, grocery: /grocery/i };
+  const pickedTier = (p) => {
+    const picked = whereMap[p.id];
+    return picked ? (Object.keys(WHERE_TIER_RE).find((t) => WHERE_TIER_RE[t].test(picked)) || null) : null;
+  };
   const perItemStoreRange = (p) => {
     if (!(p.category === 'food' && isProteinItem(p.item))) return null;
-    const picked = whereMap[p.id];
-    if (!picked) return null;
-    const tier = Object.keys(WHERE_TIER_RE).find((t) => WHERE_TIER_RE[t].test(picked));
+    const tier = pickedTier(p);
     if (!tier) return null;
     if (p.sourcingPrices && Array.isArray(p.sourcingPrices[tier])) return p.sourcingPrices[tier];
     return canonicalFor(p, tier);
+  };
+  // One protein line's factor on one tier, for a line with no per-tier range. The
+  // plan and the Sourcing card both read it, so the card quotes what the plan charges.
+  const tierFactorFor = (p, tier) => {
+    if (tier === PRICE_BASE_TIER) return 1;
+    // Costco: the line's own band times the measured factor, meat 1.00, else 0.90.
+    if (tier === 'costco') return costcoFactor(p.item);
+    // Grocery's 1.064 is a ratio to the butcher base. Live crawfish and fry
+    // fish have no butcher channel in the table, so no ratio was measured and
+    // their authored (market) band stands. Measured without this: Crawfish
+    // Boil's food rose past its own whole-event ceiling
+    // (foodAloneCostsMoreThanTheEvent, $45 > $43 a guest).
+    // A band written from grocery sources is already the grocery price (owner
+    // ruling 12/5/2026, price bases per line): Thanksgiving's turkey is the Farm
+    // Bureau's $1.34/lb shelf survey. `priceBase` is tagged from the line's
+    // cited sources (aGroceryPricedLineIsNotMarkedUp.test.js).
+    if (tier === 'grocery' && (!channelMeasured(p.item, tier) || p.priceBase === 'grocery')) return 1;
+    return sourcingFactor(tier);
   };
   // Channel factor: proteins use the deep meat factor (unless they have a tier range);
   // non-protein food + drinks use the modest Costco bulk factor (produce/dairy/staples).
@@ -6080,21 +6104,9 @@ export function playbookFoodPlan(event, opts = {}) {
     if (p.category !== 'food' && p.category !== 'beverage') return 1;
     if (isProteinItem(p.item)) {
       if (perItemStoreRange(p) || srcTierRange(p)) return 1;
-      // Grocery's 1.064 is a ratio to the butcher base. Live crawfish and fry
-      // fish have no butcher channel in the table, so no ratio was measured
-      // and their authored (market) band stands. Grocery only: the Costco
-      // factor is unchanged by the 12/5/2026 ruling. Measured without this:
-      // Crawfish Boil's food rose past its own whole-event ceiling
-      // (foodAloneCostsMoreThanTheEvent, $45 > $43 a guest).
-      if (sourcing === 'grocery' && !channelMeasured(p.item, sourcing)) return 1;
-      // A band written from grocery sources is already the grocery price (owner
-      // ruling 12/5/2026, price bases per line): Thanksgiving's turkey is the
-      // Farm Bureau's $1.34/lb shelf survey, and 1.064x on it charged a premium
-      // over the grocery store itself. `priceBase` is tagged from the line's
-      // cited sources (aGroceryPricedLineIsNotMarkedUp.test.js). The butcher
-      // tier keeps the authored band, so an explicit butcher plan is unchanged.
-      if (sourcing === 'grocery' && p.priceBase === 'grocery') return 1;
-      return srcFactor;
+      // The per-row Costco button prices its row the way the Costco tier would.
+      if (pickedTier(p) === 'costco') return tierFactorFor(p, 'costco');
+      return tierFactorFor(p, sourcing);
     }
     return nonProteinFactor(sourcing);
   };
@@ -6574,14 +6586,10 @@ export function playbookFoodPlan(event, opts = {}) {
   // its dietary/allergy association no matter where the diet info lives.
   const rosterDiets = new Set();
   for (const g of (Array.isArray(event.guests) ? event.guests : [])) {
-    // Read the redesigned invite's STRUCTURED arrays (allergens/diets) AND the
-    // guest's meal AND the legacy free-text `needs` — so a diet flags items no
-    // matter where it was recorded (structured chip, meal pick, or typed note).
-    const structured = [
-      ...(Array.isArray(g && g.allergens) ? g.allergens : []),
-      ...(Array.isArray(g && g.diets) ? g.diets : []),
-    ];
-    const need = [String((g && g.needs) || ''), String((g && g.meal) || ''), ...structured].join(' ').toLowerCase();
+    // personNeeds reads the structured arrays, the meal and the typed note for the
+    // guest AND the plus-one (a second person), so a diet flags wherever it was recorded.
+    for (const person of personNeeds(g)) {
+    const need = [person.text, person.meal, ...person.items].join(' ').toLowerCase();
     if (!need.trim()) continue;
     if (/\bvegan\b/.test(need)) rosterDiets.add('Vegan');
     if (/vegetarian|veggie/.test(need) && !/\bvegan\b/.test(need)) rosterDiets.add('Vegetarian');
@@ -6597,6 +6605,7 @@ export function playbookFoodPlan(event, opts = {}) {
     if (/halal/.test(need)) rosterDiets.add('Halal');
     if (/kosher/.test(need)) rosterDiets.add('Kosher');
     if (/no alcohol|alcohol-free|sober|non-?alcoholic/.test(need)) rosterDiets.add('Alcohol-free');
+    }
   }
   // ── THE PICKER THE HOST ACTUALLY TAPS WAS THE ONE STORE NOBODY READ ───────
   // (2026-09-18) Three places hold a dietary fact: `dietCounts` (the diet
@@ -6960,7 +6969,7 @@ export function playbookFoodPlan(event, opts = {}) {
         // plan itself now refuses to use; the fall-through below is the
         // authored band scaled by the tier factor, which is what the plan does.
         : ((t.id !== PRICE_BASE_TIER && canonicalFor(_kpP, t.id))
-          || (Array.isArray(_kpP.unitCostRange) ? _kpP.unitCostRange.map((v) => v * t.factor) : [0, 0]));
+          || (Array.isArray(_kpP.unitCostRange) ? _kpP.unitCostRange.map((v) => v * tierFactorFor(_kpP, t.id)) : [0, 0]));
       acc[t.id] = Math.round((_keyProtein.units || 1) * ((range[0] + range[1]) / 2) * pf);
       return acc;
     }, {}),

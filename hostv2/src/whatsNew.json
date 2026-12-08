@@ -1,5 +1,117 @@
 [
   {
+    "date": "2026-12-08",
+    "through": "v2026.12.08.2",
+    "headline": "A sample plan says it once",
+    "bullets": [
+      "On a sample plan, the send message no longer repeats “This is a sample plan.” twice in a row."
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "through": "v2026.12.08.1",
+    "headline": "Sending and the date step now say what is true",
+    "bullets": [
+      "If your plan isn’t saved online yet, the reply-link message now says so and offers Try again, instead of asking you to sign in when you already are. On a sample plan it says nothing can be sent from a sample.",
+      "The Updates page and a failed send say the same thing, in the same words.",
+      "Date & time: typing only the last day sets that one day, and the button says what it does."
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "through": "v2026.12.07.5",
+    "headline": "Venue address search keeps your list and tells you when it can’t look something up",
+    "bullets": [
+      "When an address lookup fails, it now says so (“We couldn’t look that up. Type the address and we’ll save it as typed.”) instead of showing an empty list.",
+      "A slow, older answer can no longer replace the list for what you typed last.",
+      "Town and state read correctly for more places, and “Md” after a comma reads as Maryland. Editing the street after you pick an address keeps your pick."
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "through": "v2026.12.07.4",
+    "headline": "Every screen now reads a guest’s allergy the same way",
+    "bullets": [
+      "An allergy written in a sentence, like “severe nut allergy” or “allergic to peanuts,” now counts. A plus-one’s allergy counts as its own guest, so a guest and a plus-one with nut allergies show as 2.",
+      "The day-of alert now catches allergies picked on the invite, not only ones with the word “allergy” typed in, and counts plus-ones.",
+      "The dietary note to your caterer now names chosen allergens and plus-ones. Before, it could say “No special dietary needs” when there were some."
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "through": "v2026.12.07.3",
+    "headline": "Finishing Venue on the Space sheet moves you on when you close it",
+    "bullets": [
+      "When the last Venue check is answered on the Space, seats & helpers sheet, closing that sheet now says “Venue is done.” with Undo and takes you to the next section that still needs something. Before, you landed back on a finished Venue page."
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "through": "v2026.12.07.2",
+    "headline": "The month shows dots, the day you tap lists everything, and finished steps fold away",
+    "bullets": [
+      "In Month, each day now shows dots instead of the names of what’s due, on an iPad too: one dot for each thing due, up to three, then a count like +2. An amber dot means something is late. Every day is the same size, and the dates line up across each week.",
+      "Today is picked when the month opens. Tap any day to pick it, and everything due that day is listed in full under the month, with no words cut off.",
+      "A step you’ve finished is crossed out. In Week and on a picked day, finished steps fold under a line like “2 done” after the open ones; tap it to see them."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.10",
+    "headline": "Choosing a hashtag finishes Make it yours and moves you on",
+    "bullets": [
+      "When the hashtag is the last thing left in Make it yours, choosing one now marks the section done, says “Make it yours is done.” with Undo, and takes you to the next section that still needs something. Before, it was marked done but you stayed on the same page."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.9",
+    "headline": "A guest’s allergy reopens Food, even after you finished it",
+    "bullets": [
+      "When a guest replies with an allergy after you noted dietary needs, Dietary needs in Food opens again and names it, for example “New from a reply: shellfish.” Tap “That’s everyone — noted” to cover it. Before, a late allergy never reopened a finished Food plan.",
+      "A count of 0 you set for an allergy no longer hides a guest who reported one. Preferences such as vegan still follow your own count.",
+      "A guest who writes “celiac” now counts as gluten-free, and gluten-free is treated as an allergy."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.8",
+    "headline": "A guest’s yes says each thing once",
+    "bullets": [
+      "After a guest says yes, their invitation no longer repeats the event’s name and date under “You’re in,” and the head count shows once: “You + 1 other going.”",
+      "The days-to-go number keeps its full size after a reply. It used to shrink to a small line."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.7",
+    "headline": "When you finish a section, the next one opens",
+    "bullets": [
+      "When you settle the last open item in a section, such as the last call in Calls to make or the last answer in Make it yours, the app now takes you to the next section in Your plan that still needs something. Before, you stayed on a finished page with nothing to tap. A line at the top of the new page says which section is done, and its Undo puts your answer back and takes you back to that section.",
+      "Opening a section that is already done still shows it as before. Nothing moves you to a different tab: when you confirm the last item before guests arrive on The Day, you stay on The Day, and the line says the rest of the day opens on the day itself."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.6",
+    "headline": "Costco estimates start from each item’s own price",
+    "bullets": [
+      "If you picked Costco, each food item’s estimate now starts from that item’s own price, not a general price list that sometimes read the wrong food. Collard greens cooked with smoked turkey were priced like a turkey, and a carved buffet tray like raw turkey.",
+      "Meat at Costco now costs the item’s own price: a February 2026 price check found Costco chicken and beef cost about the same as at a grocery store. Everything else is about 10% less. The estimate leaves out the $65 yearly membership.",
+      "For 15 guests, this changes 16 of 47 kinds of event, almost all up. The most: Holiday Party about $85 more, Dinner Party and Anniversary about $63 more each, and Watch Party about $48 more, since its wings were priced like cheap chicken. The Cookout dips about $3."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.5",
+    "headline": "The whole invite shows while you design it",
+    "bullets": [
+      "The page where you pick your invite’s look is now called “Design your invite,” and every button that opens it uses that name.",
+      "The preview shows the whole invite, from the top to the reply buttons, shrunk to fit above the look’s controls. When you try another look or change the layout, you see the whole result without scrolling.",
+      "Tap the look’s name under the preview to see all the looks at once."
+    ]
+  },
+  {
     "date": "2026-12-06",
     "through": "v2026.12.06.99",
     "headline": "Colors in the light theme are easier to read",

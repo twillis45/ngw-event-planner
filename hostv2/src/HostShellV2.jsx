@@ -141,6 +141,7 @@ import { formatPhoneUS, phoneForStore, phoneHref, isMalformedEmail, emailProblem
 import ContactInput from './ContactInput.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
+import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
 import { partPathFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
@@ -151,7 +152,7 @@ import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
 import { dayState } from '@app/lib/dayState';
 import { todaysRos, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
 import { afterOwed } from '@app/lib/afterOwed';
-import { eventDatesPatch, eventSpanLabel, eventStartTimePatch } from '@app/lib/eventDates';
+import { eventDatesPatch, eventSpanLabel, eventStartTimePatch, dateEditorSays } from '@app/lib/eventDates';
 import { duplicateEvent } from '@app/lib/duplicateEvent'; // copies the PLAN, resets the STATE — see that file
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay } from '@app/lib/taskLead';
@@ -240,7 +241,7 @@ import { expectedFromPlanned } from '@app/lib/attendanceModel';
 import { notIncludedFor } from '@app/lib/budgetEstimator';
 import { venueParked, parkVenuePatch, unparkVenuePatch } from '@app/lib/venuePark';
 import { venueLeadsStay } from '@app/lib/venueLeadsStay'; // owner ruling 11/20/2026: the venue leads the stay
-import { dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine } from '@app/lib/dietRows';
+import { dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine, notedDietaryPatch } from '@app/lib/dietRows';
 import { rosBasisNote } from '@app/lib/rosBasis';
 import { parseStartMinutes } from '@app/lib/eventWhen';
 import { BRAND } from '@app/lib/brand';
@@ -399,7 +400,8 @@ import { BAR_COVER_ID } from '@app/lib/playbooks/cashBarCover';
 import { CATERED_COURSE_ID } from '@app/lib/playbooks/cateredCourse';
 import { SPONSOR_TYPES, sponsorsOf, sponsorTotals, addSponsor, markSponsor, draftSponsorAsk, draftSponsorReport } from '@app/lib/sponsors';
 import { detectCoupleNames } from '@app/lib/guestSplit';
-import { knownStateCode, preferState, nominatimToSuggestion } from '@app/lib/addressSuggest';
+import { knownStateCode, preferState, keepPickAfterEdit } from '@app/lib/addressSuggest';
+import { nominatimSuggestions, latestOnly, LOOKUP_FAILED } from '@app/lib/addressLookup';
 import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
@@ -440,7 +442,7 @@ import { parseMin } from '@app/lib/dayAlerts';
 // on the root as a data attribute rather than forking JSX at every call site:
 // layout is the stylesheet's job, and one attribute lets it do that job.
 import { useBreakpoint, useWideScreen, usePortrait } from '@app/lib/viewport';
-import { sectionGroups, ASK_LABEL, LODGING_LABEL } from '@app/lib/sectionDirectory';
+import { sectionGroups, nextOpenSection, ASK_LABEL, LODGING_LABEL } from '@app/lib/sectionDirectory';
 import { sectionIcon } from './sectionIcons';
 import PlanSwitcherSheet from './PlanSwitcherSheet.jsx';
 import SearchPalette from './SearchPalette.jsx';
@@ -983,26 +985,28 @@ function LodgeDeck({ options, guests, isRec, write }) {
 // REACT_APP_GOOGLE_MAPS_KEY), else OSM Nominatim. Extracted from the venue
 // field's original fetchAddrSugs so the venue and every other address field
 // share the exact same provider + result shape.
-export async function fetchAddressSuggestions(query, { state } = {}) {
+// Returns { sugs, failed }: a lookup that FAILED (a 429, an error page, no
+// network) is told apart from one that found nothing, so the input can say so
+// (lib/addressLookup, owner report 12/7/2026).
+export async function lookupAddresses(query, { state } = {}) {
   const q = String(query || '').trim();
-  if (q.length < 3) return [];
+  if (q.length < 3) return { sugs: [], failed: false };
   try {
     if (window.google && window.google.maps && window.google.maps.places) {
       return await new Promise(res => {
         const svc = new window.google.maps.places.AutocompleteService();
         svc.getPlacePredictions({ input: q, componentRestrictions: { country: 'us' } }, preds => {
-          res((preds || []).slice(0, 5).map(p => ({ label: p.description, city: '' })));
+          res({ sugs: (preds || []).slice(0, 5).map(p => ({ label: p.description, city: '' })), failed: false });
         });
       });
     }
     const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=us&q=' + encodeURIComponent(q));
-    const j = await r.json();
-    // The host's state first (lib/addressSuggest): "Pasadena" otherwise offers
-    // California to a host planning in Maryland. Each result is read whole —
-    // street, town, state, ZIP, coordinates (nominatimToSuggestion, 11/21/2026).
-    return preferState((Array.isArray(j) ? j : []).map(nominatimToSuggestion), state);
-  } catch { return []; }
+    // Each result is read whole — street, town, state, ZIP, coordinates — and
+    // the host's state leads (lib/addressLookup). Anything but an answer throws.
+    return { sugs: await nominatimSuggestions(r, state), failed: false };
+  } catch { return { sugs: [], failed: true }; }
 }
+export async function fetchAddressSuggestions(query, opts) { return (await lookupAddresses(query, opts)).sugs; }
 
 // Reusable address input with its OWN debounced suggestion dropdown. Each
 // instance keeps its own suggestions, so several address fields on one screen
@@ -1010,10 +1014,18 @@ export async function fetchAddressSuggestions(query, { state } = {}) {
 // the chosen {label, city} (defaults to onChange(label)).
 function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel, className, style, inputStyle }) {
   const [sugs, setSugs] = useState([]);
+  const [failed, setFailed] = useState(false);
   const timer = useRef(null);
+  const latest = useRef(latestOnly());   // a slower, earlier answer never overwrites a newer list
   const run = (q) => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(async () => { setSugs(await fetchAddressSuggestions(q)); }, 380);
+    setFailed(false);
+    timer.current = setTimeout(async () => {
+      const id = latest.current.next();
+      const r = await lookupAddresses(q);
+      if (!latest.current.isLatest(id)) return;
+      setSugs(r.sugs); setFailed(r.failed);
+    }, 380);
   };
   return (
     <div style={{ position: 'relative', flex: 1, ...style }}>
@@ -1021,6 +1033,7 @@ function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel
         aria-label={ariaLabel} autoComplete="off"
         onChange={e => { onChange(e.target.value); run(e.target.value); }}
         onKeyDown={e => { if (e.key === 'Enter' && onEnter) { onEnter(e.target.value); setSugs([]); } }} />
+      {failed && sugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
       {sugs.length > 0 && (
         <div style={{ marginTop: 6 }}>
           {sugs.map((sg, si) => (
@@ -1946,6 +1959,8 @@ export default function HostShellV2() {
   const validPlace = isRealPlace; // lib/typedPlaceEdit: one gate for a real place
   const [cityDraft, setCityDraft] = useState('');
   const [addrSugs, setAddrSugs] = useState([]);
+  const [addrFailed, setAddrFailed] = useState(false);
+  const addrLatest = useRef(latestOnly());
   const [pendingCity, setPendingCity] = useState('');
   // The suggestion the host picked, held until Save writes its parts.
   const [pendingPick, setPendingPick] = useState(null);
@@ -1965,17 +1980,21 @@ export default function HostShellV2() {
   const fetchAddrSugs = (q) => {
     clearTimeout(addrTimer.current);
     const query = String(q || '').trim();
-    if (query.length < 3) { setAddrSugs([]); return; }
+    setAddrFailed(false);
+    if (query.length < 3) { addrLatest.current.next(); setAddrSugs([]); return; }
     // ONE fetcher (it was a second hand copy of fetchAddressSuggestions), and
-    // it now knows the state this event is in.
+    // it now knows the state this event is in. Only the latest answer lands.
     addrTimer.current = setTimeout(async () => {
-      setAddrSugs(await fetchAddressSuggestions(query, { state: knownStateCode(event) }));
+      const id = addrLatest.current.next();
+      const r = await lookupAddresses(query, { state: knownStateCode(event) });
+      if (!addrLatest.current.isLatest(id)) return;
+      setAddrSugs(r.sugs); setAddrFailed(r.failed);
     }, 380);
   };
   const pickAddr = (sug) => {
     setVenueDraft(sug.line || sug.label);
     setPendingCity(sug.city || '');
-    setPendingPick(sug.street ? sug : null);
+    setPendingPick(sug);   // a pick with no street keeps its town, state and ZIP too (typedPlaceEdit)
     setAddrSugs([]);
   };
   const saveVenue = () => {
@@ -1986,8 +2005,8 @@ export default function HostShellV2() {
     // (renders frame 2, 12/4/2026): her home's address read by the sentence's
     // reader, a bare town kept as a town, anything else the place's name, and
     // "I'll sort this" ended.
-    if (!pendingPick) {
-      const ed = typedPlaceEdit(event, venueDraft, { city: pendingCity });
+    if (!pendingPick || !pendingPick.street) {
+      const ed = typedPlaceEdit(event, venueDraft, { city: pendingCity, pick: pendingPick });
       if (ed.error) { setVenueErr(ed.error); return; }
       patchEvent(ed.patch, ed.msg);
     } else {
@@ -2039,11 +2058,12 @@ export default function HostShellV2() {
         <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>
           <span className="field-label">{venueFor(event).needsCityForWeather ? 'Your street, city and state' : 'The place’s name or street address'}</span>
           <input className="field ex-ph" data-venue-field style={{ maxWidth: 'none', width: '100%' }} placeholder={venueFor(event).needsCityForWeather ? 'For example: 42 Elm Ct, Springfield, VA' : 'For example: Elm Court Hall, or 42 Elm Ct'}
-            value={venueDraft} onChange={e => { setVenueDraft(e.target.value); setVenueErr(null); setPendingCity(''); setPendingPick(null); fetchAddrSugs(e.target.value); }} autoFocus={autoFocus} />
+            value={venueDraft} onChange={e => { setVenueDraft(e.target.value); setVenueErr(null); setPendingCity(''); setPendingPick(p => keepPickAfterEdit(p, e.target.value)); fetchAddrSugs(e.target.value); }} autoFocus={autoFocus} />
         </label>
         {/* Not lit while there is nothing to save (Wanda audit P1-2). */}
         <button className={ctaClass} onClick={saveVenue} disabled={!String(venueDraft || '').trim()}>Save</button>
       </div>
+      {addrFailed && addrSugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
       {addrSugs.length > 0 && (
         <div style={{ marginTop: 6 }}>
           {addrSugs.map((sg, si) => (
@@ -2561,8 +2581,9 @@ export default function HostShellV2() {
         // sign-in, after the host had stopped thinking about it. The tombstone
         // outranks the cloud until the cloud confirms the row is gone.
         const tombstoned = readDeletedIds();
-        const fresh = evs.filter(e => e && e.id && !known.has(e.id) && !tombstoned.has(e.id)
-          && String(e.recordKind || 'host_event') === 'host_event' && !/^demo-/.test(String(e.id)) && String(e.name || '').trim());
+        // isRealHostEvent is the one "the host's own plan" test (it refuses sample
+        // ids too: lib/samplePlan). This line kept its own copy of it.
+        const fresh = evs.filter(e => e && !known.has(e.id) && !tombstoned.has(e.id) && isRealHostEvent(e));
         if (fresh.length) setHydratedEvents(fresh);
 
         // ── AN EDIT MADE ON ANOTHER DEVICE HAS TO ARRIVE ────────────────────
@@ -3202,6 +3223,12 @@ export default function HostShellV2() {
   // about a retired step. It now lives in lib/taskEngine (timelineStepResolved),
   // read by this checklist and by taskLead.taskIsOverdue alike.
   const isTimelineStepResolved = (t) => timelineStepResolved(event, t);
+  // ONE "ALL DONE" FOR THE CHECKLIST (12/5/2026): the list's "All N done" reads
+  // the count its hero, its page and Your plan's row read (checklistProgress:
+  // ticked, or handled by the plan). It counted ticks alone, so Your plan said
+  // Done, and a finished section moved her on, while the list still showed the
+  // plan's steps as open.
+  const checklistAllDone = () => { const p = checklistProgress(event); return p.total > 0 && p.open === 0; };
 
   // "Coming up" — the human-intelligence layer for CALM states: name what's
   // next and WHEN IT'S DUE even when nothing is urgent. Sources: the decision
@@ -6449,7 +6476,7 @@ export default function HostShellV2() {
   // typing appended: 10 → "105", "1015").
   const [guestDraft, setGuestDraft] = useState(null);
   // `?open=invite` under ?parts=new lands on the kit's "Your invite", its name
-  // (audit F-24, 12/3/2026); "Design this page" is one tap down from it.
+  // (audit F-24, 12/3/2026); "Design your invite" is one tap down from it.
   const [sheet, setSheet] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
     : OPEN_ON_LOAD === 'trim' ? { kind: 'food', legacy: true }
     : OPEN_ON_LOAD ? { kind: OPEN_ON_LOAD } : null));   // deep-link landing: {kind, focus}
@@ -6939,7 +6966,12 @@ export default function HostShellV2() {
   // an origin for free, including the ones not written yet.
   const lastTapRef = useRef(null);
   const reconciledRef = useRef(new Set());   // events whose catch-up pass has already run this session
-  const lastUndoRef = useRef(null);          // the last undoable edit: { eventId, prev, msg, at } (patchEvent's followsLast)
+  const lastUndoRef = useRef(null);          // the last undoable edit: { eventId, prev, msg, at, inSheet, settles } (patchEvent's followsLast)
+  // Whether her last tap was inside the shell's sheet (a card or a whole list
+  // over or beside a part page), for the finished-section move: a record, save
+  // or post made there keeps the sheet and its result (see WHEN A SECTION IS DONE).
+  const tapInSheetRef = useRef(false);
+  const checkingRef = useRef(false);         // a step being checked off (toggleTask), like decidingRef for a call
   // The ranked index's FLIP pair. `qidxKeys` is the order as a string, so the
   // effect fires when the RANKING changes rather than on every render — the
   // measure is cheap but not free, and re-measuring on unrelated state is how
@@ -7014,8 +7046,11 @@ export default function HostShellV2() {
   }, []);
   useEffect(() => {
     const onDown = (e) => { lastTapRef.current = { y: e.clientY, t: Date.now() }; };
+    // A click, not a pointerdown: a key that presses a button, or Enter in a form, clicks it too.
+    const onClick = (e) => { tapInSheetRef.current = !!(e.target && e.target.closest && e.target.closest('.sheet[role="dialog"]')); };
     document.addEventListener('pointerdown', onDown, true);
-    return () => document.removeEventListener('pointerdown', onDown, true);
+    document.addEventListener('click', onClick, true);
+    return () => { document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('click', onClick, true); };
   }, []);
 
   // Measured in a LAYOUT effect, before paint, and the animation is restarted
@@ -7243,6 +7278,101 @@ export default function HostShellV2() {
   // (Any sheet the page opened: `legacy` one tap down, or `over` it, like Food's diet.)
   const partsUnder = partsNew && !partsBeside && !partsKitPage && sheet && !guestsKitPage && partOf(sheet.from) ? partOf(sheet.from) : null;
   const kitLayer = !!(guestsKitPage || partsKitPage);
+  // ─── WHEN A SECTION IS DONE, GO TO THE NEXT (owner, 12/5/2026) ────────────
+  // "Other than next the section completion should go to the next." Next step
+  // already moves on (ADVANCE ON SELECTION). Every section page, the Guests kit
+  // and the cards opened over a page left her on a finished page with no button.
+  // The rule, approved 12/5/2026: when the section she is on turns Done because
+  // of her own edit, she goes to the next section with open work, in Your
+  // plan's order (lib nextOpenSection, the one picker), and one quiet line there
+  // says "✓ <section> is done." with Undo. Undo runs the edit's own Undo and
+  // returns her to the section she finished. Opening a section that is already
+  // Done, or a change from another device, never moves her. The Day and After
+  // are places, not sections: nothing here switches a tab.
+  const SECTION_OF_PAGE = Object.fromEntries(Object.entries(SECTION_PAGE).map(([k, p]) => [p, k]));
+  // Your plan's rows, in the order it draws them, with the status it shows.
+  const planRowsInOrder = () => [
+    ...shellLooseParts().map((p) => ({ k: 'part:' + p.id, status: shellLooseState(p), label: areaLabelFor(p.id), part: p })),
+    ...sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).flatMap((g) => g.rows)
+      .filter((r) => r.k !== 'pass').map((r) => ({ k: r.k, status: shellRowState(r.k), label: r.label })),
+  ];
+  // The section she is on: a part page, the page under or beside its card, or the Guests kit.
+  const onSection = (() => {
+    if (!shellOn) return null;
+    if (guestsKitPage) return 'guests';
+    const page = partsKitPage || partsBeside || partsUnder;
+    if (page === 'date') { const p = shellLooseParts().find((x) => x.id === 'datetime' || x.id === 'date'); return p ? 'part:' + p.id : null; }
+    return page ? SECTION_OF_PAGE[page] || null : null;
+  })();
+  const sectionSeenRef = useRef({ k: null, status: null });
+  // The page she was on when a sheet opened over it, its state then, and the sheet.
+  const underSheetRef = useRef({ k: null, status: null, kind: null, at: 0 });
+  useEffect(() => {
+    // Read after the render: the rows' statuses use values declared further down.
+    const onSectionRows = onSection ? planRowsInOrder() : null;
+    const onSectionStatus = onSectionRows ? ((onSectionRows.find((r) => r.k === onSection) || {}).status || null) : null;
+    const prev = sectionSeenRef.current;
+    sectionSeenRef.current = { k: onSection, status: onSectionStatus };
+    // Moves her on from the section she finished: the next open one, or Your plan.
+    const moveOn = (rows, undo) => {
+      const fin = rows.find((r) => r.k === onSection);
+      const nextK = nextOpenSection(rows, onSection);
+      if (nextK) {
+        const r = rows.find((x) => x.k === nextK);
+        if (r && r.part) openPart(r.part); else goToSection(nextK);
+      } else goShellTab('plan');
+      toast('✓ ' + (fin ? fin.label : 'That section') + ' is done.', { label: 'Undo', fn: undo }, 'ok');
+    };
+    // FINISHED ON ANOTHER SECTION'S SHEET, MOVED ON WHEN IT CLOSES (owner,
+    // 12/7/2026, "Option A"). Venue's last step is answered on Space, seats &
+    // helpers. The record keeps that sheet open with its result (the rule
+    // below); closing it, back onto the finished page, moves her on. A sheet of
+    // the page's own section (Your money's) still closes back to its page.
+    const under = underSheetRef.current;
+    // A part page is itself the `sheet` (partsKitPage); a sheet OVER it is any
+    // other sheet while she is still on the section (partsUnder / partsBeside).
+    if (sheet && !partsKitPage) {
+      // Remember the sheet over the page (the page itself was recorded before it opened).
+      if (!under.kind) underSheetRef.current = { ...under, kind: sheet.kind || null, at: Date.now() };
+    } else {
+      underSheetRef.current = { k: onSection, status: onSectionStatus, kind: null, at: 0 };
+      const crossSection = under.kind && under.kind !== under.k && Object.prototype.hasOwnProperty.call(SECTION_PAGE, under.kind);
+      // Only her own edit on that sheet finished it: a synced change never moves her.
+      const mine = lastUndoRef.current && lastUndoRef.current.eventId === eventId && lastUndoRef.current.at >= under.at;
+      if (crossSection && mine && onSection && under.k === onSection && under.status !== 'done' && onSectionStatus === 'done') {
+        // Undo returns to the page she finished (she is on it now).
+        const page = sheetNowRef.current;
+        const prior = toastActionRef.current;
+        moveOn(onSectionRows || [], () => { try { if (prior && prior.fn) prior.fn(); } finally { setSheet(page || null); } });
+        return;
+      }
+    }
+    // Only a change seen while she stays on the section: not the opening of one.
+    if (!onSection || prev.k !== onSection || prev.status === 'done' || onSectionStatus !== 'done') return;
+    // Only her own edit (patchEvent's last undoable write, just now): a reply or
+    // a synced change from another device never moves her.
+    const last = lastUndoRef.current;
+    if (!last || last.eventId !== eventId || Date.now() - last.at > 4000) return;
+    // ONLY HER FINISHING ACTION MOVES HER (CI on #502, 12/6/2026): a payment
+    // recorded on Your money's sheet finished the section, and the sheet was
+    // replaced by the next section before she saw "$12.50 actually spent"
+    // (moneyHasOneOwner, whatsSpentHasOneSource). A record, save
+    // or post made inside the shell's sheet keeps the sheet and its result, and
+    // closing it is back one level, to the page. What moves her: an edit on the
+    // section's page itself, or a step checked or a call chosen (the section's
+    // own items) on a card or list over it.
+    if (last.inSheet && !last.settles) {
+      // A sheet that is ANOTHER SECTION's own (Space over Venue) moves her on when
+      // it closes (above); the section's own sheets (Your money's, Food's lists)
+      // keep the close-back-to-the-page rule.
+      return;
+    }
+    // Undo returns to the page she finished (a card returns to its page).
+    const cur = sheetNowRef.current;
+    const back = cur && cur.legacy && cur.from ? cur.from : cur;
+    const prior = toastActionRef.current;
+    moveOn(onSectionRows || [], () => { try { if (prior && prior.fn) prior.fn(); } finally { setSheet(back || null); } });
+  });
   // The calendar's own sheets (a step, a date of her own, "Add a date") are the
   // same kit Sheet, so Back closes them first too (live check of #358: it closed
   // the calendar with them).
@@ -8577,6 +8707,8 @@ export default function HostShellV2() {
   // "Try again" on a draft whose reply link wasn't ready: the link goes into its
   // place in every version of the words, and the hand-offs come back.
   const retryDraftLink = async () => {
+    // Signed in, an unpublished plan's one fix is its waiting save (guestsKit/linkNotReady).
+    if (session && sheet && sheet.linkReason === 'unpublished') { try { await flushSync(undefined, { onlyId: event.id }); } catch { /* the check below says what is true */ } }
     const checked = await verifiedRsvpUrl({ withReason: true });
     if (!checked || !checked.url) return;
     const url = checked.url;
@@ -8645,7 +8777,9 @@ export default function HostShellV2() {
   // nothing; its message counts what is still open the way the checklist does.
   const toggleTask = (i) => {
     const ed = stepToggleEdit(event, i, foodPlan && foodPlan.list);
-    if (ed) patchEvent(ed.patch, ed.msg);
+    if (!ed) return;
+    checkingRef.current = true;
+    try { patchEvent(ed.patch, ed.msg); } finally { checkingRef.current = false; }
   };
 
   // No timeline yet → draft one from the playbook's REAL task list, honoring
@@ -10713,7 +10847,11 @@ export default function HostShellV2() {
         // receipt (now saying both) must not move to a toast and leave the
         // board's Undo restoring only half (Wanda audit follow-up, 11/22/2026).
         const toHero = folds ? !!last.toHero : (askModeRef.current && stage === 'plan' && !sheet);
-        lastUndoRef.current = { eventId, prev: undoPrev, msg, at: Date.now(), toHero };
+        // Where and how she made it, for the finished-section move: a write that
+        // folds into her last edit keeps that edit's tap and kind.
+        const how = folds ? { inSheet: !!last.inSheet, settles: !!last.settles }
+          : { inSheet: tapInSheetRef.current, settles: decidingRef.current || checkingRef.current };
+        lastUndoRef.current = { eventId, prev: undoPrev, msg, at: Date.now(), toHero, ...how };
         const undoFn = () => { lastUndoRef.current = null; return patchEvent(undoPrev, 'Undone.', { noUndo: true }); };
         // ONE UNDO, THE LAST EDIT'S (audit 2 P0-1, 11/22/2026). "Budget set to
         // $400 · Undo" stayed up through a venue save and a food pick, beside
@@ -11551,7 +11689,7 @@ export default function HostShellV2() {
             </button>
           )}
           <div className="actions-row" style={{ marginTop: 6 }}>
-            <button className="cta" onClick={() => patchEvent({ dietaryNoted: true }, dietaryNotedReceipt(event))}>That’s everyone — noted</button>
+            <button className="cta" onClick={() => patchEvent(notedDietaryPatch(event), dietaryNotedReceipt(event))}>That’s everyone — noted</button>
           </div>
           <p className="grounding" style={{ margin: 0 }}>
             Vegetarian and vegan counts add a real, priced main to the menu; the others flag which lines to double-check. Counts live on the plan — change them anytime.
@@ -11603,11 +11741,13 @@ export default function HostShellV2() {
       const committedEnd = (event.endDate && String(event.endDate) > String(event.date || '')) ? String(event.endDate).slice(0, 10) : '';
       const endShown = endDraft !== null ? endDraft : committedEnd;
       const dateDirty = (dateDraft !== null && dateDraft !== (event.date || '')) || (endDraft !== null && endDraft !== committedEnd);
+      const dateSays = dateEditorSays({ dateShown, endShown, datesToConfirm: event.datesToConfirm, dirty: dateDirty });
       const confirmDate = () => {
-        const v = dateDraft !== null ? dateDraft : (event.date || '');
-        if (!v) return;
-        const endV = endDraft !== null ? endDraft : committedEnd;
-        if (endV && endV <= v) { toast('The last day has to come after the first day (' + usShortDate(v) + ').'); return; }
+        // The editor's own verdict (lib/eventDates dateEditorSays): the day it writes, or why
+        // not. A lone "To" is the one day. Said, never a silent return.
+        const says = dateEditorSays({ dateShown, endShown, datesToConfirm: event.datesToConfirm, dirty: true });
+        if (says.guard) { toast(says.guard); return; }
+        const v = says.date, endV = says.endDate;
         // DATE-GUARDRAIL: a malformed value (stray keystrokes, a corrupted paste, a broken
         // segment in the native picker) can otherwise write straight through to event.date
         // and render as "739158d ago". eventDateStatus is the one shared verdict.
@@ -11725,19 +11865,12 @@ export default function HostShellV2() {
               onChange={e => setEndDraft(e.target.value || '')} />
           </label>
         </div>
-        <p className="grounding" style={{ width: '100%', margin: 'var(--sp-1) 0 0' }}>
-          {(() => {
-            const shown = { date: dateShown, endDate: endShown };
-            const n = spanNights(shown);
-            if (n > 0) return 'Dates · ' + eventSpanLabel(shown);
-            // Owed days: the line above already asks; do not call it one day.
-            return event.datesToConfirm ? 'Set “To” to the last day.' : 'One day. Set “To” if it runs longer.';
-          })()}
-        </p>
+        {/* The line, the button and the guard are ONE verdict (lib/eventDates dateEditorSays). */}
+        <p className="grounding" style={{ width: '100%', margin: 'var(--sp-1) 0 0' }}>{dateSays.line}</p>
         {/* CONFIRM (host report): a date change waits for a yes before it moves the plan. */}
-        {dateDirty && (
-          <button className="mini" style={{ color: 'var(--steel)', fontWeight: 700, minHeight: 'var(--tap-min)' }} onClick={confirmDate}>
-            {endShown && endShown > dateShown ? 'Move everything to these dates' : 'Move everything to this date'}
+        {dateSays.button && (
+          <button className="mini" style={{ color: 'var(--steel-soft)', fontWeight: 700, minHeight: 'var(--tap-min)' }} onClick={confirmDate}>
+            {dateSays.button}
           </button>
         )}
         </>)}
@@ -21445,7 +21578,7 @@ export default function HostShellV2() {
                 ))}
                 {/* THE INVITE'S MESSAGE AND WHO IT'S FROM moved to "Your invite"
                     (owner, 11/24/2026): one editor for one field. */}
-                <SettledRow label="Invite page message" value={String(event.deckLine || '').trim() || 'Our line for this event'}
+                <SettledRow label="Design your invite" value={String(event.deckLine || '').trim() || 'Our line for this event'}
                   style={{ margin: '0 0 var(--sp-4)' }} onOpen={() => setSheet({ kind: 'invite-design', from: sheet })} />
                 <div className="actions-row">
                   {(() => {
@@ -21476,7 +21609,13 @@ export default function HostShellV2() {
                     sheet beside the invite's own words, saved on its own tap
                     (not by "Save it"), off until the host turns it on. */}
                 <div style={{ marginTop: 'var(--sp-5)', paddingTop: 'var(--sp-4)', borderTop: '1px solid var(--line-soft)' }}>
-                  <EventHashtag event={{ ...event, ...meaningDraft }} onSet={(tag, msg) => patchEvent({ hashtag: tag }, msg)} />
+                  {/* Picking a tag is Make it yours' own last answer, like a call chosen: it
+                      settles the section, so finishing it here moves her on (live check of
+                      .06.8, 12/6/2026). Removing one settles nothing. */}
+                  <EventHashtag event={{ ...event, ...meaningDraft }} onSet={(tag, msg) => {
+                    decidingRef.current = !!tag;
+                    try { patchEvent({ hashtag: tag }, msg); } finally { decidingRef.current = false; }
+                  }} />
                 </div>
               </>
             )}
@@ -23423,17 +23562,14 @@ export default function HostShellV2() {
                 });
                 patchEvent(ed.patch, ed.msg);
               };
+              // The words and the action are the kit's one chooser (guestsKit/linkNotReady):
+              // a signed-in host is never told to sign in, and a sample is said to be one.
+              const lnr = noLink ? linkNotReady({ reason: sheet.linkReason, signedIn: Boolean(session), host: { sample: !eventIsTheHostsOwn, ...(isSupabaseConfigured() ? { openSignIn: openKeepSignIn } : null) }, where: 'shell' }) : null;
               const linkBox = noLink ? (
                 <div className="si-warn" role="alert" data-link-not-ready>
-                  <p><b>Your reply link isn’t ready.</b>{' '}
-                    {/* FREEZE EXCEPTION (integrity, audit F-12, 12/3/2026): the words promise
-                        sign-in only when the Sign in button is there to keep it. */}
-                    {sheet.linkReason === 'unpublished' && !session && isSupabaseConfigured()
-                      ? 'Sign in to save this plan, then try again.'
-                      : 'Check your connection and try again.'} Nothing can go out without it.</p>
-                  {sheet.linkReason === 'unpublished' && !session && isSupabaseConfigured()
-                    ? <div className="actions-row"><button className="cta" onClick={openKeepSignIn}>Sign in to save</button><button className="mini" onClick={retryDraftLink}>Try again</button></div>
-                    : <button className="cta" onClick={retryDraftLink}>Try again</button>}
+                  <p>{lnr.head && <b>{lnr.head} </b>}{lnr.why} {lnr.tail}</p>
+                  {lnr.action === 'sign-in' && <div className="actions-row"><button className="cta" onClick={openKeepSignIn}>{lnr.label}</button><button className="mini" onClick={retryDraftLink}>Try again</button></div>}
+                  {lnr.action === 'try-again' && <button className="cta" onClick={retryDraftLink}>{lnr.label}</button>}
                 </div>
               ) : null;
               const lc = isInviteWords && draftBody != null ? lineChange(event) : null;
@@ -23774,7 +23910,8 @@ export default function HostShellV2() {
                       report line (tap to review) — same green-dot semantics as
                       the handled sections everywhere else. */}
                   <Panel on={panels}>
-                  {((ROW) => (besideTask ? ROW(besideTask, (event.timeline || []).indexOf(besideTask), 'next') : renderChecklistPhases(ROW)))((t, i, mode) => {
+                  {((ROW) => (besideTask ? ROW(besideTask, (event.timeline || []).indexOf(besideTask), 'next')
+                    : checklistAllDone() && !reopened.isOpen('tasks:all', true) ? null : renderChecklistPhases(ROW)))((t, i, mode) => {
                     // A RETIRED row is off the open list. The reconcile marks a
                     // row retired when the gate that authored it closes — pick
                     // "steam them myself" and the two crab-house pickup rows
@@ -24135,13 +24272,13 @@ export default function HostShellV2() {
                   </Panel>
                   {/* Docked beside the list the card is the one step (owner, 11/30/2026:
                       "Selected item only"), so the done shelf is the page's, not the card's. */}
-                  {!besideTask && (event.timeline || []).some(t => t && t.done && !t.retired) && (() => {
+                  {!besideTask && ((event.timeline || []).some(t => t && t.done && !t.retired) || checklistAllDone()) && (() => {
                     // FINISHED WORK COLLAPSES, ONE RULE (owner, 11/24/2026): the
                     // done steps are one green row (DoneFold) until she opens
                     // them; with every step done the whole list is "All N done".
                     const live = (event.timeline || []).filter(t => t && !t.retired);
                     const doneN = live.filter(t => t.done).length;
-                    const allDone = doneN === live.length;
+                    const allDone = checklistAllDone();
                     if (!reopened.isOpen('tasks:all', allDone) && allDone) {
                       return <DoneFold all text={`All ${live.length} done`} onOpen={() => { reopened.reopen('tasks:all'); setDoneOpen(true); }} />;
                     }
@@ -24820,7 +24957,7 @@ export default function HostShellV2() {
                       </p>
                       {!dietaryNoted(event) && (
                         <button className="mini" style={{ marginTop: 'var(--sp-2)' }}
-                          onClick={() => { patchEvent({ dietaryNoted: true }, dietaryNotedReceipt(event)); closeDiet(); }}>That’s everyone — noted</button>
+                          onClick={() => { patchEvent(notedDietaryPatch(event), dietaryNotedReceipt(event)); closeDiet(); }}>That’s everyone — noted</button>
                       )}
                       {/* The dietary-note drafter lives here now (port of 391:60 —
                           it belongs with dietary needs, not on the calm summary). */}
@@ -28802,7 +28939,7 @@ export default function HostShellV2() {
                       invite card's "Invite page" is the door. Only the people view,
                       which has no card, keeps one here. */}
                   {peopleMode ? (
-                    <SettledRow label="Invite page" value={(event.inviteLayout === 'glance' ? 'At a glance' : 'Classic') + ' · ' + inviteStyleLabel(event.inviteStyle)}
+                    <SettledRow label="Design your invite" value={(event.inviteLayout === 'glance' ? 'At a glance' : 'Classic') + ' · ' + inviteStyleLabel(event.inviteStyle)}
                       style={{ margin: '0 0 10px' }} onOpen={() => setSheet({ kind: 'invite-design', from: sheet })} />
                   ) : null}
                   {inviteRules}
