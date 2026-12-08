@@ -18,6 +18,10 @@
 //   node scripts/calver.mjs check-whats-new  → warns when hostv2/src/whatsNew.json's
 //                                               newest entry is older than the
 //                                               last release tag's day
+//   node scripts/calver.mjs stamp-whats-new  → merge time: writes the real next
+//                                               release into every What's new
+//                                               entry whose `through` is the
+//                                               placeholder (see below)
 //
 // Pinned by hostv2/test/releaseVersion.test.mjs and whatsNewIsCurrent.test.mjs.
 import { execFileSync } from 'node:child_process';
@@ -88,6 +92,39 @@ export function whatsNewIsBehind(entries, tags, quiet = []) {
   return !covered || order(covered) < last;
 }
 
+// ─── THE PLACEHOLDER `through`, AND ITS STAMP (owner, 12/7/2026) ─────────────
+//
+// A PR used to write the real next tag (v2026.MM.DD.N) into its entry, so every
+// release that merged ahead of it made the entry stale and cost an edit plus a
+// fresh 30-minute run. Now a PR may carry `"through": "next"` instead, and the
+// merge step (this file's `stamp-whats-new`, run by whoever merges, then pushed
+// to the PR branch) writes the real tag. THE PLACEHOLDER NEVER REACHES MAIN:
+// hostv2's whatsNewIsCurrent / whatsNewHoldsTogether accept it only when
+// WHATS_NEW_PLACEHOLDER_OK=1 (the PR run sets it), and whatsNewIsBehind above
+// is untouched, so main and the deploy still treat it as no release at all.
+export const PLACEHOLDER_THROUGH = 'next';
+// Set by the PR run only (checks.yml, job `fast`); unset on main, in the
+// nightly, in the deploy and by default on a laptop, so those all refuse it.
+export const placeholderAllowed = (env = process.env) => env.WHATS_NEW_PLACEHOLDER_OK === '1';
+const PLACEHOLDER_TEXT = `"through": "${PLACEHOLDER_THROUGH}"`;
+const CALVER_NAME = /^v\d{4}\.\d{2}\.\d{2}\.\d+$/;
+
+// Text in, text out, so the file's own formatting is never touched.
+export function stampWhatsNew(text, tag) {
+  if (!CALVER_NAME.test(tag)) throw new Error(`not a release name: ${tag}`);
+  const count = text.split(PLACEHOLDER_TEXT).length - 1;
+  return { text: text.replaceAll(PLACEHOLDER_TEXT, `"through": "${tag}"`), count };
+}
+
+// True only when `after` is `before` with every placeholder replaced by ONE
+// real tag and nothing else changed: the one kind of commit that needs no
+// second full run (checks.yml, job `fast`, step "Stamp-only commit?").
+export function isStampOnly(before, after) {
+  if (!before.includes(PLACEHOLDER_TEXT)) return false;
+  const tags = new Set([...after.matchAll(/"through": "(v\d{4}\.\d{2}\.\d{2}\.\d+)"/g)].map((m) => m[1]));
+  return [...tags].some((tag) => stampWhatsNew(before, tag).text === after);
+}
+
 const git = (...args) => {
   try { return execFileSync('git', args, { encoding: 'utf8' }).split('\n').map((s) => s.trim()).filter(Boolean); } catch { return []; }
 };
@@ -101,6 +138,14 @@ if (isMain) {
       fs.appendFileSync(process.env.GITHUB_OUTPUT, `tag=${r.tag}\nversion=${r.version}\nis_new=${r.isNew}\n`);
     }
     console.log(r.version);
+  } else if (cmd === 'stamp-whats-new') {
+    // Run after `git fetch --tags`, once the release ahead of this PR has its
+    // tag: the next name is the highest number used today + 1.
+    const file = process.argv[3] || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'hostv2', 'src', 'whatsNew.json');
+    const tag = nextCalverTag(git('tag', '-l', 'v*'));
+    const { text, count } = stampWhatsNew(fs.readFileSync(file, 'utf8'), tag);
+    if (count) fs.writeFileSync(file, text);
+    console.log(count ? `Stamped ${count} entr${count === 1 ? 'y' : 'ies'} with ${tag}.` : 'No placeholder `through` to stamp.');
   } else if (cmd === 'check-whats-new') {
     const file = process.argv[3] || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'hostv2', 'src', 'whatsNew.json');
     const entries = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -115,7 +160,7 @@ if (isMain) {
       console.log(`What's new is current: covers ${covers}, last release ${lastTag || '(no tags fetched)'}.`);
     }
   } else {
-    console.error('usage: calver.mjs version [--github-output] | check-whats-new [file]');
+    console.error('usage: calver.mjs version [--github-output] | check-whats-new [file] | stamp-whats-new [file]');
     process.exit(2);
   }
 }
