@@ -71,7 +71,7 @@ const { eventStartLabel } = require('../eventWhen');
 const { draftInvite, placePhrase, fmtLongDate } = require('../doItForMe');
 const { inviteCardModel } = require('../inviteCard');
 const { tripIsMultiDay, tripDays } = require('../tripMeals');
-const { venueFor, formatVenueAddress } = require('../venueFor');
+const { venueFor, formatVenueAddress, venueLineParts } = require('../venueFor');
 const { derivePlaceIntelligence } = require('../placeIntelligence');
 const { guestDietCounts } = require('../dietRows');
 const { deriveHelperResponsibilities } = require('../helperResponsibility');
@@ -469,7 +469,9 @@ agree('venue · invite text place line = the board\'s address line (not at home)
 
 agree('venue · invite card "Where" = the board\'s address line', {}, (ev) => {
   const where = inviteCardModel(ev).facts.find((f) => f.label === 'Where');
-  expect(where ? where.value : '').toBe(formatVenueAddress(ev) || '');
+  // two lines, as the page prints them: the street line, then the town (venueLineParts)
+  expect(where ? [where.value, where.tail || ''] : ['', '']).toEqual([venueLineParts(ev).head, venueLineParts(ev).tail]);
+  expect(venueLineParts(ev).line).toBe(formatVenueAddress(ev) || '');   // the split cuts the one line, it never rewrites it
 });
 
 // D-09 (fixed, 11/23/2026): at home, the ledger counted the address settled

@@ -7,7 +7,7 @@
 // this fixture is the contract: this file pins the app's answer, and
 // backend/tests/test_outward_lines.py pins the server's to the same rows.
 // A changed rule fails here first; regenerate the expectations on purpose.
-import { formatVenueAddress, venueFor } from '../venueFor';
+import { formatVenueAddress, venueFor, venueLineParts } from '../venueFor';
 import { fmtLongSpan } from '../doItForMe';
 import { hostNameFor } from '../hostNameFor';
 import { dietCountsFor } from '../dietRows';
@@ -19,6 +19,8 @@ describe.each(CASES.map((c) => [c.id, c]))('%s', (_id, c) => {
     expect({
       line: formatVenueAddress(c.event),
       town: formatVenueAddress(c.event, { style: 'town' }),
+      head: venueLineParts(c.event).head,
+      tail: venueLineParts(c.event).tail,
       isHome: venueFor(c.event).isHome,
       days: fmtLongSpan(c.event),
       host: hostNameFor(c.event),

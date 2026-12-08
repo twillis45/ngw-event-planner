@@ -23,7 +23,7 @@ describe('every guest surface prints the ZIP', () => {
   });
   test('the invite card', () => {
     const where = inviteCardModel(HOME).facts.find((f) => f.label === 'Where');
-    expect(where.value).toBe(LINE);
+    expect([where.value, where.tail]).toEqual(['42 Elm Ct', 'Springfield, VA 22150']);
   });
   test('the invite text, at home with no name for the place', () => {
     expect(draftInvite(HOME, null).body).toContain(LINE);

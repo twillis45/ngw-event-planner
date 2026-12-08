@@ -194,6 +194,16 @@ function wrap(ctx, text, max) {
   return lines;
 }
 
+// A wrapped town line never leaves its last word (the ZIP) alone: it takes the word before it down.
+function holdLast(lines) {
+  const n = lines.length;
+  if (n > 1 && !/\s/.test(lines[n - 1])) {
+    const w = lines[n - 2].split(' ');
+    if (w.length > 1) { lines[n - 1] = w.pop() + ' ' + lines[n - 1]; lines[n - 2] = w.join(' '); }
+  }
+  return lines;
+}
+
 // The page's letterpress (.lp / .lp-display text-shadow), one pass per shadow.
 function struck(ctx, dark, display, draw) {
   const shadows = dark
@@ -245,12 +255,17 @@ export function planInviteCard(ctx, model, crest, photo) {
     // A paper card's labels are in sentence case, as on its guest card (round 2b).
     y += 13 + 11; ops.push({ k: 'label', text: flat ? f.label : f.label.toUpperCase(), y: y - 1 });
     ctx.font = `600 15px ${SANS}`;
+    // A fact with a `tail` (the place) is always two lines, the street line over
+    // "City, ST ZIP", each wrapped inside the card on its own, never one run.
+    const stacked = !!f.tail;
     const full = f.sub ? `${f.value} · ${f.sub}` : f.value;
-    const oneLine = ctx.measureText(full).width <= inner;
-    const lines = oneLine ? [full] : [...wrap(ctx, f.value, inner), ...(f.sub ? [f.sub] : [])];
+    const oneLine = !stacked && ctx.measureText(full).width <= inner;
+    const lines = stacked ? [...wrap(ctx, f.value, inner), ...holdLast(wrap(ctx, f.tail, inner))]
+      : oneLine ? [full] : [...wrap(ctx, f.value, inner), ...(f.sub ? [f.sub] : [])];
+    const headCount = stacked ? wrap(ctx, f.value, inner).length : 0;
     const rowPhoto = hasPhoto && glance && f.label === 'Hosted by';
     if (rowPhoto) y += 6;
-    lines.forEach((l, i) => { y += 3 + 18; ops.push({ k: 'val', text: l, sub: f.sub, oneLine, last: i === lines.length - 1, y: y - 4, ...(rowPhoto && i === 0 ? { photo: true } : {}) }); });
+    lines.forEach((l, i) => { y += 3 + 18; ops.push({ k: 'val', text: l, sub: f.sub, oneLine, ...(stacked && i >= headCount ? { quiet: true } : {}), last: i === lines.length - 1, y: y - 4, ...(rowPhoto && i === 0 ? { photo: true } : {}) }); });
     if (rowPhoto) y += 4;
   }
   return { ops, h: Math.ceil(y + 34) };
@@ -359,7 +374,7 @@ export async function drawInviteCard(model) {
       ctx.textAlign = 'left';
       const parts = op.oneLine && op.sub
         ? [[op.text.slice(0, op.text.length - op.sub.length - 3), `600 15px ${SANS}`, c.body || c.ink], [' · ' + op.sub, `500 15px ${SANS}`, c.sub]]
-        : (!op.oneLine && op.sub && op.last) ? [[op.text, `500 15px ${SANS}`, c.sub]] : [[op.text, `600 15px ${SANS}`, c.body || c.ink]];
+        : (op.quiet || (!op.oneLine && op.sub && op.last)) ? [[op.text, `500 15px ${SANS}`, c.sub]] : [[op.text, `600 15px ${SANS}`, c.body || c.ink]];
       let total = 0; for (const [t, f] of parts) { ctx.font = f; total += ctx.measureText(t).width; }
       const lead = op.photo && photo ? PHOTO_D + PHOTO_GAP : 0;
       let x = W / 2 - (total + lead) / 2;

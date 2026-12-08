@@ -16,7 +16,7 @@
 import { inviteTone, invitePaletteFor } from './inviteTone';
 import { inviteMessage } from './inviteDeck';
 import { eventTimeLine } from './eventWhen';
-import { formatVenueAddress } from './venueFor';
+import { venueLineParts } from './venueFor';
 import { daysUntilEnd } from './dates';
 import { fmtLongSpan } from './doItForMe';
 import { hostNameFor } from './hostNameFor';
@@ -44,8 +44,10 @@ export function inviteCardModel(event) {
     try { time = eventTimeLine(ev); } catch { /* no hour */ }
     facts.push({ label: 'When', value: day, sub: time });
   }
-  const where = (() => { try { return formatVenueAddress(ev) || ''; } catch { return ''; } })();
-  if (where) facts.push({ label: 'Where', value: where });
+  // The place in TWO lines, as the guest's page prints it (venueLineParts, the one
+  // split): the street line, then "City, ST ZIP". No town: the street line alone.
+  const where = (() => { try { return venueLineParts(ev); } catch { return null; } })();
+  if (where && where.head) facts.push({ label: 'Where', value: where.head, ...(where.tail ? { tail: where.tail } : {}) });
   // The host line every screen reads (hostNameFor, D-13), `host` included.
   const host = hostNameFor(ev);
   if (host && !past) facts.push({ label: 'Hosted by', value: host });

@@ -4,7 +4,7 @@
     "through": "next",
     "headline": "Your invite email carries your invite’s look",
     "bullets": [
-      "Sending your invite from the Send sheet now puts a picture of your chosen invite style at the top of each email. Before, it went out as the plain card even though your invite page showed your style.",
+      "Sending your invite from the Send sheet now puts a picture of your chosen invite style at the top of each email. Before, it went out as the plain card even though your invite page showed your style. The address is on two lines, same as the page.",
       "The picture is made when the Send sheet opens. If it can’t be made, the sheet says why and offers to try again or to send with the plain card, instead of sending the plain card without telling you.",
       "On the picture, the gold lines under your title and beside “An invitation” now carry the page’s gold gradient. Your title and labels stay one flat gold, as on the page."
     ]
