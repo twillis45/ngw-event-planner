@@ -8616,8 +8616,11 @@ button.vc-pill::after{
    2.1:1 on its own fill) and the same weight. */
 .cal-item.is-late .cal-tag{ background:var(--warn-chip-bg); color:var(--warn-chip-ink); padding:2px 8px; border-radius:999px; }
 .cal-item.is-late .cal-tag .gl{ stroke-width:var(--late-weight); }
+/* The "Was due …" line under a late row in Week and Month: the same ink as Today's (--warn, text). */
+.cal-late-sub{ display:block; margin-top:2px; font-size:13px; font-weight:400; color:var(--warn); }
 /* The late chip ("5 late · 46 days to go"): an amber outline at weight 2, the ring inside, ink text. */
-.cal-late-chip{ margin:0 0 0 var(--sp-2); display:inline-flex; align-items:center; gap:var(--sp-2); padding:4px 12px; border:var(--late-weight) solid var(--warn-mark); border-radius:999px; font-size:var(--t-meta); font-weight:500; color:var(--ink); }
+.cal-late-chip{ margin:0 0 0 var(--sp-2); display:inline-flex; align-items:center; gap:var(--sp-2); padding:4px 12px; min-height:44px; border:var(--late-weight) solid var(--warn-mark); border-radius:999px; background:transparent; font:inherit; font-size:var(--t-meta); font-weight:500; color:var(--ink); cursor:pointer; }   /* a real button now (owner, 12/8/2026): the same amber ring, a 44px target */
+.cal-late-chip:focus-visible{ outline:2px solid var(--sel-line); outline-offset:2px; }
 .cal-late-chip b{ font-weight:750; }
 .cal-empty{ margin:var(--sp-1) 0 0; font-size:var(--t-meta); color:var(--muted); }
 /* Today (calendar C2, 11/29/2026), as the approved render draws it: the date
@@ -8634,7 +8637,26 @@ button.vc-pill::after{
 .cal-trow:last-child{ border-bottom:0; }
 .cal-trow-nm{ flex:1; min-width:0; overflow-wrap:anywhere; }
 .cal-trow-nm small{ display:block; margin-top:2px; font-size:13px; color:var(--muted); }
-[data-today-group="late"] .cal-trow-nm small{ color:var(--warn); }   /* the "Was due …" line carries the why, in amber */
+[data-today-group="late"] .cal-trow-nm small{ color:var(--warn); }
+/* The head of a late list: its heading (or Month's "N past due" line) and Catch up. */
+.cal-group-head{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); margin-top:24px; }
+.cal-group-head > :first-child{ scroll-margin-top:96px; }   /* the chip scrolls here: room above for the pane's top bar and Catch up */
+.cal-group-head .cal-group-label{ margin:0; }
+.cal-catchup{ min-height:44px; }
+.cal-late-sum{ all:unset; cursor:pointer; min-height:44px; display:inline-flex; align-items:center; gap:var(--sp-1); font-size:var(--t-body); font-weight:700; color:var(--ink); }
+.cal-late-sum:focus-visible{ outline:2px solid var(--sel-line); outline-offset:2px; border-radius:6px; }
+.cal-more-late .cal-trow-nm.cal-open{ flex-direction:row; align-items:center; gap:var(--sp-1); font-weight:600; }
+.cal-none{ margin:var(--sp-4) 0 0; font-size:var(--t-body-s); }
+/* Month: the grid first; at 1024 and up the picked day's list sits beside it (owner, 12/8/2026).
+   Below 1024 it is one column, grid then list. The side column starts level with the grid. */
+.cal-late .cal-items{ margin-top:var(--sp-2); }
+@media (min-width:1024px){
+  .cal-monthwrap{ display:grid; grid-template-columns:minmax(340px, 1.1fr) minmax(0, 1fr); gap:var(--sp-6); align-items:start; }
+  .cal-month-side > .cal-picked:first-child > .cal-group-label{ margin-top:0; }
+  .cal-month-side > .cal-late:first-child .cal-group-head{ margin-top:0; }
+  /* Rows stretched the whole pane on a landscape tablet (the tag far from its name): Today and Week hold a readable measure. */
+  .cal-todayview, .cal-week, .cal-late{ max-width:720px; }
+}   /* the "Was due …" line carries the why, in amber */
 .cal-trow-time{ flex:none; width:68px; font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums; }
 /* Calendar steps act (gap 2): the check circle, the name that opens its sheet, the chevron. */
 /* The check is a 44px tap target (UX_03 rule 2, cohesion rule 9) that draws a 24px circle. Its left edge stays 12px inside the rows panel, which clips (the clip rule: iPad Safari landscape). */

@@ -4,8 +4,9 @@
     "through": "next",
     "headline": "The calendar fills the whole screen",
     "bullets": [
-      "The calendar is a full page now, not a pop-up over your plan. On an iPad it uses the full width next to the sidebar, with Back at the top left and Add a date at the top right.",
-      "Today, Week and Month are the same, and so are the late marks. On a phone, Add a date sits at the foot of the page, like the other pages."
+      "The calendar is a full page now, not a pop-up over your plan. On an iPad it uses the full width next to the sidebar, with Back at the top left and Add a date at the top right. On a phone, Add a date sits at the foot of the page, like the other pages.",
+      "Today lists what is due today first, with what is late just below it: the two that are most overdue, then a row that opens the rest. Every late step now says how late it is, like 4 days late, and keeps the day it was due. The late count at the top is a button that takes you to that list, and Catch up in the checklist sits at the head of it.",
+      "On a phone, Month shows the calendar first and folds what is past due into one line you can open. On an iPad in landscape, the month sits beside the day's list. When nothing is late and nothing is due today, Today says so, with the days to go."
     ]
   },
   {

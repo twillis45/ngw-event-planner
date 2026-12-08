@@ -107,3 +107,33 @@ for (const vp of [[390, 844], [1194, 834]]) {
     expect(page.url().split('#')[0]).toBe(here.split('#')[0]);   // still in the app
   });
 }
+
+// ─── MONTH: THE GRID BESIDE THE DAY'S LIST AT 1024 AND UP (owner, 12/8/2026) ──
+// Grid left, the picked day's list right, from 1024 (an iPad in landscape, a desktop pane);
+// below 1024 one column, grid then list. Today's and Week's rows keep a readable measure
+// instead of stretching the whole pane (the date tag far from its name).
+for (const vp of [[1440, 900], [1194, 834], [1024, 768], [834, 1194], [390, 844]]) {
+  test(`month: grid and day list ${vp[0] >= 1024 ? 'side by side' : 'in one column'} — ${vp.join('x')}`, async ({ page }) => {
+    await boot(page, vp, 'light', 'month');
+    const g = await page.locator('[data-cal-month]').boundingBox();
+    const p = await page.locator('[data-cal-picked]').boundingBox();
+    if (vp[0] >= 1024) {
+      expect(p.x, 'the list is right of the grid').toBeGreaterThanOrEqual(g.x + g.width - 1);
+      expect(Math.abs(p.y - g.y), 'level with the top of the grid, below only the past-due line').toBeLessThanOrEqual(140);
+      expect(g.width, 'the grid keeps room for seven days').toBeGreaterThanOrEqual(340);
+    } else {
+      expect(p.y, 'the list is under the grid').toBeGreaterThanOrEqual(g.y + g.height - 1);
+      expect(Math.abs(p.x - g.x)).toBeLessThanOrEqual(2);
+    }
+    const over = await page.evaluate(() => document.scrollingElement.scrollWidth - document.scrollingElement.clientWidth);
+    expect(over, 'no sideways scroll').toBeLessThanOrEqual(1);
+  });
+}
+
+for (const view of ['today', 'week'])
+test(`${view}: rows keep a readable width on a landscape tablet — 1194x834`, async ({ page }) => {
+  await boot(page, [1194, 834], 'light', view);
+  const sel = view === 'today' ? '[data-cal-today] .cal-rows' : '[data-cal-week]';
+  const w = (await page.locator(sel).first().boundingBox()).width;
+  expect(w, `${view} rows are not pane-wide`).toBeLessThanOrEqual(721);
+});
