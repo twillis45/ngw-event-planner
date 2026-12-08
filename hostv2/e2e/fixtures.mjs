@@ -827,10 +827,10 @@ export const heroButtons = (page, sel = '') => page.locator(`.escreen.on button$
 // no-op when the cards' sheet is already open.
 export const openVendorCards = async (page, opts = {}) => {
   const timeout = opts.timeout || 8000;
-  if (await page.locator('#sheet-title', { hasText: /hiring/i }).count()) return;
+  if (await page.locator('#sheet-title', { hasText: nameRe(PART_NAME.vendors) }).count()) return;
   if (!(await page.locator('[data-parts-kit="vendors"]').count())) await openSectionByName(page, nameRe(PART_NAME.vendors), opts);
   await openPartMore(page, 'vendors', 'Everyone, card by card', opts);
-  await expect(page.locator('#sheet-title')).toHaveText(/hiring/i, { timeout });
+  await expect(page.locator('#sheet-title')).toHaveText(nameRe(PART_NAME.vendors), { timeout });
   await page.waitForTimeout(opts.settle == null ? 400 : opts.settle);
 };
 // A row on a part page's ⋯ sheet, by the start of its label: a no-op when that

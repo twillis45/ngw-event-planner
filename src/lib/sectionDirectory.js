@@ -250,10 +250,10 @@ export function sectionDoorCount(state) {
 //
 // `rows` is Your plan's own list, in the order it is drawn ([{ k, status }]),
 // with the status it shows: 'now' (Needs you), 'open', 'done', or null for a
-// tool that has none (Calendar, Messages…). Open work is 'now' or 'open'. The
+// tool that has none (Calendar, Messages…). Open work is 'now', 'next', 'later' or 'open'. The
 // search starts after `from` and wraps once; it never returns `from`. Null when
 // nothing else is open. An unknown `from` starts from the top.
-const OPEN_WORK = new Set(['now', 'open']);
+const OPEN_WORK = new Set(['now', 'open', 'next', 'later']);
 export function nextOpenSection(rows, from) {
   const list = Array.isArray(rows) ? rows.filter((r) => r && r.k != null) : [];
   if (!list.length) return null;

@@ -128,7 +128,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await expect(partTitle(page)).toHaveText(TITLE);
     // Make it yours → More → All five: its row carries the same name.
     await page.goto('?elegant=1'); await settled(page);
-    await openSectionByName(page, 'Make it yours', { settle: 700 });
+    await openSectionByName(page, PART_NAME.meaning, { settle: 700 });
     await page.locator('[data-parts-kit="meaning"]').getByRole('button', { name: 'More' }).click();
     await page.locator('[data-more] [data-row="all"]').click();
     await expect(page.getByRole('button', { name: /Invite page/ })).toHaveCount(0);

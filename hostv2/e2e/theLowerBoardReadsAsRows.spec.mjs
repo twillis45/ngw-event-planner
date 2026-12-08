@@ -89,6 +89,6 @@ test('1440x900: "Worth having a plan for" spans the hero, and Where you stand sa
   // the Where you stand card (the render: x=273, 765 px at 1440).
   expect(geo.watch.x, '#16 starts at the hero').toBe(geo.hero.x);
   expect(Math.abs(geo.watch.x + geo.watch.w + geo.gap - geo.card.x), '#16 reaches the card column').toBeLessThanOrEqual(1);
-  await expect(page.locator('.tile-a p.v-meta')).toHaveText('4 of 7 handled. Food, vendors and 1 more still need you.');
+  await expect(page.locator('.tile-a p.v-meta')).toHaveText(`3 of 6 handled. ${PART_NAME.food}, ${PART_NAME.vendors.toLowerCase()} and 1 more still need you.`);
   await ctx.close();
 });

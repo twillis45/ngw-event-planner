@@ -161,9 +161,10 @@ const rowOfPart = (id) => sectionOfPart(id) || 'part:' + id;
  * returning 'done' | 'next' | 'now' | 'later' | null. `ribbon` is planRibbon's
  * result, `items` the ledger's items (phaseProgress), `queue` the board queue
  * when Next step is asking (pass [] otherwise: planRibbon marks no NOW then,
- * so no row can claim to be next).
+ * so no row can claim to be next). `pageStatusOf(page)` gives a page's own
+ * Start to finish status ('done' | 'now' | 'open' | null) for `section`.
  */
-export function planRowStates(ribbon, { items = [], queue = [] } = {}) {
+export function planRowStates(ribbon, { items = [], queue = [], pageStatusOf = null } = {}) {
   const parts = (ribbon && ribbon.parts) || [];
   const isOpen = (id) => parts.some((p) => p.id === id && !p.handled);
   const ids = [];
@@ -187,7 +188,26 @@ export function planRowStates(ribbon, { items = [], queue = [] } = {}) {
     if (k === nextRow) return 'next';
     return needs.includes(k) ? 'now' : 'later';
   };
-  return { section: (k) => stateOf(k), part: (id) => stateOf('part:' + id) };
+  // WHERE A SECTION HOLDS NO LEDGER PART (Calls to make, What could go wrong,
+  // Who sits where, the checklist), stateOf is null and the row shows no word.
+  // The "a finished section goes to the next" move (owner, 12/5/2026) still
+  // needs to know when such a section is finished, and the row says it, so
+  // `section` is the one place that answers: the ledger's state where the
+  // section has parts, else its own page's Start to finish (pathStatus, through
+  // `pageStatusOf`). Option B's agreement with the ribbon holds: a section the
+  // ribbon counts is never read from its page.
+  const fromPage = (k) => {
+    const page = SECTION_PAGE[k];
+    const ps = page && pageStatusOf ? pageStatusOf(page) : null;
+    return ps === 'open' ? 'later' : ps;
+  };
+  // A row with no ledger part says nothing until its page is finished; then it says Done.
+  const section = (k) => stateOf(k) || (parts.some((p) => rowOfPart(p.id) === k) || fromPage(k) !== 'done' ? null : 'done');
+  // THE MOVE-ON'S OWN QUESTION: "is this section finished?" asks the section's
+  // own page when it has one (its Start to finish counts steps the ribbon does
+  // not, like whether the space is booked), else the row's state.
+  const progress = (k) => fromPage(k) || stateOf(k);
+  return { section, progress, part: (id) => stateOf('part:' + id) };
 }
 /** Whether the plan may be outdoors for its doors: the place says so, or the ledger counts a rain part. */
 export const outdoorsForDoors = (outdoor, parts) => !!outdoor || (parts || []).some((p) => p && p.id === 'rain');

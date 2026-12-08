@@ -122,7 +122,7 @@ for (const vp of SIZES) {
       await partPage(page, 'meaning').locator('textarea, input[type="text"]').first().fill('The toast before the turkey is carved');
       await page.locator('[data-part-action]').click();
       await expect(partPage(page, 'venue')).toBeVisible();
-      await expect(line(page)).toContainText('Make it yours is done.');
+      await expect(line(page)).toContainText(PART_NAME.meaning + ' is done.');
     });
 
     // THE HASHTAG IS ITS LAST STEP (live check of .06.8, 12/6/2026): with who,
@@ -136,7 +136,7 @@ for (const vp of SIZES) {
       await partPage(page, 'meaning').locator('[data-row="tag"]').click();
       await page.locator('[data-hashtag-suggestion]').first().click();
       await expect(partPage(page, 'venue')).toBeVisible();
-      await expect(line(page)).toContainText('Make it yours is done.');
+      await expect(line(page)).toContainText(PART_NAME.meaning + ' is done.');
     });
 
     // VENUE FINISHES ON ANOTHER SECTION'S SHEET (owner, 12/7/2026: "Option A").
@@ -163,7 +163,7 @@ for (const vp of SIZES) {
       // The next open section here is Guests (no one has a seat yet), whose
       // kit draws its own status line.
       const done = page.locator('[data-guests-kit] [data-done]');
-      await expect(done).toContainText('Venue is done.');
+      await expect(done).toContainText(PART_NAME.venue + ' is done.');
       // Undo returns her to the Venue page she finished.
       await done.getByRole('button', { name: 'Undo' }).click();
       await expect(partPage(page, 'venue')).toBeVisible();

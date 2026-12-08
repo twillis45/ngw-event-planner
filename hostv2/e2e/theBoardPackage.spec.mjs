@@ -521,7 +521,7 @@ test(`7: the Guests door reads “${PART_NAME.guests}” in All sections, the 13
   await sheetSettled(page);
   const tiles = await partSurface(page).locator('[data-door]').allInnerTexts();
   expect(tiles.map((t) => t.trim())).toContain(PART_NAME.guests);
-  expect(tiles.map((t) => t.trim()), 'one door, renamed').not.toContain('Guests');
+  expect(tiles.map((t) => t.trim()), 'one door, renamed').not.toContain('Guests & invite');
   await partSurface(page).locator('[data-door]', { hasText: PART_NAME.guests }).first().click();
   await sheetSettled(page);
   await expect(partTitle(page)).toHaveText(/Guest list|People/);
@@ -539,7 +539,7 @@ test(`7: the Guests door reads “${PART_NAME.guests}” in All sections, the 13
   ({ ctx, page } = await created(browser, TALL13, { old: true }));
   const rail = await page.locator('.srail .srail-row .srail-l').allInnerTexts();
   expect(rail.map((t) => t.trim())).toContain(PART_NAME.guests);
-  expect(rail.map((t) => t.trim())).not.toContain('Guests');
+  expect(rail.map((t) => t.trim())).not.toContain('Guests & invite');
   await ctx.close();
 });
 

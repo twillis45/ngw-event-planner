@@ -138,7 +138,7 @@ import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
-import { SECTION_PARTS, SECTION_PAGE, sectionOfPart, outdoorsForDoors, planRowStates } from './partPathFor.js';
+import { partPathFor, pathStatus, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, outdoorsForDoors, planRowStates } from './partPathFor.js';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
@@ -6649,7 +6649,31 @@ export default function HostShellV2() {
   const shellLooseParts = () => ((shellRibbon && shellRibbon.parts) || []).filter((p) => !sectionOfPart(p.id));
   const SHELL_STATE = { next: 'Next', now: 'Needs you', later: 'Later', done: 'Done' };
   const partDinnerIds = () => new Set(groupDinnerSteps(event.timeline, dinnerStepIds).filter(x => x.inGroup && x.t).map(x => x.t.id));
-  const shellRows = planRowStates(shellRibbon, { items: (phaseCues && phaseCues.items) || [], queue: askMode ? queue : [] });
+  // A page's own Start to finish status, for a section with no ledger part
+  // (planRowStates.section, for a section the ribbon holds no part of).
+  const partEngineLead = (part) => {
+    for (const a of (queue || [])) {
+      let step = null;
+      try { step = engineStepFor(part, a, event, foodPlan); } catch { step = null; }
+      if (step) return { lead: { step, label: '' } };
+    }
+    return null;
+  };
+  const shellPageStatus = (page) => {
+    try {
+      const r = partPathFor(page, {
+        event, engine: partEngineLead(page), foodPlan, noKitchen, capacity, spend,
+        a: { helpers, seatingPlan: seating, proposal: (() => { try { return proposeStartTime(event, wx); } catch { return null; } })(),
+          guestCount: (() => { try { return guestCountFor(event).count; } catch { return null; } })(),
+          serviceStyle: (() => { try { return serviceStyle(event); } catch { return null; } })() },
+        calls: { board: decisionBoard },
+        risks: { rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) },
+        dinnerIds: partDinnerIds(),
+      });
+      return r ? pathStatus(r.path, false, pageAsks(page, r)) : null;
+    } catch { return null; }
+  };
+  const shellRows = planRowStates(shellRibbon, { items: (phaseCues && phaseCues.items) || [], queue: askMode ? queue : [], pageStatusOf: shellPageStatus });
   const shellRowState = (k) => shellRows.section(k);
   const shellLooseState = (p) => shellRows.part(p.id);
   // The section doors, once: a plan the ledger counts a rain part for has its
@@ -7206,7 +7230,7 @@ export default function HostShellV2() {
   const planRowsInOrder = () => [
     ...shellLooseParts().map((p) => ({ k: 'part:' + p.id, status: shellLooseState(p), label: areaLabelFor(p.id), part: p })),
     ...sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).flatMap((g) => g.rows)
-      .filter((r) => r.k !== 'pass').map((r) => ({ k: r.k, status: shellRowState(r.k), label: r.label })),
+      .filter((r) => r.k !== 'pass').map((r) => ({ k: r.k, status: shellRows.progress(r.k), label: r.label })),
   ];
   // The section she is on: a part page, the page under or beside its card, or the Guests kit.
   const onSection = (() => {
@@ -29968,7 +29992,7 @@ export default function HostShellV2() {
           { label: 'The Day', sub: THE_SCHEDULE, go: () => setStage('day') },
           { label: 'After', sub: 'wrap-up & thank-yous', go: () => setStage('after') },
           { label: 'New event', sub: 'start another', go: startNewEvent },
-          { label: SECTION_LABELS.budget, sub: 'expected and spent', go: () => setSheet({ kind: 'budget' }) },
+          { label: SECTION_LABELS.budget, sub: 'your money, expected and spent', go: () => setSheet({ kind: 'budget' }) },
           { label: 'Split the costs', sub: 'who paid, who owes whom', go: () => setSheet({ kind: 'split' }) },
           { label: 'Share with family', sub: 'a view-only link to the plan', go: () => setSheet({ kind: 'family' }) },
           { label: 'Co-hosts', sub: 'plan this event with someone', go: () => setSheet({ kind: 'cohosts' }) },
@@ -29976,7 +30000,7 @@ export default function HostShellV2() {
           { label: SECTION_LABELS.vendors, sub: 'vendors', go: () => setSheet({ kind: 'vendors' }) },
           { label: 'Who sits where', sub: 'seating', go: () => setSheet({ kind: 'seating' }) },
           // The menu's own words for this door (sectionDirectory, owner 11/24/2026), so "invite" finds it.
-          { label: SECTION_LABELS.guests, sub: 'guests & replies', go: () => setSheet({ kind: 'guests' }) },
+          { label: SECTION_LABELS.guests, sub: 'invite, guests & replies', go: () => setSheet({ kind: 'guests' }) },
           { label: 'Your checklist', sub: 'tasks', go: () => setSheet({ kind: 'tasks' }) },
           { label: 'Calendar', sub: 'the plan by week or month', go: () => setSheet({ kind: 'calendar' }) },
           { label: 'Messages', sub: 'what you’ve sent, and what came of it', go: () => setSheet({ kind: 'messages', entry: 'jump' }) },
