@@ -14408,7 +14408,10 @@ export default function HostShellV2() {
               {/* Not on the day: the hero owns it, and "the basics are all settled"
                   sat beside an unset venue on a trip's day 3 (audit 2 lane C P0-6). */}
               {queue.length === 0 && !(elegantMode && mayBeCalm && !isPast && days !== null && days > 0) && !(elegantMode && isPast) && !dayHero && (
-                <div className="empty">{isPast
+                /* data-clear is the ONLY thing that earns the green: the same predicate as the final
+                    "basics are all settled" line (no recap, no veto, no heads-ups). An open call,
+                    a late step or a heads-up is work, and work never sits on --ok-tint. */
+                <div className="empty" data-clear={(!isPast && !calmVeto && !worries.length) ? '' : undefined}>{isPast
                   ? 'The recap is below.'
                   /* AN EMPTY QUEUE IS NOT A QUIET PLAN. The host set the CARDS
                      down; the ROWS are still late. This is the sentence that says

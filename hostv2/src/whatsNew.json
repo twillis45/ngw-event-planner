@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-08",
+    "through": "next",
+    "headline": "An open call is not green",
+    "bullets": [
+      "On Next step, the box holding “Open Calls to make” is now the same plain panel as the rest of the page. It was green, which means done, while the line above it said calls were still open. It turns green only when nothing is left to do."
+    ]
+  },
+  {
+    "date": "2026-12-08",
     "through": "v2026.12.08.4",
     "headline": "A long answer stays inside its row",
     "bullets": [

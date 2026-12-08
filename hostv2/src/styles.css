@@ -1477,9 +1477,17 @@ button{font-family:inherit}
 .sect .rule{flex:1; height:1px; background:var(--line)}
 .sect .when{font-size:var(--t-note); font-weight:650; color:var(--faint); white-space:nowrap}
 
+/* ONE BLOCK, ONE RULE (owner, 12/8/2026, iPad: "that green is disgusting"). .empty
+   holds a sentence about the plan's state, and it used to wear --ok-tint for all
+   of them, including "2 calls still to make" over its own "Open Calls to make"
+   button: green says done, the line said open. It is the neutral panel (same as
+   the light-theme panels at ~1129) unless the host sets data-clear, which the
+   shell sets only when nothing at all is open. --ok-tint itself is unchanged. */
 .empty{
-  font-size:var(--t-body); color:var(--ink-soft); background:var(--ok-tint); border-radius:var(--r-lg); padding:18px var(--sp-5); line-height:1.55;
+  font-size:var(--t-body); color:var(--ink-soft); background:var(--card); border:1px solid var(--line);
+  box-shadow:var(--panel-shadow); border-radius:var(--r-lg); padding:18px var(--sp-5); line-height:1.55;
 }
+.empty[data-clear]{ background:var(--ok-tint); border-color:transparent; box-shadow:none; }
 
 .card{
   position:relative; margin:0 0 var(--sp-3); border-radius:var(--r-lg); overflow:hidden;
