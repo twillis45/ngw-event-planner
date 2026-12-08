@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-08",
+    "through": "v2026.12.08.1",
+    "headline": "Sending and the date step now say what is true",
+    "bullets": [
+      "If your plan isn’t saved online yet, the reply-link message now says so and offers Try again, instead of asking you to sign in when you already are. On a sample plan it says nothing can be sent from a sample.",
+      "The Updates page and a failed send say the same thing, in the same words.",
+      "Date & time: typing only the last day sets that one day, and the button says what it does."
+    ]
+  },
+  {
     "date": "2026-12-07",
     "through": "v2026.12.07.5",
     "headline": "Venue address search keeps your list and tells you when it can’t look something up",

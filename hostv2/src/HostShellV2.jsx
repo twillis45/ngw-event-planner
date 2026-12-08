@@ -152,7 +152,7 @@ import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
 import { dayState } from '@app/lib/dayState';
 import { todaysRos, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
 import { afterOwed } from '@app/lib/afterOwed';
-import { eventDatesPatch, eventSpanLabel, eventStartTimePatch } from '@app/lib/eventDates';
+import { eventDatesPatch, eventSpanLabel, eventStartTimePatch, dateEditorSays } from '@app/lib/eventDates';
 import { duplicateEvent } from '@app/lib/duplicateEvent'; // copies the PLAN, resets the STATE — see that file
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay } from '@app/lib/taskLead';
@@ -11700,11 +11700,13 @@ export default function HostShellV2() {
       const committedEnd = (event.endDate && String(event.endDate) > String(event.date || '')) ? String(event.endDate).slice(0, 10) : '';
       const endShown = endDraft !== null ? endDraft : committedEnd;
       const dateDirty = (dateDraft !== null && dateDraft !== (event.date || '')) || (endDraft !== null && endDraft !== committedEnd);
+      const dateSays = dateEditorSays({ dateShown, endShown, datesToConfirm: event.datesToConfirm, dirty: dateDirty });
       const confirmDate = () => {
-        const v = dateDraft !== null ? dateDraft : (event.date || '');
-        if (!v) return;
-        const endV = endDraft !== null ? endDraft : committedEnd;
-        if (endV && endV <= v) { toast('The last day has to come after the first day (' + usShortDate(v) + ').'); return; }
+        // The editor's own verdict (lib/eventDates dateEditorSays): the day it writes, or why
+        // not. A lone "To" is the one day. Said, never a silent return.
+        const says = dateEditorSays({ dateShown, endShown, datesToConfirm: event.datesToConfirm, dirty: true });
+        if (says.guard) { toast(says.guard); return; }
+        const v = says.date, endV = says.endDate;
         // DATE-GUARDRAIL: a malformed value (stray keystrokes, a corrupted paste, a broken
         // segment in the native picker) can otherwise write straight through to event.date
         // and render as "739158d ago". eventDateStatus is the one shared verdict.
@@ -11822,19 +11824,12 @@ export default function HostShellV2() {
               onChange={e => setEndDraft(e.target.value || '')} />
           </label>
         </div>
-        <p className="grounding" style={{ width: '100%', margin: 'var(--sp-1) 0 0' }}>
-          {(() => {
-            const shown = { date: dateShown, endDate: endShown };
-            const n = spanNights(shown);
-            if (n > 0) return 'Dates · ' + eventSpanLabel(shown);
-            // Owed days: the line above already asks; do not call it one day.
-            return event.datesToConfirm ? 'Set “To” to the last day.' : 'One day. Set “To” if it runs longer.';
-          })()}
-        </p>
+        {/* The line, the button and the guard are ONE verdict (lib/eventDates dateEditorSays). */}
+        <p className="grounding" style={{ width: '100%', margin: 'var(--sp-1) 0 0' }}>{dateSays.line}</p>
         {/* CONFIRM (host report): a date change waits for a yes before it moves the plan. */}
-        {dateDirty && (
-          <button className="mini" style={{ color: 'var(--steel)', fontWeight: 700, minHeight: 'var(--tap-min)' }} onClick={confirmDate}>
-            {endShown && endShown > dateShown ? 'Move everything to these dates' : 'Move everything to this date'}
+        {dateSays.button && (
+          <button className="mini" style={{ color: 'var(--steel-soft)', fontWeight: 700, minHeight: 'var(--tap-min)' }} onClick={confirmDate}>
+            {dateSays.button}
           </button>
         )}
         </>)}
