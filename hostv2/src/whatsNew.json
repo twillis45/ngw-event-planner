@@ -2,6 +2,14 @@
   {
     "date": "2026-12-08",
     "through": "v2026.12.08.3",
+    "headline": "A long answer stays inside its row",
+    "bullets": [
+      "On a plan row, a long value now wraps onto more lines inside the row instead of running past its edge."
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "through": "v2026.12.08.3",
     "headline": "The budget question is sized for who is coming",
     "bullets": [
       "On a guest list, the budget choices and each one’s per-head now follow the replies, the same count the food list names, not the number of names on the list. Five yeses and two kids are 7, so each figure is over 7, not 6.",
