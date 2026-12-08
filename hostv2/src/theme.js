@@ -388,6 +388,20 @@ export function applyStudioMatte(override) {
   // Light: the honey chip is OPAQUE, so it reads the same on a panel and on
   // the page (Linen, B). Dark keeps the 10% wash.
   set('--warn-tint', isLight ? LINEN.honey : DARK_STATUS_B.warnChip);
+  // AMBER FOR LATE (owner, 12/8/2026: "late = amber, not red", option A, ring
+  // mark, line weight 2). The owner knowingly overrides UX_02's "overdue is red"
+  // for the calendar; the 11/29/2026 calendar decision already said amber means
+  // late. THREE tokens, defined here once for both themes, and the only amber a
+  // late mark may read (glyphTonesClearTheirGrounds pins it):
+  //   --warn-mark      the ring and clock GRAPHIC (the glyph tone `warn`), >= 3:1
+  //                    on every ground incl. a picked day. Light #B86E00 (3.44 page,
+  //                    3.95 panel); dark is the existing amber.
+  //   --warn-chip-bg   the amber fill of a late chip or date pill.
+  //   --warn-chip-ink  the text on that fill (6.76 light; dark is --warn on its tint).
+  // Late TEXT (a date, "N days late") stays ink: --warn, as before.
+  set('--warn-mark', isLight ? LINEN.warnMark : bundle.amber);
+  set('--warn-chip-bg', isLight ? LINEN.warnChip : DARK_STATUS_B.warnChip);
+  set('--warn-chip-ink', isLight ? LINEN.warnChipInk : DARK_STATUS_B.warn);
   // WEATHER GLYPH TONES (owner, 11/18/2026: "Color on light is dirty or
   // muted", then "Still a bit dark"; picked B from a four-step ladder). The
   // glyphs first borrowed --warn and --steel-soft, which light mode darkens

@@ -61,7 +61,7 @@ export const GLYPH_SIZES = Object.freeze({ dot: 12, row: 16, lead: 20, bar: 24 }
 export const GLYPH_TONES = Object.freeze({
   muted: '--muted',
   ok: '--ok',
-  warn: '--warn',
+  warn: '--warn-mark',   // late/attention marks (calendar); amber graphic, not the --warn text ink (owner, 12/8/2026)
   steel: '--steel-soft',
   danger: '--danger',
 });

@@ -5,7 +5,8 @@
     "headline": "The calendar shows done and late with a mark, not only a color",
     "bullets": [
       "A step you’ve finished now shows a tick inside its circle, so done reads without telling green from gray.",
-      "In Month, a day with something late shows a ring instead of an amber dot, and a screen reader says how many are late. Each kind of row carries a small mark as well as its color."
+      "In Month, a day with something late shows a ring instead of an amber dot, and a screen reader says how many are late. Each kind of row carries a small mark as well as its color.",
+      "Late is amber now, and easier to see: the late count is an amber outline with a ring in it, the ring and clock are drawn a little heavier, and a late date sits on an amber label."
     ]
   },
   {

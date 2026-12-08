@@ -6,7 +6,7 @@
 //
 // A glyph never picks a color of its own. It takes one of the tones in
 // GLYPH_TONES (glyphs.jsx), and styles.css maps each tone to its token once:
-//   structural --muted   done --ok   attention --warn   selected/maybe --steel-soft   declined --danger
+//   structural --muted   done --ok   late/attention --warn-mark   selected/maybe --steel-soft   declined --danger
 // Never bare --steel: it runs about 2.9:1 on the dark ground.
 //
 // This resolves the tokens theme.js really writes (test/support/tokens.mjs) and
@@ -14,6 +14,10 @@
 // stop of --canvas-glow (the glow stays put while content scrolls, so any row
 // can sit under its top stop). It also pins the stylesheet to the table, so a
 // tone cannot be renamed in one place and drift in the other.
+//
+// AMBER FOR LATE (owner, 12/8/2026): the tone `warn` paints --warn-mark, the one
+// amber graphic token (theme.js), not the text ink --warn. See the last
+// describe: the three tokens, their grounds, the weight rule and the source guard.
 //
 // LATE VS THE NORMAL DOT (calendar, W1). Before W1 the month marked a late day
 // with an amber dot beside muted dots. Both are text-grade inks, dark in light
@@ -51,10 +55,10 @@ const r2 = (n) => Math.round(n * 100) / 100;
 
 describe('the tone table is the stylesheet', () => {
   it('names the five tones the owner ruled', () => {
-    expect(GLYPH_TONES).toEqual({ muted: '--muted', ok: '--ok', warn: '--warn', steel: '--steel-soft', danger: '--danger' });
+    expect(GLYPH_TONES).toEqual({ muted: '--muted', ok: '--ok', warn: '--warn-mark', steel: '--steel-soft', danger: '--danger' });
   });
   it('styles.css paints each tone with its token, and nothing else', () => {
-    const painted = Object.fromEntries([...CSS.matchAll(/\.gl\[data-tone="([\w-]+)"\]\s*\{\s*color\s*:\s*var\((--[\w-]+)\)\s*;?\s*\}/g)].map((m) => [m[1], m[2]]));
+    const painted = Object.fromEntries([...CSS.matchAll(/\.gl\[data-tone="([\w-]+)"\]\s*\{\s*color\s*:\s*var\((--[\w-]+)\)\s*;?(?:\s*stroke-width\s*:\s*var\(--late-weight\)\s*;?)?\s*\}/g)].map((m) => [m[1], m[2]]));
     expect(painted).toEqual(GLYPH_TONES);
   });
 });
@@ -85,3 +89,58 @@ for (const theme of ['light', 'dark']) {
     });
   });
 }
+
+// ─── THE AMBER FOR LATE: THREE TOKENS, ONE WEIGHT, ONE SOURCE (owner, 12/8/2026) ──
+// Owner knowingly overrides UX_02's "overdue is red" for the calendar (the
+// 11/29/2026 decision: amber means late). Tokens: --warn-mark (ring and clock
+// graphic), --warn-chip-bg (the amber fill), --warn-chip-ink (text on it).
+const SRC = path.join(HERE, '../src');
+const MARK_FLOOR = 3;
+const TEXT_FLOOR = 4.5;
+for (const theme of ['light', 'dark']) {
+  describe(`amber for late, ${theme}`, () => {
+    it('--warn-mark clears 3:1 on every ground, incl. a picked day and every glow stop', async () => {
+      const t = await resolve(theme);
+      expect(t['--warn-mark'], 'token is defined').toBeTruthy();
+      const fails = grounds(t).map((g) => [g.name, ratio(over(parse(t['--warn-mark']), g.rgb), g.rgb)]).filter(([, r]) => r < MARK_FLOOR);
+      expect(fails.map(([n, r]) => `${n}: ${r2(r)}`)).toEqual([]);
+    });
+    it('--warn-chip-ink reads at 4.5:1 on --warn-chip-bg (over the card)', async () => {
+      const t = await resolve(theme);
+      expect(t['--warn-chip-bg'] && t['--warn-chip-ink']).toBeTruthy();
+      const bg = over(parse(t['--warn-chip-bg']), parse(t['--card']));
+      expect(r2(ratio(over(parse(t['--warn-chip-ink']), bg), bg))).toBeGreaterThanOrEqual(TEXT_FLOOR);
+    });
+    it('measured numbers', async () => {
+      const t = await resolve(theme);
+      const bg = parse(t['--bg']); const card = parse(t['--card']);
+      const chip = over(parse(t['--warn-chip-bg']), card);
+      process.stdout.write(`[amber] ${theme}: mark ${t['--warn-mark']} page ${r2(ratio(parse(t['--warn-mark']), bg))} panel ${r2(ratio(parse(t['--warn-mark']), card))} picked ${r2(ratio(parse(t['--warn-mark']), over(parse(t['--steel-tint']), bg)))}; chip ink ${t['--warn-chip-ink']} on ${t['--warn-chip-bg']} ${r2(ratio(parse(t['--warn-chip-ink']), chip))}\n`);
+    });
+  });
+}
+describe('amber for late: one weight, one source', () => {
+  const RAW = fs.readFileSync(path.join(HERE, '../src/styles.css'), 'utf8');
+  it('weight 2 is one custom property, used by the tone rule and the chip edge', () => {
+    expect(RAW).toMatch(/--late-weight\s*:\s*2px/);
+    expect(CSS).toMatch(/\.gl\[data-tone="warn"\][^{]*\{[^}]*stroke-width\s*:\s*var\(--late-weight\)/);
+    expect(CSS).toMatch(/\.cal-late-chip\s*\{[^}]*border\s*:\s*var\(--late-weight\)\s+solid\s+var\(--warn-mark\)/);
+  });
+  it('no call site sets its own stroke on a glyph', () => {
+    const cal = fs.readFileSync(path.join(SRC, 'CalendarSheet.jsx'), 'utf8');
+    expect(cal).not.toMatch(/strokeWidth|stroke-width/);
+  });
+  it('the calendar paints late only from the new tokens: no literal amber hex outside theme.js and textInks.js', () => {
+    const cal = fs.readFileSync(path.join(SRC, 'CalendarSheet.jsx'), 'utf8');
+    const calCss = [...CSS.matchAll(/[^{}]*\{[^}]*\}/g)].map((m) => m[0]).filter((r) => /\.cal-|\.gl\[/.test(r)).join('\n');
+    // amber-ish literals: warn, mark and chip hexes, honey and the weather sun
+    const AMBER = /#(B86E00|F0B03A|482B05|532B04|FBD593|F4BB71|ECA13F|E89A2C|F2D894)\b/i;
+    expect(cal).not.toMatch(AMBER);
+    expect(calCss).not.toMatch(AMBER);
+    expect(calCss).not.toMatch(/var\(--(warn-tint|honey|on-honey|wx-sun)\)/);
+  });
+  it('late reads --warn-mark (graphic), --warn-chip-* (chip) and --warn (text ink), nothing else', () => {
+    expect(CSS).toMatch(/\.gl\[data-tone="warn"\][^{]*\{[^}]*color\s*:\s*var\(--warn-mark\)/);
+    expect(CSS).toMatch(/\.cal-item\.is-late \.cal-tag\s*\{[^}]*background\s*:\s*var\(--warn-chip-bg\)[^}]*color\s*:\s*var\(--warn-chip-ink\)/);
+  });
+});

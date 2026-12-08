@@ -60,7 +60,7 @@ function Item({ it, forecast, step }) {
       {/* The event's hour (owner, 11/18/2026: "Calendar should show on day and
           time of event"). A time the app set is marked as its suggestion. */}
       {it.time ? <span className="cal-tag cal-time" data-cal-time>{it.time}{it.timeSuggested ? ' · suggested' : ''}</span> : null}
-      {it.done ? <span className="cal-tag"><Glyph name="tick" tone="ok" />Done</span> : it.overdue ? <span className="cal-tag"><Glyph name="clock" tone="warn" />Overdue</span> : null}
+      {it.done ? <span className="cal-tag"><Glyph name="tick" tone="ok" />Done</span> : it.overdue ? <span className="cal-tag"><Glyph name="clock" />Overdue</span> : null}
     </li>
   );
 }
@@ -424,8 +424,9 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       {(() => { const h = calendarHeadline(event); return (
         <div className="cal-headline" data-section-headline>
           <Eyebrow>{h.label}</Eyebrow>
-          <BigValue>{h.figure}</BigValue>
-          {h.sub ? <GuideLine>{h.sub}</GuideLine> : null}
+          {h.late > 0
+            ? <p className="cal-late-chip" data-cal-late-chip><Glyph name="ring" size={GLYPH_SIZES.dot} tone="warn" /><span><b>{h.figure}</b>{h.sub ? ' · ' + h.sub.replace(/\.$/, '') : ''}</span></p>
+            : <><BigValue>{h.figure}</BigValue>{h.sub ? <GuideLine>{h.sub}</GuideLine> : null}</>}
         </div>
       ); })()}
       <div className="cal-bar">
@@ -505,7 +506,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
               <li key={'late-' + it.id} className={'cal-item cal-' + it.kind + ' is-late'} data-kind={it.kind}>
                 <Kind kind={it.kind} />
                 <span className="cal-text">{it.label}</span>
-                <span className="cal-tag"><Glyph name="clock" tone="warn" />{dayName(it.date, { month: 'short', day: 'numeric' })}</span>
+                <span className="cal-tag"><Glyph name="clock" />{dayName(it.date, { month: 'short', day: 'numeric' })}</span>
               </li>
             ))}
           </ul>

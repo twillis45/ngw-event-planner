@@ -37,6 +37,10 @@
 export const LINEN = {
   page: '#F1EEE8', field: '#ECE8E0', panel: '#FFFEFB', line: '#D9D1C4',
   ink: '#1B1814', steelInk: '#2F4251', muted: '#4C463E', link: '#124B7D',
+  // AMBER FOR LATE (owner, 12/8/2026, option A): the calendar's late marks. warnMark is a
+  // GRAPHIC (ring, clock): 3.44 on the page, 3.95 on a panel, 3.10 on a picked day.
+  // warnChip is the amber fill; warnChipInk is the near-black brown on it (6.76).
+  warnMark: '#B86E00', warnChip: '#F0B03A', warnChipInk: '#482B05',
   ok: '#0A562C', warn: '#532B04', honey: '#FBD593', brick: '#961A11', progress: '#5C3895',
   // The solid chips each status word sits on.
   okChip: '#CEEEDC', linkChip: '#D6E5F0', brickChip: '#F7ECE8', progressChip: '#F2EEF3',
