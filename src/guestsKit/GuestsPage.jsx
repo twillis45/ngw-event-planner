@@ -12,8 +12,8 @@
 // nudges, locking the count, updates) says so and opens the current app.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { typingIn } from './layout.js';
-import { countEdit, modeEdit, addNamesEdit, nameLines, rsvpEdit, removeGuestEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, guestFieldEdit, mealEdit, listToggleEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit, kidsCountEdit, sameGuestEdit, repliedAsEdit, guestLine, addPreview } from '@app/lib/guestEdits';
-import { formatPhoneUS, cleanEmail, phoneProblem, emailProblem, contactProblem } from '@app/lib/contactFormat';
+import { countEdit, modeEdit, addNamesEdit, nameLines, rsvpEdit, removeGuestEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, guestFieldEdit, mealEdit, listToggleEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit, kidsCountEdit, sameGuestEdit, repliedAsEdit, guestLine, addPreview, contactFields } from '@app/lib/guestEdits';
+import { formatPhoneUS, cleanEmail, phoneProblem, emailProblem } from '@app/lib/contactFormat';
 import { guestToldMap, isTold } from '@app/lib/guestTold';
 import { detectCoupleNames } from '@app/lib/guestSplit';
 import { guestCountFor } from '@app/lib/guestCountFor';
@@ -210,7 +210,7 @@ const OPEN_AT = 60; const FULL_AT = 200; const BTN = 84;
 // `replies` false (a headcount host who isn't tracking them, owner 11/29/2026):
 // no reply on the row and no reply swipes; a swipe left offers Remove only.
 function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, setOpen, replies = true }) {
-  const ref = useRef(null); const st = useRef(null);
+  const ref = useRef(null); const st = useRef(null); const dragged = useRef(false);
   const name = String(g.name || '').trim();
   const rightW = replies ? BTN * 2 : 0; const leftW = replies ? BTN * 3 : BTN;
   const rest = open === 'right' ? rightW : open === 'left' ? -leftW : 0;
@@ -222,7 +222,7 @@ function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, s
     if (el.parentNode) el.parentNode.dataset.dir = x > 0 ? 'right' : x < 0 ? 'left' : '';
   };
   useEffect(() => { set(rest, true); }, [rest]); // eslint-disable-line react-hooks/exhaustive-deps
-  const down = (e) => { st.current = { x: e.clientX, y: e.clientY, dx: 0, axis: null }; };
+  const down = (e) => { dragged.current = false; st.current = { x: e.clientX, y: e.clientY, dx: 0, axis: null }; };
   const move = (e) => {
     const s = st.current; if (!s) return;
     const dx = e.clientX - s.x; const dy = e.clientY - s.y;
@@ -233,6 +233,7 @@ function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, s
     const s = st.current; st.current = null; if (!s) return;
     const x = rest + s.dx;
     if (s.axis === 'x') {
+      dragged.current = true;
       // From a closed row a long swipe acts; from an open one it takes 40px past
       // the buttons, so nudging an open row never acts by accident.
       const fullRight = open === 'right' ? rightW + 40 : FULL_AT;
@@ -243,8 +244,12 @@ function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, s
       setOpen(side); set(side === 'right' ? rightW : side === 'left' ? -leftW : 0, true);
       return;
     }
-    if (!s.axis) { if (open) { setOpen(null); set(0, true); } else onOpen(); }
+    if (s.axis) dragged.current = true;
   };
+  // A TAP OPENS ON THE CLICK, NOT THE LIFT (owner, 12/8/2026: tapping a name on a phone opened the Allergies row):
+  // opening on pointerup put the guest sheet under the finger before the browser's own click, and that click
+  // landed on the sheet's Allergies row. Keyboard Enter and Space arrive here too.
+  const tap = () => { if (dragged.current) { dragged.current = false; return; } if (open) { setOpen(null); set(0, true); } else onOpen(); };
   const act = (fn) => () => { setOpen(null); set(0, true); fn(); };
   const r = rsvpState(g);
   const hidden = (side) => open !== side;
@@ -259,7 +264,7 @@ function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, s
         {replies && <button tabIndex={hidden('left') ? -1 : 0} className="a none" aria-label={'Mark ' + name + ' no reply'} onClick={act(() => onReply(''))}>No reply</button>}
         <button tabIndex={hidden('left') ? -1 : 0} className="a rm" aria-label={'Remove ' + name} onClick={act(onRemove)}>Remove</button>
       </div>
-      <button ref={ref} className="row guest" data-guest={g.id} aria-selected={selected || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { st.current = null; set(rest, true); }}
+      <button ref={ref} className="row guest" data-guest={g.id} aria-selected={selected || undefined} onClick={tap} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { st.current = null; set(rest, true); }}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}>
         <span className="nm"><span>{g.name}</span>{tags && tags.length > 0 && <small data-tags>{tags.join(' · ')}</small>}{g.repliedAs && <small data-replied-as>{repliedAsLine(g.repliedAs)}</small>}{reach && <small data-reach className={'reach ' + reach.kind}>{reach.text}</small>}</span>{replies && <span className={'val' + (r === 'yes' ? ' ok' : '')}>{REPLY[r]}</span>}
       </button>
@@ -670,7 +675,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   // ONE ADD BOX (owner, 12/5/2026: contact comes with the name). One guest:
   // the name, and "Email or phone (optional)" under it. A pasted list: one
   // guest per line, name then email or phone, shown before anything saves.
-  const contactIssue = !addMany && contactLeft ? contactProblem(contact) : null;
+  const contactIssue = !addMany && contactLeft ? ((contactFields(contact) || {}).problem || null) : null;
   const addBox = (<>
     <label className="lbl" htmlFor="addname">{addMany ? 'One guest per line: name, then email or phone' : 'Add a guest'}</label>
     <div className="addrow">

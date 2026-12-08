@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-08",
+    "through": "next",
+    "headline": "Adding a guest’s email and phone together works, and tapping a name opens the guest",
+    "bullets": [
+      "When you add a guest, you can now type an email and a phone number together in the one “Email or phone” box. Both are saved on the guest. Before, the phone was lost.",
+      "On a phone, tapping a guest’s name opens that guest. Before, it could land inside the Allergies list."
+    ]
+  },
+  {
+    "date": "2026-12-08",
     "through": "v2026.12.08.3",
     "headline": "A long answer stays inside its row",
     "bullets": [
