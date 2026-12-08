@@ -3061,6 +3061,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .inv2 .slink.blk{ display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 8px; font-size:15px; }
 .inv2 .slink svg, .inv2-fact svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
 .inv2-linkrow{ text-align:center; }
+.inv2-addr-l{ display:block; }
 .inv2 .addr{ color:inherit; text-decoration:underline; text-decoration-color:var(--hue); text-underline-offset:4px; text-decoration-thickness:1px;
   display:inline-block; padding:8px 4px; min-height:44px; }
 .inv2-calchoices{ justify-content:center; margin:8px 0 0; }

@@ -87,7 +87,8 @@ function insetEdge(ctx, w, h, side, size, blur, color) {
 export const SHEET_H = 720;
 export function drawPaper(ctx, w, h, dark, grain, paperHex, flat) {
   // A paper card (round 2b, 12/4/2026) is FLAT here: its own color, edge to
-  // edge; no light, no shade, no grain (a picture cannot carry suede or foil).
+  // edge; no light, no shade, no grain (a picture cannot carry suede). Its foil
+  // is drawn on the rules only, as the page does (foilFill).
   if (flat && paperHex) { ctx.save(); ctx.fillStyle = paperHex; ctx.fillRect(0, 0, w, h); ctx.restore(); return; }
   const card = h;
   h = Math.max(h, SHEET_H);
@@ -121,6 +122,38 @@ export function drawPaper(ctx, w, h, dark, grain, paperHex, flat) {
     cssLinear(ctx, w, h, 118, [[0, 'rgba(255,246,228,.10)'], [0.26, 'rgba(255,246,228,.03)'], [0.42, 'rgba(255,255,255,0)'], [1, 'rgba(255,255,255,0)']]);
   }
   ctx.restore();
+}
+
+// ── THE FOIL (owner report, 12/8/2026: "the gold foil is not showing") ─────────
+// On the page the foil is the paper's gradient, painted on the rules only: the
+// accent rule under the name and the masthead's rule and diamond (styles.css THE
+// PAPERS, --foil). The name and labels are the foil's ONE flat ink by the owner's
+// 12/2 rule, so they are flat on the page too. The picture draws the same
+// gradient, the same stops, on the same three parts; what it still cannot carry
+// is the page's suede and the name's pressed shadow.
+/** 'linear-gradient(115deg,#C8A05A 0%,#E6CC8E 22%,…)' -> { deg, stops: [[0, '#C8A05A'], …] }, or null. */
+export function parseFoilGradient(css) {
+  const m = /^linear-gradient\(\s*(-?[\d.]+)deg\s*,(.+)\)\s*$/i.exec(String(css || '').trim());
+  if (!m) return null;
+  const stops = [];
+  for (const part of m[2].split(/,(?![^(]*\))/)) {
+    const t = /^\s*(#[0-9a-f]{3,8}|rgba?\([^)]*\))\s+([\d.]+)%\s*$/i.exec(part);
+    if (!t) return null;
+    stops.push([Number(t[2]) / 100, t[1]]);
+  }
+  return stops.length >= 2 ? { deg: Number(m[1]), stops } : null;
+}
+/** A canvas gradient for the box (x, y, w, h), laid out by the CSS rule for the angle. */
+export function foilFill(ctx, css, x, y, w, h) {
+  const f = parseFoilGradient(css);
+  if (!f) return null;
+  const a = (f.deg * Math.PI) / 180;
+  const len = Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a));
+  const dx = (Math.sin(a) * len) / 2, dy = (-Math.cos(a) * len) / 2;
+  const cx = x + w / 2, cy = y + h / 2;
+  const g = ctx.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
+  f.stops.forEach(([at, c]) => g.addColorStop(at, c));
+  return g;
 }
 
 async function fontsReady() {
@@ -268,8 +301,10 @@ export async function drawInviteCard(model) {
       const sp = 11 * 0.18;
       strike(dark, false, () => { drawSpaced(ctx, left, PAD, op.y, sp, 'left'); if (right) drawSpaced(ctx, right, W - PAD, op.y, sp, 'right'); });
       const x0 = PAD + spacedWidth(ctx, left, sp) + 9, x1 = W - PAD - (right ? spacedWidth(ctx, right, sp) + 9 : 0);
-      ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = c.hue; ctx.fillRect(x0, op.y - 4, x1 - x0, 1); ctx.restore();
-      ctx.save(); ctx.translate((x0 + x1) / 2, op.y - 3.5); ctx.rotate(Math.PI / 4); ctx.fillStyle = c.hue; ctx.fillRect(-3, -3, 6, 6); ctx.restore();
+      // A paper's masthead rule is solid (styles.css .inv2-mast .mr{opacity:1}); a palette's is quiet.
+      // With foil on, the rule and the diamond are the foil's gradient, as on the page.
+      ctx.save(); ctx.globalAlpha = flat ? 1 : 0.55; ctx.fillStyle = (c.foilGradient && foilFill(ctx, c.foilGradient, x0, op.y - 4, x1 - x0, 1)) || c.hue; ctx.fillRect(x0, op.y - 4, x1 - x0, 1); ctx.restore();
+      ctx.save(); ctx.translate((x0 + x1) / 2, op.y - 3.5); ctx.rotate(Math.PI / 4); ctx.fillStyle = (c.foilGradient && foilFill(ctx, c.foilGradient, -3, -3, 6, 6)) || c.hue; ctx.fillRect(-3, -3, 6, 6); ctx.restore();
     } else if (op.k === 'crest') {
       // .inv2-crest: two blurred silhouettes, light up-left and shade down-right,
       // embossing the mark into the paper; the art multiplied in on cream.
@@ -315,7 +350,7 @@ export async function drawInviteCard(model) {
         ctx.fillText(op.text, W / 2, op.y);
       }
     } else if (op.k === 'rule') {
-      ctx.fillStyle = c.hue; ctx.fillRect(W / 2 - 22, op.y, 44, 2);
+      ctx.fillStyle = (c.foilGradient && foilFill(ctx, c.foilGradient, W / 2 - 22, op.y, 44, 2)) || c.hue; ctx.fillRect(W / 2 - 22, op.y, 44, 2);
     } else if (op.k === 'label') {
       ctx.font = `800 11px ${SANS}`; ctx.fillStyle = c.hueDeep;
       strike(dark, false, () => drawSpaced(ctx, op.text, W / 2, op.y, 11 * 0.16, 'center'));

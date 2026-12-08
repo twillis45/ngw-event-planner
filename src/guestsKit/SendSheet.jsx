@@ -13,13 +13,20 @@
 // name); a guest one at a time is texted, then "Mark sent". Each mark has Undo,
 // back through the same edit (invitesReachedEdit's undo).
 // Every send is recorded on the plan through the same edits hostv2 saves.
-// The invite picture hostv2 draws and uploads is not drawn here yet, so the
-// email carries the HTML card the server builds (the designed fallback).
-import { useState } from 'react';
+// THE INVITE PICTURE (owner report, Galaxy S25 + Gmail, 12/8/2026): the email
+// leads with a picture of her chosen invite style, which the shell draws and
+// uploads (kitHost `inviteCard`, hostv2 inviteCardSend, ONE source with the old
+// shell's list sheet) and each email names by its version. It is made when the
+// sheet opens, so she knows before she sends. If it can't be made the sheet says
+// so and why (lib/invitePicture), holds the send, and offers the picture again
+// or the plain card the server builds as its fallback. Never a silent plain card.
+import { useEffect, useRef, useState } from 'react';
 import { guestContactEdit } from '@app/lib/guestEdits';
 import { isCommApiConfigured } from '@app/lib/commApi';
+import { PICTURE_WORDS, pictureFailureLine } from '@app/lib/invitePicture';
 import { emailInviteTo, invitesReachedEdit, inviteSentFields, isRetryable } from '@app/lib/inviteSend';
 import { useSendReady, useGuestLinks, NotReady } from './sendKit.jsx';
+import { useKitHost } from './kitHost.js';
 import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, inviteSubjectAndBody, sendFailedLine, reachReason, mergeRun, invitedRowLine } from '@app/lib/inviteBatch';
 import { guestToldMap } from '@app/lib/guestTold';
 import { withLink, textMessageBody, sentSnapshot } from '@app/lib/inviteMessageDraft';
@@ -47,6 +54,32 @@ function ReachField({ g, onSave }) {
 
 export default function SendSheet({ ev, draft, subject, voice, hostName, save, onDone, title = 'Send the invite' }) {
   const { acct, link, ready, check, recheck } = useSendReady(ev);
+  const host = useKitHost();
+  // The invitation picture: idle | making | ok | failed | plain (she chose the plain card).
+  const [pic, setPic] = useState({ s: 'idle', error: '' });
+  const picP = useRef(null);
+  const cardVersion = useRef(undefined);
+  const plainRef = useRef(false);       // she chose the plain card (a state would be stale inside the send that follows)
+  const makePicture = () => {
+    if (!host || !host.inviteCard) return Promise.resolve({ skip: true });
+    plainRef.current = false;
+    setPic({ s: 'making', error: '' });
+    const p = Promise.resolve().then(() => host.inviteCard(ev)).catch((e) => ({ ok: false, error: pictureFailureLine(e) })).then((out) => {
+      if (out && out.ok && out.version) { cardVersion.current = out.version; setPic({ s: 'ok', error: '' }); return { ok: true }; }
+      cardVersion.current = undefined;
+      setPic({ s: 'failed', error: (out && out.error) || pictureFailureLine(null) });
+      return { ok: false };
+    });
+    picP.current = p;
+    return p;
+  };
+  // Before any send: the picture (waited for if it is still being made). False holds the send.
+  const pictureStep = async () => {
+    if (plainRef.current) { cardVersion.current = undefined; return true; }
+    if (!host || !host.inviteCard) return true;
+    const out = picP.current && pic.s !== 'failed' ? await picP.current : await makePicture();
+    return !!(out && (out.ok || out.skip));
+  };
   // Who it goes to is fixed when the sheet opens, so the labels hold still as each send is recorded.
   const [base] = useState(() => inviteRecipients(ev.guests, guestToldMap(ev)));
   // CONTACT COMES WITH THE NAME (owner, 12/5/2026): a guest she can't reach yet
@@ -105,7 +138,11 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
     const live = (ev.guests || []).find((x) => x && x.id === g.id);
     return !!live && String(live.invitedVia || '').split('+').includes('text');
   };
-  const sendOne = (g) => emailInviteTo(ev, g, { subject: email.subject, body: email.body, hostName, replyTo: acct.email });
+  const sendOne = (g) => emailInviteTo(ev, g, { subject: email.subject, body: email.body, hostName, replyTo: acct.email, cardVersion: cardVersion.current });
+  // Made when the sheet is ready to email, so a failure is said before she presses Send.
+  useEffect(() => { if (ready && canEmail && r.email.length > 0 && pic.s === 'idle') makePicture(); }, [ready, canEmail, r.email.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const retryPicture = () => { makePicture(); };
+  const choosePlain = () => { cardVersion.current = undefined; plainRef.current = true; setPic({ s: 'plain', error: '' }); };
 
   // THE SAVE COMES FIRST (owner report, 12/2/2026): the server emails only an
   // address in its saved copy of the plan, so a guest edited a moment ago is
@@ -120,6 +157,7 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
     if (!ready) return;
     setStep('saving');
     if (!(await gateOpen())) { setStep('idle'); return; }
+    if (!(await pictureStep())) { setStep('idle'); return; }
     setStep('sending'); setProgress([0, r.email.length]);
     const out = await sendInviteEmails(r.email, sendOne, (n, total) => setProgress([n, total]));
     if (out.sent.length) reached(out.sent, 'email');
@@ -132,6 +170,7 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
     const list = retryList;
     setStep('saving');
     if (!(await gateOpen())) { setStep('done'); return; }
+    if (!(await pictureStep())) { setStep('done'); return; }
     setStep('sending'); setProgress([0, list.length]);
     const out = await sendInviteEmails(list, sendOne, (n, total) => setProgress([n, total]));
     if (out.sent.length) reached(out.sent, 'email');
@@ -140,6 +179,7 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
   const emailOne = async (g) => {
     setOneState((m) => ({ ...m, [g.id]: 'sending' }));
     if (!(await gateOpen())) { setOneState((m) => ({ ...m, [g.id]: undefined })); return; }
+    if (!(await pictureStep())) { setOneState((m) => ({ ...m, [g.id]: undefined })); return; }
     let out; try { out = await sendOne(g); } catch { out = { ok: false, error: 'request failed' }; }
     if (out && out.ok) reached([g], 'email');
     setOneState((m) => ({ ...m, [g.id]: out && out.ok ? 'sent' : out && out.capped ? 'This event has sent its email for today.' : 'Didn’t go out — ' + ((out && out.error) || 'not sent') + '.' }));
@@ -164,6 +204,7 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
   const rows = inviteContacts(ev.guests);
   // THE ONE LIT BUTTON is the step she is on: the emails, else the texts, else the text queue.
   const emailLit = canEmail && ready && r.email.length > 0 && step === 'idle';
+  const picFailed = pic.s === 'failed';
   const retryLit = retryList.length > 0;
   const textsLit = ready && r.text.length > 0 && !texting && step !== 'sending' && !emailLit && !retryLit;
 
@@ -187,12 +228,21 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
     {r.unreachable.length > 0 && <p className="fine warn">{names(r.unreachable)}: the address doesn’t look right — fix it in Guests.</p>}
     {emailLit && <p className="fine">Each guest gets their own email. Nobody sees anyone else’s address, and replies come to you.</p>}
     {gateErr && <p className="done warnline" role="status" data-send-gate>{gateErr}</p>}
-    {emailLit && <button className="primary" data-send-email onClick={run}>{gateErr ? 'Send again' : 'Send to ' + r.email.length + ' by email'}</button>}
+    {pic.s === 'making' && <p className="fine" role="status" data-picture-making>{PICTURE_WORDS.making}</p>}
+    {picFailed && (
+      <div className="done warnline" role="alert" data-picture-failed>
+        <p><b>{PICTURE_WORDS.head}</b> {pic.error} {PICTURE_WORDS.plain}</p>
+        <button className="link" data-picture-retry onClick={retryPicture}>{PICTURE_WORDS.retry}</button>
+      </div>
+    )}
+    {emailLit && !picFailed && <button className="primary" data-send-email onClick={run}>{gateErr ? 'Send again' : 'Send to ' + r.email.length + ' by email'}</button>}
+    {emailLit && picFailed && <button className="primary" data-send-plain onClick={async () => { choosePlain(); await run(); }}>{PICTURE_WORDS.sendPlain + ' · ' + r.email.length}</button>}
     {step === 'saving' && <p className="fine" role="status">Saving your latest changes first…</p>}
     {step === 'sending' && <p className="fine" role="status">Sending {progress[0]} of {progress[1]}…</p>}
     {step === 'done' && result && (
       <p className={'done' + (result.failed.length || result.capped || !result.sent.length ? ' warnline' : '')} role="status" data-send-result>
         {result.sent.length ? 'Emailed ' + plural(result.sent.length, 'guest', 'guests') + '.' : 'No email went out.'}
+        {result.sent.length && !cardVersion.current && host && host.inviteCard ? ' They got the plain card, without your invitation picture.' : ''}
         {result.failed.length ? ' ' + sendFailedLine(result.failed) : ''}
         {result.capped ? ' This event has sent its email for today. The other ' + result.notTried.length + ' can go tomorrow.' : ''}
       </p>
