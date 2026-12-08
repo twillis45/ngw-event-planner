@@ -27,6 +27,7 @@ from ..email_pictures import with_picture
 from ..emailer import _send_via_resend, failure_reason, is_email_configured
 from ..outward import real_host_name
 from ..rate_counter import bump
+from ..sample_events import refuse_sample_event_id
 
 router = APIRouter(tags=["cohosts"])
 log = logging.getLogger("ngw.cohosts")
@@ -48,6 +49,8 @@ async def _table_ready(conn) -> bool:
 
 async def _assert_host(conn, event_id: str, principal: dict) -> dict:
     """The event's own studio, and the caller in it. Co-hosts are not hosts here."""
+    # A sample plan is never saved or sent (app/sample_events.py): refuse first.
+    refuse_sample_event_id(event_id)
     if not principal or principal.get("via") == "dev_token":
         raise HTTPException(403, "Sign in as the host to manage co-hosts.")
     ev = await conn.fetchrow(

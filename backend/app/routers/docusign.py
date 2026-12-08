@@ -27,6 +27,7 @@ from pydantic import BaseModel
 from typing import Optional
 
 from ..auth import require_planner
+from ..sample_events import refuse_sample_event_id
 from ..safe_fetch import SafeFetchError, safe_get, storage_allowed_hosts
 from ..docusign_client import (
     is_docusign_configured,
@@ -123,6 +124,9 @@ async def send_envelope(
     the caller. It now requires a planner and fetches only via safe_fetch.
     """
     await require_planner(authorization, x_planner_token)
+
+    # A sample plan is never sent for signature (app/sample_events.py).
+    refuse_sample_event_id(body.event_id)
 
     if not is_docusign_configured():
         raise HTTPException(status_code=503, detail="DocuSign not configured on this server")
