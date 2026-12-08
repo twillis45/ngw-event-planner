@@ -10,6 +10,7 @@
 // Now the card's button goes where the step is done (checklistRouteFor), and a
 // "Mark done" on the card ticks the step itself.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -88,13 +89,13 @@ test('ticking the invite step marks it done and records no send', async ({ page 
   await expect(page.getByText(/Nothing was sent from here\./).first()).toBeVisible();
   const sent = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].invitesSentAt);
   expect(sent).toBeFalsy();
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await expect(page.locator('.sheet').last()).toBeVisible();
   await expect(page.locator('[data-invite-sent]').first()).toBeVisible();
 });
 
 test('(premise) before the tick, the guest list does offer "I already sent it"', async ({ page }) => {
   await openBoard(page);
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await expect(page.locator('[data-invite-sent]').first()).toBeVisible();
 });

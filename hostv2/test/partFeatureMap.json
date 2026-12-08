@@ -1,5 +1,5 @@
 {
- "about": "Every feature of today's Food, Venue, Money, People you're hiring and Calls to make, Your checklist, Date & time, Space, seats & helpers, Who sits where and What could go wrong sheets, The Day (stage day; Wave 3, spec https://claude.ai/artifact/5MHXNhAFhAFAgD52p8v6Ev §3), and After (stage after) and the thank-you run (Wave 3, same spec), with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them.",
+ "about": "Every feature of today's Food, Venue, Money, Hired help and Calls to make, Your checklist, When, Space, seats & helpers, Who sits where and What could go wrong sheets, The Day (stage day; Wave 3, spec https://claude.ai/artifact/5MHXNhAFhAFAgD52p8v6Ev §3), and After (stage after) and the thank-you run (Wave 3, same spec), with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them.",
  "places": {
   "question": "Asked once at the top of the part's page until answered",
   "path": "A step on the part's path, or its bottom button",
@@ -407,7 +407,7 @@
    "id": "venue-stay",
    "part": "venue",
    "home": "row",
-   "where": "'Where everyone stays' on a trip",
+   "where": "'Stays' on a trip",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": "goToLodgingCockpit()"
@@ -421,7 +421,7 @@
    "id": "venue-stay-door",
    "part": "venue",
    "home": "row",
-   "where": "G63 (owner ruling 11/19/2026): the stay row says what its tap opens. On a trip without the Pass it reads 'Where everyone stays — with the Pass'; open, it names the search ('Find places near the party' / 'Find places to stay')",
+   "where": "G63 (owner ruling 11/19/2026): the stay row says what its tap opens. On a trip without the Pass it reads 'Stays — with the Pass'; open, it names the search ('Find places near the party' / 'Find places to stay')",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": "destinationLocked(event) ? SECTION_LABELS.lodging + ' — with the Pass'"
@@ -1751,7 +1751,7 @@
    "id": "date-calendar",
    "part": "date",
    "home": "more",
-   "where": "The calendar and Your days, from Date & time's ⋯",
+   "where": "The calendar and Your days, from When's ⋯",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": "onOpenDate={() => setSheet({ kind: 'date' })}"
@@ -1807,10 +1807,10 @@
    "id": "space-dates",
    "part": "space",
    "home": "row",
-   "where": "Dates · Change: the Dates row opens the Date & time page",
+   "where": "Dates · Change: the Dates row opens the When page",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "aria-label=\"Change the dates in Date & time\""
+    "contains": "aria-label=\"Change the dates\""
    },
    "reach": {
     "file": "src/SpacePartPage.jsx",
@@ -3431,7 +3431,7 @@
    "id": "day-start-time",
    "part": "day",
    "home": "question",
-   "where": "Asked while the start time is ours, not the host's: 'Is {proposal} right?' on the preview day's path, with Date & time's own button (writeStartTime)",
+   "where": "Asked while the start time is ours, not the host's: 'Is {proposal} right?' on the preview day's path, with When's own button (writeStartTime)",
    "anchor": {
     "file": "src/DayPage.jsx",
     "contains": "We pencilled in"

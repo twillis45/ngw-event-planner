@@ -9,6 +9,7 @@ import { buildVendorPlan } from '../vendorPlan';
 import { raiseAll } from '../surfaceRegistry';
 import { deriveEventPhaseProgress } from '../phaseProgress';
 import { orientation } from '../eventOrientation';
+import { SECTION_LABELS } from '../sectionDirectory';
 
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
@@ -29,7 +30,7 @@ test('drop-off catering, no vendor rows: the hero asks, and the status line does
   const ev = party('Drop-off catering');
   expect(asksToBookCatering(ev)).toBe(true); // premise: the hero's ask
   expect(summaryFor(ev)).not.toMatch(/Nothing is waiting on you/);
-  expect(summaryFor(ev)).toMatch(/who you’re hiring/i);
+  expect(summaryFor(ev)).toMatch(new RegExp(SECTION_LABELS.vendors, 'i'));
   // the ledger counts the caterer the host chose to hire
   const v = vendorItem(ev);
   expect(v).toBeTruthy();

@@ -13,6 +13,7 @@
 // welcome are dark in both themes by design). Scrims over a light page must be
 // warm, not neutral black.
 import { test, expect, openSectionByName, settled, sheetSettled, goToStage } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const coolSurfaces = () => {
   const rgba = (s) => (s.match(/[\d.]+/g) || []).map(Number);
@@ -48,7 +49,7 @@ const scrimIsWarm = () => {
   return r > b + 8;   // umber, not neutral or cool black
 };
 
-const SECTIONS = ['Guests', 'Budget', 'Calls to make', 'Who you’re hiring', 'Food, drinks & supplies', 'Space, seats', 'Your checklist'];
+const SECTIONS = ['Guests', 'Budget', 'Calls to make', PART_NAME.vendors, PART_NAME.food, 'Space, seats', 'Your checklist'];
 
 const boot = async (page, fresh) => {
   await page.addInitScript((f) => {

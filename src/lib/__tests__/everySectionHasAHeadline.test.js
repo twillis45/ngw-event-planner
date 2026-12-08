@@ -1,6 +1,7 @@
 // EVERY SECTION KEEPS A STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4).
 // Venue, Guests and Calendar opened with their title alone. Their headline is
 // one fact, read from what the section already shows. Made-up plans, local dates.
+import { SECTION_LABELS } from '../sectionDirectory';
 import { venueHeadline, calendarHeadline, guestsHeadline } from '../sectionHeadlines';
 
 const NOW = new Date(2026, 10, 29, 12);   // Sunday, November 29
@@ -10,7 +11,7 @@ describe('Venue', () => {
     const h = venueHeadline({ venue: 'The Ironwood Room', venueCity: 'Annapolis', venueState: 'MD' });
     expect(h.figure).toBe('The Ironwood Room');
     expect(h.sub).toBe('Annapolis, MD');
-    expect(h.label).toBe('Where it happens');
+    expect(h.label).toBe(SECTION_LABELS.venue);
   });
   test('no place yet: the question', () => {
     expect(venueHeadline({}).figure).toBe('Where is it?');

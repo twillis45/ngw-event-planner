@@ -12,6 +12,7 @@
 // a flat color drawn in the page, never a person. Made-up plan and names.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
 const PROJECT = 'https://rsvpsync.supabase.co';
@@ -36,10 +37,10 @@ const EV = {
 // 12/2/2026); the old sheet, and its "Invite page message" row, is one tap down:
 // More, then All five on one page (as theInviteDesignDoorOpensTheKit reaches it).
 const openInvitePageMessage = async (page) => {
-  await openSectionByName(page, 'The moment', { settle: 700 });
+  await openSectionByName(page, PART_NAME.meaning, { settle: 700 });
   await page.locator('[data-parts-kit="meaning"]').getByRole('button', { name: 'More' }).click();
   await page.locator('[data-more] [data-row="all"]').click();
-  await expect(page.locator('#sheet-title')).toHaveText('The moment');
+  await expect(page.locator('#sheet-title')).toHaveText(PART_NAME.meaning);
   await page.getByRole('button', { name: /^Design your invite/ }).first().click();
 };
 

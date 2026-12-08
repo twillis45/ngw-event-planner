@@ -23,6 +23,7 @@
 //     npx playwright test e2e/_peopleArtDirection.spec.mjs --project=desktop
 import { test, openSectionByName } from './fixtures.mjs';
 import fs from 'node:fs';
+import { PART_NAME } from './partNames.mjs';
 
 const OUT = new URL('../../review-artifacts/2026-10-20_people_art_direction/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
@@ -179,7 +180,7 @@ const shot = async (page, { ev, theme, img, palette, vp, name, scrollTo, scrollB
   if (palette) q.push('palette=' + palette);
   await page.goto('?' + q.join('&'));
   await settle(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   // THE HARNESS WAS MAKING ITS OWN DEFECT. `openSectionByName` clicks, which
   // leaves the pointer parked at that screen position; whatever row then
   // scrolled under it picked up `.grow:hover{background:var(--bg)}` and every

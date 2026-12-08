@@ -33,6 +33,7 @@
 // One made-up plan: a watch party for 13 guests, two days out.
 import { PNG } from 'pngjs';
 import { test, expect, settled, dateIn, openSectionByName, openJumpTo, passRow, openShellMenu } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const g = (i, extra) => ({ id: 'wg' + i, name: 'Guest ' + (i + 1), email: 'wg' + i + '@example.com', rsvp: 'Yes', ...extra });
 const WATCH = {
@@ -93,7 +94,7 @@ const noStatusOnTheJumpList = async (page) => {
   const sheet = page.locator('.sheet').last();
   await sheet.getByText('Jump to a section', { exact: false }).first().click();
   // PREMISE: the part rows are listed.
-  await expect(page.locator('.sheet').last().getByText('Where it happens', { exact: false }).first()).toBeVisible();
+  await expect(page.locator('.sheet').last().getByText(PART_NAME.venue, { exact: false }).first()).toBeVisible();
   await expect(page.locator('[data-yp-state]')).toHaveCount(0);
 };
 // A section's row, or a part that is its own row ("part:datetime").
@@ -172,7 +173,7 @@ test.describe('the iPad review tells the truth', () => {
     // has the space and the booking open: the two rules disagree here.
     expect(venueParts.length).toBeGreaterThan(0);
     expect(venueParts.every((p) => p.done)).toBe(true);
-    const kit = await openPage(page, 'Where it happens', 'venue');
+    const kit = await openPage(page, PART_NAME.venue, 'venue');
     const { done, total } = await startToFinish(kit);
     expect(done).toBeLessThan(total);
     await toIndex(page);
@@ -221,8 +222,8 @@ test.describe('the iPad review tells the truth', () => {
     await expect(kit.locator('h2.psh', { hasText: 'What to bring' })).toHaveCount(1);
   });
 
-  test('4. Who you’re hiring says "No one hired yet" once', async ({ page }) => {
-    const kit = await openPage(page, 'Who you’re hiring', 'vendors');
+  test(`4. ${PART_NAME.vendors} says "No one hired yet" once`, async ({ page }) => {
+    const kit = await openPage(page, PART_NAME.vendors, 'vendors');
     await expect(kit.locator('[data-part-hero] .fig')).toHaveText('No one hired yet');
     await expect(kit.locator('[data-part-hero] .lbl')).toHaveCount(0);
     await expect(kit.locator('[data-part-guide]')).toHaveCount(0);
@@ -230,7 +231,7 @@ test.describe('the iPad review tells the truth', () => {
   });
 
   test('6. Food says how many guests haven’t picked a meal, never "unanswered"', async ({ page }) => {
-    const kit = await openPage(page, 'Food, drinks & supplies', 'food');
+    const kit = await openPage(page, PART_NAME.food, 'food');
     const fold = kit.locator('[data-path-fold] button');
     if (await fold.count() && (await fold.first().getAttribute('aria-expanded')) === 'false') await fold.first().click();
     const diet = kit.locator('[data-step="diet"]').first();

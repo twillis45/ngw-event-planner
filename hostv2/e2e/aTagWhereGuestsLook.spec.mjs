@@ -3,6 +3,7 @@
 // printout carries it) and rides into the guest's calendar entry. With it off,
 // neither shows anything.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -28,7 +29,7 @@ const host = async (page, ev) => {
   await page.route(API + '/api/public/invite/**', (r) => r.fulfill({ status: 200, json: { ok: true, event: ev } }));
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await page.getByRole('button', { name: 'Show QR code', exact: true }).first().click();
   await expect(page.getByAltText(/QR code for the/)).toBeVisible();
 };

@@ -6,6 +6,7 @@
 // still read as new, so a link from before the flip lands where it always did.
 // Phone 390x844 and iPad 1194x834. Made-up plan; no real names.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'cust-flip', name: 'Book club dinner', type: 'Dinner Party', createdAt: '2026-11-20', date: dateIn(20),
@@ -34,7 +35,7 @@ const openMoney = async (page) => {
   }
   const side = page.locator('[data-shell-side] [data-side-section="budget"]');
   if (await side.count() && await side.isVisible()) { await side.click(); return; }
-  await openSectionByName(page, 'Budget', { settle: 700 });
+  await openSectionByName(page, PART_NAME.budget, { settle: 700 });
 };
 
 for (const [w, h] of [[390, 844], [1194, 834]]) {

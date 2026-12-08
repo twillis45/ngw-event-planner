@@ -11,6 +11,7 @@
 // one tap down on the old sheet, which keeps all five fields. The old sheet
 // says the same headline and save line. Made-up plans only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const BASE = {
   createdAt: '2026-11-20', date: dateIn(40), guestCount: 40, guestCountSource: 'host', guestMode: 'list',
@@ -22,7 +23,7 @@ const PLANS = {
   fresh: { ...BASE, id: 'mi-fresh' },
   partial: { ...BASE, id: 'mi-part', honoree: 'Dana Reyes', meaning_why: 'Twenty-two years teaching fourth grade at Maple Street' },
 };
-const DOOR = 'The moment';
+const DOOR = PART_NAME.meaning;
 const WHAT = 'What matters most about this one?';
 const SAVED = 'Saved. Your plan keeps this front and center.';
 

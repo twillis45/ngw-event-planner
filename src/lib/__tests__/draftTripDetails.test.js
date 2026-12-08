@@ -7,6 +7,7 @@
 // and named to the host; nothing is a placeholder.
 import { routeByWords } from '../__fixtures__/stepByWords';
 import { draftTripDetails } from '../doItForMe';
+import { SECTION_LABELS } from '../sectionDirectory';
 import { checklistRouteFor } from '../taskRoute';
 import { resolveRoute } from '../routeResolver';
 import { playbookChecklist } from '../playbooks';
@@ -49,8 +50,8 @@ test('missing pieces are left out and named to the host, never filled in', () =>
   expect(d.body).not.toContain('Maybe Cabin');             // picked, not booked
   expect(d.body).not.toContain('Biscuit Love');
   expect(d.body).not.toMatch(/each|share|owe/i);
-  expect(d.notice).toContain('No stay booked yet — add it in Where everyone stays.');
-  expect(d.notice).toContain('Nothing booked to do together yet — add it in Who you’re hiring.');
+  expect(d.notice).toContain(`No stay booked yet — add it in ${SECTION_LABELS.lodging}.`);
+  expect(d.notice).toContain(`Nothing booked to do together yet — add it in ${SECTION_LABELS.vendors}.`);
   expect(d.notice).toContain('No costs split yet — add them in Split the costs.');
 });
 

@@ -13,7 +13,7 @@
 //     behind it (no date, no rain backup) names no number at all.
 //  3. The reason rides unchanged to the ribbon and the parts progress.
 import { deriveEventPhaseProgress } from '../phaseProgress';
-import { planPartsProgress } from '../planProgress';
+import { planPartsProgress, foldedParts } from '../planProgress';
 import { planRibbon } from '../eventOrientation';
 import { ALL_PLAYBOOKS, playbookFoodPlan, menuChoicesTally, openFoodChoices } from '../playbooks';
 import { linesLeftToBuy } from '../itemCounts';
@@ -99,7 +99,7 @@ describe('every open part says why, from the plan’s own facts', () => {
     const cues = deriveEventPhaseProgress(ev, NOW);
     const pp = planPartsProgress(cues);
     const rib = planRibbon(cues, null);
-    for (const it of cues.items) {
+    for (const it of foldedParts(cues.items)) {
       expect(pp.parts.find((p) => p.id === it.id).why).toBe(it.why);
       expect(rib.parts.find((p) => p.id === it.id).why).toBe(it.why);
     }

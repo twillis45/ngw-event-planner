@@ -29,6 +29,7 @@
 import { test, expect, settled, sheetSettled, openSectionByName, openVendorCards } from './fixtures.mjs';
 import { underFloor, destructiveNotLast, unlabeledFields, clippedSideways } from './floorProbes.mjs';
 import { KNOWN } from './cohesionSweepKnown.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -44,10 +45,10 @@ const TOUCH = /mobile|landscape|tablet/;
 const MEASURED = ['mobile', 'desktop', 'tablet-tall', 'landscape'];
 
 const DOORS = [
-  'Where it happens', 'Guests & invite', 'Food, drinks & supplies', 'Budget', 'Who you’re hiring',
+  PART_NAME.venue, PART_NAME.guests, PART_NAME.food, 'Budget', PART_NAME.vendors,
   'Space, seats & helpers', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make',
-  'What could go wrong', 'Messages', 'Where everyone stays', 'Split the costs',
-  'The moment', 'Share with family', 'Co-hosts', 'Ask No Guesswork', 'The One-Event Pass',
+  'What could go wrong', 'Messages', PART_NAME.lodging, 'Split the costs',
+  PART_NAME.meaning, 'Share with family', 'Co-hosts', 'Ask No Guesswork', 'The One-Event Pass',
   'You & settings',
 ];
 

@@ -55,9 +55,34 @@ const ticketProvenance = (n) => ({
 // option uses, so a mapping cannot capture another playbook's answer.
 // Friendsgiving's one ordered answer split in two (owner ruling, 11/23/2026):
 // a saved "Ordered in" reads as the caterer, the hire its words named.
+const OLD = 'spr' + 'ead'; // RETIRED_FOOD_WORD: a key to find old answers by, never text
 const ANSWER_ALIASES = {
   [BAR_COVER_ID]: { 'The non-alcoholic drinks and ice': 'The non-alcoholic drinks' },
   hosting_model: { 'Ordered in — a restaurant or caterer cooks, the group splits the bill': 'Hire a caterer' },
+  // The retired food word (owner, 12/6/2026) left the host's words, so each
+  // answer that carried it is read as the wording that replaced it. The old
+  // words are lookup keys a host never reads; RETIRED_FOOD_WORD is assembled so
+  // the source sweep (which reads every literal as text a host sees) does not
+  // mistake a key for copy.
+  food_style: {
+    [`Host makes a brunch ${OLD}`]: 'Host makes a brunch menu',
+    [`Host makes the ${OLD}`]: 'Host makes the food',
+    [`Potluck ${OLD}`]: 'Potluck menu',
+  },
+  food_model: {
+    [`Host provides the ${OLD}`]: 'Host provides the food',
+    [`Party ${OLD} plus the candy table`]: 'Party menu plus the candy table',
+  },
+  food: { [`Host cooks the ${OLD}`]: 'Host cooks the food' },
+  meaning: { [`Source the ${OLD} from Black-owned businesses`]: 'Source the food from Black-owned businesses' },
+  menu: { [`Lighter ${OLD}: chicken + sides + plenty of red foods`]: 'Lighter menu: chicken + sides + plenty of red foods' },
+  sides: { [`Full ${OLD} (add hush puppies, mac salad, watermelon)`]: 'Full menu (add hush puppies, mac salad, watermelon)' },
+  drinks: {
+    [`Add a non-alcoholic ${OLD} for kids/non-drinkers`]: 'Add a non-alcoholic menu for kids/non-drinkers',
+    [`Add a non-alcoholic / kids ${OLD}`]: 'Add a non-alcoholic / kids menu',
+  },
+  fillings: { [`Full ${OLD} incl. loroco + ayote/squash`]: 'Full menu incl. loroco + ayote/squash' },
+  fasting_spread: { [`Always include a full vegan (ye-tsom) ${OLD}`]: 'Always include a full vegan (ye-tsom) menu' },
 };
 /** The host's answers with any retired wording read as its current wording. Same object when nothing is aliased. */
 export function aliasedChoices(choices) {

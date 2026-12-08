@@ -7,6 +7,7 @@
 // Nothing the old bar did is lost; the last test is the old bar, unchanged.
 // Made-up plan.
 import { test, expect, settled, dateIn, openEventsSheet, partTitle, openPartMore } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'cust-shell', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20', date: dateIn(18),
@@ -53,7 +54,7 @@ test('Your plan: search, every section, and the board below the fold', async ({ 
   await expect(page.locator('.ask').first()).toBeHidden();
   await expect(page.locator('[data-who-confirmed]')).toBeVisible();
   // Every section the rail lists is a row here (the old grid button's job).
-  for (const name of ['Guests & invite', 'Food, drinks & supplies', 'Budget', 'Your checklist']) {
+  for (const name of [PART_NAME.guests, PART_NAME.food, 'Budget', 'Your checklist']) {
     await expect(yp.locator('[data-yp-section]', { hasText: name })).toBeVisible();
   }
   // Search (the old bar's magnifier) is the round button at the top right
@@ -114,16 +115,16 @@ for (const [who, qs] of [['her plan', ''], ['the sample', ''], ['the sample', '&
   });
 }
 
-test('Your plan has Date & time, and it opens', async ({ page }) => {
+test(`Your plan has ${PART_NAME.date}, and it opens`, async ({ page }) => {
   await boot(page);
   await tab(page, 'Your plan').click();
   const row = page.locator('[data-your-plan] [data-yp-part="datetime"], [data-your-plan] [data-yp-section="date"]').first();
   await expect(row).toBeVisible();
-  await expect(row).toContainText('Date & time');
+  await expect(row).toContainText(PART_NAME.date);
   await row.click();
   // The row opens the Date part page since the flip (#417); the sheet is its ⋯.
   await openPartMore(page, 'date', 'Everything on one page');
-  await expect(page.locator('#sheet-title')).toHaveText('Date & time');
+  await expect(page.locator('#sheet-title')).toHaveText(PART_NAME.date);
 });
 
 test('a section row opens that section', async ({ page }) => {

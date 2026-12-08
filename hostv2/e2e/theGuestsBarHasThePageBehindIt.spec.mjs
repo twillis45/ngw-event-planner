@@ -10,6 +10,7 @@
 // Made-up guests (@example.com); every non-GET request is aborted.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
 import { PNG } from 'pngjs';
+import { PART_NAME } from './partNames.mjs';
 
 const NAMES = Array.from({ length: 40 }, (_, i) => `Guest Number${i + 1}`);
 const EV = {
@@ -29,7 +30,7 @@ const boot = async (page) => {
   }, EV);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   await expect(page.locator('[data-guests-kit="guests"]')).toBeVisible();
   await page.waitForTimeout(600);
 };

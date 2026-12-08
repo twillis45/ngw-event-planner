@@ -7,6 +7,7 @@
 // ("1 can't make it"), and nothing when there is nothing more to say. The bar
 // itself keeps its full spoken label. A made-up plan, at 390 and 1194.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const NAMES = ['Rosa Lane', 'Theo Park', 'Ida Moss', 'Ben Ruiz', 'Ana Cole', 'Lee Fox', 'Max Hart', 'Eve Dunn'];
 const plan = (rsvp) => ({
@@ -26,7 +27,7 @@ const boot = async (page, w, h, ev) => {
   }, ev);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Guests & invite', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
 };
 
 for (const [w, h] of [[390, 844], [1194, 834]]) {

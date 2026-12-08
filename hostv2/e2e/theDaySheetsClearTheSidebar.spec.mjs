@@ -10,6 +10,7 @@
 // edge is at or past the sidebar's right edge. Made-up plan; the API is
 // answered here (e2e-mock.invalid); nothing is sent.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const ID = 'day-sheets';
@@ -38,7 +39,7 @@ const openUpdatesOnTheDay = async (page, q, [w, h]) => {
   await settled(page);
   await page.getByRole('button', { name: 'The Day', exact: true }).first().click();
   await page.waitForTimeout(600);
-  await page.locator('.srail-row', { hasText: 'Guests & invite' }).first().click();
+  await page.locator('.srail-row', { hasText: PART_NAME.guests }).first().click();
   await page.locator('[data-guests-kit] [data-step="updates"]').first().click();
   await expect(page.locator('[data-guests-kit="updates"]')).toBeVisible();
 };

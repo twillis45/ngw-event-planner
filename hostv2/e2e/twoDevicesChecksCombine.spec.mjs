@@ -14,6 +14,7 @@
 // Its own viewports, 390 and 1194.
 import { test, expect, settled, sheetSettled, openSectionByName, toFoodSheet } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
@@ -107,7 +108,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     await page.goto(BASE + '?elegant=1');
     await settled(page);
     await page.waitForTimeout(2000);   // the sign-in pull records version T1
-    await openSectionByName(page, /Food, drinks & supplies/);
+    await openSectionByName(page, nameRe(PART_NAME.food));
     await toFoodSheet(page);
     await tapText(page, '^Shop$');
     await sheetSettled(page);

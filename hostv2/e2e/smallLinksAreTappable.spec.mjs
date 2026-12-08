@@ -6,6 +6,7 @@
 // finger would find it — elementFromPoint up and down from the center — not by
 // the box, which an ::after does not change.
 import { test, expect, settled, sheetSettled, openSectionByName, dateIn, partSurface, partTitle } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EVENT = { id: 'cust-taps', name: 'Linden Supper', type: 'Dinner Party', date: dateIn(30),
   guestCount: 24, guestMode: 'count', guestCountSource: 'host', budget: [], vendors: [], guests: [], timeline: [] };
@@ -40,9 +41,9 @@ test('the estimate toggle and the add-your-state link are at least 44px tall to 
   }, EVENT);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, PART_NAME.food);
   await settled(page);
-  await wholeSheet(page, 'food', 'Food, drinks & supplies');
+  await wholeSheet(page, 'food', PART_NAME.food);
   for (const name of [/^What’s in the estimate$/, /add your state/]) {
     const b = page.getByRole('button', { name }).first();
     await b.scrollIntoViewIfNeeded();
@@ -76,7 +77,7 @@ test('the "Mid-range $…" tier and the Space rows are big enough to tap', async
   }, FG);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Budget');
+  await openSectionByName(page, PART_NAME.budget);
   await settled(page);
   // The INLINE path to the band's middle. It was a "Use $300 and trim" link;
   // since the owner's 11/24/2026 copy ruling it is the "Mid-range $300" tier in

@@ -66,7 +66,7 @@ describe('the badge describes the number on screen', () => {
     const R = 'p_shrimp';
     const unpicked = rowOf('Crab Feast', {}, R);
     const cheap = rowOf('Crab Feast', { sides: 'Corn + slaw only (keep it crab-forward)' }, R);
-    const dear = rowOf('Crab Feast', { sides: 'Full spread (add hush puppies, mac salad, watermelon)' }, R);
+    const dear = rowOf('Crab Feast', { sides: 'Full menu (add hush puppies, mac salad, watermelon)' }, R);
 
     // The prices genuinely diverge — without this the badge test proves nothing.
     expect(cheap.low).toBeLessThan(unpicked.low);
@@ -92,7 +92,7 @@ describe('the badge describes the number on screen', () => {
   });
 
   test('the factor and the author’s own caveat travel with the line', () => {
-    const dear = rowOf('Crab Feast', { sides: 'Full spread (add hush puppies, mac salad, watermelon)' }, 'p_shrimp');
+    const dear = rowOf('Crab Feast', { sides: 'Full menu (add hush puppies, mac salad, watermelon)' }, 'p_shrimp');
     expect(dear.costFactorApplied.factor).toBeCloseTo(1.4, 5);
     expect(dear.costFactorApplied.unverified).toBe(true);
     // The note is the authors', not synthesized here — a caller that wants to say
@@ -153,7 +153,7 @@ describe('the badge describes the number on screen', () => {
   test('every adjusted row still keeps its sourced detail underneath', () => {
     // The label changed; the citation did not. If the detail ever disappears with
     // the badge, this fix has removed information instead of scoping it.
-    const dear = rowOf('Crab Feast', { sides: 'Full spread (add hush puppies, mac salad, watermelon)' }, 'p_shrimp');
+    const dear = rowOf('Crab Feast', { sides: 'Full menu (add hush puppies, mac salad, watermelon)' }, 'p_shrimp');
     expect(String(dear.costProvenance.claim)).toMatch(/shrimp/i);
   });
 });

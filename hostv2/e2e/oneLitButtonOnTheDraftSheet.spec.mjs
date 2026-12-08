@@ -25,6 +25,7 @@ import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 import { dateIn, settled, sheetSettled, openSectionByName, checklistStepAction, withGuestsOld, standInForMessages } from './fixtures.mjs';
 import { litButtons } from './tripDetailsFixture.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
 const PROJECT = 'https://rsvpsync.supabase.co';
@@ -94,7 +95,7 @@ const boot = async (page, ev, { signedIn }) => {
 };
 
 const openFromGuests = async (page, name) => {
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await sheetSettled(page);
   await page.getByRole('button', { name, exact: true }).first().click();
   await sheetSettled(page);

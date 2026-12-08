@@ -7,6 +7,7 @@
 // fails on the API calls.
 import { test, expect } from '@playwright/test';
 import { settled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const INVITE = {
@@ -49,7 +50,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     expect(csp, 'the built index.html carries the policy').toBeTruthy();
     expect(csp).toContain(`connect-src 'self' ${API}`);
     // A section too, so more of the app runs under the policy (either shell).
-    await openSectionByName(page, 'Budget');
+    await openSectionByName(page, PART_NAME.budget);
     await page.waitForTimeout(1200);
     expect(seen, 'CSP violations').toEqual([]);
   });
@@ -93,7 +94,7 @@ test('a Cloudflare beacon injected at the edge is refused without breaking the a
   await seed(page, INVITE);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Budget');
+  await openSectionByName(page, PART_NAME.budget);
   await page.waitForTimeout(800);
   expect(await page.evaluate(() => window.__beaconRan === true), 'the beacon ran').toBe(false);
   expect(seen.some((s) => /script-src/.test(s) && /cloudflareinsights/.test(s)), 'the beacon was refused: ' + seen.join(' | ')).toBe(true);

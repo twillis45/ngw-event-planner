@@ -11,6 +11,7 @@
 // Jest twin: src/lib/__tests__/draftTripDetails.test.js.
 import { test, expect, settled, sheetSettled, openSectionByName, checklistStepAction, openAllPhases, checklistRow, partSurface, partTitle } from './fixtures.mjs';
 import { tripEvent, litButtons, STEP } from './tripDetailsFixture.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const ID = 'e2e-trip-details';
 
@@ -57,8 +58,8 @@ test('what is missing is left out and named to the host', async ({ page }) => {
   const body = await sheet.getByRole('textbox', { name: 'Edit the draft' }).inputValue();
   expect(body).not.toContain('Maybe Cabin');
   expect(body).not.toMatch(/share|each/i);
-  await expect(sheet).toContainText('No stay booked yet — add it in Where everyone stays.');
-  await expect(sheet).toContainText('Nothing booked to do together yet — add it in Who you’re hiring.');
+  await expect(sheet).toContainText(`No stay booked yet — add it in ${PART_NAME.lodging}.`);
+  await expect(sheet).toContainText(`Nothing booked to do together yet — add it in ${PART_NAME.vendors}.`);
   await expect(sheet).toContainText('No costs split yet — add them in Split the costs.');
 });
 

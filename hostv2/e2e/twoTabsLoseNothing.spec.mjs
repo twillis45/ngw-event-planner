@@ -5,6 +5,7 @@
 // stale guests array over A's. Rail viewports, as theCouplesSheSaidReachTheList
 // explains; two pages in one context share storage the way two tabs do.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
 // shared kit is now the default Guests door; ?guests=old keeps the old sheet for
@@ -19,7 +20,7 @@ const EV = { id: 'E2E_two_tabs', type: 'Get-Together', name: 'Book club', date: 
 
 const addGuest = async (page, name) => {
   // The Guests door wherever this viewport has it (rail, or a tall iPad's index).
-  await openSectionByName(page, 'Guests', { settle: 0 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 0 });
   await page.getByLabel(/Add guest names/i).fill(name);
   await page.getByRole('button', { name: 'Add them' }).click();
   // The sheet's Done (it read "Close" until the shared sheet frame, 11/29/2026).

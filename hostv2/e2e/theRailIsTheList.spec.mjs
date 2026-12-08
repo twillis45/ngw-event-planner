@@ -11,6 +11,7 @@
 // only" (F5).
 import { test, expect } from '@playwright/test';
 import { settled, openSectionByName, sheetSettled, partTitle } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const SIZES = [[390, 844, true], [834, 1194, true], [1024, 1366, true], [1194, 834, true], [1440, 900, false]];
 
@@ -42,7 +43,7 @@ for (const vp of SIZES) {
     const { ctx, page } = await boot(browser, vp);
     const railUp = (await page.locator('.srail').count()) > 0;
     expect(railUp, 'the rail is up from 1024').toBe(vp[0] >= 1024);
-    await openSectionByName(page, 'Budget');
+    await openSectionByName(page, PART_NAME.budget);
     await sheetSettled(page);
     await expect(partTitle(page)).toHaveText('Budget');
     const back = page.locator('.sheet .sheet-back');
@@ -76,7 +77,7 @@ for (const vp of SIZES) {
   test(`new views, ${vp[0]}x${vp[1]}: the part page's back control clears 44 px, with no "‹ Sections"`, async ({ browser }) => {
     test.setTimeout(60_000);
     const { ctx, page } = await boot(browser, vp, './?elegant=1&noanalytics=1&theme=light');
-    await openSectionByName(page, 'Budget');
+    await openSectionByName(page, PART_NAME.budget);
     await sheetSettled(page);
     await expect(partTitle(page)).toHaveText('Budget');
     const kit = page.locator('[data-parts-kit]:not([data-under])').last();

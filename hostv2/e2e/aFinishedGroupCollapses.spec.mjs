@@ -8,6 +8,7 @@
 // shopping groups, the Bringing list, the checklist and the decided calls.
 // Reopening holds for the browser session only, and writes nothing to the plan.
 import { test, expect, settled, dateIn, openSectionByName, openPartMore, sheetSettled, openAllPhases, partSurface } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -47,7 +48,7 @@ const sheet = (page) => partSurface(page);
 // lists, and the folds this spec is about, are on their sheets one tap down,
 // the page's ⋯. No-ops on ?parts=old.
 const toFoodSheet = async (page) => {
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, nameRe(PART_NAME.food));
   await openPartMore(page, 'food', 'Everything on one page');
 };
 const openShopList = async (page) => {

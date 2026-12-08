@@ -11,6 +11,7 @@
 // One count (menuChoicesTally) and one dietary reader (dietCountsFor) now
 // feed every one of those lines.
 import { test, expect, settled, openSectionByName, partSurface, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const boot = async (page) => {
   await page.addInitScript(() => {
@@ -26,7 +27,7 @@ const boot = async (page) => {
 };
 
 const openPlan = async (page) => {
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, PART_NAME.food);
   // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
   await toFoodSheet(page);
   const sheet = partSurface(page);

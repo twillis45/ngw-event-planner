@@ -23,6 +23,7 @@
 // Pinned to 390px: the market sheet is the mobile-flagship surface, and running
 // this at six viewports would buy six identical results.
 import { test, expect, settled, openSectionByName, partSurface, openPartMore } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // A LEGACY hostv2 save — the market id under the OLD field name only. This is
 // what every event this shell wrote before 2026-09-19 looks like on disk.
@@ -53,7 +54,7 @@ test('a market saved under the old field name still reads, and the picker writes
   // (premise) the seed really is legacy-shaped — otherwise this proves nothing.
   expect(await stored(page)).toEqual({ market: null, metroMarket: 'dc' });
 
-  await openSectionByName(page, 'Who you’re hiring');
+  await openSectionByName(page, PART_NAME.vendors);
   await settled(page);
   // People you're hiring is a part page (the default since 12/1/2026); its ⋯
   // row "Which market you’re in" opens the sheet that holds the market row.

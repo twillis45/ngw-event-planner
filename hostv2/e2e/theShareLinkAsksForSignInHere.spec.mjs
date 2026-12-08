@@ -5,6 +5,7 @@
 // says why in plain words and offers Sign in right there, which opens hostv2's
 // sign-in over Guests. Made-up names only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'gk-share', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20',
@@ -23,7 +24,7 @@ test('signed out, Share the link says why and offers Sign in here — 390x844', 
   }, EV);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   await kit.getByRole('button', { name: 'More' }).click();
   await kit.locator('[data-share-link]').click();

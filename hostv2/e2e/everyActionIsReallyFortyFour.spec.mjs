@@ -29,6 +29,7 @@
 // RED-PROOFED by `.food-act{min-height:0}`: the four buttons dropped back to
 // 40/34/34/34 and this spec went red on all four, then passed again on restore.
 import { test, expect, settled, dateIn, partSurface, openSectionByName, openPartMore } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = 'e2e-tap-44';
 const MIN = 44;
@@ -55,7 +56,7 @@ const boot = async (page) => {
   const row = page.getByText('Plan the food', { exact: false }).filter({ visible: true });
   if (await row.count()) await row.first().click();
   else {
-    await openSectionByName(page, 'Food, drinks & supplies');
+    await openSectionByName(page, PART_NAME.food);
     await openPartMore(page, 'food', 'Everything on one page');
   }
   await settled(page);

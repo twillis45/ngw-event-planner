@@ -8,6 +8,7 @@
 // the same handler and the same accessible name pattern ("Date & time — still
 // open. Open it."). ?shell=new is not touched (its Your plan tab reaches it).
 import { test, expect, goToStage, partTitle, partSurface } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const WHY = 'Most dinner parties are evening gatherings.';
@@ -33,9 +34,9 @@ const seed = async (page, url = './') => {
 // The header's date line is a door only in the old shell, so this test is
 // pinned to ?shell=old (flip triage (a)). The new shell's way in, Your plan's
 // Date & time row, is covered by theShellHasFourTabs:115 and by the test below.
-test('at 390 the header date opens Date & time, where the suggested hour says why', async ({ page }) => {
+test(`at 390 the header date opens ${PART_NAME.date}, where the suggested hour says why`, async ({ page }) => {
   await seed(page, './?shell=old');
-  const door = page.locator('[data-tt-head]').getByRole('button', { name: /^Date & time — (still open|handled)\. Open it\.$/ });
+  const door = page.locator('[data-tt-head]').getByRole('button', { name: new RegExp('^' + PART_NAME.date + ' — (still open|handled)\\. Open it\\.$') });
   await expect(door).toBeVisible({ timeout: 20000 });
   // It reads as the date line she already sees.
   await expect(door).toContainText(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), \w+ \d{1,2}\b/);
@@ -43,19 +44,19 @@ test('at 390 the header date opens Date & time, where the suggested hour says wh
   expect(box.height).toBeGreaterThanOrEqual(44);
   expect(box.x + box.width).toBeLessThanOrEqual(390);
   await door.click();
-  await expect(partTitle(page)).toHaveText('Date & time', { timeout: 8000 });
+  await expect(partTitle(page)).toHaveText(PART_NAME.date, { timeout: 8000 });
   await expect(partSurface(page).getByText(WHY, { exact: false }).first()).toBeVisible();
 });
 
 // The new shell (the default since 12/1/2026): a phone host reaches Date & time
 // from Your plan, and the suggested hour still says why there.
-test('at 390 Your plan opens Date & time, where the suggested hour says why', async ({ page }) => {
+test(`at 390 Your plan opens ${PART_NAME.date}, where the suggested hour says why`, async ({ page }) => {
   await seed(page);
   await goToStage(page, 'Your plan');
   const row = page.locator('[data-your-plan] [data-yp-part="datetime"]');
   await expect(row).toBeVisible({ timeout: 20000 });
-  await expect(row).toContainText('Date & time');
+  await expect(row).toContainText(PART_NAME.date);
   await row.click();
-  await expect(partTitle(page)).toHaveText('Date & time', { timeout: 8000 });
+  await expect(partTitle(page)).toHaveText(PART_NAME.date, { timeout: 8000 });
   await expect(partSurface(page).getByText(WHY, { exact: false }).first()).toBeVisible();
 });

@@ -6,6 +6,7 @@
 // that lists the bought lines, with "Something else" for anything off the
 // list. 390 and 1194, ?parts=new&shell=new. Made-up plans only.
 import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const PLAN = { id: 'paid-entry', name: 'Rosa’s 40th', type: 'Birthday Party', createdAt: '2026-11-20', date: quietDateIn(30),
   guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 600,
@@ -22,7 +23,7 @@ const boot = async (page, [w, h]) => {
   await settled(page);
 };
 const openList = async (page) => {
-  await openSectionByName(page, /The spread|Food/, { settle: 700 });
+  await openSectionByName(page, nameRe(PART_NAME.food), { settle: 700 });
   await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
   const sheet = page.locator('.sheet[role="dialog"]').last();
   const b = sheet.getByRole('button', { name: /^Food \d+ of \d+ bought/ });
@@ -117,7 +118,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
       const sheet = await openList(page);
       await mark(sheet, 'Chips'); await mark(sheet, 'Salad');
       await leave(page);
-      await openSectionByName(page, 'Budget', { settle: 700 });
+      await openSectionByName(page, PART_NAME.budget, { settle: 700 });
       const kit = page.locator('[data-parts-kit="money"]');
       await expect(kit).toBeVisible();
       const fold = kit.locator('[data-path-fold] button');

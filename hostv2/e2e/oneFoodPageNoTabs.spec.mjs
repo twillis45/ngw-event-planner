@@ -12,6 +12,7 @@
 // One source for each piece: a brought dish is listed once, and the list's
 // actions once.
 import { test, expect, settled, dateIn, openSectionByName, sheetSettled, partSurface, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -49,7 +50,7 @@ const boot = async (page, ev, route = '?elegant=1') => {
 };
 const sheet = (page) => partSurface(page);
 const openSpread = async (page) => {
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, nameRe(PART_NAME.food));
   // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
   await toFoodSheet(page);
   await sheetSettled(page);
@@ -80,7 +81,7 @@ test('no tabs: one scroll, estimate → Your choices → Bringing → the list, 
   await boot(page, seed('e2e-onepage-order', { foodChoices: MENU_OPEN }));
   await openSpread(page);
   expect(await sheet(page).locator('[role="tab"], .fmodes').count()).toBe(0);
-  await expect(sheet(page).locator('#sheet-title')).toHaveText('Food, drinks & supplies');
+  await expect(sheet(page).locator('#sheet-title')).toHaveText(PART_NAME.food);
   const t = await tops(page);
   expect(t.estimate, JSON.stringify(t)).not.toBeNull();
   expect(t.choices).toBeGreaterThan(t.estimate);

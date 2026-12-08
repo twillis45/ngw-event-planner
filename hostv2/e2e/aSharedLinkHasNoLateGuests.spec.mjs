@@ -5,6 +5,7 @@
 // list had the link, so the invite is done ("✓ Your invite") and Replies is
 // current. Made-up names; nothing is sent.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'cust-link-share', name: 'Supper at ours', type: 'Dinner Party', date: '2099-12-31', startTime: '19:00',
@@ -29,7 +30,7 @@ test('shared by link, one Yes of three: ✓ Your invite, Replies current, no "Op
   }, EV);
   await page.goto('?elegant=1&parts=new');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   await expect(kit.locator('[data-path]')).toBeVisible({ timeout: 10_000 });
   const invite = kit.locator('[data-step="invite"]');

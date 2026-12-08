@@ -15,6 +15,7 @@ import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 import { dateIn, settled, sheetSettled, openSectionByName, openPartMore, goToStage, withGuestsOld } from './fixtures.mjs';
 import { litButtons } from './tripDetailsFixture.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
 const PROJECT = 'https://rsvpsync.supabase.co';
@@ -104,7 +105,7 @@ const boot = async (page, answers, ev = event()) => {
 const saved = (page) => page.evaluate((id) => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events')).find((e) => e.id === id), EVENT_ID);
 
 const openTheNudge = async (page) => {
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await sheetSettled(page);
   // Maya, Jordan and Lee: invited, unanswered, not nudged lately. Sam answered,
   // Ana was nudged yesterday, Rae was never invited.
@@ -184,7 +185,7 @@ test('the batch emails the unanswered, skips the recently nudged, and texts go i
 
   // Each row says when and how; a text is the host's word, never "sent".
   await page.keyboard.press('Escape');
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await sheetSettled(page);
   await expect(page.locator('[data-guest-nudged="g1"]')).toHaveText(/^Nudged [A-Z][a-z]{2} \d{1,2} · emailed — Delivered$/, { timeout: 10_000 });
   const jordan = page.locator('[data-guest-nudged="g2"]');

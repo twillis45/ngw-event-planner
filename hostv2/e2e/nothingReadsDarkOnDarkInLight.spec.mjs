@@ -13,6 +13,7 @@
 // Fixed with theme tokens (--seg-track, --seg-on, --card, --carbon-ink,
 // --carbon-muted), so every role is measured in BOTH themes, at every project.
 import { test, expect, openSectionByName, dateIn, goToStage, openJumpTo as openShellIndex, openMoneySheet, openVendorCards } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE NEW SHELL'S PLACES (flip triage C1): where the shell has Next step and
 // Your plan (the phone's tabs, the sidebar), the board's blocks are on Your
@@ -193,7 +194,7 @@ for (const theme of ['dark', 'light']) {
   test(`grounding notes meet the floor (${theme})`, async ({ page }) => {
     await boot(page, theme);
     const all = [];
-    for (const name of ['Who you’re hiring', 'Budget', 'You & settings']) {
+    for (const name of [PART_NAME.vendors, 'Budget', 'You & settings']) {
       await openSectionByName(page, name, { settle: 900 });
       const rows = await page.evaluate(measure, ['.grounding', '.sheet']);
       assertRows(rows, `${name} (${theme})`);
@@ -224,7 +225,7 @@ for (const theme of ['dark', 'light']) {
     }
     for (const want of ['THEN, IN ORDER', 'WORTH HAVING', 'Who’s confirmed']) premise(board.map((r) => ({ what: r.what.toUpperCase() })), want.toUpperCase(), 'the board');
     assertRows(board, `board below the fold (${theme})`);
-    for (const name of ['Budget', 'Who you’re hiring']) {
+    for (const name of ['Budget', PART_NAME.vendors]) {
       // Each is a part page; its whole sheet is one tap down (flip triage C3).
       if (name === 'Budget') await openMoneySheet(page, { settle: 1000 });
       else { await openSectionByName(page, name, { settle: 1000 }); await openVendorCards(page, { settle: 1000 }); }

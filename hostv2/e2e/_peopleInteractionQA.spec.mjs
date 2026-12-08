@@ -13,6 +13,7 @@
 //     npx playwright test e2e/_peopleInteractionQA.spec.mjs --project=desktop
 import { test, openSectionByName } from './fixtures.mjs';
 import fs from 'node:fs';
+import { PART_NAME } from './partNames.mjs';
 
 const OUT = new URL('../../review-artifacts/2026-10-20_people_art_direction/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
@@ -78,7 +79,7 @@ const boot = async (page, ev, { w = 390, h = 844, theme = 'dark' } = {}) => {
   }, ev);
   await page.goto(`?elegant=1&people=1&theme=${theme}`);
   await settle(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   await page.waitForTimeout(400);
 };
 
@@ -176,7 +177,7 @@ test('what the surface actually does', async ({ page }) => {
   if (changed) {
     await page.reload();
     await settle(page);
-    await openSectionByName(page, 'Guests', { settle: 700 });
+    await openSectionByName(page, PART_NAME.guests, { settle: 700 });
     report.replyAfterReload = await page.evaluate(() => {
       try { return JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]')[0].guests[0].rsvp; }
       catch { return null; }

@@ -6,6 +6,7 @@
 // invite, and links to Who sits where (8+ names) and guest photos (from the
 // event day). Made-up names; nothing is sent.
 import { test, expect, settled, dateIn, openSectionByName, partTitle } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const at = '2026-11-24T15:00:00.000Z';
 const seed = async (page, ev, w = 390, h = 844) => {
@@ -17,7 +18,7 @@ const seed = async (page, ev, w = 390, h = 844) => {
   }, ev);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   return page.locator('[data-guests-kit]');
 };
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);

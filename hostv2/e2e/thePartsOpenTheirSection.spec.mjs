@@ -7,6 +7,7 @@
 // use), and the panel says what a host needs and nothing about the engine.
 import { test, expect } from '@playwright/test';
 import { settled, dateIn, partSurface } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = { id: 'ev-parts-open', name: 'Rosa’s Harvest Dinner', type: 'Dinner Party', date: dateIn(24), startTime: '18:00', startTimeSource: 'host',
   venue: 'Home', venueKind: 'home', venueAddress: '42 Elm Ct, Springfield, VA 22150', venueCity: 'Springfield', venueState: 'VA',
@@ -33,10 +34,10 @@ const openPanel = async (page) => {
 };
 const part = (page, name) => page.locator('#whats-counted [data-plan-part]', { hasText: name }).first();
 
-test('a handled part opens its section: Date & time, Where it happens, Guests', async ({ browser }) => {
+test(`a handled part opens its section: ${PART_NAME.date}, ${PART_NAME.venue}, Guests`, async ({ browser }) => {
   test.setTimeout(90_000);
   const { ctx, page } = await boot(browser);
-  for (const [name, sheetText] of [['Date & time', /date/i], ['Where it happens', /venue|where/i], ['Guests & invite', /guests/i]]) {
+  for (const [name, sheetText] of [[PART_NAME.date, /date/i], [PART_NAME.venue, /venue|where/i], [PART_NAME.guests, /guests/i]]) {
     await openPanel(page);
     const row = part(page, name);
     await expect(row, name).toContainText('handled');

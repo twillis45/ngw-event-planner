@@ -6,6 +6,7 @@
 // action now wraps beside the back link instead of covering it, and stays a
 // 44px target with its whole label shown. Measured, not looked at. Made-up names.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'gk-bar', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20',
@@ -25,7 +26,7 @@ test(`the list pane's button sits beside its back link, whole and tappable — $
   }, EV);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   await expect(page.locator('[data-guests-kit] .tablet[data-layout="split"]')).toBeVisible();
   const act = page.locator('.gk .action .primary').first();
   await expect(act).toHaveText(/Nudge the 2 you can reach/);

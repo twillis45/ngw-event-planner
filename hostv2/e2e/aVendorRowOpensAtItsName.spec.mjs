@@ -6,6 +6,7 @@
 // scrollIntoViewOnOpen now brings an element taller than the view to its top.
 // Phone, in today's shell and the new one. Made-up plan only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   createdAt: '2026-11-20', date: dateIn(40), guestCount: 40, guestCountSource: 'host', guestMode: 'list',
@@ -28,7 +29,7 @@ for (const shell of ['', '&shell=new']) {
     }, EV);
     await page.goto('?elegant=1&parts=new' + shell);
     await settled(page);
-    await openSectionByName(page, 'Who you’re hiring', { settle: 900 });
+    await openSectionByName(page, PART_NAME.vendors, { settle: 900 });
     const kit = page.locator('[data-parts-kit="vendors"]');
     await kit.locator('[data-part-rows="vendors"] [data-row="vendor-b"]').click();
     const card = page.locator('.sheet[role="dialog"] .vcard.open');

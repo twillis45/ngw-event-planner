@@ -11,6 +11,7 @@
 // sent anywhere. Its own viewports, 390 and 1194, on its own 5277 bundle.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
 const PROJECT = 'https://rsvpsync.supabase.co';
@@ -83,7 +84,7 @@ const boot = async (page, [w, h], ev, { saveMs = 0, saveFails = false } = {}) =>
   }, [session(), ev]);
   await page.goto(BASE + '?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   return { saved, sent, refused, net };
 };
 

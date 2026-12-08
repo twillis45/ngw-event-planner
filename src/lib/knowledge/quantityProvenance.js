@@ -19,7 +19,7 @@ export const QTY_SOURCES = {
     org: 'WebstaurantStore — How Much Meat to Serve Per Person (protein portion guide)',
     url: 'https://www.webstaurantstore.com/blog/5410/protein-portion-guide.html',
     fetched: '2026-07-16',
-    claim: 'US catering protein per person: ~4–6 oz cooked meat for a plated meal, ~6–8 oz for a buffet, ~1 lb for a barbecue (higher for bone-in — pork ribs 8–16 oz, bone-in ham 5–8 oz vs boneless 4–5 oz, crab legs 16–24 oz, T-bone 12–16 oz — because bone/shell is much of the weight). ~0.5 lb of raw protein/guest as one main in a multi-protein spread is consistent with this once cook loss is accounted for.',
+    claim: 'US catering protein per person: ~4–6 oz cooked meat for a plated meal, ~6–8 oz for a buffet, ~1 lb for a barbecue (higher for bone-in — pork ribs 8–16 oz, bone-in ham 5–8 oz vs boneless 4–5 oz, crab legs 16–24 oz, T-bone 12–16 oz — because bone/shell is much of the weight). ~0.5 lb of raw protein/guest as one main in a multi-protein menu is consistent with this once cook loss is accounted for.',
   },
   'webstaurant-portions-2026': {
     org: 'WebstaurantStore — Catering Portion Size Guide (sides, salads, total)',
@@ -123,7 +123,7 @@ export const QTY_SOURCES = {
     fetched: '2026-09-17',
     sourceClass: 'independent',
     claimType: 'planning_guidance',
-    claim: 'Wings per guest depends ENTIRELY on whether wings are the main food or one dish among several, and the two answers differ by roughly 2x. Wings as the main event: 10-12 split pieces per person (OnePageParty), 9-11 for a wing-night centrepiece (Handy Chefdom), 6-8 whole wings as a main course (WebstaurantStore). Wings alongside a full spread of chips, chili, pizza and dessert: 4-6 split pieces (OnePageParty), 5-6 for a game-day snack plate (Handy Chefdom), 3-5 as an appetizer portion (WebstaurantStore). UNIT CONVERSION, where most published figures disagree with each other: a whole two-joint wing runs about 3.0-3.2oz and splits into two pieces of about 1.5oz, so a pound is roughly 10-12 split pieces or 5-6 whole wings. A watch party that also serves chips, chili, pizza and dessert is the SECOND case, not the first.',
+    claim: 'Wings per guest depends ENTIRELY on whether wings are the main food or one dish among several, and the two answers differ by roughly 2x. Wings as the main event: 10-12 split pieces per person (OnePageParty), 9-11 for a wing-night centrepiece (Handy Chefdom), 6-8 whole wings as a main course (WebstaurantStore). Wings alongside a full menu of chips, chili, pizza and dessert: 4-6 split pieces (OnePageParty), 5-6 for a game-day snack plate (Handy Chefdom), 3-5 as an appetizer portion (WebstaurantStore). UNIT CONVERSION, where most published figures disagree with each other: a whole two-joint wing runs about 3.0-3.2oz and splits into two pieces of about 1.5oz, so a pound is roughly 10-12 split pieces or 5-6 whole wings. A watch party that also serves chips, chili, pizza and dessert is the SECOND case, not the first.',
   },
   'drinks-pace-2026': {
     org: 'Marisol Vega (caterer, Texas Hill Country) party-portions bar calculator, updated July 2026, corroborated by Summer & Cinnamon drinks-per-person guide (2026-03-26), the Czech Drinks event quantity guide (2026-05-27) and the Sipulus drinks-per-hour planning model (2025-09-15)',

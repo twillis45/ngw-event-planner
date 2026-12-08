@@ -16,6 +16,7 @@
 // someone to think of the right single case.
 import { getPlaybook, playbookDecisionBoard } from '../playbooks';
 import { deriveEventPhaseProgress } from '../phaseProgress';
+import { foldedParts } from '../planProgress';
 
 const AS_OF = new Date('2026-08-07T12:00:00Z');
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -52,11 +53,15 @@ function sweep() {
         if (days < 0) stats.past++;
         const items = prog.items || [];
         stats.items += items.length;
-        const handled = items.filter(i => i.handled).length;
+        // What counts is the plan's parts: the venue's address folds into Where.
+        const parts = foldedParts(items);
+        const handled = parts.filter(i => i.handled).length;
 
         // The scoreboard must describe its own ledger.
         if (typeof prog.completedCount === 'number' && prog.completedCount !== handled)
-          bad.push(`${where}: completedCount ${prog.completedCount} but ${handled} items handled`);
+          bad.push(`${where}: completedCount ${prog.completedCount} but ${handled} parts handled`);
+        if (typeof prog.totalCount === 'number' && prog.totalCount !== parts.length)
+          bad.push(`${where}: totalCount ${prog.totalCount} but ${parts.length} parts`);
         if (typeof prog.totalCount === 'number' && prog.completedCount > prog.totalCount)
           bad.push(`${where}: ${prog.completedCount}/${prog.totalCount}`);
         if (typeof prog.progress === 'number' && (prog.progress < 0 || prog.progress > 1))

@@ -14,6 +14,7 @@
 // The claims below still hold and are still measured by scrolling; what
 // scrolls is `.sheet-body`, so the premise and the scroll read it.
 import { test, expect, settled, openSectionByName, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const boot = async (page) => {
   await page.addInitScript(() => {
@@ -30,7 +31,7 @@ const boot = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, PART_NAME.food);
   await settled(page);
   // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
   await toFoodSheet(page);

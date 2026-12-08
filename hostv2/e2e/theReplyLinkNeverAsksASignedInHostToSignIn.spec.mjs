@@ -10,6 +10,7 @@
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 import { dateIn, settled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
 const PROJECT = 'https://rsvpsync.supabase.co';
@@ -80,14 +81,14 @@ const boot = async (page, { own, published, signedIn, unsynced = false }) => {
 };
 
 const openNudge = async (page) => {
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   await kit.locator('.action .primary').click();
   return page.getByRole('dialog').last();
 };
 
 const openUpdates = async (page) => {
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   await kit.locator('[data-step="updates"]').click();
   return page.locator('[data-view="updates"]');
@@ -139,7 +140,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
   test(`${w}: a sample plan says it is a sample, with no button and no Sign in`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await boot(page, { own: false, published: false, signedIn: true });
-    await openSectionByName(page, 'Guests', { settle: 700 });
+    await openSectionByName(page, PART_NAME.guests, { settle: 700 });
     const kit = page.locator('[data-guests-kit]');
     await expect(kit).toBeVisible({ timeout: 10_000 });
     await expect(kit.locator('[data-path]')).toBeVisible({ timeout: 10_000 });

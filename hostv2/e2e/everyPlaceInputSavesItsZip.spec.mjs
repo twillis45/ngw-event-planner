@@ -11,6 +11,7 @@
 // The lookup (OpenStreetMap Nominatim) is mocked, as other specs mock it; no
 // live geocoder is called. Made-up address.
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName, openPartMore, partTitle } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const HIT = {
   lat: '38.9700', lon: '-76.4900', name: '', category: 'place', type: 'house',
@@ -77,7 +78,7 @@ test('a ZIP typed in the Venue sheet\'s city chip is saved as the ZIP', async ({
   test.setTimeout(90000);
   // At home with no town yet: the Venue sheet asks for the city, state or ZIP.
   await seed(page, { ...BASE, id: 'e2e-zip-city-chip', venue: 'Home', venueKind: 'home', venueConfirmed: true });
-  await openSectionByName(page, 'Where it happens');
+  await openSectionByName(page, PART_NAME.venue);
   // The default path (#417): the Venue page's ⋯ "Everything on one page" is the
   // Venue sheet. A no-op on ?parts=old, where the sheet is the door.
   await openPartMore(page, 'venue', 'Everything on one page');

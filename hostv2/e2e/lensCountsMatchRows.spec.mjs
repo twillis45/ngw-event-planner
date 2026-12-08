@@ -11,6 +11,7 @@
 // count on a GROUP and none on "all". So "Everyone" now carries no number, and
 // every remaining chip must equal the rows its lens actually renders.
 import { test, expect, settled, openSectionByName, openVendorCards } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -30,9 +31,9 @@ const boot = async (page) => {
 };
 
 const openVendors = async (page) => {
-  const rail = page.locator('.srail-row', { hasText: /Who youâre hiring/ });
-  if (await rail.count()) { await openSectionByName(page, /Who youâre hiring/); } else {
-    await openSectionByName(page, /Who youâre hiring/);
+  const rail = page.locator('.srail-row', { hasText: nameRe(PART_NAME.vendors) });
+  if (await rail.count()) { await openSectionByName(page, nameRe(PART_NAME.vendors)); } else {
+    await openSectionByName(page, nameRe(PART_NAME.vendors));
   }
   // The vendors are a part page (the default since 12/1/2026); the cards and
   // their lens toolbar are its "Everyone, card by card", one tap down (flip
@@ -109,7 +110,7 @@ test.describe('lens chips state the truth about their rows', () => {
     }, ROSTER);
     await page.goto('?elegant=1');
     await settled(page);
-    await openSectionByName(page, 'Guests', { settle: 600 });
+    await openSectionByName(page, PART_NAME.guests, { settle: 600 });
 
     const bar = page.locator('.rtoolbar').last();
     expect(await bar.count(), 'the roster toolbar did not render on 12 guests').toBeGreaterThan(0);
@@ -174,7 +175,7 @@ test.describe('lens chips state the truth about their rows', () => {
     }, VENDORS);
     await page.goto('?elegant=1');
     await settled(page);
-    await openSectionByName(page, 'Who youâre hiring', { settle: 600 });
+    await openSectionByName(page, PART_NAME.vendors, { settle: 600 });
     await openVendorCards(page);   // the cards are one tap down on the part page (C3)
     await settled(page);
 

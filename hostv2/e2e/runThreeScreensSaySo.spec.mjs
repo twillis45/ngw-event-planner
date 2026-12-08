@@ -1,6 +1,7 @@
 // Run 3 (11/6/2026, R3-3): a last day set before the first day was refused
 // without a word. Rail viewports, as theCouplesSheSaidReachTheList explains.
 import { test, expect, settled, openSectionByName, openPartMore } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const RAIL = /tablet-land|tablet-tall|desktop|wide/;
 
@@ -25,7 +26,7 @@ test('R3-3: a last day before the first day is refused, and says why', async ({ 
     // The row opens the Date & time part page; its range editor is the sheet,
     // the page's ⋯ "Everything on one page" (flip triage C3).
     await openPartMore(page, 'date', 'Everything on one page');
-  } else await page.getByRole('button', { name: 'Change the dates in Date & time' }).click();
+  } else await page.getByRole('button', { name: `Change the dates in ${PART_NAME.date}` }).click();
   await page.locator('[data-date-range]').getByLabel('Last day').fill('2027-07-01');
   await page.getByRole('button', { name: /^Move everything to th(is date|ese dates)$/ }).click();
   await expect.poll(() => page.evaluate(() => window.__t.join(' | '))).toMatch(/The last day has to come after the first day \(Jul 10(, 2027)?\)/);

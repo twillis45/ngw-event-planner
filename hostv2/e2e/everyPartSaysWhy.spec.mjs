@@ -12,6 +12,7 @@
 //    with ✓ on the ribbon never reads Open (or goes missing) in the sidebar.
 // Made-up plans only (@example.com); every request that is not a GET is aborted.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const ROSA = {
   id: 'why-rosa', name: 'Rosa’s backyard birthday', type: 'Birthday Party', createdAt: '2026-11-01', date: dateIn(5), startTime: '15:00', startTimeSource: 'host',
@@ -31,7 +32,7 @@ const OFFERED = {
 };
 
 const PARTS = ['datetime', 'location', 'headcount', 'food', 'shopping', 'rain', 'budget'];
-const NAMES = ['Date & time', 'Where it happens', 'Guests & invite', 'Food, drinks & supplies', 'Shopping', 'If it rains', 'Budget'];
+const NAMES = [PART_NAME.date, PART_NAME.venue, PART_NAME.guests, PART_NAME.food, 'Shopping', 'If it rains', 'Budget'];
 
 const boot = async (page, [w, h], ev) => {
   await page.setViewportSize({ width: w, height: h });
@@ -116,10 +117,10 @@ for (const [tag, size] of [['390', [390, 844]], ['1194', [1194, 834]]]) {
     expect(await rowState(page, 'rain')).toBe('Done');
   });
 
-  test(`at ${tag}: Date & time ✓ on the ribbon reads Done in the sidebar, with dates offered`, async ({ page }) => {
+  test(`at ${tag}: ${PART_NAME.date} ✓ on the ribbon reads Done in the sidebar, with dates offered`, async ({ page }) => {
     await boot(page, size, OFFERED);
     // PREMISE: the ribbon says Date & time is handled.
-    expect(await partDone(page, 'datetime', 'Date & time')).toBe(true);
+    expect(await partDone(page, 'datetime', PART_NAME.date)).toBe(true);
     await toRows(page, size[0]);
     expect(await rowState(page, 'datetime')).toBe('Done');
   });

@@ -14,6 +14,7 @@
 // cut by the frame, the page's scroll view and the window. Made-up plan, read
 // from this browser only; every non-GET request is aborted, nothing is sent.
 import { test, expect, settled, dateIn, openSectionByName, partTitle } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'whole-invite', name: 'Supper at ours', type: 'Dinner Party', createdAt: '2026-11-20', date: dateIn(20), startTime: '18:00', startTimeSource: 'host',
@@ -39,7 +40,7 @@ const boot = async (page, [w, h], theme = 'light', ev = EV) => {
   await settled(page);
 };
 const toYourInvite = async (page) => {
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   await page.locator('[data-guests-kit]').getByText('Your invite', { exact: true }).first().click();
   await expect(partTitle(page)).toHaveText('Your invite');
 };

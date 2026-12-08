@@ -12,6 +12,7 @@
 // lists at 1440, and the phone's sheets at 390.
 import { test, expect } from '@playwright/test';
 import { settled, openSectionByName, sheetSettled, closeKitLayer, openVendorCards } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const boot = async (browser, [w, h, touch]) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
@@ -80,7 +81,7 @@ test('1440: every field on every section sheet has a visible label', async ({ br
   await ctx.close();
 });
 
-for (const name of ['You & settings', 'The moment', 'Where it happens', 'Ask No Guesswork', 'Guests & invite', 'Split the costs', 'Who you’re hiring']) {
+for (const name of ['You & settings', PART_NAME.meaning, PART_NAME.venue, 'Ask No Guesswork', PART_NAME.guests, 'Split the costs', PART_NAME.vendors]) {
   test(`390: ${name} — every field has a visible label`, async ({ browser }) => {
     test.setTimeout(60_000);
     const { ctx, page } = await boot(browser, [390, 844, true]);
@@ -88,7 +89,7 @@ for (const name of ['You & settings', 'The moment', 'Where it happens', 'Ask No 
     await sheetSettled(page);
     // The vendor card's fields show once a card is open.
     // The cards are one tap down from the part page (fixtures openVendorCards).
-    if (name === 'Who you’re hiring') { await openVendorCards(page); await page.locator('.sheet .vcard').first().click(); await page.waitForTimeout(600); }
+    if (name === PART_NAME.vendors) { await openVendorCards(page); await page.locator('.sheet .vcard').first().click(); await page.waitForTimeout(600); }
     expect(await page.evaluate(unlabeled)).toEqual([]);
     await ctx.close();
   });

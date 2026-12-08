@@ -1,4 +1,5 @@
 import { test, expect, settled, dateIn, openSectionByName, openWhatsCounted, goToStage, openPartMore } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -48,8 +49,8 @@ test('a Then start-time row opens a real time editor', async ({ page }, testInfo
   const row = await thenRow(page, /start time/i);
   await expect(row).toBeVisible();
   await row.click();
-  await throughPane(page, page.getByRole('dialog', { name: 'Date & time' }));
-  await expect(page.getByRole('dialog', { name: 'Date & time' })).toBeVisible();
+  await throughPane(page, page.getByRole('dialog', { name: PART_NAME.date }));
+  await expect(page.getByRole('dialog', { name: PART_NAME.date })).toBeVisible();
   await expect(page.getByRole('dialog').locator('input[type="time"]')).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('then-date-editor.png'), fullPage: true });
 });
@@ -70,7 +71,7 @@ test('a Then accessibility question focuses its own answer and persists the answ
 
 test('one Yes produces one confirmed, while the planning headcount remains 40', async ({ page }) => {
   await boot(page, base({ guests: [{ id: 'carol', name: 'Aunt Carol', rsvp: '' }] }));
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await page.locator('.grow > button[aria-expanded]').first().click();
   await page.getByRole('radio', { name: 'Yes', exact: true }).click();
   await expect(page.getByText(/Aunt Carol → Yes — 1 confirmed/)).toBeVisible();
@@ -79,11 +80,11 @@ test('one Yes produces one confirmed, while the planning headcount remains 40', 
 
 test('the phone directory can change an already-set venue using the existing editor', async ({ page }) => {
   await boot(page, base());
-  await openSectionByName(page, 'Where it happens');
+  await openSectionByName(page, PART_NAME.venue);
   // Venue is a part page (the default since 12/1/2026); the existing editor is
   // its ⋯ "Change the place" (no-op on ?parts=old).
   await openPartMore(page, 'venue', 'Change the place');
-  const sheet = page.getByRole('dialog', { name: 'Where it happens', exact: true });
+  const sheet = page.getByRole('dialog', { name: PART_NAME.venue, exact: true });
   await sheet.locator('input[data-venue-field]').fill('New Community Center');
   await sheet.getByRole('button', { name: 'Save', exact: true }).first().click();
   expect((await saved(page)).venue).toBe('New Community Center');

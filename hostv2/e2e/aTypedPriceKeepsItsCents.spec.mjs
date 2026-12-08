@@ -3,6 +3,7 @@
 // shopping list's price box before a live check showed the WRITE rounded too:
 // "tune" → type 42.50 → saved Math.round(42.5) = 43. This drives the box.
 import { test, expect, settled, openSectionByName, dateIn, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = { id: 'cust-cents', name: 'My Friendsgiving', type: 'Friendsgiving', date: dateIn(6),
   guestEstimate: 12, guestMode: 'count', guestCountSource: 'host', budget: [], vendors: [], guests: [], timeline: [] };
@@ -16,7 +17,7 @@ test('typing $42.50 for the turkey saves and shows $42.50', async ({ page }) => 
   }, EV);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, PART_NAME.food);
   await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
   await settled(page);
   const sheet = page.locator('.sheet').last();

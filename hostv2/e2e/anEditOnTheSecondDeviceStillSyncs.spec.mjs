@@ -20,11 +20,12 @@ import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 
 import { partTitle, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // The board's "planned around N" tile was the old shell's door to Guests; the
 // new shell (the default since 12/1/2026) shows the question alone on Next
 // step, and Guests opens from the sidebar. The count read is the same sheet's.
-const openGuests = (page) => openSectionByName(page, 'Guests', { settle: 700 });
+const openGuests = (page) => openSectionByName(page, PART_NAME.guests, { settle: 700 });
 const BASE = previewUrl(5244);
 const PROJECT = 'https://synctest.supabase.co';
 const STUDIO = '11111111-2222-3333-4444-555555555555';

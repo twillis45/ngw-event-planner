@@ -7,6 +7,7 @@
 // the flag the old QR sheet opens. The reply-link check is a mocked GET; every
 // non-GET request is aborted. Made-up names only.
 import { test, expect, settled, dateIn, openSectionByName, partTitle, withPartsOld } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const CODE = 'w2dqrcode00000001';
 const NAMES = ['Rosa Lane', 'Marcus Bell'];
@@ -30,7 +31,7 @@ const boot = async (page, [w, h], flag = true) => {
   // behind ?parts=old.
   await page.goto(flag ? '?elegant=1&parts=new' : withPartsOld('?elegant=1'));
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit="guests"]');
   await expect(kit).toBeVisible();
   await kit.getByRole('button', { name: 'More' }).click();

@@ -19,6 +19,7 @@
 // is tapped — which is also why an earlier spec that read the landing page
 // "proved" the list was absent. That test could not fail.
 import { test, expect, settled, sheetSettled, openSectionByName, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 // Click by visible text. `getByRole` cannot see these — the labels are
 // multi-line and the accessible name does not match the innerText.
@@ -61,7 +62,7 @@ const openList = async (page) => {
   // The food page keeps the list one tap down (flip triage C2): Food from its
   // door, then its ⋯ "Everything on one page", as she would. (Its path has no
   // shopping-list step while the page asks its question.)
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, nameRe(PART_NAME.food));
   await toFoodSheet(page);
   // The menu door opens the spread on Plan while the menu is open (owner's
   // iPad, 11/21/2026); the list is on Shop.

@@ -5,6 +5,7 @@
 // what it is based on; the price is one plain phrase; and no research word
 // reaches the screen. 390 and 1194. Made-up plan.
 import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const PLAN = { id: 'speak', name: 'Rosa’s 40th', type: 'Birthday Party', createdAt: '2026-11-20', date: quietDateIn(30),
   guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 600,
@@ -20,7 +21,7 @@ const openItem = async (page, [w, h], group, name) => {
   }, PLAN);
   await page.goto('?elegant=1&parts=new&shell=new');
   await settled(page);
-  await openSectionByName(page, /The spread|Food/, { settle: 700 });
+  await openSectionByName(page, nameRe(PART_NAME.food), { settle: 700 });
   await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
   const sheet = page.locator('.sheet[role="dialog"]').last();
   const b = sheet.getByRole('button', { name: new RegExp('^' + group + ' \\d+ of \\d+ bought') });

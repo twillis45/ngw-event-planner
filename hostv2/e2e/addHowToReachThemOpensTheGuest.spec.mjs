@@ -7,6 +7,7 @@
 // button counted (a sheet at 390, the detail pane at 1194), cursor in Phone.
 // Made-up plan.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = { id: 'gk-reach', name: 'Pie night', type: 'Dinner Party', createdAt: '2026-11-20', date: dateIn(18),
   guestMode: 'list', guestEstimate: 3, guestCountSource: 'host', plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: dateIn(10), vendors: [], budget: [], timeline: [],
@@ -25,7 +26,7 @@ for (const width of [390, 1194]) {
     }, EV);
     await page.goto('?elegant=1&guests=kit');
     await settled(page);
-    await openSectionByName(page, 'Guests', { settle: 700 });
+    await openSectionByName(page, PART_NAME.guests, { settle: 700 });
     const kit = page.locator('[data-guests-kit]');
     await kit.getByRole('button', { name: 'Add how to reach them' }).first().click();
     await expect(page.getByRole('heading', { name: 'Theo Park' })).toBeVisible();

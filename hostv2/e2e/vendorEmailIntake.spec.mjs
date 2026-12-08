@@ -10,6 +10,7 @@
 // Silence was the defect: the control genuinely cannot render without an
 // address, but the host can be told why and handed the field that fixes it.
 import { test, expect, settled, openSectionByName, openVendorCards } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const boot = async (page) => {
   await page.addInitScript(() => {
@@ -20,9 +21,9 @@ const boot = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  const rail = page.locator('.srail-row', { hasText: /Who youâre hiring/ });
-  if (await rail.count()) { await openSectionByName(page, /Who youâre hiring/); } else {
-    await openSectionByName(page, /Who youâre hiring/);
+  const rail = page.locator('.srail-row', { hasText: nameRe(PART_NAME.vendors) });
+  if (await rail.count()) { await openSectionByName(page, nameRe(PART_NAME.vendors)); } else {
+    await openSectionByName(page, nameRe(PART_NAME.vendors));
   }
   await openVendorCards(page);   // the cards are one tap down from the vendors page (#417)
   await settled(page);

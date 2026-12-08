@@ -6,6 +6,7 @@
 // dialog that takes the focus when it opens, keeps Tab inside, and returns the
 // focus to what opened it. Measured, not looked at. Made-up names only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'gk-focus', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20',
@@ -23,7 +24,7 @@ const boot = async (page) => {
   }, EV);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   await expect(kit).toBeVisible();
   return kit;

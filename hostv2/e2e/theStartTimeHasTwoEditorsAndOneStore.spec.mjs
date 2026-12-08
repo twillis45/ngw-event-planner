@@ -7,6 +7,7 @@
 // it. The one setter (lib/eventDates eventStartTimePatch) and the census that
 // fails a second writer are in jest (eventDatesAreOneSource.test.js).
 import { test, expect, settled, openSectionByName, partSurface, partTitle } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -55,14 +56,14 @@ const openDateAndTime = async (page) => {
   // default since 12/1/2026) its Dates row, which opens the Date & time page.
   const row = page.locator('[data-parts-kit="space"] [data-row="dates"]');
   if (await row.count()) await row.first().click();
-  else await partSurface(page).getByRole('button', { name: /dates in Date & time/ }).click();
+  else await partSurface(page).getByRole('button', { name: /Change the dates/ }).click();
   await settled(page);
   const sheet = partSurface(page);
-  await expect(partTitle(page)).toHaveText('Date & time');
+  await expect(partTitle(page)).toHaveText(PART_NAME.date);
   return sheet.getByLabel('What time guests arrive');
 };
 
-test('the run of show and Date & time both edit the one start time', async ({ page }) => {
+test(`the run of show and ${PART_NAME.date} both edit the one start time`, async ({ page }) => {
   test.setTimeout(120000);
   await boot(page);
 

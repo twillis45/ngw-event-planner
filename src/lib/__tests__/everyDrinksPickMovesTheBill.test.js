@@ -43,7 +43,7 @@ const SAME_TIER = [
   ['Day Party', ['Signature cocktail + batched punch + beer/wine + water', 'Self-serve punch + beer/wine', 'Hired bartender'],
     'The bartender is a vendor booking, and the punch pours from the same spirits line as the cocktail.'],
   ['Juneteenth Cookout', ['Red drink + soda + water + iced tea', 'Family-friendly / dry'], 'Neither buys the grown-folks line.'],
-  ['Crab Feast', ['Beer + soda + water + tea', 'Add a non-alcoholic spread for kids/non-drinkers'], 'OWNER CALL: no sourced line for the kids\' spread yet.'],
+  ['Crab Feast', ['Beer + soda + water + tea', 'Add a non-alcoholic menu for kids/non-drinkers'], 'OWNER CALL: no sourced line for the kids\' menu yet.'],
   ['Pupusa Gathering', ['Horchata + tamarindo (Salvadoran, morro seed)', 'Aguas frescas + sodas only', 'Add a grown section (Pilsener / Suprema / beer)', 'Coffee + sweet bread to close'],
     'OWNER CALL: one line covers beer or sodas at every pick, and there is no coffee line; no split is sourced.'],
   ['Wedding', ['Open bar (full)', 'Beer + wine + signature'], 'OWNER CALL: both buy the one cited self-supplied bar line, per drink at $2-6, whose own note splits it ~30% spirits; no source splits a beer-and-wine wedding bar from a full one (everyDrinksPromiseIsBought WHOLE_BAR_LINE).'],

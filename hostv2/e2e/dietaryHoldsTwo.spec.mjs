@@ -23,6 +23,7 @@
 // is the geometry the behavior was driven at. Running it at six viewports
 // would buy six identical results.
 import { test, expect, settled, partSurface, openSectionByName, partStep } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const EV = 'my-crab-feast';
 
@@ -43,7 +44,7 @@ const boot = async (page) => {
   const row = page.getByText('Plan the food', { exact: false }).filter({ visible: true });
   if (await row.count()) await row.first().click();
   else {
-    await openSectionByName(page, /Food, drinks & supplies/);
+    await openSectionByName(page, nameRe(PART_NAME.food));
     await settled(page);
     await (await partStep(page, 'food', 'menu')).click();
   }

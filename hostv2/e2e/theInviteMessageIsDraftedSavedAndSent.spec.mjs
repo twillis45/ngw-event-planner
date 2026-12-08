@@ -22,6 +22,7 @@ import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 import { dateIn, settled, sheetSettled, openSectionByName, withGuestsOld, standInForMessages } from './fixtures.mjs';
 import { litButtons } from './tripDetailsFixture.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
 const PROJECT = 'https://rsvpsync.supabase.co';
@@ -101,7 +102,7 @@ const saved = (page, id) => page.evaluate((x) => JSON.parse(localStorage.getItem
 const lit = (page) => page.evaluate(litButtons);
 const card = (page) => page.locator('[data-share-invite]');
 const openGuests = async (page) => {
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await sheetSettled(page);
   await expect(card(page)).toBeVisible({ timeout: 10_000 });
 };
@@ -357,7 +358,7 @@ test.describe('no reply link, nothing goes out', () => {
 
 test('the +1’s meal and dietary need are shown and edited on the guest editor', async ({ page }) => {
   await boot(page, party('si-plus', { guests: [{ id: 'g1', name: 'Linda Reyes', email: 'linda@example.test', plusOne: 'Pat Reyes', plusOneMeal: 'Vegetarian', plusOneNeeds: 'No nuts' }] }));
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await sheetSettled(page);
   await page.locator('.sheet').last().getByRole('button', { name: /Linda Reyes/ }).first().click();
   const plus = page.locator('[data-ged-person="plusone"]');

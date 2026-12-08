@@ -22,6 +22,7 @@
 // ("stubs every outbound client and asserts the real ones are never called")
 // — rather than depending on a live external service being up during CI.
 import { test, expect } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const DEMO = './?demo=lodging';
 const LISTING = 'https://www.airbnb.com/rooms/20421338';
@@ -66,7 +67,7 @@ const paste = async (page, text) => {
   await page.getByRole('button', { name: /Read what I pasted/i }).click();
 };
 
-test.describe('Where everyone stays — the Santa Fe birthday', () => {
+test.describe(`${PART_NAME.lodging} — the Santa Fe birthday`, () => {
   test('a fresh device offers the example rather than a dead end', async ({ page }) => {
     await fresh(page);
     await expect(page.locator('.lc-h1')).toHaveText(/Nothing to plan yet/i);

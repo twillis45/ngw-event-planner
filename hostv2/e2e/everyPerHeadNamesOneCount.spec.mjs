@@ -13,6 +13,7 @@
 // perHeadLine, the one reader).
 // Self-pinned: 390x844 and 1194x834. Local plans; anything but a GET is aborted.
 import { test, expect, settled, quietDateIn, openSectionByName, openMoneySheet, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const FC = { hosting_model: 'Potluck — host makes the main, friends each bring an assigned dish', main_dish: 'Roast turkey', drinks: 'Friends bring a bottle; host covers ice, water, and something alcohol-free' };
 const base = (id, extra) => ({ id, name: 'Test Friendsgiving', type: 'Friendsgiving', date: quietDateIn(24), startTime: '4:00 PM',
@@ -52,7 +53,7 @@ for (const [w, h] of VIEWPORTS) {
   for (const [key, [plan, want]] of Object.entries(PLANS)) {
     test(`${w} ${key}: the food page, the food sheet and the money sheet all name ${want} guests`, async ({ page }) => {
       await boot(page, plan, [w, h]);
-      await openSectionByName(page, /Food, drinks & supplies/);
+      await openSectionByName(page, nameRe(PART_NAME.food));
       const lead = page.locator('[data-parts-kit="food"] [data-part-lead]').first();
       await expect(lead).toContainText('a head');
       const foodPage = await lead.innerText();

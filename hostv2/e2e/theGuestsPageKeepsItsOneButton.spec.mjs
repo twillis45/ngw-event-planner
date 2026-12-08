@@ -6,6 +6,7 @@
 // had the link, so the ones still out are the ones to reach: "Add how to reach
 // them". Made-up names; nothing is sent.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'cust-one-button', name: 'Supper at ours', type: 'Dinner Party', date: '2099-12-31', startTime: '19:00',
@@ -28,7 +29,7 @@ test('replies by the link, no stamp, no one reachable: one bottom button, Add ho
   }, EV);
   await page.goto('?elegant=1&parts=new');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   await expect(kit.locator('[data-path]')).toBeVisible({ timeout: 10_000 });
   await expect(kit.locator('[data-step][aria-current="step"]')).toHaveAttribute('data-step', 'replies');

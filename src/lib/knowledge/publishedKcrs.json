@@ -2712,7 +2712,7 @@
       ],
       "lastVerified": "2026-08-15",
       "claim": "A cleanup kit runs $7-18 as the SUM of its parts: about a dozen trash and recycling bags at 10 cents each from a warehouse or 11-15 cents at grocery, two rolls of paper towels at about $1.97 warehouse, and a canister of wipes at about $4.27 or a dish-soap pack at $14.74 shared across events.",
-      "sufficientWhen": "CONFIDENCE IS LOW ON PURPOSE: no source prices a cleanup kit, because nobody sells one. This band is a sum of individually-priced components, so treat it as an envelope rather than a quote. The spread is the CHANNEL - warehouse packs against a grocery shelf - and a host who already owns soap and towels lands well under the floor. Kits that also carry gloves, foil or to-go containers are a different bundle."
+      "sufficientWhen": "CONFIDENCE IS LOW ON PURPOSE: no source prices a cleanup kit, because nobody sells one. This band is a sum of individually-priced components, so treat it as an envelope rather than a quote. The range is the CHANNEL - warehouse packs against a grocery shelf - and a host who already owns soap and towels lands well under the floor. Kits that also carry gloves, foil or to-go containers are a different bundle."
     },
     "currentProvenance": null,
     "reason": "First governance of an authored, sourced Watch Party cost claim for Trash + recycling bags, paper towels. The value is unchanged; this places it under correction control.",
@@ -2753,7 +2753,7 @@
         ],
         "lastVerified": "2026-08-15",
         "claim": "A cleanup kit runs $7-18 as the SUM of its parts: about a dozen trash and recycling bags at 10 cents each from a warehouse or 11-15 cents at grocery, two rolls of paper towels at about $1.97 warehouse, and a canister of wipes at about $4.27 or a dish-soap pack at $14.74 shared across events.",
-        "sufficientWhen": "CONFIDENCE IS LOW ON PURPOSE: no source prices a cleanup kit, because nobody sells one. This band is a sum of individually-priced components, so treat it as an envelope rather than a quote. The spread is the CHANNEL - warehouse packs against a grocery shelf - and a host who already owns soap and towels lands well under the floor. Kits that also carry gloves, foil or to-go containers are a different bundle."
+        "sufficientWhen": "CONFIDENCE IS LOW ON PURPOSE: no source prices a cleanup kit, because nobody sells one. This band is a sum of individually-priced components, so treat it as an envelope rather than a quote. The range is the CHANNEL - warehouse packs against a grocery shelf - and a host who already owns soap and towels lands well under the floor. Kits that also carry gloves, foil or to-go containers are a different bundle."
       },
       "newProvenance": {
         "tier": "researched",
@@ -2765,7 +2765,7 @@
         ],
         "lastVerified": "2026-08-15",
         "claim": "A cleanup kit runs $7-18 as the SUM of its parts: about a dozen trash and recycling bags at 10 cents each from a warehouse or 11-15 cents at grocery, two rolls of paper towels at about $1.97 warehouse, and a canister of wipes at about $4.27 or a dish-soap pack at $14.74 shared across events.",
-        "sufficientWhen": "CONFIDENCE IS LOW ON PURPOSE: no source prices a cleanup kit, because nobody sells one. This band is a sum of individually-priced components, so treat it as an envelope rather than a quote. The spread is the CHANNEL - warehouse packs against a grocery shelf - and a host who already owns soap and towels lands well under the floor. Kits that also carry gloves, foil or to-go containers are a different bundle."
+        "sufficientWhen": "CONFIDENCE IS LOW ON PURPOSE: no source prices a cleanup kit, because nobody sells one. This band is a sum of individually-priced components, so treat it as an envelope rather than a quote. The range is the CHANNEL - warehouse packs against a grocery shelf - and a host who already owns soap and towels lands well under the floor. Kits that also carry gloves, foil or to-go containers are a different bundle."
       },
       "rationale": "Authored value carried forward verbatim. No number changes; the record moves from code-authored to governed so a price correction no longer needs a code change.",
       "verificationStatus": "cited",
@@ -3491,7 +3491,7 @@
       ],
       "lastVerified": "2026-08-16",
       "claim": "Bagged ice 2026: warehouse clubs run 10-12c per pound (a 20lb bag is $1.75-2.50 at Sams Club, $1.80-2.50 at Costco); grocery and gas-station bags cluster 23-31c/lb (BJs and 7-Eleven 20lb about $4.49-4.79, Giant 20lb $4.99, Publix 16lb $4.99); small bags and hardware stores reach 41-45c/lb. Convenience ice is more than four times warehouse ice per pound.",
-      "sufficientWhen": "Current shelf prices for one 20lb bag at a warehouse club and one at a grocery store confirm the per-pound spread."
+      "sufficientWhen": "Current shelf prices for one 20lb bag at a warehouse club and one at a grocery store confirm the per-pound range."
     },
     "currentProvenance": null,
     "reason": "First governance of an authored, sourced Watch Party cost claim for Ice (coolers + drinks). The value is unchanged; this places it under correction control.",
@@ -3532,7 +3532,7 @@
         ],
         "lastVerified": "2026-08-16",
         "claim": "Bagged ice 2026: warehouse clubs run 10-12c per pound (a 20lb bag is $1.75-2.50 at Sams Club, $1.80-2.50 at Costco); grocery and gas-station bags cluster 23-31c/lb (BJs and 7-Eleven 20lb about $4.49-4.79, Giant 20lb $4.99, Publix 16lb $4.99); small bags and hardware stores reach 41-45c/lb. Convenience ice is more than four times warehouse ice per pound.",
-        "sufficientWhen": "Current shelf prices for one 20lb bag at a warehouse club and one at a grocery store confirm the per-pound spread."
+        "sufficientWhen": "Current shelf prices for one 20lb bag at a warehouse club and one at a grocery store confirm the per-pound range."
       },
       "newProvenance": {
         "tier": "researched",
@@ -3544,7 +3544,7 @@
         ],
         "lastVerified": "2026-08-16",
         "claim": "Bagged ice 2026: warehouse clubs run 10-12c per pound (a 20lb bag is $1.75-2.50 at Sams Club, $1.80-2.50 at Costco); grocery and gas-station bags cluster 23-31c/lb (BJs and 7-Eleven 20lb about $4.49-4.79, Giant 20lb $4.99, Publix 16lb $4.99); small bags and hardware stores reach 41-45c/lb. Convenience ice is more than four times warehouse ice per pound.",
-        "sufficientWhen": "Current shelf prices for one 20lb bag at a warehouse club and one at a grocery store confirm the per-pound spread."
+        "sufficientWhen": "Current shelf prices for one 20lb bag at a warehouse club and one at a grocery store confirm the per-pound range."
       },
       "rationale": "Authored value carried forward verbatim. No number changes; the record moves from code-authored to governed so a price correction no longer needs a code change.",
       "verificationStatus": "cited",
@@ -4051,7 +4051,7 @@
       ],
       "lastVerified": "2026-08-15",
       "claim": "A per-guest place setting runs $0.25-2.50 depending entirely on channel: bulk restaurant supply puts plates at $0.08-0.15 each and foam at $0.09, a grocery shelf puts the same basic paper plate at $0.25-0.40, and premium plastic or compostable runs $0.15-0.35 per plate. A setting is 2-3 plates, 2-3 cups, cutlery and 2-3 napkins.",
-      "sufficientWhen": "Re-checked against per-plate pricing and place-setting norms. A deep bulk buy lands near the floor and premium or compostable near the ceiling - the 12x spread is the CHANNEL, not uncertainty. Add 10-15% for spills and unexpected guests. Sets that bundle flutes, koozies, linens or table covers are a different product and are priced separately."
+      "sufficientWhen": "Re-checked against per-plate pricing and place-setting norms. A deep bulk buy lands near the floor and premium or compostable near the ceiling - the 12x range is the CHANNEL, not uncertainty. Add 10-15% for spills and unexpected guests. Sets that bundle flutes, koozies, linens or table covers are a different product and are priced separately."
     },
     "currentProvenance": null,
     "reason": "First governance of an authored, sourced Watch Party cost claim for Paper plates, napkins, cups, cutlery. The value is unchanged; this places it under correction control.",
@@ -4092,7 +4092,7 @@
         ],
         "lastVerified": "2026-08-15",
         "claim": "A per-guest place setting runs $0.25-2.50 depending entirely on channel: bulk restaurant supply puts plates at $0.08-0.15 each and foam at $0.09, a grocery shelf puts the same basic paper plate at $0.25-0.40, and premium plastic or compostable runs $0.15-0.35 per plate. A setting is 2-3 plates, 2-3 cups, cutlery and 2-3 napkins.",
-        "sufficientWhen": "Re-checked against per-plate pricing and place-setting norms. A deep bulk buy lands near the floor and premium or compostable near the ceiling - the 12x spread is the CHANNEL, not uncertainty. Add 10-15% for spills and unexpected guests. Sets that bundle flutes, koozies, linens or table covers are a different product and are priced separately."
+        "sufficientWhen": "Re-checked against per-plate pricing and place-setting norms. A deep bulk buy lands near the floor and premium or compostable near the ceiling - the 12x range is the CHANNEL, not uncertainty. Add 10-15% for spills and unexpected guests. Sets that bundle flutes, koozies, linens or table covers are a different product and are priced separately."
       },
       "newProvenance": {
         "tier": "researched",
@@ -4104,7 +4104,7 @@
         ],
         "lastVerified": "2026-08-15",
         "claim": "A per-guest place setting runs $0.25-2.50 depending entirely on channel: bulk restaurant supply puts plates at $0.08-0.15 each and foam at $0.09, a grocery shelf puts the same basic paper plate at $0.25-0.40, and premium plastic or compostable runs $0.15-0.35 per plate. A setting is 2-3 plates, 2-3 cups, cutlery and 2-3 napkins.",
-        "sufficientWhen": "Re-checked against per-plate pricing and place-setting norms. A deep bulk buy lands near the floor and premium or compostable near the ceiling - the 12x spread is the CHANNEL, not uncertainty. Add 10-15% for spills and unexpected guests. Sets that bundle flutes, koozies, linens or table covers are a different product and are priced separately."
+        "sufficientWhen": "Re-checked against per-plate pricing and place-setting norms. A deep bulk buy lands near the floor and premium or compostable near the ceiling - the 12x range is the CHANNEL, not uncertainty. Add 10-15% for spills and unexpected guests. Sets that bundle flutes, koozies, linens or table covers are a different product and are priced separately."
       },
       "rationale": "Authored value carried forward verbatim. No number changes; the record moves from code-authored to governed so a price correction no longer needs a code change.",
       "verificationStatus": "cited",
@@ -4428,9 +4428,9 @@
         "wings-serving-2026"
       ],
       "lastVerified": "2026-09-17",
-      "note": "LIMITATION, and it is the whole story on this line: 1 lb/guest is the figure for wings doing MOST of the food work. This playbook also serves chips and dips, chili, pizza or sliders and dessert, and against that spread every source puts wings at 4-6 split pieces — roughly half this. 1 lb is kept deliberately, because a watch party grazes for three or four hours and running out of wings at half-time is the failure hosts actually report; treat it as generous rather than as the spread-adjusted minimum. Cut it toward 0.5 lb if the rest of the table is heavy.",
+      "note": "LIMITATION, and it is the whole story on this line: 1 lb/guest is the figure for wings doing MOST of the food work. This playbook also serves chips and dips, chili, pizza or sliders and dessert, and against that menu every source puts wings at 4-6 split pieces — roughly half this. 1 lb is kept deliberately, because a watch party grazes for three or four hours and running out of wings at half-time is the failure hosts actually report; treat it as generous rather than as the menu-adjusted minimum. Cut it toward 0.5 lb if the rest of the table is heavy.",
       "claim": "About 1 lb of bone-in wings per guest, or roughly 10-12 split pieces, for an all-afternoon graze. Two independent party-planning publishers and a foodservice portion guide agree that a pound is about 10-12 split pieces (5-6 whole wings at 3.0-3.2oz each), and that 10-12 pieces is the MAIN-EVENT portion while 4-6 is the portion when wings sit beside other mains.",
-      "sufficientWhen": "Settled for the conversion and the two serving tiers: three publishers converge on both. What is NOT settled is which tier a watch party belongs to — the spread here argues for the lower one, and the deliberate choice of the higher one is a hosting judgement stated in the note, not a research finding."
+      "sufficientWhen": "Settled for the conversion and the two serving tiers: three publishers converge on both. What is NOT settled is which tier a watch party belongs to — the food here argues for the lower one, and the deliberate choice of the higher one is a hosting judgement stated in the note, not a research finding."
     },
     "currentProvenance": null,
     "reason": "First governance of the Watch Party quantity claim for Chicken wings, re-researched to two corroborating publishers on 2026-09-17. The value is unchanged; the claim now carries the conditional that makes its number meaningful.",
@@ -4470,9 +4470,9 @@
           "wings-serving-2026"
         ],
         "lastVerified": "2026-09-17",
-        "note": "LIMITATION, and it is the whole story on this line: 1 lb/guest is the figure for wings doing MOST of the food work. This playbook also serves chips and dips, chili, pizza or sliders and dessert, and against that spread every source puts wings at 4-6 split pieces — roughly half this. 1 lb is kept deliberately, because a watch party grazes for three or four hours and running out of wings at half-time is the failure hosts actually report; treat it as generous rather than as the spread-adjusted minimum. Cut it toward 0.5 lb if the rest of the table is heavy.",
+        "note": "LIMITATION, and it is the whole story on this line: 1 lb/guest is the figure for wings doing MOST of the food work. This playbook also serves chips and dips, chili, pizza or sliders and dessert, and against that menu every source puts wings at 4-6 split pieces — roughly half this. 1 lb is kept deliberately, because a watch party grazes for three or four hours and running out of wings at half-time is the failure hosts actually report; treat it as generous rather than as the menu-adjusted minimum. Cut it toward 0.5 lb if the rest of the table is heavy.",
         "claim": "About 1 lb of bone-in wings per guest, or roughly 10-12 split pieces, for an all-afternoon graze. Two independent party-planning publishers and a foodservice portion guide agree that a pound is about 10-12 split pieces (5-6 whole wings at 3.0-3.2oz each), and that 10-12 pieces is the MAIN-EVENT portion while 4-6 is the portion when wings sit beside other mains.",
-        "sufficientWhen": "Settled for the conversion and the two serving tiers: three publishers converge on both. What is NOT settled is which tier a watch party belongs to — the spread here argues for the lower one, and the deliberate choice of the higher one is a hosting judgement stated in the note, not a research finding."
+        "sufficientWhen": "Settled for the conversion and the two serving tiers: three publishers converge on both. What is NOT settled is which tier a watch party belongs to — the food here argues for the lower one, and the deliberate choice of the higher one is a hosting judgement stated in the note, not a research finding."
       },
       "newProvenance": {
         "tier": "researched",
@@ -4483,9 +4483,9 @@
           "wings-serving-2026"
         ],
         "lastVerified": "2026-09-17",
-        "note": "LIMITATION, and it is the whole story on this line: 1 lb/guest is the figure for wings doing MOST of the food work. This playbook also serves chips and dips, chili, pizza or sliders and dessert, and against that spread every source puts wings at 4-6 split pieces — roughly half this. 1 lb is kept deliberately, because a watch party grazes for three or four hours and running out of wings at half-time is the failure hosts actually report; treat it as generous rather than as the spread-adjusted minimum. Cut it toward 0.5 lb if the rest of the table is heavy.",
+        "note": "LIMITATION, and it is the whole story on this line: 1 lb/guest is the figure for wings doing MOST of the food work. This playbook also serves chips and dips, chili, pizza or sliders and dessert, and against that menu every source puts wings at 4-6 split pieces — roughly half this. 1 lb is kept deliberately, because a watch party grazes for three or four hours and running out of wings at half-time is the failure hosts actually report; treat it as generous rather than as the menu-adjusted minimum. Cut it toward 0.5 lb if the rest of the table is heavy.",
         "claim": "About 1 lb of bone-in wings per guest, or roughly 10-12 split pieces, for an all-afternoon graze. Two independent party-planning publishers and a foodservice portion guide agree that a pound is about 10-12 split pieces (5-6 whole wings at 3.0-3.2oz each), and that 10-12 pieces is the MAIN-EVENT portion while 4-6 is the portion when wings sit beside other mains.",
-        "sufficientWhen": "Settled for the conversion and the two serving tiers: three publishers converge on both. What is NOT settled is which tier a watch party belongs to — the spread here argues for the lower one, and the deliberate choice of the higher one is a hosting judgement stated in the note, not a research finding."
+        "sufficientWhen": "Settled for the conversion and the two serving tiers: three publishers converge on both. What is NOT settled is which tier a watch party belongs to — the food here argues for the lower one, and the deliberate choice of the higher one is a hosting judgement stated in the note, not a research finding."
       },
       "rationale": "Value carried forward verbatim. No number changes; the record moves from code-authored to governed so the claim can be corrected without a code change.",
       "verificationStatus": "cited",

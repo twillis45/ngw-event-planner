@@ -5,6 +5,7 @@
 // back. Every kit sheet (and the calendar's) gets it from the one Sheet.
 // Made-up plan.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = { id: 'gk-swipe', name: 'Pie night', type: 'Dinner Party', createdAt: '2026-11-20', date: dateIn(18),
   guestMode: 'list', guestEstimate: 10, guestCountSource: 'host', plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: dateIn(10), vendors: [], budget: [], timeline: [],
@@ -19,7 +20,7 @@ const openMore = async (page) => {
   }, EV);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   await page.locator('[data-guests-kit]').getByRole('button', { name: 'More', exact: true }).click();
   const sheet = page.getByRole('dialog', { name: 'More about guests' });
   await expect(sheet).toBeVisible();

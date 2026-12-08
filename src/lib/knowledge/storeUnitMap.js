@@ -358,8 +358,8 @@ const SEARCH_ONLY = Object.freeze([
   { id: 'p_drinks', item: 'Sweet tea', term: 'sweet tea' }, // Milo's Famous Sweet Iced Tea $5.39 ($3.99 sale) · 1 gal
   { id: 'p_food', item: 'BBQ or taco bar (buffet trays)', term: 'taco shells' }, // Harris Teeter Crunchy Taco Shells $1.69 · 4.3 oz
   { id: 'p_food', item: 'Grilled proteins (chicken, or a pizza order)', term: 'chicken thighs' }, // Whole Fresh Chicken Wings $10.00 · 3.25 lb
-  { id: 'p_food', item: 'Quiche (brunch spread)', term: 'quiche' }, // Harris Teeter Fresh Foods Market Quiche Lorraine $10.99 · 24 oz
-  { id: 'p_food', item: 'Quiche (brunch spread, salads)', term: 'quiche' }, // Harris Teeter Fresh Foods Market Quiche Lorraine $10.99 · 24 oz
+  { id: 'p_food', item: 'Quiche (brunch menu)', term: 'quiche' }, // Harris Teeter Fresh Foods Market Quiche Lorraine $10.99 · 24 oz
+  { id: 'p_food', item: 'Quiche (brunch menu, salads)', term: 'quiche' }, // Harris Teeter Fresh Foods Market Quiche Lorraine $10.99 · 24 oz
   { id: 'p_garnish', item: 'Fresh garnish (mint)', term: 'fresh mint' }, // Mint $3.29 · 1 ct
   { id: 'p_mains', item: 'Jerk chicken (or fish, gumbo, jambalaya)', term: 'chicken thighs' }, // Harris Teeter Boneless Chicken Thighs $5.99 · 1 lb
   { id: 'p_mains', item: 'Pizza or grill proteins (party trays)', term: 'frozen pizza' }, // Red Baron Pepperoni Classic Crust Frozen Pizza $6.79 ($4.99 sale) · 20.61 oz

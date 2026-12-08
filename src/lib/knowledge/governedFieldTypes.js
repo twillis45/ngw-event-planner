@@ -141,7 +141,7 @@ export const GOVERNED_FIELD_TYPES = Object.freeze({
   unitCostRange: {
     type: 'range',
     label: 'Unit cost range',
-    hint: 'Low and high price per unit. The spread is price uncertainty, not attendance.',
+    hint: 'Low and high price per unit. The range is price uncertainty, not attendance.',
     format: (v) => (Array.isArray(v) && v.length === 2 ? { min: v[0], max: v[1] } : { min: '', max: '' }),
     parse: (raw) => {
       const lo = GOVERNED_FIELD_TYPES.qtyPerGuest.parse(raw && raw.min);

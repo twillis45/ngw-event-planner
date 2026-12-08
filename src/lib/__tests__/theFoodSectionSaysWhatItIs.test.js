@@ -5,12 +5,12 @@
 // shopping lines), so the section is "Food, drinks & supplies" (owner, 11/29/2026:
 // "Use your recommendations"), and its line says what's inside. Search still finds it by the old word (the
 // Jump-to entry, HostShellV2), so a returning host isn't lost.
-import { sectionGroups } from '../sectionDirectory';
+import { sectionGroups, SECTION_LABELS, SECTION_SUBS } from '../sectionDirectory';
 
-test('the food door is "Food, drinks & supplies", with what is inside it', () => {
+test('the food door is the owner’s name for it, with what is inside it', () => {
   const rows = sectionGroups({ event: { type: 'Thanksgiving' } }).flatMap((g) => g.rows);
   const food = rows.find((r) => r.k === 'food');
-  expect(food).toEqual({ k: 'food', label: 'Food, drinks & supplies', sub: 'Menu, shopping list and who brings what' });
+  expect(food).toEqual({ k: 'food', label: SECTION_LABELS.food, sub: SECTION_SUBS.food });
   expect(rows.some((r) => /spread/i.test(r.label + ' ' + (r.sub || '')))).toBe(false);
 });
 

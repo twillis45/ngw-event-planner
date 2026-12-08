@@ -4,6 +4,7 @@
 // The form took one name and closed. It now takes one item per line (typed or
 // pasted), adds them all, and stays open, cleared, for the next one.
 import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 // "+ Add an item": on the old food sheet a row on the list; on Food's part
 // page (the default since 12/1/2026) a row in its ⋯, which opens the list with
@@ -106,7 +107,7 @@ test('scrolled to, the Add button clears the pinned total bar', async ({ page })
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, nameRe(PART_NAME.food));
   await settled(page);
   // One food page (owner, 11/24/2026): no Plan/Shop tabs, and the list is always open.
   await openAdd(page);

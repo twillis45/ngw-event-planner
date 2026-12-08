@@ -9,6 +9,7 @@
 // it." A real place name is still saved as the place (the control).
 import { test, expect } from '@playwright/test';
 import { settled, openSectionByName, sheetSettled, partSurface } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const OWN = { id: 'g-bare-city', name: 'Rosa’s 40th', type: 'Birthday', date: '2027-04-17', guests: [], vendors: [], budget: [], timeline: [] };
 const boot = async (page) => {
@@ -22,7 +23,7 @@ const boot = async (page) => {
   }, OWN);
   await page.goto('./?elegant=1&noanalytics=1');
   await settled(page);
-  await openSectionByName(page, 'Where it happens');
+  await openSectionByName(page, PART_NAME.venue);
   await sheetSettled(page);
 };
 // The saved line: a toast over a sheet; on a part page (the default since

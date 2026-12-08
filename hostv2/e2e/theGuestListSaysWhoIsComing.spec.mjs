@@ -5,6 +5,7 @@
 // and kids; the find box shows from 8 names and matches the +1, the group and
 // the email too. Made-up names.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const NAMES = ['Rosa Lane', 'Marcus Bell', 'Nia Bell', 'Dev Okafor', 'Priya Shah', 'Ana Ruiz', 'Bo Reed', 'Cy Lark'];
 const EV = {
@@ -28,7 +29,7 @@ const boot = async (page, w = 390, h = 844) => {
   }, EV);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   return page.locator('[data-guests-kit]');
 };
 

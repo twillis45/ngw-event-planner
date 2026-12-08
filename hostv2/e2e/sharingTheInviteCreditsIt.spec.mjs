@@ -15,6 +15,7 @@
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 import { dateIn, openAllPhases, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUEST LIST, ONE RELEASE MORE (#417 flip, 12/4/2026): the three tests
 // below drive the old Guest list sheet ("Share the link", "Invite text", "I
@@ -213,7 +214,7 @@ test('the default path: "I already sent it another way" in the kit credits "Send
   await page.goto(`${BASE}?elegant=1`);
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
   const stored = () => page.evaluate((id) => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events')).find((e) => e.id === id), EVENT_ID);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   await page.locator('[data-guests-kit] [data-step="invite"]').click();
   await page.locator('[data-guests-kit="invite"] [data-open-send]').click();
   const dialog = page.getByRole('dialog', { name: 'Send the invite' });

@@ -9,6 +9,7 @@
 // and your address" for every note; it now says only what the note carries.
 // Jest twin: src/lib/__tests__/confirmEveryBooking.test.js.
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction, partSurface, partTitle, goToStage } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const STEP = 'Confirm every reservation: the place to stay, the dinners, and anything else that is booked';
 const trip = (id, days, extra = {}) => ({
@@ -62,7 +63,7 @@ test('the row opens "Confirm every booking": the stay first, then only the booke
   await expect(rows.nth(1).getByRole('button', { name: 'Read it first' })).toBeVisible();
 });
 
-test('"Open the stay" goes to Where everyone stays', async ({ page }) => {
+test(`"Open the stay" goes to ${PART_NAME.lodging}`, async ({ page }) => {
   await boot(page, trip('e2e-confirm-stay', 20, { lodging: { hotelName: 'Maybe Cabin', from: 'the option you picked' } }));
   const sheet = await openFromTheRow(page);
   const stay = sheet.locator('[data-sweep-stay]');
@@ -70,7 +71,7 @@ test('"Open the stay" goes to Where everyone stays', async ({ page }) => {
   await stay.getByRole('button', { name: 'Open the stay' }).click();
   // The cockpit is its own page (?demo=lodging); a pass-locked trip opens the lodging sheet.
   await expect.poll(async () => /[?&]demo=lodging\b/.test(page.url())
-    || (await partTitle(page).allInnerTexts()).includes('Where everyone stays'), { timeout: 15_000 }).toBe(true);
+    || (await partTitle(page).allInnerTexts()).includes(PART_NAME.lodging), { timeout: 15_000 }).toBe(true);
 });
 
 test('two days out, the reconfirm banner counts only the booked vendor', async ({ page }) => {

@@ -13,6 +13,7 @@
 // read from this browser only (?invite-preview), nothing fetched or sent.
 import { test, expect, dateIn, settled, openSectionByName, addSheet } from './fixtures.mjs';
 import { PNG } from 'pngjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'inv-ink', name: 'Supper at ours', type: 'Dinner Party', createdAt: '2026-11-20', date: dateIn(20), startTime: '18:00', startTimeSource: 'host',
@@ -95,7 +96,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
     }, KIT_EV);
     await page.goto('?elegant=1');
     await settled(page);
-    await openSectionByName(page, 'Guests', { settle: 700 });
+    await openSectionByName(page, PART_NAME.guests, { settle: 700 });
     await page.locator('[data-guests-kit] button').filter({ hasText: 'Your invite' }).first().click();
     const frame = page.locator('[data-guests-kit] [data-preview-frame]').first();
     await expect(frame).toBeVisible({ timeout: 10_000 });

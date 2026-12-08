@@ -44,6 +44,7 @@ import { budgetFor } from './budgetFor';
 import { suggestedBudget } from './budgetChoices';
 import { startTimeIsConfirmed } from './startTime';
 import { lodgingIsHeld, lodgingAsk } from './lodgingIntel';
+import { foldedParts } from './planProgress';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const daysTo = (dateStr, now) => {
@@ -523,8 +524,11 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   }
   if (String(ev.must_have_moment || '').trim()) add('moment', true, true, null, null, 9);
 
-  const total = items.length;
-  const done = items.filter(i => i.handled).length;
+  // The count is of PARTS: the venue's address folds into Where (planProgress),
+  // so the place is one part and one count, the same as the ribbon and the strip.
+  const parts = foldedParts(items);
+  const total = parts.length;
+  const done = parts.filter(i => i.handled).length;
   const left = total - done;
 
   // ── WHEN DOES THIS LEDGER NEXT CHANGE? (board finding, 2026-08-03) ──────────

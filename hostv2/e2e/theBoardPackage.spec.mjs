@@ -42,6 +42,7 @@
 //      lands there.
 import { test, expect } from '@playwright/test';
 import { settled, sheetSettled, openSectionByName, partSurface, partTitle, heroButtons, withShellOld, goToStage } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const dateIn = (d) => { const t = new Date(); t.setDate(t.getDate() + d); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
 
@@ -410,7 +411,7 @@ test('4: on a touch screen her title carries a visible “✎ Rename”, every t
 test('4: the invite step’s “What do you call it?” is the same rename field', async ({ browser }) => {
   test.setTimeout(90_000);
   const { ctx, page } = await seededPhone(browser, { ...PLACEHOLDER, id: 'ev-invite-name' });
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await sheetSettled(page);
   await page.locator('.sheet button').filter({ hasText: /^Invite text$/ }).first().click();
   const ask = page.locator('[data-outward-name]');
@@ -512,16 +513,16 @@ test('5: the cue pulses strong (peak at least 65%) and settles visible (at least
 // the pill, the pill's Search and the 13" rail are the old shell's; pinned to
 // ?shell=old. New shell: theShellHasFourTabs "Your plan: search, every section"
 // (:47) and "a section row opens that section" (:64).
-test('7: the Guests door reads “Guests & invite” in All sections, the 13" rail and search; “invite” finds it', async ({ browser }) => {
+test(`7: the Guests door reads “${PART_NAME.guests}” in All sections, the 13" rail and search; “invite” finds it`, async ({ browser }) => {
   test.setTimeout(120_000);
   // All sections, on a phone.
   let { ctx, page } = await created(browser, PHONE, { old: true });
   await page.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }).click();
   await sheetSettled(page);
   const tiles = await partSurface(page).locator('[data-door]').allInnerTexts();
-  expect(tiles.map((t) => t.trim())).toContain('Guests & invite');
+  expect(tiles.map((t) => t.trim())).toContain(PART_NAME.guests);
   expect(tiles.map((t) => t.trim()), 'one door, renamed').not.toContain('Guests');
-  await partSurface(page).locator('[data-door]', { hasText: 'Guests & invite' }).first().click();
+  await partSurface(page).locator('[data-door]', { hasText: PART_NAME.guests }).first().click();
   await sheetSettled(page);
   await expect(partTitle(page)).toHaveText(/Guest list|People/);
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
@@ -529,7 +530,7 @@ test('7: the Guests door reads “Guests & invite” in All sections, the 13" ra
   await page.locator('[data-tt-bar]').getByRole('button', { name: 'Search' }).click();
   await page.getByRole('combobox', { name: 'Search places and plans' }).fill('invite');
   const first = page.locator('.palette-row').first();
-  await expect(first).toContainText('Guests & invite');
+  await expect(first).toContainText(PART_NAME.guests);
   await first.click();
   await sheetSettled(page);
   await expect(partTitle(page)).toHaveText(/Guest list|People/);
@@ -537,7 +538,7 @@ test('7: the Guests door reads “Guests & invite” in All sections, the 13" ra
   // The 13" rail.
   ({ ctx, page } = await created(browser, TALL13, { old: true }));
   const rail = await page.locator('.srail .srail-row .srail-l').allInnerTexts();
-  expect(rail.map((t) => t.trim())).toContain('Guests & invite');
+  expect(rail.map((t) => t.trim())).toContain(PART_NAME.guests);
   expect(rail.map((t) => t.trim())).not.toContain('Guests');
   await ctx.close();
 });
@@ -599,7 +600,7 @@ test('6: with only a city on record the street is asked once more when the invit
   const { ctx, page } = await seededPhone(browser, { ...cityOnly, id: 'ev-city-only', name: 'Rose’s Thanksgiving' });
   expect(venueAddress, 'premise: the seed drops the street').toBeTruthy();
   expect(await boardWords(page), 'the board does not ask for the street').not.toMatch(/Add your street address|Add your address|Guests will ask where/);
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await sheetSettled(page);
   await page.locator('.sheet button').filter({ hasText: /^Invite text$/ }).first().click();
   await expect(page.locator('[data-invite-check]')).toBeVisible({ timeout: 10_000 });

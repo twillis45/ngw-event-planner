@@ -10,6 +10,7 @@
 // see, on the list where being wrong costs the most. So the assertions are
 // about what the copy SAYS as much as what the count does.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -29,7 +30,7 @@ const boot = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await settled(page);
 };
 
@@ -102,7 +103,7 @@ test('it survives a reload — this is a record, not a session toggle', async ({
   // nothing, never reached the roster, and timed out on a rollup that was
   // never on screen. Third time today that assuming the desktop door broke a
   // test at every other width.
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await settled(page);
   expect((await page.locator('.told-rollup').innerText()).trim()).toBe(marked);
 });

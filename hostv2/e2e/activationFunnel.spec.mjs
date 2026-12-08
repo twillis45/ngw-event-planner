@@ -15,6 +15,7 @@
 // the app actually emitted — no stub standing in for the thing under test, and
 // not one event reaching the production funnel.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -68,7 +69,7 @@ test.describe('activation funnel — hostv2 emits it, not just the frozen CRA', 
     // 'Guests' is the rail's own label, read off the running app rather than
     // guessed — the previous guess made this spec fail on navigation and say
     // nothing about instrumentation.
-    await openSectionByName(page, 'Guests');
+    await openSectionByName(page, PART_NAME.guests);
     await settled(page);
 
     const share = page.getByRole('button', { name: 'Share the link', exact: true }).first();

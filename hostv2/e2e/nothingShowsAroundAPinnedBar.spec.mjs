@@ -22,6 +22,7 @@
 // (in its pane, where it was already right and is kept right). The dish
 // "opened in place" for a bringer wears the same .fo-bar and the same rule. Demo data; nothing sent.
 import { test, expect, settled, openSectionByName, toFoodSheet, quietDateIn } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const PLAN = { id: 'pin-cover', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
   guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 200 };
@@ -35,7 +36,7 @@ const boot = async (page, [w, h], open) => {
   }, PLAN);
   await page.goto('?elegant=1' + (open ? '&open=' + open : ''));
   await settled(page);
-  if (!open) { await openSectionByName(page, /Food, drinks & supplies/); await toFoodSheet(page); }
+  if (!open) { await openSectionByName(page, nameRe(PART_NAME.food)); await toFoodSheet(page); }
   return page.locator('.sheet').last();
 };
 

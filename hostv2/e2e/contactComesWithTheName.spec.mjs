@@ -19,6 +19,7 @@
 // nothing is sent. Made-up people: @example.com and 555-01XX.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'contact-with-name', name: 'Supper at ours', type: 'Dinner Party', date: '2099-12-31', startTime: '19:00',
@@ -39,7 +40,7 @@ const boot = async (page, [w, h], ev = EV, { theme = 'dark', query = '' } = {}) 
   }, ev);
   await page.goto('?elegant=1' + (theme === 'light' ? '&theme=light' : '') + query);
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
 };
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].guests || []);
 const kitOf = (page) => page.locator('[data-guests-kit="guests"]');

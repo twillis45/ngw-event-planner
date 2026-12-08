@@ -34,7 +34,7 @@ test('the crab factors are exactly as they were (left alone by ruling)', () => {
     steam_vs_order: { 'Steam them myself': 0.85, 'Buy live, steam in batches': 0.85 },
     crab_size: { 'Mediums ($32–75/dz)': 0.55, 'Large Females ($52–75/dz)': 0.75, 'Extra Large Males ($109–150/dz)': 1.55, 'Jumbo Males ($149–188/dz)': 2 },
     where_buy: { 'Jessie Taylor Seafood — Maine Ave Fish Market (DC Wharf)': 1, 'Seafood market': 1.05, 'Waterman / dock direct': 0.85 },
-    sides: { 'Corn + slaw only (keep it crab-forward)': 0.6, 'Full spread (add hush puppies, mac salad, watermelon)': 1.4 },
+    sides: { 'Corn + slaw only (keep it crab-forward)': 0.6, 'Full menu (add hush puppies, mac salad, watermelon)': 1.4 },
   });
   // The one crab-feast exception is its drinks call: "Dry" was ×0.2 on the beer.
   expect((getPlaybook('Crab Feast').decisions || []).find((d) => d.id === 'drinks').costFactors).toBeUndefined();

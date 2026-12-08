@@ -10,6 +10,7 @@
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 import { dateIn, settled, sheetSettled, openSectionByName, withGuestsOld } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
 const PROJECT = 'https://rsvpsync.supabase.co';
@@ -67,7 +68,7 @@ const boot = async (page, url) => {
 
 test('the Guests kit: "Nudge the one you can reach" texts Cy and names Bo apart; no email goes out', async ({ page }) => {
   const posts = await boot(page, BASE + '?elegant=1');
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   await expect(kit.locator('.action .primary')).toHaveText('Nudge the one you can reach', { timeout: 10_000 });
   await kit.locator('.action .primary').click();
@@ -86,7 +87,7 @@ test('the Guests kit: "Nudge the one you can reach" texts Cy and names Bo apart;
 
 test('the old Guests sheet: the same three, by the same rule', async ({ page }) => {
   await boot(page, withGuestsOld(BASE + '?elegant=1'));
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await sheetSettled(page);
   await page.getByRole('button', { name: 'Nudge the 1 who hasn’t replied', exact: true }).first().click();
   await sheetSettled(page);

@@ -5,6 +5,7 @@
 // (src/lib/stayNames.js), and the host names them right there. Red-proofed
 // with the check removed in a temporary build.
 import { test, expect, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const EVENT = {
@@ -33,7 +34,7 @@ const openInvite = async (page, ev = EVENT) => {
   }, ev);
   await page.goto('?elegant=1');
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   await page.locator('[data-guests-kit="guests"] .action .primary').click();
   const inv = page.locator('[data-guests-kit="invite"]');
   await expect(inv).toBeVisible({ timeout: 10_000 });

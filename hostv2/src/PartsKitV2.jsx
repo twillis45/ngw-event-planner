@@ -14,7 +14,7 @@ import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath } from '@app/lib/partPath';
-import { SECTION_LABELS } from '@app/lib/sectionDirectory';
+import { SECTION_LABELS, SECTION_SUBS } from '@app/lib/sectionDirectory';
 import { shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
 import { moneyFigures, moneyBar, moneyText } from '@app/lib/moneyFigures';
 import { sourcingTier } from '@app/lib/sourcing';
@@ -89,7 +89,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
     {a.trip && <PartRows data="trip" rows={[{ key: 'trip', label: 'Food across the trip', go: a.trip }]} />}
   </>);
   return (
-    <PartPage {...common} part="food" sub="Menu, shopping list and who brings what" question={s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={hero}
+    <PartPage {...common} part="food" sub={SECTION_SUBS.food} question={s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={hero}
       lead={lead} heading="Your food, start to finish" path={path}
       tap={{ approach: a.choices, menu: a.choices, diet: a.diet, bring: a.bring, list: a.list, bought: a.list }}
       go={{ menu: a.choices, diet: a.diet, bring: a.bring, add: a.add, shop: a.list, ...engineGo(engine) }}

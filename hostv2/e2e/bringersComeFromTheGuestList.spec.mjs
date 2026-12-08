@@ -5,6 +5,7 @@
 // church kitchen or a neighbor. With no named guests it stays a text field
 // (friendsBringTheSides covers that).
 import { test, expect, settled, dateIn, openSectionByName, partSurface, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const EV = {
   id: 'e2e-bringers', name: 'My Friendsgiving', type: 'Friendsgiving', date: dateIn(10), startTime: '16:00',
@@ -23,7 +24,7 @@ const boot = async (page) => {
   }, EV);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, nameRe(PART_NAME.food));
   await settled(page);
   // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
   await toFoodSheet(page);

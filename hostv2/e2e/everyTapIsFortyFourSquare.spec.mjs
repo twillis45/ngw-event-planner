@@ -19,6 +19,7 @@ import { test, expect, settled, sheetSettled, openSectionByName, dateIn, goToSta
 import { previewUrl } from '../deployBase.mjs';
 import { underFloor } from './floorProbes.mjs';
 import { OVER_PLAN } from './overBudgetPlan.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -180,12 +181,12 @@ test.describe('the controls audit 2 measured under 44 (390, touch)', () => {
     await page.goto('?elegant=1');
     await settled(page);
     const found = [];
-    await openSectionByName(page, 'Guests', { settle: 800 });
+    await openSectionByName(page, PART_NAME.guests, { settle: 800 });
     await sheetSettled(page);
     found.push(...await judge(page, '.sheet', '.rtool-lens .chip, .rtool-q'));
     // People you're hiring is a part page (the default since 12/1/2026); the
     // conflict bar is on its cards, ⋯ "Everyone, card by card" (openVendorCards).
-    await openSectionByName(page, 'Who you’re hiring', { settle: 800 });
+    await openSectionByName(page, PART_NAME.vendors, { settle: 800 });
     await openVendorCards(page);
     await sheetSettled(page);
     found.push(...await judge(page, '.sheet', '.conflictbar'));

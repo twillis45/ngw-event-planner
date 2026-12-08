@@ -33,6 +33,7 @@
 // So the two are one fact with two readers (`barIsExit` in HostShellV2), and
 // this asserts the property that fact exists to guarantee: ALWAYS EXACTLY ONE.
 import { test, expect, settled, sheetSettled, openSectionByName, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -88,7 +89,7 @@ const openTheList = async (page) => {
   // The food sheet: Food is a part page under the new default, and its sheet
   // (the list, the drill-ins, the pinned bar) is one tap down (flip triage C2).
   // The board's food row this used to tap is on Your plan now (C1).
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, PART_NAME.food);
   await toFoodSheet(page);
   await sheetSettled(page);
   await tapText(page, '^Done$');          // back out of any dietary drill-in

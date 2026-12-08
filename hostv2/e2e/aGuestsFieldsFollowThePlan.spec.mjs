@@ -6,6 +6,7 @@
 // showed her. Any change that comes from elsewhere (an import, Undo, another tab,
 // a guest's own reply) must show in the fields too. Made-up names only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'gk-follow', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20', date: dateIn(20),
@@ -25,7 +26,7 @@ test(`an import that gives Ada an email and a phone shows in her fields — ${w}
   }, EV);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   // Ada open first: in the iPad's pane, or her sheet on a phone (then closed).
   const yes = kit.locator('[data-group="yes"]');
@@ -53,7 +54,7 @@ test('her name follows too: an Undo after a rename puts the old name back in the
   }, EV);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   const yes = kit.locator('[data-group="yes"]');
   if ((await yes.getAttribute('aria-expanded')) !== 'true') await yes.click();

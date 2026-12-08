@@ -11,6 +11,7 @@
 // "Done at <store>" sits at the top of the list column. Demo data; a mocked
 // store; nothing sent.
 import { test, expect, settled, openSectionByName, toFoodSheet, quietDateIn } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const STORE = 'Harris Teeter – Towne Center at Laurel';
 const PLAN = { id: 'shop-open', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
@@ -38,7 +39,7 @@ const boot = async (page, [w, h], extra) => {
   }, { ...PLAN, ...(extra || {}) });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, nameRe(PART_NAME.food));
   await toFoodSheet(page);
   return page.locator('.sheet').last();
 };

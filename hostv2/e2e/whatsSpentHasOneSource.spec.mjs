@@ -5,6 +5,7 @@
 // the page's one figure: "$X spent" in the lead, "What's spent" on the path,
 // and the bar's room left. Made-up plans only; nothing is sent.
 import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const PLAN = { id: 'ws-money', name: 'Rosa’s 40th', type: 'Birthday Party', createdAt: '2026-11-20', date: quietDateIn(30),
   guestMode: 'count', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300 };
@@ -19,7 +20,7 @@ const boot = async (page, [w, h], ev) => {
   }, ev);
   await page.goto('?elegant=1&parts=new&shell=new');
   await settled(page);
-  await openSectionByName(page, 'Budget', { settle: 700 });
+  await openSectionByName(page, PART_NAME.budget, { settle: 700 });
   const kit = page.locator('[data-parts-kit="money"]');
   await expect(kit).toBeVisible();
   return kit;
@@ -64,7 +65,7 @@ const toMoney = async (page) => {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
   }
-  await openSectionByName(page, 'Budget', { settle: 700 });
+  await openSectionByName(page, PART_NAME.budget, { settle: 700 });
   const kit = page.locator('[data-parts-kit="money"]');
   await expect(kit).toBeVisible();
   return kit;
@@ -80,7 +81,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
       const money0 = await boot(page, vp, { ...PLAN, foodChoices: { food_style: 'Cook/grill yourself' } });
       await spentReads(money0, '$0');
       await page.keyboard.press('Escape');
-      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await openSectionByName(page, nameRe(PART_NAME.food), { settle: 700 });
       const food = page.locator('[data-parts-kit="food"]');
       await expect(food).toBeVisible();
       await food.locator('[data-part-rows="groups"] [data-row]').first().click();
@@ -105,7 +106,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await expect(kit.locator('[data-step="spent"]')).toContainText('est.');
       // Untick one: it leaves spent by its own price, as the list says.
       await page.keyboard.press('Escape');
-      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await openSectionByName(page, nameRe(PART_NAME.food), { settle: 700 });
       await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
       const again = page.locator('.sheet[role="dialog"]').last();
       const group2 = again.getByRole('button', { name: /^Food \d+ of \d+ bought/ });
@@ -128,7 +129,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
     test('a priced, partly bought list: Money’s expected, spent and room left match it', async ({ page }) => {
       await boot(page, vp, { ...PLAN, foodChoices: { food_style: 'Cook/grill yourself' } });
       await page.keyboard.press('Escape');
-      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await openSectionByName(page, nameRe(PART_NAME.food), { settle: 700 });
       await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
       const sheet = page.locator('.sheet[role="dialog"]').last();
       const group = sheet.getByRole('button', { name: /^Food \d+ of \d+ bought/ });
@@ -165,7 +166,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
     test('a bought row takes what was paid right on the row, and spent reads it', async ({ page }) => {
       await boot(page, vp, { ...PLAN, foodChoices: { food_style: 'Cook/grill yourself' } });
       await page.keyboard.press('Escape');
-      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await openSectionByName(page, nameRe(PART_NAME.food), { settle: 700 });
       await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
       const sheet = page.locator('.sheet[role="dialog"]').last();
       const group = sheet.getByRole('button', { name: /^Food \d+ of \d+ bought/ });
@@ -226,7 +227,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
     test('a line priced with its dish says “with the soft drinks”, never $0–$0', async ({ page }) => {
       await boot(page, vp, { ...PLAN, guestEstimate: 12, guestCountSource: 'host', foodChoices: { food_style: 'Cook/grill yourself' } });
       await page.keyboard.press('Escape');
-      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await openSectionByName(page, nameRe(PART_NAME.food), { settle: 700 });
       await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
       const sheet = page.locator('.sheet[role="dialog"]').last();
       const drinks = sheet.getByRole('button', { name: /^Drinks \d+ of \d+ bought/ });
@@ -250,7 +251,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
     test('the old sheet’s bar: left is budget − expected, the headline’s figure', async ({ page }) => {
       await boot(page, vp, { ...PLAN, foodChoices: { food_style: 'Cook/grill yourself' } });
       await page.keyboard.press('Escape');
-      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await openSectionByName(page, nameRe(PART_NAME.food), { settle: 700 });
       await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
       const sheet = page.locator('.sheet[role="dialog"]').last();
       const group = sheet.getByRole('button', { name: /^Food \d+ of \d+ bought/ });
@@ -306,7 +307,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
     test('bought rows read est., the bar says paid / still estimated, and every-line tags go', async ({ page }) => {
       await boot(page, vp, { ...PLAN, guestEstimate: 12, guestCountSource: 'host', foodChoices: { food_style: 'Cook/grill yourself' } });
       await page.keyboard.press('Escape');
-      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await openSectionByName(page, nameRe(PART_NAME.food), { settle: 700 });
       await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
       const sheet = page.locator('.sheet[role="dialog"]').last();
       for (const g of ['Food', 'Drinks', 'Supplies']) {

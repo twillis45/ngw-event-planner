@@ -1647,7 +1647,7 @@ export function _eventFoundationActions(event) {
       cta: datesOwed ? 'Set the dates' : !dateSet ? 'Set date' : 'Confirm time',
       route: { tab: 'Event Details', focusField: (!dateSet || datesOwed) ? 'event-date' : 'event-start' },
       done: whenSet,
-      handledFact: whenSet ? 'Date & time set' : null,
+      handledFact: whenSet ? 'Day and time set' : null,
       // THE LEDGER IS FIXED HERE; THE RANKING IS NOT, ON PURPOSE.
       //
       // Giving this rung consequence when only the hour is open was tried and
@@ -1763,7 +1763,7 @@ export function _eventFoundationActions(event) {
       // say WHICH answer unlocks it instead of graying something out mutely.
       ...(foodWaitsOnLodging ? {
         heldBy: 'lodging',
-        heldWhy: 'Where everyone stays decides the kitchen, the caterer and which shops you can reach.',
+        heldWhy: 'Where everyone sleeps decides the kitchen, the caterer and which shops you can reach.',
       } : {}),
     },
   ];

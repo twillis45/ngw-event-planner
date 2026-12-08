@@ -4,6 +4,7 @@
 // every line says nothing, and neither does one on a group's only line
 // (Dessert's lone cake). 390 and 1194, ?parts=new&shell=new. Made-up plan.
 import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const PLAN = { id: 'tag-apart', name: 'Rosa’s 40th', type: 'Birthday Party', createdAt: '2026-11-20', date: quietDateIn(30),
   guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 600,
@@ -19,7 +20,7 @@ for (const [w, h] of [[1194, 834], [390, 844]]) {
     }, PLAN);
     await page.goto('?elegant=1&parts=new&shell=new');
     await settled(page);
-    await openSectionByName(page, /The spread|Food/, { settle: 700 });
+    await openSectionByName(page, nameRe(PART_NAME.food), { settle: 700 });
     await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
     const sheet = page.locator('.sheet[role="dialog"]').last();
     const group = (g) => sheet.locator('.fgroup').filter({ has: page.locator('.fg-label', { hasText: new RegExp('^' + g) }) }).first();

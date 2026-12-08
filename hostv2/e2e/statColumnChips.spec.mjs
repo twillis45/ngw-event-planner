@@ -25,6 +25,7 @@
 // node — the lesson heroVoid.spec.mjs already paid for — so every assertion
 // here reads computed `display` or a measured box.
 import { test, expect } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'E2E_TEST_statchips', type: 'Birthday', name: 'Stat Chips', isDestination: true,
@@ -113,7 +114,8 @@ const readColumn = (page) =>
 // "Where everyone stays" is the authored string, is what the plan-parts list
 // has always shown for the same fact, and is the product's plain-host phrasing
 // (`lodging` is the mild trade word). One vocabulary per fact, UX_08.
-const PARTS = ['Date & time', 'Where it happens', 'Venue address', 'Guests & invite', 'Food, drinks & supplies', 'Where everyone stays', 'Budget'];
+// Six parts: the venue's street address is part of Where, not a chip of its own.
+const PARTS = [PART_NAME.date, PART_NAME.venue, PART_NAME.guests, PART_NAME.food, PART_NAME.lodging, PART_NAME.budget];
 
 test.describe('the stat column carries the named set', () => {
   // THE OLD DESKTOP BOARD'S STAT COLUMN, ONE RELEASE MORE (owner, 12/1/2026):

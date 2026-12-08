@@ -7,6 +7,7 @@
 // Back returns to the page. Phone 390×844 and iPad 1194×834, in today's shell
 // and under ?shell=new. Made-up plans and people only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const BASE = {
   createdAt: '2026-11-20', date: dateIn(40), guestCount: 40, guestCountSource: 'host', guestMode: 'list',
@@ -22,7 +23,7 @@ const PLANS = {
     { id: 'c', name: 'Uncle Ray', category: 'Grill', isInformal: true },
   ] },
 };
-const VENDORS = 'Who you’re hiring';
+const VENDORS = PART_NAME.vendors;
 const CALLS = 'Calls to make';
 
 const boot = async (page, [w, h, shell], ev, flag = true) => {

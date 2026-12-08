@@ -1,4 +1,5 @@
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EVENT = {
   id: 'cust-save-proof', name: 'Save truth cookout', type: 'Cookout', date: dateIn(45),
@@ -15,7 +16,7 @@ const boot = async (page, fail) => {
   }, EVENT);
   await page.goto('?elegant=1&people=1');
   await settled(page);
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   // Inject after boot: a failed edit, rather than a failed initial seed.
   await page.evaluate(fail => {
     window.__saveProofFailures = 0;
@@ -53,7 +54,7 @@ test('a durable local edit settles the same question and survives a reload', asy
   expect(await page.evaluate(() => window.__saveProofWrites)).toBe(1);
   await page.reload();
   await settled(page);
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await expect(page.getByRole('button', { name: 'Plan for 40', exact: true })).toHaveCount(0);
 });
 

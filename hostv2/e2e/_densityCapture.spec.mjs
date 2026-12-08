@@ -15,6 +15,7 @@
 //     --config playwright.sandbox.config.mjs --project=desktop
 import { test, expect, openSectionByName } from './fixtures.mjs';
 import fs from 'node:fs';
+import { PART_NAME } from './partNames.mjs';
 
 const OUT = new URL('../../review-artifacts/2026-09-24_hero_density/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
@@ -39,7 +40,7 @@ test('the shopping hero at 390px', async ({ page }) => {
     return !!a && (a.innerText || '').trim().length > 120;
   }, null, { timeout: 20000 });
 
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, PART_NAME.food);
   await expect(page.locator('#sheet-title')).toBeVisible({ timeout: 8000 });
   await page.waitForTimeout(600);
 

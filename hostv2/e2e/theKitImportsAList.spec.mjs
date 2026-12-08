@@ -5,6 +5,7 @@
 // updated, skipped), Bring them in, then Past imports with Undo and Clear.
 // The rules are lib/guestImport's, the same the old sheet uses. Made-up names.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'gk-imp', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20',
@@ -23,7 +24,7 @@ const boot = async (page, w = 390, h = 844) => {
   }, EV);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   await kit.getByRole('button', { name: 'More' }).click();
   await kit.locator('[data-import]').click();

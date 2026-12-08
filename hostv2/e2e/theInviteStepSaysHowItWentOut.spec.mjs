@@ -4,6 +4,7 @@
 // reader (lib/guestPath inviteSentLabel): a shared link, the host's own mark,
 // or "Sent to N" when named guests got it. Made-up plans only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const AT = new Date().toISOString();
 const BASE = {
@@ -32,7 +33,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
       }, ev);
       await page.goto('?elegant=1&parts=new');
       await settled(page);
-      await openSectionByName(page, 'Guests & invite', { settle: 1200 });
+      await openSectionByName(page, PART_NAME.guests, { settle: 1200 });
       const step = page.locator('[data-step="invite"]').first();
       await expect(step).toContainText(says);
       await expect(step).not.toContainText(/^Your invite\s*Sent$/);

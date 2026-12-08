@@ -1,4 +1,4 @@
-import { planPartsProgress, planPartsCount } from './planProgress';
+import { planPartsProgress, planPartsCount, foldedParts, partIdOf } from './planProgress';
 import { SCHEDULE_WORD } from './scheduleWords';
 import { PART_LABELS } from './sectionDirectory';
 // ─── eventOrientation — "where are we?", derived (Phase 5G-C1 Parts 8-9) ─────
@@ -46,7 +46,7 @@ export const DIMENSION_LABELS = PART_LABELS;
  * knows whether an essential is done, not how done it is.
  */
 export function readinessSegments(phaseCues) {
-  const items = (phaseCues && Array.isArray(phaseCues.items)) ? phaseCues.items : [];
+  const items = foldedParts(phaseCues && phaseCues.items);
   return items.map((it) => ({
     id: it.id,
     label: DIMENSION_LABELS[it.id] || it.id,
@@ -93,6 +93,10 @@ export function orientation(phaseCues, queue = [], opts = {}) {
   const segments = readinessSegments(phaseCues);
   const blocker = severeBlocker(queue);
   const openNames = segments.filter((s) => !s.handled).map((s) => s.label.toLowerCase());
+  // A sentence starts with a capital: the first part named keeps its first letter
+  // up, in the summary and in the status line (owner, 12/6/2026: the summary said
+  // "food and vendors" lowercase after "Your plan is moving.").
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
   // ── The plain-language summary, composed from real state only ──────────────
   let summary;
@@ -110,7 +114,7 @@ export function orientation(phaseCues, queue = [], opts = {}) {
       ? 'Everything is handled. Today is about running it, not planning it.'
       : 'Every part of the plan is handled. Nothing is waiting on you.';
   } else if (openNames.length) {
-    const named = openNames.slice(0, 2).join(' and ');
+    const named = [cap(openNames[0]), ...openNames.slice(1, 2)].join(' and ');
     const rest = openNames.length > 2 ? `, plus ${openNames.length - 2} more` : '';
     summary = `Your plan is moving. ${named}${rest} still need${openNames.length === 1 ? 's' : ''} you.`;
   } else {
@@ -126,7 +130,6 @@ export function orientation(phaseCues, queue = [], opts = {}) {
   const countLead = total ? `${done} of ${total} handled.` : null;
   let needs = null;
   if (phase !== 'unknown' && !blocker && openNames.length && !(total && done >= total)) {
-    const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
     const more = openNames.length - 2;
     const named = openNames.length === 1 ? cap(openNames[0])
       : openNames.length === 2 ? `${cap(openNames[0])} and ${openNames[1]}`
@@ -262,10 +265,11 @@ const DOMAIN_PART = Object.freeze({
  */
 export function heroPartId(action, items) {
   if (!action) return null;
-  const list = Array.isArray(items) ? items : [];
+  // Parts, not items: the address is part of Where (planProgress foldedParts).
+  const list = foldedParts(items);
   const open = (id) => !!id && list.some((it) => it && it.id === id && !it.handled);
   const phase = /^phase:(\w+)$/.exec(String(action.decisionId || action.id || ''));
-  if (phase && open(phase[1])) return phase[1];
+  if (phase && open(partIdOf(phase[1]))) return partIdOf(phase[1]);
   for (const k of [action.domain, action.category]) {
     const id = DOMAIN_PART[String(k || '').toLowerCase()];
     if (open(id)) return id;

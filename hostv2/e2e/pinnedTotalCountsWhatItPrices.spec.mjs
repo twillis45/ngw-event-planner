@@ -25,6 +25,7 @@
 // tick-off rows actually on screen. Nothing here hardcodes 14; a playbook may
 // change its list freely and this still holds.
 import { test, expect, settled, openSectionByName, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const boot = async (page, ev) => {
   await page.addInitScript((e) => {
@@ -36,7 +37,7 @@ const boot = async (page, ev) => {
   }, ev);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, PART_NAME.food);
   await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
   await settled(page);
   await page.locator('.sheet').first().waitFor({ state: 'visible', timeout: 8000 });

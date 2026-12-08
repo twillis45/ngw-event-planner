@@ -6,6 +6,7 @@
 // The API is mocked at the e2e bundle's fake host; nothing real is contacted.
 // Made-up names. Its own viewports, 390 and 1194.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const ID = 'gk-photos';
@@ -49,7 +50,7 @@ const boot = async (page, [w, h], flag) => {
 };
 
 const openUpdates = async (page) => {
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   await page.locator('[data-guests-kit] [data-step="updates"]').click();
   const view = page.locator('[data-guests-kit="updates"]');
   await expect(view).toBeVisible();

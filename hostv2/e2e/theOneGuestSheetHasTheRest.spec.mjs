@@ -7,6 +7,7 @@
 // Made-up names; nothing is sent (Call, Text and Email only open the phone's
 // apps, and the nudge stops at the sign-in it needs).
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'gk-one', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20',
@@ -31,7 +32,7 @@ const boot = async (page) => {
   }, EV);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   await kit.locator('[data-group="pending"]').click();
   await kit.locator('[data-guest="g2"]').click();
@@ -98,7 +99,7 @@ test('on an iPad in landscape the guest pane has them too, and Nudge opens over 
   }, EV);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   await kit.locator('[data-group="pending"]').click();
   await kit.locator('[data-guest="g2"]').click();

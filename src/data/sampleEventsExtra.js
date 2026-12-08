@@ -10286,7 +10286,7 @@ const RAW_SAMPLE_EVENTS_EXTRA = [
         "owner": "Brittany Nguyen",
         "confirmed": true,
         "vendorName": "",
-        "notes": "Grocery run Fri night. Easy spread — fuel before pool day."
+        "notes": "Grocery run Fri night. Easy food — fuel before pool day."
       },
       {
         "id": "ev-x-bachelorette-r5",

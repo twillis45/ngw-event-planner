@@ -2516,7 +2516,7 @@ const RAW_SAMPLE_EVENTS_DMV = [
           {
             "id": "ev-dmv-home-gathering-vl1-1",
             "date": "2026-05-30",
-            "text": "Called Theresa, confirmed June 28 Sunday, ~30 people. Quoted $680 for the half-pan spread."
+            "text": "Called Theresa, confirmed June 28 Sunday, ~30 people. Quoted $680 for the half-pan trays."
           },
           {
             "id": "ev-dmv-home-gathering-vl1-2",

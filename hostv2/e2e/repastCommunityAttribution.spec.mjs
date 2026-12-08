@@ -19,6 +19,7 @@
 // sync — driven by hand first and watched the server restore a different event
 // over the seed, twice. addInitScript runs before the app boots and wins.
 import { test, expect, settled, openSectionByName, dateIn, partSurface, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const REPAST_ID = 'e2e-repast-community';
 
@@ -42,7 +43,7 @@ const boot = async (page) => {
   // The SPREAD sheet, not the seating one. The first cut of this opened
   // 'Space, seats' — copied from a sibling spec — and every assertion below
   // then searched a screen that never contained a shopping list.
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, PART_NAME.food);
   await settled(page);
   // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
   await toFoodSheet(page);
@@ -130,7 +131,7 @@ const bootCookout = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, PART_NAME.food);
   await settled(page);
   // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
   await toFoodSheet(page);

@@ -11,6 +11,7 @@
 //
 // The API is mocked at the e2e bundle's fake host. Everything is synthetic.
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const EVENT_ID = 'gp-e2e';
@@ -119,7 +120,7 @@ test('a photo its uploader kept private has no sharing control and no Share butt
   await settled(page);
   await expect(line).toHaveCount(0);            // nothing waits: no line
   // Open the Guest list the ordinary way, and find the section in it.
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await sheetSettled(page);
   const priv = page.locator('[data-host-photos] [data-photo="priv1"]');
   await expect(priv).toContainText('Kept private by the guest — no sharing');

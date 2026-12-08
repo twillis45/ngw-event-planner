@@ -19,6 +19,7 @@
 //      surface reading the field instead of the basis lies here and nowhere
 //      else — one field, two meanings.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
 // shared kit is now the default Guests door; ?guests=old keeps the old sheet for
@@ -49,7 +50,7 @@ const boot = async (page, ev) => {
   // ?people=1 is the opt-in door while the redesign earns the default.
   await page.goto('?elegant=1&people=1');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 600 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 600 });
 };
 
 // The zone is an AskColumn inside the sheet; read the sheet's text.
@@ -197,7 +198,7 @@ test('NEGATIVE CONTROL — without ?people=1 the legacy body is untouched', asyn
   }, EV({ id: 'e2e-people-off', guestMode: 'count', guestEstimate: 40, guestCountSource: 'playbook-typical' }));
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 600 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 600 });
 
   const body = await sheetText(page);
   expect(body).not.toMatch(/Plan around/i);
@@ -498,7 +499,7 @@ test('NEGATIVE CONTROL AT DESKTOP — the legacy sheet is not recomposed', async
   }, EV({ id: 'e2e-people-legacy-desktop', guestMode: 'list', guests: roster(10, 'Yes') }));
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 600 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 600 });
 
   const shape = await page.evaluate(() => ({
     grid: !!document.querySelector('.people-grid'),

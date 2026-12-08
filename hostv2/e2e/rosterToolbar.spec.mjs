@@ -11,6 +11,7 @@
 // pairs; this proves it, because a unit test cannot see the rendered list and
 // a bug here is invisible until a host has already written the wrong fact.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -37,7 +38,7 @@ const boot = async (page) => {
 };
 
 const openGuests = async (page) => {
-  await openSectionByName(page, 'Guests', { settle: 600 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 600 });
   return true;
 };
 

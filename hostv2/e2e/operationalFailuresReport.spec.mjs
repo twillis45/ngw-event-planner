@@ -1,5 +1,6 @@
 import { test, expect, settled, openSectionByName, dateIn, openMenuDoor } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EVENT = { id: 'cust-private-reporting', name: 'Private planning notes', type: 'Cookout', date: dateIn(45), venueCity: 'Annapolis', state: 'MD', guestEstimate: 40, guestMode: 'count', guestCountSource: 'playbook-typical', passRequired: true, passReasons: ['destination'], budget: [], vendors: [], guests: [], timeline: [] };
 const events = (page, name) => page.evaluate(name => (window.__NGW_TRACK__ || []).filter(row => row.event === name), name);
@@ -11,7 +12,7 @@ const seed = async (page, { stale = false, off = false } = {}) => page.addInitSc
   if (off) localStorage.setItem('ngw-analytics-optout', '1');
 }, { event: EVENT, stale, off });
 const failSave = async page => {
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await page.evaluate(() => {
     const original = Storage.prototype.setItem;
     Storage.prototype.setItem = function(key, value) {

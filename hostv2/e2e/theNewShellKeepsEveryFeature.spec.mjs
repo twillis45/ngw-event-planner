@@ -7,6 +7,7 @@
 // ("+ New plan"), the section rows and the default shell's negative control.
 // Made-up plans; no real names, addresses or numbers.
 import { test, expect, settled, dateIn, partTitle } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'cust-shell-f', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20', date: dateIn(18),
@@ -142,7 +143,7 @@ test('every directory section is a row on Your plan, each with its state where t
   await boot(page);
   await tab(page, 'Your plan').click();
   const yp = page.locator('[data-your-plan]');
-  for (const name of ['Where it happens', 'Guests & invite', 'Food, drinks & supplies', 'Budget', 'Who you’re hiring', 'Space, seats & helpers',
+  for (const name of [PART_NAME.venue, PART_NAME.guests, PART_NAME.food, 'Budget', PART_NAME.vendors, 'Space, seats & helpers',
     'Who sits where', 'Your checklist', 'Calendar', 'Calls to make', 'What could go wrong', 'Messages']) {
     await expect(yp.locator('[data-yp-section]', { hasText: name }).first(), name).toBeVisible();
   }
@@ -163,7 +164,7 @@ test('every directory section is a row on Your plan, each with its state where t
   await expect(yp.locator('[data-yp-state]', { hasText: /^Open$/ })).toHaveCount(0);
   await expect(yp.locator('[data-yp-part="datetime"] [data-yp-state]')).toHaveText('Done');
   await yp.locator('[data-yp-part="datetime"]').click();
-  await expect(partTitle(page)).toHaveText('Date & time');
+  await expect(partTitle(page)).toHaveText(PART_NAME.date);
 });
 
 // A plan whose table has a need, so the allergy step is owed; she set it aside.

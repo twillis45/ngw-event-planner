@@ -13,6 +13,7 @@
 //   · Who sits where owns the table count: its − / + is on the page.
 // Phone 390×844, iPad 1194×834 and 1440×900. Made-up plans only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const g = (id, name, extra) => ({ id, name, email: id + '@example.com', rsvp: 'Yes', ...extra });
 const BASE = {
@@ -49,7 +50,7 @@ const boot = async (page, [w, h], ev, flag = true) => {
 const kitOf = (page, part) => page.locator(`[data-parts-kit="${part}"]`);
 // Date & time's doors: the board's "Date & time" chip, or Space's Dates row.
 const openDate = async (page) => {
-  const chip = page.locator('button.chip', { hasText: /^Date & time$/ }).first();
+  const chip = page.locator('button.chip', { hasText: nameRe(PART_NAME.date, { start: true, end: true }) }).first();
   if (await chip.isVisible().catch(() => false)) await chip.click();
   else {
     await openSectionByName(page, 'Space, seats & helpers', { settle: 700 });
@@ -101,7 +102,7 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
     }
   });
 
-  test(`${at}: Date & time asks the day, then the time, one at a time`, async ({ page }) => {
+  test(`${at}: ${PART_NAME.date} asks the day, then the time, one at a time`, async ({ page }) => {
     await boot(page, vp, PLANS.noDate);
     const kit = await openDate(page);
     await expect(kit.locator('[data-question="day"]')).toBeVisible();

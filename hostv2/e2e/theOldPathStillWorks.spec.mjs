@@ -13,6 +13,7 @@
 // read back from the stored plan after the reload, and the part opens again
 // after the reload. Made-up plans only; every address is @example.com.
 import { test, expect, settled, openSectionByName, goToStage, dateIn } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 test.use({ shellOld: true, partsOld: true });
 
@@ -47,14 +48,14 @@ const door = (name) => async (page) => { await openSectionByName(page, name, { s
 // Date & time has no section row on the old shell: the header's date opens it
 // (aPhoneReachesDateAndTime), at both widths.
 const dateDoor = async (page) => {
-  await page.getByRole('button', { name: /^Date & time — (still open|handled)\. Open it\.$/ }).first().click();
+  await page.getByRole('button', { name: new RegExp('^' + PART_NAME.date + ' — (still open|handled)\\. Open it\\.$') }).first().click();
 };
 
 // part: [open, the sheet's title (null: a stage, not a sheet), render check,
 //        the save, the stored read-back, the plan]
 const PARTS = {
   venue: {
-    open: door('Where it happens'), title: 'Where it happens',
+    open: door(PART_NAME.venue), title: PART_NAME.venue,
     save: async (page) => {
       await sheet(page).getByRole('textbox').first().fill('Lakeside Pavilion');
       await sheet(page).getByRole('button', { name: 'Save', exact: true }).click();
@@ -62,7 +63,7 @@ const PARTS = {
     saved: (e) => e.venue === 'Lakeside Pavilion',
   },
   food: {
-    open: door('Food, drinks & supplies'), title: 'Food, drinks & supplies',
+    open: door(PART_NAME.food), title: PART_NAME.food,
     save: async (page) => {
       await sheet(page).getByRole('button', { name: /Add an item/ }).click();
       await sheet(page).getByLabel('Items to add, one per line').fill('Paper lanterns');
@@ -76,7 +77,7 @@ const PARTS = {
     saved: (e) => Number(e.totalBudget) > 0,
   },
   vendors: {
-    open: door('Who you’re hiring'), title: 'Who you’re hiring',
+    open: door(PART_NAME.vendors), title: PART_NAME.vendors,
     save: async (page) => { await sheet(page).getByRole('button', { name: 'Add', exact: true }).first().click(); },
     saved: (e) => (e.vendors || []).length === 1,
   },
@@ -91,7 +92,7 @@ const PARTS = {
     saved: (e) => (e.timeline || []).length > 0,
   },
   date: {
-    open: dateDoor, title: 'Date & time',
+    open: dateDoor, title: PART_NAME.date,
     save: async (page) => {
       const time = sheet(page).getByLabel('What time guests arrive');
       await time.fill('19:30');
@@ -115,7 +116,7 @@ const PARTS = {
     saved: (e) => Object.keys(e.riskStatus || {}).length === 1,
   },
   meaning: {
-    open: door('The moment'), title: 'The moment',
+    open: door(PART_NAME.meaning), title: PART_NAME.meaning,
     save: async (page) => {
       await sheet(page).getByRole('textbox').first().fill('Rosa, turning forty');
       await sheet(page).getByRole('button', { name: 'Save it' }).click();

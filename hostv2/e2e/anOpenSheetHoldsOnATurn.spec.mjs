@@ -18,6 +18,7 @@
 // is motion replayed. (Frames still at the old size are the old layout, not
 // motion, and are not compared.)
 import { test, expect, settled, sheetSettled, layoutSettled, dateIn, openSectionByName, openPartMore } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'hold-turn', name: 'Rosa’s 40th', type: 'Birthday Party', createdAt: '2026-11-20', date: dateIn(20),
@@ -29,11 +30,11 @@ const EV = {
 
 const SURFACES = [
   { kind: 'a sheet (You & settings)', sel: '.sheet', open: async (page) => { await page.goto('?elegant=1&open=settings'); await settled(page); await sheetSettled(page); } },
-  { kind: 'a part page (Venue)', sel: '[data-parts-kit]:not([data-under])', open: async (page) => { await page.goto('?elegant=1'); await settled(page); await openSectionByName(page, 'Where it happens', { settle: 900 }); } },
+  { kind: 'a part page (Venue)', sel: '[data-parts-kit]:not([data-under])', open: async (page) => { await page.goto('?elegant=1'); await settled(page); await openSectionByName(page, PART_NAME.venue, { settle: 900 }); } },
   { kind: 'the Guests kit (Your invite)', sel: '[data-guests-kit]', open: async (page) => { await page.goto('?elegant=1&open=invite'); await settled(page); await sheetSettled(page); } },
-  { kind: 'a card beside a part page (Who you’re hiring)', sel: '.sheet', open: async (page) => {
+  { kind: `a card beside a part page (${PART_NAME.vendors})`, sel: '.sheet', open: async (page) => {
     await page.goto('?elegant=1'); await settled(page);
-    await openSectionByName(page, 'Who youâre hiring', { settle: 600 });
+    await openSectionByName(page, PART_NAME.vendors, { settle: 600 });
     await openPartMore(page, 'vendors', 'Everyone, card by card');
     await page.locator('.sheet[role="dialog"]').first().waitFor({ state: 'visible' });
   } },

@@ -5,6 +5,7 @@
 // under the headline on an iPad (the pane's top bar keeps buttons only).
 // Read from this browser only; nothing is sent. Made-up names, @example.com.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const sent = '2026-11-25T15:00:00.000Z', tue = '2026-12-01T15:00:00.000Z';
 const g = (id, name, extra) => ({ id, name, email: id + '@example.com', invitedAt: sent, invitedVia: 'email', ...extra });
@@ -28,7 +29,7 @@ const open = async (page, [w, h]) => {
   }, EV);
   await page.goto('?elegant=1&parts=new');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   await expect(kit.locator('[data-path]')).toBeVisible({ timeout: 10_000 });
   return kit;

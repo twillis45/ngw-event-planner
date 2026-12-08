@@ -16,6 +16,7 @@
 //   #52      The moment: the intro names where her words go.
 import { test, expect } from '@playwright/test';
 import { settled, openSectionByName, sheetSettled, partSurface, partTitle, openPartMore } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const boot = async (browser, [w, h, touch] = [390, 844, true], custom = null, query = '') => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
@@ -54,9 +55,9 @@ test('You & settings: toggles say On or Off, the hero is "Your setup", and both 
   await ctx.close();
 });
 
-test('The moment: the intro names where her words go, and every placeholder is an example', async ({ browser }) => {
+test(`${PART_NAME.meaning}: the intro names where her words go, and every placeholder is an example`, async ({ browser }) => {
   const { ctx, page } = await boot(browser);
-  await open(page, 'The moment');
+  await open(page, PART_NAME.meaning);
   // "The moment" opens its part page since the flip (#417); the sheet is its ⋯.
   await openPartMore(page, 'meaning', 'All five on one page');
   const sheet = partSurface(page);
@@ -70,7 +71,7 @@ test('The moment: the intro names where her words go, and every placeholder is a
 test('Venue and Ask No Guesswork: their one field each is labeled, with an example', async ({ browser }) => {
   const own = { id: 'g-own-venue', name: 'Rosa’s 40th', type: 'Birthday', date: '2027-04-17', guests: [], vendors: [], budget: [], timeline: [] };
   const { ctx, page } = await boot(browser, [390, 844, true], own);
-  await open(page, 'Where it happens');
+  await open(page, PART_NAME.venue);
   await expect(partSurface(page).getByLabel('The place’s name or street address')).toHaveAttribute('placeholder', 'For example: Elm Court Hall, or 42 Elm Ct');
   await open(page, 'Ask No Guesswork');
   await expect(partSurface(page).getByLabel('Your question')).toHaveAttribute('placeholder', 'For example: will $2,000 cover it?');
@@ -151,10 +152,10 @@ test('What could go wrong: grouped by its tags, the quiet groups folded with the
   await ctx.close();
 });
 
-test('Where everyone stays: one name with its door, the address said once, and each stay edits in place', async ({ browser }) => {
+test(`${PART_NAME.lodging}: one name with its door, the address said once, and each stay edits in place`, async ({ browser }) => {
   const { ctx, page } = await boot(browser);
-  await open(page, 'Where everyone stays');
-  await expect(partTitle(page)).toHaveText('Where everyone stays');
+  await open(page, PART_NAME.lodging);
+  await expect(partTitle(page)).toHaveText(PART_NAME.lodging);
   const sheet = partSurface(page);
   const stays = sheet.locator('[data-lodging-stay]');
   await expect(stays).toHaveCount(2);
@@ -209,7 +210,7 @@ test('Reconfirm your vendors: a ready row says "Read it first", and the draft is
 
 test('#43: a primary with nothing to save is a quiet button at full contrast, never a dimmed lit one', async ({ browser }) => {
   const { ctx, page } = await boot(browser);
-  await open(page, 'The moment');
+  await open(page, PART_NAME.meaning);
   // "The moment" opens its part page since the flip (#417); the sheet is its ⋯.
   await openPartMore(page, 'meaning', 'All five on one page');
   const save = partSurface(page).getByRole('button', { name: 'Save it' });

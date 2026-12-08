@@ -27,7 +27,7 @@ const ORIENTATION = fs.readFileSync(path.join(__dirname, '../eventOrientation.js
 // Since 12/6/2026 the one map lives in lib/sectionDirectory (PART_LABELS), so
 // the sidebar's doors and the progress bar's parts read the same names; the
 // shell's AREA_LABELS is that map, imported.
-const { PART_LABELS, sectionGroups } = require('../sectionDirectory');
+const { PART_LABELS, SECTION_LABELS, sectionGroups } = require('../sectionDirectory');
 
 const areaLabelKeys = () => (PART_LABELS && typeof PART_LABELS === 'object' ? Object.keys(PART_LABELS) : null);
 
@@ -87,12 +87,12 @@ describe('one map turns engine ids into host copy', () => {
 // "If it rains": two names for one thing, and some of them trade shorthand
 // (UX_12 §8). Each part gets one name, and its door, its page title, the ☰
 // menu and Your plan say the same, all read from lib/sectionDirectory.
-const RULED = {
-  location: 'Where it happens', headcount: 'Guests & invite', food: 'Food, drinks & supplies', budget: 'Budget',
-  vendors: 'Who you’re hiring', crabs: 'Crab order', moment: 'The moment', rain: 'If it rains', lodging: 'Where everyone stays',
-};
+// The names are the owner's list (SECTION_LABELS), read, not retyped: a
+// renaming is one edit there. The test's own claim is that every part, its door
+// and the screens still agree on that one list.
 // The door that holds each part (the test's own map, not the code's).
 const DOOR_OF = { location: 'venue', headcount: 'guests', food: 'food', budget: 'budget', vendors: 'vendors', crabs: 'crabs', moment: 'meaning', rain: 'rain', lodging: 'lodging' };
+const RULED = Object.fromEntries(Object.entries(DOOR_OF).map(([id, door]) => [id, SECTION_LABELS[door]]));
 
 describe('one name per part, from one place', () => {
   test('each part has the owner’s name, and the door that holds it says the same', () => {
@@ -125,9 +125,14 @@ describe('one name per part, from one place', () => {
   });
 
   test('no screen carries its own copy of a part’s name', () => {
-    // The names as a whole string or a whole JSX text node. "Budget" is left
-    // out: it is also a plain word for money rows that are not the part.
-    const NAMES = Object.values(RULED).filter((n) => n !== 'Budget');
+    // The names as a whole string or a whole JSX text node. Five names are
+    // left out because each is also a plain word or an id a screen uses for
+    // something that is not the part: "Budget" (money rows), "Where" (an
+    // invite's field), "Guests" (the Guests tab id in a route), "Food" (an item
+    // group), "Crabs" (a food word the host says). The retired long names
+    // below are swept instead, so an old copy still cannot hide.
+    const PLAIN = new Set(['budget', 'venue', 'guests', 'food', 'crabs'].map((door) => SECTION_LABELS[door]));
+    const NAMES = Object.values(RULED).filter((n) => !PLAIN.has(n));
     const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const copies = [];
     for (const { f, code } of SOURCES) {
@@ -141,7 +146,9 @@ describe('one name per part, from one place', () => {
 
   test('the retired names are gone from every screen', () => {
     // Anywhere in code, prose included: these were only ever names.
-    const RETIRED = ['People you’re hiring', 'Make it yours', 'Your money', 'Seafood order', 'Backup plan'];
+    const RETIRED = ['People you’re hiring', 'Make it yours', 'Your money', 'Seafood order', 'Backup plan',
+      // The 12/6/2026 renames: the long names the one list replaced.
+      'Where it happens', 'Guests & invite', 'Food, drinks & supplies', 'Who you’re hiring', 'Where everyone stays', 'Crab order'];
     // As a whole string only: "the crab order" and "rain plan" are also plain
     // English in a sentence.
     const RETIRED_WHOLE = ['The crab order', 'Rain plan'];

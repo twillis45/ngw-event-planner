@@ -10,12 +10,36 @@
 // The ledger is phaseProgress (deriveEventPhaseProgress → phaseCues): its
 // items are the parts, `handled` is each part's verdict.
 
+// ─── ONE PLACE, ONE PART (owner, 12/6/2026: "two tabs for one place") ─────────
+// The ledger asks about the place twice: `location` (the town, the venue named)
+// and `venueaddress` (the street someone can find). To a host they are one
+// thing, Where, and two chips for it cost a tab on the tall iPad's ribbon and
+// padded the count. The ledger keeps both items (each has its own ask, route and
+// priority, and the cue picker reads them); every COUNT and every ribbon reads
+// the parts below, where the address folds into the place. A part is handled
+// only when all of its items are, and when it is open it carries the first open
+// item's ask, the place before the address.
+export const PART_FOLDS = Object.freeze({ venueaddress: 'location' });
+/** The part an id counts under: `venueaddress` is `location`; every other id is its own. */
+export const partIdOf = (id) => PART_FOLDS[id] || id;
+/** The ledger's items as parts: the same items with a folded id merged into the part that holds it. */
+export function foldedParts(items) {
+  const out = [];
+  for (const it of (Array.isArray(items) ? items : []).filter(Boolean)) {
+    const id = partIdOf(it.id);
+    const at = out.findIndex((p) => p.id === id);
+    if (at < 0) { out.push({ ...it, id }); continue; }
+    if (out[at].handled && !it.handled) out[at] = { ...it, id };
+  }
+  return out;
+}
+
 /**
  * planPartsProgress(phaseCues) → { parts:[{ id, label, handled, route, cueLabel, why }],
  *   done, total, allHandled } — or null when there is no ledger.
  */
 export function planPartsProgress(phaseCues) {
-  const items = (phaseCues && Array.isArray(phaseCues.items)) ? phaseCues.items.filter(Boolean) : [];
+  const items = foldedParts(phaseCues && phaseCues.items);
   if (!items.length) return null;
   const parts = items.map((it) => ({
     id: it.id, label: it.label || it.id, handled: !!it.handled,

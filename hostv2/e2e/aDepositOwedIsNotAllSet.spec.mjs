@@ -10,6 +10,7 @@
 // One predicate now (lib/workstreams: vendorDepositOwed / isVendorSettled)
 // read by the plan part and the sheet hero alike, and a way to say it is paid.
 import { test, expect, dateIn, settled, openVendorCards } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'E2E_deposit_owed', name: 'Game night', type: 'Game Night', date: dateIn(30),
@@ -33,7 +34,7 @@ const boot = async (page) => {
   await page.goto('?elegant=1');
   await settled(page);
 };
-const vendorsPart = (page) => page.locator('[aria-label^="Who you’re hiring — "]').first().getAttribute('aria-label');
+const vendorsPart = (page) => page.locator(`[aria-label^="${PART_NAME.vendors} — "]`).first().getAttribute('aria-label');
 // The cards, one tap down from the part page (the default since 12/1/2026):
 // from 1194 the page opens the lead vendor beside it, and "Everyone, card by
 // card" is the list the old sheet was.

@@ -7,6 +7,7 @@
 // (owner, 11/28/2026: "go with your recommendations"; UX_12 §8a). Signed out,
 // as a new host is. Made-up names only.
 import { test, expect, settled, dateIn, openSectionByName, partTitle } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const NAMES = ['Rosa Lane', 'Marcus Bell', 'Priya Shah', 'Dev Okafor'];
 const EV = {
@@ -26,7 +27,7 @@ const boot = async (page, ev = EV) => {
   }, ev);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   await expect(page.locator('[data-guests-kit="guests"]')).toBeVisible();
 };
 const kit = (page) => page.locator('[data-guests-kit]');
@@ -56,7 +57,7 @@ test('a missing place opens hostv2’s own Venue sheet, and Back returns to the 
   await kit(page).locator('[data-gap="place"]').getByRole('button', { name: 'Look it up' }).click();
   // Venue is a part page (the default since 12/1/2026); partTitle reads its
   // heading, or the old sheet's under ?parts=old.
-  await expect(partTitle(page)).toHaveText('Where it happens');
+  await expect(partTitle(page)).toHaveText(PART_NAME.venue);
   await expect(kit(page)).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-guests-kit="invite"]')).toBeVisible();
@@ -85,7 +86,7 @@ test('on the old sheet’s import, Escape from the file picker closes the sheet'
   }, EV);
   await page.goto('?elegant=1&guests=old');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   await expect(page.locator('.sheet #sheet-title')).toBeVisible();
   await page.locator('#guests-import-anchor').first().click();
   const picker = page.locator('input[aria-label="Guest CSV file"]');
@@ -133,7 +134,7 @@ test(`a saved answer says so in the page, covering nothing, and Undo puts it bac
   }, ev);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   await expect(kit(page).locator('h2.gk-q')).toHaveText('When should replies be in by?');
   await kit(page).locator('[data-question] button.row', { hasText: 'Our suggestion' }).click();
   const line = kit(page).locator('[data-done]');

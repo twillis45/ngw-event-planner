@@ -60,35 +60,62 @@ export const ASK_LABEL = `Ask ${BRAND.short}`;
 // progress bar's part (owner, 12/6/2026, "Consistent speak": the sidebar said
 // "Travel & where everyone stays" where the bar said "Where everyone stays").
 // The shorter name won because the bar's part must not wrap on an upright iPad.
-export const LODGING_LABEL = 'Where everyone stays';
+// "Stays" (owner, 12/6/2026, the final list): the bar's parts are short words.
+export const LODGING_LABEL = 'Stays';
 // The rain door, its sheet and the progress bar's part, one name (owner,
 // 12/6/2026: the bar said "Rain plan" under a sidebar row "If it rains").
 export const RAIN_LABEL = 'If it rains';
 
 // ─── ONE NAME PER PART, THE WORD A HOST WOULD SAY (owner, 12/6/2026) ─────────
 // "Should match host speak" (UX_12 §8: name things by what she recognizes, no
-// trade shorthand). Each section that holds a plan part has ONE name, and the
-// progress bar's part, the sidebar and ☰ row, Your plan, the page title and
-// Jump to all read it from here. Gate: oneLabelMapForTheAreas.
+// trade shorthand). Each part of the plan has ONE name, and the progress bar's
+// part, the sidebar and ☰ row, Your plan, the page title and Jump to all read it
+// from here. The owner's final list, in plan order:
+//   When · Where · Guests · Food · Hired help · Budget · If it rains · Stays ·
+//   Heart · Crabs
+// Gate: oneLabelMapForTheAreas. A test names a part by reading this list, never
+// by retyping the word.
 export const SECTION_LABELS = Object.freeze({
-  venue: 'Where it happens',          // not "Venue", a trade word
-  guests: 'Guests & invite',          // the page holds the invite too (owner, 11/24 and 11/28)
-  food: 'Food, drinks & supplies',    // owner, 11/29/2026, kept 12/6
+  date: 'When',                       // the day and the hour: a part with a page, not a door of its own
+  venue: 'Where',                     // the place and its address: one part, one name ("Venue" is trade)
+  guests: 'Guests',                   // the page holds the invite too; the name is the people
+  food: 'Food',                       // the menu, drinks and supplies (the sub says so)
+  vendors: 'Hired help',              // "Vendors" is trade shorthand
   budget: 'Budget',
-  vendors: 'Who you’re hiring',       // "Vendors" is trade shorthand
-  crabs: 'Crab order',
-  meaning: 'The moment',
   rain: RAIN_LABEL,
   lodging: LODGING_LABEL,
+  meaning: 'Heart',                   // who it is for, and the moment that matters
+  crabs: 'Crabs',
+});
+
+// THE LINE UNDER EACH DOOR'S NAME, where a door has one (owner, 12/6/2026). One
+// list with the names, so a page and the sidebar cannot say two things:
+//   Food    "Menu, drinks, supplies, and who brings what"
+//   Heart   "Who it's for, and the moment that matters"
+//   Budget  "What you set, expect, and spent": it said "Budget, expected, and
+//           spent" under "Budget", the word twice
+//   Guests  keeps "Who's coming, and what they need"
+export const SECTION_SUBS = Object.freeze({
+  venue: 'The place, address, and town',
+  guests: 'Who’s coming, and what they need',
+  food: 'Menu, drinks, supplies, and who brings what',
+  budget: 'What you set, expect, and spent',
+  vendors: 'Bookings, deposits, day-of arrival',
+  rain: 'Your weather backup',
+  crabs: 'Bushels, pickers, the crab house',
+  meaning: 'Who it’s for, and the moment that matters',
 });
 
 // THE ONE MAP FROM A LEDGER PART TO ITS NAME. A part that has a door takes the
-// door's name; the rest (Date & time, Venue address, Shopping ...) are parts
-// with no door of their own. Read by the shell's progress bar (AREA_LABELS),
-// the hairline's "Food and Budget open" (eventOrientation) and every row.
+// door's name; the rest (Shopping, Payments ...) are parts with no door of
+// their own. `venueaddress` is the place's address, one place with `location`
+// ("two tabs for one place", owner 12/6/2026): the plan counts them as one part,
+// `location`, and the id still reads Where if a cue names it. Read by the
+// shell's progress bar (AREA_LABELS), the hairline's "Food and Budget open"
+// (eventOrientation) and every row.
 export const PART_LABELS = Object.freeze({
-  datetime: 'Date & time', date: 'Date', location: SECTION_LABELS.venue,
-  venueaddress: 'Venue address', headcount: SECTION_LABELS.guests, food: SECTION_LABELS.food,
+  datetime: SECTION_LABELS.date, date: SECTION_LABELS.date, location: SECTION_LABELS.venue,
+  venueaddress: SECTION_LABELS.venue, headcount: SECTION_LABELS.guests, food: SECTION_LABELS.food,
   dietary: 'Dietary', diet: 'Dietary', rain: SECTION_LABELS.rain, crabs: SECTION_LABELS.crabs,
   vendors: SECTION_LABELS.vendors, shopping: 'Shopping', lodging: SECTION_LABELS.lodging,
   payments: 'Payments', thankyous: 'Thank-yous', rentals: 'Rentals',
@@ -106,14 +133,15 @@ export function sectionGroups(state) {
 
   return [
     { title: 'Your plan', rows: [
-      { k: 'venue', label: SECTION_LABELS.venue, sub: 'The place, address, and town' },
-      // "Guests & invite" (owner, 11/24/2026): the invite lives behind this door,
-      // and the menu now says so. Same door, same sheet.
-      { k: 'guests', label: SECTION_LABELS.guests, sub: 'Who’s coming, and what they need' },
-      // "Food, drinks & supplies" (owner, 11/29/2026): a host on live found "spread" confusing.
-      { k: 'food', label: SECTION_LABELS.food, sub: 'Menu, shopping list and who brings what' },
-      { k: 'budget', label: SECTION_LABELS.budget, sub: 'Budget, expected, and spent' },
-      { k: 'vendors', label: SECTION_LABELS.vendors, sub: 'Bookings, deposits, day-of arrival' },
+      { k: 'venue', label: SECTION_LABELS.venue, sub: SECTION_SUBS.venue },
+      // The invite lives behind this door (owner, 11/24/2026), and the page says
+      // so inside; the name is the people (owner, 12/6/2026). Same door, same sheet.
+      { k: 'guests', label: SECTION_LABELS.guests, sub: SECTION_SUBS.guests },
+      // Food (owner, 12/6/2026): the sub names the menu, drinks, supplies and who
+      // brings what. A host on live found "the spread" confusing (hostWords.json).
+      { k: 'food', label: SECTION_LABELS.food, sub: SECTION_SUBS.food },
+      { k: 'budget', label: SECTION_LABELS.budget, sub: SECTION_SUBS.budget },
+      { k: 'vendors', label: SECTION_LABELS.vendors, sub: SECTION_SUBS.vendors },
       { k: 'space', label: 'Space, seats & helpers', sub: 'Tables, chairs, rentals, who’s helping' },
       // THE FURNITURE-LABEL DEFECT (2026-08-08 drive, fixed 2026-08-21): a
       // five-day trip's day-by-day program rendered inside "Space, seats &
@@ -131,7 +159,7 @@ export function sectionGroups(state) {
     ] },
     { title: 'Keep it on track', rows: [
       { k: 'risks', label: 'What could go wrong', sub: 'The risks the plan is watching' },
-      ...(outdoor ? [{ k: 'rain', label: SECTION_LABELS.rain, sub: 'Your weather backup' }] : []),
+      ...(outdoor ? [{ k: 'rain', label: SECTION_LABELS.rain, sub: SECTION_SUBS.rain }] : []),
       // MESSAGES (owner, 11/20/2026): read-only — what went out, to whom, how,
       // and its real status. Always a door: "did that go out?" is asked of a
       // calm event as much as a busy one, and the empty sheet says so honestly.
@@ -182,7 +210,7 @@ export function sectionGroups(state) {
             : need ? need + (need === 1 ? ' asked for a ride' : ' asked for rides')
             : 'Rides, pickups, who drives' };
       })()] : []),
-      ...(crab && crab.relevant ? [{ k: 'crabs', label: SECTION_LABELS.crabs, sub: 'Bushels, pickers, the crab house' }] : []),
+      ...(crab && crab.relevant ? [{ k: 'crabs', label: SECTION_LABELS.crabs, sub: SECTION_SUBS.crabs }] : []),
       // A TRIP GETS THE DOOR TOO (round 2, 11/16/2026): the sheet is where cost
       // sharing is SET UP for a destination event, but the door showed only once
       // it was already on, and the only other way in is missing from the
@@ -193,7 +221,7 @@ export function sectionGroups(state) {
       ...(!(ev.costSharing || (travel && travel.relevant)) ? [{ k: 'split', label: 'Split the costs', sub: 'Who paid for what, and who owes whom' }] : []),
     ] },
     { title: 'More', rows: [
-      { k: 'meaning', label: SECTION_LABELS.meaning, sub: 'The moments that make it personal' },
+      { k: 'meaning', label: SECTION_LABELS.meaning, sub: SECTION_SUBS.meaning },
       // FAMILY LINK (owner, 11/16/2026): a view-only link to the plan.
       { k: 'family', label: 'Share with family', sub: 'A view-only link to the plan' },
       // PER-EVENT CO-HOST (owner, 11/16/2026): plan this one event with someone.

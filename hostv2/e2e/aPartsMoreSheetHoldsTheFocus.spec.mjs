@@ -9,6 +9,7 @@
 // is open: after Escape it takes the focus again and its own Done closes it.
 // Measured, not looked at. Made-up names only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const EV = {
   id: 'pm-focus', name: 'Our Thanksgiving', type: 'Thanksgiving Hosting', date: dateIn(20), startTime: '16:00', startTimeSource: 'host',
@@ -20,9 +21,9 @@ const EV = {
 // Every part page the kit has (PART_TITLE in src/PartsKitV2.jsx), by the title
 // its section row carries.
 const PARTS = [
-  ['food', /Food, drinks & supplies/], ['venue', /^Where it happens/], ['money', /Budget/], ['vendors', /Who you.re hiring/],
-  ['calls', /Calls to make/], ['checklist', /Your checklist/], ['date', /Date & time/], ['space', /Space, seats & helpers/],
-  ['seating', /Who sits where/], ['risks', /What could go wrong/], ['meaning', /The moment/],
+  ['food', nameRe(PART_NAME.food)], ['venue', nameRe(PART_NAME.venue, { start: true })], ['money', nameRe(PART_NAME.budget)], ['vendors', nameRe(PART_NAME.vendors)],
+  ['calls', /Calls to make/], ['checklist', /Your checklist/], ['date', nameRe(PART_NAME.date)], ['space', /Space, seats & helpers/],
+  ['seating', /Who sits where/], ['risks', /What could go wrong/], ['meaning', nameRe(PART_NAME.meaning)],
 ];
 
 const boot = async (page) => {

@@ -15,6 +15,7 @@ import { ALL_PLAYBOOKS } from '@app/lib/playbooks';
 import { sectionGroups } from '@app/lib/sectionDirectory';
 import { placeIsOutdoors } from '@app/lib/placeIntelligence';
 import { sectionOfPart, outdoorsForDoors, planRowStates, SECTION_PARTS } from '../src/partPathFor.js';
+import { PART_NAME } from '../e2e/partNames.mjs';
 
 const NOW = new Date('2026-12-06T12:00:00');
 const dayIn = (n) => { const d = new Date(NOW); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
@@ -86,7 +87,7 @@ test('Needs you follows the board’s order: the rows of the next two parts it a
   expect(ranked.map(rowState)).toEqual(['now', 'now', 'later', 'later']);
 });
 
-test('the premise holds: the sweep has a Date & time ✓ whose page path is still open, and a type-outdoor rain part', () => {
+test(`the premise holds: the sweep has a ${PART_NAME.date} ✓ whose page path is still open, and a type-outdoor rain part`, () => {
   const offered = CASES.filter(({ ev }) => ev.id === 's-offer')
     .map(({ ev }) => planRibbon(deriveEventPhaseProgress(ev, NOW), null).parts.find((p) => p.id === 'datetime'));
   expect(offered.some((p) => p && p.handled)).toBe(true);
@@ -100,7 +101,7 @@ test('the premise holds: the sweep has a Date & time ✓ whose page path is stil
 // on the list is 'meaning' (The moment): the part's state had no row to land
 // on. Every section named in SECTION_PARTS must be a row on the list, and The
 // moment's state lands on its door.
-test('every section that holds parts is a door on the list, and The moment lands on its own', () => {
+test('every section that holds parts is a door on the list, and Heart lands on its own', () => {
   const doors = new Set(sectionGroups({ event: { costSharing: true, lodging: [{ name: 'x' }] }, travel: { relevant: true }, crab: { relevant: true }, outdoor: true })
     .flatMap((g) => g.rows).map((r) => r.k));
   expect(Object.keys(SECTION_PARTS).filter((k) => !doors.has(k))).toEqual([]);

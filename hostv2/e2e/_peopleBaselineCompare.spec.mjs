@@ -29,6 +29,7 @@
 // baselines and this instrument must never overwrite them.
 import { test, openSectionByName } from './fixtures.mjs';
 import fs from 'node:fs';
+import { PART_NAME } from './partNames.mjs';
 
 const OUT = new URL('../../review-artifacts/2026-10-20_people_baseline_vs_redesign/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
@@ -103,7 +104,7 @@ const frame = async (page, { ev, theme, people, name }) => {
   }, ev);
   await page.goto(`?elegant=1&theme=${theme}${people ? '&people=1' : ''}`);
   await settle(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   await page.waitForTimeout(500);
   const sheet = page.locator('.sheet');
   // The sheet when it exists, else the whole stage — a frame is better than a

@@ -8,6 +8,7 @@
 // from a new page into an old section no longer feels like a second app.
 // Phone 390×844 and iPad 1194×834. Made-up plan only.
 import { test, expect, settled, dateIn, openSectionByName, openPartMore, partTitle, withPartsOld } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'frame', name: 'Rosa’s 40th', type: 'Birthday Party', createdAt: '2026-11-20', date: dateIn(20),
@@ -26,11 +27,11 @@ const boot = async (page, [w, h], { old = false } = {}) => {
   await page.goto(old ? withPartsOld('?elegant=1') : '?elegant=1');
   await settled(page);
 };
-const SECTIONS = [['Space', 'Space, seats & helpers'], ['Who youâre hiring', 'Who you’re hiring'], ['Your checklist', 'Your checklist'], ['Budget', 'Budget']];
+const SECTIONS = [['Space', 'Space, seats & helpers'], [PART_NAME.vendors, PART_NAME.vendors], ['Your checklist', 'Your checklist'], ['Budget', 'Budget']];
 // Each old section is a part page now (the default since 12/1/2026); its sheet,
 // the frame this spec is about, is one tap down on the page's ⋯. No-op on
 // ?parts=old.
-const MORE = { 'Space': ['space', 'Everything on one page'], 'Who youâre hiring': ['vendors', 'Everyone, card by card'],
+const MORE = { 'Space': ['space', 'Everything on one page'], [PART_NAME.vendors]: ['vendors', 'Everyone, card by card'],
   'Your checklist': ['checklist', 'Every step on one page'], 'Budget': ['money', 'Everything on one page'] };
 const openOldSection = async (page, door) => {
   await openSectionByName(page, door, { settle: 600 });

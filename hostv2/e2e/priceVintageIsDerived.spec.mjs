@@ -18,6 +18,7 @@
 // textGateRatchet.test.js records the split. THIS file is the half that only a
 // browser can answer: what the composed sheet actually says to a host.
 import { test, expect, openSectionByName, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const boot = async (page) => {
   await page.addInitScript(() => {
@@ -52,7 +53,7 @@ test.describe('the price vintage is derived from the rows, not from a constant',
     // is the check the threshold-demo capture did not have, which is how it
     // photographed the home screen four times and reported four passes.
     await boot(page);
-    await openSectionByName(page, 'Food, drinks & supplies');
+    await openSectionByName(page, PART_NAME.food);
     await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
     await expect(page.locator('#sheet-title')).toBeVisible({ timeout: 8000 });
     const sheet = page.locator('.sheet').last();
@@ -66,7 +67,7 @@ test.describe('the price vintage is derived from the rows, not from a constant',
 
   test('THE REGRESSION — it does not show the fallback table\'s January date', async ({ page }) => {
     await boot(page);
-    await openSectionByName(page, 'Food, drinks & supplies');
+    await openSectionByName(page, PART_NAME.food);
     await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
     await expect(page.locator('#sheet-title')).toBeVisible({ timeout: 8000 });
     const text = await page.locator('.sheet').last().innerText();
@@ -82,7 +83,7 @@ test.describe('the price vintage is derived from the rows, not from a constant',
     // on some other wrong month, so the rendered month is checked against the
     // range the price rows were actually verified in.
     await boot(page);
-    await openSectionByName(page, 'Food, drinks & supplies');
+    await openSectionByName(page, PART_NAME.food);
     await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
     await expect(page.locator('#sheet-title')).toBeVisible({ timeout: 8000 });
     const text = await page.locator('.sheet').last().innerText();

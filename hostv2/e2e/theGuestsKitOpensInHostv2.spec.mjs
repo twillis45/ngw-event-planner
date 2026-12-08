@@ -8,6 +8,7 @@
 // line says so, on screen. Back leaves the way it came. With the switch off,
 // Guests is the sheet it was. Made-up names only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const NAMES = ['Rosa Lane', 'Marcus Bell', 'Priya Shah', 'Dev Okafor'];
 const BASE = {
@@ -27,14 +28,14 @@ const boot = async (page, ev, { w = 390, h = 844, theme = 'dark', kit = true } =
   }, ev);
   await page.goto('?elegant=1&theme=' + theme + (kit ? '&guests=kit' : '&guests=old'));   // the kit is the default door now; off is ?guests=old
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
 };
 const kit = (page) => page.locator('[data-guests-kit]');
 
 test('with the switch on, Guests is the kit: one question at a time, saved through hostv2 — 390x844', async ({ page }) => {
   await boot(page, BASE);
   await expect(kit(page)).toBeVisible();
-  await expect(kit(page).locator('h1.lt')).toHaveText('Guests & invite');
+  await expect(kit(page).locator('h1.lt')).toHaveText(PART_NAME.guests);
   await expect(kit(page).locator('h2.gk-q')).toHaveText('Can guests bring someone?');
   await kit(page).getByRole('button', { name: 'Yes, plus-ones are welcome' }).click();
   // The next question, and hostv2's own line with its Undo, on the screen: in

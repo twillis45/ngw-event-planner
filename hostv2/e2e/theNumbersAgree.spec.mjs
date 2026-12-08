@@ -35,8 +35,9 @@
 // Violations are collected across every screen and asserted once, so a red run
 // lists all of them.
 import { test, expect, settled, sheetSettled, openSectionByName, openPartMore, closeKitLayer, goToStage, openWhatsCounted, dateIn, partSurface } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
-const SECTIONS = ['Food, drinks & supplies', 'Budget', 'Who sits where', 'Space, seats & helpers', 'Your checklist', 'Who you’re hiring'];
+const SECTIONS = [PART_NAME.food, 'Budget', 'Who sits where', 'Space, seats & helpers', 'Your checklist', PART_NAME.vendors];
 
 const bootSample = async (page) => {
   await page.addInitScript(() => {
@@ -173,12 +174,12 @@ const mentions = (text, fig) => fig.startsWith('$')
 // one tap down on the page's ⋯. A screen is read as both, page then sheet, so
 // the page's own figures are held to the same agreement as the sheet's.
 const PART_SHEET = {
-  'Food, drinks & supplies': ['food', 'Everything on one page'],
+  [PART_NAME.food]: ['food', 'Everything on one page'],
   'Budget': ['money', 'Everything on one page'],
   'Who sits where': ['seating', 'Seat people, table by table'],
   'Space, seats & helpers': ['space', 'Everything on one page'],
   'Your checklist': ['checklist', 'Every step on one page'],
-  'Who you’re hiring': ['vendors', 'Everyone, card by card'],
+  [PART_NAME.vendors]: ['vendors', 'Everyone, card by card'],
 };
 // Lit buttons on whatever is up: the Guests kit, a part page (not one under a
 // card), else the top sheet.
@@ -238,7 +239,7 @@ const violationsOf = ({ screens, lit }, label) => {
   const every = Object.entries(S);
 
   // 1. Items.
-  const spread = S['Food, drinks & supplies'] || '';
+  const spread = S[PART_NAME.food] || '';
   const bought = all(spread, /(\d+) of (\d+) bought/g).map((m) => [Number(m[1]), Number(m[2])]);
   if (bought.length) {
     // The list's own total is its largest "X of Y bought" (the whole list's line).
@@ -310,7 +311,7 @@ const violationsOf = ({ screens, lit }, label) => {
   // (The exact reader, hiredVendors, is pinned in
   // src/lib/__tests__/theNumbersAgreeAtTheSource.test.js.)
   const unpriced = /(\d+) vendors? (?:are|is) still unpriced/.exec(S['Budget'] || '');
-  const hired = /Booked so far \d+ of (\d+)/.exec(S['Who you’re hiring'] || '');
+  const hired = /Booked so far \d+ of (\d+)/.exec(S[PART_NAME.vendors] || '');
   if (unpriced && hired && Number(unpriced[1]) > Number(hired[1])) {
     say(`Budget says "${unpriced[0]}" but the hiring screen counts ${hired[1]} hired`);
   }
@@ -337,7 +338,7 @@ test(`every screen tells Wanda's plan the same numbers, ${moment}`, async ({ pag
   const read = await readScreens(page, `Wanda, ${moment}`);
   if (process.env.NUMBERS_DUMP) (await import('fs')).writeFileSync(`${process.env.NUMBERS_DUMP}/${moment.replace(/ /g, '_')}.json`, JSON.stringify(read, null, 1));
   expect(read.screens['Budget'], 'premise: Budget was read').toMatch(/\$[\d,]+(?:\.\d\d)? expected: /);
-  expect(read.screens['Food, drinks & supplies'], 'premise: the spread was read').toMatch(/of \d+ bought/);
+  expect(read.screens[PART_NAME.food], 'premise: the spread was read').toMatch(/of \d+ bought/);
   expect(read.screens['Who sits where'], 'premise: Who sits where was read').toMatch(/\d+ of \d+/);
   expect(read.screens['Space, seats & helpers'], 'premise: Space was read').toMatch(/helping/i);
   expect(violationsOf(read, `Wanda, ${moment}`)).toEqual([]);

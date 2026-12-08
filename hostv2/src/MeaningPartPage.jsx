@@ -26,7 +26,7 @@ export const MEANING_SAVED = 'Saved. Your plan keeps this front and center.';
 export const MEANING_FIELDS = [
   { k: 'honoree', step: 'who', label: 'Who it’s for', ask: 'Who is it for?' },
   { k: 'meaning_why', step: 'why', label: 'Why it matters', ask: 'Why does this one matter?' },
-  { k: 'must_have_moment', step: 'moment', label: SECTION_LABELS.meaning, ask: 'What’s the one moment that has to happen?' },
+  { k: 'must_have_moment', step: 'moment', label: 'The moment', ask: 'What’s the one moment that has to happen?' },
 ];
 const clip = (s, n) => { const t = String(s || '').trim(); return t.length > n ? t.slice(0, n).trimEnd() + '…' : t; };
 const tagOf = (ev) => (ev && ev.hashtag ? '#' + String(ev.hashtag).replace(/^#/, '') : '');

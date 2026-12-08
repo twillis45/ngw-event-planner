@@ -13,6 +13,7 @@
 // This spec measures the rendered pixels, not the source, so a dim that comes
 // back from anywhere — an inline style, a class, an ancestor — fails it.
 import { test, expect, settled, sheetSettled, openSectionByName, openMoneySheet, openVendorCards, dateIn, openEventsSheet } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // Composited WCAG contrast of an element's text against what is really behind it.
 // Waits for any finite animation on the element or an ancestor first: a row
@@ -97,7 +98,7 @@ const boot = async (page) => {
 
 const NOTES = [
   ['Budget', /^Protected — not on the cut list/],
-  ['Who you’re hiring', /^Planning ranges for this kind of event/],
+  [PART_NAME.vendors, /^Planning ranges for this kind of event/],
   ['You & settings', /^Used for local food prices/],
 ];
 
@@ -107,7 +108,7 @@ for (const [section, note] of NOTES) {
     // Budget and People you're hiring are part pages (the default since
     // 12/1/2026); their sheets, where these notes are, are one tap down.
     if (section === 'Budget') await openMoneySheet(page);
-    else if (section === 'Who you’re hiring') await openVendorCards(page);
+    else if (section === PART_NAME.vendors) await openVendorCards(page);
     else await openSectionByName(page, section);
     await sheetSettled(page);
     const el = page.locator('.sheet .grounding', { hasText: note }).first();

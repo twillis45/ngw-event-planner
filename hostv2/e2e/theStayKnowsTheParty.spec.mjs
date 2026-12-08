@@ -8,6 +8,7 @@
 // hotel door searches near it, a party hotel is one tap (as the plan, never as
 // booked), and the Venue sheet names and opens the stay.
 import { test, expect, settled, openSectionByName, openPartMore } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const trip = (venue) => ({
   id: 'stay-party', name: 'Jordan’s 50th Birthday', type: 'Birthday', date: '2027-06-11', endDate: '2027-06-13',
@@ -64,11 +65,11 @@ test('the Venue sheet names the stay and opens it', async ({ page }) => {
   await seed(page, trip('House of Blues Anaheim'));
   await page.goto('./?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Where it happens');
+  await openSectionByName(page, PART_NAME.venue);
   // The Venue sheet is one tap down from the Venue page since the flip (#417).
   await openPartMore(page, 'venue', 'Everything on one page');
   const line = page.locator('[data-venue-stay]');
-  await expect(line).toContainText('Where everyone stays: not picked yet');
+  await expect(line).toContainText(`${PART_NAME.lodging}: not picked yet`);
   // No dangling separator when the button wraps at 390px (live, 11/17/2026).
   expect(await line.innerText()).not.toContain('·');
   await line.getByRole('button', { name: 'Find places near the party' }).click();

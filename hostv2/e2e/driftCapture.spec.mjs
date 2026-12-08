@@ -4,6 +4,7 @@
 // both widths, so a drift judgment is made against artefacts rather than memory.
 // Not an assertion suite — its output is the PNGs.
 import { test } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const OUT = 'review-shots/drift';
 
@@ -36,7 +37,7 @@ test('NGW — current mobile surfaces', async ({ page }) => {
   await page.screenshot({ path: `${OUT}/ngw-mobile-2-wherestand.png` });
 
   // Into the food plan, where the ice recommendation lives.
-  const food = page.getByRole('button', { name: /Open the food plan|Decide what you.re serving|Food, drinks & supplies — still open/i });
+  const food = page.getByRole('button', { name: new RegExp('Open the food plan|Decide what you.re serving|' + PART_NAME.food + ' — still open', 'i') });
   if (await food.count()) {
     await food.first().click();
     await page.waitForTimeout(1400);

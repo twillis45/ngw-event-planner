@@ -19,6 +19,7 @@
 // Self-pinned: drives a 390 phone and a 1440 desktop itself.
 // Made-up names, 555-01xx phones and @example.com emails only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const FIRST = ['Ana Cole', 'Ben Diaz', 'Cy Evans', 'Di Fox', 'Ed Gray', 'Flo Hart', 'Gus Ives', 'Hal Jett'];
 const LAST = ['Ivy Kent', 'Jo Lund', 'Kai Moss', 'Lu Nash'];
@@ -53,7 +54,7 @@ const boot = async (page, opts = {}) => {
   if (opts.reducedMotion) await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('?elegant=1&guests=old');
   await settled(page);
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await settled(page);
 };
 
@@ -90,7 +91,7 @@ for (const size of SIZES) {
       expect((await stored(page)).guests.find((g) => g.id === 'g-linda').aka).toContain('linda park');
       await page.reload();
       await settled(page);
-      await openSectionByName(page, 'Guests');
+      await openSectionByName(page, PART_NAME.guests);
       await settled(page);
       await expect(page.locator('.rrow', { hasText: 'Linda Parker' })).toHaveCount(1);
       const ed2 = await openGuest(page, 'Linda Parker');

@@ -9,6 +9,7 @@
 // every non-GET request is aborted. Made-up place, nothing is sent.
 import fs from 'node:fs';
 import { test, expect, settled, dateIn, partTitle, openSectionByName, openPartMore } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const SEED = JSON.parse(fs.readFileSync(new URL('../../src/lib/__tests__/fixtures/guestsAuditSeed.json', import.meta.url), 'utf8'));
 const NO_PLACE = { ...SEED.plan, date: dateIn(16), rsvpDeadline: dateIn(8), venueKind: '', venueAddress: '', venueCity: '', venueState: '', venueZip: '', venueStreet: '', venue: '' };
@@ -43,7 +44,7 @@ const onTheInvite = async (page, typed) => {
 };
 const onTheVenueSheet = async (page, typed) => {
   await boot(page, '?elegant=1');
-  await openSectionByName(page, 'Where it happens');
+  await openSectionByName(page, PART_NAME.venue);
   await openPartMore(page, 'venue', 'Everything on one page');
   const field = page.locator('.sheet').last().locator('[data-venue-field]').first();
   await field.fill(typed);

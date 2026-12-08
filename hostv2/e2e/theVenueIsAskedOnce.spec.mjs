@@ -12,6 +12,7 @@
 //   3. Until then, the shared venue control carries the help the app can
 //      actually give: a Google Maps search of the town, and the inquiry.
 import { test, expect, settled, openSectionByName, goToStage, partSurface, closeKitLayer } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const SAID = "Jordan's 50th birthday party in Anaheim, CA on Saturday June 12, 2027 for 60 guests";
 const SAID_WITH_VENUE = "Jordan's 50th birthday party at House of Blues Anaheim in Anaheim, CA on Saturday June 12, 2027 for 60 guests";
@@ -103,7 +104,7 @@ test.describe('the old Venue sheet (?parts=old)', () => {
     // The Venue sheet, from the section list (the board's duplicate "Name the
     // venue" row is gone — one place to answer it on the board itself).
     // Venue is a part page (the default since 12/1/2026); its field is its own.
-    await openSectionByName(page, 'Where it happens');
+    await openSectionByName(page, PART_NAME.venue);
     const box = partSurface(page).locator('input[data-venue-field]:visible').first();
     await box.click(); await page.keyboard.type('House of Blues Anaheim', { delay: 5 });
     await box.locator('xpath=../..').getByRole('button', { name: 'Save' }).click();

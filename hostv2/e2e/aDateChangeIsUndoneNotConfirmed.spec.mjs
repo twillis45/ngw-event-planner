@@ -6,6 +6,7 @@
 // falls after the last day ("they're kept"), and Undo puts the dates back.
 import { test, expect } from '@playwright/test';
 import { settled, sheetSettled, dateIn, partSurface, openSectionByName, openPartMore } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const TRIP = { id: 'g-dates', name: 'Lake Weekend', type: 'Group Trip', date: dateIn(40), endDate: dateIn(43),
   createdAt: new Date(Date.now() - 30 * 864e5).toISOString(), venueCity: 'Annapolis', venueState: 'MD',
@@ -29,10 +30,10 @@ test('shrinking the dates asks nothing: the toast says two things now fall after
   // 12/1/2026) the section's door opens the Date & time part page, whose ⋯
   // (beside its question too) has the sheet's From / To editor, "Everything
   // on one page". No-op past the door on ?parts=old.
-  const chip = page.locator('button.chip:visible', { hasText: /^Date & time$/ });
+  const chip = page.locator('button.chip:visible', { hasText: nameRe(PART_NAME.date, { start: true, end: true }) });
   if (await chip.count()) await chip.first().click();
   else {
-    await openSectionByName(page, 'Date & time');
+    await openSectionByName(page, PART_NAME.date);
     await openPartMore(page, 'date', 'Everything on one page');
   }
   await sheetSettled(page);

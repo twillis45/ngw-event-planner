@@ -4,6 +4,7 @@
 // list — counted, never chased": the number was the yes-count, the label said
 // the list. Rail viewports only, as theCouplesSheSaidReachTheList explains.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
 // shared kit is now the default Guests door; ?guests=old keeps the old sheet for
@@ -30,7 +31,7 @@ const boot = async (page, guestMode) => {
   // The Guests door wherever this viewport has it: the rail, or on a tall
   // iPad (no rail, 11/22/2026) the bar's All sections index.
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 0 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 0 });
   await page.getByText('Your people').first().waitFor({ state: 'visible', timeout: 20000 });
   return page.evaluate(() => {
     const eb = [...document.querySelectorAll('*')].find((x) => x.children.length === 0 && (x.textContent || '').trim() === 'Your people');

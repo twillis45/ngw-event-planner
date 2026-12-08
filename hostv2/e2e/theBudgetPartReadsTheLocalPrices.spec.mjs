@@ -11,6 +11,7 @@
 // sheet, the region's factor from the price service (mocked), and a budget
 // set between the national and the local total.
 import { test, expect, dateIn, settled, openSectionByName, toFoodSheet, goToStage } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'E2E_local_prices', name: 'Maya’s 40th', type: 'Birthday', date: dateIn(30),
@@ -57,7 +58,7 @@ test('a host inside her number at local prices is not told she is over', async (
   await boot(a, { ...EV, totalBudget: 999999 });
   // Food is a part page; the shelves are on its sheet, one tap down (flip
   // triage C2/C6: the shared door, then toFoodSheet).
-  await openSectionByName(a, 'Food, drinks & supplies');
+  await openSectionByName(a, PART_NAME.food);
   await toFoodSheet(a);
   const sheet = a.locator('.sheet').last();
   // One food page (owner, 11/24/2026): no Shop tab, and the list is always open.

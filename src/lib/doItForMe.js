@@ -1474,7 +1474,7 @@ export function draftTripDetails(event, profile = null) {
   const end = (() => { try { return fmtLongDate(ev.endDate); } catch { return ''; } })();
   if (start && end && end !== start) blocks.push(`When: ${start} through ${end}.`);
   else if (start) blocks.push(`When: ${start}.`);
-  else missing.push('No dates yet — set them in Date & time.');
+  else missing.push(`No dates yet — set them in ${SECTION_LABELS.date}.`);
   const stay = (ev.lodging && typeof ev.lodging === 'object') ? ev.lodging : {};
   const hotel = String(stay.hotelName || '').trim();
   if (hotel && lodgingIsHeld(ev)) {

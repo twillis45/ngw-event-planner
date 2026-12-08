@@ -157,7 +157,7 @@ describe('two ladders, one "when"', () => {
     const ladder = _eventFoundationActions(ev);
     expect(ladder[0].id).toBe('date');
     expect(ladder[0].done).toBe(true);
-    expect(ladder[0].handledFact).toBe('Date & time set');
+    expect(ladder[0].handledFact).toBe('Day and time set');
     const acts = eventPlan(ev).nextActions || [];
     expect(acts.some((a) => /start time/i.test(a.title || ''))).toBe(false);
   });

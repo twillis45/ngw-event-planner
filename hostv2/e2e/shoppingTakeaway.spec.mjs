@@ -15,6 +15,7 @@
 // opened the list itself. The one person who could not reach it was the one
 // looking at their shopping list.
 import { test, expect, openSectionByName, partSurface, partTitle, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const boot = async (page) => {
   await page.addInitScript(() => {
@@ -40,7 +41,7 @@ const tapShop = async (page) => {
 
 /** Open the food sheet, then drill into the list itself. */
 const openTheList = async (page) => {
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, PART_NAME.food);
   // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
   await toFoodSheet(page);
   await expect(partTitle(page)).toBeVisible({ timeout: 8000 });
@@ -55,7 +56,7 @@ test.describe('taking the shopping list out of the app', () => {
     // host never reaches, or fail because the sheet never opened at all — two
     // very different problems that look identical from a red assertion.
     await boot(page);
-    await openSectionByName(page, 'Food, drinks & supplies');
+    await openSectionByName(page, PART_NAME.food);
     // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
     await toFoodSheet(page);
     await tapShop(page);

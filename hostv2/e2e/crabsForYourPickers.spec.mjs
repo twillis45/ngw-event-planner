@@ -11,6 +11,7 @@
 // pickers, one half bushel of large crabs (36). Every request that is not a GET
 // is aborted.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = 'my-crab-feast';
 const TITLE = 'Crabs for your pickers';
@@ -34,8 +35,8 @@ const boot = async (page) => {
 };
 
 const openCrabs = async (page) => {
-  await openSectionByName(page, 'Crab order');
-  const sheet = page.getByRole('dialog', { name: 'Crab order' });
+  await openSectionByName(page, PART_NAME.crabs);
+  const sheet = page.getByRole('dialog', { name: PART_NAME.crabs });
   await expect(sheet).toBeVisible();
   return sheet;
 };

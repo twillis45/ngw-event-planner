@@ -15,6 +15,7 @@
 // carries words. Made-up plan; no real names.
 import { test, expect, settled, dateIn, openSectionByName, goToStage } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -37,9 +38,9 @@ const EVENT = {
 // test below fails if the rail and this list ever part).
 // Date & time joined the list with the new shell's sidebar (theShellHasFourTabs
 // "Your plan has Date & time, and it opens").
-const SECTIONS = ['Date & time', 'Where it happens', 'Guests & invite', 'Food, drinks & supplies', 'Budget', 'Who you’re hiring',
+const SECTIONS = [PART_NAME.date, PART_NAME.venue, PART_NAME.guests, PART_NAME.food, 'Budget', PART_NAME.vendors,
   'Space, seats & helpers', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make', 'What could go wrong',
-  'Messages', 'Split the costs', 'The moment', 'Share with family', 'Co-hosts', 'Ask No Guesswork',
+  'Messages', 'Split the costs', PART_NAME.meaning, 'Share with family', 'Co-hosts', 'Ask No Guesswork',
   'The One-Event Pass', 'You & settings', 'Feeling stuck?'];
 
 // Words that are capitals because they are abbreviations, not styling. Kept
@@ -125,7 +126,7 @@ const walk = async (page, w, sections = SECTIONS) => {
   for (const name of sections) {
     // On the phone's Your plan, Date & time is its own part row (data-yp-part),
     // not a section row: walk it the way theShellHasFourTabs does.
-    if (name === 'Date & time' && await page.locator('[data-shell-tabs]').count()) {
+    if (name === PART_NAME.date && await page.locator('[data-shell-tabs]').count()) {
       await goToStage(page, 'Your plan');
       await page.locator('[data-your-plan] [data-yp-part="datetime"], [data-your-plan] [data-yp-section="date"]').first().click();
     } else await openSectionByName(page, name);
@@ -166,7 +167,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
 // default). These are the same two on ?shell=old, as they read before
 // 389d92e: the rail's .srail-g rows, and no Date & time row (the old shell
 // opens the date from the board, not the rail).
-const OLD_SECTIONS = SECTIONS.filter((n) => n !== 'Date & time');
+const OLD_SECTIONS = SECTIONS.filter((n) => n !== PART_NAME.date);
 test.describe('the old shell (?shell=old)', () => {
   test.use({ shellOld: true });
 

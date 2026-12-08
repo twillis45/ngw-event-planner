@@ -13,6 +13,7 @@
 // still need you.", not the engine's "Active planning · … — Your plan is moving."
 import { test, expect } from '@playwright/test';
 import { settled, goToStage, withShellOld } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // `old`: the old shell, ?shell=old, kept one release more (the new shell is the
 // default since 12/1/2026); this spec makes its own contexts (fixtures withShellOld).
@@ -66,7 +67,7 @@ for (const vp of [[390, 844, true], [834, 1194, true], [1440, 900, false]]) {
     }
     // A vendor row opens that vendor.
     await block.locator('[data-who-group="vendors"] [data-who-row]').first().click();
-    await expect(page.locator('#sheet-title')).toHaveText('Who you’re hiring');
+    await expect(page.locator('#sheet-title')).toHaveText(PART_NAME.vendors);
     await ctx.close();
   });
 }

@@ -1,4 +1,5 @@
 import { test, expect, settled, openSectionByName, partSurface, openPartMore } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // ─── A FRIENDSGIVING IS ITS OWN PLAN (11/15/2026) ───────────────────────────
 // The owner's test event, typed the way a host types it: a Friendsgiving this
@@ -43,7 +44,7 @@ test('typed in one sentence, a Friendsgiving becomes a potluck plan, not a famil
 
   // The shopping list: the host's turkey and the basics. Friends' dishes are
   // assigned, so they are not the host's buys.
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, PART_NAME.food);
   await openPartMore(page, 'food', 'Everything on one page');
   const spread = partSurface(page);
   // One food page (owner, 11/24/2026): no Plan/Shop tabs, and the list is always open.

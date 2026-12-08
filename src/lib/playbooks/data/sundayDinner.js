@@ -22,7 +22,7 @@ const sundayDinner = {
 
   meta: {
     summary:
-      'The after-church Sunday meal — a seated, multi-generational soul-food spread where elders, grown folks, and the little ones gather at one table. A main, the sides that matter, a homemade dessert, sweet tea and lemonade, grace before the first plate, and to-go plates as a parting love language. Lighter lead time because it recurs weekly on a make-ahead rhythm; moderate effort because it is a real cook.',
+      'The after-church Sunday meal — a seated, multi-generational soul-food menu where elders, grown folks, and the little ones gather at one table. A main, the sides that matter, a homemade dessert, sweet tea and lemonade, grace before the first plate, and to-go plates as a parting love language. Lighter lead time because it recurs weekly on a make-ahead rhythm; moderate effort because it is a real cook.',
     typicalGuests: { low: 8, default: 12, high: 15 },
     typicalDurationHours: 4,
     leadTimeDays: 4,
@@ -256,7 +256,7 @@ const sundayDinner = {
       buyAt: 'T-1d',
       note: 'About a half pound bone-in per person — 2 to 3 pieces an adult, 1 to 2 for a child — when hearty sides round out the plate.',
       alternatives: ['Baked chicken thighs — cheaper than whole bird, no frying required', 'Rotisserie chicken (pickup) — zero effort, dignified option', 'Smothered pork chops — budget swap, same comfort-food role'],
-      provenance: { tier: 'community', confidence: 'medium', verificationStatus: 'synthesized', note: 'Half-pound-per-person figure reflects common US soul-food portioning when multiple sides are served.', claim: '~0.5 lb of bone-in chicken per person reflects common US soul-food portioning when hearty sides are also served', sufficientWhen: 'soul-food recipe portioning from ≥2 US sources confirms the ~0.5 lb/person bone-in chicken norm alongside a full sides spread' },
+      provenance: { tier: 'community', confidence: 'medium', verificationStatus: 'synthesized', note: 'Half-pound-per-person figure reflects common US soul-food portioning when multiple sides are served.', claim: '~0.5 lb of bone-in chicken per person reflects common US soul-food portioning when hearty sides are also served', sufficientWhen: 'soul-food recipe portioning from ≥2 US sources confirms the ~0.5 lb/person bone-in chicken norm alongside a full sides menu' },
       costProvenance: { tier: 'researched', confidence: 'medium', verificationStatus: 'cited', sources: ['chicken-bls-2026', 'chicken-walmart-2026'], lastVerified: '2026-08-18', claim: 'Whole chicken, per lb: BLS national average $2.01/lb; Walmart $1.32-1.46/lb depending on size. Band floor lowered slightly to $1.30 to match.', sufficientWhen: 'Confirmed — national average and retail price converge tightly.' } },
     {
       id: 'p_greens',
@@ -436,7 +436,7 @@ const sundayDinner = {
       buyAt: 'T-2d',
       note: 'Cloth or sturdy paper napkins and enough serving spoons so each dish has its own.',
      provenance: { tier: 'estimate', confidence: 'low', verificationStatus: 'synthesized' },
-      costProvenance: { tier: 'researched', confidence: 'medium', verificationStatus: 'cited', sources: ['disposables-bulk-2026', 'disposables-partyqty-2026'], lastVerified: '2026-08-16', claim: 'Disposable tableware runs about 6 cents a plate in bulk packs (roughly $18 per 300) and $0.25-0.40 a plate at a grocery store, with bulk restaurant supply at $0.08-0.15; cups, cutlery and napkins bought in bulk alongside them save $100-200 across a party.', sufficientWhen: 'Current shelf prices for one bulk plate pack and the same item at a grocery store confirm the per-piece spread.' }
+      costProvenance: { tier: 'researched', confidence: 'medium', verificationStatus: 'cited', sources: ['disposables-bulk-2026', 'disposables-partyqty-2026'], lastVerified: '2026-08-16', claim: 'Disposable tableware runs about 6 cents a plate in bulk packs (roughly $18 per 300) and $0.25-0.40 a plate at a grocery store, with bulk restaurant supply at $0.08-0.15; cups, cutlery and napkins bought in bulk alongside them save $100-200 across a party.', sufficientWhen: 'Current shelf prices for one bulk plate pack and the same item at a grocery store confirm the per-piece range.' }
     },
   ],
 

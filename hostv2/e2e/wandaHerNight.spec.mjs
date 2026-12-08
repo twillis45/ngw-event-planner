@@ -11,6 +11,7 @@
 //   P1-15 no risk asks for the dress code she set
 //   Ceremony: asked once (owner, "Ask once"); Surprise: marked rows (owner)
 import { test, expect, settled, openSectionByName, partSurface, openPartMore } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const bodyText = (page) => page.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '));
 const tapText = (page, src) => page.evaluate((s) => {
@@ -95,9 +96,9 @@ test('Ceremony: one question, in her event’s words; no generic timing ask', as
   expect(t).not.toMatch(/When does the ceremony happen\?/);
 });
 
-test('P0-5: Where everyone stays opens her stays', async ({ page }) => {
+test(`P0-5: ${PART_NAME.lodging} opens her stays`, async ({ page }) => {
   await openWanda(page);
-  await openSectionByName(page, 'Where everyone stays');
+  await openSectionByName(page, PART_NAME.lodging);
   await settled(page);
   expect(page.url()).not.toMatch(/demo=lodging/);
   const stays = page.locator('[data-lodging-stays]');
@@ -119,7 +120,7 @@ test('P0-14: Space does not ask for an address the board calls handled', async (
 
 test('P1-2: the Venue sheet does not re-ask about a booked hall, and Save is not lit', async ({ page }) => {
   await openWanda(page);
-  await openSectionByName(page, 'Where it happens');
+  await openSectionByName(page, PART_NAME.venue);
   // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
   await openPartMore(page, 'venue', 'Everything on one page');
   await settled(page);
@@ -129,9 +130,9 @@ test('P1-2: the Venue sheet does not re-ask about a booked hall, and Save is not
   await expect(sheet.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
 });
 
-test('P1-9: The moment opens on her story and meaning', async ({ page }) => {
+test(`P1-9: ${PART_NAME.meaning} opens on her story and meaning`, async ({ page }) => {
   await openWanda(page);
-  await openSectionByName(page, 'The moment');
+  await openSectionByName(page, PART_NAME.meaning);
   // "The moment" opens its part page since the flip (#417); the sheet is its ⋯.
   await openPartMore(page, 'meaning', 'All five on one page');
   await settled(page);

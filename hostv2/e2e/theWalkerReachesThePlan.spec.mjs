@@ -23,6 +23,7 @@
 // the honoree rarely RSVPs to her own party. A redesign that renders this as a
 // named guest would be inventing one.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const SANTA_FE = (over = {}) => ({
   id: 'e2e-walker', name: "Mom's 80th", type: 'Birthday',
@@ -54,7 +55,7 @@ const boot = async (page, ev) => {
   // The section's row is the shared door's (the new shell's sidebar or Your
   // plan); the row now carries a state tag after its name, so an exact-text
   // match found nothing (flip triage).
-  await openSectionByName(page, 'Where everyone stays');
+  await openSectionByName(page, PART_NAME.lodging);
   // On a trip the tap leaves for the stay page, a full page load: wait for it to
   // finish, not a fixed 2 s ("Getting your plan…" was read on a slow runner, main
   // 11/19/2026). A block that never renders still fails the assertions below.

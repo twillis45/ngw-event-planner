@@ -6,6 +6,7 @@
 // fix the name. Now the name is set right there, held to the same rule.
 // Made-up names only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'gk-nameit', name: 'Thanksgiving Hosting', type: 'Thanksgiving Hosting', createdAt: '2026-11-20', date: dateIn(20),
@@ -25,7 +26,7 @@ test(`a plan named after its type is named on the invite page — ${w}x${h}`, as
   }, EV);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   await kit.locator('[data-step="invite"]').click();
   await expect(kit.locator('[data-gap="name"]')).toContainText('Missing');

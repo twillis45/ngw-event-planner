@@ -6,6 +6,7 @@
 // Stored on the event as `hashtag`; the printed day sheet carries it. Never a
 // claim that a tag is unused or available (board 11/16).
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName, openPartMore } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const EVENT = {
   id: 'ht-e2e', name: 'Vida’s Friendsgiving', type: 'friendsgiving', createdAt: '2026-11-01',
@@ -38,15 +39,15 @@ const openIdentity = async (page) => {
   await page.goto('?elegant=1');
   await settled(page);
   // "The moment" is the identity sheet; reach it the way a host does.
-  const door = page.getByRole('button', { name: /The moment/ }).first();
+  const door = page.getByRole('button', { name: nameRe(PART_NAME.meaning) }).first();
   if (await door.count()) await door.click();
   else {
-    await openSectionByName(page, 'The moment');
+    await openSectionByName(page, PART_NAME.meaning);
   }
   // "The moment" opens its part page since the flip (#417); the sheet is its ⋯.
   await openPartMore(page, 'meaning', 'All five on one page');
   await sheetSettled(page);
-  await expect(page.locator('#sheet-title')).toHaveText('The moment');
+  await expect(page.locator('#sheet-title')).toHaveText(PART_NAME.meaning);
   return page.locator('[data-event-hashtag]');
 };
 

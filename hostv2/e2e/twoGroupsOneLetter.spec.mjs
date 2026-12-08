@@ -15,6 +15,7 @@
 //
 // Driven on a repast 2026-09-27: F · Dr · S · De.
 import { test, expect, settled, openSectionByName, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -63,7 +64,7 @@ const openList = async (page) => {
   // The food page keeps the list one tap down (flip triage C2): Food from its
   // door, then its ⋯ "Everything on one page", as she would. (Its path has no
   // shopping-list step while the page asks its question.)
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, nameRe(PART_NAME.food));
   await toFoodSheet(page);
   await tapText(page, '^Shop$');
   await page.waitForTimeout(800);

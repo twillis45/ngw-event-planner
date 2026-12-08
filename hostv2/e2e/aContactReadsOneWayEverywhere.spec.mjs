@@ -8,6 +8,7 @@
 // under the field says what to fix. One field of each kind, host- and
 // guest-facing, at 390 and 1194. Sample numbers (555-01XX) and @example.com.
 import { test, expect, settled, sheetSettled, openSectionByName, openVendorCards, dateIn } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const PLAN = {
@@ -48,7 +49,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await seed(page, vp);
       await page.goto('?elegant=1&guests=old');
       await settled(page);
-      await openSectionByName(page, 'Guests');
+      await openSectionByName(page, PART_NAME.guests);
       await settled(page);
       await page.locator('.rrow', { hasText: 'Ana Cole' }).locator('.grow button').first().click();
       const ed = page.locator('[data-guest-editor]');

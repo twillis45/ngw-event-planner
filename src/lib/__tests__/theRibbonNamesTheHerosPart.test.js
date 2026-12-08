@@ -13,7 +13,7 @@ const items = [
   { id: 'venueaddress', handled: true }, { id: 'headcount', handled: true },
   { id: 'food', handled: false }, { id: 'vendors', handled: false }, { id: 'budget', handled: false },
 ];
-const cues = { phase: 'pre_event', completedCount: 4, totalCount: 7, items };
+const cues = { phase: 'pre_event', completedCount: 3, totalCount: 6, items };
 
 describe('heroPartId', () => {
   test('a food item is about Food', () => {
@@ -39,17 +39,17 @@ describe('heroPartId', () => {
 });
 
 describe('planRibbon', () => {
-  test('seven parts, the handled set, and one NOW', () => {
+  test('six parts (the address folds into Where), the handled set, and one NOW', () => {
     const r = planRibbon(cues, { domain: 'food' });
-    expect(r.parts.map((p) => p.id)).toEqual(items.map((i) => i.id));
-    expect(r.parts.filter((p) => p.handled).map((p) => p.id)).toEqual(['datetime', 'location', 'venueaddress', 'headcount']);
+    expect(r.parts.map((p) => p.id)).toEqual(items.map((i) => i.id).filter((id) => id !== 'venueaddress'));
+    expect(r.parts.filter((p) => p.handled).map((p) => p.id)).toEqual(['datetime', 'location', 'headcount']);
     expect(r.parts.filter((p) => p.now).map((p) => p.id)).toEqual(['food']);
-    expect(r.done).toBe(4);
-    expect(r.total).toBe(7);
+    expect(r.done).toBe(3);
+    expect(r.total).toBe(6);
     expect(r.allHandled).toBe(false);
   });
   test('all handled says so, and nothing is NOW', () => {
-    const all = { ...cues, completedCount: 7, items: items.map((i) => ({ ...i, handled: true })) };
+    const all = { ...cues, completedCount: 6, items: items.map((i) => ({ ...i, handled: true })) };
     const r = planRibbon(all, { domain: 'food' });
     expect(r.allHandled).toBe(true);
     expect(r.parts.some((p) => p.now)).toBe(false);

@@ -16,6 +16,7 @@
 // passSalesPausedSaysPaused.spec.mjs.
 import { test, expect, settled, dateIn, openSectionByName, partSurface, partTitle } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const API = 'https://passgate-mock.invalid';
 const DOOR = 'See the One-Event Pass — $39';
@@ -62,15 +63,15 @@ const venuePageRows = async (page) => {
   if (await kind.count()) await kind.click();
   return kit.locator('[data-part-rows="stay"] [data-row="stay"]');
 };
-const LODGING_LOCK = /Where everyone stays lives here .* It’s part of the destination toolkit/;
+const LODGING_LOCK = /The stay, who needs a room, and the lodging plan .* It’s part of the destination toolkit/;
 const DAYS_LOCK = /The weekend plan lives here .* It’s part of the destination toolkit/;
 const POOL_LOCK = /Who pays for what lives here .* It’s part of the destination toolkit/;
 
 test.describe('no pass held: each surface the pass sells is teased with the pass door', () => {
   test('lodging: the board door opens the locked sheet instead of leaving for the cockpit', async ({ page }) => {
     await bootShell(page, LOCKED);
-    await openSectionByName(page, 'Where everyone stays');
-    await expect(partTitle(page)).toHaveText('Where everyone stays');
+    await openSectionByName(page, PART_NAME.lodging);
+    await expect(partTitle(page)).toHaveText(PART_NAME.lodging);
     await expect(sheet(page).getByText(LODGING_LOCK)).toBeVisible();
     expect(new URL(page.url()).searchParams.get('demo')).toBeNull();
     await sheet(page).getByRole('button', { name: DOOR, exact: true }).click();
@@ -96,7 +97,7 @@ test.describe('no pass held: each surface the pass sells is teased with the pass
     await expect(lock).toBeVisible();
     await expect(sheet(page).getByRole('button', { name: 'Use this plan' })).toHaveCount(0);
     // Inward planning stays open: the dates are one tap away in Date & time.
-    await expect(sheet(page).getByRole('button', { name: /Change the dates in Date & time/ })).toBeVisible();
+    await expect(sheet(page).getByRole('button', { name: /Change the dates/ })).toBeVisible();
     await sheet(page).getByRole('button', { name: DOOR, exact: true }).click();
     await expect(partTitle(page)).toHaveText('The One-Event Pass');
   });
@@ -115,11 +116,11 @@ test.describe('no pass held: each surface the pass sells is teased with the pass
   // on tap. On a locked trip the Venue sheet's door now says what it opens.
   test('?parts=old: the Venue sheet’s stay door says it comes with the Pass, and opens the locked sheet', async ({ page }) => {
     await bootShell(page, { ...LOCKED, venue: 'House of Blues Anaheim', venueKind: 'venue' }, { path: '?elegant=1&parts=old' });
-    await openSectionByName(page, 'Where it happens');
+    await openSectionByName(page, PART_NAME.venue);
     const row = page.locator('[data-venue-stay]');
     await expect(row.getByRole('button', { name: 'Find places near the party' })).toHaveCount(0);
-    await row.getByRole('button', { name: 'Where everyone stays — with the Pass', exact: true }).click();
-    await expect(partTitle(page)).toHaveText('Where everyone stays');
+    await row.getByRole('button', { name: `${PART_NAME.lodging} — with the Pass`, exact: true }).click();
+    await expect(partTitle(page)).toHaveText(PART_NAME.lodging);
     await expect(sheet(page).getByText(LODGING_LOCK)).toBeVisible();
   });
 
@@ -127,12 +128,12 @@ test.describe('no pass held: each surface the pass sells is teased with the pass
   // it comes with the Pass, never promises a search, and opens the locked sheet.
   test('part pages: the Venue page’s stay row says it comes with the Pass, and opens the locked sheet', async ({ page }) => {
     await bootShell(page, { ...LOCKED, venue: 'House of Blues Anaheim', venueKind: 'venue' });
-    await openSectionByName(page, 'Where it happens');
+    await openSectionByName(page, PART_NAME.venue);
     const row = await venuePageRows(page);
-    await expect(row).toContainText('Where everyone stays — with the Pass');
+    await expect(row).toContainText(`${PART_NAME.lodging} — with the Pass`);
     await expect(row).not.toContainText('Find places');
     await row.click();
-    await expect(partTitle(page)).toHaveText('Where everyone stays');
+    await expect(partTitle(page)).toHaveText(PART_NAME.lodging);
     await expect(sheet(page).getByText(LODGING_LOCK)).toBeVisible();
   });
 });
@@ -143,7 +144,7 @@ for (const [label, stamp, held] of [['pass held', LOCKED, true], ['stamped free 
   test.describe(label + ': the toolkit opens normally', () => {
     test('lodging: the door leaves for the cockpit, which opens unlocked', async ({ page }) => {
       await bootShell(page, stamp, { held });
-      await openSectionByName(page, 'Where everyone stays');
+      await openSectionByName(page, PART_NAME.lodging);
       await page.waitForURL(/demo=lodging/);
       await expect(page.locator('.lc-rail')).toBeVisible();
       await expect(page.getByText(LODGING_LOCK)).toHaveCount(0);
@@ -161,13 +162,13 @@ for (const [label, stamp, held] of [['pass held', LOCKED, true], ['stamped free 
 
     test('?parts=old: the Venue sheet’s stay door still promises the search it opens', async ({ page }) => {
       await bootShell(page, { ...stamp, venue: 'House of Blues Anaheim', venueKind: 'venue' }, { held, path: '?elegant=1&parts=old' });
-      await openSectionByName(page, 'Where it happens');
+      await openSectionByName(page, PART_NAME.venue);
       await expect(page.locator('[data-venue-stay]').getByRole('button', { name: 'Find places near the party' })).toBeVisible();
     });
 
     test('part pages: the Venue page’s stay row promises the search it opens', async ({ page }) => {
       await bootShell(page, { ...stamp, venue: 'House of Blues Anaheim', venueKind: 'venue' }, { held });
-      await openSectionByName(page, 'Where it happens');
+      await openSectionByName(page, PART_NAME.venue);
       const row = await venuePageRows(page);
       await expect(row).toContainText('Find places near the party');
       await expect(row).not.toContainText('with the Pass');

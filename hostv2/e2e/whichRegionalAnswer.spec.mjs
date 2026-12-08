@@ -17,6 +17,7 @@
 // So this file gates the DELIVERY. jest can prove the sentence exists; only a
 // browser can prove a host sees it.
 import { test, expect, settled, sheetSettled, openSectionByName, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -46,7 +47,7 @@ const openList = async (page) => {
   // The food page keeps the list one tap down (flip triage C2): Food from its
   // door, then its ⋯ "Everything on one page", as she would. (Its path has no
   // shopping-list step while the page asks its question.)
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, nameRe(PART_NAME.food));
   await toFoodSheet(page);
   // The menu door opens Plan while the menu is open (owner's iPad,
   // 11/21/2026, foodSheetKind); the list is on Shop.

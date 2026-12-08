@@ -33,6 +33,7 @@
 // This gate pins both halves: each tab's own count, and no tab saying its
 // count twice.
 import { test, expect, settled, partSurface, openSectionByName, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -84,7 +85,7 @@ const openSpread = async (page) => {
   // The board's food row on the old shell; on the new shell Next step has no
   // such row, so the Food door, then the food sheet one tap down.
   if (!(await tapText(page, 'Plan the food|what you.?re serving|\\? · \\d+ open|dietary needs on the food plan'))) {
-    await openSectionByName(page, /Food, drinks & supplies/);
+    await openSectionByName(page, nameRe(PART_NAME.food));
     await settled(page);
     await toFoodSheet(page);
   }

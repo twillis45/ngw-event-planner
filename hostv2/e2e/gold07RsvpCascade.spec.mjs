@@ -46,6 +46,7 @@
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 import { dateIn, withGuestsOld, goToStage, openSectionByName, openPartMore, openMoneySheet, toFoodSheet, partSurface, sheetSettled } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // This spec runs ONLY against the gold07 bundle on 5255 — the shared preview on
 // 5233 has no API base, so every assertion below would measure the offline
@@ -129,7 +130,7 @@ const tap = (page, rx) => page.evaluate((s) => {
 // table by table". Guests is its kit. The read is the open surface.
 const openSection = async (page, name) => {
   await openSectionByName(page, name);
-  if (name === 'Food, drinks & supplies') await toFoodSheet(page);
+  if (name === PART_NAME.food) await toFoodSheet(page);
   else if (name === 'Budget') await openMoneySheet(page);
   else if (name === 'Who sits where') await openPartMore(page, 'seating', 'Seat people, table by table');
   await sheetSettled(page);
@@ -189,7 +190,7 @@ const readHost = async (browser, readbackRows) => {
   await page.waitForTimeout(600);
   const out = {
     board: next + ' ' + await bodyText(page),
-    food: await openSection(page, 'Food, drinks & supplies'),
+    food: await openSection(page, PART_NAME.food),
     money: await openSection(page, 'Budget'),
     seating: await openSection(page, 'Who sits where'),
     guests: await openSection(page, 'Guests'),

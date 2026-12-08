@@ -31,6 +31,7 @@
 // lodgingCockpit.spec.mjs) still wins over this fallback.
 import { test as base, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 // THE SITE-ROOT MANIFEST (WebKit full run, 11/17/2026). index.html links
 // /ngw-event-planner/hostv2-manifest.json, which the deploy serves from the
@@ -827,7 +828,7 @@ export const heroButtons = (page, sel = '') => page.locator(`.escreen.on button$
 export const openVendorCards = async (page, opts = {}) => {
   const timeout = opts.timeout || 8000;
   if (await page.locator('#sheet-title', { hasText: /hiring/i }).count()) return;
-  if (!(await page.locator('[data-parts-kit="vendors"]').count())) await openSectionByName(page, /Who youâre hiring/, opts);
+  if (!(await page.locator('[data-parts-kit="vendors"]').count())) await openSectionByName(page, nameRe(PART_NAME.vendors), opts);
   await openPartMore(page, 'vendors', 'Everyone, card by card', opts);
   await expect(page.locator('#sheet-title')).toHaveText(/hiring/i, { timeout });
   await page.waitForTimeout(opts.settle == null ? 400 : opts.settle);
@@ -855,7 +856,7 @@ export const openPartMore = async (page, part, label, opts = {}) => {
 // (test/partFeatureMap.json, money). A no-op past the walk on ?parts=old.
 export const openMoneySheet = async (page, opts = {}) => {
   const timeout = opts.timeout || 8000;
-  if (!(await page.locator('[data-parts-kit="money"]').count())) await openSectionByName(page, 'Budget', opts);
+  if (!(await page.locator('[data-parts-kit="money"]').count())) await openSectionByName(page, PART_NAME.budget, opts);
   await openPartMore(page, 'money', 'Everything on one page', opts);
   await page.locator('.sheet').last().waitFor({ state: 'visible', timeout });
   await sheetSettled(page);

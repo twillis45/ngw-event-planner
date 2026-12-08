@@ -5,6 +5,7 @@
 // said nothing. One rule now (lib/guestRows couplesHint), read by both; this is
 // theCouplesSheSaidReachTheList for the kit. Made-up names only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'gk-couples', name: 'Reunion weekend', type: 'Family Reunion', createdAt: '2026-11-20',
@@ -22,7 +23,7 @@ const boot = async (page, ev, w = 390, h = 844) => {
   }, ev);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   await expect(kit).toBeVisible();
   return kit;

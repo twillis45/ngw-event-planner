@@ -11,6 +11,7 @@
 // (rsvpCapability.spec.mjs).
 import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
 // shared kit is now the default Guests door; ?guests=old keeps the old sheet for
@@ -49,7 +50,7 @@ const boot = async (page) => {
 
 test('signed out and unsaved: the RSVP check asks her to sign in and save, and its button opens sign-in', async ({ page }) => {
   await boot(page);
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await sheetSettled(page);
   await page.getByRole('button', { name: 'Share the link', exact: true }).first().click();
   const toast = page.locator('.toast');
@@ -80,7 +81,7 @@ test('the "Not saved yet" row opens that same sign-in', async ({ page }) => {
 test('Invite message: the sheet says to sign in once, in its own box, and nothing covers Preview as', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await boot(page);
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await sheetSettled(page);
   await page.locator('[data-si-row="message"]').first().click();
   await expect(page.locator('#sheet-title')).toHaveText('Invite message', { timeout: 10_000 });

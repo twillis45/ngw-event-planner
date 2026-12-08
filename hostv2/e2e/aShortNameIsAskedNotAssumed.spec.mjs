@@ -5,6 +5,7 @@
 // lib flags the row (`maybeSameAs`) and the Guests sheet asks the host. Rail
 // viewports only, as theCouplesSheSaidReachTheList explains.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -36,7 +37,7 @@ const open = async (page) => {
   // The Guests door wherever this viewport has it: the rail, or on a tall
   // iPad (no rail, 11/22/2026) the bar's All sections index.
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 0 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 0 });
   const ask = page.getByRole('group', { name: 'Is eve Eve Brooks?' });
   await expect(ask).toBeVisible({ timeout: 20000 });
   return ask;
@@ -60,7 +61,7 @@ test('"Different people" keeps both and does not ask again', async ({ page }, te
   expect((await stored(page)).length).toBe(3);
   await page.reload();
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 0 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 0 });
   await page.getByLabel(/Add guest names/i).waitFor({ state: 'visible', timeout: 20000 });
   await expect(page.getByRole('group', { name: 'Is eve Eve Brooks?' })).toHaveCount(0);
 });

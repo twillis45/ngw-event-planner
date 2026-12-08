@@ -18,6 +18,7 @@
 // that dips under AA once every seven seconds fails here every time.
 import { test, expect, openSectionByName, settled, sheetSettled, dateIn, goToStage, openMenuDoor } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -167,7 +168,7 @@ for (const theme of ['dark', 'light']) {
       await seed(page, theme, [], 'ev-x-wanda');
       await page.goto('./?elegant=1');
       await settled(page);
-      await openSectionByName(page, 'Guests', { settle: 800 });
+      await openSectionByName(page, PART_NAME.guests, { settle: 800 });
       await sheetSettled(page);
       check(await page.evaluate(measure, ['.tag, .rtool-lens .chip', '.sheet']), 'Guests');
     });

@@ -13,6 +13,7 @@
 // Self-pinned: drives a 390 phone and a 1194 iPad landscape itself.
 // Made-up names only.
 import { test, expect, settled, dateIn, openSectionByName, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EVENT = {
   id: 'pesc-cookout', name: 'Block Cookout', type: 'Cookout', date: dateIn(30),
@@ -43,7 +44,7 @@ const boot = async (page) => {
 };
 
 const openFoodList = async (page) => {
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, PART_NAME.food);
   // The food door lands on the Food page; its list is one tap down (#417 flip).
   await toFoodSheet(page);
   await expect(page.locator('#sheet-title')).toBeVisible({ timeout: 8000 });
@@ -74,7 +75,7 @@ for (const size of SIZES) {
       await settled(page);
 
       // The host sets Avery's meal in the Guests sheet.
-      await openSectionByName(page, 'Guests');
+      await openSectionByName(page, PART_NAME.guests);
       await settled(page);
       await page.locator('.rrow', { hasText: 'Avery Lane' }).locator('.grow button').first().click();
       const ed = page.locator('[data-guest-editor]');

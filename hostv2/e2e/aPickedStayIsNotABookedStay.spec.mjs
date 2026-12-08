@@ -8,6 +8,7 @@
 //     nothing on the board asks about the stay again;
 // Unit proof of the ledger: src/lib/__tests__/aPickedStayIsAskedToBeBooked.test.js.
 import { test, expect, dateIn, settled } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const TRIP = {
   id: 'E2E_picked_stay', name: 'Santa Fe weekend', type: 'Bachelorette Party', date: dateIn(30),
@@ -37,7 +38,7 @@ const boot = async (page, ev) => {
   await page.goto('?elegant=1');
   await settled(page);
 };
-const stayPart = (page) => page.locator('[aria-label^="Where everyone stays — "]').first().getAttribute('aria-label');
+const stayPart = (page) => page.locator(`[aria-label^="${PART_NAME.lodging} — "]`).first().getAttribute('aria-label');
 const boardText = (page) => page.locator('.app').first().innerText();
 
 test('a picked stay is asked to be booked, by name, until a booking code is on file', async ({ page }) => {
@@ -47,7 +48,7 @@ test('a picked stay is asked to be booked, by name, until a booking code is on f
   expect(before).toMatch(/Book La Fonda/);
   expect(before).not.toMatch(/Sort where everyone stays/i);
   // The host books it and saves the code where the cockpit takes it.
-  await page.locator('.srail-row', { hasText: 'Where everyone stays' }).first().click();
+  await page.locator('.srail-row', { hasText: PART_NAME.lodging }).first().click();
   const code = page.getByRole('textbox', { name: 'Booking code' });
   await code.waitFor({ state: 'visible', timeout: 15000 });
   await code.fill('BACH26');
@@ -75,7 +76,7 @@ test('under a self-book plan the board names who still needs a room, and closes 
   });
   expect(await stayPart(page)).toMatch(/still open/);
   expect(await boardText(page)).toMatch(/1 guest still needs a room/);
-  await page.locator('.srail-row', { hasText: 'Where everyone stays' }).first().click();
+  await page.locator('.srail-row', { hasText: PART_NAME.lodging }).first().click();
   // The roster ("Who's booked a room") lives on the "On the books" step.
   await page.getByRole('button', { name: /On the books/ }).first().click({ timeout: 15000 });
   const sam = page.getByRole('button', { name: /^Sam Okafor — / }).first();

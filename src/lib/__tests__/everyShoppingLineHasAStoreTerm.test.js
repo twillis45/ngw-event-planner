@@ -158,7 +158,7 @@ const NOT_SPLIT = {
   'p_flutes\u0000Flutes (glass or good plastic), counted to the headcount plus spares': 'one product; the comma introduces how many',
   'p_roast_veg\u0000Roasted vegetables in oil, no butter (Brussels sprouts or squash: the real vegan dish)': 'one dish; the comma says how it is cooked',
   'p_libation\u0000Libation + unity-cup pour (juice, cider, or wine)': 'one drink poured twice: the libation and the unity cup are the same bottle',
-  'p_kids_drinks\u0000Juice and kids\' drinks (the non-alcoholic spread)': 'one product: the kids\' drinks are the juice boxes',
+  'p_kids_drinks\u0000Juice and kids\' drinks (the non-alcoholic menu)': 'one product: the kids\' drinks are the juice boxes',
 };
 // THE VEGETARIAN MAIN (owner, 11/24/2026): a plate of two dishes joined by
 // "+" or "plus" ("Stuffed peppers + grilled veg platter") is two lines, the

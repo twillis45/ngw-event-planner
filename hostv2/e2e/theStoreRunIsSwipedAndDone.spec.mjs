@@ -10,6 +10,7 @@
 // the run to "N bought at <store> · Show" and offers the next store; with
 // everything bought the list folds to "All N bought". Demo data; nothing sent.
 import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const PLAN = { id: 'shop-run', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
   guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707',
@@ -27,7 +28,7 @@ const boot = async (page, [w, h], extra, shell = 'new') => {
   }, { ...PLAN, ...(extra || {}) });
   await page.goto('?elegant=1&parts=new&shell=' + shell);
   await settled(page);
-  await openSectionByName(page, /The spread|Food/, { settle: 700 });
+  await openSectionByName(page, nameRe(PART_NAME.food), { settle: 700 });
   await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
   return page.locator('.sheet[role="dialog"]').last();
 };

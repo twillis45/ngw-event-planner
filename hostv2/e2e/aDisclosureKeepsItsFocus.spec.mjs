@@ -8,6 +8,7 @@
 // keyboard user does: Tab to the disclosure, Enter, and focus must stay on it,
 // with its content shown. Made-up plan, read from this browser only.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // The People zone is on the old Guests sheet behind ?people=1
 // (thePeopleZoneTellsTheTruth), the surface this component renders in.
@@ -29,7 +30,7 @@ test('"Why this number" keeps keyboard focus when it opens', async ({ page }) =>
   }, EV);
   await page.goto('?elegant=1&people=1');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 600 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 600 });
   const more = page.locator('.sheet').getByRole('button', { name: 'Why this number' });
   // Premise: the disclosure is on screen and closed.
   await expect(more).toBeVisible();

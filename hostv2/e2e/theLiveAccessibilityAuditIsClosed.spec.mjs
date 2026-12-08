@@ -35,6 +35,7 @@ import { test, expect, settled, sheetSettled, openSectionByName, openVendorCards
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { PNG } from 'pngjs';
+import { PART_NAME } from './partNames.mjs';
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 test.use({ bypassCSP: true });
@@ -103,7 +104,7 @@ test('2. new shell (the default), light at 390: the board has no serious or crit
 for (const vp of [PHONE, DESK]) {
   test(`2. default shell, Guests kit, light at ${vp[0]}: axe has no serious or critical`, async ({ page }) => {
     await sample(page, vp, 'light');
-    await openSectionByName(page, 'Guests & invite');
+    await openSectionByName(page, PART_NAME.guests);
     await sheetSettled(page);
     await page.waitForTimeout(1500);
     expect(await seriousOrCritical(page)).toEqual([]);
@@ -137,7 +138,7 @@ for (const [label, vp, query] of [['?shell=old', PHONE, '&shell=old'], ['default
 }
 
 // ── 4. The booking-status pill is a 44-tall target at 390 ────────────────────
-test('4. default shell at 390, Who you’re hiring: each booking-status pill hit-tests 44 tall', async ({ page }) => {
+test(`4. default shell at 390, ${PART_NAME.vendors}: each booking-status pill hit-tests 44 tall`, async ({ page }) => {
   await sample(page, PHONE, 'light');
   // The cards are one tap down from the part page (openVendorCards).
   await openVendorCards(page);

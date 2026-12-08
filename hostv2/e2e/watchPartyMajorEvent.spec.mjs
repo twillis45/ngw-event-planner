@@ -17,6 +17,7 @@
 // mode `checklistFollowsDecisions.spec.mjs` and `dayOfChecklist.spec.mjs` were
 // each written to catch for other engines.
 import { test, expect, settled, openSectionByName, partSurface, partTitle, openPartMore } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const WP_EVENT = {
   id: 'wp-e2e', name: 'Watch Party E2E', type: 'watch party', createdAt: '2026-09-01',
@@ -71,9 +72,9 @@ const readSheet = async (page, sectionName, sheetTitleMatch) => {
  * its own ".fg-label" row — item names (the actual test surface) only render
  * once every category is individually expanded. */
 const readSpread = async (page) => {
-  await openSectionByName(page, 'Food, drinks & supplies', { timeout: 8000 });
+  await openSectionByName(page, PART_NAME.food, { timeout: 8000 });
   await openPartMore(page, 'food', 'Everything on one page');
-  await expect(partTitle(page)).toHaveText('Food, drinks & supplies', { timeout: 8000 });
+  await expect(partTitle(page)).toHaveText(PART_NAME.food, { timeout: 8000 });
   const sheet = partSurface(page);
   // The section door opens on Plan while a menu question is open (foodSheetKind);
   // the list this reads is on Shop, so tap Shop.

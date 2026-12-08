@@ -15,6 +15,7 @@
 // Its own viewports, 390x844 and 1194x834, dark and light. Requests that are not
 // GETs are aborted: nothing is sent. Contacts are @example.com only.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -72,10 +73,10 @@ const openSection = async (page, vp, k) => {
 };
 const openDate = async (page, vp) => {
   if (!wide(vp) && await page.locator('[data-parts-kit]').count()) await page.keyboard.press('Escape');
-  if (wide(vp)) await page.locator('[data-shell-side] [data-yp-part]', { hasText: 'Date & time' }).first().click();
+  if (wide(vp)) await page.locator('[data-shell-side] [data-yp-part]', { hasText: PART_NAME.date }).first().click();
   else {
     await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
-    await page.locator('[data-your-plan] [data-yp-part]', { hasText: 'Date & time' }).first().click();
+    await page.locator('[data-your-plan] [data-yp-part]', { hasText: PART_NAME.date }).first().click();
   }
 };
 const partPage = (page, part) => page.locator(`[data-parts-kit="${part}"]:not([data-under])`);

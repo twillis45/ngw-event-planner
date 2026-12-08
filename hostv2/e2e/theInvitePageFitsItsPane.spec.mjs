@@ -10,6 +10,7 @@
 // Read from this browser only; nothing is sent.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 import fs from 'node:fs';
+import { PART_NAME } from './partNames.mjs';
 
 const SEED = JSON.parse(fs.readFileSync(new URL('../../src/lib/__tests__/fixtures/guestsAuditSeed.json', import.meta.url), 'utf8'));
 
@@ -24,7 +25,7 @@ const openInvite = async (page, [w, h]) => {
   }, SEED.plan);
   await page.goto('?elegant=1&parts=new');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   await page.locator('[data-guests-kit]').getByText('Your invite', { exact: true }).first().click();
   await expect(page.locator('[data-guests-kit] [data-open-send]')).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(500);

@@ -136,7 +136,7 @@ export const COST_SOURCES = {
     org: 'Grocery and big-box trash-bag listings, 2026 (listing - figures read from search results)',
     url: 'https://www.walmart.com/browse/household-essentials/trash-bags/1115193_1073264_1149385',
     fetched: '2026-11-25',
-    claim: 'Re-check 2026-11-25 at Walmart: Great Value 13-gallon 40-count $6.78 (17.0c a bag); Husky 120-count $13.47 (11.2c). As cited 2026-08-15, retail (non-warehouse) tall kitchen bags: 120-count Hefty 13-gallon $17.99, or about $13.49 per 120 on a subscribe-and-save bulk price - roughly 11-15 cents a bag against the warehouse 10 cents. Confirms the warehouse-to-grocery spread on the single largest component of a cleanup kit.',
+    claim: 'Re-check 2026-11-25 at Walmart: Great Value 13-gallon 40-count $6.78 (17.0c a bag); Husky 120-count $13.47 (11.2c). As cited 2026-08-15, retail (non-warehouse) tall kitchen bags: 120-count Hefty 13-gallon $17.99, or about $13.49 per 120 on a subscribe-and-save bulk price - roughly 11-15 cents a bag against the warehouse 10 cents. Confirms the warehouse-to-grocery range on the single largest component of a cleanup kit.',
   },
   // ── DISPOSABLE TABLEWARE, per guest set (registered 2026-08-15) ────────────
   // The largest reusable family left: 17 free per-guest-set lines across the
@@ -416,7 +416,7 @@ export const COST_SOURCES = {
     url: 'https://cookanswers.com/what-is-the-price-of-chicken-thighs/',
     storeKind: 'grocery',
     fetched: '2026-08-16',
-    claim: 'Per pound 2026: bone-in skin-on chicken thighs $1.50-3.00; boneless skinless $3.00-5.80; fresh thighs overall $1.50-5.80 with most grocery options $1.90-4.50. Big-box and warehouse chains undercut supermarkets by $0.40-1.00/lb on family packs — an independent confirmation of both the bone-in floor and the warehouse-to-grocery spread.',
+    claim: 'Per pound 2026: bone-in skin-on chicken thighs $1.50-3.00; boneless skinless $3.00-5.80; fresh thighs overall $1.50-5.80 with most grocery options $1.90-4.50. Big-box and warehouse chains undercut supermarkets by $0.40-1.00/lb on family packs — an independent confirmation of both the bone-in floor and the warehouse-to-grocery range.',
   },
   'catering-chefry-2026': {
     org: 'Chefry — "How Much Does Catering Cost? Per-Person Pricing by Event (2026)" (fetched)',
@@ -919,13 +919,13 @@ export const COST_SOURCES = {
     org: 'WebstaurantStore, FoodServiceDirect, All Bulk Foods and Oasis Supply listings for salt, pepper, garlic, paprika and blends (all fetched)',
     url: 'https://www.webstaurantstore.com/regal-garlic-powder-5-lb/10200064.html',
     fetched: '2026-08-18',
-    claim: 'Spice-rack staples 2026, per pound with container size. SALT: Morton iodized 25lb $11.49-22.99 across three publishers ($0.46-0.92/lb, a 2x spread at identical size). BLACK PEPPER is dearest: 18oz $19.99 ($17.77/lb). GARLIC POWDER: 5lb $27.99 ($5.60/lb) against 21oz $14.99 ($11.42/lb) and a case at $17.52/lb - 3.1x for one commodity. PAPRIKA: 5lb $20.99 ($4.20/lb) against a case at $12.59/lb - 3.0x. CAJUN BLEND 5lb $22.99 ($4.60/lb). BBQ RUB 27oz $22.49 ($13.33/lb); marinade 30oz $14.49 ($7.73/lb).',
+    claim: 'Spice-rack staples 2026, per pound with container size. SALT: Morton iodized 25lb $11.49-22.99 across three publishers ($0.46-0.92/lb, a 2x range at identical size). BLACK PEPPER is dearest: 18oz $19.99 ($17.77/lb). GARLIC POWDER: 5lb $27.99 ($5.60/lb) against 21oz $14.99 ($11.42/lb) and a case at $17.52/lb - 3.1x for one commodity. PAPRIKA: 5lb $20.99 ($4.20/lb) against a case at $12.59/lb - 3.0x. CAJUN BLEND 5lb $22.99 ($4.60/lb). BBQ RUB 27oz $22.49 ($13.33/lb); marinade 30oz $14.49 ($7.73/lb).',
   },
   'vinegar-hotsauce-oil-2026': {
     org: 'WebstaurantStore and FoodServiceDirect listings for vinegar, hot sauce and oil (all fetched)',
     url: 'https://www.webstaurantstore.com/heinz-1-gallon-apple-cider-vinegar/999HNZ8270.html',
     fetched: '2026-08-18',
-    claim: 'Liquids by the gallon 2026. APPLE CIDER VINEGAR: Woebers $5.99 a gallon ($0.047/fl oz) against Heinz $19.11-23.49 ($0.149-0.184) - a 4x BRAND spread at identical size. HOT SAUCE: Franks RedHot 1 gallon $19.49 ($0.152/fl oz), $14.00 in a 4-case ($0.109). COOKING OIL: a 32oz bottle $6.97 ($0.218/fl oz) against bulk 35lb fry oil at $0.08-0.09/oz - a 2.4-2.7x premium for the small bottle.',
+    claim: 'Liquids by the gallon 2026. APPLE CIDER VINEGAR: Woebers $5.99 a gallon ($0.047/fl oz) against Heinz $19.11-23.49 ($0.149-0.184) - a 4x BRAND range at identical size. HOT SAUCE: Franks RedHot 1 gallon $19.49 ($0.152/fl oz), $14.00 in a 4-case ($0.109). COOKING OIL: a 32oz bottle $6.97 ($0.218/fl oz) against bulk 35lb fry oil at $0.08-0.09/oz - a 2.4-2.7x premium for the small bottle.',
   },
   'sorrel-caribbean-2026': {
     org: 'Caribbean Supercenter, Enerem African Foods and Pats Exotic Beverages - Caribbean, West African and Black-owned specialist retailers (all fetched except H-E-B, search-results)',
@@ -995,7 +995,7 @@ export const COST_SOURCES = {
     url: 'https://kenricks.com/market/assorted-triangle-tea-sandwich-tray/',
     storeKind: 'other',
     fetched: '2026-08-18',
-    claim: 'Prepared brunch items 2026. MINI QUICHE: a 12-count 6.25oz pack $5.99 ($0.50 a piece); a 72-count warehouse pack $23.50 on a delivery platform ($0.33 a piece, platform markup included). TEA SANDWICHES: a 40-triangle deli tray $39.99 serving 15-20 ($1.00 a piece) against a specialist tea caterer at $180.00 for 60 ($3.00 a piece) - a 3x spread that is real product differentiation, not noise. VEGETABLE LASAGNA: $5.40-10.59 a pound across brands ($12.99 for 26oz, $10.79 for 32oz, $6.29 for 9.5oz); NO fetched source stated a serving count, so no per-serving figure can be derived without inventing a portion.',
+    claim: 'Prepared brunch items 2026. MINI QUICHE: a 12-count 6.25oz pack $5.99 ($0.50 a piece); a 72-count warehouse pack $23.50 on a delivery platform ($0.33 a piece, platform markup included). TEA SANDWICHES: a 40-triangle deli tray $39.99 serving 15-20 ($1.00 a piece) against a specialist tea caterer at $180.00 for 60 ($3.00 a piece) - a 3x range that is real product differentiation, not noise. VEGETABLE LASAGNA: $5.40-10.59 a pound across brands ($12.99 for 26oz, $10.79 for 32oz, $6.29 for 9.5oz); NO fetched source stated a serving count, so no per-serving figure can be derived without inventing a portion.',
   },
   'kraft-consumer-2026': {
     org: 'Target (Wrapables) and Hobby Lobby (Pacon) consumer kraft roll listings (both fetched)',
@@ -1095,7 +1095,7 @@ export const COST_SOURCES = {
     org: 'Sweet Teez Bakery (Black-owned, Boston), Not Just Cookies, Essentially Charleston and Lowcountry Olive Oil (all fetched)',
     url: 'https://www.sweetteezbakery.com/order/sweet-potato-pie',
     fetched: '2026-08-18',
-    claim: 'Karamu desserts 2026. SWEET POTATO PIE: a 9in pie $30.00 and a 10in $29.99, cutting about 8 slices (~$3.75 a serving); minis $5.50 each ($66 a dozen) to $11.99 for a 6in. BENNE WAFERS: a 15oz gift tin $19.50-22.00 at two Charleston retailers reselling the same Olde Colony Bakery product, so that spread is retailer markup rather than two products; about $1.30-1.47 an ounce.',
+    claim: 'Karamu desserts 2026. SWEET POTATO PIE: a 9in pie $30.00 and a 10in $29.99, cutting about 8 slices (~$3.75 a serving); minis $5.50 each ($66 a dozen) to $11.99 for a 6in. BENNE WAFERS: a 15oz gift tin $19.50-22.00 at two Charleston retailers reselling the same Olde Colony Bakery product, so that range is retailer markup rather than two products; about $1.30-1.47 an ounce.',
   },
   'weddingrings-survey-2026': {
     org: 'The Knot 2026 Real Weddings Study (10,474 US couples) and Zola published ranges (both fetched)',
@@ -1304,7 +1304,7 @@ export const COST_SOURCES = {
     org: 'Chowhound and The Takeout on the Costco wing tray, with WarehouseRunner and Instacart on Kirkland pantry items (all fetched except WarehouseRunner, which 403d and is search-results); re-checked 2026-11-25 with The Daily Meal on the same tray (fetched)',
     url: 'https://www.chowhound.com/2083221/chicken-wings-costco-party-tray-super-bowl/',
     fetched: '2026-11-25',
-    claim: 'Warehouse party food 2026. WING TRAY: 8 pounds, about 70-72 pieces, about $47 - roughly $5.88/lb and $0.65-0.67 a wing; this is the one tray with a genuine published piece count, and two publishers agree on weight and price while differing on count; The Daily Meal (re-check 2026-11-25) gives the same tray at $5.99/lb, about 70 wings for about $47, against Kirkland raw party wings at $3.99/lb. Kirkland cookies 24-count $9.99 warehouse ($0.42 each) against $12.43 on a delivery marketplace ($0.52) - a 24% channel markup on the identical SKU. Kirkland mixed nuts 2.5lb $15.99 ($6.40/lb). Kirkland steak strips 12oz $11.89 warehouse ($15.85/lb) against $16.16 delivered ($21.55/lb) - a 36% spread.',
+    claim: 'Warehouse party food 2026. WING TRAY: 8 pounds, about 70-72 pieces, about $47 - roughly $5.88/lb and $0.65-0.67 a wing; this is the one tray with a genuine published piece count, and two publishers agree on weight and price while differing on count; The Daily Meal (re-check 2026-11-25) gives the same tray at $5.99/lb, about 70 wings for about $47, against Kirkland raw party wings at $3.99/lb. Kirkland cookies 24-count $9.99 warehouse ($0.42 each) against $12.43 on a delivery marketplace ($0.52) - a 24% channel markup on the identical SKU. Kirkland mixed nuts 2.5lb $15.99 ($6.40/lb). Kirkland steak strips 12oz $11.89 warehouse ($15.85/lb) against $16.16 delivered ($21.55/lb) - a 36% range.',
   },
   'deli-trays-2026': {
     org: 'Sporked survey of supermarket deli platters, with a Publix product listing (Sporked fetched; Publix search-results)',
@@ -1460,7 +1460,7 @@ export const COST_SOURCES = {
     org: 'Amazonas Foods, Central American importer (fetched)',
     url: 'https://amazonasfoods.com/products/loroco-flower-in-brine',
     fetched: '2026-08-18',
-    claim: 'Amazonas loroco in brine, 32oz jar, $6.39. The same 32oz format at $6.39 against Goya at $13.95 is a real importer-versus-retail spread, not a figure to average.',
+    claim: 'Amazonas loroco in brine, 32oz jar, $6.39. The same 32oz format at $6.39 against Goya at $13.95 is a real importer-versus-retail range, not a figure to average.',
   },
   'frankincense-liturgical-2026': {
     org: 'Ancient Faith Store, Orthodox church supply - the liturgical channel for etan (fetched)',
@@ -2203,7 +2203,7 @@ export const COST_SOURCES = {
     org: 'Publix — oxtail, per lb',
     url: 'https://www.publix.com',
     fetched: '2026-08-18',
-    claim: 'Oxtail, $24.38/lb — a second independent retailer; the spread (Costco warehouse vs. Publix supermarket) is real and channel-driven, not an error.',
+    claim: 'Oxtail, $24.38/lb — a second independent retailer; the range (Costco warehouse vs. Publix supermarket) is real and channel-driven, not an error.',
   },
   'halfsmokes-meatcrafters-2026': {
     org: 'MeatCrafters (official brand site) — Capital Half Smokes',
@@ -2269,7 +2269,7 @@ export const COST_SOURCES = {
     org: 'Wine-Searcher price aggregator and Wine On Sale — Kendall-Jackson Chardonnay',
     url: 'https://www.wine-searcher.com',
     fetched: '2026-08-18',
-    claim: 'Mid-range wine, 750ml, average ~$16 (Wine-Searcher), $17.95 (Wine On Sale) — a second independent source confirming a real $10.98-17.95 spread for mid-range wine.',
+    claim: 'Mid-range wine, 750ml, average ~$16 (Wine-Searcher), $17.95 (Wine On Sale) — a second independent source confirming a real $10.98-17.95 range for mid-range wine.',
   },
   'crabs-buylivecrab-2026': {
     org: 'BuyLiveCrab.com — live blue crabs, per lb',
@@ -2299,7 +2299,7 @@ export const COST_SOURCES = {
     org: 'Ethiopian Spices — teff injera',
     url: 'https://ethiopianspices.com/products/injera',
     fetched: '2026-08-18',
-    claim: 'Injera, 10 pieces (~14" each), $9.95 (~$1.00/piece), gluten-free version $14.95 — a second independent retailer; the 2x per-piece spread vs. zala-market-2026 likely reflects package/quality tier, both real prices.',
+    claim: 'Injera, 10 pieces (~14" each), $9.95 (~$1.00/piece), gluten-free version $14.95 — a second independent retailer; the 2x per-piece range vs. zala-market-2026 likely reflects package/quality tier, both real prices.',
   },
   'florals-weddingwire-2026': {
     org: 'WeddingWire forum — floral centerpiece cost thread',

@@ -14,6 +14,7 @@
 // the sheet or part page that carries them.
 // Then once more after it settles. Both directions. Demo data; nothing sent.
 import { test, expect, openSectionByName, openEventsSheet, dateIn, toFoodSheet, settled } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EVENT = {
   id: 'turn-ev', name: 'Demo 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -74,7 +75,7 @@ const turn = async (page, where, must = '.ftotal') => {
 
 test('the food sheet\'s running total stays on screen through a turn and back', async ({ page }) => {
   await boot(page);
-  await openSectionByName(page, 'Food, drinks & supplies', { settle: 900 });
+  await openSectionByName(page, PART_NAME.food, { settle: 900 });
   await toFoodSheet(page);
   await page.waitForTimeout(900);
   await turn(page, 'food sheet, turned');
@@ -91,7 +92,7 @@ test('every sheet holds still through a turn and back', async ({ page }) => {
 
 test('a part page holds still through a turn and back', async ({ page }) => {
   await boot(page);
-  await openSectionByName(page, 'Food, drinks & supplies', { settle: 900 });
+  await openSectionByName(page, PART_NAME.food, { settle: 900 });
   await page.waitForTimeout(900);
   await turn(page, 'the food part page, turned', '[data-parts-kit]');
   await turn(page, 'the food part page, turned back', '[data-parts-kit]');

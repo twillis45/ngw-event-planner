@@ -5,6 +5,7 @@
 // place; and ↑ ↓ walk the results. The rules live in src/shellLists.js, read here.
 import { describe, it, expect } from 'vitest';
 import { whenLabel, searchResults, stepIndex } from '../src/shellLists.js';
+import { PART_NAME } from '../e2e/partNames.mjs';
 
 describe('when a plan is, in words', () => {
   it('says days in full', () => {
@@ -29,13 +30,13 @@ const PLANS = [
 ];
 const PLACES = [
   { kind: 'go', label: 'Budget', sub: 'budget' },
-  { kind: 'go', label: 'Food, drinks & supplies', sub: 'menu, shopping, supplies, rentals, the spread' },
+  { kind: 'go', label: PART_NAME.food, sub: 'menu, shopping, supplies, rentals, the spread' },
 ];
 
 describe('Search lists places before plans', () => {
   it('an empty field: every place, then every plan, places first', () => {
     const r = searchResults({ plans: PLANS, places: PLACES, q: '' });
-    expect(r.all.map((x) => x.label)).toEqual(['Budget', 'Food, drinks & supplies', 'Holiday open house', 'Food truck rally']);
+    expect(r.all.map((x) => x.label)).toEqual(['Budget', PART_NAME.food, 'Holiday open house', 'Food truck rally']);
     expect(r.places).toHaveLength(2);
     expect(r.plans).toHaveLength(2);
   });
@@ -44,7 +45,7 @@ describe('Search lists places before plans', () => {
   });
   it('filters on name and sub-line, either case, places still first', () => {
     const r = searchResults({ plans: PLANS, places: PLACES, q: 'FOOD' });
-    expect(r.all.map((x) => x.label)).toEqual(['Food, drinks & supplies', 'Food truck rally']);
+    expect(r.all.map((x) => x.label)).toEqual([PART_NAME.food, 'Food truck rally']);
     expect(searchResults({ plans: PLANS, places: PLACES, q: 'lot 4' }).all.map((x) => x.label)).toEqual(['Food truck rally']);
   });
   it('keeps the cap of 40 results', () => {

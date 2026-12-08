@@ -8,6 +8,7 @@
 // in the Calendar and in Date & time. The outdoor alerts (the weather pill,
 // the rain plan) stay outdoor-only.
 import { test, expect, settled, openSectionByName, dateIn, goToStage, openPartMore } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const ISO = dateIn(3);
 const EV = (extra) => ({
@@ -67,7 +68,7 @@ test('a time the app suggested says so', async ({ page }) => {
   await expect(day.locator('[data-cal-time]')).toHaveText('3:00 PM · suggested');
 });
 
-test('Date & time shows the forecast for the day', async ({ page }) => {
+test(`${PART_NAME.date} shows the forecast for the day`, async ({ page }) => {
   await boot(page, EV({}));
   // The door coreJourneyTruth uses: the start-time row of the plan opens Date & time.
   // On the new shell (the default since 12/1/2026) "Then, in order" is the list
@@ -81,7 +82,7 @@ test('Date & time shows the forecast for the day', async ({ page }) => {
     row = page.locator('.then-fold .ef-row:visible').filter({ hasText: /start time/i }).first();
   }
   await row.click();
-  let sheet = page.getByRole('dialog', { name: 'Date & time' });
+  let sheet = page.getByRole('dialog', { name: PART_NAME.date });
   const cta = page.locator('.cpane-cta');
   await cta.or(sheet).first().waitFor({ state: 'visible' });
   if (await cta.isVisible()) await cta.click();
@@ -90,7 +91,7 @@ test('Date & time shows the forecast for the day', async ({ page }) => {
   // guide line otherwise) is on ⋯ "Everything on one page", the sheet read here.
   if (await page.locator('[data-parts-kit="date"]').count()) {
     await openPartMore(page, 'date', 'Everything on one page');
-    sheet = page.locator('.sheet', { has: page.locator('#sheet-title', { hasText: /^Date & time$/ }) });
+    sheet = page.locator('.sheet', { has: page.locator('#sheet-title', { hasText: nameRe(PART_NAME.date, { start: true, end: true }) }) });
   }
   await expect(sheet).toBeVisible();
   await expect(sheet.locator('[data-day-forecast]')).toContainText('Scattered clouds · 41°–55°F · 10% chance of rain or snow');
@@ -102,7 +103,7 @@ test('Date & time shows the forecast for the day', async ({ page }) => {
 // The weather is part of picking the hour, so hiding it took away context. It
 // is one quiet line under the question, not a card, and the question is still
 // the page's one action. Red first on the build without the line.
-test('while Date & time asks the start time, the forecast is one line under the question', async ({ page }) => {
+test(`while ${PART_NAME.date} asks the start time, the forecast is one line under the question`, async ({ page }) => {
   await boot(page, EV({}));
   // The same door as the test above: the start-time row of "Then, in order".
   let row = page.locator('.then-fold .ef-row:visible').filter({ hasText: /start time/i }).first();

@@ -4,6 +4,7 @@
 // never chased" while every other screen planned for 20. A headcount host's
 // plan lives in guestEstimate, which that line never read.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -24,7 +25,7 @@ test('four names on a plan for 20 says "planning for 20"', async ({ page }) => {
   }, EV);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await settled(page);
   await expect(page.locator('.sheet').last()).toContainText('planning for 20');
 });

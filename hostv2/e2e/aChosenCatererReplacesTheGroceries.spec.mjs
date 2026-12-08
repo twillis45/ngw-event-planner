@@ -1,4 +1,5 @@
 import { test, expect, settled, dateIn, openSectionByName, toFoodSheet, openVendorCards, goToStage } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const boot = async (page, type = 'Dinner Party', days = 5) => {
   await page.addInitScript(({ date, type }) => {
@@ -24,7 +25,7 @@ test('a chosen caterer replaces the homemade food and remains an unbooked vendor
   // sideways keeps the old board, where they already are.
   if (await page.locator('[data-shell-tabs], [data-shell-side]').count()) await goToStage(page, 'Your plan');
   await expect(page.getByRole('button', { name: /No catering booked yet/ })).toBeVisible();
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, PART_NAME.food);
   await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
   const sheet = page.locator('.sheet').last();
   // One food page (owner, 11/24/2026): no Plan/Shop tabs, and the list is always open.

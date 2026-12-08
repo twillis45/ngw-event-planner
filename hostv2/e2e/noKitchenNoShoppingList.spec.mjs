@@ -31,6 +31,7 @@
 // The kitchen answer is `foodChoices.dest_lodging`, the control the host presses,
 // and `kitchenSignal` ranks a told answer above any inference from a listing URL.
 import { test, expect, settled, sheetSettled, toFoodSheet, openSectionByName } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 // ── THE HERO'S SIGNATURE STRING CHANGED (2026-09-24) ──────────────────
 //
@@ -70,7 +71,7 @@ const toTheList = async (page) => {
   await settled(page);
   const food = page.locator('[data-parts-kit="food"], .sheet [data-food-section]');
   await food.first().waitFor({ state: 'attached', timeout: 3000 }).catch(() => {});
-  if (!(await food.count())) { await openSectionByName(page, /Food, drinks & supplies/); await settled(page); }
+  if (!(await food.count())) { await openSectionByName(page, nameRe(PART_NAME.food)); await settled(page); }
   await toFoodSheet(page);
   await sheetSettled(page);
   // Back out of the dietary drill-in. A no-op on the untold fixture, whose menu

@@ -6,6 +6,7 @@
 // kit's sheets (More, Import a list, a guest on a phone) are its own, so the
 // shell's Escape and Back must close them before the page. Made-up names.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'gk-esc', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20',
@@ -23,7 +24,7 @@ const boot = async (page, w, h) => {
   }, EV);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   await expect(kit).toBeVisible();
   return kit;

@@ -1,4 +1,5 @@
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -30,7 +31,7 @@ const boot = async (page, status = 404) => {
     : route.fulfill({ status, json: status === 200 ? { ok: true, event: EVENT } : { detail: 'invite not found' } }));
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
 };
 // One link action (owner, 11/24/2026): "Share the link" shares, or copies where
 // there is no share sheet; QR is "Show QR code". Both check the link first.
@@ -181,7 +182,7 @@ test('while the link is checked, a busy notice says so, and a second tap does no
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await shareButton(page).click();
   const notice = page.locator('.toast');
   await expect(notice).toContainText('Checking your invite link');

@@ -8,6 +8,7 @@
 // Jest twin (with the neighbors that must not move):
 // src/lib/__tests__/groupTripRowsLandRight.test.js.
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistActionByTitle, partSurface, partTitle } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const ID = 'e2e-trip-routes';
@@ -52,22 +53,22 @@ const tapRow = async (page, task, label, query = '', synced = false) => {
   await btn.click();
 };
 const atTheStay = (page) => expect.poll(async () => /[?&]demo=lodging\b/.test(page.url())
-  || (await partTitle(page).allInnerTexts()).includes('Where everyone stays'), { timeout: 15_000 }).toBe(true);
+  || (await partTitle(page).allInnerTexts()).includes(PART_NAME.lodging), { timeout: 15_000 }).toBe(true);
 
-test('"Book the place" opens Where everyone stays', async ({ page }) => {
+test(`"Book the place" opens ${PART_NAME.lodging}`, async ({ page }) => {
   await tapRow(page, ROWS.book, 'Open where everyone stays');
   await atTheStay(page);
 });
 
-test('"search the listing\'s address" opens Where everyone stays', async ({ page }) => {
+test(`"search the listing's address" opens ${PART_NAME.lodging}`, async ({ page }) => {
   await tapRow(page, ROWS.listing, 'Open where everyone stays');
   await atTheStay(page);
 });
 
-test('"Reserve the group dinners" opens Who you’re hiring, not the Space list', async ({ page }) => {
+test(`"Reserve the group dinners" opens ${PART_NAME.vendors}, not the Space list`, async ({ page }) => {
   await tapRow(page, ROWS.dinners, 'Line them up');
   await sheetSettled(page);
-  await expect(partTitle(page)).toHaveText('Who you’re hiring');
+  await expect(partTitle(page)).toHaveText(PART_NAME.vendors);
 });
 
 // ?parts=old: the old Guest list's updates panel. On the default path the row

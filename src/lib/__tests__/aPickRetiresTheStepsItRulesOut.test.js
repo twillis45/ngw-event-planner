@@ -88,9 +88,9 @@ describe('the rows that stay say who does the work now', () => {
     expect(label(ev, 't_rsvp_chase')).toBe('Chase non-responders; give the caterer the final guaranteed count');
   });
   test.each([
-    ['The Cookout', 'grill_master', 'Host grills', 't_meat_shop', 'Buy the ribs, chicken, burgers, dogs, links + the spread groceries'],
+    ['The Cookout', 'grill_master', 'Host grills', 't_meat_shop', 'Buy the ribs, chicken, burgers, dogs, links + the side-dish groceries'],
     ['The Cookout', 'grill_master', 'Host grills', 't_grill', 'Fire the pit and work batches all afternoon; elders served first; bless the food before the plates go'],
-    ['The Cookout', 'grill_master', 'Hire a pitmaster / caterer', 't_meat_shop', 'Buy the spread groceries, and the meat unless the pitmaster brings it'],
+    ['The Cookout', 'grill_master', 'Hire a pitmaster / caterer', 't_meat_shop', 'Buy the side-dish groceries, and the meat unless the pitmaster brings it'],
     ['The Cookout', 'grill_master', 'Hire a pitmaster / caterer', 't_grill', 'The pitmaster works the pit all afternoon; elders served first; bless the food before the plates go'],
     ['Sweet 16', 'music_source', 'Self-run playlist + rented PA/lights', 't_venue_walk', 'Tour venue/hall: capacity, power for the PA and lights, parking, restrooms, curfew'],
     ['Sweet 16', 'music_source', 'Self-run playlist + rented PA/lights', 't_floor', 'Clear and mark the dance floor; place lights; sound check the PA'],

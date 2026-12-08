@@ -21,6 +21,7 @@
 //
 // SELF-PINNED: every test sets its own viewport.
 import { test, expect, settled, sheetSettled, dateIn, withOldViews } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'E2E_TEST_sheet-column', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -37,7 +38,7 @@ const EV = {
 };
 
 const SIZES = [[1024, 768], [1279, 800], [1280, 800], [1280, 654], [1440, 900]];
-const SHEETS = [['spread', 'Food, drinks & supplies'], ['hiring', 'Who you’re hiring']];
+const SHEETS = [['spread', PART_NAME.food], ['hiring', PART_NAME.vendors]];
 const FRAME_X = 24;   // the desktop frame's side inset (`width:min(100% - 48px, …)`)
 
 const open = async (page, w, h, name) => {

@@ -14,6 +14,7 @@
 // places because the guard proving the rename read the frozen CRA shell and
 // matched the two-word name only. This is the screen it was wrong about.
 import { test, expect, settled, dateIn, openSectionByName, openJumpTo, checklistText, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const boot = async (page, { id, type, choices }) => {
   await page.addInitScript(([evId, evType, evChoices, SEED_DATE]) => {
@@ -115,7 +116,7 @@ test.describe('the moved content reaches a real screen', () => {
       id: 'ret-pta', type: 'PTA / Booster Fundraiser',
       choices: { concessions: 'Volunteer-run concession stand' },
     });
-    await openSection(page, 'Food, drinks & supplies');
+    await openSection(page, PART_NAME.food);
     await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
     await openTheList(page);
     await openCategory(page, 'drinks');
@@ -139,7 +140,7 @@ test.describe('the shopping list can leave the app', () => {
     // as one (G9, 11/13/2026): today the tap opens Instacart's search one item
     // at a time, so the label says "Search Instacart".
     await boot(page, { id: 'cart-probe', type: 'Birthday' });
-    await openSection(page, 'Food, drinks & supplies');
+    await openSection(page, PART_NAME.food);
     await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
     // The section door opens on Plan while a menu question is open
     // (foodSheetKind); the store actions are on Shop, so tap Shop.

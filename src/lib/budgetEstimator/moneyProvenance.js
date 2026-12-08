@@ -664,7 +664,7 @@ export const MONEY_PROVENANCE = {
         + '(1) THE SURVEY, on total spend. The Knot publishes average total wedding spend by day: '
         + 'Thursday $31,100, Wednesday $32,000, Sunday $32,700, Saturday $33,100, Friday $33,200, '
         + 'Monday $33,500, Tuesday $33,900. Saturday over Sunday is 1.2%. Friday over Sunday is 1.5%. '
-        + 'The entire seven-day spread is 9.0%, and SATURDAY IS NOT THE MOST EXPENSIVE DAY IN IT — '
+        + 'The entire seven-day range is 9.0%, and SATURDAY IS NOT THE MOST EXPENSIVE DAY IN IT — '
         + 'Tuesday and Monday both sit above it. We ship +20% and +10%. '
         + '(2) THE RATE CARD, on venue rental. The Grand Lady (Austin) publishes its own 2026 rates: '
         + 'Saturday $7,500-14,500, Friday $6,500-10,500, Sunday $5,500-8,000, weekday $4,000-5,000. '
@@ -698,7 +698,7 @@ export const MONEY_PROVENANCE = {
         + 'MEASURED EFFECT: a 100-guest Saturday wedding in June went from a 35.0% date premium to '
         + '7.0%, high estimate $67,500 -> $53,500. It also stops charging a Board Meeting and a '
         + 'Conference a weekend premium on what is, for them, the cheap day.',
-    sufficientWhen: 'A dated source publishes day-of-week differentials ON THE SAME BASE the factor multiplies — whole-event cost, not venue rental — for more than one market and for non-wedding event types. Until then the honest alternative may be to shrink the premium toward the measured whole-event spread, or to demote it to a flag ("Saturdays book up faster") with no multiplier.',
+    sufficientWhen: 'A dated source publishes day-of-week differentials ON THE SAME BASE the factor multiplies — whole-event cost, not venue rental — for more than one market and for non-wedding event types. Until then the honest alternative may be to shrink the premium toward the measured whole-event range, or to demote it to a flag ("Saturdays book up faster") with no multiplier.',
     hostExplanation: true,
   },
   'factors.peakWeddingSeason': {
@@ -854,7 +854,7 @@ export const MONEY_PROVENANCE = {
     count: 29,
     appliesTo: 'vendorEstimator.js#METRO_MARKETS (29 markets, factors 0.80-1.65)',
     claim: 'A 29-market cost index against a US national baseline, from 0.80 (rural / small market) to 1.65 (New York / New Jersey).',
-    note: 'The widest-swinging factor in the stack: 0.80 to 1.65 is a 2.06x spread applied to the whole estimate. The code is already honest in prose — "directional planning multipliers against a US national baseline, not a live market feed" — and a prior audit (SPRINT_56B) independently graded this axis C and named its resolution gaps. No source is recorded for any of the 29 factors. Two entries are not market claims at all and should not be read as measurements: \'other\' sits at 1.00 as a no-claim default, and \'rural\' at 0.80 covers every small market in the country with one number. '
+    note: 'The widest-swinging factor in the stack: 0.80 to 1.65 is a 2.06x range applied to the whole estimate. The code is already honest in prose — "directional planning multipliers against a US national baseline, not a live market feed" — and a prior audit (SPRINT_56B) independently graded this axis C and named its resolution gaps. No source is recorded for any of the 29 factors. Two entries are not market claims at all and should not be read as measurements: \'other\' sits at 1.00 as a no-claim default, and \'rural\' at 0.80 covers every small market in the country with one number. '
         + 'RESEARCHED 2026-09-18 AND DELIBERATELY NOT PROMOTED. The Knot publishes average total '
         + 'wedding spend for 23 US cities, which is the closest thing to a per-metro figure anyone '
         + 'publishes — and it is the WRONG QUANTITY. It measures what couples in a city SPEND, which '
@@ -873,8 +873,8 @@ export const MONEY_PROVENANCE = {
         + 'St. Louis, and the two non-claims \'rural\' and \'other\'). '
         + 'The shape of the disagreement is consistent enough to be worth stating: our factor is '
         + 'HIGHER than the spend ratio in 16 of those 18, and much LOWER in the one market where the '
-        + 'spend ratio is extreme (New York, 2.57 against our 1.65). Our spread is 2.06x end to end; '
-        + 'the published city spread is 3.52x. Seattle is the widest single gap — we ship 1.40 against '
+        + 'spend ratio is extreme (New York, 2.57 against our 1.65). Our range is 2.06x end to end; '
+        + 'the published city range is 3.52x. Seattle is the widest single gap — we ship 1.40 against '
         + 'a spend ratio of 0.91. '
         + 'Boundaries differ too and were not reconciled: our \'New York / New Jersey\' is not its '
         + '"New York City", and our \'Tampa / Orlando\' has no counterpart at all (it publishes '

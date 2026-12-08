@@ -7,6 +7,7 @@
 // that invites only them; and a gift choice set before the three current ones
 // shown as its own option with its detail (call D). Signed out, made-up names.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const SENT = new Date(Date.now() - 4 * 864e5).toISOString();
 const EV = {
@@ -34,7 +35,7 @@ const boot = async (page, w, h) => {
   }, EV);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   await page.locator('[data-guests-kit] [data-step="invite"]').click();
   const inv = page.locator('[data-guests-kit="invite"]');
   await expect(inv).toBeVisible();

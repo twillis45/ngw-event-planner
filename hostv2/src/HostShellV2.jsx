@@ -9037,7 +9037,7 @@ export default function HostShellV2() {
         <div className="fstat-list" style={{ marginTop: 'var(--sp-3)' }}>
           {trip.cel && mo.celebration && (
             <button type="button" className="fstat" data-layer="celebration" onClick={() => setSheet({ kind: 'celebration' })}>
-              <span className="fstat-l">The celebration<span className="trip-part-sub">{mo.celebration.title} · {mo.celebration.basis === 'restaurant' ? 'the restaurant’s rate, before drinks, tax and tip' : 'this spread’s estimate · all in'}</span></span>
+              <span className="fstat-l">The celebration<span className="trip-part-sub">{mo.celebration.title} · {mo.celebration.basis === 'restaurant' ? 'the restaurant’s rate, before drinks, tax and tip' : 'this menu’s estimate · all in'}</span></span>
               <RowValue status="open" chev>{mo.celebration.low != null ? money(mo.celebration.low, mo.celebration.high) : 'needs a guest count'}</RowValue>
             </button>
           )}
@@ -14895,7 +14895,7 @@ export default function HostShellV2() {
                           : is('date', /set the date|the event date/) ? 'This is first because every deadline in the plan counts back from it.'
                           : is('guests', /guest (list|count)|add your guests|headcount/) ? 'This is first because the food, the seats and the budget all size off the headcount.'
                           : is('budget', /budget|spending plan/) ? 'This is first because every estimate below needs a number to work against.'
-                          : is('food', /serving|the food|menu|the spread/) ? 'This is first because the shopping list and the crab order both wait on it.'
+                          : is('food', /serving|the food|menu/) ? 'This is first because the shopping list and the crab order both wait on it.'
                           : is('starttime', /start time/) ? 'This is first because the day has an order but no clock until you set it.'
                           : is('venue', /the location|the venue|where is the event/) ? 'This is first because vendors, weather and the timeline all hang off where it is.'
                           : null;
@@ -17366,7 +17366,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? SECTION_LABELS.venue : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : SECTION_LABELS.vendors) : sheet.kind === 'budget' ? SECTION_LABELS.budget : (sheet.kind === 'food' || sheet.kind === 'bringing' || sheet.kind === 'foodplan') ? SECTION_LABELS.food : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? SECTION_LABELS.lodging : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? SECTION_LABELS.rain : sheet.kind === 'crabs' ? SECTION_LABELS.crabs : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? SECTION_LABELS.meaning : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? SECTION_LABELS.date : sheet.kind === 'venue' ? SECTION_LABELS.venue : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : SECTION_LABELS.vendors) : sheet.kind === 'budget' ? SECTION_LABELS.budget : (sheet.kind === 'food' || sheet.kind === 'bringing' || sheet.kind === 'foodplan') ? SECTION_LABELS.food : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? SECTION_LABELS.lodging : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? SECTION_LABELS.rain : sheet.kind === 'crabs' ? SECTION_LABELS.crabs : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? SECTION_LABELS.meaning : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -17509,7 +17509,7 @@ export default function HostShellV2() {
                     // A wrapping row, not "text · button" (live check, 11/17/2026):
                     // at 390px the button wrapped and left the "·" dangling.
                     <div className="grounding" data-venue-stay style={{ margin: '0 0 var(--sp-2)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', rowGap: 'var(--sp-2)' }}>
-                      <span>Where everyone stays: <b>{stayName || 'not picked yet'}</b></span>
+                      <span>{SECTION_LABELS.lodging}: <b>{stayName || 'not picked yet'}</b></span>
                       {/* G63 (owner ruling 11/19/2026): on a trip without the Pass the tap
                           opens the Pass sheet, so the words say so instead of promising a search. */}
                       <button className="mini" onClick={() => goToLodgingCockpit()}>{destinationLocked(event) ? SECTION_LABELS.lodging + ' — with the Pass' : stayName ? 'Open it' : (vf.name && !vf.isHome ? 'Find places near the party' : 'Find places to stay')}</button>
@@ -18218,7 +18218,7 @@ export default function HostShellV2() {
               // check moved into the Date & time confirm with the control.
               <div className="line" data-space-dates style={{ padding: '2px 0 10px', alignItems: 'center' }}>
                 <span>Dates <span className="of">· {event.date ? eventSpanLabel(event) : 'not set yet'}{event.datesToConfirm ? ' · last day not set' : ''}</span></span>
-                <button className="mini rowlink" style={{ minHeight: 'var(--tap-min)' }} aria-label="Change the dates in Date & time"
+                <button className="mini rowlink" style={{ minHeight: 'var(--tap-min)' }} aria-label="Change the dates"
                   onClick={() => setSheet({ kind: 'date' })}>{event.date && !event.datesToConfirm ? 'Change' : 'Set the dates'}</button>
               </div>
             )}
@@ -18704,7 +18704,7 @@ export default function HostShellV2() {
                         <BigValue>{`${nDays} days`}</BigValue>
                       )}
                       <Grounding gap={ASK_RHYTHM.valueToWhy}>{fmtDay(1)} to {fmtDay(nDays)}</Grounding>
-                      <button type="button" className="spread-link trip-link" data-days-dates onClick={() => setSheet({ kind: 'date' })}>Change the dates in Date &amp; time ›</button>
+                      <button type="button" className="spread-link trip-link" data-days-dates onClick={() => setSheet({ kind: 'date' })}>Change the dates ›</button>
                     </div>
             {trip && !destinationLocked(event) && (() => {
               // ── THE MEALS AROUND THE DINNER, DAY BY DAY (owner, 11/21/2026) ──
@@ -18958,7 +18958,7 @@ export default function HostShellV2() {
                         <strong>{fmt(cm.low)}–{fmt(cm.high)}</strong>
                       </div>
                     ) : (
-                      <p className="v-meta">No number yet — Food, drinks & supplies prices it once there is a guest count.</p>
+                      <p className="v-meta">No number yet — {SECTION_LABELS.food} prices it once there is a guest count.</p>
                     )}
                     <p className="grounding">{cm && cm.basis === 'restaurant'
                       ? `$${RESTAURANT_DINNER.low}–$${RESTAURANT_DINNER.high} a head before drinks, tax and tip — a mid-range three-course dinner, national figures.`
@@ -19055,7 +19055,7 @@ export default function HostShellV2() {
               if (destinationLocked(event)) {
                 return (
                   <div style={{ padding: '2px 0' }}>
-                    <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>Where everyone stays lives here — the stay, who needs a room, and the lodging plan for a multi-day event. It’s part of the destination toolkit, which the One-Event Pass unlocks for this event.</p>
+                    <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>The stay, who needs a room, and the lodging plan for a multi-day event live here. It’s part of the destination toolkit, which the One-Event Pass unlocks for this event.</p>
                     <button className="cta" style={{ width: '100%' }} onClick={() => setSheet({ kind: 'pass' })}>{withPassPrice('See the One-Event Pass')}</button>
                   </div>
                 );
@@ -29972,7 +29972,7 @@ export default function HostShellV2() {
           { label: 'Split the costs', sub: 'who paid, who owes whom', go: () => setSheet({ kind: 'split' }) },
           { label: 'Share with family', sub: 'a view-only link to the plan', go: () => setSheet({ kind: 'family' }) },
           { label: 'Co-hosts', sub: 'plan this event with someone', go: () => setSheet({ kind: 'cohosts' }) },
-          { label: SECTION_LABELS.food, sub: 'menu, shopping, supplies, rentals, the spread', go: openSpread },
+          { label: SECTION_LABELS.food, sub: 'menu, shopping, supplies, rentals', go: openSpread },
           { label: SECTION_LABELS.vendors, sub: 'vendors', go: () => setSheet({ kind: 'vendors' }) },
           { label: 'Who sits where', sub: 'seating', go: () => setSheet({ kind: 'seating' }) },
           // The menu's own words for this door (sectionDirectory, owner 11/24/2026), so "invite" finds it.

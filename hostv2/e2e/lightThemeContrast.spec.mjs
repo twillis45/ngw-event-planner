@@ -14,6 +14,7 @@
 // fails here without anyone having to list it. Ground = translucent layers
 // composited down to the first opaque background.
 import { test, expect, openSectionByName, openVendorCards, sheetSettled, withGuestsOld } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const EV = {
@@ -133,13 +134,13 @@ for (const theme of ['dark', 'light']) {
     const board = await page.evaluate(measure, [STEEL, null]);
     assertRows(board, theme, 'board');
     all.push(...board);
-    await openSectionByName(page, 'Budget', { settle: 800 });
+    await openSectionByName(page, PART_NAME.budget, { settle: 800 });
     const money = await page.evaluate(measure, [STEEL, '.sheet']);
     assertRows(money, theme, 'Budget');
     all.push(...money);
     // Guests is the Guests kit (G2c-2c): its steel-filled label is its one
     // bottom button (.gk .primary), measured in the kit's layer.
-    await openSectionByName(page, 'Guests', { settle: 800 });
+    await openSectionByName(page, PART_NAME.guests, { settle: 800 });
     await page.locator('[data-guests-kit]').waitFor();
     const guests = await page.evaluate(measure, [STEEL + ', .gk .primary', '[data-guests-kit]']);
     assertRows(guests, theme, 'Guests');
@@ -168,7 +169,7 @@ for (const theme of ['dark', 'light']) {
     // G2c-2c); the kit's groups are rows, measured by the floor above.
     await page.goto(withGuestsOld(`./?theme=${theme}`));
     await expect.poll(() => page.locator('.tile-b .t-num').first().innerText(), { timeout: 20000 }).toBe('40');
-    await openSectionByName(page, 'Guests', { settle: 800 });
+    await openSectionByName(page, PART_NAME.guests, { settle: 800 });
     const chips = await page.evaluate(measure, ['.chip[aria-pressed="false"]', '.sheet']);
     expect(chips.length, 'premise: unselected filter chips were measured').toBeGreaterThan(0);
     assertRows(chips, theme, 'Guests chips');

@@ -19,6 +19,7 @@
 //      "N meals unanswered" while guests who answered have company who did not.
 import { test, expect } from '@playwright/test';
 import { settled, sheetSettled, dateIn, openSectionByName, partTitle, withShellOld, withPartsOld, partStep } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const PHONE = { width: 390, height: 844 };
 // iPad landscape too (owner, 11/24/2026: the 1000-1279 widths still wore the
@@ -228,7 +229,7 @@ const MEALS = {
 test('5, ?parts=old: the Dietary needs row says how many guests haven’t picked a meal, and is not settled while they are', async ({ browser }) => {
   test.setTimeout(90_000);
   const { ctx, page } = await seeded(browser, PHONE, MEALS, { touch: true, partsOld: true });
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, nameRe(PART_NAME.food));
   await sheetSettled(page);
   await page.waitForTimeout(500);
   const row = page.locator('.sheet [data-food-section="choices"] .fstat', { hasText: 'Dietary needs' });
@@ -243,7 +244,7 @@ test('5, ?parts=old: the Dietary needs row says how many guests haven’t picked
 test('5, part pages: the food page\'s Dietary needs step says how many guests haven’t picked a meal, and is not done', async ({ browser }) => {
   test.setTimeout(90_000);
   const { ctx, page } = await seeded(browser, PHONE, MEALS, { touch: true });
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, nameRe(PART_NAME.food));
   await settled(page);
   // The page asks how the food happens first; she takes its pick, as she would.
   const pick = page.locator('[data-parts-kit="food"] [data-question] [data-our-pick]').first();

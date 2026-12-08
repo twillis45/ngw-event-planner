@@ -8,6 +8,7 @@
 // theCouplesSheSaidReachTheList: "Guests" is one click there, and what is under
 // test is the receipt, not the phone's navigation.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
 // shared kit is now the default Guests door; ?guests=old keeps the old sheet for
@@ -38,7 +39,7 @@ const addNames = async (page, lines) => {
   // The Guests door wherever this viewport has it: the rail, or on a tall
   // iPad (no rail, 11/22/2026) the bar's All sections index.
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 0 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 0 });
   await page.getByLabel(/Add guest names/i).fill(lines.join('\n'));
   await page.getByRole('button', { name: 'Add them' }).click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].guests.length))
@@ -75,7 +76,7 @@ test.describe('in the Guests kit', () => {
     }, KIT_EV);
     await page.goto('./?guests=kit');
     await settled(page);
-    await openSectionByName(page, 'Guests', { settle: 500 });
+    await openSectionByName(page, PART_NAME.guests, { settle: 500 });
     const kit = page.locator('[data-guests-kit]');
     await kit.getByRole('button', { name: 'Add names' }).click();
     await page.locator('.gk-sheet #addname').fill(lines.join('\n'));

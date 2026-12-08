@@ -10,6 +10,7 @@
 // page scrolls as in Safari with its bars, today's shell and the new one, at
 // rest and scrolled. Made-up plan only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   createdAt: '2026-11-20', date: dateIn(40), guestCount: 12, guestCountSource: 'host', guestMode: 'list',
@@ -50,7 +51,7 @@ const barHits = (page) => page.evaluate(() => {
 const scrollView = (page, y) => page.evaluate((y) => { const v = [...document.querySelectorAll('.gk .view')].find((e) => e.offsetParent !== null); if (v) v.scrollTop = y; }, y);
 
 for (const [w, h, shell] of [[390, 560, ''], [1024, 600, ''], [1194, 640, ''], [390, 560, '&shell=new'], [1024, 600, '&shell=new'], [1194, 640, '&shell=new']]) {
-  for (const door of ['Guests & invite']) {
+  for (const door of [PART_NAME.guests]) {
     test(`${w}${shell ? ' new shell' : ''}: ${door}: the bar stays clear at rest and scrolled`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await page.addInitScript((e) => {
@@ -71,7 +72,7 @@ for (const [w, h, shell] of [[390, 560, ''], [1024, 600, ''], [1194, 640, ''], [
       }
       // The page really scrolled under the bar (or the check proves nothing).
       expect(await page.evaluate(() => { const v = [...document.querySelectorAll('.gk .view')].find((e) => e.offsetParent !== null); return v ? v.scrollTop : 0; })).toBeGreaterThanOrEqual(60);
-      if (door === 'Guests & invite') {
+      if (door === PART_NAME.guests) {
         await expect(page.locator('[data-section-headline] .gk-head-fig')).toHaveText('12 guests');
         // No eyebrow above the headline.
         await expect(page.locator('[data-section-headline] .gk-head-label')).toHaveCount(0);

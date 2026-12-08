@@ -12,6 +12,7 @@
 //
 // SELF-PINNED: its own viewports, 390x844 and 1194x834.
 import { test, expect, settled, dateIn, openSectionByName, partSurface, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 // The new-tab path (Android); iPhone and iPad open the search in this tab.
 test.use({ userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36' });
@@ -35,7 +36,7 @@ const boot = async (page, w, h) => {
   await page.context().route('**instacart.com/**', (r) => { urls.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'text/html', body: '' }); });
   await page.goto('./');
   await settled(page);
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, nameRe(PART_NAME.food));
   await settled(page);
   const sheet = await toFoodSheet(page, 'list');
   const shop = sheet.locator('.fmode', { hasText: /^Shop$/ }).first();

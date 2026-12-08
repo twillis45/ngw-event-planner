@@ -303,7 +303,7 @@ export default function LodgingCockpit() {
     return (
       <Frame><Solo>
         <p className="lc-eyebrow">{SECTION_LABELS.lodging}</p>
-        <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>Where everyone stays lives here — the stay, who needs a room, and the lodging plan for a multi-day event. It’s part of the destination toolkit, which the One-Event Pass unlocks for this event.</p>
+        <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>The stay, who needs a room, and the lodging plan for a multi-day event live here. It’s part of the destination toolkit, which the One-Event Pass unlocks for this event.</p>
         <button className="cta" style={{ width: '100%' }} onClick={goSeePass}>{withPassPrice('See the One-Event Pass')}</button>
         <EventPicker events={events} eventId={eventId} onPick={(id) => { setEventId(id); setViewing(null); }} />
       </Solo></Frame>

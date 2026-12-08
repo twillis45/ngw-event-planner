@@ -6,6 +6,7 @@
 // screen stayed 40 and the plan never changed. The host's own edit now moves
 // the lock with it.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -28,7 +29,7 @@ test('after the count is locked, + still changes the number the plan uses', asyn
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await page.locator('[aria-label="More guests"]').first().click();
   await expect.poll(() => page.evaluate(() => {
     const e = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0];

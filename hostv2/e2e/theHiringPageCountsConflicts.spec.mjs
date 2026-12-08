@@ -7,6 +7,7 @@
 // 'vendor-conflicts'), so the page and the board can't disagree. At 0 there is
 // no row, never "0 conflicts". The row opens the cards, where the conflicts are.
 import { test, expect, settled, sheetSettled, openSectionByName, dateIn } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const seedWanda = (page) => page.addInitScript(() => {
   if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
@@ -19,7 +20,7 @@ test('the hiring page names the conflicts, and the cards it opens say the same n
   await seedWanda(page);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Who you’re hiring', { settle: 800 });
+  await openSectionByName(page, PART_NAME.vendors, { settle: 800 });
   const row = page.locator('[data-parts-kit="vendors"] [data-part-rows="conflicts"] .row');
   await expect(row).toHaveCount(1);
   await expect(row.locator('.nm')).toHaveText('Between your vendors');
@@ -48,7 +49,7 @@ test('with no conflicts the hiring page has no conflicts row', async ({ page }) 
   }, EVENT);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Who you’re hiring', { settle: 800 });
+  await openSectionByName(page, PART_NAME.vendors, { settle: 800 });
   await expect(page.locator('[data-parts-kit="vendors"] [data-part-rows="vendors"]')).toHaveCount(1);
   await expect(page.locator('[data-part-rows="conflicts"]')).toHaveCount(0);
   await expect(page.locator('[data-parts-kit="vendors"]')).not.toContainText(/0 conflicts/);

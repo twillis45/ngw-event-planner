@@ -15,6 +15,7 @@
 //     (a choice selected is not "done" or "at risk");
 //   - a selected control differs from its unselected neighbor.
 import { test, expect, settled, sheetSettled, openSectionByName, openPartMore, toFoodSheet, dateIn, withShellOld } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EVENT = {
   id: 'one-sel', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -59,7 +60,7 @@ const SURFACES = [
   { name: 'Who sits where', more: ['seating', 'Seat people, table by table'], on: '.chip[aria-pressed="true"]', off: '.chip[aria-pressed="false"]' },
   // One food page (owner, 11/24/2026): the Plan / Shop tabs are gone; the
   // spread's selected control is now the menu's chips, behind its Menu row.
-  { name: 'Food, drinks & supplies', on: '.chip[aria-pressed="true"]', off: '.chip[aria-pressed="false"]', pick: '[data-food-section="choices"] .fstat' },
+  { name: PART_NAME.food, on: '.chip[aria-pressed="true"]', off: '.chip[aria-pressed="false"]', pick: '[data-food-section="choices"] .fstat' },
   { name: 'Calendar', on: '.cal-toggle .mini.on', off: '.cal-toggle .mini:not(.on)' },
   { name: 'You & settings', on: '.optrow.on', off: '.optrow:not(.on)', pick: '.optrow' },
   { name: '__jump', on: '.navseg-b.on', off: '.navseg-b:not(.on)' },
@@ -102,7 +103,7 @@ for (const theme of ['dark', 'light']) {
         // chips are one tap down, on the sheet the page's ⋯ opens. No-ops
         // under ?parts=old, where the door opened the sheet.
         if (s.more) await openPartMore(page, s.more[0], s.more[1]);
-        if (s.name === 'Food, drinks & supplies') await toFoodSheet(page);
+        if (s.name === PART_NAME.food) await toFoodSheet(page);
       }
       if (!inBar && !inRail) await sheetSettled(page);
       if (s.pick) { await page.locator('.sheet').last().locator(s.pick).first().click(); await page.waitForTimeout(400); }

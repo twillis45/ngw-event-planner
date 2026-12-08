@@ -22,6 +22,7 @@
 // renders in the empty-checklist branch as well as the populated one, and this
 // is the only test that covers that branch.
 import { test, expect, settled, openSectionByName, openPartMore } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // TSW owes all four. Ironwood owes nothing — deliberately settled on every axis
 // the module reads, including `coiVerified: true`, so a regression that fires on
@@ -116,7 +117,7 @@ test.describe('what your vendors still owe, on the host screen', () => {
     await openChecklist(page);
 
     await page.locator('.sheet').last().getByText(/certificate of insurance/i).first().click({ timeout: 5000 });
-    await expect(page.locator('#sheet-title')).toHaveText(/Who you.{0,3}re hiring/, { timeout: 5000 });
+    await expect(page.locator('#sheet-title')).toHaveText(PART_NAME.vendors, { timeout: 5000 });
     await expect(page.locator('.sheet').last()).toContainText('TSW Catering');
   });
 

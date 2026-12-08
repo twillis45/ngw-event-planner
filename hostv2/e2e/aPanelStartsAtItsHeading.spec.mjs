@@ -7,6 +7,7 @@
 // first content is a section heading has that heading on its padding, not
 // pushed down by a margin meant for the space between sections. Made-up plan.
 import { test, expect, settled, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -15,9 +16,9 @@ import { test, expect, settled, openSectionByName, sheetSettled } from './fixtur
 test.use({ guestsOld: true });
 
 const DOORS = [
-  'Where it happens', 'Guests & invite', 'Food, drinks & supplies', 'Budget', 'Who you’re hiring',
+  PART_NAME.venue, PART_NAME.guests, PART_NAME.food, 'Budget', PART_NAME.vendors,
   'Space, seats & helpers', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make',
-  'What could go wrong', 'Messages', 'The moment', 'You & settings',
+  'What could go wrong', 'Messages', PART_NAME.meaning, 'You & settings',
 ];
 
 const boot = async (page) => {

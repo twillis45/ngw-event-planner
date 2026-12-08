@@ -25,6 +25,7 @@
 //    click lands on it. Two diagnoses were thrown away to this before the wait
 //    below was added. Do not remove it.
 import { test, expect, settled, partTitle } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const FLOOR = 44;
 
@@ -98,6 +99,6 @@ test.describe('the spread link clears the tap floor', () => {
     // Aim in the padding, 6px above the bottom edge — outside the text, inside
     // the control. The clipped ::after version failed exactly here.
     await page.mouse.click(box.x + 40, box.y + box.height - 6);
-    await expect(partTitle(page)).toHaveText('Food, drinks & supplies', { timeout: 10_000 });
+    await expect(partTitle(page)).toHaveText(PART_NAME.food, { timeout: 10_000 });
   });
 });

@@ -11,6 +11,7 @@
 // header, "Done" (was "Close" until wave 1, 11/29/2026), and it returns to the sheet it came from. "‹ Sections" shows
 // only where the sheet is a section. Checked again after the phone turns.
 import { test, expect, settled, sheetSettled, openSectionByName, dateIn, openEventsSheet, partSurface, partTitle, openVendorCards, openMoneySheet, turnTo } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EVENT = {
   id: 'oneback-ev', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -39,7 +40,7 @@ const boot = async (page) => {
 // openVendorCards, openMoneySheet), and the draft opens from a card there.
 const openDraft = async (page) => {
   await openVendorCards(page);
-  await expect(partTitle(page)).toHaveText('Who you’re hiring', { timeout: 8000 });
+  await expect(partTitle(page)).toHaveText(PART_NAME.vendors, { timeout: 8000 });
   await sheetSettled(page);
   const card = page.locator('.vcard', { hasText: 'Harvest Table Catering' }).first();
   const title = partTitle(page);
@@ -94,13 +95,13 @@ test('turning the device keeps one way back on the draft note', async ({ page })
   // Back to where the draft came from, at the width she now holds: from 1024
   // the opened card is its own column, titled by the vendor (as in the test
   // above); narrower, the list.
-  const back = vp.height >= 1024 ? /Harvest Table Catering/ : 'Who you’re hiring';
+  const back = vp.height >= 1024 ? /Harvest Table Catering/ : PART_NAME.vendors;
   await expect(partTitle(page)).toHaveText(back, { timeout: 8000 });
 });
 
 test('"‹ Sections" is on a section, and not on sheets that are not one', async ({ page }) => {
   await boot(page);
-  await openSectionByName(page, 'Budget');
+  await openSectionByName(page, PART_NAME.budget);
   await sheetSettled(page);
   // A section keeps the door to the directory below the rail. Where the rail
   // is up the rail IS the list, so "‹ Sections" is not shown (cohesion F4,

@@ -58,6 +58,6 @@ describe('food plan scope across a span', () => {
     expect(untold.kitchen).toBeNull();
     expect(untold.listApplies).toBeNull();
     expect(untold.text).not.toMatch(/has a kitchen|no kitchen|hotel stay/i);
-    expect(untold.text).toMatch(/where everyone stays decides/i);
+    expect(untold.text).toMatch(/where everyone sleeps decides/i);
   });
 });

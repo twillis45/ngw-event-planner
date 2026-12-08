@@ -21,6 +21,7 @@ import { SPACE_PART, spacePathState, SEATING_PART, seatingPathState, DATE_PART, 
 import { guestPath, guestPathState } from '@app/lib/guestPath';
 import { heartFieldsFor } from '@app/lib/heartPrompts';
 import { heroPartId } from '@app/lib/eventOrientation';
+import { partIdOf } from '@app/lib/planProgress';
 import { led } from './partsEngine.js';
 import { checklistModel } from './ChecklistPartPage.jsx';
 import { risksModel } from './RisksPartPage.jsx';
@@ -115,18 +116,18 @@ export function statusTally(states) {
 // type). Where a row is the part, the row's state is the part's, by one rule.
 //
 // Which sections hold which parts (keyed by section; AREA_LABELS names them):
-//   venue: location, venueaddress   guests: headcount, thankyous
+//   venue: location (the address is part of it)   guests: headcount, thankyous
 //   food: food, shopping            budget: budget
 //   vendors: vendors, payments      lodging: lodging   rain: rain
 //   crabs: crabs                    meaning: moment
-// A part with no section (Date & time) is its own row. The moment's door is
-// 'meaning' (The moment); it was keyed 'celebration', a trip's dinner sheet,
+// A part with no section (When) is its own row. The moment's door is
+// 'meaning' (Heart); it was keyed 'celebration', a trip's dinner sheet,
 // so its state never reached a row and a ✓ opened the dinner (12/6/2026).
 // Every key here is a door on the list (theSidebarFollowsThePart).
-export const SECTION_PARTS = { venue: ['venueaddress'], guests: ['headcount', 'thankyous'], food: ['food', 'shopping'], budget: ['budget'],
+export const SECTION_PARTS = { venue: ['location'], guests: ['headcount', 'thankyous'], food: ['food', 'shopping'], budget: ['budget'],
   vendors: ['vendors', 'payments'], lodging: ['lodging'], rain: ['rain'], crabs: ['crabs'], meaning: ['moment'] };
 /** The section a ledger part sits under, or null when the part is its own row. */
-export const sectionOfPart = (id) => (id === 'location' ? 'venue' : Object.keys(SECTION_PARTS).find((k) => SECTION_PARTS[k].includes(id)) || null);
+export const sectionOfPart = (id) => Object.keys(SECTION_PARTS).find((k) => SECTION_PARTS[k].includes(partIdOf(id))) || null;
 // ─── THE SIDEBAR AGREES WITH THE RIBBON, AND RANKS (owner, 12/6/2026) ────────
 // The owner's upright iPad read "Guests & invite · Open" under a ribbon that
 // said "✓ Guests", and "Your plan · 4 of 13 handled" over the ribbon's "N of
@@ -161,7 +162,7 @@ export function planRowStates(ribbon, { items = [], queue = [] } = {}) {
   const parts = (ribbon && ribbon.parts) || [];
   const isOpen = (id) => parts.some((p) => p.id === id && !p.handled);
   const ids = [];
-  const take = (id) => { if (id && isOpen(id) && !ids.includes(id)) ids.push(id); };
+  const take = (raw) => { const id = partIdOf(raw); if (id && isOpen(id) && !ids.includes(id)) ids.push(id); };
   const ledger = (items || []).filter(Boolean);
   for (const a of queue || []) { let id = null; try { id = heroPartId(a, ledger); } catch { id = null; } take(id); }
   ledger.filter((i) => !i.handled).slice().sort((a, b) => (a.priority || 9) - (b.priority || 9)).forEach((i) => take(i.id));

@@ -1,6 +1,7 @@
 // The destination lodging axis. The timeline already carried the real work
 // (room block, arrivals grid, ground transport); the READINESS ledger did not,
 // so it could never be prioritised. This is the wire — and it must not invent.
+import { SECTION_LABELS } from '../sectionDirectory';
 import { deriveEventPhaseProgress } from '../phaseProgress';
 import { DIMENSION_LABELS, readinessSegments } from '../eventOrientation';
 
@@ -86,7 +87,7 @@ describe('it outranks the things that can wait', () => {
   });
 
   test('it has a plain-language name, not the raw id', () => {
-    expect(DIMENSION_LABELS.lodging).toBe('Where everyone stays');
+    expect(DIMENSION_LABELS.lodging).toBe(SECTION_LABELS.lodging);
   });
 });
 

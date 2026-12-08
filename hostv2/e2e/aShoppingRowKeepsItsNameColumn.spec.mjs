@@ -14,6 +14,7 @@
 //      itself, so the line never wraps word by word.
 // Self-pinned. Local plan; anything but a GET is aborted.
 import { test, expect, settled, dateIn, openSectionByName, sheetSettled, partSurface, toFoodSheet } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const seed = {
   id: 'e2e-name-column', name: 'Our Thanksgiving', type: 'Thanksgiving Hosting', date: dateIn(20), startTime: '16:00', startTimeSource: 'host',
@@ -44,7 +45,7 @@ const boot = async (page, [w, h], theme) => {
   }, [seed, theme]);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, nameRe(PART_NAME.food));
   await toFoodSheet(page);
   await sheetSettled(page);
   const g = partSurface(page).locator('.fgroup', { has: page.locator('.fg-label', { hasText: /^Food/ }) }).first();

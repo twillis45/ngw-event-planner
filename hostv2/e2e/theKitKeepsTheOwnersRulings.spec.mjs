@@ -8,6 +8,7 @@
 // (Ruling 3, that the kit's section titles follow UX_12 rather than the older
 // ruled-title rule, changes nothing here.) Made-up names only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const base = {
   name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20', date: dateIn(20),
@@ -25,7 +26,7 @@ const boot = async (page, ev, w = 390, h = 844) => {
   }, ev);
   await page.goto('?elegant=1&guests=kit');
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   const kit = page.locator('[data-guests-kit]');
   await expect(kit).toBeVisible();
   return kit;

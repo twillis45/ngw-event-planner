@@ -7,6 +7,7 @@
 // day in Your days, and the Spread's money in two layers. The night pick is the
 // one source for which day the dinner is: Your days and the invite read it.
 import { test, expect, settled, sheetSettled, goToStage, openSectionByName, partSurface, partTitle } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const SANTA_FE = "Mom's 80th birthday in Santa Fe New Mexico on June 14 2027, about 30 people flying in for 3 nights, dinner at an adobe courtyard, she uses a walker and the altitude is hard on her";
 const GROUP_TRIP = 'Girls trip to Nashville for 8 people flying in June 4 2027 for 3 nights';
@@ -60,10 +61,10 @@ const pickNight = async (page, re) => {
   await settled(page);
 };
 const openPlanTab = async (page) => {
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, PART_NAME.food);
   // One food page (owner, 11/24/2026): no Plan tab; Your choices is on the page.
   await page.waitForTimeout(400);
-  await wholeSheet(page, 'food', 'Food, drinks & supplies');
+  await wholeSheet(page, 'food', PART_NAME.food);
 };
 const openSpaceSheet = async (page) => {
   await openSectionByName(page, 'Space, seats');
@@ -148,7 +149,7 @@ test('the dinner sheet only links out, and shows the step-free check', async ({ 
     return [...root.querySelectorAll('button')].filter((b) => getComputedStyle(b).backgroundImage === g).length;
   });
   expect(lit, 'the dinner sheet lights nothing: it only links out').toBe(0);
-  const goes = { place: 'Where it happens', seats: 'Who sits where', food: 'Food, drinks & supplies', drinks: 'Food, drinks & supplies', cake: 'Food, drinks & supplies' };
+  const goes = { place: PART_NAME.venue, seats: 'Who sits where', food: PART_NAME.food, drinks: PART_NAME.food, cake: PART_NAME.food };
   for (const [part, title] of Object.entries(goes)) {
     const t = partTitle(page);
     if (!(await t.count()) || !(await t.innerText()).includes('80th dinner')) await openDinner(page);
@@ -199,7 +200,7 @@ test('the Spread shows "The celebration" and "Around it" with one calculation', 
 // the one lit action.
 test('while Food asks its question, ⋯ stays, quiet, and opens the whole sheet with the Spread', async ({ page }) => {
   await create(page, SANTA_FE);
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, PART_NAME.food);
   const kit = page.locator('[data-parts-kit="food"]');
   await expect(kit.locator('[data-question]')).toBeVisible();
   const more = kit.getByRole('button', { name: 'More', exact: true });
@@ -211,7 +212,7 @@ test('while Food asks its question, ⋯ stays, quiet, and opens the whole sheet 
       .map((b) => b.getAttribute('aria-label') || b.innerText.trim());
   });
   expect(lit, 'the answer is the one lit action, ⋯ is not').toEqual([await kit.locator('[data-part-action="question"]').innerText()]);
-  await wholeSheet(page, 'food', 'Food, drinks & supplies');
+  await wholeSheet(page, 'food', PART_NAME.food);
   await expect(sheet(page).locator('[data-trip-layers="spread"]')).toBeVisible();
 });
 

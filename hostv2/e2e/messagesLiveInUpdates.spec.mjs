@@ -8,6 +8,7 @@
 // The API is mocked at the e2e bundle's fake host; nothing real is contacted.
 // Made-up names. Its own viewports, 390 and 1194.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const ID = 'gk-messages';
@@ -52,7 +53,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
 
   test(`Everything that went out shows guests by default, and everyone one tap over · ${at}`, async ({ page }) => {
     const writes = await boot(page, vp, 'new');
-    await openSectionByName(page, 'Guests', { settle: 700 });
+    await openSectionByName(page, PART_NAME.guests, { settle: 700 });
     await page.locator('[data-guests-kit] [data-step="updates"]').click();
     const went = page.locator('[data-guests-kit="updates"] [data-went-out]');
     await expect(went.getByRole('button', { name: 'Guests' })).toHaveAttribute('aria-pressed', 'true');

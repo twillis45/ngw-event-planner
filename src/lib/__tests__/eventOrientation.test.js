@@ -7,6 +7,7 @@ import {
   orientation, readinessSegments, severeBlocker, segmentsText, openPartsLabel, hairlineLabel,
   LIFECYCLE_LABELS, DIMENSION_LABELS,
 } from '../eventOrientation';
+import { PART_LABELS } from '../sectionDirectory';
 import { SCHEDULE_WORD } from '../scheduleWords';
 
 const NOW = new Date('2026-08-02T12:00:00Z');
@@ -318,13 +319,31 @@ describe('statusLine — the count, then what still needs her', () => {
     ],
   });
   test('Wanda: three open parts', () => {
-    expect(orient(cues(['food', 'vendors', 'budget'])).statusLine).toBe('4 of 7 handled. Food, drinks & supplies, who you’re hiring and 1 more still need you.');
+    expect(orient(cues(['food', 'vendors', 'budget'])).statusLine).toBe(`4 of 7 handled. ${PART_LABELS.food}, ${PART_LABELS.vendors.toLowerCase()} and 1 more still need you.`);
   });
   test('two and one open parts', () => {
-    expect(orient(cues(['food', 'vendors'])).statusLine).toBe('4 of 6 handled. Food, drinks & supplies and who you’re hiring still need you.');
-    expect(orient(cues(['food'])).statusLine).toBe('4 of 5 handled. Food, drinks & supplies still needs you.');
+    expect(orient(cues(['food', 'vendors'])).statusLine).toBe(`4 of 6 handled. ${PART_LABELS.food} and ${PART_LABELS.vendors.toLowerCase()} still need you.`);
+    expect(orient(cues(['food'])).statusLine).toBe(`4 of 5 handled. ${PART_LABELS.food} still needs you.`);
   });
   test('never the engine’s lifecycle words', () => {
     expect(orient(cues(['food', 'vendors', 'budget'])).statusLine).not.toMatch(/Active planning|Your plan is moving/);
+  });
+
+  // THE SUMMARY SAID IT LOWERCASE (owner, 12/6/2026): "Your plan is moving. food
+  // and hired help still need you." The first name starts the sentence, so it
+  // keeps its capital, the same as the status line above; the names are the
+  // directory's, read here, not retyped.
+  test('the summary starts its first part name with a capital, as the status line does', () => {
+    const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+    const low = (t) => t.toLowerCase();
+    expect(orient(cues(['food', 'vendors', 'budget'])).summary)
+      .toBe(`Your plan is moving. ${cap(PART_LABELS.food)} and ${low(PART_LABELS.vendors)}, plus 1 more still need you.`);
+    expect(orient(cues(['rain'])).summary)
+      .toBe(`Your plan is moving. ${cap(PART_LABELS.rain)} still needs you.`);
+    // The names that are not on the first word's footing never start lowercase.
+    for (const id of ['moment', 'crabs', 'lodging', 'datetime']) {
+      const s = orient(cues([id])).summary;
+      expect(s).toContain(`Your plan is moving. ${cap(PART_LABELS[id])} still needs you.`);
+    }
   });
 });

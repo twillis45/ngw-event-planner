@@ -14,6 +14,7 @@
 //
 // Dark keeps today's look; the last test holds it to that.
 import { test, expect, openSectionByName, dateIn, goToStage, withGuestsOld, toFoodSheet, openPartMore, openVendorCards, openMoneySheet, sheetSettled } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c): its Guests case reads the old Guests sheet's
 // sections (?guests=old for one release); the other sections are unchanged by
@@ -113,9 +114,9 @@ const SHEET_BLOCKS = '.sheet-body > :not(.sheet-head):not(.sheet-grabber):not(da
 // a no-op past the door on ?parts=old. Guests is pinned to its old sheet above.
 const openSheet = async (page, name, opts) => {
   if (name === 'Budget') { await openMoneySheet(page, opts); return; }
-  if (name === 'Who you’re hiring') { await openSectionByName(page, name, opts); await openVendorCards(page, opts); return; }
+  if (name === PART_NAME.vendors) { await openSectionByName(page, name, opts); await openVendorCards(page, opts); return; }
   await openSectionByName(page, name, opts);
-  if (name === 'Food, drinks & supplies') await toFoodSheet(page);
+  if (name === PART_NAME.food) await toFoodSheet(page);
   else if (name === 'Your checklist') await openPartMore(page, 'checklist', 'Every step on one page');
   else if (name === 'Space, seats') await openPartMore(page, 'space', 'Everything on one page');
   else return;
@@ -123,7 +124,7 @@ const openSheet = async (page, name, opts) => {
   await page.waitForTimeout(opts.settle);
 };
 
-const SHEETS = ['Budget', 'Food, drinks & supplies', 'Your checklist', 'Who you’re hiring', 'Space, seats', 'Guests'];
+const SHEETS = ['Budget', PART_NAME.food, 'Your checklist', PART_NAME.vendors, 'Space, seats', 'Guests'];
 
 test('light: the board\'s below-fold blocks and the pick sit on white panels', async ({ page }) => {
   await boot(page, 'light');
@@ -225,7 +226,7 @@ const raised = (scopeSel) => {
   return n;
 };
 
-const PARITY = ['Budget', 'Food, drinks & supplies', 'Your checklist', 'Who you’re hiring', 'Space, seats', 'Guests'];
+const PARITY = ['Budget', PART_NAME.food, 'Your checklist', PART_NAME.vendors, 'Space, seats', 'Guests'];
 
 test('dark sits its sections on the same panels as light, and The Day too', async ({ browser }, info) => {
   test.skip(info.project.name !== 'mobile', 'pins its own 390 contexts; one run is the whole check');

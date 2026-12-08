@@ -10,6 +10,7 @@
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 import { dateIn, partTitle, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const BASE = previewUrl(5255);
 const API = 'https://gold07-mock.invalid';
@@ -148,7 +149,7 @@ const openKitInvite = async (page, given) => {
   }, ev);
   await page.goto(`${BASE}?elegant=1`);
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   await page.locator('[data-guests-kit="guests"] .action .primary').click();
   await expect(page.locator('[data-guests-kit="invite"]')).toBeVisible({ timeout: 10_000 });
   return page.locator('[data-guests-kit="invite"]');
@@ -169,7 +170,7 @@ test('on the kit’s Your invite, a missing place and an unconfirmed time hold t
   await expect(act).toHaveText('That’s right');                           // the hour first
   await expect(check.locator('[data-gap="place"]').getByLabel('Where it is')).toBeVisible();
   await check.locator('[data-gap="time"] [data-time-change]').click();    // Change: hostv2's own Date & time
-  await expect(partTitle(page)).toHaveText('Date & time', { timeout: 10_000 });
+  await expect(partTitle(page)).toHaveText(PART_NAME.date, { timeout: 10_000 });
 });
 
 test('on the kit’s Your invite, with the hour hers and only the place missing, its action is the place', async ({ page }) => {

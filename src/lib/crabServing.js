@@ -73,7 +73,7 @@ export const CRAB_SERVING_GUIDE = Object.freeze({
       // Maine Ave Fish Market. It LEFT in November 2021 (Washingtonian 2021-11-04; DCist
       // 2023-09-12) and now trades from Oxon Hill, MD — a drive, not a walk from the Wharf.
       location: 'Oxon Hill, MD — left the Maine Ave Fish Market / DC Wharf in Nov 2021',
-      note: "2–4 is NOTICEABLY lower than Cameron's 4 for the same size. Recorded as a real vendor spread, NOT averaged into the table above. Their published prices are SHIPPING prices; their own site says counter prices are in-store only.",
+      note: "2–4 is NOTICEABLY lower than Cameron's 4 for the same size. Recorded as a real vendor range, NOT averaged into the table above. Their published prices are SHIPPING prices; their own site says counter prices are in-store only.",
     }),
     jessieTaylor: Object.freeze({
       // The vendor actually on the barges at the Wharf now.
@@ -87,7 +87,7 @@ export const CRAB_SERVING_GUIDE = Object.freeze({
       note: 'Publishes nothing: no crab price, no size grades, no per-person figure. Their own menu says "ASK YOUR SERVER FOR OUR SELECTION" and "Blue crab prices are market rate and vary daily." A dine-in crab house, not a documented bushel supplier — do not present a number for them. (301) 932-4323.',
     }),
   }),
-  note: 'Per ADULT picker. With-sides is the crab-feast case. Sources disagree by a crab or so; the ranges below are the published spread, not an average.',
+  note: 'Per ADULT picker. With-sides is the crab-feast case. Sources disagree by a crab or so; the ranges below are the published range, not an average.',
 
   bySize: Object.freeze({
     // Cameron's "Standard Crabs": "average about 6 crabs per person, with additional

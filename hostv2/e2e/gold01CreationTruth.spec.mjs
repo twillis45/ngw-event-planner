@@ -1,4 +1,5 @@
 import { test, expect, settled, openSectionByName, openPartMore, openVendorCards } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // Verbatim GOLD-01, docs/redesign/NGW_PRODUCT_EXPERIENCE_REFERENCE.md:474.
 const GOLD01 = "Wanda's 50th birthday and 30-year Army retirement, about 75 guests in the Maryland/DC area, black and gold, formal Army recognition followed by a celebration, food, bar, DJ and photography, budget $5,000.";
@@ -44,7 +45,7 @@ test('GOLD-01: the real cold start preserves intent and discloses the unapplied 
   await page.getByRole('button', { name: /^Open your plan$/ }).click();
   await settled(page);
   await expect(page.getByText(`“${PROGRAM}”`, { exact: true })).toBeVisible();
-  await openSectionByName(page, 'The moment');
+  await openSectionByName(page, PART_NAME.meaning);
   // The moment, Calls and the vendors are part pages (#417): each one's whole sheet is one tap down.
   await openPartMore(page, 'meaning', 'All five on one page');
   await expect(page.locator('.sheet').last()).toContainText('U.S. Army');

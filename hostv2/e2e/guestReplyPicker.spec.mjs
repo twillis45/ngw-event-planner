@@ -14,6 +14,7 @@
 //
 // Runs on the phone project because that is where the floor bites.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const boot = async (page) => {
   await page.addInitScript(() => {
@@ -27,7 +28,7 @@ const boot = async (page) => {
 };
 
 // Deterministic nav to the roster, through whichever door this viewport has.
-const openGuests = (page) => openSectionByName(page, 'Guests', { timeout: 5000 });
+const openGuests = (page) => openSectionByName(page, PART_NAME.guests, { timeout: 5000 });
 
 test.describe('the guest reply picker', () => {
   test('is absent from the collapsed roster, and opening one guest moves no other row', async ({ page }) => {

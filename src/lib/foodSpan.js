@@ -57,7 +57,7 @@ export function foodSpanNote(event) {
   // rather than assuming a hotel or a rental.
   return {
     days, nights, kitchen: null, listApplies: null,
-    text: `Sized for the main gathering, not all ${days} days. Where everyone stays decides the rest.`,
+    text: `Sized for the main gathering, not all ${days} days. Where everyone sleeps decides the rest.`,
   };
 }
 

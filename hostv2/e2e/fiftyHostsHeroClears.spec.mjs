@@ -33,6 +33,7 @@
 // check records {host, step, part, what the hero said} and the test fails at
 // the end with the whole list, so one run names every class at once.
 import { test, expect, dateIn, settled } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const TYPES = [
   'Birthday', 'Thanksgiving Hosting', 'Friendsgiving', 'Holiday Party', "New Year's Eve Party",
@@ -51,7 +52,7 @@ const VIEWS = [
 ];
 // The part a host finishes, in the board index's own words. `forward` is this
 // order; the other orders permute it.
-const SECTIONS = ['Budget', 'Where it happens', 'Date & time', 'Food, drinks & supplies', 'Calls', 'Who you’re hiring'];
+const SECTIONS = ['Budget', PART_NAME.venue, PART_NAME.date, PART_NAME.food, 'Calls', PART_NAME.vendors];
 // Seeded angles from the code trace, assigned to a fixed handful of hosts.
 const SEEDS = {
   4: 'vendorDepositOwed', 11: 'lodgingPicked', 19: 'checklistRetired', 23: 'lodgingPlan',
@@ -135,17 +136,17 @@ const eventFor = (p) => {
 // cue labels, the hero's food and budget asks). Once the part reads handled
 // none of them may be the loud line.
 const PART_ASK = {
-  'Date & time': /start time|the event date|add the day/i,
-  'Where it happens': /add the location/i,
-  'Venue address': /name the venue/i,
-  'Guests & invite': /set the guest count/i,
+  [PART_NAME.date]: /start time|the event date|add the day/i,
+  // The address folds into Where: either ask is Where asking again.
+  [PART_NAME.venue]: /add the location|name the venue/i,
+  [PART_NAME.guests]: /set the guest count/i,
   // "You chose “Order pizza/trays” for the food; a caterer is not booked yet"
   // is the Food part asking again (a pick that hires nobody). A host who chose
   // drop-off catering is asked to book it, rightly — that is a vendor, not Food.
-  'Food, drinks & supplies': /what you're serving|dietary needs|decide the menu|you chose “[^”]*(pizza|tray|takeout|take-out|restaurant|order)[^”]*” for the food/i,
-  Budget: /set your budget|over your budget/i,
-  'Who you’re hiring': /follow up with/i,
-  'Where everyone stays': /sort where everyone stays/i,
+  [PART_NAME.food]: /what you're serving|dietary needs|decide the menu|you chose “[^”]*(pizza|tray|takeout|take-out|restaurant|order)[^”]*” for the food/i,
+  [PART_NAME.budget]: /set your budget|over your budget/i,
+  [PART_NAME.vendors]: /follow up with/i,
+  [PART_NAME.lodging]: /sort where everyone stays/i,
 };
 // A section hero that is still asking. Deliberately narrow: an open COUNT, an
 // unset value, a "still need".
@@ -185,9 +186,9 @@ const sheetHead = (page) => page.evaluate(() => {
 // The index chip is the door when it is on screen; close to the day it can sit
 // folded away, so the part's own rail row is the second door.
 const PART_RAIL = {
-  Budget: 'Budget', 'Food, drinks & supplies': 'Food, drinks & supplies', Shopping: 'Food, drinks & supplies',
-  'Where it happens': 'Where it happens', 'Venue address': 'Where it happens', 'Guests & invite': 'Guests & invite',
-  'Who you’re hiring': 'Who you’re hiring', 'Where everyone stays': 'Where everyone stays',
+  [PART_NAME.budget]: PART_NAME.budget, [PART_NAME.food]: PART_NAME.food, Shopping: PART_NAME.food,
+  [PART_NAME.venue]: PART_NAME.venue, [PART_NAME.guests]: PART_NAME.guests,
+  [PART_NAME.vendors]: PART_NAME.vendors, [PART_NAME.lodging]: PART_NAME.lodging,
 };
 const openPart = async (page, name) => {
   await closeSheets(page);
@@ -225,7 +226,7 @@ const DRIVE = {
     }
     return (await tryClick(sh.getByRole('button', { name: /^Use \$/ }))) ? 'sheet' : 'missed';
   },
-  async 'Where it happens'(page, how) {
+  async [PART_NAME.venue](page, how) {
     const fillIn = async (scope) => {
       const f = scope.locator('input[data-venue-field]');
       if (!(await f.count())) return false;
@@ -233,20 +234,20 @@ const DRIVE = {
       return tryClick(scope.getByRole('button', { name: 'Save' }));
     };
     if (how === 'hero' && await fillIn(page.locator('.hero'))) return 'hero';
-    for (const part of ['Where it happens', 'Venue address']) {
+    for (const part of [PART_NAME.venue]) {
       if (await openPart(page, part) && await fillIn(sheet(page))) return 'sheet';
     }
     return 'n/a';
   },
-  async 'Date & time'(page) {
-    if (!(await openPart(page, 'Date & time'))) return 'n/a';
+  async [PART_NAME.date](page) {
+    if (!(await openPart(page, PART_NAME.date))) return 'n/a';
     const sh = sheet(page);
     if (await tryClick(sh.getByRole('button', { name: /^use \d/i }))) return 'sheet';
     const t = sh.locator('input[type="time"]');
     if (await t.count()) { await t.first().fill('18:00'); await t.first().press('Enter').catch(() => {}); return 'sheet'; }
     return 'missed';
   },
-  async 'Food, drinks & supplies'(page, how) {
+  async [PART_NAME.food](page, how) {
     let used = 'n/a';
     if (how === 'hero') {
       for (let k = 0; k < 3; k++) {
@@ -255,7 +256,7 @@ const DRIVE = {
         await page.waitForTimeout(700);
       }
     }
-    if (!(await openPart(page, 'Food, drinks & supplies'))) return used;
+    if (!(await openPart(page, PART_NAME.food))) return used;
     const sh = sheet(page);
     // One food page (11/24/2026): no Plan tab; the menu's row is "Menu".
     if (await tryClick(sh.locator('[data-food-section="choices"] .fstat', { hasText: 'Menu' }))) {
@@ -288,8 +289,8 @@ const DRIVE = {
     }
     return n ? 'sheet' : 'n/a';
   },
-  async 'Who you’re hiring'(page) {
-    if (!(await openRail(page, 'Who you’re hiring'))) return 'n/a';
+  async [PART_NAME.vendors](page) {
+    if (!(await openRail(page, PART_NAME.vendors))) return 'n/a';
     let n = 0;
     for (let k = 0; k < 4; k++) {
       const sh = sheet(page);
@@ -329,9 +330,7 @@ const DRIVE = {
   },
 };
 
-const sectionFor = (part) => ({
-  'Where it happens': 'Where it happens', 'Venue address': 'Where it happens',
-}[part] || part);
+const sectionFor = (part) => part;
 
 // ── THE CHECK, RUN AFTER EVERY STEP ────────────────────────────────────────
 async function checkHeroes(page, p, step, fails, opts = {}) {
@@ -370,8 +369,8 @@ async function checkRailSheets(page, p, step, fails) {
   const b = await readBoard(page);
   const partOpen = (n) => b.parts.some((x) => x.name === n && !x.handled);
   const RAIL = [
-    ['Who you’re hiring', 'Who you’re hiring'],
-    ['Where everyone stays', 'Where everyone stays'],
+    [PART_NAME.vendors, PART_NAME.vendors],
+    [PART_NAME.lodging, PART_NAME.lodging],
     ['Your checklist', null],
   ];
   for (const [rail, part] of RAIL) {

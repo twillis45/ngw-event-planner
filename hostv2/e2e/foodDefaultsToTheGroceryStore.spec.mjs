@@ -5,6 +5,7 @@
 // src/lib/__tests__/foodDefaultsToTheGroceryStore.test.js; this proves the
 // runtime UI reads it.
 import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const PLAN = { id: 'grocery-default', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
   guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707' };
@@ -18,7 +19,7 @@ const boot = async (page, [w, h], extra = {}) => {
   }, { ...PLAN, ...extra });
   await page.goto('?elegant=1&parts=new&shell=new');
   await settled(page);
-  await openSectionByName(page, /The spread|Food/, { settle: 700 });
+  await openSectionByName(page, nameRe(PART_NAME.food), { settle: 700 });
 };
 
 const storeRows = async (page) => {

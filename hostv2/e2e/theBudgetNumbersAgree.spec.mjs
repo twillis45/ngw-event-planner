@@ -21,6 +21,7 @@
 //   C8  with no budget, the money sheet names what the plan is expected to cost
 // Self-pinned: 390x844 and 1194x834, dark and light. Local plans; nothing sent.
 import { test, expect, settled, quietDateIn, openSectionByName, openMoneySheet } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const FC = { hosting_model: 'Potluck — host makes the main, friends each bring an assigned dish', main_dish: 'Roast turkey', drinks: 'Friends bring a bottle; host covers ice, water, and something alcohol-free' };
 const base = (id, extra) => ({ id, name: 'Test Friendsgiving', type: 'Friendsgiving', date: quietDateIn(24), startTime: '4:00 PM',
@@ -73,7 +74,7 @@ const wysBudget = (page) => page.locator('.tile.tile-c').filter({ has: page.loca
 
 // What the money part page and its sheet print.
 const readMoney = async (page) => {
-  await openSectionByName(page, 'Budget');
+  await openSectionByName(page, PART_NAME.budget);
   const kit = page.locator('[data-parts-kit="money"]');
   const part = {
     hero: await txt(kit.locator('[data-part-hero]')),
@@ -157,7 +158,7 @@ for (const [w, h] of VIEWPORTS) for (const theme of ['dark', 'light']) {
     const suggested = grab(wys, /^Budget \$([\d,.]+)/);
     expect(suggested, `premise: Where you stand suggests a budget ("${wys}")`).not.toBeNull();
     await boot(page, plan, [w, h], theme);
-    await openSectionByName(page, 'Budget');
+    await openSectionByName(page, PART_NAME.budget);
     const lit = n(await txt(page.locator('[data-parts-kit="money"] [data-budget-fig]')));
     // C1
     expect.soft(suggested, 'C1 Where you stand = the question').toBe(lit);

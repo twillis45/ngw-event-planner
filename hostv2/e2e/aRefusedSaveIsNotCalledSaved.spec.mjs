@@ -29,6 +29,7 @@
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 import { openSectionByName, withGuestsOld } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
@@ -149,7 +150,7 @@ const boot = async (page, query = withGuestsOld('?elegant=1')) => {
 const EDIT = { guestMode: 'list' };
 const makeAnEdit = async (page) => {
   const before = (await readState(page)).guestMode;
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   expect((await readState(page)).guestMode, 'opening the roster must not make the edit under test').toBe(before);
   const sheet = page.locator('.sheet[role="dialog"]').last();
   await sheet.waitFor({ state: 'visible', timeout: 10_000 });
@@ -406,7 +407,7 @@ test.describe('a refused save is not called saved — the shell half', () => {
 test('the Guests kit says it too: a refused save is never called saved on the kit\'s own line', async ({ page }) => {
   const writes = await install(page, { mode: 'conflict' });
   await boot(page, '?elegant=1&guests=kit');
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   const kit = page.locator('[data-guests-kit]');
   await kit.waitFor({ state: 'visible', timeout: 10_000 });
   await kit.getByRole('button', { name: 'More guests' }).click();

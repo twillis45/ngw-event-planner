@@ -11,8 +11,9 @@
 //      toast (with its dim) while the page drew the same line.
 // 1024, 1440 and 1920 (three columns from 1024). Made-up plans only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
-const VENDORS = 'Who you’re hiring';
+const VENDORS = PART_NAME.vendors;
 const sample = async (page, w, h) => {
   await page.setViewportSize({ width: w, height: h });
   await page.addInitScript(() => {

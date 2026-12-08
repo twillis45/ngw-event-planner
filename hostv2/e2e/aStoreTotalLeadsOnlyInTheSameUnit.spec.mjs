@@ -8,6 +8,7 @@
 // the same rule. Demo data, a mocked store; nothing is sent. 390 and 1194,
 // ?parts=new&shell=new (the old shell's store path is threeLayersOfPrice).
 import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const STORE = 'Harris Teeter – Towne Center at Laurel';
 const PLAN = { id: 'shop-rule', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
@@ -37,7 +38,7 @@ const boot = async (page, [w, h]) => {
   }, PLAN);
   await page.goto('?elegant=1&parts=new&shell=new');
   await settled(page);
-  await openSectionByName(page, /The spread|Food/, { settle: 700 });
+  await openSectionByName(page, nameRe(PART_NAME.food), { settle: 700 });
   await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
   return page.locator('.sheet[role="dialog"]').last();
 };

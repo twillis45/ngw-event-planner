@@ -125,7 +125,7 @@ export default function BudgetEstimateHint({
           <span style={{ display: 'block', fontWeight: 500, fontSize: '0.86em', opacity: 0.75 }}>
             {nightsAdjusted
               ? `across your ${Number(nights) + 1} days — food and drinks for the extra days are in the range; venues and vendors usually book for the stay`
-              : `for the main day — a ${Number(nights) + 1}-day stretch adds food and drinks for each extra day; the spread plan sizes those`}
+              : `for the main day — a ${Number(nights) + 1}-day stretch adds food and drinks for each extra day; the food plan sizes those`}
           </span>
         ) : null}
       </div>

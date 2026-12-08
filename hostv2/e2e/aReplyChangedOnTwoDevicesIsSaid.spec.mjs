@@ -12,6 +12,7 @@
 // version the row is at). Its own viewports, 390 and 1194.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+import { PART_NAME, nameRe } from './partNames.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
@@ -89,7 +90,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     await page.goto(BASE + '?elegant=1&guests=old');   // the roster with the reply picker
     await settled(page);
     await page.waitForTimeout(2000);   // the sign-in pull records version T1
-    await openSectionByName(page, 'Guests', { settle: 700 });
+    await openSectionByName(page, PART_NAME.guests, { settle: 700 });
     await page.locator('.grow > button[aria-expanded]').first().click({ timeout: 5000 });
     await page.locator('[role="radiogroup"]').first().locator('[role="radio"]', { hasText: /^Maybe$/ }).click({ timeout: 5000 });
 
@@ -107,7 +108,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     await expect(notice.getByRole('button', { name: 'Got it' })).toBeVisible();
 
     // A page's own status line carries it the same way: both choices.
-    await openSectionByName(page, /Food, drinks & supplies/);
+    await openSectionByName(page, nameRe(PART_NAME.food));
     const line = page.locator('[data-done]', { hasText: 'Avery Stone’s RSVP is “No” from another device.' });
     await expect(line).toBeVisible({ timeout: 8000 });
     await expect(line.getByRole('button', { name: 'Got it' })).toBeVisible();

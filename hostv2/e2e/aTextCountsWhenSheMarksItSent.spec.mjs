@@ -17,6 +17,7 @@
 // names, @example.com addresses and 555-01XX numbers.
 import { test, expect, settled, dateIn, standInForMessages, smsOpened, openSectionByName } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
 const PROJECT = 'https://rsvpsync.supabase.co';
@@ -242,7 +243,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
   });
   test(`the nudge, by the same rule: Text records nothing, a swipe right is Sent with Undo, Skip saves nothing · ${at}`, async ({ page }) => {
     const { posts } = await boot(page, vp, NUDGE);
-    await openSectionByName(page, 'Guests', { settle: 700 });
+    await openSectionByName(page, PART_NAME.guests, { settle: 700 });
     const kit = page.locator('[data-guests-kit]');
     await expect(kit.locator('.action .primary')).toHaveText(/^Nudge/, { timeout: 10_000 });
     await kit.locator('.action .primary').click();

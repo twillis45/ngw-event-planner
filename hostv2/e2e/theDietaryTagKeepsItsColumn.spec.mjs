@@ -9,6 +9,7 @@
 // inside its own cell and clear of the reply chip, and (rail up) the header's
 // Dietary label sits over the cell it names.
 import { test, expect, sheetSettled, openSectionByName, dateIn } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -41,7 +42,7 @@ test('every dietary tag sits in its own cell, clear of the reply chip', async ({
   await page.goto('?elegant=1');
   await expect(page.locator('.app')).toBeVisible({ timeout: 20000 });
   await page.waitForTimeout(800);
-  await openSectionByName(page, 'Guests');
+  await openSectionByName(page, PART_NAME.guests);
   await sheetSettled(page);
   await expect(page.locator('.grow', { hasText: 'Riley Park' }).first()).toBeVisible({ timeout: 8000 });
 

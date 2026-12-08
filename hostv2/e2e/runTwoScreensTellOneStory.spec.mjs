@@ -4,6 +4,7 @@
 // event: an address and no venue name, created today, the event tomorrow, a
 // caterer considered. Rail viewports, as theCouplesSheSaidReachTheList explains.
 import { test, expect, settled, sheetSettled, openSectionByName, openPartMore } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const RAIL = /tablet-land|tablet-tall|desktop|wide/;
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -42,7 +43,7 @@ test('R2-10: an address is a place — no "No venue named yet" under it', async 
 
 test('R2-11: a vendor deadline on an event planned today is not "overdue", and never ISO', async ({ page }, testInfo) => {
   test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
-  await open(page, 'Who youâre hiring');
+  await open(page, PART_NAME.vendors);
   const t = await sheetText(page);
   expect(t).not.toMatch(/overdue/i);
   expect(t).not.toMatch(/\d{4}-\d{2}-\d{2}/);
@@ -61,7 +62,7 @@ test('R2-17/18: Ask speaks the expected total and never says "crab" on a game ni
 
 test('R2-20: "$650" is a price; $1,000,000 is asked about once, then kept', async ({ page }, testInfo) => {
   test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
-  await open(page, 'Who youâre hiring');
+  await open(page, PART_NAME.vendors);
   await page.getByText('Unnamed').first().click();
   const pay = page.getByLabel('What you agreed to pay').first();
   const cost = () => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].vendors[0].cost);
@@ -115,7 +116,7 @@ test('her own games: added, counted toward the library, removable', async ({ pag
 test('R2-21: an item the list already has is added, and the list says so', async ({ page }, testInfo) => {
   test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
   await page.addInitScript(() => { window.__t = []; new MutationObserver(() => document.querySelectorAll('[role=status]').forEach((n) => { const x = (n.innerText || '').trim(); if (x && window.__t[window.__t.length - 1] !== x) window.__t.push(x); })).observe(document, { subtree: true, childList: true, characterData: true }); });
-  await open(page, 'Food, drinks & supplies');
+  await open(page, PART_NAME.food);
   // One food page (owner, 11/24/2026): no Shop tab; adding to the list is on the page.
   // On the Food part page the add row is in its ⋯ (flip triage C2): open that
   // first. A no-op under ?parts=old.

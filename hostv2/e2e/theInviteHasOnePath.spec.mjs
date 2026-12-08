@@ -9,6 +9,7 @@
 // sent anywhere. Its own viewports, 390 and 1194, on its own 5277 bundle.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
 const PROJECT = 'https://rsvpsync.supabase.co';
@@ -157,7 +158,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
 
   test(`parts=new · the Guests door's Send is the new sheet · ${at}`, async ({ page }) => {
     await boot(page, vp, EV(GUESTS), 'new');
-    await openSectionByName(page, 'Guests', { settle: 700 });
+    await openSectionByName(page, PART_NAME.guests, { settle: 700 });
     await page.locator('[data-guests-kit] [data-step="invite"]').click();
     await page.locator('[data-guests-kit="invite"] [data-open-send]').click();
     await expect(page.getByRole('dialog', { name: 'Send the invite' })).toBeVisible();
@@ -224,7 +225,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
 for (const [vp, door] of [[[834, 1194], 'ribbon'], [[1194, 834], 'chip']]) {
   const handled = (page) => (door === 'ribbon'
     ? page.locator('[data-tt-ribbon] [data-part="headcount"]')
-    : page.locator('[aria-label^="Guests & invite — handled"]').first());
+    : page.locator(`[aria-label^="${PART_NAME.guests} — handled"]`).first());
   // The "Guests — handled" chip is the old shell's board at 1194. On the
   // default shell the Guests door opening the kit is "the Guests door's Send is
   // the new sheet" above.

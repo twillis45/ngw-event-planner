@@ -30,6 +30,7 @@
 import { test, expect } from '@playwright/test';
 import { withGuestsOld, partSurface, partTitle, openSectionByName } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
@@ -175,7 +176,7 @@ const signIn = async (page, user) => {
 const openGuests = async (page) => {
   const tile = page.locator('button', { hasText: 'planned around' }).filter({ visible: true });
   if (await tile.count()) await tile.first().click();
-  else await openSectionByName(page, 'Guests', { settle: 0 });
+  else await openSectionByName(page, PART_NAME.guests, { settle: 0 });
   await expect(partTitle(page)).toBeVisible();
 };
 const closeSheet = (page) => page.getByRole('button', { name: /^(Done|Back)$/ }).first().click();

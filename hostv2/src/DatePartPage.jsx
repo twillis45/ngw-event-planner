@@ -15,8 +15,10 @@ import { startTimeFieldWords } from '@app/lib/eventWhen';
 import { daysUntil } from '@app/lib/dates';
 import { engineGo } from './partsEngine.js';
 import { partPathFor } from './partPathFor.js';
+import { SECTION_LABELS } from '@app/lib/sectionDirectory';
 
-export const DATE_TITLE = 'Date & time';
+// The page's name is the part's, from the one directory (owner, 12/6/2026).
+export const DATE_TITLE = SECTION_LABELS.date;
 
 // "In 20 days", from the date itself (the countdown's only source).
 const countdown = (date) => {

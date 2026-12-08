@@ -13,6 +13,7 @@
 // nothing, or the network is gone, the typed text is saved and the host is told
 // the ZIP was not found; no ZIP or state is ever made up.
 import { test, expect, settled, dateIn, openSectionByName, openPartMore } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const CODE = 'venue-whole-code';
 // Made-up address; the owner's shape: a street typed as the venue, her home,
@@ -50,7 +51,7 @@ const seed = async (page, lookup) => {
 };
 
 const typeInVenue = async (page, text) => {
-  await openSectionByName(page, 'Where it happens');
+  await openSectionByName(page, PART_NAME.venue);
   // Venue is a part page (#417); its whole sheet is ⋯ "Everything on one page". No-op on ?parts=old.
   await openPartMore(page, 'venue', 'Everything on one page');
   const box = page.locator('.sheet input[data-venue-field]:visible').first();

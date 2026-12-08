@@ -3,6 +3,7 @@
 // city-to-metro table existed. Now the row PROPOSES the market from the venue's
 // town, and nothing is stored until the host taps "Use …". Pinned to 390px.
 import { test, expect, settled, openSectionByName, partSurface, openPartMore } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'cust-town-mkt', demoSeed: true, name: 'Town Probe', type: 'Wedding',
@@ -27,7 +28,7 @@ test('the venue town proposes its market, and only a tap stores it', async ({ pa
   }, EV);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Who you’re hiring');
+  await openSectionByName(page, PART_NAME.vendors);
   await settled(page);
   // People you're hiring is a part page (the default since 12/1/2026); its ⋯
   // row "Which market you’re in" opens the sheet that holds the market row.

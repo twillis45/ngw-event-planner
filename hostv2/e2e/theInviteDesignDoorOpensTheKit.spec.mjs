@@ -8,6 +8,7 @@
 // Back returns to the sheet she came from. Without the flag the old sheet opens.
 // Made-up plan; every non-GET request is aborted, nothing is sent.
 import { test, expect, settled, dateIn, openSectionByName, partTitle } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'w2d-design', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20',
@@ -26,13 +27,13 @@ const boot = async (page, [w, h], flag = true) => {
   // The kit is the default since 12/1/2026; the old sheet is ?parts=old.
   await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1&parts=old');
   await settled(page);
-  await openSectionByName(page, 'The moment', { settle: 700 });
+  await openSectionByName(page, PART_NAME.meaning, { settle: 700 });
   // With ?parts=new The moment is its page (group C3, 12/2/2026); the old
   // sheet, and its "Invite page message" row, is one tap down: More → All five.
   if (flag) {
     await page.locator('[data-parts-kit="meaning"]').getByRole('button', { name: 'More' }).click();
     await page.locator('[data-more] [data-row="all"]').click();
-    await expect(page.locator('#sheet-title')).toHaveText('The moment');
+    await expect(page.locator('#sheet-title')).toHaveText(PART_NAME.meaning);
   }
   // ONE DOOR, ONE NAME (owner, 12/5/2026): the row is named for the page it opens.
   await page.getByRole('button', { name: /^Design your invite/ }).first().click();
@@ -56,7 +57,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await expect(kit.locator('[data-reply-by]')).toHaveCount(0);
     // Back returns to the sheet she came from.
     await kit.getByRole('button', { name: /^Back to/ }).click();
-    await expect(partTitle(page)).toHaveText('The moment');
+    await expect(partTitle(page)).toHaveText(PART_NAME.meaning);
   });
 }
 

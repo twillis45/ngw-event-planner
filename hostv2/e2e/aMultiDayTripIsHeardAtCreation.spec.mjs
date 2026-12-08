@@ -17,6 +17,7 @@
 // Case-insensitive on the date line: the phone writes it in plain words
 // (T2, owner 11/27/2026), wider screens in capitals; the words are the check.
 import { test, expect, settled, sheetSettled, openSectionByName, openAllPhases, identityLine } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const SANTA_FE = "Mom's 80th birthday in Santa Fe New Mexico on June 14 2027, about 30 people flying in for 3 nights, dinner at an adobe courtyard, she uses a walker and the altitude is hard on her";
 const savedEvent = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
@@ -60,17 +61,17 @@ const spaceDates = async (page) => {
 // Date & time is reached the way a host reaches it from Space: its "Change" link.
 const openDates = async (page) => {
   const sd = await spaceDates(page);
-  await sd.getByRole('button', { name: /dates in Date & time/ }).click();
+  await sd.getByRole('button', { name: /Change the dates/ }).click();
   await settled(page);
   // Date & time is a part page (the default since 12/1/2026) that holds the
   // sheet's own editor: From / To, the span line and "Move everything".
   const kit = page.locator('[data-parts-kit="date"]');
   if (await kit.count()) {
-    await expect(kit.getByRole('heading', { name: 'Date & time' }).first()).toBeVisible();
+    await expect(kit.getByRole('heading', { name: PART_NAME.date }).first()).toBeVisible();
     return kit;
   }
   const sheet = page.locator('.sheet').last();
-  await expect(sheet.locator('#sheet-title')).toHaveText('Date & time');
+  await expect(sheet.locator('#sheet-title')).toHaveText(PART_NAME.date);
   return sheet;
 };
 const closeSheet = async (page) => {
@@ -162,7 +163,7 @@ test('the Santa Fe 80th: the dates are set once at creation and nothing asks for
   await expect(cal.locator('.cal-cell[data-date="2027-06-18"]:not(.is-out)')).not.toHaveClass(/has-event/);
 });
 
-test('the range is set in Date & time, From – To, and Space follows it', async ({ page }) => {
+test(`the range is set in ${PART_NAME.date}, From – To, and Space follows it`, async ({ page }) => {
   test.setTimeout(120000);
   await create(page, SANTA_FE);
   await openPlan(page);

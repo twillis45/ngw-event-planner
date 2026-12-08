@@ -10,6 +10,7 @@
 // real editor on the Date & time page: To only, From only, both. Made-up plan,
 // clock pinned.
 import { test, expect, settled, atRest, goToStage, pinToday, openSectionByName, openPartMore, sheetSettled, partSurface, contrastOf } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const TODAY = '2026-12-08';
 const EV = { id: 'cust-date-says', name: 'Supper at ours', type: 'Dinner Party', createdAt: '2026-11-01T12:00:00.000Z',
@@ -30,7 +31,7 @@ test(`a dateless event: To only, From only, both — ${w}x${h}`, async ({ page }
   if (w < 1024) {   // the phone's door is Your plan's Date & time row
     await goToStage(page, 'Your plan');
     await page.locator('[data-your-plan] [data-yp-part="datetime"]').click();
-  } else await openSectionByName(page, 'Date & time');
+  } else await openSectionByName(page, PART_NAME.date);
   await atRest(page);
   const range = partSurface(page).locator('[data-date-range]');
   const line = partSurface(page).locator('[data-date-range] + p.grounding');

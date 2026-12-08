@@ -10,6 +10,7 @@
 //   under 1280      unchanged: one column, the chips in Where you stand.
 // The sample plan is the shipped test-day-before-vendors.
 import { test, expect, settled } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const boot = async (page, { w, h, shell = true, id = 'test-day-before-vendors' }) => {
   await page.setViewportSize({ width: w, height: h });
@@ -72,7 +73,7 @@ for (const [w, h] of [[1440, 900], [1920, 1080]]) {
     await page.getByRole('button', { name: 'Your plan', exact: true }).first().click();
     await settled(page);
     // Every part is still one tap away, from the sidebar's list.
-    await expect(page.getByText('Food, drinks & supplies', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(PART_NAME.food, { exact: true }).first()).toBeVisible();
   });
 }
 

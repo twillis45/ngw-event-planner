@@ -17,6 +17,7 @@
 // the Looks deck, the preview its card. What steps the colors is the deck's
 // ‹ dots › row under the card; the same floors hold for it.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { PART_NAME } from './partNames.mjs';
 
 const EV = {
   id: 'colors-near', name: 'Supper at ours', type: 'Dinner Party', createdAt: '2026-11-20', date: dateIn(20), startTime: '18:00', startTimeSource: 'host',
@@ -39,7 +40,7 @@ const openDesign = async (page, q, [w, h]) => {
   }, EV);
   await page.goto(q);
   await settled(page);
-  await openSectionByName(page, 'Guests', { settle: 700 });
+  await openSectionByName(page, PART_NAME.guests, { settle: 700 });
   await page.locator('[data-guests-kit]').getByText('Your invite', { exact: true }).first().click();
   await page.locator('[data-guests-kit] [data-open-design]').first().click();
   await expect(page.locator(VIEW + ' [data-preview-frame]')).toBeVisible({ timeout: 10_000 });
