@@ -53,6 +53,10 @@ export const ASK_KINDS = Object.freeze({
   'food-dietary': 'Note the dietary needs.',
   menu: 'Decide the menu.',
   'get-food': 'Get the food.',
+  // A buy that is not food (a bug-spray kit, plates, ice-chest supplies) is
+  // not "the food" (owner screenshot 12/9/2026). The list's own groups decide.
+  'get-supplies': 'Get the supplies.',
+  'do-shopping': 'Do the shopping.',
   'catch-up': 'Catch up on this step.',
 });
 // IS THIS THE VENUE ASK? (cohesion F, 11/24/2026). By what the item DECLARES:
@@ -129,7 +133,12 @@ export function heroAskFor(a, event) {
     // ── A BUY LINE IS NOT A DECISION (PR #70, driven 2026-07-31) ──────────────
     // The foodFocus route points at an unbought LINE in the spread: an
     // execution item is answered as execution.
-    if (a && a.route && a.route.foodFocus) return ASK_KINDS['get-food'];
+    if (a && a.route && a.route.foodFocus) {
+      // The playbook's purchase category rides the buy task as `phase`: food and
+      // beverage are the food; anything else on the list is a supply.
+      const ph = String(a.phase || '').toLowerCase();
+      return ASK_KINDS[ph && !['food', 'beverage', 'shopping'].includes(ph) ? 'get-supplies' : 'get-food'];
+    }
     const d = String((a && a.domain) || '').toLowerCase();
     if (DOMAIN_KIND[d]) return ASK_KINDS[DOMAIN_KIND[d]];
     const t = String((a && a.title) || '').replace(/\.+$/, '').trim();
