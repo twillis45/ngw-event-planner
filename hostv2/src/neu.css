@@ -281,3 +281,22 @@
 .neu-handoff-go{ min-height:52px; border-radius:20px; border:0; background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; font-weight:600; box-shadow:var(--neu-lit); cursor:pointer; }
 .neu-handoff-go:active{ box-shadow:var(--neu-press); }
 @media (prefers-reduced-motion:reduce){ .neu-handoff-dot{ animation:none; } }
+
+/* ── NEXT STEP: THE RUNWAY'S END AND THE MONEY PANEL (owner screenshot 12/9 13:03: "looks weird"; the end circled,
+   the amber line circled). The runway's right end is the day itself, so "Today" no longer sits under it (the date
+   line already says the days left); the day's bead sits just past the track's end so a step due last can't land on it; step marks are ink
+   (the day is the runway's one light; a late step keeps its amber LED). The over-budget line is ink with a small
+   amber LED (amber text reads brown in light); the bar is a carved well with an ink fill, not a green slab. */
+[data-neu] .pulse-rw > .pulse-ends > span:first-child{ display:none; }   /* "Today" sat under the far end, which is the day itself; with "3 days" already off (9:33 ruling) the end says nothing */
+[data-neu] .pulse-track{ margin-right:16px; }
+[data-neu] .pulse-day{ right:-16px; width:10px; height:10px; border-radius:50%; }
+[data-neu] .pulse-mk{ background:var(--neu-c-ink2); box-shadow:none; }
+[data-neu] .pulse-mk.is-soon{ background:var(--neu-c-ink); }
+[data-neu] .pulse-mk.is-late{ background:var(--neu-c-led-warn); }
+[data-neu] .bop-head{ color:var(--neu-c-ink); display:inline-flex; align-items:center; gap:8px; }
+[data-neu] .bop-head::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }
+[data-neu] .bop-bar{ height:12px; padding:2px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu] .bop-bar > i{ border-radius:999px; }
+[data-neu] .bop-bought{ background:var(--neu-c-ink2); }
+[data-neu] .bop-still{ background:transparent; }
+[data-neu] .bop-dot{ background:var(--neu-c-ink2); }
