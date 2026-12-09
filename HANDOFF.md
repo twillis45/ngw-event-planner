@@ -46,17 +46,6 @@ Before that, 2026-11-02 (sixtieth entry:
 - **Tests:** `hostv2/test/aHoldMarksItPaid.test.mjs` (vitest: the flag, the hold's fill, the keys, the lights). Not run in the session (no node_modules, installs off); CI runs them. The JSX was parse-checked with esbuild.
 - **Undo** is already there: the hold calls the same settle as the tap (one `settleHere`, so ctaNamesTheAct still counts two settle sites), and its receipt offers Undo through patchEvent.
 - **Not done yet:** an e2e at 390 for the hold; the paid step’s fly-to-tab; Food and the guest invite pages (Food needs a render for the owner first); P3 calendar rail; P2 The Day dial; the timed reminder (C21) needs a server job.
-## December 8, 2026 — co-host roles (C14) and whose parts / hand-offs (C10, C11) (branch `cohost-roles-handoffs`, not merged, nothing applied)
-
-- **Owner ask (12/8, 7:39 PM EST):** "build C14 co-host roles, C10, C11 handoffs in the app."
-- **C14 — what a co-host may change.** Four roles per co-host, set by the host in Co-hosts ("Only me" / "Co-hosts too"): mark money as paid, message guests, change the run of show, hand parts to others.
-  - `supabase/migrations/041_cohost_roles.sql`: four columns on `event_cohosts`; a trigger on `events` that, for a caller who is the event's co-host and not in its studio, compares a print of the money fields, the run of show, and the steps' owners and refuses with `cohost_not_allowed:<role>`. New co-hosts: money and hand-offs stay with the host; messaging and run of show shared. Existing co-hosts keep what they had (everything in the plan, no messaging).
-  - Backend: `PATCH /api/events/{id}/cohosts/{cohost_id}` (host only), `GET /api/events/{id}/cohosts/me`; the list carries `roles` once 041 is applied. `communication._assert_event_access` lets a co-host with `can_message` reach the comms routes, claims nothing, and fails closed.
-  - Client: `src/lib/cohostRoles.js` mirrors the three prints; `patchEvent` tells a co-host before an edit the host keeps; `saveEvent` never queues a refused write.
-- **C10/C11 — whose parts.** `src/lib/partOwners.js`: a part belongs to whoever owns its open checklist steps (the step's own route → its door). Your plan's doors carry the owner's initials; "Whose parts?" dims the rest; holding a door hands every open step of that part to someone (one patch, the shell's Undo), then "Text them" opens her own Messages app. Nothing new is stored.
-- **Tests:** `backend/tests/test_cohost_roles_rls.py` (real Postgres; run locally against Postgres 16 — 9 of 9 pass; red-proof: without the trigger the four refusals go red), `backend/tests/test_cohosts.py` (+3), `test_event_access_no_cross_studio_claim.py` (+2), jest `aCohostIsToldWhatTheHostKeeps`, `aPartIsHandedOffStepByStep` (both checked with node). Backend and jest suites not run locally (no deps, network off); CI runs them.
-- 🔴 **Applying 041 is the owner's call:** the Supabase integration applies it on merge.
-
 ## December 8, 2026 — the thank-you's gift line sits before the sign-off (branch `fix-thanks-gift-line`, not merged, nothing applied)
 
 - **Found in the design pass:** running the app's own thank-you writer on the cookout gave "With love,\nTodd And thank you for the bottle of wine — it meant a lot." `ThanksSheet` appended `thankYouGiftLine` after the whole note, signature included.
@@ -75,6 +64,17 @@ Before that, 2026-11-02 (sixtieth entry:
 - **Unchanged on purpose:** the Updates page "Text it" broadcast and Share keep the shared link. The legacy hostv2 `InviteToTheList` / `NudgeTheList` (not the kit) are not wired.
 - **Tests (all red first):** `backend/tests/test_text_invites_carry_her_link.py` (8), `src/lib/__tests__/textInvitesCarryHerLink.test.js` (10, with a sweep), `hostv2/e2e/textInvitesCarryHerLink.spec.mjs` (6, at 390 and 1194; sms: links captured, never followed).
 - **Still open:** a reply through the shared link (Share, a forwarded text) with a different name AND a different phone still makes a second row.
+
+## December 8, 2026 — co-host roles (C14) and whose parts / hand-offs (C10, C11) (branch `cohost-roles-handoffs`, not merged, nothing applied)
+
+- **Owner ask (12/8, 7:39 PM EST):** "build C14 co-host roles, C10, C11 handoffs in the app."
+- **C14 — what a co-host may change.** Four roles per co-host, set by the host in Co-hosts ("Only me" / "Co-hosts too"): mark money as paid, message guests, change the run of show, hand parts to others.
+  - `supabase/migrations/041_cohost_roles.sql`: four columns on `event_cohosts`; a trigger on `events` that, for a caller who is the event's co-host and not in its studio, compares a print of the money fields, the run of show, and the steps' owners and refuses with `cohost_not_allowed:<role>`. New co-hosts: money and hand-offs stay with the host; messaging and run of show shared. Existing co-hosts keep what they had (everything in the plan, no messaging).
+  - Backend: `PATCH /api/events/{id}/cohosts/{cohost_id}` (host only), `GET /api/events/{id}/cohosts/me`; the list carries `roles` once 041 is applied. `communication._assert_event_access` lets a co-host with `can_message` reach the comms routes, claims nothing, and fails closed.
+  - Client: `src/lib/cohostRoles.js` mirrors the three prints; `patchEvent` tells a co-host before an edit the host keeps; `saveEvent` never queues a refused write.
+- **C10/C11 — whose parts.** `src/lib/partOwners.js`: a part belongs to whoever owns its open checklist steps (the step's own route → its door). Your plan's doors carry the owner's initials; "Whose parts?" dims the rest; holding a door hands every open step of that part to someone (one patch, the shell's Undo), then "Text them" opens her own Messages app. Nothing new is stored.
+- **Tests:** `backend/tests/test_cohost_roles_rls.py` (real Postgres; run locally against Postgres 16 — 9 of 9 pass; red-proof: without the trigger the four refusals go red), `backend/tests/test_cohosts.py` (+3), `test_event_access_no_cross_studio_claim.py` (+2), jest `aCohostIsToldWhatTheHostKeeps`, `aPartIsHandedOffStepByStep` (both checked with node). Backend and jest suites not run locally (no deps, network off); CI runs them.
+- 🔴 **Applying 041 is the owner's call:** the Supabase integration applies it on merge.
 
 ## December 4, 2026 — a reply through her own invite keeps her row (branch `reply-keeps-the-invited-guest`, not merged, nothing applied)
 
