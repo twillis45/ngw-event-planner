@@ -282,27 +282,36 @@
 .neu-handoff-go:active{ box-shadow:var(--neu-press); }
 @media (prefers-reduced-motion:reduce){ .neu-handoff-dot{ animation:none; } }
 
-/* ── A PART'S OWN PAGE (owner 12/9 12:45: "do the recommended": phone screens first, starting with the rows and steps
-   inside each part; canvas FD / Part boards). Groups sink into one well; rows sit in it with no hairlines. A done
+/* ── A PART'S OWN PAGE, AND EVERY KIT PAGE (owner 12/9 12:45: "do the recommended": phone screens first, starting with
+   the rows and steps inside each part; the Guests room and the invite share the same kit; canvas FD / Part / GI boards). Groups sink into one well; rows sit in it with no hairlines. A done
    step is pressed in, the step that is now stands up, later steps stay flat. The page's one light is its action key;
    the now-dot, a picked radio and "our pick" are ink, so nothing else competes with it. */
-[data-neu] .gk.gk-part .grp{ background:var(--neu-c-page); border-radius:22px; padding:8px; box-shadow:var(--neu-carve); overflow:visible; }
-[data-neu] .gk.gk-part .grp .row{ border-radius:16px; }
-[data-neu] .gk.gk-part .grp .row + .row{ margin-top:6px; }
-[data-neu] .gk.gk-part .row + .row::before{ display:none; }
-[data-neu] .gk.gk-part .step.s-done{ box-shadow:var(--neu-press); }
-[data-neu] .gk.gk-part .step.s-now{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
-[data-neu] .gk.gk-part .step .mark.s-now::before{ background:var(--neu-c-ink); }
-[data-neu] .gk.gk-part .row.gk-go:active{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
-[data-neu] .gk.gk-part .row.choice[aria-checked="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
-[data-neu] .gk.gk-part .row.choice:active{ opacity:1; box-shadow:var(--neu-press); }
-[data-neu] .gk.gk-part .radio{ border:0; box-shadow:var(--neu-carve); }
-[data-neu] .gk.gk-part [aria-checked="true"] > .radio::after, [data-neu] .gk.gk-part [data-picked] > .radio::after{ background:var(--neu-c-ink); }
-[data-neu] .gk.gk-part .ourpick{ color:var(--neu-c-ink); }
-[data-neu] .gk.gk-part .gk-card{ background:var(--neu-c-page); border-radius:26px; box-shadow:var(--neu-raise); }
-[data-neu] .gk.gk-part .stepper .btns button{ background:var(--neu-c-page); border-radius:14px; box-shadow:var(--neu-raise-sm); }
-[data-neu] .gk.gk-part .stepper .btns button:active{ transform:none; box-shadow:var(--neu-press); }
-[data-neu][data-neu] .gk.gk-v2.gk-part .primary{ background:var(--neu-c-page); color:var(--neu-c-ink); border-radius:20px; box-shadow:var(--neu-lit); }
-[data-neu][data-neu] .gk.gk-v2.gk-part .primary:active{ transform:none; box-shadow:var(--neu-press), var(--neu-lit-ring); }
-[data-neu] .gk.gk-part .step, [data-neu] .gk.gk-part .row.choice, [data-neu] .gk.gk-part .row.gk-go{ transition:box-shadow 180ms cubic-bezier(.2,.8,.2,1); }
-@media (prefers-reduced-motion:reduce){ [data-neu] .gk.gk-part .step, [data-neu] .gk.gk-part .row.choice, [data-neu] .gk.gk-part .row.gk-go{ transition:none; } }
+[data-neu] .gk.gk-v2 .grp{ background:var(--neu-c-page); border-radius:22px; padding:8px; box-shadow:var(--neu-carve); overflow:visible; }
+[data-neu] .gk.gk-v2 .grp .row{ border-radius:16px; }
+[data-neu] .gk.gk-v2 .grp .row + .row{ margin-top:6px; }
+[data-neu] .gk.gk-v2 .row + .row::before{ display:none; }
+[data-neu] .gk.gk-v2 .step.s-done{ box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .step.s-now{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .step .mark.s-now::before{ background:var(--neu-c-ink); }
+[data-neu] .gk.gk-v2 .row.gk-go:active{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .row.choice[aria-checked="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .row.choice:active{ opacity:1; box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .radio{ border:0; box-shadow:var(--neu-carve); }
+[data-neu] .gk.gk-v2 [aria-checked="true"] > .radio::after, [data-neu] .gk.gk-v2 [data-picked] > .radio::after{ background:var(--neu-c-ink); }
+[data-neu] .gk.gk-v2 .ourpick{ color:var(--neu-c-ink); }
+[data-neu] .gk.gk-v2 .gk-card{ background:var(--neu-c-page); border-radius:26px; box-shadow:var(--neu-raise); }
+[data-neu] .gk.gk-v2 .stepper .btns button{ background:var(--neu-c-page); border-radius:14px; box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .stepper .btns button:active{ transform:none; box-shadow:var(--neu-press); }
+[data-neu][data-neu][data-neu] .gk.gk-v2 .primary{ background:var(--neu-c-page); color:var(--neu-c-ink); border-radius:20px; box-shadow:var(--neu-lit); }
+[data-neu][data-neu][data-neu] .gk.gk-v2 .primary:active{ transform:none; box-shadow:var(--neu-press), var(--neu-lit-ring); }
+[data-neu] .gk.gk-v2 .step, [data-neu] .gk.gk-v2 .row.choice, [data-neu] .gk.gk-v2 .row.gk-go{ transition:box-shadow 180ms cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion:reduce){ [data-neu] .gk.gk-v2 .step, [data-neu] .gk.gk-v2 .row.choice, [data-neu] .gk.gk-v2 .row.gk-go{ transition:none; } }
+[data-neu] .gk.gk-v2 .gk-chips button{ border-color:transparent; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .gk-chips button[aria-pressed="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-press); font-weight:700; }
+[data-neu] .gk.gk-v2 .gk-field{ background:var(--neu-c-page); border-color:transparent; border-radius:16px; box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .gk.gk-v2 .seg{ background:var(--neu-c-page); border-radius:16px; padding:5px; gap:5px; box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .gk.gk-v2 .seg button{ border-radius:12px; }
+[data-neu][data-neu] .gk.gk-v2 .seg button[aria-pressed="true"]{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); font-weight:700; }
+[data-neu] .gk.gk-v2 .check{ color:var(--neu-c-ink); }
+[data-neu] .gk.gk-v2 .run .row.s-now{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .run .mk.s-now::before{ background:var(--neu-c-ink); }
