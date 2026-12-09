@@ -30,6 +30,10 @@ describe("a part's rows and steps in the depth look", () => {
     expect(part).toContain('.gk-field{ background:var(--neu-c-page); border-color:transparent; border-radius:16px; box-shadow:var(--neu-carve); }');
     expect(part).toContain('.seg button[aria-pressed="true"]{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); font-weight:700; }');
   });
+  it("a guest's swipe actions are raised ink keys, Remove with a red LED, not an amber slab", () => {
+    expect(part).toContain('[data-neu] .gk.gk-v2 .acts .a{ border-radius:14px; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm);');
+    expect(part).toContain('[data-neu] .gk.gk-v2 .acts .a.rm::before{ background:var(--neu-c-led-danger);');
+  });
   it('no colour literal and no gradient', () => {
     expect(part).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|gradient\(/);
   });

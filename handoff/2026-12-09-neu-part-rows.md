@@ -7,3 +7,4 @@ Owner 12/9 12:45: "Do the recommended" (phone screens first, starting with the r
 
 Next (phone): sheets, The Day, After, Guests room, invite and send, calm entry, screen off, the weather pill's surface.
 - Also: the kit's chips are raised/pressed keys, fields are carved wells, segmented keys sit in a well with the picked one raised; run lists' now row raised.
+- Owner screenshot 12/9 13:21: a guest's swipe actions (Can't make it / No reply / Remove) were flat slabs, Remove amber (brown in light). Now raised ink keys in the row's well; Remove carries a red LED, Coming a green one; no hairlines between swipe rows.
