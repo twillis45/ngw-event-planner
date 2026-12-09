@@ -1,4 +1,107 @@
 /* ─── THE DEPTH LOOK, PHASE 4: THE SECTIONS (owner 12/9/2026) ──────────────────
    Guests & invite, Food, the trip. Its own file so phases 3 and 4 are built
    side by side without colliding. Same rule as neu.css: every selector starts
-   with .neu- or [data-neu]. */
+   with .neu- or [data-neu]. Height is status: raised = available, pressed in =
+   chosen / done / settled, carved = holds a value, lit = the one next thing
+   (at most one per surface). Built only from the surface tokens neu.css sets on
+   [data-neu] and the theme's own tokens, so dark and light both read. Visual
+   only: no type sizes or fonts change here. */
+
+/* ═══ 1. GUESTS & INVITE ═══════════════════════════════════════════════════════
+   The shared kit's screens (src/guestsKit, kit.css) as hostv2 renders them
+   (.gk.gk-v2). A list group is a carved tray; each row in it is a raised key.
+   The hairlines between rows go: the gaps between keys say it now. */
+[data-neu] .gk.gk-v2 .grp{
+  background:var(--bg); border-radius:var(--r-xl, 20px); padding:var(--sp-2, 8px);
+  box-shadow:var(--neu-carve); overflow:visible;
+}
+[data-neu] .gk.gk-v2 .row + .row::before,
+[data-neu] .gk.gk-v2 .swipe + .swipe::before{ content:none; }
+[data-neu] .gk.gk-v2 .grp > .row,
+[data-neu] .gk.gk-v2 .grp > .swipe{
+  border-radius:var(--r-md, 14px); margin:0 0 var(--sp-2, 8px);
+  background:var(--bg); box-shadow:var(--neu-raise-sm);
+}
+[data-neu] .gk.gk-v2 .grp > .row:last-child,
+[data-neu] .gk.gk-v2 .grp > .swipe:last-child{ margin-bottom:0; }
+/* A guest row lives in its swipe wrapper (the reply actions sit behind it), so
+   the wrapper carries the key's edge and the row takes the plate's color. */
+[data-neu] .gk.gk-v2 .row.guest{ background:var(--bg); border-radius:inherit; }
+[data-neu] .gk.gk-v2 .row.gk-go:active,
+[data-neu] .gk.gk-v2 .row.guest:active{ background:var(--bg); }
+[data-neu] .gk.gk-v2 .grp > .row.gk-go:active,
+[data-neu] .gk.gk-v2 .grp > .swipe:has(> .row.guest:active){ box-shadow:var(--neu-press); }
+/* The guest that is open beside the list is chosen: pressed in. */
+[data-neu] .gk.gk-v2 .grp > .swipe:has(> .row.guest[aria-selected="true"]){ box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .row.guest[aria-selected="true"]{ background:var(--bg); }
+/* The guest path (invite, send, replies...): a done step is settled, pressed
+   in; the step that is now stays raised with its own dot. It is not lit: the
+   page's one button below is the lit thing, and a surface has one. */
+[data-neu] .gk.gk-v2 .grp > .row.step.s-done{ box-shadow:var(--neu-press); }
+/* A picked choice row and a ticked checklist row are pressed in. */
+[data-neu] .gk.gk-v2 .grp > .row.choice[aria-checked="true"]{ background:var(--bg); box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .grp > .row.check.got{ box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .tickbtn .box{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-carve); }
+[data-neu] .gk.gk-v2 .row.check.got .tickbtn .box{ background:var(--seg-done); box-shadow:var(--neu-press); }
+
+/* The page's one button is the lit key: its steel stays, it rises and wears the ring. */
+[data-neu] .gk.gk-v2 .primary{ box-shadow:var(--neu-raise), var(--neu-lit-ring); }
+[data-neu] .gk.gk-v2 .primary:active{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
+[data-neu] .gk.gk-v2 .primary:disabled{ box-shadow:none; }
+
+/* Segments and chips: keys; the chosen one sits pressed in. */
+[data-neu] .gk.gk-v2 .seg{ background:var(--bg); padding:var(--sp-1, 4px); gap:var(--sp-2, 8px); }
+[data-neu] .gk.gk-v2 .seg button{ background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .seg button[aria-pressed="true"]{ background:var(--bg); color:var(--ink); box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .seg.reach a{ background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .seg.reach a:active{ box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .gk-chips{ padding-top:var(--sp-1, 4px); padding-bottom:var(--sp-2, 8px); }
+[data-neu] .gk.gk-v2 .gk-chips button{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .gk-chips button[aria-pressed="true"]{ background:var(--bg); box-shadow:var(--neu-press); }
+
+/* The headcount stepper: − and + are keys, the number box is carved. */
+[data-neu] .gk.gk-v2 .stepper .btns button{ background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .stepper .btns button:active{ transform:translateY(1px); box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .stepper input.num{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-carve); }
+
+/* Fields are wells. A switch is a carved track with a raised knob; on stays green. */
+[data-neu] .gk.gk-v2 .gk-field{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-carve); }
+[data-neu] .gk.gk-v2 .gk-field[aria-invalid="true"]{ box-shadow:var(--neu-carve), inset 0 0 0 1.5px var(--warn); }
+[data-neu] .gk.gk-v2 .switch{ background:var(--bg); box-shadow:var(--neu-carve); }
+[data-neu] .gk.gk-v2 .switch.on{ background:var(--ok); }
+[data-neu] .gk.gk-v2 .switch::after{ box-shadow:var(--neu-raise-sm); }
+
+/* The replies bar is a carved meter: it fills only from the real counts. */
+[data-neu] .gk.gk-v2 .hbar{ height:12px; border-radius:999px; padding:2px; background:var(--bg); box-shadow:var(--neu-carve); }
+[data-neu] .gk.gk-v2 .hbar i{ border-radius:999px; }
+
+/* The page's round keys (add, menu) and the guest sheet's plate. */
+[data-neu] .gk.gk-v2 .pageacts .ic{ background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .pageacts .ic:active{ box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .gk-sheet{ background:var(--bg); box-shadow:0 -6px 14px var(--neu-dark); }
+[data-neu] .gk.gk-v2 .gk-sheet .grp{ background:var(--bg); }
+
+/* Design your invite (kit, LooksDeck): the arrows and the look tiles are keys;
+   the look in use is pressed in. The card itself (.lk-card, .pvframe) is the
+   invite's own stationery and is left exactly as it is. */
+[data-neu] .gk.gk-v2 .lk-arrow{ background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .lk-arrow:active{ box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .lk-arrow:disabled{ box-shadow:none; }
+[data-neu] .gk.gk-v2 .lk-tile{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .lk-tile[aria-current="true"]{ box-shadow:var(--neu-press), inset 0 0 0 1px var(--steel); }
+
+/* The invite page sheet (InviteDesignSheet.jsx): the preview sits in a carved
+   well (the card inside it untouched); colors, arrangements and layouts are
+   keys, the picked one pressed in; Save is the one lit key. */
+[data-neu] .ivd-pv{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-carve); }
+[data-neu] .ivd-col,
+[data-neu] .ivd-arr-b,
+[data-neu] .ivd-lo{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .ivd-col.on,
+[data-neu] .ivd-arr-b.on,
+[data-neu] .ivd-lo.on{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-press), inset 0 0 0 1px var(--sel-line, var(--steel)); }
+[data-neu] .ivd-full{ box-shadow:var(--neu-raise-sm); }
+[data-neu] .ivd-full:active{ box-shadow:var(--neu-press); }
+[data-neu] .ivd-foot .cta{ box-shadow:var(--neu-raise), var(--neu-lit-ring); }
+[data-neu] .ivd-foot .cta:active{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
+
