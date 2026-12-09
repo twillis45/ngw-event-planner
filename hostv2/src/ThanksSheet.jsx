@@ -2,7 +2,7 @@
 // Moved out of HostShellV2.jsx unchanged (Wave 3, frozen spec 12/1/2026, §1d and
 // §4c: it stays a sheet). One guest at a time, each note naming the gift; "Mark
 // thanked" is a record and sends nothing; Skip is not thanked.
-import { thankYouGiftLine } from '@app/lib/giftLog';
+import { thankYouGiftLine, withGiftLine } from '@app/lib/giftLog';
 import { draftThankYou } from '@app/lib/doItForMe';
 import ContactLink from './ContactLink.jsx';
 
@@ -21,7 +21,7 @@ export default function ThanksSheet({ event, profile, SheetHero, openDraft, writ
     let base = { body: '' };
     try { base = draftThankYou(event, profile); } catch { /* draft optional */ }
     const gift = thankYouGiftLine(g);   // names the gift when the log says what it was (11/21/2026)
-    return (first + ' — ' + String(base.body || 'Thank you for celebrating with us.').replace(/^\s*(hi|hey|hello)[^,\n]*,?\s*/i, '')).trim() + gift;
+    return withGiftLine(first + ' — ' + String(base.body || 'Thank you for celebrating with us.').replace(/^\s*(hi|hey|hello)[^,\n]*,?\s*/i, ''), gift);
   };
   return (
     <>

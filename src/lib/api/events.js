@@ -18,6 +18,7 @@ import { samePlan } from '../planCompare';
 import { mintEventId } from '../eventIds';
 import { mergePlan } from '../mergePlan';
 import { isSampleEventId, SAMPLE_REFUSED } from '../samplePlan';
+import { refusedRoleFromError } from '../cohostRoles';
 
 const onLine = () => (typeof navigator !== 'undefined' ? navigator.onLine : null);
 
@@ -854,6 +855,11 @@ async function saveEventToCloud(event, base) {
     }
     return res;
   } catch (e) {
+    // THE HOST KEEPS THIS PART (concept C14, migration 041): the database refused a
+    // co-host's change to money, the run of show or a hand-off. Retrying refuses
+    // again, so it is not queued; the shell's own check normally stops it first.
+    const role = refusedRoleFromError(e && e.message);
+    if (role) return { ok: false, queued: false, reason: 'not-allowed', role };
     if (!(e && e.tryLater)) captureError(e, { where: 'events.saveEvent', id: event.id, onLine: onLine(), pending: getPendingCount() });
     enqueueMutation({ type: 'upsert', id: event.id, data: event, base: madeOn, account: sid });
     return { ok: false, queued: true, reason: 'error', error: (e && e.message) || String(e), ...(e && e.tryLater ? { waiting: true } : {}) };

@@ -95,7 +95,9 @@ import { inviteRecipients, inviteSubjectAndBody, greetingName } from '@app/lib/i
 import { nudgeRecipients, nudgeCount, markNudged, nudgeRowLine, nudgeDeliveryFor, nudgeTextBody, wasInvited, NUDGE_GAP_DAYS } from '@app/lib/replyNudge';
 import { LINK_PLACEHOLDER, savedInviteDraft, withLink, lineChange, swapPageLine, textMessageBody, sentSnapshot, draftStatus, plainText, sentRecipients, saveDraftEdit } from '@app/lib/inviteMessageDraft';
 import { inviteGaps } from '@app/lib/inviteGaps';
-import { inviteCardModel, inviteCardKey } from '@app/lib/inviteCard';
+import { inviteCardModel } from '@app/lib/inviteCard';
+import { inviteCardFor } from './inviteCardSend.js';
+import { PICTURE_WORDS } from '@app/lib/invitePicture';
 import SignInCheck, { signInCheckOn } from '@app/components/SignInCheck';
 import { signInSendDecision, signInErrorText } from '@app/lib/signInCheckGate';
 import { signUpData, MARKETING_OPT_IN_LABEL } from '@app/lib/marketingConsent';
@@ -212,6 +214,7 @@ import { deriveEventCompressionSummary } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
+import { whatMoved, whatMovedLine, movesHeadcount } from '@app/lib/whatMoved';
 import { shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
@@ -235,7 +238,9 @@ import { AfterStage } from './AfterPage.jsx';
 import ThanksSheet from './ThanksSheet.jsx';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import DeviceNotificationsRow from './DeviceNotificationsRow.jsx';
-import { claimCohostInvites } from '@app/lib/api/cohosts';
+import { claimCohostInvites, myCohostRoles } from '@app/lib/api/cohosts';
+import { cohostRefusal } from '@app/lib/cohostRoles';
+import { partOwners, peopleOnPlan, handOffPart } from '@app/lib/partOwners';
 import { isMultiDecision, answerList, answerText } from '@app/lib/decisionType';
 import { unfilledBlanks } from '@app/lib/guestFacing';
 import { expectedFromPlanned } from '@app/lib/attendanceModel';
@@ -258,7 +263,6 @@ import InviteSentRecord from './InviteSentRecord';
 import { inviteSentLabel } from '@app/lib/guestPath';
 import { MEANING_ASK, MEANING_SAVED } from './MeaningPartPage.jsx';
 import MessagePreview from './MessagePreview';
-import { publicHostPhotoUrl } from '@app/lib/api/hostPhoto';
 import InviteDesignSheet from './InviteDesignSheet.jsx';
 import { inviteStyleLabel } from '@app/lib/inviteTone';
 import HostPhotoRow from './HostPhotoRow.jsx';
@@ -520,6 +524,8 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
+import { neuOn, planLights } from './neuMode.js';
+import HoldToConfirm, { PlanLights } from './HoldToConfirm.jsx';
 
 
 const fmt = formatCurrency;
@@ -1404,33 +1410,13 @@ export default function HostShellV2() {
   // first). Each stores itself whole; edits land directly on the array entry.
   const [customs, setCustoms] = useState(CUSTOM_EVENTS_AT_LOAD);
   // THE INVITATION AS A PICTURE (owner, 11/19/2026: "Build the invitation
-  // picture email"). Drawn and uploaded once per card (lib/inviteCard key), the
-  // first time an invite email goes out for it. Resolves to the stored version,
-  // or null when it could not be made: the email then carries its HTML card.
-  const inviteCardRef = useRef({});
-  const ensureInviteCard = (ev) => {
-    try {
-      const model = inviteCardModel(ev);
-      // The page's crest (InviteV2 markUrlFor): the event's artwork unless the host turned it off.
-      const crestFile = ev.inviteCrest === 'off' ? null : eventArtworkFile(ev);
-      if (crestFile) model.crest = import.meta.env.BASE_URL + crestFile;
-      // Her photo (owner, 11/24/2026), by the public route the invite page reads;
-      // its version is in the URL, so a changed photo is a new picture.
-      const photoUrl = publicHostPhotoUrl(ev.rsvpCode || ev.id, (profile && profile.hostPhoto) || null);
-      if (photoUrl) model.photo = photoUrl;
-      const key = inviteCardKey(model);
-      const m = inviteCardRef.current;
-      if (m[ev.id] && m[ev.id].key === key) return m[ev.id].p;
-      const p = (async () => {
-        const { drawInviteCard } = await import('./inviteCardImage');
-        const blob = await drawInviteCard(model);
-        const out = await commApi.uploadInviteCard(ev.id, blob);
-        return (out && out.version) || null;
-      })().catch(() => { delete m[ev.id]; return null; });
-      m[ev.id] = { key, p };
-      return p;
-    } catch (_e) { return Promise.resolve(null); }
-  };
+  // picture email"; Galaxy S25 report, 12/8/2026). Drawn and uploaded once per
+  // card by inviteCardSend, the ONE source both sends ask: the Guests kit's send
+  // sheet (the actions' `inviteCard`) and the old list sheet (sendInviteTo).
+  // Resolves { ok, version } or { ok:false, error }: a picture that could not be
+  // made is said to the host, never a silent plain card.
+  const ensureInviteCard = (ev) => inviteCardFor(ev, profile);
+  const pictureToldRef = useRef(false);
   // Real plans (a date and a head count) are counted once each, and a second one
   // once: the activation milestones the legacy shell fired and this one did not.
   useEffect(() => { try { trackActivation(customs); } catch (_e) { /* a counter never blocks a plan */ } }, [customs]);
@@ -1631,6 +1617,8 @@ export default function HostShellV2() {
   // ONE door either way, so the Duplicate Surface Rule holds: the directory
   // still has exactly one Guests row.
   let peopleMode = false;
+  // THE DEPTH LOOK (owner, 12/8/2026; neuMode.js): off unless the link says ?neu=1.
+  let neuMode = false;
   // THE GUESTS KIT IS THE DEFAULT (G2c-2c; owner, 11/28/2026, UX_12 §8a): the
   // plain Guests door opens the shared kit's screens (GuestsKitV2). The old
   // sheet stays reachable with ?guests=old for one release after the switch,
@@ -1666,6 +1654,7 @@ export default function HostShellV2() {
     // v2 fallback / escape hatch; reverting this one line makes v2 default again.
     elegantMode = q.get('elegant') !== '0';
     peopleMode = q.get('people') === '1';
+    neuMode = neuOn(window.location.search);
     if (q.get('voice') === 'sans') elegantVoice = 'sans';
   } catch { /* leave both false */ }
   // The tall iPad is a layout of the elegant board (the default since 7/21);
@@ -10736,6 +10725,15 @@ export default function HostShellV2() {
     const p = eventStartTimePatch(event, next);
     if (p) patchEvent(p, msg);
   };
+  // WHAT THIS CO-HOST MAY CHANGE (concept C14, migration 041). Read once per
+  // co-hosted plan; null for the host (never checked) or before 041 is live.
+  const [cohostRoles, setCohostRoles] = useState(null);
+  useEffect(() => {
+    if (!event || !event._cohostOf) { setCohostRoles(null); return undefined; }
+    let live = true;
+    myCohostRoles(event.id).then((r) => { if (live && r && r.ok) setCohostRoles(r.roles || null); }).catch(() => {});
+    return () => { live = false; };
+  }, [eventId, event && event._cohostOf]); // eslint-disable-line react-hooks/exhaustive-deps
   const patchEvent = (obj, msg, opts) => {
     // GENERIC UNDO (build-map #8): patchEvent is the ONE write path every edit
     // funnels through, so undo is built here ONCE rather than wired action by
@@ -10749,6 +10747,12 @@ export default function HostShellV2() {
     const carried = carrySettled(obj, event, pendingSatisfiedRef.current);
     // Any price entered on an item settles its two-price ask (lib/mergePlan).
     obj = settlePaidConflicts(event, carried.obj);
+    // A co-host is told BEFORE an edit the host keeps for themselves; the database
+    // refuses it anyway (041), and a refused write would only queue and retry.
+    if (event && event._cohostOf && cohostRoles) {
+      const refused = cohostRefusal(event, { ...event, ...obj }, cohostRoles);
+      if (refused) { toast(refused.line); return undefined; }
+    }
     const undoable = !!msg && !(opts && opts.noUndo);
     let undoPrev = null;
     if (undoable) { undoPrev = {}; for (const k of Object.keys(obj || {})) undoPrev[k] = event[k]; }
@@ -10759,6 +10763,16 @@ export default function HostShellV2() {
     const last = lastUndoRef.current;
     const folds = undoable && !!(opts && opts.followsLast) && !!last && last.eventId === eventId && (Date.now() - last.at) < 7000;
     if (folds) { undoPrev = { ...undoPrev, ...last.prev }; msg = last.msg + ' ' + msg; }
+    // WHAT MOVED (owner, 12/8/2026): a headcount write says what it rippled
+    // into — the expected cost, the chairs and tables, the food amounts — read
+    // from the same engines the sections render (lib/whatMoved). Its Undo puts
+    // all of it back, because all of it follows from the one number.
+    if (msg && movesHeadcount(obj)) {
+      try {
+        const line = whatMovedLine(whatMoved(event, { ...event, ...obj }, foodPP.priceFactor, foodPP.itemFactors));
+        if (line) msg = msg + ' ' + line;
+      } catch { /* the receipt stays as it was */ }
+    }
     // Any write that is not itself undoable ends the chain: what follows it does not follow her edit.
     if (!undoable && !(opts && opts.keepsUndo)) lastUndoRef.current = null;
     let result;
@@ -15070,7 +15084,13 @@ export default function HostShellV2() {
                           // canSettle: this button lives INSIDE the card loop, so
                           // `editor === key` at the slot above genuinely mounts an editor.
                           // Ruling 31: lit on the hero card only; every card under it is soft.
-                          const heroBtn = <button className={isHero ? 'cta' : 'cta soft'} onClick={() => onCta(a, key, { canSettle: true })}>{
+                          // THE DEPTH LOOK (?neu=1, P1): money on the hero is a hold, not a tap.
+                          // The same write as the tap (onCta → writeVendor balancePaid + receipt).
+                          // One settle call for the tap and the hold (ctaNamesTheAct counts the call sites).
+                          const settleHere = () => onCta(a, key, { canSettle: true });
+                          const heroBtn = (neuMode && isHero && isBalanceDueAction(a, event))
+                            ? <HoldToConfirm label="Mark as paid" hint="Hold to mark paid · let go to cancel" onConfirm={settleHere} />
+                            : <button className={isHero ? 'cta' : 'cta soft'} onClick={settleHere}>{
                           isVendorConfirmAction(a) ? 'Mark as locked in'
                           : isBalanceDueAction(a, event) ? 'Mark as paid'
                           /* NO generic "Take me to it" on the hero (host standing rule): name the real
@@ -15081,7 +15101,14 @@ export default function HostShellV2() {
                           // The tick goes with the lit button: on the phone the bar takes
                           // both (toShellCta's partners), so "Mark done" never rests half
                           // under it (e2e nothingRestsUnderTheBottomBar).
-                          return isHero ? toShellCta(heroBtn, markDone) : <>{heroBtn}{markDone}</>;
+                          // THE DEPTH LOOK (?neu=1, P1): Your plan's lights under the step, read from
+                          // the one ledger (shellRibbon). Overdue is the app's own rule
+                          // (eventOrientation: level 'critical' or status 'overdue').
+                          const neuStrip = (neuMode && isHero && shellRibbon) ? (() => {
+                            const pl = planLights(shellRibbon, { late: a.level === 'critical' || a.status === 'overdue' });
+                            return <PlanLights {...pl} onOpen={() => goShellTab('plan')} />;
+                          })() : null;
+                          return isHero ? toShellCta(heroBtn, markDone, neuStrip) : <>{heroBtn}{markDone}</>;
                         })()}
                         {/* SNOOZE — set it down without losing it. The reason a zero state can
                             be believed: a host who has decided to leave a thing can SAY so, and
@@ -17140,6 +17167,8 @@ export default function HostShellV2() {
             const over = (s) => () => setSheet({ ...s, from: here });
             return {
               openSignIn: () => openKeepSignIn(here),
+              // The invitation picture the send sheet names in each email (inviteCardSend, one source).
+              inviteCard: (ev) => ensureInviteCard(ev),
               date: over({ kind: 'date' }),
               venue: over({ kind: 'venue' }),
               // ?parts=new: the photo is a row on the kit's design page, and the
@@ -21622,6 +21651,17 @@ export default function HostShellV2() {
               // surface, from lib/sectionDirectory (the list the rail reads too).
               // Its body is AllSectionsSheet (Wave 1 leftovers, owner 12/1/2026).
               <AllSectionsSheet
+                owners={partOwners(event)}
+                people={peopleOnPlan(event)}
+                hostName={(profile && profile.name) || ''}
+                canHandOff={!event._cohostOf || !cohostRoles || !!cohostRoles.handOff}
+                planName={event.name || ''}
+                onHandOff={(kind, label, name) => {
+                  const h = handOffPart(event, kind, name);
+                  if (!h || !h.count) return h;
+                  patchEvent({ timeline: h.timeline }, name ? `${label} is ${name}’s now — ${h.count === 1 ? '1 open step' : h.count + ' open steps'}.` : `${label} is yours again.`);
+                  return h;
+                }}
                 groups={shellDoors()}
                 index={ttHead} go={goToSection} passNote={passNote} Hero={SheetHero}
                 onSearch={() => { setSheet(null); setPaletteOpen(true); }} />
@@ -22369,7 +22409,7 @@ export default function HostShellV2() {
                 eventTypeLabel={eventTypeLabel} venueFor={venueFor} daysUntil={daysUntil} rowEnter={rowEnter}
                 canReset={!activeCustom && Object.keys(patch).length > 0}
                 onReset={() => { setPatch({}); toast('Your changes to this event were cleared.'); }}
-                shellOn={shellOn} startNewEvent={startNewEvent} />
+                shellOn={shellOn} startNewEvent={startNewEvent} prices={foodPP} />
             )}
             {sheet.kind === 'crabs' && (() => {
               const cp = (event.crabPlan && typeof event.crabPlan === 'object') ? event.crabPlan : {};
@@ -23504,7 +23544,11 @@ export default function HostShellV2() {
               const sendInviteTo = async (g) => {
                 const draftSubject = (draftInvite(event, profile, { voice: (sheet.voices && sheet.voices[draftTone]) ? draftTone : 'as-written' }) || {}).subject || 'You’re invited';
                 const { subject, body } = inviteSubjectAndBody(shownDraft(), draftSubject);
-                const cardVersion = await ensureInviteCard(event);
+                const pic = await ensureInviteCard(event);
+                const cardVersion = pic && pic.ok ? pic.version : null;
+                if (cardVersion) pictureToldRef.current = false;
+                // Said once per run, not once per guest: the email goes with the plain card.
+                if (!cardVersion && !pictureToldRef.current) { pictureToldRef.current = true; toast(`${PICTURE_WORDS.head} ${pic && pic.error ? pic.error + ' ' : ''}This email goes with the plain card.`); }
                 // The email and its refusals are lib/inviteSend's.
                 return emailInviteTo(event, g, { subject, body, cardVersion, hostName: profile && profile.name,
                   replyTo: (session && session.user && session.user.email) || '' });

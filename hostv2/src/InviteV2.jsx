@@ -51,7 +51,7 @@ import { geocodeVenue } from '@app/lib/weather';
 // downloaded ~490 KB gzip to tap "yes" while the invite's own code is 9 KB. The four
 // small things live in inviteShared (free); the pool is dynamic-imported inside
 // findInviteEvent, off the critical path. Same pool, same patch layers, same truth.
-import { LS_PATCH, LS_CUSTOM, eventArtworkFile, toneVarsFor } from './inviteShared.js';
+import { LS_PATCH, LS_CUSTOM, eventArtworkFile, toneVarsFor, guestLinkIn } from './inviteShared.js';
 // Guest questions + "opened" (ruling A) and guest photos (rulings B–D),
 // 11/16/2026. Both are server-backed: rendered only for an invite the server
 // resolved, never for a same-device preview (localEvent).
@@ -175,6 +175,16 @@ function HostAvatar({ src, name, size }) {
   return ini ? <span className={cls + ' ini'} data-host-avatar role="img" aria-label={name}>{ini}</span> : null;
 }
 
+// THE PLACE, IN TWO LINES (owner report, 12/8/2026: the ZIP was orphaned on a
+// third line): the street, then "City, ST ZIP" as its own line, so the town and
+// ZIP never break apart. One place the page prints the address (the Where row and
+// the day-of "Getting there"); the split is lib/venueFor venueLineParts.
+export function AddressLines({ place }) {
+  if (!place) return null;
+  if (!place.tail) return <b data-invite-street>{place.head}</b>;
+  return (<><b data-invite-street className="inv2-addr-l">{place.head}</b><span data-invite-town className="inv2-addr-l inv2-addr-town">{place.tail}</span></>);
+}
+
 // `preview` (the host's "Your invite" panel, 11/24/2026): render THIS event,
 // as typed, with the same component the guest opens: nothing is fetched,
 // sent, counted or stored, and the page chrome is left to the panel.
@@ -193,6 +203,9 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   useEffect(() => {
     let cancelled = false;
     if (preview) { setLocalEvent(preview); return undefined; }
+    // A guest's own link (?g= or ?reply=, guestLinkIn) is never answered from this
+    // device's copy, even on the host's own phone: it resolves the server's invite.
+    if (guestLinkIn(window.location.search).viaLink && isRsvpApiConfigured()) { setLocalEvent(null); return undefined; }
     setLocalEvent(undefined);
     (async () => {
       const ev = await findInviteEvent(code);
@@ -218,7 +231,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   // host has for her and fills it in, and her reply lands on her row by its id.
   // Anything that isn't a token shape is the shared link.
   const linkToken = useMemo(() => {
-    try { const g = new URLSearchParams(window.location.search).get('g') || ''; return /^[A-Za-z0-9_-]{22,64}$/.test(g) ? g : ''; } catch { return ''; }
+    return guestLinkIn(window.location.search).token;
   }, []);
   useEffect(() => {
     let cancelled = false;
@@ -264,7 +277,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   // it / Maybe) arrives as ?reply=; it only PRESELECTS. Nothing is sent until
   // the guest adds a name and taps send. Anything else picks nothing.
   const [rsvp, setRsvp] = useState(() => {
-    try { const v = new URLSearchParams(window.location.search).get('reply'); return ['Yes', 'No', 'Maybe'].includes(v) ? v : ''; } catch { return ''; }
+    return guestLinkIn(window.location.search).reply;
   });
   // Nothing is picked until she picks (Guests audit F-18, owner OK 12/3/2026):
   // an untouched meal is sent as '—', no answer, not an invented "Standard".
@@ -1107,7 +1120,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
               {place && (<><div className="inv2-label lp">Where</div>
                 <div className="inv2-val lp" data-invite-where>
                   <a className="addr" data-invite-maps href={mapsHref} target="_blank" rel="noreferrer" aria-label={place.line + '. Opens in Maps'}>
-                    <b data-invite-street>{place.head}</b>{place.sep}{place.tail && <span data-invite-town>{place.tail}</span>}
+                    <AddressLines place={place} />
                   </a>
                 </div></>)}
               </>)}
@@ -1651,7 +1664,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
           {days != null && days <= 0 && !isPast && venueFor(event).isSet && (
             <div className="card no-hover" style={{ marginTop: 14 }}><div className="card-head" style={{ cursor: 'default', padding: '14px 18px' }}>
               <div className="shelf-label" style={{ marginBottom: 4 }}>Getting there — it’s today</div>
-              <p className="grounding" style={{ margin: '0 0 8px' }}>{formatVenueAddress(event)}</p>
+              <p className="grounding" style={{ margin: '0 0 8px' }}><AddressLines place={venueLineParts(event)} /></p>
               <div className="actions-row" style={{ marginTop: 0 }}>
                 <ContactLink kind="map" value={venueFor(event).mapsQuery} />
                 {nearState === 'idle' && <button className="mini" onClick={startNearWatch}>Tell me when I’m close</button>}

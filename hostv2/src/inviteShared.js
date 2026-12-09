@@ -73,3 +73,24 @@ export function toneVarsFor(pal) {
     colorScheme: pal.dark ? 'dark' : 'light',
   };
 }
+
+// ─── IS THIS URL A GUEST'S LINK? (owner report, 12/8/2026) ───────────────────
+// The delivered invite opened from the email on the host's OWN phone showed "Just
+// a preview — replies here stay on this phone" and an empty name box: the event
+// exists in that phone's storage (she is the host), so the page took the local
+// copy and never asked the server. A URL that carries her own token (?g=, the
+// emailed per-guest link) or a tapped reply (?reply=, the email's Yes / Can't
+// make it / Maybe) is a guest's link, whatever phone it is opened on: it resolves
+// the server's invite, fills her name from the host's row and sends her reply to
+// the server. Only a link with neither (the host's own in-app preview, a code
+// typed on her own device) may use the local copy. ONE rule, read by InviteV2.
+export const GUEST_TOKEN_SHAPE = /^[A-Za-z0-9_-]{22,64}$/;
+export function guestLinkIn(search) {
+  let q;
+  try { q = new URLSearchParams(search || ''); } catch { return { token: '', reply: '', viaLink: false }; }
+  const g = q.get('g') || '';
+  const token = GUEST_TOKEN_SHAPE.test(g) ? g : '';
+  const r = q.get('reply');
+  const reply = ['Yes', 'No', 'Maybe'].includes(r) ? r : '';
+  return { token, reply, viaLink: !!(token || reply) };
+}

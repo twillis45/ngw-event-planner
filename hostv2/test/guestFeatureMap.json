@@ -665,6 +665,7 @@
       "appNudge": "guest-nudge",
       "countInviteTools": "invite-share-card",
       "effGuests": "internal",
+      "pictureToldRef": "internal",
       "emailNudge": "guest-nudge",
       "emailNudged": "guest-nudge",
       "ensureInviteCard": "invite-send-email",

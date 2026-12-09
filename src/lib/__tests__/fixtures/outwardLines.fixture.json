@@ -10,6 +10,8 @@
   "expect": {
    "line": "The Loft · Bowie, MD",
    "town": "Bowie, MD",
+   "head": "The Loft",
+   "tail": "Bowie, MD",
    "isHome": false,
    "days": "Saturday, March 20",
    "host": "",
@@ -27,6 +29,8 @@
   "expect": {
    "line": "Freedom Hall at VFW Post 1847 · Upper Marlboro, MD",
    "town": "Upper Marlboro, MD",
+   "head": "Freedom Hall at VFW Post 1847",
+   "tail": "Upper Marlboro, MD",
    "isHome": false,
    "days": "Saturday, March 20",
    "host": "Wanda Mundy",
@@ -48,6 +52,8 @@
   "expect": {
    "line": "The Boathouse · 9 Dock Rd, Annapolis, MD 21401",
    "town": "Annapolis, MD 21401",
+   "head": "The Boathouse · 9 Dock Rd",
+   "tail": "Annapolis, MD 21401",
    "isHome": false,
    "days": "Monday, December 13 – Wednesday, December 15",
    "host": "Dana & Lee",
@@ -69,6 +75,8 @@
   "expect": {
    "line": "Our place · 12 Elm St, Bowie, MD 20715",
    "town": "Bowie, MD 20715",
+   "head": "Our place · 12 Elm St",
+   "tail": "Bowie, MD 20715",
    "isHome": true,
    "days": "Friday, December 31 – Sunday, January 2",
    "host": "",
@@ -88,6 +96,8 @@
   "expect": {
    "line": "Backyard · Bowie, MD",
    "town": "Bowie, MD",
+   "head": "Backyard",
+   "tail": "Bowie, MD",
    "isHome": true,
    "days": "Saturday, June 12",
    "host": "",
@@ -105,6 +115,8 @@
   "expect": {
    "line": "At home in Bowie, MD",
    "town": "Bowie, MD",
+   "head": "At home in",
+   "tail": "Bowie, MD",
    "isHome": true,
    "days": "Saturday, June 12",
    "host": "",
@@ -121,6 +133,8 @@
   "expect": {
    "line": "271 Whitaker Rd, Pasadena MD",
    "town": "",
+   "head": "271 Whitaker Rd, Pasadena MD",
+   "tail": "",
    "isHome": false,
    "days": "Saturday, June 12",
    "host": "",
@@ -136,6 +150,8 @@
   "expect": {
    "line": "VFW Post 3150 — Alexandria, VA",
    "town": "Alexandria, VA",
+   "head": "VFW Post 3150 —",
+   "tail": "Alexandria, VA",
    "isHome": false,
    "days": "Saturday, June 12",
    "host": "",
@@ -151,6 +167,8 @@
   "expect": {
    "line": "Santa Fe, NM",
    "town": "Santa Fe, NM",
+   "head": "Santa Fe, NM",
+   "tail": "",
    "isHome": false,
    "days": "Saturday, June 12",
    "host": "",
@@ -166,6 +184,8 @@
   "expect": {
    "line": "Casa Alegria · Santa Fe, NM",
    "town": "Santa Fe, NM",
+   "head": "Casa Alegria",
+   "tail": "Santa Fe, NM",
    "isHome": false,
    "days": "Saturday, June 12",
    "host": "",
@@ -181,6 +201,8 @@
   "expect": {
    "line": "Bowie, MD",
    "town": "Bowie, MD",
+   "head": "Bowie, MD",
+   "tail": "",
    "isHome": false,
    "days": "",
    "host": "",
@@ -196,6 +218,8 @@
   "expect": {
    "line": "The Loft · 20715",
    "town": "20715",
+   "head": "The Loft",
+   "tail": "20715",
    "isHome": false,
    "days": "",
    "host": "",
@@ -213,6 +237,8 @@
   "expect": {
    "line": "The Boathouse · Annapolis, MD",
    "town": "Annapolis, MD",
+   "head": "The Boathouse",
+   "tail": "Annapolis, MD",
    "isHome": false,
    "days": "",
    "host": "",
@@ -230,6 +256,8 @@
   "expect": {
    "line": "Marshall Funeral Home · Petersburg, VA",
    "town": "Petersburg, VA",
+   "head": "Marshall Funeral Home",
+   "tail": "Petersburg, VA",
    "isHome": false,
    "days": "",
    "host": "The Marshall family",
@@ -245,6 +273,8 @@
   "expect": {
    "line": "Annapolis Yacht Club, Annapolis",
    "town": "Annapolis",
+   "head": "Annapolis Yacht Club",
+   "tail": "Annapolis",
    "isHome": false,
    "days": "",
    "host": "",
@@ -260,6 +290,8 @@
   "expect": {
    "line": "8100 Ryan Way, Greenbelt MD 20770",
    "town": "20770",
+   "head": "8100 Ryan Way, Greenbelt MD",
+   "tail": "20770",
    "isHome": false,
    "days": "",
    "host": "",
@@ -272,6 +304,8 @@
   "expect": {
    "line": "",
    "town": "",
+   "head": "",
+   "tail": "",
    "isHome": false,
    "days": "",
    "host": "",
@@ -320,6 +354,8 @@
   "expect": {
    "line": "The Loft",
    "town": "",
+   "head": "The Loft",
+   "tail": "",
    "isHome": false,
    "days": "",
    "host": "",
@@ -359,6 +395,8 @@
   "expect": {
    "line": "",
    "town": "",
+   "head": "",
+   "tail": "",
    "isHome": false,
    "days": "",
    "host": "",
@@ -385,6 +423,8 @@
   "expect": {
    "line": "42 Elm Ct, Springfield, VA 22150",
    "town": "Springfield, VA 22150",
+   "head": "42 Elm Ct",
+   "tail": "Springfield, VA 22150",
    "isHome": true,
    "days": "Saturday, December 4",
    "host": "",
@@ -404,6 +444,8 @@
   "expect": {
    "line": "Home · 42 Elm Ct, Springfield, VA 22150",
    "town": "22150",
+   "head": "Home · 42 Elm Ct, Springfield, VA",
+   "tail": "22150",
    "isHome": true,
    "days": "Saturday, December 4",
    "host": "",
@@ -422,6 +464,8 @@
   "expect": {
    "line": "At home in Springfield, VA 22150",
    "town": "Springfield, VA 22150",
+   "head": "At home in",
+   "tail": "Springfield, VA 22150",
    "isHome": true,
    "days": "Saturday, December 4",
    "host": "",
@@ -440,6 +484,8 @@
   "expect": {
    "line": "Home · 22150",
    "town": "22150",
+   "head": "Home",
+   "tail": "22150",
    "isHome": true,
    "days": "Saturday, December 4",
    "host": "",
@@ -456,6 +502,8 @@
   "expect": {
    "line": "VFW Post 3150 — Alexandria, VA 22314",
    "town": "Alexandria, VA 22314",
+   "head": "VFW Post 3150 —",
+   "tail": "Alexandria, VA 22314",
    "isHome": false,
    "days": "Saturday, December 4",
    "host": "",
@@ -471,6 +519,8 @@
   "expect": {
    "line": "Greenbelt, MD",
    "town": "Greenbelt, MD",
+   "head": "Greenbelt, MD",
+   "tail": "",
    "isHome": false,
    "days": "Saturday, June 12",
    "host": "",
@@ -486,6 +536,8 @@
   "expect": {
    "line": "Example Hall \u00b7 Pittsburgh, PA",
    "town": "Pittsburgh, PA",
+   "head": "Example Hall",
+   "tail": "Pittsburgh, PA",
    "isHome": false,
    "days": "Saturday, June 12",
    "host": "",
@@ -501,6 +553,8 @@
   "expect": {
    "line": "Washington, DC",
    "town": "Washington, DC",
+   "head": "Washington, DC",
+   "tail": "",
    "isHome": false,
    "days": "Saturday, June 12",
    "host": "",
@@ -524,6 +578,8 @@
   "expect": {
    "line": "The Loft",
    "town": "",
+   "head": "The Loft",
+   "tail": "",
    "isHome": false,
    "days": "",
    "host": "",
@@ -557,6 +613,8 @@
   "expect": {
    "line": "The Loft",
    "town": "",
+   "head": "The Loft",
+   "tail": "",
    "isHome": false,
    "days": "",
    "host": "",
@@ -589,6 +647,8 @@
   "expect": {
    "line": "The Loft",
    "town": "",
+   "head": "The Loft",
+   "tail": "",
    "isHome": false,
    "days": "",
    "host": "",
@@ -620,6 +680,8 @@
   "expect": {
    "line": "The Loft",
    "town": "",
+   "head": "The Loft",
+   "tail": "",
    "isHome": false,
    "days": "",
    "host": "",
@@ -651,6 +713,8 @@
   "expect": {
    "line": "The Loft",
    "town": "",
+   "head": "The Loft",
+   "tail": "",
    "isHome": false,
    "days": "",
    "host": "",
@@ -680,6 +744,8 @@
   "expect": {
    "line": "The Loft",
    "town": "",
+   "head": "The Loft",
+   "tail": "",
    "isHome": false,
    "days": "",
    "host": "",
@@ -708,6 +774,8 @@
   "expect": {
    "line": "The Loft",
    "town": "",
+   "head": "The Loft",
+   "tail": "",
    "isHome": false,
    "days": "",
    "host": "",

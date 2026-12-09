@@ -11,7 +11,7 @@ from the SHA under test.
 - **public** routes take no sign-in on purpose. The reason names what stands in for it,
   usually an unguessable code or token in the path or body.
 
-139 method-and-path pairs: 86 gated, 53 public.
+141 method-and-path pairs: 88 gated, 53 public.
 
 | Method | Path | Access | Source |
 |---|---|---|---|
@@ -66,7 +66,9 @@ from the SHA under test.
 | DELETE | `/api/events/{event_id}/announcements/{announcement_id}` | gate: require_planner | `app/routers/announcements.py remove_announcement()` |
 | GET | `/api/events/{event_id}/cohosts` | gate: require_planner | `app/routers/cohosts.py list_cohosts()` |
 | POST | `/api/events/{event_id}/cohosts` | gate: require_planner | `app/routers/cohosts.py invite_cohost()` |
+| GET | `/api/events/{event_id}/cohosts/me` | gate: require_planner | `app/routers/cohosts.py my_cohost_roles()` |
 | DELETE | `/api/events/{event_id}/cohosts/{cohost_id}` | gate: require_planner | `app/routers/cohosts.py remove_cohost()` |
+| PATCH | `/api/events/{event_id}/cohosts/{cohost_id}` | gate: require_planner | `app/routers/cohosts.py set_cohost_roles()` |
 | GET | `/api/events/{event_id}/communication/channels` | gate: require_planner | `app/routers/communication.py list_channels()` |
 | POST | `/api/events/{event_id}/communication/channels/ensure` | gate: require_planner | `app/routers/communication.py ensure_channels()` |
 | GET | `/api/events/{event_id}/communication/channels/{channel_type}/messages` | gate: require_planner | `app/routers/communication.py list_messages()` |
