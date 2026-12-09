@@ -268,3 +268,16 @@
 [data-neu][data-neu] .decopt.decopt:active{ box-shadow:var(--neu-press); }
 /* Every hairline takes the canvas's line, not the linen one. */
 [data-neu]{ --line: var(--neu-c-line); --line-soft: var(--neu-c-line); --line-strong: var(--neu-c-line); }
+
+/* A PART FINISHES, AND HANDS OVER (owner 12/9; partDone.js, canvas WM1). The card is raised; its dot fades in
+   green once (motion.bloom 360ms, after a .5s beat); the one key goes back to the next step, lit. Reduced motion:
+   the dot is simply green. */
+.neu-handoff{ display:flex; flex-direction:column; gap:10px; padding:20px; border-radius:26px; background:var(--neu-c-page); box-shadow:var(--neu-raise); border:0; }
+.neu-handoff-dot{ width:12px; height:12px; border-radius:50%; background:var(--neu-c-ok); animation:neu-bloom .36s cubic-bezier(.2,.8,.2,1) .5s both; }
+@keyframes neu-bloom{ from{ opacity:0; transform:scale(.6); } to{ opacity:1; transform:none; } }
+.neu-handoff-t{ margin:0; font-size:26px; font-weight:800; letter-spacing:-.02em; color:var(--neu-c-ink); }
+.neu-handoff-people{ list-style:none; margin:0; padding:12px 16px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-press); display:flex; flex-direction:column; gap:8px; color:var(--neu-c-ink); }
+.neu-handoff-next{ margin:4px 0 0; color:var(--neu-c-ink); line-height:1.45; }
+.neu-handoff-go{ min-height:52px; border-radius:20px; border:0; background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; font-weight:600; box-shadow:var(--neu-lit); cursor:pointer; }
+.neu-handoff-go:active{ box-shadow:var(--neu-press); }
+@media (prefers-reduced-motion:reduce){ .neu-handoff-dot{ animation:none; } }
