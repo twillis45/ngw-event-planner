@@ -399,6 +399,9 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   // A calendar step is a checklist row: its index in the plan's timeline.
   const [opened, setOpened] = useState(null);
   const [adding, setAdding] = useState(false);
+  // Past due folds in the depth look (owner screenshot 12/9 13:09: "collapse"): the count and a key, the list on tap.
+  const [lateOpen, setLateOpen] = useState(false);
+  const neuCal = neuOn(typeof window !== 'undefined' ? window.location.search : '');
   const step = onToggleStep ? {
     of: (it) => (it && it.kind === 'task' ? (event.timeline || []).findIndex((t) => t && 'task-' + (t.id || t.task) === it.id) : -1),
     toggle: (it) => { const i = step.of(it); if (i >= 0) onToggleStep(i); },
@@ -507,8 +510,10 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
 
       {late.length > 0 && (
         <div className="cal-late" data-cal-late>
-          <h3 className="cal-group-label">Past due · {late.length}</h3>
-          <ul className="cal-items">
+          {neuCal
+            ? <h3 className="cal-group-label"><button type="button" className="neu-late-fold" aria-expanded={lateOpen} data-cal-late-fold onClick={() => setLateOpen((o) => !o)}>Past due · {late.length}<Glyph name="chevron" size={GLYPH_SIZES.dot} /></button></h3>
+            : <h3 className="cal-group-label">Past due · {late.length}</h3>}
+          {(!neuCal || lateOpen) && <ul className="cal-items">
             {late.map((it) => (
               <li key={'late-' + it.id} className={'cal-item cal-' + it.kind + ' is-late'} data-kind={it.kind}>
                 <Kind kind={it.kind} />
@@ -516,7 +521,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
                 <span className="cal-tag"><Glyph name="clock" tone="warn" />{dayName(it.date, { month: 'short', day: 'numeric' })}</span>
               </li>
             ))}
-          </ul>
+          </ul>}
           {onOpenChecklist && <button className="mini" style={{ marginTop: 'var(--sp-2)' }} onClick={onOpenChecklist}>Catch up in the checklist</button>}
         </div>
       )}
