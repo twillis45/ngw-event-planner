@@ -14,7 +14,8 @@ describe('the depth look gives the header and the last row room', () => {
   });
   it('the board fades into the plate above the key bar, and ends with room', () => {
     expect(NEU).toContain('[data-neu][data-shell="new"] > .shell-cta::before{');
-    expect(NEU).toContain('linear-gradient(to bottom, transparent, var(--neu-c-page))');
+    expect(NEU).toContain('box-shadow:0 -12px 16px 2px var(--neu-c-page)');
+    expect(NEU).not.toMatch(/shell-cta::before\{[^}]*gradient/);
     expect(NEU).toContain('[data-neu][data-shell="new"] .app{ padding-bottom:28px; }');
   });
 });
