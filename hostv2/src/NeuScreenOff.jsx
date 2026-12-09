@@ -7,17 +7,10 @@
 // moment, no "Next up".
 import { useEffect, useRef, useState } from 'react';
 import './neu.css';
+import { nextMoment } from './neuMode.js';
 
 const minsNow = (d) => d.getHours() * 60 + d.getMinutes();
 const hhmm = (d) => { const h = d.getHours() % 12 || 12; return h + ':' + String(d.getMinutes()).padStart(2, '0'); };
-
-/** The moment after now, and the one it follows: { next, prevMins } from a run of show with times. */
-export function nextMoment(ros, minsOf, nowMins) {
-  const timed = (Array.isArray(ros) ? ros : []).filter((r) => r && r.time).map((r) => ({ r, m: minsOf(r.time) })).filter((x) => Number.isFinite(x.m)).sort((a, b) => a.m - b.m);
-  const k = timed.findIndex((x) => x.m >= nowMins);
-  if (k < 0) return { next: null, prevMins: null, nextMins: null };
-  return { next: timed[k].r, nextMins: timed[k].m, prevMins: k > 0 ? timed[k - 1].m : null };
-}
 
 export default function NeuScreenOff({ ros, minsOf, fmt12h, onWake, live = true }) {
   const [now, setNow] = useState(() => new Date());

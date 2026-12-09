@@ -138,3 +138,12 @@ export function railBeads(items, today, eventDate) {
   if (top > 1) for (const b of beads) b.t = b.t / top;
   return beads;
 }
+
+// SCREEN OFF's next moment (NeuScreenOff.jsx).
+/** The moment after now, and the one it follows: { next, prevMins } from a run of show with times. */
+export function nextMoment(ros, minsOf, nowMins) {
+  const timed = (Array.isArray(ros) ? ros : []).filter((r) => r && r.time).map((r) => ({ r, m: minsOf(r.time) })).filter((x) => Number.isFinite(x.m)).sort((a, b) => a.m - b.m);
+  const k = timed.findIndex((x) => x.m >= nowMins);
+  if (k < 0) return { next: null, prevMins: null, nextMins: null };
+  return { next: timed[k].r, nextMins: timed[k].m, prevMins: k > 0 ? timed[k - 1].m : null };
+}
