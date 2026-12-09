@@ -13054,7 +13054,10 @@ export default function HostShellV2() {
                   // not the whole block: since cohesion F3 the block also holds the
                   // What's counted panel, and an image's children are not controls.
                   <div className="eprog">
-                    {orient && orient.segments.length > 0 && (
+                    {/* THE DEPTH LOOK, STEP 2 (owner 12/9/2026): under ?neu=1 the plan's
+                        lights under the step ARE the segments — one strip, not two
+                        bars with one truth. The words below stay. */}
+                    {!neuMode && orient && orient.segments.length > 0 && (
                       // A 2px bar is not a hoverable target. Each strip gets a padded
                       // hit area, and the row takes an equal negative margin back, so
                       // the strips stay on exactly the pixel row they were drawn on —
@@ -13837,11 +13840,13 @@ export default function HostShellV2() {
                     <button type="button" className="pp-prog-b" aria-expanded={handledOpen} aria-controls="whats-counted"
                       aria-label={planPartsCount(tallRibbon, 'parts of your plan') + '. What’s counted.'}
                       onClick={() => setHandledOpen((o) => !o)}>
+                      {!neuMode && (
                       <span className="pp-segs" aria-hidden="true">
                         {tallRibbon.parts.map((p) => (
                           <i key={p.id} data-seg={p.id} data-state={p.now ? 'now' : p.handled ? 'done' : 'open'} className={'pp-seg is-' + (p.now ? 'now' : p.handled ? 'done' : 'open')} />
                         ))}
                       </span>
+                      )}
                       <span className="pp-line" data-pp-line>
                         {planPartsCount(tallRibbon)}
                         <span className="pp-dot" aria-hidden="true"> · </span>

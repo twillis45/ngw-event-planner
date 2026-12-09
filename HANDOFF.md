@@ -234,6 +234,15 @@ The owner picked the plan pulse "A + B" on 12/8.
 - **Tests:** e2e `theInvitePreviewStandsApart` (dark and light at 1194x834 and 834x1194, plus dark at 390) is red on main and green here.
 - **whatsNew:** `through` is `v2026.12.03.8` as the owner said "for now"; correct it if the release slips.
 
+## December 9, 2026: the depth look, step 2a, one strip (branch `neu-step2-one-strip`, not merged)
+
+The owner's 12/8 11:34 PM screenshot (iPad landscape, `?neu=1`) showed the plan's lights pill ("Your plan ●●●● ●●● 7/8") right on top of the segment bar ("7 of 8 · Shopping open"). That's one count from one reader, drawn twice, and labeled "Your plan" while the sidebar's "Your plan · 5 of 13 sections done" counts something else.
+- **Change:** under `?neu=1`, the lights replace the segments: the board hairline (`.eprog`) and the phone's `.pp-segs`. The words under them (open parts, next dated work, the runway) stay. Without the flag nothing changes.
+- **Strip wording:** it reads "Plan parts · 7 of 8", never "Your plan".
+- **Test:** `hostv2/test/oneStripUnderTheDepthLook.test.mjs`.
+- **Still open, found in the same screenshot:** the step ("Get the food. / bug spray kit") belongs to Food, which is ✓, while Shopping is the open part, so no light is lit. The lights follow the ledger (`p.now`), so nothing is invented. Next: find why the step's headline names a handled part.
+- **Next in step 2:** the dock and Your plan's doors as keys.
+
 ## December 9, 2026: the depth look, step 1, the surface system (branch `neu-surface-system`, not merged)
 
 On 12/8 the owner picked the order: features first, then the depth look in four steps. This is step 1, the grammar every later neu screen is built from. Everything is behind `?neu=1`; without the flag nothing changes.
