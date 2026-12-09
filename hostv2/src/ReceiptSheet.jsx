@@ -63,6 +63,8 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
   // Escape closes this, not the list under it; Tab stays inside it.
   useEffect(() => {
     const onKey = (e) => {
+      // The photo viewer opens over this sheet and closes itself on Escape; this must not close under it.
+      if (e.key === 'Escape' && document.querySelector('[data-photo-viewer]')) return;
       if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); (pane ? onCancel : onDone)(); return; }
       if (e.key !== 'Tab' || !root.current) return;
       const nodes = [...root.current.querySelectorAll('button:not(:disabled), input:not(:disabled):not([type="file"])')];

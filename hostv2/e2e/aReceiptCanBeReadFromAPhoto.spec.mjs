@@ -89,7 +89,7 @@ test('a photo fills the total, says a model read it, lists what it showed; her e
   const fine = rs.locator('[data-rs-photo-fine]');
   await expect(fine).toContainText('Reading sends the photo to Anthropic, the company behind the reader.');
   await expect(fine).toContainText('We don’t keep it unless you keep it with this receipt.');
-  await expect(fine).toContainText('Nothing saves until you tap Save receipt.');
+  await expect(fine).toContainText('nothing saves until you tap Save receipt.');
   await reads(fine);
   await expect(totalOf(rs)).toHaveValue('');
 
@@ -366,7 +366,7 @@ test('the keep upload attaches the photo even when the read fails', async ({ pag
 test('1194 iPad: the action sits in the pane, opens a file picker (no camera), 44px', async ({ page }) => {
   await mockParse(page, (route) => route.fulfill({ status: 200, json: READ }));
   const rs = await boot(page, { width: 1194, height: 834 });
-  await expect(rs).toHaveAttribute('data-rs-pane', '');
+  await expect(rs).toHaveAttribute('data-rs-pane', 'true');
   const input = photoInput(rs);
   await expect(input).not.toHaveAttribute('capture', /.*/);
   const act = rs.locator('[data-rs-read]');

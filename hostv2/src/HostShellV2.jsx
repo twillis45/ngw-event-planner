@@ -7632,6 +7632,8 @@ export default function HostShellV2() {
       // question, focused on open): there Escape closes the sheet (12/1/2026).
       const isField = (n) => n && !n.hasAttribute('data-esc-closes') && ((n.tagName === 'INPUT' && !NOT_TEXT.includes(String(n.type).toLowerCase())) || n.tagName === 'TEXTAREA' || n.isContentEditable);
       if (isField(e.target) || isField(document.activeElement)) return;
+      // The photo viewer is modal over a sheet and closes itself on Escape; the sheet stays.
+      if (document.querySelector('[data-photo-viewer]')) return;
       if (closeKitSheet()) return;
       closeSheet();
     };
