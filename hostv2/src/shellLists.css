@@ -97,3 +97,9 @@
   .palette-scrim .palette{ width:640px; max-width:100%; height:auto; max-height:76vh; padding:16px 24px 0; border-radius:26px; }
   .palette-scrim .palette-grab{ display:none; }
 }
+
+/* WHOSE PARTS (C10/C11, owner 12/8/2026): the owner's initials on a door, a door
+   that isn't theirs dimmed, the hand-off heading. Tokens only. */
+.tt-owner { font-style: normal; font-size: var(--t-caption-min); font-weight: 700; margin-left: auto; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-pill); background: var(--bg-band); }
+[data-dim] { opacity: .35; }
+.sl-handoff-t { margin: 0 0 var(--sp-1); }

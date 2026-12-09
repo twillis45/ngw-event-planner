@@ -34,3 +34,10 @@ export const claimCohostInvites = () => call('/api/cohosts/claim', { method: 'PO
 
 /** A co-host leaves the event themselves. */
 export const leaveCohostedEvent = (eventId) => call(`/api/events/${enc(eventId)}/cohosts/me`, { method: 'DELETE' });
+
+// ── What a co-host may change (concept C14, migration 041) ──────────────────
+/** The host sets one co-host's roles: { money?, message?, runOfShow?, handOff? } → { ok, cohost: { …, roles } } */
+export const setCohostRoles = (eventId, cohostId, roles) => call(`/api/events/${enc(eventId)}/cohosts/${enc(cohostId)}`, { method: 'PATCH', body: JSON.stringify(roles || {}) });
+
+/** A co-host reads their own roles on this event → { ok, roles: {money, message, runOfShow, handOff} | null } */
+export const myCohostRoles = (eventId) => call(`/api/events/${enc(eventId)}/cohosts/me`);
