@@ -36,7 +36,7 @@ const Headline = ({ h }) => (
 function RoleSwitches({ roles, busy, onSet }) {
   return (
     <div data-cohost-roles style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)', margin: 'var(--sp-2) 0 var(--sp-1)' }}>
-      <span className="shelf-label" style={{ margin: 0 }}>What they can do</span>
+      <span className="shelf-label">What they can do</span>
       {COHOST_ROLES.map((r) => {
         const on = !!roles[r.key];
         return (

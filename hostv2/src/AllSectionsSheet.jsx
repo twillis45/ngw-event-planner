@@ -61,7 +61,7 @@ function HandOff({ door, owner, people, hostName, planName, onHandOff, onClose }
   }
   return (
     <div className="sl-panel" data-hand-off="pick" style={{ padding: 'var(--sp-3)', marginBottom: 'var(--sp-3)' }}>
-      <h3 className="sl-gt" style={{ margin: '0 0 4px' }}>Hand off {door.label}</h3>
+      <h3 className="sl-gt sl-handoff-t">Hand off {door.label}</h3>
       <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>They get every open step of it{owner && owner.open ? ` (${owner.open})` : ''}, and you can text them that it’s theirs.</p>
       <div className="actions-row" role="group" aria-label={'Hand ' + door.label + ' to'} style={{ flexWrap: 'wrap', gap: 6 }}>
         {choices.map((c) => <button key={c.v} type="button" className="mini" aria-pressed={pick === c.v} onClick={() => setPick(c.v)}>{c.t}</button>)}
@@ -88,7 +88,7 @@ export default function AllSectionsSheet({ groups, index, go, onSearch, passNote
   const showWho = named || people.length > 0;
   const ownerOf = (k) => owners[k] || null;
   const dim = (k) => { if (who === null) return false; const o = ownerOf(k); return !(o && o.open && o.owner === who); };
-  const badge = (k) => { const o = ownerOf(k); return o && o.owner ? <em className="tt-owner" aria-label={'Owned by ' + o.owner} style={{ fontStyle: 'normal', fontSize: 'var(--t-caption-min)', fontWeight: 700, marginLeft: 'auto', padding: '2px 6px', borderRadius: 999, background: 'var(--bg-band)' }}>{initialsOf(o.owner)}</em> : null; };
+  const badge = (k) => { const o = ownerOf(k); return o && o.owner ? <em className="tt-owner" aria-label={'Owned by ' + o.owner}>{initialsOf(o.owner)}</em> : null; };
   const holdProps = (r) => ({
     onPointerDown: () => hold.start(r), onPointerUp: hold.stop, onPointerLeave: hold.stop, onPointerCancel: hold.stop,
     onContextMenu: (e) => { if (canHandOff && ownerOf(r.k) && ownerOf(r.k).open) e.preventDefault(); },
@@ -112,7 +112,7 @@ export default function AllSectionsSheet({ groups, index, go, onSearch, passNote
               <div className="tt-tiles">
                 {rows.map((r) => (
                   <button key={r.k} type="button" className="tt-tile" data-door={r.k} onClick={() => openDoor(r.k)} {...holdProps(r)}
-                    style={dim(r.k) ? { opacity: 0.35 } : undefined}>
+                    data-dim={dim(r.k) ? '' : undefined}>
                     {sectionIcon(r.k)}<span>{r.label}</span>{badge(r.k)}
                   </button>
                 ))}
@@ -145,7 +145,7 @@ export default function AllSectionsSheet({ groups, index, go, onSearch, passNote
                 [data-door] > span (theNumbersAgree) took every row three times. */}
             {g.rows.map((r) => (
               <button key={r.k} type="button" className="later-row sec-row sl-row" onClick={() => openDoor(r.k)} {...holdProps(r)}
-                style={dim(r.k) ? { opacity: 0.35 } : undefined}>
+                data-dim={dim(r.k) ? '' : undefined}>
                 {/* The rail's mark, one glyph per door at every width. */}
                 {sectionIcon(r.k)}
                 <span className="f-main">
