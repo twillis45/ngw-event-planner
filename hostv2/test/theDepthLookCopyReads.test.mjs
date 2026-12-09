@@ -25,6 +25,21 @@ describe('the depth look’s copy reads in both themes', () => {
       });
     }
   }
+  it('no light token is brown: no warm hue at low lightness (owner 12/9 9:44 AM)', () => {
+    const hsl = (hex) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+      const mx = Math.max(r, g, b); const mn = Math.min(r, g, b); const l = (mx + mn) / 2; const d = mx - mn;
+      const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+      let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      return [((h * 60) + 360) % 360, s, l];
+    };
+    for (const [k, v] of Object.entries(TOK.light)) {
+      if (typeof v !== 'string' || !v.startsWith('#')) continue;
+      const [h, s, l] = hsl(v);
+      const brown = h >= 15 && h <= 50 && s > 0.08 && l < 0.32; // #8A4F06 (h33 l.28) was brown; #AD3F00 (h22 l.34) is orange
+      expect(brown, `${k} ${v} reads brown`).toBe(false);
+    }
+  });
   it('links and steel text take the accent’s text token, never the light', () => {
     expect(NEU).toContain('--steel: var(--neu-c-accent-ink);');
     expect(NEU).toContain('--steel-soft: var(--neu-c-accent-ink);');

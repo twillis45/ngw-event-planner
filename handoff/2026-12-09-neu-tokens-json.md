@@ -13,3 +13,4 @@ Owner, 9:09 AM: "Make sure we're tokenizing as we build."
   - New `accentInk` token: light `#1762B7` for blue text. The light accent `#2F86E8` read 3.0:1 as text.
   - Under the flag, `--steel`/`--steel-soft` (links, blue words) take `accentInk`, and the app's `--faint`/`--ink-soft` take the canvas's text tokens.
   - LEDs, the lit lip and the glow keep `accent` and `warnLight`, which are lights, not text.
+- **Light is never brown (owner, 9:44 AM):** light `warn` text moves from `#8A4F06` (it read brown) to `#AD3F00`, a clear deep orange at 4.6:1 on the well. Amber lights stay `#F0A12E`. The test now fails any light token with a warm hue at low lightness.
