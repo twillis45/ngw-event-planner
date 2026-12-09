@@ -285,18 +285,21 @@
 /* ── THE DAY (owner 12/9 12:45, phone screens in order; canvas Quiet / The Day boards). The moment that is now is a
    raised plate, not a glowing panel; what comes later sits flat beneath it with no hairlines. Small keys anywhere in
    the depth look (.mini) are raised ink keys, pressed on touch, never tinted. A tick box is a carved square; ticked,
-   it keeps its done colour. */
+   it keeps its done colour. Chips and small keys carry three [data-neu] so light's :root[data-theme] rules (styles.css
+   ~1100, specificity 0,4,0) can't put the linen selected look back (owner screenshot 12/9 13:06: "Walk it"). */
 [data-neu] .now-card{ background:var(--neu-c-page); border-color:transparent; border-radius:28px; box-shadow:var(--neu-raise); }
 [data-neu] .now-label, [data-neu] .now-label[style]{ color:var(--neu-c-ink2) !important; }   /* the walk's time line wore an inline amber: in light that reads brown (owner screenshot 12/9 12:49) */
-[data-neu] .chip{ color:var(--neu-c-ink); background:var(--neu-c-page); border-color:transparent; border-radius:14px; box-shadow:var(--neu-raise-sm); }
-[data-neu] .chip[aria-pressed="true"], [data-neu] .chip[aria-checked="true"]{ color:var(--neu-c-ink); background:var(--neu-c-page); border-color:transparent; box-shadow:var(--neu-press); font-weight:700; }
+[data-neu][data-neu][data-neu] .chip{ color:var(--neu-c-ink); background:var(--neu-c-page); border-color:transparent; border-radius:14px; box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu][data-neu] .chip[aria-pressed="true"], [data-neu][data-neu][data-neu] .chip[aria-checked="true"]{ color:var(--neu-c-ink); background:var(--neu-c-page); border-color:transparent; box-shadow:var(--neu-press); font-weight:700; }
 [data-neu] .later-row{ border-top:0; border-radius:16px; padding-left:12px; padding-right:12px; }
 [data-neu] .later-row:active{ box-shadow:var(--neu-press); }
-[data-neu] .mini{ color:var(--neu-c-ink); background:var(--neu-c-page); border-color:transparent; border-radius:12px; box-shadow:var(--neu-raise-sm); }
-[data-neu] .mini:active{ transform:none; box-shadow:var(--neu-press); }
+[data-neu][data-neu][data-neu] .mini{ color:var(--neu-c-ink); background:var(--neu-c-page); border-color:transparent; border-radius:12px; box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu][data-neu] .mini:active{ transform:none; box-shadow:var(--neu-press); }
 [data-neu] .frow{ border-top:0; border-radius:16px; }   /* the day's lists and the reminders row: no hairlines (owner screenshot 12/9 12:58) */
 [data-neu] .frow + .frow{ margin-top:4px; }
 [data-neu] .frow:hover{ background:transparent; }
 [data-neu] .frow:active{ box-shadow:var(--neu-press); }
+[data-neu][data-neu][data-neu] .mini[style*="--warn"]{ color:var(--neu-c-ink) !important; background:var(--neu-c-page) !important; }   /* light's amber mini (styles.css, !important) reads brown */
+[data-neu] .meta-dot{ background:var(--neu-c-ink2) !important; }   /* the walk's owner dot was amber when a time was set (owner screenshot 12/9 13:06) */
 [data-neu] .fcheck{ border-color:transparent; border-radius:7px; box-shadow:var(--neu-carve); }
 [data-neu] .frow.got .fcheck{ box-shadow:none; }
