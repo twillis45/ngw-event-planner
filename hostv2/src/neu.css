@@ -215,3 +215,8 @@
    flag the strip is the count; What's counted is still one tap away on Your plan
    (its own "N of M · What's counted" line). The runway below it stays. */
 [data-neu] .pp-prog-b{ display:none; }
+
+/* The Day dial's "behind" dot is a light too (same ruling as the plan's lights:
+   lights wear --neu-c-led-*, words wear the text inks). Here, after the
+   imported neu-money.css, so it wins at equal specificity. */
+.neu-dial-dot.is-behind{ background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }

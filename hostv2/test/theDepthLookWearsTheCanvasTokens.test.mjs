@@ -26,6 +26,12 @@ describe('the depth look wears the canvas tokens', () => {
     expect(NEU).not.toMatch(/color-mix\([^)]*var\(--key-edge\)/);
     expect(NEU).not.toMatch(/color-mix\(in srgb, var\(--bg\) \d+%, white\)/);
   });
+  it('the lights wear the canvas light colors, never the text inks', () => {
+    expect(THEME).toContain("set('--neu-c-led-warn', NEU.warnLight)");
+    expect(THEME).toContain("warnLight: '#F0A12E'");
+    for (const k of ['done', 'needs', 'late']) expect(NEU).toMatch(new RegExp('\\.neu-light\\.is-' + k + '\\{ background:var\\(--neu-c-led-'));
+    expect(NEU).toContain('.neu-dial-dot.is-behind{ background:var(--neu-c-led-warn)');
+  });
   it('the one lit key is the canvas pulse: a blue lip and glow, breathing', () => {
     expect(NEU).toContain('inset 0 -2px 0 var(--neu-c-accent-40)');
     expect(NEU).toContain('@keyframes neu-lit-breathe');
