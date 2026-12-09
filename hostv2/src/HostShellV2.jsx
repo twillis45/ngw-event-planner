@@ -6638,10 +6638,10 @@ export default function HostShellV2() {
     <button type="button" className="pulse-rw" data-plan-runway
       aria-label={'Your steps by when they’re due: ' + planRunwayLine(r) + '. Open your checklist.'}
       onClick={() => setSheet({ kind: 'tasks', focus: (r.marks[0] || {}).id || null })}>
-      <span className="pulse-track" aria-hidden="true">
+      <i className="pulse-track" aria-hidden="true">
         {r.marks.map((m) => <i key={m.id} className={'pulse-mk is-' + m.state} data-mark-state={m.state} style={{ left: (m.pos * 100).toFixed(1) + '%' }} />)}
-        <b className="pulse-day" />
-      </span>
+        <i className="pulse-day" />
+      </i>
       <span className="pulse-ends" aria-hidden="true"><span>Today</span><span>{r.days === 0 ? 'The day' : r.days === 1 ? 'Tomorrow' : r.days + ' days'}</span></span>
       <span className="pulse-line" data-plan-runway-line>{planRunwayLine(r)}</span>
     </button>

@@ -10791,3 +10791,9 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .pulse-day{ position:absolute; right:0; top:50%; width:var(--sp-1); height:calc(var(--sp-2) * 2); transform:translateY(-50%); border-radius:var(--r-pill); background:var(--seg-now); }
 .pulse-ends{ display:flex; justify-content:space-between; color:var(--faint); font-size:var(--t-caption-min); }
 .pulse-line{ color:var(--muted); font-size:var(--t-caption-min); font-weight:600; }
+
+/* The tall iPad's ribbon is tight above the bar (aTallIPadGetsItsOwnBoard): the
+   runway sits on one row there — the track, then its line — without the ends. */
+.tt-rib .pulse-rw{ flex-direction:row; align-items:center; gap:var(--sp-2); margin:var(--sp-1) 0 0 !important; padding:0; }
+.tt-rib .pulse-track{ flex:1 1 auto; }
+.tt-rib .pulse-ends{ display:none; }
