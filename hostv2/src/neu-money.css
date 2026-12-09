@@ -2,3 +2,17 @@
    Its own file so phases 3 and 4 are built side by side without colliding
    (owner, 12/9 4:30 AM: phases in parallel). Same rule as neu.css: every
    selector starts with .neu- or [data-neu]. */
+
+/* Money that has moved sits pressed in; money still owed is raised. */
+[data-neu] .chip[data-vaction="money"]{ background:var(--bg); border-color:transparent; box-shadow:var(--neu-raise-sm); }
+[data-neu] .chip[data-vaction="money"][aria-pressed="true"]{ box-shadow:var(--neu-press); color:var(--ok); }
+
+/* The Day: its rows are keys (a finished one pressed in), its actions are keys,
+   the "more" card is a carved well, and the head is a raised plate. */
+[data-neu] [data-day-head]{ background:var(--bg); border-radius:24px; padding:var(--sp-3); box-shadow:var(--neu-raise); }
+[data-neu] [data-day-spine] .later-row,
+[data-neu] [data-day-path] .later-row{ border-radius:16px; margin:0 0 8px; padding:12px 14px; background:var(--bg); box-shadow:var(--neu-raise-sm); border-bottom:0; }
+[data-neu] [data-day-spine] .later-row.done,
+[data-neu] [data-day-path] .later-row.done{ box-shadow:var(--neu-press); }
+[data-neu] [data-day-more]{ background:var(--bg); border-radius:20px; box-shadow:var(--neu-carve); border-color:transparent; }
+[data-neu] [data-day-action]{ box-shadow:var(--neu-raise), var(--neu-lit-ring); }
