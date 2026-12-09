@@ -5,6 +5,9 @@
 import { resolveEventIdentity } from './eventIdentityEngine';
 import { hostNameFor } from './hostNameFor';
 
+const GENERIC_BIRTHDAY = 'Another year, celebrated right';
+const GENERIC_ANNIVERSARY = 'Two names, one day';
+
 // Deck line — the celebration copy under the event name (the original's
 // DECK_BY_VOICE concept, scoped to what V2 can honestly claim). Ordered
 // [signal, line] pairs; copy strings unchanged since the remake shipped.
@@ -21,10 +24,10 @@ const DECK_LINES = [
   // Needs the word AFTER it too: a bare /kids|children/ matched "Children's Hospital
   // Gala" and "kids welcome" in any name, giving a gala a child's-birthday line.
   [/\b(kid|child)(ren)?['’]?s?\s+(birthday|party|bash)|\b(1st|first)\s+birthday/i, 'A little one’s big day'],
-  [/birthday/i, 'Another year, celebrated right'],
+  [/birthday/i, GENERIC_BIRTHDAY],
   [/graduat/i, 'They did the work — come cheer'],
   [/baby|shower/i, 'Something wonderful is coming'],
-  [/wedding|anniversary/i, 'Two names, one day'],
+  [/wedding|anniversary/i, GENERIC_ANNIVERSARY],
   [/engagement/i, 'They said yes — come celebrate'],
   [/vow\s*renewal/i, 'Still choosing each other — come celebrate'],
   [/elope/i, 'Married, and ready to celebrate with you'],
@@ -50,6 +53,56 @@ const DECK_LINES_GATHERING = [
   [/sunday\s*dinner/i, 'Pull up a chair'],
 ];
 const DECK_DEFAULT = 'It wouldn’t be the same without you';
+
+// Adult milestones (12/9/2026). The two generic winners below say the same
+// thing for every age. When the event NAME states the number ("50th Birthday",
+// "turning 50", "Fiftieth Anniversary") the line may name it. ONE table per
+// kind: number -> line. Only a number the name states is ever printed, and a
+// number not listed (33rd, 47th, 5th) keeps the generic line, never a guess.
+// No age jokes. Applies only when the winner was the generic line, so every
+// other occasion (retirement, Sweet 16, kids, reunion...) is untouched.
+const MILESTONE_BIRTHDAY = {
+  18: 'Eighteen, and worth celebrating',
+  21: 'Twenty-one, and worth a toast',
+  30: 'Thirty, and worth a proper party',
+  40: 'Forty years, and a party to match',
+  50: 'Fifty years, and a party to match',
+  60: 'Sixty years, and a reason to gather',
+  70: 'Seventy years, well worth celebrating',
+  75: 'Seventy-five years, well worth celebrating',
+  80: 'Eighty years, and a reason to celebrate',
+  90: 'Ninety years, and a day worth honoring',
+  100: 'One hundred years, and a day worth honoring',
+};
+const MILESTONE_ANNIVERSARY = {
+  10: 'Ten years, and a toast to many more',
+  25: 'Twenty-five years of choosing each other',
+  30: 'Thirty years together, and a reason to gather',
+  40: 'Forty years together, and a reason to gather',
+  50: 'Fifty years together, and a celebration to match',
+  60: 'Sixty years together, and a day worth honoring',
+};
+const WORD_ORDINALS = {
+  eighteenth: 18, 'twenty-first': 21, thirtieth: 30, fortieth: 40, fiftieth: 50,
+  sixtieth: 60, seventieth: 70, 'seventy-fifth': 75, eightieth: 80, ninetieth: 90,
+  hundredth: 100, tenth: 10, 'twenty-fifth': 25,
+};
+const WORD_ORD_RE = new RegExp('\\b(' + Object.keys(WORD_ORDINALS).map(w => w.replace('-', '[-\\s]?')).join('|') + ')\\b', 'gi');
+
+// The one number the name states for this occasion, or 0 when it states none
+// or more than one unrelated number (an address like "5th Avenue").
+function statedMilestone(event, kindRe) {
+  const text = (String(event.type || '') + ' ' + String(event.name || ''))
+    .replace(WORD_ORD_RE, (m) => (WORD_ORDINALS[m.toLowerCase().replace(/\s+/, '-')] || 0) + 'th');
+  if (!kindRe.test(text) && !(kindRe === BIRTHDAY_WORD && /\bturn(?:s|ing)\s+\d/i.test(text))) return 0;
+  const near = text.match(/\b(\d{1,3})(?:st|nd|rd|th)\s+(?:wedding\s+|golden\s+|silver\s+)?(?:birthday|anniversary)\b/i)
+    || text.match(/\bturn(?:s|ing)\s+(\d{1,3})\b/i);
+  if (near) return parseInt(near[1], 10);
+  const all = [...new Set([...text.matchAll(/\b(\d{1,3})(?:st|nd|rd|th)\b/gi)].map(m => parseInt(m[1], 10)))];
+  return all.length === 1 ? all[0] : 0;
+}
+const BIRTHDAY_WORD = /birthday/i;
+const ANNIVERSARY_WORD = /anniversar/i;
 
 // HQ-3 re-audit NEW-1: this page used to classify the celebration with its own
 // regex over `type + name`, testing /retire/ before /birthday/ — so a compound
@@ -132,5 +185,9 @@ function lineFrom(pairs, event, t) {
 
 function suggested(event) {
   const t = String(event.type || '') + ' ' + String(event.name || '');
-  return lineFrom(DECK_LINES, event, t) || lineFrom(DECK_LINES_GATHERING, event, t) || DECK_DEFAULT;
+  const line = lineFrom(DECK_LINES, event, t) || lineFrom(DECK_LINES_GATHERING, event, t) || DECK_DEFAULT;
+  // Refine ONLY the two generic winners; everything else is returned as before.
+  if (line === GENERIC_BIRTHDAY) return MILESTONE_BIRTHDAY[statedMilestone(event, BIRTHDAY_WORD)] || line;
+  if (line === GENERIC_ANNIVERSARY) return MILESTONE_ANNIVERSARY[statedMilestone(event, ANNIVERSARY_WORD)] || line;
+  return line;
 }
