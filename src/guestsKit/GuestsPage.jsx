@@ -27,6 +27,8 @@ import { nudgeRowLine, nudgeDeliveryFor, wasInvited } from '@app/lib/replyNudge'
 import { renamedGuestPatch, repliedAsLine } from '@app/lib/guestMerge';
 import { guestHelperRoles } from '@app/lib/helperResponsibility';
 import { isCommApiConfigured, listSentMessages } from '@app/lib/commApi';
+import PickOrNew from '@app/components/PickOrNew';
+import { guestGroupOptions } from '@app/lib/guestGroups';
 import NudgeSheet from './NudgeSheet.jsx';
 import ImportSheet from './ImportSheet.jsx';
 import LockSheet from './LockSheet.jsx';
@@ -335,28 +337,6 @@ function Checklist({ label, items, on, onTap, onDone, back }) {
   </>);
 }
 
-// A guest's group is a pick, not a typed word (owner, 12/8/2026: "Should be drop
-// down"; a datalist shows no list on a phone). The groups already on the list
-// come first, then the common ones; "New group…" opens the one text box.
-const COMMON_GROUPS = ['Family', 'Friends', 'Work'];
-function GroupPick({ value, groups, onPick }) {
-  const v = String(value || '').trim();
-  const [adding, setAdding] = useState(false);
-  const opts = [...new Set([...groups, ...COMMON_GROUPS, ...(v ? [v] : [])])];
-  if (adding) {
-    return <input className="gk-field" aria-label="New group" placeholder="Name the group" autoFocus autoComplete="off"
-      onBlur={(e) => { const t = e.target.value.trim(); setAdding(false); if (t) onPick(t); }}
-      onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { e.currentTarget.value = ''; e.currentTarget.blur(); } }} />;
-  }
-  return (
-    <select className="gk-field" aria-label="Group" value={v} onChange={(e) => (e.target.value === '__new__' ? setAdding(true) : onPick(e.target.value))}>
-      <option value="">No group</option>
-      {opts.map((x) => <option key={x} value={x}>{x}</option>)}
-      <option value={'__new__'}>New group…</option>
-    </select>
-  );
-}
-
 function MealPick({ label, value, onPick }) {
   const v = String(value || '—');
   const opts = MEAL_CHOICES.includes(v) ? MEAL_CHOICES : [...MEAL_CHOICES, v];
@@ -395,7 +375,6 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge }) {
   const digits = String(g.phone || '').replace(/\D/g, '');
   const email = String(g.email || '').trim();
   const roles = (() => { try { return guestHelperRoles(ev, g.id); } catch { return []; } })();
-  const groups = [...new Set((ev.guests || []).map((x) => String((x && x.group) || '').trim()).filter(Boolean))];
   const canNudge = !!onNudge && r === 'pending' && wasInvited(ev, g) && (!!email || digits.length >= 7);
   const sentMail = useSentMail(ev, g);
   const nudgeLine = nudgeRowLine(g, nudgeDeliveryFor(g, sentMail));
@@ -467,7 +446,7 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge }) {
           </div></div>
           <p className="fine">Children count in the food plan at a lighter portion.</p>
         </>)}
-        <GroupPick value={g.group} groups={groups} onPick={(v) => { if (v !== String(g.group || '')) field({ group: v }); }} />
+        <PickOrNew className="gk-field" label="Group" noneLabel="No group" newLabel="New group…" options={guestGroupOptions(ev.guests, g.group)} value={g.group} onPick={(v) => { if (v !== String(g.group || '')) field({ group: v }); }} />
         <div className="grp" style={{ marginTop: 16 }}>
           <button className="row gk-go" data-told aria-pressed={told} onClick={() => save(toldEdit(ev, g.id, name, 'other', new Date().toISOString()))}>
             <span className="nm">I told {first} myself<small>A note for you. Nothing is sent.</small></span>{told ? <span className="check" aria-label="Done">✓</span> : null}

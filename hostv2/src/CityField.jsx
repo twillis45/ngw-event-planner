@@ -12,15 +12,21 @@ import { useMemo, useState } from 'react';
 // dropdown rather than a native <datalist> — the native one is unreliable on
 // mobile (host report 2026-06-12: "autocomplete not working on mobile").
 // A ZIP still passes through as free text; the parse/reject rule is unchanged.
-export default function CityField({ value, onChange, onPick, onEnter, onBlur, placeholder, ariaLabel, style, inputStyle, className = 'field', id }) {
+//
+// ONE SEARCH-AND-PICK FIELD (owner, 12/8/2026): the airport fields and the split's
+// "For what?" had native <datalist>s, which a phone shows nothing for. They use
+// this field too, with `suggest(query) -> [{ value, label, hint?, raw? }]` in place
+// of the city list. What is typed stays as typed; a pick calls onPick(value, raw).
+export default function CityField({ value, onChange, onPick, onEnter, onBlur, placeholder, ariaLabel, style, inputStyle, className = 'field', id, suggest, minChars = 2 }) {
   const [cities, setCities] = useState(null);
   const [open, setOpen] = useState(false);
   const load = () => {
-    if (cities) return;
+    if (suggest || cities) return;
     import('@app/lib/usCitiesFull').then(m => setCities(m.default || m)).catch(() => setCities([]));
   };
   const q = String(value || '').trim().toLowerCase();
   const matches = useMemo(() => {
+    if (suggest) return q.length < minChars ? [] : (suggest(String(value || '').trim()) || []).slice(0, 8);
     // 2-char floor: below that every list entry matches and the dropdown is noise.
     if (!cities || q.length < 2 || /^\d/.test(q)) return [];   // a ZIP needs no list
     const out = [];
@@ -35,8 +41,9 @@ export default function CityField({ value, onChange, onPick, onEnter, onBlur, pl
       }
     }
     return out;
-  }, [cities, q]);
-  const show = open && matches.length > 0 && matches[0].toLowerCase() !== q;
+  }, [cities, q, suggest, minChars, value]); // eslint-disable-line react-hooks/exhaustive-deps
+  const asItem = (c) => (typeof c === 'string' ? { value: c, label: c } : c);
+  const show = open && matches.length > 0 && asItem(matches[0]).value.toLowerCase() !== q;
   return (
     <div style={{ position: 'relative', flex: 1, ...style }}>
       <input id={id} className={className} style={inputStyle} value={value} placeholder={placeholder}
@@ -46,13 +53,13 @@ export default function CityField({ value, onChange, onPick, onEnter, onBlur, pl
         onKeyDown={e => { if (e.key === 'Enter' && onEnter) { setOpen(false); onEnter(e.target.value); } }} />
       {show && (
         <div style={{ marginTop: 6 }}>
-          {matches.map((c, si) => (
+          {matches.map((m, si) => { const c = asItem(m); return (
             <button key={si} type="button" className="later-row"
               style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '7px 2px' }}
-              onClick={() => { setOpen(false); onPick ? onPick(c) : onChange(c); }}>
-              <span className="t" style={{ color: 'var(--ink-soft)', fontWeight: 550 }}>{c}</span>
+              onClick={() => { setOpen(false); onPick ? onPick(c.value, c.raw) : onChange(c.value); }}>
+              <span className="t" style={{ color: 'var(--ink-soft)', fontWeight: 550 }}>{c.label}{c.hint ? <small style={{ display: 'block', fontWeight: 400 }}>{c.hint}</small> : null}</span>
             </button>
-          ))}
+          ); })}
         </div>
       )}
     </div>
