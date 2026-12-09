@@ -243,6 +243,21 @@ Owner, 12/9 4:31 AM, approving "4 where useful": a PR that changes only the `?ne
 - **What decides it:** `scripts/ci-flag-only.mjs`. It looks at the whole PR (base...head). Any other file, any push to main, or any doubt means "no".
 - **Main always runs everything** before a deploy.
 - **Test:** `src/lib/__tests__/aFlagOnlyPrTakesTheShortPath.test.js` pins the wiring. The decision was checked by hand with node on five cases.
+## December 9, 2026: the depth look, step 2, the spine, plus the step and its part agree (branch `neu-step2-spine`, not merged)
+
+**From the owner's 4:08 AM screenshot:** the board led with "Get the food." over "Bug spray, citronella, sunscreen, paper towels — 1 kit today" while it said "Shopping needs you", and no part was lit.
+- `heroPartId` (`eventOrientation.js`): a step whose route focuses a line to buy is the Shopping part's work, when Shopping is open. The lit part and the step now agree.
+- `heroAskFor` (`heroAsk.js`): a buy whose purchase category isn't food or beverage asks "Get the supplies."; food still asks "Get the food.".
+- The Shopping part's own ask (`phaseProgress.js`) follows what's left to buy: all food gives "Get the food.", all supplies "Get the supplies.", both "Do the shopping.".
+- Test: `src/lib/__tests__/aSuppliesBuyIsShoppingNotFood.test.js`, 3/3 under the node shim.
+
+**Depth look, step 2 (behind `?neu=1`, `neu.css`):**
+- The step is a raised card, and its button is the one lit key (in the hero and in the iPad's `.shell-cta`).
+- The "Then, in order" rows are raised keys.
+- The phone's four tabs sit in a raised tray, with the current tab pressed in.
+- The iPad sidebar rows are keys: the current place is pressed in and Search is carved.
+- The selectors carry `[data-neu]` plus the elegant path, so they outrank `.hero.elegant .hero-card`'s stripped chrome only behind the flag. The scope test still holds (every selector is `.neu-*` or `[data-neu]`).
+- Not rendered locally (no node_modules); CI and the owner's eyes on `/hostv2/?neu=1` are the check.
 
 ## December 9, 2026: the depth look, step 2a, one strip (branch `neu-step2-one-strip`, not merged)
 
