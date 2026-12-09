@@ -311,3 +311,46 @@
 [data-neu] .wxpill .wx-g .wx-fall{ animation:neu-wx-fall 280ms cubic-bezier(.2,.8,.2,1) .34s both; }
 [data-neu] .wxpill .wx-g[data-wx-glyph="storm"] .wx-sun{ animation:neu-wx-bolt 280ms ease-out .34s both; }
 @media (prefers-reduced-motion:reduce){ [data-neu] .wxpill .wx-g .wx-sun, [data-neu] .wxpill .wx-g .wx-fall{ animation:none; } }
+/* ── A PART'S OWN PAGE, AND EVERY KIT PAGE (owner 12/9 12:45: "do the recommended": phone screens first, starting with
+   the rows and steps inside each part; the Guests room and the invite share the same kit; canvas FD / Part / GI boards). Groups sink into one well; rows sit in it with no hairlines. A done
+   step is pressed in, the step that is now stands up, later steps stay flat. The page's one light is its action key;
+   the now-dot, a picked radio and "our pick" are ink, so nothing else competes with it. */
+[data-neu] .gk.gk-v2 .grp{ background:var(--neu-c-page); border-radius:22px; padding:8px; box-shadow:var(--neu-carve); overflow:visible; }
+[data-neu] .gk.gk-v2 .grp .row{ border-radius:16px; }
+[data-neu] .gk.gk-v2 .grp .row + .row{ margin-top:6px; }
+[data-neu] .gk.gk-v2 .row + .row::before{ display:none; }
+[data-neu] .gk.gk-v2 .step.s-done{ box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .step.s-now{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .step .mark.s-now::before{ background:var(--neu-c-ink); }
+[data-neu] .gk.gk-v2 .row.gk-go:active{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .row.choice[aria-checked="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .row.choice:active{ opacity:1; box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .radio{ border:0; box-shadow:var(--neu-carve); }
+[data-neu] .gk.gk-v2 [aria-checked="true"] > .radio::after, [data-neu] .gk.gk-v2 [data-picked] > .radio::after{ background:var(--neu-c-ink); }
+[data-neu] .gk.gk-v2 .ourpick{ color:var(--neu-c-ink); }
+[data-neu] .gk.gk-v2 .gk-card{ background:var(--neu-c-page); border-radius:26px; box-shadow:var(--neu-raise); }
+[data-neu] .gk.gk-v2 .stepper .btns button{ background:var(--neu-c-page); border-radius:14px; box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .stepper .btns button:active{ transform:none; box-shadow:var(--neu-press); }
+[data-neu][data-neu][data-neu] .gk.gk-v2 .primary{ background:var(--neu-c-page); color:var(--neu-c-ink); border-radius:20px; box-shadow:var(--neu-lit); }
+[data-neu][data-neu][data-neu] .gk.gk-v2 .primary:active{ transform:none; box-shadow:var(--neu-press), var(--neu-lit-ring); }
+[data-neu] .gk.gk-v2 .step, [data-neu] .gk.gk-v2 .row.choice, [data-neu] .gk.gk-v2 .row.gk-go{ transition:box-shadow 180ms cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion:reduce){ [data-neu] .gk.gk-v2 .step, [data-neu] .gk.gk-v2 .row.choice, [data-neu] .gk.gk-v2 .row.gk-go{ transition:none; } }
+[data-neu] .gk.gk-v2 .gk-chips button{ border-color:transparent; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .gk-chips button[aria-pressed="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-press); font-weight:700; }
+[data-neu] .gk.gk-v2 .gk-field{ background:var(--neu-c-page); border-color:transparent; border-radius:16px; box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .gk.gk-v2 .seg{ background:var(--neu-c-page); border-radius:16px; padding:5px; gap:5px; box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .gk.gk-v2 .seg button{ border-radius:12px; }
+[data-neu][data-neu] .gk.gk-v2 .seg button[aria-pressed="true"]{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); font-weight:700; }
+[data-neu] .gk.gk-v2 .check{ color:var(--neu-c-ink); }
+[data-neu] .gk.gk-v2 .run .row.s-now{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .run .mk.s-now::before{ background:var(--neu-c-ink); }
+/* A guest's swipe actions are keys, not slabs (owner screenshot 12/9 13:21: Remove circled; amber reads brown in light).
+   They sit raised in the row's well; each says what it does in ink, and Remove and Coming carry one small LED. */
+[data-neu] .gk.gk-v2 .swipe + .swipe::before{ display:none; }
+[data-neu] .gk.gk-v2 .row.guest{ background:var(--neu-c-page); }
+[data-neu] .gk.gk-v2 .acts{ gap:6px; padding:6px; align-items:stretch; background:var(--neu-c-page); }
+[data-neu] .gk.gk-v2 .acts .a{ border-radius:14px; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+[data-neu] .gk.gk-v2 .acts .a:active{ box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .acts .a.rm::before, [data-neu] .gk.gk-v2 .acts .a.ok::before{ content:''; flex:none; width:7px; height:7px; border-radius:50%; }
+[data-neu] .gk.gk-v2 .acts .a.rm::before{ background:var(--neu-c-led-danger); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-danger) 60%, transparent); }
+[data-neu] .gk.gk-v2 .acts .a.ok::before{ background:var(--neu-c-led-ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-ok) 60%, transparent); }
