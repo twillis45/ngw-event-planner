@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { railLayout } from '../src/neuMode.js';
+import { railLayout, railBeads } from '../src/neuMode.js';
 
 const SRC = path.join(__dirname, '..', 'src');
 const NEU = fs.readFileSync(path.join(SRC, 'neu.css'), 'utf8');
@@ -43,5 +43,13 @@ describe('the calendar in the depth look', () => {
     const { ys, H } = railLayout(beads);
     for (let k = 1; k < ys.length; k++) expect(ys[k] - ys[k - 1]).toBeGreaterThanOrEqual(64);
     expect(H).toBeGreaterThanOrEqual(ys[ys.length - 1]);
+  });
+  it("CA1's words: a quiet today names the next day; the day counts its own steps", () => {
+    const RAIL = fs.readFileSync(path.join(SRC, 'NeuCalendarRail.jsx'), 'utf8');
+    expect(RAIL).toContain("'Nothing due today — next is ' + (d === 1 ? 'tomorrow' : dayName(nextOpen.date, { weekday: 'long' }))");
+    expect(RAIL).toContain("`${b.count} step${b.count === 1 ? '' : 's'} on the day`");
+    const b = railBeads([{ date: '2026-12-10', kind: 'task', label: 'A' }, { date: '2026-12-12', kind: 'task', label: 'B' }, { date: '2026-12-12', kind: 'task', label: 'C', done: true }], '2026-12-09', '2026-12-12');
+    expect(b.find((x) => x.kind === 'day').count).toBe(1);
+    expect(CAL).toContain("{neuCal ? '+' : '+ Add a date'}");
   });
 });

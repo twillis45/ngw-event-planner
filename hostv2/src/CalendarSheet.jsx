@@ -437,6 +437,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
           rail, distance is time; a bead opens its day in the Month view. */}
       {neuOn(typeof window !== 'undefined' ? window.location.search : '') && (
         <NeuCalendarRail items={items} today={today} eventDate={event.date || null} dayName={dayName}
+          startLabel={(() => { const m = /^(\d{1,2}):(\d{2})/.exec(String(event.startTime || '')); if (!m) return null; const h = +m[1]; return (h % 12 || 12) + (m[2] !== '00' ? ':' + m[2] : '') + (h < 12 ? ' AM' : ' PM'); })()}
           onOpen={(d) => { setAnchor(d); setPicked(d); pick('month'); }} />
       )}
       <div className="cal-bar">
@@ -446,7 +447,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
           ))}
         </div>
         {view !== 'today' && anchor !== today && <button className="mini" data-cal-back onClick={() => { setAnchor(today); setPicked(today); }}>This {view}</button>}
-        {onSave && <button className="mini" data-cal-add onClick={() => setAdding(true)}>+ Add a date</button>}
+        {onSave && <button className={'mini' + (neuCal ? ' neu-cal-add' : '')} data-cal-add aria-label="Add a date" onClick={() => setAdding(true)}>{neuCal ? '+' : '+ Add a date'}</button>}
       </div>
       {/* NO DATE YET (gaps 8 and 11): the steps are named, in order, with their
           lead, and each opens its step. With no event date, she is asked for

@@ -366,6 +366,22 @@
 [data-neu] .wxpill .wx-g[data-wx-glyph="storm"] .wx-sun{ animation:neu-wx-bolt 280ms ease-out .34s both; }
 @media (prefers-reduced-motion:reduce){ [data-neu] .wxpill .wx-g .wx-sun, [data-neu] .wxpill .wx-g .wx-fall{ animation:none; } }
 
+
+/* ── Weather glyphs (owner 12/9 12:23: "go with recommendations for glyphs"; canvas WX1/WX2) ──
+   A coloured glyph is a light, so weather glyphs are ink everywhere in the depth look. Colour appears only on the
+   part that carries the news (the sun, the bolt: amber; what falls: blue), and only in the weather pill, which
+   shows only when the weather touches the day. Each glyph moves once when the pill appears, then rests. */
+[data-neu] .wx-g.wx-color .wx-sun, [data-neu] .wx-g.wx-color .wx-fall{ stroke:currentColor; }
+[data-neu] .wx-glyph{ color:var(--neu-c-ink); }   /* every weather line's glyph, not only the pill's: amber reads brown in light (owner screenshot 12/9 12:58) */
+[data-neu] .wxpill .wx-g .wx-sun{ stroke:var(--wx-sun); }
+[data-neu] .wxpill .wx-g .wx-fall{ stroke:var(--wx-fall); }
+@keyframes neu-wx-turn{ from{ transform:rotate(-45deg); } to{ transform:none; } }
+@keyframes neu-wx-fall{ from{ transform:translateY(-2px); opacity:.2; } to{ transform:none; opacity:1; } }
+@keyframes neu-wx-bolt{ from{ opacity:.45; } to{ opacity:1; } }
+[data-neu] .wxpill .wx-g[data-wx-glyph="clear"] .wx-sun{ transform-box:view-box; transform-origin:50% 50%; animation:neu-wx-turn 280ms cubic-bezier(.2,.8,.2,1) .34s both; }
+[data-neu] .wxpill .wx-g .wx-fall{ animation:neu-wx-fall 280ms cubic-bezier(.2,.8,.2,1) .34s both; }
+[data-neu] .wxpill .wx-g[data-wx-glyph="storm"] .wx-sun{ animation:neu-wx-bolt 280ms ease-out .34s both; }
+@media (prefers-reduced-motion:reduce){ [data-neu] .wxpill .wx-g .wx-sun, [data-neu] .wxpill .wx-g .wx-fall{ animation:none; } }
 /* ── A PART'S OWN PAGE, AND EVERY KIT PAGE (owner 12/9 12:45: "do the recommended": phone screens first, starting with
    the rows and steps inside each part; the Guests room and the invite share the same kit; canvas FD / Part / GI boards). Groups sink into one well; rows sit in it with no hairlines. A done
    step is pressed in, the step that is now stands up, later steps stay flat. The page's one light is its action key;
@@ -400,6 +416,16 @@
 [data-neu] .gk.gk-v2 .run .row.s-now{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 [data-neu] .gk.gk-v2 .run .mk.s-now::before{ background:var(--neu-c-ink); }
 
+/* A guest's swipe actions are keys, not slabs (owner screenshot 12/9 13:21: Remove circled; amber reads brown in light).
+   They sit raised in the row's well; each says what it does in ink, and Remove and Coming carry one small LED. */
+[data-neu] .gk.gk-v2 .swipe + .swipe::before{ display:none; }
+[data-neu] .gk.gk-v2 .row.guest{ background:var(--neu-c-page); }
+[data-neu] .gk.gk-v2 .acts{ gap:6px; padding:6px; align-items:stretch; background:var(--neu-c-page); }
+[data-neu] .gk.gk-v2 .acts .a{ border-radius:14px; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+[data-neu] .gk.gk-v2 .acts .a:active{ box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .acts .a.rm::before, [data-neu] .gk.gk-v2 .acts .a.ok::before{ content:''; flex:none; width:7px; height:7px; border-radius:50%; }
+[data-neu] .gk.gk-v2 .acts .a.rm::before{ background:var(--neu-c-led-danger); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-danger) 60%, transparent); }
+[data-neu] .gk.gk-v2 .acts .a.ok::before{ background:var(--neu-c-led-ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-ok) 60%, transparent); }
 /* ── SHEETS (owner 12/9 12:45, phone screens in order: after a part's rows come its sheets). A sheet is the plate
    itself: no glow, no hairlines. The grabber is a small carved slot; Done and the close key are raised keys in ink,
    pressed on touch; the docked foot meets the body with a shadow instead of a line. Inside a part's sheet the
@@ -566,6 +592,41 @@
 [data-neu] .sweepcard::before{ display:none; }
 [data-neu] .sweepcard .sc-eyebrow{ color:var(--neu-c-ink2); display:inline-flex; align-items:center; gap:8px; }
 [data-neu] .sweepcard .sc-eyebrow::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }
+/* ── THE CALENDAR (owner screenshot 12/9 13:09: the picked "Month" circled; "collapse" on Past due; "red looks weird"
+   on the late dates). The view switch is a carved well with the picked key pressed, not linen. Past due folds to its
+   count and a key (CalendarSheet, neu only); the late dates are ink, with one amber LED on the heading, because amber
+   text reads brown in light. In the month grid a late mark is a smaller LED-amber ring so three of them and "+N"
+   fit inside the day. */
+[data-neu][data-neu][data-neu] .cal-toggle{ border:0; padding:5px; gap:5px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu][data-neu][data-neu] .cal-toggle .mini{ box-shadow:none; background:transparent; color:var(--neu-c-ink2); }
+[data-neu][data-neu][data-neu] .cal-toggle .mini.on{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); font-weight:700; }
+[data-neu] .neu-late-fold{ display:inline-flex; align-items:center; gap:10px; padding:0; border:0; background:none; font:inherit; color:inherit; cursor:pointer; min-height:44px; }
+[data-neu] .neu-late-fold::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }
+[data-neu] .neu-late-fold svg{ transform:rotate(90deg); transition:transform 240ms cubic-bezier(.2,.8,.2,1); }
+[data-neu] .neu-late-fold[aria-expanded="true"] svg{ transform:rotate(-90deg); }
+[data-neu] .cal-item.is-late .cal-tag{ color:var(--neu-c-ink2); }
+[data-neu] .cal-late .gl[data-tone="warn"]{ color:var(--neu-c-ink2); }
+[data-neu] .cal-mlate{ width:9px; height:9px; color:var(--neu-c-led-warn); }
+[data-neu] .cal-dots{ gap:3px; max-width:100%; overflow:hidden; }
+@media (prefers-reduced-motion:reduce){ [data-neu] .neu-late-fold svg{ transition:none; } }
+/* The rail reads like canvas CA1 (owner screenshot 12/9 13:10: "does this match the cal screens we created on canvas"):
+   the date is a small line, what is due is the line you read; today and the day are bold; late is ink with one LED.
+   The big "N late" headline above it goes: the rail's today row says it, once. */
+.neu-cal-head{ display:none; }   /* the class is only set behind the flag */
+[data-neu] .neu-rail-t{ font-size:var(--t-note, 12px); font-weight:500; color:var(--neu-c-ink2); }
+[data-neu] .neu-rail-sub{ font-size:15px; font-weight:600; color:var(--neu-c-ink); white-space:normal; }
+[data-neu] .neu-rail-b.is-today .neu-rail-sub, [data-neu] .neu-rail-b.is-day .neu-rail-sub{ font-size:18px; font-weight:750; }
+[data-neu] .neu-rail-b.is-done .neu-rail-t{ font-size:15px; font-weight:600; color:var(--neu-c-ink2); }
+[data-neu] .neu-rail-late{ display:inline-flex; align-items:center; gap:8px; color:var(--neu-c-ink); font-weight:650; }
+[data-neu] .neu-rail-late::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }
+/* ── WORKING (owner screenshot 12/9 13:13: "doesn't pulse on Samsung", the "Checking 45 prices…" line). A working line
+   is a carved well, not a tinted box; its dot is the one light and breathes. Under reduced motion it fades in place,
+   opacity only (no ping, no grow), so the line still says it's working. */
+[data-neu] .store-busy{ border:0; background:var(--neu-c-page); border-radius:18px; box-shadow:var(--neu-carve); animation:none; }
+[data-neu] .store-busy-dot, [data-neu] .busy-dot{ background:var(--neu-c-led-ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-ok) 60%, transparent); animation:neu-work 1.6s ease-in-out infinite; }
+@keyframes neu-work{ 0%,100%{ opacity:.35; transform:scale(.8); } 50%{ opacity:1; transform:none; } }
+@keyframes neu-work-fade{ 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
+@media (prefers-reduced-motion:reduce){ [data-neu] .store-busy-dot, [data-neu] .busy-dot{ animation:neu-work-fade 2s ease-in-out infinite; transform:none; } }
 /* The rename key sits beside the search key, top edges level (owner screenshot 12/9 13:37: the pencil sat lower than the
    search key; .tt-nameit's own margin-top is !important). The search key's slot takes no height, so the header's top
    is the search key's top: the pencil is placed there, one key-width and a gap to its left. */
@@ -615,3 +676,8 @@
 @media (min-width:768px){ .neu-off-clock{ font-size:168px; } .neu-off-what{ font-size:34px; } .neu-off{ padding:64px 72px; } }
 @media (prefers-reduced-motion:reduce){ .neu-off{ animation:none; } }
 .neu-off-key{ margin:12px auto 0; display:flex; }
+
+/* CA1's rail words and its round + (owner 12/9 1:10 PM: "does this match the canvas"; 2:24 PM "the next in order"):
+   the day's own line ("5 steps on the day · starts 3 PM") sits small under it; "+ Add a date" is a round + key. */
+[data-neu] .neu-rail-more{ font-size:var(--t-note, 12px); color:var(--neu-c-ink2); }
+[data-neu][data-neu][data-neu] .neu-cal-add{ width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; font-size:22px; line-height:1; display:inline-flex; align-items:center; justify-content:center; }
