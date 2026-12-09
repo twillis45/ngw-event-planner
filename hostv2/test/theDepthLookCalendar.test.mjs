@@ -3,7 +3,6 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { railLayout, railBeads } from '../src/neuMode.js';
-import { railLayout } from '../src/neuMode.js';
 
 const SRC = path.join(__dirname, '..', 'src');
 const sect = (css, head) => { const a = css.indexOf(head); const b = css.indexOf('/* ── ', a + head.length); return css.slice(a, b < 0 ? undefined : b); };
