@@ -1,3 +1,5 @@
+@import './neu-money.css';
+@import './neu-sections.css';
 /* ─── THE DEPTH LOOK (?neu=1 only; owner 12/8/2026) ────────────────────────────
    Every rule here is scoped to a neu-* class that only renders behind the flag,
    so the app without ?neu=1 is untouched. Depth is built from the theme's own
@@ -162,3 +164,16 @@
 [data-neu] .srail-row:hover{ background:var(--bg); box-shadow:var(--neu-raise-sm); }
 [data-neu] .srail-row.on{ background:var(--bg); box-shadow:var(--neu-press); }
 [data-neu] .srail-find{ background:var(--bg); box-shadow:var(--neu-carve); }
+
+/* ─── STEP 2, CONTINUED: YOUR PLAN AND THE HEADER (owner 12/9/2026) ───────────
+   Your plan's groups are trays; each section is a key. A section that is done
+   sits pressed in (it is settled); the one that needs you now is lit; the rest
+   are raised and ready. The phone's search is a raised round key. */
+[data-neu] .yp-panel{ background:var(--bg); border-radius:24px; padding:10px; box-shadow:var(--neu-carve); overflow:visible; }
+[data-neu] .yp-row{ border-bottom:0; border-radius:16px; margin:0 0 8px; padding-left:14px; padding-right:14px; background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .yp-row:last-child{ margin-bottom:0; }
+[data-neu] .yp-row:active{ opacity:1; box-shadow:var(--neu-press); }
+[data-neu] .yp-row:has(.yp-st.is-done){ box-shadow:var(--neu-press); }
+[data-neu] .yp-row:has(.yp-st.is-now){ box-shadow:var(--neu-raise-sm), var(--neu-lit-ring); }
+[data-neu] .phone-search{ background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .phone-search:active{ box-shadow:var(--neu-press); }
