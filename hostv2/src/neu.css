@@ -67,6 +67,7 @@
 .neu-strip-lights{ flex:1; display:flex; align-items:center; justify-content:space-between; max-width:180px; }
 .neu-strip-n{ margin-left:auto; font-size:var(--t-btn, 13.5px); color:var(--muted); font-variant-numeric:tabular-nums; }
 .neu-light{ width:9px; height:9px; border-radius:50%; }
+.neu-strip-all{ margin-left:auto; display:inline-flex; align-items:center; gap:10px; font-size:var(--t-btn, 13.5px); font-weight:650; color:var(--ink); }
 .neu-light.is-done{ background:var(--neu-c-led-ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-ok) 55%, transparent); }
 .neu-light.is-needs{ background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 55%, transparent); }
 .neu-light.is-late{ background:var(--neu-c-led-danger); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-danger) 55%, transparent); }
@@ -105,6 +106,41 @@
   --warn: var(--neu-c-warn);
   --danger: var(--neu-c-danger);
   --seg-done: var(--neu-c-ok);
+  /* EVERY COLOUR OF THE LIGHT THEME, ON THE CANVAS (owner 12/9 1:37 PM: "check all colors of light theme"). theme.js
+     paints light as warm linen: cream panels, a honey chip, a mint chip, warm lines, a brown scrim. Under the flag
+     every one of those tokens takes the canvas: surfaces are the plate or the well, lines are the plate's line, and a
+     tint is a faint graphite wash, never a hue (a tint is not a light). The same mapping holds in dark, where the
+     neu-c tokens are the dark plate's. */
+  --bg-band: var(--neu-c-page);
+  --sheet-ground: var(--neu-c-page);
+  --carbon: var(--neu-c-page);
+  --carbon-panel: var(--neu-c-page);
+  --carbon-line: var(--neu-c-line);
+  --carbon-muted: var(--neu-c-muted);
+  --field: var(--neu-c-well);
+  --seg-track: var(--neu-c-well);
+  --bar-track: var(--neu-c-well);
+  --seg-open: var(--neu-c-line);
+  --seg-now: var(--neu-c-accent);
+  --panel-shadow: var(--neu-raise-sm);
+  --sel-bg: var(--neu-c-page);
+  --sel-line: var(--neu-c-edge);
+  --sel-ink: var(--neu-c-ink);
+  --steel-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);
+  --ok-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);
+  --warn-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);
+  --danger-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);
+  --progress-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);
+  --badge-ink: var(--neu-c-ink2);
+  --count-badge: var(--neu-c-ink);
+  --on-ok: var(--neu-c-page);
+  --on-danger: var(--neu-c-page);
+  --danger-text: var(--neu-c-danger);
+  --danger-solid: var(--neu-c-danger);
+  --toast-bg: var(--neu-c-ink);
+  --toast-ink: var(--neu-c-page);
+  --scrim: color-mix(in srgb, var(--neu-c-sh-deep) 70%, transparent);
+  --scrim-deep: color-mix(in srgb, var(--neu-c-sh-deep) 85%, transparent);
   /* every filled steel button becomes a plate: keys are pressed out of the page */
   --cta-grad: var(--neu-c-page);
   --on-steel: var(--neu-c-ink);
@@ -481,3 +517,8 @@
 @keyframes neu-work{ 0%,100%{ opacity:.35; transform:scale(.8); } 50%{ opacity:1; transform:none; } }
 @keyframes neu-work-fade{ 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
 @media (prefers-reduced-motion:reduce){ [data-neu] .store-busy-dot, [data-neu] .busy-dot{ animation:neu-work-fade 2s ease-in-out infinite; transform:none; } }
+/* The rename key sits beside the search key, top edges level (owner screenshot 12/9 13:37: the pencil sat lower than the
+   search key; .tt-nameit's own margin-top is !important). The search key's slot takes no height, so the header's top
+   is the search key's top: the pencil is placed there, one key-width and a gap to its left. */
+[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head{ position:relative; padding-right:112px; }
+[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head > .tt-nameit.neu-rename{ position:absolute; top:0; right:56px; margin:0 !important; }
