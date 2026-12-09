@@ -5,3 +5,4 @@ Owner screenshot 12/9 13:03 ("looks weird"; the runway end and the amber line ci
 - Runway: "Today" no longer sits under the far end (the day); the day bead sits just past the track so a step due last cannot land on it; step marks are ink, a late step keeps its amber LED.
 - Money panel: "$N over, expected" is ink with a small amber LED (amber text reads brown in light); the bar is a carved well with an ink fill.
 - Test: `hostv2/test/theDepthLookNextStepReads.test.mjs`. Flag-only CSS.
+- Owner screenshot 12/9 13:16: the runway's day bead still touched a last-due mark (now 24px clear). On Change your budget, "Use it" (disabled until a number is typed) wore the lit glow on a linen key: a disabled \`.cta\` is flat, quiet and never lit. Size choices (\`TierRow\`, now \`.tier-row\`) are raised keys, the one in use pressed, "our pick" an ink dot.
