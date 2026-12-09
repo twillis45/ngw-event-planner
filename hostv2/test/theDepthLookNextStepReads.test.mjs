@@ -15,12 +15,19 @@ describe("Next step's runway end and money panel in the depth look", () => {
   });
   it('"Today" never sits under the day; the day bead sits past the last mark; marks are ink', () => {
     expect(part).toContain('[data-neu] .pulse-rw > .pulse-ends > span:first-child{ display:none; }');
-    expect(part).toContain('[data-neu] .pulse-day{ right:-16px; width:10px; height:10px; border-radius:50%; }');
+    expect(part).toContain('[data-neu] .pulse-day{ right:-24px; width:12px; height:12px; border-radius:50%; }');
     expect(part).toContain('[data-neu] .pulse-mk{ background:var(--neu-c-ink2); box-shadow:none; }');
   });
   it('the over-budget line is ink with an amber LED, never amber text', () => {
     expect(part).toContain('[data-neu] .bop-head{ color:var(--neu-c-ink);');
     expect(part).toContain('[data-neu] .bop-head::before{');
     expect(part).toContain('[data-neu] .bop-bar{ height:12px; padding:2px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }');
+  });
+  it('a key not ready is never lit; size choices are keys, the one in use pressed', () => {
+    const ALL = NEU.slice(NEU.indexOf("── A CARD'S CHOICES"));
+    expect(ALL).toContain('[data-neu] .cta:disabled::after{ display:none; }');
+    expect(ALL).toContain('[data-neu] .tier-row[aria-pressed="true"]{ box-shadow:var(--neu-press); }');
+    const KIT = fs.readFileSync(path.join(__dirname, '..', 'src', 'parity', 'askKit.jsx'), 'utf8');
+    expect(KIT).toContain('<button className="tier-row" aria-pressed={!!selected}');
   });
 });

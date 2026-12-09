@@ -434,8 +434,8 @@
    (the day is the runway's one light; a late step keeps its amber LED). The over-budget line is ink with a small
    amber LED (amber text reads brown in light); the bar is a carved well with an ink fill, not a green slab. */
 [data-neu] .pulse-rw > .pulse-ends > span:first-child{ display:none; }   /* "Today" sat under the far end, which is the day itself; with "3 days" already off (9:33 ruling) the end says nothing */
-[data-neu] .pulse-track{ margin-right:16px; }
-[data-neu] .pulse-day{ right:-16px; width:10px; height:10px; border-radius:50%; }
+[data-neu] .pulse-track{ margin-right:28px; }
+[data-neu] .pulse-day{ right:-24px; width:12px; height:12px; border-radius:50%; }   /* clear of a last-due mark (owner screenshot 12/9 13:16: the two still touched) */
 [data-neu] .pulse-mk{ background:var(--neu-c-ink2); box-shadow:none; }
 [data-neu] .pulse-mk.is-soon{ background:var(--neu-c-ink); }
 [data-neu] .pulse-mk.is-late{ background:var(--neu-c-led-warn); }
@@ -483,3 +483,13 @@
 @keyframes neu-work{ 0%,100%{ opacity:.35; transform:scale(.8); } 50%{ opacity:1; transform:none; } }
 @keyframes neu-work-fade{ 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
 @media (prefers-reduced-motion:reduce){ [data-neu] .store-busy-dot, [data-neu] .busy-dot{ animation:neu-work-fade 2s ease-in-out infinite; transform:none; } }
+/* ── A CARD'S CHOICES AND A KEY NOT READY YET (owner screenshot 12/9 13:16: "Use it" circled on Change your budget).
+   A key that can't be pressed yet is flat and quiet, never lit: no glow, no linen. Size choices (TierRow, inline
+   styles) are raised keys; the one in use is pressed in, not a blue box; "our pick" is an ink dot, so the card's one
+   light stays where the action is. */
+[data-neu] .cta:disabled{ background:var(--neu-c-page) !important; color:var(--neu-c-ink2); box-shadow:none !important; opacity:.6; }
+[data-neu] .cta:disabled::after{ display:none; }
+[data-neu] .tier-row{ border-color:transparent !important; background:var(--neu-c-page) !important; border-radius:18px !important; box-shadow:var(--neu-raise-sm); }
+[data-neu] .tier-row[aria-pressed="true"]{ box-shadow:var(--neu-press); }
+[data-neu] .tier-row:active{ box-shadow:var(--neu-press); }
+[data-neu] .tier-pick-dot{ background:var(--neu-c-ink) !important; }

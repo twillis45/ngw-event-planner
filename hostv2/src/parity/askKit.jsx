@@ -224,7 +224,7 @@ export function OptionList({ options, value, onPick, ariaLabel, style }) {
 // selected highlight, our-pick dot. amount omitted → label-only row.
 export function TierRow({ label, amount, selected, pick, onClick, ariaLabel }) {
   return (
-    <button aria-pressed={!!selected} aria-label={ariaLabel} onClick={onClick} style={{
+    <button className="tier-row" aria-pressed={!!selected} aria-label={ariaLabel} onClick={onClick} style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
       padding: '13px 16px', borderRadius: 'var(--r-md)', width: '100%', textAlign: 'left',
       border: '1px solid ' + (selected ? 'var(--steel-soft)' : 'var(--line)'),
@@ -232,7 +232,7 @@ export function TierRow({ label, amount, selected, pick, onClick, ariaLabel }) {
       color: 'var(--ink)', font: 'inherit', cursor: 'pointer',
     }}>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-        {pick && <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--steel-soft)', flexShrink: 0 }} />}
+        {pick && <span aria-hidden="true" className="tier-pick-dot" style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--steel-soft)', flexShrink: 0 }} />}
         <span style={{ fontWeight: 650 }}>{label}</span>
         {pick && <span className="of" style={{ color: 'var(--muted)' }}>· our pick</span>}
       </span>
