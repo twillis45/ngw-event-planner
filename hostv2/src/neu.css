@@ -546,3 +546,8 @@
 @media (min-width:768px){ .neu-calm-ring{ width:172px; height:172px; } .neu-calm-well{ width:124px; height:124px; } .neu-calm-n{ font-size:50px; } .neu-calm-name{ font-size:38px; } .neu-calm-ask{ font-size:18px; } }
 @media (min-width:1600px){ .neu-calm-ring{ width:220px; height:220px; } .neu-calm-well{ width:160px; height:160px; } .neu-calm-n{ font-size:66px; } .neu-calm-name{ font-size:52px; } .neu-calm-ask{ font-size:22px; } }
 @media (prefers-reduced-motion:reduce){ .neu-calm{ animation:none; } }
+
+/* CA1's rail words and its round + (owner 12/9 1:10 PM: "does this match the canvas"; 2:24 PM "the next in order"):
+   the day's own line ("5 steps on the day · starts 3 PM") sits small under it; "+ Add a date" is a round + key. */
+[data-neu] .neu-rail-more{ font-size:var(--t-note, 12px); color:var(--neu-c-ink2); }
+[data-neu][data-neu][data-neu] .neu-cal-add{ width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; font-size:22px; line-height:1; display:inline-flex; align-items:center; justify-content:center; }

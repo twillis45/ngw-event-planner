@@ -133,7 +133,8 @@ export function railBeads(items, today, eventDate) {
   if (doneBefore) beads.push({ kind: 'done', date: null, t: 0, count: doneBefore });
   beads.push({ kind: 'today', date: today, t: doneBefore ? 0.1 : 0, count: dueToday.length, late, first: dueToday[0] ? dueToday[0].label : null });
   for (const [date, its] of [...byDay.entries()].sort()) beads.push({ kind: 'open', date, t: at(daysFrom(date)), count: its.length, first: its[0].label });
-  if (end != null && end > 0) beads.push({ kind: 'day', date: eventDate, t: 1, count: 0 });
+  const onTheDay = eventDate ? tasks.filter((i) => !i.done && i.date === eventDate).length : 0;
+  if (end != null && end > 0) beads.push({ kind: 'day', date: eventDate, t: 1, count: onTheDay });
   // keep beads from overlapping: at least 7% apart, in order
   for (let k = 1; k < beads.length; k++) beads[k].t = Math.max(beads[k].t, beads[k - 1].t + 0.07);
   const top = beads[beads.length - 1].t;
