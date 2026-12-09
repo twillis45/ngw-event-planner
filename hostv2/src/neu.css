@@ -547,6 +547,26 @@
 @media (min-width:1600px){ .neu-calm-ring{ width:220px; height:220px; } .neu-calm-well{ width:160px; height:160px; } .neu-calm-n{ font-size:66px; } .neu-calm-name{ font-size:52px; } .neu-calm-ask{ font-size:22px; } }
 @media (prefers-reduced-motion:reduce){ .neu-calm{ animation:none; } }
 
+/* ── SCREEN OFF (canvas 07 Screensaver, the lock-screen voice; NeuScreenOff.jsx). Black in both themes (the screen is
+   "off"), the clock large and light, what's next at the foot, one thin line filling toward it. No keys, no light:
+   tap anywhere to wake. */
+.neu-off{ position:fixed; inset:0; z-index:95; display:flex; flex-direction:column; justify-content:space-between; cursor:pointer;
+  padding:max(64px, env(safe-area-inset-top)) 32px max(48px, env(safe-area-inset-bottom)); background:var(--neu-c-off); color:var(--neu-c-off-ink);
+  animation:neu-calm-in 600ms ease-out both; }
+.neu-off:focus-visible{ outline:none; }
+.neu-off-date{ margin:0; font-size:14px; color:var(--neu-c-off-muted); }
+.neu-off-clock{ margin:4px 0 0; font-size:96px; font-weight:200; letter-spacing:-.05em; line-height:1; font-variant-numeric:tabular-nums; }
+.neu-off-foot{ display:flex; flex-direction:column; gap:10px; max-width:640px; }
+.neu-off-next{ margin:0; font-size:13px; color:var(--neu-c-off-muted); }
+.neu-off-next b{ color:var(--neu-c-off-ink); font-weight:600; }
+.neu-off-what{ margin:0; font-size:22px; font-weight:500; line-height:1.3; }
+.neu-off-line{ display:block; height:2px; border-radius:1px; background:var(--neu-c-off-line); margin-top:16px; overflow:hidden; }
+.neu-off-line > i{ display:block; height:100%; background:var(--neu-c-off-ink); }
+.neu-off-hint{ margin:0; font-size:12px; color:var(--neu-c-off-muted); }
+@media (min-width:768px){ .neu-off-clock{ font-size:168px; } .neu-off-what{ font-size:34px; } .neu-off{ padding:64px 72px; } }
+@media (prefers-reduced-motion:reduce){ .neu-off{ animation:none; } }
+.neu-off-key{ margin:12px auto 0; display:flex; }
+
 /* CA1's rail words and its round + (owner 12/9 1:10 PM: "does this match the canvas"; 2:24 PM "the next in order"):
    the day's own line ("5 steps on the day · starts 3 PM") sits small under it; "+ Add a date" is a round + key. */
 [data-neu] .neu-rail-more{ font-size:var(--t-note, 12px); color:var(--neu-c-ink2); }
