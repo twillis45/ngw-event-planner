@@ -1,0 +1,106 @@
+{
+ "errs": [],
+ "sends": 0,
+ "runs": {
+  "off@390": {
+   "hero": {
+    "hold": false,
+    "lights": false,
+    "neuNodes": 0,
+    "buttons": [
+     "Sign in to save",
+     "Mark as paid"
+    ],
+    "markPaid": 1,
+    "lightsText": null,
+    "lightCount": 0,
+    "lightClasses": [],
+    "hScroll": false
+   }
+  },
+  "on@390": {
+   "hero": {
+    "hold": true,
+    "lights": true,
+    "neuNodes": 17,
+    "buttons": [
+     "Sign in to save"
+    ],
+    "markPaid": 1,
+    "lightsText": "Your plan\n4/7",
+    "lightCount": 7,
+    "lightClasses": [
+     "neu-light is-open",
+     "neu-light is-done",
+     "neu-light is-done",
+     "neu-light is-done",
+     "neu-light is-open",
+     "neu-light is-late",
+     "neu-light is-done"
+    ],
+    "hScroll": false
+   },
+   "mid": {
+    "fill": "0.5383333333333333",
+    "cls": "neu-hold is-holding",
+    "label": "Keep holding"
+   },
+   "after": {
+    "fill": "0",
+    "cls": "neu-hold",
+    "label": "Mark as paid"
+   },
+   "stillThere": true
+  },
+  "off@1194": {
+   "hero": {
+    "hold": false,
+    "lights": false,
+    "neuNodes": 0,
+    "buttons": [
+     "Mark as paid",
+     "Sign in to save"
+    ],
+    "markPaid": 1,
+    "lightsText": null,
+    "lightCount": 0,
+    "lightClasses": [],
+    "hScroll": false
+   }
+  },
+  "on@1194": {
+   "hero": {
+    "hold": true,
+    "lights": true,
+    "neuNodes": 17,
+    "buttons": [
+     "Sign in to save"
+    ],
+    "markPaid": 1,
+    "lightsText": "Your plan\n4/7",
+    "lightCount": 7,
+    "lightClasses": [
+     "neu-light is-open",
+     "neu-light is-done",
+     "neu-light is-done",
+     "neu-light is-done",
+     "neu-light is-open",
+     "neu-light is-late",
+     "neu-light is-done"
+    ],
+    "hScroll": false
+   },
+   "mid": {
+    "fill": "0.5109999999999999",
+    "cls": "neu-hold is-holding",
+    "label": "Keep holding"
+   },
+   "after": {
+    "fill": "0",
+    "cls": "neu-hold",
+    "label": "Mark as paid"
+   },
+   "stillThere": true
+  }
+ }
+}
