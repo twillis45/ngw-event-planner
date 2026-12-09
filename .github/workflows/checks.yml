@@ -127,15 +127,17 @@ jobs:
           BEFORE: ${{ github.event.before }}
           HEAD: ${{ github.event.pull_request.head.sha }}
       # Whether this PR only changes the ?neu=1 CSS (scripts/ci-flag-only.mjs):
-      # then the heavy jobs but the hostv2 build skip. PR only; main runs all.
+      # then the heavy jobs but the hostv2 build skip. PR and push to main alike
+      # (owner 12/9 8:38 AM); any other file runs everything.
       - id: flag
         run: node scripts/ci-flag-only.mjs
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
+          # A PR: its base and head. A push (main): the push's own range, one squash merge.
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
       - run: npm ci
       - run: npm ci
         working-directory: hostv2

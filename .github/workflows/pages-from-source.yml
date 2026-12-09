@@ -76,11 +76,21 @@ on:
     workflows: [Checks]
     types: [completed]
     branches: [main]
+  # THE NEU PREVIEW LANE (owner, 12/9/2026 8:38 AM: "for the neu build out can
+  # we forget all the testing at the beginning and push changes to show up right
+  # away"). A push to the `neu-preview` branch publishes that branch's hostv2 at
+  # /hostv2-next/ with NO tests, in minutes. The site everyone uses (/, /hostv2/)
+  # is rebuilt from the last main commit whose Checks passed, never from the
+  # preview, and a preview push runs no unit suite, pytest or tag. Every main
+  # deploy also rebuilds /hostv2-next/ from the branch, so it is never dropped.
+  push:
+    branches: [neu-preview]
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 # Kept on the `pages` group: the name outlives pages.yml, and it still serializes
 # an automatic push-deploy against a manual `live` dispatch.
@@ -94,7 +104,8 @@ jobs:
     # and for Checks runs started by a PR whose head branch is named main. Only
     # a green Checks run from a push to main may publish.
     if: >-
-      github.event_name != 'workflow_run' ||
+      (github.event_name != 'workflow_run' && github.event_name != 'push') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/neu-preview') ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
@@ -169,12 +180,27 @@ jobs:
       # REACT_APP_PLANNER_TOKEN / _AUTH_BYPASS / _BYPASS_ROLE are deliberately
       # ABSENT and are rejected by the validator if ever introduced.
     steps:
+      # A PREVIEW PUSH NEVER BUILDS THE MAIN SITE FROM THE PREVIEW: it finds the
+      # newest main commit whose Checks run (a push) concluded success, and
+      # builds / and /hostv2/ from exactly that.
+      - name: Which main to publish (preview pushes only)
+        id: green
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/checks.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha')
+          test -n "$sha" || { echo "::error::no green main to publish beside the preview"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "RELEASE_SHA=$sha" >> "$GITHUB_ENV"
+          echo "main site from $sha (last green Checks on main)"
       - uses: actions/checkout@v4
         with:
           # On workflow_run, github.sha is main's tip WHEN THIS STARTED, which
           # may be a later merge Checks has not finished testing. Build the
           # commit Checks actually passed. Manual runs keep the ref chosen.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ steps.green.outputs.sha || github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -192,8 +218,10 @@ jobs:
 
       # ── the gates, before anything is published ──────────────────────────
       - run: pip install -r requirements.txt -r requirements-dev.txt
+        if: github.event_name != 'push'
         working-directory: backend
       - name: Backend tests (incl. AI auth + SSRF gates)
+        if: github.event_name != 'push'
         run: python -m pytest tests/ --strict-markers
         working-directory: backend
 
@@ -217,6 +245,7 @@ jobs:
       # this cannot rot when a variable is added above. `checks.yml` solves the
       # same problem the other way for e2e, with a reserved-TLD fake host.
       - name: Unit suite
+        if: github.event_name != 'push'
         run: |
           for v in $(env | grep -o '^REACT_APP_[A-Z0-9_]*' || true); do unset "$v"; done
           CI=true npx react-scripts test --watchAll=false
@@ -277,6 +306,30 @@ jobs:
         env:
           CI: ''
         run: npm run release
+
+      # /hostv2-next/: the neu-preview branch's hostv2, untested by design (see
+      # the trigger). Built with vite alone (base './', so any path works), into
+      # its own folder; its source maps never ship. No branch, no preview.
+      - name: Build the neu preview at /hostv2-next/
+        run: |
+          set -euo pipefail
+          if ! git ls-remote --exit-code --heads origin neu-preview >/dev/null; then
+            echo "no neu-preview branch: nothing at /hostv2-next/"; exit 0
+          fi
+          git fetch --depth=1 origin +refs/heads/neu-preview:refs/remotes/origin/neu-preview
+          git worktree add --detach /tmp/neu-preview origin/neu-preview
+          PREV_SHA=$(git rev-parse origin/neu-preview)
+          ln -s "$GITHUB_WORKSPACE/node_modules" /tmp/neu-preview/node_modules
+          if cmp -s hostv2/package-lock.json /tmp/neu-preview/hostv2/package-lock.json; then
+            ln -s "$GITHUB_WORKSPACE/hostv2/node_modules" /tmp/neu-preview/hostv2/node_modules
+          else
+            (cd /tmp/neu-preview/hostv2 && npm ci)
+          fi
+          (cd /tmp/neu-preview/hostv2 && RELEASE_SHA="$PREV_SHA" npx vite build --outDir dist-next)
+          rm -rf build/hostv2-next
+          cp -r /tmp/neu-preview/hostv2/dist-next build/hostv2-next
+          find build/hostv2-next -name '*.map' -delete
+          echo "neu preview ${PREV_SHA} at /hostv2-next/"
 
       - name: Record the deployed commit
         run: |
