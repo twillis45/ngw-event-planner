@@ -541,6 +541,13 @@ export function applyStudioMatte(override) {
   set('--neu-c-warn', NEU.warn);
   set('--neu-c-warn-light', NEU.warnLight);
   set('--neu-c-danger', NEU.danger);
+  // THE LIGHTS ARE LIGHTS, NOT TEXT (owner screenshot, 12/9 7:41 AM, light):
+  // the plan's dots wore the text inks (--ok #0A562C, --warn #532B04), built
+  // for words on linen, so "needs you" read as a brown dot. The canvas's lights:
+  // dark #5DBE8A / #E3A54A / #E5675E; light #1F7A4C / #F0A12E / #B3261E.
+  set('--neu-c-led-ok', NEU.ok);
+  set('--neu-c-led-warn', NEU.warnLight);
+  set('--neu-c-led-danger', NEU.danger);
   // The fixed carbon stage the welcome, the creation reveal and the error
   // screen sit on, and the reveal's two quiet text tiers on it (the tier the
   // color audit T1 kept as a locked brand surface: named, not changed).

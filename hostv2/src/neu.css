@@ -65,9 +65,9 @@
 .neu-strip-lights{ flex:1; display:flex; align-items:center; justify-content:space-between; max-width:180px; }
 .neu-strip-n{ margin-left:auto; font-size:var(--t-btn, 13.5px); color:var(--muted); font-variant-numeric:tabular-nums; }
 .neu-light{ width:9px; height:9px; border-radius:50%; }
-.neu-light.is-done{ background:var(--ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--ok) 55%, transparent); }
-.neu-light.is-needs{ background:var(--warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--warn) 60%, transparent); }
-.neu-light.is-late{ background:var(--danger); box-shadow:0 0 6px 1px color-mix(in srgb, var(--danger) 55%, transparent); }
+.neu-light.is-done{ background:var(--neu-c-led-ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-ok) 55%, transparent); }
+.neu-light.is-needs{ background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 55%, transparent); }
+.neu-light.is-late{ background:var(--neu-c-led-danger); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-danger) 55%, transparent); }
 .neu-light.is-open{
   background:var(--neu-c-well);
   box-shadow:inset 1px 1px 2px var(--neu-c-sh-dark), 0 1px 0 var(--neu-c-sh-light);
