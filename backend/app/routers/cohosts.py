@@ -43,6 +43,26 @@ class CohostInvite(BaseModel):
     email: str = Field(..., min_length=3, max_length=254)
 
 
+class CohostRoles(BaseModel):
+    """What this co-host may change (concept C14, migration 041). Each is optional;
+    an omitted one is left as it is."""
+    money: Optional[bool] = None
+    message: Optional[bool] = None
+    runOfShow: Optional[bool] = None
+    handOff: Optional[bool] = None
+
+
+# The API's names for 041's columns. The database enforces money, run of show and
+# hand-offs (a trigger on events); communication.py enforces messaging.
+ROLE_COLUMNS = {"money": "can_money", "message": "can_message", "runOfShow": "can_run_of_show", "handOff": "can_hand_off"}
+
+
+async def _roles_ready(conn) -> bool:
+    return bool(await conn.fetchval(
+        "select count(*) = 4 from information_schema.columns where table_schema='public' and table_name='event_cohosts' "
+        "and column_name in ('can_money','can_message','can_run_of_show','can_hand_off')"))
+
+
 async def _table_ready(conn) -> bool:
     return bool(await conn.fetchval("select to_regclass('public.event_cohosts') is not null"))
 
@@ -65,13 +85,24 @@ async def _assert_host(conn, event_id: str, principal: dict) -> dict:
     return ev
 
 
+def _roles(r) -> Optional[dict]:
+    if "can_money" not in r.keys():
+        return None
+    return {k: bool(r[c]) for k, c in ROLE_COLUMNS.items()}
+
+
 def _view(r) -> dict:
-    return {"id": str(r["id"]), "email": r["email"], "status": "joined" if r["accepted_at"] else "invited"}
+    v = {"id": str(r["id"]), "email": r["email"], "status": "joined" if r["accepted_at"] else "invited"}
+    roles = _roles(r)
+    if roles is not None:
+        v["roles"] = roles
+    return v
 
 
 async def _list(conn, event_id):
+    cols = "id, email, accepted_at" + (", can_money, can_message, can_run_of_show, can_hand_off" if await _roles_ready(conn) else "")
     rows = await conn.fetch(
-        "select id, email, accepted_at from public.event_cohosts where event_id=$1 order by created_at", event_id)
+        f"select {cols} from public.event_cohosts where event_id=$1 order by created_at", event_id)
     return [_view(r) for r in rows]
 
 
@@ -191,6 +222,49 @@ async def remove_cohost(event_id: str, cohost_id: str, authorization: Optional[s
             await _assert_host(conn, event_id, principal)
         await conn.execute("delete from public.event_cohosts where id=$1", row["id"])
         return {"ok": True, "removed": True}
+
+
+@router.patch("/api/events/{event_id}/cohosts/{cohost_id}")
+async def set_cohost_roles(event_id: str, cohost_id: str, payload: CohostRoles,
+                           authorization: Optional[str] = Header(default=None),
+                           x_planner_token: Optional[str] = Header(default=None)):
+    """The host decides what one co-host may change (concept C14). Host only."""
+    principal = await require_planner(authorization, x_planner_token)
+    changes = {ROLE_COLUMNS[k]: v for k, v in payload.model_dump().items() if v is not None}
+    if not changes:
+        raise HTTPException(422, "Say what to change.")
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        if not await _table_ready(conn) or not await _roles_ready(conn):
+            raise HTTPException(503, "Co-host roles aren't switched on yet.")
+        await _assert_host(conn, event_id, principal)
+        sets = ", ".join(f"{c}=${i + 3}" for i, c in enumerate(changes))
+        row = await conn.fetchrow(
+            f"update public.event_cohosts set {sets} where id::text=$1 and event_id=$2 "
+            "returning id, email, accepted_at, can_money, can_message, can_run_of_show, can_hand_off",
+            cohost_id, event_id, *changes.values())
+        if not row:
+            raise HTTPException(404, "not found")
+        return {"ok": True, "cohost": _view(row)}
+
+
+@router.get("/api/events/{event_id}/cohosts/me")
+async def my_cohost_roles(event_id: str, authorization: Optional[str] = Header(default=None),
+                          x_planner_token: Optional[str] = Header(default=None)):
+    """A co-host reads what the host lets them change on this event. Their own row only."""
+    principal = await require_planner(authorization, x_planner_token)
+    refuse_sample_event_id(event_id)
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        if not await _table_ready(conn) or not await _roles_ready(conn):
+            return {"ok": True, "roles": None}
+        row = await conn.fetchrow(
+            "select id, email, accepted_at, can_money, can_message, can_run_of_show, can_hand_off "
+            "from public.event_cohosts where event_id=$1 and user_id=$2::uuid and accepted_at is not null",
+            event_id, principal.get("id"))
+        if not row:
+            raise HTTPException(404, "not found")
+        return {"ok": True, "roles": _roles(row)}
 
 
 @router.post("/api/cohosts/claim")

@@ -56,6 +56,16 @@ Before that, 2026-11-02 (sixtieth entry:
 - **Found in the design pass:** `goWithLabel` cut a pick at its slash, so the cookout's "Designated grill master (uncle / family pitmaster)" read "Go with designated grill master (uncle" on the Calls button.
 - **Fix:** after the slash cut, a bracket left open is dropped (`src/lib/partPaths.js`). A closed bracket stays.
 - **Test:** `src/lib/__tests__/theCallButtonNeverOpensABracket.test.js` (jest). Checked by hand with node; CI runs the suite.
+## December 8, 2026 — co-host roles (C14) and whose parts / hand-offs (C10, C11) (branch `cohost-roles-handoffs`, not merged, nothing applied)
+
+- **Owner ask (12/8, 7:39 PM EST):** "build C14 co-host roles, C10, C11 handoffs in the app."
+- **C14 — what a co-host may change.** Four roles per co-host, set by the host in Co-hosts ("Only me" / "Co-hosts too"): mark money as paid, message guests, change the run of show, hand parts to others.
+  - `supabase/migrations/041_cohost_roles.sql`: four columns on `event_cohosts`; a trigger on `events` that, for a caller who is the event's co-host and not in its studio, compares a print of the money fields, the run of show, and the steps' owners and refuses with `cohost_not_allowed:<role>`. New co-hosts: money and hand-offs stay with the host; messaging and run of show shared. Existing co-hosts keep what they had (everything in the plan, no messaging).
+  - Backend: `PATCH /api/events/{id}/cohosts/{cohost_id}` (host only), `GET /api/events/{id}/cohosts/me`; the list carries `roles` once 041 is applied. `communication._assert_event_access` lets a co-host with `can_message` reach the comms routes, claims nothing, and fails closed.
+  - Client: `src/lib/cohostRoles.js` mirrors the three prints; `patchEvent` tells a co-host before an edit the host keeps; `saveEvent` never queues a refused write.
+- **C10/C11 — whose parts.** `src/lib/partOwners.js`: a part belongs to whoever owns its open checklist steps (the step's own route → its door). Your plan's doors carry the owner's initials; "Whose parts?" dims the rest; holding a door hands every open step of that part to someone (one patch, the shell's Undo), then "Text them" opens her own Messages app. Nothing new is stored.
+- **Tests:** `backend/tests/test_cohost_roles_rls.py` (real Postgres; run locally against Postgres 16 — 9 of 9 pass; red-proof: without the trigger the four refusals go red), `backend/tests/test_cohosts.py` (+3), `test_event_access_no_cross_studio_claim.py` (+2), jest `aCohostIsToldWhatTheHostKeeps`, `aPartIsHandedOffStepByStep` (both checked with node). Backend and jest suites not run locally (no deps, network off); CI runs them.
+- 🔴 **Applying 041 is the owner's call:** the Supabase integration applies it on merge.
 
 ## December 5, 2026 — a texted invite carries her own link (branch `text-invites-carry-her-link`, not merged, nothing applied)
 

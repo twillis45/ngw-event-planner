@@ -236,7 +236,9 @@ import { AfterStage } from './AfterPage.jsx';
 import ThanksSheet from './ThanksSheet.jsx';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import DeviceNotificationsRow from './DeviceNotificationsRow.jsx';
-import { claimCohostInvites } from '@app/lib/api/cohosts';
+import { claimCohostInvites, myCohostRoles } from '@app/lib/api/cohosts';
+import { cohostRefusal } from '@app/lib/cohostRoles';
+import { partOwners, peopleOnPlan, handOffPart } from '@app/lib/partOwners';
 import { isMultiDecision, answerList, answerText } from '@app/lib/decisionType';
 import { unfilledBlanks } from '@app/lib/guestFacing';
 import { expectedFromPlanned } from '@app/lib/attendanceModel';
@@ -10721,6 +10723,15 @@ export default function HostShellV2() {
     const p = eventStartTimePatch(event, next);
     if (p) patchEvent(p, msg);
   };
+  // WHAT THIS CO-HOST MAY CHANGE (concept C14, migration 041). Read once per
+  // co-hosted plan; null for the host (never checked) or before 041 is live.
+  const [cohostRoles, setCohostRoles] = useState(null);
+  useEffect(() => {
+    if (!event || !event._cohostOf) { setCohostRoles(null); return undefined; }
+    let live = true;
+    myCohostRoles(event.id).then((r) => { if (live && r && r.ok) setCohostRoles(r.roles || null); }).catch(() => {});
+    return () => { live = false; };
+  }, [eventId, event && event._cohostOf]); // eslint-disable-line react-hooks/exhaustive-deps
   const patchEvent = (obj, msg, opts) => {
     // GENERIC UNDO (build-map #8): patchEvent is the ONE write path every edit
     // funnels through, so undo is built here ONCE rather than wired action by
@@ -10734,6 +10745,12 @@ export default function HostShellV2() {
     const carried = carrySettled(obj, event, pendingSatisfiedRef.current);
     // Any price entered on an item settles its two-price ask (lib/mergePlan).
     obj = settlePaidConflicts(event, carried.obj);
+    // A co-host is told BEFORE an edit the host keeps for themselves; the database
+    // refuses it anyway (041), and a refused write would only queue and retry.
+    if (event && event._cohostOf && cohostRoles) {
+      const refused = cohostRefusal(event, { ...event, ...obj }, cohostRoles);
+      if (refused) { toast(refused.line); return undefined; }
+    }
     const undoable = !!msg && !(opts && opts.noUndo);
     let undoPrev = null;
     if (undoable) { undoPrev = {}; for (const k of Object.keys(obj || {})) undoPrev[k] = event[k]; }
@@ -21622,6 +21639,17 @@ export default function HostShellV2() {
               // surface, from lib/sectionDirectory (the list the rail reads too).
               // Its body is AllSectionsSheet (Wave 1 leftovers, owner 12/1/2026).
               <AllSectionsSheet
+                owners={partOwners(event)}
+                people={peopleOnPlan(event)}
+                hostName={(profile && profile.name) || ''}
+                canHandOff={!event._cohostOf || !cohostRoles || !!cohostRoles.handOff}
+                planName={event.name || ''}
+                onHandOff={(kind, label, name) => {
+                  const h = handOffPart(event, kind, name);
+                  if (!h || !h.count) return h;
+                  patchEvent({ timeline: h.timeline }, name ? `${label} is ${name}’s now — ${h.count === 1 ? '1 open step' : h.count + ' open steps'}.` : `${label} is yours again.`);
+                  return h;
+                }}
                 groups={shellDoors()}
                 index={ttHead} go={goToSection} passNote={passNote} Hero={SheetHero}
                 onSearch={() => { setSheet(null); setPaletteOpen(true); }} />

@@ -223,6 +223,30 @@ async def _channel(conn, event_id: str, channel_type: str):
     return row
 
 
+async def _cohost_may_message(conn, event_id: str, uid) -> Optional[bool]:
+    """True/False for a claimed co-host of this event (041's can_message);
+    None when the caller is not its co-host, or 041 is not applied yet.
+    Fails closed: any error reads as "not a co-host", and the caller is refused."""
+    try:
+        return await _cohost_may_message_q(conn, event_id, uid)
+    except Exception:  # noqa: BLE001 — an auth question never fails open
+        return None
+
+
+async def _cohost_may_message_q(conn, event_id: str, uid) -> Optional[bool]:
+    ready = await conn.fetchval(
+        "select count(*) = 1 from information_schema.columns where table_schema='public' "
+        "and table_name='event_cohosts' and column_name='can_message'")
+    if not ready:
+        return None
+    row = await conn.fetchrow(
+        "select can_message from public.event_cohosts where event_id=$1 and user_id=$2::uuid and accepted_at is not null",
+        event_id, str(uid))
+    if not row:
+        return None
+    return bool(row["can_message"])
+
+
 async def _assert_event_access(conn, event_id: str, principal: dict, *, claim: bool = True) -> None:
     """Authorize an authenticated planner for an event — studio-scoped access only.
 
@@ -262,6 +286,14 @@ async def _assert_event_access(conn, event_id: str, principal: dict, *, claim: b
         member = await conn.fetchval(
             "select 1 from studio_members where studio_id=$1 and user_id=$2", event_studio, uid)
         if not member:
+            # A CO-HOST THE HOST LETS MESSAGE GUESTS (concept C14, migration 041):
+            # their own claimed row on THIS event with can_message. Nothing is
+            # claimed for them; the event stays the host's.
+            allowed = await _cohost_may_message(conn, event_id, uid)
+            if allowed is True:
+                return
+            if allowed is False:
+                raise HTTPException(status_code=403, detail="The host keeps messaging guests for themselves on this plan.")
             raise HTTPException(status_code=403, detail="You don't have access to this event.")
         if claim:
             # Record the event's OWN studio, never the caller's.
