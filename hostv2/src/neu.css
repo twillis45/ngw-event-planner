@@ -177,3 +177,10 @@
 [data-neu] .yp-row:has(.yp-st.is-now){ box-shadow:var(--neu-raise-sm), var(--neu-lit-ring); }
 [data-neu] .phone-search{ background:var(--bg); box-shadow:var(--neu-raise-sm); }
 [data-neu] .phone-search:active{ box-shadow:var(--neu-press); }
+
+/* ONE COUNT ON THE STEP (owner screenshot, 12/9 7:27 AM). #550 hid the phone's
+   segments, but its line stayed: "7 of 8 handled · What's counted" at the top
+   and "Plan parts · 7 of 8" under the step, one count printed twice. Under the
+   flag the strip is the count; What's counted is still one tap away on Your plan
+   (its own "N of M · What's counted" line). The runway below it stays. */
+[data-neu] .pp-prog-b{ display:none; }
