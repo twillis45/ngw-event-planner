@@ -4,6 +4,8 @@
 import { whatMoved, whatMovedLine, movesHeadcount } from '../whatMoved';
 import { hostSpending } from '../hostSpending';
 import { planStatus } from '../planStatus';
+import { planPartsProgress, planPartsCount } from '../planProgress';
+import { deriveEventPhaseProgress } from '../phaseProgress';
 
 const cookout = (n) => ({
   id: 'c1', name: 'Cookout', type: 'Cookout', playbook: 'theCookout', date: '2026-12-12', startTime: '15:00',
@@ -43,18 +45,17 @@ describe('what moved', () => {
   });
 });
 
-describe('a plan’s status in the list', () => {
-  test('reads the checklist count, and says nothing without a checklist', () => {
-    expect(planStatus({ timeline: [] })).toBeNull();
-    const st = planStatus({ timeline: [{ id: 'a', task: 'Pick a date', done: true }, { id: 'b', task: 'Something only the host knows', done: false }] });
-    expect(st.total).toBe(2);
-    expect(st.line).toMatch(/of 2 handled|All 2 handled/);
-    expect(st.pct).toBe(Math.round((st.done / 2) * 100));
+describe('a plan\u2019s status in the list', () => {
+  test('is the same count the open plan shows (planPartsProgress over phaseProgress)', () => {
+    const ev = cookout(12);
+    const want = planPartsProgress(deriveEventPhaseProgress(ev, new Date('2026-12-08T12:00:00'), null));
+    const st = planStatus(ev, new Date('2026-12-08T12:00:00'));
+    expect(st.total).toBe(want.total);
+    expect(st.done).toBe(want.done);
+    expect(st.line).toBe(planPartsCount(want));
   });
 
-  test('retired steps do not count', () => {
-    const st = planStatus({ timeline: [{ id: 'a', task: 'x', done: true }, { id: 'b', task: 'y', retired: true }] });
-    expect(st.total).toBe(1);
-    expect(st.line).toBe('All 1 handled');
+  test('no ledger, no status', () => {
+    expect(planStatus(null)).toBeNull();
   });
 });

@@ -20,7 +20,7 @@ export default function PlanSwitcherSheet({
   onSwitch, renaming, setRenaming, onRename, runItAgain,
   confirmDelete, setConfirmDelete, deleteThisEvent,
   eventTypeLabel, venueFor, daysUntil, rowEnter,
-  canReset, onReset, shellOn, startNewEvent,
+  canReset, onReset, shellOn, startNewEvent, prices,
 }) {
   const seen = new Set();
   const own = [
@@ -38,7 +38,8 @@ export default function PlanSwitcherSheet({
     // the reunion that rotates hosts).
     const isPast = d !== null && d < 0;
     const meta = [eventTypeLabel(e), venueFor(e).name].filter(Boolean).join(' · ');
-    const st = planStatus(e);
+    // The open plan reads with the shell's own prices, as its hero does.
+    const st = planStatus(e, undefined, isActive ? prices : null);
     // RENAME, ON THE OPEN PLAN (owner, render 4b, 11/24/2026): the board's
     // title field, in place of the row.
     if (isActive && renaming === 'sheet') return (

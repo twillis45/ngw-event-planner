@@ -22378,7 +22378,7 @@ export default function HostShellV2() {
                 eventTypeLabel={eventTypeLabel} venueFor={venueFor} daysUntil={daysUntil} rowEnter={rowEnter}
                 canReset={!activeCustom && Object.keys(patch).length > 0}
                 onReset={() => { setPatch({}); toast('Your changes to this event were cleared.'); }}
-                shellOn={shellOn} startNewEvent={startNewEvent} />
+                shellOn={shellOn} startNewEvent={startNewEvent} prices={foodPP} />
             )}
             {sheet.kind === 'crabs' && (() => {
               const cp = (event.crabPlan && typeof event.crabPlan === 'object') ? event.crabPlan : {};

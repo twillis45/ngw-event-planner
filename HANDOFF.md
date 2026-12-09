@@ -39,9 +39,9 @@ Before that, 2026-11-02 (sixtieth entry:
 
 Owner ask (12/8): "put what moved into the plan list status into the app."
 - **What moved** (`src/lib/whatMoved.js`): any write that changes the headcount (`guestCount`, `guestEstimate`, `guests`) appends one line to its receipt, e.g. "What moved: Expected cost $727 → $826 · folding chairs 11 → 14 · folding tables 1 → 2 · 31 food amounts resized." This is measured on the cookout sample, 12 → 15. It reads the same engines the sections render: `hostSpending`, `playbookCapacity` + `bringRows`, and `playbookFoodPlan`, with the shell's own `foodPP` factors. Wired once, in `patchEvent`, so every headcount write site gets it. The existing Undo puts it all back.
-- **Plan-list status** (`src/lib/planStatus.js`, `PlanSwitcherSheet.jsx`): each upcoming plan of hers shows "N of M handled" with a carved well that fills. It comes from `checklistProgress`, the same count the plan shows. A plan with no checklist shows nothing, not "0 of 0". Past plans show nothing new.
+- **Plan-list status** (`src/lib/planStatus.js`, `PlanSwitcherSheet.jsx`): each upcoming plan of hers shows "N of M handled" with a carved well that fills. The count comes from the one progress reader, `planPartsProgress` over `deriveEventPhaseProgress`, worded by `planPartsCount`, so it matches what the open plan's ribbon and hairline print. The open plan reads with the shell's `foodPP` prices, as its hero does. With no ledger, the row shows nothing. Past plans show nothing new.
 - CSS: `.sl-status` / `.sl-well` in `shellLists.css`, tokens only (token gate).
-- QA: the new jest file `aHeadcountChangeSaysWhatMoved.test.js` was run under a node shim: 7/7 passed. Both JSX files pass an esbuild parse. Vitest and Playwright were not run locally (no node_modules); CI runs them.
+- QA: the new jest file `aHeadcountChangeSaysWhatMoved.test.js` was run under a node shim: 7/7 passed (the plan-status test asserts equality with `planPartsProgress`). Both JSX files pass an esbuild parse. Vitest and Playwright were not run locally (no node_modules); CI runs them.
 - Open: the plan pulse picture (runway + filling section wells, the engine's #1 step lit) waits on the owner's pick of A+B.
 
 ## December 8, 2026 — the depth look behind `?neu=1`: hold to mark paid and Your plan's lights (branch `neu-flag-hold-to-pay`, not merged)
