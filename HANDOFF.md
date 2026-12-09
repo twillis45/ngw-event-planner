@@ -46,6 +46,11 @@ Before that, 2026-11-02 (sixtieth entry:
 - **Tests:** `hostv2/test/aHoldMarksItPaid.test.mjs` (vitest: the flag, the hold's fill, the keys, the lights). Not run in the session (no node_modules, installs off); CI runs them. The JSX was parse-checked with esbuild.
 - **Undo** is already there: the hold calls the same settle as the tap (one `settleHere`, so ctaNamesTheAct still counts two settle sites), and its receipt offers Undo through patchEvent.
 - **Not done yet:** an e2e at 390 for the hold; the paid step’s fly-to-tab; Food and the guest invite pages (Food needs a render for the owner first); P3 calendar rail; P2 The Day dial; the timed reminder (C21) needs a server job.
+## December 8, 2026 — the thank-you's gift line sits before the sign-off (branch `fix-thanks-gift-line`, not merged, nothing applied)
+
+- **Found in the design pass:** running the app's own thank-you writer on the cookout gave "With love,\nTodd And thank you for the bottle of wine — it meant a lot." `ThanksSheet` appended `thankYouGiftLine` after the whole note, signature included.
+- **Fix:** `withGiftLine(body, gift)` in `src/lib/giftLog.js` puts the line at the end of the paragraph before the sign-off (a one-paragraph note takes it at its end, as before). `ThanksSheet.noteFor` uses it. One caller; `App.js` untouched.
+- **Test:** `src/lib/__tests__/theGiftLineSitsBeforeTheSignOff.test.js` (jest). Checked by hand with node on the cookout: the note ends "With love,\nTodd". Not run locally (no node_modules, network off); CI runs it.
 
 ## December 5, 2026 — a texted invite carries her own link (branch `text-invites-carry-her-link`, not merged, nothing applied)
 
