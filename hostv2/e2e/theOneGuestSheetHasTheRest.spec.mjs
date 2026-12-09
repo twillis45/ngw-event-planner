@@ -61,9 +61,15 @@ test('Call, Text and Email open the phone’s own apps, with her number and addr
 test('a group, with the groups already used offered', async ({ page }) => {
   const { sheet } = await boot(page);
   const group = sheet.getByRole('combobox', { name: 'Group' });
-  await group.fill('Family');
-  await group.blur();
+  await group.selectOption('Family');
   await expect.poll(async () => (await saved(page)).guests[2].group).toBe('Family');
+  // A group that isn't listed is typed once, under "New group…", and kept.
+  await group.selectOption({ label: 'New group…' });
+  const typed = sheet.getByRole('textbox', { name: 'New group' });
+  await typed.fill('Neighbors');
+  await typed.press('Enter');
+  await expect.poll(async () => (await saved(page)).guests[2].group).toBe('Neighbors');
+  await expect(sheet.getByRole('combobox', { name: 'Group' })).toHaveValue('Neighbors');
 });
 
 test('Helping with names her job; the nudge row says how the last one went and opens the nudge for her alone', async ({ page }) => {

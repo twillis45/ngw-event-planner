@@ -2,6 +2,16 @@
   {
     "date": "2026-12-08",
     "through": "next",
+    "headline": "Adding a guest’s email and phone together works, and tapping a name opens the guest",
+    "bullets": [
+      "When you add a guest, you can now type an email and a phone number together in the one “Email or phone” box. Both are saved on the guest. Before, the phone was lost.",
+      "On a phone, tapping a guest’s name opens that guest. Before, it could land inside the Allergies list.",
+      "A guest’s Group is a dropdown of the groups already on your list, plus Family, Friends and Work. Choose “New group…” to type a different one."
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "through": "next",
     "headline": "An address never breaks mid-phrase",
     "bullets": [
       "An address on your invite or in its email no longer breaks in the middle of a phrase. “VFW Post 3150 — Alexandria, VA” now reads “VFW Post 3150” over “Alexandria, VA”, and “At home in” no longer hangs at the end of a line.",
