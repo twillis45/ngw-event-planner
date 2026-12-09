@@ -1031,6 +1031,12 @@ export function hasToastMaterial(event) {
 export function draftToast(event, profile) {
   if (!event) return { subject: '', body: '' };
   const honoree = String(event.honoree || '').trim();
+  // MID-SENTENCE, A LEADING ARTICLE IS LOWER CASE (owner, 12/8/2026): the host
+  // typed "The whole family" as the answer to "Who is it for?", which is right
+  // at the start of a field and wrong inside a sentence — the toast read
+  // "Tonight is about The whole family." Only the article moves; the name
+  // after it ("the Johnsons", "the Class of 2007") keeps its own capitals.
+  const inLine = honoree.replace(/^(The|A|An)(?=\s)/, (a) => a.toLowerCase());
   const type = (event.type ? String(event.type) : 'celebration').toLowerCase();
   // Trim a host line to one short, speakable beat: first sentence, or ~120 chars on a
   // word boundary. Never lengthen, never invent — just shorten.
@@ -1055,18 +1061,18 @@ export function draftToast(event, profile) {
   const lines = [];
   if (sombre) {
     lines.push('If I could say a few words…');
-    lines.push(honoree ? `We’re here because of ${honoree} — and what ${honoree} meant to all of us.` : 'We’re here tonight to remember, and to hold each other close.');
+    lines.push(honoree ? `We’re here because of ${inLine} — and what ${inLine} meant to all of us.` : 'We’re here tonight to remember, and to hold each other close.');
     if (story) lines.push(story);
     if (why) lines.push(why);
     lines.push('Thank you for being here.');
   } else {
     lines.push('A few words, if I can…');
-    lines.push(honoree ? `Tonight is about ${honoree}.` : 'Thank you all for being here — it means the world.');
+    lines.push(honoree ? `Tonight is about ${inLine}.` : 'Thank you all for being here — it means the world.');
     if (story) lines.push(story);
     if (why) lines.push(why);
     // Feeling is the soft option: only when we have room and no story+why pair already.
     if (feeling && lines.length < 4 && !(story && why)) lines.push(`Here’s to ${feeling}.`);
-    lines.push(honoree ? `So raise your glass — to ${honoree}.` : 'So raise your glass — to all of us, and to nights like this.');
+    lines.push(honoree ? `So raise your glass — to ${inLine}.` : 'So raise your glass — to all of us, and to nights like this.');
   }
   // Hard cap at 5 lines: keep opener (first) + closer (last) + the most meaningful
   // host material in between (story/why win over a separate feeling line).
@@ -1079,7 +1085,7 @@ export function draftToast(event, profile) {
     lines.push(opener, ...middle, closer);
   }
   if (hostName(profile)) { /* a toast is spoken, not signed */ }
-  return { subject: honoree ? `A toast to ${honoree}` : 'A toast', body: lines.join('\n\n').replace(/\n{3,}/g, '\n\n').trim() };
+  return { subject: honoree ? `A toast to ${inLine}` : 'A toast', body: lines.join('\n\n').replace(/\n{3,}/g, '\n\n').trim() };
 }
 
 // One-tap hand-off: native share sheet on mobile, clipboard everywhere else.

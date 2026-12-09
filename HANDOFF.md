@@ -56,6 +56,11 @@ Before that, 2026-11-02 (sixtieth entry:
 - **Found in the design pass:** `goWithLabel` cut a pick at its slash, so the cookout's "Designated grill master (uncle / family pitmaster)" read "Go with designated grill master (uncle" on the Calls button.
 - **Fix:** after the slash cut, a bracket left open is dropped (`src/lib/partPaths.js`). A closed bracket stays.
 - **Test:** `src/lib/__tests__/theCallButtonNeverOpensABracket.test.js` (jest). Checked by hand with node; CI runs the suite.
+## December 8, 2026 — the toast says "the whole family" mid-sentence (branch `fix-toast-honoree-case`)
+
+- **Found in the design pass:** `draftToast` on the cookout ("Who is it for?" → "The whole family") read "Tonight is about The whole family." and "A toast to The whole family".
+- **Fix:** in `src/lib/doItForMe.js`, a leading article (The/A/An) in the honoree is lower case inside sentences and the subject; the name after it keeps its capitals ("the Johnsons"); "Theresa" and "Andre" are untouched.
+- **Test:** `src/lib/__tests__/theToastSaysTheFamilyInLowerCase.test.js` (jest). Checked by hand with node; not run locally (no node_modules, network off); CI runs it.
 
 ## December 5, 2026 — a texted invite carries her own link (branch `text-invites-carry-her-link`, not merged, nothing applied)
 
