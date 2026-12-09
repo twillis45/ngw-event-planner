@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-09",
+    "through": "next",
+    "headline": "Call, text, email, website and directions look the same everywhere",
+    "bullets": [
+      "Wherever you can reach someone or get somewhere, the link now has a small icon and a word: Call, Text, Email, Website or Directions. It is the same size everywhere and easy to tap, and it only opens your phone’s own app."
+    ]
+  },
+  {
     "date": "2026-12-08",
     "through": "v2026.12.08.6",
     "headline": "The calendar shows done and late with a mark, not only a color",
