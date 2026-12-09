@@ -10,12 +10,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const THEME = fs.readFileSync(path.join(__dirname, '..', 'src', 'theme.js'), 'utf8');
+// ONE SOURCE (owner 12/9 9:09 AM, "tokenizing as we build"): the values live in neuTokens.json, which the
+// design canvas's generators read too; theme.js only sets them.
+const TOK = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'neuTokens.json'), 'utf8'));
 const NEU = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu.css'), 'utf8');
 
 describe('the depth look wears the canvas tokens', () => {
   it('theme.js holds the canvas values, dark and light', () => {
-    for (const v of ["page: '#1E2024'", "shDark: '#111215'", "shLight: '#2A2D32'", "edge: '#686D75'", "accent: '#4DA3FF'",
-      "page: '#E6E9ED'", "shDark: '#C3C9D3'", "accent: '#2F86E8'"]) expect(THEME).toContain(v);
+    expect(TOK.color.dark).toMatchObject({ page: '#1E2024', shDark: '#111215', shLight: '#2A2D32', edge: '#686D75', accent: '#4DA3FF' });
+    expect(TOK.color.light).toMatchObject({ page: '#E6E9ED', shDark: '#C3C9D3', accent: '#2F86E8', warnLight: '#F0A12E' });
+    expect(THEME).toContain("const NEU = NEU_TOKENS.color[isLight ? 'light' : 'dark'];");
+    // both themes carry every key, so a token added to one is never missing in the other
+    expect(Object.keys(TOK.color.light).sort()).toEqual(Object.keys(TOK.color.dark).sort());
   });
   it('under the flag the app tokens point at the canvas', () => {
     const block = NEU.slice(NEU.indexOf('[data-neu]{'), NEU.indexOf('}', NEU.indexOf('[data-neu]{')));
@@ -28,7 +34,6 @@ describe('the depth look wears the canvas tokens', () => {
   });
   it('the lights wear the canvas light colors, never the text inks', () => {
     expect(THEME).toContain("set('--neu-c-led-warn', NEU.warnLight)");
-    expect(THEME).toContain("warnLight: '#F0A12E'");
     for (const k of ['done', 'needs', 'late']) expect(NEU).toMatch(new RegExp('\\.neu-light\\.is-' + k + '\\{ background:var\\(--neu-c-led-'));
     expect(NEU).toContain('.neu-dial-dot.is-behind{ background:var(--neu-c-led-warn)');
   });
