@@ -96,10 +96,16 @@ export function PlanLights({ lights, done, total, onOpen }) {
       {/* “Plan parts”, not “Your plan”: the sidebar's “Your plan · N of 13
           sections” counts SECTIONS; this counts the ledger's parts (owner 12/9). */}
       <span className="neu-strip-t">Plan parts</span>
-      <span className="neu-strip-lights" aria-hidden="true">
-        {lights.map((l) => <span key={l.id} className={'neu-light is-' + l.light} title={l.label + ', ' + word[l.light]} />)}
-      </span>
-      <span className="neu-strip-n">{done} of {total}</span>
+      {/* ALL DONE IS ONE LIGHT (owner 12/9 1:41 PM, "yes" to one "All 8 done" light): eight green LEDs at once
+          broke the one-light rule. Until then each part keeps its own light, so what still needs you shows. */}
+      {total > 0 && done >= total ? (
+        <span className="neu-strip-all" data-neu-all-done><span className="neu-light is-done" aria-hidden="true" />All {total} done</span>
+      ) : (<>
+        <span className="neu-strip-lights" aria-hidden="true">
+          {lights.map((l) => <span key={l.id} className={'neu-light is-' + l.light} title={l.label + ', ' + word[l.light]} />)}
+        </span>
+        <span className="neu-strip-n">{done} of {total}</span>
+      </>)}
     </button>
   );
 }
