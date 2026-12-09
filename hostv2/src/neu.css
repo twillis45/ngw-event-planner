@@ -294,5 +294,9 @@
 [data-neu] .later-row:active{ box-shadow:var(--neu-press); }
 [data-neu] .mini{ color:var(--neu-c-ink); background:var(--neu-c-page); border-color:transparent; border-radius:12px; box-shadow:var(--neu-raise-sm); }
 [data-neu] .mini:active{ transform:none; box-shadow:var(--neu-press); }
+[data-neu] .frow{ border-top:0; border-radius:16px; }   /* the day's lists and the reminders row: no hairlines (owner screenshot 12/9 12:58) */
+[data-neu] .frow + .frow{ margin-top:4px; }
+[data-neu] .frow:hover{ background:transparent; }
+[data-neu] .frow:active{ box-shadow:var(--neu-press); }
 [data-neu] .fcheck{ border-color:transparent; border-radius:7px; box-shadow:var(--neu-carve); }
 [data-neu] .frow.got .fcheck{ box-shadow:none; }
