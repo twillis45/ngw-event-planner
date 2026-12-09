@@ -14,7 +14,7 @@ describe('the depth look keeps weather glyphs ink until the weather touches the 
     expect(NEU).toContain('[data-neu] .wx-g.wx-color .wx-sun, [data-neu] .wx-g.wx-color .wx-fall{ stroke:currentColor; }');
   });
   it('the weather pill colours only the part that carries the news, from the theme tones', () => {
-    expect(NEU).toContain('[data-neu] .wxpill .wx-glyph{ color:var(--neu-c-ink); }');
+    expect(NEU).toContain('[data-neu] .wx-glyph{ color:var(--neu-c-ink); }');
     expect(NEU).toContain('[data-neu] .wxpill .wx-g .wx-sun{ stroke:var(--wx-sun); }');
     expect(NEU).toContain('[data-neu] .wxpill .wx-g .wx-fall{ stroke:var(--wx-fall); }');
   });

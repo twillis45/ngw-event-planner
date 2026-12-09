@@ -287,7 +287,7 @@
    part that carries the news (the sun, the bolt: amber; what falls: blue), and only in the weather pill, which
    shows only when the weather touches the day. Each glyph moves once when the pill appears, then rests. */
 [data-neu] .wx-g.wx-color .wx-sun, [data-neu] .wx-g.wx-color .wx-fall{ stroke:currentColor; }
-[data-neu] .wxpill .wx-glyph{ color:var(--neu-c-ink); }
+[data-neu] .wx-glyph{ color:var(--neu-c-ink); }   /* every weather line's glyph, not only the pill's: amber reads brown in light (owner screenshot 12/9 12:58) */
 [data-neu] .wxpill .wx-g .wx-sun{ stroke:var(--wx-sun); }
 [data-neu] .wxpill .wx-g .wx-fall{ stroke:var(--wx-fall); }
 @keyframes neu-wx-turn{ from{ transform:rotate(-45deg); } to{ transform:none; } }

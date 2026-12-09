@@ -8,3 +8,4 @@ Owner 12/9 12:23: "Go with recommendations for glyphs" (canvas WX1/WX2).
 - Flag-only CSS; the default look is unchanged.
 
 Next: wire `haptic.forecastTurn` when the day's forecast changes; the weather pill's own surface in the depth look.
+- Owner screenshot 12/9 12:58: the day's forecast line on The Day wore an amber cloud (brown in light). Every `.wx-glyph` is ink in the depth look now, not only the pill's.
