@@ -117,7 +117,9 @@ export function railBeads(items, today, eventDate) {
   const daysFrom = (iso) => Math.round((Date.parse(iso + 'T12:00:00') - Date.parse(today + 'T12:00:00')) / dayMs);
   const tasks = list.filter((i) => i.kind !== 'event');
   const doneBefore = tasks.filter((i) => i.done && i.date < today).length;
-  const late = tasks.filter((i) => !i.done && i.date < today).length;
+  // Late by the checklist's own rule (planCalendar's overdue, taskIsOverdue), so the rail and Past due never disagree
+  // (owner screenshot 12/9 13:10: the headline said 10 late, the rail 11). Items without the flag fall back to the date.
+  const late = tasks.filter((i) => !i.done && (typeof i.overdue === 'boolean' ? i.overdue : i.date < today)).length;
   const dueToday = tasks.filter((i) => !i.done && i.date === today);
   const end = eventDate && eventDate >= today ? daysFrom(eventDate) : null;
   const byDay = new Map();

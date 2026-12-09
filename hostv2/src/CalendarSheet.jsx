@@ -427,7 +427,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       {/* THE STRONG HEADLINE (owner, 11/29/2026; UX_12 §4): late, else due today,
           else this week, from calendarToday (the Today view's own groups). */}
       {(() => { const h = calendarHeadline(event); return (
-        <div className="cal-headline" data-section-headline>
+        <div className={'cal-headline' + (neuCal ? ' neu-cal-head' : '')} data-section-headline>
           <Eyebrow>{h.label}</Eyebrow>
           <BigValue>{h.figure}</BigValue>
           {h.sub ? <GuideLine>{h.sub}</GuideLine> : null}
