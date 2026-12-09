@@ -281,3 +281,18 @@
 .neu-handoff-go{ min-height:52px; border-radius:20px; border:0; background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; font-weight:600; box-shadow:var(--neu-lit); cursor:pointer; }
 .neu-handoff-go:active{ box-shadow:var(--neu-press); }
 @media (prefers-reduced-motion:reduce){ .neu-handoff-dot{ animation:none; } }
+/* THE NAME SHARES THE SEARCH KEY'S ROW (owner screenshot, 12/9 12:01 PM: arrows at the empty band above "Todd's Winter
+   Cookout"). On the phone the search key had a row of its own, so the name started a full row lower. Under the flag
+   that row takes no height (the key keeps its place, top right) and the name's line leaves room for it, so the pencil
+   sits left of the search key, one line, and everything below moves up a row. Signed out, the sign-in row shares the
+   search row and keeps it (it needs the height). Canvas: NV1. */
+[data-neu][data-bp="mobile"] .phone-search-slot:not(:has(.keep-ask)){ height:0; margin-bottom:0; position:relative; z-index:2; }
+[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head{ padding-right:56px; }
+
+/* THE LAST ROW ISN'T CUT BY THE KEY'S BAR (same screenshot: "Food · on the shopping list $195" sliced under "Trim the
+   shopping list"). The bar is its own row under the scrolling board, so the board's last line met a hard edge. Under the
+   flag the board fades into the plate above the bar, and its content ends with room to scroll clear of it. */
+[data-neu][data-shell="new"] > .shell-cta{ position:relative; z-index:1; }
+[data-neu][data-shell="new"] > .shell-cta::before{ content:''; position:absolute; left:0; right:0; top:-28px; height:28px;
+  background:linear-gradient(to bottom, transparent, var(--neu-c-page)); pointer-events:none; }
+[data-neu][data-shell="new"] .app{ padding-bottom:28px; }
