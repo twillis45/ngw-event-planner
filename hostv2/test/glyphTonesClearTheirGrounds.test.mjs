@@ -127,11 +127,11 @@ describe('amber for late: one weight, one source', () => {
     expect(CSS).toMatch(/\.cal-late-chip\s*\{[^}]*border\s*:\s*var\(--late-weight\)\s+solid\s+var\(--warn-mark\)/);
   });
   it('no call site sets its own stroke on a glyph', () => {
-    const cal = fs.readFileSync(path.join(SRC, 'CalendarSheet.jsx'), 'utf8');
+    const cal = fs.readFileSync(path.join(SRC, 'CalendarPage.jsx'), 'utf8');
     expect(cal).not.toMatch(/strokeWidth|stroke-width/);
   });
   it('the calendar paints late only from the new tokens: no literal amber hex outside theme.js and textInks.js', () => {
-    const cal = fs.readFileSync(path.join(SRC, 'CalendarSheet.jsx'), 'utf8');
+    const cal = fs.readFileSync(path.join(SRC, 'CalendarPage.jsx'), 'utf8');
     const calCss = [...CSS.matchAll(/[^{}]*\{[^}]*\}/g)].map((m) => m[0]).filter((r) => /\.cal-|\.gl\[/.test(r)).join('\n');
     // amber-ish literals: warn, mark and chip hexes, honey and the weather sun
     const AMBER = /#(B86E00|F0B03A|482B05|532B04|FBD593|F4BB71|ECA13F|E89A2C|F2D894)\b/i;

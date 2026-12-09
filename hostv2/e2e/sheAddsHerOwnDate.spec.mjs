@@ -24,7 +24,7 @@ test(`a date of her own: added, shown, removed — ${w}x${h}`, async ({ page }) 
   await settled(page);
   await openSectionByName(page, 'Calendar');
   const cal = page.locator('[data-calendar]');
-  await cal.getByRole('button', { name: '+ Add a date' }).click();
+  await page.getByRole('button', { name: 'Add a date', exact: true }).click();
   const sheet = page.getByRole('dialog', { name: 'Add a date' });
   await expect(sheet).toBeFocused();
   const save = sheet.getByRole('button', { name: 'Save' });
@@ -69,7 +69,7 @@ test(`Back closes "Add a date" only, and the calendar stays — ${w}x${h}`, asyn
   await settled(page);
   await openSectionByName(page, 'Calendar');
   const cal = page.locator('[data-calendar]');
-  await cal.getByRole('button', { name: '+ Add a date' }).click();
+  await page.getByRole('button', { name: 'Add a date', exact: true }).click();
   const sheet = page.getByRole('dialog', { name: 'Add a date' });
   await expect(sheet).toBeVisible();
   await page.goBack();

@@ -1,4 +1,4 @@
-// CalendarSheet — "Calendar" (owner, 11/16/2026: "yes to the calendar view.
+// CalendarPage — "Calendar" (owner, 11/16/2026: "yes to the calendar view.
 // Week and month toggle"; 11/29/2026: the renders approved, Today first).
 //
 // A VIEW of the plan by date (lib/planCalendar): checklist steps on the day
@@ -7,10 +7,11 @@
 // checklist. Today is what's late, what's due today and the rest of this week
 // (on the event day, the day's run by time); Week is a day-by-day list (made
 // for a phone); Month is a grid whose days open their list below it.
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Sheet from '@app/guestsKit/Sheet';
-import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
+import { calendarItems, calendarToday, monthDayMarks, moreMarkWords, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
 import { localISO, getToday } from '@app/lib/dates';
+import { daysLate, lateWords, sortMostLate, lateView, moreLateWords } from './calendarLate';
 import { datePollTally, datePollSettled } from '@app/lib/datePoll';
 import { Glyph, GLYPH_SIZES, weatherGlyph } from './glyphs';
 import { calendarHeadline } from '@app/lib/sectionHeadlines';
@@ -50,6 +51,7 @@ const KIND_MARK = { event: 'calendar', task: 'tasks', vendor: 'vendors', own: 'p
 const Kind = ({ kind }) => <Glyph name={KIND_MARK[kind]} tone={kind === 'event' ? 'steel' : 'muted'} className="cal-kind" />;
 
 function Item({ it, forecast, step }) {
+  const today = localISO(getToday());
   const wx = forecast && it.kind === 'event' && forecast.date === it.date ? forecast : null;
   const own = step && step.of(it) >= 0 ? step : null;
   const mine = step && it.kind === 'own';
@@ -60,7 +62,7 @@ function Item({ it, forecast, step }) {
       {/* The event's hour (owner, 11/18/2026: "Calendar should show on day and
           time of event"). A time the app set is marked as its suggestion. */}
       {it.time ? <span className="cal-tag cal-time" data-cal-time>{it.time}{it.timeSuggested ? ' · suggested' : ''}</span> : null}
-      {it.done ? <span className="cal-tag"><Glyph name="tick" tone="ok" />Done</span> : it.overdue ? <span className="cal-tag"><Glyph name="clock" />Overdue</span> : null}
+      {it.done ? <span className="cal-tag"><Glyph name="tick" tone="ok" />Done</span> : it.overdue ? <span className="cal-tag"><Glyph name="clock" />{lateWords(daysLate(it.date, today))}</span> : null}
     </li>
   );
 }
@@ -90,13 +92,12 @@ function ItemList({ items, forecast, step }) {
 
 // TODAY (11/29/2026, gap 1). The groups come from lib/planCalendar calendarToday,
 // so Today cannot disagree with Week, Month or the checklist.
-function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpenGuests }) {
-  const all = calendarToday(event);
+function TodayView({ all, event, forecast, step, program, questionsWaiting = 0, onOpenGuests, lateOpen, setLateOpen, lateRef, onCatchUp }) {
   // "Yours only" (gap 15): hide the steps a helper has.
   const [mine, setMine] = useState(false);
   const anyHelper = [...all.late, ...all.today, ...all.week].some((x) => x.who);
   const keep = (xs) => (mine ? xs.filter((x) => !x.who) : xs);
-  const t = { ...all, late: keep(all.late), today: keep(all.today), week: keep(all.week) };
+  const t = { ...all, late: sortMostLate(keep(all.late)), today: keep(all.today), week: keep(all.week) };
   const toGo = event.date ? Math.round((new Date(event.date + 'T00:00:00') - new Date(t.date + 'T00:00:00')) / 864e5) : null;
   const eventDay = t.run.length > 0 || (toGo !== null && toGo <= 0 && (!event.endDate ? toGo === 0 : t.date <= event.endDate));
   const long = (iso) => dayName(iso, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -106,34 +107,60 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
   const sub = {
     today: (it) => [it.time, it.who || it.detail || SOURCE[it.kind]].filter(Boolean).join(' · '),
     week: (it) => [short(it.date), it.time, it.who || it.detail].filter(Boolean).join(' · '),
-    late: (it) => ['Was due ' + long(it.date), it.who].filter(Boolean).join(' · '),
+    // How late first (the one helper, calendarLate.js), then the date it was due: the date stays in the line.
+    late: (it) => [lateWords(daysLate(it.date, t.date)), 'Was due ' + short(it.date), it.who].filter(Boolean).join(' · '),
     run: (r) => r.detail || '',
   };
+  // One row, for every group (Late too).
+  const rowOf = (key) => (it) => (
+    <li key={key + it.id + it.date} className={'cal-item cal-trow cal-' + it.kind} data-kind={it.kind}>
+      {key === 'run' ? <span className="cal-trow-time">{clock12(it.time)}</span> : null}
+      {step && step.of(it) >= 0 ? <>
+        <Check it={it} step={step} />
+        <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it)}>
+          {it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}
+        </button>
+        <Route />
+      </> : step && it.kind === 'own' ? <>
+        <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it)}>
+          {it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}
+        </button>
+        <Route />
+      </> : <span className="cal-trow-nm">{it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}</span>}
+    </li>
+  );
   const group = (key, title, list) => list.length > 0 && (
     <section className="cal-group" data-today-group={key}>
       <h3 className="cal-group-label">{title}</h3>
+      <ul className="cal-rows">{list.map(rowOf(key))}</ul>
+    </section>
+  );
+  // THE LATE GROUP sits below today's own (owner, 12/8/2026): the two most
+  // overdue rows, then "N more late", which opens the rest in place. Its head
+  // carries Catch up, the same action and words as Month's. The count is the
+  // chip's, so the heading is just "Late".
+  const lv = lateView(t.late, lateOpen);
+  const lateGroup = t.late.length > 0 && (
+    <section className="cal-group" data-today-group="late">
+      <div className="cal-group-head">
+        <h3 className="cal-group-label" ref={lateRef} tabIndex={-1}>Late</h3>
+        {onCatchUp && <button type="button" className="mini cal-catchup" data-cal-catchup onClick={onCatchUp}>Catch up in the checklist</button>}
+      </div>
       <ul className="cal-rows">
-        {list.map((it) => (
-          <li key={key + it.id + it.date} className={'cal-item cal-trow cal-' + it.kind} data-kind={it.kind}>
-            {key === 'run' ? <span className="cal-trow-time">{clock12(it.time)}</span> : null}
-            {step && step.of(it) >= 0 ? <>
-              <Check it={it} step={step} />
-              <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it)}>
-                {it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}
-              </button>
-              <Route />
-            </> : step && it.kind === 'own' ? <>
-              <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it)}>
-                {it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}
-              </button>
-              <Route />
-            </> : <span className="cal-trow-nm">{it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}</span>}
+        {lv.shown.map(rowOf('late'))}
+        {lv.fold && (
+          <li className="cal-trow cal-more-late">
+            <button type="button" className="cal-trow-nm cal-open" data-cal-more-late aria-expanded={lateOpen} onClick={() => setLateOpen(!lateOpen)}>
+              {lateOpen ? 'Show fewer' : moreLateWords(lv.hidden)}<Glyph name="caret" tone="muted" open={lateOpen} />
+            </button>
           </li>
-        ))}
+        )}
       </ul>
     </section>
   );
-  const quiet = !t.late.length && !t.today.length && !t.week.length && !t.run.length;
+  // Nothing late and nothing today (the unfiltered plan, so "Yours only" never makes it true).
+  const allClear = !all.late.length && !all.today.length && !all.run.length;
+  const daysPart = toGo > 0 ? (toGo === 1 ? ' Tomorrow is the day.' : ` ${toGo} days to go.`) : '';
   const wx = forecast && forecast.date === t.date ? forecast : null;
   return (
     <div className="cal-todayview" data-cal-today>
@@ -156,10 +183,11 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
       {eventDay && wx ? <p className="cal-today-wx" data-cal-wx>{weatherGlyph(wx.kind)}{wx.line}</p> : null}
       {group('run', 'The run', t.run)}
       {eventDay && <Program program={program} eventDate={event.date} date={t.date} />}
-      {group('late', `Late · ${t.late.length}`, t.late)}
       {group('today', 'Today', t.today)}
+      {!t.today.length && !t.run.length && t.late.length > 0 && <p className="cal-empty cal-none" data-today-none>Nothing set for today.</p>}
+      {allClear && <p className="cal-empty cal-none" data-today-allclear>{'Nothing late.' + daysPart}</p>}
+      {lateGroup}
       {group('week', 'Rest of this week', t.week)}
-      {quiet && <p className="cal-empty" data-today-empty>Nothing due this week.</p>}
       {/* Set aside (gap 14): steps she extended wait here, folded, with the day they come back. */}
       {t.setAside.length > 0 && (
         <details className="cal-aside" data-cal-aside>
@@ -191,7 +219,7 @@ function StepSheet({ it, eventDate, today, step, onOpenChecklist, onClose }) {
   const [moving, setMoving] = useState(false);
   const [to, setTo] = useState(it.date || today);
   const when = !it.date ? ['No date yet', leadWords(it.lead)].filter(Boolean).join(' · ')
-    : it.date === today ? 'Due today' : it.date < today ? 'Was due ' + dayName(it.date, { weekday: 'long', month: 'long', day: 'numeric' })
+    : it.date === today ? 'Due today' : it.date < today ? [it.done ? '' : lateWords(daysLate(it.date, today)), 'Was due ' + dayName(it.date, { weekday: 'long', month: 'long', day: 'numeric' })].filter(Boolean).join(' · ')
     : 'Due ' + dayName(it.date, { weekday: 'long', month: 'long', day: 'numeric' });
   const lead = (iso) => Math.round((new Date(iso + 'T00:00:00') - new Date(eventDate + 'T00:00:00')) / 864e5);
   return (
@@ -384,7 +412,36 @@ function Subscribe({ event, signedIn, onSave, onLine, onSignIn }) {
   );
 }
 
-export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program = null, questionsWaiting = 0, onOpenGuests }) {
+// THE PAST-DUE LIST of Week and Month (the same rows as Today's Late group, from
+// the same calendarToday and the same helper): most overdue first, each saying
+// how late and the date it was due. On Month it folds to one line ("5 past due")
+// under the grid, and the line opens it in place; the head carries Catch up.
+function LateList({ rows, today, collapsible, open, setOpen, headRef, onCatchUp }) {
+  const shown = !collapsible || open;
+  return (
+    <div className="cal-late" data-cal-late>
+      <div className="cal-group-head">
+        {collapsible
+          ? <button type="button" className="cal-late-sum" ref={headRef} data-cal-late-sum aria-expanded={open} onClick={() => setOpen(!open)}>{rows.length} past due<Glyph name="caret" tone="muted" open={open} /></button>
+          : <h3 className="cal-group-label" ref={headRef} tabIndex={-1}>Past due</h3>}
+        {onCatchUp && <button type="button" className="mini cal-catchup" data-cal-catchup onClick={onCatchUp}>Catch up in the checklist</button>}
+      </div>
+      {shown && (
+        <ul className="cal-items">
+          {rows.map((it) => (
+            <li key={'late-' + it.id} className={'cal-item cal-' + it.kind + ' is-late'} data-kind={it.kind}>
+              <Kind kind={it.kind} />
+              <span className="cal-text">{it.label}<small className="cal-late-sub">Was due {dayName(it.date, { weekday: 'long', month: 'short', day: 'numeric' })}</small></span>
+              <span className="cal-tag"><Glyph name="clock" />{lateWords(daysLate(it.date, today))}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export default function CalendarPage({ common = null, event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program = null, questionsWaiting = 0, onOpenGuests }) {
   const today = localISO(getToday());
   const { items, undatedItems } = useMemo(() => calendarItems(event), [event]);
   const noDate = undatedItems.filter((x) => !x.done);
@@ -411,13 +468,28 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   // old "Today" jump did).
   const choose = (v) => { if (view === 'today' && v !== 'today') { setAnchor(today); setPicked(today); } pick(v); };
   // PAST DUE IS LISTED, NOT ONLY COUNTED (owner, 11/18/2026: "shows 8 overdue
-  // but no list below"). Late steps sit on the past days their lead gave them,
-  // so the month showed red counts on Nov 7, 14, 16, 17 while the list under it
-  // was today's, and the week view never showed earlier weeks at all. Every
-  // open late step is listed here, with its date, in both views.
-  const late = useMemo(() => items.filter((it) => it.overdue && !it.done).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)), [items]);
+  // but no list below"). Every open late step is listed, with its date, in
+  // every view. ONE list: calendarToday's own (the chip's count and Today's
+  // Late group read it too), most overdue first (calendarLate.js).
+  const todayData = useMemo(() => calendarToday(event), [event]);
+  const late = useMemo(() => sortMostLate(todayData.late), [todayData]);
+  // Whether the late list is open past its fold: Today's "N more late" and
+  // Month's "N past due" line. This visit's UI state only, never stored.
+  const [lateOpen, setLateOpen] = useState(false);
+  const lateRef = useRef(null);
+  // The chip is a door to the group: open it, scroll it into view, put focus on its head.
+  const showLate = () => {
+    setLateOpen(true);
+    requestAnimationFrame(() => {
+      const el = lateRef.current;
+      if (!el) return;
+      let still = false; try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { still = false; }
+      el.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+      try { el.focus({ preventScroll: true }); } catch { /* focus is a convenience */ }
+    });
+  };
 
-  return (
+  const body = (
     <div data-calendar>
       {/* THE STRONG HEADLINE (owner, 11/29/2026; UX_12 §4): late, else due today,
           else this week, from calendarToday (the Today view's own groups). */}
@@ -426,7 +498,9 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
           <Eyebrow>{h.label}</Eyebrow>
           <BigValue>{h.figure}</BigValue>
           {h.late > 0 && h.sub
-            ? <p className="cal-late-chip" data-cal-late-chip><Glyph name="ring" size={GLYPH_SIZES.dot} tone="warn" /><span>{h.sub.replace(/\.$/, '')}</span></p>
+            ? <button type="button" className="cal-late-chip" data-cal-late-chip onClick={showLate}
+                aria-label={h.figure + ' · ' + h.sub.replace(/\.$/, '') + '. Show what is late'}>
+                <Glyph name="ring" size={GLYPH_SIZES.dot} tone="warn" /><span>{h.sub.replace(/\.$/, '')}</span></button>
             : h.sub ? <GuideLine>{h.sub}</GuideLine> : null}
         </div>
       ); })()}
@@ -437,7 +511,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
           ))}
         </div>
         {view !== 'today' && anchor !== today && <button className="mini" data-cal-back onClick={() => { setAnchor(today); setPicked(today); }}>This {view}</button>}
-        {onSave && <button className="mini" data-cal-add onClick={() => setAdding(true)}>+ Add a date</button>}
+        {onSave && !common && <button className="mini" data-cal-add onClick={() => setAdding(true)}>+ Add a date</button>}
       </div>
       {/* NO DATE YET (gaps 8 and 11): the steps are named, in order, with their
           lead, and each opens its step. With no event date, she is asked for
@@ -492,30 +566,15 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
         </section>
       )}
 
-      {view === 'today' ? <TodayView event={event} forecast={forecast} step={step} program={program} questionsWaiting={questionsWaiting} onOpenGuests={onOpenGuests} /> : <>
+      {view === 'today' ? <TodayView all={todayData} event={event} lateOpen={lateOpen} setLateOpen={setLateOpen} lateRef={lateRef} onCatchUp={onOpenChecklist} forecast={forecast} step={step} program={program} questionsWaiting={questionsWaiting} onOpenGuests={onOpenGuests} /> : <>
       <div className="cal-nav">
         <button className="mini" aria-label={view === 'month' ? 'Previous month' : 'Previous week'} onClick={() => move(-1)}><Glyph name="chevron" size={GLYPH_SIZES.lead} back /></button>
         <strong className="cal-range" data-cal-range aria-live="polite">{rangeLabel(anchor, view)}</strong>
         <button className="mini" aria-label={view === 'month' ? 'Next month' : 'Next week'} onClick={() => move(1)}><Glyph name="chevron" size={GLYPH_SIZES.lead} /></button>
       </div>
 
-      {late.length > 0 && (
-        <div className="cal-late" data-cal-late>
-          <h3 className="cal-group-label">Past due · {late.length}</h3>
-          <ul className="cal-items">
-            {late.map((it) => (
-              <li key={'late-' + it.id} className={'cal-item cal-' + it.kind + ' is-late'} data-kind={it.kind}>
-                <Kind kind={it.kind} />
-                <span className="cal-text">{it.label}</span>
-                <span className="cal-tag"><Glyph name="clock" />{dayName(it.date, { month: 'short', day: 'numeric' })}</span>
-              </li>
-            ))}
-          </ul>
-          {onOpenChecklist && <button className="mini" style={{ marginTop: 'var(--sp-2)' }} onClick={onOpenChecklist}>Catch up in the checklist</button>}
-        </div>
-      )}
-
-      {view === 'week' ? (
+      {view === 'week' ? (<>
+        {late.length > 0 && <LateList rows={late} today={today} headRef={lateRef} onCatchUp={onOpenChecklist} />}
         <ol className="cal-week" data-cal-week>
           {weekDays(anchor).map((d) => (
             <li key={d} className={'cal-day' + (d === today ? ' is-today' : '')} data-date={d}>
@@ -531,8 +590,9 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
             </li>
           ))}
         </ol>
-      ) : (
-        <>
+      </>) : (
+        <div className="cal-monthwrap">
+          <div className="cal-month-col">
           <div className="cal-month" role="grid" aria-label={rangeLabel(anchor, 'month')} data-cal-month>
             <div className="cal-row cal-dow" role="row">
               {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((w, i) => <span key={i} role="columnheader" aria-hidden="true">{w}</span>)}
@@ -562,7 +622,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
                           {m.dots.map((d, k) => (d.late
                             ? <Glyph key={k} name="ring" size={GLYPH_SIZES.dot} tone="warn" className="cal-mlate" />
                             : <i key={k} className="cal-mdot" />))}
-                          {m.more > 0 && <span className="cal-more">+{m.more}</span>}
+                          {m.more > 0 && <span className="cal-more">{moreMarkWords(m.more)}</span>}
                         </span>
                       )}
                     </button>
@@ -571,6 +631,9 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
               </div>
             ))}
           </div>
+          </div>
+          <div className="cal-month-side">
+          {late.length > 0 && <LateList rows={late} today={today} collapsible open={lateOpen} setOpen={setLateOpen} headRef={lateRef} onCatchUp={onOpenChecklist} />}
           <div className="cal-picked" data-cal-picked>
             <h3 className="cal-group-label">{dayName(picked, { weekday: 'long', month: 'long', day: 'numeric' })}</h3>
             {(byDate[picked] || []).length
@@ -578,7 +641,8 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
               : <p className="cal-empty">Nothing due that day.</p>}
             <Program program={program} eventDate={event.date} date={picked} />
           </div>
-        </>
+          </div>
+        </div>
       )}
       </>}
 
@@ -607,4 +671,17 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       {adding && onSave && <AddDateSheet event={event} today={today} onSave={onSave} onClose={() => setAdding(false)} />}
     </div>
   );
+  if (!common) return body;
+  // The part-page frame: the back link and title (common.nav), the page, and the
+  // one action, which the kit puts in the pane's bar on a tablet (UX_13 §2).
+  return (<>
+    <main className="view" data-view="calendar">
+      {common.nav(null)}
+      <section className="partpage" data-part="calendar">
+        {common.status}
+        {body}
+      </section>
+    </main>
+    {onSave && <div className="action"><button type="button" className="primary" data-cal-add data-part-action="add-date" onClick={() => setAdding(true)}>Add a date</button></div>}
+  </>);
 }

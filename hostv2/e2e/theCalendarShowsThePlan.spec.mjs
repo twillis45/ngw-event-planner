@@ -36,8 +36,8 @@ test('week and month: the steps on their days, the event marked, the view rememb
   const inThisWeek = await week.locator(`[data-date="${turkeyDay}"]`).count();
   if (!inThisWeek) await cal.getByRole('button', { name: 'Previous week' }).click();
   const turkey = week.locator(`[data-date="${turkeyDay}"] .cal-item`, { hasText: 'Order the turkey' });
-  await expect(turkey).toContainText('Overdue');
-  await expect(turkey.locator('.cal-tag [data-glyph="clock"]')).toHaveCount(1);   // "Overdue" keeps its word and gains a clock (glyph audit W1)
+  await expect(turkey).toContainText('4 days late');   // how late, from the due date (owner, 12/8/2026)
+  await expect(turkey.locator('.cal-tag [data-glyph="clock"]')).toHaveCount(1);   // "4 days late" gains a clock (glyph audit W1)
 
   // MONTH: the event day is marked; tapping it lists the event and the step due then.
   // The toggle SHOWS which view is on (live look, 11/16: both looked the same).

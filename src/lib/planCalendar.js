@@ -282,6 +282,17 @@ export function monthDayMarks(dayItems) {
   };
 }
 
+/**
+ * The "+N" a busy Month day shows behind its three dots: "+4", and "9+" once
+ * more than nine wait, so the badge is never wider than two characters and
+ * stays inside its cell on a phone (owner, 12/8/2026). The cell's own label
+ * gives the full count to a screen reader.
+ */
+export function moreMarkWords(n) {
+  const k = Math.max(0, Math.floor(Number(n) || 0));
+  return k > 9 ? '9+' : `+${k}`;
+}
+
 /** The 7 days (Sunday first) of the week holding `anchor`. */
 export function weekDays(anchor) {
   const d = DAY(anchor) || getToday();

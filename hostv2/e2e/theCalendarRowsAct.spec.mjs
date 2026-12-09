@@ -40,7 +40,8 @@ test(`the circle checks a step off, and Undo puts it back — ${w}x${h}`, async 
   await today.getByRole('button', { name: 'Done: Order the pies' }).click();
   await expect.poll(async () => (await saved(page)).find((t) => t.id === 't1').done).toBe(true);
   await expect(today.locator('.cal-item', { hasText: 'Order the pies' })).toHaveCount(0);
-  await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
+  // The saved line is the page's own (the kit draws it in the page), or the shell's toast on the old path.
+  await page.locator('.toast, [data-parts-kit="calendar"] [data-done]').getByRole('button', { name: 'Undo' }).click();
   await expect.poll(async () => (await saved(page)).find((t) => t.id === 't1').done).toBeFalsy();
   await expect(cal.locator('[data-today-group="today"] .cal-item', { hasText: 'Order the pies' })).toHaveCount(1);
 });

@@ -225,7 +225,7 @@ import { metroForPlace } from '@app/lib/metroForPlace';
 import CostSplitSheet, { splitRowSub } from './CostSplitSheet.jsx';
 import ReceiptSheet from './ReceiptSheet.jsx';
 import FamilyLinkSheet from './FamilyLinkSheet.jsx';
-import CalendarSheet from './CalendarSheet.jsx';
+import CalendarPage from './CalendarPage.jsx';
 import RemindersSheet, { hasDayReminders } from './RemindersSheet.jsx';
 import DayPage from './DayPage.jsx';
 import CohostsSheet from './CohostsSheet.jsx';
@@ -7243,7 +7243,7 @@ export default function HostShellV2() {
   // Wave 2 group B (spec §4): Date & time, Space, seats & helpers and Who sits
   // where. A focused door (the poll, Borrowed, a place note, one guest's seat)
   // keeps the old sheet, the same rule.
-  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist', date: 'date', space: 'space', seating: 'seating', risks: 'risks', meaning: 'meaning' };
+  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist', calendar: 'calendar', date: 'date', space: 'space', seating: 'seating', risks: 'risks', meaning: 'meaning' };
   const partOf = (s) => (!s ? null : s.kind === 'parts-kit' ? s.page
     : (!s.legacy && !s.focus && !s.vendorSection && PART_OF_KIND[s.kind]) || null);
   const partsKitPage = !partsNew || !sheet || guestsKitPage ? null : partOf(sheet);
@@ -13097,6 +13097,31 @@ export default function HostShellV2() {
     setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
     toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx
   };
+  // THE CALENDAR'S ONE SET OF PROPS (owner, 12/8/2026: a page, not a pop-up). Read by
+  // the page (PartsKitV2) and by the old path's sheet body, so the two cannot differ.
+  const calendarProps = {
+    forecast: dayWx && forecastLine(dayWx) ? { date: dayWx.date, line: forecastLine(dayWx), kind: skyKind(dayWx) } : null,
+    onOpenChecklist: () => setSheet({ kind: 'tasks' }),
+    onToggleStep: toggleTask,
+    onOpenDate: () => setSheet({ kind: 'date' }),
+    questionsWaiting: guestQuestionsWaiting,
+    onOpenGuests: () => goToSection('guests'),
+    program: (() => {
+      // Each trip day's program (calendar gap 13), from the one schedule
+      // (lib/itinerary). The pass gates the destination toolkit: a locked
+      // plan shows only rows she accepted herself.
+      try {
+        const it = guestItinerary(event, getPlaybook);
+        if (!it.relevant || (destinationLocked(event) && it.source !== 'host')) return null;
+        return { rows: it.rows, suggested: it.source === 'proposed' };
+      } catch { return null; }
+    })(),
+    onMoveStep: (i, lead, iso) => {
+      const tl = (event.timeline || []).map((t, ix) => (ix === i ? { ...t, leadDays: lead } : t));
+      patchEvent({ timeline: tl }, 'Moved to ' + new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + '.');
+    },
+    signedIn: Boolean(session), onSave: (patch, msg) => patchEvent(patch, msg), onLine: (l) => toast(l), onSignIn: signInFromSheet,
+  };
   return (
     <div className={['stagewrap', stageMode].filter(Boolean).join(' ')}
       data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'}
@@ -17256,6 +17281,7 @@ export default function HostShellV2() {
             auto={!partsBeside && !partsUnder && partsNew && splitWide && (railUp || shellSide) && leadShut !== partPage}
             // A docked step card holds the step's action (live check of #393).
             cardOwnsAction={!!besideTask}
+            calendar={calendarProps}
             // Under a card (below 1024) the page is out of reach, so the shell keeps the line.
             status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
@@ -18726,28 +18752,9 @@ export default function HostShellV2() {
                 onOpenGuests={() => setSheet({ kind: 'guests' })} />
             )}
             {sheet.kind === 'remind' && <RemindersSheet event={event} showSource={partsNew} />}
-            {sheet.kind === 'calendar' && (
-              <CalendarSheet event={event} forecast={dayWx && forecastLine(dayWx) ? { date: dayWx.date, line: forecastLine(dayWx), kind: skyKind(dayWx) } : null} onOpenChecklist={() => setSheet({ kind: 'tasks' })}
-                onToggleStep={toggleTask}
-                onOpenDate={() => setSheet({ kind: 'date' })}
-                questionsWaiting={guestQuestionsWaiting}
-                onOpenGuests={() => goToSection('guests')}
-                program={(() => {
-                  // Each trip day's program (calendar gap 13), from the one schedule
-                  // (lib/itinerary). The pass gates the destination toolkit: a locked
-                  // plan shows only rows she accepted herself.
-                  try {
-                    const it = guestItinerary(event, getPlaybook);
-                    if (!it.relevant || (destinationLocked(event) && it.source !== 'host')) return null;
-                    return { rows: it.rows, suggested: it.source === 'proposed' };
-                  } catch { return null; }
-                })()}
-                onMoveStep={(i, lead, iso) => {
-                  const tl = (event.timeline || []).map((t, ix) => (ix === i ? { ...t, leadDays: lead } : t));
-                  patchEvent({ timeline: tl }, 'Moved to ' + new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + '.');
-                }}
-                signedIn={Boolean(session)} onSave={(patch, msg) => patchEvent(patch, msg)} onLine={(l) => toast(l)} onSignIn={signInFromSheet} />
-            )}
+            {/* ?parts=old only (the frozen old path): the Calendar is a PAGE everywhere
+                else (PartsKitV2, calendarProps above). */}
+            {sheet.kind === 'calendar' && <CalendarPage event={event} {...calendarProps} />}
             {sheet.kind === 'family' && (() => { const h = familyHeadline(event); return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub || null} /></div>; })()}
             {/* The family link asks the one outward guard first (cause 6). */}
             {/* Signed out, the sheet's own ask (sign in first) comes before this. */}

@@ -4,7 +4,7 @@
 // never the one hidden in +N. Done and "sent" rows make no dot. A day names
 // no items at any width, the iPad included: the picked day is listed in full
 // under the month (owner, 12/6/2026, option C). Made-up items.
-import { monthDayMarks } from '../planCalendar';
+import { monthDayMarks, moreMarkWords } from '../planCalendar';
 
 const it = (id, kind, over = {}) => ({ id, kind, date: '2026-12-07', label: id, done: false, overdue: false, ...over });
 
@@ -34,4 +34,11 @@ test('done and sent make no dot; the event day is marked, not counted as a dot',
 
 test('an empty day has nothing', () => {
   expect(monthDayMarks([])).toEqual({ dots: [], more: 0, count: 0, late: false, event: false });
+});
+
+// The +N is never wider than two characters, so it fits a phone's cell (owner, 12/8/2026).
+test('the +N reads +1 to +9, then 9+', () => {
+  expect([1, 4, 9].map(moreMarkWords)).toEqual(['+1', '+4', '+9']);
+  expect([10, 11, 40].map(moreMarkWords)).toEqual(['9+', '9+', '9+']);
+  expect(moreMarkWords(0)).toBe('+0');
 });
