@@ -1,4 +1,4 @@
-# 2026-12-09 · neu-feel-tokens
+## 2026-12-09 · neu-feel-tokens
 
 The depth look's token file now records the feel, not just the look (owner 12/9 10:31: "as we add the haptics and the
 animation and sound … keep track of those"). `hostv2/src/neuTokens.json` gains `glyph` (stroke weights, sizes),
