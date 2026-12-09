@@ -20,6 +20,9 @@
 /* ─── THE DAY DIAL (P2) ─── */
 .neu-dial-wrap{ display:flex; flex-direction:column; align-items:center; gap:var(--sp-3); margin:var(--sp-4) 0; }
 .neu-dial{ position:relative; width:min(300px, 78vw); aspect-ratio:1; border-radius:50%; background:var(--bg); box-shadow:var(--neu-raise); }
+.neu-dial-ring{ position:absolute; inset:0; border-radius:50%; touch-action:none; transition:transform 240ms cubic-bezier(.2,.8,.2,1); }
+.neu-dial-ring.is-turning{ transition:none; }
+@media (prefers-reduced-motion:reduce){ .neu-dial-ring{ transition:none; } }
 .neu-dial-dot{ position:absolute; width:12px; height:12px; margin:-6px 0 0 -6px; padding:0; border:0; border-radius:50%; cursor:pointer;
   background:transparent; box-shadow:inset 0 0 0 1.5px var(--muted); }
 .neu-dial-dot::after{ content:''; position:absolute; inset:-16px; }   /* a 44px target around a 12px dot */
