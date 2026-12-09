@@ -7,6 +7,13 @@
    or .palette-scrim so they outrank the old rules in styles.css without
    editing them. */
 
+/* A PLAN'S STATUS (owner 12/8/2026): "N of M handled" under a plan's name, with
+   a carved well that fills — the same count the plan shows. Tokens only. */
+.sl-status { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-1); font-size: var(--t-caption-min); color: var(--muted); }
+.sl-well { display: block; flex: 0 0 48px; height: var(--sp-1); border-radius: var(--r-pill); background: var(--bg-band); overflow: hidden; }
+.sl-well > b { display: block; height: 100%; background: var(--seg-done); }
+
+
 /* One column: the sheets' one measure (820 from the rail band, styles.css,
    host 2026-08-21), so the rows no longer stretch across a 1920 screen. */
 .sheet > .sheet-body > .sl{ width:100%; }

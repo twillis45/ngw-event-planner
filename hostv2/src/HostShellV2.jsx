@@ -213,6 +213,7 @@ import { deriveEventCompressionSummary } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
+import { whatMoved, whatMovedLine, movesHeadcount } from '@app/lib/whatMoved';
 import { shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
@@ -10761,6 +10762,16 @@ export default function HostShellV2() {
     const last = lastUndoRef.current;
     const folds = undoable && !!(opts && opts.followsLast) && !!last && last.eventId === eventId && (Date.now() - last.at) < 7000;
     if (folds) { undoPrev = { ...undoPrev, ...last.prev }; msg = last.msg + ' ' + msg; }
+    // WHAT MOVED (owner, 12/8/2026): a headcount write says what it rippled
+    // into — the expected cost, the chairs and tables, the food amounts — read
+    // from the same engines the sections render (lib/whatMoved). Its Undo puts
+    // all of it back, because all of it follows from the one number.
+    if (msg && movesHeadcount(obj)) {
+      try {
+        const line = whatMovedLine(whatMoved(event, { ...event, ...obj }, foodPP.priceFactor, foodPP.itemFactors));
+        if (line) msg = msg + ' ' + line;
+      } catch { /* the receipt stays as it was */ }
+    }
     // Any write that is not itself undoable ends the chain: what follows it does not follow her edit.
     if (!undoable && !(opts && opts.keepsUndo)) lastUndoRef.current = null;
     let result;
@@ -22395,7 +22406,7 @@ export default function HostShellV2() {
                 eventTypeLabel={eventTypeLabel} venueFor={venueFor} daysUntil={daysUntil} rowEnter={rowEnter}
                 canReset={!activeCustom && Object.keys(patch).length > 0}
                 onReset={() => { setPatch({}); toast('Your changes to this event were cleared.'); }}
-                shellOn={shellOn} startNewEvent={startNewEvent} />
+                shellOn={shellOn} startNewEvent={startNewEvent} prices={foodPP} />
             )}
             {sheet.kind === 'crabs' && (() => {
               const cp = (event.crabPlan && typeof event.crabPlan === 'object') ? event.crabPlan : {};
