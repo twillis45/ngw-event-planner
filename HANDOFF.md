@@ -35,6 +35,30 @@ Before that, 2026-11-02 (sixtieth entry:
     4. Where pending guests sit on the Guests page, and how approve or decline reads.
 - **RSVP contact line wording:** the owner is choosing a new line. "Only your host sees it" (`hostv2/src/InviteV2.jsx`, "How to reach you — optional") is wrong when there are co-hosts. The coordinator will send the chosen line to build.
 
+## December 9, 2026: the depth look, phase 4, the sections (branch `neu-phase4-sections`, not merged)
+
+Stacked on `neu-step2-yourplan` (the surface system and the spine). Built beside phase 3 (money and The Day), so it touches none of `neu.css`, `neu-money.css`, `styles.css` or `HostShellV2.jsx`. Flag-only CSS: every rule in `hostv2/src/neu-sections.css` starts with `[data-neu]`, so nothing changes without `?neu=1`. Tokens only: `--neu-*` plus the theme's own. No type changes.
+- **Guests & invite** (the kit, `.gk.gk-v2`):
+  - Each list group (`.grp`) is a carved tray. Each row in it (`.row`, a guest's `.swipe`) is a raised key, and the hairlines are gone.
+  - These sit pressed in: the guest open beside the list, a done path step, a picked choice, a ticked check.
+  - The page's one button (`.primary`) is the lit key. The step that is now keeps its dot and is not lit, so there is one lit thing.
+  - Segments, chips and the headcount stepper's − / + are keys, and the chosen one is pressed in. Fields and the number box are wells. A switch is a carved track with a raised knob. The replies bar (`.hbar`) is a carved meter.
+  - The look picker's arrows and tiles are keys, and the look in use is pressed in. The invite page sheet (`.ivd-*`): the preview frame is a carved well; colors, arrangements and layouts are keys, the picked one pressed in; Save is lit.
+  - The invite card itself (`.lk-card`, `.pvframe`, the stationery) is untouched, and a test holds that.
+- **Food:**
+  - Shopping and plan rows (`.frow.food-row`): open = raised; bought = pressed in; skipped = flat; the row open in the pane = pressed in.
+  - The opened item is a raised plate. The amount stepper (`.fo-stepper`) is a carved track holding the number, with − / + as keys.
+  - The price list is a well, and the row that counts (`.prow.mine`) is pressed in.
+  - The pinned total (`.ftotal-r[data-shop-bar]`, the real paid / estimated line) is a carved meter. It is carved, not a fill: no fill ratio exists in the markup.
+- **The trip:**
+  - Your days: the trip cards are raised, and the meal choice keys (`.meal-seg`) are pressed in when picked.
+  - The ride board and the lodging roster: each person's row is a key, scoped with `:has(> .tag[class*="ride-"|"lodge-"])`. The status picker keys show the set one pressed in. The seat count is − / + keys around a carved number.
+  - Stays (`.stay-row`, `.req-row`) are keys.
+  - The lodging cockpit: done stages are pressed in and the stage you're on is lit. Cards and offers are raised, and fields are wells. Staged listings, rooming names and comparison chips are pressed in when picked.
+- **One markup change:** `LodgingCockpit.jsx` is its own mount (`?demo=lodging`), outside the shell's `[data-neu]` root. Its `Frame` now imports `neu.css` and sets `data-neu` from `neuOn(location.search)`. The shell's hand-off URL keeps `?neu=1`.
+- **Tests:** `hostv2/test/theSectionsWearTheDepthLook.test.mjs` checks four things: coverage per section, no color literals, the card untouched, and the lit ring only on the one action. It and the scope test in `theSurfaceSystemHasOneLight.test.mjs` both passed under a node shim. The CSS and the JSX parse under esbuild.
+- **QA, honestly:** nothing was rendered locally (no node_modules, no browser). Dark and light, 390 and iPad, and how deep the shadows read are all unverified, and so are any clipping by `overflow` parents (the cockpit's card scroller, the kit's `.swipe`). Vitest and e2e run in CI.
+
 ## December 8, 2026 — What moved, and each plan's status in the list (branch `what-moved-plan-status`, not merged, nothing applied)
 
 Owner ask (12/8): "put what moved into the plan list status into the app."
