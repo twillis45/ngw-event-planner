@@ -15,8 +15,8 @@
       "ink": "#E8EAED",
       "ink2": "#C9CDD2",
       "muted": "#9AA0A8",
-      "faint": "#7C828A",
-      "dim": "#6E747C",
+      "faint": "#838991",
+      "dim": "#838991",
       "accent": "#4DA3FF",
       "accentRgb": "77,163,255",
       "ok": "#5DBE8A",
@@ -26,7 +26,7 @@
       "dotWell": "#16181B",
       "dotEdge": "#0B0C0D",
       "shHero": "#0D0E10",
-      "hint": "#4E545C",
+      "hint": "#838991",
       "warnRgb": "227,165,74",
       "okRgb": "93,190,138",
       "dangerRgb": "229,103,94",
@@ -37,7 +37,8 @@
       "segDone": "#8E949C",
       "dotDeep": "#15171A",
       "glassRgb": "255,255,255",
-      "mistRgb": "150,160,175"
+      "mistRgb": "150,160,175",
+      "accentInk": "#4DA3FF"
     },
     "light": {
       "page": "#E6E9ED",
@@ -53,18 +54,18 @@
       "ink": "#16181C",
       "ink2": "#2E3238",
       "muted": "#4E545C",
-      "faint": "#6B717A",
-      "dim": "#6B717A",
+      "faint": "#5D636C",
+      "dim": "#5D636C",
       "accent": "#2F86E8",
       "accentRgb": "47,134,232",
-      "ok": "#1F7A4C",
+      "ok": "#1B7047",
       "warn": "#8A4F06",
       "warnLight": "#F0A12E",
       "danger": "#B3261E",
       "dotWell": "#C6CBD2",
       "dotEdge": "#A9AFB8",
       "shHero": "#B9C0CB",
-      "hint": "#6B717A",
+      "hint": "#5D636C",
       "warnRgb": "240,161,46",
       "okRgb": "31,122,76",
       "dangerRgb": "179,38,30",
@@ -75,7 +76,8 @@
       "segDone": "#4E545C",
       "dotDeep": "#C9CED5",
       "glassRgb": "22,24,28",
-      "mistRgb": "110,118,130"
+      "mistRgb": "110,118,130",
+      "accentInk": "#1762B7"
     }
   },
   "shadow": {
@@ -106,5 +108,6 @@
     "gapWide": 28,
     "pad": 24,
     "padWide": 44
-  }
+  },
+  "$contrast": "Every text token (ink, ink2, muted, faint, dim, hint, accentInk, ok, warn, danger) clears 4.6:1 on page AND well, both themes (owner 12/9 9:21 AM, 'copy contrast good for both light and dark'). accent and warnLight are LIGHTS, never text. Checked by theDepthLookCopyReads.test.mjs."
 }

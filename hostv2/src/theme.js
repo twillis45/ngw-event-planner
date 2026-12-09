@@ -537,6 +537,8 @@ export function applyStudioMatte(override) {
   set('--neu-c-danger', NEU.danger);
   set('--neu-c-night', NEU.night);
   set('--neu-c-dim', NEU.dim);
+  set('--neu-c-hint', NEU.hint);
+  set('--neu-c-accent-ink', NEU.accentInk);
   // THE LIGHTS ARE LIGHTS, NOT TEXT (owner screenshot, 12/9 7:41 AM, light):
   // the plan's dots wore the text inks (--ok #0A562C, --warn #532B04), built
   // for words on linen, so "needs you" read as a brown dot. The canvas's lights:
