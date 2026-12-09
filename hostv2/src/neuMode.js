@@ -141,6 +141,7 @@ export function railBeads(items, today, eventDate) {
   return beads;
 }
 
+<<<<<<< HEAD
 // Where each rail bead sits, in px: by time (railBeads' t), but never closer than GAP to the one above, so two rows
 // can't print over each other (owner screenshot 12/9 13:32). The rail is as tall as its beads need.
 const RAIL_GAP = 64;
@@ -150,4 +151,13 @@ export function railLayout(beads, per = 84) {
   beads.forEach((b, k) => { ys.push(Math.max(b.t * H0, k ? ys[k - 1] + RAIL_GAP : 22)); });
   const H = Math.max(H0, (ys[ys.length - 1] || 0) + 22);
   return { ys, H };
+=======
+// SCREEN OFF's next moment (NeuScreenOff.jsx).
+/** The moment after now, and the one it follows: { next, prevMins } from a run of show with times. */
+export function nextMoment(ros, minsOf, nowMins) {
+  const timed = (Array.isArray(ros) ? ros : []).filter((r) => r && r.time).map((r) => ({ r, m: minsOf(r.time) })).filter((x) => Number.isFinite(x.m)).sort((a, b) => a.m - b.m);
+  const k = timed.findIndex((x) => x.m >= nowMins);
+  if (k < 0) return { next: null, prevMins: null, nextMins: null };
+  return { next: timed[k].r, nextMins: timed[k].m, prevMins: k > 0 ? timed[k - 1].m : null };
+>>>>>>> neu-screen-off
 }
