@@ -234,6 +234,13 @@ The owner picked the plan pulse "A + B" on 12/8.
 - **Tests:** e2e `theInvitePreviewStandsApart` (dark and light at 1194x834 and 834x1194, plus dark at 390) is red on main and green here.
 - **whatsNew:** `through` is `v2026.12.03.8` as the owner said "for now"; correct it if the release slips.
 
+## December 9, 2026: the depth look, step 2 finished, Your plan and the header (branch `neu-step2-yourplan`, on top of #551, not merged)
+
+Behind `?neu=1` (`neu.css`): Your plan's groups are carved trays, and each section is a key.
+- A Done section sits pressed in, the section that needs you now is lit, and the rest are raised.
+- The phone's search is a raised round key that presses in.
+- This uses `:has()` on `.yp-st.is-done` / `.is-now`, the state tags the rows already carry. No markup changed, and the scope test still holds.
+
 ## December 9, 2026: the depth look, step 2, the spine, plus the step and its part agree (branch `neu-step2-spine`, not merged)
 
 **From the owner's 4:08 AM screenshot:** the board led with "Get the food." over "Bug spray, citronella, sunscreen, paper towels — 1 kit today" while it said "Shopping needs you", and no part was lit.
