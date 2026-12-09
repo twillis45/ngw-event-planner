@@ -76,3 +76,60 @@
   background:color-mix(in srgb, var(--bg) 80%, var(--key-edge));
   box-shadow:inset 1px 1px 2px color-mix(in srgb, var(--bg) 50%, var(--key-edge));
 }
+
+/* ─── THE SURFACE SYSTEM (owner 12/8/2026, depth-look step 1) ──────────────────
+   Three surfaces, one light. Every shadow below is built from the theme's own
+   tokens, so dark and light both read. Raised = available, pressed = chosen,
+   carved = holds a value; lit = the one next thing (at most one per surface).
+   Scoped: neu-* classes, and [data-neu] (the shell root, only behind ?neu=1). */
+[data-neu]{
+  --neu-dark: color-mix(in srgb, var(--bg) 62%, var(--key-edge));
+  --neu-light: color-mix(in srgb, var(--bg) 82%, white);
+  --neu-raise: 6px 6px 14px var(--neu-dark), -6px -6px 14px var(--neu-light);
+  --neu-raise-sm: 3px 3px 8px var(--neu-dark), -3px -3px 8px var(--neu-light);
+  --neu-press: inset 3px 3px 7px var(--neu-dark), inset -3px -3px 7px var(--neu-light);
+  --neu-carve: inset 4px 4px 9px var(--neu-dark), inset -4px -4px 9px var(--neu-light);
+  --neu-lit-ring: 0 0 0 1.5px color-mix(in srgb, var(--steel) 60%, transparent);
+}
+
+.neu-key{
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-height:46px; padding:0 18px; border:0; border-radius:16px;
+  font:inherit; font-size:var(--t-btn, 14px); font-weight:600; color:var(--ink);
+  background:var(--bg); box-shadow:var(--neu-raise-sm); cursor:pointer;
+  transition:box-shadow .15s ease, transform .15s ease;
+}
+.neu-key:active, .neu-key.is-pressed{ box-shadow:var(--neu-press); transform:translateY(1px); }
+.neu-key.is-lit{ box-shadow:var(--neu-raise), var(--neu-lit-ring); font-weight:700; }
+.neu-key.is-lit.is-pressed{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
+.neu-key.is-big{ min-height:58px; border-radius:20px; font-size:var(--t-cta-big, 17px); width:100%; }
+.neu-key:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
+.neu-key:disabled{ opacity:.45; cursor:default; box-shadow:none; }
+
+.neu-well{
+  position:relative; overflow:hidden; border-radius:16px; padding:12px 14px;
+  background:var(--bg); box-shadow:var(--neu-carve); color:var(--ink);
+}
+.neu-well.is-meter{ height:12px; padding:0; border-radius:999px; }
+.neu-well-fill{
+  position:absolute; inset:0; transform-origin:left center; border-radius:inherit;
+  background:var(--seg-done); opacity:.85;
+}
+
+.neu-tray{
+  border-radius:24px; padding:16px; background:var(--bg); box-shadow:var(--neu-raise);
+  display:flex; flex-direction:column; gap:12px;
+}
+.neu-tray-t{ margin:0; font-size:var(--t-meta, 14px); font-weight:600; color:var(--muted); }
+.neu-tray-keys{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+
+/* The shell's own surfaces, in the depth look. Only under [data-neu]: cards
+   rise off the page, the step's big button is the one lit key, inputs are
+   carved wells. Nothing here exists without the flag. */
+[data-neu] .card{ border-color:transparent; box-shadow:var(--neu-raise); }
+[data-neu] .cta{ box-shadow:var(--neu-raise-sm); }
+[data-neu] .cta:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
+[data-neu] .cta.big{ box-shadow:var(--neu-raise), var(--neu-lit-ring); }
+[data-neu] input:not([type=checkbox]):not([type=radio]):not([type=range]),
+[data-neu] textarea, [data-neu] select{ border-color:transparent; box-shadow:var(--neu-carve); }
+@media (prefers-reduced-motion:reduce){ .neu-key{ transition:none; } }

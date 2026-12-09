@@ -209,6 +209,20 @@ Owner ask (12/8): "put what moved into the plan list status into the app."
 - **Tests:** e2e `theInvitePreviewStandsApart` (dark and light at 1194x834 and 834x1194, plus dark at 390) is red on main and green here.
 - **whatsNew:** `through` is `v2026.12.03.8` as the owner said "for now"; correct it if the release slips.
 
+## December 9, 2026: the depth look, step 1, the surface system (branch `neu-surface-system`, not merged)
+
+On 12/8 the owner picked the order: features first, then the depth look in four steps. This is step 1, the grammar every later neu screen is built from. Everything is behind `?neu=1`; without the flag nothing changes.
+- **Rules** (`hostv2/src/neuMode.js`):
+  - `neuKeyClass` gives a key one of three states: raised, pressed (chosen) or lit (the one next thing).
+  - `wellFill` fills a well only from a real total; with no total it stays empty, never a guess.
+  - `oneLit` keeps one lit thing per surface: only the first stays lit.
+- **Parts** (`hostv2/src/NeuSurface.jsx`): `NeuKey` (sets `aria-pressed` when used as a toggle), `NeuWell` (holds a value, or is a `meter` that fills), `NeuTray` (a raised plate of keys, named for its subject).
+- **Tokens and runtime** (`neu.css`, the shell root's `data-neu`):
+  - Shadow tokens for raised, pressed, carved and lit are built from the theme's own `--bg`, `--key-edge` and `--steel`, so both themes read.
+  - Behind the flag, cards rise off the page, buttons press in, the step's big button is the one lit key, and inputs are carved wells.
+- **Test:** `hostv2/test/theSurfaceSystemHasOneLight.test.mjs` (vitest). It covers the three rules, and every `neu.css` selector must be scoped to `.neu-*` or `[data-neu]`. The scope check and the helpers were run by hand with node; vitest runs in CI.
+- **Next:** step 2, the spine. Next step's card, one strip (the runway plus the lights replace the segment bar), the dock, Your plan's doors.
+
 ## December 3, 2026 — one invite path under ?parts=new (branch `invite-one-path`, not merged)
 
 - **Ask (owner reports 12/2 11:45 PM and 12/3 12:01 AM EST; Guests path audit 12/3, F-03/F-04/F-05/F-06/F-24):** under `?parts=new` the old invite path still opened: the board hero's "Open the invite" on a late step, then choosing guests, showed InviteToTheList.

@@ -51,3 +51,34 @@ export function planLights(ribbon, { late = false } = {}) {
   const done = lights.filter((l) => l.light === 'done').length;
   return { lights, done, total: lights.length };
 }
+
+// ─── THE SURFACE SYSTEM (owner 12/8/2026, step 1 of the depth-look build) ───
+// Three surfaces and one light, the grammar every neu screen is built from:
+//   a KEY is raised (it can be pressed); pressed in = chosen / on;
+//   a WELL is carved (it holds a value or fills with progress);
+//   a TRAY is a raised plate that holds keys (a sheet's body, a ⋯ menu).
+//   LIT is the one thing to do next — at most one per surface, by rule.
+// Height is status: raised = available, pressed = chosen, carved = holds.
+
+/** The class for a key: raised, pressed in when chosen, lit when it is the one. */
+export function neuKeyClass({ pressed = false, lit = false, size = '' } = {}) {
+  return ['neu-key', pressed ? 'is-pressed' : '', lit ? 'is-lit' : '', size ? 'is-' + size : '']
+    .filter(Boolean).join(' ');
+}
+
+/** How full a well is, 0–1. No total, nothing to fill: 0, never a guess. */
+export function wellFill(done, total) {
+  const d = Number(done); const t = Number(total);
+  if (!Number.isFinite(d) || !Number.isFinite(t) || t <= 0) return 0;
+  return Math.max(0, Math.min(1, d / t));
+}
+
+/**
+ * ONE LIT THING: given a list of "would light" flags, keep only the first.
+ * Two lit keys on one surface is a bug in the screen, not a choice for it.
+ */
+export function oneLit(flags) {
+  const list = Array.isArray(flags) ? flags : [];
+  const first = list.findIndex(Boolean);
+  return list.map((_, i) => i === first);
+}
