@@ -95,7 +95,9 @@ import { inviteRecipients, inviteSubjectAndBody, greetingName } from '@app/lib/i
 import { nudgeRecipients, nudgeCount, markNudged, nudgeRowLine, nudgeDeliveryFor, nudgeTextBody, wasInvited, NUDGE_GAP_DAYS } from '@app/lib/replyNudge';
 import { LINK_PLACEHOLDER, savedInviteDraft, withLink, lineChange, swapPageLine, textMessageBody, sentSnapshot, draftStatus, plainText, sentRecipients, saveDraftEdit } from '@app/lib/inviteMessageDraft';
 import { inviteGaps } from '@app/lib/inviteGaps';
-import { inviteCardModel, inviteCardKey } from '@app/lib/inviteCard';
+import { inviteCardModel } from '@app/lib/inviteCard';
+import { inviteCardFor } from './inviteCardSend.js';
+import { PICTURE_WORDS } from '@app/lib/invitePicture';
 import SignInCheck, { signInCheckOn } from '@app/components/SignInCheck';
 import { signInSendDecision, signInErrorText } from '@app/lib/signInCheckGate';
 import { signUpData, MARKETING_OPT_IN_LABEL } from '@app/lib/marketingConsent';
@@ -257,7 +259,6 @@ import InviteSentRecord from './InviteSentRecord';
 import { inviteSentLabel } from '@app/lib/guestPath';
 import { MEANING_ASK, MEANING_SAVED } from './MeaningPartPage.jsx';
 import MessagePreview from './MessagePreview';
-import { publicHostPhotoUrl } from '@app/lib/api/hostPhoto';
 import InviteDesignSheet from './InviteDesignSheet.jsx';
 import { inviteStyleLabel } from '@app/lib/inviteTone';
 import HostPhotoRow from './HostPhotoRow.jsx';
@@ -1405,33 +1406,13 @@ export default function HostShellV2() {
   // first). Each stores itself whole; edits land directly on the array entry.
   const [customs, setCustoms] = useState(CUSTOM_EVENTS_AT_LOAD);
   // THE INVITATION AS A PICTURE (owner, 11/19/2026: "Build the invitation
-  // picture email"). Drawn and uploaded once per card (lib/inviteCard key), the
-  // first time an invite email goes out for it. Resolves to the stored version,
-  // or null when it could not be made: the email then carries its HTML card.
-  const inviteCardRef = useRef({});
-  const ensureInviteCard = (ev) => {
-    try {
-      const model = inviteCardModel(ev);
-      // The page's crest (InviteV2 markUrlFor): the event's artwork unless the host turned it off.
-      const crestFile = ev.inviteCrest === 'off' ? null : eventArtworkFile(ev);
-      if (crestFile) model.crest = import.meta.env.BASE_URL + crestFile;
-      // Her photo (owner, 11/24/2026), by the public route the invite page reads;
-      // its version is in the URL, so a changed photo is a new picture.
-      const photoUrl = publicHostPhotoUrl(ev.rsvpCode || ev.id, (profile && profile.hostPhoto) || null);
-      if (photoUrl) model.photo = photoUrl;
-      const key = inviteCardKey(model);
-      const m = inviteCardRef.current;
-      if (m[ev.id] && m[ev.id].key === key) return m[ev.id].p;
-      const p = (async () => {
-        const { drawInviteCard } = await import('./inviteCardImage');
-        const blob = await drawInviteCard(model);
-        const out = await commApi.uploadInviteCard(ev.id, blob);
-        return (out && out.version) || null;
-      })().catch(() => { delete m[ev.id]; return null; });
-      m[ev.id] = { key, p };
-      return p;
-    } catch (_e) { return Promise.resolve(null); }
-  };
+  // picture email"; Galaxy S25 report, 12/8/2026). Drawn and uploaded once per
+  // card by inviteCardSend, the ONE source both sends ask: the Guests kit's send
+  // sheet (the actions' `inviteCard`) and the old list sheet (sendInviteTo).
+  // Resolves { ok, version } or { ok:false, error }: a picture that could not be
+  // made is said to the host, never a silent plain card.
+  const ensureInviteCard = (ev) => inviteCardFor(ev, profile);
+  const pictureToldRef = useRef(false);
   // Real plans (a date and a head count) are counted once each, and a second one
   // once: the activation milestones the legacy shell fired and this one did not.
   useEffect(() => { try { trackActivation(customs); } catch (_e) { /* a counter never blocks a plan */ } }, [customs]);
@@ -17157,6 +17138,8 @@ export default function HostShellV2() {
             const over = (s) => () => setSheet({ ...s, from: here });
             return {
               openSignIn: () => openKeepSignIn(here),
+              // The invitation picture the send sheet names in each email (inviteCardSend, one source).
+              inviteCard: (ev) => ensureInviteCard(ev),
               date: over({ kind: 'date' }),
               venue: over({ kind: 'venue' }),
               // ?parts=new: the photo is a row on the kit's design page, and the
@@ -23521,7 +23504,11 @@ export default function HostShellV2() {
               const sendInviteTo = async (g) => {
                 const draftSubject = (draftInvite(event, profile, { voice: (sheet.voices && sheet.voices[draftTone]) ? draftTone : 'as-written' }) || {}).subject || 'You’re invited';
                 const { subject, body } = inviteSubjectAndBody(shownDraft(), draftSubject);
-                const cardVersion = await ensureInviteCard(event);
+                const pic = await ensureInviteCard(event);
+                const cardVersion = pic && pic.ok ? pic.version : null;
+                if (cardVersion) pictureToldRef.current = false;
+                // Said once per run, not once per guest: the email goes with the plain card.
+                if (!cardVersion && !pictureToldRef.current) { pictureToldRef.current = true; toast(`${PICTURE_WORDS.head} ${pic && pic.error ? pic.error + ' ' : ''}This email goes with the plain card.`); }
                 // The email and its refusals are lib/inviteSend's.
                 return emailInviteTo(event, g, { subject, body, cardVersion, hostName: profile && profile.name,
                   replyTo: (session && session.user && session.user.email) || '' });

@@ -24,6 +24,7 @@ def test_the_server_gives_the_apps_lines(case):
     ev, want = case["event"], case["expect"]
     assert O.place_line(ev) == want["line"]
     assert O.town_line(ev) == want["town"]
+    assert O.place_parts(ev) == (want["head"], want["tail"])     # the port of venueLineParts
     assert O.is_home(ev) == want["isHome"]
     assert O.event_days(ev) == want["days"]
     assert O.host_name_for(ev) == want["host"]

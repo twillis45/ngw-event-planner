@@ -16,15 +16,15 @@ WEEKEND = {"name": "Reed Family Reunion", "type": "Family Reunion", "date": "202
            "startTime": "18:00", "startTimeSource": "host", "venue": "The Boathouse", "venueKind": "venue",
            "venueAddress": "9 Dock Rd", "venueCity": "Annapolis", "venueState": "MD", "venueZip": "21401",
            "rsvpCode": "Code123456789012", "host": "Dana Reed"}
-LINE = "The Boathouse, 9 Dock Rd, Annapolis, MD 21401"
+STREET, TOWN = "The Boathouse, 9 Dock Rd", "Annapolis, MD 21401"      # two lines, as the guest page prints it
 DAYS = "Monday, December 13 – Wednesday, December 15"
 
 
 def test_the_invite_email_names_every_day_and_the_whole_place():
     html, text = compose_invite_email(WEEKEND, "", None, "Dana Reed", None)
     assert f"When: {DAYS} · 6:00 PM" in text
-    assert f"Where: {LINE}" in text
-    assert "Wednesday, December 15" in html and "9 Dock Rd, Annapolis, MD 21401" in html
+    assert f"Where: {STREET}\n       {TOWN}\n" in text
+    assert "Wednesday, December 15" in html and "The Boathouse · 9 Dock Rd<br>" in html and "Annapolis, MD\u00a021401" in html
 
 
 def test_the_helper_email_names_every_day_and_the_whole_place():
@@ -35,8 +35,8 @@ def test_the_helper_email_names_every_day_and_the_whole_place():
               "jobs": [{"kind": "task", "label": "Bring the ice"}]}
     _subject, html, text = compose_helper_email(WEEKEND, helper, "https://x.test/hostv2/?helper=c", None)
     assert f"When: {DAYS} · 6:00 PM" in text
-    assert f"Where: {LINE}" in text
-    assert "9 Dock Rd, Annapolis, MD 21401" in html
+    assert f"Where: {STREET}\n       {TOWN}\n" in text
+    assert "The Boathouse · 9 Dock Rd<br>" in html and "Annapolis, MD\u00a021401" in html
 
 
 def test_no_note_means_no_note_heading():

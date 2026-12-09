@@ -181,7 +181,7 @@ def _fact_lines(value_html: str) -> list:
     out = []
     for seg in str(value_html or "").split("<br>"):
         sub = f"color:{SUB}" in seg
-        text = _html.unescape(re.sub(r"<[^>]+>", "", seg)).strip()
+        text = _html.unescape(re.sub(r"<[^>]+>", "", seg)).replace("\u00a0", " ").strip()
         if text:
             out.append([text, sub])
     return out
@@ -190,7 +190,7 @@ def _fact_lines(value_html: str) -> list:
 def card_alt(card: dict) -> str:
     """Every fact on the card, as one line of alt text."""
     parts = [card.get("eyebrow"), card.get("lede"), card.get("title")]
-    parts += [f"{f['label']}: {f['text']}" for f in card.get("facts") or []]
+    parts += [f"{f['label']}: {str(f['text']).replace(chr(10), ', ')}" for f in card.get("facts") or []]
     parts += [" ".join(str(t).split()) for t in card.get("fixed") or []]
     return ". ".join(str(p).strip().rstrip(".") for p in parts if p and str(p).strip()) + "."
 
@@ -217,15 +217,21 @@ def when_fact(day_label: str, time_label: str):
     return ("When", "<br>".join(x for x in (d, t) if x), " · ".join(x for x in (day_label, time_label) if x))
 
 
-def where_fact(line: str):
-    if not line:
+def where_fact(head: str, tail: str = ""):
+    """The place on TWO lines, as the guest's page prints it: the street line
+    (outward.place_parts head), then "City, ST ZIP". No town: the one line."""
+    if not head:
         return None
     e = _html.escape
-    head, _sep, rest = line.partition(" · ")
-    extra = f'<br><span style="color:{SUB};font-weight:500;">{e(rest)}</span>' if rest else ""
-    # In words, the line reads as a sentence, the way the invite text says it
-    # (doItForMe.placePhrase): "Vida's, 271 Whitaker Rd".
-    return ("Where", e(head) + extra, ", ".join(line.split(" · ")))
+    # The state and ZIP never break apart: in a narrow cell the town line wraps after
+    # its comma, never leaving "22150" alone on a line (the page's own rule).
+    town, _c, last = tail.rpartition(", ")
+    held = (town + ", " if town else "") + last.replace(" ", "\u00a0")
+    extra = f'<br><span style="color:{SUB};font-weight:500;">{e(held)}</span>' if tail else ""
+    # In words, the head reads as a sentence, the way the invite text says it
+    # (doItForMe.placePhrase): "Vida's, 271 Whitaker Rd"; the town is its own line.
+    text = ", ".join(head.split(" · "))
+    return ("Where", e(head) + extra, text + (f"\n{tail}" if tail else ""))
 
 
 def frame(*, kind=None, hue=HUE, greeting=None, top_html=None, eyebrow=None, lede=None, title=None, text_title=None,
@@ -345,7 +351,7 @@ def frame(*, kind=None, hue=HUE, greeting=None, top_html=None, eyebrow=None, led
         lines.append(text_title or title)
     lines.append("")
     for lab, _h, val in facts:
-        lines.append(f"{lab}: {val}")
+        lines.append(f"{lab}: " + val.replace("\n", "\n" + " " * (len(lab) + 2)))   # a second line lines up under the first
     lines.append("")
     for _h, t in (*fixed, *blocks):
         lines += [t, ""]
