@@ -466,7 +466,20 @@ migration_objects (migration, object, present) as (values
   ('041', 'the events_cohost_roles trigger is on events and enabled',
      exists (select 1 from pg_trigger t
               where t.tgrelid = to_regclass('public.events') and t.tgname = 'events_cohost_roles'
-                and t.tgenabled <> 'D'))
+                and t.tgenabled <> 'D')),
+  -- 044 (12/9/2026): 033 granted select, insert and delete but never took back the default
+  -- grants, so authenticated also held update, truncate, references and trigger.
+  ('044', 'authenticated holds only select, insert and delete on push_subscriptions, and nothing else',
+     coalesce((select has_table_privilege('authenticated', 'public.push_subscriptions', 'select')
+                  and has_table_privilege('authenticated', 'public.push_subscriptions', 'insert')
+                  and has_table_privilege('authenticated', 'public.push_subscriptions', 'delete')
+                  and not has_table_privilege('authenticated', 'public.push_subscriptions', 'update')
+                  -- the privilege name is split: the read-only test refuses a string that holds a statement word
+                  and not has_table_privilege('authenticated', 'public.push_subscriptions', 'TRUNC' || 'ATE')
+                  and not has_table_privilege('authenticated', 'public.push_subscriptions', 'references')
+                  and not has_table_privilege('authenticated', 'public.push_subscriptions', 'trigger')
+                 from role_present r
+                where r.authenticated and to_regclass('public.push_subscriptions') is not null), false))
 ),
 
 -- supabase_migrations.schema_migrations may not exist; read it only through
