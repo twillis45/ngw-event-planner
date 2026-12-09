@@ -140,3 +140,67 @@
 }
 [data-neu] .trim-gap::after{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-carve), inset 0 0 0 1px var(--tg-edge, transparent); }
 
+/* ═══ 3. THE TRIP ══════════════════════════════════════════════════════════════
+   Destination events. In the shell: Your days, Getting around (rides), Getting
+   here, Where everyone stays. The lodging cockpit (LodgingCockpit.jsx) is its
+   own page and carries data-neu on its frame only behind ?neu=1. */
+/* Your days: the dinner and kitchen cards are raised; a card that opens is a key. */
+[data-neu] .trip-card{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .trip-card-link:active{ box-shadow:var(--neu-press); }
+/* Each meal's choice is a row of keys; the one picked is pressed in. */
+[data-neu] .meal-seg{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .meal-seg[aria-checked="true"]{ background:var(--bg); box-shadow:var(--neu-press); }
+/* The ride board and who's booked a room: each person is a raised key; the
+   status picker under it is keys, the status that is set pressed in. */
+[data-neu] .frow:has(> .tag[class*="ride-"]),
+[data-neu] .frow:has(> .tag[class*="lodge-"]){
+  border-top:0; border-radius:var(--r-md, 14px); margin:0 0 var(--sp-2, 8px);
+  background:var(--bg); box-shadow:var(--neu-raise-sm);
+}
+[data-neu] .frow:has(> .tag[class*="ride-"])[aria-expanded="true"],
+[data-neu] .frow:has(> .tag[class*="lodge-"])[aria-expanded="true"]{ box-shadow:var(--neu-press); }
+[data-neu] button.tag[class*="ride-"][aria-pressed],
+[data-neu] button.tag[class*="lodge-"][aria-pressed]{ box-shadow:var(--neu-raise-sm); }
+[data-neu] button.tag[class*="ride-"][aria-pressed="true"],
+[data-neu] button.tag[class*="lodge-"][aria-pressed="true"]{ box-shadow:var(--neu-press); }
+/* A seat count (− n seats +): keys around a carved number. */
+[data-neu] .actions-row:has(> .mini + .step-val + .mini) > .mini{ box-shadow:var(--neu-raise-sm); }
+[data-neu] .actions-row:has(> .mini + .step-val + .mini) > .mini:active{ box-shadow:var(--neu-press); }
+[data-neu] .actions-row > .mini + .step-val{
+  padding:var(--sp-1, 4px) var(--sp-2, 8px); border-radius:var(--r-sm, 10px); text-align:center;
+  background:var(--bg); box-shadow:var(--neu-carve);
+}
+/* Where everyone stays: each stay is a key; a picked listing is pressed in. */
+[data-neu] .stay-row{ border-color:transparent; border-radius:var(--r-md, 14px); background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .stay-row:active{ box-shadow:var(--neu-press); }
+[data-neu] .req-row{ border-radius:var(--r-sm, 10px); background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .req-row[aria-pressed="true"]{ box-shadow:var(--neu-press); }
+
+/* The lodging cockpit. Its stage rail: a done stage is settled (pressed in),
+   the stage you are on is the lit key, the rest are raised and ready. */
+[data-neu] .lc-rail{ gap:var(--sp-2, 8px); padding:var(--sp-2, 8px) var(--sp-1, 4px) var(--sp-3, 12px); }
+[data-neu] .lc-step{
+  border-bottom-color:transparent; border-radius:var(--r-sm, 10px); padding-left:var(--sp-3, 12px); padding-right:var(--sp-3, 12px);
+  background:var(--bg); box-shadow:var(--neu-raise-sm);
+}
+[data-neu] .lc-step.is-done{ border-bottom-color:transparent; box-shadow:var(--neu-press); }
+[data-neu] .lc-step.is-on{ border-bottom-color:transparent; box-shadow:var(--neu-raise-sm), var(--neu-lit-ring); }
+/* Listings and offers rise off the page; the fields are wells. */
+[data-neu] .lc-card{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .lc-offer{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .lc-field{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-carve); }
+/* Staged listings and rooming picks: keys, pressed in when picked. */
+[data-neu] .lc-staged{ border-radius:var(--r-md, 14px); padding:var(--sp-2, 8px) var(--sp-3, 12px); margin:0 0 var(--sp-2, 8px); background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .lc-staged[aria-pressed="true"]{ box-shadow:var(--neu-press); }
+[data-neu] .lc-tick{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-carve); }
+[data-neu] .lc-tick.is-on{ background:var(--ok); box-shadow:var(--neu-press); }
+[data-neu] .lc-room-name,
+[data-neu] .lc-p2-chip{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .lc-room-name.is-on,
+[data-neu] .lc-p2-chip.is-on{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-press), inset 0 0 0 1px var(--steel); }
+
+@media (prefers-reduced-motion:reduce){
+  [data-neu] .frow.food-row:active,
+  [data-neu] .fo-stepper button:active,
+  [data-neu] .gk.gk-v2 .stepper .btns button:active{ transform:none; }
+}

@@ -27,6 +27,10 @@ import { useMemo, useState, useCallback, useEffect, useSyncExternalStore } from 
 import { lodgingBasisFor, isOwnEvidence } from '@app/lib/knowledge/lodgingBasisLadder';
 import { perHeadOf } from '@app/lib/perHead';
 import PhotoStrip from './PhotoStrip.jsx';
+// The depth look (?neu=1): this page is its own mount, outside the shell's
+// [data-neu] root, so its frame carries the flag itself (neu-sections.css).
+import './neu.css';
+import { neuOn } from './neuMode.js';
 import { isListingPhoto } from '@app/lib/lodgingBookmarklet';
 import {
   lodgingIntel, lodgingStage, LODGING_STAGES, lodgingCompare, lodgingRecommendation,
@@ -4436,8 +4440,9 @@ const CSS = `
 // The frame follows the shell the app is in (the new shell's sidebar is wider):
 // the same flag the shell reads, so lodging and a section match at 1920.
 const frameShell = () => { try { return new URLSearchParams(window.location.search).get('shell') === 'old' ? undefined : 'side'; } catch { return 'side'; } };
+const neuFrame = () => { try { return neuOn(window.location.search) ? '1' : undefined; } catch { return undefined; } };
 const Frame = ({ children }) => (
-  <div className="stagewrap stagewrap--responsive-lodging" data-frame-shell={frameShell()}>
+  <div className="stagewrap stagewrap--responsive-lodging" data-frame-shell={frameShell()} data-neu={neuFrame()}>
     <div className="app app-elegant">
       <style>{CSS}</style>
       <div className="lc-wrap">{children}</div>
