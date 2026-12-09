@@ -30,4 +30,11 @@ describe("Next step's runway end and money panel in the depth look", () => {
     const KIT = fs.readFileSync(path.join(__dirname, '..', 'src', 'parity', 'askKit.jsx'), 'utf8');
     expect(KIT).toContain('<button className="tier-row" aria-pressed={!!selected}');
   });
+  it('status is plain words, and a banner that needs you carries one LED, not amber', () => {
+    const ALL = NEU.slice(NEU.indexOf('── STATUS IS WORDS'));
+    expect(ALL).toContain('[data-neu][data-neu] .yp-st.is-done{ color:var(--neu-c-ink2); }');
+    expect(ALL).toContain('[data-neu] .sweepcard::before{ display:none; }');
+    expect(ALL).toContain('[data-neu] .sweepcard .sc-eyebrow::before{');
+    expect(ALL).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|gradient\(|accent/);
+  });
 });
