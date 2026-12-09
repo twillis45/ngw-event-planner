@@ -99,6 +99,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       stamp_only: ${{ steps.stamp.outputs.stamp_only }}
+      flag_only: ${{ steps.flag.outputs.flag_only }}
     env:
       # SPECIAL CASE, on a PR only: a What's new entry may say `through: next`
       # until the merge stamps the real release in. It cannot be the general
@@ -124,6 +125,16 @@ jobs:
           REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+      # Whether this PR only changes the ?neu=1 CSS (scripts/ci-flag-only.mjs):
+      # then the heavy jobs but the hostv2 build skip. PR only; main runs all.
+      - id: flag
+        run: node scripts/ci-flag-only.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
       - run: npm ci
       - run: npm ci
@@ -157,7 +168,7 @@ jobs:
     # `!cancelled()`, not the default: a failed `fast` must turn THIS job red
     # (first step), not skip it, because a skipped required check passes.
     needs: fast
-    if: ${{ !cancelled() && needs.fast.outputs.stamp_only != 'true' }}
+    if: ${{ !cancelled() && needs.fast.outputs.stamp_only != 'true' && needs.fast.outputs.flag_only != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - name: The fast checks must have passed
@@ -295,7 +306,7 @@ jobs:
     # 16. Skipped (not failed) when `fast` fails: the red is on `fast`, `jest`
     # and `e2e`. Also skipped, on purpose, for a stamp-only push (see `fast`).
     needs: fast
-    if: needs.fast.outputs.stamp_only != 'true'
+    if: needs.fast.outputs.stamp_only != 'true' && needs.fast.outputs.flag_only != 'true'
     runs-on: ubuntu-latest
     # Three times on 2026-08-19 the `playwright install` step hung indefinitely
     # (60-90+ min, runner-side), squatting the concurrency slot until someone
@@ -461,7 +472,7 @@ jobs:
     # `fast` is a need only to read `stamp_only` and to name the cause below.
     # A stamp-only push skips this job (reports as passing) along with the shards.
     needs: [fast, e2e-shard]
-    if: always() && needs.fast.outputs.stamp_only != 'true'
+    if: always() && needs.fast.outputs.stamp_only != 'true' && needs.fast.outputs.flag_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -557,7 +568,7 @@ jobs:
   # asserts the real ones are never called. Setting nothing is part of the proof.
   backend:
     needs: fast
-    if: needs.fast.outputs.stamp_only != 'true'
+    if: needs.fast.outputs.stamp_only != 'true' && needs.fast.outputs.flag_only != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -626,7 +637,7 @@ jobs:
   # no workflow built the CRA app, so a real compile break could reach gh-pages.
   cra-build:
     needs: fast
-    if: needs.fast.outputs.stamp_only != 'true'
+    if: needs.fast.outputs.stamp_only != 'true' && needs.fast.outputs.flag_only != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -706,7 +717,7 @@ jobs:
   webkit-critical:
     name: WebKit critical journeys
     needs: fast
-    if: needs.fast.outputs.stamp_only != 'true'
+    if: needs.fast.outputs.stamp_only != 'true' && needs.fast.outputs.flag_only != 'true'
     runs-on: ubuntu-latest
     # IN PLAYWRIGHT'S OWN IMAGE (11/18/2026). `playwright install --with-deps
     # webkit` installs WebKit's system libraries with apt-get, and on a fresh
