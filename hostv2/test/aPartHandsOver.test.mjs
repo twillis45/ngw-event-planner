@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { bringersLine, foodDoneCopy } from '../src/partDone.js';
+import { bringersLine, foodDoneCopy, venueDoneCopy, moneyDoneCopy } from '../src/partDone.js';
 
 const KIT = fs.readFileSync(path.join(__dirname, '..', 'src', 'PartsKitV2.jsx'), 'utf8');
 const NEU = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu.css'), 'utf8');
@@ -24,8 +24,16 @@ describe('a part hands over when it is done', () => {
     expect(foodDoneCopy({ s: {}, rows: [], lead: { title: 'Place the chairs', reason: 'Party Rentals at noon' } }).next).toEqual({ title: 'Place the chairs', reason: 'Party Rentals at noon' });
     expect(foodDoneCopy({ s: {}, rows: [], lead: null }).next).toBeNull();
   });
+  it('Venue and Money say only what they hold', () => {
+    expect(venueDoneCopy({ s: { vf: { name: 'The backyard', isHome: true } }, lead: null }).line).toBe('The backyard is set, and there’s nothing to book. Invites, maps and the weather read from it.');
+    expect(venueDoneCopy({ s: { vf: { name: 'Elm Hall' }, booked: true }, lead: null }).line).toMatch(/^Elm Hall is set and booked\./);
+    expect(moneyDoneCopy({ s: { owed: 0 }, lead: null }).line).toBe('Every step is done, and nothing is owed to a vendor.');
+    expect(moneyDoneCopy({ s: { owed: 250 }, lead: null }).line).toBe('Every step is done.');
+  });
   it('shows only behind the flag, only when every step is done', () => {
-    expect(KIT).toContain("neu && !s.qs.length && pathStatus(path) === 'done' ? foodDoneCopy(");
+    expect(KIT).toContain("neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? foodDoneCopy(");
+    expect(KIT).toContain("neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? venueDoneCopy(");
+    expect(KIT).toContain("neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? moneyDoneCopy(");
     expect(KIT).toContain('lead={handoff || lead}');
     expect(KIT).toContain('>Back to your next step</button>');
   });

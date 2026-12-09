@@ -6,4 +6,4 @@ the plan's own state only: who is bringing what (event.foodOwner via bringingRow
 whether the list is all bought, and the engine's lead as "Next". PartsKitV2's FoodPage shows it as the page's guide
 when every step is done; one lit key, "Back to your next step". neu.css: raised card, the dot blooms once (360ms after
 a .5s beat), still under reduced motion. Test: hostv2/test/aPartHandsOver.test.mjs. Canvas: WM1, WM5.
-Next: the same hand-off on Venue, Money, Guests; the wording pass (WM5) on Next step.
+Venue ("That’s the place.") and Money ("That’s the money.") take the same card (DoneCard), each saying only what it holds. Next: Guests; the WM5 wording pass on Next step.

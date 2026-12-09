@@ -29,3 +29,21 @@ export function foodDoneCopy({ s, rows, lead }) {
   const next = lead && lead.title ? { title: String(lead.title), reason: lead.reason ? String(lead.reason) : '' } : null;
   return { title: 'That’s the food.', line, bringers: bringersLine(rows), next };
 }
+
+const nextOf = (lead) => (lead && lead.title ? { title: String(lead.title), reason: lead.reason ? String(lead.reason) : '' } : null);
+
+/** Venue's done card. Says only what venueFor and the path hold: the place's
+ *  name, and whether it is booked or a home (nothing to book). */
+export function venueDoneCopy({ s, lead }) {
+  const st = s || {}; const vf = st.vf || {};
+  const name = String(vf.name || vf.display || '').trim();
+  const where = name ? (vf.isHome ? name + ' is set, and there’s nothing to book.' : st.booked ? name + ' is set and booked.' : name + ' is set.') : 'Every step is done.';
+  return { title: 'That’s the place.', line: where + ' Invites, maps and the weather read from it.', bringers: { shown: [], more: 0 }, next: nextOf(lead) };
+}
+
+/** Money's done card: every step done; says "nothing owed" only when nothing is. */
+export function moneyDoneCopy({ s, lead }) {
+  const st = s || {};
+  const line = Number(st.owed) > 0 ? 'Every step is done.' : 'Every step is done, and nothing is owed to a vendor.';
+  return { title: 'That’s the money.', line, bringers: { shown: [], more: 0 }, next: nextOf(lead) };
+}
