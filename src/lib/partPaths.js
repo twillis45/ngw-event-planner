@@ -445,7 +445,10 @@ export function engineStepFor(part, a, ev, plan) {
 
 /** "Go with <the pick>" (cohesion F1, owner 11/24/2026): the option's head, as the board's lit pick says it. */
 export function goWithLabel(label) {
-  const t = String(label || '').replace(/\s*\/.*$/, '').trim();
+  // The words before a slash, and never half a bracket (design pass, 12/8/2026:
+  // the cookout's "Designated grill master (uncle / family pitmaster)" read
+  // "Go with designated grill master (uncle"): a bracket the cut leaves open goes.
+  const t = String(label || '').replace(/\s*\/.*$/, '').replace(/\s*\([^)]*$/, '').trim();
   // A name keeps its capitals (owner OK 12/3/2026, Guests audit F-25): "Go with
   // Super Bowl", not "Go with super Bowl". A title-cased pick (a later word is
   // Capitalized, or a number: "Daytona 500") is a name; a plain phrase still
