@@ -20,6 +20,9 @@
 /* ─── THE DAY DIAL (P2) ─── */
 .neu-dial-wrap{ display:flex; flex-direction:column; align-items:center; gap:var(--sp-3); margin:var(--sp-4) 0; }
 .neu-dial{ position:relative; width:min(300px, 78vw); aspect-ratio:1; border-radius:50%; background:var(--bg); box-shadow:var(--neu-raise); }
+.neu-dial-ring{ position:absolute; inset:0; border-radius:50%; touch-action:none; transition:transform 240ms cubic-bezier(.2,.8,.2,1); }
+.neu-dial-ring.is-turning{ transition:none; }
+@media (prefers-reduced-motion:reduce){ .neu-dial-ring{ transition:none; } }
 .neu-dial-dot{ position:absolute; width:12px; height:12px; margin:-6px 0 0 -6px; padding:0; border:0; border-radius:50%; cursor:pointer;
   background:transparent; box-shadow:inset 0 0 0 1.5px var(--muted); }
 .neu-dial-dot::after{ content:''; position:absolute; inset:-16px; }   /* a 44px target around a 12px dot */
@@ -41,7 +44,7 @@
 .neu-dial-hint{ font-size:var(--t-note, 12px); color:var(--muted); }
 
 /* ─── THE CALENDAR RAIL (P3 = C4) ─── */
-.neu-rail{ position:relative; height:440px; margin:var(--sp-3) 0 var(--sp-5); }
+.neu-rail{ position:relative; height:440px; /* the component sets its height from its beads */ margin:var(--sp-3) 0 var(--sp-5); }
 .neu-rail-track{ position:absolute; left:15px; top:6px; bottom:6px; width:10px; border-radius:5px; background:var(--bg); box-shadow:var(--neu-carve); }
 .neu-rail-b{ position:absolute; left:0; right:0; transform:translateY(-50%); display:flex; align-items:center; gap:18px; min-height:44px;
   padding:0; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
@@ -56,4 +59,13 @@
 .neu-rail-t{ font-size:var(--t-meta, 14px); font-weight:650; font-variant-numeric:tabular-nums; }
 .neu-rail-sub{ font-size:var(--t-note, 12px); color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .neu-rail-late{ font-size:var(--t-note, 12px); color:var(--warn); font-weight:600; }
+.neu-rail-track{ left:10px; width:20px; border-radius:10px; touch-action:none; cursor:grab; z-index:2; }
+.neu-rail-knob{ position:absolute; left:20px; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; background:var(--bg);
+  box-shadow:var(--neu-raise); z-index:3; touch-action:none; cursor:grab; transition:top 240ms cubic-bezier(.2,.8,.2,1); display:block; }
+.neu-rail-knob.is-held{ transition:none; box-shadow:var(--neu-press); cursor:grabbing; }
+.neu-rail-knob .neu-led{ position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); }
+.neu-rail-b.is-today .neu-rail-dot::before{ width:18px; height:18px; box-shadow:var(--neu-raise-sm); }
+.neu-rail-b.is-focus .neu-rail-txt{ transform:translateX(4px); }
+.neu-rail-txt{ transition:transform 180ms cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion:reduce){ .neu-rail-knob, .neu-rail-txt{ transition:none; } }
 .neu-rail-b:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; border-radius:12px; }

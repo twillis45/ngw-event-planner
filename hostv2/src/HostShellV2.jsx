@@ -146,6 +146,7 @@ import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
+import NeuCalmEntry, { CALM_SEEN_KEY } from './NeuCalmEntry.jsx';
 import { partPathFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
@@ -1557,6 +1558,9 @@ export default function HostShellV2() {
   const SS_SPLASH_SEEN = 'ngw-v2-splash-seen-session';
   const SPLASH_REPLAY_DAYS = 21;
   const [splash, setSplash] = useState('up');
+  // THE CALM ENTRY (canvas 06 / QE; owner 12/9 1:45 PM): behind ?neu=1, once per visit, before the plan.
+  const [calmOpen, setCalmOpen] = useState(() => { try { return sessionStorage.getItem(CALM_SEEN_KEY) !== '1'; } catch { return true; } });
+  const closeCalm = useCallback(() => { setCalmOpen(false); try { sessionStorage.setItem(CALM_SEEN_KEY, '1'); } catch { /* a convenience only */ } }, []);
   // Viewport band + the widescreen refinement. Read once here, published to the
   // DOM on the app root, and consumed by CSS via [data-bp]. Cheap: the hooks
   // share ONE resize listener and only re-render when the BAND changes, not on
@@ -17178,6 +17182,12 @@ export default function HostShellV2() {
       )}
       {shellTabs && <div className="shell-line" data-shell-line ref={setShellLineSlot} />}
       {shellTabs && shellView === 'next' && <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />}
+      {neuMode && calmOpen && stage === 'plan' && event && event.date && (
+        <NeuCalmEntry name={event.name || 'Your event'}
+          dateLabel={(() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; } })()}
+          days={(() => { try { const d = daysUntil(event.date); return Number.isFinite(d) ? d : null; } catch { return null; } })()}
+          ask={heroAskText || null} onOpen={closeCalm} />
+      )}
 
       {/* ── THE GUESTS KIT (G2c-1): Guests as the shared kit's screens. Each page is
           a sheet of kind 'guests-kit' whose `from` is the page before it, so Back
