@@ -46,16 +46,6 @@ Before that, 2026-11-02 (sixtieth entry:
 - **Tests:** `hostv2/test/aHoldMarksItPaid.test.mjs` (vitest: the flag, the hold's fill, the keys, the lights). Not run in the session (no node_modules, installs off); CI runs them. The JSX was parse-checked with esbuild.
 - **Undo** is already there: the hold calls the same settle as the tap (one `settleHere`, so ctaNamesTheAct still counts two settle sites), and its receipt offers Undo through patchEvent.
 - **Not done yet:** an e2e at 390 for the hold; the paid step’s fly-to-tab; Food and the guest invite pages (Food needs a render for the owner first); P3 calendar rail; P2 The Day dial; the timed reminder (C21) needs a server job.
-## December 8, 2026 — the thank-you's gift line sits before the sign-off (branch `fix-thanks-gift-line`, not merged, nothing applied)
-
-- **Found in the design pass:** running the app's own thank-you writer on the cookout gave "With love,\nTodd And thank you for the bottle of wine — it meant a lot." `ThanksSheet` appended `thankYouGiftLine` after the whole note, signature included.
-- **Fix:** `withGiftLine(body, gift)` in `src/lib/giftLog.js` puts the line at the end of the paragraph before the sign-off (a one-paragraph note takes it at its end, as before). `ThanksSheet.noteFor` uses it. One caller; `App.js` untouched.
-- **Test:** `src/lib/__tests__/theGiftLineSitsBeforeTheSignOff.test.js` (jest). Checked by hand with node on the cookout: the note ends "With love,\nTodd". Not run locally (no node_modules, network off); CI runs it.
-## December 8, 2026 — the call button never opens a bracket (branch `fix-go-with-label`, not merged, nothing applied)
-
-- **Found in the design pass:** `goWithLabel` cut a pick at its slash, so the cookout's "Designated grill master (uncle / family pitmaster)" read "Go with designated grill master (uncle" on the Calls button.
-- **Fix:** after the slash cut, a bracket left open is dropped (`src/lib/partPaths.js`). A closed bracket stays.
-- **Test:** `src/lib/__tests__/theCallButtonNeverOpensABracket.test.js` (jest). Checked by hand with node; CI runs the suite.
 ## December 8, 2026 — co-host roles (C14) and whose parts / hand-offs (C10, C11) (branch `cohost-roles-handoffs`, not merged, nothing applied)
 
 - **Owner ask (12/8, 7:39 PM EST):** "build C14 co-host roles, C10, C11 handoffs in the app."
@@ -67,6 +57,16 @@ Before that, 2026-11-02 (sixtieth entry:
 - **Tests:** `backend/tests/test_cohost_roles_rls.py` (real Postgres; run locally against Postgres 16 — 9 of 9 pass; red-proof: without the trigger the four refusals go red), `backend/tests/test_cohosts.py` (+3), `test_event_access_no_cross_studio_claim.py` (+2), jest `aCohostIsToldWhatTheHostKeeps`, `aPartIsHandedOffStepByStep` (both checked with node). Backend and jest suites not run locally (no deps, network off); CI runs them.
 - 🔴 **Applying 041 is the owner's call:** the Supabase integration applies it on merge.
 
+## December 8, 2026 — the thank-you's gift line sits before the sign-off (branch `fix-thanks-gift-line`, not merged, nothing applied)
+
+- **Found in the design pass:** running the app's own thank-you writer on the cookout gave "With love,\nTodd And thank you for the bottle of wine — it meant a lot." `ThanksSheet` appended `thankYouGiftLine` after the whole note, signature included.
+- **Fix:** `withGiftLine(body, gift)` in `src/lib/giftLog.js` puts the line at the end of the paragraph before the sign-off (a one-paragraph note takes it at its end, as before). `ThanksSheet.noteFor` uses it. One caller; `App.js` untouched.
+- **Test:** `src/lib/__tests__/theGiftLineSitsBeforeTheSignOff.test.js` (jest). Checked by hand with node on the cookout: the note ends "With love,\nTodd". Not run locally (no node_modules, network off); CI runs it.
+## December 8, 2026 — the call button never opens a bracket (branch `fix-go-with-label`, not merged, nothing applied)
+
+- **Found in the design pass:** `goWithLabel` cut a pick at its slash, so the cookout's "Designated grill master (uncle / family pitmaster)" read "Go with designated grill master (uncle" on the Calls button.
+- **Fix:** after the slash cut, a bracket left open is dropped (`src/lib/partPaths.js`). A closed bracket stays.
+- **Test:** `src/lib/__tests__/theCallButtonNeverOpensABracket.test.js` (jest). Checked by hand with node; CI runs the suite.
 ## December 5, 2026 — a texted invite carries her own link (branch `text-invites-carry-her-link`, not merged, nothing applied)
 
 - **Owner GO (12/5, 2:20 AM EST, via the coordinator):** closes the Dec 4 entry's "text/SMS invites still carry the shared link".
