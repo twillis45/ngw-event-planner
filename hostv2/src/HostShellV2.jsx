@@ -13819,7 +13819,6 @@ export default function HostShellV2() {
                       {/* Never "dated work needs you now" (owner ruling 10, every surface). */}
                       {horizonPhrase && planHorizon.days > 0 && !(ledgerExpiry && ledgerExpiryShort && planHorizonShort === ledgerExpiryShort) && <span>{horizonPhrase}</span>}
                     </div>
-                    {runwayStrip(runway)}
                   </nav>
                 )}
                 {handledOpen && tallRibbon && tallTablet && !dayHero && !isPast && !(shellOn && planView === 'plan') && <div className="wc-slot" ref={setWcSlot} />}

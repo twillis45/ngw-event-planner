@@ -210,7 +210,7 @@ The owner picked the plan pulse "A + B" on 12/8.
 
 The owner picked the plan pulse "A + B" on 12/8.
 - **B was already on the board.** The parts, with the current one lit, come from `planRibbon`: the ribbon on the tall iPad and the segments on the phone. Nothing new was built for B.
-- **A is the runway** (`src/lib/planRunway.js`). A carved track runs from today to the day, directly under the parts on the phone (`.pp-prog`) and on the tall iPad (`.tt-rib`).
+- **A is the runway** (`src/lib/planRunway.js`). A carved track runs from today to the day, directly under the parts on the phone (`.pp-prog`). The tall iPad ribbon has no room above the bar (aTallIPadGetsItsOwnBoard), so it waits for step 2 of the depth look, where one strip replaces both.
   - Each open checklist step is a bead at its own due date, read from `taskDueInDays`, the one reader of "when is it due".
   - A step is "late" only when the checklist calls it late (`taskWindowClosed` + `taskWasReachable`). Steps are split into this week and later at 7 days.
   - Undated steps are counted, not placed. Steps owed after the day are left off.
