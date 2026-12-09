@@ -43,6 +43,18 @@ Owner ask (12/8): "put what moved into the plan list status into the app."
 - CSS: `.sl-status` / `.sl-well` in `shellLists.css`, tokens only (token gate).
 - QA: the new jest file `aHeadcountChangeSaysWhatMoved.test.js` was run under a node shim: 7/7 passed (the plan-status test asserts equality with `planPartsProgress`). Both JSX files pass an esbuild parse. Vitest and Playwright were not run locally (no node_modules); CI runs them.
 - Open: the plan pulse picture (runway + filling section wells, the engine's #1 step lit) waits on the owner's pick of A+B.
+## December 8, 2026: the plan pulse runway (branch `plan-pulse-runway`, not merged, nothing applied)
+
+The owner picked the plan pulse "A + B" on 12/8.
+- **B was already on the board.** The parts, with the current one lit, come from `planRibbon`: the ribbon on the tall iPad and the segments on the phone. Nothing new was built for B.
+- **A is the runway** (`src/lib/planRunway.js`). A carved track runs from today to the day, directly under the parts on the phone (`.pp-prog`) and on the tall iPad (`.tt-rib`).
+  - Each open checklist step is a bead at its own due date, read from `taskDueInDays`, the one reader of "when is it due".
+  - A step is "late" only when the checklist calls it late (`taskWindowClosed` + `taskWasReachable`). Steps are split into this week and later at 7 days.
+  - Undated steps are counted, not placed. Steps owed after the day are left off.
+  - The line reads like "1 this week · 15 later", measured on the cookout sample 22 days out.
+  - One tap opens the checklist at the step due first.
+- CSS is `.pulse-*` in `styles.css`, tokens only. The late bead uses `--warn`, which is already in the palette.
+- QA: the jest file `theRunwayPlacesEachStepWhereItIsDue.test.js` passed 4/4 under a node shim. HostShellV2 parses under esbuild. Vitest and e2e run in CI.
 
 ## December 8, 2026 — the depth look behind `?neu=1`: hold to mark paid and Your plan's lights (branch `neu-flag-hold-to-pay`, not merged)
 
