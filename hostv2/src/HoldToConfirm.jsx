@@ -16,6 +16,20 @@ export default function HoldToConfirm({ label, hint = 'Hold to confirm · let go
   const raf = useRef(0);
   const fired = useRef(false);
   const reset = useRef(0);
+  const btn = useRef(null);
+  // A LONG PRESS IS NOT A TEXT SELECTION (owner, Galaxy S25, 12/9/2026 8:32 AM):
+  // holding turned the whole vendor section blue. Chrome on Android starts a
+  // word-selection on a long press even when the button itself is unselectable,
+  // and it lands on the text around it. A non-passive touchstart that cancels
+  // the default stops the selection and the callout; the pointer events still
+  // drive the hold. Any selection already started is cleared as the hold begins.
+  useEffect(() => {
+    const el = btn.current;
+    if (!el) return undefined;
+    const stop = (e) => { if (e.cancelable) e.preventDefault(); };
+    el.addEventListener('touchstart', stop, { passive: false });
+    return () => el.removeEventListener('touchstart', stop);
+  }, []);
 
   const tick = (t) => {
     if (start.current == null) return;
@@ -35,6 +49,7 @@ export default function HoldToConfirm({ label, hint = 'Hold to confirm · let go
   const begin = () => {
     if (start.current != null || fired.current) return;
     start.current = performance.now();
+    try { const sel = window.getSelection && window.getSelection(); if (sel && sel.removeAllRanges) sel.removeAllRanges(); } catch { /* no selection API */ }
     raf.current = requestAnimationFrame(tick);
   };
   const cancel = () => {
@@ -47,6 +62,7 @@ export default function HoldToConfirm({ label, hint = 'Hold to confirm · let go
   return (
     <span className="neu-hold-wrap">
       <button
+        ref={btn}
         type="button"
         className={'neu-hold' + (holding ? ' is-holding' : '') + (p >= 1 ? ' is-done' : '')}
         data-neu-hold

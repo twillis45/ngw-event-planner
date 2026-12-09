@@ -7,6 +7,8 @@
 // checklist. Today is what's late, what's due today and the rest of this week
 // (on the event day, the day's run by time); Week is a day-by-day list (made
 // for a phone); Month is a grid whose days open their list below it.
+import NeuCalendarRail from './NeuCalendarRail.jsx';
+import { neuOn } from './neuMode.js';
 import { useMemo, useState } from 'react';
 import Sheet from '@app/guestsKit/Sheet';
 import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
@@ -428,6 +430,12 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
           {h.sub ? <GuideLine>{h.sub}</GuideLine> : null}
         </div>
       ); })()}
+      {/* THE CALENDAR RAIL (P3 = concept C4, owner-approved 12/8; ?neu=1): one
+          rail, distance is time; a bead opens its day in the Month view. */}
+      {neuOn(typeof window !== 'undefined' ? window.location.search : '') && (
+        <NeuCalendarRail items={items} today={today} eventDate={event.date || null} dayName={dayName}
+          onOpen={(d) => { setAnchor(d); setPicked(d); pick('month'); }} />
+      )}
       <div className="cal-bar">
         <div className="cal-toggle" role="group" aria-label="Calendar view">
           {[['today', 'Today'], ['week', 'Week'], ['month', 'Month']].map(([v, l]) => (

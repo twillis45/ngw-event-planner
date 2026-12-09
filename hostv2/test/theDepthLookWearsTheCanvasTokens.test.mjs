@@ -37,8 +37,8 @@ describe('the depth look wears the canvas tokens', () => {
     for (const k of ['done', 'needs', 'late']) expect(NEU).toMatch(new RegExp('\\.neu-light\\.is-' + k + '\\{ background:var\\(--neu-c-led-'));
     expect(NEU).toContain('.neu-dial-dot.is-behind{ background:var(--neu-c-led-warn)');
   });
-  it('the one lit key is the canvas pulse: a blue lip and glow, breathing', () => {
+  it('the one lit key is the canvas pulse: a blue lip, and a glow under it that breathes (steady under reduced motion)', () => {
     expect(NEU).toContain('inset 0 -2px 0 var(--neu-c-accent-40)');
-    expect(NEU).toContain('@keyframes neu-lit-breathe');
+    expect(NEU).toContain('@keyframes neu-lit-glow');
   });
 });

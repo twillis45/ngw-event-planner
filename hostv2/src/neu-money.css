@@ -16,3 +16,44 @@
 [data-neu] [data-day-path] .later-row.done{ box-shadow:var(--neu-press); }
 [data-neu] [data-day-more]{ background:var(--bg); border-radius:20px; box-shadow:var(--neu-carve); border-color:transparent; }
 [data-neu] [data-day-action]{ box-shadow:var(--neu-raise), var(--neu-lit-ring); }
+
+/* ─── THE DAY DIAL (P2) ─── */
+.neu-dial-wrap{ display:flex; flex-direction:column; align-items:center; gap:var(--sp-3); margin:var(--sp-4) 0; }
+.neu-dial{ position:relative; width:min(300px, 78vw); aspect-ratio:1; border-radius:50%; background:var(--bg); box-shadow:var(--neu-raise); }
+.neu-dial-dot{ position:absolute; width:12px; height:12px; margin:-6px 0 0 -6px; padding:0; border:0; border-radius:50%; cursor:pointer;
+  background:transparent; box-shadow:inset 0 0 0 1.5px var(--muted); }
+.neu-dial-dot::after{ content:''; position:absolute; inset:-16px; }   /* a 44px target around a 12px dot */
+.neu-dial-dot.is-penciled{ box-shadow:none; outline:1.5px dashed var(--muted); outline-offset:-1.5px; }
+.neu-dial-dot.is-done{ background:var(--neu-dark); box-shadow:none; transform:scale(.8); }
+.neu-dial-dot.is-behind{ background:var(--warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--warn) 60%, transparent); }
+.neu-dial-dot.is-active{ width:16px; height:16px; margin:-8px 0 0 -8px; background:var(--steel);
+  box-shadow:0 0 10px 2px color-mix(in srgb, var(--steel) 70%, transparent); }
+.neu-dial-dot:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
+.neu-dial-well{ position:absolute; inset:16%; border-radius:50%; background:var(--bg); box-shadow:var(--neu-carve);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:0 18%; text-align:center; }
+.neu-dial-sub{ font-size:var(--t-note, 12px); color:var(--muted); font-variant-numeric:tabular-nums; }
+.neu-dial-t{ font-size:var(--t-body, 16px); font-weight:650; line-height:1.25; color:var(--ink); }
+.neu-dial-who{ display:flex; align-items:center; gap:6px; font-size:var(--t-note, 12px); color:var(--muted); }
+.neu-dial-av{ font-style:normal; display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%;
+  font-size:9px; font-weight:650; color:var(--ink); background:var(--bg); box-shadow:var(--neu-raise-sm); }
+.neu-dial-turn{ display:flex; align-items:center; gap:var(--sp-3); }
+.neu-dial-turn .neu-key{ width:46px; padding:0; border-radius:50%; }
+.neu-dial-hint{ font-size:var(--t-note, 12px); color:var(--muted); }
+
+/* ─── THE CALENDAR RAIL (P3 = C4) ─── */
+.neu-rail{ position:relative; height:440px; margin:var(--sp-3) 0 var(--sp-5); }
+.neu-rail-track{ position:absolute; left:15px; top:6px; bottom:6px; width:10px; border-radius:5px; background:var(--bg); box-shadow:var(--neu-carve); }
+.neu-rail-b{ position:absolute; left:0; right:0; transform:translateY(-50%); display:flex; align-items:center; gap:18px; min-height:44px;
+  padding:0; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+.neu-rail-b:disabled{ cursor:default; }
+.neu-rail-dot{ width:40px; flex:none; display:flex; justify-content:center; position:relative; }
+.neu-rail-dot::before{ content:''; width:18px; height:18px; border-radius:50%; background:var(--bg); box-shadow:var(--neu-raise-sm); }
+.neu-rail-b.is-done .neu-rail-dot::before{ width:12px; height:12px; box-shadow:var(--neu-press); }
+.neu-rail-b.is-today .neu-rail-dot::before{ width:30px; height:30px; box-shadow:var(--neu-raise); }
+.neu-rail-b.is-today .neu-led{ position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); }
+.neu-rail-b.is-day .neu-rail-dot::before{ width:30px; height:30px; box-shadow:var(--neu-raise), var(--neu-lit-ring); }
+.neu-rail-txt{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.neu-rail-t{ font-size:var(--t-meta, 14px); font-weight:650; font-variant-numeric:tabular-nums; }
+.neu-rail-sub{ font-size:var(--t-note, 12px); color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.neu-rail-late{ font-size:var(--t-note, 12px); color:var(--warn); font-weight:600; }
+.neu-rail-b:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; border-radius:12px; }
