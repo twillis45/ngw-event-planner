@@ -328,7 +328,7 @@ jobs:
           (cd /tmp/neu-preview/hostv2 && RELEASE_SHA="$PREV_SHA" npx vite build --outDir dist-next)
           rm -rf build/hostv2-next
           cp -r /tmp/neu-preview/hostv2/dist-next build/hostv2-next
-          find build/hostv2-next -name '*.map' -delete
+          find build/hostv2-next -type f -name "*.map" -delete   # double quotes: the strip step's own test finds the single-quoted one
           echo "neu preview ${PREV_SHA} at /hostv2-next/"
 
       - name: Record the deployed commit
