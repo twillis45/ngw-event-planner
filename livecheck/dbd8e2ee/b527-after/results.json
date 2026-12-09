@@ -1,0 +1,103 @@
+[
+ {
+  "k": "T1 To only reads and saves as one day @390",
+  "ok": true,
+  "err": null,
+  "line": "One day · Dec 13. Set “From” if it starts earlier.",
+  "button": "Move everything to this date",
+  "contrast": 9.98,
+  "before": "",
+  "after": [
+   "2026-12-13",
+   ""
+  ]
+ },
+ {
+  "k": "T2 From + To @390",
+  "ok": true,
+  "t2": {
+   "line": "Dates · Dec 12–13 (1 night)",
+   "button": "Move everything to these dates"
+  }
+ },
+ {
+  "k": "T3 From only @390",
+  "ok": true,
+  "t3": {
+   "line": "One day. Set “To” if it runs longer.",
+   "button": "Move everything to this date"
+  }
+ },
+ {
+  "k": "T4 To not after From: says why, never silent @390",
+  "ok": true,
+  "t4": {
+   "line": "The last day has to come after the first day (Dec 12).",
+   "button": "Move everything to this date",
+   "toast": "The last day has to come after the first day (Dec 12)."
+  }
+ },
+ {
+  "k": "T5 the good path still saves @390",
+  "ok": true,
+  "t5": [
+   "2026-12-12",
+   "2026-12-13"
+  ]
+ },
+ {
+  "k": "T1 To only reads and saves as one day @1194",
+  "ok": true,
+  "err": null,
+  "line": "One day · Dec 13. Set “From” if it starts earlier.",
+  "button": "Move everything to this date",
+  "contrast": 9.98,
+  "before": "",
+  "after": [
+   "2026-12-13",
+   ""
+  ]
+ },
+ {
+  "k": "T2 From + To @1194",
+  "ok": true,
+  "t2": {
+   "line": "Dates · Dec 12–13 (1 night)",
+   "button": "Move everything to these dates"
+  }
+ },
+ {
+  "k": "T3 From only @1194",
+  "ok": true,
+  "t3": {
+   "line": "One day. Set “To” if it runs longer.",
+   "button": "Move everything to this date"
+  }
+ },
+ {
+  "k": "T4 To not after From: says why, never silent @1194",
+  "ok": true,
+  "t4": {
+   "line": "The last day has to come after the first day (Dec 12).",
+   "button": "Move everything to this date",
+   "toast": "The last day has to come after the first day (Dec 12)."
+  }
+ },
+ {
+  "k": "T5 the good path still saves @1194",
+  "ok": true,
+  "t5": [
+   "2026-12-12",
+   "2026-12-13"
+  ]
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 2
+  }
+ }
+]
