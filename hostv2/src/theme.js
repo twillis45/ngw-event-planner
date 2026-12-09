@@ -513,6 +513,7 @@ export function applyStudioMatte(override) {
   // (neu.css), so the app without the flag is untouched.
   // One source (owner 12/9 9:09 AM, "tokenizing as we build"): neuTokens.json, which the design canvas reads too.
   const NEU = NEU_TOKENS.color[isLight ? 'light' : 'dark'];
+  const NEU_DARK = NEU_TOKENS.color.dark;
   set('--neu-c-page', NEU.page);
   set('--neu-c-well', NEU.well);
   set('--neu-c-sh-dark', NEU.shDark);
@@ -536,6 +537,12 @@ export function applyStudioMatte(override) {
   set('--neu-c-warn-light', NEU.warnLight);
   set('--neu-c-danger', NEU.danger);
   set('--neu-c-night', NEU.night);
+  // SCREEN OFF IS BLACK IN BOTH THEMES (canvas 07 Screensaver; NeuScreenOff.jsx): the dark canvas's night and inks,
+  // whatever the theme, because the screen is "off" on the table.
+  set('--neu-c-off', NEU_DARK.night);
+  set('--neu-c-off-ink', NEU_DARK.ink);
+  set('--neu-c-off-muted', NEU_DARK.muted);
+  set('--neu-c-off-line', NEU_DARK.line);
   set('--neu-c-dim', NEU.dim);
   set('--neu-c-hint', NEU.hint);
   set('--neu-c-accent-ink', NEU.accentInk);
