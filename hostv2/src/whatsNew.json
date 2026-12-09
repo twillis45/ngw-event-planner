@@ -1,7 +1,7 @@
 [
   {
     "date": "2026-12-09",
-    "through": "next",
+    "through": "v2026.12.09.3",
     "headline": "Call, text, email, website and directions look the same everywhere",
     "bullets": [
       "Wherever you can reach someone or get somewhere, the link now has a small icon and a word: Call, Text, Email, Website or Directions. It is the same size everywhere and easy to tap, and it only opens your phone’s own app."
@@ -9,7 +9,7 @@
   },
   {
     "date": "2026-12-08",
-    "through": "next",
+    "through": "v2026.12.09.3",
     "headline": "Adding a guest’s email and phone together works, and tapping a name opens the guest",
     "bullets": [
       "When you add a guest, you can now type an email and a phone number together in the one “Email or phone” box. Both are saved on the guest. Before, the phone was lost.",
@@ -19,7 +19,7 @@
   },
   {
     "date": "2026-12-08",
-    "through": "next",
+    "through": "v2026.12.09.3",
     "headline": "An address never breaks mid-phrase",
     "bullets": [
       "An address on your invite or in its email no longer breaks in the middle of a phrase. “VFW Post 3150 — Alexandria, VA” now reads “VFW Post 3150” over “Alexandria, VA”, and “At home in” no longer hangs at the end of a line.",
