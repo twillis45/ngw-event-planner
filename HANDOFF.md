@@ -206,6 +206,19 @@ The owner picked the plan pulse "A + B" on 12/8.
   - a guarded, re-runnable insert of `038 email_stops_go_with_event` and `039 rsvp_purge_date_safe` that refuses unless 038's trigger and 039's guard are present.
   - Per D5, run it only once both files are on `main`. Guard: `runbookRecords038And039.test.js`.
 
+## December 8, 2026: the plan pulse runway (branch `plan-pulse-runway`, not merged, nothing applied)
+
+The owner picked the plan pulse "A + B" on 12/8.
+- **B was already on the board.** The parts, with the current one lit, come from `planRibbon`: the ribbon on the tall iPad and the segments on the phone. Nothing new was built for B.
+- **A is the runway** (`src/lib/planRunway.js`). A carved track runs from today to the day, directly under the parts on the phone (`.pp-prog`) and on the tall iPad (`.tt-rib`).
+  - Each open checklist step is a bead at its own due date, read from `taskDueInDays`, the one reader of "when is it due".
+  - A step is "late" only when the checklist calls it late (`taskWindowClosed` + `taskWasReachable`). Steps are split into this week and later at 7 days.
+  - Undated steps are counted, not placed. Steps owed after the day are left off.
+  - The line reads like "1 this week · 15 later", measured on the cookout sample 22 days out.
+  - One tap opens the checklist at the step due first.
+- CSS is `.pulse-*` in `styles.css`, tokens only. The late bead uses `--warn`, which is already in the palette.
+- QA: the jest file `theRunwayPlacesEachStepWhereItIsDue.test.js` passed 4/4 under a node shim. HostShellV2 parses under esbuild. Vitest and e2e run in CI.
+
 ## December 3, 2026 — the invite's message stands apart (branch `invite-preview-stands-out`, not merged)
 
 - **Ask (owner report 12/3 4:53 PM EST, iPad landscape, dark):** on Your invite the message preview "blends" into the tone picker above it. Measured on main (6eb0018), dark and light, at 390, 834, 1194 and 1440:
