@@ -17,7 +17,14 @@ from urllib.parse import urlparse
 
 import pytest
 
-from .test_event_cohosts_rls import SHIM
+import importlib.util as _ilu
+
+# The tests directory is not a package here (CI collects it by path), so the
+# sibling's SHIM is loaded by file, not by a relative import.
+_spec = _ilu.spec_from_file_location("_event_cohosts_rls_shim", Path(__file__).with_name("test_event_cohosts_rls.py"))
+_mod = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(_mod)
+SHIM = _mod.SHIM
 
 DSN = os.environ.get("NGW_COHOST_TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(not DSN, reason="requires an explicit empty disposable PostgreSQL database")
