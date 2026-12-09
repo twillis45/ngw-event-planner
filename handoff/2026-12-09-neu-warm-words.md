@@ -1,4 +1,4 @@
-# 2026-12-09 · neu-warm-words
+## 2026-12-09 · neu-warm-words
 
 Food hands over when it's done (behind `?neu=1`; owner 12/9: "get the host from A to Z … make it evident", and
 warmth as words, a quiet finishing moment and names, not colour). New `hostv2/src/partDone.js` builds the words from
