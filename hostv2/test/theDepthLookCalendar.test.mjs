@@ -1,0 +1,47 @@
+// ─── THE CALENDAR IN THE DEPTH LOOK (owner screenshot 12/9/2026 13:09: "collapse"; "red looks weird") ──
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { railLayout } from '../src/neuMode.js';
+
+const SRC = path.join(__dirname, '..', 'src');
+const NEU = fs.readFileSync(path.join(SRC, 'neu.css'), 'utf8');
+const CAL = fs.readFileSync(path.join(SRC, 'CalendarSheet.jsx'), 'utf8');
+const part = NEU.slice(NEU.indexOf('── THE CALENDAR (owner screenshot'));
+
+describe('the calendar in the depth look', () => {
+  it('every rule is behind the flag; no literal, gradient or accent', () => {
+    const sel = part.split('\n').filter(l => l.includes('{') && !l.startsWith('@') && !l.startsWith(' '));
+    expect(sel.length).toBeGreaterThan(8);
+    for (const l of sel) expect(l).toMatch(/^(\[data-neu\]|\.neu-)/);
+    expect(part).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|gradient\(|accent/);
+  });
+  it('Past due folds behind the flag only; the default keeps its list', () => {
+    expect(CAL).toContain("const neuCal = neuOn(typeof window !== 'undefined' ? window.location.search : '');");
+    expect(CAL).toContain('aria-expanded={lateOpen} data-cal-late-fold');
+    expect(CAL).toContain('{(!neuCal || lateOpen) && <ul className="cal-items">');
+  });
+  it('the rail reads like canvas CA1: sized by its beads, one late count, no big headline', () => {
+    const RAIL = fs.readFileSync(path.join(SRC, 'NeuCalendarRail.jsx'), 'utf8');
+    const MODE = fs.readFileSync(path.join(SRC, 'neuMode.js'), 'utf8');
+    expect(RAIL).toContain('style={{ height: H }}');
+    expect(RAIL).toContain('onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}');
+    expect(RAIL).toContain('navigator.vibrate(5)');
+    expect(RAIL.indexOf('useState(null)')).toBeLessThan(RAIL.indexOf('return null'));
+    expect(MODE).toContain("typeof i.overdue === 'boolean' ? i.overdue : i.date < today");
+    expect(CAL).toContain("'cal-headline' + (neuCal ? ' neu-cal-head' : '')");
+    expect(part).toContain('.neu-cal-head{ display:none; }');
+    expect(part).toContain('[data-neu] .neu-rail-late::before{');
+  });
+  it('late dates are ink with one LED; the picked view is a raised key in a well', () => {
+    expect(part).toContain('[data-neu] .cal-item.is-late .cal-tag{ color:var(--neu-c-ink2); }');
+    expect(part).toContain('[data-neu] .neu-late-fold::before{');
+    expect(part).toContain('[data-neu][data-neu][data-neu] .cal-toggle .mini.on{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); font-weight:700; }');
+  });
+  it('rail rows never overlap, and the rail is as tall as they need', () => {
+    const beads = [{ t: 0 }, { t: 0.1 }, { t: 0.12 }, { t: 1 }];
+    const { ys, H } = railLayout(beads);
+    for (let k = 1; k < ys.length; k++) expect(ys[k] - ys[k - 1]).toBeGreaterThanOrEqual(64);
+    expect(H).toBeGreaterThanOrEqual(ys[ys.length - 1]);
+  });
+});
