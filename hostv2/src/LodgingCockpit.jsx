@@ -45,6 +45,7 @@ import CityField from './CityField.jsx';
 import { normalizeCvbContact } from '@app/lib/cvbIntel';
 import { phoneForStore } from '@app/lib/contactFormat';
 import ContactInput from './ContactInput.jsx';
+import ContactLink, { contactHref } from './ContactLink.jsx';
 import { draftLodgingNote } from '@app/lib/doItForMe';
 import { saveCustomEvents } from '@app/lib/customEventStore';
 import { venueFor, formatVenueAddress } from '@app/lib/venueFor';
@@ -2985,13 +2986,8 @@ function Picked({ event, intel, patch, focus }) {
         const c = normalizeCvbContact(stay.contact);
         const town = String(venueFor(event).city || '').trim();
         const place = String(chosen.label || '').trim();
-        if (c && c.telHref) {
-          return (
-            <a className="cta" href={c.telHref} style={{ textDecoration: 'none' }}
-              aria-label={`Call ${c.name || place} on ${c.phone} to book`}>
-              Call {c.name || place} — {c.phone}
-            </a>
-          );
+        if (c && contactHref('call', c.phone)) {
+          return <ContactLink kind="call" value={c.phone} detail={`${c.name || place} · ${c.phone}`} />;
         }
         return (
           <a className="cta soft" target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}
@@ -3114,13 +3110,10 @@ function StayContact({ event, patch }) {
           Save who to call
         </button>
       </div>
-      {c && c.telHref && (
-        <a className="cta soft" href={c.telHref} style={{ textDecoration: 'none' }}
-          aria-label={`Call ${c.name || hotel || 'the hotel'} on ${c.phone}`}>
-          Call {c.name || hotel || 'the hotel'} — {c.phone}
-        </a>
+      {c && contactHref('call', c.phone) && (
+        <ContactLink kind="call" value={c.phone} detail={`${c.name || hotel || 'the hotel'} · ${c.phone}`} />
       )}
-      {!(c && c.telHref) && (hotel || town) && (
+      {!(c && contactHref('call', c.phone)) && (hotel || town) && (
         // No number yet. A LABELLED search is truthful; a fabricated number is
         // not. Same shape cvbIntel already uses for the bureau.
         <a className="cta soft" target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}

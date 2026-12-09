@@ -24,6 +24,9 @@
 //              outside glyphs.jsx (22 before the rail toggle moved into it).
 //   12/7/2026  W1, the calendar: CalendarSheet.jsx 11 -> 0 text marks (205 -> 194).
 //              It held no <svg>, so the svg count stays 21.
+//   12/8/2026  contact glyphs: HostShellV2.jsx 131 -> 130 text marks (the Help row's ›), 194 -> 193.
+//              The three inline 24-grid call/text/mail paths in guest detail are gone, but their one
+//              <svg> (gIcon) still draws the up and bin marks, so the svg count stays 21.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';

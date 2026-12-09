@@ -12,8 +12,8 @@
 // nudges, locking the count, updates) says so and opens the current app.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { typingIn } from './layout.js';
-import { countEdit, modeEdit, addNamesEdit, nameLines, rsvpEdit, removeGuestEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, guestFieldEdit, mealEdit, listToggleEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit, kidsCountEdit, sameGuestEdit, repliedAsEdit, guestLine, addPreview } from '@app/lib/guestEdits';
-import { formatPhoneUS, cleanEmail, phoneProblem, emailProblem, contactProblem } from '@app/lib/contactFormat';
+import { countEdit, modeEdit, addNamesEdit, nameLines, rsvpEdit, removeGuestEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, guestFieldEdit, mealEdit, listToggleEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit, kidsCountEdit, sameGuestEdit, repliedAsEdit, guestLine, addPreview, contactFields } from '@app/lib/guestEdits';
+import { formatPhoneUS, cleanEmail, phoneProblem, emailProblem } from '@app/lib/contactFormat';
 import { guestToldMap, isTold } from '@app/lib/guestTold';
 import { detectCoupleNames } from '@app/lib/guestSplit';
 import { guestCountFor } from '@app/lib/guestCountFor';
@@ -27,6 +27,9 @@ import { nudgeRowLine, nudgeDeliveryFor, wasInvited } from '@app/lib/replyNudge'
 import { renamedGuestPatch, repliedAsLine } from '@app/lib/guestMerge';
 import { guestHelperRoles } from '@app/lib/helperResponsibility';
 import { isCommApiConfigured, listSentMessages } from '@app/lib/commApi';
+import PickOrNew from '@app/components/PickOrNew';
+import { guestGroupOptions } from '@app/lib/guestGroups';
+import ContactLink, { contactHref } from '../../hostv2/src/ContactLink.jsx';
 import NudgeSheet from './NudgeSheet.jsx';
 import ImportSheet from './ImportSheet.jsx';
 import LockSheet from './LockSheet.jsx';
@@ -210,7 +213,7 @@ const OPEN_AT = 60; const FULL_AT = 200; const BTN = 84;
 // `replies` false (a headcount host who isn't tracking them, owner 11/29/2026):
 // no reply on the row and no reply swipes; a swipe left offers Remove only.
 function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, setOpen, replies = true }) {
-  const ref = useRef(null); const st = useRef(null);
+  const ref = useRef(null); const st = useRef(null); const dragged = useRef(false);
   const name = String(g.name || '').trim();
   const rightW = replies ? BTN * 2 : 0; const leftW = replies ? BTN * 3 : BTN;
   const rest = open === 'right' ? rightW : open === 'left' ? -leftW : 0;
@@ -222,7 +225,7 @@ function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, s
     if (el.parentNode) el.parentNode.dataset.dir = x > 0 ? 'right' : x < 0 ? 'left' : '';
   };
   useEffect(() => { set(rest, true); }, [rest]); // eslint-disable-line react-hooks/exhaustive-deps
-  const down = (e) => { st.current = { x: e.clientX, y: e.clientY, dx: 0, axis: null }; };
+  const down = (e) => { dragged.current = false; st.current = { x: e.clientX, y: e.clientY, dx: 0, axis: null }; };
   const move = (e) => {
     const s = st.current; if (!s) return;
     const dx = e.clientX - s.x; const dy = e.clientY - s.y;
@@ -233,6 +236,7 @@ function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, s
     const s = st.current; st.current = null; if (!s) return;
     const x = rest + s.dx;
     if (s.axis === 'x') {
+      dragged.current = true;
       // From a closed row a long swipe acts; from an open one it takes 40px past
       // the buttons, so nudging an open row never acts by accident.
       const fullRight = open === 'right' ? rightW + 40 : FULL_AT;
@@ -243,8 +247,12 @@ function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, s
       setOpen(side); set(side === 'right' ? rightW : side === 'left' ? -leftW : 0, true);
       return;
     }
-    if (!s.axis) { if (open) { setOpen(null); set(0, true); } else onOpen(); }
+    if (s.axis) dragged.current = true;
   };
+  // A TAP OPENS ON THE CLICK, NOT THE LIFT (owner, 12/8/2026: tapping a name on a phone opened the Allergies row):
+  // opening on pointerup put the guest sheet under the finger before the browser's own click, and that click
+  // landed on the sheet's Allergies row. Keyboard Enter and Space arrive here too.
+  const tap = () => { if (dragged.current) { dragged.current = false; return; } if (open) { setOpen(null); set(0, true); } else onOpen(); };
   const act = (fn) => () => { setOpen(null); set(0, true); fn(); };
   const r = rsvpState(g);
   const hidden = (side) => open !== side;
@@ -259,7 +267,7 @@ function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, s
         {replies && <button tabIndex={hidden('left') ? -1 : 0} className="a none" aria-label={'Mark ' + name + ' no reply'} onClick={act(() => onReply(''))}>No reply</button>}
         <button tabIndex={hidden('left') ? -1 : 0} className="a rm" aria-label={'Remove ' + name} onClick={act(onRemove)}>Remove</button>
       </div>
-      <button ref={ref} className="row guest" data-guest={g.id} aria-selected={selected || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { st.current = null; set(rest, true); }}
+      <button ref={ref} className="row guest" data-guest={g.id} aria-selected={selected || undefined} onClick={tap} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { st.current = null; set(rest, true); }}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}>
         <span className="nm"><span>{g.name}</span>{tags && tags.length > 0 && <small data-tags>{tags.join(' · ')}</small>}{g.repliedAs && <small data-replied-as>{repliedAsLine(g.repliedAs)}</small>}{reach && <small data-reach className={'reach ' + reach.kind}>{reach.text}</small>}</span>{replies && <span className={'val' + (r === 'yes' ? ' ok' : '')}>{REPLY[r]}</span>}
       </button>
@@ -368,7 +376,6 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge }) {
   const digits = String(g.phone || '').replace(/\D/g, '');
   const email = String(g.email || '').trim();
   const roles = (() => { try { return guestHelperRoles(ev, g.id); } catch { return []; } })();
-  const groups = [...new Set((ev.guests || []).map((x) => String((x && x.group) || '').trim()).filter(Boolean))];
   const canNudge = !!onNudge && r === 'pending' && wasInvited(ev, g) && (!!email || digits.length >= 7);
   const sentMail = useSentMail(ev, g);
   const nudgeLine = nudgeRowLine(g, nudgeDeliveryFor(g, sentMail));
@@ -394,11 +401,12 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge }) {
         <ContactField kind="phone" label="Phone" value={g.phone} onSave={(v) => field({ phone: v })} />
         <ContactField kind="email" label="Email" value={g.email} onSave={(v) => field({ email: v })} />
         {roles.length > 0 && <p className="fine" data-helping>Helping with: {roles.map((x) => x.label).join(', ')}</p>}
-        {(digits || email) && (
+        {(contactHref('call', g.phone) || contactHref('email', g.email)) && (
           <div className="seg reach" role="group" aria-label={'Reach ' + first}>
-            {digits && <a href={'tel:' + digits} aria-label={'Call ' + first}>Call</a>}
-            {digits && <a href={'sms:' + digits} aria-label={'Text ' + first}>Text</a>}
-            {email && <a href={'mailto:' + encodeURIComponent(email)} aria-label={'Email ' + first}>Email</a>}
+            {/* A glyph and a word (ContactLink): the row already names the guest, so the word is the act. */}
+            <ContactLink kind="call" value={g.phone} name={first} />
+            <ContactLink kind="text" value={g.phone} name={first} />
+            <ContactLink kind="email" value={g.email} name={first} />
           </div>
         )}
         {canNudge && (
@@ -440,9 +448,7 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge }) {
           </div></div>
           <p className="fine">Children count in the food plan at a lighter portion.</p>
         </>)}
-        <input className="gk-field" aria-label="Group" placeholder="Group: family, friends, work…" list="gk-groups" defaultValue={g.group || ''} autoComplete="off"
-          onBlur={(e) => { const v = e.target.value.trim(); if (v !== String(g.group || '')) field({ group: v }); }} />
-        <datalist id="gk-groups">{groups.map((x) => <option key={x} value={x} />)}</datalist>
+        <PickOrNew className="gk-field" label="Group" noneLabel="No group" newLabel="New group…" options={guestGroupOptions(ev.guests, g.group)} value={g.group} onPick={(v) => { if (v !== String(g.group || '')) field({ group: v }); }} />
         <div className="grp" style={{ marginTop: 16 }}>
           <button className="row gk-go" data-told aria-pressed={told} onClick={() => save(toldEdit(ev, g.id, name, 'other', new Date().toISOString()))}>
             <span className="nm">I told {first} myself<small>A note for you. Nothing is sent.</small></span>{told ? <span className="check" aria-label="Done">✓</span> : null}
@@ -670,7 +676,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   // ONE ADD BOX (owner, 12/5/2026: contact comes with the name). One guest:
   // the name, and "Email or phone (optional)" under it. A pasted list: one
   // guest per line, name then email or phone, shown before anything saves.
-  const contactIssue = !addMany && contactLeft ? contactProblem(contact) : null;
+  const contactIssue = !addMany && contactLeft ? ((contactFields(contact) || {}).problem || null) : null;
   const addBox = (<>
     <label className="lbl" htmlFor="addname">{addMany ? 'One guest per line: name, then email or phone' : 'Add a guest'}</label>
     <div className="addrow">

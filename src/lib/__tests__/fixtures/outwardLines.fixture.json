@@ -115,7 +115,7 @@
   "expect": {
    "line": "At home in Bowie, MD",
    "town": "Bowie, MD",
-   "head": "At home in",
+   "head": "At home",
    "tail": "Bowie, MD",
    "isHome": true,
    "days": "Saturday, June 12",
@@ -150,7 +150,7 @@
   "expect": {
    "line": "VFW Post 3150 — Alexandria, VA",
    "town": "Alexandria, VA",
-   "head": "VFW Post 3150 —",
+   "head": "VFW Post 3150",
    "tail": "Alexandria, VA",
    "isHome": false,
    "days": "Saturday, June 12",
@@ -218,8 +218,8 @@
   "expect": {
    "line": "The Loft · 20715",
    "town": "20715",
-   "head": "The Loft",
-   "tail": "20715",
+   "head": "The Loft · 20715",
+   "tail": "",
    "isHome": false,
    "days": "",
    "host": "",
@@ -290,8 +290,8 @@
   "expect": {
    "line": "8100 Ryan Way, Greenbelt MD 20770",
    "town": "20770",
-   "head": "8100 Ryan Way, Greenbelt MD",
-   "tail": "20770",
+   "head": "8100 Ryan Way",
+   "tail": "Greenbelt MD 20770",
    "isHome": false,
    "days": "",
    "host": "",
@@ -444,8 +444,8 @@
   "expect": {
    "line": "Home · 42 Elm Ct, Springfield, VA 22150",
    "town": "22150",
-   "head": "Home · 42 Elm Ct, Springfield, VA",
-   "tail": "22150",
+   "head": "Home · 42 Elm Ct",
+   "tail": "Springfield, VA 22150",
    "isHome": true,
    "days": "Saturday, December 4",
    "host": "",
@@ -464,7 +464,7 @@
   "expect": {
    "line": "At home in Springfield, VA 22150",
    "town": "Springfield, VA 22150",
-   "head": "At home in",
+   "head": "At home",
    "tail": "Springfield, VA 22150",
    "isHome": true,
    "days": "Saturday, December 4",
@@ -484,8 +484,8 @@
   "expect": {
    "line": "Home · 22150",
    "town": "22150",
-   "head": "Home",
-   "tail": "22150",
+   "head": "Home · 22150",
+   "tail": "",
    "isHome": true,
    "days": "Saturday, December 4",
    "host": "",
@@ -502,7 +502,7 @@
   "expect": {
    "line": "VFW Post 3150 — Alexandria, VA 22314",
    "town": "Alexandria, VA 22314",
-   "head": "VFW Post 3150 —",
+   "head": "VFW Post 3150",
    "tail": "Alexandria, VA 22314",
    "isHome": false,
    "days": "Saturday, December 4",
@@ -782,6 +782,96 @@
    "diets": {
     "Gluten-free": 1
    }
+  }
+ },
+ {
+  "id": "lead-in-at-home-in-another-town",
+  "event": {
+   "recordKind": "host_event",
+   "venueCity": "Takoma Park",
+   "venueState": "MD",
+   "venueZip": "20912",
+   "date": "2027-12-04"
+  },
+  "expect": {
+   "line": "At home in Takoma Park, MD 20912",
+   "town": "Takoma Park, MD 20912",
+   "head": "At home",
+   "tail": "Takoma Park, MD 20912",
+   "isHome": true,
+   "days": "Saturday, December 4",
+   "host": "",
+   "diets": {}
+  }
+ },
+ {
+  "id": "hyphen-before-town-in-name",
+  "event": {
+   "venue": "Post 12 - Reston, VA",
+   "date": "2027-12-04"
+  },
+  "expect": {
+   "line": "Post 12 - Reston, VA",
+   "town": "Reston, VA",
+   "head": "Post 12",
+   "tail": "Reston, VA",
+   "isHome": false,
+   "days": "Saturday, December 4",
+   "host": "",
+   "diets": {}
+  }
+ },
+ {
+  "id": "home-name-street-town-state-then-zip",
+  "event": {
+   "venue": "Home",
+   "venueKind": "home",
+   "venueAddress": "7 Oak Ln, Reston, VA",
+   "venueZip": "20190",
+   "date": "2027-12-04"
+  },
+  "expect": {
+   "line": "Home · 7 Oak Ln, Reston, VA 20190",
+   "town": "20190",
+   "head": "Home · 7 Oak Ln",
+   "tail": "Reston, VA 20190",
+   "isHome": true,
+   "days": "Saturday, December 4",
+   "host": "",
+   "diets": {}
+  }
+ },
+ {
+  "id": "one-string-no-state-zip-stays-one-line",
+  "event": {
+   "venueAddress": "8100 Ryan Way, Greenbelt 20770"
+  },
+  "expect": {
+   "line": "8100 Ryan Way, Greenbelt 20770",
+   "town": "20770",
+   "head": "8100 Ryan Way, Greenbelt 20770",
+   "tail": "",
+   "isHome": false,
+   "days": "",
+   "host": "",
+   "diets": {}
+  }
+ },
+ {
+  "id": "name-ending-in-in-is-not-a-lead-in",
+  "event": {
+   "venue": "The Drive In",
+   "venueCity": "Bowie, MD"
+  },
+  "expect": {
+   "line": "The Drive In · Bowie, MD",
+   "town": "Bowie, MD",
+   "head": "The Drive In",
+   "tail": "Bowie, MD",
+   "isHome": false,
+   "days": "",
+   "host": "",
+   "diets": {}
   }
  }
 ]

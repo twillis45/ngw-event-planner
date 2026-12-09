@@ -1,5 +1,33 @@
 [
   {
+    "date": "2026-12-09",
+    "through": "v2026.12.09.3",
+    "headline": "Call, text, email, website and directions look the same everywhere",
+    "bullets": [
+      "Wherever you can reach someone or get somewhere, the link now has a small icon and a word: Call, Text, Email, Website or Directions. It is the same size everywhere and easy to tap, and it only opens your phone’s own app."
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "through": "v2026.12.09.3",
+    "headline": "Adding a guest’s email and phone together works, and tapping a name opens the guest",
+    "bullets": [
+      "When you add a guest, you can now type an email and a phone number together in the one “Email or phone” box. Both are saved on the guest. Before, the phone was lost.",
+      "On a phone, tapping a guest’s name opens that guest. Before, it could land inside the Allergies list.",
+      "Fields that showed no list on a phone are now real pickers. Group (in both guest screens) and a payment’s Category are dropdowns with a “New…” choice, and the airport fields suggest airports as you type. A name you type that is not in the list is kept as typed."
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "through": "v2026.12.09.3",
+    "headline": "An address never breaks mid-phrase",
+    "bullets": [
+      "An address on your invite or in its email no longer breaks in the middle of a phrase. “VFW Post 3150 — Alexandria, VA” now reads “VFW Post 3150” over “Alexandria, VA”, and “At home in” no longer hangs at the end of a line.",
+      "A home address typed with its town now splits at the town: “42 Elm Ct” over “Springfield, VA 22150”.",
+      "If an address can’t be split with certainty, it stays on one line."
+    ]
+  },
+  {
     "date": "2026-12-08",
     "through": "v2026.12.08.7",
     "headline": "Your invite email carries your invite’s look",

@@ -43,6 +43,18 @@ Owner ask (12/8): "put what moved into the plan list status into the app."
 - CSS: `.sl-status` / `.sl-well` in `shellLists.css`, tokens only (token gate).
 - QA: the new jest file `aHeadcountChangeSaysWhatMoved.test.js` was run under a node shim: 7/7 passed (the plan-status test asserts equality with `planPartsProgress`). Both JSX files pass an esbuild parse. Vitest and Playwright were not run locally (no node_modules); CI runs them.
 - Open: the plan pulse picture (runway + filling section wells, the engine's #1 step lit) waits on the owner's pick of A+B.
+## December 8, 2026: the plan pulse runway (branch `plan-pulse-runway`, not merged, nothing applied)
+
+The owner picked the plan pulse "A + B" on 12/8.
+- **B was already on the board.** The parts, with the current one lit, come from `planRibbon`: the ribbon on the tall iPad and the segments on the phone. Nothing new was built for B.
+- **A is the runway** (`src/lib/planRunway.js`). A carved track runs from today to the day, directly under the parts on the phone (`.pp-prog`) and on the tall iPad (`.tt-rib`).
+  - Each open checklist step is a bead at its own due date, read from `taskDueInDays`, the one reader of "when is it due".
+  - A step is "late" only when the checklist calls it late (`taskWindowClosed` + `taskWasReachable`). Steps are split into this week and later at 7 days.
+  - Undated steps are counted, not placed. Steps owed after the day are left off.
+  - The line reads like "1 this week · 15 later", measured on the cookout sample 22 days out.
+  - One tap opens the checklist at the step due first.
+- CSS is `.pulse-*` in `styles.css`, tokens only. The late bead uses `--warn`, which is already in the palette.
+- QA: the jest file `theRunwayPlacesEachStepWhereItIsDue.test.js` passed 4/4 under a node shim. HostShellV2 parses under esbuild. Vitest and e2e run in CI.
 
 ## December 8, 2026 — the depth look behind `?neu=1`: hold to mark paid and Your plan's lights (branch `neu-flag-hold-to-pay`, not merged)
 
@@ -194,6 +206,19 @@ Owner ask (12/8): "put what moved into the plan list status into the app."
   - a guarded, re-runnable insert of `038 email_stops_go_with_event` and `039 rsvp_purge_date_safe` that refuses unless 038's trigger and 039's guard are present.
   - Per D5, run it only once both files are on `main`. Guard: `runbookRecords038And039.test.js`.
 
+## December 8, 2026: the plan pulse runway (branch `plan-pulse-runway`, not merged, nothing applied)
+
+The owner picked the plan pulse "A + B" on 12/8.
+- **B was already on the board.** The parts, with the current one lit, come from `planRibbon`: the ribbon on the tall iPad and the segments on the phone. Nothing new was built for B.
+- **A is the runway** (`src/lib/planRunway.js`). A carved track runs from today to the day, directly under the parts on the phone (`.pp-prog`). The tall iPad ribbon has no room above the bar (aTallIPadGetsItsOwnBoard), so it waits for step 2 of the depth look, where one strip replaces both.
+  - Each open checklist step is a bead at its own due date, read from `taskDueInDays`, the one reader of "when is it due".
+  - A step is "late" only when the checklist calls it late (`taskWindowClosed` + `taskWasReachable`). Steps are split into this week and later at 7 days.
+  - Undated steps are counted, not placed. Steps owed after the day are left off.
+  - The line reads like "1 this week · 15 later", measured on the cookout sample 22 days out.
+  - One tap opens the checklist at the step due first.
+- CSS is `.pulse-*` in `styles.css`, tokens only. The late bead uses `--warn`, which is already in the palette.
+- QA: the jest file `theRunwayPlacesEachStepWhereItIsDue.test.js` passed 4/4 under a node shim. HostShellV2 parses under esbuild. Vitest and e2e run in CI.
+
 ## December 3, 2026 — the invite's message stands apart (branch `invite-preview-stands-out`, not merged)
 
 - **Ask (owner report 12/3 4:53 PM EST, iPad landscape, dark):** on Your invite the message preview "blends" into the tone picker above it. Measured on main (6eb0018), dark and light, at 390, 834, 1194 and 1440:
@@ -208,6 +233,20 @@ Owner ask (12/8): "put what moved into the plan list status into the app."
   - Measured after: message vs picker 1.322:1 dark and 1.185:1 light (the floors), 1 row with nothing clipped at all four widths, Save 287px from the sentence at 834+.
 - **Tests:** e2e `theInvitePreviewStandsApart` (dark and light at 1194x834 and 834x1194, plus dark at 390) is red on main and green here.
 - **whatsNew:** `through` is `v2026.12.03.8` as the owner said "for now"; correct it if the release slips.
+
+## December 9, 2026: the depth look, step 1, the surface system (branch `neu-surface-system`, not merged)
+
+On 12/8 the owner picked the order: features first, then the depth look in four steps. This is step 1, the grammar every later neu screen is built from. Everything is behind `?neu=1`; without the flag nothing changes.
+- **Rules** (`hostv2/src/neuMode.js`):
+  - `neuKeyClass` gives a key one of three states: raised, pressed (chosen) or lit (the one next thing).
+  - `wellFill` fills a well only from a real total; with no total it stays empty, never a guess.
+  - `oneLit` keeps one lit thing per surface: only the first stays lit.
+- **Parts** (`hostv2/src/NeuSurface.jsx`): `NeuKey` (sets `aria-pressed` when used as a toggle), `NeuWell` (holds a value, or is a `meter` that fills), `NeuTray` (a raised plate of keys, named for its subject).
+- **Tokens and runtime** (`neu.css`, the shell root's `data-neu`):
+  - Shadow tokens for raised, pressed, carved and lit are built from the theme's own `--bg`, `--key-edge` and `--steel`, so both themes read.
+  - Behind the flag, cards rise off the page, buttons press in, the step's big button is the one lit key, and inputs are carved wells.
+- **Test:** `hostv2/test/theSurfaceSystemHasOneLight.test.mjs` (vitest). It covers the three rules, and every `neu.css` selector must be scoped to `.neu-*` or `[data-neu]`. The scope check and the helpers were run by hand with node; vitest runs in CI.
+- **Next:** step 2, the spine. Next step's card, one strip (the runway plus the lights replace the segment bar), the dock, Your plan's doors.
 
 ## December 3, 2026 — one invite path under ?parts=new (branch `invite-one-path`, not merged)
 

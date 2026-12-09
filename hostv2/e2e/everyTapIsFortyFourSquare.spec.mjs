@@ -154,7 +154,7 @@ test.describe('the controls audit 2 measured under 44 (390, touch)', () => {
     found.push(...await judge(page, '.app', '.pass-status-needed'));
     await page.locator('.pass-status-needed').first().click();
     await sheetSettled(page);
-    found.push(...await judge(page, '.sheet', '.grounding > a[href^="mailto:"]'));
+    found.push(...await judge(page, '.sheet', 'a[data-contact="email"]'));
     // and the link's grown hit area took none from the controls around it
     found.push(...await page.evaluate(underFloor, ['.sheet', FLOOR]));
     expect(found).toEqual([]);

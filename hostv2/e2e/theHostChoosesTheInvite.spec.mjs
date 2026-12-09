@@ -153,8 +153,9 @@ for (const layout of ['classic', 'glance']) {
     await expect(page.getByRole('link', { name: 'Google Calendar' }).first()).toHaveAttribute('href', /calendar\.google\.com/);
     await expect(page.getByRole('link', { name: 'Apple Calendar' }).first()).toHaveAttribute('href', /^data:text\/calendar/);
     const msgHost = page.locator('[data-invite-host-message]').first();
-    await expect(msgHost).toHaveAttribute('href', 'sms:7035550142');
-    await expect(msgHost).toContainText(layout === 'glance' ? 'Message Dana' : 'Message');
+    // A glyph and a word (ContactLink): a lone row says the act, and the row already names Dana.
+    await expect(msgHost).toHaveAttribute('href', 'sms:+17035550142');
+    await expect(msgHost).toHaveText('Text');
   });
 
   test(`${layout}: the bold rule, measured`, async ({ page }) => {
@@ -180,11 +181,11 @@ for (const layout of ['classic', 'glance']) {
   });
 }
 
-test('the preview notice says it in the new words, and "message Dana" is the host-contact link', async ({ page }) => {
+test('the preview notice says it in the new words, and the host-contact link sits under it', async ({ page }) => {
   await openGuestInvite(page);
   const notice = page.locator('.inv2-delivery');
   await expect(notice).toHaveText(NOTICE);
-  await expect(notice.getByRole('link', { name: 'message Dana' })).toHaveAttribute('href', 'sms:7035550142');
+  await expect(page.locator('.inv2-replyfoot [data-invite-host-message]')).toHaveAttribute('href', 'sms:+17035550142');
   await expect(page.getByText(/Online reply delivery has not been verified/)).toHaveCount(0);
 });
 

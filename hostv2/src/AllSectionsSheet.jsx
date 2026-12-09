@@ -8,6 +8,7 @@
 // the rail it is the same doors as rows with their line. Approved renders:
 // https://claude.ai/artifact/JzxnFWZS9CzmmTnh1VdAZS (the tiles lose their
 // border and wear the Your plan panel fill, UX_12 §3).
+import ContactLink, { contactHref } from './ContactLink.jsx';
 import { useRef, useState } from 'react';
 import { sectionIcon } from './sectionIcons';
 import { initialsOf, handOffText } from '@app/lib/partOwners';
@@ -52,7 +53,7 @@ function HandOff({ door, owner, people, hostName, planName, onHandOff, onClose }
       <div className="sl-panel" data-hand-off="done" style={{ padding: 'var(--sp-3)', marginBottom: 'var(--sp-3)' }}>
         <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>{done.name ? `${door.label} is ${done.name}’s now — ${done.count === 1 ? '1 open step' : done.count + ' open steps'}.` : `${door.label} is yours again.`}</p>
         <div className="actions-row">
-          {done.name && <a className="mini" data-hand-off-text href={'sms:?&body=' + encodeURIComponent(text)}>Text {done.name}</a>}
+          {done.name && <ContactLink kind="text" draft name={done.name} several data-hand-off-text href={contactHref('text', '', { body: text, anyone: true })} />}
           <button type="button" className="mini" onClick={onClose}>Done</button>
         </div>
         {done.name && <p className="grounding" style={{ margin: 'var(--sp-2) 0 0', fontSize: 'var(--t-note)' }}>Opens your own Messages app with the words. Nothing is sent from here.</p>}

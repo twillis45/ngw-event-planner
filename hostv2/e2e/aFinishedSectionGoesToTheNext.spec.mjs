@@ -196,7 +196,9 @@ for (const vp of SIZES) {
       await expect(sheet).toBeVisible();
       await sheet.getByRole('button', { name: 'Log a payment' }).click();
       await sheet.getByLabel('Budget entry').selectOption('new');
-      await sheet.getByLabel('Payment category').fill('Flowers');
+      // Category is a pick now (a phone shows no list for a datalist); a new one is typed under "New category…".
+      await sheet.getByLabel('Payment category').selectOption({ label: 'New category…' });
+      await sheet.getByLabel('New category').fill('Flowers');
       await sheet.getByLabel('Payment amount').fill('12.50');
       await sheet.getByRole('button', { name: 'Record payment' }).click();
       await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].budget.reduce((n, r) => n + (Number(r.actual) || 0), 0))).toBe(12.5);
