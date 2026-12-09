@@ -88,3 +88,8 @@ test('every line is short, unsigned and has no exclamation mark, as the existing
     expect(text).not.toMatch(/^—|—\s*$/);
   }
 });
+
+test('a bare mention of kids or children does not turn another occasion into a child’s birthday', () => {
+  expect(line('Fundraiser Gala', 'Children’s Hospital Gala')).toBe('It wouldn’t be the same without you');
+  expect(line('Birthday', 'Dana’s 40th (kids welcome)')).toBe('Another year, celebrated right');
+});

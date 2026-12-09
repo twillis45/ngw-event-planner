@@ -18,7 +18,9 @@ const DECK_LINES = [
   [/sweet\s*(16|sixteen)/i, 'Sixteen, and worth a proper party'],
   [/quincea|quince\b/i, 'Fifteen years, and a celebration to match'],
   [/gender\s*reveal/i, 'One big reveal, best shared with you'],
-  [/\bkids?\b|\bchild(ren)?\b|\b(1st|first)\s+birthday/i, 'A little one’s big day'],
+  // Needs the word AFTER it too: a bare /kids|children/ matched "Children's Hospital
+  // Gala" and "kids welcome" in any name, giving a gala a child's-birthday line.
+  [/\b(kid|child)(ren)?['’]?s?\s+(birthday|party|bash)|\b(1st|first)\s+birthday/i, 'A little one’s big day'],
   [/birthday/i, 'Another year, celebrated right'],
   [/graduat/i, 'They did the work — come cheer'],
   [/baby|shower/i, 'Something wonderful is coming'],
