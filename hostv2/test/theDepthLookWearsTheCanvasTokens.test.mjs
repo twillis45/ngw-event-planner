@@ -25,7 +25,7 @@ describe('the depth look wears the canvas tokens', () => {
   });
   it('under the flag the app tokens point at the canvas', () => {
     const block = NEU.slice(NEU.indexOf('[data-neu]{'), NEU.indexOf('}', NEU.indexOf('[data-neu]{')));
-    for (const v of ['--bg: var(--neu-c-page)', '--card: var(--neu-c-page)', '--steel: var(--neu-c-accent)', '--cta-grad: var(--neu-c-page)'])
+    for (const v of ['--bg: var(--neu-c-page)', '--card: var(--neu-c-page)', '--steel: var(--neu-c-accent-ink)', '--cta-grad: var(--neu-c-page)'])
       expect(block).toContain(v);
   });
   it('no depth shadow is mixed from the app carbon or white any more', () => {
