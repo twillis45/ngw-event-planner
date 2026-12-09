@@ -38,7 +38,8 @@
       "dotDeep": "#15171A",
       "glassRgb": "255,255,255",
       "mistRgb": "150,160,175",
-      "accentInk": "#4DA3FF"
+      "accentInk": "#4DA3FF",
+      "shLightIn": "#272A2F"
     },
     "light": {
       "page": "#E6E9ED",
@@ -77,7 +78,8 @@
       "dotDeep": "#C9CED5",
       "glassRgb": "22,24,28",
       "mistRgb": "110,118,130",
-      "accentInk": "#1762B7"
+      "accentInk": "#1762B7",
+      "shLightIn": "#FFFFFF"
     }
   },
   "shadow": {
