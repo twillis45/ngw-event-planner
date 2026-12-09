@@ -4615,7 +4615,8 @@ export default function HostShellV2() {
               <button type="button" className="tt-nameit" data-name-it onClick={() => { setSheet(null); setRenaming('title'); }}>Name it</button>
             )}
             {!isPlaceholderName(event) && touchScreen && eventIsTheHostsOwn && (
-              <button type="button" className="tt-nameit" data-rename-btn onClick={() => { setSheet(null); setRenaming('title'); }}>✎ Rename</button>
+              /* Under the depth look the rename is a round key on the name's own line (owner, 12/9 9:33 AM: "move" it up beside the name). */
+              <button type="button" className={'tt-nameit' + (neuMode ? ' neu-rename' : '')} data-rename-btn aria-label={neuMode ? 'Rename' : undefined} onClick={() => { setSheet(null); setRenaming('title'); }}>{neuMode ? <Glyph name="pencil" /> : '✎ Rename'}</button>
             )}
           </div>
         )}

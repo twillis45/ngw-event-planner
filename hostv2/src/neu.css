@@ -236,3 +236,29 @@
    the canvas's cool plate. Under the flag it is a carved well in the canvas's own tokens, and the day is the accent. */
 [data-neu] .pulse-track{ height:10px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu] .pulse-day{ background:var(--neu-c-accent); box-shadow:0 0 8px var(--neu-c-accent-40); }
+
+/* ─── CONTRAST AND THE HEADER, THE DEPTH LOOK (owner screenshot, 12/9 9:33 AM: "move" Rename up, "3 days" twice,
+   "many contrast lost") ─── */
+/* Rename is a round key on the name's line, not a row under the date. */
+[data-neu][data-bp="mobile"] .tt-head{ flex-direction:row; flex-wrap:wrap; align-items:center; column-gap:12px; }
+[data-neu][data-bp="mobile"] .tt-head > .tt-title-row > .tt-title{ flex:1 1 0; min-width:0; }
+[data-neu][data-bp="mobile"] .tt-head > .tt-r1{ flex-basis:100%; }
+[data-neu][data-bp="mobile"] .tt-head > .tt-sub{ flex-basis:100%; }
+[data-neu] .tt-nameit.neu-rename{ order:-2; flex:none; width:44px; height:44px; padding:0; margin:0; border:0; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center; background:var(--neu-c-page); color:var(--neu-c-ink2);
+  box-shadow:var(--neu-raise-sm); }
+[data-neu] .tt-nameit.neu-rename:active{ box-shadow:var(--neu-press); }
+/* The runway says its days once: the date line already says "3 days", so the far end does not; what is due this week
+   sits on the same line, right under the track. */
+[data-neu] .pulse-rw{ display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; row-gap:8px; align-items:baseline; }
+[data-neu] .pulse-rw > .pulse-track{ grid-column:1 / -1; }
+[data-neu] .pulse-rw > .pulse-ends{ grid-column:2; grid-row:2; }
+[data-neu] .pulse-rw > .pulse-ends > span:last-child{ display:none; }
+[data-neu] .pulse-rw > .pulse-line{ grid-column:1; grid-row:2; }
+/* Choices are keys, not outlined rows: raised plates on the plate, the suggested one lit (the canvas's lip and glow),
+   never a beige linen border. Doubled attribute and class: the light theme's own .decopt rules are (0,4,0). */
+[data-neu][data-neu] .decopt.decopt:not(.pick){ border:0; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] .decopt.decopt.pick{ border:0; background:var(--neu-c-page); box-shadow:var(--neu-lit); }
+[data-neu][data-neu] .decopt.decopt:active{ box-shadow:var(--neu-press); }
+/* Every hairline takes the canvas's line, not the linen one. */
+[data-neu]{ --line: var(--neu-c-line); --line-soft: var(--neu-c-line); --line-strong: var(--neu-c-line); }
