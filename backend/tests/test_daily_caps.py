@@ -51,8 +51,10 @@ def test_before_the_migration_lands_it_allows_and_does_not_break_the_app():
 def test_the_ai_routes_check_the_daily_budget(monkeypatch):
     import app.routers.ai as ai
     src = open(ai.__file__).read()
-    # Every place that checks the per-minute limit also checks the day.
-    assert src.count("_rate_check(user_id)") == src.count("await _daily_budget(user_id)") >= 4
+    # Every place that checks the per-minute limit also checks the day. The receipt photo read
+    # keeps its own, lower ceiling (_receipt_budget, its own counter key); it still counts.
+    days = src.count("await _daily_budget(user_id)") + src.count("await _receipt_budget(user_id)")
+    assert src.count("_rate_check(user_id)") == days >= 4
 
 
 def test_the_ai_daily_budget_refuses_past_the_per_user_cap(monkeypatch):
