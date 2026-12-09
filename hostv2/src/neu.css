@@ -337,3 +337,22 @@
 [data-neu][data-neu] .gk.gk-v2.gk-part .primary:active{ transform:none; box-shadow:var(--neu-press), var(--neu-lit-ring); }
 [data-neu] .gk.gk-part .step, [data-neu] .gk.gk-part .row.choice, [data-neu] .gk.gk-part .row.gk-go{ transition:box-shadow 180ms cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion:reduce){ [data-neu] .gk.gk-part .step, [data-neu] .gk.gk-part .row.choice, [data-neu] .gk.gk-part .row.gk-go{ transition:none; } }
+
+/* ── SHEETS (owner 12/9 12:45, phone screens in order: after a part's rows come its sheets). A sheet is the plate
+   itself: no glow, no hairlines. The grabber is a small carved slot; Done and the close key are raised keys in ink,
+   pressed on touch; the docked foot meets the body with a shadow instead of a line. Inside a part's sheet the
+   groups are wells, like the page beneath. */
+[data-neu] .sheet{ background-color:var(--neu-c-page); background-image:none; }
+[data-neu] .sheet-grabber, [data-neu] .gk .grabber{ width:40px; height:6px; border-radius:3px; opacity:1; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu] .sheet-done{ color:var(--neu-c-ink); background:var(--neu-c-page); border-radius:14px; padding:0 14px; box-shadow:var(--neu-raise-sm); }
+[data-neu] .sheet-x{ color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .sheet-done:active, [data-neu] .sheet-x:active{ box-shadow:var(--neu-press); }
+[data-neu] .sheet .vrow{ border-top:0; }
+[data-neu] .sheet .vrow + .vrow{ margin-top:4px; }
+[data-neu] .sheet .vrow.focus{ background:var(--neu-c-page); border:0; box-shadow:var(--neu-press); }
+[data-neu] .sheet-foot{ background:var(--neu-c-page); border-top:0; box-shadow:0 -8px 16px var(--neu-dark); }
+[data-neu] .gk .gk-sheet{ background:var(--neu-c-page); border-radius:28px 28px 0 0; box-shadow:0 -10px 24px var(--neu-dark); }
+[data-neu] .gk .gk-sheet .grp{ background:var(--neu-c-page); border-radius:22px; padding:8px; box-shadow:var(--neu-carve); overflow:visible; }
+[data-neu] .gk .gk-sheet .row + .row::before{ display:none; }
+[data-neu] .gk .gk-sheet .grp .row{ border-radius:16px; }
+[data-neu] .gk .gk-sheet .grp .row + .row{ margin-top:6px; }
