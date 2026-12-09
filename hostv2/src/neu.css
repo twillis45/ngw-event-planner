@@ -315,3 +315,13 @@
 [data-neu] .gk.gk-v2 .check{ color:var(--neu-c-ink); }
 [data-neu] .gk.gk-v2 .run .row.s-now{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 [data-neu] .gk.gk-v2 .run .mk.s-now::before{ background:var(--neu-c-ink); }
+/* A guest's swipe actions are keys, not slabs (owner screenshot 12/9 13:21: Remove circled; amber reads brown in light).
+   They sit raised in the row's well; each says what it does in ink, and Remove and Coming carry one small LED. */
+[data-neu] .gk.gk-v2 .swipe + .swipe::before{ display:none; }
+[data-neu] .gk.gk-v2 .row.guest{ background:var(--neu-c-page); }
+[data-neu] .gk.gk-v2 .acts{ gap:6px; padding:6px; align-items:stretch; background:var(--neu-c-page); }
+[data-neu] .gk.gk-v2 .acts .a{ border-radius:14px; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+[data-neu] .gk.gk-v2 .acts .a:active{ box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .acts .a.rm::before, [data-neu] .gk.gk-v2 .acts .a.ok::before{ content:''; flex:none; width:7px; height:7px; border-radius:50%; }
+[data-neu] .gk.gk-v2 .acts .a.rm::before{ background:var(--neu-c-led-danger); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-danger) 60%, transparent); }
+[data-neu] .gk.gk-v2 .acts .a.ok::before{ background:var(--neu-c-led-ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-ok) 60%, transparent); }
