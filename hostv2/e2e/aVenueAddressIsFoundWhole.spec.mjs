@@ -73,7 +73,10 @@ const inviteWhere = async (page) => {
   await page.goto('?rsvp=' + CODE);
   const where = page.locator('[data-invite-where]').first();
   await expect(where).toBeVisible();
-  return (await where.textContent()).trim();
+  // The guest's Where is two lines (owner, 12/8/2026): the street, then City, ST ZIP.
+  const street = (await where.locator('[data-invite-street]').textContent()).trim();
+  const town = (await where.locator('[data-invite-town]').textContent()).trim();
+  return street + '\n' + town;
 };
 
 test('a picked address shows street, city, ST and ZIP on the Venue sheet, Space and the invite', async ({ page }) => {
@@ -97,13 +100,13 @@ test('a picked address shows street, city, ST and ZIP on the Venue sheet, Space 
   await expect(currently).toContainText('your home, confirmed');
 
   expect(await spaceVenueLine(page)).toContain(`Set: ${WHOLE}`);
-  expect(await inviteWhere(page)).toBe(WHOLE);
+  expect(await inviteWhere(page)).toBe('100 Example Lane\nAnnapolis, MD 21401');
 });
 
 test('an existing street with a town and no ZIP keeps its state everywhere', async ({ page }) => {
   await seed(page, (route) => route.fulfill({ status: 200, json: [] }));
   expect(await spaceVenueLine(page)).toContain('Set: 100 Example Ln, Annapolis, MD');
-  expect(await inviteWhere(page)).toBe('100 Example Ln, Annapolis, MD');
+  expect(await inviteWhere(page)).toBe('100 Example Ln\nAnnapolis, MD');
 });
 
 for (const [label, lookup] of [

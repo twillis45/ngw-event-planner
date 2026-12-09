@@ -177,7 +177,8 @@ expected_definers (sig, authenticated_execute) as (values
   ('events_drop_email_stops()',           false),
   ('events_retire_id()',                  false),
   ('events_refuse_retired_id()',          false),
-  ('events_pass_stamp_sticks()',          false)
+  ('events_pass_stamp_sticks()',          false),
+  ('events_cohost_roles()',               false)
 ),
 
 public_functions as (
@@ -455,7 +456,17 @@ migration_objects (migration, object, present) as (values
      and not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
                       where n.nspname = 'public' and not c.relrowsecurity
                         and c.relname in ('worker_instances','worker_runs','provider_check_log','change_records',
-                                          'research_pipeline_manifests','scheduler_jobs','research_metrics')))
+                                          'research_pipeline_manifests','scheduler_jobs','research_metrics'))),
+  -- 041 (12/8/2026, C14 co-host roles): the four role columns exist, and the
+  -- trigger that enforces them is on events.
+  ('041', 'event_cohosts has can_money, can_message, can_run_of_show and can_hand_off',
+     (select count(*) = 4 from information_schema.columns
+       where table_schema = 'public' and table_name = 'event_cohosts'
+         and column_name in ('can_money','can_message','can_run_of_show','can_hand_off'))),
+  ('041', 'the events_cohost_roles trigger is on events and enabled',
+     exists (select 1 from pg_trigger t
+              where t.tgrelid = to_regclass('public.events') and t.tgname = 'events_cohost_roles'
+                and t.tgenabled <> 'D'))
 ),
 
 -- supabase_migrations.schema_migrations may not exist; read it only through

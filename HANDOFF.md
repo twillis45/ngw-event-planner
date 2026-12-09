@@ -35,6 +35,42 @@ Before that, 2026-11-02 (sixtieth entry:
     4. Where pending guests sit on the Guests page, and how approve or decline reads.
 - **RSVP contact line wording:** the owner is choosing a new line. "Only your host sees it" (`hostv2/src/InviteV2.jsx`, "How to reach you — optional") is wrong when there are co-hosts. The coordinator will send the chosen line to build.
 
+## December 8, 2026 — What moved, and each plan's status in the list (branch `what-moved-plan-status`, not merged, nothing applied)
+
+Owner ask (12/8): "put what moved into the plan list status into the app."
+- **What moved** (`src/lib/whatMoved.js`): any write that changes the headcount (`guestCount`, `guestEstimate`, `guests`) appends one line to its receipt, e.g. "What moved: Expected cost $727 → $826 · folding chairs 11 → 14 · folding tables 1 → 2 · 31 food amounts resized." This is measured on the cookout sample, 12 → 15. It reads the same engines the sections render: `hostSpending`, `playbookCapacity` + `bringRows`, and `playbookFoodPlan`, with the shell's own `foodPP` factors. Wired once, in `patchEvent`, so every headcount write site gets it. The existing Undo puts it all back.
+- **Plan-list status** (`src/lib/planStatus.js`, `PlanSwitcherSheet.jsx`): each upcoming plan of hers shows "N of M handled" with a carved well that fills. The count comes from the one progress reader, `planPartsProgress` over `deriveEventPhaseProgress`, worded by `planPartsCount`, so it matches what the open plan's ribbon and hairline print. The open plan reads with the shell's `foodPP` prices, as its hero does. With no ledger, the row shows nothing. Past plans show nothing new.
+- CSS: `.sl-status` / `.sl-well` in `shellLists.css`, tokens only (token gate).
+- QA: the new jest file `aHeadcountChangeSaysWhatMoved.test.js` was run under a node shim: 7/7 passed (the plan-status test asserts equality with `planPartsProgress`). Both JSX files pass an esbuild parse. Vitest and Playwright were not run locally (no node_modules); CI runs them.
+- Open: the plan pulse picture (runway + filling section wells, the engine's #1 step lit) waits on the owner's pick of A+B.
+
+## December 8, 2026 — the depth look behind `?neu=1`: hold to mark paid and Your plan's lights (branch `neu-flag-hold-to-pay`, not merged)
+
+- **Owner (12/8):** P1–P3 of the neumorphic redesign APPROVED; build in hostv2 behind a flag; the Food and guest invite sections too. Designs: `ngw-event-planner-workspace` branch `design/neumorphic`, `docs/design/2026-12-08_neumorphic/` (PR #2 there).
+- **The flag:** `?neu=1` (`hostv2/src/neuMode.js` `neuOn`), read beside `?people=`; off by default, per link, nothing saved per device. Without it nothing renders differently.
+- **P1, slice 1:**
+  - The hero's "Mark as paid" is a 1.2 s hold (`HoldToConfirm.jsx`): finger, mouse, Enter or Space; letting go cancels; auto-repeat is ignored. It calls the SAME `onCta(a, key, { canSettle: true })` as the tap, so the write (`writeVendor` `balancePaid`) and the receipt are unchanged. Only money on the hero holds; every other CTA stays one tap.
+  - Your plan's lights sit under it in the CTA slot (`PlanLights`), read from `shellRibbon` (planRibbon: handled → done, the hero's part → needs you, or late when the hero is `level 'critical'` / `status 'overdue'`, the rule in `eventOrientation`). Tapping opens Your plan.
+  - Styles: `hostv2/src/neu.css`, every rule on a `neu-*` class, built from theme tokens (`--bg --card --ink --steel --ok --warn --danger --key-edge`), no colour literals (tokenGate). The breath stops under reduced motion.
+- **Tests:** `hostv2/test/aHoldMarksItPaid.test.mjs` (vitest: the flag, the hold's fill, the keys, the lights). Not run in the session (no node_modules, installs off); CI runs them. The JSX was parse-checked with esbuild.
+- **Undo** is already there: the hold calls the same settle as the tap (one `settleHere`, so ctaNamesTheAct still counts two settle sites), and its receipt offers Undo through patchEvent.
+- **Not done yet:** an e2e at 390 for the hold; the paid step’s fly-to-tab; Food and the guest invite pages (Food needs a render for the owner first); P3 calendar rail; P2 The Day dial; the timed reminder (C21) needs a server job.
+## December 8, 2026 — the thank-you's gift line sits before the sign-off (branch `fix-thanks-gift-line`, not merged, nothing applied)
+
+- **Found in the design pass:** running the app's own thank-you writer on the cookout gave "With love,\nTodd And thank you for the bottle of wine — it meant a lot." `ThanksSheet` appended `thankYouGiftLine` after the whole note, signature included.
+- **Fix:** `withGiftLine(body, gift)` in `src/lib/giftLog.js` puts the line at the end of the paragraph before the sign-off (a one-paragraph note takes it at its end, as before). `ThanksSheet.noteFor` uses it. One caller; `App.js` untouched.
+- **Test:** `src/lib/__tests__/theGiftLineSitsBeforeTheSignOff.test.js` (jest). Checked by hand with node on the cookout: the note ends "With love,\nTodd". Not run locally (no node_modules, network off); CI runs it.
+## December 8, 2026 — the call button never opens a bracket (branch `fix-go-with-label`, not merged, nothing applied)
+
+- **Found in the design pass:** `goWithLabel` cut a pick at its slash, so the cookout's "Designated grill master (uncle / family pitmaster)" read "Go with designated grill master (uncle" on the Calls button.
+- **Fix:** after the slash cut, a bracket left open is dropped (`src/lib/partPaths.js`). A closed bracket stays.
+- **Test:** `src/lib/__tests__/theCallButtonNeverOpensABracket.test.js` (jest). Checked by hand with node; CI runs the suite.
+## December 8, 2026 — the toast says "the whole family" mid-sentence (branch `fix-toast-honoree-case`)
+
+- **Found in the design pass:** `draftToast` on the cookout ("Who is it for?" → "The whole family") read "Tonight is about The whole family." and "A toast to The whole family".
+- **Fix:** in `src/lib/doItForMe.js`, a leading article (The/A/An) in the honoree is lower case inside sentences and the subject; the name after it keeps its capitals ("the Johnsons"); "Theresa" and "Andre" are untouched.
+- **Test:** `src/lib/__tests__/theToastSaysTheFamilyInLowerCase.test.js` (jest). Checked by hand with node; not run locally (no node_modules, network off); CI runs it.
+
 ## December 5, 2026 — a texted invite carries her own link (branch `text-invites-carry-her-link`, not merged, nothing applied)
 
 - **Owner GO (12/5, 2:20 AM EST, via the coordinator):** closes the Dec 4 entry's "text/SMS invites still carry the shared link".
@@ -43,6 +79,17 @@ Before that, 2026-11-02 (sixtieth entry:
 - **Unchanged on purpose:** the Updates page "Text it" broadcast and Share keep the shared link. The legacy hostv2 `InviteToTheList` / `NudgeTheList` (not the kit) are not wired.
 - **Tests (all red first):** `backend/tests/test_text_invites_carry_her_link.py` (8), `src/lib/__tests__/textInvitesCarryHerLink.test.js` (10, with a sweep), `hostv2/e2e/textInvitesCarryHerLink.spec.mjs` (6, at 390 and 1194; sms: links captured, never followed).
 - **Still open:** a reply through the shared link (Share, a forwarded text) with a different name AND a different phone still makes a second row.
+
+## December 8, 2026 — co-host roles (C14) and whose parts / hand-offs (C10, C11) (branch `cohost-roles-handoffs`, not merged, nothing applied)
+
+- **Owner ask (12/8, 7:39 PM EST):** "build C14 co-host roles, C10, C11 handoffs in the app."
+- **C14 — what a co-host may change.** Four roles per co-host, set by the host in Co-hosts ("Only me" / "Co-hosts too"): mark money as paid, message guests, change the run of show, hand parts to others.
+  - `supabase/migrations/041_cohost_roles.sql`: four columns on `event_cohosts`; a trigger on `events` that, for a caller who is the event's co-host and not in its studio, compares a print of the money fields, the run of show, and the steps' owners and refuses with `cohost_not_allowed:<role>`. New co-hosts: money and hand-offs stay with the host; messaging and run of show shared. Existing co-hosts keep what they had (everything in the plan, no messaging).
+  - Backend: `PATCH /api/events/{id}/cohosts/{cohost_id}` (host only), `GET /api/events/{id}/cohosts/me`; the list carries `roles` once 041 is applied. `communication._assert_event_access` lets a co-host with `can_message` reach the comms routes, claims nothing, and fails closed.
+  - Client: `src/lib/cohostRoles.js` mirrors the three prints; `patchEvent` tells a co-host before an edit the host keeps; `saveEvent` never queues a refused write.
+- **C10/C11 — whose parts.** `src/lib/partOwners.js`: a part belongs to whoever owns its open checklist steps (the step's own route → its door). Your plan's doors carry the owner's initials; "Whose parts?" dims the rest; holding a door hands every open step of that part to someone (one patch, the shell's Undo), then "Text them" opens her own Messages app. Nothing new is stored.
+- **Tests:** `backend/tests/test_cohost_roles_rls.py` (real Postgres; run locally against Postgres 16 — 9 of 9 pass; red-proof: without the trigger the four refusals go red), `backend/tests/test_cohosts.py` (+3), `test_event_access_no_cross_studio_claim.py` (+2), jest `aCohostIsToldWhatTheHostKeeps`, `aPartIsHandedOffStepByStep` (both checked with node). Backend and jest suites not run locally (no deps, network off); CI runs them.
+- 🔴 **Applying 041 is the owner's call:** the Supabase integration applies it on merge.
 
 ## December 4, 2026 — a reply through her own invite keeps her row (branch `reply-keeps-the-invited-guest`, not merged, nothing applied)
 

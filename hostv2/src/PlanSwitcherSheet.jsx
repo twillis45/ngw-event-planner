@@ -12,6 +12,7 @@
 // reader). Delete is two steps and names the plan; a co-hosted plan has none.
 import EventNameField from './EventNameField.jsx';
 import { whenLabel } from './shellLists.js';
+import { planStatus } from '@app/lib/planStatus';
 import './shellLists.css';
 
 export default function PlanSwitcherSheet({
@@ -19,7 +20,7 @@ export default function PlanSwitcherSheet({
   onSwitch, renaming, setRenaming, onRename, runItAgain,
   confirmDelete, setConfirmDelete, deleteThisEvent,
   eventTypeLabel, venueFor, daysUntil, rowEnter,
-  canReset, onReset, shellOn, startNewEvent,
+  canReset, onReset, shellOn, startNewEvent, prices,
 }) {
   const seen = new Set();
   const own = [
@@ -37,6 +38,8 @@ export default function PlanSwitcherSheet({
     // the reunion that rotates hosts).
     const isPast = d !== null && d < 0;
     const meta = [eventTypeLabel(e), venueFor(e).name].filter(Boolean).join(' · ');
+    // The open plan reads with the shell's own prices, as its hero does.
+    const st = planStatus(e, undefined, isActive ? prices : null);
     // RENAME, ON THE OPEN PLAN (owner, render 4b, 11/24/2026): the board's
     // title field, in place of the row.
     if (isActive && renaming === 'sheet') return (
@@ -56,6 +59,13 @@ export default function PlanSwitcherSheet({
           <span className="f-main">
             <span className="f-name">{e.name}</span>
             {meta && <span className="v-meta">{meta}</span>}
+            {/* Its status, from the same checklist the plan shows (lib/planStatus). */}
+            {!isPast && st && (
+              <span className="sl-status" data-plan-status aria-label={st.line}>
+                <i className="sl-well" aria-hidden="true"><b style={{ width: st.pct + '%' }} /></i>
+                {st.line}
+              </span>
+            )}
           </span>
           <span className="sl-when">{isActive ? '✓ Open now' : whenLabel(d)}</span>
           {!isActive && <span className="chev" aria-hidden="true">›</span>}
