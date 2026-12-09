@@ -131,7 +131,16 @@
       "mark": 30
     },
     "cap": "round",
-    "join": "round"
+    "join": "round",
+    "weather": {
+      "$comment": "Owner 12/9 12:23: go with the recommendations (canvas WX1/WX2). A coloured glyph is a light.",
+      "ink": "everywhere by default (cloud, wind, mist and frame always)",
+      "color": {
+        "sun": "--wx-sun (sun, rays, bolt, heat)",
+        "fall": "--wx-fall (rain, drizzle, snow, sleet, cold)"
+      },
+      "colorWhen": "only on the part that carries the news, and only where the weather touches the day (the weather pill)"
+    }
   },
   "motion": {
     "$comment": "One move, at a meaningful moment, then rest. Animate only on a change; one glyph moves at a time; under prefers-reduced-motion every entry here is \"none\" (state still changes, instantly).",
@@ -169,7 +178,8 @@
       "search": "lens sweeps once 280",
       "behind": "lane fades to amber 360",
       "allClear": "dial closes 360",
-      "screenOff": "only the clock moves; the lit key breathes once 5 min out"
+      "screenOff": "only the clock moves; the lit key breathes once 5 min out",
+      "weather": "moves once when the weather pill appears (glyphOnce 280, after the pill settles): sun turns 1/8, drops fall, the bolt brightens once and never flickers"
     }
   },
   "haptic": {
@@ -217,7 +227,16 @@
     "countdownLand": [
       8
     ],
-    "release": "none (letting go early gives nothing)"
+    "release": "none (letting go early gives nothing)",
+    "forecastTurn": {
+      "pattern": [
+        10,
+        80,
+        10
+      ],
+      "once": true,
+      "when": "the day's own forecast turns (not yet wired)"
+    }
   },
   "sound": {
     "$comment": "On by default; the app's Sound setting turns it off. Only on finishing something, at most once per completion; never alarms; never on Screen off. Quiet: about -24 LUFS.",

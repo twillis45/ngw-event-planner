@@ -281,3 +281,19 @@
 .neu-handoff-go{ min-height:52px; border-radius:20px; border:0; background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; font-weight:600; box-shadow:var(--neu-lit); cursor:pointer; }
 .neu-handoff-go:active{ box-shadow:var(--neu-press); }
 @media (prefers-reduced-motion:reduce){ .neu-handoff-dot{ animation:none; } }
+
+/* ── Weather glyphs (owner 12/9 12:23: "go with recommendations for glyphs"; canvas WX1/WX2) ──
+   A coloured glyph is a light, so weather glyphs are ink everywhere in the depth look. Colour appears only on the
+   part that carries the news (the sun, the bolt: amber; what falls: blue), and only in the weather pill, which
+   shows only when the weather touches the day. Each glyph moves once when the pill appears, then rests. */
+[data-neu] .wx-g.wx-color .wx-sun, [data-neu] .wx-g.wx-color .wx-fall{ stroke:currentColor; }
+[data-neu] .wxpill .wx-glyph{ color:var(--neu-c-ink); }
+[data-neu] .wxpill .wx-g .wx-sun{ stroke:var(--wx-sun); }
+[data-neu] .wxpill .wx-g .wx-fall{ stroke:var(--wx-fall); }
+@keyframes neu-wx-turn{ from{ transform:rotate(-45deg); } to{ transform:none; } }
+@keyframes neu-wx-fall{ from{ transform:translateY(-2px); opacity:.2; } to{ transform:none; opacity:1; } }
+@keyframes neu-wx-bolt{ from{ opacity:.45; } to{ opacity:1; } }
+[data-neu] .wxpill .wx-g[data-wx-glyph="clear"] .wx-sun{ transform-box:view-box; transform-origin:50% 50%; animation:neu-wx-turn 280ms cubic-bezier(.2,.8,.2,1) .34s both; }
+[data-neu] .wxpill .wx-g .wx-fall{ animation:neu-wx-fall 280ms cubic-bezier(.2,.8,.2,1) .34s both; }
+[data-neu] .wxpill .wx-g[data-wx-glyph="storm"] .wx-sun{ animation:neu-wx-bolt 280ms ease-out .34s both; }
+@media (prefers-reduced-motion:reduce){ [data-neu] .wxpill .wx-g .wx-sun, [data-neu] .wxpill .wx-g .wx-fall{ animation:none; } }
