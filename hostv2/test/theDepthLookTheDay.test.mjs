@@ -20,6 +20,20 @@ describe('The Day in the depth look', () => {
     expect(part).toContain('[data-neu] .mini:active{ transform:none; box-shadow:var(--neu-press); }');
     expect(part).toContain('[data-neu] .fcheck{ border-color:transparent; border-radius:7px; box-shadow:var(--neu-carve); }');
   });
+  it("the walk's time line is never amber (brown in light), and chips are keys", () => {
+    expect(part).toContain('[data-neu] .now-label, [data-neu] .now-label[style]{ color:var(--neu-c-ink2) !important; }');
+    expect(part).toContain('[data-neu] .chip[aria-pressed="true"], [data-neu] .chip[aria-checked="true"]{');
+  });
+  it('the dial turns: the ring rotates the moment to the top, and a drag turns it notch by notch', () => {
+    const DIAL = fs.readFileSync(path.join(__dirname, '..', 'src', 'NeuDayDial.jsx'), 'utf8');
+    const CSS = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu-money.css'), 'utf8');
+    expect(DIAL).toContain("className={'neu-dial-ring' + (turn != null ? ' is-turning' : '')} style={{ transform: 'rotate(' + ringDeg + 'deg)' }}");
+    expect(DIAL).toContain('onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}');
+    expect(DIAL).toContain('navigator.vibrate(5)');
+    expect(DIAL.indexOf('useState(null)')).toBeLessThan(DIAL.indexOf('return null'));
+    expect(CSS).toContain('.neu-dial-ring{ position:absolute; inset:0; border-radius:50%; touch-action:none; transition:transform 240ms');
+    expect(CSS).toContain('@media (prefers-reduced-motion:reduce){ .neu-dial-ring{ transition:none; } }');
+  });
   it('no colour literal, no gradient, no accent', () => {
     expect(part).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|gradient\(|accent/);
   });
