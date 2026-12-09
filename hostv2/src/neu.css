@@ -409,3 +409,11 @@
 [data-neu] .gk.gk-v2 .check{ color:var(--neu-c-ink); }
 [data-neu] .gk.gk-v2 .run .row.s-now{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 [data-neu] .gk.gk-v2 .run .mk.s-now::before{ background:var(--neu-c-ink); }
+
+/* ── AFTER (owner 12/9 12:45, phone screens in order; canvas AF boards). The money lines read as one carved receipt:
+   the total sits on its own raised line instead of under a hairline; a line you can open presses on touch; the
+   thank-you preview is a carved well, not a dashed box. */
+[data-neu] .line.total{ border-top:0; margin-top:10px; padding:10px 14px; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .line.line-go{ border-radius:14px; }
+[data-neu] .line.line-go:active{ box-shadow:var(--neu-press); }
+[data-neu] .recap-preview{ border:0; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
