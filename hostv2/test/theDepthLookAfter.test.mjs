@@ -3,8 +3,9 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
+const sect = (css, head) => { const a = css.indexOf(head); const b = css.indexOf('/* ── ', a + head.length); return css.slice(a, b < 0 ? undefined : b); };
 const NEU = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu.css'), 'utf8');
-const part = NEU.slice(NEU.indexOf('── AFTER'));
+const part = sect(NEU, '── AFTER');
 
 describe('After in the depth look', () => {
   it('every rule is behind the flag; no literal, gradient or accent', () => {
