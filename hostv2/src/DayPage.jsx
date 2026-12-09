@@ -7,6 +7,8 @@
 // comes in as props (dayState's reads, the run-of-show writers, the day crew,
 // the weather card the day-before plan shares).
 
+import NeuDayDial from './NeuDayDial.jsx';
+import { neuOn } from './neuMode.js';
 import { useMemo, useState } from 'react';
 import ContactLink from './ContactLink.jsx';
 import { ASK_COMPACT, CtaRow, Eyebrow, Grounding } from './parity/askKit';
@@ -934,6 +936,12 @@ export default function DayPage(props) {
                       </div>
                     );
                   })()}
+                  {/* THE DAY DIAL (P2, owner-approved 12/8; ?neu=1): the walk-through's
+                      own moments and index around a ring. Off the flag, nothing here. */}
+                  {neuOn(typeof window !== 'undefined' ? window.location.search : '') && (
+                    <NeuDayDial ros={ros} dayIdx={dayIdx} setDayIdx={setDayIdx} done={event.rosDone || {}}
+                      nowMin={nowMin} minsOf={cueMins} live={!!liveDay} fmt12h={fmt12h} />
+                  )}
                   {(() => {
                     const cur = ros[dayIdx];
                     // Split the one long ROS segment into a short NAME + a guide sentence, the way
