@@ -102,4 +102,4 @@
    a carved well that fills — the same count the plan shows. Tokens only. */
 .sl-status { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-1); font-size: var(--t-caption-min); color: var(--muted); }
 .sl-well { display: block; flex: 0 0 48px; height: var(--sp-1); border-radius: var(--r-pill); background: var(--bg-band); overflow: hidden; }
-.sl-well > b { display: block; height: 100%; background: var(--ink); }
+.sl-well > b { display: block; height: 100%; background: var(--seg-done); }
