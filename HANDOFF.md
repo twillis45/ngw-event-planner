@@ -234,15 +234,6 @@ The owner picked the plan pulse "A + B" on 12/8.
 - **Tests:** e2e `theInvitePreviewStandsApart` (dark and light at 1194x834 and 834x1194, plus dark at 390) is red on main and green here.
 - **whatsNew:** `through` is `v2026.12.03.8` as the owner said "for now"; correct it if the release slips.
 
-## December 9, 2026: a flag-only PR takes the short CI path (branch `ci-flag-only`)
-
-Owner, 12/9 4:31 AM, approving "4 where useful": a PR that changes only the `?neu=1` CSS skips the heavy jobs on its PR run.
-- **What counts as flag-only:** `hostv2/src/neu*.css`, plus optionally their `hostv2/test/*.test.mjs` and HANDOFF.md.
-- **What it skips:** jest, the 16 e2e shards, the e2e verdict, the backend, the CRA build and WebKit.
-- **What still runs:** the fast gate (vitest including the scope test, parity, the token gate, the rest) and the hostv2 build.
-- **What decides it:** `scripts/ci-flag-only.mjs`. It looks at the whole PR (base...head). Any other file, any push to main, or any doubt means "no".
-- **Main always runs everything** before a deploy.
-- **Test:** `src/lib/__tests__/aFlagOnlyPrTakesTheShortPath.test.js` pins the wiring. The decision was checked by hand with node on five cases.
 ## December 9, 2026: the depth look, step 2, the spine, plus the step and its part agree (branch `neu-step2-spine`, not merged)
 
 **From the owner's 4:08 AM screenshot:** the board led with "Get the food." over "Bug spray, citronella, sunscreen, paper towels — 1 kit today" while it said "Shopping needs you", and no part was lit.

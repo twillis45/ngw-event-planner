@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 export const FLAG_CSS = /^hostv2\/src\/neu(-[a-z]+)?\.css$/;
-export const ALLOWED = [FLAG_CSS, /^hostv2\/test\/[A-Za-z]+\.test\.mjs$/, /^HANDOFF\.md$/];
+export const ALLOWED = [FLAG_CSS, /^hostv2\/test\/[A-Za-z]+\.test\.mjs$/, /^HANDOFF\.md$/, /^handoff\/[a-z0-9.-]+\.md$/];
 
 export function decide({ event, files }) {
   if (event !== 'pull_request') return [false, 'not a pull_request run'];
