@@ -13,10 +13,11 @@
 // before 041 keep what they could already do (everything in the plan; no
 // messaging), so nobody loses access by a deploy.
 
+import { THE_SCHEDULE } from './scheduleWords';
 export const COHOST_ROLES = [
   { key: 'money', label: 'Mark money as paid', sub: 'Budget, payments and deposits. You see every payment they record.', column: 'can_money' },
   { key: 'message', label: 'Message guests', sub: 'Invites, nudges and updates go out in your name.', column: 'can_message' },
-  { key: 'runOfShow', label: 'Change the run of show', sub: 'The Day’s schedule and the trip’s days.', column: 'can_run_of_show' },
+  { key: 'runOfShow', label: `Change ${THE_SCHEDULE}`, sub: 'The Day’s times and the trip’s days.', column: 'can_run_of_show' },
   { key: 'handOff', label: 'Hand parts to others', sub: 'Who has which part, and each step’s owner.', column: 'can_hand_off' },
 ];
 
