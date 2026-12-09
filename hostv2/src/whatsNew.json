@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-08",
+    "through": "next",
+    "headline": "An address never breaks mid-phrase",
+    "bullets": [
+      "An address on your invite or in its email no longer breaks in the middle of a phrase. “VFW Post 3150 — Alexandria, VA” now reads “VFW Post 3150” over “Alexandria, VA”, and “At home in” no longer hangs at the end of a line.",
+      "A home address typed with its town now splits at the town: “42 Elm Ct” over “Springfield, VA 22150”.",
+      "If an address can’t be split with certainty, it stays on one line."
+    ]
+  },
+  {
+    "date": "2026-12-08",
     "through": "v2026.12.08.7",
     "headline": "Your invite email carries your invite’s look",
     "bullets": [

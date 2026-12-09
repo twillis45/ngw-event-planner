@@ -359,20 +359,40 @@ def place_line(ev: dict, private_home=None) -> str:
     return venue_for(without_home_street(ev) if private_home == "town" else ev)["displayLine"]
 
 
+_LONE_ZIP = re.compile(r"^\d{5}(?:-\d{4})?$")
+_TOWN_BEFORE_ZIP = re.compile(r",\s*([^,·]+,\s*[A-Z]{2}|[^,·]+?\s+[A-Z]{2})$")
+
+
 def place_parts(ev: dict, private_home=None) -> tuple:
     """(head, tail): place_line cut where its town begins, so the invite says the
     address on TWO lines, the street line then "City, ST ZIP", as the guest's page
     does. THE PORT of src/lib/venueFor.js venueLineParts (pinned to the same
     fixture rows by tests/test_outward_lines.py); change one and you change the
-    other. No town at the end of the line: all head, tail ''."""
+    other. Edges (owner, 12/8/2026): a dangling separator or lead-in ("—", "-", "·",
+    a trailing "in"/"at" straight against the town) never ends the street line; a
+    lone ZIP never stands as its own line (the "City, ST" before it moves down with
+    it); where the cut cannot be known the line stays whole. No town at the end of
+    the line: all head, tail ''."""
     vf = venue_for(without_home_street(ev) if private_home == "town" else ev)
     line, town = vf["displayLine"], vf["townLine"]
-    if town and len(line) > len(town) and line.endswith(town):
-        rest = line[: len(line) - len(town)]
-        m = re.search(r"[\s,·]+$", rest)
-        if m and m.start() > 0:
-            return rest[: m.start()], town
-    return line, ""
+    if not (town and len(line) > len(town) and line.endswith(town)):
+        return line, ""
+    rest = line[: len(line) - len(town)]
+    m = re.search(r"[\s,·]+$", rest)
+    if not (m and m.start() > 0):
+        return line, ""
+    head, tail = rest[: m.start()], town
+    if not re.search(r"[,·]", m.group(0)):
+        head = re.sub(r"\s+(?:in|at)$", "", head, flags=re.I)
+    head = re.sub(r"\s*[\u2014\u2013\-·,]+$", "", head)
+    if _LONE_ZIP.match(tail):
+        t = _TOWN_BEFORE_ZIP.search(head)
+        if not t:
+            return line, ""
+        head, tail = head[: t.start()], f"{t.group(1)} {tail}"
+    if not head or not line.endswith(tail):
+        return line, ""
+    return head, tail
 
 
 def town_line(ev: dict) -> str:
