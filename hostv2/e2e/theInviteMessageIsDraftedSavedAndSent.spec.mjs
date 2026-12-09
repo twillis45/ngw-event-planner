@@ -331,8 +331,8 @@ test.describe('no reply link, nothing goes out', () => {
     const sh = topSheet(page);
     await expect(sh.locator('[data-link-not-ready]')).toBeVisible({ timeout: 15_000 });
     for (const t of ['Share…', 'Copy it']) await expect(sh.getByRole('button', { name: t, exact: true })).toBeDisabled();
-    await expect(sh.getByRole('link', { name: 'Text it', exact: true })).toHaveCount(0);
-    await expect(sh.getByRole('button', { name: 'Text it', exact: true })).toBeDisabled();
+    await expect(sh.getByRole('link', { name: 'Open in Messages', exact: true })).toHaveCount(0);
+    await expect(sh.getByRole('button', { name: 'Open in Messages', exact: true })).toBeDisabled();
   });
 
   test('the send confirm waits for the link too', async ({ page }) => {

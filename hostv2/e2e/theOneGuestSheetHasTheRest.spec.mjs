@@ -53,9 +53,9 @@ test('rename in place keeps the old name, so her replies still match', async ({ 
 
 test('Call, Text and Email open the phone’s own apps, with her number and address', async ({ page }) => {
   const { sheet } = await boot(page);
-  await expect(sheet.getByRole('link', { name: 'Call Ava' })).toHaveAttribute('href', 'tel:5550100123');
-  await expect(sheet.getByRole('link', { name: 'Text Ava' })).toHaveAttribute('href', 'sms:5550100123');
-  await expect(sheet.getByRole('link', { name: 'Email Ava' })).toHaveAttribute('href', 'mailto:ava%40example.com');
+  await expect(sheet.getByRole('link', { name: 'Call Ava' })).toHaveAttribute('href', 'tel:+15550100123');
+  await expect(sheet.getByRole('link', { name: 'Text Ava' })).toHaveAttribute('href', 'sms:+15550100123');
+  await expect(sheet.getByRole('link', { name: 'Email Ava' })).toHaveAttribute('href', 'mailto:ava@example.com');
 });
 
 test('a group, with the groups already used offered', async ({ page }) => {

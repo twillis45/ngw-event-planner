@@ -51,7 +51,7 @@ test('paused: the sheet says sales are paused, offers no buy button, and never s
   await boot(page, PAUSED);
   await expect(page.getByText('Pass sales are paused right now', { exact: true })).toBeVisible();
   await expect(page.getByText(/Nothing can be charged at the moment\. Questions: events@noguessworksystems\.com/)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'events@noguessworksystems.com' })).toHaveAttribute('href', 'mailto:events@noguessworksystems.com');
+  await expect(page.getByRole('link', { name: 'Email' })).toHaveAttribute('href', 'mailto:events@noguessworksystems.com');
   await expect(page.getByRole('button', { name: /Get the pass/ })).toHaveCount(0);
   await expect(page.getByText(/in preview/)).toHaveCount(0);
 });
