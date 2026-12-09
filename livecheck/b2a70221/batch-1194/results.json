@@ -1,0 +1,221 @@
+{
+ "errs": [],
+ "sends": 0,
+ "caught": [],
+ "runs": {
+  "@1194": {
+   "runway": null,
+   "keys": [
+    "venue",
+    "guests",
+    "food",
+    "budget",
+    "vendors",
+    "space",
+    "seating",
+    "tasks",
+    "calendar",
+    "decisions",
+    "risks",
+    "messages",
+    "split",
+    "meaning",
+    "family",
+    "cohosts",
+    "ask",
+    "pass",
+    "settings"
+   ],
+   "sections": {
+    "venue": [],
+    "venue+open": [],
+    "guests": [
+     {
+      "kind": "call",
+      "href": "tel:+155…",
+      "text": "Call",
+      "aria": "Call E2E_TEST_",
+      "w": 157,
+      "h": 44
+     },
+     {
+      "kind": "text",
+      "href": "sms:+155…",
+      "text": "Text",
+      "aria": "Text E2E_TEST_",
+      "w": 157,
+      "h": 44
+     },
+     {
+      "kind": "email",
+      "href": "mailto:sam@example.com",
+      "text": "Email",
+      "aria": "Email E2E_TEST_",
+      "w": 157,
+      "h": 44
+     }
+    ],
+    "guests+open": [
+     {
+      "kind": "call",
+      "tag": "A",
+      "href": "tel:+155…",
+      "text": "Call",
+      "aria": "Call E2E_TEST_",
+      "w": 157,
+      "h": 44
+     },
+     {
+      "kind": "text",
+      "tag": "A",
+      "href": "sms:+155…",
+      "text": "Text",
+      "aria": "Text E2E_TEST_",
+      "w": 157,
+      "h": 44
+     },
+     {
+      "kind": "email",
+      "tag": "A",
+      "href": "mailto:sam@example.com",
+      "text": "Email",
+      "aria": "Email E2E_TEST_",
+      "w": 157,
+      "h": 44
+     }
+    ],
+    "vendors": [
+     {
+      "kind": "call",
+      "href": "tel:+155…",
+      "text": "Call",
+      "aria": null,
+      "w": 75,
+      "h": 46
+     },
+     {
+      "kind": "text",
+      "href": "sms:+155…",
+      "text": "Text",
+      "aria": null,
+      "w": 79,
+      "h": 46
+     },
+     {
+      "kind": "email",
+      "href": "mailto:chef@example.com",
+      "text": "Email",
+      "aria": null,
+      "w": 86,
+      "h": 46
+     },
+     {
+      "kind": "web",
+      "href": "https://example.com/",
+      "text": "Website",
+      "aria": null,
+      "w": 104,
+      "h": 46
+     }
+    ],
+    "vendors+open": [
+     {
+      "kind": "call",
+      "tag": "A",
+      "href": "tel:+155…",
+      "text": "Call",
+      "aria": null,
+      "w": 75,
+      "h": 46
+     },
+     {
+      "kind": "text",
+      "tag": "A",
+      "href": "sms:+155…",
+      "text": "Text",
+      "aria": null,
+      "w": 79,
+      "h": 46
+     },
+     {
+      "kind": "email",
+      "tag": "A",
+      "href": "mailto:chef@example.com",
+      "text": "Email",
+      "aria": null,
+      "w": 86,
+      "h": 46
+     },
+     {
+      "kind": "web",
+      "tag": "A",
+      "href": "https://example.com/",
+      "text": "Website",
+      "aria": null,
+      "w": 104,
+      "h": 46
+     }
+    ],
+    "space": []
+   },
+   "addForm": [
+    {
+     "ph": "For example: Jamie Lee",
+     "aria": null,
+     "type": "textarea",
+     "name": null
+    },
+    {
+     "ph": "Email or phone (optional)",
+     "aria": "Email or phone (optional)",
+     "type": "text",
+     "name": null
+    },
+    {
+     "ph": null,
+     "aria": "Name",
+     "type": "text",
+     "name": null
+    },
+    {
+     "ph": "Phone",
+     "aria": "Phone",
+     "type": "tel",
+     "name": null
+    },
+    {
+     "ph": "Email",
+     "aria": "Email",
+     "type": "email",
+     "name": null
+    },
+    {
+     "ph": null,
+     "aria": "Meal for E2E_TEST_ Sam Example",
+     "type": "select-one",
+     "name": null
+    },
+    {
+     "ph": "Anything else, if any",
+     "aria": "Other needs",
+     "type": "text",
+     "name": null
+    },
+    {
+     "ph": null,
+     "aria": "Group",
+     "type": "select-one",
+     "name": null
+    }
+   ],
+   "saved": {
+    "email": "pat@example.com",
+    "phone": "(555) 010-x177"
+   },
+   "opened": {
+    "opened": [],
+    "caught": []
+   }
+  }
+ }
+}

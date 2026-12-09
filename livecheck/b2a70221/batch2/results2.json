@@ -1,0 +1,37 @@
+{
+ "errs": [],
+ "sends": 0,
+ "caught": [],
+ "runs": {
+  "plain@390": {
+   "planList": [
+    "E2E_TEST_ Batch supper Dinner Party · VFW Post 3150 — Alexandria, VA 4 of 7 handled ✓ Open now",
+    "E2E_TEST_ Second plan Dinner Party · VFW Post 3150 — Alexandria, VA 4 of 7 handled in 40 days ›",
+    "E2E_TEST_ Third plan Dinner Party · VFW Post 3150 — Alexandria, VA 3 days ago ›"
+   ],
+   "hero": {
+    "heads": [
+     "Seated dinner or buffet / family-style?",
+     "Where you stand",
+     "Who’s confirmed"
+    ],
+    "getSupplies": false
+   }
+  },
+  "neu@390": {
+   "planList": [
+    "E2E_TEST_ Batch supper Dinner Party · VFW Post 3150 — Alexandria, VA 4 of 7 handled ✓ Open now",
+    "E2E_TEST_ Second plan Dinner Party · VFW Post 3150 — Alexandria, VA 4 of 7 handled in 40 days ›",
+    "E2E_TEST_ Third plan Dinner Party · VFW Post 3150 — Alexandria, VA 3 days ago ›"
+   ],
+   "hero": {
+    "heads": [
+     "Seated dinner or buffet / family-style?",
+     "Where you stand",
+     "Who’s confirmed"
+    ],
+    "getSupplies": false
+   }
+  }
+ }
+}
