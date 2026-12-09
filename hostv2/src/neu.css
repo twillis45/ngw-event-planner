@@ -171,7 +171,7 @@
 }
 /* Its button is the one lit key. */
 [data-neu] .hero.elegant .card.hero-card .cta,
-[data-neu] .shell-cta .cta{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-lit); border-radius:20px; animation:neu-lit-breathe 2.8s ease-in-out infinite; }
+[data-neu] .shell-cta .cta{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-lit); border-radius:20px; position:relative; z-index:0; }
 [data-neu] .hero.elegant .card.hero-card .cta:active,
 [data-neu] .shell-cta .cta:active{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
 /* Then, in order: each row a raised key, pressed while it is pressed. */
@@ -202,11 +202,20 @@
 [data-neu] .phone-search{ background:var(--bg); box-shadow:var(--neu-raise-sm); }
 [data-neu] .phone-search:active{ box-shadow:var(--neu-press); }
 
-/* THE ONE LIT KEY BREATHES the canvas's .pulse: its blue lip and glow rise and
-   fall. Never under reduced motion. */
-@keyframes neu-lit-breathe{ 0%,100%{ box-shadow:var(--neu-lit); } 50%{ box-shadow:var(--neu-lit-hi); } }
+/* THE ONE LIT KEY BREATHES (owner, Galaxy S25, 12/9 9:13 AM: "not pulsing on Samsung"). It used to animate the whole
+   box-shadow between two var() recipes, a paint-heavy animation that Android Chrome can drop and that changed only a 2px
+   lip. Now a glow under the key, its own layer, rises and falls in opacity and width (compositor only, cheap on a phone).
+   Under reduced motion (Samsung's "Remove animations" turns this on, and styles.css stops every animation then) the glow
+   stays on, steady, so the one thing still reads as lit without moving. */
+[data-neu] .hero.elegant .card.hero-card .cta::after,
+[data-neu] .shell-cta .cta::after{
+  content:''; position:absolute; left:16%; right:16%; bottom:-9px; height:14px; border-radius:50%;
+  background:var(--neu-c-accent); filter:blur(9px); opacity:.3; transform:scaleX(.82); z-index:-1; pointer-events:none;
+  animation:neu-lit-glow 2.8s ease-in-out infinite;
+}
+@keyframes neu-lit-glow{ 0%,100%{ opacity:.3; transform:scaleX(.82); } 50%{ opacity:.9; transform:scaleX(1); } }
 @media (prefers-reduced-motion:reduce){
-  [data-neu] .hero.elegant .card.hero-card .cta, [data-neu] .shell-cta .cta{ animation:none; }
+  [data-neu] .hero.elegant .card.hero-card .cta::after, [data-neu] .shell-cta .cta::after{ animation:none; opacity:.7; transform:none; }
 }
 /* The shell's own grounds take the plate: the page, the tab tray, the bottom
    button's bar. One plate color is what makes the keys read as pressed out of it. */
@@ -222,3 +231,8 @@
    lights wear --neu-c-led-*, words wear the text inks). Here, after the
    imported neu-money.css, so it wins at equal specificity. */
 .neu-dial-dot.is-behind{ background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }
+
+/* THE RUNWAY IS CARVED (same screenshot, 9:13 AM): its track kept the app's linen band (--bg-band), a beige stripe on
+   the canvas's cool plate. Under the flag it is a carved well in the canvas's own tokens, and the day is the accent. */
+[data-neu] .pulse-track{ height:10px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .pulse-day{ background:var(--neu-c-accent); box-shadow:0 0 8px var(--neu-c-accent-40); }
