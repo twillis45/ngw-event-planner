@@ -299,3 +299,13 @@
 [data-neu] .cal-mlate{ width:9px; height:9px; color:var(--neu-c-led-warn); }
 [data-neu] .cal-dots{ gap:3px; max-width:100%; overflow:hidden; }
 @media (prefers-reduced-motion:reduce){ [data-neu] .neu-late-fold svg{ transition:none; } }
+/* The rail reads like canvas CA1 (owner screenshot 12/9 13:10: "does this match the cal screens we created on canvas"):
+   the date is a small line, what is due is the line you read; today and the day are bold; late is ink with one LED.
+   The big "N late" headline above it goes: the rail's today row says it, once. */
+.neu-cal-head{ display:none; }   /* the class is only set behind the flag */
+[data-neu] .neu-rail-t{ font-size:var(--t-note, 12px); font-weight:500; color:var(--neu-c-ink2); }
+[data-neu] .neu-rail-sub{ font-size:15px; font-weight:600; color:var(--neu-c-ink); white-space:normal; }
+[data-neu] .neu-rail-b.is-today .neu-rail-sub, [data-neu] .neu-rail-b.is-day .neu-rail-sub{ font-size:18px; font-weight:750; }
+[data-neu] .neu-rail-b.is-done .neu-rail-t{ font-size:15px; font-weight:600; color:var(--neu-c-ink2); }
+[data-neu] .neu-rail-late{ display:inline-flex; align-items:center; gap:8px; color:var(--neu-c-ink); font-weight:650; }
+[data-neu] .neu-rail-late::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }

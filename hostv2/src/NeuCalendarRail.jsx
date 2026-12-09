@@ -18,7 +18,9 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
     return [dayName(b.date, { weekday: 'short', month: 'short', day: 'numeric' }), b.first + (b.count > 1 ? ` + ${b.count - 1} more` : '')];
   };
   return (
-    <div className="neu-rail" data-neu="1" data-neu-rail aria-label="Your plan by date">
+    // The rail's height follows what it holds (owner screenshot 12/9 13:10, "does this match the canvas": a fixed
+    // 440px left three beads stranded in empty space; canvas CA1 spaces five in about that).
+    <div className="neu-rail" data-neu="1" data-neu-rail aria-label="Your plan by date" style={{ height: Math.max(3, beads.length) * 84 }}>
       <span className="neu-rail-track" aria-hidden="true" />
       {beads.map((b) => {
         const [t, sub] = word(b);
