@@ -76,12 +76,14 @@ export function PlanLights({ lights, done, total, onOpen }) {
   const word = { done: 'done', needs: 'needs you', late: 'late', open: 'open' };
   return (
     <button type="button" className="neu-strip" data-neu-lights onClick={onOpen}
-      aria-label={`Your plan: ${done} of ${total} handled. Open Your plan`}>
-      <span className="neu-strip-t">Your plan</span>
+      aria-label={`Plan parts: ${done} of ${total} handled. Open Your plan`}>
+      {/* “Plan parts”, not “Your plan”: the sidebar's “Your plan · N of 13
+          sections” counts SECTIONS; this counts the ledger's parts (owner 12/9). */}
+      <span className="neu-strip-t">Plan parts</span>
       <span className="neu-strip-lights" aria-hidden="true">
         {lights.map((l) => <span key={l.id} className={'neu-light is-' + l.light} title={l.label + ', ' + word[l.light]} />)}
       </span>
-      <span className="neu-strip-n">{done}/{total}</span>
+      <span className="neu-strip-n">{done} of {total}</span>
     </button>
   );
 }
