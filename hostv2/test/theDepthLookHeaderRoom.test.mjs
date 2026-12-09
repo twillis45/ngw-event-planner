@@ -13,15 +13,9 @@ describe('the depth look gives the header and the last row room', () => {
     expect(NEU).toContain('[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head{ padding-right:56px; }');
   });
   it('the board fades into the plate above the key bar, and ends with room', () => {
-<<<<<<< HEAD
-    expect(NEU).toContain('[data-neu][data-shell="new"] > .shell-cta::before{');
-    expect(NEU).toContain('box-shadow:0 -12px 16px 2px var(--neu-c-page)');
-    expect(NEU).not.toMatch(/shell-cta::before\{[^}]*gradient/);
-=======
     expect(NEU).toContain('[data-neu][data-shell="new"] > .shell-cta{ box-shadow:0 -12px 18px -12px var(--neu-dark); }');
     expect(NEU).not.toContain('.shell-cta::before');
     expect(NEU).not.toMatch(/shell-cta[^{]*\{[^}]*gradient/);
->>>>>>> neu-light-colors
     expect(NEU).toContain('[data-neu][data-shell="new"] .app{ padding-bottom:28px; }');
   });
 });
