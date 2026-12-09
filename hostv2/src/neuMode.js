@@ -82,3 +82,59 @@ export function oneLit(flags) {
   const first = list.findIndex(Boolean);
   return list.map((_, i) => i === first);
 }
+
+// ─── THE DAY DIAL (P2, owner-approved 12/8/2026; built 12/9) ─────────────────
+// The day's moments around a ring, the one you're on lit. Each dot's place is
+// its order in the day (not its clock), so an untimed day still reads; a dot
+// is `done` (ticked on the day's own ledger), `behind` (its time has passed
+// and it isn't ticked — live day only), `penciled` (no time yet) or `open`.
+// Pure, so the ring is testable without a browser.
+export function dialDots(moments, { active = 0, done = {}, nowMin = null, minsOf = () => null, live = false } = {}) {
+  const list = Array.isArray(moments) ? moments : [];
+  const n = list.length;
+  return list.map((m, i) => {
+    const a = -Math.PI / 2 + (2 * Math.PI * i) / Math.max(n, 1);
+    const ticked = !!(m && m.id && done[m.id]);
+    const at = m && m.time ? minsOf(m.time) : null;
+    let state = 'open';
+    if (i === active) state = 'active';
+    else if (ticked) state = 'done';
+    else if (live && at != null && nowMin != null && at < nowMin) state = 'behind';
+    else if (!(m && m.time)) state = 'penciled';
+    return { id: (m && m.id) || String(i), i, x: 50 + 42 * Math.cos(a), y: 50 + 42 * Math.sin(a), state };
+  });
+}
+
+// ─── THE CALENDAR RAIL (P3 = concept C4, owner-approved 12/8/2026) ───────────
+// One carved rail, top to bottom: what's done (one bead), today (the LED),
+// each coming day that holds a step (its first step, "+ N more"), and the day
+// itself (the lit bead). Distance is time, and nearer days get more room: a
+// bead sits at sqrt(days from today) of the way down. Reads lib/planCalendar's
+// items, so it can never disagree with the checklist.
+export function railBeads(items, today, eventDate) {
+  const list = Array.isArray(items) ? items.filter((i) => i && i.date) : [];
+  const dayMs = 86400000;
+  const daysFrom = (iso) => Math.round((Date.parse(iso + 'T12:00:00') - Date.parse(today + 'T12:00:00')) / dayMs);
+  const tasks = list.filter((i) => i.kind !== 'event');
+  const doneBefore = tasks.filter((i) => i.done && i.date < today).length;
+  const late = tasks.filter((i) => !i.done && i.date < today).length;
+  const dueToday = tasks.filter((i) => !i.done && i.date === today);
+  const end = eventDate && eventDate >= today ? daysFrom(eventDate) : null;
+  const byDay = new Map();
+  for (const i of tasks) if (!i.done && i.date > today && (!eventDate || i.date < eventDate)) {
+    if (!byDay.has(i.date)) byDay.set(i.date, []);
+    byDay.get(i.date).push(i);
+  }
+  const span = Math.max(1, end != null ? end : Math.max(0, ...[...byDay.keys()].map(daysFrom)));
+  const at = (d) => 0.14 + 0.86 * Math.sqrt(Math.max(0, d) / span);
+  const beads = [];
+  if (doneBefore) beads.push({ kind: 'done', date: null, t: 0, count: doneBefore });
+  beads.push({ kind: 'today', date: today, t: doneBefore ? 0.1 : 0, count: dueToday.length, late, first: dueToday[0] ? dueToday[0].label : null });
+  for (const [date, its] of [...byDay.entries()].sort()) beads.push({ kind: 'open', date, t: at(daysFrom(date)), count: its.length, first: its[0].label });
+  if (end != null && end > 0) beads.push({ kind: 'day', date: eventDate, t: 1, count: 0 });
+  // keep beads from overlapping: at least 7% apart, in order
+  for (let k = 1; k < beads.length; k++) beads[k].t = Math.max(beads[k].t, beads[k - 1].t + 0.07);
+  const top = beads[beads.length - 1].t;
+  if (top > 1) for (const b of beads) b.t = b.t / top;
+  return beads;
+}
