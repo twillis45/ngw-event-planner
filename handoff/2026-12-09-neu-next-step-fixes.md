@@ -1,0 +1,7 @@
+## 2026-12-09 · neu-next-step-fixes — the runway end and the money panel (?neu=1)
+
+Owner screenshot 12/9 13:03 ("looks weird"; the runway end and the amber line circled).
+
+- Runway: "Today" no longer sits under the far end (the day); the day bead sits just past the track so a step due last cannot land on it; step marks are ink, a late step keeps its amber LED.
+- Money panel: "$N over, expected" is ink with a small amber LED (amber text reads brown in light); the bar is a carved well with an ink fill.
+- Test: `hostv2/test/theDepthLookNextStepReads.test.mjs`. Flag-only CSS.
