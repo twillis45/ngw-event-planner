@@ -38,7 +38,7 @@
 .neu-hold-label{ position:relative; }
 .neu-led{
   position:relative; width:7px; height:7px; border-radius:50%; flex-shrink:0;
-  background:var(--steel); box-shadow:0 0 6px 1px color-mix(in srgb, var(--steel) 70%, transparent);
+  background:var(--neu-c-accent); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-accent) 70%, transparent);
 }
 .neu-hold-hint{ font-size:var(--t-note, 13px); color:var(--muted); text-align:center; }
 
@@ -93,8 +93,14 @@
   --card: var(--neu-c-page);
   --ink: var(--neu-c-ink);
   --muted: var(--neu-c-muted);
-  --steel: var(--neu-c-accent);
-  --steel-soft: var(--neu-c-accent);
+  /* COPY READS IN BOTH THEMES (owner 12/9 9:21 AM): --steel and --steel-soft color text and links, so they take the
+     accent's TEXT token (light #2F86E8 read 3.0:1 on the plate; accentInk clears 4.6). The light itself stays
+     --neu-c-accent (LEDs, the lit lip, the glow). The app's own --faint and --ink-soft were tuned for linen and
+     carbon, so they take the canvas's text tokens too. */
+  --steel: var(--neu-c-accent-ink);
+  --steel-soft: var(--neu-c-accent-ink);
+  --faint: var(--neu-c-faint);
+  --ink-soft: var(--neu-c-ink2);
   --ok: var(--neu-c-ok);
   --warn: var(--neu-c-warn);
   --danger: var(--neu-c-danger);

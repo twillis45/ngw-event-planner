@@ -13,6 +13,7 @@ import { dark, light, carbonNeutral } from '@app/theme/palette';
 import { durations, easings } from '@app/design/motion';
 import { color as dsColor } from '@app/design/tokens';
 import { LINEN, DARK_TEXT, DARK_STATUS_B } from './textInks.js';
+import NEU_TOKENS from './neuTokens.json';
 
 export { LINEN, DARK_TEXT };
 
@@ -510,15 +511,8 @@ export function applyStudioMatte(override) {
   // not the approved canvas. These are the canvas's own values (gen/build.py
   // .rz/.in/.pulse; gen/light.py for light), read only under [data-neu]
   // (neu.css), so the app without the flag is untouched.
-  const NEU = isLight ? {
-    page: '#E6E9ED', well: '#DFE2E7', shDark: '#C3C9D3', shLight: '#FFFFFF', shDeep: '#BFC6D0', shLight2: '#FFFFFF',
-    edge: '#787E87', edgeHi: '#FFFFFF', line: '#D3D7DD', ink: '#16181C', ink2: '#2E3238', muted: '#4E545C', faint: '#6B717A',
-    accent: '#2F86E8', accentRgb: '47,134,232', ok: '#1F7A4C', warn: '#8A4F06', warnLight: '#F0A12E', danger: '#B3261E',
-  } : {
-    page: '#1E2024', well: '#1B1D20', shDark: '#111215', shLight: '#2A2D32', shDeep: '#0F1012', shLight2: '#2C2F35',
-    edge: '#686D75', edgeHi: '#686D75', line: '#25282D', ink: '#E8EAED', ink2: '#C9CDD2', muted: '#9AA0A8', faint: '#7C828A',
-    accent: '#4DA3FF', accentRgb: '77,163,255', ok: '#5DBE8A', warn: '#E3A54A', warnLight: '#E3A54A', danger: '#E5675E',
-  };
+  // One source (owner 12/9 9:09 AM, "tokenizing as we build"): neuTokens.json, which the design canvas reads too.
+  const NEU = NEU_TOKENS.color[isLight ? 'light' : 'dark'];
   set('--neu-c-page', NEU.page);
   set('--neu-c-well', NEU.well);
   set('--neu-c-sh-dark', NEU.shDark);
@@ -541,6 +535,10 @@ export function applyStudioMatte(override) {
   set('--neu-c-warn', NEU.warn);
   set('--neu-c-warn-light', NEU.warnLight);
   set('--neu-c-danger', NEU.danger);
+  set('--neu-c-night', NEU.night);
+  set('--neu-c-dim', NEU.dim);
+  set('--neu-c-hint', NEU.hint);
+  set('--neu-c-accent-ink', NEU.accentInk);
   // THE LIGHTS ARE LIGHTS, NOT TEXT (owner screenshot, 12/9 7:41 AM, light):
   // the plan's dots wore the text inks (--ok #0A562C, --warn #532B04), built
   // for words on linen, so "needs you" read as a brown dot. The canvas's lights:
