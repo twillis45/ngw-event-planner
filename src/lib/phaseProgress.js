@@ -338,6 +338,12 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   // Shopping only becomes an essential inside the final week — a full cart in
   // month two is not a readiness gap.
   if (shopWeek) {
+    // What the left-to-buy lines ARE decides the ask: all food → "Get the food.",
+    // all supplies → "Get the supplies.", both → "Do the shopping." (12/9/2026).
+    const shoppingAskKind = (items) => {
+      const sup = items.filter((i) => i && i.group === 'Supplies').length;
+      return sup === 0 ? 'get-food' : sup === items.length ? 'get-supplies' : 'do-shopping';
+    };
     const unboughtItems = linesLeftToBuy(plan, ev);
     const unbought = unboughtItems.length;
     // THE SHOP IS A CLOSING WINDOW (issue #100, D-11). This row reached the
@@ -350,7 +356,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
     // (The clock is read once, above the food row; see menuGatesShop.)
     add('shopping', true, unbought === 0, `Buy the remaining items · ${unbought} left`,
       unbought ? { tab: 'Planning', foodFocus: unboughtItems[0].id } : { tab: 'Planning', focusField: 'food-plan' }, 6,
-      { ...(unbought ? { askKind: 'get-food' } : null), ...(unbought && shopTask && !menuGatesShop ? { leadDays: shopTask.lead, closingWindow: true } : null), why: `${unbought} to buy` });
+      { ...(unbought ? { askKind: shoppingAskKind(unboughtItems) } : null), ...(unbought && shopTask && !menuGatesShop ? { leadDays: shopTask.lead, closingWindow: true } : null), why: `${unbought} to buy` });
   }
 
   // ── LODGING — destination events only ───────────────────────────────────────

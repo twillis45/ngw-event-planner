@@ -133,3 +133,32 @@
 [data-neu] input:not([type=checkbox]):not([type=radio]):not([type=range]),
 [data-neu] textarea, [data-neu] select{ border-color:transparent; box-shadow:var(--neu-carve); }
 @media (prefers-reduced-motion:reduce){ .neu-key{ transition:none; } }
+
+/* ─── THE DEPTH LOOK, STEP 2: THE SPINE (owner 12/9/2026) ─────────────────────
+   The screens the owner actually uses (phone 4 tabs; iPad sidebar). The elegant
+   hero strips card chrome (.hero.elegant .hero-card), so these selectors carry
+   [data-neu] AND the elegant path, to outrank it only behind the flag. */
+/* The step is a raised card: the one thing on the board. */
+[data-neu] .hero.elegant .card.hero-card{
+  background:var(--bg); border-radius:24px; padding:18px 18px 16px;
+  box-shadow:var(--neu-raise);
+}
+/* Its button is the one lit key. */
+[data-neu] .hero.elegant .card.hero-card .cta,
+[data-neu] .shell-cta .cta{ box-shadow:var(--neu-raise), var(--neu-lit-ring); border-radius:18px; }
+[data-neu] .hero.elegant .card.hero-card .cta:active,
+[data-neu] .shell-cta .cta:active{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
+/* Then, in order: each row a raised key, pressed while it is pressed. */
+[data-neu] .hero.elegant .ef-row{
+  border-top:0; margin:0 0 12px; padding:14px 16px; border-radius:18px;
+  background:var(--bg); box-shadow:var(--neu-raise-sm);
+}
+[data-neu] .hero.elegant .ef-row:active, [data-neu] .hero.elegant .ef-row.is-picked{ box-shadow:var(--neu-press); }
+/* The phone's four tabs: a raised tray; where you are is pressed in. */
+[data-neu] .shell-tabs{ background:var(--bg); box-shadow:0 -6px 14px var(--neu-dark); border-top-color:transparent; }
+[data-neu] .shell-tab.on{ border-radius:16px; margin:6px 4px; box-shadow:var(--neu-press); }
+/* The iPad's sidebar: rows are keys; the place you are is pressed in; Search is carved. */
+[data-neu] .srail-row{ border-radius:14px; }
+[data-neu] .srail-row:hover{ background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .srail-row.on{ background:var(--bg); box-shadow:var(--neu-press); }
+[data-neu] .srail-find{ background:var(--bg); box-shadow:var(--neu-carve); }

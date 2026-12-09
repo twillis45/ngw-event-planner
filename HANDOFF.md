@@ -234,6 +234,22 @@ The owner picked the plan pulse "A + B" on 12/8.
 - **Tests:** e2e `theInvitePreviewStandsApart` (dark and light at 1194x834 and 834x1194, plus dark at 390) is red on main and green here.
 - **whatsNew:** `through` is `v2026.12.03.8` as the owner said "for now"; correct it if the release slips.
 
+## December 9, 2026: the depth look, step 2, the spine, plus the step and its part agree (branch `neu-step2-spine`, not merged)
+
+**From the owner's 4:08 AM screenshot:** the board led with "Get the food." over "Bug spray, citronella, sunscreen, paper towels — 1 kit today" while it said "Shopping needs you", and no part was lit.
+- `heroPartId` (`eventOrientation.js`): a step whose route focuses a line to buy is the Shopping part's work, when Shopping is open. The lit part and the step now agree.
+- `heroAskFor` (`heroAsk.js`): a buy whose purchase category isn't food or beverage asks "Get the supplies."; food still asks "Get the food.".
+- The Shopping part's own ask (`phaseProgress.js`) follows what's left to buy: all food gives "Get the food.", all supplies "Get the supplies.", both "Do the shopping.".
+- Test: `src/lib/__tests__/aSuppliesBuyIsShoppingNotFood.test.js`, 3/3 under the node shim.
+
+**Depth look, step 2 (behind `?neu=1`, `neu.css`):**
+- The step is a raised card, and its button is the one lit key (in the hero and in the iPad's `.shell-cta`).
+- The "Then, in order" rows are raised keys.
+- The phone's four tabs sit in a raised tray, with the current tab pressed in.
+- The iPad sidebar rows are keys: the current place is pressed in and Search is carved.
+- The selectors carry `[data-neu]` plus the elegant path, so they outrank `.hero.elegant .hero-card`'s stripped chrome only behind the flag. The scope test still holds (every selector is `.neu-*` or `[data-neu]`).
+- Not rendered locally (no node_modules); CI and the owner's eyes on `/hostv2/?neu=1` are the check.
+
 ## December 9, 2026: the depth look, step 2a, one strip (branch `neu-step2-one-strip`, not merged)
 
 The owner's 12/8 11:34 PM screenshot (iPad landscape, `?neu=1`) showed the plan's lights pill ("Your plan ●●●● ●●● 7/8") right on top of the segment bar ("7 of 8 · Shopping open"). That's one count from one reader, drawn twice, and labeled "Your plan" while the sidebar's "Your plan · 5 of 13 sections done" counts something else.
