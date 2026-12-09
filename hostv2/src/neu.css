@@ -503,3 +503,16 @@
 [data-neu] .gk.gk-v2 .acts .a.rm::before, [data-neu] .gk.gk-v2 .acts .a.ok::before{ content:''; flex:none; width:7px; height:7px; border-radius:50%; }
 [data-neu] .gk.gk-v2 .acts .a.rm::before{ background:var(--neu-c-led-danger); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-danger) 60%, transparent); }
 [data-neu] .gk.gk-v2 .acts .a.ok::before{ background:var(--neu-c-led-ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-ok) 60%, transparent); }
+
+/* ── STATUS IS WORDS, NOT TINTED PILLS (owner screenshots 12/9 13:35: the green "Done" pills on Your plan's sections; the
+   reconfirm card's amber bar, border and eyebrow). Rows show status only: "Done" and "Now" are plain ink words, a done
+   section's row is pressed in. A banner that needs you is a raised card with one amber LED on its eyebrow; no side
+   bar, no amber border, no amber text (it reads brown in light). */
+[data-neu][data-neu] .yp-st.is-done, [data-neu][data-neu] .yp-st.is-now{ background:transparent; padding:0; }
+[data-neu][data-neu] .yp-st.is-done{ color:var(--neu-c-ink2); }
+[data-neu][data-neu] .yp-st.is-now{ color:var(--neu-c-ink); font-weight:650; }
+[data-neu] .sl-row:has(.yp-st.is-done){ box-shadow:var(--neu-press); }
+[data-neu] .sweepcard{ background:var(--neu-c-page); border:0; border-radius:26px; box-shadow:var(--neu-raise); -webkit-backdrop-filter:none; backdrop-filter:none; padding-left:18px; }
+[data-neu] .sweepcard::before{ display:none; }
+[data-neu] .sweepcard .sc-eyebrow{ color:var(--neu-c-ink2); display:inline-flex; align-items:center; gap:8px; }
+[data-neu] .sweepcard .sc-eyebrow::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }
