@@ -356,3 +356,16 @@
 [data-neu] .gk .gk-sheet .row + .row::before{ display:none; }
 [data-neu] .gk .gk-sheet .grp .row{ border-radius:16px; }
 [data-neu] .gk .gk-sheet .grp .row + .row{ margin-top:6px; }
+
+/* ── THE DAY (owner 12/9 12:45, phone screens in order; canvas Quiet / The Day boards). The moment that is now is a
+   raised plate, not a glowing panel; what comes later sits flat beneath it with no hairlines. Small keys anywhere in
+   the depth look (.mini) are raised ink keys, pressed on touch, never tinted. A tick box is a carved square; ticked,
+   it keeps its done colour. */
+[data-neu] .now-card{ background:var(--neu-c-page); border-color:transparent; border-radius:28px; box-shadow:var(--neu-raise); }
+[data-neu] .now-label{ color:var(--neu-c-ink2); }
+[data-neu] .later-row{ border-top:0; border-radius:16px; padding-left:12px; padding-right:12px; }
+[data-neu] .later-row:active{ box-shadow:var(--neu-press); }
+[data-neu] .mini{ color:var(--neu-c-ink); background:var(--neu-c-page); border-color:transparent; border-radius:12px; box-shadow:var(--neu-raise-sm); }
+[data-neu] .mini:active{ transform:none; box-shadow:var(--neu-press); }
+[data-neu] .fcheck{ border-color:transparent; border-radius:7px; box-shadow:var(--neu-carve); }
+[data-neu] .frow.got .fcheck{ box-shadow:none; }
