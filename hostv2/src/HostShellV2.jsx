@@ -27300,14 +27300,23 @@ export default function HostShellV2() {
                               {/* THE DEPOSIT CAN BE SAID PAID (hero-clears sweep, 11/20/2026). A
                                   recorded deposit held the Vendors part open and nothing in
                                   this app wrote `depositPaid`, so the part could never close. */}
-                              {vendorDepositOwed(v) ? (
+                              {/* THE DEPTH LOOK, PHASE 3 (owner 12/9/2026): behind ?neu=1, money
+                                  that moves is a HOLD, as on the step (P1). Un-marking "Paid in
+                                  full" stays one tap: it takes nothing back from anyone. */}
+                              {vendorDepositOwed(v) ? (neuMode
+                                ? <HoldToConfirm label="Mark deposit paid" hint="Hold to mark the deposit paid · let go to cancel" onConfirm={() => markDepositPaid(v)} />
+                                : (
                                 <button data-vaction="money" className="chip" aria-pressed={false} onClick={() => markDepositPaid(v)}>
                                   Mark deposit paid
                                 </button>
-                              ) : null}
+                              )) : null}
+                              {(neuMode && !v.balancePaid)
+                                ? <HoldToConfirm label="Mark paid in full" hint="Hold to mark it paid in full · let go to cancel" onConfirm={() => toggleVendorPaid(v)} />
+                                : (
                               <button data-vaction="money" className="chip" aria-pressed={!!v.balancePaid} onClick={() => toggleVendorPaid(v)}>
                                 {v.balancePaid ? 'Paid in full' : 'Mark paid in full'}
                               </button>
+                                )}
                               {/* WHEN THE MONEY IS DUE (2026-07-14). `payDueDate` is a real field in
                                   the data model — vendorIntelligence escalates on it (payOverdue →
                                   critical, ≤7d → attention), dayAlerts raises "Payment due today",
