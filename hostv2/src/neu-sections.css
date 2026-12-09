@@ -105,3 +105,38 @@
 [data-neu] .ivd-foot .cta{ box-shadow:var(--neu-raise), var(--neu-lit-ring); }
 [data-neu] .ivd-foot .cta:active{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
 
+/* ═══ 2. FOOD ══════════════════════════════════════════════════════════════════
+   The food plan and the shopping list (.frow.food-row, shoppingList.css). Open
+   is raised (still to get), bought is pressed in (settled). */
+[data-neu] .frow.food-row{
+  border-top:0; border-radius:var(--r-md, 14px); margin:0 0 var(--sp-2, 8px);
+  background:var(--bg); box-shadow:var(--neu-raise-sm);
+}
+[data-neu] .frow.food-row:hover{ background:var(--bg); }
+[data-neu] .frow.food-row:active{ transform:translateY(1px); box-shadow:var(--neu-press); }
+[data-neu] .frow.food-row.got{ box-shadow:var(--neu-press); }
+[data-neu] .frow.food-row.skipped{ box-shadow:none; }
+[data-neu] .frow.food-row.selected{ background:var(--bg); box-shadow:var(--neu-press); }
+[data-neu] .food-row .fcheck{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-carve); }
+[data-neu] .frow.food-row.got .fcheck,
+[data-neu] .fopen.got .fcheck{ background:var(--seg-done); box-shadow:var(--neu-press); }
+/* An item, opened: a raised plate. */
+[data-neu] .fopen{ border-color:transparent; box-shadow:var(--neu-raise); }
+[data-neu] .fo-close{ background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .fo-close:active{ box-shadow:var(--neu-press); }
+/* The amount stepper: a carved track holding the number; − and + are keys. */
+[data-neu] .fo-stepper{ border-color:transparent; gap:var(--sp-2, 8px); padding:var(--sp-1, 4px); background:var(--bg); box-shadow:var(--neu-carve); }
+[data-neu] .fo-stepper button{ border-radius:var(--r-sm, 10px); background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .fo-stepper button:active{ transform:translateY(1px); box-shadow:var(--neu-press); }
+/* The price rows hold values: a carved well; the row that counts is pressed in. */
+[data-neu] .plist{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-carve); }
+[data-neu] .prow.mine{ box-shadow:var(--neu-press); border-radius:var(--r-sm, 10px); }
+/* The store picker's menu is a raised tray. */
+[data-neu] .store-menu{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-raise); }
+/* The pinned total holds the real paid / estimated figure: a carved meter. */
+[data-neu] .ftotal-r[data-shop-bar]{
+  padding:var(--sp-1, 4px) var(--sp-3, 12px); border-radius:999px;
+  background:var(--bg); box-shadow:var(--neu-carve);
+}
+[data-neu] .trim-gap::after{ border-color:transparent; background:var(--bg); box-shadow:var(--neu-carve), inset 0 0 0 1px var(--tg-edge, transparent); }
+
