@@ -432,6 +432,7 @@ import { listTotal, allInTotal, perHeadLine } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
 import { planPartsProgress, planPartsLine, planPartsCount } from '@app/lib/planProgress';
+import { planRunway, planRunwayLine } from '@app/lib/planRunway';
 import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, estNote } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
@@ -3145,6 +3146,10 @@ export default function HostShellV2() {
   // The essentials rail (phaseProgress), tight-timeline summary, and the
   // playbook's heart moments — the last of the audit list.
   const phaseCues = useMemo(() => { try { return deriveEventPhaseProgress(event, undefined, foodPP); } catch { return null; } }, [event, foodPP]);
+  // THE RUNWAY (owner pick 12/8/2026, the plan pulse A + B): the open
+  // checklist steps between today and the day, by when each is due
+  // (lib/planRunway). B — the parts, the current one lit — is the ribbon below.
+  const runway = useMemo(() => { try { return planRunway(event); } catch { return null; } }, [event]);
   const compression = useMemo(() => { try { return deriveEventCompressionSummary(event, daysUntil); } catch { return null; } }, [event]);
   const heartMoments = useMemo(() => { try { return playbookHeartMoments(event) || []; } catch { return []; } }, [event]);
   const crab = useMemo(() => { try { return buildCrabPlan(event); } catch { return { relevant: false }; } }, [event]);
@@ -6626,6 +6631,21 @@ export default function HostShellV2() {
   // runs it as a row under the hairline. The upright iPad says it on the ribbon.
   // On the phone it stays closed until "What’s counted ▾" is tapped (owner,
   // 12/5/2026), so Next step keeps its word budget.
+  // The runway under the parts (plan pulse A): one door, to the checklist at
+  // the step due first. Marks sit where each step is due; a step past its
+  // window sits behind today. The count is the checklist's own words.
+  const runwayStrip = (r) => (r && r.marks.length ? (
+    <button type="button" className="pulse-rw" data-plan-runway
+      aria-label={'Your steps by when they’re due: ' + planRunwayLine(r) + '. Open your checklist.'}
+      onClick={() => setSheet({ kind: 'tasks', focus: (r.marks[0] || {}).id || null })}>
+      <i className="pulse-track" aria-hidden="true">
+        {r.marks.map((m) => <i key={m.id} className={'pulse-mk is-' + m.state} data-mark-state={m.state} style={{ left: (m.pos * 100).toFixed(1) + '%' }} />)}
+        <i className="pulse-day" />
+      </i>
+      <span className="pulse-ends" aria-hidden="true"><span>Today</span><span>{r.days === 0 ? 'The day' : r.days === 1 ? 'Tomorrow' : r.days + ' days'}</span></span>
+      <span className="pulse-line" data-plan-runway-line>{planRunwayLine(r)}</span>
+    </button>
+  ) : null);
   const partReasons = (rib, row) => (rib ? (
     <ul className={'rk-open' + (row ? ' rk-row' : '')} data-part-reasons aria-label="What decides handled">
       {rib.parts.map((p) => (
@@ -13824,6 +13844,7 @@ export default function HostShellV2() {
                         <span className="pp-wc">{handledOpen ? 'What’s counted ▴' : 'What’s counted ▾'}</span>
                       </span>
                     </button>
+                    {runwayStrip(runway)}
                     {/* Closed at rest on the phone (owner, 12/5/2026: the word budget);
                         "What’s counted ▾" opens it with the panel. */}
                     {handledOpen && partReasons(tallRibbon, false)}
