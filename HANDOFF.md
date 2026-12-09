@@ -35,6 +35,10 @@ Before that, 2026-11-02 (sixtieth entry:
     4. Where pending guests sit on the Guests page, and how approve or decline reads.
 - **RSVP contact line wording:** the owner is choosing a new line. "Only your host sees it" (`hostv2/src/InviteV2.jsx`, "How to reach you — optional") is wrong when there are co-hosts. The coordinator will send the chosen line to build.
 
+> **New entries go in `handoff/`, one file per branch, not here** (owner, 12/9/2026; see `handoff/README.md`). Read the files in `handoff/`, newest name first, before the entries below. They are folded in by `npm run handoff:fold`.
+
+<!-- handoff entries: folded from handoff/, newest first -->
+
 ## December 8, 2026 — What moved, and each plan's status in the list (branch `what-moved-plan-status`, not merged, nothing applied)
 
 Owner ask (12/8): "put what moved into the plan list status into the app."
