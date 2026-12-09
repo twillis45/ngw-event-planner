@@ -10,7 +10,10 @@ import { test, expect } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const CODE = 'whole-address-code-0001';
-const LINE = '42 Elm Ct, Springfield, VA 22150';
+// Two lines (owner, 12/8/2026): the street, then City, ST ZIP.
+const STREET = '42 Elm Ct';
+const TOWN = 'Springfield, VA 22150';
+const LINE = STREET + ', ' + TOWN;
 
 for (const [label, name] of [['straight', "Aunt Rosa's Dinner"], ['curly', 'Aunt Rosa’s Dinner']]) {
   test(`the ${label} apostrophe and the ZIP reach every part of the guest's page`, async ({ page, context }) => {
@@ -34,7 +37,8 @@ for (const [label, name] of [['straight', "Aunt Rosa's Dinner"], ['curly', 'Aunt
     await page.goto('?rsvp=' + CODE);
 
     await expect(page.locator('h1.inv2-name')).toHaveText(name);
-    await expect(page.locator('[data-invite-where]')).toHaveText(LINE);
+    await expect(page.locator('[data-invite-where] [data-invite-street]')).toHaveText(STREET);
+    await expect(page.locator('[data-invite-where] [data-invite-town]')).toHaveText(TOWN);
 
     // Getting there: the directions and the geocode ask with the ZIP.
     const directions = page.getByRole('link', { name: 'Directions' });

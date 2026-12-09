@@ -359,6 +359,22 @@ def place_line(ev: dict, private_home=None) -> str:
     return venue_for(without_home_street(ev) if private_home == "town" else ev)["displayLine"]
 
 
+def place_parts(ev: dict, private_home=None) -> tuple:
+    """(head, tail): place_line cut where its town begins, so the invite says the
+    address on TWO lines, the street line then "City, ST ZIP", as the guest's page
+    does. THE PORT of src/lib/venueFor.js venueLineParts (pinned to the same
+    fixture rows by tests/test_outward_lines.py); change one and you change the
+    other. No town at the end of the line: all head, tail ''."""
+    vf = venue_for(without_home_street(ev) if private_home == "town" else ev)
+    line, town = vf["displayLine"], vf["townLine"]
+    if town and len(line) > len(town) and line.endswith(town):
+        rest = line[: len(line) - len(town)]
+        m = re.search(r"[\s,·]+$", rest)
+        if m and m.start() > 0:
+            return rest[: m.start()], town
+    return line, ""
+
+
 def town_line(ev: dict) -> str:
     return venue_for(ev)["townLine"]
 

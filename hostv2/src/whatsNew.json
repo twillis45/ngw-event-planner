@@ -11,6 +11,25 @@
   },
   {
     "date": "2026-12-08",
+    "through": "v2026.12.08.7",
+    "headline": "Your invite email carries your invite’s look",
+    "bullets": [
+      "Sending your invite from the Send sheet now puts a picture of your chosen invite style at the top of each email. Before, it went out as the plain card even though your invite page showed your style. The address is on two lines, same as the page.",
+      "The picture is made when the Send sheet opens. If it can’t be made, the sheet says why and offers to try again or to send with the plain card, instead of sending the plain card without telling you.",
+      "On the picture, the gold lines under your title and beside “An invitation” now carry the page’s gold gradient. Your title and labels stay one flat gold, as on the page."
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "through": "v2026.12.08.7",
+    "headline": "An invite link opened on your own phone is the guest’s invite",
+    "bullets": [
+      "A link from the invite email, opened on your own phone, now fills in the guest’s name and sends the reply to you, instead of showing “Just a preview”.",
+      "The Where line on the invite page is two lines, the street and then the city, state and ZIP, so the ZIP never sits alone."
+    ]
+  },
+  {
+    "date": "2026-12-08",
     "through": "v2026.12.08.6",
     "headline": "The calendar shows done and late with a mark, not only a color",
     "bullets": [

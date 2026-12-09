@@ -53,6 +53,8 @@ const host = async (page, [w, h], rsvps = []) => {
       return route.fulfill({ status: 200, json: { ok: true, event: { id: e.id, name: e.name, type: e.type, date: e.date, rsvpCode: e.rsvpCode, goingCount: 0 } } });
     }
     if (url.pathname === `/api/events/${EV().id}/rsvps`) return route.fulfill({ status: 200, json: rsvps });
+    // The host's invitation picture is uploaded before an email goes out; the server answers with the card's version (backend invite_cards).
+    if (req.method() === 'POST' && url.pathname === `/api/events/${EV().id}/invite-card`) return route.fulfill({ status: 200, json: { ok: true, version: 'e2e-card-v1' } });
     if (req.method() === 'POST' && /\/communication\/channels\/CLIENT\/messages$/.test(url.pathname)) {
       posts.push(req.postDataJSON() || {});
       return route.fulfill({ status: 200, json: { id: 'm' + posts.length, metadata: { delivery: { status: 'accepted' } } } });
@@ -119,7 +121,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await sheet.locator('[data-send-email]').click();
     await expect(sheet.locator('[data-send-result]')).toHaveText('Emailed 2 guests.', { timeout: 15_000 });
     const toHer = posts.find((p) => p.recipient_email === 'margaret@example.com');
-    expect(toHer).toMatchObject({ invite: true, guest_id: 'm1' });
+    expect(toHer).toMatchObject({ invite: true, guest_id: 'm1', invite_card_version: 'e2e-card-v1' });   // and it names the host's picture
 
     // She opens HER link and answers as someone the host's list doesn't name.
     const g = await guest(browser, vp);
