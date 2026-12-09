@@ -34,7 +34,11 @@ describe('oneLit: two lit keys on one surface is a bug, so only the first stays 
 
 describe('the depth look never leaks: every neu.css rule is scoped', () => {
   it('each selector starts with a neu-* class, [data-neu], or sits in an @-rule of those', () => {
-    const css = fs.readFileSync(path.resolve(__dirname, '../src/neu.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    // neu.css and every neu-*.css beside it (phases 3 and 4 have files of their own).
+    const dir = path.resolve(__dirname, '../src');
+    const css = fs.readdirSync(dir).filter((f) => /^neu(-[a-z]+)?\.css$/.test(f))
+      .map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n')
+      .replace(/@import[^;]+;/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
     const bad = [];
     const re = /([^{}]+)\{/g; let m;
     while ((m = re.exec(css))) {
