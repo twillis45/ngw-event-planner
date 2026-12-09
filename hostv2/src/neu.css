@@ -105,6 +105,41 @@
   --warn: var(--neu-c-warn);
   --danger: var(--neu-c-danger);
   --seg-done: var(--neu-c-ok);
+  /* EVERY COLOUR OF THE LIGHT THEME, ON THE CANVAS (owner 12/9 1:37 PM: "check all colors of light theme"). theme.js
+     paints light as warm linen: cream panels, a honey chip, a mint chip, warm lines, a brown scrim. Under the flag
+     every one of those tokens takes the canvas: surfaces are the plate or the well, lines are the plate's line, and a
+     tint is a faint graphite wash, never a hue (a tint is not a light). The same mapping holds in dark, where the
+     neu-c tokens are the dark plate's. */
+  --bg-band: var(--neu-c-page);
+  --sheet-ground: var(--neu-c-page);
+  --carbon: var(--neu-c-page);
+  --carbon-panel: var(--neu-c-page);
+  --carbon-line: var(--neu-c-line);
+  --carbon-muted: var(--neu-c-muted);
+  --field: var(--neu-c-well);
+  --seg-track: var(--neu-c-well);
+  --bar-track: var(--neu-c-well);
+  --seg-open: var(--neu-c-line);
+  --seg-now: var(--neu-c-accent);
+  --panel-shadow: var(--neu-raise-sm);
+  --sel-bg: var(--neu-c-page);
+  --sel-line: var(--neu-c-edge);
+  --sel-ink: var(--neu-c-ink);
+  --steel-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);
+  --ok-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);
+  --warn-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);
+  --danger-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);
+  --progress-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);
+  --badge-ink: var(--neu-c-ink2);
+  --count-badge: var(--neu-c-ink);
+  --on-ok: var(--neu-c-page);
+  --on-danger: var(--neu-c-page);
+  --danger-text: var(--neu-c-danger);
+  --danger-solid: var(--neu-c-danger);
+  --toast-bg: var(--neu-c-ink);
+  --toast-ink: var(--neu-c-page);
+  --scrim: color-mix(in srgb, var(--neu-c-sh-deep) 70%, transparent);
+  --scrim-deep: color-mix(in srgb, var(--neu-c-sh-deep) 85%, transparent);
   /* every filled steel button becomes a plate: keys are pressed out of the page */
   --cta-grad: var(--neu-c-page);
   --on-steel: var(--neu-c-ink);
@@ -273,6 +308,20 @@
 /* Every hairline takes the canvas's line, not the linen one. */
 [data-neu]{ --line: var(--neu-c-line); --line-soft: var(--neu-c-line); --line-strong: var(--neu-c-line); }
 
+/* THE NAME SHARES THE SEARCH KEY'S ROW (owner screenshot, 12/9 12:01 PM: arrows at the empty band above "Todd's Winter
+   Cookout"). On the phone the search key had a row of its own, so the name started a full row lower. Under the flag
+   that row takes no height (the key keeps its place, top right) and the name's line leaves room for it, so the pencil
+   sits left of the search key, one line, and everything below moves up a row. Signed out, the sign-in row shares the
+   search row and keeps it (it needs the height). Canvas: NV1. */
+[data-neu][data-bp="mobile"] .phone-search-slot:not(:has(.keep-ask)){ height:0; margin-bottom:0; position:relative; z-index:2; }
+[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head{ padding-right:56px; }
+
+/* THE LAST ROW ISN'T CUT BY THE KEY'S BAR (same screenshot: "Food · on the shopping list $195" sliced under "Trim the
+   shopping list"). The bar is its own row under the scrolling board, so the board's last line met a hard edge. Under the
+   flag the board fades into the plate above the bar, and its content ends with room to scroll clear of it. */
+[data-neu][data-shell="new"] > .shell-cta{ position:relative; z-index:1; }
+[data-neu][data-shell="new"] > .shell-cta{ box-shadow:0 -12px 18px -12px var(--neu-dark); }   /* the dock's top edge: the board slides under it (owner screenshot 12/9 13:03: a page-coloured band over the board read as a chopped card) */
+[data-neu][data-shell="new"] .app{ padding-bottom:28px; }
 /* A PART FINISHES, AND HANDS OVER (owner 12/9; partDone.js, canvas WM1). The card is raised; its dot fades in
    green once (motion.bloom 360ms, after a .5s beat); the one key goes back to the next step, lit. Reduced motion:
    the dot is simply green. */
@@ -516,3 +565,8 @@
 [data-neu] .sweepcard::before{ display:none; }
 [data-neu] .sweepcard .sc-eyebrow{ color:var(--neu-c-ink2); display:inline-flex; align-items:center; gap:8px; }
 [data-neu] .sweepcard .sc-eyebrow::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }
+/* The rename key sits beside the search key, top edges level (owner screenshot 12/9 13:37: the pencil sat lower than the
+   search key; .tt-nameit's own margin-top is !important). The search key's slot takes no height, so the header's top
+   is the search key's top: the pencil is placed there, one key-width and a gap to its left. */
+[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head{ position:relative; padding-right:112px; }
+[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head > .tt-nameit.neu-rename{ position:absolute; top:0; right:56px; margin:0 !important; }
