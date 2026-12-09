@@ -17,13 +17,14 @@ describe('The Day in the depth look', () => {
   it('now is a raised plate; later has no hairline; keys press', () => {
     expect(part).toContain('[data-neu] .now-card{ background:var(--neu-c-page); border-color:transparent; border-radius:28px; box-shadow:var(--neu-raise); }');
     expect(part).toContain('[data-neu] .later-row{ border-top:0;');
-    expect(part).toContain('[data-neu] .mini:active{ transform:none; box-shadow:var(--neu-press); }');
+    expect(part).toContain('[data-neu][data-neu][data-neu] .mini:active{ transform:none; box-shadow:var(--neu-press); }');
     expect(part).toContain('[data-neu] .frow{ border-top:0; border-radius:16px; }');
     expect(part).toContain('[data-neu] .fcheck{ border-color:transparent; border-radius:7px; box-shadow:var(--neu-carve); }');
   });
   it("the walk's time line is never amber (brown in light), and chips are keys", () => {
     expect(part).toContain('[data-neu] .now-label, [data-neu] .now-label[style]{ color:var(--neu-c-ink2) !important; }');
-    expect(part).toContain('[data-neu] .chip[aria-pressed="true"], [data-neu] .chip[aria-checked="true"]{');
+    expect(part).toContain('[data-neu][data-neu][data-neu] .chip[aria-pressed="true"], [data-neu][data-neu][data-neu] .chip[aria-checked="true"]{');
+    expect(part).toContain('[data-neu] .meta-dot{ background:var(--neu-c-ink2) !important; }');
   });
   it('the dial turns: the ring rotates the moment to the top, and a drag turns it notch by notch', () => {
     const DIAL = fs.readFileSync(path.join(__dirname, '..', 'src', 'NeuDayDial.jsx'), 'utf8');

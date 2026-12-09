@@ -980,7 +980,7 @@ export default function DayPage(props) {
                         {/* ONE honest line — owner · time. Set → the clock; unset → "Set a time ›" (no fake clock).
                             The full time+owner editor lives in Full agenda; Walk it stays calm. */}
                         <p className="meta" style={{ margin: 'var(--sp-4) 0 0', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                          <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: '50%', background: timeSet ? 'var(--warn)' : 'var(--steel-soft)', display: 'inline-block', flexShrink: 0 }} />
+                          <span aria-hidden="true" className="meta-dot" style={{ width: 6, height: 6, borderRadius: '50%', background: timeSet ? 'var(--warn)' : 'var(--steel-soft)', display: 'inline-block', flexShrink: 0 }} />
                           <span>{ownerPhrase}</span>
                           {!isPast && cur.id ? ((timeSet || editing) ? (
                             <input id="ros-cue-time" className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
