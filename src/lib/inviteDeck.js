@@ -11,10 +11,41 @@ import { hostNameFor } from './hostNameFor';
 const DECK_LINES = [
   [/crab|crawfish|low.?country|fish\s*fry|cook.?out|bbq|barbecue/i, 'Good food, good people'],
   [/retire/i, 'A career worth celebrating'],
+  // More specific birthdays and reveals come BEFORE the generic /birthday/
+  // and /baby|shower/ below, so "Sweet 16", a child's birthday and a gender
+  // reveal each read as themselves, not as "Another year" or "Something
+  // wonderful" (12/9/2026: these used to fall to the default line).
+  [/sweet\s*(16|sixteen)/i, 'Sixteen, and worth a proper party'],
+  [/quincea|quince\b/i, 'Fifteen years, and a celebration to match'],
+  [/gender\s*reveal/i, 'One big reveal, best shared with you'],
+  [/\bkids?\b|\bchild(ren)?\b|\b(1st|first)\s+birthday/i, 'A little one’s big day'],
   [/birthday/i, 'Another year, celebrated right'],
   [/graduat/i, 'They did the work — come cheer'],
   [/baby|shower/i, 'Something wonderful is coming'],
   [/wedding|anniversary/i, 'Two names, one day'],
+  [/engagement/i, 'They said yes — come celebrate'],
+  [/vow\s*renewal/i, 'Still choosing each other — come celebrate'],
+  [/elope/i, 'Married, and ready to celebrate with you'],
+  [/reunion/i, 'It’s been too long — come catch up'],
+  [/bachelor/i, 'Celebrating before the big day'],
+  [/house.?warming/i, 'Come see the new place'],
+  [/friendsgiving|thanksgiving/i, 'Come grateful, come hungry'],
+  [/halloween/i, 'Come in the Halloween spirit'],
+  [/new\s*year/i, 'Ring in the new year together'],
+  [/kwanzaa/i, 'Gather together and celebrate the season'],
+  [/juneteenth/i, 'Come together and celebrate Juneteenth'],
+];
+// Occasions that are a KIND OF GATHERING, not a milestone (a brunch can be for
+// a birthday; a game night for a retirement). They are tried only after every
+// pair above has missed, so a "Birthday Brunch" still reads as a birthday and
+// the identity's primary/secondary order is never overridden by a wrapper.
+const DECK_LINES_GATHERING = [
+  [/holiday/i, 'The season is better together'],
+  [/game\s*night/i, 'Come ready to play'],
+  [/watch\s*party/i, 'Better watched together'],
+  [/brunch/i, 'Come hungry, stay a while'],
+  [/day\s*party/i, 'Come spend the day'],
+  [/sunday\s*dinner/i, 'Pull up a chair'],
 ];
 const DECK_DEFAULT = 'It wouldn’t be the same without you';
 
@@ -71,26 +102,33 @@ export function inviteMessage(event, { somber = false, past = false } = {}) {
   return { text: suggested(event), signedBy: '' };
 }
 
-function suggested(event) {
+// The identity's labels, primary first, then secondaries. Same derivation
+// experienceContext.js:40-48 performs before handing the result to
+// eventIdentity — reproduced here so the invite reads the identity WITHOUT
+// importing the planning engine. One owner (resolveEventIdentity), same inputs.
+// Never throws: a guest page degrades to the regex fallbacks below.
+function identityLabels(event) {
   try {
-    // Same derivation experienceContext.js:40-48 performs before handing the result
-    // to eventIdentity — reproduced here so the invite reads the identity WITHOUT
-    // importing the planning engine. One owner (resolveEventIdentity), same inputs.
     const typeWords = String(event.type || '').toLowerCase().split(/\s+/).filter(Boolean);
     const nameSansType = String(event.name || '').split(/\s+/)
       .filter(w => !typeWords.includes(w.toLowerCase())).join(' ');
     const freeText = [nameSansType, event.secondaryType, event.honoree, event.theme]
       .filter(Boolean).join('. ');
     const id = resolveEventIdentity(event, event.type, 'self', freeText);
-    if (id) {
-      const labels = [id.primaryEventType, ...(id.secondaryEventTypes || [])].filter(Boolean);
-      for (const label of labels) {
-        const hit = DECK_LINES.find(([re]) => re.test(String(label)));
-        if (hit) return hit[1];
-      }
-    }
-  } catch { /* guest page: fall through to the regex below */ }
+    return id ? [id.primaryEventType, ...(id.secondaryEventTypes || [])].filter(Boolean) : [];
+  } catch { return []; }
+}
+
+function lineFrom(pairs, event, t) {
+  for (const label of identityLabels(event)) {
+    const hit = pairs.find(([re]) => re.test(String(label)));
+    if (hit) return hit[1];
+  }
+  const hit = pairs.find(([re]) => re.test(t));
+  return hit ? hit[1] : '';
+}
+
+function suggested(event) {
   const t = String(event.type || '') + ' ' + String(event.name || '');
-  const hit = DECK_LINES.find(([re]) => re.test(t));
-  return hit ? hit[1] : DECK_DEFAULT;
+  return lineFrom(DECK_LINES, event, t) || lineFrom(DECK_LINES_GATHERING, event, t) || DECK_DEFAULT;
 }
