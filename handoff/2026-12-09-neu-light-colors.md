@@ -8,3 +8,4 @@ Audit: of the neu light tokens, only warn (#AD3F00, hue 22, L .34) sat in the br
 - `neuTokens.json`: light warn text is ink2 (#2E3238). Amber lives only in lights (warnLight #F0A12E, LEDs).
 - Owner screenshot 13:37: the rename key sits level with the search key (absolute, top:0, right:56px).
 - Tests: `theDepthLookHeaderReads.test.mjs`.
+- Owner 1:41 PM ("yes"): with every plan part done, the strip shows one green LED and "All N done" instead of N LEDs (HoldToConfirm.jsx PlanLights; test allDoneIsOneLight.test.mjs).

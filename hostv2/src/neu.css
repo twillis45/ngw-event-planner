@@ -67,6 +67,7 @@
 .neu-strip-lights{ flex:1; display:flex; align-items:center; justify-content:space-between; max-width:180px; }
 .neu-strip-n{ margin-left:auto; font-size:var(--t-btn, 13.5px); color:var(--muted); font-variant-numeric:tabular-nums; }
 .neu-light{ width:9px; height:9px; border-radius:50%; }
+.neu-strip-all{ margin-left:auto; display:inline-flex; align-items:center; gap:10px; font-size:var(--t-btn, 13.5px); font-weight:650; color:var(--ink); }
 .neu-light.is-done{ background:var(--neu-c-led-ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-ok) 55%, transparent); }
 .neu-light.is-needs{ background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 55%, transparent); }
 .neu-light.is-late{ background:var(--neu-c-led-danger); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-danger) 55%, transparent); }
