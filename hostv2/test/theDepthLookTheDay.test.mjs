@@ -18,6 +18,7 @@ describe('The Day in the depth look', () => {
     expect(part).toContain('[data-neu] .now-card{ background:var(--neu-c-page); border-color:transparent; border-radius:28px; box-shadow:var(--neu-raise); }');
     expect(part).toContain('[data-neu] .later-row{ border-top:0;');
     expect(part).toContain('[data-neu] .mini:active{ transform:none; box-shadow:var(--neu-press); }');
+    expect(part).toContain('[data-neu] .frow{ border-top:0; border-radius:16px; }');
     expect(part).toContain('[data-neu] .fcheck{ border-color:transparent; border-radius:7px; box-shadow:var(--neu-carve); }');
   });
   it("the walk's time line is never amber (brown in light), and chips are keys", () => {
