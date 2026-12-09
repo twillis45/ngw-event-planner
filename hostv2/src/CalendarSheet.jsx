@@ -447,7 +447,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
           ))}
         </div>
         {view !== 'today' && anchor !== today && <button className="mini" data-cal-back onClick={() => { setAnchor(today); setPicked(today); }}>This {view}</button>}
-        {onSave && <button className={'mini' + (neuCal ? ' neu-cal-add' : '')} data-cal-add aria-label="Add a date" onClick={() => setAdding(true)}>{neuCal ? '+' : '+ Add a date'}</button>}
+        {onSave && <button className={'mini' + (neuCal ? ' neu-cal-add' : '')} data-cal-add aria-label={neuCal ? 'Add a date' : undefined} onClick={() => setAdding(true)}>{neuCal ? '+' : '+ Add a date'}</button>}
       </div>
       {/* NO DATE YET (gaps 8 and 11): the steps are named, in order, with their
           lead, and each opens its step. With no event date, she is asked for
