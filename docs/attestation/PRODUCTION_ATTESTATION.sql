@@ -179,7 +179,8 @@ expected_definers (sig, authenticated_execute) as (values
   ('events_drop_email_stops()',           false),
   ('events_retire_id()',                  false),
   ('events_refuse_retired_id()',          false),
-  ('events_pass_stamp_sticks()',          false)
+  ('events_pass_stamp_sticks()',          false),
+  ('events_cohost_roles()',               false)
 ),
 
 public_functions as (
@@ -458,19 +459,29 @@ migration_objects (migration, object, present) as (values
                       where n.nspname = 'public' and not c.relrowsecurity
                         and c.relname in ('worker_instances','worker_runs','provider_check_log','change_records',
                                           'research_pipeline_manifests','scheduler_jobs','research_metrics'))),
-  -- 041 (12/8/2026): receipt photos. The table is server-only (RLS on, no policy), and
+  -- 041 (12/8/2026, C14 co-host roles): the four role columns exist, and the
+  -- trigger that enforces them is on events.
+  ('041', 'event_cohosts has can_money, can_message, can_run_of_show and can_hand_off',
+     (select count(*) = 4 from information_schema.columns
+       where table_schema = 'public' and table_name = 'event_cohosts'
+         and column_name in ('can_money','can_message','can_run_of_show','can_hand_off'))),
+  ('041', 'the events_cohost_roles trigger is on events and enabled',
+     exists (select 1 from pg_trigger t
+              where t.tgrelid = to_regclass('public.events') and t.tgname = 'events_cohost_roles'
+                and t.tgenabled <> 'D')),
+  -- 042 (12/8/2026): receipt photos (file 042_receipt_photos.sql; renumbered, 041 is co-host roles). The table is server-only (RLS on, no policy), and
   -- the function that names the files due for removal is not callable by a browser.
-  ('041', 'table receipt_photos has RLS on and no policy',
+  ('042', 'table receipt_photos has RLS on and no policy',
      coalesce((select c.relrowsecurity from pg_class c where c.oid = to_regclass('public.receipt_photos')), false)
      and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = 'receipt_photos')),
-  ('041', 'anon and authenticated cannot execute receipt_photos_due_for_purge(integer), and service_role can',
+  ('042', 'anon and authenticated cannot execute receipt_photos_due_for_purge(integer), and service_role can',
      coalesce((select case when r.anon and r.authenticated and r.service_role then
                  not has_function_privilege('anon', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute')
                  and not has_function_privilege('authenticated', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute')
                  and has_function_privilege('service_role', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute') end
                from role_present r), false)),
-  -- 042 (12/8/2026): the sweep grace is 7 days (replaces the 041 function; same grants).
-  ('042', 'receipt_photos_due_for_purge(integer) defaults to a 168-hour grace and is still closed to browser roles',
+  -- 043 (12/8/2026): the sweep grace is 7 days (replaces the 041 function; same grants).
+  ('043', 'receipt_photos_due_for_purge(integer) defaults to a 168-hour grace and is still closed to browser roles',
      coalesce((select pg_get_function_arguments(to_regprocedure('public.receipt_photos_due_for_purge(integer)')) like '%DEFAULT 168%'
                  and not has_function_privilege('anon', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute')
                  and not has_function_privilege('authenticated', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute')), false))

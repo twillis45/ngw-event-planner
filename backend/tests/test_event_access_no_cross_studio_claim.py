@@ -58,6 +58,8 @@ class FakeDB:
             return self.events.get(args[0])
         # Co-host lookup (026, 11/16/2026): the table is there and this caller
         # co-hosts nothing, so the cross-studio refusal still has to hold.
+        if "information_schema.columns" in s:
+            return bool(getattr(self, "msg_cohosts", None))
         if "to_regclass('public.event_cohosts')" in sql:
             return True
         if "from public.event_cohosts" in sql:
@@ -72,6 +74,9 @@ class FakeDB:
         if "from event_owners" in s:
             row = self.owners.get(args[0])
             return dict(row) if row else None
+        if "select can_message from public.event_cohosts" in s:
+            v = (getattr(self, "msg_cohosts", None) or {}).get((args[0], args[1]))
+            return None if v is None else {"can_message": v}
         raise AssertionError(f"unexpected fetchrow: {sql}")
 
     async def execute(self, sql, *args):
@@ -151,3 +156,19 @@ def test_rsvp_fallback_still_serves_events_with_no_public_row():
     _rsvp(db, ALICE)
     with pytest.raises(HTTPException):
         _rsvp(db, BOB)
+
+
+# ── A co-host the host lets message guests (concept C14, migration 041) ───────
+def test_a_cohost_with_messaging_passes_and_claims_nothing():
+    db = FakeDB(events={"ev-1": STUDIO_A})
+    db.msg_cohosts = {("ev-1", BOB["id"]): True}
+    _comms(db, BOB)
+    assert "ev-1" not in db.owners and db.writes == []
+
+
+def test_a_cohost_without_messaging_is_told_the_host_keeps_it():
+    db = FakeDB(events={"ev-1": STUDIO_A})
+    db.msg_cohosts = {("ev-1", BOB["id"]): False}
+    with pytest.raises(HTTPException) as e:
+        _comms(db, BOB)
+    assert e.value.status_code == 403 and "keeps messaging guests" in e.value.detail

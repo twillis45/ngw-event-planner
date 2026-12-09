@@ -13,6 +13,7 @@ import { dark, light, carbonNeutral } from '@app/theme/palette';
 import { durations, easings } from '@app/design/motion';
 import { color as dsColor } from '@app/design/tokens';
 import { LINEN, DARK_TEXT, DARK_STATUS_B } from './textInks.js';
+import NEU_TOKENS from './neuTokens.json';
 
 export { LINEN, DARK_TEXT };
 
@@ -503,6 +504,48 @@ export function applyStudioMatte(override) {
   set('--hair-14', 'rgba(255,255,255,.14)');
   // The raised key's dark bottom edge (the board's primary and the pick).
   set('--key-edge', '#06080b');
+  // ── THE DEPTH LOOK'S OWN SURFACES (owner, 12/9/2026 7:32 AM) ──────────────
+  // "We must not be using the same tokens for color, shadow, etc." The ?neu=1
+  // rules built depth from the app's carbon (--bg #141518 under a --card
+  // #1E1F22) and a white-mixed highlight, with the slate --steel as the light:
+  // not the approved canvas. These are the canvas's own values (gen/build.py
+  // .rz/.in/.pulse; gen/light.py for light), read only under [data-neu]
+  // (neu.css), so the app without the flag is untouched.
+  // One source (owner 12/9 9:09 AM, "tokenizing as we build"): neuTokens.json, which the design canvas reads too.
+  const NEU = NEU_TOKENS.color[isLight ? 'light' : 'dark'];
+  set('--neu-c-page', NEU.page);
+  set('--neu-c-well', NEU.well);
+  set('--neu-c-sh-dark', NEU.shDark);
+  set('--neu-c-sh-light', NEU.shLight);
+  set('--neu-c-sh-deep', NEU.shDeep);
+  set('--neu-c-sh-light2', NEU.shLight2);
+  set('--neu-c-edge', NEU.edge);
+  set('--neu-c-edge-hi', NEU.edgeHi);
+  set('--neu-c-line', NEU.line);
+  set('--neu-c-ink', NEU.ink);
+  set('--neu-c-ink2', NEU.ink2);
+  set('--neu-c-muted', NEU.muted);
+  set('--neu-c-faint', NEU.faint);
+  set('--neu-c-accent', NEU.accent);
+  set('--neu-c-accent-40', `rgba(${NEU.accentRgb},.4)`);
+  set('--neu-c-accent-80', `rgba(${NEU.accentRgb},.8)`);
+  set('--neu-c-accent-30', `rgba(${NEU.accentRgb},.3)`);
+  set('--neu-c-accent-70', `rgba(${NEU.accentRgb},.7)`);
+  set('--neu-c-ok', NEU.ok);
+  set('--neu-c-warn', NEU.warn);
+  set('--neu-c-warn-light', NEU.warnLight);
+  set('--neu-c-danger', NEU.danger);
+  set('--neu-c-night', NEU.night);
+  set('--neu-c-dim', NEU.dim);
+  set('--neu-c-hint', NEU.hint);
+  set('--neu-c-accent-ink', NEU.accentInk);
+  // THE LIGHTS ARE LIGHTS, NOT TEXT (owner screenshot, 12/9 7:41 AM, light):
+  // the plan's dots wore the text inks (--ok #0A562C, --warn #532B04), built
+  // for words on linen, so "needs you" read as a brown dot. The canvas's lights:
+  // dark #5DBE8A / #E3A54A / #E5675E; light #1F7A4C / #F0A12E / #B3261E.
+  set('--neu-c-led-ok', NEU.ok);
+  set('--neu-c-led-warn', NEU.warnLight);
+  set('--neu-c-led-danger', NEU.danger);
   // The fixed carbon stage the welcome, the creation reveal and the error
   // screen sit on, and the reveal's two quiet text tiers on it (the tier the
   // color audit T1 kept as a locked brand surface: named, not changed).

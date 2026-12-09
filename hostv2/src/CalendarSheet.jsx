@@ -7,12 +7,14 @@
 // checklist. Today is what's late, what's due today and the rest of this week
 // (on the event day, the day's run by time); Week is a day-by-day list (made
 // for a phone); Month is a grid whose days open their list below it.
+import NeuCalendarRail from './NeuCalendarRail.jsx';
+import { neuOn } from './neuMode.js';
 import { useMemo, useState } from 'react';
 import Sheet from '@app/guestsKit/Sheet';
 import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
 import { localISO, getToday } from '@app/lib/dates';
 import { datePollTally, datePollSettled } from '@app/lib/datePoll';
-import { weatherGlyph } from './weatherGlyphs';
+import { Glyph, GLYPH_SIZES, weatherGlyph } from './glyphs';
 import { calendarHeadline } from '@app/lib/sectionHeadlines';
 import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
 import { track as trackEvent, EVENTS as ANALYTICS } from '@app/lib/analytics';
@@ -28,12 +30,26 @@ const clock12 = (hm) => {
 };
 const dayName = (iso, opts) => new Date(iso + 'T00:00:00').toLocaleDateString('en-US', opts);
 
-// A step's check circle (calendar gap 2): done, with the shell's Undo.
+// A step's check circle (calendar gap 2): done, with the shell's Undo. The
+// ring is drawn (glyphs.jsx), and done is a ring WITH A TICK in --ok, so done
+// reads without its color. The 44px target is the button; the glyph is 24.
 function Check({ it, step }) {
   if (!step) return null;
   return <button type="button" className={'cal-check' + (it.done ? ' is-on' : '')} aria-pressed={!!it.done}
-    aria-label={(it.done ? 'Not done: ' : 'Done: ') + it.label} data-cal-check onClick={() => step.toggle(it)} />;
+    aria-label={(it.done ? 'Not done: ' : 'Done: ') + it.label} data-cal-check onClick={() => step.toggle(it)}>
+    <Glyph name={it.done ? 'ringDone' : 'ring'} size={GLYPH_SIZES.bar} tone={it.done ? 'ok' : 'muted'} />
+  </button>;
 }
+
+// A row that goes somewhere ends in the chevron (UX_11 rule 6), drawn, in the muted tone.
+const Route = () => <Glyph name="chevron" tone="muted" />;
+
+// A row's KIND is a mark as well as a hue, so it reads with the color taken away
+// (glyph audit W1). Each kind of item planCalendar yields names the family mark
+// that already stands for that part of the plan; an unknown kind draws the
+// family's neutral dot. Only the event day takes a tone: the rest are structural.
+const KIND_MARK = { event: 'calendar', task: 'tasks', vendor: 'vendors', own: 'pencil', replies: 'guests', money: 'budget', send: 'messages', sent: 'messages' };
+const Kind = ({ kind }) => <Glyph name={KIND_MARK[kind]} tone={kind === 'event' ? 'steel' : 'muted'} className="cal-kind" />;
 
 function Item({ it, forecast, step }) {
   const wx = forecast && it.kind === 'event' && forecast.date === it.date ? forecast : null;
@@ -41,12 +57,12 @@ function Item({ it, forecast, step }) {
   const mine = step && it.kind === 'own';
   return (
     <li className={'cal-item cal-' + it.kind + (it.done ? ' is-done' : '') + (it.overdue ? ' is-late' : '')} data-kind={it.kind}>
-      {own ? <Check it={it} step={own} /> : <span className="cal-dot" aria-hidden="true" />}
+      {own ? <Check it={it} step={own} /> : <Kind kind={it.kind} />}
       <span className="cal-text">{own || mine ? <button type="button" className="cal-open" onClick={() => step.open(it)}>{it.label}</button> : it.label}{it.who ? <span className="cal-who"> · {it.who}</span> : null}{wx ? <span className="cal-wx" data-cal-wx>{weatherGlyph(wx.kind)}{wx.line}</span> : null}</span>
       {/* The event's hour (owner, 11/18/2026: "Calendar should show on day and
           time of event"). A time the app set is marked as its suggestion. */}
       {it.time ? <span className="cal-tag cal-time" data-cal-time>{it.time}{it.timeSuggested ? ' · suggested' : ''}</span> : null}
-      {it.done ? <span className="cal-tag">Done</span> : it.overdue ? <span className="cal-tag">Overdue</span> : null}
+      {it.done ? <span className="cal-tag"><Glyph name="tick" tone="ok" />Done</span> : it.overdue ? <span className="cal-tag"><Glyph name="clock" tone="warn" />Overdue</span> : null}
     </li>
   );
 }
@@ -65,7 +81,7 @@ function ItemList({ items, forecast, step }) {
       {done.length > 0 && (
         <li className="cal-done-row">
           <button type="button" className="cal-done-fold" data-cal-done-fold aria-expanded={showDone} onClick={() => setShowDone((v) => !v)}>
-            {done.length} done<span aria-hidden="true">{showDone ? ' ▾' : ' ›'}</span>
+            {done.length} done<Glyph name="caret" tone="muted" open={showDone} />
           </button>
         </li>
       )}
@@ -107,12 +123,12 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
               <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it)}>
                 {it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}
               </button>
-              <span className="cal-chev" aria-hidden="true">›</span>
+              <Route />
             </> : step && it.kind === 'own' ? <>
               <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it)}>
                 {it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}
               </button>
-              <span className="cal-chev" aria-hidden="true">›</span>
+              <Route />
             </> : <span className="cal-trow-nm">{it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}</span>}
           </li>
         ))}
@@ -133,7 +149,7 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
         <button type="button" className="cal-notice cal-incoming" data-cal-incoming disabled={!onOpenGuests} onClick={onOpenGuests}>
           <span>{[t.repliesSince > 0 && `${t.repliesSince} ${t.repliesSince === 1 ? 'reply' : 'replies'} since yesterday`,
             questionsWaiting > 0 && `${questionsWaiting} ${questionsWaiting === 1 ? 'question' : 'questions'} waiting`].filter(Boolean).join(' · ')}</span>
-          {onOpenGuests && <span className="cal-chev" aria-hidden="true">›</span>}
+          {onOpenGuests && <Route />}
         </button>
       )}
       {anyHelper && (
@@ -158,7 +174,7 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
                   <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it)}>
                     {it.label}<small>Back {short(it.until)}</small>
                   </button>
-                  <span className="cal-chev" aria-hidden="true">›</span>
+                  <Route />
                 </> : <span className="cal-trow-nm">{it.label}<small>Back {short(it.until)}</small></span>}
               </li>
             ))}
@@ -211,7 +227,7 @@ function StepSheet({ it, eventDate, today, step, onOpenChecklist, onClose }) {
           {onOpenChecklist && (
             <li className="cal-trow">
               <button type="button" className="cal-trow-nm cal-open" onClick={() => { onClose(); onOpenChecklist(); }}>Open in your checklist</button>
-              <span className="cal-chev" aria-hidden="true">›</span>
+              <Route />
             </li>
           )}
         </ul>
@@ -414,6 +430,12 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
           {h.sub ? <GuideLine>{h.sub}</GuideLine> : null}
         </div>
       ); })()}
+      {/* THE CALENDAR RAIL (P3 = concept C4, owner-approved 12/8; ?neu=1): one
+          rail, distance is time; a bead opens its day in the Month view. */}
+      {neuOn(typeof window !== 'undefined' ? window.location.search : '') && (
+        <NeuCalendarRail items={items} today={today} eventDate={event.date || null} dayName={dayName}
+          onOpen={(d) => { setAnchor(d); setPicked(d); pick('month'); }} />
+      )}
       <div className="cal-bar">
         <div className="cal-toggle" role="group" aria-label="Calendar view">
           {[['today', 'Today'], ['week', 'Week'], ['month', 'Month']].map(([v, l]) => (
@@ -450,7 +472,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
                     {r.label}<small>{poll.asked ? `${r.count} of ${poll.asked} said it works` : 'Guests answer on the invite'}</small>
                   </button>
                   {top > 0 && r.count === top && <span className="cal-tag cal-most">Most</span>}
-                  {onOpenDate && <span className="cal-chev" aria-hidden="true">›</span>}
+                  {onOpenDate && <Route />}
                 </li>
               ))}
             </ul>
@@ -468,7 +490,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
                   <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it)}>
                     {it.label}{leadWords(it.lead) ? <small>{leadWords(it.lead)}</small> : null}
                   </button>
-                  <span className="cal-chev" aria-hidden="true">›</span>
+                  <Route />
                 </> : <span className="cal-trow-nm">{it.label}{leadWords(it.lead) ? <small>{leadWords(it.lead)}</small> : null}</span>}
               </li>
             ))}
@@ -478,9 +500,9 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
 
       {view === 'today' ? <TodayView event={event} forecast={forecast} step={step} program={program} questionsWaiting={questionsWaiting} onOpenGuests={onOpenGuests} /> : <>
       <div className="cal-nav">
-        <button className="mini" aria-label={view === 'month' ? 'Previous month' : 'Previous week'} onClick={() => move(-1)}>‹</button>
+        <button className="mini" aria-label={view === 'month' ? 'Previous month' : 'Previous week'} onClick={() => move(-1)}><Glyph name="chevron" size={GLYPH_SIZES.lead} back /></button>
         <strong className="cal-range" data-cal-range aria-live="polite">{rangeLabel(anchor, view)}</strong>
-        <button className="mini" aria-label={view === 'month' ? 'Next month' : 'Next week'} onClick={() => move(1)}>›</button>
+        <button className="mini" aria-label={view === 'month' ? 'Next month' : 'Next week'} onClick={() => move(1)}><Glyph name="chevron" size={GLYPH_SIZES.lead} /></button>
       </div>
 
       {late.length > 0 && (
@@ -489,9 +511,9 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
           <ul className="cal-items">
             {late.map((it) => (
               <li key={'late-' + it.id} className={'cal-item cal-' + it.kind + ' is-late'} data-kind={it.kind}>
-                <span className="cal-dot" aria-hidden="true" />
+                <Kind kind={it.kind} />
                 <span className="cal-text">{it.label}</span>
-                <span className="cal-tag">{dayName(it.date, { month: 'short', day: 'numeric' })}</span>
+                <span className="cal-tag"><Glyph name="clock" tone="warn" />{dayName(it.date, { month: 'short', day: 'numeric' })}</span>
               </li>
             ))}
           </ul>
@@ -527,18 +549,25 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
                   const its = byDate[c.date] || [];
                   const hasEvent = its.some((x) => x.kind === 'event');
                   const m = monthDayMarks(its);
+                  const late = its.filter((x) => x.overdue && !x.done).length;
                   return (
                     <button key={c.date} role="gridcell" type="button" data-date={c.date}
                       className={'cal-cell' + (c.inMonth ? '' : ' is-out') + (c.date === today ? ' is-today' : '') + (c.date === picked ? ' is-picked' : '') + (hasEvent ? ' has-event' : '')}
-                      aria-label={dayName(c.date, { weekday: 'long', month: 'long', day: 'numeric' }) + (its.length ? `, ${its.length} item${its.length === 1 ? '' : 's'}` : ', nothing due')}
+                      aria-label={dayName(c.date, { weekday: 'long', month: 'long', day: 'numeric' }) + (its.length ? `, ${its.length} item${its.length === 1 ? '' : 's'}${late ? `, ${late} late` : ''}` : ', nothing due')}
                       aria-pressed={c.date === picked} onClick={() => setPicked(c.date)}>
                       <span className="cal-num">{Number(c.date.slice(8))}</span>
-                      {/* One dot per thing due, up to three, then +N; amber is late (owner, 11/29/2026).
+                      {/* One mark per thing due, up to three, then +N. Late is a RING where a normal
+                          day has a dot, in amber (owner, 11/29/2026; glyph audit W1): amber and the
+                          muted dot measure 1.39:1 in light and 1.17:1 in dark, so color alone never
+                          told them apart. The ring is 12px, the dots row's own height. The cell's
+                          label says "N late" for a screen reader (the marks are aria-hidden).
                           Dots only at every width, the iPad too: the picked day's items are
                           listed in full under the grid (owner, 12/6/2026, option C). */}
                       {m.count > 0 && (
                         <span className="cal-dots" aria-hidden="true" data-cal-dots={m.count}>
-                          {m.dots.map((d, k) => <i key={k} className={'cal-mdot' + (d.late ? ' is-late' : '')} />)}
+                          {m.dots.map((d, k) => (d.late
+                            ? <Glyph key={k} name="ring" size={GLYPH_SIZES.dot} tone="warn" className="cal-mlate" />
+                            : <i key={k} className="cal-mdot" />))}
                           {m.more > 0 && <span className="cal-more">+{m.more}</span>}
                         </span>
                       )}

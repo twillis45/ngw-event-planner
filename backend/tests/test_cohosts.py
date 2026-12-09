@@ -42,6 +42,7 @@ class DB:
 class Conn:
     def __init__(self, db): self.db = db
     async def fetchval(self, q, *a):
+        if "information_schema.columns" in q: return getattr(self.db, "roles_ready", False)
         if "to_regclass('public.event_cohosts')" in q: return True
         if "to_regclass('public.rate_counters')" in q: return True
         if "insert into public.rate_counters" in q:
@@ -52,8 +53,11 @@ class Conn:
         if "insert into public.event_cohosts" in q:
             if any(r["event_id"] == a[0] and r["email"] == a[1] for r in self.db.rows): return None
             rid = uuid.uuid4()
-            self.db.rows.append({"id": rid, "event_id": a[0], "email": a[1], "user_id": None, "accepted_at": None,
-                                 "created_at": datetime.now(timezone.utc)})
+            row = {"id": rid, "event_id": a[0], "email": a[1], "user_id": None, "accepted_at": None,
+                   "created_at": datetime.now(timezone.utc)}
+            if getattr(self.db, "roles_ready", False):   # 041's defaults for a new co-host
+                row.update(can_money=False, can_message=True, can_run_of_show=True, can_hand_off=False)
+            self.db.rows.append(row)
             return rid
         if "from public.event_cohosts where event_id=$1 and user_id=$2::uuid and accepted_at is not null" in q:
             return 1 if any(r["event_id"] == a[0] and r["user_id"] == a[1] and r["accepted_at"] for r in self.db.rows) else None
@@ -68,6 +72,17 @@ class Conn:
         if "select id, user_id from public.event_cohosts" in q:
             for r in self.db.rows:
                 if str(r["id"]) == a[0] and r["event_id"] == a[1]: return r
+            return None
+        if q.startswith("update public.event_cohosts set can_"):
+            cols = [c.split("=")[0].strip() for c in q.split(" set ")[1].split(" where ")[0].split(",")]
+            for r in self.db.rows:
+                if str(r["id"]) == a[0] and r["event_id"] == a[1]:
+                    for c, v in zip(cols, a[2:]): r[c] = v
+                    return r
+            return None
+        if "can_money, can_message, can_run_of_show, can_hand_off from public.event_cohosts where event_id=$1 and user_id" in q:
+            for r in self.db.rows:
+                if r["event_id"] == a[0] and r["user_id"] == a[1] and r["accepted_at"]: return r
             return None
         if "from auth.users" in q:
             u = self.db.users.get(a[0]); return {"email": u[0], "email_confirmed_at": datetime.now() if u[1] else None} if u else None
@@ -194,3 +209,35 @@ def test_invite_emails_per_event_per_day_are_capped(env):
     sent = len(env.sent)
     r = invite(env, "victim@example.test")
     assert r.status_code == 429 and len(env.sent) == sent and env.db.rows == []
+
+
+# ── What a co-host may change (concept C14, migration 041) ───────────────────
+def test_before_041_the_list_carries_no_roles_and_roles_say_not_yet(env):
+    invite(env, "cohost@example.test")
+    assert "roles" not in env.c.get("/api/events/ev1/cohosts").json()["cohosts"][0]
+    rid = env.db.rows[0]["id"]
+    assert env.c.patch(f"/api/events/ev1/cohosts/{rid}", json={"money": True}).status_code == 503
+
+
+def test_the_host_sets_what_a_cohost_may_change(env):
+    env.db.roles_ready = True
+    invite(env, "cohost@example.test")
+    listed = env.c.get("/api/events/ev1/cohosts").json()["cohosts"][0]
+    assert listed["roles"] == {"money": False, "message": True, "runOfShow": True, "handOff": False}
+    rid = env.db.rows[0]["id"]
+    r = env.c.patch(f"/api/events/ev1/cohosts/{rid}", json={"money": True, "message": False})
+    assert r.status_code == 200
+    assert r.json()["cohost"]["roles"] == {"money": True, "message": False, "runOfShow": True, "handOff": False}
+    assert env.c.patch(f"/api/events/ev1/cohosts/{rid}", json={}).status_code == 422
+
+
+def test_only_the_host_sets_roles_and_a_cohost_reads_their_own(env):
+    env.db.roles_ready = True
+    invite(env, "cohost@example.test")
+    rid = env.db.rows[0]["id"]
+    env.who["id"] = COHOST; env.c.post("/api/cohosts/claim")
+    assert env.c.patch(f"/api/events/ev1/cohosts/{rid}", json={"money": True}).status_code == 403
+    me = env.c.get("/api/events/ev1/cohosts/me").json()
+    assert me["roles"] == {"money": False, "message": True, "runOfShow": True, "handOff": False}
+    env.who["id"] = STRANGER
+    assert env.c.get("/api/events/ev1/cohosts/me").status_code == 404

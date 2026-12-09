@@ -1,0 +1,239 @@
+{
+  "$comment": "THE DEPTH LOOK'S TOKENS, ONE SOURCE (owner, 12/9/2026 9:09 AM: 'make sure we're tokenizing as we build'). The app (theme.js sets --neu-c-* from this file under ?neu=1) and the design canvas (gen/ reads this file and writes :root vars into every board) use the same values. Change a value here and both move. Dark and light from the approved canvas (gen/build.py .rz/.in/.pulse; gen/light.py).",
+  "color": {
+    "dark": {
+      "page": "#1E2024",
+      "well": "#1B1D20",
+      "night": "#0C0C0C",
+      "shDark": "#111215",
+      "shLight": "#2A2D32",
+      "shDeep": "#0F1012",
+      "shLight2": "#2C2F35",
+      "edge": "#686D75",
+      "edgeHi": "#686D75",
+      "line": "#25282D",
+      "ink": "#E8EAED",
+      "ink2": "#C9CDD2",
+      "muted": "#9AA0A8",
+      "faint": "#838991",
+      "dim": "#838991",
+      "accent": "#4DA3FF",
+      "accentRgb": "77,163,255",
+      "ok": "#5DBE8A",
+      "warn": "#E3A54A",
+      "warnLight": "#E3A54A",
+      "danger": "#E5675E",
+      "dotWell": "#16181B",
+      "dotEdge": "#0B0C0D",
+      "shHero": "#0D0E10",
+      "hint": "#838991",
+      "warnRgb": "227,165,74",
+      "okRgb": "93,190,138",
+      "dangerRgb": "229,103,94",
+      "keyTop": "#24272B",
+      "keyBottom": "#1A1C1F",
+      "inkHi": "#F4F5F7",
+      "segOpen": "#3A3E44",
+      "segDone": "#8E949C",
+      "dotDeep": "#15171A",
+      "glassRgb": "255,255,255",
+      "mistRgb": "150,160,175",
+      "accentInk": "#4DA3FF",
+      "shLightIn": "#272A2F"
+    },
+    "light": {
+      "page": "#E6E9ED",
+      "well": "#DFE2E7",
+      "night": "#FFFFFF",
+      "shDark": "#C3C9D3",
+      "shLight": "#FFFFFF",
+      "shDeep": "#BFC6D0",
+      "shLight2": "#FFFFFF",
+      "edge": "#787E87",
+      "edgeHi": "#FFFFFF",
+      "line": "#D3D7DD",
+      "ink": "#16181C",
+      "ink2": "#2E3238",
+      "muted": "#4E545C",
+      "faint": "#5D636C",
+      "dim": "#5D636C",
+      "accent": "#2F86E8",
+      "accentRgb": "47,134,232",
+      "ok": "#1B7047",
+      "warn": "#AD3F00",
+      "warnLight": "#F0A12E",
+      "danger": "#B3261E",
+      "dotWell": "#C6CBD2",
+      "dotEdge": "#A9AFB8",
+      "shHero": "#B9C0CB",
+      "hint": "#5D636C",
+      "warnRgb": "240,161,46",
+      "okRgb": "31,122,76",
+      "dangerRgb": "179,38,30",
+      "keyTop": "#F4F6F8",
+      "keyBottom": "#DADDE2",
+      "inkHi": "#16181C",
+      "segOpen": "#BCC2CA",
+      "segDone": "#4E545C",
+      "dotDeep": "#C9CED5",
+      "glassRgb": "22,24,28",
+      "mistRgb": "110,118,130",
+      "accentInk": "#1762B7",
+      "shLightIn": "#FFFFFF"
+    }
+  },
+  "shadow": {
+    "raise": "7px 7px 14px {shDark}, -7px -7px 14px {shLight}",
+    "raiseSm": "4px 4px 9px {shDark}, -4px -4px 9px {shLight}",
+    "press": "inset 4px 4px 9px {shDark}, inset -4px -4px 9px {shLight}",
+    "lit": "8px 8px 16px {shDeep}, -8px -8px 16px {shLight2}, inset 1px 1px 0 {edgeHi}, inset 0 -2px 0 rgba({accentRgb},.4), 0 8px 12px -10px rgba({accentRgb},.3)"
+  },
+  "radius": {
+    "key": 16,
+    "keyBig": 20,
+    "card": 26,
+    "hero": 34,
+    "well": 18,
+    "pill": 999
+  },
+  "type": {
+    "clockOff": 168,
+    "clockBoard": 64,
+    "heroBoard": 42,
+    "heroPhone": 38,
+    "title": 28,
+    "body": 14,
+    "note": 12
+  },
+  "space": {
+    "gap": 12,
+    "gapWide": 28,
+    "pad": 24,
+    "padWide": 44
+  },
+  "$contrast": "Every text token (ink, ink2, muted, faint, dim, hint, accentInk, ok, warn, danger) clears 4.6:1 on page AND well, both themes (owner 12/9 9:21 AM, 'copy contrast good for both light and dark'). accent and warnLight are LIGHTS, never text. Checked by theDepthLookCopyReads.test.mjs.",
+  "$light": "LIGHT IS NEVER BROWN (owner 12/9 9:44 AM). Amber words are a clear deep orange (#AD3F00, 4.6:1 on the well), not the old dark amber #8A4F06 that read as brown; amber lights are #F0A12E. No light token sits in the brown range (warm hue, low lightness, low chroma).",
+  "glyph": {
+    "$comment": "Glyph weights and sizes (owner 12/9 10:31: keep glyph weight, color, fonts tracked with the standards). 16-unit grid, round caps and joins, one stroke colour (ink on keys, accentInk only when lit text needs it).",
+    "grid": 16,
+    "stroke": {
+      "nav": 1.3,
+      "key": 1.3,
+      "mark": 1.1,
+      "chevron": 1.6,
+      "tick": 1.8
+    },
+    "size": {
+      "dock": 18,
+      "key": 18,
+      "row": 13,
+      "chevron": 12,
+      "mark": 30
+    },
+    "cap": "round",
+    "join": "round"
+  },
+  "motion": {
+    "$comment": "One move, at a meaningful moment, then rest. Animate only on a change; one glyph moves at a time; under prefers-reduced-motion every entry here is \"none\" (state still changes, instantly).",
+    "ease": {
+      "out": "cubic-bezier(.2,.8,.2,1)",
+      "inOut": "cubic-bezier(.65,0,.35,1)",
+      "press": "ease"
+    },
+    "dur": {
+      "press": 120,
+      "release": 160,
+      "keyShadow": 180,
+      "glyphOnce": 280,
+      "tickDraw": 280,
+      "pageFlip": 320,
+      "settle": 240,
+      "bloom": 360,
+      "countdown": "900 + min(500, days*6)",
+      "litBreath": 2800
+    },
+    "press": {
+      "translateY": "1px",
+      "shadow": "raise → press"
+    },
+    "moments": {
+      "tap": "press 120 / release 160",
+      "tick": "tickDraw 280 then the key settles in 240",
+      "partDone": "bead blooms 360, then the next key rises and lights (settle 240)",
+      "holdToPay": "fill sweeps for the hold length (1200)",
+      "dialNotch": "one notch per step, 120",
+      "countdown": "days count down to today, ease-out",
+      "dayLive": "The Day sun turns 1 rev / 24s while live; stops when all clear",
+      "dateMoved": "calendar page flips 320",
+      "rename": "pencil draws a short stroke 280",
+      "search": "lens sweeps once 280",
+      "behind": "lane fades to amber 360",
+      "allClear": "dial closes 360",
+      "screenOff": "only the clock moves; the lit key breathes once 5 min out"
+    }
+  },
+  "haptic": {
+    "$comment": "Android via navigator.vibrate(ms pattern); iPhone has none on the web (needs the native shell, C16). Off when the device is silent-vibrate-off. Never on Screen off.",
+    "tap": [
+      8
+    ],
+    "tick": [
+      8,
+      40,
+      8
+    ],
+    "notch": [
+      5
+    ],
+    "holdRamp": {
+      "pulse": [
+        6
+      ],
+      "every": "220 → 90 ms as the hold fills"
+    },
+    "confirm": [
+      28
+    ],
+    "partDone": [
+      12,
+      60,
+      24
+    ],
+    "behind": {
+      "pattern": [
+        10,
+        80,
+        10
+      ],
+      "once": true
+    },
+    "allClear": [
+      12,
+      60,
+      12,
+      60,
+      30
+    ],
+    "countdownLand": [
+      8
+    ],
+    "release": "none (letting go early gives nothing)"
+  },
+  "sound": {
+    "$comment": "On by default; the app's Sound setting turns it off. Only on finishing something, at most once per completion; never alarms; never on Screen off. Quiet: about -24 LUFS.",
+    "confirm": {
+      "what": "soft felt click",
+      "ms": 60
+    },
+    "partDone": {
+      "what": "two warm notes, a rising fourth",
+      "ms": 220
+    },
+    "allClear": {
+      "what": "three-note resolve",
+      "ms": 420
+    },
+    "behind": "none",
+    "tap": "none"
+  }
+}

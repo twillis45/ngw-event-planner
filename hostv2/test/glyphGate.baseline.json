@@ -1,0 +1,40 @@
+{
+  "rawMarks": {
+    "total": 193,
+    "files": {
+      "AfterPage.jsx": 3,
+      "AllSectionsSheet.jsx": 2,
+      "CreatePage.jsx": 4,
+      "DayPage.jsx": 7,
+      "FamilyViewV2.jsx": 2,
+      "HostShellV2.jsx": 130,
+      "InviteDesignSheet.jsx": 2,
+      "InviteV2.jsx": 2,
+      "LodgingCockpit.jsx": 5,
+      "MustHaves.jsx": 2,
+      "PeopleSurface.jsx": 5,
+      "PhotoStrip.jsx": 5,
+      "PhotoViewer.jsx": 2,
+      "PlanSwitcherSheet.jsx": 4,
+      "SearchPalette.jsx": 1,
+      "ShareInviteCard.jsx": 3,
+      "ShellMenuSheet.jsx": 3,
+      "parity/askKit.jsx": 2,
+      "styles.css": 9
+    }
+  },
+  "svgs": {
+    "total": 21,
+    "files": {
+      "CreatePage.jsx": 1,
+      "DayPage.jsx": 1,
+      "GuestsKitV2.jsx": 1,
+      "HostShellV2.jsx": 10,
+      "InviteDesignSheet.jsx": 1,
+      "InviteToTheList.jsx": 2,
+      "InviteV2.jsx": 3,
+      "PartsKitV2.jsx": 1,
+      "ShareInviteCard.jsx": 1
+    }
+  }
+}

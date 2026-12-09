@@ -165,7 +165,7 @@ for (const size of SIZES) {
       await expect(lit).toHaveCount(1);
       await expect(lit).toHaveText(/Email Linda the nudge/);
       // Signed out it is the mail app's link: it opens, it does not send.
-      expect(await lit.getAttribute('href')).toMatch(/^mailto:linda\.park%40example\.com\?subject=/);
+      expect(await lit.getAttribute('href')).toMatch(/^mailto:linda\.park@example\.com\?subject=/);
     });
 
     test('the contact actions only open the phone’s own apps: tel:, sms:, mailto:', async ({ page }) => {
@@ -179,7 +179,7 @@ for (const size of SIZES) {
         // phoneHref); a number still being typed gets no Call or Text.
         ['Call Linda', 'tel:+12025550187'],
         ['Text Linda', 'sms:+12025550187'],
-        ['Email Linda', 'mailto:linda.park%40example.com'],
+        ['Email Linda', 'mailto:linda.park@example.com'],
       ]);
       // Nothing in this group is a button that could send.
       await expect(reach.locator('button')).toHaveCount(0);

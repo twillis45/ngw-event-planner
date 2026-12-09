@@ -21,7 +21,7 @@ const openNote = async (page, ev) => {
   const card = page.locator('.vcard', { hasText: 'Harvest Table Catering' }).first();
   await card.evaluate((c) => c.click());
   await card.getByRole('button', { name: 'Draft a note instead', exact: true }).click();
-  return page.locator('.sheet').last().getByRole('link', { name: 'Text it', exact: true });
+  return page.locator('.sheet').last().getByRole('link', { name: 'Open in Messages', exact: true });
 };
 
 test('a vendor with a number: Text it is addressed to them', async ({ page }) => {

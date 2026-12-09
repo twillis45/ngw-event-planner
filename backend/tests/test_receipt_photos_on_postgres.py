@@ -1,4 +1,4 @@
-"""Receipt photos (migration 041) on a REAL PostgreSQL: which files are due, and who can read the table.
+"""Receipt photos (migration 042) on a REAL PostgreSQL: which files are due, and who can read the table.
 
 Needs NGW_RECEIPT_PHOTOS_TEST_DATABASE_URL: an EMPTY database named ngw_rls_test* on a
 LOCAL server (its own database, not the one test_rls_on_postgres.py uses). Skipped when

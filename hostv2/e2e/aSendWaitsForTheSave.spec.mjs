@@ -63,6 +63,8 @@ const boot = async (page, [w, h], ev, { saveMs = 0, saveFails = false } = {}) =>
     if (url.pathname.startsWith('/api/public/invite/')) {
       return route.fulfill({ status: 200, json: { ok: true, event: { id: ev.id, name: ev.name, type: ev.type, date: ev.date, rsvpCode: ev.rsvpCode, goingCount: 0 } } });
     }
+    // The host's invitation picture is uploaded before an email goes out; the server answers with the card's version (backend invite_cards).
+    if (req.method() === 'POST' && url.pathname === `/api/events/${ev.id}/invite-card`) return route.fulfill({ status: 200, json: { ok: true, version: 'e2e-card-v1' } });
     if (req.method() === 'POST' && /\/communication\/channels\/CLIENT\/messages$/.test(url.pathname)) {
       const to = String((req.postDataJSON() || {}).recipient_email || '').toLowerCase();
       if (!saved.has(to)) { refused.push(to); return route.fulfill({ status: 403, json: { detail: 'Only an address saved on this event can be emailed.' } }); }

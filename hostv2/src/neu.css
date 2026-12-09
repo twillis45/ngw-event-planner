@@ -1,0 +1,297 @@
+@import './neu-money.css';
+@import './neu-sections.css';
+/* ─── THE DEPTH LOOK (?neu=1 only; owner 12/8/2026) ────────────────────────────
+   Every rule here is scoped to a neu-* class that only renders behind the flag,
+   so the app without ?neu=1 is untouched. Depth is built from the theme's own
+   tokens (--bg, --card, --ink, --steel, --ok, --warn, --danger), so the same
+   rules read in both themes. The one action light is --steel; done is --ok,
+   needs you is --warn, late is --danger (three-state vocabulary). */
+
+.neu-hold-wrap{ display:flex; flex-direction:column; align-items:stretch; gap:8px; width:100%;
+  /* a long press selects nothing here, and paints no tap flash (Galaxy S25, 12/9) */
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
+
+.neu-hold{
+  position:relative; overflow:hidden; width:100%; min-height:58px; border:0; border-radius:20px;
+  display:flex; align-items:center; justify-content:center; gap:12px; padding:0 22px;
+  font:inherit; font-size:var(--t-cta-big, 17px); font-weight:700; letter-spacing:-.01em; color:var(--ink);
+  background:var(--card);
+  /* raised: light from the top left, the edge on the shadow side */
+  box-shadow:
+    var(--neu-lit, 8px 8px 16px var(--neu-c-sh-deep));
+  touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+  cursor:pointer; transition:box-shadow .18s ease, transform .18s ease;
+}
+.neu-hold:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
+/* pressed in while held: the plate sinks */
+.neu-hold.is-holding{
+  transform:translateY(1px);
+  box-shadow:
+    var(--neu-press, inset 4px 4px 9px var(--neu-c-sh-dark));
+}
+/* the fill is the hold's progress, left to right */
+.neu-hold-fill{
+  position:absolute; inset:0; transform-origin:left center; transform:scaleX(var(--neu-hold, 0));
+  background:color-mix(in srgb, var(--steel) 24%, transparent); pointer-events:none;
+}
+.neu-hold.is-done .neu-hold-fill{ background:color-mix(in srgb, var(--ok) 28%, transparent); }
+.neu-hold-label{ position:relative; }
+.neu-led{
+  position:relative; width:7px; height:7px; border-radius:50%; flex-shrink:0;
+  background:var(--neu-c-accent); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-accent) 70%, transparent);
+}
+.neu-hold-hint{ font-size:var(--t-note, 13px); color:var(--muted); text-align:center; }
+
+/* the one action breathes; never under reduced motion */
+@keyframes neu-breathe{
+  0%,100%{ filter:none; }
+  50%{ filter:drop-shadow(0 5px 9px color-mix(in srgb, var(--steel) 30%, transparent)); }
+}
+.neu-hold:not(.is-holding):not(.is-done){ animation:neu-breathe 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion:reduce){
+  .neu-hold:not(.is-holding):not(.is-done){ animation:none; }
+  .neu-hold{ transition:none; }
+}
+
+/* ─── Your plan's lights under the step ─── */
+.neu-strip{
+  width:100%; min-height:58px; border:0; border-radius:20px; margin-top:12px;
+  display:flex; align-items:center; gap:14px; padding:0 16px 0 18px; text-align:left;
+  font:inherit; color:var(--ink); background:var(--bg); cursor:pointer;
+  /* sunken */
+  box-shadow:
+    var(--neu-carve, inset 4px 4px 9px var(--neu-c-sh-dark));
+}
+.neu-strip:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
+.neu-strip-t{ font-size:var(--t-meta, 14px); flex-shrink:0; }
+.neu-strip-lights{ flex:1; display:flex; align-items:center; justify-content:space-between; max-width:180px; }
+.neu-strip-n{ margin-left:auto; font-size:var(--t-btn, 13.5px); color:var(--muted); font-variant-numeric:tabular-nums; }
+.neu-light{ width:9px; height:9px; border-radius:50%; }
+.neu-light.is-done{ background:var(--neu-c-led-ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-ok) 55%, transparent); }
+.neu-light.is-needs{ background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 55%, transparent); }
+.neu-light.is-late{ background:var(--neu-c-led-danger); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-danger) 55%, transparent); }
+.neu-light.is-open{
+  background:var(--neu-c-well);
+  box-shadow:inset 1px 1px 2px var(--neu-c-sh-dark), 0 1px 0 var(--neu-c-sh-light);
+}
+
+/* ─── THE SURFACE SYSTEM (owner 12/8/2026, depth-look step 1) ──────────────────
+   Three surfaces, one light. Every shadow below is built from the theme's own
+   tokens, so dark and light both read. Raised = available, pressed = chosen,
+   carved = holds a value; lit = the one next thing (at most one per surface).
+   Scoped: neu-* classes, and [data-neu] (the shell root, only behind ?neu=1). */
+[data-neu]{
+  /* THE CANVAS'S TOKENS, NOT THE APP'S (owner, 12/9/2026 7:32 AM). The depth
+     look used to mix its shadows out of the app's carbon (--bg #141518 under a
+     --card #1E1F22, a white-mixed highlight) and light the one thing with the
+     slate --steel. The approved canvas is one plate color for page and keys,
+     a near-black shadow, a dim highlight, a 1px edge, and a blue light. Under
+     the flag the app's own tokens are re-pointed at the canvas's (theme.js
+     --neu-c-*), so every rule that reads --bg, --card, --ink or --steel paints
+     the canvas. Without the flag nothing reads these. */
+  --bg: var(--neu-c-page);
+  --card: var(--neu-c-page);
+  --ink: var(--neu-c-ink);
+  --muted: var(--neu-c-muted);
+  /* COPY READS IN BOTH THEMES (owner 12/9 9:21 AM): --steel and --steel-soft color text and links, so they take the
+     accent's TEXT token (light #2F86E8 read 3.0:1 on the plate; accentInk clears 4.6). The light itself stays
+     --neu-c-accent (LEDs, the lit lip, the glow). The app's own --faint and --ink-soft were tuned for linen and
+     carbon, so they take the canvas's text tokens too. */
+  --steel: var(--neu-c-accent-ink);
+  --steel-soft: var(--neu-c-accent-ink);
+  --faint: var(--neu-c-faint);
+  --ink-soft: var(--neu-c-ink2);
+  --ok: var(--neu-c-ok);
+  --warn: var(--neu-c-warn);
+  --danger: var(--neu-c-danger);
+  --seg-done: var(--neu-c-ok);
+  /* every filled steel button becomes a plate: keys are pressed out of the page */
+  --cta-grad: var(--neu-c-page);
+  --on-steel: var(--neu-c-ink);
+  --cta-lift: none;
+  background:var(--neu-c-page); color:var(--neu-c-ink);
+  --neu-dark: var(--neu-c-sh-dark);
+  --neu-light: var(--neu-c-sh-light);
+  /* .rz: raised plate, light from the top left, a 1px lit edge */
+  --neu-raise: 7px 7px 14px var(--neu-c-sh-dark), -7px -7px 14px var(--neu-c-sh-light), inset 1px 1px 0 var(--neu-c-edge-hi);
+  --neu-raise-sm: 4px 4px 9px var(--neu-c-sh-dark), -4px -4px 9px var(--neu-c-sh-light), inset 1px 1px 0 var(--neu-c-edge-hi);
+  /* pressed and carved: .in, sunk, the edge on the far side */
+  --neu-press: inset 4px 4px 9px var(--neu-c-sh-dark), inset -4px -4px 9px var(--neu-c-sh-light), inset -1px -1px 0 var(--neu-c-edge);
+  --neu-carve: inset 4px 4px 9px var(--neu-c-sh-dark), inset -4px -4px 9px var(--neu-c-sh-light), inset -1px -1px 0 var(--neu-c-edge);
+  /* .pulse: the one lit key, a blue lip under it and a glow below, not a ring */
+  --neu-lit: 8px 8px 16px var(--neu-c-sh-deep), -8px -8px 16px var(--neu-c-sh-light2), inset 1px 1px 0 var(--neu-c-edge-hi), inset 0 -2px 0 var(--neu-c-accent-40), 0 8px 12px -10px var(--neu-c-accent-30);
+  --neu-lit-hi: 8px 8px 16px var(--neu-c-sh-deep), -8px -8px 16px var(--neu-c-sh-light2), inset 1px 1px 0 var(--neu-c-edge-hi), inset 0 -2px 0 var(--neu-c-accent-80), 0 10px 16px -9px var(--neu-c-accent-70);
+  --neu-lit-ring: inset 0 -2px 0 var(--neu-c-accent-40), 0 8px 12px -10px var(--neu-c-accent-30);
+}
+
+.neu-key{
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-height:46px; padding:0 18px; border:0; border-radius:16px;
+  font:inherit; font-size:var(--t-btn, 14px); font-weight:600; color:var(--ink);
+  background:var(--bg); box-shadow:var(--neu-raise-sm); cursor:pointer;
+  transition:box-shadow .15s ease, transform .15s ease;
+}
+.neu-key:active, .neu-key.is-pressed{ box-shadow:var(--neu-press); transform:translateY(1px); }
+.neu-key.is-lit{ box-shadow:var(--neu-raise), var(--neu-lit-ring); font-weight:700; }
+.neu-key.is-lit.is-pressed{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
+.neu-key.is-big{ min-height:58px; border-radius:20px; font-size:var(--t-cta-big, 17px); width:100%; }
+.neu-key:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
+.neu-key:disabled{ opacity:.45; cursor:default; box-shadow:none; }
+
+.neu-well{
+  position:relative; overflow:hidden; border-radius:16px; padding:12px 14px;
+  background:var(--bg); box-shadow:var(--neu-carve); color:var(--ink);
+}
+.neu-well.is-meter{ height:12px; padding:0; border-radius:999px; }
+.neu-well-fill{
+  position:absolute; inset:0; transform-origin:left center; border-radius:inherit;
+  background:var(--seg-done); opacity:.85;
+}
+
+.neu-tray{
+  border-radius:24px; padding:16px; background:var(--bg); box-shadow:var(--neu-raise);
+  display:flex; flex-direction:column; gap:12px;
+}
+.neu-tray-t{ margin:0; font-size:var(--t-meta, 14px); font-weight:600; color:var(--muted); }
+.neu-tray-keys{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+
+/* The shell's own surfaces, in the depth look. Only under [data-neu]: cards
+   rise off the page, the step's big button is the one lit key, inputs are
+   carved wells. Nothing here exists without the flag. */
+[data-neu] .card{ border-color:transparent; box-shadow:var(--neu-raise); }
+[data-neu] .cta{ box-shadow:var(--neu-raise-sm); }
+[data-neu] .cta:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
+[data-neu] .cta.big{ box-shadow:var(--neu-lit); }
+[data-neu] input:not([type=checkbox]):not([type=radio]):not([type=range]),
+[data-neu] textarea, [data-neu] select{ border-color:transparent; box-shadow:var(--neu-carve); }
+@media (prefers-reduced-motion:reduce){ .neu-key{ transition:none; } }
+
+/* ─── THE DEPTH LOOK, STEP 2: THE SPINE (owner 12/9/2026) ─────────────────────
+   The screens the owner actually uses (phone 4 tabs; iPad sidebar). The elegant
+   hero strips card chrome (.hero.elegant .hero-card), so these selectors carry
+   [data-neu] AND the elegant path, to outrank it only behind the flag. */
+/* The step is a raised card: the one thing on the board. */
+[data-neu] .hero.elegant .card.hero-card{
+  background:var(--bg); border-radius:24px; padding:18px 18px 16px;
+  box-shadow:var(--neu-raise);
+}
+/* Its button is the one lit key. */
+[data-neu] .hero.elegant .card.hero-card .cta,
+[data-neu] .shell-cta .cta{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-lit); border-radius:20px; position:relative; z-index:0; }
+[data-neu] .hero.elegant .card.hero-card .cta:active,
+[data-neu] .shell-cta .cta:active{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
+/* Then, in order: each row a raised key, pressed while it is pressed. */
+[data-neu] .hero.elegant .ef-row{
+  border-top:0; margin:0 0 12px; padding:14px 16px; border-radius:18px;
+  background:var(--bg); box-shadow:var(--neu-raise-sm);
+}
+[data-neu] .hero.elegant .ef-row:active, [data-neu] .hero.elegant .ef-row.is-picked{ box-shadow:var(--neu-press); }
+/* The phone's four tabs: a raised tray; where you are is pressed in. */
+[data-neu] .shell-tabs{ background:var(--bg); box-shadow:0 -6px 14px var(--neu-dark); border-top-color:transparent; }
+[data-neu] .shell-tab.on{ border-radius:16px; margin:6px 4px; box-shadow:var(--neu-press); }
+/* The iPad's sidebar: rows are keys; the place you are is pressed in; Search is carved. */
+[data-neu] .srail-row{ border-radius:14px; }
+[data-neu] .srail-row:hover{ background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .srail-row.on{ background:var(--bg); box-shadow:var(--neu-press); }
+[data-neu] .srail-find{ background:var(--bg); box-shadow:var(--neu-carve); }
+
+/* ─── STEP 2, CONTINUED: YOUR PLAN AND THE HEADER (owner 12/9/2026) ───────────
+   Your plan's groups are trays; each section is a key. A section that is done
+   sits pressed in (it is settled); the one that needs you now is lit; the rest
+   are raised and ready. The phone's search is a raised round key. */
+[data-neu] .yp-panel{ background:var(--bg); border-radius:24px; padding:10px; box-shadow:var(--neu-carve); overflow:visible; }
+[data-neu] .yp-row{ border-bottom:0; border-radius:16px; margin:0 0 8px; padding-left:14px; padding-right:14px; background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .yp-row:last-child{ margin-bottom:0; }
+[data-neu] .yp-row:active{ opacity:1; box-shadow:var(--neu-press); }
+[data-neu] .yp-row:has(.yp-st.is-done){ box-shadow:var(--neu-press); }
+[data-neu] .yp-row:has(.yp-st.is-now){ box-shadow:var(--neu-raise-sm), var(--neu-lit-ring); }
+[data-neu] .phone-search{ background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .phone-search:active{ box-shadow:var(--neu-press); }
+
+/* THE ONE LIT KEY BREATHES (owner, Galaxy S25, 12/9 9:13 AM: "not pulsing on Samsung"). It used to animate the whole
+   box-shadow between two var() recipes, a paint-heavy animation that Android Chrome can drop and that changed only a 2px
+   lip. Now a glow under the key, its own layer, rises and falls in opacity and width (compositor only, cheap on a phone).
+   Under reduced motion (Samsung's "Remove animations" turns this on, and styles.css stops every animation then) the glow
+   stays on, steady, so the one thing still reads as lit without moving. */
+[data-neu] .hero.elegant .card.hero-card .cta::after,
+[data-neu] .shell-cta .cta::after{
+  content:''; position:absolute; left:16%; right:16%; bottom:-9px; height:14px; border-radius:50%;
+  background:var(--neu-c-accent); filter:blur(9px); opacity:.3; transform:scaleX(.82); z-index:-1; pointer-events:none;
+  animation:neu-lit-glow 2.8s ease-in-out infinite;
+}
+@keyframes neu-lit-glow{ 0%,100%{ opacity:.3; transform:scaleX(.82); } 50%{ opacity:.9; transform:scaleX(1); } }
+@media (prefers-reduced-motion:reduce){
+  [data-neu] .hero.elegant .card.hero-card .cta::after, [data-neu] .shell-cta .cta::after{ animation:none; opacity:.7; transform:none; }
+}
+/* The shell's own grounds take the plate: the page, the tab tray, the bottom
+   button's bar. One plate color is what makes the keys read as pressed out of it. */
+[data-neu] .app, [data-neu] .board, [data-neu] .shell-cta, [data-neu] .shell-line, [data-neu] .shell-tabs{ background:var(--neu-c-page); }
+/* ONE COUNT ON THE STEP (owner screenshot, 12/9 7:27 AM). #550 hid the phone's
+   segments, but its line stayed: "7 of 8 handled · What's counted" at the top
+   and "Plan parts · 7 of 8" under the step, one count printed twice. Under the
+   flag the strip is the count; What's counted is still one tap away on Your plan
+   (its own "N of M · What's counted" line). The runway below it stays. */
+[data-neu] .pp-prog-b{ display:none; }
+
+/* The Day dial's "behind" dot is a light too (same ruling as the plan's lights:
+   lights wear --neu-c-led-*, words wear the text inks). Here, after the
+   imported neu-money.css, so it wins at equal specificity. */
+.neu-dial-dot.is-behind{ background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }
+
+/* THE RUNWAY IS CARVED (same screenshot, 9:13 AM): its track kept the app's linen band (--bg-band), a beige stripe on
+   the canvas's cool plate. Under the flag it is a carved well in the canvas's own tokens, and the day is the accent. */
+[data-neu] .pulse-track{ height:10px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .pulse-day{ background:var(--neu-c-accent); box-shadow:0 0 8px var(--neu-c-accent-40); }
+
+/* ─── CONTRAST AND THE HEADER, THE DEPTH LOOK (owner screenshot, 12/9 9:33 AM: "move" Rename up, "3 days" twice,
+   "many contrast lost") ─── */
+/* Rename is a round key on the name's line, not a row under the date. */
+[data-neu][data-bp="mobile"] .tt-head{ flex-direction:row; flex-wrap:wrap; align-items:center; column-gap:12px; }
+[data-neu][data-bp="mobile"] .tt-head > .tt-title-row > .tt-title{ flex:1 1 0; min-width:0; }
+[data-neu][data-bp="mobile"] .tt-head > .tt-r1{ flex-basis:100%; }
+[data-neu][data-bp="mobile"] .tt-head > .tt-sub{ flex-basis:100%; }
+[data-neu] .tt-nameit.neu-rename{ order:-2; flex:none; width:44px; height:44px; padding:0; margin:0; border:0; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center; background:var(--neu-c-page); color:var(--neu-c-ink2);
+  box-shadow:var(--neu-raise-sm); }
+[data-neu] .tt-nameit.neu-rename:active{ box-shadow:var(--neu-press); }
+/* The runway says its days once: the date line already says "3 days", so the far end does not; what is due this week
+   sits on the same line, right under the track. */
+[data-neu] .pulse-rw{ display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; row-gap:8px; align-items:baseline; }
+[data-neu] .pulse-rw > .pulse-track{ grid-column:1 / -1; }
+[data-neu] .pulse-rw > .pulse-ends{ grid-column:2; grid-row:2; }
+[data-neu] .pulse-rw > .pulse-ends > span:last-child{ display:none; }
+[data-neu] .pulse-rw > .pulse-line{ grid-column:1; grid-row:2; }
+/* Choices are keys, not outlined rows: raised plates on the plate, the suggested one lit (the canvas's lip and glow),
+   never a beige linen border. Doubled attribute and class: the light theme's own .decopt rules are (0,4,0). */
+[data-neu][data-neu] .decopt.decopt:not(.pick){ border:0; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] .decopt.decopt.pick{ border:0; background:var(--neu-c-page); box-shadow:var(--neu-lit); }
+[data-neu][data-neu] .decopt.decopt:active{ box-shadow:var(--neu-press); }
+/* Every hairline takes the canvas's line, not the linen one. */
+[data-neu]{ --line: var(--neu-c-line); --line-soft: var(--neu-c-line); --line-strong: var(--neu-c-line); }
+
+/* THE NAME SHARES THE SEARCH KEY'S ROW (owner screenshot, 12/9 12:01 PM: arrows at the empty band above "Todd's Winter
+   Cookout"). On the phone the search key had a row of its own, so the name started a full row lower. Under the flag
+   that row takes no height (the key keeps its place, top right) and the name's line leaves room for it, so the pencil
+   sits left of the search key, one line, and everything below moves up a row. Signed out, the sign-in row shares the
+   search row and keeps it (it needs the height). Canvas: NV1. */
+[data-neu][data-bp="mobile"] .phone-search-slot:not(:has(.keep-ask)){ height:0; margin-bottom:0; position:relative; z-index:2; }
+[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head{ padding-right:56px; }
+
+/* THE LAST ROW ISN'T CUT BY THE KEY'S BAR (same screenshot: "Food · on the shopping list $195" sliced under "Trim the
+   shopping list"). The bar is its own row under the scrolling board, so the board's last line met a hard edge. Under the
+   flag the board fades into the plate above the bar, and its content ends with room to scroll clear of it. */
+[data-neu][data-shell="new"] > .shell-cta{ position:relative; z-index:1; }
+[data-neu][data-shell="new"] > .shell-cta{ box-shadow:0 -12px 18px -12px var(--neu-dark); }   /* the dock's top edge: the board slides under it (owner screenshot 12/9 13:03: a page-coloured band over the board read as a chopped card) */
+[data-neu][data-shell="new"] .app{ padding-bottom:28px; }
+/* A PART FINISHES, AND HANDS OVER (owner 12/9; partDone.js, canvas WM1). The card is raised; its dot fades in
+   green once (motion.bloom 360ms, after a .5s beat); the one key goes back to the next step, lit. Reduced motion:
+   the dot is simply green. */
+.neu-handoff{ display:flex; flex-direction:column; gap:10px; padding:20px; border-radius:26px; background:var(--neu-c-page); box-shadow:var(--neu-raise); border:0; }
+.neu-handoff-dot{ width:12px; height:12px; border-radius:50%; background:var(--neu-c-ok); animation:neu-bloom .36s cubic-bezier(.2,.8,.2,1) .5s both; }
+@keyframes neu-bloom{ from{ opacity:0; transform:scale(.6); } to{ opacity:1; transform:none; } }
+.neu-handoff-t{ margin:0; font-size:26px; font-weight:800; letter-spacing:-.02em; color:var(--neu-c-ink); }
+.neu-handoff-people{ list-style:none; margin:0; padding:12px 16px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-press); display:flex; flex-direction:column; gap:8px; color:var(--neu-c-ink); }
+.neu-handoff-next{ margin:4px 0 0; color:var(--neu-c-ink); line-height:1.45; }
+.neu-handoff-go{ min-height:52px; border-radius:20px; border:0; background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; font-weight:600; box-shadow:var(--neu-lit); cursor:pointer; }
+.neu-handoff-go:active{ box-shadow:var(--neu-press); }
+@media (prefers-reduced-motion:reduce){ .neu-handoff-dot{ animation:none; } }

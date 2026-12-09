@@ -128,6 +128,21 @@ describe('the send sheet saves contact typed for one guest', () => {
     expect(guestContactEdit(e, 0, '240 555 0143').patch.guests[0].phone).toBe('(240) 555-0143');
     expect(guestContactEdit(e, 0, '   ')).toBeNull();
   });
+  // Live report 12/8/2026: "+ngwryan@toddwillisphoto.com 2404325614" in the one
+  // field was read as one email (it has an @), so the phone was lost.
+  test('an email and a phone typed together in the one field are both kept', () => {
+    const e = ev({ guests: [{ id: 'g1', name: 'Ryan Willis' }] });
+    const g = guestContactEdit(e, 0, '+ngwryan@toddwillisphoto.com 2404325614').patch.guests[0];
+    expect(g.email).toBe('+ngwryan@toddwillisphoto.com');
+    expect(g.phone).toBe('(240) 432-5614');
+    const h = guestContactEdit(e, 0, '240 432 5614, ryan@example.com').patch.guests[0];
+    expect(h.email).toBe('ryan@example.com');
+    expect(h.phone).toBe('(240) 432-5614');
+    // the add box: one guest, both contacts, no warning
+    const { entries } = { entries: addNamesEdit(ev({ guests: [] }), [{ name: 'Ryan Willis', contact: '+ngwryan@toddwillisphoto.com 2404325614' }]).patch.guests };
+    expect(entries[0].email).toBe('+ngwryan@toddwillisphoto.com');
+    expect(entries[0].phone).toBe('(240) 432-5614');
+  });
 });
 
 // ─── WITH A SPACE, NO COMMA (live check of v2026.12.05.15, 4 of 4) ───────────

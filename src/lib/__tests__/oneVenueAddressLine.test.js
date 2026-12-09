@@ -15,7 +15,8 @@ import { inviteCardModel } from '../inviteCard';
 import { buildVendorDetailsMessage } from '../vendorDetailsMessage';
 
 const spaceLine = (ev) => derivePlaceIntelligence(ev).sections.find((s) => s.key === 'venue').detail;
-const inviteWhere = (ev) => (inviteCardModel(ev).facts.find((f) => f.label === 'Where') || {}).value;
+// The card says the place on two lines, as the page does: the street line, then the town.
+const inviteWhere = (ev) => { const w = inviteCardModel(ev).facts.find((f) => f.label === 'Where') || {}; return [w.value, w.tail]; };
 
 // The owner's shape: a street typed as the venue, her home, confirmed, with the
 // town and state known and no ZIP.
@@ -80,8 +81,8 @@ describe('every reader shows the state', () => {
   });
 
   test('the invite', () => {
-    expect(inviteWhere(LEGACY)).toBe('100 Example Ln, Ft Washington, MD');
-    expect(inviteWhere(RESOLVED)).toBe('100 Example Ln, Annapolis, MD 21401');
+    expect(inviteWhere(LEGACY)).toEqual(['100 Example Ln', 'Ft Washington, MD']);
+    expect(inviteWhere(RESOLVED)).toEqual(['100 Example Ln', 'Annapolis, MD 21401']);
   });
 
   test('the vendor brief', () => {

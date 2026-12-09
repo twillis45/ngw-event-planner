@@ -284,6 +284,12 @@ export function heroPartId(action, items) {
     const id = DOMAIN_PART[String(k || '').toLowerCase()];
     if (open(id)) return id;
   }
+  // A BUY IS SHOPPING (owner screenshot 12/9/2026, 4:08 AM): "Bug spray … 1 kit
+  // today" led the board while "Shopping needs you", yet no part was lit — the
+  // buy task declares no domain. A step that points at a line to buy (its route
+  // focuses a line of the list) is the Shopping part's work, when Shopping is open.
+  const r = action.route || action.primaryRoute || null;
+  if (r && r.foodFocus && open('shopping')) return 'shopping';
   return null;
 }
 

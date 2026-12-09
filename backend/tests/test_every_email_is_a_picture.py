@@ -126,7 +126,7 @@ def test_every_string_is_drawn_once_with_no_shadow(monkeypatch):
     _s, html, _t = _helper()
     ec.draw_card(html.card)
     words = [w for w in drawn if len(w) > 1]           # a spaced label is drawn a letter at a time
-    for s in ("Reyes Friendsgiving", "Saturday", "November 21", "4:00 PM", "Vida's", "271 Whitaker Rd", "• Set up chairs"):
+    for s in ("Reyes Friendsgiving", "Saturday", "November 21", "4:00 PM", "Vida's · 271 Whitaker Rd", "• Set up chairs"):
         assert words.count(s) == 1, (s, words.count(s))
     assert len(words) == len(set(words))
 

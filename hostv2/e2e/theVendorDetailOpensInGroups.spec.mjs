@@ -85,8 +85,8 @@ test('Call, Text and Email only open the phone\'s own apps', async ({ page }) =>
   await boot(page);
   const card = await open(page, 'v1');
   const reach = card.locator('.vd-group', { has: page.locator('.shelf-label', { hasText: /Reach them/i }) });
-  await expect(reach.getByRole('link', { name: 'Call' })).toHaveAttribute('href', 'tel:5550100142');
-  await expect(reach.getByRole('link', { name: 'Text' })).toHaveAttribute('href', 'sms:5550100142');
+  await expect(reach.getByRole('link', { name: 'Call' })).toHaveAttribute('href', 'tel:+15550100142');
+  await expect(reach.getByRole('link', { name: 'Text' })).toHaveAttribute('href', 'sms:+15550100142');
   await expect(reach.getByRole('link', { name: 'Email' })).toHaveAttribute('href', 'mailto:events@elmcourtcatering.example');
   await expect(reach).toContainText('Nothing is sent from here');
 });

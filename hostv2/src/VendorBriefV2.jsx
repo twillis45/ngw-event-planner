@@ -30,8 +30,9 @@ import { fetchPublicVendorBrief, isVendorBriefApiConfigured, looksLikeBriefCode,
 import { buildConfirmationPayload } from '@app/lib/vendorBriefConfirm';
 import { snapshotStillLive } from '@app/lib/vendorBriefSunset';
 import { briefShowsHeadcount, briefFeedsGuests, briefDietLine } from '@app/lib/vendorBrief';
-import { formatPhoneUS, phoneHref } from '@app/lib/contactFormat';
+import { formatPhoneUS } from '@app/lib/contactFormat';
 import ContactInput from './ContactInput.jsx';
+import ContactLink, { contactHref } from './ContactLink.jsx';
 import { toneVarsFor } from './inviteShared.js';
 import { clock12 } from '@app/lib/clock';
 import { fmtLongSpan } from '@app/lib/doItForMe';
@@ -60,15 +61,6 @@ const fmtDate = (d) => {
   if (!m) return String(d || '');
   return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
     .toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-};
-// lib/contactFormat: E.164 for a valid number; else the digits, as before.
-const telHref = (p) => phoneHref(p, 'tel') || 'tel:' + String(p || '').replace(/[^+\d]/g, '');
-// A website only ever becomes an http(s) link; anything else stays text.
-const webHref = (url) => {
-  const u = String(url || '').trim();
-  if (!u) return null;
-  const full = /^https?:\/\//i.test(u) ? u : 'https://' + u;
-  try { const x = new URL(full); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : null; } catch { return null; }
 };
 const safeLogo = (src) => (/^(data:image\/|https:\/\/)/i.test(String(src || '')) ? src : null);
 
@@ -137,7 +129,6 @@ function BriefPage({ brief: b, briefCode }) {
   const fromLine = sender ? `From ${sender}` : 'From the host';
   const contact = dayOfContact(b);
   const logo = safeLogo(b.plannerLogo);
-  const site = webHref(contact.website);
   const ros = Array.isArray(b.ros) ? b.ros : [];
   const guestCount = Number(b.guestCount) > 0 && briefShowsHeadcount(b.category) ? Number(b.guestCount) : null;
   const dietLine = briefFeedsGuests(b.category) ? briefDietLine(b.dietCounts) : '';
@@ -230,9 +221,16 @@ function BriefPage({ brief: b, briefCode }) {
               <div className="vb2-contact" data-brief="day-of-contact">
                 {contact.name && <div className="inv2-val vb2-tight">{contact.name}</div>}
                 {!contact.named && sender && sender !== contact.name && <p className="inv2-fine vb2-tight">{sender}</p>}
-                {contact.phone && <a className="vb2-link" href={telHref(contact.phone)}>{formatPhoneUS(contact.phone)}</a>}
-                {contact.email && <a className="vb2-link" href={'mailto:' + contact.email}>{contact.email}</a>}
-                {site && <a className="vb2-link" href={site} target="_blank" rel="noopener noreferrer">{contact.website}</a>}
+                {/* Glyph and word (ContactLink); a number or address that is not
+                    well-formed stays plain text, never a link that goes nowhere. */}
+                <div className="vb2-links">
+                  <ContactLink kind="call" value={contact.phone} detail={formatPhoneUS(contact.phone)} />
+                  <ContactLink kind="email" value={contact.email} detail={contact.email} />
+                  <ContactLink kind="web" value={contact.website} detail={contact.website} />
+                </div>
+                {contact.phone && !contactHref('call', contact.phone) && <p className="inv2-fine vb2-tight">{contact.phone}</p>}
+                {contact.email && !contactHref('email', contact.email) && <p className="inv2-fine vb2-tight">{contact.email}</p>}
+                {contact.website && !contactHref('web', contact.website) && <p className="inv2-fine vb2-tight">{contact.website}</p>}
                 {contact.ig && <p className="inv2-fine vb2-tight">{contact.ig}</p>}
               </div>
             </>)}

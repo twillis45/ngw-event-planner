@@ -55,7 +55,7 @@ from ..db import get_pool
 from ..auth import require_planner
 from ..config import APP_BASE_URL
 from ..email_frame import clock12, frame, hue_for, paragraphs_html, when_fact, where_fact
-from ..outward import event_days, host_name_for, place_line, outward_refusal, real_host_name, time_line
+from ..outward import event_days, host_name_for, place_parts, outward_refusal, real_host_name, time_line
 from ..email_pictures import with_picture
 from ..emailer import send_thread_email
 from .rsvp import _assert_event_studio_read, _client_ip
@@ -528,7 +528,7 @@ def compose_helper_email(data: dict, helper: dict, page_url: str, stop_url):
     first = (str(helper.get("helperName") or "").strip().split() or ["there"])[0]
     name = " ".join(str(helper.get("eventName") or "").split()) or "the party"
     ev = helper_event(helper)
-    facts = [f for f in (when_fact(event_days(ev), time_line(helper)), where_fact(place_line(ev))) if f]
+    facts = [f for f in (when_fact(event_days(ev), time_line(helper)), where_fact(*place_parts(ev))) if f]
     allergy = helper_allergy_note(data)
     lines = []
     for j in helper.get("jobs") or []:

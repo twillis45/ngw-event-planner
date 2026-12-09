@@ -18,34 +18,7 @@
 // stays put while content scrolls, so any row can sit under its top stop).
 import { describe, it, expect } from 'vitest';
 
-const props = {};
-globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {}, key: () => null, length: 0 };
-globalThis.window = { location: { search: '', href: 'http://x/' }, history: { replaceState: () => {} } };
-globalThis.document = { documentElement: { setAttribute: () => {}, style: { setProperty: (k, v) => { props[k] = v; } } } };
-
-const parse = (s) => {
-  const v = String(s).trim();
-  if (v.startsWith('#')) {
-    const n = v.slice(1);
-    const h = n.length === 3 ? n.split('').map((c) => c + c).join('') : n;
-    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).concat(h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1);
-  }
-  const m = v.match(/[\d.]+/g).map(Number);
-  return [m[0], m[1], m[2], m[3] === undefined ? 1 : m[3]];
-};
-const over = (top, under) => top.slice(0, 3).map((c, i) => c * top[3] + under[i] * (1 - top[3])).concat(1);
-const lum = ([r, g, b]) => {
-  const c = [r, g, b].map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-};
-const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-
-const resolve = async (theme) => {
-  const { applyStudioMatte } = await import('../src/theme.js');
-  for (const k of Object.keys(props)) delete props[k];
-  applyStudioMatte(theme);
-  return { ...props };
-};
+import { parse, over, lum, ratio, resolve } from './support/tokens.mjs';
 
 // The opaque grounds text sits on. .app paints the glow over --bg and .sheet
 // over --sheet-ground, so those two are measured bare and under every glow

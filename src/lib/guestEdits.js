@@ -78,6 +78,12 @@ export function guestLine(line) {
 export function contactFields(typed) {
   const s = String(typed == null ? '' : typed).trim();
   if (!s) return null;
+  // An email AND a phone typed together (12/8/2026: "+ngwryan@x.com 2404325614"
+  // was read as one bad email, the phone lost): read it as a line, so each is
+  // peeled off by the same rule the pasted list uses. A name stands in first;
+  // peelContact never takes the first word.
+  const both = guestLine('X ' + s);
+  if (both.email && both.phone) return { email: both.email, phone: both.phone, problem: both.problem };
   if (s.includes('@')) { const email = cleanEmail(s); return { email, problem: emailProblem(email) }; }
   return { phone: phoneForStore(s), problem: contactProblem(s) };
 }
@@ -286,7 +292,7 @@ export function guestContactEdit(event, i, typed) {
   if (!f) return null;
   const { problem, ...fields } = f;
   const who = String((((event && event.guests) || [])[i] || {}).name || 'This guest').trim();
-  return guestFieldEdit(event, i, fields, problem ? who + ': kept as typed. ' + problem : who + (fields.email ? ': email saved.' : ': phone saved.'));
+  return guestFieldEdit(event, i, fields, problem ? who + ': kept as typed. ' + problem : who + (fields.email && fields.phone ? ': email and phone saved.' : fields.email ? ': email saved.' : ': phone saved.'));
 }
 
 /**

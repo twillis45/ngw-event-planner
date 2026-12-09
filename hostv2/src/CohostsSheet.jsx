@@ -12,7 +12,8 @@ import { useEffect, useState } from 'react';
 import ContactInput from './ContactInput.jsx';
 import { cleanEmail, emailProblem } from '@app/lib/contactFormat';
 import { track as trackEvent, EVENTS as ANALYTICS } from '@app/lib/analytics';
-import { listCohosts, inviteCohost, removeCohost, leaveCohostedEvent, isCohostApiConfigured } from '@app/lib/api/cohosts';
+import { listCohosts, inviteCohost, removeCohost, leaveCohostedEvent, isCohostApiConfigured, setCohostRoles, myCohostRoles } from '@app/lib/api/cohosts';
+import { COHOST_ROLES } from '@app/lib/cohostRoles';
 import BusyLine from './BusyLine.jsx';
 import { cohostsHeadline } from '@app/lib/sectionHeadlines';
 import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
@@ -26,6 +27,31 @@ const Headline = ({ h }) => (
     {h.sub ? <GuideLine>{h.sub}</GuideLine> : null}
   </div>
 );
+
+// WHAT A CO-HOST MAY CHANGE (concept C14, owner 12/8/2026). For each co-host the
+// host picks, per role, "Only me" or "Co-hosts too". The database enforces
+// money, the run of show and hand-offs (migration 041); the server enforces
+// messaging. A role the server has not switched on yet (no `roles` on the row)
+// shows nothing — never a switch that does nothing.
+function RoleSwitches({ roles, busy, onSet }) {
+  return (
+    <div data-cohost-roles style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)', margin: 'var(--sp-2) 0 var(--sp-1)' }}>
+      <span className="shelf-label">What they can do</span>
+      {COHOST_ROLES.map((r) => {
+        const on = !!roles[r.key];
+        return (
+          <div key={r.key} data-role-key={r.key} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ fontSize: 'var(--t-row-sub)' }}>{r.label}</span>
+            <span className="actions-row" role="group" aria-label={r.label} style={{ gap: 6 }}>
+              <button type="button" className="mini" aria-pressed={!on} disabled={busy} data-role-only-me onClick={() => on && onSet(r.key, false)}>Only me</button>
+              <button type="button" className="mini" aria-pressed={on} disabled={busy} data-role-cohosts-too onClick={() => !on && onSet(r.key, true)}>Co-hosts too</button>
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn }) {
   const isCohost = Boolean(event._cohostOf);
@@ -41,6 +67,11 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
     setState(r.ok ? { cohosts: r.cohosts || [] } : { error: r.reason });
   };
   useEffect(() => { if (signedIn && !isCohost && isCohostApiConfigured()) load(); }, [event.id, signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [myRoles, setMyRoles] = useState(null);
+  useEffect(() => {
+    if (!isCohost || !isCohostApiConfigured()) return;
+    myCohostRoles(event.id).then((r) => { if (r && r.ok && r.roles) setMyRoles(r.roles); });
+  }, [event.id, isCohost]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!isCohostApiConfigured()) return null;
 
@@ -51,6 +82,15 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
         <p className="grounding" style={{ margin: '2px 0 var(--sp-3)' }}>
           You’re co-hosting this event. You can see and change the plan; only the host can invite others or delete the event.
         </p>
+        {myRoles && (
+          <ul className="split-people" data-cohost-my-roles style={{ margin: '0 0 var(--sp-3)' }}>
+            {COHOST_ROLES.map((r) => (
+              <li key={r.key} data-role-key={r.key} data-allowed={myRoles[r.key] ? 'yes' : 'no'}>
+                <span>{r.label}<span className="fam-sub"> · {myRoles[r.key] ? 'You can' : 'The host keeps this'}</span></span>
+              </li>
+            ))}
+          </ul>
+        )}
         {confirm === 'leave' ? (
           <div className="actions-row">
             <button className="mini danger" data-cohost-leave disabled={busy === 'leave'} onClick={async () => {
@@ -85,6 +125,15 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
     onLine(r.already_invited ? 'They’re already invited.'
       : r.emailed ? `Invite sent to ${v.toLowerCase()}.`
         : `Invited — tell ${v.toLowerCase()} to sign in with that email. (The invite email didn’t go out.)`);
+  };
+  const setRole = async (c, key, value) => {
+    setBusy(c.id + ':' + key); setErr('');
+    const r = await setCohostRoles(event.id, c.id, { [key]: value });
+    setBusy('');
+    if (!r.ok) { setErr(r.reason && r.status && r.status !== 0 ? r.reason : 'That didn’t go through. Try again.'); return; }
+    setState((st) => (st && st.cohosts ? { cohosts: st.cohosts.map((x) => (x.id === c.id ? { ...x, ...r.cohost } : x)) } : st));
+    const role = COHOST_ROLES.find((x) => x.key === key);
+    onLine(`${c.email}: ${role.label.toLowerCase()} — ${value ? 'co-hosts too' : 'only you'}.`);
   };
   const remove = async (c) => {
     setBusy(c.id); setErr('');
@@ -122,7 +171,7 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
               : state.cohosts.length > 0 && (
                 <ul className="split-people" data-cohost-list style={{ marginTop: 'var(--sp-3)' }}>
                   {state.cohosts.map((c) => (
-                    <li key={c.id} data-status={c.status}>
+                    <li key={c.id} data-status={c.status} style={c.roles ? { flexWrap: 'wrap' } : undefined}>
                       <span>{c.email}<span className="fam-sub"> · {c.status === 'joined' ? 'Joined' : 'Invited — not signed in yet'}</span></span>
                       {confirm === c.id ? (
                         <span className="actions-row">
@@ -130,6 +179,7 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
                           <button className="mini" onClick={() => setConfirm('')}>Keep</button>
                         </span>
                       ) : <button className="mini" aria-label={`Remove ${c.email}`} onClick={() => setConfirm(c.id)}>Remove</button>}
+                      {c.roles && <div style={{ flexBasis: '100%' }}><RoleSwitches roles={c.roles} busy={String(busy).startsWith(c.id + ':')} onSet={(k, v) => setRole(c, k, v)} /></div>}
                     </li>
                   ))}
                 </ul>

@@ -19,7 +19,7 @@ permission in the app today; a co-host reads and edits the whole plan, receipts
 included. A path is signed only when this server's own table says it belongs to
 the plan in the URL, and the browser gets a signed URL good for five minutes.
 
-WHEN IT GOES. See supabase/migrations/041_receipt_photos.sql, 042 (the 7-day
+WHEN IT GOES. See supabase/migrations/042_receipt_photos.sql, 043 (the 7-day
 grace) and
 purge_receipt_photos below: the file goes when its receipt, its plan or the
 account is deleted (nightly sweep; the account at once, in account.py), and

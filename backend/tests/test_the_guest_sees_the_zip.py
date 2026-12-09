@@ -14,14 +14,16 @@ HOME = {"name": "Aunt Rosa's Dinner", "type": "Dinner Party", "recordKind": "hos
         "startTime": "18:00", "startTimeSource": "host", "venueKind": "home", "venueAddress": "42 Elm Ct",
         "venueCity": "Springfield", "venueState": "VA", "venueZip": "22150", "rsvpCode": "Code123456789012"}
 LINE = "42 Elm Ct, Springfield, VA 22150"
+STREET, TOWN = "42 Elm Ct", "Springfield, VA 22150"      # the page prints it on two lines
 
 
 def test_the_invite_email_prints_the_zip():
     html, text = compose_invite_email(HOME, "", None, "Rosa Diaz", None)
-    assert f"Where: {LINE}" in text
-    assert LINE in html
+    assert f"Where: {STREET}\n       {TOWN}\n" in text
+    assert "42 Elm Ct<br>" in html and "Springfield, VA\u00a022150</span>" in html and LINE not in html
     where = next(f for f in html.card["facts"] if f["label"] == "Where")
-    assert where["text"] == LINE
+    assert where["text"] == f"{STREET}\n{TOWN}"
+    assert where["lines"] == [[STREET, False], [TOWN, True]]
 
 
 def test_the_helper_ask_prints_the_zip():
@@ -30,7 +32,8 @@ def test_the_helper_ask_prints_the_zip():
               "venueState": "VA", "venueZip": "22150", "venueKind": "home",
               "jobs": [{"kind": "task", "label": "Bring the ice"}]}
     _subject, html, text = compose_helper_email(HOME, helper, "https://x.test/hostv2/?helper=c", None)
-    assert f"Where: {LINE}" in text and LINE in html
+    assert f"Where: {STREET}\n       {TOWN}\n" in text
+    assert f"{STREET}<br>" in html and "Springfield, VA\u00a022150</span>" in html and LINE not in html
 
 
 def test_a_town_and_a_zip_with_no_street():

@@ -301,17 +301,39 @@ export function formatVenueAddress(event, { style = 'line' } = {}) {
 // ─── venueLineParts — the one place line, split for the invite's bold rule ──
 // (owner, 11/24/2026: the street line bold, "City, ST ZIP" regular). The SAME
 // line formatVenueAddress returns, cut where its town begins, so
-// head + sep + tail is exactly that line. No town at its end: all head.
+// head + sep + tail is exactly that line. Three edges (owner, 12/8/2026):
+//  - a dangling separator or lead-in never ends the street line: "VFW Post 3150 —"
+//    reads "VFW Post 3150", "At home in" reads "At home" (a trailing "in"/"at" is a
+//    lead-in only when it sits straight against the town, so "The Drive In · Bowie"
+//    keeps its name);
+//  - a lone ZIP never stands as its own line: the "City, ST" or "City ST" that ends
+//    the street line moves down with it ("Springfield, VA 22150");
+//  - where the right cut cannot be known (a ZIP with no city and state before it),
+//    the line stays whole. No town at its end: all head.
+// backend/app/outward.py place_parts is the one port; the fixture rows pin both.
+const LONE_ZIP = /^\d{5}(?:-\d{4})?$/;
+const TOWN_BEFORE_ZIP = /,\s*([^,·]+,\s*[A-Z]{2}|[^,·]+?\s+[A-Z]{2})$/;
 export function venueLineParts(event) {
   const vf = venueFor(event);
   const line = vf.displayLine || '';
+  const whole = { line, head: line, sep: '', tail: '', mapsQuery: vf.mapsQuery };
   const town = vf.townLine || '';
-  if (town && line.length > town.length && line.endsWith(town)) {
-    const rest = line.slice(0, line.length - town.length);
-    const m = /[\s,·]+$/.exec(rest);
-    if (m && m.index > 0) return { line, head: rest.slice(0, m.index), sep: m[0], tail: town, mapsQuery: vf.mapsQuery };
+  if (!(town && line.length > town.length && line.endsWith(town))) return whole;
+  const rest = line.slice(0, line.length - town.length);
+  const m = /[\s,·]+$/.exec(rest);
+  if (!(m && m.index > 0)) return whole;
+  let head = rest.slice(0, m.index);
+  let tail = town;
+  if (!/[,·]/.test(m[0])) head = head.replace(/\s+(?:in|at)$/i, '');
+  head = head.replace(/\s*[\u2014\u2013\-·,]+$/, '');
+  if (LONE_ZIP.test(tail)) {
+    const t = TOWN_BEFORE_ZIP.exec(head);
+    if (!t) return whole;
+    head = head.slice(0, t.index);
+    tail = `${t[1]} ${tail}`;
   }
-  return { line, head: line, sep: '', tail: '', mapsQuery: vf.mapsQuery };
+  if (!head || !line.endsWith(tail)) return whole;
+  return { line, head, sep: line.slice(head.length, line.length - tail.length), tail, mapsQuery: vf.mapsQuery };
 }
 
 // ─── setVenue — THE one venue WRITE path ─────────────────────────────────────

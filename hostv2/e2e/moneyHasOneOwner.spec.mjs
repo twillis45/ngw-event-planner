@@ -150,7 +150,9 @@ test('a fresh event can record its first expense', async ({ page }, testInfo) =>
   // entry". The form defaults to the plan's own category (issue #100, D-9: a
   // grocery payment used to become a second food line beside the estimate).
   await sheet.getByLabel('Budget entry').selectOption('new');
-  await sheet.getByLabel('Payment category').fill('Flowers');
+  // Category is a pick now (a phone shows no list for a datalist); a new one is typed under "New category…".
+  await sheet.getByLabel('Payment category').selectOption({ label: 'New category…' });
+  await sheet.getByLabel('New category').fill('Flowers');
   await sheet.getByLabel('Payment amount').fill('12.50');
   await page.screenshot({ path: testInfo.outputPath('first-payment-form.png'), fullPage: true });
   await sheet.getByRole('button', { name: 'Record payment' }).click();

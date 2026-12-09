@@ -5,6 +5,7 @@
 // event. NO MONEY MOVES THROUGH THE APP, and nothing here says otherwise: the
 // host copies the summary into the group chat and people pay each other.
 import { useState } from 'react';
+import CityField from './CityField.jsx';
 import { readSplit, settle, transferLine, splitSummary, formatCents, splitDishes, dishFor } from '@app/lib/costSplit';
 import { splitHeadline } from '@app/lib/sectionHeadlines';
 import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
@@ -144,11 +145,10 @@ export default function CostSplitSheet({ event, plan, onSave, onLine }) {
               <option value="">Who paid?</option>
               {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
-            <input className="field" placeholder="For what?" aria-label="What it was for" value={what} onChange={(e) => setWhat(e.target.value)}
-              list={dishes.length ? 'split-dishes' : undefined} />
-            {dishes.length > 0 && (
-              <datalist id="split-dishes">{dishes.map((d) => <option key={d.id} value={d.label} />)}</datalist>
-            )}
+            {/* The plan's dishes are suggestions, not a closed list: what is typed stays as typed.
+                CityField's search-and-pick, not a native datalist (a phone shows no list for one). */}
+            <CityField placeholder="For what?" ariaLabel="What it was for" value={what} onChange={setWhat} minChars={0}
+              suggest={(q) => dishes.filter((d) => d.label.toLowerCase().includes(q.toLowerCase())).map((d) => ({ value: d.label, label: d.label }))} />
             <input className="field" inputMode="decimal" placeholder="$0.00" aria-label="How much" value={amount}
               onChange={(e) => setAmount(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addExpense(); }} />
             <button className="mini" disabled={!canAdd} onClick={addExpense}>Add it</button>

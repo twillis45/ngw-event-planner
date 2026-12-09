@@ -22,7 +22,7 @@ import re
 
 from .email_frame import frame, hue_for, when_fact, where_fact
 from .guest_notices import invite_url
-from .outward import event_days, host_name_for, place_line, real_host_name, time_line, venue_for, outward_gaps
+from .outward import event_days, host_name_for, place_line, place_parts, real_host_name, time_line, venue_for, outward_gaps
 
 _URL_LINE = re.compile(r"^\s*https?://\S+\s*$")
 _INTRO_LINE = re.compile(r":\s*$")     # "Let us know you're coming:" — it only introduced the link
@@ -100,7 +100,7 @@ def compose_invite_email(ev: dict, note: str, recipient_name, sender: str, stop_
     note_html = re.sub(r"(<br>){3,}", "<br><br>", "<br>".join(e(x) for x in note_lines).strip())
 
     # The weekday on its own line, so "Thursday, November 26" never breaks mid-date.
-    facts = [f for f in (when_fact(date_label, time_label), where_fact(where)) if f]
+    facts = [f for f in (when_fact(date_label, time_label), where_fact(*place_parts(ev))) if f]
 
     # THE INVITATION AS A PICTURE (owner, 11/19/2026: "doesn't resemble my
     # invitations"). A picture of the host's own card (src/lib/inviteCard.js),

@@ -32,6 +32,20 @@ export function giftCashLogged(event) { return giftsLogged(event).some((g) => ca
 /** A gift is logged from someone who did not come. */
 export function giftsByMailLogged(event) { return giftsLogged(event).some(isAbsentGiver); }
 
+/** A thank-you note with its gift line in the letter, before the sign-off
+ *  (owner design pass, 12/8/2026: the line landed after "With love, Todd",
+ *  reading "Todd And thank you for the bottle of wine"). The sign-off is the
+ *  note's last paragraph when there is more than one; a one-paragraph note
+ *  takes the line at its end, as before. */
+export function withGiftLine(body, gift) {
+  const text = String(body || '').trim();
+  if (!gift) return text;
+  const parts = text.split(/\n\s*\n/);
+  if (parts.length < 2) return text + gift;
+  parts[parts.length - 2] = parts[parts.length - 2].replace(/\s+$/, '') + gift;
+  return parts.join('\n\n');
+}
+
 /** The thank-you note's gift line: names the gift when the host wrote it down. */
 export function thankYouGiftLine(g) {
   if (!g || !g.giftReceived) return '';

@@ -1,6 +1,6 @@
--- 042 receipt photos: a 7-day sweep grace, and never sweep a plan that is still being written.
+-- 043 receipt photos: a 7-day sweep grace, and never sweep a plan that is still being written.
 --
--- 041 has already been run, so it is NOT edited; this replaces only the function it
+-- 042 is not edited; this replaces only the function it
 -- created. Two changes to when a photo is due for the nightly sweep:
 --   1. The grace default goes from 48 hours to 168 (7 days). The host can Undo a
 --      receipt delete, and a phone that was offline syncs its plan late; a file must

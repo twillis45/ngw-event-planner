@@ -35,6 +35,58 @@ Before that, 2026-11-02 (sixtieth entry:
     4. Where pending guests sit on the Guests page, and how approve or decline reads.
 - **RSVP contact line wording:** the owner is choosing a new line. "Only your host sees it" (`hostv2/src/InviteV2.jsx`, "How to reach you — optional") is wrong when there are co-hosts. The coordinator will send the chosen line to build.
 
+> **New entries go in `handoff/`, one file per branch, not here** (owner, 12/9/2026; see `handoff/README.md`). Read the files in `handoff/`, newest name first, before the entries below. They are folded in by `npm run handoff:fold`.
+
+<!-- handoff entries: folded from handoff/, newest first -->
+
+## December 8, 2026 — What moved, and each plan's status in the list (branch `what-moved-plan-status`, not merged, nothing applied)
+
+Owner ask (12/8): "put what moved into the plan list status into the app."
+- **What moved** (`src/lib/whatMoved.js`): any write that changes the headcount (`guestCount`, `guestEstimate`, `guests`) appends one line to its receipt, e.g. "What moved: Expected cost $727 → $826 · folding chairs 11 → 14 · folding tables 1 → 2 · 31 food amounts resized." This is measured on the cookout sample, 12 → 15. It reads the same engines the sections render: `hostSpending`, `playbookCapacity` + `bringRows`, and `playbookFoodPlan`, with the shell's own `foodPP` factors. Wired once, in `patchEvent`, so every headcount write site gets it. The existing Undo puts it all back.
+- **Plan-list status** (`src/lib/planStatus.js`, `PlanSwitcherSheet.jsx`): each upcoming plan of hers shows "N of M handled" with a carved well that fills. The count comes from the one progress reader, `planPartsProgress` over `deriveEventPhaseProgress`, worded by `planPartsCount`, so it matches what the open plan's ribbon and hairline print. The open plan reads with the shell's `foodPP` prices, as its hero does. With no ledger, the row shows nothing. Past plans show nothing new.
+- CSS: `.sl-status` / `.sl-well` in `shellLists.css`, tokens only (token gate).
+- QA: the new jest file `aHeadcountChangeSaysWhatMoved.test.js` was run under a node shim: 7/7 passed (the plan-status test asserts equality with `planPartsProgress`). Both JSX files pass an esbuild parse. Vitest and Playwright were not run locally (no node_modules); CI runs them.
+- Open: the plan pulse picture (runway + filling section wells, the engine's #1 step lit) waits on the owner's pick of A+B.
+## December 8, 2026: the plan pulse runway (branch `plan-pulse-runway`, not merged, nothing applied)
+
+The owner picked the plan pulse "A + B" on 12/8.
+- **B was already on the board.** The parts, with the current one lit, come from `planRibbon`: the ribbon on the tall iPad and the segments on the phone. Nothing new was built for B.
+- **A is the runway** (`src/lib/planRunway.js`). A carved track runs from today to the day, directly under the parts on the phone (`.pp-prog`) and on the tall iPad (`.tt-rib`).
+  - Each open checklist step is a bead at its own due date, read from `taskDueInDays`, the one reader of "when is it due".
+  - A step is "late" only when the checklist calls it late (`taskWindowClosed` + `taskWasReachable`). Steps are split into this week and later at 7 days.
+  - Undated steps are counted, not placed. Steps owed after the day are left off.
+  - The line reads like "1 this week · 15 later", measured on the cookout sample 22 days out.
+  - One tap opens the checklist at the step due first.
+- CSS is `.pulse-*` in `styles.css`, tokens only. The late bead uses `--warn`, which is already in the palette.
+- QA: the jest file `theRunwayPlacesEachStepWhereItIsDue.test.js` passed 4/4 under a node shim. HostShellV2 parses under esbuild. Vitest and e2e run in CI.
+
+## December 8, 2026 — the depth look behind `?neu=1`: hold to mark paid and Your plan's lights (branch `neu-flag-hold-to-pay`, not merged)
+
+- **Owner (12/8):** P1–P3 of the neumorphic redesign APPROVED; build in hostv2 behind a flag; the Food and guest invite sections too. Designs: `ngw-event-planner-workspace` branch `design/neumorphic`, `docs/design/2026-12-08_neumorphic/` (PR #2 there).
+- **The flag:** `?neu=1` (`hostv2/src/neuMode.js` `neuOn`), read beside `?people=`; off by default, per link, nothing saved per device. Without it nothing renders differently.
+- **P1, slice 1:**
+  - The hero's "Mark as paid" is a 1.2 s hold (`HoldToConfirm.jsx`): finger, mouse, Enter or Space; letting go cancels; auto-repeat is ignored. It calls the SAME `onCta(a, key, { canSettle: true })` as the tap, so the write (`writeVendor` `balancePaid`) and the receipt are unchanged. Only money on the hero holds; every other CTA stays one tap.
+  - Your plan's lights sit under it in the CTA slot (`PlanLights`), read from `shellRibbon` (planRibbon: handled → done, the hero's part → needs you, or late when the hero is `level 'critical'` / `status 'overdue'`, the rule in `eventOrientation`). Tapping opens Your plan.
+  - Styles: `hostv2/src/neu.css`, every rule on a `neu-*` class, built from theme tokens (`--bg --card --ink --steel --ok --warn --danger --key-edge`), no colour literals (tokenGate). The breath stops under reduced motion.
+- **Tests:** `hostv2/test/aHoldMarksItPaid.test.mjs` (vitest: the flag, the hold's fill, the keys, the lights). Not run in the session (no node_modules, installs off); CI runs them. The JSX was parse-checked with esbuild.
+- **Undo** is already there: the hold calls the same settle as the tap (one `settleHere`, so ctaNamesTheAct still counts two settle sites), and its receipt offers Undo through patchEvent.
+- **Not done yet:** an e2e at 390 for the hold; the paid step’s fly-to-tab; Food and the guest invite pages (Food needs a render for the owner first); P3 calendar rail; P2 The Day dial; the timed reminder (C21) needs a server job.
+## December 8, 2026 — the thank-you's gift line sits before the sign-off (branch `fix-thanks-gift-line`, not merged, nothing applied)
+
+- **Found in the design pass:** running the app's own thank-you writer on the cookout gave "With love,\nTodd And thank you for the bottle of wine — it meant a lot." `ThanksSheet` appended `thankYouGiftLine` after the whole note, signature included.
+- **Fix:** `withGiftLine(body, gift)` in `src/lib/giftLog.js` puts the line at the end of the paragraph before the sign-off (a one-paragraph note takes it at its end, as before). `ThanksSheet.noteFor` uses it. One caller; `App.js` untouched.
+- **Test:** `src/lib/__tests__/theGiftLineSitsBeforeTheSignOff.test.js` (jest). Checked by hand with node on the cookout: the note ends "With love,\nTodd". Not run locally (no node_modules, network off); CI runs it.
+## December 8, 2026 — the call button never opens a bracket (branch `fix-go-with-label`, not merged, nothing applied)
+
+- **Found in the design pass:** `goWithLabel` cut a pick at its slash, so the cookout's "Designated grill master (uncle / family pitmaster)" read "Go with designated grill master (uncle" on the Calls button.
+- **Fix:** after the slash cut, a bracket left open is dropped (`src/lib/partPaths.js`). A closed bracket stays.
+- **Test:** `src/lib/__tests__/theCallButtonNeverOpensABracket.test.js` (jest). Checked by hand with node; CI runs the suite.
+## December 8, 2026 — the toast says "the whole family" mid-sentence (branch `fix-toast-honoree-case`)
+
+- **Found in the design pass:** `draftToast` on the cookout ("Who is it for?" → "The whole family") read "Tonight is about The whole family." and "A toast to The whole family".
+- **Fix:** in `src/lib/doItForMe.js`, a leading article (The/A/An) in the honoree is lower case inside sentences and the subject; the name after it keeps its capitals ("the Johnsons"); "Theresa" and "Andre" are untouched.
+- **Test:** `src/lib/__tests__/theToastSaysTheFamilyInLowerCase.test.js` (jest). Checked by hand with node; not run locally (no node_modules, network off); CI runs it.
+
 ## December 5, 2026 — a texted invite carries her own link (branch `text-invites-carry-her-link`, not merged, nothing applied)
 
 - **Owner GO (12/5, 2:20 AM EST, via the coordinator):** closes the Dec 4 entry's "text/SMS invites still carry the shared link".
@@ -43,6 +95,17 @@ Before that, 2026-11-02 (sixtieth entry:
 - **Unchanged on purpose:** the Updates page "Text it" broadcast and Share keep the shared link. The legacy hostv2 `InviteToTheList` / `NudgeTheList` (not the kit) are not wired.
 - **Tests (all red first):** `backend/tests/test_text_invites_carry_her_link.py` (8), `src/lib/__tests__/textInvitesCarryHerLink.test.js` (10, with a sweep), `hostv2/e2e/textInvitesCarryHerLink.spec.mjs` (6, at 390 and 1194; sms: links captured, never followed).
 - **Still open:** a reply through the shared link (Share, a forwarded text) with a different name AND a different phone still makes a second row.
+
+## December 8, 2026 — co-host roles (C14) and whose parts / hand-offs (C10, C11) (branch `cohost-roles-handoffs`, not merged, nothing applied)
+
+- **Owner ask (12/8, 7:39 PM EST):** "build C14 co-host roles, C10, C11 handoffs in the app."
+- **C14 — what a co-host may change.** Four roles per co-host, set by the host in Co-hosts ("Only me" / "Co-hosts too"): mark money as paid, message guests, change the run of show, hand parts to others.
+  - `supabase/migrations/041_cohost_roles.sql`: four columns on `event_cohosts`; a trigger on `events` that, for a caller who is the event's co-host and not in its studio, compares a print of the money fields, the run of show, and the steps' owners and refuses with `cohost_not_allowed:<role>`. New co-hosts: money and hand-offs stay with the host; messaging and run of show shared. Existing co-hosts keep what they had (everything in the plan, no messaging).
+  - Backend: `PATCH /api/events/{id}/cohosts/{cohost_id}` (host only), `GET /api/events/{id}/cohosts/me`; the list carries `roles` once 041 is applied. `communication._assert_event_access` lets a co-host with `can_message` reach the comms routes, claims nothing, and fails closed.
+  - Client: `src/lib/cohostRoles.js` mirrors the three prints; `patchEvent` tells a co-host before an edit the host keeps; `saveEvent` never queues a refused write.
+- **C10/C11 — whose parts.** `src/lib/partOwners.js`: a part belongs to whoever owns its open checklist steps (the step's own route → its door). Your plan's doors carry the owner's initials; "Whose parts?" dims the rest; holding a door hands every open step of that part to someone (one patch, the shell's Undo), then "Text them" opens her own Messages app. Nothing new is stored.
+- **Tests:** `backend/tests/test_cohost_roles_rls.py` (real Postgres; run locally against Postgres 16 — 9 of 9 pass; red-proof: without the trigger the four refusals go red), `backend/tests/test_cohosts.py` (+3), `test_event_access_no_cross_studio_claim.py` (+2), jest `aCohostIsToldWhatTheHostKeeps`, `aPartIsHandedOffStepByStep` (both checked with node). Backend and jest suites not run locally (no deps, network off); CI runs them.
+- 🔴 **Applying 041 is the owner's call:** the Supabase integration applies it on merge.
 
 ## December 4, 2026 — a reply through her own invite keeps her row (branch `reply-keeps-the-invited-guest`, not merged, nothing applied)
 
@@ -147,6 +210,19 @@ Before that, 2026-11-02 (sixtieth entry:
   - a guarded, re-runnable insert of `038 email_stops_go_with_event` and `039 rsvp_purge_date_safe` that refuses unless 038's trigger and 039's guard are present.
   - Per D5, run it only once both files are on `main`. Guard: `runbookRecords038And039.test.js`.
 
+## December 8, 2026: the plan pulse runway (branch `plan-pulse-runway`, not merged, nothing applied)
+
+The owner picked the plan pulse "A + B" on 12/8.
+- **B was already on the board.** The parts, with the current one lit, come from `planRibbon`: the ribbon on the tall iPad and the segments on the phone. Nothing new was built for B.
+- **A is the runway** (`src/lib/planRunway.js`). A carved track runs from today to the day, directly under the parts on the phone (`.pp-prog`). The tall iPad ribbon has no room above the bar (aTallIPadGetsItsOwnBoard), so it waits for step 2 of the depth look, where one strip replaces both.
+  - Each open checklist step is a bead at its own due date, read from `taskDueInDays`, the one reader of "when is it due".
+  - A step is "late" only when the checklist calls it late (`taskWindowClosed` + `taskWasReachable`). Steps are split into this week and later at 7 days.
+  - Undated steps are counted, not placed. Steps owed after the day are left off.
+  - The line reads like "1 this week · 15 later", measured on the cookout sample 22 days out.
+  - One tap opens the checklist at the step due first.
+- CSS is `.pulse-*` in `styles.css`, tokens only. The late bead uses `--warn`, which is already in the palette.
+- QA: the jest file `theRunwayPlacesEachStepWhereItIsDue.test.js` passed 4/4 under a node shim. HostShellV2 parses under esbuild. Vitest and e2e run in CI.
+
 ## December 3, 2026 — the invite's message stands apart (branch `invite-preview-stands-out`, not merged)
 
 - **Ask (owner report 12/3 4:53 PM EST, iPad landscape, dark):** on Your invite the message preview "blends" into the tone picker above it. Measured on main (6eb0018), dark and light, at 390, 834, 1194 and 1440:
@@ -161,6 +237,52 @@ Before that, 2026-11-02 (sixtieth entry:
   - Measured after: message vs picker 1.322:1 dark and 1.185:1 light (the floors), 1 row with nothing clipped at all four widths, Save 287px from the sentence at 834+.
 - **Tests:** e2e `theInvitePreviewStandsApart` (dark and light at 1194x834 and 834x1194, plus dark at 390) is red on main and green here.
 - **whatsNew:** `through` is `v2026.12.03.8` as the owner said "for now"; correct it if the release slips.
+
+## December 9, 2026: the depth look, step 2 finished, Your plan and the header (branch `neu-step2-yourplan`, on top of #551, not merged)
+
+Behind `?neu=1` (`neu.css`): Your plan's groups are carved trays, and each section is a key.
+- A Done section sits pressed in, the section that needs you now is lit, and the rest are raised.
+- The phone's search is a raised round key that presses in.
+- This uses `:has()` on `.yp-st.is-done` / `.is-now`, the state tags the rows already carry. No markup changed, and the scope test still holds.
+
+## December 9, 2026: the depth look, step 2, the spine, plus the step and its part agree (branch `neu-step2-spine`, not merged)
+
+**From the owner's 4:08 AM screenshot:** the board led with "Get the food." over "Bug spray, citronella, sunscreen, paper towels — 1 kit today" while it said "Shopping needs you", and no part was lit.
+- `heroPartId` (`eventOrientation.js`): a step whose route focuses a line to buy is the Shopping part's work, when Shopping is open. The lit part and the step now agree.
+- `heroAskFor` (`heroAsk.js`): a buy whose purchase category isn't food or beverage asks "Get the supplies."; food still asks "Get the food.".
+- The Shopping part's own ask (`phaseProgress.js`) follows what's left to buy: all food gives "Get the food.", all supplies "Get the supplies.", both "Do the shopping.".
+- Test: `src/lib/__tests__/aSuppliesBuyIsShoppingNotFood.test.js`, 3/3 under the node shim.
+
+**Depth look, step 2 (behind `?neu=1`, `neu.css`):**
+- The step is a raised card, and its button is the one lit key (in the hero and in the iPad's `.shell-cta`).
+- The "Then, in order" rows are raised keys.
+- The phone's four tabs sit in a raised tray, with the current tab pressed in.
+- The iPad sidebar rows are keys: the current place is pressed in and Search is carved.
+- The selectors carry `[data-neu]` plus the elegant path, so they outrank `.hero.elegant .hero-card`'s stripped chrome only behind the flag. The scope test still holds (every selector is `.neu-*` or `[data-neu]`).
+- Not rendered locally (no node_modules); CI and the owner's eyes on `/hostv2/?neu=1` are the check.
+
+## December 9, 2026: the depth look, step 2a, one strip (branch `neu-step2-one-strip`, not merged)
+
+The owner's 12/8 11:34 PM screenshot (iPad landscape, `?neu=1`) showed the plan's lights pill ("Your plan ●●●● ●●● 7/8") right on top of the segment bar ("7 of 8 · Shopping open"). That's one count from one reader, drawn twice, and labeled "Your plan" while the sidebar's "Your plan · 5 of 13 sections done" counts something else.
+- **Change:** under `?neu=1`, the lights replace the segments: the board hairline (`.eprog`) and the phone's `.pp-segs`. The words under them (open parts, next dated work, the runway) stay. Without the flag nothing changes.
+- **Strip wording:** it reads "Plan parts · 7 of 8", never "Your plan".
+- **Test:** `hostv2/test/oneStripUnderTheDepthLook.test.mjs`.
+- **Still open, found in the same screenshot:** the step ("Get the food. / bug spray kit") belongs to Food, which is ✓, while Shopping is the open part, so no light is lit. The lights follow the ledger (`p.now`), so nothing is invented. Next: find why the step's headline names a handled part.
+- **Next in step 2:** the dock and Your plan's doors as keys.
+
+## December 9, 2026: the depth look, step 1, the surface system (branch `neu-surface-system`, not merged)
+
+On 12/8 the owner picked the order: features first, then the depth look in four steps. This is step 1, the grammar every later neu screen is built from. Everything is behind `?neu=1`; without the flag nothing changes.
+- **Rules** (`hostv2/src/neuMode.js`):
+  - `neuKeyClass` gives a key one of three states: raised, pressed (chosen) or lit (the one next thing).
+  - `wellFill` fills a well only from a real total; with no total it stays empty, never a guess.
+  - `oneLit` keeps one lit thing per surface: only the first stays lit.
+- **Parts** (`hostv2/src/NeuSurface.jsx`): `NeuKey` (sets `aria-pressed` when used as a toggle), `NeuWell` (holds a value, or is a `meter` that fills), `NeuTray` (a raised plate of keys, named for its subject).
+- **Tokens and runtime** (`neu.css`, the shell root's `data-neu`):
+  - Shadow tokens for raised, pressed, carved and lit are built from the theme's own `--bg`, `--key-edge` and `--steel`, so both themes read.
+  - Behind the flag, cards rise off the page, buttons press in, the step's big button is the one lit key, and inputs are carved wells.
+- **Test:** `hostv2/test/theSurfaceSystemHasOneLight.test.mjs` (vitest). It covers the three rules, and every `neu.css` selector must be scoped to `.neu-*` or `[data-neu]`. The scope check and the helpers were run by hand with node; vitest runs in CI.
+- **Next:** step 2, the spine. Next step's card, one strip (the runway plus the lights replace the segment bar), the dock, Your plan's doors.
 
 ## December 3, 2026 — one invite path under ?parts=new (branch `invite-one-path`, not merged)
 

@@ -3767,14 +3767,14 @@
    "id": "thanks-send",
    "part": "thanks",
    "home": "kept",
-   "where": "Text it / Email / Copy",
+   "where": "Open in Messages / Open in Mail / Copy",
    "anchor": {
     "file": "src/ThanksSheet.jsx",
-    "contains": "Text it</a>"
+    "contains": "<ContactLink kind=\"text\" value={phone} body={body} />"
    },
    "reach": {
     "file": "src/ThanksSheet.jsx",
-    "contains": "Email it</a>"
+    "contains": "<ContactLink kind=\"email\" value={g.email}"
    }
   },
   {
