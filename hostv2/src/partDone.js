@@ -1,0 +1,49 @@
+// ─── A PART FINISHES, AND HANDS OVER (owner, 12/9/2026: "the main purpose of
+// this app is to get the host from A to Z … make sure that if they need holding
+// hands … to go to the next step, that it's evident"; then "warmth … I wasn't
+// talking about color": human wording, a quiet moment when a part finishes,
+// people's names instead of counts). Canvas: WM1 (Food is done → the next part),
+// WM5 (the words, before and after); the pattern is GI11's (Guests locked →
+// Food lit).
+//
+// Words only from the plan's own state: who is bringing a dish is the one
+// record (event.foodOwner, read through bringingRows), the list's counts are
+// the food plan's, and "next" is the engine's lead, never a guess. Nothing is
+// said that the plan does not hold (no "everyone's fed": that is the day's to
+// say, not the plan's).
+
+/** The names and dishes friends are bringing, at most `max`, and how many more. */
+export function bringersLine(rows, max = 3) {
+  const named = (rows || []).filter((r) => r && typeof r.broughtBy === 'string' && r.broughtBy.trim());
+  const shown = named.slice(0, max).map((r) => ({ who: r.broughtBy.trim(), what: String(r.short || r.item || '').trim().toLowerCase() }));
+  return { shown, more: Math.max(0, named.length - shown.length) };
+}
+
+/** Food's done card: { title, line, bringers, next } from the page's state. */
+export function foodDoneCopy({ s, rows, lead }) {
+  const st = s || {};
+  const allBought = st.lines > 0 && st.bought >= st.lines;
+  const line = st.noKitchen ? 'Every step is done. Meals are eaten out on this trip.'
+    : allBought ? 'Every step is done, and everything on the list is bought.'
+    : 'Every step is done.';
+  const next = lead && lead.title ? { title: String(lead.title), reason: lead.reason ? String(lead.reason) : '' } : null;
+  return { title: 'That’s the food.', line, bringers: bringersLine(rows), next };
+}
+
+const nextOf = (lead) => (lead && lead.title ? { title: String(lead.title), reason: lead.reason ? String(lead.reason) : '' } : null);
+
+/** Venue's done card. Says only what venueFor and the path hold: the place's
+ *  name, and whether it is booked or a home (nothing to book). */
+export function venueDoneCopy({ s, lead }) {
+  const st = s || {}; const vf = st.vf || {};
+  const name = String(vf.name || vf.display || '').trim();
+  const where = name ? (vf.isHome ? name + ' is set, and there’s nothing to book.' : st.booked ? name + ' is set and booked.' : name + ' is set.') : 'Every step is done.';
+  return { title: 'That’s the place.', line: where + ' Invites, maps and the weather read from it.', bringers: { shown: [], more: 0 }, next: nextOf(lead) };
+}
+
+/** Money's done card: every step done; says "nothing owed" only when nothing is. */
+export function moneyDoneCopy({ s, lead }) {
+  const st = s || {};
+  const line = Number(st.owed) > 0 ? 'Every step is done.' : 'Every step is done, and nothing is owed to a vendor.';
+  return { title: 'That’s the money.', line, bringers: { shown: [], more: 0 }, next: nextOf(lead) };
+}
