@@ -23,10 +23,14 @@ describe('the flag-only short path', () => {
     expect(kept[0]).toMatch(/-build$/);
     expect(kept[0]).not.toBe('cra-build');
   });
-  test('the decision: only flag CSS (with its tests and notes) is a yes; anything else, or main, is a no', async () => {
+  test('the decision: only flag CSS (with its tests and notes) is a yes, on a PR or a push to main; anything else is a no', async () => {
     const src = fs.readFileSync(path.join(ROOT, 'scripts', 'ci-flag-only.mjs'), 'utf8');
     // The rules, read from the script itself (it is an ES module the jest run does not import).
     expect(src).toContain('neu(-[a-z]+)?\\.css$/');
-    expect(src).toContain("if (event !== 'pull_request') return [false, 'not a pull_request run'];");
+    expect(src).toContain("if (event !== 'pull_request' && event !== 'push') return [false, 'not a pull_request or push run'];");
+    // A push reads its own range; a new branch's all-zero "before" is no range at all.
+    expect(src).toContain('/^0+$/.test(x)');
+    const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'checks.yml'), 'utf8');
+    expect(wf).toContain('BASE: ${{ github.event.pull_request.base.sha || github.event.before }}');
   });
 });

@@ -21,7 +21,13 @@ test('the workflow it waits for is the one that runs the e2e matrix', () => {
 });
 
 test('a merge to main reaches the deploy only through Checks', () => {
-  expect(on(DEPLOY).push).toBeUndefined();
+  // The only push the deploy takes is the neu preview lane (owner 12/9/2026 8:38 AM): it publishes /hostv2-next/ and
+  // rebuilds / and /hostv2/ from the newest main whose Checks passed, never from the push (see 'Which main to publish').
+  expect(on(DEPLOY).push).toEqual({ branches: ['neu-preview'] });
+  const green = DEPLOY.jobs.build.steps.find((s) => s.id === 'green');
+  expect(green.if).toBe("github.event_name == 'push'");
+  expect(green.run).toMatch(/checks\.yml\/runs\?branch=main&event=push&status=success/);
+  expect(DEPLOY.jobs.build.steps.find((s) => s.uses && s.uses.startsWith('actions/checkout')).with.ref).toMatch(/^\$\{\{ steps\.green\.outputs\.sha \|\|/);
   expect(on(DEPLOY).workflow_run).toEqual({ workflows: ['Checks'], types: ['completed'], branches: ['main'] });
 });
 
