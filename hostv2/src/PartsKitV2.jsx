@@ -33,7 +33,10 @@ import ChecklistPartPage, { CHECKLIST_TITLE } from './ChecklistPartPage.jsx';
 import RisksPartPage, { RISKS_TITLE } from './RisksPartPage.jsx';
 import MeaningPartPage, { MEANING_TITLE } from './MeaningPartPage.jsx';
 import { engineGo } from './partsEngine.js';
-import { partPathFor } from './partPathFor.js';
+import { partPathFor, pathStatus } from './partPathFor.js';
+import { neuOn } from './neuMode.js';
+import { foodDoneCopy, venueDoneCopy, moneyDoneCopy } from './partDone.js';
+import { bringingRows } from '@app/lib/foodBringing';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 
@@ -46,8 +49,30 @@ const cap = (t) => { const x = String(t || ''); return x.charAt(0).toUpperCase()
 // a booked vendor's price is firm; an estimate says "est." after its figure.
 const SOURCE = { vendor: 'Booked price', budget: 'Added by you', estimate: '', price: 'Your price' };
 
+// A PART FINISHES, AND HANDS OVER (behind ?neu=1; partDone.js, canvas WM1): what
+// finishing means in words, who is bringing what (Food), and the engine's next
+// step, with one lit key back to it. Shared by Food, Venue and Money.
+const neuIsOn = () => { try { return neuOn(window.location.search); } catch { return false; } };
+function DoneCard({ copy, part, onBack }) {
+  return (
+    <div className="gk-card neu-handoff" data-part-handoff={part} role="status">
+      <span className="neu-handoff-dot" aria-hidden="true" />
+      <h2 className="neu-handoff-t">{copy.title}</h2>
+      <p className="fine">{copy.line}</p>
+      {copy.bringers.shown.length > 0 && (
+        <ul className="neu-handoff-people" data-bringers>
+          {copy.bringers.shown.map((b) => <li key={b.who + b.what}><b>{b.who}</b> · {b.what}</li>)}
+          {copy.bringers.more > 0 && <li className="fine">and {copy.bringers.more} more</li>}
+        </ul>
+      )}
+      {copy.next && <p className="neu-handoff-next" data-next><span className="fine">Next</span> {copy.next.title}{copy.next.reason ? <span className="fine"> · {copy.next.reason}</span> : null}</p>}
+      {onBack && <button type="button" className="neu-handoff-go" onClick={onBack}>Back to your next step</button>}
+    </div>
+  );
+}
+
 // ── FOOD, DRINKS & SUPPLIES ──────────────────────────────────────────────────
-function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, common, hero }) {
+function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, common, hero, onBack = null }) {
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
   const { s, path } = partPathFor('food', { event, foodPlan, noKitchen, engine });
   const fp = foodPlan || {};
@@ -79,6 +104,11 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
       <button className="link" data-how onClick={a.estimate}>How we got this</button>
     </p>
   );
+  // A PART FINISHES, AND HANDS OVER (behind ?neu=1; partDone.js, canvas WM1): every step
+  // done, the page says what that means in words, names who is bringing what, and
+  // points at the engine's next step, with one key back to it.
+  const doneCopy = neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? foodDoneCopy({ s, rows: bringingRows(fp), lead: engine && engine.lead }) : null;
+  const handoff = doneCopy ? <DoneCard copy={doneCopy} part="food" onBack={onBack} /> : null;
   const tier = (fp.sourcingTiers || []).length ? (() => { try { return sourcingTier(event.sourcing); } catch { return null; } })() : null;
   const after = (<>
     <EngineBlock engine={engine} />
@@ -89,7 +119,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   </>);
   return (
     <PartPage {...common} part="food" sub="Menu, shopping list and who brings what" question={s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={hero}
-      lead={lead} heading="Your food, start to finish" path={path}
+      lead={handoff || lead} heading="Your food, start to finish" path={path}
       tap={{ approach: a.choices, menu: a.choices, diet: a.diet, bring: a.bring, list: a.list, bought: a.list }}
       go={{ menu: a.choices, diet: a.diet, bring: a.bring, add: a.add, shop: a.list, ...engineGo(engine) }}
       after={after} moreTitle={PART_TITLE.food}
@@ -110,8 +140,9 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
 }
 
 // ── VENUE ────────────────────────────────────────────────────────────────────
-function VenuePage({ event, save, engine, a, common }) {
+function VenuePage({ event, save, engine, a, common, onBack = null }) {
   const { s, path } = partPathFor('venue', { event, engine });
+  const vDone = neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? venueDoneCopy({ s, lead: engine && engine.lead }) : null;
   const vf = s.vf;
   const q = s.qs[0] || null;
   const questionEl = q === 'where' ? (<>
@@ -138,7 +169,7 @@ function VenuePage({ event, save, engine, a, common }) {
   return (
     <PartPage {...common} part="venue" sub="Invites, maps, weather and the rain note all read from it." question={q} questionEl={questionEl}
       hero={vf.display ? { figure: vf.name || vf.display } : null}
-      guide={vf.display ? (vf.address && vf.address !== (vf.name || vf.display) ? vf.address : vf.townLine) || null : null}
+      guide={vDone ? <DoneCard copy={vDone} part="venue" onBack={onBack} /> : vf.display ? (vf.address && vf.address !== (vf.name || vf.display) ? vf.address : vf.townLine) || null : null}
       heading="Your venue, start to finish" path={path}
       tap={{ where: a.venue, address: a.venue, space: a.space, booked: vf.isHome ? a.venue : a.vendors }}
       go={{ where: a.venue, address: a.venue, space: a.space, book: a.vendors, kind: () => save({ patch: confirmVenue(event, { kind: 'home' }), msg: 'Confirmed: the party is at a private home.' }), unpark, ...engineGo(engine) }}
@@ -152,8 +183,9 @@ function VenuePage({ event, save, engine, a, common }) {
 }
 
 // ── YOUR MONEY ───────────────────────────────────────────────────────────────
-function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
+function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = null }) {
   const { s, path } = partPathFor('money', { event, spend, engine });
+  const mDone = neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? moneyDoneCopy({ s, lead: engine && engine.lead }) : null;
   const q = s.qs[0] || null;
   const questionEl = q === 'budget' ? (<>
     <h2 className="gk-q">How much do you want to spend?</h2>
@@ -191,7 +223,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
   </>);
   return (
     <PartPage {...common} part="money" sub="" question={q} questionEl={questionEl} hero={hero}
-      lead={lead} heading="Your money, start to finish" path={path}
+      lead={mDone ? <DoneCard copy={mDone} part="money" onBack={onBack} /> : lead} heading="Your money, start to finish" path={path}
       tap={{ budget: a.budget, cost: a.budget, spent: a.pay, owed: a.vendors }}
       go={{ budget: a.budget, recover: a.budget, pay: a.pay, vendors: a.vendors, ...engineGo(engine) }}
       after={after} moreTitle={PART_TITLE.money}
@@ -295,9 +327,9 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
   const common = { nav, status: line, actionOff: !!(beside && cardOwnsAction), pathAside: wide1440 && layout !== 'phone' && !beside && !under && ['food', 'venue', 'money', 'date', 'space', 'seating', 'meaning'].includes(page) };
   const body = (
     <div className="gk-app pushed" key={page}>
-      {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} />}
-      {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} />}
-      {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} />}
+      {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} onBack={onBack} />}
+      {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} onBack={onBack} />}
+      {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} onBack={onBack} />}
       {page === 'vendors' && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} auto={auto} />}
       {page === 'date' && <DatePartPage key={event.id} event={event} engine={engine} a={a} common={common} />}
       {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} />}
