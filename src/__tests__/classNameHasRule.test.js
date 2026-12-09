@@ -56,7 +56,9 @@ const CSS = path.join(HOSTV2, 'styles.css');
 // styles.css so it merges beside the shell work. Its rules count here too.
 // shellLists.css holds the shared sheet-list rows (sl, sl-row) the shopping
 // list's Share and Prices sheets reuse.
-const EXTRA_CSS = ['shoppingList.css', 'shellLists.css'].map((f) => path.join(HOSTV2, f));
+// The depth look's own sheets (?neu=1, 12/8/2026): neu.css and neu-money.css hold the rules for the class names the
+// shell writes only behind the flag (meta-dot on The Day's walk, 12/9). Their rules count here too.
+const EXTRA_CSS = ['shoppingList.css', 'shellLists.css', 'neu.css', 'neu-money.css'].map((f) => path.join(HOSTV2, f));
 
 // ── Classes that are styled somewhere this test cannot see, or are not style
 //    hooks at all. Grown ONLY with a reason — an entry here is a promise that
