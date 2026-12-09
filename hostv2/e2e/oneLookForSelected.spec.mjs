@@ -60,7 +60,9 @@ const SURFACES = [
   // One food page (owner, 11/24/2026): the Plan / Shop tabs are gone; the
   // spread's selected control is now the menu's chips, behind its Menu row.
   { name: 'Food, drinks & supplies', on: '.chip[aria-pressed="true"]', off: '.chip[aria-pressed="false"]', pick: '[data-food-section="choices"] .fstat' },
-  { name: 'Calendar', on: '.cal-toggle .mini.on', off: '.cal-toggle .mini:not(.on)' },
+  // The calendar is a full-screen page now (owner, 12/8/2026), not a sheet, so
+  // its selected control is read inside its own page.
+  { name: 'Calendar', on: '.cal-toggle .mini.on', off: '.cal-toggle .mini:not(.on)', scope: '[data-parts-kit="calendar"]' },
   { name: 'You & settings', on: '.optrow.on', off: '.optrow:not(.on)', pick: '.optrow' },
   { name: '__jump', on: '.navseg-b.on', off: '.navseg-b:not(.on)' },
 ];
@@ -113,7 +115,7 @@ for (const theme of ['dark', 'light']) {
         await kit.locator('[data-guest="g1"]').click();
         await page.waitForTimeout(400);
       }
-      const sel = inRail ? ['.srail-stage.is-stage', '.srail-stage:not(.is-stage)', '.srail'] : [s.on, s.off, inBar ? '[data-tt-bar]' : s.kit ? '[data-guests-kit]' : null];
+      const sel = inRail ? ['.srail-stage.is-stage', '.srail-stage:not(.is-stage)', '.srail'] : [s.on, s.off, inBar ? '[data-tt-bar]' : s.kit ? '[data-guests-kit]' : s.scope || null];
       const r = await page.evaluate(read, sel);
       const where = `${theme} · ${s.name === '__jump' ? (inBar ? 'the bar' : inRail ? 'the rail' : 'Jump to') : s.name}`;
       expect(r.on, `${where}: premise, a selected ${s.on} renders`).not.toBeNull();

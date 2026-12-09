@@ -159,6 +159,8 @@ const SELF_PINNED = [
   '**/sheAddsHerOwnDate.spec.mjs',
   // Its own viewports, 390 and 1194 (the month's dots, calendar C4, 11/29/2026).
   '**/theMonthShowsItsDots.spec.mjs',
+  // Its own viewports, 390 and 360 (the month's +N stays inside its day's cell, owner 12/8/2026).
+  '**/theMonthBadgeStaysInItsCell.spec.mjs',
   // Its own viewports, 390 and 1194 (the calendar's steps act, calendar C3, 11/29/2026).
   '**/theCalendarRowsAct.spec.mjs',
   // Its own viewports, 390x844, 834x1194, 1194x834 and 1440x900, light and dark (the calendar is a full-screen page, owner 12/8/2026).

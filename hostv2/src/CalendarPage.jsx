@@ -9,7 +9,7 @@
 // for a phone); Month is a grid whose days open their list below it.
 import { useMemo, useRef, useState } from 'react';
 import Sheet from '@app/guestsKit/Sheet';
-import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
+import { calendarItems, calendarToday, monthDayMarks, moreMarkWords, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
 import { localISO, getToday } from '@app/lib/dates';
 import { daysLate, lateWords, sortMostLate, lateView, moreLateWords } from './calendarLate';
 import { datePollTally, datePollSettled } from '@app/lib/datePoll';
@@ -622,7 +622,7 @@ export default function CalendarPage({ common = null, event, forecast = null, on
                           {m.dots.map((d, k) => (d.late
                             ? <Glyph key={k} name="ring" size={GLYPH_SIZES.dot} tone="warn" className="cal-mlate" />
                             : <i key={k} className="cal-mdot" />))}
-                          {m.more > 0 && <span className="cal-more">+{m.more}</span>}
+                          {m.more > 0 && <span className="cal-more">{moreMarkWords(m.more)}</span>}
                         </span>
                       )}
                     </button>

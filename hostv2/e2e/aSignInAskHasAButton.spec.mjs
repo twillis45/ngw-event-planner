@@ -38,17 +38,21 @@ const boot = async (page) => {
 const SHEETS = [
   ['Co-hosts', '[data-cohosts-signed-out]'],
   ['Share with family', '[data-family-signed-out]'],
-  ['Calendar', '[data-cal-sub-signed-out]'],
+  // The calendar is a full-screen page, not a sheet (owner, 12/8/2026): it has
+  // no #sheet-title, and sign-in opens over it as the one sheet.
+  ['Calendar', '[data-cal-sub-signed-out]', '[data-parts-kit="calendar"]'],
 ];
 
-for (const [section, ask] of SHEETS) {
+for (const [section, ask, pageSel] of SHEETS) {
   test(`${section}: signed out, the ask to sign in comes with a Sign in button that opens sign-in`, async ({ page }) => {
     await boot(page);
     await openSectionByName(page, section);
-    await expect(page.locator('#sheet-title')).toHaveText(section, { timeout: 8000 });
+    const home = pageSel ? page.locator(pageSel) : page.locator('.sheet');
+    if (pageSel) await expect(home.locator('h1')).toHaveText(section, { timeout: 8000 });
+    else await expect(page.locator('#sheet-title')).toHaveText(section, { timeout: 8000 });
     await sheetSettled(page);
-    await expect(page.locator(`.sheet ${ask}`)).toContainText('Sign in and keep this plan first');
-    const btn = page.locator('.sheet').getByRole('button', { name: 'Sign in', exact: true });
+    await expect(home.locator(ask)).toContainText('Sign in and keep this plan first');
+    const btn = home.getByRole('button', { name: 'Sign in', exact: true });
     await expect(btn).toHaveCount(1);
     await btn.scrollIntoViewIfNeeded();
     await expect(btn).toBeVisible();
@@ -59,6 +63,7 @@ for (const [section, ask] of SHEETS) {
     await expect(page.locator('input[aria-label="Email for sign-in link"]')).toBeVisible();
     // And the way out of sign-in goes back to the sheet that asked.
     await page.locator('.sheet .sheet-head .sheet-done').click();
-    await expect(page.locator('#sheet-title')).toHaveText(section, { timeout: 8000 });
+    if (pageSel) { await expect(page.locator('.sheet')).toHaveCount(0, { timeout: 8000 }); await expect(home).toBeVisible(); }
+    else await expect(page.locator('#sheet-title')).toHaveText(section, { timeout: 8000 });
   });
 }
