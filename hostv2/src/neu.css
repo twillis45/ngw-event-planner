@@ -293,8 +293,7 @@
    shopping list"). The bar is its own row under the scrolling board, so the board's last line met a hard edge. Under the
    flag the board fades into the plate above the bar, and its content ends with room to scroll clear of it. */
 [data-neu][data-shell="new"] > .shell-cta{ position:relative; z-index:1; }
-[data-neu][data-shell="new"] > .shell-cta::before{ content:''; position:absolute; left:0; right:0; top:-10px; height:10px;
-  background:var(--neu-c-page); box-shadow:0 -12px 16px 2px var(--neu-c-page); pointer-events:none; }
+[data-neu][data-shell="new"] > .shell-cta{ box-shadow:0 -12px 18px -12px var(--neu-dark); }
 [data-neu][data-shell="new"] .app{ padding-bottom:28px; }
 
 /* ── Weather glyphs (owner 12/9 12:23: "go with recommendations for glyphs"; canvas WX1/WX2) ──
