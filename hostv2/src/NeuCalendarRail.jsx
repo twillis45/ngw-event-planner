@@ -4,12 +4,46 @@
 // step; the day itself is the lit bead. Tap a bead to open that day below
 // (the Month view's picked day). It carries its own data-neu so the surface
 // tokens apply wherever the sheet is drawn.
+//
+// IT MOVES (owner screenshot 12/9 13:32: "doesn't move"). A raised knob sits on
+// today; drag it down the carved track (or drag anywhere on the track) and it
+// rides your finger, the nearest day stands up and ticks (haptic.notch) as you
+// pass it, and letting go opens that day below. Rows never overlap: each sits
+// at least 64px below the one before, whatever the dates (the 13:10 board had
+// "4 steps done" printed over "Today"). Reduced motion: the knob jumps.
+import { useRef, useState } from 'react';
 import './neu.css';
-import { railBeads } from './neuMode.js';
+import { railBeads, railLayout } from './neuMode.js';
 
 export default function NeuCalendarRail({ items, today, eventDate, dayName, onOpen }) {
   const beads = railBeads(items, today, eventDate);
+  const box = useRef(null);
+  const drag = useRef(null);
+  const [knob, setKnob] = useState(null);   // { y, k } while a finger rides the track, else null
   if (beads.length < 2) return null;
+  const { ys, H } = railLayout(beads);
+  const todayK = Math.max(0, beads.findIndex((b) => b.kind === 'today'));
+  const nearest = (y) => ys.reduce((best, v, k) => (Math.abs(v - y) < Math.abs(ys[best] - y) ? k : best), 0);
+  const yAt = (e) => { const r = box.current.getBoundingClientRect(); return Math.max(ys[0], Math.min(ys[ys.length - 1], e.clientY - r.top)); };
+  const onDown = (e) => {
+    const y = yAt(e); const k = nearest(y);
+    drag.current = { k };
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* fine */ }
+    setKnob({ y, k });
+  };
+  const onMove = (e) => {
+    if (!drag.current) return;
+    const y = yAt(e); const k = nearest(y);
+    if (k !== drag.current.k) { drag.current.k = k; try { if (navigator.vibrate) navigator.vibrate(5); } catch { /* no haptics here */ } }
+    setKnob({ y, k });
+  };
+  const onUp = () => {
+    const d = drag.current; drag.current = null;
+    setKnob(null);
+    if (d) { const b = beads[d.k]; if (b && b.date) onOpen(b.date); }
+  };
+  const focusK = knob ? knob.k : todayK;
+  const knobY = knob ? knob.y : ys[todayK];
   const word = (b) => {
     if (b.kind === 'done') return [`${b.count} step${b.count === 1 ? '' : 's'} done`, ''];
     if (b.kind === 'today') return ['Today · ' + dayName(b.date, { weekday: 'short', month: 'short', day: 'numeric' }),
@@ -20,15 +54,17 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
   return (
     // The rail's height follows what it holds (owner screenshot 12/9 13:10, "does this match the canvas": a fixed
     // 440px left three beads stranded in empty space; canvas CA1 spaces five in about that).
-    <div className="neu-rail" data-neu="1" data-neu-rail aria-label="Your plan by date" style={{ height: Math.max(3, beads.length) * 84 }}>
-      <span className="neu-rail-track" aria-hidden="true" />
-      {beads.map((b) => {
+    <div className="neu-rail" data-neu="1" data-neu-rail aria-label="Your plan by date" ref={box} style={{ height: H }}>
+      <span className="neu-rail-track" aria-hidden="true" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
+      <span className={'neu-rail-knob' + (knob ? ' is-held' : '')} aria-hidden="true" style={{ top: knobY }}
+        onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><i className="neu-led" /></span>
+      {beads.map((b, k) => {
         const [t, sub] = word(b);
         return (
-          <button key={b.kind + (b.date || '')} type="button" className={'neu-rail-b is-' + b.kind}
-            style={{ top: (b.t * 100).toFixed(1) + '%' }} disabled={!b.date}
+          <button key={b.kind + (b.date || '')} type="button" className={'neu-rail-b is-' + b.kind + (k === focusK ? ' is-focus' : '')}
+            style={{ top: ys[k] }} disabled={!b.date}
             onClick={() => b.date && onOpen(b.date)}>
-            <span className="neu-rail-dot" aria-hidden="true">{b.kind === 'today' && <i className="neu-led" />}</span>
+            <span className="neu-rail-dot" aria-hidden="true" />
             <span className="neu-rail-txt">
               <span className="neu-rail-t">{t}</span>
               {sub && <span className="neu-rail-sub">{sub}</span>}

@@ -140,3 +140,14 @@ export function railBeads(items, today, eventDate) {
   if (top > 1) for (const b of beads) b.t = b.t / top;
   return beads;
 }
+
+// Where each rail bead sits, in px: by time (railBeads' t), but never closer than GAP to the one above, so two rows
+// can't print over each other (owner screenshot 12/9 13:32). The rail is as tall as its beads need.
+const RAIL_GAP = 64;
+export function railLayout(beads, per = 84) {
+  const H0 = Math.max(3, beads.length) * per;
+  const ys = [];
+  beads.forEach((b, k) => { ys.push(Math.max(b.t * H0, k ? ys[k - 1] + RAIL_GAP : 22)); });
+  const H = Math.max(H0, (ys[ys.length - 1] || 0) + 22);
+  return { ys, H };
+}
