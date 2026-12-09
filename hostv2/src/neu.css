@@ -16,10 +16,7 @@
   background:var(--card);
   /* raised: light from the top left, the edge on the shadow side */
   box-shadow:
-    8px 8px 16px color-mix(in srgb, var(--bg) 62%, var(--key-edge)),
-    -8px -8px 16px color-mix(in srgb, var(--bg) 80%, white),
-    inset -1px -1px 0 color-mix(in srgb, var(--ink) 32%, transparent),
-    inset 1px 1px 0 color-mix(in srgb, white 40%, transparent);
+    var(--neu-lit, 8px 8px 16px var(--neu-c-sh-deep));
   touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
   cursor:pointer; transition:box-shadow .18s ease, transform .18s ease;
 }
@@ -28,8 +25,7 @@
 .neu-hold.is-holding{
   transform:translateY(1px);
   box-shadow:
-    inset 5px 5px 10px color-mix(in srgb, var(--bg) 62%, var(--key-edge)),
-    inset -5px -5px 10px color-mix(in srgb, var(--bg) 80%, white);
+    var(--neu-press, inset 4px 4px 9px var(--neu-c-sh-dark));
 }
 /* the fill is the hold's progress, left to right */
 .neu-hold-fill{
@@ -62,21 +58,19 @@
   font:inherit; color:var(--ink); background:var(--bg); cursor:pointer;
   /* sunken */
   box-shadow:
-    inset 4px 4px 9px color-mix(in srgb, var(--bg) 62%, var(--key-edge)),
-    inset -4px -4px 9px color-mix(in srgb, var(--bg) 80%, white),
-    inset 1px 1px 0 color-mix(in srgb, var(--ink) 32%, transparent);
+    var(--neu-carve, inset 4px 4px 9px var(--neu-c-sh-dark));
 }
 .neu-strip:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
 .neu-strip-t{ font-size:var(--t-meta, 14px); flex-shrink:0; }
 .neu-strip-lights{ flex:1; display:flex; align-items:center; justify-content:space-between; max-width:180px; }
 .neu-strip-n{ margin-left:auto; font-size:var(--t-btn, 13.5px); color:var(--muted); font-variant-numeric:tabular-nums; }
 .neu-light{ width:9px; height:9px; border-radius:50%; }
-.neu-light.is-done{ background:var(--ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--ok) 55%, transparent); }
-.neu-light.is-needs{ background:var(--warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--warn) 60%, transparent); }
-.neu-light.is-late{ background:var(--danger); box-shadow:0 0 6px 1px color-mix(in srgb, var(--danger) 55%, transparent); }
+.neu-light.is-done{ background:var(--neu-c-led-ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-ok) 55%, transparent); }
+.neu-light.is-needs{ background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 55%, transparent); }
+.neu-light.is-late{ background:var(--neu-c-led-danger); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-danger) 55%, transparent); }
 .neu-light.is-open{
-  background:color-mix(in srgb, var(--bg) 80%, var(--key-edge));
-  box-shadow:inset 1px 1px 2px color-mix(in srgb, var(--bg) 50%, var(--key-edge));
+  background:var(--neu-c-well);
+  box-shadow:inset 1px 1px 2px var(--neu-c-sh-dark), 0 1px 0 var(--neu-c-sh-light);
 }
 
 /* ─── THE SURFACE SYSTEM (owner 12/8/2026, depth-look step 1) ──────────────────
@@ -85,13 +79,41 @@
    carved = holds a value; lit = the one next thing (at most one per surface).
    Scoped: neu-* classes, and [data-neu] (the shell root, only behind ?neu=1). */
 [data-neu]{
-  --neu-dark: color-mix(in srgb, var(--bg) 62%, var(--key-edge));
-  --neu-light: color-mix(in srgb, var(--bg) 82%, white);
-  --neu-raise: 6px 6px 14px var(--neu-dark), -6px -6px 14px var(--neu-light);
-  --neu-raise-sm: 3px 3px 8px var(--neu-dark), -3px -3px 8px var(--neu-light);
-  --neu-press: inset 3px 3px 7px var(--neu-dark), inset -3px -3px 7px var(--neu-light);
-  --neu-carve: inset 4px 4px 9px var(--neu-dark), inset -4px -4px 9px var(--neu-light);
-  --neu-lit-ring: 0 0 0 1.5px color-mix(in srgb, var(--steel) 60%, transparent);
+  /* THE CANVAS'S TOKENS, NOT THE APP'S (owner, 12/9/2026 7:32 AM). The depth
+     look used to mix its shadows out of the app's carbon (--bg #141518 under a
+     --card #1E1F22, a white-mixed highlight) and light the one thing with the
+     slate --steel. The approved canvas is one plate color for page and keys,
+     a near-black shadow, a dim highlight, a 1px edge, and a blue light. Under
+     the flag the app's own tokens are re-pointed at the canvas's (theme.js
+     --neu-c-*), so every rule that reads --bg, --card, --ink or --steel paints
+     the canvas. Without the flag nothing reads these. */
+  --bg: var(--neu-c-page);
+  --card: var(--neu-c-page);
+  --ink: var(--neu-c-ink);
+  --muted: var(--neu-c-muted);
+  --steel: var(--neu-c-accent);
+  --steel-soft: var(--neu-c-accent);
+  --ok: var(--neu-c-ok);
+  --warn: var(--neu-c-warn);
+  --danger: var(--neu-c-danger);
+  --seg-done: var(--neu-c-ok);
+  /* every filled steel button becomes a plate: keys are pressed out of the page */
+  --cta-grad: var(--neu-c-page);
+  --on-steel: var(--neu-c-ink);
+  --cta-lift: none;
+  background:var(--neu-c-page); color:var(--neu-c-ink);
+  --neu-dark: var(--neu-c-sh-dark);
+  --neu-light: var(--neu-c-sh-light);
+  /* .rz: raised plate, light from the top left, a 1px lit edge */
+  --neu-raise: 7px 7px 14px var(--neu-c-sh-dark), -7px -7px 14px var(--neu-c-sh-light), inset 1px 1px 0 var(--neu-c-edge-hi);
+  --neu-raise-sm: 4px 4px 9px var(--neu-c-sh-dark), -4px -4px 9px var(--neu-c-sh-light), inset 1px 1px 0 var(--neu-c-edge-hi);
+  /* pressed and carved: .in, sunk, the edge on the far side */
+  --neu-press: inset 4px 4px 9px var(--neu-c-sh-dark), inset -4px -4px 9px var(--neu-c-sh-light), inset -1px -1px 0 var(--neu-c-edge);
+  --neu-carve: inset 4px 4px 9px var(--neu-c-sh-dark), inset -4px -4px 9px var(--neu-c-sh-light), inset -1px -1px 0 var(--neu-c-edge);
+  /* .pulse: the one lit key, a blue lip under it and a glow below, not a ring */
+  --neu-lit: 8px 8px 16px var(--neu-c-sh-deep), -8px -8px 16px var(--neu-c-sh-light2), inset 1px 1px 0 var(--neu-c-edge-hi), inset 0 -2px 0 var(--neu-c-accent-40), 0 8px 12px -10px var(--neu-c-accent-30);
+  --neu-lit-hi: 8px 8px 16px var(--neu-c-sh-deep), -8px -8px 16px var(--neu-c-sh-light2), inset 1px 1px 0 var(--neu-c-edge-hi), inset 0 -2px 0 var(--neu-c-accent-80), 0 10px 16px -9px var(--neu-c-accent-70);
+  --neu-lit-ring: inset 0 -2px 0 var(--neu-c-accent-40), 0 8px 12px -10px var(--neu-c-accent-30);
 }
 
 .neu-key{
@@ -131,7 +153,7 @@
 [data-neu] .card{ border-color:transparent; box-shadow:var(--neu-raise); }
 [data-neu] .cta{ box-shadow:var(--neu-raise-sm); }
 [data-neu] .cta:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
-[data-neu] .cta.big{ box-shadow:var(--neu-raise), var(--neu-lit-ring); }
+[data-neu] .cta.big{ box-shadow:var(--neu-lit); }
 [data-neu] input:not([type=checkbox]):not([type=radio]):not([type=range]),
 [data-neu] textarea, [data-neu] select{ border-color:transparent; box-shadow:var(--neu-carve); }
 @media (prefers-reduced-motion:reduce){ .neu-key{ transition:none; } }
@@ -147,7 +169,7 @@
 }
 /* Its button is the one lit key. */
 [data-neu] .hero.elegant .card.hero-card .cta,
-[data-neu] .shell-cta .cta{ box-shadow:var(--neu-raise), var(--neu-lit-ring); border-radius:18px; }
+[data-neu] .shell-cta .cta{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-lit); border-radius:20px; animation:neu-lit-breathe 2.8s ease-in-out infinite; }
 [data-neu] .hero.elegant .card.hero-card .cta:active,
 [data-neu] .shell-cta .cta:active{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
 /* Then, in order: each row a raised key, pressed while it is pressed. */
@@ -178,9 +200,23 @@
 [data-neu] .phone-search{ background:var(--bg); box-shadow:var(--neu-raise-sm); }
 [data-neu] .phone-search:active{ box-shadow:var(--neu-press); }
 
+/* THE ONE LIT KEY BREATHES the canvas's .pulse: its blue lip and glow rise and
+   fall. Never under reduced motion. */
+@keyframes neu-lit-breathe{ 0%,100%{ box-shadow:var(--neu-lit); } 50%{ box-shadow:var(--neu-lit-hi); } }
+@media (prefers-reduced-motion:reduce){
+  [data-neu] .hero.elegant .card.hero-card .cta, [data-neu] .shell-cta .cta{ animation:none; }
+}
+/* The shell's own grounds take the plate: the page, the tab tray, the bottom
+   button's bar. One plate color is what makes the keys read as pressed out of it. */
+[data-neu] .app, [data-neu] .board, [data-neu] .shell-cta, [data-neu] .shell-line, [data-neu] .shell-tabs{ background:var(--neu-c-page); }
 /* ONE COUNT ON THE STEP (owner screenshot, 12/9 7:27 AM). #550 hid the phone's
    segments, but its line stayed: "7 of 8 handled · What's counted" at the top
    and "Plan parts · 7 of 8" under the step, one count printed twice. Under the
    flag the strip is the count; What's counted is still one tap away on Your plan
    (its own "N of M · What's counted" line). The runway below it stays. */
 [data-neu] .pp-prog-b{ display:none; }
+
+/* The Day dial's "behind" dot is a light too (same ruling as the plan's lights:
+   lights wear --neu-c-led-*, words wear the text inks). Here, after the
+   imported neu-money.css, so it wins at equal specificity. */
+.neu-dial-dot.is-behind{ background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }
