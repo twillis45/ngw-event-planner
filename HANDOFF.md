@@ -56,6 +56,7 @@ Before that, 2026-11-02 (sixtieth entry:
 - **Found in the design pass:** `goWithLabel` cut a pick at its slash, so the cookout's "Designated grill master (uncle / family pitmaster)" read "Go with designated grill master (uncle" on the Calls button.
 - **Fix:** after the slash cut, a bracket left open is dropped (`src/lib/partPaths.js`). A closed bracket stays.
 - **Test:** `src/lib/__tests__/theCallButtonNeverOpensABracket.test.js` (jest). Checked by hand with node; CI runs the suite.
+
 ## December 5, 2026 — a texted invite carries her own link (branch `text-invites-carry-her-link`, not merged, nothing applied)
 
 - **Owner GO (12/5, 2:20 AM EST, via the coordinator):** closes the Dec 4 entry's "text/SMS invites still carry the shared link".
