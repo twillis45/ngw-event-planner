@@ -381,7 +381,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
       {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} onBack={onBack} />}
       {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} onBack={onBack} />}
       {page === 'vendors' && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} auto={auto} onBack={onBack} />}
-      {page === 'date' && <DatePartPage key={event.id} event={event} engine={engine} a={a} common={common} />}
+      {page === 'date' && <DatePartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} />}
       {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} onBack={onBack} />}
       {page === 'seating' && <SeatingPartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} />}
       {page === 'checklist' && <ChecklistPartPage key={event.id} event={event} dinnerIds={dinnerIds} a={a} common={common} auto={auto} split={!!(auto || beside)} />}
