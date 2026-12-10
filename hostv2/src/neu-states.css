@@ -153,30 +153,14 @@
      plate as a soft amber glow, with a thin warm edge where the light leaves — not a painted band.
    Shadows only: no gradient, no colour literal. */
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row{
-  box-shadow:
-    10px 12px 22px var(--neu-c-sh-dark),
-    -8px -8px 18px var(--neu-c-sh-light),
-    inset 1px 1px 0 var(--neu-c-edge-hi),
-    inset 0 -4px 6px -3px var(--neu-c-sh-dark),
-    inset -2px -2px 0 var(--neu-c-rim-lo, var(--neu-c-sh-dark));
+  box-shadow:var(--neu-key-raised);
 }
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done){
-  box-shadow:
-    inset 6px 6px 12px var(--neu-c-sh-dark),
-    inset -5px -5px 10px var(--neu-c-sh-light),
-    inset 1px 1px 2px var(--neu-c-sh-dark),
-    0 1px 0 var(--neu-c-sh-light);
+  box-shadow:var(--neu-key-pressed);
 }
 [data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now){
-  transform:translateY(-3px);
-  box-shadow:
-    14px 18px 28px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
-    -9px -9px 18px var(--neu-c-sh-light2, var(--neu-c-sh-light)),
-    inset 1px 1px 0 var(--neu-c-edge-hi),
-    inset 0 -4px 6px -3px var(--neu-c-sh-dark),
-    inset 0 -2px 0 color-mix(in srgb, var(--neu-status-needs) 85%, transparent),
-    0 10px 14px -8px color-mix(in srgb, var(--neu-status-needs) 95%, transparent),
-    0 20px 30px -14px color-mix(in srgb, var(--neu-status-needs) 60%, transparent);
+  transform:translateY(var(--neu-key-lift));
+  box-shadow:var(--neu-key-lit-needs);
 }
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ font-weight:500; padding-inline:2px; letter-spacing:-.01em; }
 @media (prefers-reduced-motion:reduce){ [data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now){ transform:none; } }
@@ -212,3 +196,50 @@
   --neu-led-real-done: var(--neu-led-lens), 0 0 0 1px var(--neu-status-done), var(--neu-led-socket), 0 0 4px 1px color-mix(in srgb, var(--neu-status-done) 35%, transparent);
   --neu-led-real-now: var(--neu-led-lens), 0 0 0 1px var(--neu-status-now), var(--neu-led-socket), 0 0 4px 1px color-mix(in srgb, var(--neu-status-now) 40%, transparent);
 }
+
+/* ── KEY DEPTH, AS TOKENS (owner 12/10, "make sure those depth and height realism are systematic and
+   tokenized"). One recipe for every physical key in the depth look:
+   --neu-key-raised    a thick key standing on the plate: long cast shadow, lit top-left rim, a shaded
+                       lower edge so it has a side;
+   --neu-key-pressed   the same key pushed in (done, chosen): sunk below the plate;
+   --neu-key-lit-*     the key that needs you / is next: lifted (--neu-key-lift) with its status light
+                       spilling from UNDER it onto the plate, a thin warm edge, a clean face;
+   --neu-led-real-*    the indicator lens in its socket (above).
+   Readers: Your plan keys, the hold keys, the plan-parts strip keys, the segmented keys, .neu-key. */
+[data-neu][data-neu]{
+  --neu-key-lift: -3px;
+  --neu-key-raised:
+    10px 12px 22px var(--neu-c-sh-dark),
+    -8px -8px 18px var(--neu-c-sh-light),
+    inset 1px 1px 0 var(--neu-c-edge-hi),
+    inset 0 -4px 6px -3px var(--neu-c-sh-dark),
+    inset -2px -2px 0 var(--neu-c-rim-lo, var(--neu-c-sh-dark));
+  --neu-key-pressed:
+    inset 6px 6px 12px var(--neu-c-sh-dark),
+    inset -5px -5px 10px var(--neu-c-sh-light),
+    inset 1px 1px 2px var(--neu-c-sh-dark),
+    0 1px 0 var(--neu-c-sh-light);
+  --neu-key-lit-needs:
+    14px 18px 28px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
+    -9px -9px 18px var(--neu-c-sh-light2, var(--neu-c-sh-light)),
+    inset 1px 1px 0 var(--neu-c-edge-hi),
+    inset 0 -4px 6px -3px var(--neu-c-sh-dark),
+    inset 0 -2px 0 color-mix(in srgb, var(--neu-status-needs) 85%, transparent),
+    0 10px 14px -8px color-mix(in srgb, var(--neu-status-needs) 95%, transparent),
+    0 20px 30px -14px color-mix(in srgb, var(--neu-status-needs) 60%, transparent);
+  --neu-key-lit-now:
+    14px 18px 28px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
+    -9px -9px 18px var(--neu-c-sh-light2, var(--neu-c-sh-light)),
+    inset 1px 1px 0 var(--neu-c-edge-hi),
+    inset 0 -4px 6px -3px var(--neu-c-sh-dark),
+    inset 0 -2px 0 color-mix(in srgb, var(--neu-status-now) 85%, transparent),
+    0 10px 14px -8px color-mix(in srgb, var(--neu-status-now) 95%, transparent),
+    0 20px 30px -14px color-mix(in srgb, var(--neu-status-now) 60%, transparent);
+}
+/* The tokens, applied to the other physical keys (Your plan's keys read them above). */
+[data-neu][data-neu][data-neu] .neu-key, [data-neu][data-neu][data-neu] .neu-strip, [data-neu][data-neu][data-neu] .cta:not(.big){ box-shadow:var(--neu-key-raised); }
+/* The one lit action on a screen (the hold, the docked main key) is the lit-now key: lifted, its blue
+   light spilling from under it — the same light as a lit Your plan key, in blue. */
+[data-neu][data-neu][data-neu] .neu-hold, [data-neu][data-neu][data-neu] .shell-cta .cta, [data-neu][data-neu][data-neu] .cta.big{ box-shadow:var(--neu-key-lit-now); }
+[data-neu][data-neu][data-neu] .neu-key[aria-pressed="true"], [data-neu][data-neu][data-neu] .neu-key:active, [data-neu][data-neu][data-neu] .cta:active,
+[data-neu][data-neu][data-neu] .neu-hold.is-holding, [data-neu][data-neu][data-neu] .shell-cta .cta:active{ box-shadow:var(--neu-key-pressed); transform:translateY(1px); }
