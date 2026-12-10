@@ -528,7 +528,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn, planLights } from './neuMode.js';
+import { neuOn, planLights, keyWord } from './neuMode.js';
 import HoldToConfirm, { PlanLights } from './HoldToConfirm.jsx';
 
 
@@ -13708,7 +13708,7 @@ export default function HostShellV2() {
                       {showProg && (
                         <button type="button" className="yp-prog" data-yp-prog aria-expanded={handledOpen} aria-controls="whats-counted"
                           onClick={() => setHandledOpen((o) => !o)}>
-                          {shellHandledLine()}
+                          {shellHandledLine()}<span className="neu-yp-hint"> · pressed in means done</span>
                           <span className="pp-dot" aria-hidden="true"> · </span>
                           <span className="pp-wc">{handledOpen ? 'What’s counted ▴' : 'What’s counted ▾'}</span>
                         </button>
@@ -13727,7 +13727,7 @@ export default function HostShellV2() {
                             {gi === 0 && loose.map((p) => (
                               <button key={'part-' + p.id} type="button" className="yp-row" data-yp-part={p.id} onClick={() => openPart(p)}>
                                 {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
-                                <span className="yp-name">{areaLabelFor(p.id)}</span>
+                                <span className="yp-name">{areaLabelFor(p.id)}</span><span className="neu-yp-key" aria-hidden="true">{keyWord(areaLabelFor(p.id))}</span>
                                 {st(shellLooseState(p))}
                                 <span className="chev" aria-hidden="true">›</span>
                               </button>
@@ -13737,7 +13737,7 @@ export default function HostShellV2() {
                               return (
                                 <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} onClick={() => goToSection(r.k)}>
                                   {sectionIcon(r.k)}
-                                  <span className="yp-name">{r.label}<small>{r.sub}</small></span>
+                                  <span className="yp-name">{r.label}<small>{r.sub}</small></span><span className="neu-yp-key" aria-hidden="true">{keyWord(r.label)}</span>
                                   {st(s0)}
                                   <span className="chev" aria-hidden="true">›</span>
                                 </button>

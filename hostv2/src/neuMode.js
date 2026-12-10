@@ -160,3 +160,18 @@ export function nextMoment(ros, minsOf, nowMins) {
   if (k < 0) return { next: null, prevMins: null, nextMins: null };
   return { next: timed[k].r, nextMins: timed[k].m, prevMins: k > 0 ? timed[k - 1].m : null };
 }
+
+/** A section's one-word key label (canvas YP1: "Food", "Hiring", "Seats"). The full label stays the key's name for
+ *  screen readers; this is only what fits on a square key. Unknown labels keep their first part. */
+const KEY_WORDS = {
+  'Food, drinks & supplies': 'Food', 'Guests & invite': 'Guests', 'People you’re hiring': 'Hiring',
+  'Space, seats & helpers': 'Space', 'Who sits where': 'Seats', 'Your checklist': 'Checklist', 'Your money': 'Money',
+  'Calls to make': 'Calls', 'What could go wrong': 'Risks', 'Split the costs': 'Split', 'Share with family': 'Family',
+  'You & settings': 'Settings', 'Who pays for what': 'Who pays', 'Your days': 'Days', 'The crab order': 'Crab order',
+  'The One-Event Pass': 'Pass', 'Feeling stuck?': 'Stuck?', 'Date & time': 'Date',
+};
+export function keyWord(label) {
+  const l = String(label || '').trim();
+  if (KEY_WORDS[l]) return KEY_WORDS[l];
+  return l.split(/,| & /)[0].trim() || l;
+}
