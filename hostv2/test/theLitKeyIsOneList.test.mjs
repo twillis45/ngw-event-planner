@@ -13,8 +13,8 @@ describe('every lit key takes the glow and the LED from one list and one set of 
   it('one list for the glow, the LED, their reduced-motion fades and the stacking root', () => {
     expect(NEU).toContain(list('::after', ',\n') + '{');
     expect(NEU).toContain(list('::before', ',\n') + '{');
-    expect(NEU).toContain(list('::after', ', ') + '{ animation:neu-lit-fade 3.6s ease-in-out infinite !important;');
-    expect(NEU).toContain(list('::before', ', ') + '{ animation:neu-led-fade 2.8s ease-in-out infinite !important;');
+    expect(NEU).toContain(list('::after', ', ') + '{ animation:neu-lit-fade var(--neu-lit-breath, 2400ms) ease-in-out infinite !important;');
+    expect(NEU).toContain(list('::before', ', ') + '{ animation:neu-led-fade var(--neu-lit-breath, 2400ms) ease-in-out infinite !important;');
     expect(NEU).toContain(list('', ', ') + '{ position:relative; z-index:0; }');
   });
   it('every key the depth look paints lit is in the list', () => {

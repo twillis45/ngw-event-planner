@@ -47,7 +47,7 @@
   0%,100%{ filter:none; }
   50%{ filter:drop-shadow(0 5px 9px color-mix(in srgb, var(--steel) 30%, transparent)); }
 }
-.neu-hold:not(.is-holding):not(.is-done){ animation:neu-breathe 2.8s ease-in-out infinite; }
+.neu-hold:not(.is-holding):not(.is-done){ animation:neu-breathe var(--neu-lit-breath, 2400ms) ease-in-out infinite;   /* the same beat as the LED and the glow */ }
 @media (prefers-reduced-motion:reduce){
   .neu-hold:not(.is-holding):not(.is-done){ animation:none; }
   .neu-hold{ transition:none; }
@@ -280,8 +280,8 @@
 @keyframes neu-led-breath{ 0%,100%{ opacity:var(--neu-led-op-min, .55); box-shadow:0 0 var(--neu-led-glow-min, 4px) 0 color-mix(in srgb, var(--neu-c-accent) 50%, transparent); } 50%{ opacity:1; box-shadow:0 0 var(--neu-led-glow-max, 14px) 4px color-mix(in srgb, var(--neu-c-accent) 80%, transparent); } }
 @keyframes neu-led-fade{ 0%,100%{ opacity:var(--neu-rm-op-min, .35); } 50%{ opacity:var(--neu-rm-op-max, 1); } }
 @media (prefers-reduced-motion:reduce){
-  [data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::after, [data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::after, [data-neu] .gk.gk-v2 .primary:not(.soft):not(:disabled)::after, [data-neu] .cta.big:not(.soft):not(:disabled)::after, [data-neu] .neu-handoff-go:not(.soft):not(:disabled)::after, [data-neu] .neu-live-done:not(.soft):not(:disabled)::after{ animation:neu-lit-fade 3.6s ease-in-out infinite !important; transform:none; }
-  [data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::before, [data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::before, [data-neu] .gk.gk-v2 .primary:not(.soft):not(:disabled)::before, [data-neu] .cta.big:not(.soft):not(:disabled)::before, [data-neu] .neu-handoff-go:not(.soft):not(:disabled)::before, [data-neu] .neu-live-done:not(.soft):not(:disabled)::before{ animation:neu-led-fade 2.8s ease-in-out infinite !important; }
+  [data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::after, [data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::after, [data-neu] .gk.gk-v2 .primary:not(.soft):not(:disabled)::after, [data-neu] .cta.big:not(.soft):not(:disabled)::after, [data-neu] .neu-handoff-go:not(.soft):not(:disabled)::after, [data-neu] .neu-live-done:not(.soft):not(:disabled)::after{ animation:neu-lit-fade var(--neu-lit-breath, 2400ms) ease-in-out infinite !important; transform:none; }   /* one beat with the LED (owner 12/10 6:06 AM: dot and bar pulse in sync) */
+  [data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::before, [data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::before, [data-neu] .gk.gk-v2 .primary:not(.soft):not(:disabled)::before, [data-neu] .cta.big:not(.soft):not(:disabled)::before, [data-neu] .neu-handoff-go:not(.soft):not(:disabled)::before, [data-neu] .neu-live-done:not(.soft):not(:disabled)::before{ animation:neu-led-fade var(--neu-lit-breath, 2400ms) ease-in-out infinite !important; }
 }
 /* WHY !important (owner 12/9 9:21 PM, "still no pulse", Chrome preview): styles.css stops EVERY animation under
    reduced motion with `*,*::before,*::after{animation:none!important}`, which beat these fades, so the key never
