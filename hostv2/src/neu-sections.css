@@ -39,3 +39,6 @@
 /* A light always says why (owner 12/10): a day-before key names what's left, small, under its word. */
 .neu-yp-why{ display:none; }
 [data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ display:block; max-width:100%; margin-top:2px; padding:0 6px; box-sizing:border-box; font-size:12px; line-height:1.2; font-weight:500; color:var(--neu-c-ink2); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* A key that says why packs tighter so the line fits inside the square at 390 (owner 12/10). */
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.neu-yp-why){ gap:3px; padding-block:6px; }
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ margin-top:0; font-size:11px; }
