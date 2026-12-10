@@ -191,7 +191,7 @@ export const INCIDENT_SOURCES = {
   },
   // --- Added 2026-12-10: birthday age-band and Couples Trip sources (re-read page by page; step 1, no playbook edits) ---
   'aap-choking-2026': {
-    org: 'American Academy of Pediatrics Council on Injury, Violence & Poison Prevention (Stuart Bradin, DO, FAAP) — Choking Prevention for Babies & Children, HealthyChildren.org (last updated 2/27/2026)',
+    org: 'American Academy of Pediatrics Council on Injury, Violence & Poison Prevention (Stuart Bradin, osteopathic physician and fellow of the academy) — Choking Prevention for Babies & Children, HealthyChildren.org (last updated 2/27/2026)',
     url: 'https://www.healthychildren.org/English/health-issues/injuries-emergencies/Pages/Choking-Prevention.aspx',
     fetched: '2026-12-10',
     sourceClass: 'independent',
@@ -205,18 +205,18 @@ export const INCIDENT_SOURCES = {
     claim: 'In a sample of 2,518 college students, "4 of every 5 participants (83%) reported drinking to celebrate" their 21st birthday, "12% of birthday drinkers (men and women) reported consuming 21 drinks, and about half of birthday drinkers exceeded their prior maximum number of drinks." The authors conclude that 21st birthday drinking "poses an extreme danger." Self-reported data from college students in a 2008 study; only the abstract was read, so the per-sex blood-alcohol estimates in the full text are not recorded here.',
   },
   'statedept-step': {
-    org: 'U.S. Department of State — Smart Traveler Enrollment Program (STEP) (Last Updated August 8, 2025)',
+    org: 'U.S. Department of State — Smart Traveler Enrollment Program (Last Updated August 8, 2025)',
     url: 'https://travel.state.gov/en/international-travel/travel-advisories/smart-traveler-enrollment-program.html',
     fetched: '2026-12-10',
     sourceClass: 'independent',
-    claim: 'STEP "is a free service that sends you email updates and alerts from U.S. embassies and consulates abroad" and "helps the U.S. embassy or consulate contact you or your emergency contact in an emergency." Messages include security, health, weather or natural-disaster alerts and Travel Advisory updates. Group enrollment lets one person enroll multiple people in a single STEP Travel Plan (it requires a Login.gov account, and each traveler accepts by email); the organizer is usually the first contact if something happens.',
+    claim: 'Smart Traveler Enrollment Program "is a free service that sends you email updates and alerts from U.S. embassies and consulates abroad" and "helps the U.S. embassy or consulate contact you or your emergency contact in an emergency." Messages include security, health, weather or natural-disaster alerts and Travel Advisory updates. Group enrollment lets one person enroll multiple people in a single Smart Traveler Enrollment Program Travel Plan (it requires a Login.gov account, and each traveler accepts by email); the organizer is usually the first contact if something happens.',
   },
   'usagov-advisory-step': {
-    org: 'USAGov — See travel advisories and register in STEP (Last updated March 26, 2026)',
+    org: 'USAGov — See travel advisories and register in the Smart Traveler Enrollment Program (Last updated March 26, 2026)',
     url: 'https://www.usa.gov/travel-advisory',
     fetched: '2026-12-10',
     sourceClass: 'independent',
-    claim: 'State Department travel advisories have 4 levels: Level 1 exercise normal caution, Level 2 exercise increased caution, Level 3 reconsider travel, Level 4 do not travel (in Level 4 countries the U.S. government "may also not have the ability to assist you if you experience an emergency"). Registering in STEP can "Speed the process to report a lost passport and get a temporary one."',
+    claim: 'State Department travel advisories have 4 levels: Level 1 exercise normal caution, Level 2 exercise increased caution, Level 3 reconsider travel, Level 4 do not travel (in Level 4 countries the U.S. government "may also not have the ability to assist you if you experience an emergency"). Registering in the Smart Traveler Enrollment Program can "Speed the process to report a lost passport and get a temporary one."',
   },
 };
 

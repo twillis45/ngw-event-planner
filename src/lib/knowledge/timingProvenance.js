@@ -164,7 +164,7 @@ export const TIMING_SOURCES = {
   },
   // --- Added 2026-12-10: birthday age-band and Couples Trip sources (re-read page by page; step 1, no playbook edits) ---
   'pbs-party-timeline-2018': {
-    org: 'PBS KIDS for Parents — Your Birthday Party Timeline (September 26, 2018)',
+    org: 'Public Broadcasting Service Kids for Parents — Your Birthday Party Timeline (September 26, 2018)',
     url: 'https://www.pbs.org/parents/thrive/your-birthday-party-timeline',
     fetched: '2026-12-10',
     sourceClass: 'independent',
@@ -267,15 +267,15 @@ export const TIMING_SOURCES = {
     claim: '"The most affordable booking window for domestic economy flights is 15-30 days before departure, averaging $130 less than bookings made more than six months out." International travelers "can save $190 on average by booking 31-45 days ahead, instead of six months out", and booking 8-15 days ahead "can offer the best value, saving an average of $225." Headline advice: "Book closer than you think — but not last-minute"; "When you fly matters more than when you book" (August is the cheapest month to travel, Friday the cheapest day to book).',
   },
   'kayak-flights-2026': {
-    org: 'KAYAK (travel search site) — best time to book a flight and cheapest days to fly 2026 (April 1, 2026)',
+    org: 'Kayak (travel search site) — best time to book a flight and cheapest days to fly 2026 (April 1, 2026)',
     url: 'https://www.kayak.com/news/when-are-flights-cheapest/',
     fetched: '2026-12-10',
     sourceClass: 'commercial_practitioner',
     limitations: ['commercial_interest_disclosed'],
-    claim: 'From KAYAK search data: buy domestic flights around 30 days ahead for the lowest average price (about $228); its table gives domestic as 21-30 days out and "Booking too early or last minute tends to cost more"; the best time to book international flights "turned up a bit of a surprise" at 1-2 weeks ahead (about $666), followed by "Proceed with caution!"; "waiting for a lower fare that may never come can backfire."',
+    claim: 'From Kayak search data: buy domestic flights around 30 days ahead for the lowest average price (about $228); its table gives domestic as 21-30 days out and "Booking too early or last minute tends to cost more"; the best time to book international flights "turned up a bit of a surprise" at 1-2 weeks ahead (about $666), followed by "Proceed with caution!"; "waiting for a lower fare that may never come can backfire."',
   },
   'kayak-hotels-2026': {
-    org: 'KAYAK (travel search site) — best time to book a hotel (updated April 24, 2026)',
+    org: 'Kayak (travel search site) — best time to book a hotel (updated April 24, 2026)',
     url: 'https://www.kayak.com/news/best-time-to-book-a-hotel/',
     fetched: '2026-12-10',
     sourceClass: 'commercial_practitioner',
