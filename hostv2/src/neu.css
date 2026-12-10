@@ -600,3 +600,23 @@
 @media (min-width:768px){ .neu-off-clock{ font-size:168px; } .neu-off-what{ font-size:34px; } .neu-off{ padding:64px 72px; } }
 @media (prefers-reduced-motion:reduce){ .neu-off{ animation:none; } }
 .neu-off-key{ margin:12px auto 0; display:flex; }
+
+/* ── WHEN YOU'RE READY (canvas QE-IL, QE-D): on a big screen the calm entry is two panes; the right one holds the
+   engine's lead and the next three. Below 1024px it is not drawn, and the phone's calm entry is unchanged. ── */
+.neu-calm-main{ display:contents; }
+.neu-calm-side{ display:none; }
+@media (min-width:1024px){
+  .neu-calm{ flex-direction:row; align-items:center; justify-content:center; gap:0; }
+  .neu-calm-main{ display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; gap:28px; border-right:1px solid var(--neu-c-line); align-self:stretch; }
+  .neu-calm-side{ display:flex; flex:1; flex-direction:column; align-items:stretch; justify-content:center; gap:10px; max-width:440px; margin:0 auto; padding:0 48px; text-align:left; }
+}
+.neu-calm-sl{ margin:8px 0 0; font-size:13px; color:var(--neu-c-muted); }
+.neu-calm-lead{ display:flex; flex-direction:column; gap:4px; padding:16px 18px; border:0; border-radius:20px; background:var(--neu-c-page); color:var(--neu-c-ink); text-align:left; font:inherit; box-shadow:var(--neu-raise); cursor:pointer; }
+.neu-calm-lt{ font-size:15px; font-weight:600; }
+.neu-calm-lead small, .neu-calm-rt small{ display:block; font-size:12px; color:var(--neu-c-muted); }
+.neu-calm-then{ display:flex; flex-direction:column; padding:6px 14px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+.neu-calm-row{ display:flex; align-items:center; gap:12px; min-height:52px; padding:8px 0; border:0; background:none; color:var(--neu-c-ink); text-align:left; font:inherit; cursor:pointer; }
+.neu-calm-row + .neu-calm-row{ border-top:1px solid var(--neu-c-line); }
+.neu-calm-rt{ flex:1; font-size:14px; }
+.neu-calm-row.is-late .neu-calm-rt small::before{ content:''; display:inline-block; width:6px; height:6px; margin-right:6px; vertical-align:middle; border-radius:50%; background:var(--neu-status-needs); }
+.neu-calm-note{ margin:4px 0 0; font-size:12px; color:var(--neu-c-muted); }
