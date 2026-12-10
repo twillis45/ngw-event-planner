@@ -2,3 +2,28 @@
    Guests & invite, Food, the trip. Its own file so phases 3 and 4 are built
    side by side without colliding. Same rule as neu.css: every selector starts
    with .neu- or [data-neu]. */
+
+/* ── YOUR PLAN IS A BOARD OF KEYS (canvas YP1 / Light-YP1; owner screenshot 12/10 3:31 AM "Get parity of Your plan").
+   The event and date, then "Your plan", then "N of M sections done · pressed in means done". Every section is a square
+   key, four across: its icon and one word; done is pressed in, the one that needs you is raised and lit, the rest are
+   raised. The groups after the first keep their small titles ("Keep it on track", "More"). The keys come straight
+   after the heading; the budget card follows them, and "Then, in order" (the Next step list, said twice) steps aside.
+   The full label and state stay each key's accessible name. ── */
+[data-neu] .board[data-shell-view="plan"] .yp-head{ display:flex; flex-direction:column; }
+[data-neu] .board[data-shell-view="plan"] .yp-sub{ order:-1; margin:0 0 4px; color:var(--neu-c-ink2); }
+[data-neu] .board[data-shell-view="plan"] .yp-title{ color:var(--neu-c-ink); }
+[data-neu] .board[data-shell-view="plan"] .yp-prog{ color:var(--neu-c-ink2); }
+[data-neu][data-neu] .board[data-shell-view="plan"] .neu-yp-hint{ display:inline; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .yp-g{ order:2; margin-top:16px; }
+[data-neu][data-neu] .board[data-shell-view="plan"] > .hero > .bento{ order:5; }
+[data-neu][data-neu] .board[data-shell-view="plan"] > .hero > .then-fold{ display:none; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .yp-g:first-of-type .yp-gt{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .yp-gt{ margin:0 0 12px; font-size:15px; font-weight:500; color:var(--neu-c-ink2); }
+[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-panel{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; padding:0; border-radius:0; background:none; box-shadow:none; }
+[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row{ flex-direction:column; justify-content:center; gap:8px; aspect-ratio:1; min-height:0; margin:0; padding:8px 4px; border-radius:18px; text-align:center; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
+[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done){ box-shadow:var(--neu-press); color:var(--neu-c-ink2); }
+[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now){ box-shadow:var(--neu-raise), 0 8px 16px -10px color-mix(in srgb, var(--neu-status-now) 70%, transparent); font-weight:700; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .srail-i{ width:22px; height:22px; color:currentColor; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .yp-name, [data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .yp-st, [data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .chev{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .yp-row{ position:relative; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .neu-yp-key{ display:block; max-width:100%; font-size:12px; line-height:1.2; overflow-wrap:anywhere; }

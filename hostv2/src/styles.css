@@ -10060,6 +10060,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .board[data-shell-view="plan"] > .who-confirmed{ order:5; }
 .board[data-shell-view="plan"] > .hero > .ef-watch{ order:6; }
 .yp-head{ padding:16px 0 0; }
+.neu-yp-key, .neu-yp-hint{ display:none; }   /* the depth look's square keys (neu-sections.css) */
 /* Your plan's headings are sentence case, like every heading here (no
    small capitals, UX_12 §3): the board's labels it reuses lose their caps. */
 .board[data-shell-view="plan"] .shelf-label,
