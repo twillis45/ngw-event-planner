@@ -25682,7 +25682,12 @@ export default function HostShellV2() {
                   })();
                   const groupRows = groups.map(g => {
                     const gItems = g === TRIM_G ? trimOrder(items, shopStoreTotals)
-                      : g === NEU_FLAT ? [...items].sort((a, b) => (((event.foodGot || {})[a.id] ? 1 : 0) - ((event.foodGot || {})[b.id] ? 1 : 0))) // unbought first, bought last
+                      // unbought first, bought next, skipped last and folded small (owner 12/10 9:08:
+                      // "skips should minimize and get added to bottom of list")
+                      : g === NEU_FLAT ? [...items].sort((a, b) => {
+                        const rank = (x) => (x.skipped ? 2 : (event.foodGot || {})[x.id] ? 1 : 0);
+                        return rank(a) - rank(b);
+                      })
                       : items.filter(it => (it.group || 'Other') === g);
                     if (!gItems.length) return null;
                     const gActive = gItems.filter(it => !it.skipped);
