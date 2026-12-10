@@ -61,6 +61,9 @@ export function partPath(part, s, ctx) {
         : i < at ? 'done' : i === at ? 'now' : 'later',
     };
     if (st.sub) o.sub = st.sub(s) || '';
+    // A step may say it is LATE (past its own dates, still open): a flag beside its state,
+    // so 'now' / 'done' / 'later' keep their meaning and every reader of state is unchanged.
+    if (st.late && o.state !== 'done' && st.late(s)) o.late = true;
     return o;
   });
   const action = engine ? { step: engine.step, kind: 'engine', label: engine.label }
