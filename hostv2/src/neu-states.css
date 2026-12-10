@@ -202,3 +202,5 @@
 [data-neu][data-neu][data-neu] .neu-light.is-late, [data-neu][data-neu][data-neu] .neu-light.is-needs{ box-shadow:var(--neu-led-real-needs); }
 [data-neu][data-neu][data-neu] .neu-light.is-now{ box-shadow:var(--neu-led-real-now); }
 [data-neu][data-neu][data-neu] .neu-light.is-open{ box-shadow:var(--neu-led-real-open); }
+/* A day-before key stays amber over its open ring (the :has() rules above outweigh a bare attribute). */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-before-day]:has(.yp-st)::after{ background:var(--neu-status-needs); box-shadow:var(--neu-led-real-needs); }
