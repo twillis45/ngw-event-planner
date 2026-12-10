@@ -62,6 +62,9 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
     // Amber is for what needs her (UX_12): a deposit owed, not the status.
     val: v.isInformal ? 'Helping out' : vendorDepositOwed(v) ? 'Deposit owed' : said(v.status),
     warn: !v.isInformal && vendorDepositOwed(v),
+    // ITS LIGHT (owner 12/10 5:54 AM: "sweep for where dots and status indicators [are missing]"): locked in or
+    // the deposit paid is done (green); agreed is moving (blue); a price or still deciding is open (no light).
+    tone: v.isInformal ? '' : ['Confirmed', 'Booked', 'Paid', 'Deposit Paid'].includes(v.status) ? 'ok' : v.status === 'Contracted' ? 'next' : '',
     go: () => a.openVendor(v.id, null),
   });
   // CONFLICTS BETWEEN VENDORS (coordinator ruling, 12/2/2026): one row, only

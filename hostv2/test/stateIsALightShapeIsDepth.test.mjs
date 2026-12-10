@@ -54,6 +54,10 @@ describe('one set of state tokens, applied by state', () => {
     expect(planDial(540)).toEqual({ n: '18', u: 'months' });
     expect(read('PlanSwitcherSheet.jsx')).toContain('<span className="neu-plan-dial" aria-hidden="true">');
     expect(CSS).toContain('[data-plan-switcher] .sl-item.is-cur{ box-shadow:var(--neu-raise), var(--neu-lip-now); }');
+  it('every status word on a row carries its light (sweep 12/10)', () => {
+    expect(read('VendorsPartPage.jsx')).toContain("['Confirmed', 'Booked', 'Paid', 'Deposit Paid'].includes(v.status) ? 'ok' : v.status === 'Contracted' ? 'next' : ''");
+    expect(CSS).toContain('[data-neu][data-neu] .gk .val.ok::before{ background:var(--neu-done);');
+    expect(CSS).toContain('.gk .val.warn::before, [data-neu][data-neu] .gk .val.warnv::before{ background:var(--neu-status-needs);');
   });
   it('the calendar rail shows a dot for every coming day, above the track', () => {
     expect(CSS).toContain('.neu-rail-b.is-open .neu-rail-dot::before{ width:10px; height:10px; background:var(--neu-c-muted);');
