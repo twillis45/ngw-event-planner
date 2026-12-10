@@ -6,8 +6,9 @@ import path from 'node:path';
 const PP = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'guestsKit', 'PartPage.jsx'), 'utf8');
 describe('Start to finish opens without crashing', () => {
   it('setPathOpen is only ever called with an updater function', () => {
-    const calls = [...PP.matchAll(/setPathOpen\(([^)]*)\)/g)].map((m) => m[1].trim());
+    const calls = [...PP.matchAll(/setPathOpen\((.{0,24})/g)].map((m) => m[1]);
     expect(calls.length).toBeGreaterThan(0);
-    for (const c of calls) expect(c).toMatch(/=>/);
+    // Every call starts an arrow function: "(o) => …" or "() => …".
+    for (const c of calls) expect(c).toMatch(/^\(\w*\)\s*=>/);
   });
 });
