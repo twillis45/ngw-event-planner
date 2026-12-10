@@ -9,9 +9,9 @@ const NEU = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu.css'), 'utf8'
 
 describe('the depth look keeps breathing under reduced motion, by fading only', () => {
   it('the lit key fades under reduced motion', () => {
-    expect(NEU).toContain('[data-neu] .shell-cta .cta::after, [data-neu] .gk.gk-v2 .action > .primary:not(:disabled)::after, [data-neu] .neu-live-done:not(:disabled)::after{ animation:neu-lit-fade 3.6s ease-in-out infinite !important; transform:none; }');
+    expect(NEU).toContain('[data-neu] :is(.hero.elegant .card.hero-card .cta, .shell-cta .cta:first-of-type, .gk.gk-v2 .primary, .cta.big, .neu-handoff-go, .neu-live-done):not(.soft):not(:disabled)::after{ animation:neu-lit-fade 3.6s ease-in-out infinite !important; transform:none; }');
     expect(NEU).toContain('@keyframes neu-lit-fade{ 0%,100%{ opacity:var(--neu-rm-op-min, .35); } 50%{ opacity:var(--neu-rm-op-max, 1); } }');
-    expect(NEU).toContain('[data-neu] .shell-cta .cta::before, [data-neu] .gk.gk-v2 .action > .primary:not(:disabled)::before, [data-neu] .neu-live-done:not(:disabled)::before{ animation:neu-led-fade 2.8s ease-in-out infinite !important; }');
+    expect(NEU).toContain('[data-neu] :is(.hero.elegant .card.hero-card .cta, .shell-cta .cta:first-of-type, .gk.gk-v2 .primary, .cta.big, .neu-handoff-go, .neu-live-done):not(.soft):not(:disabled)::before{ animation:neu-led-fade 2.8s ease-in-out infinite !important; }');
     // styles.css stops every animation under reduced motion with !important; only !important wins back (owner 12/9 9:21 PM).
     expect(fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8')).toContain('*,*::before,*::after{transition:none!important; animation:none!important}');
   });
