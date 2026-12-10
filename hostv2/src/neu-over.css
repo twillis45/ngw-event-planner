@@ -1,0 +1,16 @@
+/* OVER BUDGET, AS THE CANVAS DRAWS IT (owner 12/10, "needs parity"; canvas MN4). The budget over the
+   figure, the sentence, then the cuts the recovery engine found: each a sunk row with what it saves
+   on the right; a safe cut wears the green light, a real tradeoff the amber one. Ink words throughout. */
+[data-neu] .neu-over{ display:flex; flex-direction:column; gap:var(--sp-2); }
+[data-neu] .neu-over-lbl{ margin:0; font-size:13px; color:var(--neu-c-ink2); }
+[data-neu] .neu-over-fig{ margin:0; font-size:40px; line-height:1; font-weight:800; letter-spacing:-.025em; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-over-h{ margin:var(--sp-3) 0 0; font-size:15px; font-weight:700; color:var(--neu-c-ink); }
+[data-neu] .neu-over-cuts{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--sp-2); }
+[data-neu] .neu-cut{ display:flex; align-items:flex-start; gap:12px; padding:12px 14px 12px 16px; border-radius:var(--neu-r-card, 18px); background:var(--neu-c-well, var(--neu-c-page)); box-shadow:var(--neu-carve); }
+[data-neu] .neu-cut::before{ content:''; flex:none; margin-top:6px; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; }
+[data-neu] .neu-cut.is-safe::before{ background:var(--neu-done, var(--neu-status-done)); box-shadow:var(--neu-glow-done); }
+[data-neu] .neu-cut.is-trade::before{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu] .neu-cut-l{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+[data-neu] .neu-cut-nm{ font-size:14.5px; font-weight:600; color:var(--neu-c-ink); }
+[data-neu] .neu-cut-l small{ font-size:12px; line-height:1.4; color:var(--neu-c-ink2); }
+[data-neu] .neu-cut-v{ flex:none; font-size:15px; font-weight:700; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; }
