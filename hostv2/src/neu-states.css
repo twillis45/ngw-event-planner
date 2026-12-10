@@ -136,5 +136,6 @@
 [data-neu][data-neu] .neu-hold-fill{ background:var(--neu-hold-grad); }
 /* A late step on any part's path wears the amber light and says "N late" in ink (owner 12/10,
    "systematic"): the same light as a late chip, on every part page. */
-[data-neu][data-neu][data-neu] .row.step[data-late] .mark{ background:var(--neu-status-needs) !important; box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent) !important; width:var(--neu-led-size); height:var(--neu-led-size); border:0; }
+[data-neu][data-neu][data-neu] .row.step[data-late] .mark{ flex:none; box-sizing:border-box; padding:0 !important; min-width:0 !important; width:var(--neu-led-size) !important; height:var(--neu-led-size) !important; border-radius:50% !important; border:0 !important; margin-inline:6px; background:var(--neu-status-needs) !important; box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent) !important; }
+[data-neu][data-neu][data-neu] .row.step[data-late] .mark::before, [data-neu][data-neu][data-neu] .row.step[data-late] .mark::after{ content:none !important; }
 [data-neu][data-neu][data-neu] .row.step[data-late] .val{ color:var(--neu-c-ink) !important; font-weight:650; }
