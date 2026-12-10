@@ -352,7 +352,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
   // ("Mom's 80th") is Birthday's age-band answer (12/10/2026).
   try {
     const decs = (getPlaybook(ev.type) || {}).decisions || [];
-    [potluckPickFor(decs, smartText), byobPickFor(decs, smartText), adultsOnlyPickFor(decs, ev.kidsPolicy), ageBandPickFor(decs, parsed.milestone)].filter(Boolean).forEach(({ id, pick }) => {
+    [potluckPickFor(decs, smartText), byobPickFor(decs, smartText), adultsOnlyPickFor(decs, ev.kidsPolicy), ageBandPickFor(decs, parsed.milestone, smartText)].filter(Boolean).forEach(({ id, pick }) => {
       ev.foodChoices = { ...(ev.foodChoices || {}), [id]: pick };
       ev.choiceSource = { ...(ev.choiceSource || {}), [id]: 'host' };
     });

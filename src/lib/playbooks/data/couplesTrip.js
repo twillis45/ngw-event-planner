@@ -114,6 +114,11 @@ const couplesTrip = {
     // blocks, a planning kit, welcome bags, the arrivals grid, "send guests") are
     // not shown (playbooks/index.js DESTINATION_TASKS, `forGroup`).
     audience: 'pair',
+    // Where a sentence that names this trip for MORE than two people goes ("couples
+    // trip for 8", "two couples trip"): a trip of several couples is a group trip,
+    // with the group steps this plan leaves out. Read by the parser
+    // (smartParseEvent), which names no type.
+    moreThanTwoGoTo: 'Group Trip',
     // Owner 12/10/2026: no cost band and no per-person cost for this type. The
     // budget screen does not fall back to the travel family's estimate for it;
     // the host sets the budget together (budgetEstimator/totalEstimate.js).

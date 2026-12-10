@@ -1457,7 +1457,18 @@ export function resolveAnsweredCopy(base, copyByAnswer, event) {
     if (!d) return null;
     try { const st = decisionSettledByData(event, d); return (st && st.pick) || null; } catch (_e) { return null; }
   };
+  // A CALL THE HOST IS NOT ASKED HAS NO ANSWER TO READ (12/10/2026). A decision
+  // that carries its own `whenChoice` (Birthday's surprise call, asked only for a
+  // grown-up guest of honor) keeps what the host answered when she changed the
+  // band, so she can change back, but its copy must not speak while the call is
+  // hidden: a child's invitation said "make it plain that it is a secret". The
+  // rule is the decision's own gate, so no type is named here.
+  const asked = (decisionId) => {
+    const d = pb && Array.isArray(pb.decisions) ? pb.decisions.find((x) => x && x.id === decisionId) : null;
+    return !(d && d.whenChoice && !choiceShown(event, d.whenChoice));
+  };
   for (const decisionId of Object.keys(copyByAnswer)) {
+    if (!asked(decisionId)) continue;
     const answered = picks[decisionId] || settledPick(decisionId);
     if (answered && copyByAnswer[decisionId][answered] != null) return copyByAnswer[decisionId][answered];
   }
@@ -3748,7 +3759,9 @@ export function servesAlcohol(event) {
   if (!pb) return false;
   try {
     const call = (pb.decisions || []).find((d) => d && d.drinksCall === true);
-    const pick = call ? String(choicePickFor(event, call.id) || '') : '';
+    // A drinks call the host is not asked (Birthday's, for a minor) has no pick to
+    // read: an answer left from an earlier band ("BYOB") is not this party's.
+    const pick = call && choiceShown(event, call.whenChoice) ? String(choicePickFor(event, call.id) || '') : '';
     if (pick && GUESTS_BRING_DRINKS_RE.test(pick)) return true;
     const fp = playbookFoodPlan(event);
     return !!(fp && Array.isArray(fp.list) && fp.list.some((l) => l && isAlcoholLine(l)));
@@ -5828,7 +5841,9 @@ export function playbookFoodPlan(event, opts = {}) {
   // Dry and Cash bar picks moved no dollar. Each playbook now tags its one drinks
   // decision `drinksCall: true` (playbookContract holds the tag to one per type).
   const _bevDecision = (playbook.decisions || []).find((d) => d && d.drinksCall === true) || null;
-  const _bevPickRaw = _bevDecision ? (pickFor(_bevDecision.id) || '') : '';
+  // A drinks call the host is not asked (Birthday's, for a minor) reads as no pick:
+  // an answer left from an earlier band must not empty or dry this party's drinks.
+  const _bevPickRaw = _bevDecision && choiceShown(event, _bevDecision.whenChoice) ? (pickFor(_bevDecision.id) || '') : '';
   const _bevPick = String(_bevPickRaw).toLowerCase();
   // "Beer only / BYOB" (Bachelor) names the beer the host buys, so it is not a
   // BYOB pick here; its spirits lines leave by their own whenChoice.

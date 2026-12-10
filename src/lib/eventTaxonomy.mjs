@@ -243,12 +243,13 @@ const KEYWORDS = [
   // Ahead of the group-trip rule and the generic travel line (which owned
   // "getaway" and "cruise" and sent them to Wellness Retreat). Only trips the
   // host says are for two or a couple: "couples trip/getaway/vacation/cruise",
-  // "romantic trip/getaway", "anniversary trip/getaway/vacation/cruise",
+  // "romantic [weekend] trip/getaway" (12/10/2026: "romantic weekend trip" fell
+  // through to the parser's generic trip-with-days Group Trip), "anniversary trip/getaway/vacation/cruise",
   // "babymoon" and "trip for two". It does NOT take "anniversary dinner" or
   // any other anniversary (the Anniversary rule below), "honeymoon" (still the
   // wedding follow-up, Wellness Retreat), a bare "getaway" or "cruise", a
   // bachelor(ette) trip (matched earlier), or a trip with friends.
-  [/\bcouples?['’]?s?\s*(?:trip|getaway|vacation|cruise|escape)\b|\bromantic\s*(?:trip|getaway|vacation|cruise|escape)\b|\banniversary\s*(?:weekend\s+)?(?:trip|getaway|vacation|cruise)\b|\bbabymoon\b|\b(?:trip|getaway|vacation|cruise)\s+for\s+(?:two|2)\b/, 'Couples Trip'],
+  [/\bcouples?['’]?s?\s*(?:trip|getaway|vacation|cruise|escape)\b|\bromantic\s*(?:(?:long\s+)?weekend\s+)?(?:trip|getaway|vacation|cruise|escape)\b|\banniversary\s*(?:weekend\s+)?(?:trip|getaway|vacation|cruise)\b|\bbabymoon\b|\b(?:trip|getaway|vacation|cruise)\s+for\s+(?:two|2)\b/, 'Couples Trip'],
   // ── Group trips (G61, 11/19/2026) — ahead of the corporate and at-home
   // blocks, so "brunch", "bbq", "the Masters" or "cooking class" inside a
   // trip sentence cannot take it, and ahead of the generic travel line, which

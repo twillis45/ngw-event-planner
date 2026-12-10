@@ -74,10 +74,29 @@ export function adultsOnlyPickFor(decisions, kidsPolicy) {
  * answered (1; 2-12; 13-19; 21; 30, 40, 50, 60; 70 and up); any other age
  * leaves the call to the host and the authored default. null when she named no
  * age or the playbook asks no such question.
+ *
+ * WHEN THE PARSER READ NO MILESTONE (12/10/2026), her sentence may still name one
+ * age in words the ordinal does not catch: "first birthday", "1st bday", "my 3
+ * year old". Those are read here, only when `milestone` named nothing, and only
+ * when the sentence names exactly ONE age: "my 3 year old and my 40 year old
+ * brother" names two, so the call is left to her. "kids" or "adult" alone name no
+ * age and are not read.
  */
-export function ageBandPickFor(decisions, milestone) {
-  const n = parseInt(String(milestone || '').replace(/\D/g, ''), 10);
-  if (!Number.isFinite(n) || n < 1) return null;
+const FIRST_BDAY_WORDS = /\b(?:1st|first|one[-\s]year)\s+(?:birthday|b-?day)\b/i;
+const YEARS_OLD = /\b(\d{1,3})[\s-]*(?:years?|yrs?)[\s-]*old\b/gi;
+function ageHeardIn(text) {
+  const t = String(text || '');
+  const ages = new Set();
+  let m;
+  YEARS_OLD.lastIndex = 0;
+  while ((m = YEARS_OLD.exec(t))) ages.add(parseInt(m[1], 10));
+  if (FIRST_BDAY_WORDS.test(t)) ages.add(1);
+  return ages.size === 1 ? [...ages][0] : null;
+}
+export function ageBandPickFor(decisions, milestone, text) {
+  const fromMilestone = parseInt(String(milestone || '').replace(/\D/g, ''), 10);
+  const n = Number.isFinite(fromMilestone) && fromMilestone >= 1 ? fromMilestone : ageHeardIn(text);
+  if (!Number.isFinite(n) || n === null || n < 1) return null;
   const want = n === 1 ? /first birthday/i
     : (n <= 12 ? /\bchild\b/i
       : (n <= 19 ? /\bteen\b/i
