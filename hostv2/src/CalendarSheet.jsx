@@ -438,7 +438,9 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       {neuOn(typeof window !== 'undefined' ? window.location.search : '') && (
         <NeuCalendarRail items={items} today={today} eventDate={event.date || null} dayName={dayName}
           startLabel={(() => { const m = /^(\d{1,2}):(\d{2})/.exec(String(event.startTime || '')); if (!m) return null; const h = +m[1]; return (h % 12 || 12) + (m[2] !== '00' ? ':' + m[2] : '') + (h < 12 ? ' AM' : ' PM'); })()}
-          onOpen={(d) => { setAnchor(d); setPicked(d); pick('month'); }} />
+          onOpen={(d) => { setAnchor(d); setPicked(d); pick('month');
+            // On a phone the day's steps sit below the fold: bring them up once the list has the day.
+            setTimeout(() => { try { const el = document.querySelector('[data-calendar] [data-cal-picked]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch { /* the list is still there */ } }, 120); }} />
       )}
       <div className="cal-bar">
         <div className="cal-toggle" role="group" aria-label="Calendar view">
