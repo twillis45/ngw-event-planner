@@ -10,7 +10,7 @@ const NEU = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu.css'), 'utf8'
 describe('the depth look keeps breathing under reduced motion, by fading only', () => {
   it('the lit key fades under reduced motion', () => {
     expect(NEU).toContain('.shell-cta .cta::after{ animation:neu-lit-fade 3.6s ease-in-out infinite; transform:none; }');
-    expect(NEU).toMatch(/@keyframes neu-lit-fade\{ 0%,100%\{ opacity:\.35; \} 50%\{ opacity:1; \} \}/);
+    expect(NEU).toContain('@keyframes neu-lit-fade{ 0%,100%{ opacity:var(--neu-rm-op-min, .35); } 50%{ opacity:var(--neu-rm-op-max, 1); } }');
     expect(NEU).toContain('.shell-cta .cta::before{ animation:neu-led-fade 2.8s ease-in-out infinite; }');
   });
   it('a working line is a well, its dot breathes, and under reduced motion fades only', () => {
@@ -24,5 +24,12 @@ describe('the depth look keeps breathing under reduced motion, by fading only', 
       expect(m).toBeTruthy();
       expect(m[1]).not.toMatch(/transform|scale|translate/);
     }
+  });
+  it('the lit key reads its numbers from the tokens', () => {
+    const TOK = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'neuTokens.json'), 'utf8'));
+    const THEME = fs.readFileSync(path.join(__dirname, '..', 'src', 'theme.js'), 'utf8');
+    expect(TOK.lit.glow.opacityMax).toBe(1);
+    expect(THEME).toContain("set('--neu-lit-breath', NEU_TOKENS.motion.dur.litBreath + 'ms');");
+    expect(NEU).toContain('animation:neu-led-breath var(--neu-lit-breath, 2400ms) ease-in-out infinite;');
   });
 });
