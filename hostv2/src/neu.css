@@ -609,3 +609,18 @@
 [data-neu] .gk.gk-v2 .row.guest .tok.r-yes::after, [data-neu] .gk.gk-v2 .row.guest .tok.r-maybe::after{ content:''; position:absolute; top:0; right:0; width:9px; height:9px; border-radius:50%; }
 [data-neu] .gk.gk-v2 .row.guest .tok.r-yes::after{ background:var(--neu-status-done); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-done) 55%, transparent); }
 [data-neu] .gk.gk-v2 .row.guest .tok.r-maybe::after{ background:var(--neu-status-needs); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+
+/* ── HOUSEHOLDS ARE TRAYS, THE ROOM OF SEATS, TEXT THE REST (canvas GI/GI3, GI2, GI6): a group's tokens sit together in one
+   pressed-in tray; a filled seat is a yes, an empty one is still open; the text queue's guest carries her token. ── */
+[data-neu] .gk.gk-v2 .hh-tray{ display:block; margin:4px 8px 12px; padding:8px; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .seats{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0 12px; }
+[data-neu] .gk.gk-v2 .seats .seat{ width:20px; height:20px; border-radius:50%; background:var(--neu-c-page); }
+[data-neu] .gk.gk-v2 .seats .seat.on{ box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .seats .seat.on::after{ content:''; display:block; width:8px; height:8px; margin:6px; border-radius:50%; background:var(--neu-status-done); }
+[data-neu] .gk.gk-v2 .seats .seat.off{ box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .seats .seat-more, [data-neu] .gk.gk-v2 .seats .seat-line{ font-size:12px; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+[data-neu] .gk.gk-v2 .seats .seat-line{ flex-basis:100%; }
+[data-neu] .gk.gk-v2 .tq-tok{ display:inline-flex; flex:none; position:relative; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%; font-style:normal; font-size:13px; font-weight:700; color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .tq-tok::before{ content:attr(data-ini); }
+[data-neu] .gk.gk-v2 .tq-tok.sent::after{ content:''; position:absolute; top:0; right:0; width:9px; height:9px; border-radius:50%; background:var(--neu-status-done); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-done) 55%, transparent); }
+[data-neu] .gk.gk-v2 .tq-text:not(.primary){ border-color:transparent; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); }
