@@ -28111,7 +28111,10 @@ export default function HostShellV2() {
                               <label className="of vd-label" htmlFor={'v-cost-' + v.id}>Agreed to pay ($)</label>
                               <input id={'v-cost-' + v.id} className="field" type="text" inputMode="decimal" placeholder="0"
                                 style={{ maxWidth: 104, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
-                                value={vendorCostDraft !== null && ownsVendorCostDraft(v) && isOpen ? vendorCostDraft : (v.cost ?? '')}
+                                value={vendorCostDraft !== null && ownsVendorCostDraft(v) ? vendorCostDraft : (v.cost ?? '')}
+                                // Not gated on isOpen (owner 12/10, "not saving value"): a card opened beside
+                                // a part page is not sheet.focus, so every keystroke snapped back to the saved
+                                // price. The draft's owner (this vendor) is the gate.
                                 onFocus={() => { if (vendorCostDraft === null || !ownsVendorCostDraft(v)) setVendorCostDraft(String(v.cost ?? '')); vendorCostOwner.current = { eventId: event.id, vendorId: v.id }; setVendorCostError(null); vendorCostEdited.current = false; }}
                                 onChange={e => { setVendorCostDraft(e.target.value); setVendorCostError(null); vendorCostEdited.current = true; }}
                                 onBlur={() => commitVendorCost(v)}
