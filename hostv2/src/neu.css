@@ -250,7 +250,8 @@
    Under reduced motion (Samsung's "Remove animations" turns this on, and styles.css stops every animation then) the glow
    stays on, steady, so the one thing still reads as lit without moving. */
 [data-neu] .hero.elegant .card.hero-card .cta::after,
-[data-neu] .shell-cta .cta::after{
+[data-neu] .shell-cta .cta::after,
+[data-neu] .gk.gk-v2 .action > .primary:not(:disabled)::after{
   content:''; position:absolute; left:var(--neu-glow-inset, 10%); right:var(--neu-glow-inset, 10%); bottom:var(--neu-glow-drop, -11px); height:var(--neu-glow-h, 18px); border-radius:50%;
   background:var(--neu-c-accent); filter:blur(var(--neu-glow-blur, 10px)); opacity:var(--neu-glow-op-min, .5); transform:scaleX(.82); z-index:-1; pointer-events:none;
   animation:neu-lit-glow var(--neu-lit-breath, 2400ms) ease-in-out infinite;
@@ -260,7 +261,8 @@
    pulse", light theme). The glow alone was faint on the light plate. The key now carries the canvas's blue LED before
    its words, and the LED breathes with the glow; the lip under the key is the stronger lit recipe (--neu-lit-hi). */
 [data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::before,
-[data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::before{
+[data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::before,
+[data-neu] .gk.gk-v2 .action > .primary:not(:disabled)::before{
   content:''; display:inline-block; width:var(--neu-led-size, 8px); height:var(--neu-led-size, 8px); margin:0 12px 2px 0; vertical-align:middle; border-radius:50%;
   background:var(--neu-c-accent); box-shadow:0 0 8px 2px color-mix(in srgb, var(--neu-c-accent) 70%, transparent);
   animation:neu-led-breath var(--neu-lit-breath, 2400ms) ease-in-out infinite;
@@ -268,8 +270,8 @@
 @keyframes neu-led-breath{ 0%,100%{ opacity:var(--neu-led-op-min, .55); box-shadow:0 0 var(--neu-led-glow-min, 4px) 0 color-mix(in srgb, var(--neu-c-accent) 50%, transparent); } 50%{ opacity:1; box-shadow:0 0 var(--neu-led-glow-max, 14px) 4px color-mix(in srgb, var(--neu-c-accent) 80%, transparent); } }
 @keyframes neu-led-fade{ 0%,100%{ opacity:var(--neu-rm-op-min, .35); } 50%{ opacity:var(--neu-rm-op-max, 1); } }
 @media (prefers-reduced-motion:reduce){
-  [data-neu] .hero.elegant .card.hero-card .cta::after, [data-neu] .shell-cta .cta::after{ animation:neu-lit-fade 3.6s ease-in-out infinite; transform:none; }
-  [data-neu] .hero.elegant .card.hero-card .cta::before, [data-neu] .shell-cta .cta::before{ animation:neu-led-fade 2.8s ease-in-out infinite; }
+  [data-neu] .hero.elegant .card.hero-card .cta::after, [data-neu] .shell-cta .cta::after, [data-neu] .gk.gk-v2 .action > .primary:not(:disabled)::after{ animation:neu-lit-fade 3.6s ease-in-out infinite; transform:none; }
+  [data-neu] .hero.elegant .card.hero-card .cta::before, [data-neu] .shell-cta .cta::before, [data-neu] .gk.gk-v2 .action > .primary:not(:disabled)::before{ animation:neu-led-fade 2.8s ease-in-out infinite; }
 }
 /* Samsung's "Remove animations" and its power saving both turn on reduced motion, and the owner wants the lit key and
    the working dot to keep breathing there (owner screenshot 12/9 13:13: "doesn't pulse on Samsung"; 10:58: "CTA not
@@ -384,6 +386,10 @@
 [data-neu] .gk.gk-v2 .stepper .btns button{ background:var(--neu-c-page); border-radius:14px; box-shadow:var(--neu-raise-sm); }
 [data-neu] .gk.gk-v2 .stepper .btns button:active{ transform:none; box-shadow:var(--neu-press); }
 [data-neu][data-neu][data-neu] .gk.gk-v2 .primary{ background:var(--neu-c-page); color:var(--neu-c-ink); border-radius:20px; box-shadow:var(--neu-lit); }
+/* A PART PAGE'S KEY IS THE LIT KEY TOO (owner screenshot 12/9 9:00 PM, Chrome, People you're hiring: "Still no pulse").
+   The bottom key of a part page (PartPage .action > .primary) is that page's one lit key: it takes the same LED and
+   breathing glow as the Next step key, from the same lit tokens. */
+[data-neu][data-neu][data-neu] .gk.gk-v2 .action > .primary:not(:disabled){ position:relative; z-index:0; box-shadow:var(--neu-lit-hi); }
 [data-neu][data-neu][data-neu] .gk.gk-v2 .primary:active{ transform:none; box-shadow:var(--neu-press), var(--neu-lit-ring); }
 [data-neu] .gk.gk-v2 .step, [data-neu] .gk.gk-v2 .row.choice, [data-neu] .gk.gk-v2 .row.gk-go{ transition:box-shadow 180ms cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion:reduce){ [data-neu] .gk.gk-v2 .step, [data-neu] .gk.gk-v2 .row.choice, [data-neu] .gk.gk-v2 .row.gk-go{ transition:none; } }

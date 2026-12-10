@@ -61,17 +61,6 @@ export function hiringDoneCopy({ hired, said, owed, lead }) {
   return { title: 'Everyone you’re hiring is set.', line, bringers: { shown, more: Math.max(0, n - shown.length) }, next: nextOf(lead) };
 }
 
-/** Guests' done card (canvas HO2, "Guests are locked · hands over"): shown only
- *  once she locked the count (guestPathState().locked). Names come from the
- *  list's own replies; "coming" is the RSVP's own word. Nothing about a late
- *  reply is promised: the page's lock sheet says what reopening does. */
-export function guestsDoneCopy({ ev, locked, lead }) {
-  const n = Number(locked) || 0;
-  const yes = (Array.isArray(ev && ev.guests) ? ev.guests : []).filter((g) => g && rsvpState(g) === 'yes' && String(g.name || '').trim());
-  const shown = yes.slice(0, 2).map((g) => ({ who: String(g.name).trim().split(/\s+/)[0], what: 'coming' }));
-  const line = n ? 'Locked at ' + n + '. Food and seats plan for ' + n + ' now.' : 'The count is locked.';
-  return { title: 'That’s the count.', line, bringers: { shown, more: Math.max(0, yes.length - shown.length), moreWord: 'more said yes' }, next: nextOf(lead) };
-
 /** Space's done card (canvas HO4): who is helping by name with their part, and
  *  borrowed things only when there are any still to go back. */
 export function spaceDoneCopy({ helpers, borrowed, lead }) {
@@ -96,4 +85,15 @@ export function seatingDoneCopy({ tables, seated, lead }) {
   const n = Number(seated) || 0;
   const line = (ts.length === 1 ? 'One table' : ts.length + ' tables') + ', ' + n + (n === 1 ? ' person' : ' people') + ', everyone seated.';
   return { title: 'Everyone has a seat.', line, bringers: { shown, more: Math.max(0, ts.length - shown.length), moreWord: 'more tables' }, next: nextOf(lead) };
+
+/** Guests' done card (canvas HO2, "Guests are locked · hands over"): shown only
+ *  once she locked the count (guestPathState().locked). Names come from the
+ *  list's own replies; "coming" is the RSVP's own word. Nothing about a late
+ *  reply is promised: the page's lock sheet says what reopening does. */
+export function guestsDoneCopy({ ev, locked, lead }) {
+  const n = Number(locked) || 0;
+  const yes = (Array.isArray(ev && ev.guests) ? ev.guests : []).filter((g) => g && rsvpState(g) === 'yes' && String(g.name || '').trim());
+  const shown = yes.slice(0, 2).map((g) => ({ who: String(g.name).trim().split(/\s+/)[0], what: 'coming' }));
+  const line = n ? 'Locked at ' + n + '. Food and seats plan for ' + n + ' now.' : 'The count is locked.';
+  return { title: 'That’s the count.', line, bringers: { shown, more: Math.max(0, yes.length - shown.length), moreWord: 'more said yes' }, next: nextOf(lead) };
 }
