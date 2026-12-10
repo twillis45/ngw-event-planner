@@ -358,3 +358,10 @@
     inset 1px 1px 0 var(--neu-c-edge-hi),
     inset 0 -3px 5px -3px var(--neu-c-sh-dark);
 }
+
+/* DONE IS A LIGHT, NOT A CHECK (owner 12/10 13:16, "checks or dots", circled the ✓ marks in Start to
+   finish). Everywhere else a finished thing wears the green light; a step mark that is done does too.
+   One rule for every .mark.s-done: the ✓ glyph is hidden from sight (still aria-hidden), the mark
+   becomes the same LED the Your plan rows and the shopping rows wear. */
+[data-neu][data-neu][data-neu] .mark.s-done{ flex:none; box-sizing:border-box; padding:0 !important; min-width:0 !important; width:var(--neu-led-size) !important; height:var(--neu-led-size) !important; border-radius:50% !important; border:0 !important; margin-inline:6px; font-size:0 !important; line-height:0 !important; color:transparent !important; background:var(--neu-done, var(--neu-status-done)) !important; box-shadow:var(--neu-glow-done) !important; }
+[data-neu][data-neu][data-neu] .mark.s-done::before, [data-neu][data-neu][data-neu] .mark.s-done::after{ content:none !important; }
