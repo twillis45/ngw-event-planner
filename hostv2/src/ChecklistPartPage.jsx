@@ -45,7 +45,7 @@ export function checklistPart(phases, next) {
       // A PAST PHASE WITH OPEN STEPS IS LATE, AND SAYS SO (owner 12/10, "systematic": a light
       // always says why, amber is needs-you). November with two open steps on Dec 10 read as
       // the blue "now" with "2 left"; it reads "2 late" with the amber light.
-      return { k: p.key, label: name, sub: () => when, value: () => (p.late ? p.late + ' late' : p.left ? p.left + ' left' : 'Done'), done: () => p.left === 0, late: () => p.late > 0 };
+      return { k: p.key, label: name, sub: () => when, value: () => (p.late ? p.late + ' late' + (p.left > p.late ? ' · ' + (p.left - p.late) + ' more' : '') : p.left ? p.left + ' left' : 'Done'), done: () => p.left === 0, late: () => p.late > 0 };
     }),
     action: () => (!phases.length ? { kind: 'draft', label: 'Draft my checklist from the playbook' }
       : next ? { kind: 'check', label: 'Check it off' } : null),
