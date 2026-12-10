@@ -195,7 +195,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
             return (<>
           <div className="grp" data-path-fold>
             <button className={'row gk-go' + (foldDone ? ' step s-done' : '')} data-state={foldDone ? 'done' : undefined} aria-expanded={pathOpen} aria-label={heading} onClick={(e) => {
-              const opening = !pathOpen; setPathOpen(opening);
+              const opening = !pathOpen; setPathOpen(() => opening); // setPathOpen takes an updater, never a value (a value crashed every part page's Start to finish, 12/10)
               // Opened below the fold, the steps are brought into view (owner 12/10: "if extending goes beyond scroll, need to take user").
               if (opening) { const btn = e.currentTarget; setTimeout(() => { try { const list = btn.closest('[data-path-fold]').nextElementSibling; if (list) list.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch { /* fine */ } }, 80); }
             }}>
