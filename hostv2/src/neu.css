@@ -601,3 +601,29 @@
 @media (min-width:768px){ .neu-off-clock{ font-size:168px; } .neu-off-what{ font-size:34px; } .neu-off{ padding:64px 72px; } }
 @media (prefers-reduced-motion:reduce){ .neu-off{ animation:none; } }
 .neu-off-key{ margin:12px auto 0; display:flex; }
+
+/* ── YOU & SETTINGS (canvas NV5 the index, NV6 how you plan, NV7 your data, NV8 your account, NV10 help, C21 alerts).
+   One heading (the sheet's own). The index is raised keys, each opening its own section of the same sheet; a key whose
+   section holds an answer wears the blue light. Toggles are the depth look's lit key (pressed, with its blue light when
+   on, none when off); words are ink. Every rule is behind the flag. ── */
+[data-neu] .neu-set-sub{ margin:0 0 var(--sp-3); font-size:12.5px; line-height:1.45; color:var(--neu-c-ink2); }
+[data-neu] .neu-set-keys{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin:0 0 var(--sp-3); }
+[data-neu] .neu-set-key{ position:relative; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:8px; min-height:104px; min-width:0; padding:0 14px;
+  border:0; border-radius:var(--neu-r-card, 24px); background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise); font:inherit; text-align:left; cursor:pointer; }
+[data-neu] .neu-set-key:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-set-key:focus-visible{ outline:2px solid var(--neu-c-accent); outline-offset:3px; }
+[data-neu] .neu-set-key svg{ width:20px; height:20px; flex:none; }
+[data-neu] .neu-set-key-t{ font-size:14px; font-weight:600; line-height:1.25; }
+[data-neu] .neu-set-key-s{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; color:var(--neu-c-ink2); }
+[data-neu] .neu-set-key[data-lit]::after{ content:''; position:absolute; top:10px; right:12px; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-now, var(--neu-status-now)); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-now) 60%, transparent); }
+[data-neu] .neu-set-back{ align-self:flex-start; margin:0 0 var(--sp-3); min-height:44px; padding:0 16px; border:0; border-radius:var(--neu-r-pill, 999px); background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+[data-neu] .neu-set-back:active{ box-shadow:var(--neu-press); }
+/* a section's rows are raised keys, one under the next */
+[data-neu] .neu-set-sec .later-row{ margin:0 0 var(--sp-2); min-height:56px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
+[data-neu] .neu-set-sec .later-row:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-set-go{ width:100%; border:0; font:inherit; text-align:left; cursor:pointer; }
+[data-neu] .neu-set-go .of{ display:block; margin-top:2px; font-size:12px; color:var(--neu-c-ink2); }
+[data-neu] .neu-set-go .chev{ color:var(--neu-c-ink2); }
+[data-neu] .neu-set-sec .grounding, [data-neu] .neu-set-sec .v-meta{ color:var(--neu-c-ink2); }
+/* NV6: the plan answers are keys, 64 tall; the picked one is pressed in with the blue light */
+[data-neu] .neu-set-sec .optrow{ min-height:64px; margin:0 0 var(--sp-2); padding:0 16px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
