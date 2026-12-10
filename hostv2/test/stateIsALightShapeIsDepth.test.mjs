@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { planDial } from '../src/neuMode.js';
 
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
 const CSS = read('neu-states.css');
@@ -34,6 +35,13 @@ describe('one set of state tokens, applied by state', () => {
     expect(T.lip).toMatchObject({ width: 3, mix: 90, glowMix: 70 });
     expect(read('theme.js')).toContain("set('--neu-lip-mix', ST.lip.mix + '%');");
     expect(CSS).toContain('inset 0 calc(-1 * var(--neu-lip-w)) 0 color-mix(in srgb, var(--neu-status-needs) var(--neu-lip-mix), transparent)');
+  });
+  it('Your plans: each plan a raised card with its dial; the open one lifted with the blue light (HX6)', () => {
+    expect(planDial(4)).toEqual({ n: '4', u: 'days' });
+    expect(planDial(null)).toEqual({ n: '—', u: 'no date' });
+    expect(planDial(540)).toEqual({ n: '18', u: 'months' });
+    expect(read('PlanSwitcherSheet.jsx')).toContain('<span className="neu-plan-dial" aria-hidden="true">');
+    expect(CSS).toContain('[data-plan-switcher] .sl-item.is-cur{ box-shadow:var(--neu-raise), var(--neu-lip-now); }');
   });
   it('the calendar rail shows a dot for every coming day, above the track', () => {
     expect(CSS).toContain('.neu-rail-b.is-open .neu-rail-dot::before{ width:10px; height:10px; background:var(--neu-c-muted);');

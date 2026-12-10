@@ -14,6 +14,7 @@ import EventNameField from './EventNameField.jsx';
 import { whenLabel } from './shellLists.js';
 import { planStatus } from '@app/lib/planStatus';
 import './shellLists.css';
+import { planDial } from './neuMode.js';
 
 export default function PlanSwitcherSheet({
   eventId, realEvents, hydratedEvents, customs, roster, crabSample, appCrab,
@@ -56,6 +57,8 @@ export default function PlanSwitcherSheet({
       <div key={e.id} className={'sl-item' + (isActive ? ' is-cur' : '')}>
         <button type="button" className="frow sl-row" style={{ animation: rowEnter(i, 30) }} aria-current={isActive ? 'true' : undefined}
           onClick={() => onSwitch(e.id)}>
+          {/* THE DIAL (canvas HX6, ?neu=1 only; kit css hides it): the runway in one number. */}
+          {(() => { const dl = planDial(d); return <span className="neu-plan-dial" aria-hidden="true"><b>{dl.n}</b><small>{dl.u}</small></span>; })()}
           <span className="f-main">
             <span className="f-name">{e.name}</span>
             {meta && <span className="v-meta">{meta}</span>}
@@ -67,7 +70,7 @@ export default function PlanSwitcherSheet({
               </span>
             )}
           </span>
-          <span className="sl-when">{isActive ? '✓ Open now' : whenLabel(d)}</span>
+          <span className="sl-when">{isActive ? <><span className="sl-tick">✓ </span>Open now</> : whenLabel(d)}</span>
           {!isActive && <span className="chev" aria-hidden="true">›</span>}
         </button>
         {hasActs && (
@@ -118,7 +121,7 @@ export default function PlanSwitcherSheet({
             <span className="f-name">{label}{isSample ? <span className="eb-sample">Sample</span> : null}</span>
             {meta && <span className="v-meta">{meta}</span>}
           </span>
-          <span className="sl-when">{isActive ? '✓ Open now' : whenLabel(d)}</span>
+          <span className="sl-when">{isActive ? <><span className="sl-tick">✓ </span>Open now</> : whenLabel(d)}</span>
           {!isActive && <span className="chev" aria-hidden="true">›</span>}
         </button>
       </div>
