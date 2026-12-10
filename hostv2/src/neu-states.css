@@ -84,3 +84,14 @@
 [data-neu][data-neu] .tpuck.sel{ box-shadow:var(--neu-ring-pick), var(--neu-press) !important; }
 [data-neu][data-neu] .seat-tray.droptarget{ outline-color:var(--neu-now); }
 [data-neu][data-neu] .toast-eye::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+
+/* LATE IS A LIGHT, NOT A BEIGE PILL (owner 12/10, "I thought amber is a
+   different color"): a 30% amber tint under amber words reads tan. In the
+   depth look the due chip and the honey tags are ink words with the one amber
+   light before them, the same light every needs-you state wears. */
+[data-neu][data-neu][data-neu] .hero.elegant .hero-card .card-top .of,
+[data-neu][data-neu][data-neu] .hero.elegant .ef-row .ef-why[data-reason="time"],
+[data-neu][data-neu][data-neu] .tag[style*="--warn"]{ background:transparent !important; color:var(--neu-c-ink) !important; padding-inline:0 !important; display:inline-flex; align-items:center; gap:8px; font-weight:650; }
+[data-neu][data-neu][data-neu] .hero.elegant .hero-card .card-top .of::before,
+[data-neu][data-neu][data-neu] .hero.elegant .ef-row .ef-why[data-reason="time"]::before,
+[data-neu][data-neu][data-neu] .tag[style*="--warn"]::before{ content:''; display:inline-block; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
