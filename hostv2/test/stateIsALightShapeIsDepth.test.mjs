@@ -45,6 +45,9 @@ describe('one set of state tokens, applied by state', () => {
   it('a sheet\'s pick-one rows: raised, a dark well until picked, then pressed with the blue light (SH2 Prices)', () => {
     expect(CSS).toContain('.sl-row[role="radio"][aria-checked="true"] .nr-l::before{ background:var(--neu-now);');
   });
+  it('working is the blue light, pulsing; green only when done', () => {
+    expect(CSS).toContain('.store-busy-dot, [data-neu][data-neu] .busy-dot{ background:var(--neu-now);');
+  });
   it('the calendar rail shows a dot for every coming day, above the track', () => {
     expect(CSS).toContain('.neu-rail-b.is-open .neu-rail-dot::before{ width:10px; height:10px; background:var(--neu-c-muted);');
     expect(CSS).toContain('.neu-rail-dot{ position:absolute; left:-58px;');

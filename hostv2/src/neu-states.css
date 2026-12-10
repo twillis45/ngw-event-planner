@@ -98,3 +98,10 @@
 [data-neu][data-neu] .sl-row[role="radio"][aria-checked="true"] .nr-l::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
 [data-neu][data-neu] .sl-row[role="radio"][aria-checked="true"] .nr-l{ font-weight:650; }
 [data-neu][data-neu] .sl-row[role="radio"] .nr-r{ color:var(--neu-c-ink2); }
+/* the typical-prices pick says it with its light; the ✓ glyph-in-text steps aside (a store pick keeps its name) */
+[data-neu][data-neu] .sl-row[data-price-opt="typical"][aria-checked="true"] .nr-r{ display:none; }
+
+/* ── working is the blue light, pulsing (owner 12/10 5:49 AM: "should this be green pulse?"). Green is only for
+   done; while the app is still looking (finding stores, checking prices) the dot is the now light and it pulses.
+   Reduced motion: steady (styles.css). ── */
+[data-neu][data-neu] .store-busy-dot, [data-neu][data-neu] .busy-dot{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
