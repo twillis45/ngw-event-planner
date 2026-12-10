@@ -57,7 +57,10 @@ export default function DayPage(props) {
   const [liveIdx, setLiveIdx] = useState(null);
   const nowId = nowCue ? nowCue.id : null;
   useEffect(() => { setLiveIdx(null); }, [nowId]);
-  const neuShut = neuLive && !neuMore;
+  // THE MORNING (canvas TD4): before the doors, the page is the handled chips, the weather, Before guests arrive and
+  // what's up first. The path, the reminders row, the nudge and the moment suggestion wait under More for today.
+  const neuMorning = neuDay && !!liveDay && !doorsOpen && !dayAllDone;
+  const neuShut = (neuLive || neuMorning) && !neuMore;
   // ALL CLEAR (canvas TD7): the dial full, the thank-you, Walk it again and On to After.
   const neuClear = neuDay && !!liveDay && !!dayAllDone && Array.isArray(ros) && ros.length > 1;
   const wake = useCallback(() => setScreenOff(false), []);
@@ -438,15 +441,15 @@ export default function DayPage(props) {
               </div>
               {neuLive && neuLiveEl()}
               {neuClear && neuClearEl()}
-              {dayWhispers.length > 0 && !neuShut && (
+              {dayWhispers.length > 0 && !(neuLive && !neuMore) && (
                 <div className="pills" style={{ margin: '-14px 0 18px' }}>
                   {dayWhispers.map(w => <span key={w} className="pill p-ok" style={{ cursor: 'default' }}>{w}</span>)}
                 </div>
               )}
-              {(!foldDay || pathLitsTheList) && dayPathEl}
+              {(!foldDay || pathLitsTheList) && !neuShut && dayPathEl}
               {/* Until the doors open: once the event is under way the timeline leads. */}
               {dayWeatherCard()}
-              {!foldDay && dayRemindersRow()}
+              {!foldDay && !neuShut && dayRemindersRow()}
               {!doorsOpen && dayOfCard('Before guests arrive')}
               {/* Day alerts — the SAME engine the production app reads
                   (lib/dayAlerts): what needs you RIGHT NOW, three calm tiers. */}
@@ -457,8 +460,8 @@ export default function DayPage(props) {
                   </span>
                 </div>
               )}
-              {!foldDay && nudgeFor('program')}
-              {!foldDay && momentSuggestion()}
+              {!foldDay && !neuShut && nudgeFor('program')}
+              {!foldDay && !neuShut && momentSuggestion()}
               {/* "Next up at …" names the moment the now card or the next row
                   already shows; on the live day (?parts=new) it is not repeated. */}
               {dayAlerts.filter(a => !(foldDay && a.id === 'heads-next')).map(a => {
@@ -555,6 +558,7 @@ export default function DayPage(props) {
                   </button>
                 </div>
               )}
+              {neuMorning && <button type="button" className="neu-key neu-live-more" aria-expanded={neuMore} data-neu-live-more onClick={() => setNeuMore((v) => !v)}>{neuMore ? 'Less' : 'More for today'}</button>}
               {foldDay && !pathLitsTheList && dayPathEl}
               {foldDay && doorsOpen && listAfterDoors && dayOfCard(DAY_OF_LIST_LABEL)}
               {cuesAfterNow.length > 0 && !neuShut && (

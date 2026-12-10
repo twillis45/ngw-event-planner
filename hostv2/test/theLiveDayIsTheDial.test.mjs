@@ -37,6 +37,12 @@ describe('the live day, behind ?neu=1, is TD5', () => {
     expect(DAY).toContain('data-neu-on-to-after onClick={goAfter}>On to After</button>');
     expect(fs.readFileSync(path.join(__dirname, '..', 'src', 'HostShellV2.jsx'), 'utf8')).toContain("goAfter: () => { setStage('after'); setSheet(null); },");
   });
+  it('the morning (TD4): chips, weather, Before guests arrive and up first; the rest waits under More for today', () => {
+    expect(DAY).toContain('const neuMorning = neuDay && !!liveDay && !doorsOpen && !dayAllDone;');
+    expect(DAY).toContain('const neuShut = (neuLive || neuMorning) && !neuMore;');
+    expect(DAY).toContain('{(!foldDay || pathLitsTheList) && !neuShut && dayPathEl}');
+    expect(DAY).toContain('{dayWhispers.length > 0 && !(neuLive && !neuMore) && (');
+  });
   it('the Done key is the lit key; styles behind the flag, tokens only', () => {
     expect(NEU).toContain('[data-neu] .neu-live-done:not(.soft):not(:disabled)::after{');
     expect(NEU).toContain('[data-neu] .neu-live-done:not(.soft):not(:disabled)::before{');
