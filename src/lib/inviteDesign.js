@@ -23,7 +23,7 @@ export function inviteContactProblem(contact) {
 }
 
 // fields: any of { message, inviteLayout, hostName, hostContact, inviteStyle,
-// inviteCrest }. Returns { patch, msg }, or { error } and nothing saved.
+// inviteCrest, inviteMonogram }. Returns { patch, msg }, or { error } and nothing saved.
 export function inviteDesignEdit(event, fields) {
   const f = fields || {};
   const patch = {};
@@ -40,5 +40,6 @@ export function inviteDesignEdit(event, fields) {
   }
   if ('inviteStyle' in f) patch.inviteStyle = String(f.inviteStyle || '');
   if ('inviteCrest' in f) patch.inviteCrest = f.inviteCrest === 'off' ? 'off' : '';
+  if ('inviteMonogram' in f) patch.inviteMonogram = f.inviteMonogram === 'off' ? 'off' : '';
   return { patch, msg: 'Your invite page is saved — your link shows it now.' };
 }
