@@ -26,7 +26,14 @@ describe('one set of state tokens, applied by state', () => {
   it('light keys carry the lower rim; a part that needs you is lifted with the amber light on its bottom edge (canvas C1)', () => {
     expect(read('theme.js')).toContain("set('--neu-c-rim-lo', isLight ? NEU.edge : 'transparent');");
     expect(CSS).toContain('inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi)');
-    expect(CSS).toContain('.yp-row:has(.yp-st.is-now){ transform:translateY(-3px); box-shadow:var(--neu-lift), var(--neu-lip-needs); }');
+    expect(CSS).toContain('.yp-row:has(.yp-st.is-now){ transform:translateY(var(--neu-lift-y)); box-shadow:var(--neu-lift), var(--neu-lip-needs); }');
+  });
+  it('the lip, the LED and the tint are tokens in neuTokens.json, read by theme.js', () => {
+    const T = JSON.parse(read('neuTokens.json')).status;
+    expect(T.tintPct).toBe(30);
+    expect(T.lip).toMatchObject({ width: 3, mix: 90, glowMix: 70 });
+    expect(read('theme.js')).toContain("set('--neu-lip-mix', ST.lip.mix + '%');");
+    expect(CSS).toContain('inset 0 calc(-1 * var(--neu-lip-w)) 0 color-mix(in srgb, var(--neu-status-needs) var(--neu-lip-mix), transparent)');
   });
   it('the calendar rail shows a dot for every coming day, above the track', () => {
     expect(CSS).toContain('.neu-rail-b.is-open .neu-rail-dot::before{ width:10px; height:10px; background:var(--neu-c-muted);');
