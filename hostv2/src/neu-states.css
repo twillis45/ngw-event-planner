@@ -84,3 +84,8 @@
 [data-neu][data-neu] .tpuck.sel{ box-shadow:var(--neu-ring-pick), var(--neu-press) !important; }
 [data-neu][data-neu] .seat-tray.droptarget{ outline-color:var(--neu-now); }
 [data-neu][data-neu] .toast-eye::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+
+/* WHICH SECTIONS COUNT (owner 12/10, "which 12?"): every key in "N of M
+   sections done" wears a mark in its corner. Done is the green light; still
+   open is an empty carved well. A key with no mark isn't counted. */
+[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-open)::after{ content:''; position:absolute; top:10px; right:10px; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-c-well, var(--neu-c-page)); box-shadow:inset 1px 1px 2px var(--neu-c-sh-dark), inset -1px -1px 1px var(--neu-c-sh-light); }
