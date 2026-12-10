@@ -149,11 +149,14 @@ describe('a destination trip and one that is not', () => {
     group.forEach((g) => expect(ids).not.toContain(g));
     expect(ids).toContain('dest_t_transport');
   });
-  test('the ground-transport step follows its own gates: a drive trip or a "no" answer drops it', () => {
+  test('the ground-transport step follows the arrival mode: a drive trip drops it', () => {
     expect(destIds(dest({}, { travelMode: 'drive' }))).not.toContain('dest_t_transport');
-    expect(destIds(dest({ dest_transport: 'No, guests self-manage' }))).not.toContain('dest_t_transport');
-    expect(destIds(dest({ dest_transport: 'Yes, a shuttle or van' }))).toContain('dest_t_transport');
-    expect(destIds(dest({ dest_transport: 'Not sure yet' }))).toContain('dest_t_transport');
+    expect(destIds(dest({}, { travelMode: 'fly' }))).toContain('dest_t_transport');
+  });
+  // 12/10/2026: the group-transport CALL is not asked of two people, so the step
+  // is no longer gated on an answer to it (couplesTripDestinationDecisions.test.js).
+  test('a stale answer to the group-transport call does not hide the step', () => {
+    ['No, guests self-manage', 'Yes, a shuttle or van', 'Not sure yet'].forEach((v) => expect(destIds(dest({ dest_transport: v }))).toContain('dest_t_transport'));
   });
   test("the plan's own steps are the same with or without the destination flag", () => {
     expect(shownOwn(dest())).toEqual(shownOwn(ev({})));

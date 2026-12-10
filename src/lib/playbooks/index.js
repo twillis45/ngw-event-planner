@@ -1685,6 +1685,12 @@ function taskPhaseLabel(offset) {
 // from here put the whole corpus on the guest's critical path.
 export { DEST_LODGING_OPTIONS } from '../destLodgingOptions';
 
+// `forGroup: true` on a decision marks a call whose words are about a GROUP (room
+// blocks, "guests", a shuttle for many, a kids' program). Same tag, same reason as
+// DESTINATION_TASKS below: a playbook for two people declares `meta.audience:
+// 'pair'` and does not get them (destinationDecisionsFor), and a step gated on one
+// of them loses that gate for the pair plan (playbookChecklist). Every other
+// playbook declares nothing and gets every row. No event type is named here.
 const DESTINATION_DECISIONS = [
   // ── weight ADDED 2026-08-06 (board ruling D) ─────────────────────────────
   // This row was the one destination decision the priority-axis authoring pass
@@ -1704,10 +1710,10 @@ const DESTINATION_DECISIONS = [
   // answer decides whether there is a kitchen — which decides the whole food
   // path. `dest_transport` already carries 'high' and is strictly less
   // consequential. No engine changed, no `when` changed, no special case.
-  { id: 'dest_lodging', label: 'How are guests staying?', options: DEST_LODGING_OPTIONS, default: 'Guests book on their own', when: 'T-210d', blocks: ['vendors', 'food'], weight: 'high', optionGates: { 'A room block I guarantee fills': { minGuests: 10 } }, why: 'The no-commitment block is safer — the hotel just holds rooms and releases what doesn’t sell. Guaranteeing a block can get a firmer rate, but you’re on the hook to pay for any rooms that don’t fill.' },
-  { id: 'dest_travelmix', label: 'How many guests are traveling in?', options: ['Most guests are local', 'A mix of local and traveling', 'Most guests are traveling'], default: 'A mix of local and traveling', when: 'T-210d', why: 'This is what decides whether lodging, flights, and ground transport need real planning or just a heads-up.' },
-  { id: 'dest_transport', label: 'Are you providing group transport?', options: ['Yes, a shuttle or van', 'No, guests self-manage', 'Not sure yet'], default: 'Not sure yet', when: 'T-60d', blocks: ['vendors'], weight: 'high', optionGates: { 'Yes, a shuttle or van': { minGuests: 10 } }, why: 'The late-night ride back from the venue is the single riskiest gap in a destination event — worth deciding early, not day-of.' },
-  { id: 'dest_childcare', whenKids: true, label: 'Childcare during the event?', options: ['Hiring childcare', 'A family member is watching kids', 'Kids are part of the event', 'No kids attending'], default: 'Kids are part of the event', when: 'T-90d', why: 'A rotating kids’ program is what actually lets parents be present for toasts and dinner.' },
+  { id: 'dest_lodging', forGroup: true, label: 'How are guests staying?', options: DEST_LODGING_OPTIONS, default: 'Guests book on their own', when: 'T-210d', blocks: ['vendors', 'food'], weight: 'high', optionGates: { 'A room block I guarantee fills': { minGuests: 10 } }, why: 'The no-commitment block is safer — the hotel just holds rooms and releases what doesn’t sell. Guaranteeing a block can get a firmer rate, but you’re on the hook to pay for any rooms that don’t fill.' },
+  { id: 'dest_travelmix', forGroup: true, label: 'How many guests are traveling in?', options: ['Most guests are local', 'A mix of local and traveling', 'Most guests are traveling'], default: 'A mix of local and traveling', when: 'T-210d', why: 'This is what decides whether lodging, flights, and ground transport need real planning or just a heads-up.' },
+  { id: 'dest_transport', forGroup: true, label: 'Are you providing group transport?', options: ['Yes, a shuttle or van', 'No, guests self-manage', 'Not sure yet'], default: 'Not sure yet', when: 'T-60d', blocks: ['vendors'], weight: 'high', optionGates: { 'Yes, a shuttle or van': { minGuests: 10 } }, why: 'The late-night ride back from the venue is the single riskiest gap in a destination event — worth deciding early, not day-of.' },
+  { id: 'dest_childcare', forGroup: true, whenKids: true, label: 'Childcare during the event?', options: ['Hiring childcare', 'A family member is watching kids', 'Kids are part of the event', 'No kids attending'], default: 'Kids are part of the event', when: 'T-90d', why: 'A rotating kids’ program is what actually lets parents be present for toasts and dinner.' },
   // DESTINATION-4: deliberately asks about HEALTH, not age — the research this
   // came from (a meta-analysis on altitude sickness) found no age link at all;
   // heart and lung health is what actually predicts who struggles. The yes-path
@@ -1721,7 +1727,7 @@ const DESTINATION_DECISIONS = [
   // app's to do, and `default: 'Not sure'` still stands the moment they change
   // it. The guard on the other side is in the parse, not here: age and a
   // mobility aid never set the fact this reads.
-  { id: 'dest_health', label: 'Any guests with heart or lung conditions?', options: ['Yes', 'No', 'Not sure'], default: 'Not sure', when: 'T-90d', why: 'It’s heart and lung health that struggles with altitude and long, active days — not age by itself. Knowing early lets you pace the schedule instead of scrambling once you’re there.',
+  { id: 'dest_health', forGroup: true, label: 'Any guests with heart or lung conditions?', options: ['Yes', 'No', 'Not sure'], default: 'Not sure', when: 'T-90d', why: 'It’s heart and lung health that struggles with altitude and long, active days — not age by itself. Knowing early lets you pace the schedule instead of scrambling once you’re there.',
     recommendedWhen: [
       { when: { hostNotedHealth: { eq: true } }, pick: 'Yes',
         because: 'You said “{hostWords}”, which is what this question is for — so the plan paces the days instead of asking you again.' },
@@ -1729,6 +1735,9 @@ const DESTINATION_DECISIONS = [
 ];
 
 const DESTINATION_DECISION_IDS = new Set(DESTINATION_DECISIONS.map((d) => d.id));
+const GROUP_DECISION_IDS = new Set(DESTINATION_DECISIONS.filter((d) => d.forGroup).map((d) => d.id));
+// ONE place "is this a plan for two?" is read, for the decisions and the steps.
+const isPairPlan = (pb) => !!(pb && pb.meta && pb.meta.audience === 'pair');
 
 // F10 (audit 2026-07-27): a travel-native playbook's OWN lodging decision
 // governs — appending the generic twin asked "how are guests staying?" twice
@@ -1766,7 +1775,10 @@ export function destinationDecisionsFor(event, pb) {
   const mode = event.travelMode || null;
 
   const baseIds = new Set(((pb && Array.isArray(pb.decisions)) ? pb.decisions : []).map((d) => d && d.id));
+  const pairOnly = isPairPlan(pb);
   return DESTINATION_DECISIONS.filter((d) => {
+    // A plan for two is never asked a call written for a group.
+    if (pairOnly && d.forGroup) return false;
     // F10 (audit 2026-07-27): a travel-native playbook's OWN lodging decision
     // governs — appending the generic twin asked "how are guests staying?" twice
     // (Team Retreat 'lodging', Conference 'room_block').
@@ -1916,7 +1928,10 @@ const DESTINATION_PACING = [
 export function playbookPacing(event) {
   if (!event || !event.isDestination) return null;
   const kidsComing = eventHasKids(event);
-  const healthYes = choiceShown(event, { id: 'dest_health', in: ['Yes'] });
+  // …and only when the call is ASKED of this plan: a dropped call has no authored
+  // default, and choiceShown reads "no pick" as "unanswered, show it".
+  const healthAsked = injectedDecisionsFor(event, getPlaybook(event.type)).some((d) => d.id === 'dest_health');
+  const healthYes = healthAsked && choiceShown(event, { id: 'dest_health', in: ['Yes'] });
   const days = DESTINATION_PACING.map((d) => ({
     id: d.id,
     label: d.label,
@@ -1997,8 +2012,13 @@ export function playbookChecklist(event, asOf) {
   // DESTINATION_TASKS already are — they are not authored into the 14 playbooks
   // that use them, so the copy lives once (playbooks/cookLever.js).
   const base = [...playbook.tasks, ...cookTasksFor(playbook)];
-  const pairOnly = !!(playbook.meta && playbook.meta.audience === 'pair');
-  const taskList = event.isDestination ? [...base, ...(pairOnly ? DESTINATION_TASKS.filter((t) => !t.forGroup) : DESTINATION_TASKS)] : base;
+  const pairOnly = isPairPlan(playbook);
+  // A step gated on a call the pair plan never asks (the ground-transport step on
+  // the shuttle call) loses that gate: nothing can answer it, and a stale answer
+  // must not hide the step.
+  const pairTasks = DESTINATION_TASKS.filter((t) => !t.forGroup)
+    .map((t) => (t.whenChoice && GROUP_DECISION_IDS.has(t.whenChoice.id) ? { ...t, whenChoice: undefined } : t));
+  const taskList = event.isDestination ? [...base, ...(pairOnly ? pairTasks : DESTINATION_TASKS)] : base;
   // THE DINNER'S STEPS ARE ONE GROUP (queued from #222). On a trip with a
   // celebration dinner, the playbook's food-phase steps are the dinner's food
   // (the Spread is sized for the dinner), so they carry the dinner's group.
