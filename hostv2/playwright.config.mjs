@@ -37,6 +37,8 @@ const SELF_PINNED = [
   '**/aReceiptOpensInThePane.spec.mjs',
   // Its own viewports, 390x844 and 1194x834 (nothing shows around a pinned bar, live check 12/5/2026).
   '**/nothingShowsAroundAPinnedBar.spec.mjs',
+  // Its own viewports, 390x844 and 360x640 (the heard editor opens above the pinned button, owner review 12/10/2026).
+  '**/theHeardEditorOpensAboveThePinnedButton.spec.mjs',
   // Its own viewports, 390 and 1194, on its own 5277 bundle (the sign-in work runs once, live check 12/5/2026).
   '**/theSignInWorkRunsOnce.spec.mjs',
   // Its own viewports, 390 and 1194, on the 5244 synctest bundle (two devices' checks combine, owner decision 7, 12/5/2026).

@@ -1725,6 +1725,9 @@ export function parseSmartEventText(text, opts = {}) {
     || /\b(?:(?:two|three|four|five|six|seven|eight|nine|ten)|(?:[2-9]|\d{2}))\s+(?:other\s+)?couples\b|\b(?:another|other)\s+couples?\b/i.test(t);
   const _pairOverflow = _pairPlan && _pairPlan.meta.moreThanTwoGoTo && _moreThanTwo ? _pairPlan.meta.moreThanTwoGoTo : null;
   const typeOut = _pairOverflow || _tripType || type;
+  // The type the sentence named before routing moved it: the default event name
+  // reads it (eventFromSentence) so the name does not keep the old plan's words.
+  const typeRoutedFrom = _pairOverflow ? _namedType : null;
   const typeBasisOut = (_tripType || _pairOverflow) ? 'named' : typeBasis;
 
   // ── THE DAYS ARE OWED, NOT GUESSED ──────────────────────────────────────
@@ -2133,7 +2136,7 @@ export function parseSmartEventText(text, opts = {}) {
 
   return {
     hostName,
-    type: typeOut, typeBasis: typeBasisOut, typeHeard, secondaryType, theme, themeBasis, guests, guestPairs, budget, date, dateBasis, impossibleDate, endDate, datesToConfirm, monthYear, milestone, nights, lodgingKind,
+    type: typeOut, typeRoutedFrom, typeBasis: typeBasisOut, typeHeard, secondaryType, theme, themeBasis, guests, guestPairs, budget, date, dateBasis, impossibleDate, endDate, datesToConfirm, monthYear, milestone, nights, lodgingKind,
     // The trip's night the host named by its holiday, and that holiday (null when none).
     celebrationNight: _nyeNight, celebrationOccasion: _nyeNight ? 'New Year’s Eve' : null,
     isDestination, destinationBasis, travelMode, overnight, overnightBasis, timeOfDay,
