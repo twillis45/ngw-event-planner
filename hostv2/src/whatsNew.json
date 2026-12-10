@@ -1,7 +1,7 @@
 [
   {
     "date": "2026-12-09",
-    "through": "next",
+    "through": "v2026.12.09.13",
     "headline": "Read a receipt from a photo, and keep it",
     "bullets": [
       "On “Add the receipt total,” tap “Read from a photo.” Reading sends the photo to Anthropic, the company behind the reader, and we don’t keep it unless you keep it with the receipt. It fills in the total and the store only where you haven’t typed, and shows the total it saw on the photo next to yours, so you can tell if they differ. Check them against the receipt; nothing saves until you tap Save receipt. “What the photo showed” lists the lines it read. It reads dollar receipts only. If it can’t read the photo, it says so and you can type the total as before.",
