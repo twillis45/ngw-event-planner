@@ -122,3 +122,30 @@
 [data-neu] .neu-dial-t{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; overflow:hidden; }
 [data-neu] [data-neu-day-preview] > .tt-r1{ order:0; }
 [data-neu] [data-neu-day-preview] > .neu-past{ order:0; }
+
+/* FULL AGENDA (TD3): the moments in one carved well; each row a light (an empty ring open, green done), the time at the
+   left in tabular figures, the moment's own words (name and guide) in ink, the owner when there is one, then Surprise?
+   and the grip. Words stay ink: the overlap flag and the done word lose their colour; the light says it. */
+[data-neu] .neu-day-agenda{ display:flex; flex-direction:column; gap:4px; padding:8px; border-radius:24px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .neu-day-agenda .then-row{ display:flex; align-items:center; flex-wrap:wrap; gap:10px 12px; min-height:56px; margin:0; padding:8px 8px 8px 12px; border:0; border-radius:16px; background:transparent; box-shadow:none; color:var(--neu-c-ink); font-size:14px; line-height:1.4; }
+[data-neu][data-neu] .neu-day-agenda .then-row > .neu-light{ flex:none; order:0; }
+[data-neu][data-neu] .neu-day-agenda .then-row > .d{ flex:none; order:1; min-width:64px; font-size:12.5px; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+[data-neu][data-neu] .neu-day-agenda .then-row > span:not(.d):not(.tag){ order:2; flex:1 1 140px; min-width:0; }
+[data-neu][data-neu] .neu-day-agenda .then-row > button[data-ros-surprise]{ order:3; min-height:44px; padding:0 12px; border:0; border-radius:14px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-size:12.5px; }
+[data-neu][data-neu] .neu-day-agenda .then-row > button[data-ros-surprise][aria-pressed="true"]{ box-shadow:var(--neu-press); }
+[data-neu][data-neu] .neu-day-agenda .then-row > button[aria-label^="Move"]{ order:4; min-width:44px; min-height:44px; padding:0; border:0; border-radius:14px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink2); display:inline-flex; align-items:center; justify-content:center; }
+[data-neu][data-neu][data-neu] .neu-day-agenda .neu-day-ag-owner{ color:var(--neu-c-muted); }
+[data-neu][data-neu][data-neu] .neu-day-agenda .neu-day-ag-done{ display:none; }
+[data-neu][data-neu][data-neu] .neu-day-agenda .neu-day-ag-flag{ order:3; background:transparent; color:var(--neu-c-ink); padding:0; font-size:12.5px; }
+[data-neu] .neu-day-agenda .then-row.is-done > span:not(.d){ color:var(--neu-c-ink2); }
+
+/* THE GUIDE LINE under the dial (Walk it): quiet, two lines, the whole text on tap. */
+[data-neu][data-neu] .neu-day-guide{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; width:100%; min-height:44px; margin:0; padding:6px 12px; border:0; background:transparent; color:var(--neu-c-ink2); font:inherit; font-size:13.5px; line-height:1.5; text-align:center; cursor:pointer; }
+[data-neu][data-neu] .neu-day-guide.is-open{ -webkit-line-clamp:unset; line-clamp:unset; overflow:visible; display:block; }
+
+/* A checklist item's detail: a second small ink line, one line. */
+[data-neu] .neu-day-row-t{ display:flex; flex-direction:column; gap:1px; }
+[data-neu] .neu-day-row-d{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:400; color:var(--neu-c-ink2); }
+[data-neu] .neu-day-row.is-got .neu-day-row-d{ color:var(--neu-c-muted); }
+[data-neu][data-neu][data-neu][data-neu] .neu-day-agenda .then-row > .d{ display:block; }
+[data-neu][data-neu][data-neu][data-neu] .neu-day-agenda .then-row{ text-align:left; } [data-neu][data-neu][data-neu][data-neu] .neu-day-agenda .then-row > .d{ font-weight:500; }
