@@ -1390,6 +1390,17 @@ function reserveToastLine(el) {
   if (more) sc.scrollTop += Math.ceil(more);
 }
 
+/** WHAT KIND (owner 12/10, "Chicken — what kind?"): the playbook names the kind in the item
+    ("Chicken (legs/thighs/quarters)") and the short name drops it. The row says it again,
+    in words: "legs, thighs or quarters". Only what the playbook wrote; nothing guessed. */
+function kindOf(it) {
+  const full = String((it && it.item) || ''), shown = String((it && (it.short || it.name)) || '');
+  const m = full.match(/\(([^)]{2,40})\)\s*$/);
+  if (!m || shown.includes('(') || shown.toLowerCase().includes(m[1].toLowerCase())) return '';
+  const bits = m[1].split('/').map(x => x.trim()).filter(Boolean);
+  return bits.length > 1 ? bits.slice(0, -1).join(', ') + ' or ' + bits[bits.length - 1] : bits[0] || '';
+}
+
 export default function HostShellV2() {
   const [bootDraft] = useState(readCreateDraft);
   // WHERE SHE LANDS is one rule (lib/landingStage, six root causes cause 4): a
@@ -26025,6 +26036,7 @@ export default function HostShellV2() {
                                           <>
                                             {parts.length ? (
                                               <span className="v-meta f-amt" data-amount-line>
+                                                {kindOf(it) ? <span className="f-kind" data-item-kind>{kindOf(it)} · </span> : null}
                                                 {parts.map((w, k) => (
                                                   <Fragment key={w.key}>
                                                     {k ? ' · ' : ''}
