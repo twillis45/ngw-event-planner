@@ -10,7 +10,7 @@
       "shDeep": "#0F1012",
       "shLight2": "#2C2F35",
       "edge": "#686D75",
-      "edgeHi": "#14161A",
+      "edgeHi": "#3A3E45",
       "spec": "#FFFFFF",
       "line": "#25282D",
       "ink": "#E8EAED",
@@ -114,7 +114,7 @@
     "padWide": 44
   },
   "$contrast": "Every text token (ink, ink2, muted, faint, dim, hint, accentInk, ok, warn, danger) clears 4.6:1 on page AND well, both themes (owner 12/9 9:21 AM, 'copy contrast good for both light and dark'). accent and warnLight are LIGHTS, never text. Checked by theDepthLookCopyReads.test.mjs.",
-  "$edgeHi": "THE RIM IN DARK IS A DARK LINE (owner 12/10 11:41, \"I think we initially chose the dark line vs white\"): a raised card or key in the dark theme takes a dark hairline on its lit top-left edge, not a grey-white one; light keeps its white rim. One token, every raised surface.",
+  "$edgeHi": "THE RIM IN DARK SITS BETWEEN (owner 12/10 11:41 \"the dark line vs white\", then 11:56 \"we may need something in between\"): a raised card or key in the dark theme takes a hairline midway between the plate and the old grey-white rim (#3A3E45, between #1E2024 and #686D75); light keeps its white rim. One token, every raised surface.",
   "$light": "LIGHT IS NEVER BROWN (owner 12/9 9:44 AM; again 12:49–13:35 for every amber word, and 13:37 \"check all colors of light theme\"). In light there are no amber WORDS: warn text is ink2 (#2E3238), and amber lives only in lights (warnLight #F0A12E, the LED beside a word that needs you). #8A4F06 and #AD3F00 both read brown on the plate. Every warm linen token the app sets in light (cream panels, honey and mint chips, warm lines, brown scrims) is re-pointed at the canvas under [data-neu] (neu.css). No light token sits in the brown range (warm hue, low lightness, low chroma).",
   "glyph": {
     "$comment": "Glyph weights and sizes (owner 12/9 10:31: keep glyph weight, color, fonts tracked with the standards). 16-unit grid, round caps and joins, one stroke colour (ink on keys, accentInk only when lit text needs it).",
