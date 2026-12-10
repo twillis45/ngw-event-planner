@@ -1656,6 +1656,8 @@ export default function HostShellV2() {
   let neuMode = false;
   // The shopping line opened as a sheet (SH3, ?neu=1): the list's render fills it, the sheet below reads it.
   let neuItem = null;
+  // The list's lines in the order drawn, so the opened item can swipe to the next one (owner 12/10).
+  const neuOrder = [];
   // THE GUESTS KIT IS THE DEFAULT (G2c-2c; owner, 11/28/2026, UX_12 §8a): the
   // plain Guests door opens the shared kit's screens (GuestsKitV2). The old
   // sheet stays reachable with ?guests=old for one release after the switch,
@@ -13784,6 +13786,17 @@ export default function HostShellV2() {
                 // WHAT'S NEXT, ON THE KEYS (owner screenshot 12/10 5:51 AM: "what's next? wait, what's next?"): when no
                 // section is asking ("Needs you"), the next open section in the plan's own order (nextOpenSection, the
                 // same one finishing a section moves her on to) is the lit key. Never more than one.
+                // THE DAY-BEFORE PLAN, ON ITS KEYS (owner 12/10 9:10, "should be indicated in plan
+                // above with status colors"): inside the 0–2 day window, a section that still has
+                // something before the day wears the amber light on its key, read from the same
+                // day-before sections (lib/dayBefore), so the rows below are not a second list.
+                const beforeDayNeeds = (() => {
+                  const m = { tasks: 'tasks', count: 'guests', shopping: 'food', vendors: 'vendors', rain: 'rain', helpers: 'space' };
+                  try {
+                    if (!(dayBefore && dayBefore.applicable)) return new Set();
+                    return new Set((dayBefore.sections || []).filter((x) => x && m[x.key] && Number(x.open) > 0).map((x) => m[x.key]));
+                  } catch { return new Set(); }
+                })();
                 const ypNextK = (() => { try { const rows = planRowsInOrder(); return rows.some((r) => r.status === 'now') ? null : nextOpenSection(rows, null); } catch { return null; } })();
                 return (
                   <div className="yp" data-your-plan>
@@ -13823,7 +13836,7 @@ export default function HostShellV2() {
                             {rows.map((r) => {
                               const s0 = shellRowState(r.k);
                               return (
-                                <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} data-yp-next={ypNextK === r.k ? '' : undefined} onClick={() => goToSection(r.k)}>
+                                <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} data-yp-next={ypNextK === r.k ? '' : undefined} data-before-day={beforeDayNeeds.has(r.k) ? '' : undefined} onClick={() => goToSection(r.k)}>
                                   {sectionIcon(r.k)}
                                   <span className="yp-name">{r.label}<small>{r.sub}</small></span><span className="neu-yp-key" aria-hidden="true">{keyWord(r.label)}</span>
                                   {st(s0)}
@@ -18538,9 +18551,10 @@ export default function HostShellV2() {
                     // words say how serious it is.
                     const rowColor = isOpenRow ? 'var(--warn)' : 'var(--ok)';
                     const noteField = PLACE_NOTE_FIELD[s.key];
-                    // Handled/na rows and 'rain' (routes to its own real sheet
-                    // via the CTA below) stay plain text — nothing to tap.
-                    if (!isOpenRow || (s.key !== 'rain' && !noteField)) {
+                    // A row with nothing behind it to edit stays plain text. A SAVED row
+                    // opens too (owner 12/10, "need undo for these"): the same editor,
+                    // filled, with Clear beside Save; every write keeps its Undo toast.
+                    if (s.key !== 'rain' && !noteField) {
                       return (
                         <div key={s.key} className="line" style={{ alignItems: 'flex-start' }}>
                           <span style={{ fontSize: 'var(--t-body-s)' }}>
@@ -18606,6 +18620,12 @@ export default function HostShellV2() {
                                   onKeyDown={e => { if (e.key === 'Enter') save(); }} />
                               )}
                               <button className="mini" onClick={save}>Save</button>
+                              {noteField !== 'venue' && String(event[noteField] || '').trim() ? (
+                                <button className="mini" data-place-clear onClick={() => {
+                                  patchEvent({ [noteField]: '' }, s.label + ' cleared.');
+                                  setPlaceNoteOpen(null); setPlaceNotePick(null);
+                                }}>Clear</button>
+                              ) : null}
                             </div>
                           );
                         })()}
@@ -25943,7 +25963,12 @@ export default function HostShellV2() {
                   })();
                   const groupRows = groups.map(g => {
                     const gItems = g === TRIM_G ? trimOrder(items, shopStoreTotals)
-                      : g === NEU_FLAT ? [...items].sort((a, b) => (((event.foodGot || {})[a.id] ? 1 : 0) - ((event.foodGot || {})[b.id] ? 1 : 0))) // unbought first, bought last
+                      // unbought first, bought next, skipped last and folded small (owner 12/10 9:08:
+                      // "skips should minimize and get added to bottom of list")
+                      : g === NEU_FLAT ? [...items].sort((a, b) => {
+                        const rank = (x) => (x.skipped ? 2 : (event.foodGot || {})[x.id] ? 1 : 0);
+                        return rank(a) - rank(b);
+                      })
                       : items.filter(it => (it.group || 'Other') === g);
                     if (!gItems.length) return null;
                     const gActive = gItems.filter(it => !it.skipped);
@@ -26058,6 +26083,7 @@ export default function HostShellV2() {
                         // before); the rest of the row opens the item in place.
                         // `foodTune` is now the opened item; there is no "tune".
                         const opened = foodTune === it.id;
+                        if (!it.skipped) neuOrder.push(it.id);
                         const name = it.short || it.item;
                         // "you paid" only when the host TYPED the number
                         // (event.foodReal) — a low/high-end pick is still an estimate.
@@ -30584,7 +30610,16 @@ export default function HostShellV2() {
             )}
           </div>
           {/* ── THE OPENED SHOPPING LINE (SH3, ?neu=1) ── over the list, in the same sheet shell. */}
-          {neuItem ? <NeuItemSheet title={neuItem.title} onClose={neuItem.onClose} foot={neuItem.foot}>{neuItem.body}</NeuItemSheet> : null}
+          {neuItem ? (() => {
+            // SWIPE TO THE NEXT ITEM (owner 12/10 9:07): left for the next line, right for the one
+            // before, in the list's own order; the ‹ › keys do the same. What she typed is kept
+            // first (the item's own close commits it), then the next line opens in its place.
+            const k = neuOrder.indexOf(neuItem.id);
+            const go = (id) => (id ? () => { neuItem.onClose(); setFoodTune(id); } : null);
+            return <NeuItemSheet key={neuItem.id} title={neuItem.title} onClose={neuItem.onClose} foot={neuItem.foot}
+              onPrev={k > 0 ? go(neuOrder[k - 1]) : null} onNext={k >= 0 && k < neuOrder.length - 1 ? go(neuOrder[k + 1]) : null}
+              pos={k >= 0 ? (k + 1) + ' of ' + neuOrder.length : null}>{neuItem.body}</NeuItemSheet>;
+          })() : null}
         </>
       )}
 

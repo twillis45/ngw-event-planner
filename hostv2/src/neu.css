@@ -871,8 +871,9 @@
    … workflows"): the month grid and its arrows step aside. Tap a day on the
    rail and that day's steps list below it; tap a step to mark it done or move
    it (CA2). Months zooms the rail (CA3); + adds a date (CA4). */
-[data-neu] [data-calendar] .cal-nav,
-[data-neu] [data-calendar] .cal-month{ display:none; }
+[data-neu] [data-calendar]:not([data-month-grid]) .cal-nav,
+[data-neu] [data-calendar]:not([data-month-grid]) .cal-month{ display:none; }
+[data-neu] .neu-cal-grid[aria-pressed="true"]{ box-shadow:var(--neu-press); }
 [data-neu] [data-calendar] .cal-picked{ margin-top:var(--sp-2); }
 /* THE RAIL'S KNOB ON A PHONE (owner 12/10 8:41, "improve slider function for
    mobile"): a fingertip, not a cursor. The knob and the track take a 48px
@@ -888,6 +889,12 @@
 [data-neu] [data-place-note-edit] .field:focus,
 [data-neu] [data-place-note-edit] input:focus{ outline:none; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-c-focus, var(--neu-status-now, var(--steel))); }
 [data-neu][data-neu] .place-line strong{ color:var(--neu-c-ink) !important; }
+/* A part's group folds (owner 12/10): one raised row, its count on the right, opens in place. */
+[data-neu] .neu-fold{ margin:var(--sp-4) 0 0; }
+[data-neu] .neu-fold-h{ list-style:none; display:flex; align-items:center; gap:12px; min-height:56px; padding:0 18px; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); cursor:pointer; font-weight:600; color:var(--neu-c-ink); }
+[data-neu] .neu-fold-h::-webkit-details-marker{ display:none; }
+[data-neu] .neu-fold-n{ margin-left:auto; font-weight:400; color:var(--neu-c-ink2); }
+[data-neu] .neu-fold[open] .neu-fold-h{ box-shadow:var(--neu-press); margin-bottom:var(--sp-2); }
 /* ── YOU & SETTINGS (canvas NV5 the index, NV6 how you plan, NV7 your data, NV8 your account, NV10 help, C21 alerts).
    One heading (the sheet's own). The index is raised keys, each opening its own section of the same sheet; a key whose
    section holds an answer wears the blue light. Toggles are the depth look's lit key (pressed, with its blue light when
