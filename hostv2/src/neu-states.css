@@ -365,6 +365,23 @@
    becomes the same LED the Your plan rows and the shopping rows wear. */
 [data-neu][data-neu][data-neu] .mark.s-done{ flex:none; box-sizing:border-box; padding:0 !important; min-width:0 !important; width:var(--neu-led-size) !important; height:var(--neu-led-size) !important; border-radius:50% !important; border:0 !important; margin-inline:6px; font-size:0 !important; line-height:0 !important; color:transparent !important; background:var(--neu-done, var(--neu-status-done)) !important; box-shadow:var(--neu-glow-done) !important; }
 [data-neu][data-neu][data-neu] .mark.s-done::before, [data-neu][data-neu][data-neu] .mark.s-done::after{ content:none !important; }
+
+/* SHARPER BOTTOM EDGE (owner 12/10 13:19, "need sharper bottom edges", circled the Hiring, Space and
+   Calendar keys melting into the page). The softer spread kept the wide shadow light, so the lower edge
+   lost its line. Every raised surface now ends in a crisp contact line under it and a dark bevel on its
+   own lower lip; the wide, soft spread is unchanged. Tokens only, so keys, cards and tiles all get it. */
+[data-neu][data-neu][data-neu]{
+  --neu-edge-lo: inset 0 -1px 0 color-mix(in srgb, var(--neu-c-sh-dark) 55%, transparent), 0 1px 1px color-mix(in srgb, var(--neu-c-sh-dark) 75%, transparent);
+  --neu-raise: 4px 5px 10px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -3px -3px 6px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), inset 1px 1px 0 color-mix(in srgb, var(--neu-c-edge-hi) 70%, transparent), var(--neu-edge-lo);
+  --neu-raise-sm: 2px 3px 6px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -2px -2px 4px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), inset 1px 1px 0 color-mix(in srgb, var(--neu-c-edge-hi) 70%, transparent), var(--neu-edge-lo);
+  --neu-key-raised:
+    0 2px 3px color-mix(in srgb, var(--neu-c-sh-dark) 85%, transparent),
+    4px 9px 14px -4px color-mix(in srgb, var(--neu-c-sh-dark) 85%, transparent),
+    var(--neu-key-hi),
+    inset 1px 1px 0 var(--neu-c-edge-hi),
+    inset 0 -3px 5px -3px var(--neu-c-sh-dark),
+    var(--neu-edge-lo);
+}
 /* ── a figure that is done says so with the green light, in ink (owner screenshot 12/10 5:39 AM: the food total
    printed in green words). [data-neu-done] marks it (BigValue's valueProps). ── */
 [data-neu][data-neu] [data-neu-done]{ color:var(--neu-c-ink) !important; }
