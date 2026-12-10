@@ -249,9 +249,11 @@
    lip. Now a glow under the key, its own layer, rises and falls in opacity and width (compositor only, cheap on a phone).
    Under reduced motion (Samsung's "Remove animations" turns this on, and styles.css stops every animation then) the glow
    stays on, steady, so the one thing still reads as lit without moving. */
-[data-neu] .hero.elegant .card.hero-card .cta::after,
-[data-neu] .shell-cta .cta::after,
-[data-neu] .gk.gk-v2 .action > .primary:not(:disabled)::after{
+/* THE LIT KEY, ONCE (owner 12/9 9:34 PM: "aren't we tokenizing, I don't see the changes everywhere"). Every key the
+   depth look lights (box-shadow --neu-lit / --neu-lit-hi) is in this one list, so the glow, the LED and their
+   reduced-motion fade reach all of them from the same tokens: the Next step key, the bottom bar's key, every kit
+   and sheet key (.gk-v2 .primary), the big key, the hand-off key and the live day's Done. A new lit key joins here. */
+[data-neu] :is(.hero.elegant .card.hero-card .cta, .shell-cta .cta:first-of-type, .gk.gk-v2 .primary, .cta.big, .neu-handoff-go, .neu-live-done):not(.soft):not(:disabled)::after{
   content:''; position:absolute; left:var(--neu-glow-inset, 25%); right:var(--neu-glow-inset, 25%); bottom:var(--neu-glow-drop, -14px); height:var(--neu-glow-h, 8px); border-radius:50%;
   background:var(--neu-c-accent); filter:blur(var(--neu-glow-blur, 6px)); opacity:var(--neu-glow-op-min, .5); transform:scaleX(.82); z-index:-1; pointer-events:none;
   animation:neu-lit-glow var(--neu-lit-breath, 2400ms) ease-in-out infinite;
@@ -260,9 +262,7 @@
 /* THE LIT KEY CARRIES ITS LED (canvas: "● Open the plan"; owner screenshot 12/9 7:51 PM: "not bright enough, no
    pulse", light theme). The glow alone was faint on the light plate. The key now carries the canvas's blue LED before
    its words, and the LED breathes with the glow; the lip under the key is the stronger lit recipe (--neu-lit-hi). */
-[data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::before,
-[data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::before,
-[data-neu] .gk.gk-v2 .action > .primary:not(:disabled)::before{
+[data-neu] :is(.hero.elegant .card.hero-card .cta, .shell-cta .cta:first-of-type, .gk.gk-v2 .primary, .cta.big, .neu-handoff-go, .neu-live-done):not(.soft):not(:disabled)::before{
   content:''; display:inline-block; width:var(--neu-led-size, 8px); height:var(--neu-led-size, 8px); margin:0 12px 2px 0; vertical-align:middle; border-radius:50%;
   background:var(--neu-c-accent); box-shadow:0 0 8px 2px color-mix(in srgb, var(--neu-c-accent) 70%, transparent);
   animation:neu-led-breath var(--neu-lit-breath, 2400ms) ease-in-out infinite;
@@ -270,8 +270,8 @@
 @keyframes neu-led-breath{ 0%,100%{ opacity:var(--neu-led-op-min, .55); box-shadow:0 0 var(--neu-led-glow-min, 4px) 0 color-mix(in srgb, var(--neu-c-accent) 50%, transparent); } 50%{ opacity:1; box-shadow:0 0 var(--neu-led-glow-max, 14px) 4px color-mix(in srgb, var(--neu-c-accent) 80%, transparent); } }
 @keyframes neu-led-fade{ 0%,100%{ opacity:var(--neu-rm-op-min, .35); } 50%{ opacity:var(--neu-rm-op-max, 1); } }
 @media (prefers-reduced-motion:reduce){
-  [data-neu] .hero.elegant .card.hero-card .cta::after, [data-neu] .shell-cta .cta::after, [data-neu] .gk.gk-v2 .action > .primary:not(:disabled)::after{ animation:neu-lit-fade 3.6s ease-in-out infinite !important; transform:none; }
-  [data-neu] .hero.elegant .card.hero-card .cta::before, [data-neu] .shell-cta .cta::before, [data-neu] .gk.gk-v2 .action > .primary:not(:disabled)::before{ animation:neu-led-fade 2.8s ease-in-out infinite !important; }
+  [data-neu] :is(.hero.elegant .card.hero-card .cta, .shell-cta .cta:first-of-type, .gk.gk-v2 .primary, .cta.big, .neu-handoff-go, .neu-live-done):not(.soft):not(:disabled)::after{ animation:neu-lit-fade 3.6s ease-in-out infinite !important; transform:none; }
+  [data-neu] :is(.hero.elegant .card.hero-card .cta, .shell-cta .cta:first-of-type, .gk.gk-v2 .primary, .cta.big, .neu-handoff-go, .neu-live-done):not(.soft):not(:disabled)::before{ animation:neu-led-fade 2.8s ease-in-out infinite !important; }
 }
 /* WHY !important (owner 12/9 9:21 PM, "still no pulse", Chrome preview): styles.css stops EVERY animation under
    reduced motion with `*,*::before,*::after{animation:none!important}`, which beat these fades, so the key never
@@ -392,7 +392,8 @@
 /* A PART PAGE'S KEY IS THE LIT KEY TOO (owner screenshot 12/9 9:00 PM, Chrome, People you're hiring: "Still no pulse").
    The bottom key of a part page (PartPage .action > .primary) is that page's one lit key: it takes the same LED and
    breathing glow as the Next step key, from the same lit tokens. */
-[data-neu][data-neu][data-neu] .gk.gk-v2 .action > .primary:not(:disabled){ position:relative; z-index:0; box-shadow:var(--neu-lit-hi); }
+[data-neu][data-neu][data-neu] .gk.gk-v2 .action > .primary:not(:disabled){ box-shadow:var(--neu-lit-hi); }
+[data-neu] :is(.hero.elegant .card.hero-card .cta, .shell-cta .cta:first-of-type, .gk.gk-v2 .primary, .cta.big, .neu-handoff-go, .neu-live-done):not(.soft):not(:disabled){ position:relative; z-index:0; }
 [data-neu][data-neu][data-neu] .gk.gk-v2 .primary:active{ transform:none; box-shadow:var(--neu-press), var(--neu-lit-ring); }
 [data-neu] .gk.gk-v2 .step, [data-neu] .gk.gk-v2 .row.choice, [data-neu] .gk.gk-v2 .row.gk-go{ transition:box-shadow 180ms cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion:reduce){ [data-neu] .gk.gk-v2 .step, [data-neu] .gk.gk-v2 .row.choice, [data-neu] .gk.gk-v2 .row.gk-go{ transition:none; } }
