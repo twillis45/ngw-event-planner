@@ -15480,7 +15480,7 @@ export default function HostShellV2() {
                   risk itself, in the registry's own words. */}
               {/* Day-before plan — lib/dayBefore, appears only inside the real 0–2 day window */}
               {dayBefore && dayBefore.applicable && (
-                <div className="day-node" style={{ marginTop: 26 }}>
+                <div className="day-node" data-day-before="" style={{ marginTop: 26 }}>
                   {/* A "day-BEFORE plan" dated TODAY is a contradiction the
                       host reads on the most important day of the event. The
                       module is the last run-through either way; only its name
@@ -15576,6 +15576,7 @@ export default function HostShellV2() {
                     })();
                     return (
                     <button className={'db-row' + (n === 0 ? ' calm' : '')} key={sec.key}
+                      data-db={sec.key === 'cues' ? 'info' : n === 0 ? 'done' : 'needs'}
                       onClick={() => {
                         // The ENGINE authored each row's landing (route carries the
                         // first-unbought foodFocus, the vendorId, the taskId) — use
