@@ -90,22 +90,36 @@ export const paletteByKey = (key) => PALETTE_BY_KEY[key] || null;
 //   ink: the spec's label gold; the TITLE always wears it, and so does every
 //   foil part wherever foil cannot be drawn: foil off, the email's picture,
 //   print, forced colors), and the foil gradient for the rules and ornaments.
-// THE TITLE IS ONE INK (coordinator ruling, 12/4/2026: the owner's 12/2 rule
-// "the title is one ink from its left to its right" wins on papers): the
-// spec's title gradients (Ivory's Antique gold d3 measured 2.55–3.26:1 on its
-// paper, under 4.5) are not used; the name is the flat foil ink.
+// THE TITLE IS FOIL, AS PLANNED (the approved "Invite Foil Renders", round 3;
+// restored 12/6/2026, owner: "make sure we're adhering to what we had actually
+// planned"). 95ed1dff4 (12/4) flattened it to the foil ink, citing the 12/2
+// "one ink" rule, over the owner's later explicit pick of Ivory's d3: "the
+// title and monogram letter in a brighter gold gated at 3:1 as large text;
+// the thin foil keeps option (a)". titleGradient is the title's foil (Ivory
+// d3; Plum its own gold), foilBand the plan's light band over the foil
+// (moved by --bx), fieldSolid a field under reduced transparency. The flat
+// foil ink stays wherever foil cannot be drawn.
 // TAUPE (coordinator, 12/4/2026): the spec carries no CSS for it. Paper, words
 // and foil ink are sampled from its render; it has no gradient ("don't invent
 // one"), so its foil is the flat ink, foil on or off. No quieter-words color
 // was sampled, so its sub is its ink.
 export const INVITE_PAPERS = [
   { key: 'plum-suede', name: 'Plum suede', finish: 'suede', paper: '#4A2A40', ink: '#F5EEE8', sub: '#D9C9D2', foil: '#E8D3A0',
-    foilGradient: 'linear-gradient(115deg,#C8A05A 0%,#E6CC8E 22%,#F4E3AE 40%,#D8B56C 55%,#CBA45E 78%,#EAD39A 100%)' },
+    foilGradient: 'linear-gradient(115deg,#C8A05A 0%,#E6CC8E 22%,#F4E3AE 40%,#D8B56C 55%,#CBA45E 78%,#EAD39A 100%)',
+    foilBand: { layers: 'linear-gradient(112deg, rgba(255,247,222,0) 0 48.9%, rgba(255,247,222,.78) 49.7%, rgba(255,247,222,.78) 50.3%, rgba(255,247,222,0) 51.1% 100%), linear-gradient(112deg, rgba(255,240,205,0) 0 52%, rgba(255,240,205,.28) 55%, rgba(255,240,205,0) 58% 100%), linear-gradient(180deg, rgba(214,170,90,.32), rgba(255,240,200,0) 45%, rgba(190,150,80,.22))',
+      size: '300% 100%, 300% 100%, 100% 100%', pos: 'var(--bx) 0, var(--bx) 0, 0 0', blend: 'normal, screen, multiply', grain: 'soft-light' },
+    fieldSolid: '#563748' },
   { key: 'taupe-suede', name: 'Taupe suede', finish: 'suede', paper: '#4D423A', ink: '#F6F0E9', sub: '#F6F0E9', foil: '#EBD6A6',
     foilGradient: null },
   { key: 'ivory-paper', name: 'Ivory paper', finish: 'paper', paper: '#F7F1E4', ink: '#241F18', sub: '#5D5A62', foil: '#6E5212',
-    foilGradient: 'linear-gradient(115deg,#846310 0%,#9A7413 22%,#9F7714 40%,#916D12 55%,#76590F 78%,#97740C 100%)' },
-];
+    foilGradient: 'linear-gradient(115deg,#846310 0%,#9A7413 22%,#9F7714 40%,#916D12 55%,#76590F 78%,#97740C 100%)',
+    titleGradient: 'linear-gradient(115deg,#AF890D 0%,#BC930E 22%,#B7900E 40%,#B68E0E 55%,#A4810C 78%,#BC930E 100%)',
+    // Special case, from the plan's m2-ivory.html: on light paper a light band
+    // would vanish, so Ivory's band is a darker gold line, multiplied, alone.
+    foilBand: { layers: 'linear-gradient(112deg, rgba(150,112,44,0) 0 48.9%, rgba(120,88,20,.5) 49.7%, rgba(120,88,20,.5) 50.3%, rgba(150,112,44,0) 51.1% 100%)',
+      size: '300% 100%', pos: 'var(--bx) 0', blend: 'normal', grain: 'multiply' },
+    fieldSolid: '#FCF9F3' },
+].map((p) => ({ ...p, titleGradient: p.titleGradient || p.foilGradient || null }));
 const PAPER_BY_KEY = Object.fromEntries(INVITE_PAPERS.map((p) => [p.key, p]));
 
 // ─── EACH PAPER'S FOILS (round 3, 2c: owner-approved renders, "Round 3: Foil
@@ -471,6 +485,9 @@ export function paperPalette(key, foil = true, metal = 'gold', press = 'embossed
   // is the foil ink eased toward the paper, held at 3.5:1 or better.
   return { ...base, metal: 'gold', hue: p.foil, accent: p.foil, onAccent: p.onAccent || p.paper, line: p.line || p.foil, outline: p.foil,
     field: edgeOn(p.foil, p.paper), foilInk: p.foil, foilGradient: p.foilGradient };
+  return { ...base, metal: 'gold', hue: p.foil, accent: p.foil, onAccent: p.paper, line: p.foil, outline: p.foil,
+    field: edgeOn(p.foil, p.paper), foilInk: p.foil, foilGradient: p.foilGradient,
+    titleGradient: foil ? p.titleGradient : null, foilBand: foil ? p.foilBand || null : null, fieldSolid: p.fieldSolid || null };
 }
 
 /** The palette an event's invite wears, or null for today's tone classes. */
@@ -487,6 +504,12 @@ export function invitePaletteFor(event, opts = {}) {
   const offered = arrangementsFor(key);
   const pick = offered.find((o) => o.index === arrangement) || offered[0];
   return pick ? { key, name: PALETTE_BY_KEY[key].name, ...pick } : null;
+}
+
+// A paper carries the plan's monogram when its title is foil (Ivory, Plum):
+// the one test the invite and Design this page's Monogram switch share.
+export function carriesMonogram(c) {
+  return !!(c && c.finish && c.foil && c.foilGradient && c.titleGradient);
 }
 
 /** The seven variables .inv2-sheet reads. */

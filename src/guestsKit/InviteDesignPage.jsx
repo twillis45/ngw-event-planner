@@ -13,7 +13,8 @@
 // upload needs hostv2's sign-in, so it stays there for now and says so.
 import { useMemo, useState } from 'react';
 import { suggestedInviteLine, INVITE_MESSAGE_MAX } from '@app/lib/inviteDeck';
-import { hostNameFor } from '@app/lib/hostNameFor';
+import { hostNameFor, inviteMonogramOn } from '@app/lib/hostNameFor';
+import { carriesMonogram, invitePaletteFor } from '@app/lib/inviteTone';
 import { contactForStore, contactProblem, formatPhoneUS } from '@app/lib/contactFormat';
 import { inviteDesignEdit, storedInviteMessage } from '@app/lib/inviteDesign';
 import LooksDeck from './LooksDeck.jsx';
@@ -56,6 +57,11 @@ function PlainInviteDesignPage({ ev, save, nav, status }) {
   // Signed only when the words are hers (lib/inviteDesign: our suggestion saved unchanged is stored empty).
   const hers = !!storedInviteMessage(ev, message);
   const crestOff = ev.inviteCrest === 'off';
+  // THE MONOGRAM SWITCH (owner, 12/6/2026): only on a paper that carries one
+  // (Ivory, Plum), and only while the artwork is on (off, it hides the
+  // monogram too), so it is never a control that does nothing.
+  const monoOffered = !crestOff && carriesMonogram(invitePaletteFor(ev));
+  const monoOn = inviteMonogramOn(ev);
 
   return (
     <main className="view" data-view="invite-design">
@@ -106,6 +112,14 @@ function PlainInviteDesignPage({ ev, save, nav, status }) {
             <div className="seg" role="group" aria-label="Artwork" data-artwork>
               {[['On the invite', ''], ['Words only', 'off']].map(([l, v]) => (
                 <button key={l} aria-pressed={(crestOff ? 'off' : '') === v} onClick={() => { if ((crestOff ? 'off' : '') !== v) put({ inviteCrest: v }); }}>{l}</button>
+              ))}
+            </div>
+          </>)}
+          {monoOffered && (<>
+            <h3 className="sh">Monogram</h3>
+            <div className="seg" role="group" aria-label="Monogram" data-monogram>
+              {[['On the invite', ''], ['Off', 'off']].map(([l, v]) => (
+                <button key={l} aria-pressed={(monoOn ? '' : 'off') === v} onClick={() => { if ((monoOn ? '' : 'off') !== v) put({ inviteMonogram: v }); }}>{l}</button>
               ))}
             </div>
           </>)}
