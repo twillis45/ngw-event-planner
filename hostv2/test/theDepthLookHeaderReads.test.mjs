@@ -20,6 +20,7 @@ describe('the depth look’s header and choices read', () => {
   });
   it('the rename key sits level with the search key', () => {
     expect(NEU).toContain('[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head > .tt-nameit.neu-rename{ position:absolute; top:0; right:56px; margin:0 !important; }');
+    expect(NEU).toContain('[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head .tt-nameit.neu-rename{ position:absolute; top:0; right:56px; margin:0 !important; }');
   });
   it('every colour of the light theme is the canvas: no linen, no honey, no amber words', () => {
     for (const t of ['--sel-bg: var(--neu-c-page);', '--warn-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);', '--field: var(--neu-c-well);', '--scrim: color-mix(in srgb, var(--neu-c-sh-deep) 70%, transparent);']) expect(NEU).toContain(t);

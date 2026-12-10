@@ -28,6 +28,7 @@ describe('the calm entry', () => {
   });
   it('one lit key; no colour literal or gradient', () => {
     const part = NEU.slice(NEU.indexOf('── THE CALM ENTRY'));
+    const part = (() => { const a = NEU.indexOf('── THE CALM ENTRY'); const b = NEU.indexOf('/* ── ', a + 5); return NEU.slice(a, b < 0 ? undefined : b); })();
     expect(part).toContain('box-shadow:var(--neu-lit); }');
     expect(part).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|gradient\(/);
   });

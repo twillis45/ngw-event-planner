@@ -5,6 +5,9 @@ import path from 'node:path';
 
 const NEU = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu.css'), 'utf8');
 const part = NEU.slice(NEU.indexOf("── NEXT STEP: THE RUNWAY'S END"));
+const sect = (css, head) => { const a = css.indexOf(head); const b = css.indexOf('/* ── ', a + head.length); return css.slice(a, b < 0 ? undefined : b); };
+const NEU = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu.css'), 'utf8');
+const part = sect(NEU, "── NEXT STEP: THE RUNWAY'S END");
 
 describe("Next step's runway end and money panel in the depth look", () => {
   it('every rule is behind the flag; no literal, gradient or accent', () => {
@@ -25,6 +28,7 @@ describe("Next step's runway end and money panel in the depth look", () => {
   });
   it('a key not ready is never lit; size choices are keys, the one in use pressed', () => {
     const ALL = NEU.slice(NEU.indexOf("── A CARD'S CHOICES"));
+    const ALL = sect(NEU, "── A CARD'S CHOICES");
     expect(ALL).toContain('[data-neu] .cta:disabled::after{ display:none; }');
     expect(ALL).toContain('[data-neu] .tier-row[aria-pressed="true"]{ box-shadow:var(--neu-press); }');
     const KIT = fs.readFileSync(path.join(__dirname, '..', 'src', 'parity', 'askKit.jsx'), 'utf8');
@@ -32,6 +36,7 @@ describe("Next step's runway end and money panel in the depth look", () => {
   });
   it('status is plain words, and a banner that needs you carries one LED, not amber', () => {
     const ALL = NEU.slice(NEU.indexOf('── STATUS IS WORDS'));
+    const ALL = sect(NEU, '── STATUS IS WORDS');
     expect(ALL).toContain('[data-neu][data-neu] .yp-st.is-done{ color:var(--neu-c-ink2); }');
     expect(ALL).toContain('[data-neu] .sweepcard::before{ display:none; }');
     expect(ALL).toContain('[data-neu] .sweepcard .sc-eyebrow::before{');

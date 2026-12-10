@@ -11,6 +11,8 @@ describe('the depth look keeps breathing under reduced motion, by fading only', 
   it('the lit key fades under reduced motion', () => {
     expect(NEU).toContain('.shell-cta .cta::after{ animation:neu-lit-fade 3.6s ease-in-out infinite; transform:none; }');
     expect(NEU).toMatch(/@keyframes neu-lit-fade\{ 0%,100%\{ opacity:\.45; \} 50%\{ opacity:\.85; \} \}/);
+    expect(NEU).toMatch(/@keyframes neu-lit-fade\{ 0%,100%\{ opacity:\.35; \} 50%\{ opacity:1; \} \}/);
+    expect(NEU).toContain('.shell-cta .cta::before{ animation:neu-led-fade 2.8s ease-in-out infinite; }');
   });
   it('a working line is a well, its dot breathes, and under reduced motion fades only', () => {
     expect(NEU).toContain('[data-neu] .store-busy{ border:0; background:var(--neu-c-page); border-radius:18px; box-shadow:var(--neu-carve); animation:none; }');
@@ -19,6 +21,7 @@ describe('the depth look keeps breathing under reduced motion, by fading only', 
   });
   it('the reduced-motion keyframes change opacity only', () => {
     for (const k of ['neu-lit-fade', 'neu-work-fade']) {
+    for (const k of ['neu-lit-fade', 'neu-work-fade', 'neu-led-fade']) {
       const m = NEU.match(new RegExp('@keyframes ' + k + '\\{(.*?)\\} \\}'));
       expect(m).toBeTruthy();
       expect(m[1]).not.toMatch(/transform|scale|translate/);

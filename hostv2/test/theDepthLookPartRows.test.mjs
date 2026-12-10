@@ -7,6 +7,9 @@ import path from 'node:path';
 
 const NEU = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu.css'), 'utf8');
 const part = NEU.slice(NEU.indexOf("A PART'S OWN PAGE"));
+const sect = (css, head) => { const a = css.indexOf(head); const b = css.indexOf('/* ── ', a + head.length); return css.slice(a, b < 0 ? undefined : b); };
+const NEU = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu.css'), 'utf8');
+const part = sect(NEU, "A PART'S OWN PAGE");
 
 describe("a part's rows and steps in the depth look", () => {
   it('every rule is behind the flag and scoped to the kit (parts, Guests room, invite)', () => {
@@ -26,6 +29,7 @@ describe("a part's rows and steps in the depth look", () => {
     expect(part).not.toMatch(/var\(--accent\)|var\(--neu-c-accent\)/);
   });
   it('the kit's chips, fields and segmented keys are keys and wells, not tints', () => {
+  it("the kit's chips, fields and segmented keys are keys and wells, not tints", () => {
     expect(part).toContain('.gk-chips button[aria-pressed="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-press); font-weight:700; }');
     expect(part).toContain('.gk-field{ background:var(--neu-c-page); border-color:transparent; border-radius:16px; box-shadow:var(--neu-carve); }');
     expect(part).toContain('.seg button[aria-pressed="true"]{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); font-weight:700; }');
