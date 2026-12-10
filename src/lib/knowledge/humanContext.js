@@ -23,14 +23,14 @@ export const HUMAN_SOURCES = {
   },
   // --- Added 2026-12-10: birthday age-band and Couples Trip sources (re-read page by page; step 1, no playbook edits) ---
   'afar-anniversary-2026': {
-    org: 'AFAR magazine, Ashlea Halpern — how to plan the perfect anniversary trip (November 10, 2026)',
+    org: 'Afar magazine, Ashlea Halpern — how to plan the perfect anniversary trip (November 10, 2026)',
     url: 'https://www.afar.com/magazine/how-to-plan-the-perfect-anniversary-trip',
     fetched: '2026-12-10',
     sourceClass: 'independent',
     claim: 'Choose "a place or experience that says something true about the two of you" rather than defaulting to a conventional romantic trip; for a milestone, "Going back to the beginning is sometimes the clearest way to see how far you\'ve come"; one couple\'s four-day trip was "long enough to disappear together"; "A few hours apart can be a shot of adrenaline for a long-term relationship." Editorial profiles of individual couples, not a survey; no lead-time or budget guidance.',
   },
   'aaa-via-romantic-2026': {
-    org: 'AAA Mountain West Group, Via magazine, Madeleine Burry — how to plan a romantic weekend away (February 2, 2026)',
+    org: 'Triple-A Mountain West Group, Via magazine, Madeleine Burry — how to plan a romantic weekend away (February 2, 2026)',
     url: 'https://mwg.aaa.com/via/travel-tips/how-plan-romantic-weekend-away',
     fetched: '2026-12-10',
     sourceClass: 'independent',

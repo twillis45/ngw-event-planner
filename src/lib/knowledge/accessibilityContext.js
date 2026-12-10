@@ -51,11 +51,11 @@ export const ACCESSIBILITY_SOURCES = {
     claim: 'Hosting guests with hearing loss: "Placing a guest with their back to the wall and away from noisier areas can be helpful"; "Choose a location with a clear line of sight to the other guests"; "Keep the volume for background music low or only play music intermittently"; "Provide a quieter room"; "Provide enough lighting so that guests can clearly see the person they are speaking with." Written about hearing loss at gatherings in general, not about birthdays.',
   },
   'tsa-cares-passenger-support': {
-    org: 'Transportation Security Administration — TSA Cares passenger support (page undated)',
+    org: 'Transportation Security Administration — Cares passenger support (page undated)',
     url: 'https://www.tsa.gov/travel/tsa-cares/passenger-support',
     fetched: '2026-12-10',
     sourceClass: 'independent',
-    claim: 'A passenger can request a TSA Passenger Support Specialist for screening help by contacting TSA Cares "at least 72-hours prior to your departure" at (855) 787-2227 or by form. "Airport wheelchair service is provided by your airline. TSA does not provide this service." Requesting support does not exempt a traveler from screening, and the program does not provide expedited screening.',
+    claim: 'A passenger can request a Transportation Security Administration Passenger Support Specialist for screening help by contacting Transportation Security Administration Cares "at least 72-hours prior to your departure" at (855) 787-2227 or by form. "Airport wheelchair service is provided by your airline. [Transportation Security Administration] does not provide this service." Requesting support does not exempt a traveler from screening, and the program does not provide expedited screening.',
   },
   'dot-wheelchair-assistance': {
     org: 'U.S. Department of Transportation — Wheelchair and Guided Assistance (Last updated September 25, 2025)',

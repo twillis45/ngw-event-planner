@@ -26,7 +26,7 @@ export const DIETARY_SOURCES = {
   },
   // --- Added 2026-12-10: birthday age-band and Couples Trip sources (re-read page by page; step 1, no playbook edits) ---
   'eatright-allergy-party-2024': {
-    org: 'Academy of Nutrition and Dietetics, Kids Eat Right (Rima Kleiner, MS, RD, LDN) — Easy Ways to Make Your Child\'s Birthday an Allergy Safe Bash (published May 17, 2019; reviewed April 22, 2024)',
+    org: 'Academy of Nutrition and Dietetics, Kids Eat Right (Rima Kleiner, registered dietitian) — Easy Ways to Make Your Child\'s Birthday an Allergy Safe Bash (published May 17, 2019; reviewed April 22, 2024)',
     url: 'https://www.eatright.org/health/health-conditions/allergies-and-intolerances/easy-ways-to-make-your-childs-birthday-an-allergysafe-bash',
     fetched: '2026-12-10',
     sourceClass: 'independent',
