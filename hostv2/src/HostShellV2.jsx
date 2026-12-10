@@ -279,7 +279,7 @@ import { readArrival, rememberArrival, arrivalFor, spendArrival } from '@app/lib
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { geoPlanNote, regionForZip, regionForAddress, priceStateFor, ADD_STATE_NUDGE } from '@app/lib/knowledge/geoCostIndex';
 import { storesIn } from '@app/lib/communitySource';
-import { storeOfLine, lineIsAtStore, storeRunCount } from '@app/lib/shoppingStoreRun';
+import { storeOfLine, lineIsAtStore, storeRunCount, runLines, runStores, shoppingRunText } from '@app/lib/shoppingStoreRun';
 import { channelRanges } from '@app/lib/shoppingChannelRanges';
 import { priceSourceView } from '@app/lib/priceSourceView';
 import { typeLineFor } from '@app/lib/eventMasthead';
@@ -3809,6 +3809,7 @@ export default function HostShellV2() {
   const [placeNoteDraft, setPlaceNoteDraft] = useState(''); // controlled draft for the place-note editor (address field autocompletes)
   const [placeNotePick, setPlaceNotePick] = useState(null); // the address picked for the arrival row: its ZIP is saved (placeZip, 12/3/2026)
   const PLACE_NOTE_FIELD = { venue: 'venue', arrival: 'venueAddress', parking: 'parkingNotes', loadIn: 'loadInNotes', contact: 'venueContact', rules: 'houseRules' };
+  const [shopRun, setShopRun] = useState({ store: undefined, helper: null }); // SH11 (?neu=1): which list and which helper; store undefined = the biggest run
   const [shopStore, setShopStore] = useState(null); // shopping-run mode: 'I'm at X' filter (session-only)
   // ── LAYER 2: A REAL STORE ────────────────────────────────────────────────
   // SESSION-ONLY, on purpose. A shelf price is true for about a day; writing a
@@ -17530,7 +17531,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -22192,6 +22193,7 @@ export default function HostShellV2() {
                       printSheet('shop');
                     }],
                     [sendingCart ? 'Opening…' : 'Search on Instacart', 'one search per item', searchInstacart],
+                    ...(neuMode ? [['Send a run to a helper', 'one store, as a text', () => setSheet((prev) => ({ kind: 'shop-run', from: prev }))]] : []),
                   ].map(([label, sub, fn]) => (
                     <button key={label} type="button" className="navrow sl-row" data-share-act={label} disabled={label === 'Opening…'} onClick={fn}>
                       <span className="nr-l">{label}</span>
@@ -22201,6 +22203,82 @@ export default function HostShellV2() {
                 </div>
               </div>
             )}
+            {/* ── SEND A RUN TO A HELPER (SH11, ?neu=1) ─────────────────────────
+                A TEXT HAND-OFF: one store's list (or the whole list) as a message to a helper
+                from the plan's own helpers, through the same text, mail and copy doors as the
+                share sheet. Nothing is sent from here, and ticking off from the helper's phone
+                is not live, so the sheet says so instead of promising it. */}
+            {sheet.kind === 'shop-run' && foodPlan && neuMode && (() => {
+              const lines = (shopPlan || foodPlan).list || [];
+              const stores = runStores(lines, event);
+              const store = shopRun.store === undefined ? (stores[0] ? stores[0].store : null) : shopRun.store;
+              const todo = runLines(lines, event, store);
+              const people = helperData.helpers || [];
+              const who = people.find((h) => h.id === shopRun.helper) || null;
+              const guest = who && who.guestId ? (event.guests || []).find((g) => g && g.id === who.guestId) : null;
+              const first = who ? String(who.name || '').split(/\s+/)[0] : '';
+              const range = todo.length ? walkInRange(todo, event, shopStoreTotals) : null;
+              const text = shoppingRunText({ event, store, helperFirst: first, lines, range: range && range.hi > 0 ? [range.lo, range.hi] : null });
+              const title = store ? store + ' list' : 'Shopping list';
+              const doText = () => {
+                if (!text) { toast('Nothing left to send.'); return; }
+                try { window.location.href = contactHref('text', guest && guest.phone, { anyone: true, body: text }) || contactHref('text', '', { anyone: true, body: text }); toast('Opening Messages.'); }
+                catch (_e) { toast('Couldn’t open Messages. Try Copy.'); }
+              };
+              const doMail = () => {
+                if (!text) { toast('Nothing left to send.'); return; }
+                const href = contactHref('email', guest && guest.email, { anyone: true, subject: (event.name || 'Event') + ' ' + title.toLowerCase(), body: String(text).replace(/\r\n|\r|\n/g, '\r\n') })
+                  || contactHref('email', '', { anyone: true, subject: (event.name || 'Event') + ' ' + title.toLowerCase(), body: text });
+                try { window.location.href = href; toast('Opening your mail app.'); } catch (_e) { toast('Couldn’t open your mail app. Try Copy.'); }
+              };
+              const doCopy = () => { if (!text) { toast('Nothing left to send.'); return; } closeSheet(); openDraft(title, text); };
+              return (
+                <div className="sl neu-run" data-shop-run-sheet>
+                  <p className="grounding">Pick the list, then who it goes to.</p>
+                  <div className="navrows sl-panel" role="radiogroup" aria-label="Which list">
+                    {stores.map((x) => (
+                      <button key={x.store} type="button" className="navrow sl-row" role="radio" aria-checked={store === x.store} data-run-pick={x.store}
+                        onClick={() => setShopRun((r) => ({ ...r, store: x.store }))}>
+                        <span className="nr-l">{x.store}</span><span className="nr-r">{x.left} left{store === x.store ? ' ✓' : ''}</span>
+                      </button>
+                    ))}
+                    <button type="button" className="navrow sl-row" role="radio" aria-checked={store === null} data-run-pick="whole"
+                      onClick={() => setShopRun((r) => ({ ...r, store: null }))}>
+                      <span className="nr-l">Whole list</span><span className="nr-r">{runLines(lines, event, null).length} left{store === null ? ' ✓' : ''}</span>
+                    </button>
+                  </div>
+                  <div className="navrows sl-panel" role="radiogroup" aria-label="Who">
+                    {people.map((h) => (
+                      <button key={h.id} type="button" className="navrow sl-row" role="radio" aria-checked={shopRun.helper === h.id} data-run-helper={h.id}
+                        onClick={() => setShopRun((r) => ({ ...r, helper: h.id }))}>
+                        <span className="nr-l">{h.name}</span><span className="nr-r">{shopRun.helper === h.id ? '✓' : (h.role || '')}</span>
+                      </button>
+                    ))}
+                    <button type="button" className="navrow sl-row" role="radio" aria-checked={!who} data-run-helper="anyone"
+                      onClick={() => setShopRun((r) => ({ ...r, helper: null }))}>
+                      <span className="nr-l">{people.length ? 'Someone else' : 'Anyone you choose'}</span><span className="nr-r">{!who ? '✓' : 'you pick in Messages'}</span>
+                    </button>
+                  </div>
+                  <p className="grounding" data-run-summary>
+                    {todo.length
+                      ? todo.length + (todo.length === 1 ? ' item' : ' items') + (range && range.hi > 0 ? ', about ' + fmt(range.lo) + (range.hi > range.lo ? '–' + fmt(range.hi) : '') + ' (an estimate)' : '')
+                      : 'Nothing left on this list.'}
+                  </p>
+                  <div className="navrows sl-panel">
+                    <button type="button" className="navrow sl-row" data-run-act="text" disabled={!todo.length} onClick={doText}>
+                      <span className="nr-l">{first ? 'Text it to ' + first : 'Text it'}</span><span className="nr-r">opens a new message<span className="chev" aria-hidden="true">›</span></span>
+                    </button>
+                    <button type="button" className="navrow sl-row" data-run-act="mail" disabled={!todo.length} onClick={doMail}>
+                      <span className="nr-l">Mail</span><span className="nr-r">opens your mail app<span className="chev" aria-hidden="true">›</span></span>
+                    </button>
+                    <button type="button" className="navrow sl-row" data-run-act="copy" disabled={!todo.length} onClick={doCopy}>
+                      <span className="nr-l">Copy</span><span className="nr-r">the list as text<span className="chev" aria-hidden="true">›</span></span>
+                    </button>
+                  </div>
+                  <p className="grounding" data-run-note>Your helper gets the list as a text. Ticking items off from their phone isn’t live yet, so mark them bought here.</p>
+                </div>
+              );
+            })()}
             {/* ── PRICES: typical, or a store near you (the existing picker). ── */}
             {sheet.kind === 'shop-prices' && foodPlan && (
               <div className="sl" data-shop-prices-sheet>
@@ -30445,9 +30523,15 @@ export default function HostShellV2() {
         // which is undefined === undefined for every row, so every lookup
         // "succeeded" at nothing and silently fell through to the raw category.
         // The seam's own label rule is `short || item`, so both are tried.
+        const rowOf = (it) => ((foodPlan && foodPlan.list) || [])
+          .find((l) => l && (l.short === it.name || l.item === it.name));
+        // THE DEPTH LOOK (?neu=1): the paper groups by store when the plan knows the stores,
+        // like the copied list; with no store on any line it falls back to the food groups.
+        const storeFor = (it) => { const r = rowOf(it); return r ? storeOfLine(r, event.foodWhere) : null; };
+        const byStore = neuMode && items.some((it) => storeFor(it));
         const groupOf = (it) => {
-          const row = ((foodPlan && foodPlan.list) || [])
-            .find((l) => l && (l.short === it.name || l.item === it.name));
+          if (byStore) return storeFor(it) || 'Other';
+          const row = rowOf(it);
           return (row && row.group) || it.category || 'Other';
         };
         const groups = [];
@@ -30464,6 +30548,7 @@ export default function HostShellV2() {
               Shopping list
               {event.date ? ` \u00b7 for ${new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}` : ''}
               {` \u00b7 ${items.length} item${items.length === 1 ? '' : 's'}`}
+              {byStore ? ' \u00b7 by store' : ''}
             </p>
             {groups.map((g) => (
               <Fragment key={g.key}>

@@ -48,3 +48,63 @@ export function storeRunCount(lines, event, store, inRun) {
     .filter((it) => it && !it.skipped && hostBuysLine(it) && (typeof inRun === 'function' ? inRun(it) : lineIsAtStore(it, store, where)));
   return { bought: mine.filter((it) => got[it.id]).length, total: mine.length };
 }
+
+// ─── A RUN FOR A HELPER (SH11): which lines, which stores, what to text ──────
+//
+// A run is one store's lines still to buy, by the same rule as the header
+// (lineIsAtStore), hers to buy (hostBuysLine), not skipped, not yet bought.
+// The text is a plain list a helper can read in a message; ticking off from the
+// helper's own phone is not live, so nothing here promises it. PURE.
+
+/** The lines still to buy at `store` (null = the whole list). */
+export function runLines(lines, event, store) {
+  const where = event && event.foodWhere;
+  const got = (event && event.foodGot && typeof event.foodGot === 'object') ? event.foodGot : {};
+  return (Array.isArray(lines) ? lines : [])
+    .filter((it) => it && it.item && !it.skipped && hostBuysLine(it) && !got[it.id] && (store ? lineIsAtStore(it, store, where) : true));
+}
+
+/** The stores with lines still to buy, most lines first: [{ store, left }]. */
+export function runStores(lines, event) {
+  const all = runLines(lines, event, null);
+  const names = [...new Set(all.map((it) => storeOfLine(it, event && event.foodWhere)).filter(Boolean))];
+  return names
+    .map((store) => ({ store, left: runLines(lines, event, store).length }))
+    .sort((a, b) => b.left - a.left);
+}
+
+const lineText = (it) => {
+  const q = Number(it.qty);
+  const amount = q > 0 ? ' \u2014 ' + q + (it.unit ? ' ' + String(it.unit).trim() : '') : '';
+  return '[ ] ' + String(it.short || it.item).trim() + amount;
+};
+
+/**
+ * The message for a helper. `store` null is the whole list, grouped by store.
+ * `range` is the walk-in estimate [lo, hi] when the app has one, else null.
+ */
+export function shoppingRunText({ event, store, helperFirst, lines, range }) {
+  const todo = runLines(lines, event, store);
+  if (!todo.length) return '';
+  const name = String((event && event.name) || '').trim() || 'the event';
+  const head = store
+    ? (helperFirst ? 'Hi ' + helperFirst + ', here is the ' + store + ' list for ' + name + '.' : 'The ' + store + ' list for ' + name + '.')
+    : (helperFirst ? 'Hi ' + helperFirst + ', here is the shopping list for ' + name + '.' : 'The shopping list for ' + name + '.');
+  const out = [head, ''];
+  if (store) {
+    todo.forEach((it) => out.push(lineText(it)));
+  } else {
+    const groups = [];
+    for (const it of todo) {
+      const k = storeOfLine(it, event && event.foodWhere) || 'Anywhere';
+      let g = groups.find((x) => x.k === k);
+      if (!g) { g = { k, rows: [] }; groups.push(g); }
+      g.rows.push(it);
+    }
+    groups.forEach((g) => { out.push(g.k.toUpperCase()); g.rows.forEach((it) => out.push(lineText(it))); out.push(''); });
+  }
+  const lo = range ? Math.round(Number(range[0]) || 0) : 0;
+  const hi = range ? Math.round(Number(range[1]) || 0) : 0;
+  if (hi > 0) out.push('', 'About $' + lo + (hi > lo ? '\u2013$' + hi : '') + ' (an estimate, not live prices).');
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}

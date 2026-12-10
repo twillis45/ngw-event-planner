@@ -102,3 +102,37 @@ test('without ?neu=1 the opened item has none of these', async ({ page }) => {
   const open = await openRow(sheet, 'Chicken wings');
   await expect(open.locator('[data-channel-ranges], [data-price-from], [data-swap-reasons]')).toHaveCount(0);
 });
+
+// ─── SHARING (SH7, SH11), ?neu=1 ─────────────────────────────────────────────
+// Print groups by store when stores are known; "Send a run to a helper" is a text
+// hand-off of one store's list and says plainly that ticking off is not live.
+const openShare = async (sheet) => { await sheet.locator('[data-shop-share]').first().click(); await expect(sheet.page().locator('[data-share-act="Copy"]')).toBeVisible(); };
+test('?neu=1: Print is by store; the run sheet picks a list, shows its size, and says ticking off is not live', async ({ page }) => {
+  await page.addInitScript(() => { window.print = () => { const p = document.querySelector('.printsheet'); window.__printed = p ? p.innerText : ''; }; });
+  const sheet = await boot(page, '&neu=1', PLAN);
+  await openShare(sheet);
+  await page.locator('[data-share-act="Print"]').click();
+  await page.waitForFunction(() => typeof window.__printed === 'string' && window.__printed.length > 0, null, { timeout: 8000 });
+  const printed = await page.evaluate(() => window.__printed);
+  expect(printed).toMatch(/by store/i);
+  expect(printed).toMatch(/Butcher|Grocery|Costco/);
+  await page.locator('[data-share-act="Send a run to a helper"]').click();
+  const run = page.locator('[data-shop-run-sheet]');
+  await expect(run).toBeVisible();
+  await expect(run.locator('[data-run-summary]')).toContainText(/\d+ items?/);
+  await expect(run.locator('[data-run-note]')).toContainText(/isn’t live yet/);
+  const picks = run.locator('[data-run-pick]');
+  expect(await picks.count()).toBeGreaterThanOrEqual(2);
+  await run.locator('[data-run-pick="whole"]').click();
+  await expect(run.locator('[data-run-pick="whole"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(run.locator('[data-run-act="text"]')).toBeEnabled();
+});
+test('without ?neu=1 the share sheet has no run row and Print keeps its food groups', async ({ page }) => {
+  await page.addInitScript(() => { window.print = () => { const p = document.querySelector('.printsheet'); window.__printed = p ? p.innerText : ''; }; });
+  const sheet = await boot(page, '', PLAN);
+  await openShare(sheet);
+  await expect(page.locator('[data-share-act="Send a run to a helper"]')).toHaveCount(0);
+  await page.locator('[data-share-act="Print"]').click();
+  await page.waitForFunction(() => typeof window.__printed === 'string' && window.__printed.length > 0, null, { timeout: 8000 });
+  expect(await page.evaluate(() => window.__printed)).not.toMatch(/by store/i);
+});
