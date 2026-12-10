@@ -10739,6 +10739,42 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
   .inv2 .inv2-sheet[data-paper] .inv2-mast .mr::after{ background-image:none !important; background-color:var(--hue); }
 }
 
+/* ── THE STOCKS (owner-approved texture study, 12/8–12/10/2026; docs/STOCKS.md) ──
+   A stock is a paper (lib/inviteTone INVITE_STOCKS) whose ground is a pre-rendered
+   tile the page draws under the copy, in the same ::before layer the papers' grain
+   uses (no blend mode: the tile is the ground, ground-tinted, its mean the stock's
+   color, which sits under it as the fallback color: --stock-paper). Seamless tiles:
+   the sheet repeats them at the study's scale. Foil, labels, buttons: the papers'.
+     · the sheet carries data-stock (linen | pebble | heavy) beside data-paper;
+     · Debossed (data-press) presses the title: a shaded top-left wall, a lit
+       bottom-right lip and a soft dark moat around the letters. That is a CSS
+       approximation of the study's stamped zone (no flattened weave, no sloped wall);
+     · small copy on the DARK stocks keeps a thin stamped impression (a hair of
+       moat, a lit lip); none on cream or ivory (a gray smudge there, study 12/10);
+     · Embossed has no relief on the letters (owner, 12/10): there is no CSS for it.
+   Print and forced colors draw the ground flat (THE PAPERS' print rule hides ::before). */
+.inv2 .inv2-sheet[data-stock]::before{ opacity:1; background-repeat:repeat; background-position:0 0; }
+.inv2 .inv2-sheet[data-paper="linen-brown"]::before{ background-image:url("./assets/stocks/linen-brown__polyhaven-rough_linen_cc0__sc0p4_ks0p35_kc0p15_kd0p1__640px_q80.jpg"); background-size:312px auto; }
+.inv2 .inv2-sheet[data-paper="linen-navy"]::before{ background-image:url("./assets/stocks/linen-navy__polyhaven-rough_linen_cc0__sc0p4_ks0p5_kc0p3_kd0p15_kspec0p08__640px_q80.jpg"); background-size:312px auto; }
+.inv2 .inv2-sheet[data-paper="linen-cream"]::before{ background-image:url("./assets/stocks/linen-cream__polyhaven-rough_linen_cc0__sc0p4_ks0p35_kc0p15_kd0p1__640px_q80.jpg"); background-size:312px auto; }
+.inv2 .inv2-sheet[data-paper="pebble-oxblood"]::before{ background-image:url("./assets/stocks/pebble-oxblood__ambientcg-Leather037_cc0__mag1p5_ks0p22_kd0p06_blur2p5_clip1p0__1400px_q80.jpg"); background-size:1170px auto; }
+.inv2 .inv2-sheet[data-paper="pebble-navy"]::before{ background-image:url("./assets/stocks/pebble-navy__ambientcg-Leather037_cc0__mag1p5_ks0p22_kd0p06_blur2p5_clip1p0__1400px_q80.jpg"); background-size:1170px auto; }
+.inv2 .inv2-sheet[data-paper="heavy-ivory"]::before{ background-image:url("./assets/stocks/heavy-ivory__ambientcg-Paper001_cc0__paper-medium_on-240-230-208__1024x600px_q82.jpg"); background-size:390px auto; }
+/* Debossed, dark stocks: light from the top left, so the top-left wall is in shade and the lip at the bottom right is lit. */
+.inv2 .inv2-sheet[data-stock][data-press="debossed"] .inv2-name{
+  filter:drop-shadow(-0.7px -0.8px 0 rgba(0,0,0,.6)) drop-shadow(0.8px 0.9px 0 rgba(255,236,200,.28)) drop-shadow(0 0 5px rgba(0,0,0,.55)); }
+/* Small copy on a dark stock: a thin stamped impression (hair of moat, lit lip). Outranks the papers' "no letterpress". */
+.inv2.inv2.inv2-dark .inv2-sheet[data-stock][data-pal] .lp{
+  text-shadow:0 0 2px rgba(0,0,0,.45), 0.5px 0.6px 0 rgba(255,236,200,.16); }
+@media (forced-colors:active){
+  .inv2 .inv2-sheet[data-stock] .inv2-name{ filter:none; }
+  .inv2.inv2.inv2-dark .inv2-sheet[data-stock][data-pal] .lp{ text-shadow:none; }
+}
+@media print{
+  .inv2 .inv2-sheet[data-stock] .inv2-name{ filter:none; }
+  .inv2.inv2.inv2-dark .inv2-sheet[data-stock][data-pal] .lp{ text-shadow:none; }
+}
+
 /* THE SMALL TITLE (UX_12 §2, render 12/5/2026): the phone's Next step names
    its event on one line once the large title has scrolled away. Over the top
    of the page, not in the flow, so nothing moves when it shows; 44px tall,

@@ -1004,11 +1004,13 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
             // foil off. The name is always the foil's one flat ink.
             data-paper={colors && colors.finish ? colors.key : undefined}
             data-finish={colors && colors.finish ? colors.finish : undefined}
+            // A stock (12/10/2026): the paper's textured ground; styles.css THE STOCKS.
+            data-stock={colors && colors.stock ? colors.stock : undefined}
             data-foil={colors && colors.finish ? (colors.foil && colors.foilGradient ? 'on' : 'off') : undefined}
             // Round 3 (2c): the metal (labels follow it) and the finish, which
-            // presses the foil only, so foil off presses nothing.
+            // presses the foil only, so foil off presses nothing; a stock presses its title either way (Debossed).
             data-metal={colors && colors.finish ? colors.metal : undefined}
-            data-press={colors && colors.finish && colors.foil ? colors.press : undefined}
+            data-press={colors && colors.finish && (colors.foil || colors.stock) ? colors.press : undefined}
             style={{ ...(colors ? inviteSheetVars(colors) : {}),
               ...(colors && colors.finish && colors.foil && colors.foilGradient ? { '--foil': colors.foilGradient } : {}),
               // A metal's text parts that read --hue-deep (labels, links) take

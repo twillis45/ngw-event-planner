@@ -16,7 +16,7 @@
 //   - the papers (round 2b, 12/4/2026: Plum suede, Taupe suede, Ivory paper)
 //     come after "Match my event" and the occasion's best fits, foil on; a
 //     paper's card has "Foil: On ⌄" (On, Off) where a palette has Colors.
-import { INVITE_PALETTES, INVITE_PAPERS, formatPaper, paperFoils, PAPER_PRESSES, paletteByKey, parseInviteStyle, inviteStyleLabel, autoInvitePalette, monthPalette,
+import { INVITE_PALETTES, INVITE_PAPERS, INVITE_STOCKS, paperByKey, formatPaper, paperFoils, PAPER_PRESSES, paletteByKey, parseInviteStyle, inviteStyleLabel, autoInvitePalette, monthPalette,
   invitePaletteFor, invitePalette, TODAY_CREAM, arrangementsFor, formatInviteStyle } from './inviteTone';
 
 export const DOTS_MAX = 7;
@@ -30,10 +30,11 @@ export function inviteLooks(event) {
   const keys = [...fits, ...INVITE_PALETTES.map((p) => p.key)].filter((k, i, all) => all.indexOf(k) === i);
   const nFits = fits.filter((k, i) => fits.indexOf(k) === i).length;
   const valueOf = (k) => (stored.kind === 'palette' && stored.key === k ? String(ev.inviteStyle).trim() : k);
+  // The stocks (12/10/2026) are papers with a textured ground: the same value, foil and finish, after the papers.
   const paperOf = (p) => (stored.kind === 'paper' && stored.key === p.key ? formatPaper(p.key, stored.foil, stored.metal, stored.press) : p.key);
   const named = (k) => ({ value: valueOf(k), name: paletteByKey(k).name });
   return [...own, { value: 'auto', name: 'Match my event' }, ...keys.slice(0, nFits).map(named),
-    ...INVITE_PAPERS.map((p) => ({ value: paperOf(p), name: p.name })), ...keys.slice(nFits).map(named)];
+    ...[...INVITE_PAPERS, ...INVITE_STOCKS].map((p) => ({ value: paperOf(p), name: p.name })), ...keys.slice(nFits).map(named)];
 }
 
 /** The card for a saved value: its palette's card, whatever the arrangement; else the first. */
@@ -105,5 +106,14 @@ export function lookFoils(value) {
 export function lookFinishes(value) {
   const st = parseInviteStyle(value);
   if (st.kind !== 'paper') return [];
+  // A stock: letters with no relief of their own (owner, 12/10/2026), so Embossed is no second finish for
+  // plain ink; the unpressed look is "Embossed" with foil (foil letters, no relief) and "Flat" without,
+  // and Debossed only where the stock offers it (lib/inviteTone INVITE_STOCKS).
+  const stock = paperByKey(st.key);
+  if (stock && stock.stock) {
+    if (!stock.deboss) return [];
+    return [['embossed', st.foil ? 'Embossed' : 'Flat'], ['debossed', 'Debossed']]
+      .map(([press, name]) => ({ value: formatPaper(st.key, st.foil, st.metal, press), name }));
+  }
   return PAPER_PRESSES.map(([press, name]) => ({ value: formatPaper(st.key, st.foil, st.metal, press), name }));
 }
