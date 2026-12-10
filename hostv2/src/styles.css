@@ -10581,6 +10581,7 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .bop-bar > i{ display:block; height:100%; }
 .bop-bought{ background:var(--seg-done); }
 .bop-still{ background:var(--bar-track); }
+.bop-over{ display:none; }
 /* The tick crosses the bar's segments; the grey still-expected one is close
    to it in value (1.2:1). A 2px halo in the surface color cuts it out, so it
    reads at 3:1 against every segment (theOverBudgetPanelSitsWhereYouStand). */
