@@ -269,3 +269,15 @@
     0 0 0 1px color-mix(in srgb, var(--neu-c-edge-hi) 55%, transparent),
     0 1px 0 1px var(--neu-c-sh-light);
 }
+
+/* ── THE LIGHT, PLAINER (owner 12/10 11:59, light theme: "horrible" — a pale bead in a white collar).
+   The white wash inside the lens and the pale socket ring both read as fog on the light plate. A light
+   is now a full, saturated core; one small specular point at the top-left; a thin darker rim of its
+   own colour; a hairline seat in the plate's shadow colour; and a close glow. Nothing pale around it. */
+[data-neu][data-neu]{
+  --neu-led-lens: inset 1px 1px 1px color-mix(in srgb, var(--neu-c-spec) 45%, transparent);
+  --neu-led-socket: 0 0 0 1.5px color-mix(in srgb, var(--neu-c-sh-dark) 70%, transparent);
+  --neu-led-real-needs: var(--neu-led-lens), inset 0 0 0 1px color-mix(in srgb, var(--neu-status-needs) 75%, var(--neu-c-sh-deep, var(--neu-c-sh-dark))), var(--neu-led-socket), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 50%, transparent);
+  --neu-led-real-done: var(--neu-led-lens), inset 0 0 0 1px color-mix(in srgb, var(--neu-status-done) 75%, var(--neu-c-sh-deep, var(--neu-c-sh-dark))), var(--neu-led-socket), 0 0 6px 1px color-mix(in srgb, var(--neu-status-done) 40%, transparent);
+  --neu-led-real-now: var(--neu-led-lens), inset 0 0 0 1px color-mix(in srgb, var(--neu-status-now) 75%, var(--neu-c-sh-deep, var(--neu-c-sh-dark))), var(--neu-led-socket), 0 0 6px 1px color-mix(in srgb, var(--neu-status-now) 45%, transparent);
+}
