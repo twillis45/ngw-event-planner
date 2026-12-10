@@ -530,13 +530,12 @@ export default function LodgingCockpit() {
               </button>
             </p></>
           )}
-          <Body stage={stage} event={event} intel={intel} patch={patch} focus={focus} onDone={goBackToPlan} />
           {/* WHO SLEEPS WHERE LANDS ON THE ROOMS (owner screenshot 12/9 10:57 PM, "doesn't go to correct place"): the
               step "Plan who sleeps where" sends focus=rooms, but the room plan lived only in On the books, and a focus
               may not invent a stage, so a trip not yet booked landed on the town search. The room plan needs people,
               not a booking: it opens here, above the stage she is really at. */}
           {focus === 'rooms' && stage !== 'booked' && <RoomsFirst event={event} patch={patch} onBack={goBackToPlan} />}
-          <Body stage={stage} event={event} intel={intel} patch={patch} focus={focus} />
+          <Body stage={stage} event={event} intel={intel} patch={patch} focus={focus} onDone={goBackToPlan} />
           <EventPicker events={events} eventId={eventId} onPick={(id) => { setEventId(id); setViewing(null); }} />
         </main>
       </div>
