@@ -530,6 +530,11 @@ export default function LodgingCockpit() {
               </button>
             </p></>
           )}
+          {/* WHO SLEEPS WHERE LANDS ON THE ROOMS (owner screenshot 12/9 10:57 PM, "doesn't go to correct place"): the
+              step "Plan who sleeps where" sends focus=rooms, but the room plan lived only in On the books, and a focus
+              may not invent a stage, so a trip not yet booked landed on the town search. The room plan needs people,
+              not a booking: it opens here, above the stage she is really at. */}
+          {focus === 'rooms' && stage !== 'booked' && <RoomsFirst event={event} patch={patch} onBack={goBackToPlan} />}
           <Body stage={stage} event={event} intel={intel} patch={patch} focus={focus} onDone={goBackToPlan} />
           <EventPicker events={events} eventId={eventId} onPick={(id) => { setEventId(id); setViewing(null); }} />
         </main>
@@ -3053,6 +3058,15 @@ function Picked({ event, intel, patch, focus }) {
   );
 }
 
+// Back to the plan with Getting here open (HostShellV2 OPEN_ON_LOAD 'air').
+function goToGettingHere() {
+  try {
+    const u = new URL(window.location.href);
+    u.searchParams.delete('demo'); u.searchParams.delete('focus'); u.searchParams.set('open', 'air');
+    window.location.href = u.toString();
+  } catch { window.location.href = window.location.pathname + '?open=air'; }
+}
+
 function Booked({ event, patch, focus, onDone }) {
   const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
   const md = (event.moneyDates && typeof event.moneyDates === 'object') ? event.moneyDates : {};
@@ -3085,8 +3099,16 @@ function Booked({ event, patch, focus, onDone }) {
           stay here to come back to. */}
       {typeof onDone === 'function' && (
         <Panel label="THAT’S THE STAY">
-          <p className="lc-note">The stay is on the books. The rest of the plan picks up from here.</p>
-          <button className="cta" data-lodging-done onClick={onDone}>Back to the rest of the plan</button>
+          {event.isDestination === true ? (<>
+            {/* A TRIP GOES ON TO GETTING HERE (owner 12/9 11:11 PM: "Missing air travel workflow"): the stay is the
+                first half of a destination; the airports, land-by and the arrivals board are the next. */}
+            <p className="lc-note">The stay is on the books. Next is getting everyone there: the airports, when to land, and who arrives when.</p>
+            <button className="cta" data-lodging-next-air onClick={goToGettingHere}>Next: getting here</button>
+            <button className="cta soft" data-lodging-done onClick={onDone}>Back to the rest of the plan</button>
+          </>) : (<>
+            <p className="lc-note">The stay is on the books. The rest of the plan picks up from here.</p>
+            <button className="cta" data-lodging-done onClick={onDone}>Back to the rest of the plan</button>
+          </>)}
         </Panel>
       )}
     </>
@@ -3242,6 +3264,19 @@ function Backups({ event, patch }) {
         </button>
       )}
     </Panel>
+  );
+}
+
+function RoomsFirst({ event, patch, onBack }) {
+  if (roomPlanPeople(event).length) return <RoomPlan event={event} patch={patch} focus="rooms" />;
+  // No names yet: the plan is drawn from who is coming by name, so it says that, and the way back.
+  return (
+    <div data-room-plan>
+      <Panel label="WHO SLEEPS WHERE">
+        <p className="lc-note">Rooms are drawn from who’s coming by name, and this trip has a count but no names yet. Add them on Guests, and the rooms are here when you come back.</p>
+        <button className="cta" data-rooms-need-names onClick={onBack}>Back to the rest of the plan</button>
+      </Panel>
+    </div>
   );
 }
 
