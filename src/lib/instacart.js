@@ -4,6 +4,7 @@
 // or { url:null }, and the caller falls back to the plain Instacart search link.
 
 import { BRAND } from './brand';
+import { storeSearchTerm } from './knowledge/storeUnitMap';
 const BASE = process.env.REACT_APP_API_BASE_URL;
 
 /**
@@ -93,4 +94,27 @@ export function instacartSearchUrl(term) {
   const q = String(term == null ? '' : term).trim();
   if (!q) return INSTACART_FALLBACK;
   return 'https://www.instacart.com/store/s?k=' + encodeURIComponent(q);
+}
+
+/**
+ * The Instacart search term for one shopping line: the curated store term when
+ * the line has one ("frozen whole turkey"), else its short name, else its item
+ * text. ONE reader for the step-through queue and the item sheet's own search,
+ * so the two can never open different searches for the same line.
+ */
+export function instacartTerm(line) {
+  return storeSearchTerm(line) || (line && (line.short || line.item)) || '';
+}
+
+/**
+ * The lines the Instacart step-through visits: unbought, unskipped, named, and
+ * not brought by someone else. Supplies lines (decor, rentals, cleanup) are left
+ * out because a grocery search does not match them; they stay on the list and
+ * open their own item sheet as before. ONE source for the queue AND its "1 of N"
+ * count, so the two cannot disagree.
+ */
+export function instacartQueue(list, foodGot) {
+  const got = foodGot || {};
+  return (Array.isArray(list) ? list : []).filter((it) => it && !it.skipped && it.item
+    && !it.broughtByCommunity && it.group !== 'Supplies' && !got[it.id]);
 }

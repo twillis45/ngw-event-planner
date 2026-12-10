@@ -311,13 +311,10 @@ import { eventGeoQuery } from '@app/lib/eventGeoQuery';
 // the shipping app could not — one of four host capabilities found living only
 // in a shell scheduled for deletion. The engine is unchanged and shared; only
 // the button is new here.
-import { instacartCart, instacartConfigured, INSTACART_FALLBACK, instacartSearchUrl } from '@app/lib/instacart';
-import { storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
-// The Instacart search for one shopping line: the curated store term when the
-// line has one ("frozen whole turkey"), else null and the caller falls back to
-// the line's own name. It was CALLED from 9/25 and never DEFINED, so every tap
-// threw after the "1 of N" notice and before the tab opened (owner, 11/18/2026).
-const icSearchTerm = (line) => storeSearchTerm(line);
+import { instacartCart, instacartConfigured, INSTACART_FALLBACK, instacartSearchUrl, instacartQueue, instacartTerm } from '@app/lib/instacart';
+// What a store chip can honestly open: Maps near the plan's own ZIP or town, and
+// a known retailer's own search. Nothing else; no store hours, no places lookup.
+import { storeLinks } from '@app/lib/storeLinks';
 import { parseSmartEventText, HOST_TYPES } from '@app/lib/smartParseEvent';
 import { townChipFields } from '@app/lib/townFieldsToPersist';
 import { readPlace } from '@app/lib/readPlace';
@@ -9907,8 +9904,25 @@ export default function HostShellV2() {
       toast('Opening Messages.');
     } catch (_e) { toast('Couldn’t open Messages. Try Copy.'); }
   };
+  // ONE QUEUE, ONE TERM, ONE "N of M" (owner, 12/8/2026). The step-through used
+  // to build its queue twice, once per branch, with the same filter typed twice,
+  // and it counted Supplies lines (decor, rentals) that Instacart cannot match.
+  // `instacartQueue` is the one source of the lines AND of the count; `instacartTerm`
+  // is the one search term, shared with the item sheet's own search.
+  const icQueueNow = () => instacartQueue(foodPlan && foodPlan.list, event.foodGot);
+  const openLineOnInstacart = (line) => openInstacart(instacartSearchUrl(instacartTerm(line)));
   const searchInstacart = async () => {
                         if (sendingCart) return;
+                        const icQueue = icQueueNow();
+                        // The sticky "1 of 15" notice for step `i`; `go(i + 1)` is its Next.
+                        const icStepToast = (i, go) => {
+                          const line = icQueue[i]; const nxt = icQueue[i + 1];
+                          toast(
+                            `${i + 1} of ${icQueue.length} — ${line.short || line.item}. Add it, then come back.`,
+                            nxt ? { label: `Next: ${nxt.short || nxt.item}`, fn: () => go(i + 1) } : null,
+                            null, { sticky: true },
+                          );
+                        };
                         // ── NO KEY? THEN NO AWAIT AT ALL. ─────────────────────────
                         //
                         // Driven on an iPhone: the tap opened Instacart in the SAME
@@ -9927,33 +9941,19 @@ export default function HostShellV2() {
                         // because the deep-link run works and a hung request does
                         // not.
                         if (icReady !== true) {
-                          const q = (foodPlan.list || []).filter(it => it && !it.skipped && it.item
-                            && !it.broughtByCommunity && !(event.foodGot || {})[it.id]);
-                          if (!q.length) { toast('Nothing left to buy.', null, 'ok'); return; }
+                          if (!icQueue.length) { toast('Nothing left to search on Instacart.', null, 'ok'); return; }
                           const step = (i) => {
-                            const line = q[i];
+                            const line = icQueue[i];
                             if (!line) return;
-                            const term = icSearchTerm(line) || line.short || line.item;
-                            openInstacart(instacartSearchUrl(term));
-                            const nxt = q[i + 1];
-                            toast(
-                              `${i + 1} of ${q.length} — ${line.short || line.item}. Add it, then come back.`,
-                              nxt ? { label: `Next: ${nxt.short || nxt.item}`, fn: () => step(i + 1) } : null,
-                              null, { sticky: true },
-                            );
+                            openLineOnInstacart(line);
+                            icStepToast(i, step);
                           };
                           // Toast BEFORE navigating: on a same-tab open this page is
                           // about to be unloaded, and the sticky notice has to
                           // already be in the DOM so the bfcache restore brings it
                           // back with the host.
-                          const first = q[0];
-                          toast(
-                            `1 of ${q.length} — ${first.short || first.item}. Add it, then come back.`,
-                            q[1] ? { label: `Next: ${q[1].short || q[1].item}`, fn: () => step(1) } : null,
-                            null, { sticky: true },
-                          );
-                          const t0 = icSearchTerm(first) || first.short || first.item;
-                          openInstacart(instacartSearchUrl(t0));
+                          icStepToast(0, step);
+                          openLineOnInstacart(icQueue[0]);
                           return;
                         }
                         // ── THE CLIPBOARD WRITE HAPPENS BEFORE THE AWAIT ─────────
@@ -10029,8 +10029,6 @@ export default function HostShellV2() {
                           // The toast's existing action slot IS the stepper — no
                           // new chrome — and it stays put, because the host is in
                           // another tab between taps.
-                          const icQueue = (foodPlan.list || []).filter(it => it && !it.skipped && it.item
-                            && !it.broughtByCommunity && !(event.foodGot || {})[it.id]);
                           // The FIRST step reuses the tab already opened inside the
                           // tap — opening another would leave the host with two,
                           // one of them a generic search they did not ask for.
@@ -10039,19 +10037,13 @@ export default function HostShellV2() {
                           const icStep = (i, reuse) => {
                             const line = icQueue[i];
                             if (!line) return;
-                            const term = icSearchTerm(line) || line.short || line.item;
-                            const href = instacartSearchUrl(term);
+                            const href = instacartSearchUrl(instacartTerm(line));
                             if (reuse) { try { reuse.location.replace(href); } catch (_e) { /* navigated away */ } }
                             else { try { window.open(href, '_blank'); } catch (_e) { /* popup blocked; said below */ } }
-                            const nxt = icQueue[i + 1];
-                            toast(
-                              `${i + 1} of ${icQueue.length} — ${line.short || line.item}. Add it, then come back.`,
-                              nxt ? { label: `Next: ${nxt.short || nxt.item}`, fn: () => icStep(i + 1) } : null,
-                              null, { sticky: true },
-                            );
+                            icStepToast(i, icStep);
                           };
                           if (icQueue.length) icStep(0, win);
-                          else toast('Nothing left to buy.', null, 'ok');
+                          else toast('Nothing left to search on Instacart.', null, 'ok');
                         }
                         setSendingCart(false);
                         if (realCart) {
@@ -25509,6 +25501,9 @@ export default function HostShellV2() {
                   // or null when there is no shop at all, which is the honest answer
                   // for a line nobody is buying. buyAt is WHEN, never a store.
                   const storeOf = (it) => (event.foodWhere || {})[it.id] || firstStoreIn(it.where) || null;
+                  // THE AREA THE HOST ALREADY ENTERED (her ZIP, else her town), for the
+                  // per-store "Find on Maps" link. Empty means no link; never a guess.
+                  const shopArea = (() => { try { return venueGeoQuery(event) || ''; } catch { return ''; } })();
                   const activeAll = allItems.filter(it => !it.skipped);
                   const stores = [...new Set(activeAll.map(storeOf).filter(Boolean))];
                   // ── "I'M AT <THE STORE YOU PRICED>" (owner, render f-3, 11/24/2026) ──
@@ -25992,7 +25987,17 @@ export default function HostShellV2() {
                         const priceHead = it.locked == null
                           ? (storeLeads ? 'Your list uses ' + storeName + '’s ' + fmt(fig.count) : 'Your list uses the estimate')
                           : real ? 'Your list uses what you paid' : 'Your list uses ' + fmt(it.locked);
-                        const hasWhere = (shelf && shelf.product) || where.length > 1 || alts.length > 0 || !!it.swappedFrom;
+                        // THE STORE CHIP'S LINKS (owner, 12/8/2026): Maps near her own ZIP or
+                        // town, and the retailer's own search where the retailer is known.
+                        // Named like the chip is (a priced grocery shows its own name).
+                        const buyingName = buyingAt && shelf && priceStore && /grocery|supermarket/i.test(String(buyingAt)) ? priceStore.name : buyingAt;
+                        const sLinks = buyingName ? storeLinks(buyingName, { area: shopArea, term: instacartTerm(it) }) : null;
+                        const hasWhere = (shelf && shelf.product) || where.length > 1 || alts.length > 0 || !!it.swappedFrom || !!sLinks;
+                        // SEARCH INSTACART, BESIDE MARK BOUGHT (owner, 12/8/2026). It opens a
+                        // SEARCH on Instacart (UX_07 level 2), through the same term and
+                        // opener the step-through uses; it adds nothing and picks no store.
+                        const icItem = got ? null
+                          : <button type="button" className="mini fo-ic" data-ic-item onClick={() => openLineOnInstacart(it)}>Search Instacart</button>;
                         const paneAct = got
                           ? <button type="button" className="mini" data-pane-act onClick={toggle}>Uncheck</button>
                           : <button type="button" className="cta" data-pane-act onClick={toggle}>Mark {name} bought</button>;
@@ -26005,7 +26010,7 @@ export default function HostShellV2() {
                                   {name}
                                   {dietText ? <span className="tag plan">{dietText}</span> : null}
                                 </span>
-                                {paneAct}
+                                <span className="fo-pane-acts">{icItem}{paneAct}</span>
                               </div>
                             ) : (
                             <div className="fo-bar">
@@ -26237,6 +26242,12 @@ export default function HostShellV2() {
                                     </div>
                                   </>
                                 ) : null}
+                                {sLinks ? (
+                                  <div className="fo-links" data-store-links>
+                                    {sLinks.maps ? <a className="mini fo-link" data-store-maps href={sLinks.maps} target="_blank" rel="noopener noreferrer" aria-label={'Find ' + buyingName + ' on Maps'}>Find on Maps</a> : null}
+                                    {sLinks.site ? <a className="mini fo-link" data-store-site href={sLinks.site.url} target="_blank" rel="noopener noreferrer" aria-label={'Search ' + sLinks.site.name + ' online'}>Search {sLinks.site.name}</a> : null}
+                                  </div>
+                                ) : null}
                                 {(alts.length > 0 || it.swappedFrom) ? (
                                   <>
                                     <div className="fo-cap">Or buy instead</div>
@@ -26272,11 +26283,14 @@ export default function HostShellV2() {
                               </section>
                             ) : null}
                             {inPane ? null : <div className="fo-foot">
+                              <div className="fo-foot-row">
                               {got ? (
                                 <button type="button" className="mini" onClick={toggle}>Uncheck {name}</button>
                               ) : (
                                 <button type="button" className="cta" onClick={toggle}>Mark {name} bought</button>
                               )}
+                              {icItem}
+                              </div>
                               <p className="fo-note">{got ? 'It counts as bought.' : 'Same as tapping its box. It counts as bought.'}</p>
                             </div>}
                             {/* SKIP, ALONE AT THE BOTTOM (owner, 11/24/2026). This
