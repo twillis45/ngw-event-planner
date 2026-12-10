@@ -156,7 +156,7 @@
   --neu-carve: inset 4px 4px 9px var(--neu-c-sh-dark), inset -4px -4px 9px var(--neu-c-sh-light), inset -1px -1px 0 var(--neu-c-edge);
   /* .pulse: the one lit key, a blue lip under it and a glow below, not a ring */
   --neu-lit: 8px 8px 16px var(--neu-c-sh-deep), -8px -8px 16px var(--neu-c-sh-light2), inset 1px 1px 0 var(--neu-c-edge-hi), inset 0 -2px 0 var(--neu-c-accent-40), 0 8px 12px -10px var(--neu-c-accent-30);
-  --neu-lit-hi: 8px 8px 16px var(--neu-c-sh-deep), -8px -8px 16px var(--neu-c-sh-light2), inset 1px 1px 0 var(--neu-c-edge-hi), inset 0 -2px 0 var(--neu-c-accent-80), 0 10px 16px -9px var(--neu-c-accent-70);
+  --neu-lit-hi: 8px 8px 16px var(--neu-c-sh-deep), -8px -8px 16px var(--neu-c-sh-light2), inset 1px 1px 0 var(--neu-c-edge-hi), inset 0 -2px 0 var(--neu-c-accent-80), 0 6px 10px -8px var(--neu-c-accent-70);
   --neu-lit-ring: inset 0 -2px 0 var(--neu-c-accent-40), 0 8px 12px -10px var(--neu-c-accent-30);
 }
 
