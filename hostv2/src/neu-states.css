@@ -243,3 +243,16 @@
 [data-neu][data-neu][data-neu] .neu-hold, [data-neu][data-neu][data-neu] .shell-cta .cta, [data-neu][data-neu][data-neu] .cta.big{ box-shadow:var(--neu-key-lit-now); }
 [data-neu][data-neu][data-neu] .neu-key[aria-pressed="true"], [data-neu][data-neu][data-neu] .neu-key:active, [data-neu][data-neu][data-neu] .cta:active,
 [data-neu][data-neu][data-neu] .neu-hold.is-holding, [data-neu][data-neu][data-neu] .shell-cta .cta:active{ box-shadow:var(--neu-key-pressed); transform:translateY(1px); }
+
+/* ── AN LED THAT EMITS (owner 12/10 11:42, "still not real" — dark: a dull brown ball in a thick ring).
+   A real indicator is brightest at its centre and catches one specular point: the core is the status
+   colour lifted toward the spec white, its edge a hair darker, then a thin seat (not a moat) and a
+   glow. No dark wash on the lens: the earlier lens shaded its whole lower half, which read as a
+   ball bearing. Tokens only: --neu-c-spec is the one white, set in theme.js. */
+[data-neu][data-neu]{
+  --neu-led-lens: inset 0 0 2px 1px color-mix(in srgb, var(--neu-c-spec) 35%, transparent), inset 1px 1px 0 color-mix(in srgb, var(--neu-c-spec) 70%, transparent);
+  --neu-led-socket: 0 0 0 2px var(--neu-c-well, var(--neu-c-page)), 0 0 0 2.5px color-mix(in srgb, var(--neu-c-sh-dark) 60%, transparent);
+  --neu-led-real-needs: var(--neu-led-lens), inset 0 0 0 1px color-mix(in srgb, var(--neu-status-needs) 70%, var(--neu-c-sh-deep, var(--neu-c-sh-dark))), var(--neu-led-socket), 0 0 8px 2px color-mix(in srgb, var(--neu-status-needs) 55%, transparent);
+  --neu-led-real-done: var(--neu-led-lens), inset 0 0 0 1px color-mix(in srgb, var(--neu-status-done) 70%, var(--neu-c-sh-deep, var(--neu-c-sh-dark))), var(--neu-led-socket), 0 0 7px 2px color-mix(in srgb, var(--neu-status-done) 45%, transparent);
+  --neu-led-real-now: var(--neu-led-lens), inset 0 0 0 1px color-mix(in srgb, var(--neu-status-now) 70%, var(--neu-c-sh-deep, var(--neu-c-sh-dark))), var(--neu-led-socket), 0 0 8px 2px color-mix(in srgb, var(--neu-status-now) 50%, transparent);
+}
