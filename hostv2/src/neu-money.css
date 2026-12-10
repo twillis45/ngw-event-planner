@@ -72,3 +72,98 @@
 .neu-rail-txt{ transition:transform 180ms cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion:reduce){ .neu-rail-knob, .neu-rail-txt{ transition:none; } }
 .neu-rail-b:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; border-radius:12px; }
+
+/* ─── YOUR MONEY, THE WELL (owner 12/10 6:01 AM: "parity with MN section"; canvas MN7 / MN6 / MN9 / MN10) ───────────
+   A carved well that fills, band by band, up to what it should cost, with your budget as a line across it. The
+   bands are the page's own cost lines; spent is a dashed line in the done light. Words stay ink; the only lights
+   are the done green on the spent dash and an amber LED beside the word "estimate" / on money still owed. */
+[data-neu] .neu-moneywell{ display:flex; flex-direction:column; gap:var(--sp-3); margin:var(--sp-3) 0 var(--sp-2); }
+[data-neu] .neu-well-stage{ display:flex; gap:18px; align-items:stretch; }
+[data-neu] .neu-well{ position:relative; flex:none; width:118px; height:360px; border-radius:30px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu] .neu-well-in{ position:absolute; inset:var(--sp-2); }
+[data-neu] .neu-well-stack{ position:absolute; inset:0; display:flex; flex-direction:column-reverse; }
+[data-neu] .neu-band{ display:block; flex:none; background:color-mix(in srgb, var(--neu-c-muted) var(--tone), var(--neu-c-well)); border-radius:4px; box-shadow:inset 0 1px 0 var(--neu-c-edge-hi); }
+[data-neu] .neu-band:first-child{ border-radius:4px 4px 22px 22px; }
+[data-neu] .neu-well-line{ position:absolute; left:-6px; right:-6px; height:2px; border-radius:1px; background:var(--neu-c-ink); }
+[data-neu] .neu-well-spent{ position:absolute; left:0; right:0; height:0; border-top:2px dashed var(--neu-done); }
+[data-neu] .neu-well-key{ flex:1; min-width:0; display:flex; flex-direction:column; justify-content:space-between; padding:var(--sp-1) 0; }
+[data-neu] .neu-well-budget{ display:flex; flex-direction:column; gap:var(--sp-1); }
+[data-neu] .neu-wk-lbl{ font-size:12px; color:var(--neu-c-ink2); line-height:1.35; }
+[data-neu] .neu-wk-fig{ font-size:20px; font-weight:700; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-well-legend{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--sp-2); }
+[data-neu] .neu-well-legend li{ display:flex; align-items:center; gap:10px; font-size:13px; color:var(--neu-c-ink); }
+[data-neu] .neu-well-legend li span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+[data-neu] .neu-well-legend li b{ font-weight:400; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-well-legend li i{ flex:none; width:14px; height:14px; border-radius:4px; background:color-mix(in srgb, var(--neu-c-muted) var(--tone), var(--neu-c-well)); box-shadow:inset 1px 1px 2px var(--neu-c-sh-dark); }
+[data-neu] .neu-well-spentnote{ display:flex; align-items:center; gap:var(--sp-2); font-size:12px; color:var(--neu-c-ink2); }
+[data-neu] .neu-well-spentnote i{ flex:none; width:18px; height:0; border-top:2px dashed var(--neu-done); }
+/* the two keys under the well: one raised card, a hairline between */
+[data-neu] .neu-wellrows{ display:flex; flex-direction:column; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise); padding:4px var(--sp-2); }
+[data-neu] .neu-wellrow{ display:flex; align-items:center; gap:12px; min-height:54px; padding:4px var(--sp-2); border:0; background:none; color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; border-radius:var(--neu-r-row); }
+[data-neu] .neu-wellrow + .neu-wellrow{ border-top:1px solid var(--neu-c-line); border-radius:0 0 var(--neu-r-row) var(--neu-r-row); }
+[data-neu] .neu-wellrow:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-wr-dot{ flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-wellrow.is-owed .neu-wr-dot{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu] .neu-wr-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:14px; line-height:1.3; }
+[data-neu] .neu-wr-t small{ font-size:11.5px; color:var(--neu-c-ink2); line-height:1.35; }
+[data-neu] .neu-wr-chev{ flex:none; color:var(--neu-c-muted); }
+
+/* MN6: Expected costs, one raised card of rows with a hairline between, and "What it should cost" in a carved well */
+[data-neu] .neu-costcard{ display:flex; flex-direction:column; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise); overflow:hidden; }
+[data-neu] .neu-costrow{ display:flex; align-items:center; gap:12px; min-height:52px; padding:var(--sp-2) 14px; border:0; background:none; color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
+[data-neu] .neu-costrow + .neu-costrow{ border-top:1px solid var(--neu-c-line); }
+[data-neu] .neu-costrow:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-cr-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:14.5px; }
+[data-neu] .neu-cr-t small{ display:flex; align-items:center; gap:6px; font-size:11px; color:var(--neu-c-ink2); }
+[data-neu] .neu-cr-led{ flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }   /* an estimate is open, not late: a dark well, never amber (owner rule: amber is needs-you) */
+[data-neu] .neu-cr-v{ font-size:14px; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-costtotal{ display:flex; align-items:center; margin-top:var(--sp-3); min-height:48px; padding:0 14px; border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-carve); font-size:13.5px; color:var(--neu-c-ink); }
+[data-neu] .neu-costtotal span{ flex:1; }
+[data-neu] .neu-costtotal b{ font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; }
+/* MN9: what is priced but not counted */
+[data-neu] .neu-niceline{ margin:var(--sp-3) 0 0; padding:0 var(--sp-1); font-size:12px; color:var(--neu-c-ink2); }
+
+/* MN10: the ⋯ sheet is raised keys, two to a row (the app's own rows, restyled) */
+[data-neu][data-neu] .gk .partmore[data-more="money"]{ display:block; }
+[data-neu][data-neu] .gk .partmore[data-more="money"] .grp{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; padding:0; background:none; box-shadow:none; }
+[data-neu][data-neu] .gk .partmore[data-more="money"] .grp .row{ min-height:92px; margin:0; flex-direction:column; align-items:flex-start; justify-content:center; gap:7px; padding:10px 14px; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu][data-neu] .gk .partmore[data-more="money"] .grp .row:active{ box-shadow:var(--neu-press); }
+[data-neu][data-neu] .gk .partmore[data-more="money"] .grp .row .nm{ font-weight:600; font-size:13.5px; }
+[data-neu][data-neu] .gk .partmore[data-more="money"] .grp .row .nm small{ font-weight:400; font-size:11px; color:var(--neu-c-ink2); }
+[data-neu][data-neu] .gk .partmore[data-more="money"] .grp .row .gk-chev{ display:none; }
+
+/* FILTER AND SWITCH (owner 12/10 8:31). The tray switches the well for the
+   lines (MN6); a picked band stands, the rest step back. */
+[data-neu] .neu-well-views{ display:flex; gap:4px; padding:4px; margin:0 0 var(--sp-3); border-radius:var(--neu-r-pill, 999px); box-shadow:var(--neu-carve); width:max-content; }
+[data-neu] .neu-wv{ border:0; background:transparent; font:inherit; font-size:13px; color:var(--neu-c-ink2); padding:8px 16px; border-radius:var(--neu-r-pill, 999px); cursor:pointer; }
+[data-neu] .neu-wv.on{ color:var(--neu-c-ink); font-weight:600; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-band{ cursor:pointer; transition:opacity 200ms ease; }
+[data-neu] .neu-band.is-dim, [data-neu] .neu-well-legend li.is-dim{ opacity:.32; }
+[data-neu] .neu-well-legend li button{ all:unset; display:flex; align-items:center; gap:10px; width:100%; cursor:pointer; }
+[data-neu] .neu-well-legend li button:focus-visible{ outline:2px solid var(--neu-c-focus, var(--neu-status-now, var(--steel))); outline-offset:4px; border-radius:6px; }
+[data-neu] .neu-well-legend li.is-picked{ font-weight:600; }
+[data-neu] .neu-well-pick{ display:flex; flex-direction:column; align-items:flex-start; gap:var(--sp-2); margin-top:var(--sp-3); }
+[data-neu] .neu-well-lines{ list-style:none; margin:0; padding:8px; border-radius:24px; box-shadow:var(--neu-carve); }
+[data-neu] .neu-wl-row{ all:unset; box-sizing:border-box; display:flex; align-items:center; gap:12px; width:100%; padding:14px 12px; cursor:pointer; color:var(--neu-c-ink); }
+[data-neu] .neu-wl-row:disabled{ cursor:default; }
+[data-neu] .neu-wl-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+[data-neu] .neu-wl-t small{ font-size:12px; color:var(--neu-c-ink2); }
+[data-neu] .neu-wl-row b, [data-neu] .neu-wl-total b{ font-weight:500; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-well-lines li + li{ border-top:1px solid var(--neu-c-line); }
+[data-neu] .neu-wl-total{ display:flex; justify-content:space-between; padding:14px 12px; font-weight:600; color:var(--neu-c-ink); }
+
+/* SPENT READS GREEN (owner 12/10, "doesn't look green"): the line was the deep done-green at 2px,
+   which reads as grey on the steel bands. It takes the status light's own green, a touch thicker,
+   with the LED's glow, the same green as every done light. */
+[data-neu][data-neu] .neu-well-spent{ border-top:3px dashed var(--neu-status-done); filter:drop-shadow(0 0 3px color-mix(in srgb, var(--neu-status-done) 70%, transparent)); }
+[data-neu][data-neu] .neu-well-spentnote i{ border-top:3px dashed var(--neu-status-done); filter:drop-shadow(0 0 2px color-mix(in srgb, var(--neu-status-done) 60%, transparent)); }
+
+/* MORE DEPTH IN THE WELL (owner 12/10). The well is cut deeper: a doubled carve, so it reads as a
+   tube sunk in the plate, not a printed outline. Each band is a liquid layer: a lit top lip and a
+   shaded foot inside it, so the layers stack with thickness. The budget line is a raised bar that
+   crosses the rim. Shadows only: no new gradient. */
+[data-neu][data-neu] .neu-well{ box-shadow:inset 8px 8px 16px var(--neu-c-sh-dark), inset -6px -6px 14px var(--neu-c-sh-light), inset 2px 2px 4px var(--neu-c-sh-dark), inset -1px -1px 0 var(--neu-c-edge); }
+[data-neu][data-neu] .neu-band{ box-shadow:inset 0 2px 0 var(--neu-c-edge-hi), inset 0 -6px 10px -4px var(--neu-c-sh-dark), inset 4px 0 8px -6px var(--neu-c-sh-dark), inset -4px 0 8px -6px var(--neu-c-sh-light); }
+[data-neu][data-neu] .neu-band + .neu-band{ margin-bottom:2px; }
+[data-neu][data-neu] .neu-well-line{ height:3px; border-radius:2px; box-shadow:0 1px 2px var(--neu-c-sh-dark), 0 -1px 0 var(--neu-c-sh-light); }
+[data-neu][data-neu] .neu-well-legend li i{ box-shadow:inset 0 1px 0 var(--neu-c-edge-hi), inset 0 -3px 4px -2px var(--neu-c-sh-dark); }
