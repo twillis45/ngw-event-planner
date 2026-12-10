@@ -2,7 +2,7 @@
 // suggestions only; paid/signed/rain/honoree protected; no invented savings,
 // no refund/negotiability language, no fake recovered state.
 
-import { buildBudgetRecoveryPlan } from '../budgetRecovery';
+import { buildBudgetRecoveryPlan, buildBudgetRecoveryPlan as planFor } from '../budgetRecovery';
 
 // A crab-feast-shaped event with a real count so playbook plans exist.
 const baseEvent = (over = {}) => ({
@@ -170,7 +170,6 @@ test('over budget with everything committed → honest no-safe-options summary',
 
 // Owner 12/10: $552 over, almost all of it a booked DJ's balance, and the only way back offered was
 // $10 of buns. A booked vendor with money still to pay now offers two honest ways back.
-import { buildBudgetRecoveryPlan as planFor } from '../budgetRecovery';
 describe('booked vendor with a balance still to pay', () => {
   const ev = baseEvent({ totalBudget: 400,
     vendors: [{ id: 'dj', name: 'Spin City', category: 'DJ', status: 'Deposit Paid', cost: 600, depositAmt: 100, depositPaid: true }] });
