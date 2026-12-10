@@ -408,6 +408,17 @@
 [data-neu][data-neu][data-neu][data-neu] button.vc-pill[data-vstate]::before, [data-neu][data-neu][data-neu][data-neu] .neu-wr-dot,
 [data-neu][data-neu][data-neu][data-neu] .neu-cr-led, [data-neu][data-neu][data-neu][data-neu] .neu-set-key[data-lit]::after,
 [data-neu][data-neu][data-neu][data-neu] .trim-gap b::before{ background-image:var(--neu-led-dome) !important; }
+
+/* CRISPER LOWER EDGE, ROUND TWO (owner 12/10 14:37, "still may need a crisper edge", circled the bottom
+   and right of the Hiring key). The edge line now runs round the right side too (the light comes from the
+   top left, so bottom and right are the shaded rims), a full-strength hairline in the plate's dark, with a
+   matching bevel on the key's own lower-right lip. One token; every raised surface takes it. */
+[data-neu][data-neu][data-neu][data-neu]{
+  --neu-edge-lo:
+    inset -1px -1px 0 color-mix(in srgb, var(--neu-c-sh-dark) 75%, transparent),
+    1px 1px 0 color-mix(in srgb, var(--neu-c-sh-deep, var(--neu-c-sh-dark)) 70%, transparent),
+    0 1px 1px var(--neu-c-sh-dark);
+}
 /* ── a figure that is done says so with the green light, in ink (owner screenshot 12/10 5:39 AM: the food total
    printed in green words). [data-neu-done] marks it (BigValue's valueProps). ── */
 [data-neu][data-neu] [data-neu-done]{ color:var(--neu-c-ink) !important; }
