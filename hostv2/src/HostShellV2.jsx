@@ -340,7 +340,7 @@ import { isFoodPricesConfigured, getFoodPriceFactor } from '@app/lib/foodPrices'
 // Northeast that never throws and never looks wrong. `layerForLine` reads the
 // decision the engine recorded (`geoBasis`) instead of re-deriving it.
 import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsNoAlcohol, noAlcoholNote } from '@app/lib/priceLayers';
-import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
+import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, shareBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
 import { rowWords, amountLine } from './shoppingRowWords';
 import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
 import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
@@ -9427,11 +9427,13 @@ export default function HostShellV2() {
   // plan's unit. The store is session-only, so these are the list's own
   // figures: Your money keeps reading the plan's estimates.
   const shopPlan = useMemo(() => {
-    if (!foodPlan || !priceIdx || !priceIdx.size) return foodPlan;
+    if (!foodPlan) return foodPlan;
     const shelfOf = (it) => { const L = layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }); return L.layer === 'store' ? L.exact : null; };
-    const list = splitBundles(foodPlan.list || [], shelfOf);
+    let list = priceIdx && priceIdx.size ? splitBundles(foodPlan.list || [], shelfOf) : (foodPlan.list || []);
+    // Owner 12/10 ("stop bundling"): under ?neu=1 every part carries its own share.
+    if (neuMode) list = shareBundles(list);
     return list === foodPlan.list ? foodPlan : { ...foodPlan, list };
-  }, [foodPlan, priceIdx]);
+  }, [foodPlan, priceIdx, neuMode]);
   const shopStoreTotals = useMemo(() => (shopPlan && priceIdx && priceIdx.size
     ? storeTotalsOf(shopPlan.list || [], (it) => layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }))
     : {}), [shopPlan, priceIdx]);

@@ -194,3 +194,42 @@ export function storeMathLine(L, opts) {
   const rounded = opts && opts.full ? (String(L.math || '').match(/ — covers [^]*?(?=\.?$)/) || [''])[0] : '';
   return (size ? `${size} · ${sum}` : sum) + rounded;
 }
+
+/**
+ * NO BUNDLES ON THE LIST (owner 12/10/2026, "stop bundling"). A part that read "with the
+ * burger patties" now carries its own share of the dish's estimate. With no shelf prices to
+ * weigh by, the band is shared by quantity when every part is counted in the same unit
+ * (lbs with lbs), else evenly. It is the plan's own estimate, shared; nothing is added.
+ * A dish the host already priced keeps that price, and its parts take their share of the
+ * dish's estimate. Runs after splitBundles, so a shelf-price split wins.
+ * Returns a new list; lines it split carry `bundleShare: true`.
+ */
+export function shareBundles(list) {
+  const src = Array.isArray(list) ? list : [];
+  const byId = new Map(src.filter(Boolean).map((it) => [it.id, it]));
+  const patch = new Map();
+  for (const dish of src) {
+    if (!dish || !Array.isArray(dish.priceCovers) || !dish.priceCovers.length) continue;
+    const members = [dish, ...dish.priceCovers.map((id) => byId.get(id))];
+    if (members.some((m) => !m) || members.some((m) => m.shelfShare)) continue;
+    const units = new Set(members.map((m) => String(m.unit || '')));
+    const w = units.size === 1 && members.every((m) => num(m.qty) > 0) ? members.map((m) => num(m.qty)) : members.map(() => 1);
+    const sum = w.reduce((a, b) => a + b, 0);
+    const share = (whole) => {
+      const out = w.map((x) => Math.round((whole * x) / sum));
+      out[w.indexOf(Math.max(...w))] += whole - out.reduce((a, b) => a + b, 0);
+      return out;
+    };
+    const lo = share(Math.round(num(dish.low))), hi = share(Math.round(num(dish.high)));
+    members.forEach((m, i) => patch.set(m.id, { low: lo[i], high: hi[i] }));
+  }
+  if (!patch.size) return src;
+  return src.map((it) => {
+    const p = it && patch.get(it.id);
+    if (!p) return it;
+    const out = { ...it, low: p.low, high: p.high, bundleShare: true };
+    if (out.pricedWith) { delete out.pricedWith; out.priceNote = null; }
+    if (Array.isArray(out.priceCovers)) { delete out.priceCovers; out.priceNote = null; }
+    return out;
+  });
+}
