@@ -600,3 +600,12 @@
 @media (min-width:768px){ .neu-off-clock{ font-size:168px; } .neu-off-what{ font-size:34px; } .neu-off{ padding:64px 72px; } }
 @media (prefers-reduced-motion:reduce){ .neu-off{ animation:none; } }
 .neu-off-key{ margin:12px auto 0; display:flex; }
+
+/* ── A GUEST IS A TOKEN (canvas GI3, GI8): initials on a raised round key before her name; coming carries the done
+   light, maybe the needs-you light, no reply is the plain key; can't make it is pressed in. ── */
+[data-neu] .gk.gk-v2 .row.guest .tok{ display:inline-flex; flex:none; position:relative; align-items:center; justify-content:center; width:40px; height:40px; margin-right:12px; border-radius:50%; font-style:normal; font-size:13px; font-weight:700; color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .row.guest .tok::before{ content:attr(data-ini); }
+[data-neu] .gk.gk-v2 .row.guest .tok.r-no{ box-shadow:var(--neu-press); color:var(--neu-c-muted); }
+[data-neu] .gk.gk-v2 .row.guest .tok.r-yes::after, [data-neu] .gk.gk-v2 .row.guest .tok.r-maybe::after{ content:''; position:absolute; top:0; right:0; width:9px; height:9px; border-radius:50%; }
+[data-neu] .gk.gk-v2 .row.guest .tok.r-yes::after{ background:var(--neu-status-done); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-done) 55%, transparent); }
+[data-neu] .gk.gk-v2 .row.guest .tok.r-maybe::after{ background:var(--neu-status-needs); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
