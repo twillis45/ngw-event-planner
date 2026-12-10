@@ -10814,3 +10814,5 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 /* A CALMER ORDER (WM2, owner YES 12/10/2026): the offer beside the runway and the order's sheet.
    Hidden off-flag (they are only drawn under ?neu=1); neu.css shows them under [data-neu]. */
 .pulse-calm, .calm-order{ display:none; }
+/* On / Off keys line up (owner 12/10): one width, the word centred, whichever word it is. */
+.later-row .set-toggle{ min-width:76px; justify-content:center; text-align:center; margin-left:auto; }
