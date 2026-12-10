@@ -185,3 +185,4 @@
 [data-neu] .ni-capline > span:first-child{ flex:none; white-space:nowrap; }
 [data-neu] .ni-capline{ display:flex; justify-content:space-between; gap:12px; margin:var(--sp-3) 0 var(--sp-1); font-size:13px; color:var(--neu-c-muted); }
 [data-neu] .ni-capline .ni-capsrc{ text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+[data-neu] .f-kind{ font-weight:400; color:var(--neu-c-ink2); }

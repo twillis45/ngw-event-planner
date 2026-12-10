@@ -26036,13 +26036,13 @@ export default function HostShellV2() {
                                           <>
                                             {parts.length ? (
                                               <span className="v-meta f-amt" data-amount-line>
-                                                {kindOf(it) ? <span className="f-kind" data-item-kind>{kindOf(it)} · </span> : null}
                                                 {parts.map((w, k) => (
                                                   <Fragment key={w.key}>
                                                     {k ? ' · ' : ''}
                                                     {w.qty ? <b>{w.text}</b> : <span className={w.warn ? 'f-warn' : 'f-word'} data-word={w.key} title={w.key === 'dec' ? undecidedAffects[it.id] : undefined}>{w.text}</span>}
                                                   </Fragment>
                                                 ))}
+                                                {kindOf(it) ? <span className="f-kind" data-item-kind> · {kindOf(it)}</span> : null}
                                               </span>
                                             ) : null}
                                             {storeLeads && !neuMode ? (
