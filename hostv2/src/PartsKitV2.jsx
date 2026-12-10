@@ -191,27 +191,59 @@ function VenuePage({ event, save, engine, a, common, onBack = null }) {
 // "Everything else" (their real sum) so the legend stays a legend.
 const WELL_FILL = 0.89;   // the line sits at 89% of the well's inner height, like the canvas
 const wellBands = (rows) => {
-  const live = (rows || []).map((r) => ({ label: cap(r.label), est: Number(r.est) || 0 })).filter((r) => r.est > 0);
+  const live = (rows || []).map((r) => ({ label: cap(r.label), est: Number(r.est) || 0, go: r.go || null, members: [r] })).filter((r) => r.est > 0);
   if (live.length <= 5) return live;
   const keep = new Set([...live].sort((x, y) => y.est - x.est).slice(0, 4));
-  const rest = live.filter((r) => !keep.has(r)).reduce((n, r) => n + r.est, 0);
-  return [...live.filter((r) => keep.has(r)), { label: 'Everything else', est: rest }];
+  const rest = live.filter((r) => !keep.has(r));
+  return [...live.filter((r) => keep.has(r)), { label: 'Everything else', est: rest.reduce((n, r) => n + r.est, 0), go: null, members: rest.flatMap((r) => r.members) }];
 };
 const chevron = <Glyph name="chevron" size={12} className="neu-wr-chev" />;
 function MoneyWell({ mf, rows, owed, a }) {
   const bands = wellBands(rows);
+  // FILTER AND SWITCH (owner 12/10 8:31, "should be able to filter and switch views"):
+  // tap a band or its legend row to pick it (the rest step back, and its own row
+  // opens what it is); the tray switches the well for the lines, line by line (MN6).
+  const [pick, setPick] = useState(null);
+  const [view, setView] = useState('well');
+  const picked = bands.find((b) => b.label === pick) || null;
+  const toggle = (label) => setPick((p) => (p === label ? null : label));
   const total = bands.reduce((n, b) => n + b.est, 0);
   const scale = Math.max(mf.planned, mf.expected, total) || 1;
   const pct = (x) => Math.round((x / scale) * WELL_FILL * 1000) / 10;
   // More step between bands (owner 12/10 6:26 AM: "slightly more variation between colors"): 88% to 14% of the muted ink.
   const tone = (i) => 88 - (bands.length > 1 ? (i * 74) / (bands.length - 1) : 0);
   const owedSub = owed > 0 ? formatMoney(owed) + ' · deposits and balances' : mf.committed > 0 ? 'Nothing owed' : 'Nothing booked yet';
-  return (<div className="neu-moneywell" data-money-well>
+  const tray = (
+    <div className="neu-well-views" role="tablist" aria-label="How to see it" data-money-views>
+      {[['well', 'The well'], ['lines', 'Line by line']].map(([k, l]) => (
+        <button key={k} type="button" role="tab" aria-selected={view === k} className={'neu-wv' + (view === k ? ' on' : '')} onClick={() => setView(k)}>{l}</button>
+      ))}
+    </div>
+  );
+  if (view === 'lines') {
+    const lines = (rows || []).filter((r) => Number(r.est) > 0);
+    return (<div className="neu-moneywell" data-money-well data-view="lines">
+      {tray}
+      <ul className="neu-well-lines" data-money-lines>
+        {lines.map((r) => (
+          <li key={r.label}>
+            <button type="button" className="neu-wl-row" onClick={r.go || undefined} disabled={!r.go}>
+              <span className="neu-wl-t">{cap(r.label)}{r.sub ? <small>{r.sub}</small> : null}</span>
+              <b>{formatMoney(Number(r.est) || 0)}</b>{r.go ? chevron : null}
+            </button>
+          </li>
+        ))}
+        <li className="neu-wl-total"><span>What it should cost</span><b>{moneyText(mf, 'expected')}</b></li>
+      </ul>
+    </div>);
+  }
+  return (<div className="neu-moneywell" data-money-well data-view="well" data-picked={picked ? '' : undefined}>
+    {tray}
     <div className="neu-well-stage">
       <div className="neu-well" role="img" aria-label={'Your budget ' + moneyText(mf, 'planned') + '; ' + moneyText(mf, 'expected') + ' expected; ' + moneyText(mf, 'spent') + ' spent'}>
         <div className="neu-well-in">
           <div className="neu-well-stack">
-            {bands.map((b, i) => <span key={b.label} className="neu-band" style={{ height: pct(b.est) + '%', '--tone': tone(i) + '%' }} />)}
+            {bands.map((b, i) => <span key={b.label} className={'neu-band' + (picked ? (picked === b ? ' is-picked' : ' is-dim') : '')} style={{ height: pct(b.est) + '%', '--tone': tone(i) + '%' }} onClick={() => toggle(b.label)} />)}
           </div>
           <span className="neu-well-line" style={{ bottom: pct(mf.planned) + '%' }} />
           {mf.spent > 0 && <span className="neu-well-spent" style={{ bottom: pct(mf.spent) + '%' }} />}
@@ -224,8 +256,20 @@ function MoneyWell({ mf, rows, owed, a }) {
           <span className="neu-wk-lbl">The well fills to what it should cost: {moneyText(mf, 'expected')}</span>
         </div>
         <ul className="neu-well-legend" data-money-legend>
-          {bands.map((b, i) => ({ b, i })).reverse().map(({ b, i }) => <li key={b.label}><i style={{ '--tone': tone(i) + '%' }} /><span>{b.label}</span><b>{formatMoney(b.est)}</b></li>)}
+          {bands.map((b, i) => ({ b, i })).reverse().map(({ b, i }) => (
+            <li key={b.label} className={picked ? (picked === b ? 'is-picked' : 'is-dim') : undefined}>
+              <button type="button" aria-pressed={picked === b} onClick={() => toggle(b.label)}><i style={{ '--tone': tone(i) + '%' }} /><span>{b.label}</span><b>{formatMoney(b.est)}</b></button>
+            </li>
+          ))}
         </ul>
+        {picked && (
+          <div className="neu-well-pick" data-money-pick>
+            <span className="neu-wk-lbl">{picked.label} · {formatMoney(picked.est)} of {moneyText(mf, 'expected')}</span>
+            {picked.go
+              ? <button type="button" className="neu-key" onClick={picked.go}>Open {picked.label.toLowerCase()}</button>
+              : <span className="neu-wk-lbl">{picked.members.map((m) => cap(m.label)).join(', ')}</span>}
+          </div>
+        )}
         <span className="neu-well-spentnote" data-money-spent>{mf.spent > 0 ? <><i aria-hidden="true" />Spent so far · {moneyText(mf, 'spent')}</> : 'Nothing spent yet'}</span>
       </div>
     </div>
