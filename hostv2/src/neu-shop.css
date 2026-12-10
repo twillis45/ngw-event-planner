@@ -196,3 +196,9 @@
 [data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"] .nr-r{ display:none; }
 [data-neu] .f-buynow{ font-weight:650; color:var(--neu-c-ink); }
 [data-neu] .ni-kind{ margin:0 0 var(--sp-2); color:var(--neu-c-ink2); font-size:var(--t-body,16px); }
+/* The kind sits on its own line and "buy it now" keeps its separator (owner 12/10: "20 drinkscola",
+   "2.5 lbs· buy it now"). shoppingList.css makes every span in the amount line inline-block, which ate
+   the line break and the leading space; these name their own display and draw the dot themselves. */
+.food-row .f-amt > .f-kind{ display:block; }
+.food-row .f-amt > .f-buynow{ display:inline; }
+.food-row .f-amt > .f-buynow.is-after::before{ content:' · '; white-space:pre; }

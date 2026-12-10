@@ -26035,7 +26035,7 @@ export default function HostShellV2() {
                                         const second = storeLeads || neuMode ? null : amtRest;
                                         return (
                                           <>
-                                            {parts.length ? (
+                                            {(() => { const buyNow = neuMode && !got && shoppingLight(it, got, (() => { try { return daysUntil(event.date); } catch { return null; } })()) === 'needs'; return (parts.length || buyNow || kindOf(it)) ? (
                                               <span className="v-meta f-amt" data-amount-line>
                                                 {parts.map((w, k) => (
                                                   <Fragment key={w.key}>
@@ -26046,11 +26046,10 @@ export default function HostShellV2() {
                                                 {/* WHY THE LIGHT IS AMBER (owner 12/10, "why amber?"): its own buy-by day has come
                                                     (the playbook's buyAt, e.g. two days out for the mac and cheese; the meat waits
                                                     for the day before). The row says it in words, in ink. */}
-                                                {neuMode && !got && shoppingLight(it, got, (() => { try { return daysUntil(event.date); } catch { return null; } })()) === 'needs'
-                                                  ? <span className="f-buynow" data-buy-now> · buy it now</span> : null}
+                                                {buyNow ? <span className={'f-buynow' + (parts.length ? ' is-after' : '')} data-buy-now>{parts.length ? 'buy it now' : 'Buy it now'}</span> : null}
                                                 {kindOf(it) ? <span className="f-kind" data-item-kind>{kindOf(it)}</span> : null}
                                               </span>
-                                            ) : null}
+                                            ) : null; })()}
                                             {storeLeads && !neuMode ? (
                                               <span className="v-meta f-amt2" data-store-math>{storeMathLine(shelf)}</span>
                                             ) : second && second.length ? (
