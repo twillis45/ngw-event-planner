@@ -112,7 +112,7 @@
 [data-neu] .neu-costrow:active{ box-shadow:var(--neu-press); }
 [data-neu] .neu-cr-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:14.5px; }
 [data-neu] .neu-cr-t small{ display:flex; align-items:center; gap:6px; font-size:11px; color:var(--neu-c-ink2); }
-[data-neu] .neu-cr-led{ flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu] .neu-cr-led{ flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }   /* an estimate is open, not late: a dark well, never amber (owner rule: amber is needs-you) */
 [data-neu] .neu-cr-v{ font-size:14px; font-variant-numeric:tabular-nums; }
 [data-neu] .neu-costtotal{ display:flex; align-items:center; margin-top:var(--sp-3); min-height:48px; padding:0 14px; border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-carve); font-size:13.5px; color:var(--neu-c-ink); }
 [data-neu] .neu-costtotal span{ flex:1; }
