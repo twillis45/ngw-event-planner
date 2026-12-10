@@ -84,3 +84,12 @@
 [data-neu][data-neu] .tpuck.sel{ box-shadow:var(--neu-ring-pick), var(--neu-press) !important; }
 [data-neu][data-neu] .seat-tray.droptarget{ outline-color:var(--neu-now); }
 [data-neu][data-neu] .toast-eye::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+
+/* A SHEET ROW'S STATUS VALUE (RowValue, one reader): words are ink, the state
+   is a light before them. Late is amber, settled is green; open stays faint. */
+[data-neu][data-neu] .fstat-v[data-status="overdue"],
+[data-neu][data-neu] .fstat-v[data-status="settled"]{ color:var(--neu-c-ink); }
+[data-neu][data-neu] .fstat-v[data-status="overdue"]::before,
+[data-neu][data-neu] .fstat-v[data-status="settled"]::before{ content:''; flex:none; align-self:center; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; }
+[data-neu][data-neu] .fstat-v[data-status="overdue"]::before{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu][data-neu] .fstat-v[data-status="settled"]::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
