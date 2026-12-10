@@ -281,3 +281,5 @@
   --neu-led-real-done: var(--neu-led-lens), inset 0 0 0 1px color-mix(in srgb, var(--neu-status-done) 75%, var(--neu-c-sh-deep, var(--neu-c-sh-dark))), var(--neu-led-socket), 0 0 6px 1px color-mix(in srgb, var(--neu-status-done) 40%, transparent);
   --neu-led-real-now: var(--neu-led-lens), inset 0 0 0 1px color-mix(in srgb, var(--neu-status-now) 75%, var(--neu-c-sh-deep, var(--neu-c-sh-dark))), var(--neu-led-socket), 0 0 6px 1px color-mix(in srgb, var(--neu-status-now) 45%, transparent);
 }
+/* No seat ring at all: even a hairline in the plate's shadow colour read as a pale collar in light. */
+[data-neu][data-neu]{ --neu-led-socket: 0 0 0 0 transparent; }
