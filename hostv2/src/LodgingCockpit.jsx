@@ -535,7 +535,7 @@ export default function LodgingCockpit() {
               may not invent a stage, so a trip not yet booked landed on the town search. The room plan needs people,
               not a booking: it opens here, above the stage she is really at. */}
           {focus === 'rooms' && stage !== 'booked' && <RoomsFirst event={event} patch={patch} onBack={goBackToPlan} />}
-          <Body stage={stage} event={event} intel={intel} patch={patch} focus={focus} />
+          <Body stage={stage} event={event} intel={intel} patch={patch} focus={focus} onDone={goBackToPlan} />
           <EventPicker events={events} eventId={eventId} onPick={(id) => { setEventId(id); setViewing(null); }} />
         </main>
       </div>
@@ -556,12 +556,12 @@ function stageCopy(derived, stage) {
   })[stage] || derived;
 }
 
-function Body({ stage, event, intel, patch, focus }) {
+function Body({ stage, event, intel, patch, focus, onDone }) {
   if (stage === 'no-town') return <NoTown event={event} patch={patch} />;
   if (stage === 'looking') return <Looking event={event} patch={patch} />;
   if (stage === 'weighing') return <Weighing event={event} intel={intel} patch={patch} />;
   if (stage === 'picked') return <Picked event={event} intel={intel} patch={patch} focus={focus} />;
-  return <Booked event={event} patch={patch} focus={focus} />;
+  return <Booked event={event} patch={patch} focus={focus} onDone={onDone} />;
 }
 
 function NoTown({ event, patch }) {
@@ -3049,7 +3049,7 @@ function Picked({ event, intel, patch, focus }) {
   );
 }
 
-function Booked({ event, patch, focus }) {
+function Booked({ event, patch, focus, onDone }) {
   const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
   const md = (event.moneyDates && typeof event.moneyDates === 'object') ? event.moneyDates : {};
   const setMd = (k) => (e) => patch({ moneyDates: { ...md, [k]: e.target.value } });
@@ -3076,6 +3076,15 @@ function Booked({ event, patch, focus }) {
       <RoomPlan event={event} patch={patch} focus={focus} />
       <WhosBooked event={event} patch={patch} focus={focus} />
       <GuestNote event={event} />
+      {/* NOT A DEAD END (owner screenshot 12/9 10:56 PM, "Dead end"): the stay is on the books, so the page hands back
+          to the plan with one lit key, the same move as "The rest of the plan" above. The dates and the room plan above
+          stay here to come back to. */}
+      {typeof onDone === 'function' && (
+        <Panel label="THAT’S THE STAY">
+          <p className="lc-note">The stay is on the books. The rest of the plan picks up from here.</p>
+          <button className="cta" data-lodging-done onClick={onDone}>Back to the rest of the plan</button>
+        </Panel>
+      )}
     </>
   );
 }
@@ -4191,6 +4200,10 @@ const CSS = `
 .lc-card-price{font:600 17px/1.25 Inter,sans-serif;color:var(--ink);flex:0 0 auto;
   font-variant-numeric:tabular-nums;text-shadow:0 1px 3px var(--shadow-50);}
 .lc-card-sub{font:400 13px/1.4 Inter,sans-serif;color:var(--ink-soft);margin:6px 0 0;}
+/* ON THE PHOTO, THE WORDS ARE LIGHT (owner screenshot 12/9 10:56 PM: the booked stay's name read dark-on-dark under
+   the scrim in light theme). The overlay always sits on the dark scrim, so it takes the on-photo ink in both themes. */
+.lc-card-overlay .lc-card-name,.lc-card-overlay .lc-card-price{color:var(--on-photo);}
+.lc-card-overlay .lc-card-sub{color:color-mix(in srgb, var(--on-photo) 82%, transparent);}
 /* The no-photo card has no scrim to sit on — plain body text, not white on
    nothing. Same markup as the overlay identity block, different context. */
 .lc-card-identity-noPhoto .lc-card-name,.lc-card-identity-noPhoto .lc-card-price{
