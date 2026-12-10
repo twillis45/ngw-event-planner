@@ -10804,3 +10804,6 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .pulse-ends{ display:flex; justify-content:space-between; color:var(--faint); font-size:var(--t-caption-min); }
 .pulse-line{ color:var(--muted); font-size:var(--t-caption-min); font-weight:600; }
 
+
+/* YOUR MONEY, THE WELL (canvas MN7/MN6/MN9): drawn only under ?neu=1 (PartsKitV2 renders them then); hidden otherwise. */
+.neu-moneywell, .neu-costcard, .neu-costtotal, .neu-niceline{ display:none; }
