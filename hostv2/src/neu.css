@@ -592,3 +592,10 @@
 [data-neu] .neu-week.is-now .neu-week-well::before{ box-shadow:var(--neu-raise-sm); }
 [data-neu] .neu-week.is-day .neu-week-well::before{ box-shadow:var(--neu-raise-sm), 0 0 0 2px var(--neu-status-now, var(--neu-c-accent)); }
 [data-neu] .neu-week.is-done .neu-rail-t{ color:var(--neu-c-ink2); }
+
+/* CALENDAR, CANVAS CA1 (owner 12/10): the rail is the calendar and "Months"
+   zooms it, so the Today / Week / Month toggle steps aside. The add key stays. */
+[data-neu] .cal-bar .cal-toggle{ display:none; }
+[data-neu] .cal-bar{ justify-content:flex-end; }
+[data-neu] .neu-cal-foot{ display:flex; flex-direction:column; gap:12px; }
+[data-neu] .neu-cal-once{ align-self:flex-start; background:none; border:0; padding:4px 0; font:inherit; font-size:13px; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
