@@ -340,3 +340,7 @@
     inset 0 -2px 0 color-mix(in srgb, var(--neu-status-now) 85%, transparent),
     0 10px 14px -8px color-mix(in srgb, var(--neu-status-now) 95%, transparent);
 }
+
+/* THE DAY'S TITLE SITS ON THE PAGE (owner 12/10 12:53): its head was a raised plate whose lower edge ran
+   into the Start to finish card under it. Every other tab's title sits on the page; so does this one. */
+[data-neu][data-neu][data-neu] [data-day-head]{ background:transparent; box-shadow:none; border-radius:0; padding:0 0 var(--sp-2); }
