@@ -52,6 +52,11 @@ export default function DayPage(props) {
   // under "More for today". Same records and the same Done write as the now card: one day, one answer.
   const neuLive = neuDay && !!liveDay && !!doorsOpen && !!nowCue && !dayAllDone;
   const [neuMore, setNeuMore] = useState(false);
+  // The dial turns on the live day too (owner screenshot 12/9 9:50 PM: "Dial is not moving"): turn it to look at any
+  // moment; Done always acts on the moment that is on, and "Back to now" (or the next moment coming on) returns it.
+  const [liveIdx, setLiveIdx] = useState(null);
+  const nowId = nowCue ? nowCue.id : null;
+  useEffect(() => { setLiveIdx(null); }, [nowId]);
   const neuShut = neuLive && !neuMore;
   const wake = useCallback(() => setScreenOff(false), []);
   useEffect(() => {
@@ -337,15 +342,17 @@ export default function DayPage(props) {
   // TD5's live block: the dial on the now moment, its Done key (the now card's own write), the next two moments,
   // and More for today. Rendered only when neuLive.
   const neuLiveEl = () => {
-    const nowIdx = Math.max(0, ros.indexOf(nowCue));
+    const nowIdx = Math.max(0, ros.findIndex((r) => r && (r === nowCue || (nowCue.id && r.id === nowCue.id))));
+    const shown = liveIdx == null ? nowIdx : liveIdx;
     const ids = ros.filter(Boolean).map((r) => r.id).filter(Boolean);
     const doneN = ids.filter((id) => (event.rosDone || {})[id]).length;
     const ini = (w) => String(w || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
     return (
       <div className="neu-live" data-neu-live-day>
         <p className="neu-live-count" data-neu-live-count>{doneN} of {ids.length} done</p>
-        <NeuDayDial ros={ros} dayIdx={nowIdx} setDayIdx={() => {}} done={event.rosDone || {}}
-          nowMin={nowMin} minsOf={cueMins} live still fmt12h={fmt12h} />
+        <NeuDayDial ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
+          nowMin={nowMin} minsOf={cueMins} live fmt12h={fmt12h} />
+        {shown !== nowIdx && <button type="button" className="neu-key neu-live-back" data-neu-live-back onClick={() => setLiveIdx(null)}>Back to now</button>}
         <button type="button" className="cta neu-live-done" data-neu-live-done onClick={() => {
           if (nowCue.id) {
             patchEvent({ rosDone: { ...(event.rosDone || {}), [nowCue.id]: true } }, null);
