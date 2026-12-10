@@ -8,9 +8,6 @@
 [data-neu] .neu-store-head .nsh-name{ margin:0; font-size:24px; font-weight:700; letter-spacing:-.02em; color:var(--neu-c-ink); }
 [data-neu] .neu-store-head .nsh-count{ font-size:13px; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
 
-/* SH1: In the cart, beside the approved "paid / still estimated" line. */
-[data-neu] .ftotal-r .ft-cart{ display:block; margin-top:2px; font-size:12px; font-variant-numeric:tabular-nums; color:var(--neu-c-ink2); }
-
 /* ═══ SH1 THE LIST ═══ Groups are not cards: rows sit flat on the plate, a group's
    progress is a carved track, a tick is a carved circle, and the foot is one carved
    well (Estimate on the left, the cart on the right in the mockup; here the bought
@@ -42,7 +39,6 @@
 [data-neu] .ftotal.sheet-foot{ align-items:center; margin:0 12px 12px; padding:12px 16px; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu] .ftotal.sheet-foot .ftotal-l{ font-size:13px; font-weight:600; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; }
 [data-neu] .ftotal.sheet-foot .ftotal-r{ color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }
-[data-neu] .ftotal-r .ft-cart{ color:var(--neu-c-ok); font-weight:600; }
 
 /* ═══ SH3 / SH8 / SH9 / SH10 THE OPENED ITEM ═══ Flat on the plate, sections divided by air,
    the estimate a carved well, store choices a carved segmented well with the pick pressed. */

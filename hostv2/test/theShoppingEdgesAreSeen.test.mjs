@@ -32,4 +32,11 @@ describe('shopping focus and selected edges are seen in both themes', () => {
     }
     expect(bad).toEqual([]);
   });
+  it('the calm button focus ring in neu.css is the focus token, not the accent light', () => {
+    const NEU = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu.css'), 'utf8');
+    const m = NEU.match(/\.neu-calm-go:focus-visible\{[^}]*\}/);
+    expect(m, '.neu-calm-go:focus-visible rule exists').toBeTruthy();
+    expect(m[0]).toMatch(/var\(--neu-c-focus\)/);
+    expect(m[0]).not.toMatch(/--neu-c-accent/);
+  });
 });

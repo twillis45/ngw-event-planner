@@ -1,8 +1,8 @@
 // ─── THE STORE HEADER AND THE CART, BEHIND ?neu=1 (SH1, owner mockups 12/10/2026) ─
 // With one store picked, the list says which store and how far along the run is
-// ("Grocery 1 of 4"); the pinned bar adds "In the cart $X est." beside the
-// approved "paid / still estimated" line. Both are the depth look only: without
-// ?neu=1 the list has neither, and its pinned bar is unchanged. Own viewport,
+// ("Grocery 1 of 4"). The pinned bar keeps its approved "paid / still estimated"
+// copy and nothing else (owner 12/10). The header is the depth look only: without
+// ?neu=1 the list has none, and its pinned bar is unchanged. Own viewport,
 // 390x844. Demo data; nothing sent.
 import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
 
@@ -49,24 +49,18 @@ test('?neu=1: one store picked names the store and counts the run; ticking a lin
   expect(m, 'nothing is bought yet, so it reads 0 of M').toBeGreaterThan(1);
   // The header counts the rows the run shows.
   expect(await sheet.locator('[data-food-row]').count()).toBe(m);
-  // The pinned bar has no cart line while nothing is bought.
-  await expect(page.locator('[data-shop-cart]')).toHaveCount(0);
   await sheet.locator('[data-food-row] .fcheck, [data-food-row] button[aria-label^="Mark"]').first().click();
   await expect(head.locator('.nsh-count')).toHaveText(`1 of ${m}`);
-  const cart = page.locator('[data-shop-cart]');
-  await expect(cart).toBeVisible();
-  await expect(cart).toHaveText(/^In the cart \$\d[\d,]*( est\.)?$/);
-  // The approved bar copy is still there, beside it.
+  // The approved bar copy is the only line.
   await expect(page.locator('[data-shop-bar] .ft-a')).toBeVisible();
 });
 
-test('without ?neu=1 the list has no store header and no cart line, and the bar copy is the approved one', async ({ page }) => {
+test('without ?neu=1 the list has no store header, and the bar copy is the approved one', async ({ page }) => {
   const sheet = await boot(page, '');
   await atBiggestStore(sheet);
   await sheet.locator('[data-food-row] .fcheck, [data-food-row] button[aria-label^="Mark"]').first().click();
   await expect(page.locator('[data-shop-bar] .ft-a')).toBeVisible();
   await expect(page.locator('[data-store-head]')).toHaveCount(0);
-  await expect(page.locator('[data-shop-cart]')).toHaveCount(0);
   await expect(page.locator('[data-shop-bar] .ft-a')).toHaveText(/(paid|estimated|nothing priced yet)/);
 });
 
