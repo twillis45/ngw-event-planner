@@ -184,7 +184,8 @@ function MoneyWell({ mf, rows, owed, a }) {
   const total = bands.reduce((n, b) => n + b.est, 0);
   const scale = Math.max(mf.planned, mf.expected, total) || 1;
   const pct = (x) => Math.round((x / scale) * WELL_FILL * 1000) / 10;
-  const tone = (i) => 46 - (bands.length > 1 ? (i * 34) / (bands.length - 1) : 0);
+  // More step between bands (owner 12/10 6:26 AM: "slightly more variation between colors"): 88% to 14% of the muted ink.
+  const tone = (i) => 88 - (bands.length > 1 ? (i * 74) / (bands.length - 1) : 0);
   const owedSub = owed > 0 ? formatMoney(owed) + ' · deposits and balances' : mf.committed > 0 ? 'Nothing owed' : 'Nothing booked yet';
   return (<div className="neu-moneywell" data-money-well>
     <div className="neu-well-stage">
