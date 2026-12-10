@@ -175,3 +175,4 @@
 [data-neu][data-neu][data-neu] .neu-well-in{ border-radius:0 0 22px 22px; }
 [data-neu][data-neu][data-neu] .neu-well-line{ left:0; right:0; height:2px; border-radius:1px; box-shadow:0 1px 0 color-mix(in srgb, var(--neu-c-edge-hi) 70%, transparent); }
 [data-neu][data-neu][data-neu] .neu-well-legend li i{ box-shadow:inset 0 1px 0 var(--neu-c-edge-hi), inset 1px 1px 2px var(--neu-c-sh-dark); }
+[data-neu][data-neu][data-neu][data-neu] .neu-well-line{ height:3px; border-radius:2px; }
