@@ -9492,14 +9492,6 @@ export default function HostShellV2() {
             <span className={'ftotal-r' + (b.allBought ? ' two' : '')} data-shop-bar>
               <span className="ft-a">{line1}</span>
               {b.allBought ? <span className="ft-b">plan {fmt(Math.round(b.plan))}</span> : null}
-              {neuMode ? (() => {
-                // IN THE CART (SH1, ?neu=1 only; it sits BESIDE the approved "paid / still estimated"
-                // line, never in place of it). Read from shoppingSpent, the one function; "est." when
-                // any of it is still an estimate rather than a price she typed or a receipt.
-                const sp = shoppingSpent(event, shopPlan, { storeTotals: shopStoreTotals });
-                if (!(sp.bought > 0 && sp.total > 0)) return null;
-                return <span className="ft-cart" data-shop-cart>In the cart {fmt(Math.round(sp.total))}{sp.estimated > 0 ? ' est.' : ''}</span>;
-              })() : null}
             </span>
           );
         })()
