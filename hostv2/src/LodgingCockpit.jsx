@@ -3049,6 +3049,15 @@ function Picked({ event, intel, patch, focus }) {
   );
 }
 
+// Back to the plan with Getting here open (HostShellV2 OPEN_ON_LOAD 'air').
+function goToGettingHere() {
+  try {
+    const u = new URL(window.location.href);
+    u.searchParams.delete('demo'); u.searchParams.delete('focus'); u.searchParams.set('open', 'air');
+    window.location.href = u.toString();
+  } catch { window.location.href = window.location.pathname + '?open=air'; }
+}
+
 function Booked({ event, patch, focus, onDone }) {
   const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
   const md = (event.moneyDates && typeof event.moneyDates === 'object') ? event.moneyDates : {};
@@ -3081,8 +3090,16 @@ function Booked({ event, patch, focus, onDone }) {
           stay here to come back to. */}
       {typeof onDone === 'function' && (
         <Panel label="THAT’S THE STAY">
-          <p className="lc-note">The stay is on the books. The rest of the plan picks up from here.</p>
-          <button className="cta" data-lodging-done onClick={onDone}>Back to the rest of the plan</button>
+          {event.isDestination === true ? (<>
+            {/* A TRIP GOES ON TO GETTING HERE (owner 12/9 11:11 PM: "Missing air travel workflow"): the stay is the
+                first half of a destination; the airports, land-by and the arrivals board are the next. */}
+            <p className="lc-note">The stay is on the books. Next is getting everyone there: the airports, when to land, and who arrives when.</p>
+            <button className="cta" data-lodging-next-air onClick={goToGettingHere}>Next: getting here</button>
+            <button className="cta soft" data-lodging-done onClick={onDone}>Back to the rest of the plan</button>
+          </>) : (<>
+            <p className="lc-note">The stay is on the books. The rest of the plan picks up from here.</p>
+            <button className="cta" data-lodging-done onClick={onDone}>Back to the rest of the plan</button>
+          </>)}
         </Panel>
       )}
     </>

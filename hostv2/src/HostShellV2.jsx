@@ -1187,7 +1187,8 @@ const OPEN_ON_LOAD = (() => {
     // `?open=invite` lands on "Your invite" (11/24/2026). `?open=trim` lands on
     // the shopping list in trim mode (shopping package slice 6, 12/4/2026), the
     // same as the budget panel's openShopping({ trim: true }).
-    if (kind !== 'pass' && kind !== 'settings' && kind !== 'invite' && kind !== 'trim') return null;
+    // `?open=air` (12/9/2026): the stay is on the books, and Getting here is the next part of a trip.
+    if (kind !== 'pass' && kind !== 'settings' && kind !== 'invite' && kind !== 'trim' && kind !== 'air') return null;
     u.searchParams.delete('open');
     window.history.replaceState(null, '', u.toString());
     return kind === 'invite' ? 'invite-design' : kind;
