@@ -4,12 +4,24 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { shoppingLight, SOON_DAYS } from '../src/shoppingLight.js';
+import { shoppingLight, SOON_DAYS, buyLead } from '../src/shoppingLight.js';
 
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
 const NEU = read('neu.css');
 const SHELL = read('HostShellV2.jsx');
 const block = NEU.slice(NEU.indexOf('THE SHOPPING LIST (canvas SH1'));
+
+describe('each line lights on its own buy-by day (owner 12/10)', () => {
+  it('reads the playbook lead, and only falls back when a line has none', () => {
+    expect(buyLead({ buyAt: 'T-14d' })).toBe(14);
+    expect(buyLead({ buyAt: 'T-1d' })).toBe(1);
+    expect(buyLead({ buyAt: 'T0' })).toBe(0);
+    expect(buyLead({})).toBe(SOON_DAYS);
+    expect(shoppingLight({ id: 'w', buyAt: 'T-14d' }, false, 10)).toBe('needs');
+    expect(shoppingLight({ id: 'b', buyAt: 'T-1d' }, false, 2)).toBe('idle');
+    expect(shoppingLight({ id: 'b', buyAt: 'T-1d' }, false, 1)).toBe('needs');
+  });
+});
 
 describe('the shopping light is data, not decoration', () => {
   const it1 = { id: 'a', item: 'Ribs' };

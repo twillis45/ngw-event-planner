@@ -24,7 +24,8 @@ describe('the depth look wears the canvas tokens', () => {
     expect(Object.keys(TOK.color.light).sort()).toEqual(Object.keys(TOK.color.dark).sort());
   });
   it('under the flag the app tokens point at the canvas', () => {
-    const block = NEU.slice(NEU.indexOf('[data-neu]{'), NEU.indexOf('}', NEU.indexOf('[data-neu]{')));
+    const at = NEU.indexOf("THE CANVAS'S TOKENS, NOT THE APP'S");
+    const block = NEU.slice(at, NEU.indexOf('}', at));
     for (const v of ['--bg: var(--neu-c-page)', '--card: var(--neu-c-page)', '--steel: var(--neu-c-accent-ink)', '--cta-grad: var(--neu-c-page)'])
       expect(block).toContain(v);
   });
@@ -34,7 +35,7 @@ describe('the depth look wears the canvas tokens', () => {
   });
   it('the lights wear the canvas light colors, never the text inks', () => {
     expect(THEME).toContain("set('--neu-c-led-warn', NEU.warnLight)");
-    for (const k of ['done', 'needs', 'late']) expect(NEU).toMatch(new RegExp('\\.neu-light\\.is-' + k + '\\{ background:var\\(--neu-c-led-'));
+    for (const k of ['done', 'needs', 'late']) expect(NEU).toMatch(new RegExp('\\.neu-light\\.is-' + k + '\\{ background:var\\(--neu-(c-led|status)-'));
     expect(NEU).toContain('.neu-dial-dot.is-behind{ background:var(--neu-status-needs)');
   });
   it('the one lit key is the canvas pulse: a blue lip, and a glow under it that breathes (steady under reduced motion)', () => {

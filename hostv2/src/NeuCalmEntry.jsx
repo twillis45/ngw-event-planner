@@ -6,6 +6,7 @@
 // number just sits.
 import { useEffect, useRef } from 'react';
 import './neu.css';
+import { Glyph } from './glyphs';
 
 export const CALM_SEEN_KEY = 'ngw-neu-calm-seen';
 
@@ -66,7 +67,7 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, lead 
               {then.slice(0, 3).map((t, i) => (
                 <button key={i} type="button" className={'neu-calm-row' + (t.late ? ' is-late' : '')} onClick={onOpen}>
                   <span className="neu-calm-rt">{t.title}{t.sub && <small>{t.sub}</small>}</span>
-                  <span className="chev" aria-hidden="true">›</span>
+                  <span className="chev" aria-hidden="true"><Glyph name="chevron" /></span>
                 </button>
               ))}
             </div>
