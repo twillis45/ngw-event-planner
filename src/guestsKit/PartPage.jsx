@@ -185,7 +185,11 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
             const foldDone = path.steps.length > 0 && doneN === path.steps.length;
             return (<>
           <div className="grp" data-path-fold>
-            <button className={'row gk-go' + (foldDone ? ' step s-done' : '')} data-state={foldDone ? 'done' : undefined} aria-expanded={pathOpen} aria-label={heading} onClick={() => setPathOpen((o) => !o)}>
+            <button className={'row gk-go' + (foldDone ? ' step s-done' : '')} data-state={foldDone ? 'done' : undefined} aria-expanded={pathOpen} aria-label={heading} onClick={(e) => {
+              const opening = !pathOpen; setPathOpen(opening);
+              // Opened below the fold, the steps are brought into view (owner 12/10: "if extending goes beyond scroll, need to take user").
+              if (opening) { const btn = e.currentTarget; setTimeout(() => { try { const list = btn.closest('[data-path-fold]').nextElementSibling; if (list) list.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch { /* fine */ } }, 80); }
+            }}>
               {foldDone && <span className="mark s-done" aria-hidden="true">✓</span>}
               <span className="nm">Start to finish</span>
               <span className="val">{doneN} of {path.steps.length} done</span>{chev}

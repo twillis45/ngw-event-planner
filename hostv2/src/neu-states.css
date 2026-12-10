@@ -20,6 +20,9 @@
   --neu-raise-sm: 4px 4px 9px var(--neu-c-sh-dark), -4px -4px 9px var(--neu-c-sh-light), inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi);
   /* a key whose part waits on you is lifted, with the status light along its bottom edge (canvas C1 "Money, needs you") */
   --neu-lift: 12px 12px 22px var(--neu-c-sh-deep), -9px -9px 18px var(--neu-c-sh-light2), inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi);
+  /* THE FOURTH GRADIENT (owner ruling 12/10/2026, "on hold should be gradient"): the hold's fill, a blue light
+     that deepens toward where the finger is going. A named token, like the other three. */
+  --neu-hold-grad: linear-gradient(90deg, color-mix(in srgb, var(--neu-status-now) 6%, transparent), color-mix(in srgb, var(--neu-status-now) 42%, transparent));
   --neu-lip-needs: inset 0 calc(-1 * var(--neu-lip-w)) 0 color-mix(in srgb, var(--neu-status-needs) var(--neu-lip-mix), transparent), 0 var(--neu-lip-glow-y) var(--neu-lip-glow-blur) -10px color-mix(in srgb, var(--neu-status-needs) var(--neu-lip-glow-mix), transparent);
   --neu-lip-now: inset 0 calc(-1 * var(--neu-lip-w)) 0 color-mix(in srgb, var(--neu-status-now) var(--neu-lip-mix), transparent), 0 var(--neu-lip-glow-y) var(--neu-lip-glow-blur) -10px color-mix(in srgb, var(--neu-status-now) var(--neu-lip-glow-mix), transparent);
   --neu-lip-done: inset 0 calc(-1 * var(--neu-lip-w)) 0 color-mix(in srgb, var(--neu-status-done) var(--neu-lip-mix), transparent);
@@ -117,3 +120,17 @@
 [data-neu][data-neu] .fo-remove,
 [data-neu][data-neu] .neu-danger{ color:var(--danger) !important; }
 [data-neu][data-neu] .ged-remove svg{ stroke:currentColor; }
+
+/* ── OWNER NOTES 12/10 9:16–9:21 ─────────────────────────────────────────────
+   1. A late part is amber, not red: red is kept for removals. */
+[data-neu][data-neu] .neu-light.is-late{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+/* 2. The queue's later cards wear the same late light as the first card, not a bare "4 days late". */
+[data-neu][data-neu][data-neu] .card .card-top .of{ background:transparent !important; color:var(--neu-c-ink) !important; display:inline-flex; align-items:center; gap:8px; font-weight:650; }
+[data-neu][data-neu][data-neu] .card .card-top .of::before{ content:''; display:inline-block; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+/* 3. An open mark reads on a phone: a drawn ring, not a faint dent. */
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-open)::after,
+[data-neu][data-neu] .neu-light.is-open{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--neu-c-ink2); }
+/* 4. The lit key that needs you wears the amber light in its corner too, with its lip. */
+[data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now)::after{ content:''; position:absolute; top:10px; right:10px; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+/* 5. The hold fills with a light that grows across the key (owner: "on hold should be gradient"). */
+[data-neu][data-neu] .neu-hold-fill{ background:var(--neu-hold-grad); }
