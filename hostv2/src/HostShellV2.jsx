@@ -229,6 +229,7 @@ import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance, vendorPaid } from '@app/lib/vendorMoney';
 import { itemKind } from '@app/lib/itemKind';
+import { packsToCover, storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { bringRowFor } from '@app/lib/bringRows';
@@ -321,7 +322,6 @@ import { eventGeoQuery } from '@app/lib/eventGeoQuery';
 // in a shell scheduled for deletion. The engine is unchanged and shared; only
 // the button is new here.
 import { instacartCart, instacartConfigured, INSTACART_FALLBACK, instacartSearchUrl } from '@app/lib/instacart';
-import { storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 // The Instacart search for one shopping line: the curated store term when the
 // line has one ("frozen whole turkey"), else null and the caller falls back to
 // the line's own name. It was CALLED from 9/25 and never DEFINED, so every tap
@@ -26557,7 +26557,13 @@ export default function HostShellV2() {
                                       <div className="t">{storeName} shelf price</div>
                                       <div className="m">
                                         {shelf.onSale && shelf.was ? <span className="fo-line">On sale, was ${shelf.was.toFixed(2)}</span> : null}
-                                        {shelf.total != null ? <span className="fo-line">{shelf.math}{shelf.band ? ' ' + shelf.band.note : ''}</span> : null}
+                                        {shelf.total != null ? <span className="fo-line">{shelf.math}{shelf.band ? ' ' + shelf.band.note : ''}</span> : (() => {
+                                          // HOW MANY PACKAGES (owner 12/10, "So how many packages?"): where the
+                                          // line and the package are the same kind of measure, the whole packs
+                                          // that cover it. A reference, like the shelf price itself.
+                                          const pk = (() => { try { return packsToCover({ qty: it.qty, unit: it.unit, size: shelf.size, price: shelf.exact }); } catch { return null; } })();
+                                          return pk ? <span className="fo-line" data-packs-to-cover>{pk.packs} {pk.packs === 1 ? 'pack' : 'packs'} of {pk.packText} cover {it.qty} {it.unit}{pk.total != null ? ' · about $' + pk.total.toFixed(2) : ''} (you take home {pk.takeHome} {it.unit})</span> : null;
+                                        })()}
                                         <span className="fo-line">Your store · a reference, not in your total</span>
                                       </div>
                                     </div>
