@@ -438,6 +438,9 @@ import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
 import { planPartsProgress, planPartsLine, planPartsCount } from '@app/lib/planProgress';
 import { planRunway, planRunwayLine } from '@app/lib/planRunway';
+import { calmerOrder, applyOrder, onTrackLine, tightLine } from '@app/lib/calmerOrder';
+import { shopRunFor } from '@app/lib/shopTaskItems';
+import { numberWord, capFirst } from '@app/lib/nextStepWords';
 import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, estNote } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
@@ -6643,16 +6646,27 @@ export default function HostShellV2() {
   // The runway under the parts (plan pulse A): one door, to the checklist at
   // the step due first. Marks sit where each step is due; a step past its
   // window sits behind today. The count is the checklist's own words.
-  const runwayStrip = (r) => (r && r.marks.length ? (
+  // A CALMER ORDER (owner YES 12/10/2026, WM2): under ?neu=1, two or more slid
+  // steps put the offer beside the strip as its own key (a button cannot sit
+  // inside the strip's button). It opens the order as a sheet; the strip itself
+  // still opens the checklist. Off the flag, the strip is exactly as it was.
+  const runwayStrip = (r) => {
+    let calm = null;
+    if (neuMode && r && r.late >= 2) { try { calm = calmerOrder(event); } catch { calm = null; } }
+    const strip = runwayStripBody(r, !calm);
+    if (!strip || !calm) return strip;
+    return (<>{strip}<button type="button" className="pulse-calm" data-calmer-open onClick={() => setSheet({ kind: 'calmer' })}>Here’s a calmer order</button></>);
+  };
+  const runwayStripBody = (r, withOrder) => (r && r.marks.length ? (
     <button type="button" className="pulse-rw" data-plan-runway
-      aria-label={'Your steps by when they’re due: ' + planRunwayLine(r) + '. Open your checklist.'}
+      aria-label={'Your steps by when they’re due: ' + planRunwayLine(r, { withOrder }) + '. Open your checklist.'}
       onClick={() => setSheet({ kind: 'tasks', focus: (r.marks[0] || {}).id || null })}>
       <i className="pulse-track" aria-hidden="true">
         {r.marks.map((m) => <i key={m.id} className={'pulse-mk is-' + m.state} data-mark-state={m.state} style={{ left: (m.pos * 100).toFixed(1) + '%' }} />)}
         <i className="pulse-day" />
       </i>
       <span className="pulse-ends" aria-hidden="true"><span>Today</span><span>{r.days === 0 ? 'The day' : r.days === 1 ? 'Tomorrow' : r.days + ' days'}</span></span>
-      <span className="pulse-line" data-plan-runway-line>{planRunwayLine(r)}</span>
+      <span className="pulse-line" data-plan-runway-line>{planRunwayLine(r, { withOrder })}</span>
     </button>
   ) : null);
   const partReasons = (rib, row) => (rib ? (
@@ -17532,7 +17546,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -23399,6 +23413,55 @@ export default function HostShellV2() {
                 )}
               </>
             )}
+            {sheet.kind === 'calmer' && (() => {
+              // A CALMER ORDER (WM2): the slid steps spread over the days left, in the
+              // checklist's own order (lib/calmerOrder). Built only from the plan's facts.
+              let o = null;
+              try { o = calmerOrder(event); } catch { o = null; }
+              if (!o) return <p className="v-meta" data-calm-none>Nothing has slid, so there’s no new order to show.</p>;
+              const useIt = () => {
+                const live = (() => { try { return calmerOrder(event); } catch { return null; } })();
+                if (!live || !live.fits) return;
+                patchEvent({ timeline: applyOrder(event.timeline, live.moves) },
+                  capFirst(numberWord(live.moves.length)) + (live.moves.length === 1 ? ' step' : ' steps') + ' moved to a calmer order.');
+                closeSheet();
+              };
+              const track = onTrackLine(o);
+              return (
+                <div className="calm-order" data-calm-order data-fits={o.fits ? 'true' : 'false'}>
+                  <p className="co-kicker">{o.fits ? 'You started a little late. That’s fine.' : 'It’s a tight one. That’s okay.'}</p>
+                  <h3 className="co-head">{capFirst(numberWord(o.slid))} things slid past their window.{o.fits ? ' Here’s a calmer order.' : ''}</h3>
+                  <ol className="co-days" data-calm-days>
+                    {o.days.map((d) => (
+                      <li key={d.offset} data-calm-day={d.offset}><span className="co-day">{d.dayLabel}</span> · {d.steps.map((x) => x.title).join(', ')}</li>
+                    ))}
+                  </ol>
+                  {track ? <p className="co-track" data-calm-track>{track}</p> : <p className="co-track" data-calm-tight>{tightLine(o)}</p>}
+                  <div className="co-keys">
+                    {o.fits
+                      ? <button type="button" className="cta big" data-calmer-use onClick={useIt}>Use this order</button>
+                      : <button type="button" className="cta big" data-calmer-checklist onClick={() => setSheet({ kind: 'tasks', focus: (o.days[0] && o.days[0].steps[0] && o.days[0].steps[0].id) || null })}>Open my checklist</button>}
+                    <button type="button" className="link co-keep" data-calmer-keep onClick={closeSheet}>Keep my order</button>
+                  </div>
+                  {o.today ? (() => {
+                    // A shop step says what it buys and about what that costs, from the
+                    // shopping list's own lines and estimates (lib/shopTaskItems shopRunFor).
+                    let run = null;
+                    try { run = shopRunFor(event, (event.timeline || []).find((t) => t && t.id === o.today.id), foodPlan); } catch { run = null; }
+                    const nm = run ? run.names.map((n, k) => (k === 0 ? capFirst(n) : n.charAt(0).toLowerCase() + n.slice(1))) : [];
+                    const said = run ? (run.more ? nm.join(', ') + ' and ' + run.more + ' more' : nm.length > 1 ? nm.slice(0, -1).join(', ') + ' and ' + nm[nm.length - 1] : nm[0]) : '';
+                    const detail = run ? said + (run.estimate ? ' · about ' + formatMoney(run.estimate, { estimate: true }) : '') : (o.today.detail ? capFirst(o.today.detail.replace(/[.)]+$/, '')) : '');
+                    return (
+                      <div className="co-one" data-calm-today>
+                        <span className="co-one-k">Today, just one thing</span>
+                        <strong className="co-one-t">{o.today.title}.</strong>
+                        {detail ? <span className="co-one-d" data-calm-today-detail>{detail}</span> : null}
+                      </div>
+                    );
+                  })() : null}
+                </div>
+              );
+            })()}
             {sheet.kind === 'rain' && (
               <>
                 {event.rainPlan ? (
