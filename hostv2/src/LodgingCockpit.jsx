@@ -62,6 +62,8 @@ import { isSupabaseConfigured, supabase } from '@app/lib/supabaseClient';
 import { saveEvent as cloudSaveEvent } from '@app/lib/api/events';
 import { recordSaveResult, getEventSyncStatus, SYNC_STATUS_LABEL } from '@app/lib/api/syncState';
 import { randomId } from '@app/lib/eventIds';
+import { neuOn } from './neuMode.js';
+import './neu.css';
 
 // ─── THE WORKED EXAMPLE (2026-08-04) ───────────────────────────────────────
 // A fresh device has an empty store (localStorage is per origin), so a phone on
@@ -429,6 +431,23 @@ export default function LodgingCockpit() {
               );
             })}
           </nav>
+          {/* THE STEPS AS LIGHTS (canvas LD1-LD3, ?neu=1): five lights, done green, here blue, the rest dark wells, then
+              where you are and "4 of 5". Each light is the same jump the word rail makes; the word rail hides under the flag. */}
+          <div className="neu-lc-steps" data-neu-lc-steps>
+            <span className="neu-lc-dots">
+              {LODGING_STAGES.map((s) => {
+                const st = derived.steps.find((x) => x.id === s) || {};
+                const on = s === stage;
+                return (
+                  <button key={s} type="button" onClick={() => setViewing(s === derived.stage ? null : s)}
+                    className={'neu-lc-dot' + (on ? ' is-on' : st.done ? ' is-done' : '')}
+                    aria-label={STEP_LABEL[s] + (on ? ', here' : st.done ? ', done' : '')} aria-current={on ? 'step' : undefined} />
+                );
+              })}
+            </span>
+            <span className="neu-lc-step-t">{STEP_LABEL[stage]}</span>
+            <span className="neu-lc-step-n">{Math.max(0, LODGING_STAGES.indexOf(stage)) + 1} of {LODGING_STAGES.length}</span>
+          </div>
         </aside>
 
         <main className="lc-main">
@@ -3062,8 +3081,26 @@ function Booked({ event, patch, focus, onDone }) {
   const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
   const md = (event.moneyDates && typeof event.moneyDates === 'object') ? event.moneyDates : {};
   const setMd = (k) => (e) => patch({ moneyDates: { ...md, [k]: e.target.value } });
+  // THE COUNT LEADS (canvas LD3, ?neu=1): "On the books · still need a room" over the engine's own count. Only when
+  // there is a guest list to count from: no list is not zero (the same rule as Who's booked a room below).
+  const roomCount = (() => {
+    try {
+      const pl = buildTravelPlan(event);
+      const lg = (pl && pl.relevant && pl.lodging) ? pl.lodging : null;
+      if (!lg || !Array.isArray(lg.roster) || !lg.roster.length || !Number.isFinite(lg.notBookedCount)) return null;
+      return lg.notBookedCount;
+    } catch { return null; }
+  })();
   return (
     <>
+      {roomCount != null && (
+        <div className="neu-lc-count" data-neu-lc-count>
+          <p className="neu-lc-count-t">
+            On the books · {roomCount > 0 ? 'still need a room' : (lodgingIsHeld(event) ? 'everyone has a room' : 'everyone says they have a room')}
+          </p>
+          {roomCount > 0 && <p className="neu-lc-count-n">{roomCount}</p>}
+        </div>
+      )}
       <Panel label="ON THE BOOKS">
         <StayHero photoUrl={stay.photoUrl} label={stay.hotelName}
           sub={String(stay.code || stay.bookingCode || '').trim()
@@ -3074,7 +3111,8 @@ function Booked({ event, patch, focus, onDone }) {
         <p className="lc-note">Copy these off the booking confirmation — they are the ones with a deadline.</p>
         {[['refundDeadline', 'Refund window closes'], ['installmentDue', 'Next payment due'],
           ['headcountDue', 'Final headcount due']].map(([k, label]) => (
-          <div key={k} className="lc-date">
+          <div key={k} className="lc-date" data-set={md[k] ? '1' : undefined}>
+            <i className="neu-lc-led" aria-hidden="true" />
             <span className="lc-row-label">{label}</span>
             <input className="lc-field lc-field-sm" type="date" value={md[k] || ''} onChange={setMd(k)} aria-label={label} />
           </div>
@@ -3764,6 +3802,7 @@ const CSS = `
    It scrolls now, clipped mid-pill, with the right edge masked so a pill is
    CUT rather than ending flush: the clip IS the affordance that says there is
    more. */
+.neu-lc-steps,.neu-lc-count,.neu-lc-led{display:none}
 .lc-rail{display:flex;gap:2px;margin:18px 0 0;flex-wrap:nowrap;overflow-x:auto;
   scrollbar-width:none;-webkit-overflow-scrolling:touch;
   -webkit-mask-image:linear-gradient(to right,var(--mask-solid) 88%,transparent);
@@ -4485,7 +4524,8 @@ const CSS = `
 // the same flag the shell reads, so lodging and a section match at 1920.
 const frameShell = () => { try { return new URLSearchParams(window.location.search).get('shell') === 'old' ? undefined : 'side'; } catch { return 'side'; } };
 const Frame = ({ children }) => (
-  <div className="stagewrap stagewrap--responsive-lodging" data-frame-shell={frameShell()}>
+  <div className="stagewrap stagewrap--responsive-lodging" data-frame-shell={frameShell()}
+    data-neu={(() => { try { return neuOn(window.location.search) ? '1' : undefined; } catch { return undefined; } })()}>
     <div className="app app-elegant">
       <style>{CSS}</style>
       <div className="lc-wrap">{children}</div>
