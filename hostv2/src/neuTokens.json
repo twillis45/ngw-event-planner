@@ -60,7 +60,7 @@
       "accent": "#2F86E8",
       "accentRgb": "47,134,232",
       "ok": "#1B7047",
-      "warn": "#AD3F00",
+      "warn": "#2E3238",
       "warnLight": "#F0A12E",
       "danger": "#B3261E",
       "dotWell": "#C6CBD2",
@@ -112,7 +112,7 @@
     "padWide": 44
   },
   "$contrast": "Every text token (ink, ink2, muted, faint, dim, hint, accentInk, ok, warn, danger) clears 4.6:1 on page AND well, both themes (owner 12/9 9:21 AM, 'copy contrast good for both light and dark'). accent and warnLight are LIGHTS, never text. Checked by theDepthLookCopyReads.test.mjs.",
-  "$light": "LIGHT IS NEVER BROWN (owner 12/9 9:44 AM). Amber words are a clear deep orange (#AD3F00, 4.6:1 on the well), not the old dark amber #8A4F06 that read as brown; amber lights are #F0A12E. No light token sits in the brown range (warm hue, low lightness, low chroma).",
+  "$light": "LIGHT IS NEVER BROWN (owner 12/9 9:44 AM; again 12:49–13:35 for every amber word, and 13:37 \"check all colors of light theme\"). In light there are no amber WORDS: warn text is ink2 (#2E3238), and amber lives only in lights (warnLight #F0A12E, the LED beside a word that needs you). #8A4F06 and #AD3F00 both read brown on the plate. Every warm linen token the app sets in light (cream panels, honey and mint chips, warm lines, brown scrims) is re-pointed at the canvas under [data-neu] (neu.css). No light token sits in the brown range (warm hue, low lightness, low chroma).",
   "glyph": {
     "$comment": "Glyph weights and sizes (owner 12/9 10:31: keep glyph weight, color, fonts tracked with the standards). 16-unit grid, round caps and joins, one stroke colour (ink on keys, accentInk only when lit text needs it).",
     "grid": 16,
@@ -131,7 +131,16 @@
       "mark": 30
     },
     "cap": "round",
-    "join": "round"
+    "join": "round",
+    "weather": {
+      "$comment": "Owner 12/9 12:23: go with the recommendations (canvas WX1/WX2). A coloured glyph is a light.",
+      "ink": "everywhere by default (cloud, wind, mist and frame always)",
+      "color": {
+        "sun": "--wx-sun (sun, rays, bolt, heat)",
+        "fall": "--wx-fall (rain, drizzle, snow, sleet, cold)"
+      },
+      "colorWhen": "only on the part that carries the news, and only where the weather touches the day (the weather pill)"
+    }
   },
   "motion": {
     "$comment": "One move, at a meaningful moment, then rest. Animate only on a change; one glyph moves at a time; under prefers-reduced-motion every entry here is \"none\" (state still changes, instantly).",
@@ -169,7 +178,8 @@
       "search": "lens sweeps once 280",
       "behind": "lane fades to amber 360",
       "allClear": "dial closes 360",
-      "screenOff": "only the clock moves; the lit key breathes once 5 min out"
+      "screenOff": "only the clock moves; the lit key breathes once 5 min out",
+      "weather": "moves once when the weather pill appears (glyphOnce 280, after the pill settles): sun turns 1/8, drops fall, the bolt brightens once and never flickers"
     }
   },
   "haptic": {
@@ -217,7 +227,16 @@
     "countdownLand": [
       8
     ],
-    "release": "none (letting go early gives nothing)"
+    "release": "none (letting go early gives nothing)",
+    "forecastTurn": {
+      "pattern": [
+        10,
+        80,
+        10
+      ],
+      "once": true,
+      "when": "the day's own forecast turns (not yet wired)"
+    }
   },
   "sound": {
     "$comment": "On by default; the app's Sound setting turns it off. Only on finishing something, at most once per completion; never alarms; never on Screen off. Quiet: about -24 LUFS.",

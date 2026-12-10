@@ -8,8 +8,9 @@
 // the weather card the day-before plan shares).
 
 import NeuDayDial from './NeuDayDial.jsx';
+import NeuScreenOff from './NeuScreenOff.jsx';
 import { neuOn } from './neuMode.js';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import ContactLink from './ContactLink.jsx';
 import { ASK_COMPACT, CtaRow, Eyebrow, Grounding } from './parity/askKit';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
@@ -40,6 +41,21 @@ export default function DayPage(props) {
     setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
     toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx, shellTabs
   } = props;
+  // SCREEN OFF (canvas 07 Screensaver; owner 12/9 2:20 PM): behind ?neu=1. A key under the dial turns it on; on the
+  // day itself it also comes on after two minutes with no touch, so a phone left on the table shows the clock and
+  // what's next. Any touch or key wakes it.
+  const neuDay = neuOn(typeof window !== 'undefined' ? window.location.search : '');
+  const [screenOff, setScreenOff] = useState(false);
+  const wake = useCallback(() => setScreenOff(false), []);
+  useEffect(() => {
+    if (!neuDay || !liveDay || screenOff) return undefined;
+    let t = 0;
+    const arm = () => { clearTimeout(t); t = setTimeout(() => setScreenOff(true), 120000); };
+    const evs = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+    evs.forEach((e) => window.addEventListener(e, arm, { passive: true, capture: true }));
+    arm();
+    return () => { clearTimeout(t); evs.forEach((e) => window.removeEventListener(e, arm, { capture: true })); };
+  }, [neuDay, liveDay, screenOff]);
   // THE DAY'S TOP ROW (owner-approved renders 12/4/2026; UX_12 §4): on the
   // phone's new shell The Day opens with its large title, like every section,
   // below the round Search button's own row (HostShellV2, data-phone-search),
@@ -942,6 +958,10 @@ export default function DayPage(props) {
                     <NeuDayDial ros={ros} dayIdx={dayIdx} setDayIdx={setDayIdx} done={event.rosDone || {}}
                       nowMin={nowMin} minsOf={cueMins} live={!!liveDay} fmt12h={fmt12h} />
                   )}
+                  {neuDay && (
+                    <button type="button" className="neu-key neu-off-key" data-neu-screen-off-key onClick={() => setScreenOff(true)}>Screen off</button>
+                  )}
+                  {neuDay && screenOff && <NeuScreenOff ros={ros} minsOf={cueMins} fmt12h={fmt12h} onWake={wake} live={!!liveDay} />}
                   {(() => {
                     const cur = ros[dayIdx];
                     // Split the one long ROS segment into a short NAME + a guide sentence, the way
@@ -980,7 +1000,7 @@ export default function DayPage(props) {
                         {/* ONE honest line — owner · time. Set → the clock; unset → "Set a time ›" (no fake clock).
                             The full time+owner editor lives in Full agenda; Walk it stays calm. */}
                         <p className="meta" style={{ margin: 'var(--sp-4) 0 0', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                          <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: '50%', background: timeSet ? 'var(--warn)' : 'var(--steel-soft)', display: 'inline-block', flexShrink: 0 }} />
+                          <span aria-hidden="true" className="meta-dot" style={{ width: 6, height: 6, borderRadius: '50%', background: timeSet ? 'var(--warn)' : 'var(--steel-soft)', display: 'inline-block', flexShrink: 0 }} />
                           <span>{ownerPhrase}</span>
                           {!isPast && cur.id ? ((timeSet || editing) ? (
                             <input id="ros-cue-time" className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}

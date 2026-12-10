@@ -67,6 +67,7 @@
 .neu-strip-lights{ flex:1; display:flex; align-items:center; justify-content:space-between; max-width:180px; }
 .neu-strip-n{ margin-left:auto; font-size:var(--t-btn, 13.5px); color:var(--muted); font-variant-numeric:tabular-nums; }
 .neu-light{ width:9px; height:9px; border-radius:50%; }
+.neu-strip-all{ margin-left:auto; display:inline-flex; align-items:center; gap:10px; font-size:var(--t-btn, 13.5px); font-weight:650; color:var(--ink); }
 .neu-light.is-done{ background:var(--neu-c-led-ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-ok) 55%, transparent); }
 .neu-light.is-needs{ background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 55%, transparent); }
 .neu-light.is-late{ background:var(--neu-c-led-danger); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-danger) 55%, transparent); }
@@ -105,6 +106,41 @@
   --warn: var(--neu-c-warn);
   --danger: var(--neu-c-danger);
   --seg-done: var(--neu-c-ok);
+  /* EVERY COLOUR OF THE LIGHT THEME, ON THE CANVAS (owner 12/9 1:37 PM: "check all colors of light theme"). theme.js
+     paints light as warm linen: cream panels, a honey chip, a mint chip, warm lines, a brown scrim. Under the flag
+     every one of those tokens takes the canvas: surfaces are the plate or the well, lines are the plate's line, and a
+     tint is a faint graphite wash, never a hue (a tint is not a light). The same mapping holds in dark, where the
+     neu-c tokens are the dark plate's. */
+  --bg-band: var(--neu-c-page);
+  --sheet-ground: var(--neu-c-page);
+  --carbon: var(--neu-c-page);
+  --carbon-panel: var(--neu-c-page);
+  --carbon-line: var(--neu-c-line);
+  --carbon-muted: var(--neu-c-muted);
+  --field: var(--neu-c-well);
+  --seg-track: var(--neu-c-well);
+  --bar-track: var(--neu-c-well);
+  --seg-open: var(--neu-c-line);
+  --seg-now: var(--neu-c-accent);
+  --panel-shadow: var(--neu-raise-sm);
+  --sel-bg: var(--neu-c-page);
+  --sel-line: var(--neu-c-edge);
+  --sel-ink: var(--neu-c-ink);
+  --steel-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);
+  --ok-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);
+  --warn-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);
+  --danger-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);
+  --progress-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);
+  --badge-ink: var(--neu-c-ink2);
+  --count-badge: var(--neu-c-ink);
+  --on-ok: var(--neu-c-page);
+  --on-danger: var(--neu-c-page);
+  --danger-text: var(--neu-c-danger);
+  --danger-solid: var(--neu-c-danger);
+  --toast-bg: var(--neu-c-ink);
+  --toast-ink: var(--neu-c-page);
+  --scrim: color-mix(in srgb, var(--neu-c-sh-deep) 70%, transparent);
+  --scrim-deep: color-mix(in srgb, var(--neu-c-sh-deep) 85%, transparent);
   /* every filled steel button becomes a plate: keys are pressed out of the page */
   --cta-grad: var(--neu-c-page);
   --on-steel: var(--neu-c-ink);
@@ -221,8 +257,12 @@
 }
 @keyframes neu-lit-glow{ 0%,100%{ opacity:.3; transform:scaleX(.82); } 50%{ opacity:.9; transform:scaleX(1); } }
 @media (prefers-reduced-motion:reduce){
-  [data-neu] .hero.elegant .card.hero-card .cta::after, [data-neu] .shell-cta .cta::after{ animation:none; opacity:.7; transform:none; }
+  [data-neu] .hero.elegant .card.hero-card .cta::after, [data-neu] .shell-cta .cta::after{ animation:neu-lit-fade 3.6s ease-in-out infinite; transform:none; }
 }
+/* Samsung's "Remove animations" and its power saving both turn on reduced motion, and the owner wants the lit key and
+   the working dot to keep breathing there (owner screenshot 12/9 13:13: "doesn't pulse on Samsung"; 10:58: "CTA not
+   pulsing"). Under reduced motion they fade in place, opacity only, slower: nothing moves, grows or flashes. */
+@keyframes neu-lit-fade{ 0%,100%{ opacity:.45; } 50%{ opacity:.85; } }
 /* The shell's own grounds take the plate: the page, the tab tray, the bottom
    button's bar. One plate color is what makes the keys read as pressed out of it. */
 [data-neu] .app, [data-neu] .board, [data-neu] .shell-cta, [data-neu] .shell-line, [data-neu] .shell-tabs{ background:var(--neu-c-page); }
@@ -295,3 +335,234 @@
 .neu-handoff-go{ min-height:52px; border-radius:20px; border:0; background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; font-weight:600; box-shadow:var(--neu-lit); cursor:pointer; }
 .neu-handoff-go:active{ box-shadow:var(--neu-press); }
 @media (prefers-reduced-motion:reduce){ .neu-handoff-dot{ animation:none; } }
+
+/* ── Weather glyphs (owner 12/9 12:23: "go with recommendations for glyphs"; canvas WX1/WX2) ──
+   A coloured glyph is a light, so weather glyphs are ink everywhere in the depth look. Colour appears only on the
+   part that carries the news (the sun, the bolt: amber; what falls: blue), and only in the weather pill, which
+   shows only when the weather touches the day. Each glyph moves once when the pill appears, then rests. */
+[data-neu] .wx-g.wx-color .wx-sun, [data-neu] .wx-g.wx-color .wx-fall{ stroke:currentColor; }
+[data-neu] .wx-glyph{ color:var(--neu-c-ink); }   /* every weather line's glyph, not only the pill's: amber reads brown in light (owner screenshot 12/9 12:58) */
+[data-neu] .wxpill .wx-g .wx-sun{ stroke:var(--wx-sun); }
+[data-neu] .wxpill .wx-g .wx-fall{ stroke:var(--wx-fall); }
+@keyframes neu-wx-turn{ from{ transform:rotate(-45deg); } to{ transform:none; } }
+@keyframes neu-wx-fall{ from{ transform:translateY(-2px); opacity:.2; } to{ transform:none; opacity:1; } }
+@keyframes neu-wx-bolt{ from{ opacity:.45; } to{ opacity:1; } }
+[data-neu] .wxpill .wx-g[data-wx-glyph="clear"] .wx-sun{ transform-box:view-box; transform-origin:50% 50%; animation:neu-wx-turn 280ms cubic-bezier(.2,.8,.2,1) .34s both; }
+[data-neu] .wxpill .wx-g .wx-fall{ animation:neu-wx-fall 280ms cubic-bezier(.2,.8,.2,1) .34s both; }
+[data-neu] .wxpill .wx-g[data-wx-glyph="storm"] .wx-sun{ animation:neu-wx-bolt 280ms ease-out .34s both; }
+@media (prefers-reduced-motion:reduce){ [data-neu] .wxpill .wx-g .wx-sun, [data-neu] .wxpill .wx-g .wx-fall{ animation:none; } }
+/* ── A PART'S OWN PAGE, AND EVERY KIT PAGE (owner 12/9 12:45: "do the recommended": phone screens first, starting with
+   the rows and steps inside each part; the Guests room and the invite share the same kit; canvas FD / Part / GI boards). Groups sink into one well; rows sit in it with no hairlines. A done
+   step is pressed in, the step that is now stands up, later steps stay flat. The page's one light is its action key;
+   the now-dot, a picked radio and "our pick" are ink, so nothing else competes with it. */
+[data-neu] .gk.gk-v2 .grp{ background:var(--neu-c-page); border-radius:22px; padding:8px; box-shadow:var(--neu-carve); overflow:visible; }
+[data-neu] .gk.gk-v2 .grp .row{ border-radius:16px; }
+[data-neu] .gk.gk-v2 .grp .row + .row{ margin-top:6px; }
+[data-neu] .gk.gk-v2 .row + .row::before{ display:none; }
+[data-neu] .gk.gk-v2 .step.s-done{ box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .step.s-now{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .step .mark.s-now::before{ background:var(--neu-c-ink); }
+[data-neu] .gk.gk-v2 .row.gk-go:active{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .row.choice[aria-checked="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .row.choice:active{ opacity:1; box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .radio{ border:0; box-shadow:var(--neu-carve); }
+[data-neu] .gk.gk-v2 [aria-checked="true"] > .radio::after, [data-neu] .gk.gk-v2 [data-picked] > .radio::after{ background:var(--neu-c-ink); }
+[data-neu] .gk.gk-v2 .ourpick{ color:var(--neu-c-ink); }
+[data-neu] .gk.gk-v2 .gk-card{ background:var(--neu-c-page); border-radius:26px; box-shadow:var(--neu-raise); }
+[data-neu] .gk.gk-v2 .stepper .btns button{ background:var(--neu-c-page); border-radius:14px; box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .stepper .btns button:active{ transform:none; box-shadow:var(--neu-press); }
+[data-neu][data-neu][data-neu] .gk.gk-v2 .primary{ background:var(--neu-c-page); color:var(--neu-c-ink); border-radius:20px; box-shadow:var(--neu-lit); }
+[data-neu][data-neu][data-neu] .gk.gk-v2 .primary:active{ transform:none; box-shadow:var(--neu-press), var(--neu-lit-ring); }
+[data-neu] .gk.gk-v2 .step, [data-neu] .gk.gk-v2 .row.choice, [data-neu] .gk.gk-v2 .row.gk-go{ transition:box-shadow 180ms cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion:reduce){ [data-neu] .gk.gk-v2 .step, [data-neu] .gk.gk-v2 .row.choice, [data-neu] .gk.gk-v2 .row.gk-go{ transition:none; } }
+[data-neu] .gk.gk-v2 .gk-chips button{ border-color:transparent; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .gk-chips button[aria-pressed="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-press); font-weight:700; }
+[data-neu] .gk.gk-v2 .gk-field{ background:var(--neu-c-page); border-color:transparent; border-radius:16px; box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .gk.gk-v2 .seg{ background:var(--neu-c-page); border-radius:16px; padding:5px; gap:5px; box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .gk.gk-v2 .seg button{ border-radius:12px; }
+[data-neu][data-neu] .gk.gk-v2 .seg button[aria-pressed="true"]{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); font-weight:700; }
+[data-neu] .gk.gk-v2 .check{ color:var(--neu-c-ink); }
+[data-neu] .gk.gk-v2 .run .row.s-now{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .run .mk.s-now::before{ background:var(--neu-c-ink); }
+/* A guest's swipe actions are keys, not slabs (owner screenshot 12/9 13:21: Remove circled; amber reads brown in light).
+   They sit raised in the row's well; each says what it does in ink, and Remove and Coming carry one small LED. */
+[data-neu] .gk.gk-v2 .swipe + .swipe::before{ display:none; }
+[data-neu] .gk.gk-v2 .row.guest{ background:var(--neu-c-page); }
+[data-neu] .gk.gk-v2 .acts{ gap:6px; padding:6px; align-items:stretch; background:var(--neu-c-page); }
+[data-neu] .gk.gk-v2 .acts .a{ border-radius:14px; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+[data-neu] .gk.gk-v2 .acts .a:active{ box-shadow:var(--neu-press); }
+[data-neu] .gk.gk-v2 .acts .a.rm::before, [data-neu] .gk.gk-v2 .acts .a.ok::before{ content:''; flex:none; width:7px; height:7px; border-radius:50%; }
+[data-neu] .gk.gk-v2 .acts .a.rm::before{ background:var(--neu-c-led-danger); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-danger) 60%, transparent); }
+[data-neu] .gk.gk-v2 .acts .a.ok::before{ background:var(--neu-c-led-ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-ok) 60%, transparent); }
+/* ── SHEETS (owner 12/9 12:45, phone screens in order: after a part's rows come its sheets). A sheet is the plate
+   itself: no glow, no hairlines. The grabber is a small carved slot; Done and the close key are raised keys in ink,
+   pressed on touch; the docked foot meets the body with a shadow instead of a line. Inside a part's sheet the
+   groups are wells, like the page beneath. */
+[data-neu] .sheet{ background-color:var(--neu-c-page); background-image:none; }
+[data-neu] .sheet-grabber, [data-neu] .gk .grabber{ width:40px; height:6px; border-radius:3px; opacity:1; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu] .sheet-done{ color:var(--neu-c-ink); background:var(--neu-c-page); border-radius:14px; padding:0 14px; box-shadow:var(--neu-raise-sm); }
+[data-neu] .sheet-x{ color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .sheet-done:active, [data-neu] .sheet-x:active{ box-shadow:var(--neu-press); }
+[data-neu] .sheet .vrow{ border-top:0; }
+[data-neu] .sheet .vrow + .vrow{ margin-top:4px; }
+[data-neu] .sheet .vrow.focus{ background:var(--neu-c-page); border:0; box-shadow:var(--neu-press); }
+[data-neu] .sheet-foot{ background:var(--neu-c-page); border-top:0; box-shadow:0 -8px 16px var(--neu-dark); }
+[data-neu] .gk .gk-sheet{ background:var(--neu-c-page); border-radius:28px 28px 0 0; box-shadow:0 -10px 24px var(--neu-dark); }
+[data-neu] .gk .gk-sheet .grp{ background:var(--neu-c-page); border-radius:22px; padding:8px; box-shadow:var(--neu-carve); overflow:visible; }
+[data-neu] .gk .gk-sheet .row + .row::before{ display:none; }
+[data-neu] .gk .gk-sheet .grp .row{ border-radius:16px; }
+[data-neu] .gk .gk-sheet .grp .row + .row{ margin-top:6px; }
+/* ── THE DAY (owner 12/9 12:45, phone screens in order; canvas Quiet / The Day boards). The moment that is now is a
+   raised plate, not a glowing panel; what comes later sits flat beneath it with no hairlines. Small keys anywhere in
+   the depth look (.mini) are raised ink keys, pressed on touch, never tinted. A tick box is a carved square; ticked,
+   it keeps its done colour. Chips and small keys carry three [data-neu] so light's :root[data-theme] rules (styles.css
+   ~1100, specificity 0,4,0) can't put the linen selected look back (owner screenshot 12/9 13:06: "Walk it"). */
+[data-neu] .now-card{ background:var(--neu-c-page); border-color:transparent; border-radius:28px; box-shadow:var(--neu-raise); }
+[data-neu] .now-label, [data-neu] .now-label[style]{ color:var(--neu-c-ink2) !important; }   /* the walk's time line wore an inline amber: in light that reads brown (owner screenshot 12/9 12:49) */
+[data-neu][data-neu][data-neu] .chip{ color:var(--neu-c-ink); background:var(--neu-c-page); border-color:transparent; border-radius:14px; box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu][data-neu] .chip[aria-pressed="true"], [data-neu][data-neu][data-neu] .chip[aria-checked="true"]{ color:var(--neu-c-ink); background:var(--neu-c-page); border-color:transparent; box-shadow:var(--neu-press); font-weight:700; }
+[data-neu] .later-row{ border-top:0; border-radius:16px; padding-left:12px; padding-right:12px; }
+[data-neu] .later-row:active{ box-shadow:var(--neu-press); }
+[data-neu][data-neu][data-neu] .mini{ color:var(--neu-c-ink); background:var(--neu-c-page); border-color:transparent; border-radius:12px; box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu][data-neu] .mini:active{ transform:none; box-shadow:var(--neu-press); }
+[data-neu] .frow{ border-top:0; border-radius:16px; }   /* the day's lists and the reminders row: no hairlines (owner screenshot 12/9 12:58) */
+[data-neu] .frow + .frow{ margin-top:4px; }
+[data-neu] .frow:hover{ background:transparent; }
+[data-neu] .frow:active{ box-shadow:var(--neu-press); }
+[data-neu][data-neu][data-neu] .mini[style*="--warn"]{ color:var(--neu-c-ink) !important; background:var(--neu-c-page) !important; }   /* light's amber mini (styles.css, !important) reads brown */
+[data-neu] .meta-dot{ background:var(--neu-c-ink2) !important; }   /* the walk's owner dot was amber when a time was set (owner screenshot 12/9 13:06) */
+[data-neu] .fcheck{ border-color:transparent; border-radius:7px; box-shadow:var(--neu-carve); }
+[data-neu] .frow.got .fcheck{ box-shadow:none; }
+/* ── AFTER (owner 12/9 12:45, phone screens in order; canvas AF boards). The money lines read as one carved receipt:
+   the total sits on its own raised line instead of under a hairline; a line you can open presses on touch; the
+   thank-you preview is a carved well, not a dashed box. */
+[data-neu] .line.total{ border-top:0; margin-top:10px; padding:10px 14px; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .line.line-go{ border-radius:14px; }
+[data-neu] .line.line-go:active{ box-shadow:var(--neu-press); }
+[data-neu] .recap-preview{ border:0; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+/* ── NEXT STEP: THE RUNWAY'S END AND THE MONEY PANEL (owner screenshot 12/9 13:03: "looks weird"; the end circled,
+   the amber line circled). The runway's right end is the day itself, so "Today" no longer sits under it (the date
+   line already says the days left); the day's bead sits just past the track's end so a step due last can't land on it; step marks are ink
+   (the day is the runway's one light; a late step keeps its amber LED). The over-budget line is ink with a small
+   amber LED (amber text reads brown in light); the bar is a carved well with an ink fill, not a green slab. */
+[data-neu] .pulse-rw > .pulse-ends > span:first-child{ display:none; }   /* "Today" sat under the far end, which is the day itself; with "3 days" already off (9:33 ruling) the end says nothing */
+[data-neu] .pulse-track{ margin-right:28px; }
+[data-neu] .pulse-day{ right:-24px; width:12px; height:12px; border-radius:50%; }   /* clear of a last-due mark (owner screenshot 12/9 13:16: the two still touched) */
+[data-neu] .pulse-mk{ background:var(--neu-c-ink2); box-shadow:none; }
+[data-neu] .pulse-mk.is-soon{ background:var(--neu-c-ink); }
+[data-neu] .pulse-mk.is-late{ background:var(--neu-c-led-warn); }
+[data-neu] .bop-head{ color:var(--neu-c-ink); display:inline-flex; align-items:center; gap:8px; }
+[data-neu] .bop-head::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }
+[data-neu] .bop-bar{ height:12px; padding:2px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu] .bop-bar > i{ border-radius:999px; }
+[data-neu] .bop-bought{ background:var(--neu-c-ink2); }
+[data-neu] .bop-still{ background:transparent; }
+[data-neu] .bop-dot{ background:var(--neu-c-ink2); }
+
+/* ── A CARD'S CHOICES AND A KEY NOT READY YET (owner screenshot 12/9 13:16: "Use it" circled on Change your budget).
+   A key that can't be pressed yet is flat and quiet, never lit: no glow, no linen. Size choices (TierRow, inline
+   styles) are raised keys; the one in use is pressed in, not a blue box; "our pick" is an ink dot, so the card's one
+   light stays where the action is. */
+[data-neu] .cta:disabled{ background:var(--neu-c-page) !important; color:var(--neu-c-ink2); box-shadow:none !important; opacity:.6; }
+[data-neu] .cta:disabled::after{ display:none; }
+[data-neu] .tier-row{ border-color:transparent !important; background:var(--neu-c-page) !important; border-radius:18px !important; box-shadow:var(--neu-raise-sm); }
+[data-neu] .tier-row[aria-pressed="true"]{ box-shadow:var(--neu-press); }
+[data-neu] .tier-row:active{ box-shadow:var(--neu-press); }
+[data-neu] .tier-pick-dot{ background:var(--neu-c-ink) !important; }
+
+/* ── STATUS IS WORDS, NOT TINTED PILLS (owner screenshots 12/9 13:35: the green "Done" pills on Your plan's sections; the
+   reconfirm card's amber bar, border and eyebrow). Rows show status only: "Done" and "Now" are plain ink words, a done
+   section's row is pressed in. A banner that needs you is a raised card with one amber LED on its eyebrow; no side
+   bar, no amber border, no amber text (it reads brown in light). */
+[data-neu][data-neu] .yp-st.is-done, [data-neu][data-neu] .yp-st.is-now{ background:transparent; padding:0; }
+[data-neu][data-neu] .yp-st.is-done{ color:var(--neu-c-ink2); }
+[data-neu][data-neu] .yp-st.is-now{ color:var(--neu-c-ink); font-weight:650; }
+[data-neu] .sl-row:has(.yp-st.is-done){ box-shadow:var(--neu-press); }
+[data-neu] .sweepcard{ background:var(--neu-c-page); border:0; border-radius:26px; box-shadow:var(--neu-raise); -webkit-backdrop-filter:none; backdrop-filter:none; padding-left:18px; }
+[data-neu] .sweepcard::before{ display:none; }
+[data-neu] .sweepcard .sc-eyebrow{ color:var(--neu-c-ink2); display:inline-flex; align-items:center; gap:8px; }
+[data-neu] .sweepcard .sc-eyebrow::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }
+/* ── THE CALENDAR (owner screenshot 12/9 13:09: the picked "Month" circled; "collapse" on Past due; "red looks weird"
+   on the late dates). The view switch is a carved well with the picked key pressed, not linen. Past due folds to its
+   count and a key (CalendarSheet, neu only); the late dates are ink, with one amber LED on the heading, because amber
+   text reads brown in light. In the month grid a late mark is a smaller LED-amber ring so three of them and "+N"
+   fit inside the day. */
+[data-neu][data-neu][data-neu] .cal-toggle{ border:0; padding:5px; gap:5px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu][data-neu][data-neu] .cal-toggle .mini{ box-shadow:none; background:transparent; color:var(--neu-c-ink2); }
+[data-neu][data-neu][data-neu] .cal-toggle .mini.on{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); font-weight:700; }
+[data-neu] .neu-late-fold{ display:inline-flex; align-items:center; gap:10px; padding:0; border:0; background:none; font:inherit; color:inherit; cursor:pointer; min-height:44px; }
+[data-neu] .neu-late-fold::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }
+[data-neu] .neu-late-fold svg{ transform:rotate(90deg); transition:transform 240ms cubic-bezier(.2,.8,.2,1); }
+[data-neu] .neu-late-fold[aria-expanded="true"] svg{ transform:rotate(-90deg); }
+[data-neu] .cal-item.is-late .cal-tag{ color:var(--neu-c-ink2); }
+[data-neu] .cal-late .gl[data-tone="warn"]{ color:var(--neu-c-ink2); }
+[data-neu] .cal-mlate{ width:9px; height:9px; color:var(--neu-c-led-warn); }
+[data-neu] .cal-dots{ gap:3px; max-width:100%; overflow:hidden; }
+@media (prefers-reduced-motion:reduce){ [data-neu] .neu-late-fold svg{ transition:none; } }
+/* The rail reads like canvas CA1 (owner screenshot 12/9 13:10: "does this match the cal screens we created on canvas"):
+   the date is a small line, what is due is the line you read; today and the day are bold; late is ink with one LED.
+   The big "N late" headline above it goes: the rail's today row says it, once. */
+.neu-cal-head{ display:none; }   /* the class is only set behind the flag */
+[data-neu] .neu-rail-t{ font-size:var(--t-note, 12px); font-weight:500; color:var(--neu-c-ink2); }
+[data-neu] .neu-rail-sub{ font-size:15px; font-weight:600; color:var(--neu-c-ink); white-space:normal; }
+[data-neu] .neu-rail-b.is-today .neu-rail-sub, [data-neu] .neu-rail-b.is-day .neu-rail-sub{ font-size:18px; font-weight:750; }
+[data-neu] .neu-rail-b.is-done .neu-rail-t{ font-size:15px; font-weight:600; color:var(--neu-c-ink2); }
+[data-neu] .neu-rail-late{ display:inline-flex; align-items:center; gap:8px; color:var(--neu-c-ink); font-weight:650; }
+[data-neu] .neu-rail-late::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }
+/* ── WORKING (owner screenshot 12/9 13:13: "doesn't pulse on Samsung", the "Checking 45 prices…" line). A working line
+   is a carved well, not a tinted box; its dot is the one light and breathes. Under reduced motion it fades in place,
+   opacity only (no ping, no grow), so the line still says it's working. */
+[data-neu] .store-busy{ border:0; background:var(--neu-c-page); border-radius:18px; box-shadow:var(--neu-carve); animation:none; }
+[data-neu] .store-busy-dot, [data-neu] .busy-dot{ background:var(--neu-c-led-ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-ok) 60%, transparent); animation:neu-work 1.6s ease-in-out infinite; }
+@keyframes neu-work{ 0%,100%{ opacity:.35; transform:scale(.8); } 50%{ opacity:1; transform:none; } }
+@keyframes neu-work-fade{ 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
+@media (prefers-reduced-motion:reduce){ [data-neu] .store-busy-dot, [data-neu] .busy-dot{ animation:neu-work-fade 2s ease-in-out infinite; transform:none; } }
+/* The rename key sits beside the search key, top edges level (owner screenshot 12/9 13:37: the pencil sat lower than the
+   search key; .tt-nameit's own margin-top is !important). The search key's slot takes no height, so the header's top
+   is the search key's top: the pencil is placed there, one key-width and a gap to its left. */
+[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head{ position:relative; padding-right:112px; }
+[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head > .tt-nameit.neu-rename{ position:absolute; top:0; right:56px; margin:0 !important; }
+/* ── THE CALM ENTRY (canvas 06 Quiet entry / QE; NeuCalmEntry.jsx). The plate, the days in a carved ring inside a
+   raised one, the name, the date, one thing first, the one lit key at the foot, "Everything else can wait."
+   Bigger glass gets more air, not more things (QE-IP/D/W). */
+.neu-calm{ position:fixed; inset:0; z-index:90; display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+  padding:max(56px, env(safe-area-inset-top)) 28px max(40px, env(safe-area-inset-bottom)); background:var(--neu-c-page); color:var(--neu-c-ink);
+  text-align:center; animation:neu-calm-in 360ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes neu-calm-in{ from{ opacity:0; } to{ opacity:1; } }
+.neu-calm-mid{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; max-width:520px; }
+.neu-calm-ring{ width:132px; height:132px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--neu-c-page); box-shadow:var(--neu-raise); margin-bottom:12px; }
+.neu-calm-well{ width:96px; height:96px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:var(--neu-carve); }
+.neu-calm-n{ font-size:38px; font-weight:300; letter-spacing:-.03em; line-height:1; font-variant-numeric:tabular-nums; }
+.neu-calm-w{ font-size:11px; color:var(--neu-c-muted); margin-top:2px; }
+.neu-calm-name{ margin:0; font-size:28px; font-weight:700; letter-spacing:-.02em; line-height:1.15; text-wrap:balance; }
+.neu-calm-date{ margin:0; font-size:14px; color:var(--neu-c-muted); }
+.neu-calm-ask{ margin:18px 0 0; font-size:16px; color:var(--neu-c-ink2); line-height:1.45; }
+.neu-calm-foot{ width:100%; max-width:420px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+.neu-calm-go{ position:relative; width:100%; min-height:58px; border:0; border-radius:20px; background:var(--neu-c-page); color:var(--neu-c-ink);
+  font:inherit; font-size:16px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:12px; cursor:pointer; box-shadow:var(--neu-lit); }
+.neu-calm-go:active{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
+.neu-calm-go:focus-visible{ outline:2px solid var(--neu-c-accent); outline-offset:3px; }
+.neu-calm-wait{ margin:0; font-size:12px; color:var(--neu-c-muted); }
+@media (min-width:768px){ .neu-calm-ring{ width:172px; height:172px; } .neu-calm-well{ width:124px; height:124px; } .neu-calm-n{ font-size:50px; } .neu-calm-name{ font-size:38px; } .neu-calm-ask{ font-size:18px; } }
+@media (min-width:1600px){ .neu-calm-ring{ width:220px; height:220px; } .neu-calm-well{ width:160px; height:160px; } .neu-calm-n{ font-size:66px; } .neu-calm-name{ font-size:52px; } .neu-calm-ask{ font-size:22px; } }
+@media (prefers-reduced-motion:reduce){ .neu-calm{ animation:none; } }
+
+/* ── SCREEN OFF (canvas 07 Screensaver, the lock-screen voice; NeuScreenOff.jsx). Black in both themes (the screen is
+   "off"), the clock large and light, what's next at the foot, one thin line filling toward it. No keys, no light:
+   tap anywhere to wake. */
+.neu-off{ position:fixed; inset:0; z-index:95; display:flex; flex-direction:column; justify-content:space-between; cursor:pointer;
+  padding:max(64px, env(safe-area-inset-top)) 32px max(48px, env(safe-area-inset-bottom)); background:var(--neu-c-off); color:var(--neu-c-off-ink);
+  animation:neu-calm-in 600ms ease-out both; }
+.neu-off:focus-visible{ outline:none; }
+.neu-off-date{ margin:0; font-size:14px; color:var(--neu-c-off-muted); }
+.neu-off-clock{ margin:4px 0 0; font-size:96px; font-weight:200; letter-spacing:-.05em; line-height:1; font-variant-numeric:tabular-nums; }
+.neu-off-foot{ display:flex; flex-direction:column; gap:10px; max-width:640px; }
+.neu-off-next{ margin:0; font-size:13px; color:var(--neu-c-off-muted); }
+.neu-off-next b{ color:var(--neu-c-off-ink); font-weight:600; }
+.neu-off-what{ margin:0; font-size:22px; font-weight:500; line-height:1.3; }
+.neu-off-line{ display:block; height:2px; border-radius:1px; background:var(--neu-c-off-line); margin-top:16px; overflow:hidden; }
+.neu-off-line > i{ display:block; height:100%; background:var(--neu-c-off-ink); }
+.neu-off-hint{ margin:0; font-size:12px; color:var(--neu-c-off-muted); }
+@media (min-width:768px){ .neu-off-clock{ font-size:168px; } .neu-off-what{ font-size:34px; } .neu-off{ padding:64px 72px; } }
+@media (prefers-reduced-motion:reduce){ .neu-off{ animation:none; } }
+.neu-off-key{ margin:12px auto 0; display:flex; }
