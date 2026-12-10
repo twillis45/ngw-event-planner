@@ -59,3 +59,29 @@ export function hiringDoneCopy({ hired, said, owed, lead }) {
   const line = (n === 1 ? 'The one vendor you’re hiring is locked in.' : n === 2 ? 'Both vendors you’re hiring are locked in.' : 'All ' + n + ' vendors you’re hiring are locked in.') + (Number(owed) > 0 ? '' : ' Nothing is still to pay up front.');
   return { title: 'Everyone you’re hiring is set.', line, bringers: { shown, more: Math.max(0, n - shown.length) }, next: nextOf(lead) };
 }
+
+/** Space's done card (canvas HO4): who is helping by name with their part, and
+ *  borrowed things only when there are any still to go back. */
+export function spaceDoneCopy({ helpers, borrowed, lead }) {
+  const hs = (helpers || []).filter((h) => h && String(h.helperName || '').trim());
+  const shown = hs.slice(0, 3).map((h) => ({ who: String(h.helperName).trim(), what: String(h.label || '').trim().toLowerCase() }));
+  const b = borrowed || {};
+  const line = (hs.length ? 'Your helpers know their part.' : 'Everything is covered.') + (b.total ? (b.stillToGo ? ' Still to go back after: ' + b.stillToGo + '.' : ' Everything borrowed is back.') : '');
+  return { title: 'That’s the space.', line, bringers: { shown, more: Math.max(0, hs.length - shown.length) }, next: nextOf(lead) };
+}
+
+/** Seating's done card (canvas HO5): every confirmed guest has a seat; each
+ *  table by its label and the first names at it. */
+export function seatingDoneCopy({ tables, seated, lead }) {
+  const ts = (tables || []).filter((t) => t && (t.guests || []).length);
+  // Names as she entered them ("Aunt Dee" stays whole).
+  const first = (g) => String((g && g.name) || '').trim();
+  const shown = ts.slice(0, 3).map((t) => {
+    const names = t.guests.map(first).filter(Boolean);
+    const what = names.length > 3 ? names.slice(0, 2).join(', ') + ' and ' + (names.length - 2) + ' more' : names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || '';
+    return { who: String(t.label || 'Table').trim(), what };
+  });
+  const n = Number(seated) || 0;
+  const line = (ts.length === 1 ? 'One table' : ts.length + ' tables') + ', ' + n + (n === 1 ? ' person' : ' people') + ', everyone seated.';
+  return { title: 'Everyone has a seat.', line, bringers: { shown, more: Math.max(0, ts.length - shown.length), moreWord: 'more tables' }, next: nextOf(lead) };
+}
