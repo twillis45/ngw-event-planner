@@ -653,6 +653,25 @@
 .neu-calm-rt{ flex:1; font-size:14px; }
 .neu-calm-row.is-late .neu-calm-rt small::before{ content:''; display:inline-block; width:6px; height:6px; margin-right:6px; vertical-align:middle; border-radius:50%; background:var(--neu-status-needs); }
 .neu-calm-note{ margin:4px 0 0; font-size:12px; color:var(--neu-c-muted); }
+/* ── A GUEST IS A TOKEN (canvas GI3, GI8): initials on a raised round key before her name; coming carries the done
+   light, maybe the needs-you light, no reply is the plain key; can't make it is pressed in. ── */
+[data-neu] .gk.gk-v2 .row.guest .tok{ display:inline-flex; flex:none; position:relative; align-items:center; justify-content:center; width:40px; height:40px; margin-right:12px; border-radius:50%; font-style:normal; font-size:13px; font-weight:700; color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .row.guest .tok::before{ content:attr(data-ini); }
+[data-neu] .gk.gk-v2 .row.guest .tok.r-no{ box-shadow:var(--neu-press); color:var(--neu-c-muted); }
+[data-neu] .gk.gk-v2 .row.guest .tok.r-yes::after, [data-neu] .gk.gk-v2 .row.guest .tok.r-maybe::after{ content:''; position:absolute; top:0; right:0; width:9px; height:9px; border-radius:50%; }
+[data-neu] .gk.gk-v2 .row.guest .tok.r-yes::after{ background:var(--neu-status-done); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-done) 55%, transparent); }
+[data-neu] .gk.gk-v2 .row.guest .tok.r-maybe::after{ background:var(--neu-status-needs); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+/* ── MESSAGES ARE ENVELOPES (canvas SD1): each message a raised row with an envelope mark; its true status in ink
+   words with the status light (sent: done; waiting on you: needs you). Raised waits on you; pressed in is gone. ── */
+[data-neu] [data-messages-list] > li{ position:relative; margin:0 0 10px; padding:14px 16px 14px 62px !important; border:0 !important; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); list-style:none; }
+[data-neu] [data-messages-list] > li::before{ content:''; position:absolute; left:18px; top:16px; width:28px; height:20px; box-sizing:border-box; border-radius:4px; border:1.5px solid var(--neu-c-ink2); opacity:.8; }
+[data-neu] [data-messages-list] > li::after{ content:''; position:absolute; left:25px; top:13px; width:14px; height:14px; box-sizing:border-box; border-right:1.5px solid var(--neu-c-ink2); border-bottom:1.5px solid var(--neu-c-ink2); transform:rotate(45deg) scaleY(.75); opacity:.8; }
+[data-neu] [data-messages-list] > li:has([data-message-status][data-tone="ok"]), [data-neu] [data-messages-list] > li:has([data-message-status][data-tone="muted"]){ box-shadow:var(--neu-press); }
+[data-neu][data-neu] [data-message-status]{ color:var(--neu-c-ink2) !important; display:inline-flex; align-items:center; gap:6px; }
+[data-neu] [data-message-status][data-tone="ok"]::before, [data-neu] [data-message-status][data-tone="warn"]::before, [data-neu] [data-message-status][data-tone="danger"]::before{ content:''; width:7px; height:7px; border-radius:50%; flex:none; }
+[data-neu] [data-message-status][data-tone="ok"]::before{ background:var(--neu-status-done); }
+[data-neu] [data-message-status][data-tone="warn"]::before{ background:var(--neu-status-needs); }
+[data-neu] [data-message-status][data-tone="danger"]::before{ background:var(--neu-c-led-danger); }
 /* ── THE LIVE DAY IS THE DIAL (canvas TD5; owner 12/9 9:26 PM): the count, the still dial on the moment that is on,
    one lit Done key, the next two moments as wells, and More for today as a quiet key. ── */
 [data-neu] .neu-live{ display:flex; flex-direction:column; gap:12px; margin:4px 0 16px; }
