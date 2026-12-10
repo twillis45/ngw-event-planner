@@ -12,6 +12,7 @@
 // said that the plan does not hold (no "everyone's fed": that is the day's to
 // say, not the plan's).
 import { rsvpState } from '@app/lib/rsvp';
+import { moneyText } from '@app/lib/moneyFigures';
 
 /** The names and dishes friends are bringing, at most `max`, and how many more. */
 export function bringersLine(rows, max = 3) {
@@ -42,11 +43,20 @@ export function venueDoneCopy({ s, lead }) {
   return { title: 'That’s the place.', line: where + ' Invites, maps and the weather read from it.', bringers: { shown: [], more: 0 }, next: nextOf(lead) };
 }
 
-/** Money's done card: every step done; says "nothing owed" only when nothing is. */
+/** Money's done card (owner 12/10, "can we make it clear?"): what "done" means
+ *  in money words, from the money model's own figures (moneyText), never a
+ *  bare "every step is done". The budget against what it should cost, then
+ *  what's spent, then whether a vendor is owed. */
 export function moneyDoneCopy({ s, lead }) {
   const st = s || {};
-  const line = Number(st.owed) > 0 ? 'Every step is done.' : 'Every step is done, and nothing is owed to a vendor.';
-  return { title: 'That’s the money.', line, bringers: { shown: [], more: 0 }, next: nextOf(lead) };
+  const mf = st.mf || null;
+  const fig = (k) => (mf ? moneyText(mf, k) : null);
+  const parts = [];
+  if (mf && st.isSet && st.expected > 0) parts.push('Your ' + fig('planned') + ' budget covers what it should cost (' + fig('expected') + '), with ' + fig('headroom') + ' to spare.');
+  if (mf && st.spent > 0) parts.push(fig('spent') + ' spent so far.');
+  parts.push(Number(st.owed) > 0 ? '' : 'Nothing is owed to a vendor.');
+  const line = parts.filter(Boolean).join(' ') || 'Every step is done.';
+  return { title: 'Your money is on track.', line, bringers: { shown: [], more: 0 }, next: nextOf(lead) };
 }
 
 /** Hiring's done card (canvas HO3, "Hiring is done · hands over"): every hired
@@ -97,4 +107,11 @@ export function guestsDoneCopy({ ev, locked, lead }) {
   const shown = yes.slice(0, 2).map((g) => ({ who: String(g.name).trim().split(/\s+/)[0], what: 'coming' }));
   const line = n ? 'Locked at ' + n + '. Food and seats plan for ' + n + ' now.' : 'The count is locked.';
   return { title: 'That’s the count.', line, bringers: { shown, more: Math.max(0, yes.length - shown.length), moreWord: 'more said yes' }, next: nextOf(lead) };
+}
+
+/** Date & time's done card (owner 12/10, "after done, where does host go?"):
+ *  the day and the time she set, in words, and the engine's next step. */
+export function dateDoneCopy({ dateWords, timeWords, lead }) {
+  const when = [dateWords, timeWords].filter(Boolean).join(' · ');
+  return { title: 'The date is set.', line: (when ? when + '. ' : '') + 'Every countdown and deadline now counts back from it.', bringers: { shown: [], more: 0 }, next: nextOf(lead) };
 }

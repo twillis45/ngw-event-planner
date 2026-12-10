@@ -27,8 +27,9 @@ describe('a part hands over when it is done', () => {
   it('Venue and Money say only what they hold', () => {
     expect(venueDoneCopy({ s: { vf: { name: 'The backyard', isHome: true } }, lead: null }).line).toBe('The backyard is set, and there’s nothing to book. Invites, maps and the weather read from it.');
     expect(venueDoneCopy({ s: { vf: { name: 'Elm Hall' }, booked: true }, lead: null }).line).toMatch(/^Elm Hall is set and booked\./);
-    expect(moneyDoneCopy({ s: { owed: 0 }, lead: null }).line).toBe('Every step is done, and nothing is owed to a vendor.');
+    expect(moneyDoneCopy({ s: { owed: 0 }, lead: null }).line).toBe('Nothing is owed to a vendor.');
     expect(moneyDoneCopy({ s: { owed: 250 }, lead: null }).line).toBe('Every step is done.');
+    expect(moneyDoneCopy({ s: { owed: 0, isSet: true, expected: 396, spent: 0, mf: { planned: 400, expected: 396, spent: 0, committed: 0 } }, lead: null }).line).toContain('covers what it should cost');
   });
   it('shows only behind the flag, only when every step is done', () => {
     expect(KIT).toContain("neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? foodDoneCopy(");
