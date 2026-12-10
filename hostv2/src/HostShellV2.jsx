@@ -227,7 +227,7 @@ import { whatMoved, whatMovedLine, movesHeadcount } from '@app/lib/whatMoved';
 import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
-import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
+import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance } from '@app/lib/vendorMoney';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { bringRowFor } from '@app/lib/bringRows';
@@ -27578,7 +27578,10 @@ export default function HostShellV2() {
                             <div className="vc-cat">{[v.category || 'Vendor', v.arrivalTime ? 'arrives ' + fmt12h(v.arrivalTime) : null,
                               // How this vendor prices (host report): a per-head figure for a caterer/bar
                               // ("$20/head"), "flat rate" / "per item" for the rest — from the one pricing-basis source.
-                              Number(v.cost) > 0 ? vendorPricingHint(v, guestCountFor(event).count || 0) : null].filter(Boolean).join(' · ')}</div>
+                              Number(v.cost) > 0 ? vendorPricingHint(v, guestCountFor(event).count || 0) : null,
+                              // THE BALANCE ON THE ROW (owner 12/10, "systematic"): the same worked-out figure
+                              // the card shows, so the list never says "Deposit paid" without what's left.
+                              Number(v.cost) > 0 && !v.balancePaid && v.depositPaid ? '$' + vendorBalance(v).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' still to pay' : null].filter(Boolean).join(' · ')}</div>
                           {/* HOST-APPROPRIATE-VENDOR-UI: an informal helper isn't
                               missing paperwork — there's none to have. "no status"
                               reads like an incomplete paid booking; this reads like
@@ -27985,6 +27988,27 @@ export default function HostShellV2() {
                               {/* THE DEPTH LOOK, PHASE 3 (owner 12/9/2026): behind ?neu=1, money
                                   that moves is a HOLD, as on the step (P1). Un-marking "Paid in
                                   full" stays one tap: it takes nothing back from anyone. */}
+                              {/* THE DEPOSIT, IN DOLLARS (owner 12/10, "need deposit $ and balance"). V2 could
+                                  mark a deposit paid but never say how much it was, so the balance could
+                                  not be worked out. The donor is the legacy card's own field and its rule:
+                                  a deposit can't be more than the agreed price. */}
+                              {Number(v.cost) > 0 && !v.balancePaid && (<>
+                                <label className="of vd-label" htmlFor={'v-dep-' + v.id}>Deposit ($)</label>
+                                <input key={'dep-' + v.id + '-' + (v.depositAmt ?? '')} id={'v-dep-' + v.id} className="field" type="text" inputMode="decimal" placeholder="0"
+                                  data-vendor-deposit
+                                  style={{ maxWidth: 104, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
+                                  defaultValue={Number(v.depositAmt) > 0 ? String(v.depositAmt) : ''}
+                                  onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                                  onBlur={e => {
+                                    const raw = String(e.target.value || '').replace(/[$,\s]/g, '');
+                                    const n = raw === '' ? 0 : Number(raw);
+                                    if (!Number.isFinite(n) || n < 0) { toast('That isn’t an amount.'); e.target.value = Number(v.depositAmt) > 0 ? String(v.depositAmt) : ''; return; }
+                                    if (n > Number(v.cost)) { toast('A deposit can’t be more than the agreed price.'); e.target.value = Number(v.depositAmt) > 0 ? String(v.depositAmt) : ''; return; }
+                                    if (n === (Number(v.depositAmt) || 0)) return;
+                                    writeVendor(v.id, { depositAmt: n }, n ? 'Deposit noted.' : null);
+                                  }}
+                                  aria-label="The deposit, in dollars" />
+                              </>)}
                               {vendorDepositOwed(v) ? (neuMode
                                 ? <HoldToConfirm label="Mark deposit paid" hint="Hold to mark the deposit paid · let go to cancel" onConfirm={() => markDepositPaid(v)} />
                                 : (
@@ -28010,8 +28034,18 @@ export default function HostShellV2() {
                                   raised nothing at all before the event.
 
                                   Not shown once it's paid: a due date on a settled balance is noise. */}
+                              {/* THE BALANCE IS WORKED OUT, NOT ASKED FOR (owner 12/10, "calculate balance due"): what
+                                  you agreed, less a deposit you've paid. The field below it is only WHEN it's due. */}
+                              {!v.balancePaid && Number(v.cost) > 0 && (
+                                <p className="vd-balance" data-vendor-balance>
+                                  <span className="of">Balance due</span>
+                                  <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{'$' + vendorBalance(v).toLocaleString('en-US', { maximumFractionDigits: 2 })}</strong>
+                                  {v.depositPaid && Number(v.depositAmt) > 0 ? <span className="grounding"> after the {'$' + Number(v.depositAmt).toLocaleString('en-US', { maximumFractionDigits: 2 })} deposit</span>
+                                    : Number(v.depositAmt) > 0 ? <span className="grounding"> · the {'$' + Number(v.depositAmt).toLocaleString('en-US', { maximumFractionDigits: 2 })} deposit isn’t paid yet</span> : null}
+                                </p>
+                              )}
                               {!v.balancePaid && (<>
-                                <label className="of vd-label" htmlFor={'v-paydue-' + v.id}>Balance due</label>
+                                <label className="of vd-label" htmlFor={'v-paydue-' + v.id}>Pay it by</label>
                                 <input id={'v-paydue-' + v.id} className="field" type="date"
                                   style={{ maxWidth: 150, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
                                   value={v.payDueDate || ''}
@@ -28022,7 +28056,7 @@ export default function HostShellV2() {
                           </div>
                             <div className="actions-row" style={{ flexWrap: 'wrap' }}>
                             {Number(v.cost) > 0 && !v.balancePaid && (
-                              <button className="mini" onClick={() => { try { openDraft('Payment reminder', draftVendorPaymentReminder(event, v, profile), null, { vendorId: v.id }); } catch { toast('Couldn’t draft it.'); } }}>Payment note</button>
+                              <button className="mini" onClick={() => { try { openDraft('Payment reminder', draftVendorPaymentReminder(event, v, profile), null, { vendorId: v.id }); } catch { toast('Couldn’t draft it.'); } }}>{neuMode ? (Number(v.depositAmt) > 0 && !v.depositPaid ? 'Write them about the deposit' : 'Write them about the balance') : 'Payment note'}</button>
                             )}
                             {(() => { try {
                               const m = getSuggestedPayMethod(v); if (!m) return null;
