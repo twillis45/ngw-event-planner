@@ -9,14 +9,16 @@ const NEU = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu.css'), 'utf8'
 
 describe('the depth look keeps breathing under reduced motion, by fading only', () => {
   it('the lit key fades under reduced motion', () => {
-    expect(NEU).toContain('.shell-cta .cta::after{ animation:neu-lit-fade 3.6s ease-in-out infinite; transform:none; }');
+    expect(NEU).toContain('[data-neu] .shell-cta .cta::after, [data-neu] .gk.gk-v2 .action > .primary:not(:disabled)::after{ animation:neu-lit-fade 3.6s ease-in-out infinite !important; transform:none; }');
     expect(NEU).toContain('@keyframes neu-lit-fade{ 0%,100%{ opacity:var(--neu-rm-op-min, .35); } 50%{ opacity:var(--neu-rm-op-max, 1); } }');
-    expect(NEU).toContain('.shell-cta .cta::before{ animation:neu-led-fade 2.8s ease-in-out infinite; }');
+    expect(NEU).toContain('[data-neu] .shell-cta .cta::before, [data-neu] .gk.gk-v2 .action > .primary:not(:disabled)::before{ animation:neu-led-fade 2.8s ease-in-out infinite !important; }');
+    // styles.css stops every animation under reduced motion with !important; only !important wins back (owner 12/9 9:21 PM).
+    expect(fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8')).toContain('*,*::before,*::after{transition:none!important; animation:none!important}');
   });
   it('a working line is a well, its dot breathes, and under reduced motion fades only', () => {
     expect(NEU).toContain('[data-neu] .store-busy{ border:0; background:var(--neu-c-page); border-radius:18px; box-shadow:var(--neu-carve); animation:none; }');
     expect(NEU).toContain('@keyframes neu-work-fade{ 0%,100%{ opacity:.35; } 50%{ opacity:1; } }');
-    expect(NEU).toContain('@media (prefers-reduced-motion:reduce){ [data-neu] .store-busy-dot, [data-neu] .busy-dot{ animation:neu-work-fade 2s ease-in-out infinite; transform:none; } }');
+    expect(NEU).toContain('@media (prefers-reduced-motion:reduce){ [data-neu] .store-busy-dot, [data-neu] .busy-dot{ animation:neu-work-fade 2s ease-in-out infinite !important; transform:none; } }');
   });
   it('the reduced-motion keyframes change opacity only', () => {
     for (const k of ['neu-lit-fade', 'neu-work-fade', 'neu-led-fade']) {

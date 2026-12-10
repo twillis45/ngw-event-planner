@@ -13,7 +13,7 @@ describe("a part page's bottom key breathes like the Next step key", () => {
     expect(NEU).toContain('[data-neu][data-neu][data-neu] .gk.gk-v2 .action > .primary:not(:disabled){ position:relative; z-index:0; box-shadow:var(--neu-lit-hi); }');
   });
   it('keeps breathing under reduced motion, opacity only', () => {
-    expect(NEU).toContain(K + '::after{ animation:neu-lit-fade');
-    expect(NEU).toContain(K + '::before{ animation:neu-led-fade');
+    expect(NEU).toContain(K + '::after{ animation:neu-lit-fade 3.6s ease-in-out infinite !important;');
+    expect(NEU).toContain(K + '::before{ animation:neu-led-fade 2.8s ease-in-out infinite !important;');
   });
 });
