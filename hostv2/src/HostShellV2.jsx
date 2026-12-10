@@ -13713,7 +13713,7 @@ export default function HostShellV2() {
                     if (!(dayBefore && dayBefore.applicable)) return new Map();
                     // WHAT IT NEEDS, IN WORDS (owner 12/10, "make sure all is systematic"): a light
                     // always says why. The key carries its count from the same day-before section.
-                    const words = { tasks: (n) => n + (n === 1 ? ' step' : ' steps'), count: () => 'final count', shopping: (n) => n + ' to get', vendors: (n) => n + ' to reconfirm', rain: () => 'rain plan', helpers: (n) => n + ' to confirm' };
+                    const words = { tasks: (n) => n + (n === 1 ? ' step' : ' steps'), count: () => 'final count', shopping: (n) => n + ' to get', vendors: (n) => n + ' to confirm', rain: () => 'rain plan', helpers: (n) => n + ' to ask' };
                     return new Map((dayBefore.sections || []).filter((x) => x && m[x.key] && Number(x.open) > 0).map((x) => [m[x.key], words[x.key](Number(x.open))]));
                   } catch { return new Map(); }
                 })();

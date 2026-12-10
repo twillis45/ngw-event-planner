@@ -38,4 +38,4 @@
 [data-neu][data-neu] .board[data-shell-view="plan"] .day-node[data-day-before] .db-rows{ display:none; }
 /* A light always says why (owner 12/10): a day-before key names what's left, small, under its word. */
 .neu-yp-why{ display:none; }
-[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ display:block; margin-top:2px; font-size:12px; line-height:1.2; font-weight:500; color:var(--neu-c-ink2); text-align:center; }
+[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ display:block; max-width:100%; margin-top:2px; padding:0 6px; box-sizing:border-box; font-size:12px; line-height:1.2; font-weight:500; color:var(--neu-c-ink2); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
