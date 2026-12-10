@@ -13147,6 +13147,33 @@ export default function HostShellV2() {
     const w = (() => { try { return dayWeather(dayWx); } catch { return null; } })();
     if (!w) return null;
     const ticked = (event.safetyChecked && typeof event.safetyChecked === 'object') ? event.safetyChecked : {};
+    // THE DEPTH LOOK (canvas TD4; owner 12/10): the weather is one compact raised row, the glyph and the forecast's own
+    // line, with "If it rains ›" (the rain plan) beside it when the place is outdoors. A rain/heat arrival keeps its
+    // advice, its checks and the note to guests under it, in the same row's well.
+    if (neuMode) {
+      return (
+        <div className="neu-day-wx" data-day-weather={w.arrival ? w.arrival.kind : 'clear'}>
+          <div className="neu-day-wx-row">
+            <span className="wx-glyph" aria-hidden="true">{weatherGlyph(w.glyph, { mono: true })}</span>
+            <p className="neu-day-wx-line" data-day-weather-line>{title ? <b>{title}</b> : null}{w.line}</p>
+            {outdoor && <button type="button" className="neu-day-wx-rain" data-day-rain onClick={() => setSheet({ kind: 'rain' })}>If it rains ›</button>}
+          </div>
+          {w.arrival && (
+            <div className="neu-day-wx-more">
+              <p className="neu-day-wx-adv">{w.arrival.advice}</p>
+              {w.arrival.checks.map((c) => (
+                <button key={c.key} type="button" className={'neu-day-row' + (ticked[c.key] ? ' is-got' : '')} data-wx-check={c.key}
+                  onClick={() => { const ed = dayOfTickEdit(event, c.key, c.label); patchEvent(ed.patch, ed.msg); }}>
+                  <i className={'neu-light ' + (ticked[c.key] ? 'is-done' : 'is-open')} aria-hidden="true" />
+                  <span className="neu-day-row-t">{c.label}</span>
+                </button>
+              ))}
+              <button type="button" className="neu-key" data-wx-day-note onClick={() => { try { openDraft('Weather note to guests', guestTravelMessage(event, w.arrival)); } catch { toast('Couldn’t draft the note.'); } }}>Weather note to guests</button>
+            </div>
+          )}
+        </div>
+      );
+    }
     return (
       <div className="card dayof-card" data-day-weather={w.arrival ? w.arrival.kind : 'clear'}>
         {title && <p className="eyebrow" data-day-weather-title>{title}</p>}

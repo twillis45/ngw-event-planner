@@ -1,0 +1,124 @@
+/* ═══ THE DAY, REORGANISED IN THE DEPTH LOOK (owner 12/10 3:22 PM: "Reorganize, it's a mess. Neumorphism minimalist.";
+   canvas TD0-TD11). One raised surface per idea, carved wells for lists, air, one lit key. State is a light, never a
+   word: green done, blue now, amber needs you, an empty carved ring still open. Words are ink. No square checkboxes. ── */
+
+/* HEAD: the date small over the large title. */
+[data-neu] .neu-day-head{ flex-direction:column; align-items:flex-start; gap:6px; }
+[data-neu] .neu-day-eyebrow{ margin:0; font-size:13px; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+
+/* THE PREVIEW IS ONE COLUMN: head, the Walk it / Full agenda switch, the dial, then the quiet rest. The dial comes before
+   the pencil prompt and the other offers, as on TD1. */
+[data-neu] [data-neu-day-preview]{ display:flex; flex-direction:column; gap:var(--sp-4); }
+[data-neu] [data-neu-day-preview] > *{ order:2; margin-top:0; margin-bottom:0; }
+[data-neu] [data-neu-day-preview] > [data-day-head], [data-neu] [data-neu-day-preview] > .picker{ order:0; }
+[data-neu] [data-neu-day-preview] > .neu-dial-wrap{ order:1; }
+[data-neu] [data-neu-day-preview] > .neu-day-tail{ order:3; }
+
+/* WALK IT / FULL AGENDA: one carved track, the chosen side pressed in with its light. */
+[data-neu] [data-neu-day-preview] > .picker{ display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] [data-neu-day-preview] > .picker .chip{ min-height:44px; justify-content:center; border:0; border-radius:16px; background:transparent; box-shadow:none; color:var(--neu-c-ink2); font-size:14px; }
+[data-neu][data-neu][data-neu] [data-neu-day-preview] > .picker .chip[aria-pressed="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-weight:700; }
+
+/* THE PENCIL PROMPT (TD1): one raised surface, the question large, one lit key. */
+[data-neu] .neu-day-ask{ display:flex; flex-direction:column; gap:var(--sp-3); padding:var(--sp-5); border-radius:28px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu] .neu-day-ask-e{ display:flex; align-items:center; gap:10px; margin:0; font-size:13px; color:var(--neu-c-ink2); }
+[data-neu] .neu-day-ask-q{ margin:0; font-size:26px; font-weight:800; letter-spacing:-.02em; line-height:1.15; color:var(--neu-c-ink); }
+[data-neu] .neu-day-ask-w{ margin:0; font-size:14.5px; line-height:1.5; color:var(--neu-c-ink2); }
+[data-neu][data-neu] .neu-day-ask .neu-key.is-big{ box-shadow:var(--neu-lit-hi); }
+[data-neu] [data-neu-day-preview] > [data-day-offer]{ padding:var(--sp-5); border:0; border-radius:28px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+
+/* THE SCREEN-OFF KEY AND THE MOMENT'S OWN LINE stay quiet. */
+[data-neu] [data-neu-day-preview] > .neu-off-key{ align-self:center; }
+[data-neu] [data-neu-day-preview] .meta{ justify-content:center; color:var(--neu-c-ink2); }
+
+/* THE TAIL: weather, reminders, the list, the suggestion, Start to finish. Air between, one surface each. */
+[data-neu] .neu-day-tail{ display:flex; flex-direction:column; gap:var(--sp-4); }
+
+/* WEATHER (TD4): one compact raised row; "If it rains ›" is a small key beside it. */
+[data-neu] .neu-day-wx{ border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-day-wx-row{ display:flex; align-items:center; gap:12px; padding:10px 12px 10px 16px; min-height:56px; }
+[data-neu] .neu-day-wx .wx-glyph{ flex:none; display:inline-flex; color:var(--neu-c-ink2); }
+[data-neu] .neu-day-wx-line{ flex:1; min-width:0; margin:0; font-size:14px; line-height:1.35; color:var(--neu-c-ink); }
+[data-neu] .neu-day-wx-rain{ flex:none; min-height:44px; padding:0 12px; border:0; border-radius:14px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; font-size:13px; cursor:pointer; }
+[data-neu] .neu-day-wx-rain:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-day-wx-more{ display:flex; flex-direction:column; gap:8px; margin:0 12px 12px; padding:12px; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-day-wx-adv{ margin:0; font-size:13.5px; line-height:1.45; color:var(--neu-c-ink2); }
+
+/* REMINDERS IN YOUR CALENDAR: a raised key row, not a flat line. */
+[data-neu][data-neu] .neu-day-tail [data-open-remind]{ display:flex; align-items:center; gap:12px; width:100%; min-height:56px; margin:0; padding:10px 16px; border:0; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); text-align:left; }
+[data-neu][data-neu] .neu-day-tail [data-open-remind]:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-day-tail [data-open-remind] .frow-l{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+[data-neu] .neu-day-tail [data-open-remind] .frow-t{ font-size:14.5px; font-weight:600; color:var(--neu-c-ink); }
+[data-neu] .neu-day-tail [data-open-remind] .frow-s{ font-size:12.5px; color:var(--neu-c-muted); }
+
+/* THE LIST AS A CARVED WELL (TD4 "Before guests arrive"): a heading line, then rows with a light each. */
+[data-neu] .neu-day-lh{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:0 6px 10px; }
+[data-neu] .neu-day-lt{ margin:0; font-size:15px; font-weight:700; color:var(--neu-c-ink); }
+[data-neu] .neu-day-lc{ font-size:13px; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-day-note{ margin:0 6px 10px; font-size:12.5px; line-height:1.4; color:var(--neu-c-muted); }
+[data-neu] .neu-day-well{ display:flex; flex-direction:column; gap:4px; padding:8px; border-radius:24px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .neu-day-row{ display:flex; align-items:center; gap:14px; width:100%; min-height:48px; padding:6px 12px; border:0; border-radius:16px; background:transparent; box-shadow:none; color:var(--neu-c-ink); font:inherit; font-size:14.5px; line-height:1.35; text-align:left; }
+[data-neu][data-neu] button.neu-day-row{ cursor:pointer; }
+[data-neu][data-neu] button.neu-day-row:active{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
+[data-neu] .neu-day-row .neu-light{ flex:none; }
+[data-neu] .neu-day-row-t{ flex:1; min-width:0; }
+[data-neu] .neu-day-row-v{ flex:none; font-size:12.5px; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-day-row.is-got .neu-day-row-t{ color:var(--neu-c-ink2); }
+
+/* THE COLLAPSED "ALL CONFIRMED" LIST: the same square box becomes the round light. */
+[data-neu] .neu-day-tail [data-dayof-collapsed]{ display:flex; align-items:center; gap:14px; min-height:56px; width:100%; padding:10px 16px; border:0; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); text-align:left; }
+[data-neu] .neu-day-tail .dayof-card{ padding:0; border:0; background:transparent; box-shadow:none; }
+[data-neu] .neu-day-tail [data-dayof-collapsed] .fcheck{ width:var(--neu-led-size); height:var(--neu-led-size); border:0; border-radius:50%; background:var(--neu-status-done); box-shadow:var(--neu-led-real-done); }
+[data-neu] .neu-day-tail [data-dayof-collapsed] .fcheck::after{ display:none; }
+
+/* THE SUGGESTION: a quiet well line with its one key. */
+[data-neu] .neu-day-suggest{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0; padding:10px 12px 10px 18px; border:0; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-day-suggest .t{ flex:1; min-width:0; font-size:13.5px; color:var(--neu-c-ink2); }
+[data-neu][data-neu] .neu-day-suggest .mini{ min-height:44px; padding:0 16px; border:0; border-radius:14px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
+
+/* START TO FINISH: one quiet key; it opens a carved well of the phases. */
+[data-neu] .neu-day-pathkey{ display:flex; align-items:center; gap:12px; width:100%; min-height:56px; padding:10px 16px; border:0; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
+[data-neu] .neu-day-pathkey:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-day-pathk-t{ flex:1; font-size:14.5px; font-weight:600; }
+[data-neu] .neu-day-pathk-s{ font-size:13px; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-day-path .neu-day-well{ margin-top:12px; }
+
+/* WHILE AN UPDATE WAITS: the notice sits in the page's flow, clears the round Search key on its right, and leaves air
+   before the title, so it never overlaps either. */
+[data-neu] .shell-update{ position:relative; z-index:0; flex-direction:column; align-items:flex-start; gap:2px; margin:0 0 var(--sp-6, 24px); padding:12px 72px 12px 18px; border:0; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
+[data-neu] .shell-update-r{ color:var(--neu-c-ink2); }
+
+@media (prefers-reduced-motion:reduce){ [data-neu] .neu-day-row, [data-neu] .neu-day-wx-rain{ transition:none; } }
+
+/* The walk's side lines (what runs all through the day, print, the parking note) and Screen off come after the quiet rest. */
+[data-neu] [data-neu-day-preview] > .then, [data-neu] [data-neu-day-preview] > .actions-row, [data-neu] [data-neu-day-preview] > .neu-off-key{ order:4; }
+[data-neu] [data-neu-day-preview] > .then .eyebrow{ margin:0 6px 10px; font-size:15px; font-weight:700; color:var(--neu-c-ink); text-transform:none; letter-spacing:0; }
+[data-neu][data-neu] [data-neu-day-preview] .then-row{ display:flex; align-items:center; gap:14px; min-height:48px; margin:0 0 4px; padding:6px 12px; border:0; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); font-size:14px; line-height:1.35; color:var(--neu-c-ink); }
+[data-neu][data-neu] [data-neu-day-preview] .then-row .dot{ flex:none; width:var(--neu-led-size); height:var(--neu-led-size); margin:0; border-radius:50%; border:0; background:transparent; box-shadow:var(--neu-led-real-open); }
+[data-neu][data-neu] [data-neu-day-preview] .then-row.is-done .dot{ background:var(--neu-status-done); box-shadow:var(--neu-led-real-done); }
+[data-neu][data-neu] [data-neu-day-preview] .then-row .d{ display:none; }
+[data-neu] [data-neu-day-preview] > .actions-row{ justify-content:center; flex-wrap:wrap; }
+[data-neu] .neu-day-more .neu-day-row-t{ color:var(--neu-c-ink2); }
+[data-neu][data-neu][data-neu] [data-neu-day-preview] .then-row{ position:relative; font-size:14px; }
+[data-neu][data-neu][data-neu] [data-neu-day-preview] .then-row > span{ font-size:14px; }
+[data-neu][data-neu][data-neu] [data-neu-day-preview] .then-row .dot{ position:static; transform:none; }
+[data-neu] [data-neu-day-preview] .meta .meta-dot, [data-neu] [data-neu-day-preview] .meta .neu-day-owner{ display:none; }
+[data-neu] [data-neu-day-preview] .meta > [aria-hidden]{ display:none !important; }
+[data-neu] .neu-live-behind{ margin-left:8px; }
+
+/* THE MORNING (TD4): one column with air; the handled chips are carved, ink, each with its green light; the one lit key
+   at the foot names what is up first. */
+[data-neu] [data-neu-day-morning]{ display:flex; flex-direction:column; gap:var(--sp-4); }
+[data-neu] [data-neu-day-morning] > *{ margin-top:0; margin-bottom:0; }
+[data-neu] .neu-day-chips{ display:flex; flex-wrap:wrap; gap:8px; margin:0; }
+[data-neu][data-neu] .neu-day-chip{ display:inline-flex; align-items:center; gap:8px; min-height:32px; padding:0 14px; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font-size:13px; }
+[data-neu][data-neu] .neu-day-first{ justify-content:flex-start; gap:14px; text-align:left; padding:10px 20px; box-shadow:var(--neu-lit-hi); }
+[data-neu] .neu-day-first-t{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+[data-neu] .neu-day-first-t b{ font-size:16px; font-weight:700; color:var(--neu-c-ink); }
+[data-neu] .neu-day-first-t small{ font-size:13px; font-weight:400; color:var(--neu-c-ink2); white-space:normal; line-height:1.35; }
+[data-neu] .neu-day-first .neu-light{ flex:none; width:var(--neu-led-size); height:var(--neu-led-size); }
+
+/* A long moment name stays inside the dial's well: three lines, then an ellipsis (the full text is on Full agenda). */
+[data-neu] .neu-dial-t{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; overflow:hidden; }
+[data-neu] [data-neu-day-preview] > .tt-r1{ order:0; }
+[data-neu] [data-neu-day-preview] > .neu-past{ order:0; }
