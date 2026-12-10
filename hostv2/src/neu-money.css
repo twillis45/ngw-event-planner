@@ -74,6 +74,7 @@
    A carved ring, the blue light on it, a raised centre. Colour and depth are the state tokens (neu-states.css):
    the arc and its knob are the now light, the picked segment is raised, words stay ink. */
 .neu-bd{ display:flex; flex-direction:column; gap:var(--sp-5); }
+.neu-bd-h{ margin:0; font-size:28px; font-weight:800; letter-spacing:-.02em; line-height:1.15; color:var(--neu-c-ink); }
 .neu-bd-ring{ position:relative; width:240px; height:240px; align-self:center; border-radius:50%; touch-action:none; background:var(--neu-c-well); box-shadow:var(--neu-carve); cursor:grab; }
 .neu-bd-svg{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .neu-bd-track, .neu-bd-lit{ fill:none; stroke-width:6; stroke-linecap:round; }

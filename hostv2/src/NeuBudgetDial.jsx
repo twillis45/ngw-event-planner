@@ -2,9 +2,9 @@
 // Behind ?neu=1. A carved ring whose blue light shows the budget's share of the dial's range, a knob on the
 // light's end, and a raised centre that says the amount. Turn it with a finger or the arrow keys; tap the
 // middle to type an exact number. Under / On target / Over are read from the amount against what the plan
-// should cost (budgetChoices' `typical`), never chosen for her; a tap sets Lean, typical, All-out. All of
+// should cost (the money page's expected total, moneyFigures), never chosen for her; a tap sets Lean, typical, All-out. All of
 // it is the editor's own data: this component only holds the draft amount until "Save it" hands it to setB.
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import './neu.css';
 
 const SWEEP = 270;          // the ring runs 270 degrees, open at the bottom
@@ -28,8 +28,8 @@ export const budgetLean = (amount, typical) => {
   return 'on';
 };
 
-export default function NeuBudgetDial({ typical, tiers, current, fmt, onSave }) {
-  const t = Number(typical) > 0 ? Number(typical) : 0;
+export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave }) {
+  const t = Number(cost) > 0 ? Math.round(Number(cost)) : 0;   // what it should cost: the plan's expected total
   const start = Number(current) > 0 ? Number(current) : t;
   const [amount, setAmount] = useState(snap(start));
   const [typing, setTyping] = useState(null);       // the text in the carved input, else null
@@ -37,6 +37,9 @@ export default function NeuBudgetDial({ typical, tiers, current, fmt, onSave }) 
   const max = Math.max(base, dialMax(amount / 2, 0));
   const frac = max > 0 ? Math.min(1, amount / max) : 0;
   const ring = useRef(null);
+  const root = useRef(null);
+  // landing on it: the change view opens with the dial in view, no scrolling (instant, so reduced motion is respected)
+  useEffect(() => { try { root.current && root.current.scrollIntoView({ block: 'start' }); } catch { /* fine */ } }, []);
   const drag = useRef(null);
   const amounts = (Array.isArray(tiers) ? tiers : []).map((x) => (x && typeof x === 'object' ? Number(x.amount) : Number(x))).filter((n) => n > 0);
   const lean = budgetLean(amount, t);
@@ -77,7 +80,8 @@ export default function NeuBudgetDial({ typical, tiers, current, fmt, onSave }) 
   const kx = 120 + R * Math.cos(a); const ky = 120 + R * Math.sin(a);
   const diff = amount - t;
   return (
-    <div className="neu-bd" data-neu-budget-dial>
+    <div className="neu-bd" data-neu-budget-dial ref={root}>
+      <h2 className="neu-bd-h">Set your budget</h2>
       <div className="neu-bd-ring" ref={ring}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <svg className="neu-bd-svg" viewBox="0 0 240 240" aria-hidden="true">

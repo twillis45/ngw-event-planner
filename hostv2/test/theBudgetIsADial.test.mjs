@@ -20,6 +20,10 @@ describe('changing a budget is a dial', () => {
     expect(JSX).toContain("'ArrowRight'");
     expect(JSX).toContain("'ArrowLeft'");
   });
+  it('what it should cost is the money page\'s expected total, typical only when that is 0', () => {
+    expect(SHELL).toContain('const e = moneyFigures(money).expected; return e > 0 ? e : typical;');
+    expect(JSX).toContain('Set your budget');
+  });
   it('runs from 0 to about twice what it should cost, or twice the current budget if larger', () => {
     expect(JSX).toContain('2 * Math.max(Number(typical) || 0, Number(current) || 0)');
   });

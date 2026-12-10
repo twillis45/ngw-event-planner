@@ -12331,8 +12331,11 @@ export default function HostShellV2() {
     return (
       // Composed from the parity kit — TierRow is the shared full-width tier (Figma 344:61 B3).
       <AskColumn>
-        <Eyebrow>Change your budget</Eyebrow>
-        {neuMode && <NeuBudgetDial typical={typical} tiers={_bc ? _bc.tiers : []} current={isSet ? bf.total : 0} fmt={fmt} onSave={setB} />}
+        {/* THE DIAL IS THE SCREEN (?neu=1, canvas "Set your budget"): first in the view, and the view scrolls to it.
+            "What it should cost" is the money page's own expected total (moneyFigures), the figure beside "expected
+            against your budget"; the estimator's typical only stands in when the plan has no expected cost yet. */}
+        {neuMode && <NeuBudgetDial cost={(() => { try { const e = moneyFigures(money).expected; return e > 0 ? e : typical; } catch (_e) { return typical; } })()} tiers={_bc ? _bc.tiers : []} current={isSet ? bf.total : 0} fmt={fmt} onSave={setB} />}
+        {!neuMode && <Eyebrow>Change your budget</Eyebrow>}
         {/* Guide voice (Newsreader italic). Honest: the engine sizes food/vendors/shopping off
             the number but does NOT re-split into named categories — so no "I'll re-split the
             plan" promise (the estimator returns only low/high). */}
