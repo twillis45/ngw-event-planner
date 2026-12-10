@@ -35,6 +35,10 @@ describe('one set of state tokens, applied by state', () => {
     expect(read('theme.js')).toContain("set('--neu-lip-mix', ST.lip.mix + '%');");
     expect(CSS).toContain('inset 0 calc(-1 * var(--neu-lip-w)) 0 color-mix(in srgb, var(--neu-status-needs) var(--neu-lip-mix), transparent)');
   });
+  it('rings and glows drawn with --steel-soft stay the blue light; the first-tap cue steps aside (12/10 6:06)', () => {
+    expect(CSS).toContain('[data-neu][data-neu] [data-cue]{ outline:none; animation:none; }');
+    expect(CSS).toContain(':focus-visible, [data-neu][data-neu] .field:focus{ outline-color:var(--neu-now); }');
+  });
   it('the calendar rail shows a dot for every coming day, above the track', () => {
     expect(CSS).toContain('.neu-rail-b.is-open .neu-rail-dot::before{ width:10px; height:10px; background:var(--neu-c-muted);');
     expect(CSS).toContain('.neu-rail-dot{ position:absolute; left:-58px;');

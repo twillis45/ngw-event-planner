@@ -73,3 +73,14 @@
    track and takes no touches, so the track under it still takes the drag and the words still take a tap. */
 [data-neu][data-neu] .neu-rail-b{ z-index:2; left:58px; }
 [data-neu][data-neu] .neu-rail-dot{ position:absolute; left:-58px; top:50%; height:0; transform:translateY(0); align-items:center; pointer-events:none; }
+
+/* ── --steel-soft is ink under the flag (link words), but the app also draws rings and glows with it. Those stay the
+   blue light (owner screenshot 12/10 6:06 AM: the first-tap cue around the lit key had turned a dark grey ring, a
+   third beat beside the LED and the glow). Under the flag the lit key IS the cue, so the cue's ring steps aside;
+   focus rings, picked seats and the toast's mark are the blue light. ── */
+[data-neu][data-neu] [data-cue]{ outline:none; animation:none; }
+[data-neu][data-neu] :focus-visible, [data-neu][data-neu] .field:focus{ outline-color:var(--neu-now); }
+[data-neu][data-neu] .tpuck.seatable{ box-shadow:var(--neu-ring-pick), var(--neu-raise-sm); }
+[data-neu][data-neu] .tpuck.sel{ box-shadow:var(--neu-ring-pick), var(--neu-press) !important; }
+[data-neu][data-neu] .seat-tray.droptarget{ outline-color:var(--neu-now); }
+[data-neu][data-neu] .toast-eye::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
