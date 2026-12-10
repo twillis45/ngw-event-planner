@@ -11,7 +11,7 @@
 // pass it, and letting go opens that day below. Rows never overlap: each sits
 // at least 64px below the one before, whatever the dates (the 13:10 board had
 // "4 steps done" printed over "Today"). Reduced motion: the knob jumps.
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import './neu.css';
 import { railBeads, railLayout, railMonths } from './neuMode.js';
 
@@ -40,8 +40,32 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
   const box = useRef(null);
   const drag = useRef(null);
   const [knob, setKnob] = useState(null);   // { y, k } while a finger rides the track, else null
+  // ROWS SIT BY THEIR OWN HEIGHT (owner screenshot 12/10 3:30 AM, "what is this supposed to do?"): placing rows by
+  // date alone left an empty half-screen under a quiet today and stacked two long steps on top of each other. Dates
+  // still set the order and a nearer day still gets a little more room, but after the first paint each row is
+  // measured: it sits at least 12px under the one above and never more than 56px of empty space below it.
+  const [fit, setFit] = useState(null);
+  const sig = beads.map((b) => b.kind + (b.date || '') + b.count + (b.first || '')).join('|');
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const rows = [...el.querySelectorAll('[data-neu-rail-b]')];
+    if (rows.length !== beads.length) return;
+    const hs = rows.map((r) => r.offsetHeight || 44);
+    const H0 = Math.max(3, beads.length) * 84;
+    const out = [];
+    beads.forEach((b, k) => {
+      if (!k) { out.push(hs[0] / 2 + 8); return; }
+      const floor = out[k - 1] + hs[k - 1] / 2 + 12 + hs[k] / 2;
+      const want = out[k - 1] + (b.t - beads[k - 1].t) * H0;
+      out.push(Math.min(floor + 44, Math.max(floor, want)));
+    });
+    const H = out[out.length - 1] + hs[hs.length - 1] / 2 + 8;
+    setFit((f) => (f && f.sig === sig && f.H === H ? f : { sig, ys: out, H }));
+  }, [sig, months]);
   if (beads.length < 2) return null;
-  const { ys, H } = railLayout(beads);
+  const first = railLayout(beads);
+  const { ys, H } = (fit && fit.sig === sig) ? fit : first;
   const todayK = Math.max(0, beads.findIndex((b) => b.kind === 'today'));
   const nearest = (y) => ys.reduce((best, v, k) => (Math.abs(v - y) < Math.abs(ys[best] - y) ? k : best), 0);
   const yAt = (e) => { const r = box.current.getBoundingClientRect(); return Math.max(ys[0], Math.min(ys[ys.length - 1], e.clientY - r.top)); };
@@ -122,7 +146,7 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
       {beads.map((b, k) => {
         const [t, sub, more] = word(b);
         return (
-          <button key={b.kind + (b.date || '')} type="button" className={'neu-rail-b is-' + b.kind + (k === focusK ? ' is-focus' : '')}
+          <button key={b.kind + (b.date || '')} type="button" className={'neu-rail-b is-' + b.kind + (k === focusK ? ' is-focus' : '')} data-neu-rail-b
             style={{ top: ys[k] }} disabled={!b.date}
             onClick={() => b.date && onOpen(b.date)}>
             <span className="neu-rail-dot" aria-hidden="true" />
