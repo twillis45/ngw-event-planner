@@ -24,7 +24,7 @@ export default class ErrorBoundary extends Component {
     // only, so nobody ever learned it happened. captureError never throws.
     captureError(error, { where: 'ErrorBoundary', componentStack: info && info.componentStack });
     // The first named component in the stack, for the "What broke" fold.
-    try { const m = /at (\w+)/.exec(String((info && info.componentStack) || '')); this.setState({ where: m ? m[1] : '' }); } catch (_e) { /* fine */ }
+    try { const names = [...String((info && info.componentStack) || '').matchAll(/at (\w+)/g)].map((x) => x[1]).slice(0, 3); this.setState({ where: names.join(' < ') }); } catch (_e) { /* fine */ }
   }
 
   render() {
