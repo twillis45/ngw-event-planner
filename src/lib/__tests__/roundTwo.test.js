@@ -87,6 +87,26 @@ describe('Comes with you lists only what the copy really holds', () => {
   });
 });
 
+describe('helpers read from the one helper record', () => {
+  const copy = (src) => duplicateEvent(src, { id: 'ev-2', now: '2026-12-10T00:00:00Z' });
+  const helperEv = (extra) => original({ foodOwner: undefined, timeline: [
+    { id: 't1', task: 'Run the grill', owner: 'Jordan' },
+    { id: 't2', task: 'Bring the ice', owner: 'Rae' },
+    { id: 't3', task: 'Set up the tables', owner: 'Rae' },
+  ], ...extra });
+  it('names each helper with what they hold, in the task’s own words', () => {
+    const line = comesWithYou(copy(helperEv())).find((l) => l.id === 'helpers').text;
+    expect(line).toBe('Your helpers: Jordan: Run the grill; Rae: Bring the ice and 1 more');
+  });
+  it('a retired task holds nothing, so no helper line', () => {
+    const e = helperEv({ timeline: [{ id: 't1', task: 'Run the grill', owner: 'Jordan', retired: true }] });
+    expect(comesWithYou(copy(e)).some((l) => l.id === 'helpers')).toBe(false);
+  });
+  it('no helper line when nobody holds anything', () => {
+    expect(comesWithYou(copy(original({ foodOwner: undefined }))).some((l) => l.id === 'helpers')).toBe(false);
+  });
+});
+
 describe('the welcome and the note open once', () => {
   it('the welcome shows on a fresh copy and not after it is put away or on a normal plan', () => {
     expect(roundTwoWelcomeOpen({ roundTwo: { welcomed: false } })).toBe(true);
