@@ -154,3 +154,13 @@
    with the LED's glow, the same green as every done light. */
 [data-neu][data-neu] .neu-well-spent{ border-top:3px dashed var(--neu-status-done); filter:drop-shadow(0 0 3px color-mix(in srgb, var(--neu-status-done) 70%, transparent)); }
 [data-neu][data-neu] .neu-well-spentnote i{ border-top:3px dashed var(--neu-status-done); filter:drop-shadow(0 0 2px color-mix(in srgb, var(--neu-status-done) 60%, transparent)); }
+
+/* MORE DEPTH IN THE WELL (owner 12/10). The well is cut deeper: a doubled carve, so it reads as a
+   tube sunk in the plate, not a printed outline. Each band is a liquid layer: a lit top lip and a
+   shaded foot inside it, so the layers stack with thickness. The budget line is a raised bar that
+   crosses the rim. Shadows only: no new gradient. */
+[data-neu][data-neu] .neu-well{ box-shadow:inset 8px 8px 16px var(--neu-c-sh-dark), inset -6px -6px 14px var(--neu-c-sh-light), inset 2px 2px 4px var(--neu-c-sh-dark), inset -1px -1px 0 var(--neu-c-edge); }
+[data-neu][data-neu] .neu-band{ box-shadow:inset 0 2px 0 var(--neu-c-edge-hi), inset 0 -6px 10px -4px var(--neu-c-sh-dark), inset 4px 0 8px -6px var(--neu-c-sh-dark), inset -4px 0 8px -6px var(--neu-c-sh-light); }
+[data-neu][data-neu] .neu-band + .neu-band{ margin-bottom:2px; }
+[data-neu][data-neu] .neu-well-line{ height:3px; border-radius:2px; box-shadow:0 1px 2px var(--neu-c-sh-dark), 0 -1px 0 var(--neu-c-sh-light); }
+[data-neu][data-neu] .neu-well-legend li i{ box-shadow:inset 0 1px 0 var(--neu-c-edge-hi), inset 0 -3px 4px -2px var(--neu-c-sh-dark); }
