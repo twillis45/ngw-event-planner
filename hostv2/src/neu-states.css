@@ -84,6 +84,17 @@
 [data-neu][data-neu] .tpuck.sel{ box-shadow:var(--neu-ring-pick), var(--neu-press) !important; }
 [data-neu][data-neu] .seat-tray.droptarget{ outline-color:var(--neu-now); }
 [data-neu][data-neu] .toast-eye::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+
+/* LATE IS A LIGHT, NOT A BEIGE PILL (owner 12/10, "I thought amber is a
+   different color"): a 30% amber tint under amber words reads tan. In the
+   depth look the due chip and the honey tags are ink words with the one amber
+   light before them, the same light every needs-you state wears. */
+[data-neu][data-neu][data-neu] .hero.elegant .hero-card .card-top .of,
+[data-neu][data-neu][data-neu] .hero.elegant .ef-row .ef-why[data-reason="time"],
+[data-neu][data-neu][data-neu] .tag[style*="--warn"]{ background:transparent !important; color:var(--neu-c-ink) !important; padding-inline:0 !important; display:inline-flex; align-items:center; gap:8px; font-weight:650; }
+[data-neu][data-neu][data-neu] .hero.elegant .hero-card .card-top .of::before,
+[data-neu][data-neu][data-neu] .hero.elegant .ef-row .ef-why[data-reason="time"]::before,
+[data-neu][data-neu][data-neu] .tag[style*="--warn"]::before{ content:''; display:inline-block; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
 /* ── a figure that is done says so with the green light, in ink (owner screenshot 12/10 5:39 AM: the food total
    printed in green words). [data-neu-done] marks it (BigValue's valueProps). ── */
 [data-neu][data-neu] [data-neu-done]{ color:var(--neu-c-ink) !important; }
@@ -160,7 +171,6 @@
 [data-neu][data-neu] .pulse-mk.is-soon{ background:var(--neu-c-ink2); }
 [data-neu][data-neu] .pulse-mk.is-later{ background:var(--neu-c-muted); }
 [data-neu][data-neu] .pulse-rw:has(.pulse-mk.is-late) > .pulse-line::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:8px; vertical-align:middle; border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent); }
-
 /* A SHEET ROW'S STATUS VALUE (RowValue, one reader): words are ink, the state
    is a light before them. Late is amber, settled is green; open stays faint. */
 [data-neu][data-neu] .fstat-v[data-status="overdue"],
@@ -169,7 +179,6 @@
 [data-neu][data-neu] .fstat-v[data-status="settled"]::before{ content:''; display:inline-block; flex:none; align-self:center; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; }
 [data-neu][data-neu] .fstat-v[data-status="overdue"]::before{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
 [data-neu][data-neu] .fstat-v[data-status="settled"]::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
-
 /* THE DAY-BEFORE PLAN (Next step, T-2d..T0): sits on the page, not a warm
    panel. Each section is a raised row with one light: amber waits on you,
    green is in hand, the schedule row has none. Words stay ink. */
@@ -187,11 +196,9 @@
 [data-neu][data-neu] .day-node[data-day-before] .db-sub,
 [data-neu][data-neu] .day-node[data-day-before] .db-row .chev,
 [data-neu][data-neu] .day-node[data-day-before] .db-row.calm .db-lead{ color:var(--neu-c-muted); }
-
 /* THE NEXT-STEP DOCK, EMPTY: in the depth look the keys stay under their step,
    so the dock above the tabs holds nothing and takes no room. */
 [data-neu][data-neu] .shell-cta:empty{ display:none; }
-
 /* WHICH SECTIONS COUNT (owner 12/10, "which 12?"): every key in "N of M
    sections done" wears a mark in its corner. Done is the green light; still
    open is an empty carved well. A key with no mark isn't counted. */
