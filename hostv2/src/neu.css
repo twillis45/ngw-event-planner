@@ -647,3 +647,11 @@
 [data-neu][data-neu] .ftotal.sheet-foot{ border-top:0; margin:0 16px max(12px, env(safe-area-inset-bottom, 0px)); padding:12px 16px; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
 [data-neu] .ftotal-l{ color:var(--neu-c-ink); }
 [data-neu] .ftotal-r{ color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }
+/* ── GLYPHS THAT MOVE (canvas FL1): one move, at the change, then rest. A step that turns done while its page is open
+   draws its tick (PartPage .just-done; motion.dur.tickDraw 280); the search lens sweeps once when pressed
+   (motion.dur.glyphOnce 280). Under reduced motion nothing moves: the state still changes, at once. ── */
+[data-neu] .gk .step .mark.just-done{ display:inline-block; animation:neu-tick-draw 280ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes neu-tick-draw{ from{ clip-path:inset(0 100% 0 0); } to{ clip-path:inset(0 0 0 0); } }
+[data-neu] .phone-search:active svg, [data-neu] .srail-row[aria-label="Search"]:active svg{ animation:neu-lens 280ms cubic-bezier(.2,.8,.2,1); }
+@keyframes neu-lens{ 0%{ transform:rotate(0); } 50%{ transform:rotate(-18deg) scale(1.08); } 100%{ transform:rotate(0); } }
+@media (prefers-reduced-motion:reduce){ [data-neu] .gk .step .mark.just-done, [data-neu] .phone-search:active svg, [data-neu] .srail-row[aria-label="Search"]:active svg{ animation:none; } }
