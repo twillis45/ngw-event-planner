@@ -3551,7 +3551,13 @@ export function playbookInfraPrompts(event) {
   const grill = has(/charcoal|propane/);                 // a real grill (fuel purchased)
   const minors = has(/minor/);                           // authored alcohol-for-minors risk
   const alcohol = has(/alcohol|cocktail|\bbar\b|byob/);
-  const kids = grill || event.type === 'Birthday';       // kid party or backyard grill/pool
+  // Who the party is for, when the playbook asks and the host ANSWERED an adult
+  // band (`adultAnswers` on its call): the watcher for the grill, pool and outlets
+  // is for children, so it goes (owner 12/10/2026). Unanswered, or any other
+  // answer, reads as before.
+  const _ageCall = (playbook.decisions || []).find((d) => d && Array.isArray(d.adultAnswers));
+  const _adultAnswered = !!(_ageCall && (_ageCall.adultAnswers || []).includes(((event.foodChoices || {})[_ageCall.id])));
+  const kids = !_adultAnswered && (grill || event.type === 'Birthday');       // kid party or backyard grill/pool
 
   const prompts = [];
   if (has(/weather|\brain\b|canopy|\bshade\b|\btent\b/))   // \brain\b so "grain" never triggers it

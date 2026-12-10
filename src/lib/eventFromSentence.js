@@ -14,7 +14,7 @@ import { townFieldsToPersist } from './townFieldsToPersist';
 import { travelFieldsToPersist } from './travelFieldsToPersist';
 import { heardMustHaves, heardStayStyle } from './lodgingIntel';
 import { heardAccessNeeds } from './accessNeeds';
-import { potluckPickFor, byobPickFor, adultsOnlyPickFor, ageBandPickFor, heardKidsCount, heardAllergyCounts, heardOvernightCount } from './heardFacts';
+import { potluckPickFor, byobPickFor, adultsOnlyPickFor, ageBandPickFor, surprisePickFor, heardKidsCount, heardAllergyCounts, heardOvernightCount } from './heardFacts';
 import { heardVendorIntents } from './heardClauses';
 import { timeOfDayFor } from './knownFacts';
 import { defaultStartTime } from './startTime';
@@ -352,7 +352,8 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
   // ("Mom's 80th") is Birthday's age-band answer (12/10/2026).
   try {
     const decs = (getPlaybook(ev.type) || {}).decisions || [];
-    [potluckPickFor(decs, smartText), byobPickFor(decs, smartText), adultsOnlyPickFor(decs, ev.kidsPolicy), ageBandPickFor(decs, parsed.milestone, smartText)].filter(Boolean).forEach(({ id, pick }) => {
+    const _band = ageBandPickFor(decs, parsed.milestone, smartText);
+    [potluckPickFor(decs, smartText), byobPickFor(decs, smartText), adultsOnlyPickFor(decs, ev.kidsPolicy), _band, surprisePickFor(decs, smartText, _band)].filter(Boolean).forEach(({ id, pick }) => {
       ev.foodChoices = { ...(ev.foodChoices || {}), [id]: pick };
       ev.choiceSource = { ...(ev.choiceSource || {}), [id]: 'host' };
     });

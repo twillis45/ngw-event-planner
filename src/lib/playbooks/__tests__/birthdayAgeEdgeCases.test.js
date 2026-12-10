@@ -14,6 +14,7 @@ const FIRST = 'A first birthday';
 const CHILD = 'A child, 2 to 12';
 const TEEN = 'A teen';
 const TWENTY_FIRST = 'A 21st birthday';
+const DRY = 'Turning 18 to 20'; // owner 12/10/2026: 18 to 20 is an adult who does not drink
 const MILESTONE = 'An adult milestone (30, 40, 50, 60)';
 const OLDER = 'Someone 70 or older';
 const MINORS = [FIRST, CHILD, TEEN];
@@ -147,10 +148,11 @@ describe('the age the host typed, every way she types it', () => {
   const pick = (m, text) => (ageBandPickFor(decisions, m, text) || {}).pick || null;
 
   test.each([
-    [1, FIRST], [2, CHILD], [12, CHILD], [13, TEEN], [19, TEEN], [21, TWENTY_FIRST], [30, MILESTONE], [60, MILESTONE], [70, OLDER], [100, OLDER], ['80th', OLDER], ['21st', TWENTY_FIRST], ['1st', FIRST],
+    [1, FIRST], [2, CHILD], [12, CHILD], [13, TEEN], [17, TEEN], [18, DRY], [19, DRY], [20, DRY], [21, TWENTY_FIRST], [30, MILESTONE], [60, MILESTONE], [70, OLDER], [100, OLDER], ['80th', OLDER], ['21st', TWENTY_FIRST], ['1st', FIRST],
   ])('the milestone %s is %s', (m, band) => expect(pick(m)).toBe(band));
 
-  test.each([[0], [20], [22], [29], [31], [35], [45], [59], [61], [65], [69], [null], [undefined], [''], ['abc']])(
+  // 12/10/2026 (owner): 18, 19 and 20 are the 18-to-20 band; teen is 13 to 17. 20 left this list.
+  test.each([[0], [22], [29], [31], [35], [45], [59], [61], [65], [69], [null], [undefined], [''], ['abc']])(
     'the milestone %s names no band (the host answers, the default stands)', (m) => expect(pick(m)).toBeNull());
 
   test.each([
@@ -164,6 +166,9 @@ describe('the age the host typed, every way she types it', () => {
     ['birthday party for my 15 year old', TEEN],
     ['my 80 year old mother is having a birthday', OLDER],
     ['surprise party for my 40 year old husband', MILESTONE],
+    // 12/10/2026 (owner): "kids birthday" / "adult birthday" with no age fill the band (they were left to the host).
+    ['kids birthday at the pool', CHILD],
+    ['adult birthday with open bar', MILESTONE],
   ])('"%s" is %s (typed without an ordinal, so the parser read no milestone)', (text, band) => expect(pick(null, text)).toBe(band));
 
   test('a milestone the parser read wins over the words around it', () => {
@@ -172,8 +177,6 @@ describe('the age the host typed, every way she types it', () => {
 
   test.each([
     'birthday party for my 3 year old and my 40 year old brother',
-    'kids birthday at the pool',
-    'adult birthday with open bar',
     'milestone birthday party',
     'birthday party for 25 people',
     'a 3 year anniversary party',
