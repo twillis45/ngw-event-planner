@@ -96,6 +96,10 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
   const all = calendarToday(event);
   // "Yours only" (gap 15): hide the steps a helper has.
   const [mine, setMine] = useState(false);
+  // LATE FOLDS (owner 12/10, "clunky layout"): under the depth look the late list shows its
+  // three oldest, then one key for the rest. Thirty-nine rows ahead of Today buried Today.
+  const neuT = neuOn(typeof window !== 'undefined' ? window.location.search : '');
+  const [lateAll, setLateAll] = useState(false);
   const anyHelper = [...all.late, ...all.today, ...all.week].some((x) => x.who);
   const keep = (xs) => (mine ? xs.filter((x) => !x.who) : xs);
   const t = { ...all, late: keep(all.late), today: keep(all.today), week: keep(all.week) };
@@ -115,7 +119,7 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
     <section className="cal-group" data-today-group={key}>
       <h3 className="cal-group-label">{title}</h3>
       <ul className="cal-rows">
-        {list.map((it) => (
+        {(key === 'late' && neuT && !lateAll ? list.slice(0, 3) : list).map((it) => (
           <li key={key + it.id + it.date} className={'cal-item cal-trow cal-' + it.kind} data-kind={it.kind}>
             {key === 'run' ? <span className="cal-trow-time">{clock12(it.time)}</span> : null}
             {step && step.of(it) >= 0 ? <>
@@ -133,6 +137,11 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
           </li>
         ))}
       </ul>
+      {key === 'late' && neuT && list.length > 3 && (
+        <button type="button" className="neu-late-more" data-cal-late-more aria-expanded={lateAll} onClick={() => setLateAll((v) => !v)}>
+          {lateAll ? 'Show fewer' : `Show all ${list.length}`}
+        </button>
+      )}
     </section>
   );
   const quiet = !t.late.length && !t.today.length && !t.week.length && !t.run.length;
@@ -158,8 +167,9 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
       {eventDay && wx ? <p className="cal-today-wx" data-cal-wx>{weatherGlyph(wx.kind)}{wx.line}</p> : null}
       {group('run', 'The run', t.run)}
       {eventDay && <Program program={program} eventDate={event.date} date={t.date} />}
-      {group('late', `Late · ${t.late.length}`, t.late)}
+      {!neuT && group('late', `Late · ${t.late.length}`, t.late)}
       {group('today', 'Today', t.today)}
+      {neuT && group('late', `Late · ${t.late.length}`, t.late)}
       {group('week', 'Rest of this week', t.week)}
       {quiet && <p className="cal-empty" data-today-empty>Nothing due this week.</p>}
       {/* Set aside (gap 14): steps she extended wait here, folded, with the day they come back. */}

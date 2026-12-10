@@ -630,3 +630,7 @@
 [data-neu] .neu-cal-foot{ margin-top:var(--sp-5); }
 [data-neu] .neu-cal-foot .cal-sub{ border:0 !important; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); border-radius:var(--neu-r-card, 20px); }
 [data-neu] .neu-cal-source{ font-size:13px; color:var(--neu-c-ink2); }
+[data-neu] .neu-late-more{ margin:8px 0 0; min-height:44px; padding:0 16px; border:0; border-radius:var(--neu-r-pill, 999px); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font:inherit; font-weight:600; color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] .neu-late-more:active{ box-shadow:var(--neu-press); }
+[data-neu] [data-today-group="late"] > .cal-group-label::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:8px; vertical-align:middle; border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu] [data-today-group="late"] .cal-trow-nm small{ color:var(--neu-c-ink2) !important; }
