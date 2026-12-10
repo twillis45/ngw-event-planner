@@ -165,7 +165,7 @@ import { afterOwed } from '@app/lib/afterOwed';
 import { eventDatesPatch, eventSpanLabel, eventStartTimePatch, dateEditorSays } from '@app/lib/eventDates';
 import { duplicateEvent } from '@app/lib/duplicateEvent'; // copies the PLAN, resets the STATE — see that file
 import { proposeReplyBy } from '@app/lib/replyBy';
-import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay } from '@app/lib/taskLead';
+import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay, taskWasReachable } from '@app/lib/taskLead';
 // playbookDayOfChecklist was a finished engine with ZERO hostv2 imports — the
 // frozen CRA rendered it and the shipping shell never did (audit 2026-08-21).
 import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing } from '@app/lib/playbooks';
@@ -14651,6 +14651,15 @@ export default function HostShellV2() {
                 const dueChip = (a) => {
                   if (!a || a.dueInDays == null || !Number.isFinite(Number(a.dueInDays))) return null;
                   if (solemn && a.dueInDays < 0) return null;
+                  // ONE "LATE" (owner 12/10, "is this updated for overdue/late?"): the runway strip
+                  // only calls a step late when its window was open after the plan began
+                  // (taskWasReachable: a plan started, or run again, inside the window is not behind).
+                  // The card said "5 days late" over a strip that didn't. Now it says "Due now".
+                  if (a.dueInDays < 0 && a.taskId != null) {
+                    const t = (event.timeline || []).find((x) => x && String(x.id) === String(a.taskId));
+                    let fair = true; try { fair = t ? taskWasReachable(t, event) : true; } catch { fair = true; }
+                    if (!fair) return <span className="of" data-due-now style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>Due now</span>;
+                  }
                   return (
                     <span className="of" style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>
                       {/* Shared with the queue row's time reason — one owner for these
