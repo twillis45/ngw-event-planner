@@ -88,7 +88,7 @@
 
 /* ═══ SH4 ADD ITEMS ═══ The list box is a carved well; the rest are the shared keys. */
 [data-neu] [data-food-add-name]{ border:0; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
-[data-neu] [data-food-add-name]:focus-visible{ outline:2px solid var(--neu-c-accent); outline-offset:2px; }
+[data-neu] [data-food-add-name]:focus-visible{ outline:2px solid var(--neu-c-accent-ink); outline-offset:2px; }
 
 /* ═══ SH5 TRIM TO THE BUDGET ═══ The pinned gap is one raised plate; over or inside is said
    by its LED, not by an amber or green edge (amber text reads brown in light). */
@@ -110,7 +110,7 @@
 [data-neu] .rs-sw{ border:0; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu] .rs-sw > i{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 [data-neu] .rs-switch[aria-checked="true"] .rs-sw{ background:var(--neu-c-well); border-color:transparent; }
-[data-neu] .rs-switch[aria-checked="true"] .rs-sw > i{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm), inset 0 0 0 2px var(--neu-c-accent); }
+[data-neu] .rs-switch[aria-checked="true"] .rs-sw > i{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm), inset 0 0 0 2px var(--neu-c-accent-ink); }
 [data-neu] .run-receipt{ border-top:0; color:var(--neu-c-ink2); }
 [data-neu] .rc-card{ border-top:0; margin-bottom:8px; padding:var(--sp-3) 16px; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 
