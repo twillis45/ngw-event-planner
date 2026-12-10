@@ -61,6 +61,9 @@ export default function DayPage(props) {
   // what's up first. The path, the reminders row, the nudge and the moment suggestion wait under More for today.
   const neuMorning = neuDay && !!liveDay && !doorsOpen && !dayAllDone;
   const neuShut = (neuLive || neuMorning) && !neuMore;
+  // AS IT RAN (canvas TD11): after the day, the count of moments checked off leads, in plain words, with one lit key
+  // to After ("How it landed"). The walk-through and the dial stay below to look back through.
+  const neuPast = neuDay && !!isPast && Array.isArray(ros) && ros.filter(Boolean).length > 1;
   // ALL CLEAR (canvas TD7): the dial full, the thank-you, Walk it again and On to After.
   const neuClear = neuDay && !!liveDay && !!dayAllDone && Array.isArray(ros) && ros.length > 1;
   const wake = useCallback(() => setScreenOff(false), []);
@@ -380,6 +383,18 @@ export default function DayPage(props) {
         <button type="button" className="neu-key neu-live-more" aria-expanded={neuMore} data-neu-live-more onClick={() => setNeuMore((v) => !v)}>
           {neuMore ? 'Less' : 'More for today'}
         </button>
+      </div>
+    );
+  };
+  const neuPastEl = () => {
+    const list = ros.filter(Boolean);
+    const n = list.length;
+    const ran = list.filter((r) => r.id && (event.rosDone || {})[r.id]).length;
+    return (
+      <div className="neu-live neu-past" data-neu-as-it-ran>
+        <p className="neu-past-fig">{ran} of {n}</p>
+        <p className="neu-clear-t">{ran === n ? 'Every moment ran. After is waiting when you are.' : (n - ran) + (n - ran === 1 ? ' moment wasn’t' : ' moments weren’t') + ' checked off. After is waiting when you are.'}</p>
+        {typeof goAfter === 'function' && <button type="button" className="cta neu-live-done" data-neu-how-it-landed onClick={goAfter}>How it landed</button>}
       </div>
     );
   };
@@ -719,11 +734,13 @@ export default function DayPage(props) {
                   the borrowed playbook does: 32 of 39 playbooks author no
                   day-of list, and a generic safety floor presented as this
                   event's own would be a claim we have not earned. */}
+              {neuPast ? neuPastEl() : (<>
               {dayPathEl}
               {dayWeatherCard()}
               {dayRemindersRow()}
               {dayOfCard('Before the big day')}
               {!listSettled && momentSuggestion()}
+              </>)}
               <div className="eyebrow">{event.date ? new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : 'No date'} · {isPast ? 'as it ran' : 'preview'}</div>
               {days === 0 && rosState === 'untimed' && (
                 <p className="grounding" style={{ margin: 'var(--sp-2) 0 0', color: 'var(--carbon-muted)' }}>

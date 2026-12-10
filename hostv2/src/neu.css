@@ -81,7 +81,11 @@
    tokens, so dark and light both read. Raised = available, pressed = chosen,
    carved = holds a value; lit = the one next thing (at most one per surface).
    Scoped: neu-* classes, and [data-neu] (the shell root, only behind ?neu=1). */
-[data-neu]{
+/* ── THE CARBON STAGE IS DARK IN BOTH THEMES (owner screenshot 12/9 10:25 PM): the reveal and the welcome sit on the
+   fixed carbon stage, so their keys and words take the dark canvas's tokens (theme.js --neu-d-*); the recipes above
+   are re-read here because the block they live in also names these two. ── */
+[data-neu] .reveal-stage, [data-neu] .content.welcome{ --neu-c-page: var(--neu-d-page); --neu-c-well: var(--neu-d-well); --neu-c-night: var(--neu-d-night); --neu-c-sh-dark: var(--neu-d-sh-dark); --neu-c-sh-light: var(--neu-d-sh-light); --neu-c-sh-deep: var(--neu-d-sh-deep); --neu-c-sh-light2: var(--neu-d-sh-light2); --neu-c-edge: var(--neu-d-edge); --neu-c-edge-hi: var(--neu-d-edge-hi); --neu-c-line: var(--neu-d-line); --neu-c-ink: var(--neu-d-ink); --neu-c-ink2: var(--neu-d-ink2); --neu-c-muted: var(--neu-d-muted); --neu-c-faint: var(--neu-d-faint); --neu-c-dim: var(--neu-d-dim); --neu-c-hint: var(--neu-d-hint); --neu-c-accent: var(--neu-d-accent); --neu-c-accent-ink: var(--neu-d-accent-ink); --neu-c-accent-40: var(--neu-d-accent-40); --neu-c-accent-80: var(--neu-d-accent-80); --neu-c-accent-30: var(--neu-d-accent-30); --neu-c-accent-70: var(--neu-d-accent-70); }
+[data-neu], [data-neu] .reveal-stage, [data-neu] .content.welcome{
   /* THE CANVAS'S TOKENS, NOT THE APP'S (owner, 12/9/2026 7:32 AM). The depth
      look used to mix its shadows out of the app's carbon (--bg #141518 under a
      --card #1E1F22, a white-mixed highlight) and light the one thing with the
@@ -608,6 +612,20 @@
    the day's own line ("5 steps on the day · starts 3 PM") sits small under it; "+ Add a date" is a round + key. */
 [data-neu] .neu-rail-more{ font-size:var(--t-note, 12px); color:var(--neu-c-ink2); }
 [data-neu][data-neu][data-neu] .neu-cal-add{ width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; font-size:22px; line-height:1; display:inline-flex; align-items:center; justify-content:center; }
+
+/* ── PINCH TO MONTHS (canvas CA3): weeks under their months; a deeper, wider well means more is due; the day is lit;
+   this week is raised. Months / Days is a quiet key above the rail. ── */
+[data-neu] .neu-rail-wrap{ display:flex; flex-direction:column; gap:8px; }
+[data-neu] .neu-rail-zoom{ align-self:flex-end; min-height:40px; }
+[data-neu] .neu-rail-hint{ margin:0; font-size:12px; color:var(--neu-c-muted); }
+[data-neu] .neu-months{ display:flex; flex-direction:column; gap:14px; }
+[data-neu] .neu-month-t{ margin:0 0 4px 56px; font-size:13px; color:var(--neu-c-muted); }
+[data-neu] .neu-week{ display:flex; align-items:center; gap:18px; width:100%; min-height:56px; padding:4px 0; border:0; background:none; text-align:left; font:inherit; color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] .neu-week-well{ flex:none; width:40px; display:flex; justify-content:center; }
+[data-neu] .neu-week-well::before{ content:''; width:calc(14px + var(--neu-well, 1) * 5px); height:calc(14px + var(--neu-well, 1) * 5px); border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-week.is-now .neu-week-well::before{ box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-week.is-day .neu-week-well::before{ box-shadow:var(--neu-raise-sm), 0 0 0 2px var(--neu-status-now, var(--neu-c-accent)); }
+[data-neu] .neu-week.is-done .neu-rail-t{ color:var(--neu-c-ink2); }
 /* ── THE LIVE DAY IS THE DIAL (canvas TD5; owner 12/9 9:26 PM): the count, the still dial on the moment that is on,
    one lit Done key, the next two moments as wells, and More for today as a quiet key. ── */
 [data-neu] .neu-live{ display:flex; flex-direction:column; gap:12px; margin:4px 0 16px; }
@@ -631,3 +649,6 @@
 [data-neu] .neu-clear-t{ margin:4px 0 0; padding:16px 18px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); text-align:center; line-height:1.45; }
 [data-neu] .neu-clear-keys{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 [data-neu] .neu-clear-keys .neu-key{ min-height:58px; border-radius:20px; }
+
+/* ── AS IT RAN (canvas TD11): the count of moments checked off leads, then the words, then How it landed. ── */
+[data-neu] .neu-past-fig{ margin:0; font-size:44px; font-weight:800; letter-spacing:-.02em; color:var(--neu-c-ink); }
