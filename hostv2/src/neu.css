@@ -859,3 +859,45 @@
 [data-neu] .calm-order .co-one-k{ font-size:12px; color:var(--neu-c-muted); }
 [data-neu] .calm-order .co-one-t{ font-size:15px; font-weight:600; color:var(--neu-c-ink); }
 [data-neu] .calm-order .co-one-d{ font-size:12.5px; color:var(--neu-c-muted); }
+
+/* CALENDAR, CANVAS CA1 (owner 12/10): the rail is the calendar and "Months"
+   zooms it, so the Today / Week / Month toggle steps aside. The add key stays. */
+[data-neu] .cal-bar .cal-toggle{ display:none; }
+[data-neu] .cal-bar{ justify-content:flex-end; }
+[data-neu] .neu-cal-foot{ display:flex; flex-direction:column; gap:12px; }
+[data-neu] .neu-cal-once{ align-self:flex-start; background:none; border:0; padding:4px 0; font:inherit; font-size:13px; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+/* THE RAIL IS THE WORKFLOW (owner 12/10, the rail circled: "biggest advantage
+   … workflows"): the month grid and its arrows step aside. Tap a day on the
+   rail and that day's steps list below it; tap a step to mark it done or move
+   it (CA2). Months zooms the rail (CA3); + adds a date (CA4). */
+[data-neu] [data-calendar]:not([data-month-grid]) .cal-nav,
+[data-neu] [data-calendar]:not([data-month-grid]) .cal-month{ display:none; }
+[data-neu] .neu-cal-grid[aria-pressed="true"]{ box-shadow:var(--neu-press); }
+[data-neu] [data-calendar] .cal-picked{ margin-top:var(--sp-2); }
+/* THE RAIL'S KNOB ON A PHONE (owner 12/10 8:41, "improve slider function for
+   mobile"): a fingertip, not a cursor. The knob and the track take a 48px
+   touch area (the drawn parts stay their size), and a held knob grows a
+   little so the thumb can see it moved. */
+[data-neu] .neu-rail-knob::after{ content:''; position:absolute; inset:-7px; border-radius:50%; }
+[data-neu] .neu-rail-track::after{ content:''; position:absolute; top:-12px; bottom:-12px; left:-14px; right:-14px; }
+[data-neu] .neu-rail-knob.is-held{ transform:scale(1.15); }
+[data-neu] .neu-rail-b.is-focus .neu-rail-t{ font-weight:700; }
+
+/* THE CALENDAR, CALMER (owner 12/10, "clunky layout"). Past due is one raised row: its light and
+   count on the left, "Catch up ›" on the right; the list opens under it in the same card. The
+   picked day reads as a heading, not a banner. Its steps sit in one well. The subscribe card is
+   a raised card, not an outline, and the line saying where dates come from closes the sheet. */
+[data-neu] .cal-late[data-cal-late]{ display:flex; flex-wrap:wrap; align-items:center; gap:0 12px; padding:6px 8px 6px 18px; border-radius:var(--neu-r-card, 20px); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); margin:var(--sp-3) 0; }
+[data-neu] .cal-late[data-cal-late] > .cal-group-label{ margin:0; flex:1; font-size:var(--t-body, 16px); }
+[data-neu] .cal-late[data-cal-late] > .cal-items{ flex-basis:100%; margin:0 0 8px; }
+[data-neu] .neu-late-go{ display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 14px; border:0; border-radius:var(--neu-r-pill, 999px); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font:inherit; font-weight:650; color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] .neu-late-go:active{ box-shadow:var(--neu-press); }
+[data-neu] .cal-picked[data-cal-picked] > .cal-group-label{ font-size:18px; font-weight:700; margin:var(--sp-4) 0 var(--sp-2); }
+[data-neu] .cal-picked[data-cal-picked] > .cal-items{ padding:6px 16px; border-radius:var(--neu-r-card, 20px); background:var(--neu-c-well, var(--neu-c-page)); box-shadow:var(--neu-carve); }
+[data-neu] .neu-cal-foot{ margin-top:var(--sp-5); }
+[data-neu] .neu-cal-foot .cal-sub{ border:0 !important; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); border-radius:var(--neu-r-card, 20px); }
+[data-neu] .neu-cal-source{ font-size:13px; color:var(--neu-c-ink2); }
+[data-neu] .neu-late-more{ margin:8px 0 0; min-height:44px; padding:0 16px; border:0; border-radius:var(--neu-r-pill, 999px); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font:inherit; font-weight:600; color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] .neu-late-more:active{ box-shadow:var(--neu-press); }
+[data-neu] [data-today-group="late"] > .cal-group-label::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:8px; vertical-align:middle; border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu] [data-today-group="late"] .cal-trow-nm small{ color:var(--neu-c-ink2) !important; }
