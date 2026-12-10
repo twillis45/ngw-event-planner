@@ -527,3 +527,33 @@
 [data-neu][data-neu] .fstat-v[data-status="settled"]::before{ content:''; display:inline-block; flex:none; align-self:center; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; }
 [data-neu][data-neu] .fstat-v[data-status="overdue"]::before{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
 [data-neu][data-neu] .fstat-v[data-status="settled"]::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+/* THE DAY-BEFORE PLAN (Next step, T-2d..T0): sits on the page, not a warm
+   panel. Each section is a raised row with one light: amber waits on you,
+   green is in hand, the schedule row has none. Words stay ink. */
+[data-neu][data-neu] .day-node[data-day-before]{ background:var(--neu-c-page); color:var(--neu-c-ink); }
+[data-neu][data-neu] .day-node[data-day-before] .eyebrow,
+[data-neu][data-neu] .day-node[data-day-before] p{ color:var(--neu-c-muted); }
+[data-neu][data-neu] .day-node[data-day-before] .db-rows{ display:flex; flex-direction:column; gap:12px; margin-top:var(--sp-4); }
+[data-neu][data-neu] .day-node[data-day-before] .db-row{ border:none; border-radius:var(--neu-r-row); padding:14px 16px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] .day-node[data-day-before] .db-row::before{ content:''; display:inline-block; flex:none; align-self:flex-start; margin-top:6px; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:transparent; }
+[data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="needs"]::before{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="done"]{ box-shadow:var(--neu-press); }
+[data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="done"]::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+[data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="info"]{ box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .day-node[data-day-before] .db-lead{ color:var(--neu-c-ink); }
+[data-neu][data-neu] .day-node[data-day-before] .db-sub,
+[data-neu][data-neu] .day-node[data-day-before] .db-row .chev,
+[data-neu][data-neu] .day-node[data-day-before] .db-row.calm .db-lead{ color:var(--neu-c-muted); }
+
+/* THE DAY-BEFORE PLAN, ONLY WHAT'S LEFT (owner 12/10, "unorganized under
+   plan"): Your plan's keys already show what's done, and the weather and how
+   the day starts live on The Day. So under the headline and the moment, only
+   the rows still waiting on you stay; done rows, the weather card and the
+   schedule row step aside. All done, it's the headline and the moment. */
+[data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="done"],
+[data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="info"],
+[data-neu][data-neu] .day-node[data-day-before] .db-rows > :not(.db-row){ display:none; }
+[data-neu][data-neu] .day-node[data-day-before] .db-rows:not(:has(.db-row[data-db="needs"])){ display:none; }
+/* a settled line is ink with the green light, not green words */
+[data-neu][data-neu] [data-sweep-done]{ color:var(--neu-c-ink) !important; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+[data-neu][data-neu] [data-sweep-done]::before{ content:''; display:inline-block; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }
