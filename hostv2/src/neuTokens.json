@@ -266,11 +266,12 @@
       "opacityMin": 0.55
     },
     "glow": {
+      "$why": "inset 25% (owner 12/9 9:28 PM: glow spread 15 too wide, from 10%)",
       "opacityMin": 0.5,
       "opacityMax": 1,
       "blur": 10,
       "height": 18,
-      "inset": "10%",
+      "inset": "25%",
       "drop": 11
     },
     "reducedMotion": {

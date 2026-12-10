@@ -46,6 +46,13 @@ export default function DayPage(props) {
   // what's next. Any touch or key wakes it.
   const neuDay = neuOn(typeof window !== 'undefined' ? window.location.search : '');
   const [screenOff, setScreenOff] = useState(false);
+  // THE LIVE DAY IS THE DIAL (canvas TD5; owner 12/9 9:26 PM "Yes … canvas parity in preview"): behind ?neu=1,
+  // once the doors are open and a moment is on, the dial leads with the moment inside it, one lit Done key under
+  // it and the next two moments; the rest of the day (the full list, the crew, If something goes wrong) folds
+  // under "More for today". Same records and the same Done write as the now card: one day, one answer.
+  const neuLive = neuDay && !!liveDay && !!doorsOpen && !!nowCue && !dayAllDone;
+  const [neuMore, setNeuMore] = useState(false);
+  const neuShut = neuLive && !neuMore;
   const wake = useCallback(() => setScreenOff(false), []);
   useEffect(() => {
     if (!neuDay || !liveDay || screenOff) return undefined;
@@ -327,6 +334,37 @@ export default function DayPage(props) {
       )}
     </div>
   ) : null;
+  // TD5's live block: the dial on the now moment, its Done key (the now card's own write), the next two moments,
+  // and More for today. Rendered only when neuLive.
+  const neuLiveEl = () => {
+    const nowIdx = Math.max(0, ros.indexOf(nowCue));
+    const ids = ros.filter(Boolean).map((r) => r.id).filter(Boolean);
+    const doneN = ids.filter((id) => (event.rosDone || {})[id]).length;
+    const ini = (w) => String(w || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
+    return (
+      <div className="neu-live" data-neu-live-day>
+        <p className="neu-live-count" data-neu-live-count>{doneN} of {ids.length} done</p>
+        <NeuDayDial ros={ros} dayIdx={nowIdx} setDayIdx={() => {}} done={event.rosDone || {}}
+          nowMin={nowMin} minsOf={cueMins} live still fmt12h={fmt12h} />
+        <button type="button" className="cta neu-live-done" data-neu-live-done onClick={() => {
+          if (nowCue.id) {
+            patchEvent({ rosDone: { ...(event.rosDone || {}), [nowCue.id]: true } }, null);
+            if (!solemn && openCues.length === 1) feedback('magic');
+          }
+        }}>{cueDoneLabel({ solemn, last: openCues.length === 1 })}</button>
+        {cuesAfterNow.slice(0, 2).map((c, i) => (
+          <div className="neu-live-row" key={c.id || i} data-neu-live-next>
+            <span className="neu-live-at">{c.time ? fmt12h(c.time) : ''}</span>
+            <span className="neu-live-what">{c.segment}</span>
+            {c.owner && !/^(you|host|me)$/i.test(String(c.owner).trim()) && <i className="neu-live-av" aria-label={String(c.owner)}>{ini(c.owner)}</i>}
+          </div>
+        ))}
+        <button type="button" className="neu-key neu-live-more" aria-expanded={neuMore} data-neu-live-more onClick={() => setNeuMore((v) => !v)}>
+          {neuMore ? 'Less' : 'More for today'}
+        </button>
+      </div>
+    );
+  };
   return (<>
           {/* ══════════ THE DAY — live command surface on the day itself,
               walkthrough preview any other day ══════════ */}
@@ -367,7 +405,8 @@ export default function DayPage(props) {
               <div className="clock">
                 {(() => { const h = Math.floor(nowMin / 60); const m = nowMin % 60; return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; })()}
               </div>
-              {dayWhispers.length > 0 && (
+              {neuLive && neuLiveEl()}
+              {dayWhispers.length > 0 && !neuShut && (
                 <div className="pills" style={{ margin: '-14px 0 18px' }}>
                   {dayWhispers.map(w => <span key={w} className="pill p-ok" style={{ cursor: 'default' }}>{w}</span>)}
                 </div>
@@ -442,7 +481,7 @@ export default function DayPage(props) {
                   <h2>{DAY_COMPLETE_COPY.headline}</h2>
                   <p className="meta">{DAY_COMPLETE_COPY.body}</p>
                 </div>
-              ) : nowCue && (
+              ) : nowCue && !neuLive && (
                 // "Green means live" — ported from legacy's day-of spine (App.js
                 // ~34667: live-bordered card, tinted background, glow) so the
                 // ONE moment actually happening now reads unmistakably
@@ -486,7 +525,7 @@ export default function DayPage(props) {
               )}
               {foldDay && !pathLitsTheList && dayPathEl}
               {foldDay && doorsOpen && listAfterDoors && dayOfCard(DAY_OF_LIST_LABEL)}
-              {cuesAfterNow.length > 0 && (
+              {cuesAfterNow.length > 0 && !neuShut && (
                 <div className="then">
                   {/* Bridges the Happening Now bounding box straight into the
                       spine rail below, so the green reads as one continuous
@@ -592,6 +631,7 @@ export default function DayPage(props) {
                 );
               })()}
                 </>);
+                if (neuShut) return null;
                 return foldDay ? (
                   <details className="latercard" data-day-more>
                     <summary>More for today</summary>
