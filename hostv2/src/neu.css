@@ -81,7 +81,11 @@
    tokens, so dark and light both read. Raised = available, pressed = chosen,
    carved = holds a value; lit = the one next thing (at most one per surface).
    Scoped: neu-* classes, and [data-neu] (the shell root, only behind ?neu=1). */
-[data-neu]{
+/* ── THE CARBON STAGE IS DARK IN BOTH THEMES (owner screenshot 12/9 10:25 PM): the reveal and the welcome sit on the
+   fixed carbon stage, so their keys and words take the dark canvas's tokens (theme.js --neu-d-*); the recipes above
+   are re-read here because the block they live in also names these two. ── */
+[data-neu] .reveal-stage, [data-neu] .content.welcome{ --neu-c-page: var(--neu-d-page); --neu-c-well: var(--neu-d-well); --neu-c-night: var(--neu-d-night); --neu-c-sh-dark: var(--neu-d-sh-dark); --neu-c-sh-light: var(--neu-d-sh-light); --neu-c-sh-deep: var(--neu-d-sh-deep); --neu-c-sh-light2: var(--neu-d-sh-light2); --neu-c-edge: var(--neu-d-edge); --neu-c-edge-hi: var(--neu-d-edge-hi); --neu-c-line: var(--neu-d-line); --neu-c-ink: var(--neu-d-ink); --neu-c-ink2: var(--neu-d-ink2); --neu-c-muted: var(--neu-d-muted); --neu-c-faint: var(--neu-d-faint); --neu-c-dim: var(--neu-d-dim); --neu-c-hint: var(--neu-d-hint); --neu-c-accent: var(--neu-d-accent); --neu-c-accent-ink: var(--neu-d-accent-ink); --neu-c-accent-40: var(--neu-d-accent-40); --neu-c-accent-80: var(--neu-d-accent-80); --neu-c-accent-30: var(--neu-d-accent-30); --neu-c-accent-70: var(--neu-d-accent-70); }
+[data-neu], [data-neu] .reveal-stage, [data-neu] .content.welcome{
   /* THE CANVAS'S TOKENS, NOT THE APP'S (owner, 12/9/2026 7:32 AM). The depth
      look used to mix its shadows out of the app's carbon (--bg #141518 under a
      --card #1E1F22, a white-mixed highlight) and light the one thing with the

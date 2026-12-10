@@ -24,7 +24,8 @@ describe('the depth look wears the canvas tokens', () => {
     expect(Object.keys(TOK.color.light).sort()).toEqual(Object.keys(TOK.color.dark).sort());
   });
   it('under the flag the app tokens point at the canvas', () => {
-    const block = NEU.slice(NEU.indexOf('[data-neu]{'), NEU.indexOf('}', NEU.indexOf('[data-neu]{')));
+    const at = NEU.indexOf("THE CANVAS'S TOKENS, NOT THE APP'S");
+    const block = NEU.slice(at, NEU.indexOf('}', at));
     for (const v of ['--bg: var(--neu-c-page)', '--card: var(--neu-c-page)', '--steel: var(--neu-c-accent-ink)', '--cta-grad: var(--neu-c-page)'])
       expect(block).toContain(v);
   });
