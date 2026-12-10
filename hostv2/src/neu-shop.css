@@ -193,3 +193,4 @@
 [data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"] > .sl-row{ min-height:64px; justify-content:center; text-align:center; border-radius:var(--neu-r-card, 20px); box-shadow:var(--neu-raise-sm); }
 [data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"] > .sl-row[aria-checked="true"]{ box-shadow:var(--neu-press); }
 [data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"] .nr-r{ display:none; }
+[data-neu] .f-buynow{ font-weight:650; color:var(--neu-c-ink); }

@@ -26043,6 +26043,11 @@ export default function HostShellV2() {
                                                   </Fragment>
                                                 ))}
                                                 {kindOf(it) ? <span className="f-kind" data-item-kind> · {kindOf(it)}</span> : null}
+                                                {/* WHY THE LIGHT IS AMBER (owner 12/10, "why amber?"): its own buy-by day has come
+                                                    (the playbook's buyAt, e.g. two days out for the mac and cheese; the meat waits
+                                                    for the day before). The row says it in words, in ink. */}
+                                                {neuMode && !got && shoppingLight(it, got, (() => { try { return daysUntil(event.date); } catch { return null; } })()) === 'needs'
+                                                  ? <span className="f-buynow" data-buy-now> · buy it now</span> : null}
                                               </span>
                                             ) : null}
                                             {storeLeads && !neuMode ? (
