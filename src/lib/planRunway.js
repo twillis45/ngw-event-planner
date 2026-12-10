@@ -57,14 +57,16 @@ export function planRunway(event, now) {
  * said only when there IS an order to show: two or more slid, and the strip opens
  * the checklist at the step due first (the checklist's own due-date order).
  * Nothing slid: the line is the same plain counts as before.
+ * `withOrder:false` leaves the offer out of the line: under ?neu=1 the offer is its own
+ * key beside the strip (it opens the order as a sheet), so it is not said twice.
  */
-export function planRunwayLine(r) {
+export function planRunwayLine(r, { withOrder = true } = {}) {
   if (!r) return '';
   const parts = [];
   if (r.soon) parts.push(`${r.soon} this week`);
   if (r.later) parts.push(`${r.later} later`);
   const rest = parts.join(' · ');
   if (!r.late) return rest;
-  const slid = slidWords(r.late) + (r.late > 1 ? ' Here’s a calmer order.' : '');
+  const slid = slidWords(r.late) + (withOrder && r.late > 1 ? ' Here’s a calmer order.' : '');
   return rest ? `${slid} ${rest}` : slid;
 }
