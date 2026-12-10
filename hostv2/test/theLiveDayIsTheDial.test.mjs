@@ -25,6 +25,24 @@ describe('the live day, behind ?neu=1, is TD5', () => {
     expect(DAY).toContain('if (neuShut) return null;');
     expect(DAY).toContain("{neuMore ? 'Less' : 'More for today'}");
   });
+  it('behind (TD6): the count says how many, a late row says by how much, from the clock and the run of show', () => {
+    expect(DAY).toContain('{behindN > 0 && <span className="neu-live-behind" data-neu-live-behind> · {behindN} behind</span>}');
+    expect(DAY).toContain("if (d < 0) return { late: true, t: 'Behind · '");
+    expect(NEU).toContain('[data-neu] .neu-live-behind::before{');
+  });
+  it('all clear (TD7): the dial full, the thank-you, Walk it again and On to After (the After tab’s own move)', () => {
+    expect(DAY).toContain("const neuClear = neuDay && !!liveDay && !!dayAllDone && Array.isArray(ros) && ros.length > 1;");
+    expect(DAY).toContain('{dayAllDone && neuClear ? null : dayAllDone ? (');
+    expect(DAY).toContain('data-neu-walk-again onClick={() => setLiveIdx(0)}>Walk it again</button>');
+    expect(DAY).toContain('data-neu-on-to-after onClick={goAfter}>On to After</button>');
+    expect(fs.readFileSync(path.join(__dirname, '..', 'src', 'HostShellV2.jsx'), 'utf8')).toContain("goAfter: () => { setStage('after'); setSheet(null); },");
+  });
+  it('the morning (TD4): chips, weather, Before guests arrive and up first; the rest waits under More for today', () => {
+    expect(DAY).toContain('const neuMorning = neuDay && !!liveDay && !doorsOpen && !dayAllDone;');
+    expect(DAY).toContain('const neuShut = (neuLive || neuMorning) && !neuMore;');
+    expect(DAY).toContain('{(!foldDay || pathLitsTheList) && !neuShut && dayPathEl}');
+    expect(DAY).toContain('{dayWhispers.length > 0 && !(neuLive && !neuMore) && (');
+  });
   it('the Done key is the lit key; styles behind the flag, tokens only', () => {
     expect(NEU).toContain('[data-neu] .neu-live-done:not(.soft):not(:disabled)::after{');
     expect(NEU).toContain('[data-neu] .neu-live-done:not(.soft):not(:disabled)::before{');

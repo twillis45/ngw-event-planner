@@ -39,7 +39,7 @@ export default function DayPage(props) {
     nudgeFor, openCues, openDraft, outdoor, patchEvent, profile, ros, rosBasis, rosDragId, rosNudge,
     rosOverId, rosOverlaps, rosRowFromPoint, rosState, rowEnter, setDayIdx, setDayView, setDayofDoneOpen,
     setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
-    toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx, shellTabs
+    toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx, shellTabs, goAfter
   } = props;
   // SCREEN OFF (canvas 07 Screensaver; owner 12/9 2:20 PM): behind ?neu=1. A key under the dial turns it on; on the
   // day itself it also comes on after two minutes with no touch, so a phone left on the table shows the clock and
@@ -57,7 +57,12 @@ export default function DayPage(props) {
   const [liveIdx, setLiveIdx] = useState(null);
   const nowId = nowCue ? nowCue.id : null;
   useEffect(() => { setLiveIdx(null); }, [nowId]);
-  const neuShut = neuLive && !neuMore;
+  // THE MORNING (canvas TD4): before the doors, the page is the handled chips, the weather, Before guests arrive and
+  // what's up first. The path, the reminders row, the nudge and the moment suggestion wait under More for today.
+  const neuMorning = neuDay && !!liveDay && !doorsOpen && !dayAllDone;
+  const neuShut = (neuLive || neuMorning) && !neuMore;
+  // ALL CLEAR (canvas TD7): the dial full, the thank-you, Walk it again and On to After.
+  const neuClear = neuDay && !!liveDay && !!dayAllDone && Array.isArray(ros) && ros.length > 1;
   const wake = useCallback(() => setScreenOff(false), []);
   useEffect(() => {
     if (!neuDay || !liveDay || screenOff) return undefined;
@@ -344,12 +349,18 @@ export default function DayPage(props) {
   const neuLiveEl = () => {
     const nowIdx = Math.max(0, ros.findIndex((r) => r && (r === nowCue || (nowCue.id && r.id === nowCue.id))));
     const shown = liveIdx == null ? nowIdx : liveIdx;
+    // BEHIND (canvas TD6): open moments whose time has passed, the moment that is on aside; each row says by how much,
+    // and a moment coming within the hour says when. From the clock and the run of show, nothing else.
+    const minsTo = (c) => { const m = c && c.time ? cueMins(c.time) : null; return m == null || Number.isNaN(m) ? null : m - nowMin; };
+    const behindN = (openCues || []).filter((c) => c !== nowCue && (minsTo(c) ?? 0) < 0).length;
+    const rowSub = (c) => { const d = minsTo(c); if (d == null) return null; if (d < 0) return { late: true, t: 'Behind · ' + (-d >= 60 ? Math.floor(-d / 60) + ' hr ' + (-d % 60) + ' min' : -d + ' min') }; if (d <= 60) return { late: false, t: 'Next · in ' + d + ' min' }; return null; };
     const ids = ros.filter(Boolean).map((r) => r.id).filter(Boolean);
     const doneN = ids.filter((id) => (event.rosDone || {})[id]).length;
     const ini = (w) => String(w || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
     return (
       <div className="neu-live" data-neu-live-day>
-        <p className="neu-live-count" data-neu-live-count>{doneN} of {ids.length} done</p>
+        <p className="neu-live-count" data-neu-live-count>{doneN} of {ids.length} done
+          {behindN > 0 && <span className="neu-live-behind" data-neu-live-behind> · {behindN} behind</span>}</p>
         <NeuDayDial ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
           nowMin={nowMin} minsOf={cueMins} live fmt12h={fmt12h} />
         {shown !== nowIdx && <button type="button" className="neu-key neu-live-back" data-neu-live-back onClick={() => setLiveIdx(null)}>Back to now</button>}
@@ -362,13 +373,29 @@ export default function DayPage(props) {
         {cuesAfterNow.slice(0, 2).map((c, i) => (
           <div className="neu-live-row" key={c.id || i} data-neu-live-next>
             <span className="neu-live-at">{c.time ? fmt12h(c.time) : ''}</span>
-            <span className="neu-live-what">{c.segment}</span>
+            <span className="neu-live-what">{c.segment}{(() => { const sub = rowSub(c); return sub ? <small className={'neu-live-sub' + (sub.late ? ' is-late' : '')}>{sub.t}</small> : null; })()}</span>
             {c.owner && !/^(you|host|me)$/i.test(String(c.owner).trim()) && <i className="neu-live-av" aria-label={String(c.owner)}>{ini(c.owner)}</i>}
           </div>
         ))}
         <button type="button" className="neu-key neu-live-more" aria-expanded={neuMore} data-neu-live-more onClick={() => setNeuMore((v) => !v)}>
           {neuMore ? 'Less' : 'More for today'}
         </button>
+      </div>
+    );
+  };
+  const neuClearEl = () => {
+    const n = ros.filter(Boolean).length;
+    const shown = liveIdx == null ? n - 1 : liveIdx;
+    return (
+      <div className="neu-live neu-clear" data-neu-all-clear>
+        <p className="neu-live-count" data-neu-live-count>{n} of {n} done</p>
+        <NeuDayDial ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
+          nowMin={nowMin} minsOf={cueMins} live fmt12h={fmt12h} />
+        <p className="neu-clear-t" data-neu-clear-words>{solemn ? 'That’s all of it. Thank you for carrying today.' : DAY_COMPLETE_COPY.headline}</p>
+        <div className="neu-clear-keys">
+          <button type="button" className="neu-key" data-neu-walk-again onClick={() => setLiveIdx(0)}>Walk it again</button>
+          {typeof goAfter === 'function' && <button type="button" className="cta neu-live-done" data-neu-on-to-after onClick={goAfter}>On to After</button>}
+        </div>
       </div>
     );
   };
@@ -413,15 +440,16 @@ export default function DayPage(props) {
                 {(() => { const h = Math.floor(nowMin / 60); const m = nowMin % 60; return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; })()}
               </div>
               {neuLive && neuLiveEl()}
-              {dayWhispers.length > 0 && !neuShut && (
+              {neuClear && neuClearEl()}
+              {dayWhispers.length > 0 && !(neuLive && !neuMore) && (
                 <div className="pills" style={{ margin: '-14px 0 18px' }}>
                   {dayWhispers.map(w => <span key={w} className="pill p-ok" style={{ cursor: 'default' }}>{w}</span>)}
                 </div>
               )}
-              {(!foldDay || pathLitsTheList) && dayPathEl}
+              {(!foldDay || pathLitsTheList) && !neuShut && dayPathEl}
               {/* Until the doors open: once the event is under way the timeline leads. */}
               {dayWeatherCard()}
-              {!foldDay && dayRemindersRow()}
+              {!foldDay && !neuShut && dayRemindersRow()}
               {!doorsOpen && dayOfCard('Before guests arrive')}
               {/* Day alerts — the SAME engine the production app reads
                   (lib/dayAlerts): what needs you RIGHT NOW, three calm tiers. */}
@@ -432,8 +460,8 @@ export default function DayPage(props) {
                   </span>
                 </div>
               )}
-              {!foldDay && nudgeFor('program')}
-              {!foldDay && momentSuggestion()}
+              {!foldDay && !neuShut && nudgeFor('program')}
+              {!foldDay && !neuShut && momentSuggestion()}
               {/* "Next up at …" names the moment the now card or the next row
                   already shows; on the live day (?parts=new) it is not repeated. */}
               {dayAlerts.filter(a => !(foldDay && a.id === 'heads-next')).map(a => {
@@ -480,7 +508,7 @@ export default function DayPage(props) {
                 </div>
                 );
               })}
-              {dayAllDone ? (
+              {dayAllDone && neuClear ? null : dayAllDone ? (
                 // Shared DAY_COMPLETE_COPY (lib/dayOfCopy.js) — same words
                 // legacy renders, not a separately-authored version.
                 <div className="now-card" style={{ borderColor: 'var(--ok)', marginTop: 6, background: 'var(--ok-tint)', boxShadow: '0 0 28px -8px rgba(79,174,122,.4)' }}>
@@ -530,6 +558,7 @@ export default function DayPage(props) {
                   </button>
                 </div>
               )}
+              {neuMorning && <button type="button" className="neu-key neu-live-more" aria-expanded={neuMore} data-neu-live-more onClick={() => setNeuMore((v) => !v)}>{neuMore ? 'Less' : 'More for today'}</button>}
               {foldDay && !pathLitsTheList && dayPathEl}
               {foldDay && doorsOpen && listAfterDoors && dayOfCard(DAY_OF_LIST_LABEL)}
               {cuesAfterNow.length > 0 && !neuShut && (
