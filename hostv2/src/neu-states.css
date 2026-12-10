@@ -59,3 +59,6 @@
 /* a part's money bar: paid is the done light, booked is the now light (both read --steel, now ink) */
 [data-neu][data-neu] .gk.gk-v2 .partbar .spent{ background:var(--neu-done); }
 [data-neu][data-neu] .gk.gk-v2 .partbar .booked{ background:var(--neu-now); }
+/* …and it sits ABOVE the carved track (the track is stacked over the rows so a finger can ride it; the dots were
+   drawn underneath it). The dot takes no touches, so the track still takes the drag. */
+[data-neu][data-neu] .neu-rail-dot{ z-index:2; pointer-events:none; }
