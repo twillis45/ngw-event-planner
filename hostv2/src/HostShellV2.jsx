@@ -529,6 +529,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights } from './neuMode.js';
+import NeuBudgetDial from './NeuBudgetDial.jsx';
 import HoldToConfirm, { PlanLights } from './HoldToConfirm.jsx';
 
 
@@ -12281,7 +12282,8 @@ export default function HostShellV2() {
       const premiumLine = (() => { try { return datePremiumLine(event.date, event.type); } catch (_e) { return null; } })();
       return (
         <AskColumn>
-          <BigValue valueProps={{ 'data-budget-fig': '' }} suffix={(pickedPer || mark) ? <span data-budget-per>{[pickedPer, mark ? 'est.' : ''].filter(Boolean).join(' · ')}</span> : null}>{fmt(picked)}</BigValue>
+          {/* ?neu=1: the keys below carry each amount and its per-head (canvas MN1), so the big figure is not said twice. */}
+          {!neuMode && <BigValue valueProps={{ 'data-budget-fig': '' }} suffix={(pickedPer || mark) ? <span data-budget-per>{[pickedPer, mark ? 'est.' : ''].filter(Boolean).join(' · ')}</span> : null}>{fmt(picked)}</BigValue>}
           {premiumLine ? <Grounding><span data-budget-premium>{premiumLine}</span></Grounding> : null}
           {short ? <Grounding>{short}</Grounding> : null}
           {roomsNote}
@@ -12300,6 +12302,10 @@ export default function HostShellV2() {
               })),
               { value: 'other', label: 'A different amount' },
             ]} />
+          {/* canvas MN1: one line that says why the last key exists, from the plan's own lines (budgetChoices.expected). */}
+          {neuMode && choices.some((c) => c.key === 'covers') && Number(_bc.expected) > 0 && (
+            <p className="grounding neu-bd-covers" data-budget-covers>Your plan’s lines come to about {fmt(Math.round(Number(_bc.expected)))}, so {_bc.tiers.length === 3 ? 'the first three' : 'the sizes above'} won’t cover it.</p>
+          )}
           <details className="excl-fold" data-budget-why>
             <summary className="grounding">How we got these{excl.length ? ' · ' + notIncludedLine(excl) : ''}</summary>
             <p className="grounding">{ask.grounding}</p>
@@ -12313,7 +12319,7 @@ export default function HostShellV2() {
               keeps the whole ring inside the slot (styles.css, "THE BUDGET QUESTION").
               Pinned: theBudgetAskSaysItInFewWords. */}
           <CtaRow>
-            {(inPage ? (el) => el : toShellCta)(<button className="cta" data-budget-plan onClick={() => setB(picked)}>Plan with {fmt(picked)}</button>)}
+            {(inPage ? (el) => el : toShellCta)(<button className={neuMode ? 'cta big' : 'cta'} data-budget-plan onClick={() => setB(picked)}>Plan with {fmt(picked)}</button>)}
           </CtaRow>
         </AskColumn>
       );
@@ -12326,11 +12332,12 @@ export default function HostShellV2() {
       // Composed from the parity kit — TierRow is the shared full-width tier (Figma 344:61 B3).
       <AskColumn>
         <Eyebrow>Change your budget</Eyebrow>
+        {neuMode && <NeuBudgetDial typical={typical} tiers={_bc ? _bc.tiers : []} current={isSet ? bf.total : 0} fmt={fmt} onSave={setB} />}
         {/* Guide voice (Newsreader italic). Honest: the engine sizes food/vendors/shopping off
             the number but does NOT re-split into named categories — so no "I'll re-split the
             plan" promise (the estimator returns only low/high). */}
-        <GuideLine gap={ASK_RHYTHM.eyebrowToValue}>Pick a size, or type your own.</GuideLine>
-        {opts.length > 0 && (
+        {!neuMode && <GuideLine gap={ASK_RHYTHM.eyebrowToValue}>Pick a size, or type your own.</GuideLine>}
+        {!neuMode && opts.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
             {opts.map((n, idx) => {
               // The same tier the question lights is "our pick", and each tier says
@@ -12348,14 +12355,14 @@ export default function HostShellV2() {
             })}
           </div>
         )}
-        <CtaRow gap={ASK_COMPACT.whyToCta}>
+        {!neuMode && <CtaRow gap={ASK_COMPACT.whyToCta}>
           <input className="field" style={{ maxWidth: 170, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }}
             type="number" inputMode="numeric" min="0" placeholder="Your own number"
             value={customBudget} onChange={e => setCustomBudget(e.target.value)}
             aria-label="Custom budget amount" />
           <button className="cta" disabled={customN <= 0}
             onClick={() => setB(customN)}>Use it</button>
-        </CtaRow>
+        </CtaRow>}
         <Grounding gap={ASK_COMPACT.ctaToFoot}>
           {est ? `For ${_bc.guestsLabel || _bc.guests} at ${aOccasion(event.type)}: lean runs about ${fmt(est.lowTotal)}, all-out about ${fmt(est.highTotal)}.${est.nightsAdjusted ? ` That covers your ${spanNights(event) + 1} days — food and drinks for the extra days are in the range.` : spanNights(event) > 0 && !est.destinationAdjusted ? ` That prices the main day — your ${spanNights(event) + 1}-day stretch adds food and drinks for each extra day; the menu sizes those.` : ''}` : ''}
           {/* "run wider BECAUSE guests are traveling in" invites exactly the
