@@ -588,11 +588,11 @@ function VendorReplyParserV2({ vendor, event, writeVendor, signedIn, onSignIn })
     writeVendor(vendor.id, patch, replyLogEntry(result.rows));
     setResult(null); setReplyText('');
   };
-  const fmtV = (t, v) => (v === null || v === undefined || v === '') ? null : t === 'bool' ? (v === true ? 'yes' : null) : t === 'money' ? ('$' + v) : String(v);
+  const fmtV = (t, v) => (v === null || v === undefined || v === '') ? null : t === 'bool' ? (v === true ? 'yes' : null) : t === 'money' ? ('$' + v) : t === 'time' ? fmt12h(v) : String(v);
 
   return (
-    <div style={{ margin: '10px 0', padding: 'var(--sp-2) 12px', borderRadius: 10, background: 'var(--steel-tint)', border: '1px solid var(--steel-soft)' }}>
-      <div className="of" style={{ marginBottom: 6 }}>Log what the vendor said</div>
+    <div className="vd-reply" data-vreply style={{ margin: '10px 0', padding: 'var(--sp-2) 12px', borderRadius: 10, background: 'var(--steel-tint)', border: '1px solid var(--steel-soft)' }}>
+      <div className="of vd-reply-title" style={{ marginBottom: 6 }}>Log what the vendor said</div>
       {/* SIGNED OUT, SAID BEFORE ANY TYPING (#139): reading a reply runs on the
           account, so a host we know is signed out is told first, not after. */}
       {isSupabaseConfigured() && !signedIn ? (
@@ -623,23 +623,23 @@ function VendorReplyParserV2({ vendor, event, writeVendor, signedIn, onSignIn })
         <div style={{ fontSize: 12, color: 'var(--carbon-muted)', marginTop: 8 }}>Nothing new to apply — this doesn’t change anything already on record.</div>
       )}
       {result && result.rows.length > 0 && (
-        <div style={{ marginTop: 10, padding: 10, borderRadius: 8, background: 'var(--carbon-1, rgba(0,0,0,0.16))', border: '1px solid var(--steel-soft)' }}>
-          <div className="of" style={{ marginBottom: 8, letterSpacing: '0.06em' }}>AI-extracted · review against the message</div>
+        <div className="vd-reply-rows" data-vreply-rows style={{ marginTop: 10, padding: 10, borderRadius: 8, background: 'var(--carbon-1, rgba(0,0,0,0.16))', border: '1px solid var(--steel-soft)' }}>
+          <div className="of vd-reply-title" style={{ marginBottom: 8, letterSpacing: '0.06em' }}>AI-extracted · review against the message</div>
           {result.truncated && (
             <div style={{ fontSize: 12, color: 'var(--carbon-muted)', marginBottom: 6 }}>Long reply — we read the first part.</div>
           )}
           {result.rows.map((row, i) => {
             const cur = fmtV(row.type, row.current), next = fmtV(row.type, row.proposed);
             return (
-              <label key={row.key} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '5px 0', cursor: 'pointer', borderTop: i === 0 ? 'none' : '1px solid var(--steel-tint)' }}>
+              <label key={row.key} className={'vd-reply-row' + (row.accepted ? ' on' : '')} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '5px 0', cursor: 'pointer', borderTop: i === 0 ? 'none' : '1px solid var(--steel-tint)' }}>
                 <input type="checkbox" checked={row.accepted} onChange={() => toggleRow(i)} style={{ marginTop: 3 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 'var(--t-input)', color: 'var(--ink)' }}>
                     <strong>{row.label}</strong>{' '}
-                    <span style={{ color: 'var(--carbon-muted)' }}>{cur ? (cur + ' → ') : 'set to '}</span>
-                    <strong style={{ color: 'var(--steel-soft)' }}>{next}</strong>
+                    <span className="vd-reply-from" style={{ color: 'var(--carbon-muted)' }}>{cur ? (cur + ' → ') : 'set to '}</span>
+                    <strong className="vd-reply-to" style={{ color: 'var(--steel-soft)' }}>{next}</strong>
                   </div>
-                  {row.evidence && row.evidenceVerified !== false && <div style={{ fontSize: 12, color: 'var(--carbon-muted)', fontStyle: 'normal', marginTop: 2 }}>“{row.evidence}”</div>}
+                  {row.evidence && row.evidenceVerified !== false && <div className="vd-reply-quote" style={{ fontSize: 12, color: 'var(--carbon-muted)', fontStyle: 'normal', marginTop: 2 }}>“{row.evidence}”</div>}
                   {/* PARSER CONTRACT: evidenceVerified is the lib's verbatim-
                       substring check. false = the model couldn't show its work,
                       so the quote (if any) is NOT displayed as if it were one,
@@ -651,10 +651,10 @@ function VendorReplyParserV2({ vendor, event, writeVendor, signedIn, onSignIn })
             );
           })}
           <div className="actions-row" style={{ marginTop: 10, gap: 8 }}>
-            <button className="mini" onClick={apply} disabled={acceptedCount === 0}>{acceptedCount === 0 ? 'Nothing selected' : ('Apply ' + acceptedCount + ' field' + (acceptedCount === 1 ? '' : 's'))}</button>
-            <button className="mini" onClick={() => setResult(null)}>Discard</button>
+            <button className="mini vd-reply-apply" onClick={apply} disabled={acceptedCount === 0}>{acceptedCount === 0 ? 'Nothing selected' : ('Apply ' + acceptedCount + ' field' + (acceptedCount === 1 ? '' : 's'))}</button>
+            <button className="mini vd-reply-discard" onClick={() => setResult(null)}>Discard</button>
           </div>
-          {result.disclaimer && <div style={{ fontSize: 12, color: 'var(--carbon-muted)', fontStyle: 'normal', marginTop: 8 }}>{result.disclaimer}</div>}
+          {result.disclaimer && <div className="vd-reply-note" style={{ fontSize: 12, color: 'var(--carbon-muted)', fontStyle: 'normal', marginTop: 8 }}>{result.disclaimer}</div>}
         </div>
       )}
       </>)}
@@ -27696,34 +27696,34 @@ export default function HostShellV2() {
                           {contractExtracted[v.id] && (() => {
                             const ex = contractExtracted[v.id];
                             return (
-                              <div style={{ border: '1px solid var(--line-soft)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3)', margin: 'var(--sp-1) 0' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sp-2)' }}>
-                                  <span className="v-meta">AI-extracted — verify against the original</span>
+                              <div className="vd-extract" data-contract-extract style={{ border: '1px solid var(--line-soft)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3)', margin: 'var(--sp-1) 0' }}>
+                                <div className="vd-extract-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sp-2)' }}>
+                                  <span className="v-meta vd-extract-flag">AI-extracted — verify against the original</span>
                                   <button className="vd-link" onClick={() => setContractExtracted(m => ({ ...m, [v.id]: null }))}>Dismiss</button>
                                 </div>
                                 {Array.isArray(ex.action_items) && ex.action_items.length > 0 && (
-                                  <div style={{ marginBottom: 'var(--sp-2)' }}>
-                                    <div className="v-meta" style={{ fontWeight: 650 }}>Action items</div>
+                                  <div className="vd-extract-sec" style={{ marginBottom: 'var(--sp-2)' }}>
+                                    <div className="v-meta vd-extract-label" style={{ fontWeight: 650 }}>Action items</div>
                                     {ex.action_items.map((a, ai) => (
-                                      <div key={ai} className="v-meta" style={{ color: a.priority === 'high' ? 'var(--danger)' : 'var(--ink-soft)' }}>
+                                      <div key={ai} className="v-meta vd-extract-row" data-priority={a.priority === 'high' ? 'high' : undefined} style={{ color: a.priority === 'high' ? 'var(--danger)' : 'var(--ink-soft)' }}>
                                         {a.task}{a.due_date ? ` — ${a.due_date}` : ''}
                                       </div>
                                     ))}
                                   </div>
                                 )}
                                 {Array.isArray(ex.key_dates) && ex.key_dates.length > 0 && (
-                                  <div style={{ marginBottom: 'var(--sp-2)' }}>
-                                    <div className="v-meta" style={{ fontWeight: 650 }}>Key dates</div>
+                                  <div className="vd-extract-sec" style={{ marginBottom: 'var(--sp-2)' }}>
+                                    <div className="v-meta vd-extract-label" style={{ fontWeight: 650 }}>Key dates</div>
                                     {ex.key_dates.map((d, di) => (
-                                      <div key={di} className="v-meta">{d.label}: {d.date}</div>
+                                      <div key={di} className="v-meta vd-extract-row">{d.label}: {d.date}</div>
                                     ))}
                                   </div>
                                 )}
                                 {ex.cancellation_policy && (
-                                  <p className="v-meta" style={{ margin: '0 0 var(--sp-2)' }}>{ex.cancellation_policy}</p>
+                                  <p className="v-meta vd-extract-row" style={{ margin: '0 0 var(--sp-2)' }}>{ex.cancellation_policy}</p>
                                 )}
                                 {ex.disclaimer && (
-                                  <p className="v-meta" style={{ margin: 0, fontStyle: 'normal' }}>{ex.disclaimer}</p>
+                                  <p className="v-meta vd-extract-note" style={{ margin: 0, fontStyle: 'normal' }}>{ex.disclaimer}</p>
                                 )}
                               </div>
                             );
