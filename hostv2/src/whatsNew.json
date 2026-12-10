@@ -1,15 +1,5 @@
 [
   {
-    "date": "2026-12-10",
-    "through": "next",
-    "headline": "The shopping list shows how far along each store run is (preview)",
-    "bullets": [
-      "In the new look preview (?neu=1), pick a store and its list says how many items you have bought, for example “Costco 3 of 5”.",
-      "Open a protein item and it shows what it would cost at each store, only where we have real figures for that store. A swapped item says why, and “Where the price came from” shows the source and when it was checked, or says plainly that it is an estimate.",
-      "Print the list grouped by store, or send one store’s list to a helper as a text. Ticking items off from their phone is not live yet, so mark them bought here."
-    ]
-  },
-  {
     "date": "2026-12-09",
     "through": "v2026.12.09.3",
     "headline": "Call, text, email, website and directions look the same everywhere",

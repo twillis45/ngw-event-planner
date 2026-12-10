@@ -40,7 +40,6 @@
       "glassRgb": "255,255,255",
       "mistRgb": "150,160,175",
       "accentInk": "#4DA3FF",
-      "focus": "#4DA3FF",
       "shLightIn": "#272A2F"
     },
     "light": {
@@ -82,7 +81,6 @@
       "glassRgb": "22,24,28",
       "mistRgb": "110,118,130",
       "accentInk": "#1762B7",
-      "focus": "#1762B7",
       "shLightIn": "#FFFFFF"
     }
   },
@@ -115,7 +113,7 @@
     "pad": 24,
     "padWide": 44
   },
-  "$contrast": "Every text token (ink, ink2, muted, faint, dim, hint, accentInk, ok, warn, danger) clears 4.6:1 on page AND well, both themes (owner 12/9 9:21 AM, 'copy contrast good for both light and dark'). accent and warnLight are LIGHTS, never text. Checked by theDepthLookCopyReads.test.mjs. focus is the colour of focus rings and selected edges (anything a person must SEE as a control edge, not read): it clears 3:1 on page AND well in both themes, and shopping rules use only var(--neu-c-focus) for them. Checked by theShoppingEdgesAreSeen.test.mjs.",
+  "$contrast": "Every text token (ink, ink2, muted, faint, dim, hint, accentInk, ok, warn, danger) clears 4.6:1 on page AND well, both themes (owner 12/9 9:21 AM, 'copy contrast good for both light and dark'). accent and warnLight are LIGHTS, never text. Checked by theDepthLookCopyReads.test.mjs.",
   "$light": "AMBER READS AMBER IN LIGHT (owner 12/9 8:29 PM, picked B and C). Light is never brown, so amber is never the colour of WORDS in light: warn text stays ink2 (#2E3238), because any amber dark enough for 4.5:1 on the plate (#9E4F00, #8A4F06, #AD3F00) reads brown. Amber comes back two ways. (B) A light beside ink words: full warnLight #F0A12E, ringed in warnRing #B06400 so it holds on the pale plate. (C) A fill under ink words (chips, bars): warnLight as the surface, ink on top, about 9:1. Every warm linen token the app sets in light is still re-pointed at the canvas under [data-neu] (neu.css).",
   "glyph": {
     "$comment": "Glyph weights and sizes (owner 12/9 10:31: keep glyph weight, color, fonts tracked with the standards). 16-unit grid, round caps and joins, one stroke colour (ink on keys, accentInk only when lit text needs it).",

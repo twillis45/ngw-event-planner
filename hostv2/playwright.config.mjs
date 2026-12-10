@@ -9,8 +9,6 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
-  // Its own viewport, 390x844 (the store header and the cart line, ?neu=1, SH1 12/10/2026).
-  '**/theStoreHeaderAndTheCart.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, light (the budget follows the planned count, owner 12/6/2026).
   '**/theBudgetFollowsThePlannedCount.spec.mjs',
   // Its own viewports, 390x844, 834x1194 and 1194x834, dark and light (status reads in solid chips, owner option B, 12/5/2026).

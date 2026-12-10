@@ -1,0 +1,34 @@
+// ─── STATE IS A LIGHT, SHAPE IS DEPTH (owner 12/10/2026 4:57–5:01 AM) ────────
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
+const CSS = read('neu-states.css');
+const body = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
+
+describe('one set of state tokens, applied by state', () => {
+  it('is loaded by the depth look and defines done, now, pick and the radii as tokens', () => {
+    expect(read('neu.css')).toContain("@import './neu-states.css';");
+    for (const t of ['--neu-done: var(--neu-status-done);', '--neu-now: var(--neu-status-now);', '--neu-ring-done:', '--neu-ring-pick:', '--neu-r-key:', '--neu-r-card:'])
+      expect(CSS).toContain(t);
+  });
+  it('words are ink (links too); a pick is the blue light; done is green, never blue', () => {
+    expect(CSS).toContain('--steel-soft: var(--neu-c-ink);');
+    expect(CSS).toContain('--sel-line: var(--neu-status-now);');
+    expect(CSS).toContain('[aria-checked="true"] > .radio::after');
+    expect(CSS).toContain('.optrow.on .optdot{ background:var(--neu-now);');
+    expect(CSS).toContain('.mini[aria-pressed="true"]::before');
+    expect(CSS).toContain('.mark.s-now::before{ background:var(--neu-now);');
+    expect(CSS).toContain('.yp-row:has(.yp-st.is-done)::after{');
+    expect(CSS).toContain('.partbar .spent{ background:var(--neu-done); }');
+  });
+  it('the calendar rail shows a dot for every coming day, above the track', () => {
+    expect(CSS).toContain('.neu-rail-b.is-open .neu-rail-dot::before{ width:10px; height:10px; background:var(--neu-c-muted);');
+    expect(CSS).toContain('.neu-rail-dot{ position:absolute; left:-58px;');
+  });
+  it('tokens only, scoped, no gradients', () => {
+    expect(body).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|gradient\(/);
+    for (const m of body.matchAll(/([^{}]+)\{/g)) for (const one of m[1].split(',').map((x) => x.trim()).filter(Boolean)) expect(one.startsWith('[data-neu]')).toBe(true);
+  });
+});
