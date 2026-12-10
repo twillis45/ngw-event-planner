@@ -874,6 +874,14 @@
 [data-neu] [data-calendar] .cal-nav,
 [data-neu] [data-calendar] .cal-month{ display:none; }
 [data-neu] [data-calendar] .cal-picked{ margin-top:var(--sp-2); }
+/* THE RAIL'S KNOB ON A PHONE (owner 12/10 8:41, "improve slider function for
+   mobile"): a fingertip, not a cursor. The knob and the track take a 48px
+   touch area (the drawn parts stay their size), and a held knob grows a
+   little so the thumb can see it moved. */
+[data-neu] .neu-rail-knob::after{ content:''; position:absolute; inset:-7px; border-radius:50%; }
+[data-neu] .neu-rail-track::after{ content:''; position:absolute; top:-12px; bottom:-12px; left:-14px; right:-14px; }
+[data-neu] .neu-rail-knob.is-held{ transform:scale(1.15); }
+[data-neu] .neu-rail-b.is-focus .neu-rail-t{ font-weight:700; }
 /* THE SPACE, LANDED ON (owner 12/10, "should scroll to and rim the input"):
    a row of The space opens its own note field, focused; the rim is the focus
    ring. The place labels read in ink, not green and amber words. */
