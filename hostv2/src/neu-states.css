@@ -443,3 +443,16 @@
     0 3px 2px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
     1px 1px 0 color-mix(in srgb, var(--neu-c-sh-deep, var(--neu-c-sh-dark)) 70%, transparent);
 }
+
+/* THE NEUTRAL LIP, CUT LIKE THE LIT ONE (owner 12/10 15:44, "make non lit crispy like amber lit", circled
+   the amber Money key beside the grey-lipped Checklist). The amber lip is crisp because it is drawn INSIDE
+   the key: one solid inset band along the bottom that follows the corners. The neutral lip was drawn
+   outside, two stacked shadows, so it read doubled and soft. Now every raised surface has the same inset
+   band, in the key's own shade (the steel rim in light, the deep shadow in dark), same width as the lit
+   lip, plus one hairline of contact under it. */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu]{
+  --neu-edge-lo:
+    inset 0 calc(-1 * var(--neu-lip-w, 3px)) 0 color-mix(in srgb, var(--neu-c-rim-lo) 38%, var(--neu-c-sh-deep, var(--neu-c-sh-dark))),
+    inset -1px 0 0 color-mix(in srgb, var(--neu-c-sh-dark) 70%, transparent),
+    0 1px 0 color-mix(in srgb, var(--neu-c-sh-deep, var(--neu-c-sh-dark)) 80%, transparent);
+}
