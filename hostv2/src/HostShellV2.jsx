@@ -26909,7 +26909,10 @@ export default function HostShellV2() {
                             <div className="vc-cat">{[v.category || 'Vendor', v.arrivalTime ? 'arrives ' + fmt12h(v.arrivalTime) : null,
                               // How this vendor prices (host report): a per-head figure for a caterer/bar
                               // ("$20/head"), "flat rate" / "per item" for the rest — from the one pricing-basis source.
-                              Number(v.cost) > 0 ? vendorPricingHint(v, guestCountFor(event).count || 0) : null].filter(Boolean).join(' · ')}</div>
+                              Number(v.cost) > 0 ? vendorPricingHint(v, guestCountFor(event).count || 0) : null,
+                              // THE BALANCE ON THE ROW (owner 12/10, "systematic"): the same worked-out figure
+                              // the card shows, so the list never says "Deposit paid" without what's left.
+                              Number(v.cost) > 0 && !v.balancePaid && v.depositPaid ? '$' + vendorBalance(v).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' still to pay' : null].filter(Boolean).join(' · ')}</div>
                           {/* HOST-APPROPRIATE-VENDOR-UI: an informal helper isn't
                               missing paperwork — there's none to have. "no status"
                               reads like an incomplete paid booking; this reads like
