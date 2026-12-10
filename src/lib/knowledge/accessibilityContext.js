@@ -34,6 +34,43 @@ export const ACCESSIBILITY_SOURCES = {
     fetched: '2026-07-16',
     claim: 'Inclusive seating gives every guest a clear step-free path to their seat, restroom, and event areas; offers seating variety (with/without armrests, higher weight capacity) for older and larger guests; and provides a calmer, lower-volume zone away from speakers for sensory comfort.',
   },
+  // --- Added 2026-12-10: birthday age-band and Couples Trip sources (re-read page by page; step 1, no playbook edits) ---
+  'imprint-older-bday-2026': {
+    org: 'Imprint.com blog (custom printing company), Calvin Umeozor — 10 Unique Considerations and Ideas for an Older Person\'s Birthday Celebration (June 2, 2023; page also shows July 2, 2026)',
+    url: 'https://imprint.com/blog/2023/06/02/10-unique-considerations-and-ideas-for-an-older-persons-birthday-celebration/',
+    fetched: '2026-12-10',
+    sourceClass: 'commercial_practitioner',
+    limitations: ['commercial_interest_disclosed'],
+    claim: '"An afternoon or early evening slot is often better" than a late-night bash. Check that the venue has level or ramp access, adequate parking, accessible restrooms, wide doorways and aisles, good lighting and quiet areas, by checking its website or calling it; use signs for food, restrooms and accessibility areas; offer vegan, vegetarian, gluten-free, dairy-free and sugar-free options and consider allergies; assign a dedicated person or small team to capture photos and video so the honoree can enjoy the party; involve the honoree in planning "from the theme and venue to the guest list and menu" and ask about comfort levels and mobility. The page does not address surprise versus told, or how long the party should run.',
+  },
+  'bfhd-hearing-2024': {
+    org: 'Benton-Franklin Health District (Washington) — Gatherings: living with hearing loss (posted 12/12/2024)',
+    url: 'https://bfhd.wa.gov/news/what_s_new/gatherings___living_with_hearing_loss',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: 'Hosting guests with hearing loss: "Placing a guest with their back to the wall and away from noisier areas can be helpful"; "Choose a location with a clear line of sight to the other guests"; "Keep the volume for background music low or only play music intermittently"; "Provide a quieter room"; "Provide enough lighting so that guests can clearly see the person they are speaking with." Written about hearing loss at gatherings in general, not about birthdays.',
+  },
+  'tsa-cares-passenger-support': {
+    org: 'Transportation Security Administration — TSA Cares passenger support (page undated)',
+    url: 'https://www.tsa.gov/travel/tsa-cares/passenger-support',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: 'A passenger can request a TSA Passenger Support Specialist for screening help by contacting TSA Cares "at least 72-hours prior to your departure" at (855) 787-2227 or by form. "Airport wheelchair service is provided by your airline. TSA does not provide this service." Requesting support does not exempt a traveler from screening, and the program does not provide expedited screening.',
+  },
+  'dot-wheelchair-assistance': {
+    org: 'U.S. Department of Transportation — Wheelchair and Guided Assistance (Last updated September 25, 2025)',
+    url: 'https://www.transportation.gov/individuals/aviation-consumer-protection/wheelchair-and-guided-assistance',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: 'Airlines must provide assistance from the terminal entrance to the seat and from the arriving seat to the baggage claim or vehicle pick-up, and "the passenger must self-identify to airline staff at the airport as the person with a disability needing this service." Tips: make reservations as early as possible and tell the airline what type of assistance is needed; request an airport wheelchair when you make the reservation; "If you travel with a battery-powered wheelchair, you must arrive at the airport 1 hour prior to the normal check-in time"; confirm needs with all airlines in the journey. An airline must not leave a passenger who is not independently mobile unattended for more than 30 minutes. Last updated September 25, 2025.',
+  },
+  'cr-cruise-accessibility-2026': {
+    org: 'Consumer Reports — How to book the best cheapish cruise (April 16, 2026), accessibility section',
+    url: 'https://www.consumerreports.org/money/cruises/how-to-book-the-best-cheapish-cruise-a8242053123/',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: '"Cruise ships sailing to or from U.S. ports generally must comply with the Americans with Disabilities Act, including providing wheelchair-accessible cabins and pool lifts." "But only about 3 percent of cabins are ADA-compliant, says Laurel Van Horn, research director at the Open Doors Organization." Many shore excursions are not accessible to everyone, and accessible cabins and accessible shore excursions fill quickly (the page makes the same point for both).',
+  },
 };
 
 // Category → grounded accessibility guidance. A venue/space/seating decision ALWAYS has an

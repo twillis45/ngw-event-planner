@@ -21,6 +21,36 @@ export const HUMAN_SOURCES = {
     fetched: '2026-07-16',
     claim: 'When there is family tension, seat conflicting parties at separate tables each with their own support, put a neutral buffer of guests between them, and brief the coordinator. Every invite shapes the day\'s energy — invite for the person being celebrated, not out of obligation, because tension rarely stays contained.',
   },
+  // --- Added 2026-12-10: birthday age-band and Couples Trip sources (re-read page by page; step 1, no playbook edits) ---
+  'afar-anniversary-2026': {
+    org: 'AFAR magazine, Ashlea Halpern — how to plan the perfect anniversary trip (November 10, 2026)',
+    url: 'https://www.afar.com/magazine/how-to-plan-the-perfect-anniversary-trip',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: 'Choose "a place or experience that says something true about the two of you" rather than defaulting to a conventional romantic trip; for a milestone, "Going back to the beginning is sometimes the clearest way to see how far you\'ve come"; one couple\'s four-day trip was "long enough to disappear together"; "A few hours apart can be a shot of adrenaline for a long-term relationship." Editorial profiles of individual couples, not a survey; no lead-time or budget guidance.',
+  },
+  'aaa-via-romantic-2026': {
+    org: 'AAA Mountain West Group, Via magazine, Madeleine Burry — how to plan a romantic weekend away (February 2, 2026)',
+    url: 'https://mwg.aaa.com/via/travel-tips/how-plan-romantic-weekend-away',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: '"Make reservations ahead of time" for must-do activities and restaurants; choose lodging that "fits with the personality of the couple" and avoid large properties crowded with people and kids; leave unscheduled time and do not "start your days too early and end them really late." First published January 2019, last updated February 2026. No budget or cancellation advice.',
+  },
+  'hallmark-surprise-2023': {
+    org: 'Hallmark Ideas & Inspiration (greeting-card company), Tamia Miller — surprise party ideas (June 29, 2023)',
+    url: 'https://ideas.hallmark.com/?p=478062',
+    fetched: '2026-12-10',
+    sourceClass: 'commercial_practitioner',
+    limitations: ['commercial_interest_disclosed'],
+    claim: '"Before planning one, make sure that the guest of honor is comfortable being in the spotlight. You can still use the tips here to throw them a great party but just scale back on the surprise elements." If the honoree is likely to notice odd behavior, tell them where you are going ahead of time; "It\'s better for the birthday person to find out about their party beforehand than be upset or stressed about a lie intended to keep the secret." The page gives no lead time.',
+  },
+  'cntraveler-surprise-2020': {
+    org: 'Condé Nast Traveler, Ashlea Halpern — how to plan a surprise vacation (March 2, 2020)',
+    url: 'https://www.cntraveler.com/story/how-to-plan-a-surprise-vacation',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: 'Do homework on the person\'s limits (the author rented a car for a partner who could not walk long distances); before a surprise trip the author "contacted his boss to request time off, checked that his passport was up-to-date, and packed his suitcase." "Tightened airport security makes it tough to keep a destination a secret beyond the gate." Personal account in a 2020 magazine article.',
+  },
 };
 
 const HUMAN_CATEGORIES = [

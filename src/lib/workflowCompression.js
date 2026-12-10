@@ -93,7 +93,7 @@ export const STANDARD_LEAD_SOURCES = {
     url: 'https://www.paperlesspost.com/blog/when-to-send-party-invitations/',
     fetched: '2026-07-15',
     claim: 'Casual/dinner party invitations go out 2–4 weeks ahead; formal 8+ weeks; '
-      + 'milestone birthdays 4–5 weeks; save-the-dates 6–9 months; RSVP 1–4 weeks before.',
+      + 'a bigger birthday party or one at a venue that requires a headcount 4–5 weeks (RSVP 2 weeks before); for a surprise party remove a few weeks from these windows; save-the-dates 6–9 months; RSVP 1–4 weeks before.',
   },
   // 11/19/2026 (G61): the Group Trip runway. Same ids, URLs and dates as their
   // TIMING_SOURCES entries (the paperlesspost-invites precedent above).

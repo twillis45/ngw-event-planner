@@ -189,6 +189,35 @@ export const INCIDENT_SOURCES = {
     fetched: '2026-07-28',
     claim: 'Extension guidance for tense family gatherings: expect people not to change and manage your own response; create physical distance instead of engaging; deliberately ignore baiting remarks; watch the alcohol; take walks when tension builds.',
   },
+  // --- Added 2026-12-10: birthday age-band and Couples Trip sources (re-read page by page; step 1, no playbook edits) ---
+  'aap-choking-2026': {
+    org: 'American Academy of Pediatrics Council on Injury, Violence & Poison Prevention (Stuart Bradin, DO, FAAP) — Choking Prevention for Babies & Children, HealthyChildren.org (last updated 2/27/2026)',
+    url: 'https://www.healthychildren.org/English/health-issues/injuries-emergencies/Pages/Choking-Prevention.aspx',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: '"Keep high-risk foods from children until 4 years of age or older, depending on each child\'s development and maturity level"; round, firm foods such as hot dogs or grapes "can be served if completely chopped into tiny pieces." Foods to avoid or modify: hot dogs, hard, gooey or sticky candy, chewing gum, nuts and seeds, whole grapes, raw vegetables such as carrot sticks, raw fruit chunks such as apple pieces, popcorn, thick chunks of nut butter, marshmallows, meat sticks or sausages, chunks of meat, chunks of cheese or string cheese. "Cut food for infants and young children into pieces no larger than one-half inch"; supervise mealtimes; children eat sitting down. "Remember that balloons pose a choking risk to children up to 8 years of age." "Many choking incidents happen when older brothers or sisters give dangerous foods, toys or small objects to a younger child."',
+  },
+  'rutledge-21st-2008': {
+    org: 'Rutledge, Park & Sher, "21st birthday drinking: Extremely extreme," Journal of Consulting and Clinical Psychology (June 2008), via PubMed Central (abstract read)',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2668868',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: 'In a sample of 2,518 college students, "4 of every 5 participants (83%) reported drinking to celebrate" their 21st birthday, "12% of birthday drinkers (men and women) reported consuming 21 drinks, and about half of birthday drinkers exceeded their prior maximum number of drinks." The authors conclude that 21st birthday drinking "poses an extreme danger." Self-reported data from college students in a 2008 study; only the abstract was read, so the per-sex blood-alcohol estimates in the full text are not recorded here.',
+  },
+  'statedept-step': {
+    org: 'U.S. Department of State — Smart Traveler Enrollment Program (STEP) (Last Updated August 8, 2025)',
+    url: 'https://travel.state.gov/en/international-travel/travel-advisories/smart-traveler-enrollment-program.html',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: 'STEP "is a free service that sends you email updates and alerts from U.S. embassies and consulates abroad" and "helps the U.S. embassy or consulate contact you or your emergency contact in an emergency." Messages include security, health, weather or natural-disaster alerts and Travel Advisory updates. Group enrollment lets one person enroll multiple people in a single STEP Travel Plan (it requires a Login.gov account, and each traveler accepts by email); the organizer is usually the first contact if something happens.',
+  },
+  'usagov-advisory-step': {
+    org: 'USAGov — See travel advisories and register in STEP (Last updated March 26, 2026)',
+    url: 'https://www.usa.gov/travel-advisory',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: 'State Department travel advisories have 4 levels: Level 1 exercise normal caution, Level 2 exercise increased caution, Level 3 reconsider travel, Level 4 do not travel (in Level 4 countries the U.S. government "may also not have the ability to assist you if you experience an emergency"). Registering in STEP can "Speed the process to report a lost passport and get a temporary one."',
+  },
 };
 
 // ── The day-of "if something goes wrong" plan — PROCEDURAL lines only ─────────

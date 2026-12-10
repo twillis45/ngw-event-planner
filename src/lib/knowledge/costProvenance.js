@@ -2720,6 +2720,42 @@ export const COST_SOURCES = {
     limitations: ['commercial_interest_disclosed'],
     claim: 'US catering per person, food only, by service style 2026: taco truck $9-15; food truck (gourmet or BBQ) $15-28; buffet $40-70; family-style $60-100; plated dinner $70-120; all-inclusive venue package $100-200+. National average $80 a person; San Francisco/Napa runs $150-275, the highest region listed.',
   },
+  // --- Added 2026-12-10: birthday age-band and Couples Trip sources (re-read page by page; step 1, no playbook edits) ---
+  'theknot-honeymoon-2026': {
+    org: 'The Knot (wedding marketplace) — How Much Does a Honeymoon Cost Right Now? (Updated Jul 28, 2026)',
+    url: 'https://www.theknot.com/content/average-cost-of-honeymoon',
+    fetched: '2026-12-10',
+    sourceClass: 'commercial_practitioner',
+    claimType: 'measured_finding',
+    limitations: ['commercial_interest_disclosed'],
+    claim: '"Based on an internal study of nearly 17,000 couples who got married in 2024, the average honeymoon cost is $5,300" ($5,700 in 2023 and $5,100 in 2022); couples spend about seven days on average; 59% traveled outside the United States; a little over 2 in 5 planned a minimoon in lieu of (24%) or in addition to (17%) a traditional honeymoon. Budget shares from its 2024 Honeymoon Study: travel 33%, accommodations 36%, activities 30%, food and drink 31% ("add up to more than 100% because each couple we surveyed prioritized the categories differently"). A Sandals Resorts executive quoted on the page recommends "booking a trip about a year in advance." A wedding-couple average, not a figure for anniversary or other trips.',
+  },
+  'cnbc-honeymoon-cost-2026': {
+    org: 'CNBC Select (editorial with card affiliate offers) — average honeymoon cost (Updated Sep 8, 2026)',
+    url: 'https://www.cnbc.com/select/average-honeymoon-cost/',
+    fetched: '2026-12-10',
+    sourceClass: 'commercial_practitioner',
+    claimType: 'measured_finding',
+    limitations: ['commercial_interest_disclosed'],
+    claim: '"According to a LendingTree survey, the average couple spends $6,260 on their honeymoon." "There\'s no hard-and-fast rule when it comes to how much money you should allocate for a honeymoon." Differs from The Knot\'s $5,300 (theknot-honeymoon-2026); the two use different samples. Cites a LendingTree survey; it does not read the survey itself.',
+  },
+  'zola-honeymoon-2026': {
+    org: 'Zola (wedding registry) — how to save money on your honeymoon (Last updated November 22, 2026)',
+    url: 'https://www.zola.com/expert-advice/save-money-on-honeymoon',
+    fetched: '2026-12-10',
+    sourceClass: 'commercial_practitioner',
+    claimType: 'planning_guidance',
+    limitations: ['commercial_interest_disclosed'],
+    claim: '"Honeymoon costs average $5,300 but range widely from $3,000-$8,000 depending on your destination, travel style, and trip length, with accommodations typically eating up the biggest chunk of your budget at 35-50% of total costs." The typical trip lasts about seven days. The page does not name the survey behind the average, so it is a vendor planning guide, not a survey.',
+  },
+  'cr-cruise-2026': {
+    org: 'Consumer Reports — How to book the best cheapish cruise (April 16, 2026; survey of 18,850 CR members)',
+    url: 'https://www.consumerreports.org/money/cruises/how-to-book-the-best-cheapish-cruise-a8242053123/',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claimType: 'measured_finding',
+    claim: '"The typical cost of a seven- to 10-day cruise is about $2,750 per adult, according to CR\'s survey. (Most fares are based on double occupancy. Solo travelers may have to pay an additional fee of 10 to 100 percent of the fare.)" Interior cabin about $1,316. Add-ons (WiFi, drinks, specialty dining, shore excursions, spa, photos, tips) "can add up to more than $1,000 per person"; "more than 90 percent of cruisers paid for something in addition to their fare"; a drink package "typically costs $50 to $100 per person, per day." CR advises booking "six to 12 months out."',
+  },
 };
 
 // A costFactorProvenance is GROUNDED only when it is tier:'researched' AND cites >=1 real
