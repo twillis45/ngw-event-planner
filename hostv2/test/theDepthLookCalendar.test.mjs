@@ -5,12 +5,6 @@ import path from 'node:path';
 import { railLayout, railBeads } from '../src/neuMode.js';
 
 const SRC = path.join(__dirname, '..', 'src');
-const NEU = fs.readFileSync(path.join(SRC, 'neu.css'), 'utf8');
-const CAL = fs.readFileSync(path.join(SRC, 'CalendarSheet.jsx'), 'utf8');
-const part = NEU.slice(NEU.indexOf('── THE CALENDAR (owner screenshot'));
-import { railLayout } from '../src/neuMode.js';
-
-const SRC = path.join(__dirname, '..', 'src');
 const sect = (css, head) => { const a = css.indexOf(head); const b = css.indexOf('/* ── ', a + head.length); return css.slice(a, b < 0 ? undefined : b); };
 const NEU = fs.readFileSync(path.join(SRC, 'neu.css'), 'utf8');
 const CAL = fs.readFileSync(path.join(SRC, 'CalendarSheet.jsx'), 'utf8');

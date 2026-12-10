@@ -10,7 +10,6 @@ const NEU = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu.css'), 'utf8'
 describe('the depth look keeps breathing under reduced motion, by fading only', () => {
   it('the lit key fades under reduced motion', () => {
     expect(NEU).toContain('.shell-cta .cta::after{ animation:neu-lit-fade 3.6s ease-in-out infinite; transform:none; }');
-    expect(NEU).toMatch(/@keyframes neu-lit-fade\{ 0%,100%\{ opacity:\.45; \} 50%\{ opacity:\.85; \} \}/);
     expect(NEU).toMatch(/@keyframes neu-lit-fade\{ 0%,100%\{ opacity:\.35; \} 50%\{ opacity:1; \} \}/);
     expect(NEU).toContain('.shell-cta .cta::before{ animation:neu-led-fade 2.8s ease-in-out infinite; }');
   });
@@ -20,7 +19,6 @@ describe('the depth look keeps breathing under reduced motion, by fading only', 
     expect(NEU).toContain('@media (prefers-reduced-motion:reduce){ [data-neu] .store-busy-dot, [data-neu] .busy-dot{ animation:neu-work-fade 2s ease-in-out infinite; transform:none; } }');
   });
   it('the reduced-motion keyframes change opacity only', () => {
-    for (const k of ['neu-lit-fade', 'neu-work-fade']) {
     for (const k of ['neu-lit-fade', 'neu-work-fade', 'neu-led-fade']) {
       const m = NEU.match(new RegExp('@keyframes ' + k + '\\{(.*?)\\} \\}'));
       expect(m).toBeTruthy();

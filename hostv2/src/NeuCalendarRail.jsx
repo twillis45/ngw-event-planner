@@ -69,7 +69,6 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><i className="neu-led" /></span>
       {beads.map((b, k) => {
         const [t, sub, more] = word(b);
-        const [t, sub] = word(b);
         return (
           <button key={b.kind + (b.date || '')} type="button" className={'neu-rail-b is-' + b.kind + (k === focusK ? ' is-focus' : '')}
             style={{ top: ys[k] }} disabled={!b.date}

@@ -19,7 +19,6 @@ describe('the depth look’s header and choices read', () => {
     expect(NEU).toContain('[data-neu] .tt-nameit.neu-rename{ order:-2;');
   });
   it('the rename key sits level with the search key', () => {
-    expect(NEU).toContain('[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head > .tt-nameit.neu-rename{ position:absolute; top:0; right:56px; margin:0 !important; }');
     expect(NEU).toContain('[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head .tt-nameit.neu-rename{ position:absolute; top:0; right:56px; margin:0 !important; }');
   });
   it('every colour of the light theme is the canvas: no linen, no honey, no amber words', () => {
