@@ -245,7 +245,10 @@ export default defineConfig(({ command, mode }) => {
       environment: 'node',
     },
     // Some app modules keep JSX in .js files — transform both extensions.
-    esbuild: { loader: 'jsx', include: /\.(js|jsx)$/, exclude: [] },
+    // keepNames (owner 12/10, a crash on his own plan read "X is not a function · in Ar"): the
+    // minified build keeps its components' real names, so the crash screen's "What broke" and
+    // the error report name the component that threw. Costs a few KB; changes no behaviour.
+    esbuild: { loader: 'jsx', include: /\.(js|jsx)$/, exclude: [], keepNames: true },
     optimizeDeps: {
       esbuildOptions: { loader: { '.js': 'jsx' } },
     },

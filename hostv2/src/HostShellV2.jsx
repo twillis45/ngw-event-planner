@@ -6572,6 +6572,9 @@ export default function HostShellV2() {
   // her first tap or key, and is only ever on one element. With reduced motion
   // the CSS leaves the steady outline alone. An attribute, not a class, so a
   // re-render that rewrites the element's className cannot drop or double it.
+  // WHERE THE HOST IS, FOR THE CRASH SCREEN'S "What broke" (owner 12/10). Written on every render,
+  // so a render that throws still leaves the screen it was drawing: the tab, the sheet, its focus.
+  try { if (typeof window !== 'undefined') window.__ngwAt = [planView, sheet && sheet.kind, sheet && (sheet.page || sheet.section || sheet.focus)].filter(Boolean).join(' · '); } catch (_e) { /* fine */ }
   const cueKey = elegantMode && askMode && stage === 'plan' && !sheet && queue[0]
     ? String(heroAskText || '') + '|' + String(queue[0].id || queue[0].title || '') : null;
   useEffect(() => {
