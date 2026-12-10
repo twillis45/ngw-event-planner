@@ -577,7 +577,7 @@ function VendorReplyParserV2({ vendor, event, writeVendor, signedIn, onSignIn })
     writeVendor(vendor.id, patch, replyLogEntry(result.rows));
     setResult(null); setReplyText('');
   };
-  const fmtV = (t, v) => (v === null || v === undefined || v === '') ? null : t === 'bool' ? (v === true ? 'yes' : null) : t === 'money' ? ('$' + v) : String(v);
+  const fmtV = (t, v) => (v === null || v === undefined || v === '') ? null : t === 'bool' ? (v === true ? 'yes' : null) : t === 'money' ? ('$' + v) : t === 'time' ? fmt12h(v) : String(v);
 
   return (
     <div className="vd-reply" data-vreply style={{ margin: '10px 0', padding: 'var(--sp-2) 12px', borderRadius: 10, background: 'var(--steel-tint)', border: '1px solid var(--steel-soft)' }}>

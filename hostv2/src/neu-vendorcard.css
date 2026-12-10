@@ -111,3 +111,7 @@
 [data-neu][data-neu][data-neu] .vd-reply-apply:active:not(:disabled){ box-shadow:var(--neu-press); }
 [data-neu][data-neu][data-neu] .vd-reply-apply:disabled{ box-shadow:var(--neu-carve); color:var(--neu-c-ink2); }
 [data-neu][data-neu][data-neu] .vd-reply-discard{ min-height:52px; border-radius:20px; }
+/* Apply is the one lit key: it wears the blue light, like every lit key */
+[data-neu][data-neu][data-neu] .vd-reply-apply:not(:disabled){ display:inline-flex; align-items:center; justify-content:center; gap:10px; }
+[data-neu][data-neu][data-neu] .vd-reply-apply:not(:disabled)::before{ content:''; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu][data-neu] .vd-reply-discard{ flex:0 0 auto; box-shadow:none; background:none; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; }
