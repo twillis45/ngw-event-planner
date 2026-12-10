@@ -784,3 +784,30 @@
 [data-neu] .owed-list > li{ display:flex; justify-content:space-between; align-items:baseline; gap:var(--sp-3); padding:var(--sp-1) 0; font-size:15px; line-height:1.4; color:var(--neu-c-ink); }
 [data-neu] .owed-list .ow-amt{ font-variant-numeric:tabular-nums; color:var(--neu-c-ink2); white-space:nowrap; }
 [data-neu] .owed-list > li.ow-more{ color:var(--neu-c-ink2); }
+/* ── PEOPLE YOU'RE HIRING, THE LIST (canvas HR1/HR12; owner 12/10 6:24 AM). The workstream chips are raised keys with a
+   status light, the "between vendors" bar is a raised row with an amber light, the vendor cards are raised cards, the
+   booking pill and the card's one chip are ink words with their light. No amber fill, no coloured words: green is
+   done (deposit paid, confirmed), blue is now (agreed), amber is needs you (owed, overdue, blocked). ── */
+[data-neu][data-neu] .wstrip{ padding-block:var(--sp-2) var(--sp-3); }
+[data-neu][data-neu] .wchip, [data-neu][data-neu] .wchip.attn, [data-neu][data-neu] .wchip.done{ background:var(--neu-c-page); border:0; border-radius:var(--neu-r-key); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
+[data-neu][data-neu] .wchip .wl{ display:inline-flex; align-items:center; gap:8px; color:var(--neu-c-ink2); }
+[data-neu][data-neu] .wchip .wl::before{ content:''; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-c-muted); box-shadow:none; }
+[data-neu][data-neu] .wchip[data-wstate="done"] .wl::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+[data-neu][data-neu] .wchip[data-wstate="needs"] .wl::before{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu][data-neu] .wchip .wn, [data-neu][data-neu] .wchip.done .wn, [data-neu][data-neu] .wchip.attn .wn, [data-neu][data-neu] .wchip .ww, [data-neu][data-neu] .wchip.done .ww{ color:var(--neu-c-ink); }
+[data-neu][data-neu] .conflictbar{ justify-content:flex-start; background:var(--neu-c-page); color:var(--neu-c-ink); border-radius:var(--neu-r-row); box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] .conflictbar::before{ content:''; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu][data-neu] .conflictbar > span:last-child{ margin-left:auto; }
+[data-neu][data-neu] .sheet .vcard, [data-neu][data-neu] .vcard, [data-neu][data-neu] .vcard.open{ background:var(--neu-c-page); border:0; border-radius:var(--neu-r-card); box-shadow:var(--neu-raise); }
+[data-neu][data-neu] .vcard .vc-avatar{ background:var(--neu-c-well); color:var(--neu-c-ink); box-shadow:var(--neu-carve); }
+/* the booking pill: ink words, their light before them; the caret stays */
+[data-neu][data-neu] .vc-pill, [data-neu][data-neu] .vc-pill.good, [data-neu][data-neu] .vc-pill.mid{ background:transparent; color:var(--neu-c-ink); font-weight:600; padding-inline:0; display:inline-flex; align-items:center; gap:8px; }
+[data-neu][data-neu] button.vc-pill[data-vstate]::before{ content:''; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-c-muted); }
+[data-neu][data-neu] button.vc-pill[data-vstate="done"]::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+[data-neu][data-neu] button.vc-pill[data-vstate="now"]::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu] button.vc-pill[data-vstate="needs"]::before{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+/* the card's one line ("Venue access / load-in time overdue"): ink words, an amber light; "confirmed by vendor" a green one */
+[data-neu][data-neu] .vc-chip, [data-neu][data-neu] .vc-chip.warn, [data-neu][data-neu] .vc-chip.ok, [data-neu][data-neu] .vc-chip.quiet{ background:transparent; color:var(--neu-c-ink); padding-inline:0; display:inline-flex; align-items:center; gap:8px; font-weight:600; }
+[data-neu][data-neu] .vc-chip.warn::before, [data-neu][data-neu] .vc-chip.ok::before{ content:''; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; }
+[data-neu][data-neu] .vc-chip.warn::before{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu][data-neu] .vc-chip.ok::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
