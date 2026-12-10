@@ -12325,6 +12325,48 @@ export default function HostShellV2() {
       const trim = <button className="cta" data-bop-trim="" onClick={() => openShopping({ trim: true })}>Trim the shopping list</button>;
       const change = <button className={overPanel.trimMain ? 'mini' : 'cta'} data-bop-change="" onClick={() => setBudgetChanging(true)}>Change the budget</button>;
       const lit = (inPage ? (el) => el : toShellCta);
+      // ── OVER BUDGET, AS THE CANVAS DRAWS IT (owner 12/10, "needs parity"; canvas MN4) ──
+      // Under the depth look: the budget over the figure ("$400 budget / $52 over"), the
+      // sentence, then "Find a way back under": the recovery engine's own cuts
+      // (lib/budgetRecovery — unbought lines only, never invented savings), each with what
+      // it saves and whether it is a safe cut or a real tradeoff for the guests. Then the
+      // list, lit, and Change the budget, quiet. No cuts to offer: the panel as before.
+      const rec = (() => { try { return neuMode ? buildBudgetRecoveryPlan(event, foodPP.priceFactor) : null; } catch { return null; } })();
+      // A cut with a figure, or a vendor conversation (no figure: nothing is saved until they agree).
+      const cuts = rec && rec.status === 'recovery_available' && Array.isArray(rec.suggestions) ? rec.suggestions.filter((x) => x && (x.estimatedSavings > 0 || String(x.id || '').startsWith('vendor-talk-'))) : [];
+      if (neuMode && cuts.length) {
+        const openList = <button className="cta" data-bop-trim="" onClick={() => openShopping({ trim: true })}>Open the list</button>;
+        // The second way out is a quiet link under the lit key, not a second full-width key
+        // pressed against it (owner 12/10, the two keys stacked edge to edge).
+        const quiet = <button className="neu-over-change" data-bop-change="" onClick={() => setBudgetChanging(true)}>Or change the budget</button>;
+        const tag = (c) => (String(c.id || '').startsWith('vendor-diy-') ? 'More on your plate' : c.class === 'safe_cut' ? 'Safe cut' : c.class === 'tradeoff' ? 'A real tradeoff for your guests' : 'Yours to decide');
+        return (
+          <AskColumn>
+            <div className="neu-over" data-neu-over>
+              <p className="neu-over-lbl">{fmt(Number(bf.total))} budget</p>
+              <p className="neu-over-fig" role="heading" aria-level={2}>{fmt(Math.round(rec.overBudgetAmount))} over</p>
+              <Grounding><span data-bop-sentence="">{overPanel.sentence}</span></Grounding>
+              <h3 className="neu-over-h">Find a way back under</h3>
+              <ul className="neu-over-cuts" data-neu-cuts>
+                {cuts.map((c) => (
+                  <li key={c.id} className={'neu-cut' + (c.class === 'safe_cut' ? ' is-safe' : ' is-trade') + (c.route && c.route.vendorId ? ' is-go' : '')} data-cut={c.class}
+                    {...(c.route && c.route.vendorId ? { role: 'button', tabIndex: 0, 'data-cut-vendor': c.route.vendorId,
+                      onClick: () => setSheet({ kind: 'vendors', focus: c.route.vendorId }),
+                      onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSheet({ kind: 'vendors', focus: c.route.vendorId }); } } } : {})}>
+                    <span className="neu-cut-l"><span className="neu-cut-nm">{c.label}</span>
+                      <small>{c.class === 'ask' ? c.why : <>{tag(c)} · {c.why}</>}</small></span>
+                    {c.estimatedSavings > 0
+                      ? <span className="neu-cut-v">−{fmt(Math.round(c.estimatedSavings))}</span>
+                      : <span className="neu-cut-v" aria-hidden="true">›</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {roomsNote}
+            {(inPage || !shellCtaAtFoot) ? <><CtaRow>{lit(openList)}</CtaRow><CtaRow>{quiet}</CtaRow></> : toShellCta(openList, quiet)}
+          </AskColumn>
+        );
+      }
       return (
         <AskColumn>
           <Grounding><span data-bop-sentence="">{overPanel.sentence}</span></Grounding>
