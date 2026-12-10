@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SH7 · Take the list with you</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0C0C}
+button{border:0;font:inherit;color:inherit;cursor:pointer;padding:0;background:none}
+.rz{position:relative;background:#1E2024;box-shadow:7px 7px 14px #111215,-7px -7px 14px #2A2D32}
+.rz::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 1px 1px 0 #686D75;pointer-events:none}
+.in{position:relative;background:#1B1D20;box-shadow:inset 4px 4px 9px #111215,inset -4px -4px 9px #272A2F}
+.in::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset -1px -1px 0 #686D75;pointer-events:none}
+.num{font-family:inherit;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+:focus-visible{outline:2px solid #4DA3FF;outline-offset:3px}
+.row{display:flex;align-items:center;gap:14px;min-height:46px;border-bottom:1px solid #25282D;color:#E8EAED;text-decoration:none}
+.row:last-child{border-bottom:0}
+a{color:#F4F5F7}
+.pulse{animation:pulse 2.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:8px 8px 16px #0F1012,-8px -8px 16px #2C2F35,inset 1px 1px 0 #686D75,inset 0 -2px 0 rgba(77,163,255,.4),0 8px 12px -10px rgba(77,163,255,.3),0 0 8px -5px rgba(77,163,255,.08)}50%{box-shadow:8px 8px 16px #0F1012,-8px -8px 16px #2C2F35,inset 1px 1px 0 #686D75,inset 0 -2px 0 rgba(77,163,255,.8),0 10px 16px -9px rgba(77,163,255,.7),0 0 12px -4px rgba(77,163,255,.22)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#1E2024;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Segoe UI',Roboto,Inter,Helvetica,Arial,sans-serif;color:#E8EAED">
+  <div style="position:absolute;inset:0;padding:28px 24px;opacity:.35"><div style="display:flex;flex-direction:column;gap:2px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em">Costco</h1><span class="num" style="font-size:13px;color:#9AA0A8;white-space:nowrap;">3 of 5</span></div></div></div>
+  <div style="position:absolute;inset:0;background:rgba(8,9,10,.45)"></div>
+  <div role="dialog" aria-label="The list" class="rz" style="position:absolute;left:0;right:0;bottom:0;top:40px;border-radius:32px 32px 0 0;padding:12px 24px 28px;display:flex;flex-direction:column;gap:14px;box-shadow:0 -10px 24px #0F1012,inset 0 1px 0 rgba(255,255,255,.05)">
+    <span class="in" aria-hidden="true" style="align-self:center;width:40px;height:5px;border-radius:3px"></span>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em">The list</h2><button style="font-size:14px;color:#9AA0A8;padding:8px 4px">Done</button></div>
+    
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="rz" style="width:100%;min-height:60px;border-radius:18px;display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px">Copy the shopping list</span><span style="font-size:12px;color:#9AA0A8">Paste it anywhere</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9AA0A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.4L10.6 8 6 12.6"/></svg></button>
+      <button class="rz" style="width:100%;min-height:60px;border-radius:18px;display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px">Send in Messages</span><span style="font-size:12px;color:#9AA0A8">The list as text, to you or anyone</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9AA0A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.4L10.6 8 6 12.6"/></svg></button>
+      <button class="rz" style="width:100%;min-height:60px;border-radius:18px;display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px">Email the list</span><span style="font-size:12px;color:#9AA0A8">To you or a helper</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9AA0A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.4L10.6 8 6 12.6"/></svg></button>
+      <button class="rz" style="width:100%;min-height:60px;border-radius:18px;display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px">Print</span><span style="font-size:12px;color:#9AA0A8">One page, grouped by store</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9AA0A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.4L10.6 8 6 12.6"/></svg></button>
+      <a href="SH11.dc.html" style="text-decoration:none;color:inherit;display:block"><button class="rz" style="width:100%;min-height:60px;border-radius:18px;display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px">Send a run to a helper</span><span style="font-size:12px;color:#9AA0A8">One store’s list; they tick it off as they shop</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9AA0A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.4L10.6 8 6 12.6"/></svg></button></a>
+      <a href="IC1.dc.html" style="text-decoration:none;color:inherit;display:block"><button class="rz" style="width:100%;min-height:60px;border-radius:18px;display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px">Instacart, one item at a time</span><span style="font-size:12px;color:#9AA0A8">Works today: each item opens a search, your cart keeps them</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9AA0A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.4L10.6 8 6 12.6"/></svg></button></a>
+      <a href="IC2.dc.html" style="text-decoration:none;color:inherit;display:block"><button class="rz" style="width:100%;min-height:60px;border-radius:18px;display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px">Get it delivered</span><span style="font-size:12px;color:#9AA0A8">The whole list as one Instacart cart (needs the key)</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9AA0A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.4L10.6 8 6 12.6"/></svg></button></a>
+      <a href="SH6.dc.html" style="text-decoration:none;color:inherit;display:block"><button class="rz" style="width:100%;min-height:60px;border-radius:18px;display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px">Add the receipt total</span><span style="font-size:12px;color:#9AA0A8">One total, shared across what you ticked</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9AA0A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.4L10.6 8 6 12.6"/></svg></button></a>
+      <a href="SH5.dc.html" style="text-decoration:none;color:inherit;display:block"><button class="rz" style="width:100%;min-height:60px;border-radius:18px;display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px">Trim to the budget</span><span style="font-size:12px;color:#9AA0A8">Biggest first, see what each skip saves</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9AA0A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.4L10.6 8 6 12.6"/></svg></button></a>
+    </div>
+    <span style="margin-top:auto;font-size:12px;color:#9AA0A8;text-align:center">Nothing is sent or ordered from here without you.</span>
+  </div>
+</div></x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

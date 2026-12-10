@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SH6 · Add the receipt total</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0C0C}
+button{border:0;font:inherit;color:inherit;cursor:pointer;padding:0;background:none}
+.rz{position:relative;background:#1E2024;box-shadow:7px 7px 14px #111215,-7px -7px 14px #2A2D32}
+.rz::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 1px 1px 0 #686D75;pointer-events:none}
+.in{position:relative;background:#1B1D20;box-shadow:inset 4px 4px 9px #111215,inset -4px -4px 9px #272A2F}
+.in::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset -1px -1px 0 #686D75;pointer-events:none}
+.num{font-family:inherit;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+:focus-visible{outline:2px solid #4DA3FF;outline-offset:3px}
+.row{display:flex;align-items:center;gap:14px;min-height:46px;border-bottom:1px solid #25282D;color:#E8EAED;text-decoration:none}
+.row:last-child{border-bottom:0}
+a{color:#F4F5F7}
+.pulse{animation:pulse 2.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:8px 8px 16px #0F1012,-8px -8px 16px #2C2F35,inset 1px 1px 0 #686D75,inset 0 -2px 0 rgba(77,163,255,.4),0 8px 12px -10px rgba(77,163,255,.3),0 0 8px -5px rgba(77,163,255,.08)}50%{box-shadow:8px 8px 16px #0F1012,-8px -8px 16px #2C2F35,inset 1px 1px 0 #686D75,inset 0 -2px 0 rgba(77,163,255,.8),0 10px 16px -9px rgba(77,163,255,.7),0 0 12px -4px rgba(77,163,255,.22)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#1E2024;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Segoe UI',Roboto,Inter,Helvetica,Arial,sans-serif;color:#E8EAED">
+  <div style="position:absolute;inset:0;padding:28px 24px;opacity:.35"><div style="display:flex;flex-direction:column;gap:2px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em">Costco</h1><span class="num" style="font-size:13px;color:#9AA0A8;white-space:nowrap;">3 of 5</span></div></div></div>
+  <div style="position:absolute;inset:0;background:rgba(8,9,10,.45)"></div>
+  <div role="dialog" aria-label="Costco receipt" class="rz" style="position:absolute;left:0;right:0;bottom:0;top:150px;border-radius:32px 32px 0 0;padding:12px 24px 28px;display:flex;flex-direction:column;gap:14px;box-shadow:0 -10px 24px #0F1012,inset 0 1px 0 rgba(255,255,255,.05)">
+    <span class="in" aria-hidden="true" style="align-self:center;width:40px;height:5px;border-radius:3px"></span>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em">Costco receipt</h2><button style="font-size:14px;color:#9AA0A8;padding:8px 4px">Done</button></div>
+    
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div class="in" style="height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:4px"><span class="num" style="font-size:26px;font-weight:700;color:#9AA0A8;">$</span><span class="num" style="font-size:38px;letter-spacing:-.025em;font-weight:600;">152.40</span></div>
+      <span style="font-size:12px;color:#9AA0A8;text-align:center">Includes tax and any coupons.</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;min-height:52px"><span style="flex:1;font-size:14px">Some of this wasn’t for the party</span><span class="in" role="switch" aria-checked="false" style="position:relative;width:52px;height:30px;border-radius:15px;flex-shrink:0;"><span style="position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:linear-gradient(145deg,#24272B,#1A1C1F);box-shadow:3px 3px 6px #0F1012,-2px -2px 4px #2C2F35"></span></span></div>
+    <div style="display:flex;flex-direction:column"><span style="font-size:13px;color:#9AA0A8;padding:0 4px 4px">The rest, shared across 3 items</span><div style="min-height:44px;display:flex;align-items:center;gap:12px;padding:0 4px"><span style="flex:1;font-size:14px">Ribs (racks)</span><span class="num" style="font-size:14px;color:#5DBE8A;">$64.65</span></div><div style="min-height:44px;display:flex;align-items:center;gap:12px;padding:0 4px"><span style="flex:1;font-size:14px">Chicken</span><span class="num" style="font-size:14px;color:#5DBE8A;">$28.74</span></div><div style="min-height:44px;display:flex;align-items:center;gap:12px;padding:0 4px"><span style="flex:1;font-size:14px">Burger patties</span><span class="num" style="font-size:14px;color:#5DBE8A;">$59.01</span></div></div>
+    <span style="font-size:12px;color:#9AA0A8;line-height:1.5">Shared by each item’s estimate. You can change any line after; Undo takes the receipt back.</span>
+    <button class="pulse" style="margin-top:auto;border:0;height:58px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:600;letter-spacing:.005em;color:#F4F5F7;background:linear-gradient(145deg,#24272B,#1A1C1F);box-shadow:8px 8px 16px #0F1012,-8px -8px 16px #2C2F35,inset 1px 1px 0 #686D75,inset 0 -2px 0 rgba(77,163,255,.55),0 9px 14px -10px rgba(77,163,255,.5),0 0 10px -5px rgba(77,163,255,.14)"><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#4DA3FF;box-shadow:0 0 6px 1px rgba(77,163,255,.75),0 0 16px 4px rgba(77,163,255,.25)"></span>Save receipt</button>
+  </div>
+</div></x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
