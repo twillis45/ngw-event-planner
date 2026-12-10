@@ -185,3 +185,6 @@
 [data-neu] .ni-capline > span:first-child{ flex:none; white-space:nowrap; }
 [data-neu] .ni-capline{ display:flex; justify-content:space-between; gap:12px; margin:var(--sp-3) 0 var(--sp-1); font-size:13px; color:var(--neu-c-muted); }
 [data-neu] .ni-capline .ni-capsrc{ text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* A store's own price, looked up by her (owner 12/10). */
+[data-neu] .ni-found{ display:flex; flex-direction:column; gap:var(--sp-2); margin:var(--sp-3) 0; }
+[data-neu] .ni-found a.ni-row{ text-decoration:none; color:var(--neu-c-ink); }
