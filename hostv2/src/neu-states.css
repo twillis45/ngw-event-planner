@@ -382,3 +382,29 @@
     inset 0 -3px 5px -3px var(--neu-c-sh-dark),
     var(--neu-edge-lo);
 }
+
+/* A REAL LED DOME (owner 12/10 13:23, "should look like a realistic LED dome", circled the Calls light).
+   A flat disc of colour reads as a sticker. A dome has: a hard little specular highlight up and left,
+   the colour brightest just below it, and the colour darkening toward the rim where the glass curves
+   away. All of it is one overlay token, laid over each light's own colour (background-color stays the
+   state's token), so green, amber and blue all become the same glass. The halo is unchanged. */
+[data-neu][data-neu]{
+  --neu-led-dome:
+    radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--neu-c-spec) 95%, transparent) 0, color-mix(in srgb, var(--neu-c-spec) 60%, transparent) 11%, color-mix(in srgb, var(--neu-c-spec) 0%, transparent) 30%),
+    radial-gradient(circle at 45% 40%, color-mix(in srgb, var(--neu-c-spec) 22%, transparent) 0, color-mix(in srgb, var(--neu-c-spec) 0%, transparent) 48%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--neu-c-sh-deep, var(--neu-c-sh-dark)) 0%, transparent) 52%, color-mix(in srgb, var(--neu-c-sh-deep, var(--neu-c-sh-dark)) 55%, transparent) 100%);
+}
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done)::after,
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now)::after,
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-before-day]:has(.yp-st)::after,
+[data-neu][data-neu][data-neu][data-neu] .neu-light.is-done, [data-neu][data-neu][data-neu][data-neu] .neu-light.is-needs,
+[data-neu][data-neu][data-neu][data-neu] .neu-light.is-late, [data-neu][data-neu][data-neu][data-neu] .neu-light.is-now,
+[data-neu][data-neu][data-neu][data-neu] .mark.s-done, [data-neu][data-neu][data-neu][data-neu] .row.step[data-late] .mark,
+[data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .step .mark.s-now::before,
+[data-neu][data-neu][data-neu][data-neu] .yp-st.is-now::before, [data-neu][data-neu][data-neu][data-neu] .mini[aria-pressed="true"]::before,
+[data-neu][data-neu][data-neu][data-neu] .card .card-top .of::before, [data-neu][data-neu][data-neu][data-neu] [data-neu-done]::after,
+[data-neu][data-neu][data-neu][data-neu] .neu-cut::before, [data-neu][data-neu][data-neu][data-neu] .neu-hr-dot,
+[data-neu][data-neu][data-neu][data-neu] .neu-hr-light, [data-neu][data-neu][data-neu][data-neu] .neu-hr-lit::before,
+[data-neu][data-neu][data-neu][data-neu] button.vc-pill[data-vstate]::before, [data-neu][data-neu][data-neu][data-neu] .neu-wr-dot,
+[data-neu][data-neu][data-neu][data-neu] .neu-cr-led, [data-neu][data-neu][data-neu][data-neu] .neu-set-key[data-lit]::after,
+[data-neu][data-neu][data-neu][data-neu] .trim-gap b::before{ background-image:var(--neu-led-dome) !important; }
