@@ -452,12 +452,15 @@
 [data-neu] .pulse-mk.is-soon{ background:var(--neu-c-ink); }
 [data-neu] .pulse-mk.is-late{ background:var(--neu-c-led-warn); }
 [data-neu] .bop-head{ color:var(--neu-c-ink); display:inline-flex; align-items:center; gap:8px; }
-[data-neu] .bop-head::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }
+[data-neu] .bop-head::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-c-led-warn); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring), 0 0 8px 2px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }
 [data-neu] .bop-bar{ height:12px; padding:2px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
 [data-neu] .bop-bar > i{ border-radius:999px; }
 [data-neu] .bop-bought{ background:var(--neu-c-ink2); }
 [data-neu] .bop-still{ background:transparent; }
 [data-neu] .bop-dot{ background:var(--neu-c-ink2); }
+/* (C) AMBER READS AMBER (owner 12/9 8:29 PM): the overrun past your budget is an amber FILL, never amber words; the head stays ink with its ringed amber light (B). */
+[data-neu] .bop-bar{ position:relative; }
+[data-neu] .bop-over{ display:block; position:absolute; top:2px; bottom:2px; background:var(--neu-c-led-warn); border-radius:0 999px 999px 0; min-width:6px; }
 
 /* ── A CARD'S CHOICES AND A KEY NOT READY YET (owner screenshot 12/9 13:16: "Use it" circled on Change your budget).
    A key that can't be pressed yet is flat and quiet, never lit: no glow, no linen. Size choices (TierRow, inline
