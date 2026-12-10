@@ -87,3 +87,14 @@
 [data-neu][data-neu] .srctier.on .srctier-name::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:10px; vertical-align:middle; border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
 /* the shelf heading's rule and the provenance rule sit on the plate's line */
 [data-neu][data-neu] .shelf-label{ border-color:var(--neu-c-line); }
+
+/* ── a sheet's pick-one rows (role=radio in a .sl-panel, e.g. Prices: Typical / A store near you; owner screenshot
+   12/10 5:41 AM, canvas SH2): each is a raised row with its light before the name, a dark well until picked; the
+   picked one is pressed in and its light is blue. The ✓ glyph-in-text steps aside under the flag; the light says it. ── */
+[data-neu][data-neu] .sl-panel[role="radiogroup"]{ background:none; box-shadow:none; padding:0; display:flex; flex-direction:column; gap:12px; }
+[data-neu][data-neu][data-neu] .sl-row[role="radio"]{ min-height:64px; border:0; border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu][data-neu] .sl-row[role="radio"][aria-checked="true"]{ box-shadow:var(--neu-press); }
+[data-neu][data-neu] .sl-row[role="radio"] .nr-l::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:12px; vertical-align:middle; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .sl-row[role="radio"][aria-checked="true"] .nr-l::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu] .sl-row[role="radio"][aria-checked="true"] .nr-l{ font-weight:650; }
+[data-neu][data-neu] .sl-row[role="radio"] .nr-r{ color:var(--neu-c-ink2); }

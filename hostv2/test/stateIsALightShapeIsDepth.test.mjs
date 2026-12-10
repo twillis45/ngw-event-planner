@@ -42,6 +42,9 @@ describe('one set of state tokens, applied by state', () => {
     expect(CSS).toContain('[data-neu][data-neu] [data-neu-done]{ color:var(--neu-c-ink) !important; }');
     expect(CSS).toContain('.srctier.on .srctier-name::before{');
   });
+  it('a sheet\'s pick-one rows: raised, a dark well until picked, then pressed with the blue light (SH2 Prices)', () => {
+    expect(CSS).toContain('.sl-row[role="radio"][aria-checked="true"] .nr-l::before{ background:var(--neu-now);');
+  });
   it('the calendar rail shows a dot for every coming day, above the track', () => {
     expect(CSS).toContain('.neu-rail-b.is-open .neu-rail-dot::before{ width:10px; height:10px; background:var(--neu-c-muted);');
     expect(CSS).toContain('.neu-rail-dot{ position:absolute; left:-58px;');
