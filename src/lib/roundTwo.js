@@ -87,12 +87,13 @@ export function comesWithYou(copy) {
     rows = [...by.values()];
   } catch { rows = []; }
   if (rows.length) {
+    // One helper per line: the name, then what they held, in the record's own words.
     const one = (h) => {
-      if (!h.labels.length) return h.name;
       const more = h.labels.length - 1;
-      return `${h.name}: ${h.labels[0]}${more > 0 ? ` and ${more} more` : ''}`;
+      return { name: h.name, job: h.labels.length ? `${h.labels[0]}${more > 0 ? ` and ${more} more` : ''}` : '' };
     };
-    out.push({ id: 'helpers', text: 'Your helpers: ' + rows.map(one).join('; ') });
+    const people = rows.map(one);
+    out.push({ id: 'helpers', text: 'Your helpers: ' + people.map((x) => (x.job ? `${x.name}: ${x.job}` : x.name)).join('; '), people });
   }
   const named = (Array.isArray(ev.guests) ? ev.guests : []).filter((g) => g && String(g.name || '').trim());
   if (named.length) out.push({ id: 'guests', text: 'The guest list, with last time’s replies cleared' });

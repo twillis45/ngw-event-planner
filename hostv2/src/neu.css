@@ -593,6 +593,10 @@
 .neu-r2-title{ margin:0; font-size:28px; font-weight:800; letter-spacing:-.02em; line-height:1.15; text-wrap:balance; }
 .neu-r2-line{ margin:0; font-size:14px; line-height:1.5; color:var(--neu-c-ink2); }
 .neu-r2-cap{ font-size:12px; color:var(--neu-c-muted); }
+.neu-r2-helpers{ display:flex; flex-direction:column; gap:4px; }
+.neu-r2-helper{ display:flex; gap:8px; padding-left:12px; }
+.neu-r2-helper b{ font-weight:650; flex:none; }
+.neu-r2-helper span{ color:var(--neu-c-ink2); }
 .neu-r2-well{ display:flex; flex-direction:column; gap:10px; padding:16px 18px; border-radius:24px; font-size:14px; box-shadow:var(--neu-carve); }
 .neu-r2-lesson, .neu-r2-note{ display:flex; flex-direction:column; gap:8px; padding:16px 18px; border-radius:24px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
 .neu-r2-quote{ font-family:var(--serif-read, serif); font-size:15px; font-style:italic; line-height:1.45; quotes:"\201C" "\201D"; overflow-wrap:anywhere; }
