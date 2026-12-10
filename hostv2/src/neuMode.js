@@ -188,6 +188,7 @@ export function railMonths(items, today, eventDate) {
     out[out.length - 1].weeks.push(wk);
   }
   return out;
+}
 /** A section's one-word key label (canvas YP1: "Food", "Hiring", "Seats"). The full label stays the key's name for
  *  screen readers; this is only what fits on a square key. Unknown labels keep their first part. */
 const KEY_WORDS = {
@@ -201,6 +202,7 @@ export function keyWord(label) {
   const l = String(label || '').trim();
   if (KEY_WORDS[l]) return KEY_WORDS[l];
   return l.split(/,| & /)[0].trim() || l;
+}
 /** A plan's dial (canvas HX6 "Your plans"): the runway in one number and its unit, from days until the day. */
 export function planDial(d) {
   if (d === null || d === undefined || !Number.isFinite(d)) return { n: '—', u: 'no date' };
