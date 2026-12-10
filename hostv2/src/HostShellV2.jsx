@@ -17313,6 +17313,9 @@ export default function HostShellV2() {
           })() : null;
           return {
             lead,
+            // The plan's own next step, whatever part it is in: where a finished
+            // part hands over to (DoneCard, ?neu=1), never a guess.
+            planNext: queue[0] ? { title: titleOf(queue[0]), reason: reasonOf(queue[0]) || '' } : null,
             then: acts.slice(1).map(({ a }) => ({ title: titleOf(a), reason: reasonOf(a), go: openAction(a) })),
             risks: mine(worries).map(({ a }) => ({ title: (() => { try { return worryLabel(a && a.title, { wide: true }); } catch { return titleOf(a); } })(), reason: reasonOf(a), go: () => { if (!(a.route && routeSheet(a.route))) setSheet({ kind: 'risks', from: here }); } })),
           };
