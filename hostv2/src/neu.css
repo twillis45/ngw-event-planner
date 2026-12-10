@@ -627,3 +627,4 @@
 [data-neu] .neu-set-sec .grounding, [data-neu] .neu-set-sec .v-meta{ color:var(--neu-c-ink2); }
 /* NV6: the plan answers are keys, 64 tall; the picked one is pressed in with the blue light */
 [data-neu] .neu-set-sec .optrow{ min-height:64px; margin:0 0 var(--sp-2); padding:0 16px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-set-sec .later-row{ padding:0 16px; }
