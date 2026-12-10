@@ -130,7 +130,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
       <span className="nm">{st.label}{st.sub && <small>{st.sub}</small>}</span>
       {st.val && <span className={'val' + (st.state === 'now' ? ' next' : '')}>{st.val}</span>}
     </>);
-    const a = { key: st.k, 'data-step': st.k, 'data-state': st.state, 'aria-current': st.state === 'now' ? 'step' : undefined };
+    const a = { key: st.k, 'data-step': st.k, 'data-state': st.state, 'data-late': st.late ? '' : undefined, 'aria-current': st.state === 'now' ? 'step' : undefined };
     return tap[st.k] ? <button className={'row gk-go step s-' + st.state} {...a} onClick={tap[st.k]}>{inner}{chev}</button>
       : <div className={'row step s-' + st.state} {...a}>{inner}</div>;
   };
