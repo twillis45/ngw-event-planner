@@ -131,6 +131,26 @@
 [data-neu][data-neu] .gk .partmore[data-more="money"] .grp .row .nm{ font-weight:600; font-size:13.5px; }
 [data-neu][data-neu] .gk .partmore[data-more="money"] .grp .row .nm small{ font-weight:400; font-size:11px; color:var(--neu-c-ink2); }
 [data-neu][data-neu] .gk .partmore[data-more="money"] .grp .row .gk-chev{ display:none; }
+
+/* FILTER AND SWITCH (owner 12/10 8:31). The tray switches the well for the
+   lines (MN6); a picked band stands, the rest step back. */
+[data-neu] .neu-well-views{ display:flex; gap:4px; padding:4px; margin:0 0 var(--sp-3); border-radius:var(--neu-r-pill, 999px); box-shadow:var(--neu-carve); width:max-content; }
+[data-neu] .neu-wv{ border:0; background:transparent; font:inherit; font-size:13px; color:var(--neu-c-ink2); padding:8px 16px; border-radius:var(--neu-r-pill, 999px); cursor:pointer; }
+[data-neu] .neu-wv.on{ color:var(--neu-c-ink); font-weight:600; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-band{ cursor:pointer; transition:opacity 200ms ease; }
+[data-neu] .neu-band.is-dim, [data-neu] .neu-well-legend li.is-dim{ opacity:.32; }
+[data-neu] .neu-well-legend li button{ all:unset; display:flex; align-items:center; gap:10px; width:100%; cursor:pointer; }
+[data-neu] .neu-well-legend li button:focus-visible{ outline:2px solid var(--neu-c-focus, var(--neu-status-now, var(--steel))); outline-offset:4px; border-radius:6px; }
+[data-neu] .neu-well-legend li.is-picked{ font-weight:600; }
+[data-neu] .neu-well-pick{ display:flex; flex-direction:column; align-items:flex-start; gap:var(--sp-2); margin-top:var(--sp-3); }
+[data-neu] .neu-well-lines{ list-style:none; margin:0; padding:8px; border-radius:24px; box-shadow:var(--neu-carve); }
+[data-neu] .neu-wl-row{ all:unset; box-sizing:border-box; display:flex; align-items:center; gap:12px; width:100%; padding:14px 12px; cursor:pointer; color:var(--neu-c-ink); }
+[data-neu] .neu-wl-row:disabled{ cursor:default; }
+[data-neu] .neu-wl-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+[data-neu] .neu-wl-t small{ font-size:12px; color:var(--neu-c-ink2); }
+[data-neu] .neu-wl-row b, [data-neu] .neu-wl-total b{ font-weight:500; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-well-lines li + li{ border-top:1px solid var(--neu-c-line); }
+[data-neu] .neu-wl-total{ display:flex; justify-content:space-between; padding:14px 12px; font-weight:600; color:var(--neu-c-ink); }
 /* ─── SET YOUR BUDGET AS A DIAL (canvas "Your money · Set your budget") ───
    A carved ring, the blue light on it, a raised centre. Colour and depth are the state tokens (neu-states.css):
    the arc and its knob are the now light, the picked segment is raised, words stay ink. */
