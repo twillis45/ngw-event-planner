@@ -25,7 +25,7 @@ describe('amber reads amber in light', () => {
     expect(NEU).toMatch(/\[data-neu\] \.bop-head::before\{[^}]*box-shadow:0 0 0 1px var\(--neu-c-led-warn-ring\)/);
   });
   it('(C) the overrun past the budget is an amber fill, depth look only', () => {
-    expect(NEU).toMatch(/\[data-neu\] \.bop-over\{ display:block;[^}]*background:var\(--neu-c-led-warn\);/);
+    expect(NEU).toMatch(/\[data-neu\] \.bop-over\{ display:block;[^}]*background:var\(--neu-status-needs\);/);
     expect(read('styles.css')).toContain('.bop-over{ display:none; }');
     const shell = read('HostShellV2.jsx');
     expect(shell).toContain('<i className="bop-over" data-bop-over="" aria-hidden="true"');
