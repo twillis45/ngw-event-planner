@@ -13712,7 +13712,7 @@ export default function HostShellV2() {
                       {showProg && (
                         <button type="button" className="yp-prog" data-yp-prog aria-expanded={handledOpen} aria-controls="whats-counted"
                           onClick={() => setHandledOpen((o) => !o)}>
-                          {shellHandledLine()}<span className="neu-yp-hint"> · pressed in means done</span>
+                          {shellHandledLine()}<span className="neu-yp-hint"> · green is done, an empty light is still open</span>
                           <span className="pp-dot" aria-hidden="true"> · </span>
                           <span className="pp-wc">{handledOpen ? 'What’s counted ▴' : 'What’s counted ▾'}</span>
                         </button>
