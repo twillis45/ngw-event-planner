@@ -10810,3 +10810,7 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 /* WHO IS WAITING (WM5, owner YES 12/10/2026): the vendors a payments hero groups, named with what each is owed.
    Hidden off-flag; neu.css shows it under [data-neu]. */
 .owed-list{ display:none; }
+
+/* A CALMER ORDER (WM2, owner YES 12/10/2026): the offer beside the runway and the order's sheet.
+   Hidden off-flag (they are only drawn under ?neu=1); neu.css shows them under [data-neu]. */
+.pulse-calm, .calm-order{ display:none; }
