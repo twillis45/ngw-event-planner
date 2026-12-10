@@ -84,3 +84,7 @@
 [data-neu][data-neu] .tpuck.sel{ box-shadow:var(--neu-ring-pick), var(--neu-press) !important; }
 [data-neu][data-neu] .seat-tray.droptarget{ outline-color:var(--neu-now); }
 [data-neu][data-neu] .toast-eye::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+
+/* THE NEXT-STEP DOCK, EMPTY: in the depth look the keys stay under their step,
+   so the dock above the tabs holds nothing and takes no room. */
+[data-neu][data-neu] .shell-cta:empty{ display:none; }

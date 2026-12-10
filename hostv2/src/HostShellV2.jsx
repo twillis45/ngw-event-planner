@@ -6696,6 +6696,10 @@ export default function HostShellV2() {
     // Children, not an array: the partners carry no keys.
     const group = (first) => (rest.length ? createElement(Fragment, null, first, ...rest) : first);
     if (!(shellOn && shellView === 'next' && shellCtaSlot)) return group(el);
+    // THE DEPTH LOOK KEEPS THE KEYS UNDER THEIR STEP (owner screenshot 12/10,
+    // "doesn't feel right in place"; canvas P1): the act sits right under what
+    // it acts on, in the page, never in a dock a screen away from its card.
+    if (neuOn()) return group(el);
     if (shellCtaAtFoot) return createPortal(group(el), shellCtaSlot);
     return group(createPortal(el, shellCtaSlot));
   };
