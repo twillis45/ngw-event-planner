@@ -432,3 +432,15 @@
 [data-neu][data-neu][data-neu] [data-plan-switcher] .yp-newplan{ justify-content:center; min-height:56px; border:0; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 [data-neu][data-neu] [data-plan-switcher] .yp-newplan .f-main{ flex:none; text-align:center; }
 [data-neu][data-neu][data-neu] [data-plan-switcher] .yp-newplan:active{ box-shadow:var(--neu-press); }
+/* ── every status word on a row carries its light (owner 12/10 5:54 AM sweep): a kit row's value is ink words with
+   the light before them: done green, moving blue, needs-you amber (ringed in light). Measured: vendors' statuses,
+   "Still need 1", invite gaps, replies. ── */
+[data-neu][data-neu] .gk .val.ok, [data-neu][data-neu] .gk .val.next, [data-neu][data-neu] .gk .val.warn, [data-neu][data-neu] .gk .val.warnv{ color:var(--neu-c-ink2); display:inline-flex; align-items:center; gap:8px; }
+[data-neu][data-neu] .gk .val.ok::before, [data-neu][data-neu] .gk .val.next::before, [data-neu][data-neu] .gk .val.warn::before, [data-neu][data-neu] .gk .val.warnv::before{ content:''; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; }
+[data-neu][data-neu] .gk .val.ok::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+[data-neu][data-neu] .gk .val.next::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu] .gk .step .val.next::before{ display:none; }   /* a step's own mark already carries the now light */
+[data-neu][data-neu] .gk .val.warn::before, [data-neu][data-neu] .gk .val.warnv::before{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 var(--neu-led-glow-blur) 1px color-mix(in srgb, var(--neu-status-needs) var(--neu-led-glow-mix), transparent); }
+/* a risk pill's "Needs you — N pending" note: the amber light, ink words */
+[data-neu][data-neu] .pill-note{ color:var(--neu-c-ink2); }
+[data-neu][data-neu] .p-risk .pill-note::before, [data-neu][data-neu] .p-warn .pill-note::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:6px; vertical-align:middle; border-radius:50%; background:var(--neu-status-needs); }
