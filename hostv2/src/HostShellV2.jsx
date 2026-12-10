@@ -26525,7 +26525,7 @@ export default function HostShellV2() {
                               {(!real && ((!it.added && foodPlan.hasRealCount && (Number(it.low) || Number(it.high))) || it.locked != null)) ? (
                                 <div className="ni-capline" data-ni-caps>
                                   <span>Counts in your total</span>
-                                  {(() => { const src = pv ? (pv.kind === 'cited' ? (pv.sources[0] && pv.sources[0].org) : pv.label) : null; return src ? <span className="ni-capsrc">{src}</span> : null; })()}
+                                  {(() => { const src = pv ? (pv.kind === 'cited' ? (pv.sources.length ? 'From cited sources' : null) : pv.label) : null; /* names live in the where-from disclosure; one here truncates */ return src ? <span className="ni-capsrc">{src}</span> : null; })()}
                                 </div>
                               ) : null}
                               {endsEl}

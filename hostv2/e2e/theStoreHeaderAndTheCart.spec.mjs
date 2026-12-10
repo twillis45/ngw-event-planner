@@ -311,6 +311,9 @@ test('?neu=1: above Low end / High end the sheet says "Counts in your total" and
     return !!(c && e && (c.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
   });
   expect(order, 'the captions sit above the ends').toBe(true);
+  // The right label is short (the source names live in the where-from disclosure), so it is never cut off.
+  const cut = await caps.evaluate((el) => [...el.querySelectorAll('span')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent));
+  expect(cut, 'nothing in the caption line is truncated').toEqual([]);
 });
 test('without ?neu=1 the opened item stays inline, with its stepper, estimate card and none of the sheet', async ({ page }) => {
   const sheet = await boot(page, '', GROCERY_PLAN);
