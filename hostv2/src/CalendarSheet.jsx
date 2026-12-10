@@ -594,6 +594,20 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       )}
       </>}
 
+      {/* THE DEPTH LOOK'S FOOT (owner 12/10, "how can we improve workflow"):
+          one way out, the one that stays true. Subscribing keeps her calendar
+          app in step as the plan moves; the one-time file is a quiet second. */}
+      {neuCal ? (
+      <div className="cal-foot neu-cal-foot" data-neu-cal-foot>
+        <p className="grounding" style={{ margin: 0 }}>Every date here comes from your checklist and your vendors. Change it there and it moves here.</p>
+        {onSave && <Subscribe event={event} signedIn={signedIn} onSave={onSave} onLine={onLine} onSignIn={onSignIn} />}
+        {items.length > 0 && (
+          (onSave && isCalendarFeedConfigured())
+            ? <button type="button" className="neu-cal-once" data-cal-ics onClick={() => addToCalendar(event)}>Or download a one-time copy</button>
+            : <button type="button" className="mini" data-cal-ics onClick={() => addToCalendar(event)}>Add to my calendar</button>
+        )}
+      </div>
+      ) : (
       <div className="cal-foot">
         <p className="grounding" style={{ margin: 0 }}>
           From your checklist and your vendors — change a step there and it moves here.
@@ -610,6 +624,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
         {onSave && <Subscribe event={event} signedIn={signedIn} onSave={onSave} onLine={onLine} onSignIn={onSignIn} />}
         {onOpenChecklist && <button className="mini" onClick={onOpenChecklist}>Open the checklist</button>}
       </div>
+      )}
       {opened && step && opened.kind !== 'own' && (
         <StepSheet key={opened.id} it={opened} eventDate={event.date} today={today} step={step} onOpenChecklist={onOpenChecklist} onClose={() => setOpened(null)} />
       )}
