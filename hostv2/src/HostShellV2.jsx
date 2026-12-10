@@ -26531,6 +26531,41 @@ export default function HostShellV2() {
                               {endsEl}
                               {conflictEl}
                               {paidEl}
+                              {/* A STORE'S OWN PRICE, LOOKED UP BY HER (owner 12/10, "can we pull prices from Total
+                                  Wine?" — no public feed, and scraping is off the table). One link opens the store's own
+                                  search for this item; the price she sees there, per unit, is typed back and the list
+                                  counts it (foodLocked, not paid: she has not bought it yet). Only stores with a real
+                                  search page are linked; nothing is fetched or guessed. */}
+                              {(() => {
+                                const STORE_SEARCH = { 'Total Wine': (q) => 'https://www.totalwine.com/search/all?text=' + encodeURIComponent(q) };
+                                const store = where.find((w) => STORE_SEARCH[w] && (buyingAt === w || !buyingAt || !STORE_SEARCH[buyingAt])) || null;
+                                if (!store || real || it.skipped || (event.foodGot || {})[it.id]) return null;
+                                const q = icSearchTerm(it) || it.short || it.item || name;
+                                const unit = it.unit ? String(it.unit).replace(/s$/, '') : 'one';
+                                const qty = Number(it.qty) || 1;
+                                return (
+                                  <form className="ni-found" data-store-found={store} onSubmit={(e) => {
+                                    e.preventDefault();
+                                    const v = String(e.currentTarget.elements.found.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
+                                    const per = parseFloat(v);
+                                    if (!(per >= 0)) return;
+                                    const n = Math.max(0, Math.round(per * qty));
+                                    patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false }, foodPaidFrom: paidFromTyped(event, it.id) },
+                                      name + ' — counted at ' + fmt(n) + ', the ' + store + ' price you found.');
+                                    e.currentTarget.reset();
+                                  }}>
+                                    <a className="ni-row" href={STORE_SEARCH[store](q)} target="_blank" rel="noopener noreferrer" data-store-search>
+                                      <span className="ni-row-l">Check {store}’s price</span>
+                                      <span className="ni-row-r">opens their site<span className="chev" aria-hidden="true">›</span></span>
+                                    </a>
+                                    <label className="fo-cap" htmlFor={'found-' + it.id}>Price you found, per {unit}{qty > 1 ? ' · we count it × ' + qty : ''}</label>
+                                    <span style={{ display: 'flex', gap: 8 }}>
+                                      <input id={'found-' + it.id} name="found" className="field" inputMode="decimal" placeholder="$ a price" style={{ flex: 1 }} />
+                                      <button type="submit" className="mini">Use it</button>
+                                    </span>
+                                  </form>
+                                );
+                              })()}
                               <div className="ni-rows">
                                 {/* The share sheet's "Search on Instacart · one search per item" runs on lines that are still
                                     to buy (not skipped, not bought, not brought by someone) with the same term and builder. */}
