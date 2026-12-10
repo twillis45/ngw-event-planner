@@ -143,3 +143,34 @@
 [data-neu][data-neu][data-neu] .row.step[data-late] .mark{ flex:none; box-sizing:border-box; padding:0 !important; min-width:0 !important; width:var(--neu-led-size) !important; height:var(--neu-led-size) !important; border-radius:50% !important; border:0 !important; margin-inline:6px; background:var(--neu-status-needs) !important; box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent) !important; }
 [data-neu][data-neu][data-neu] .row.step[data-late] .mark::before, [data-neu][data-neu][data-neu] .row.step[data-late] .mark::after{ content:none !important; }
 [data-neu][data-neu][data-neu] .row.step[data-late] .val{ color:var(--neu-c-ink) !important; font-weight:650; }
+/* ── a figure that is done says so with the green light, in ink (owner screenshot 12/10 5:39 AM: the food total
+   printed in green words). [data-neu-done] marks it (BigValue's valueProps). ── */
+[data-neu][data-neu] [data-neu-done]{ color:var(--neu-c-ink) !important; }
+[data-neu][data-neu] [data-neu-done]::after{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-left:12px; vertical-align:middle; border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+
+/* ── how it's sourced (Food): each way to buy is a raised key; the current one is pressed in with the blue light
+   before its name; its "current" / "switch" words are ink, never green or blue ── */
+[data-neu][data-neu] .srctier{ border:0; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] .srctier.on{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
+[data-neu][data-neu] .srctier-badge, [data-neu][data-neu] .srctier.on .srctier-badge{ color:var(--neu-c-ink2); }
+[data-neu][data-neu] .srctier.on .srctier-name::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:10px; vertical-align:middle; border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+/* the shelf heading's rule and the provenance rule sit on the plate's line */
+[data-neu][data-neu] .shelf-label{ border-color:var(--neu-c-line); }
+
+/* ── a sheet's pick-one rows (role=radio in a .sl-panel, e.g. Prices: Typical / A store near you; owner screenshot
+   12/10 5:41 AM, canvas SH2): each is a raised row with its light before the name, a dark well until picked; the
+   picked one is pressed in and its light is blue. The ✓ glyph-in-text steps aside under the flag; the light says it. ── */
+[data-neu][data-neu] .sl-panel[role="radiogroup"]{ background:none; box-shadow:none; padding:0; display:flex; flex-direction:column; gap:12px; }
+[data-neu][data-neu][data-neu] .sl-row[role="radio"]{ min-height:64px; border:0; border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu][data-neu] .sl-row[role="radio"][aria-checked="true"]{ box-shadow:var(--neu-press); }
+[data-neu][data-neu] .sl-row[role="radio"] .nr-l::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:12px; vertical-align:middle; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .sl-row[role="radio"][aria-checked="true"] .nr-l::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu] .sl-row[role="radio"][aria-checked="true"] .nr-l{ font-weight:650; }
+[data-neu][data-neu] .sl-row[role="radio"] .nr-r{ color:var(--neu-c-ink2); }
+/* the typical-prices pick says it with its light; the ✓ glyph-in-text steps aside (a store pick keeps its name) */
+[data-neu][data-neu] .sl-row[data-price-opt="typical"][aria-checked="true"] .nr-r{ display:none; }
+
+/* ── working is the blue light, pulsing (owner 12/10 5:49 AM: "should this be green pulse?"). Green is only for
+   done; while the app is still looking (finding stores, checking prices) the dot is the now light and it pulses.
+   Reduced motion: steady (styles.css). ── */
+[data-neu][data-neu] .store-busy-dot, [data-neu][data-neu] .busy-dot{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
