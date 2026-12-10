@@ -82,8 +82,8 @@
 [data-neu][data-neu][data-neu] .pulse-rw{ display:flex; flex-direction:column; align-items:stretch; gap:8px; }
 [data-neu][data-neu][data-neu] .pulse-rw > .pulse-ends{ display:flex; justify-content:space-between; font-size:12px; color:var(--neu-c-ink2); }
 [data-neu][data-neu][data-neu] .pulse-rw > .pulse-ends > span:first-child, [data-neu][data-neu][data-neu] .pulse-rw > .pulse-ends > span:last-child{ display:inline; }
-[data-neu][data-neu] .pulse-track{ margin-right:0; }
-[data-neu][data-neu] .pulse-day{ right:0; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu] .pulse-track{ margin-right:20px; }
+[data-neu][data-neu] .pulse-day{ right:-18px; background:var(--neu-now); box-shadow:var(--neu-glow-now); }   /* clear of a last-due mark */
 [data-neu][data-neu] .pulse-mk.is-late{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 var(--neu-led-glow-blur) 1px color-mix(in srgb, var(--neu-status-needs) var(--neu-led-glow-mix), transparent); }
 [data-neu][data-neu] .pulse-mk.is-soon{ background:var(--neu-c-ink2); }
 [data-neu][data-neu] .pulse-mk.is-later{ background:var(--neu-c-muted); }
