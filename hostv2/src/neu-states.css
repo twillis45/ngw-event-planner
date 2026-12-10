@@ -419,6 +419,17 @@
     1px 1px 0 color-mix(in srgb, var(--neu-c-sh-deep, var(--neu-c-sh-dark)) 70%, transparent),
     0 1px 1px var(--neu-c-sh-dark);
 }
+
+/* CRISPER STILL, LIGHT ONLY (owner 12/10 15:03, "yes" to a darker, slightly thicker line in light). The
+   lower-right edge adds the light theme's own rim colour (--neu-c-rim-lo: the steel edge in light, transparent
+   in dark), 1.5px under and 1px to the right, so dark is unchanged. */
+[data-neu][data-neu][data-neu][data-neu][data-neu]{
+  --neu-edge-lo:
+    inset -1px -1px 0 color-mix(in srgb, var(--neu-c-sh-dark) 75%, transparent),
+    1px 1.5px 0 color-mix(in srgb, var(--neu-c-rim-lo) 55%, transparent),
+    1px 1px 0 color-mix(in srgb, var(--neu-c-sh-deep, var(--neu-c-sh-dark)) 70%, transparent),
+    0 1px 1px var(--neu-c-sh-dark);
+}
 /* ── a figure that is done says so with the green light, in ink (owner screenshot 12/10 5:39 AM: the food total
    printed in green words). [data-neu-done] marks it (BigValue's valueProps). ── */
 [data-neu][data-neu] [data-neu-done]{ color:var(--neu-c-ink) !important; }
