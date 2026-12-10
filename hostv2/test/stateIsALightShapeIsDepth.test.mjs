@@ -36,6 +36,9 @@ describe('one set of state tokens, applied by state', () => {
     expect(read('theme.js')).toContain("set('--neu-lip-mix', ST.lip.mix + '%');");
     expect(CSS).toContain('inset 0 calc(-1 * var(--neu-lip-w)) 0 color-mix(in srgb, var(--neu-status-needs) var(--neu-lip-mix), transparent)');
   });
+  it('rings and glows drawn with --steel-soft stay the blue light; the first-tap cue steps aside (12/10 6:06)', () => {
+    expect(CSS).toContain('[data-neu][data-neu] [data-cue]{ outline:none; animation:none; }');
+    expect(CSS).toContain(':focus-visible, [data-neu][data-neu] .field:focus{ outline-color:var(--neu-now); }');
   it('Food: one number when the range is one; done figures are ink with the green light; the current source is pressed with the blue light', () => {
     const SHELL = read('HostShellV2.jsx');
     expect(SHELL).toContain("return fmt(at.low) === fmt(at.high) ? fmt(at.low) : fmt(at.low) + '–' + fmt(at.high);");
