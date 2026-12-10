@@ -8,7 +8,7 @@ import path from 'node:path';
 
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
 const NEU = read('neu.css');
-const BLOCK = NEU.slice(NEU.indexOf("PEOPLE YOU'RE HIRING, THE LIST"));
+const BLOCK = NEU.slice(NEU.lastIndexOf('/*', NEU.indexOf("PEOPLE YOU'RE HIRING, THE LIST")));
 const SHELL = read('HostShellV2.jsx');
 
 describe('people you are hiring, the list', () => {
