@@ -599,3 +599,10 @@
 [data-neu] .cal-bar{ justify-content:flex-end; }
 [data-neu] .neu-cal-foot{ display:flex; flex-direction:column; gap:12px; }
 [data-neu] .neu-cal-once{ align-self:flex-start; background:none; border:0; padding:4px 0; font:inherit; font-size:13px; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+/* THE RAIL IS THE WORKFLOW (owner 12/10, the rail circled: "biggest advantage
+   … workflows"): the month grid and its arrows step aside. Tap a day on the
+   rail and that day's steps list below it; tap a step to mark it done or move
+   it (CA2). Months zooms the rail (CA3); + adds a date (CA4). */
+[data-neu] [data-calendar] .cal-nav,
+[data-neu] [data-calendar] .cal-month{ display:none; }
+[data-neu] [data-calendar] .cal-picked{ margin-top:var(--sp-2); }
