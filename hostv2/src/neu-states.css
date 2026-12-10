@@ -344,3 +344,17 @@
 /* THE DAY'S TITLE SITS ON THE PAGE (owner 12/10 12:53): its head was a raised plate whose lower edge ran
    into the Start to finish card under it. Every other tab's title sits on the page; so does this one. */
 [data-neu][data-neu][data-neu] [data-day-head]{ background:transparent; box-shadow:none; border-radius:0; padding:0 0 var(--sp-2); }
+
+/* SOFTER SPREAD (owner 12/10 12:57: "try to soften, the spread is a little overpowering"). Cards and keys
+   keep their direction and height; the shadows are shorter, the blur tighter, the dark a touch lighter,
+   so the page reads calmer. Tokens only. */
+[data-neu][data-neu]{
+  --neu-raise: 4px 5px 10px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -3px -3px 6px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), inset 1px 1px 0 color-mix(in srgb, var(--neu-c-edge-hi) 70%, transparent);
+  --neu-raise-sm: 2px 3px 6px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -2px -2px 4px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), inset 1px 1px 0 color-mix(in srgb, var(--neu-c-edge-hi) 70%, transparent);
+  --neu-key-raised:
+    0 2px 3px color-mix(in srgb, var(--neu-c-sh-dark) 85%, transparent),
+    4px 9px 14px -4px color-mix(in srgb, var(--neu-c-sh-dark) 85%, transparent),
+    var(--neu-key-hi),
+    inset 1px 1px 0 var(--neu-c-edge-hi),
+    inset 0 -3px 5px -3px var(--neu-c-sh-dark);
+}
