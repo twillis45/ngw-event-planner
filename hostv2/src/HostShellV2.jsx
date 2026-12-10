@@ -27264,9 +27264,11 @@ export default function HostShellV2() {
                       count: "Bought so far", "Seated so far". The green only lands when
                       CONFIRMED === total (below), so the colour was already honest —
                       it was the label that overreached. */}
-                  <Eyebrow>Booked so far</Eyebrow>
+                  {/* HR1 (owner 12/10, "redo this"): under the depth look the figure is the board's —
+                      "People you're hiring / N hired" — and the rows under it are the cards. */}
+                  <Eyebrow>{neuMode ? 'People you’re hiring' : 'Booked so far'}</Eyebrow>
                   <BigValue style={{ fontVariantNumeric: 'tabular-nums', ...((rc.total > 0 && (rc.confirmed || 0) >= rc.total && !(event.vendors || []).some(vendorDepositOwed)) ? { color: 'var(--ok)' } : null) }}>
-                    {rc.ready} of {rc.total}
+                    {neuMode ? rc.ready + ' hired' : rc.ready + ' of ' + rc.total}
                   </BigValue>
                   <GuideLine>
                     {/* RECON (2026-07-11): the star is the ROLLUP's booked bar — the
@@ -27312,7 +27314,9 @@ export default function HostShellV2() {
 
                   Tapping opens that vendor's card, where the six axes and the
                   next action already live. No new surface; a way in. */}
-              {!besideVendor && (() => {
+              {!besideVendor && !neuMode && (() => {
+                // Not in the depth look (owner 12/10, "redo this"): each card below already
+                // wears its own light and next step, so a second line naming one was a repeat.
                 const paid = hiredVendors(event);
                 if (paid.length < 2) return null;
                 let top = null;
