@@ -52,3 +52,10 @@
 [data-neu][data-neu] .gk .step .mark.s-done, [data-neu][data-neu] .mark.s-done{ color:var(--neu-done); }
 [data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done)::after{ content:''; position:absolute; top:10px; right:10px; width:7px; height:7px; border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }
 [data-neu][data-neu] .neu-rail-b.is-done .neu-rail-dot::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+/* the section that needs you (Your plan) carries the blue light in the same corner a done key carries its green */
+[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now)::after{ content:''; position:absolute; top:10px; right:10px; width:7px; height:7px; border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+/* a coming day on the calendar rail is a dark dot you can see on the carved track (it was well-on-well) */
+[data-neu][data-neu] .neu-rail-b.is-open .neu-rail-dot::before{ width:10px; height:10px; background:var(--neu-c-muted); box-shadow:none; }
+/* a part's money bar: paid is the done light, booked is the now light (both read --steel, now ink) */
+[data-neu][data-neu] .gk.gk-v2 .partbar .spent{ background:var(--neu-done); }
+[data-neu][data-neu] .gk.gk-v2 .partbar .booked{ background:var(--neu-now); }
