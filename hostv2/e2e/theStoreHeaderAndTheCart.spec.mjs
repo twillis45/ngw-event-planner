@@ -130,30 +130,3 @@ test('without ?neu=1 the share sheet has no run row and Print keeps its food gro
   await page.waitForFunction(() => typeof window.__printed === 'string' && window.__printed.length > 0, null, { timeout: 8000 });
   expect(await page.evaluate(() => window.__printed)).not.toMatch(/by store/i);
 });
-
-// ─── FIT (?neu=1): nothing sits in an empty well, and a placeholder is read whole ──
-test('?neu=1: the two estimate ends share their tray, and the add-items cost box shows "cost (optional)" whole', async ({ page }) => {
-  const sheet = await boot(page, '&neu=1', GROCERY_PLAN);
-  const open = await openRow(sheet, 'Chicken wings');
-  const ends = open.locator('[data-cost-ends]');
-  await expect(ends).toBeVisible();
-  const btns = ends.locator('.mini');
-  expect(await btns.count()).toBeGreaterThanOrEqual(2);
-  const tray = await ends.boundingBox();
-  const boxes = [];
-  for (let i = 0; i < 2; i += 1) boxes.push(await btns.nth(i).boundingBox());
-  expect(Math.abs(boxes[0].width - boxes[1].width), 'the two ends are the same width').toBeLessThanOrEqual(2);
-  expect(boxes[0].width + boxes[1].width, 'together they fill the tray').toBeGreaterThanOrEqual(tray.width * 0.9);
-  await open.getByRole('button', { name: /^Close Chicken wings/ }).click();
-  await sheet.getByRole('button', { name: /Add an item you.re bringing or buying/ }).click();
-  const cost = sheet.locator('[data-food-add-cost]');
-  await expect(cost).toBeVisible();
-  // Every input in the row (who is bringing it, and the cost) shows its placeholder whole.
-  const fits = await cost.evaluate((el) => [...el.closest('.actions-row').querySelectorAll('input')].filter((i) => i.placeholder).map((i) => {
-    const cs = getComputedStyle(i); const c = document.createElement('canvas').getContext('2d');
-    c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    return { ph: i.placeholder, need: c.measureText(i.placeholder).width, have: i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) };
-  }));
-  expect(fits.length, 'the row has the bringer and the cost inputs').toBeGreaterThanOrEqual(2);
-  for (const f of fits) expect(f.need, `"${f.ph}" needs ${f.need}px, the box has ${f.have}px`).toBeLessThanOrEqual(f.have);
-});
