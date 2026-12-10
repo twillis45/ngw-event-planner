@@ -44,8 +44,8 @@ describe('(premise) the mismatch was real and this is its size', () => {
     // 11/15/2026: the Friendsgiving playbook joined the corpus (46 types, 6 decisions); this count moved with it.
     // +2 on 11/18/2026: Friendsgiving and Thanksgiving Hosting gained `service_style` (sit-down or buffet).
     // 11/19/2026 (G61): the Group Trip playbook joined the corpus (47 types, 4 decisions); this count moved with it.
-    expect(all.length).toBe(484); // +1: Thanksgiving's drinks question (owner, 11/26/2026)
-    expect(raw).toBe(96);   // +2 on 11/19/2026: Group Trip's two `budget` blocks are keyed;                       // 19%
+    expect(all.length).toBe(487); // +1: Thanksgiving's drinks question (owner, 11/26/2026)
+    expect(raw).toBe(99); // +3 on 12/10/2026: Couples Trip budget blocks are keyed;   // +2 on 11/19/2026: Group Trip's two `budget` blocks are keyed;                       // 19%
   });
 });
 
@@ -154,7 +154,7 @@ describe('what is STILL unreached — recorded, not hidden', () => {
     const all = uses();
     const norm = ALL_PLAYBOOKS.flatMap((pb) => (pb.decisions || [])
       .flatMap((d) => normalizeBlocks(d.blocks))).filter((b) => k.includes(b)).length;
-    expect(Math.round((100 * norm) / all.length)).toBe(26);
+    expect(Math.round((100 * norm) / all.length)).toBe(27); // 26 -> 27 on 12/10/2026: Couples Trip's budget blocks resolve to a consumer
     expect(keyed().length).toBe(8);
   });
 });

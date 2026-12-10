@@ -100,7 +100,10 @@ describe('timing category resolver', () => {
     // researched timingProvenance citing registered sources (the resolver did
     // not reach for them), so the ceiling moves with authored grounding, not
     // with resolver over-reach.
-    expect(grounded).toBeLessThan(36); // still conservative — no over-reach into choice decisions
+    // 12/10/2026: 35 -> 44. The nine Couples Trip decisions each AUTHOR a
+    // researched timingProvenance citing avantstay-anniversary-2026 (decide at six
+    // months out); the resolver did not reach for them.
+    expect(grounded).toBeLessThan(45); // still conservative — no over-reach into choice decisions
   });
 });
 

@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-10",
+    "through": "next",
+    "headline": "A trip for two has its own plan",
+    "bullets": [
+      "You can now plan a Couples Trip: a getaway, an anniversary trip, a babymoon or a couples cruise. It asks only what two people need to settle, such as the budget, whether you are flying and whether you are leaving the country, and shows the steps that fit your answers.",
+      "Where sources disagree, the step shows both. For flights, for example, three sources give three different windows, and you see all of them. Group Trip is unchanged."
+    ]
+  },
+  {
     "date": "2026-12-09",
     "through": "v2026.12.09.3",
     "headline": "Call, text, email, website and directions look the same everywhere",

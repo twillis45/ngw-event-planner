@@ -131,6 +131,8 @@ const BY_TYPE = {
   'halloween':         [M.costume, M.games, M.groupPhoto],
   "new year's eve":    [M.countdown, M.toast, M.groupPhoto],
   'group trip':        [M.groupPhoto, M.sharedMeal],
+  // Two people: the shared meal is the one moment its playbook names (the dinner reserved ahead).
+  'couples trip':      [M.sharedMeal],
 };
 
 const norm = (s) => String(s || '').trim().toLowerCase();

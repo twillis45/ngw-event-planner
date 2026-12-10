@@ -178,6 +178,11 @@ describe('the prep row reads the host’s own food answer', () => {
     // counts absent here: the first kind above, gated to a choice not made.
     expect(authored).toBeGreaterThan(600);
     expect(authored).toBeLessThan(700);
-    expect(authored - rendered).toBeLessThanOrEqual(5);
+    //
+    // 5 -> 6 on 12/10/2026 (Couples Trip): its battery-wheelchair arrival beat
+    // is gated to the `access` answer, which a bare event has not given, so it
+    // counts absent here: the first kind above, gated to a choice not made. It
+    // reaches a screen once someone answers that one of them needs help.
+    expect(authored - rendered).toBeLessThanOrEqual(6);
   });
 });

@@ -150,7 +150,7 @@ function items() {
 
 describe('the hero ask reads what its producer declares', () => {
   test('PREMISE: the sweep reaches the corpus', () => {
-    expect(ALL_PLAYBOOKS.length).toBe(47);
+    expect(ALL_PLAYBOOKS.length).toBe(48);
     expect(items().length).toBeGreaterThan(20000);
   });
 

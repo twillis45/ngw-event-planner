@@ -24,7 +24,10 @@ const SHELL_KINDS = new Set(['air', 'budget', 'costshare', 'crabs', 'date', 'dec
   // opens Make it yours.
   'split', 'meaning',
   // 11/21/2026: "Assign every dish by name" opens the spread's Bringing tab.
-  'bringing']);
+  'bringing',
+  // 12/10/2026: Couples Trip's itinerary step opens Your days, the span-gated door
+  // the shell opens for kind 'days' (HostShellV2 goToSection('days')).
+  'days']);
 // 11/21/2026: 124 → 120. Halloween's and NYE's "Share the … photos in one album
 // link" now open After on the recap's "Photo album link" field; Group Trip's
 // "Send everyone the trip details" opens its draft, and "Confirm every
@@ -54,7 +57,10 @@ const SHELL_KINDS = new Set(['air', 'budget', 'costshare', 'crabs', 'date', 'dec
 // Halloween's path lights, stroller walk and yard teardown; Holiday Party's
 // decor teardown and toast draft (it has no toast call); Quinceañera's ceremony items; Kwanzaa's zawadi; Retirement's
 // bound book; Thanksgiving's fridge staging.
-const NO_DESTINATION_CEILING = 116;
+// 116 -> 118 (12/10/2026, measured): Couples Trip's "Check that you both have an ID
+// airport security accepts" and "Pack, and download your travel documents" are hands-on
+// work with no screen, and keep no button rather than a wrong one.
+const NO_DESTINATION_CEILING = 118;
 
 const ev = (type) => ({ id: 'dest', type, date: '2026-12-31', guestEstimate: 20, guestMode: 'count', guestCountSource: 'host',
   venue: 'Home', venueKind: 'home', venueCity: 'Austin, TX' });
