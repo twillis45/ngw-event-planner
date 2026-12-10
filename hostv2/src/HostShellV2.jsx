@@ -221,6 +221,7 @@ import { whatMoved, whatMovedLine, movesHeadcount } from '@app/lib/whatMoved';
 import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
+import { itemKind } from '@app/lib/itemKind';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountFor } from '@app/lib/guestCountFor';
@@ -1390,16 +1391,7 @@ function reserveToastLine(el) {
   if (more) sc.scrollTop += Math.ceil(more);
 }
 
-/** WHAT KIND (owner 12/10, "Chicken — what kind?"): the playbook names the kind in the item
-    ("Chicken (legs/thighs/quarters)") and the short name drops it. The row says it again,
-    in words: "legs, thighs or quarters". Only what the playbook wrote; nothing guessed. */
-function kindOf(it) {
-  const full = String((it && it.item) || ''), shown = String((it && (it.short || it.name)) || '');
-  const m = full.match(/\(([^)]{2,40})\)\s*$/);
-  if (!m || shown.includes('(') || shown.toLowerCase().includes(m[1].toLowerCase())) return '';
-  const bits = m[1].split('/').map(x => x.trim()).filter(Boolean);
-  return bits.length > 1 ? bits.slice(0, -1).join(', ') + ' or ' + bits[bits.length - 1] : bits[0] || '';
-}
+const kindOf = itemKind;
 
 export default function HostShellV2() {
   const [bootDraft] = useState(readCreateDraft);
@@ -9895,6 +9887,12 @@ export default function HostShellV2() {
   // draftShoppingList), so every way out carries the identical list.
   const shopListDraft = () => {
     let shopItems = []; try { shopItems = foodShopItems(foodPlan, event); } catch { shopItems = []; }
+    // The kind the plan names goes out with the list too (owner 12/10, "systematic"). foodShopItems
+    // keeps plan.list's order with the skipped lines out, so the two line up one to one.
+    try {
+      const src = ((foodPlan && foodPlan.list) || []).filter((i) => i && !i.skipped);
+      if (src.length === shopItems.length) shopItems = shopItems.map((x, k) => { const kind = itemKind(src[k]); return kind && !String(x.name || '').includes('(') ? { ...x, name: x.name + ' (' + kind + ')' } : x; });
+    } catch { /* the list goes out as it was */ }
     try {
       let anchor = ''; try { anchor = eventGeoQuery(event, profile); } catch { anchor = ''; }
       const d = draftShoppingList(event, profile, { items: shopItems, anchor });
@@ -26477,6 +26475,8 @@ export default function HostShellV2() {
                           const swapCount = it.swappedFrom ? 'swapped' : alts.length + (alts.length === 1 ? ' swap' : ' swaps');
                           const body = (
                             <>
+                              {/* The kind the plan names, in the item too (owner 12/10, "systematic"). */}
+                              {kindOf(it) ? <p className="ni-kind" data-ni-kind>{kindOf(it).replace(/^./, (c) => c.toUpperCase())}</p> : null}
                               {hasAmount ? (
                                 <div className="ni-amount" data-ni-amount>
                                   {qtyEdit === it.id ? (

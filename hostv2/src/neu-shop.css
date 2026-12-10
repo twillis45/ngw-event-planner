@@ -195,3 +195,4 @@
 [data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"] > .sl-row[aria-checked="true"]{ box-shadow:var(--neu-press); }
 [data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"] .nr-r{ display:none; }
 [data-neu] .f-buynow{ font-weight:650; color:var(--neu-c-ink); }
+[data-neu] .ni-kind{ margin:0 0 var(--sp-2); color:var(--neu-c-ink2); font-size:var(--t-body,16px); }
