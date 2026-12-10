@@ -187,3 +187,12 @@
 [data-neu][data-neu] .day-node[data-day-before] .db-sub,
 [data-neu][data-neu] .day-node[data-day-before] .db-row .chev,
 [data-neu][data-neu] .day-node[data-day-before] .db-row.calm .db-lead{ color:var(--neu-c-muted); }
+
+/* THE NEXT-STEP DOCK, EMPTY: in the depth look the keys stay under their step,
+   so the dock above the tabs holds nothing and takes no room. */
+[data-neu][data-neu] .shell-cta:empty{ display:none; }
+
+/* WHICH SECTIONS COUNT (owner 12/10, "which 12?"): every key in "N of M
+   sections done" wears a mark in its corner. Done is the green light; still
+   open is an empty carved well. A key with no mark isn't counted. */
+[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-open)::after{ content:''; position:absolute; top:10px; right:10px; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-c-well, var(--neu-c-page)); box-shadow:inset 1px 1px 2px var(--neu-c-sh-dark), inset -1px -1px 1px var(--neu-c-sh-light); }

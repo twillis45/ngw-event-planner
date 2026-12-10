@@ -24,7 +24,9 @@ export default function NeuRoundTwo({ title, line, comes, lesson, onDate, onLate
         {comes.length > 0 && (
           <div className="neu-r2-well" data-neu-r2-comes>
             <span className="neu-r2-cap">Comes with you</span>
-            {comes.map((c) => <span key={c.id} className="neu-r2-item">{c.text}</span>)}
+            {comes.map((c) => (c.people && c.people.length
+              ? <span key={c.id} className="neu-r2-item neu-r2-helpers">Your helpers{c.people.map((x) => <span key={x.name} className="neu-r2-helper"><b>{x.name}</b>{x.job ? <span>{x.job}</span> : null}</span>)}</span>
+              : <span key={c.id} className="neu-r2-item">{c.text}</span>))}
           </div>
         )}
         {lesson && (

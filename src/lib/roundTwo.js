@@ -71,11 +71,30 @@ export function comesWithYou(copy) {
   const hasMenu = ['foodChoices', 'foodAdd', 'foodSkip', 'menu'].some((k) => nonEmpty(ev[k]));
   const hasOwners = nonEmpty(ev.foodOwner);
   if (hasMenu || hasOwners) out.push({ id: 'menu', text: hasOwners ? 'The menu and who brought what' : 'The menu' });
-  let names = [];
+  // Each helper, with what they hold in the label's own words (a dish, a task, a setup cue, a supply). One helper with
+  // several holds shows the first and "and N more". Nothing is worded here but the joiners.
+  let rows = [];
   try {
-    names = [...new Set(deriveHelperResponsibilities(ev).map((r) => String(r.helperName || '').trim()).filter(Boolean))];
-  } catch { names = []; }
-  if (names.length) out.push({ id: 'helpers', text: 'Your helpers: ' + names.join(', ') });
+    const r = deriveHelperResponsibilities(ev);
+    const by = new Map();
+    for (const x of (r && Array.isArray(r.responsibilities) ? r.responsibilities : [])) {
+      const label = String(x.label || '').trim();
+      const name = String(x.helperName || '').trim();
+      if (!name) continue;
+      if (!by.has(x.helperId)) by.set(x.helperId, { name, labels: [] });
+      if (label) by.get(x.helperId).labels.push(label);
+    }
+    rows = [...by.values()];
+  } catch { rows = []; }
+  if (rows.length) {
+    // One helper per line: the name, then what they held, in the record's own words.
+    const one = (h) => {
+      const more = h.labels.length - 1;
+      return { name: h.name, job: h.labels.length ? `${h.labels[0]}${more > 0 ? ` and ${more} more` : ''}` : '' };
+    };
+    const people = rows.map(one);
+    out.push({ id: 'helpers', text: 'Your helpers: ' + people.map((x) => (x.job ? `${x.name}: ${x.job}` : x.name)).join('; '), people });
+  }
   const named = (Array.isArray(ev.guests) ? ev.guests : []).filter((g) => g && String(g.name || '').trim());
   if (named.length) out.push({ id: 'guests', text: 'The guest list, with last time’s replies cleared' });
   return out;

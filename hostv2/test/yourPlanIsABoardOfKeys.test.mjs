@@ -26,6 +26,6 @@ describe('Your plan under the flag is square keys, four across', () => {
     expect(CSS).toContain('grid-template-columns:repeat(4, minmax(0, 1fr))');
     expect(CSS).toContain('.yp-row:has(.yp-st.is-done){ box-shadow:var(--neu-press);');
     expect(CSS).toContain('.yp-row:has(.yp-st.is-now){ box-shadow:var(--neu-raise),');
-    expect(SHELL).toContain('<span className="neu-yp-hint"> · pressed in means done</span>');
+    expect(SHELL).toContain('<span className="neu-yp-hint"> · green is done, an empty light is still open</span>');
   });
 });
