@@ -149,13 +149,13 @@ import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
 import DoneCard from './DoneCard.jsx';
 import { guestsDoneCopy } from './partDone.js';
-import { guestPathState } from '@app/lib/guestPath';
+import { guestPathState, inviteSentLabel } from '@app/lib/guestPath';
 import NeuCalmEntry, { CALM_SEEN_KEY } from './NeuCalmEntry.jsx';
 import { partPathFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
-import { daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor , taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
+import { daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
 import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
 import { dayState } from '@app/lib/dayState';
 import { todaysRos, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
@@ -166,7 +166,7 @@ import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay } from '@app/lib/taskLead';
 // playbookDayOfChecklist was a finished engine with ZERO hostv2 imports — the
 // frozen CRA rendered it and the shipping shell never did (audit 2026-08-21).
-import { playbookDayOfChecklist } from '@app/lib/playbooks';
+import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing } from '@app/lib/playbooks';
 import { settleChoicePatch, choiceStateFor, choiceAttribution } from '@app/lib/choiceProvenance';
 import { reconcileChecklist, reconcileSummary } from '@app/lib/checklistReconcile';
 import { measureRows, playReorder } from '@app/lib/flipReorder';
@@ -207,7 +207,7 @@ import PickOrNew from '@app/components/PickOrNew';
 import { guestGroupOptions } from '@app/lib/guestGroups';
 import { militaryRetirementContext, officialCeremonyAnswer } from '@app/lib/knowledge/militaryRetirement';
 import { isPastEvent } from '@app/lib/closeoutIntel';
-import { setLesson, getLesson } from '@app/lib/eventMemory';
+import { setLesson, getLesson, vendorMemoryFor, summarizeVendorMemory } from '@app/lib/eventMemory';
 import { purgeStaleOutbox, readEventRsvps, isRsvpApiConfigured, checkRsvpCapability } from '@app/lib/api/rsvp';
 import { deleteAccount, isAccountDeletionAvailable } from '@app/lib/api/account';
 import { effectiveDone, invitesOut, timelineStepResolved, checklistProgress, TRIP_DETAILS_DRAFT } from '@app/lib/taskEngine';
@@ -217,7 +217,7 @@ import { PLATFORMS, toCSV, COLUMNS, exportFileSlug } from '@app/lib/csvParsers';
 import { GUEST_IMPORT_BATCHES_KEY, loadImportBatches, persistImportBatches, MAX_PERSISTED_BATCHES, fmtBatchTs } from '@app/lib/importHistory';
 import { downloadCSV } from '@app/lib/download';
 import { deriveEventPhaseProgress, nextPlanAttentionDate } from '@app/lib/phaseProgress';
-import { deriveEventCompressionSummary } from '@app/lib/workflowCompression';
+import { deriveEventCompressionSummary, taskUrgencyChip } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
@@ -256,18 +256,16 @@ import { venueParked, parkVenuePatch, unparkVenuePatch } from '@app/lib/venuePar
 import { venueLeadsStay } from '@app/lib/venueLeadsStay'; // owner ruling 11/20/2026: the venue leads the stay
 import { dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine, notedDietaryPatch } from '@app/lib/dietRows';
 import { rosBasisNote } from '@app/lib/rosBasis';
-import { parseStartMinutes } from '@app/lib/eventWhen';
+import { parseStartMinutes, startTimeFieldWords } from '@app/lib/eventWhen';
 import { BRAND } from '@app/lib/brand';
 import BringerPicker from './BringerPicker';
 import { dietTagText } from './dietTags';
 import InviteRules from './InviteRules';
 import { rowStatus, sourcingSettled } from '@app/lib/rowStatus';
 import { migrateBringing, bringingRows, bringingTally as bringingTallyOf } from '@app/lib/foodBringing';
-import { foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, menuChoicesTally, menuBoardRowSub } from '@app/lib/playbooks';
 import InviteToTheList from './InviteToTheList';
 import ShareInviteCard from './ShareInviteCard';
 import InviteSentRecord from './InviteSentRecord';
-import { inviteSentLabel } from '@app/lib/guestPath';
 import { MEANING_ASK, MEANING_SAVED } from './MeaningPartPage.jsx';
 import MessagePreview from './MessagePreview';
 import InviteDesignSheet from './InviteDesignSheet.jsx';
@@ -292,10 +290,9 @@ import { confirmedCovers, coversWithWord } from '@app/lib/confirmedCovers';
 import { shoppingHint } from '@app/lib/shoppableUnit';
 import { itemHostVoice, priceLayerPhrase, priceBasisPhrase } from '@app/lib/itemHostVoice';
 import { markSignal, lastSignalNote } from './offline/lastSignal';
-import { ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing } from '@app/lib/playbooks';
 import { buildReturnSnapshot, readReturnSnapshot, writeReturnSnapshot, deriveReturnNarration, narrationDuplicatesTelling } from '@app/lib/returnNarration';
 import { makeRecord, appendDecision, latestRationaleForSubject } from '@app/lib/decisionMemory';
-import { computeDayAlerts } from '@app/lib/dayAlerts';
+import { computeDayAlerts, parseMin } from '@app/lib/dayAlerts';
 import { raiseCounts } from '@app/lib/surfaceRegistry';
 import { riskSeverityLabel, riskSeverityTone, normalizeRiskSeverity } from '@app/lib/riskSeverity';
 // Vendor cockpit port, slice 1 (owner rulings 2026-09-23: the frozen shell is
@@ -372,8 +369,6 @@ import { suggestableMoments } from '@app/lib/momentLibrary';
 import { deliverNotification, deliveryExcuse, notificationApiPresent, DELIVERY } from '@app/lib/notifyDelivery';
 import { signOutThisDevice } from '@app/lib/devicePush';
 import { lodgingBasisFor } from '@app/lib/knowledge/lodgingBasisLadder';
-import { vendorMemoryFor, summarizeVendorMemory } from '@app/lib/eventMemory';
-import { taskUrgencyChip } from '@app/lib/workflowCompression';
 import { buildPayLink, getSuggestedPayMethod } from '@app/lib/payLinks';
 // `createCheckoutSession` is deliberately NOT imported here any more: it takes
 // an amount from the caller, which is right for a planner's own fee (App.js
@@ -450,10 +445,8 @@ import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
 import { effectiveAnswers, eventFromSentence } from '@app/lib/eventFromSentence';
-import { startTimeFieldWords } from '@app/lib/eventWhen';
 import { vendorObligations } from '@app/lib/vendorObligations';
 import { heartPlaceholders, heartFieldsFor } from '@app/lib/heartPrompts';
-import { parseMin } from '@app/lib/dayAlerts';
 // The viewport system, ported 2026-08-07. hostv2 had NO breakpoint machinery at
 // all — 0 uses of useBreakpoint/innerWidth against 117 in the donor shell — so
 // tablet, desktop and widescreen were the phone layout stretched. The bp lands
@@ -538,6 +531,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights, keyWord } from './neuMode.js';
+import NeuBudgetDial from './NeuBudgetDial.jsx';
 import HoldToConfirm, { PlanLights } from './HoldToConfirm.jsx';
 
 
@@ -12302,7 +12296,8 @@ export default function HostShellV2() {
       const premiumLine = (() => { try { return datePremiumLine(event.date, event.type); } catch (_e) { return null; } })();
       return (
         <AskColumn>
-          <BigValue valueProps={{ 'data-budget-fig': '' }} suffix={(pickedPer || mark) ? <span data-budget-per>{[pickedPer, mark ? 'est.' : ''].filter(Boolean).join(' · ')}</span> : null}>{fmt(picked)}</BigValue>
+          {/* ?neu=1: the keys below carry each amount and its per-head (canvas MN1), so the big figure is not said twice. */}
+          {!neuMode && <BigValue valueProps={{ 'data-budget-fig': '' }} suffix={(pickedPer || mark) ? <span data-budget-per>{[pickedPer, mark ? 'est.' : ''].filter(Boolean).join(' · ')}</span> : null}>{fmt(picked)}</BigValue>}
           {premiumLine ? <Grounding><span data-budget-premium>{premiumLine}</span></Grounding> : null}
           {short ? <Grounding>{short}</Grounding> : null}
           {roomsNote}
@@ -12321,6 +12316,10 @@ export default function HostShellV2() {
               })),
               { value: 'other', label: 'A different amount' },
             ]} />
+          {/* canvas MN1: one line that says why the last key exists, from the plan's own lines (budgetChoices.expected). */}
+          {neuMode && choices.some((c) => c.key === 'covers') && Number(_bc.expected) > 0 && (
+            <p className="grounding neu-bd-covers" data-budget-covers>Your plan’s lines come to about {fmt(Math.round(Number(_bc.expected)))}, so {_bc.tiers.length === 3 ? 'the first three' : 'the sizes above'} won’t cover it.</p>
+          )}
           <details className="excl-fold" data-budget-why>
             <summary className="grounding">How we got these{excl.length ? ' · ' + notIncludedLine(excl) : ''}</summary>
             <p className="grounding">{ask.grounding}</p>
@@ -12334,7 +12333,7 @@ export default function HostShellV2() {
               keeps the whole ring inside the slot (styles.css, "THE BUDGET QUESTION").
               Pinned: theBudgetAskSaysItInFewWords. */}
           <CtaRow>
-            {(inPage ? (el) => el : toShellCta)(<button className="cta" data-budget-plan onClick={() => setB(picked)}>Plan with {fmt(picked)}</button>)}
+            {(inPage ? (el) => el : toShellCta)(<button className={neuMode ? 'cta big' : 'cta'} data-budget-plan onClick={() => setB(picked)}>Plan with {fmt(picked)}</button>)}
           </CtaRow>
         </AskColumn>
       );
@@ -12346,12 +12345,16 @@ export default function HostShellV2() {
     return (
       // Composed from the parity kit — TierRow is the shared full-width tier (Figma 344:61 B3).
       <AskColumn>
-        <Eyebrow>Change your budget</Eyebrow>
+        {/* THE DIAL IS THE SCREEN (?neu=1, canvas "Set your budget"): first in the view, and the view scrolls to it.
+            "What it should cost" is the money page's own expected total (moneyFigures), the figure beside "expected
+            against your budget"; the estimator's typical only stands in when the plan has no expected cost yet. */}
+        {neuMode && <NeuBudgetDial cost={(() => { try { const e = moneyFigures(money).expected; return e > 0 ? e : typical; } catch (_e) { return typical; } })()} tiers={_bc ? _bc.tiers : []} current={isSet ? bf.total : 0} fmt={fmt} onSave={setB} />}
+        {!neuMode && <Eyebrow>Change your budget</Eyebrow>}
         {/* Guide voice (Newsreader italic). Honest: the engine sizes food/vendors/shopping off
             the number but does NOT re-split into named categories — so no "I'll re-split the
             plan" promise (the estimator returns only low/high). */}
-        <GuideLine gap={ASK_RHYTHM.eyebrowToValue}>Pick a size, or type your own.</GuideLine>
-        {opts.length > 0 && (
+        {!neuMode && <GuideLine gap={ASK_RHYTHM.eyebrowToValue}>Pick a size, or type your own.</GuideLine>}
+        {!neuMode && opts.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
             {opts.map((n, idx) => {
               // The same tier the question lights is "our pick", and each tier says
@@ -12369,14 +12372,14 @@ export default function HostShellV2() {
             })}
           </div>
         )}
-        <CtaRow gap={ASK_COMPACT.whyToCta}>
+        {!neuMode && <CtaRow gap={ASK_COMPACT.whyToCta}>
           <input className="field" style={{ maxWidth: 170, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }}
             type="number" inputMode="numeric" min="0" placeholder="Your own number"
             value={customBudget} onChange={e => setCustomBudget(e.target.value)}
             aria-label="Custom budget amount" />
           <button className="cta" disabled={customN <= 0}
             onClick={() => setB(customN)}>Use it</button>
-        </CtaRow>
+        </CtaRow>}
         <Grounding gap={ASK_COMPACT.ctaToFoot}>
           {est ? `For ${_bc.guestsLabel || _bc.guests} at ${aOccasion(event.type)}: lean runs about ${fmt(est.lowTotal)}, all-out about ${fmt(est.highTotal)}.${est.nightsAdjusted ? ` That covers your ${spanNights(event) + 1} days — food and drinks for the extra days are in the range.` : spanNights(event) > 0 && !est.destinationAdjusted ? ` That prices the main day — your ${spanNights(event) + 1}-day stretch adds food and drinks for each extra day; the menu sizes those.` : ''}` : ''}
           {/* "run wider BECAUSE guests are traveling in" invites exactly the
