@@ -17565,6 +17565,55 @@ export default function HostShellV2() {
               openVendor: (id, section, extra) => legacy('vendors', { focus: id, vendorSection: section || null, ...(extra || {}) })(),
               exportCsv: () => exportVendorsCsv(),
               statusLabel: vendorStatusLabel,
+              // ── PEOPLE YOU'RE HIRING, THE HR WORKFLOW (owner 12/10, HR workflow; canvas HR1–HR4, HR11) ──
+              // Wiring only: each of these reuses a writer the vendor card already has (markDepositPaid,
+              // shareVendorBrief, logVendorContact, setVendorReplyOpen, patchEvent). The page's roles are
+              // the shell's own vendorPlan (buildVendorPlan), never a second computation.
+              vendorPlan,
+              vendorDiy: (event && event.vendorDiy) || {},
+              // Hire | DIY per role: `event.vendorDiy = { [category]: true }`, through patchEvent (the generic Undo).
+              // Never touches a vendor row: choosing DIY on a role deletes no one.
+              setDiy: (category, on) => {
+                const cur = { ...((event && event.vendorDiy) || {}) };
+                if (on) cur[category] = true; else delete cur[category];
+                patchEvent({ vendorDiy: cur }, on ? category + ' — you’re doing it yourself.' : category + ' — back to open.');
+              },
+              // Hire on a role with no one on it: the row addVendorCategory makes, DIY cleared, its card opened.
+              hireRole: (category) => {
+                const v = { id: 'v-' + Date.now().toString(36) + randomId(4), category, name: '' };
+                const cur = { ...((event && event.vendorDiy) || {}) };
+                delete cur[category];
+                patchEvent({ vendors: [...(event.vendors || []), v], vendorDiy: cur }, category + ' added — open it to add what you know.');
+                legacy('vendors', { focus: v.id })();
+              },
+              markDepositPaid: (id) => { const v = (event.vendors || []).find((x) => x && x.id === id); if (v) markDepositPaid(v); },
+              // Send the details: the card's own shareVendorBrief (the pass gate, sign-in and mint are its).
+              sendDetails: (id) => { const v = (event.vendors || []).find((x) => x && x.id === id); if (v) shareVendorBrief(v); },
+              // What the page may show of that send: the words before it, and the phone's own text/email links after.
+              detailsFor: (id) => {
+                const v = (event.vendors || []).find((x) => x && x.id === id);
+                if (!v) return null;
+                let body = '';
+                try { body = buildVendorDetailsMessage({ vendor: v, event, profile }).body; } catch { body = ''; }
+                const out = { who: vendorGreetingName(v) || '', preview: body, signIn: briefSignIn === id };
+                if (vendorBrief && vendorBrief.vendorId === id) {
+                  if (vendorBrief.minting) out.minting = true;
+                  else if (vendorBrief.error) out.error = vendorBrief.error;
+                  else if (vendorBrief.url) {
+                    const msg = buildVendorDetailsMessage({ vendor: v, event, profile, link: vendorBrief.url });
+                    out.body = msg.body;
+                    out.sms = detailsSmsHref(v.phone || v.dayOfPhone, msg.body);
+                    out.mail = out.sms ? null : detailsMailtoHref(v.email, msg.subject, msg.body);
+                  }
+                }
+                return out;
+              },
+              // The vendor whose details are mid-send (a link is made, or sign-in is asked), so the page keeps that card up.
+              briefVendorId: (vendorBrief && vendorBrief.url ? vendorBrief.vendorId : null) || briefSignIn || null,
+              logContact: (id, source) => logVendorContact(id, source),
+              // "Paste their email or text": the card, with its paste box already open.
+              pasteReply: (id) => { setVendorReplyOpen(id); legacy('vendors', { focus: id })(); },
+              openDay: () => { try { closeSheet(); goShellTab('day'); } catch { /* the tab bar is not here */ } },
               // Calls to make: a call's own card; the whole sheet; settle in place.
               openCall: (id, extra) => legacy('decisions', { focus: id, ...(extra || {}) })(),
               calls: legacy('decisions'),
