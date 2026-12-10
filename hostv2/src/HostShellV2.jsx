@@ -27988,6 +27988,27 @@ export default function HostShellV2() {
                               {/* THE DEPTH LOOK, PHASE 3 (owner 12/9/2026): behind ?neu=1, money
                                   that moves is a HOLD, as on the step (P1). Un-marking "Paid in
                                   full" stays one tap: it takes nothing back from anyone. */}
+                              {/* THE DEPOSIT, IN DOLLARS (owner 12/10, "need deposit $ and balance"). V2 could
+                                  mark a deposit paid but never say how much it was, so the balance could
+                                  not be worked out. The donor is the legacy card's own field and its rule:
+                                  a deposit can't be more than the agreed price. */}
+                              {Number(v.cost) > 0 && !v.balancePaid && (<>
+                                <label className="of vd-label" htmlFor={'v-dep-' + v.id}>Deposit ($)</label>
+                                <input key={'dep-' + v.id + '-' + (v.depositAmt ?? '')} id={'v-dep-' + v.id} className="field" type="text" inputMode="decimal" placeholder="0"
+                                  data-vendor-deposit
+                                  style={{ maxWidth: 104, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
+                                  defaultValue={Number(v.depositAmt) > 0 ? String(v.depositAmt) : ''}
+                                  onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                                  onBlur={e => {
+                                    const raw = String(e.target.value || '').replace(/[$,\s]/g, '');
+                                    const n = raw === '' ? 0 : Number(raw);
+                                    if (!Number.isFinite(n) || n < 0) { toast('That isn’t an amount.'); e.target.value = Number(v.depositAmt) > 0 ? String(v.depositAmt) : ''; return; }
+                                    if (n > Number(v.cost)) { toast('A deposit can’t be more than the agreed price.'); e.target.value = Number(v.depositAmt) > 0 ? String(v.depositAmt) : ''; return; }
+                                    if (n === (Number(v.depositAmt) || 0)) return;
+                                    writeVendor(v.id, { depositAmt: n }, n ? 'Deposit noted.' : null);
+                                  }}
+                                  aria-label="The deposit, in dollars" />
+                              </>)}
                               {vendorDepositOwed(v) ? (neuMode
                                 ? <HoldToConfirm label="Mark deposit paid" hint="Hold to mark the deposit paid · let go to cancel" onConfirm={() => markDepositPaid(v)} />
                                 : (
@@ -28019,7 +28040,8 @@ export default function HostShellV2() {
                                 <p className="vd-balance" data-vendor-balance>
                                   <span className="of">Balance due</span>
                                   <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{'$' + vendorBalance(v).toLocaleString('en-US', { maximumFractionDigits: 2 })}</strong>
-                                  {v.depositPaid && Number(v.depositAmt) > 0 ? <span className="grounding"> after the {'$' + Number(v.depositAmt).toLocaleString('en-US', { maximumFractionDigits: 2 })} deposit</span> : null}
+                                  {v.depositPaid && Number(v.depositAmt) > 0 ? <span className="grounding"> after the {'$' + Number(v.depositAmt).toLocaleString('en-US', { maximumFractionDigits: 2 })} deposit</span>
+                                    : Number(v.depositAmt) > 0 ? <span className="grounding"> · the {'$' + Number(v.depositAmt).toLocaleString('en-US', { maximumFractionDigits: 2 })} deposit isn’t paid yet</span> : null}
                                 </p>
                               )}
                               {!v.balancePaid && (<>
@@ -28034,7 +28056,7 @@ export default function HostShellV2() {
                           </div>
                             <div className="actions-row" style={{ flexWrap: 'wrap' }}>
                             {Number(v.cost) > 0 && !v.balancePaid && (
-                              <button className="mini" onClick={() => { try { openDraft('Payment reminder', draftVendorPaymentReminder(event, v, profile), null, { vendorId: v.id }); } catch { toast('Couldn’t draft it.'); } }}>Payment note</button>
+                              <button className="mini" onClick={() => { try { openDraft('Payment reminder', draftVendorPaymentReminder(event, v, profile), null, { vendorId: v.id }); } catch { toast('Couldn’t draft it.'); } }}>{neuMode ? (Number(v.depositAmt) > 0 && !v.depositPaid ? 'Write them about the deposit' : 'Write them about the balance') : 'Payment note'}</button>
                             )}
                             {(() => { try {
                               const m = getSuggestedPayMethod(v); if (!m) return null;
