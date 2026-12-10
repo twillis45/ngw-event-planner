@@ -528,7 +528,10 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
               </li>
             ))}
           </ul>}
-          {onOpenChecklist && <button className="mini" style={{ marginTop: 'var(--sp-2)' }} onClick={onOpenChecklist}>Catch up in the checklist</button>}
+          {onOpenChecklist && (neuCal
+            // One row (owner 12/10, "clunky layout"): the count and its way out sit together.
+            ? <button type="button" className="neu-late-go" data-cal-late-go onClick={onOpenChecklist}>Catch up<Glyph name="chevron" size={GLYPH_SIZES.dot} /></button>
+            : <button className="mini" style={{ marginTop: 'var(--sp-2)' }} onClick={onOpenChecklist}>Catch up in the checklist</button>)}
         </div>
       )}
 
@@ -604,13 +607,13 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
           app in step as the plan moves; the one-time file is a quiet second. */}
       {neuCal ? (
       <div className="cal-foot neu-cal-foot" data-neu-cal-foot>
-        <p className="grounding" style={{ margin: 0 }}>Every date here comes from your checklist and your vendors. Change it there and it moves here.</p>
         {onSave && <Subscribe event={event} signedIn={signedIn} onSave={onSave} onLine={onLine} onSignIn={onSignIn} />}
         {items.length > 0 && (
           (onSave && isCalendarFeedConfigured())
             ? <button type="button" className="neu-cal-once" data-cal-ics onClick={() => addToCalendar(event)}>Or download a one-time copy</button>
             : <button type="button" className="mini" data-cal-ics onClick={() => addToCalendar(event)}>Add to my calendar</button>
         )}
+        <p className="grounding neu-cal-source" style={{ margin: 0 }}>Every date here comes from your checklist and your vendors. Change it there and it moves here.</p>
       </div>
       ) : (
       <div className="cal-foot">
