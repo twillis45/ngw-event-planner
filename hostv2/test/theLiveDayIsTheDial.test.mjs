@@ -43,6 +43,11 @@ describe('the live day, behind ?neu=1, is TD5', () => {
     expect(DAY).toContain('{(!foldDay || pathLitsTheList) && !neuShut && dayPathEl}');
     expect(DAY).toContain('{dayWhispers.length > 0 && !(neuLive && !neuMore) && (');
   });
+  it('as it ran (TD11): moments checked off lead; one lit key to After; nothing claimed that was not checked', () => {
+    expect(DAY).toContain('const neuPast = neuDay && !!isPast && Array.isArray(ros) && ros.filter(Boolean).length > 1;');
+    expect(DAY).toContain("{ran === n ? 'Every moment ran. After is waiting when you are.' :");
+    expect(DAY).toContain('data-neu-how-it-landed onClick={goAfter}>How it landed</button>');
+  });
   it('the Done key is the lit key; styles behind the flag, tokens only', () => {
     expect(NEU).toContain('[data-neu] .neu-live-done:not(.soft):not(:disabled)::after{');
     expect(NEU).toContain('[data-neu] .neu-live-done:not(.soft):not(:disabled)::before{');

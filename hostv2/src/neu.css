@@ -624,3 +624,6 @@
 [data-neu] .neu-clear-t{ margin:4px 0 0; padding:16px 18px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); text-align:center; line-height:1.45; }
 [data-neu] .neu-clear-keys{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 [data-neu] .neu-clear-keys .neu-key{ min-height:58px; border-radius:20px; }
+
+/* ── AS IT RAN (canvas TD11): the count of moments checked off leads, then the words, then How it landed. ── */
+[data-neu] .neu-past-fig{ margin:0; font-size:44px; font-weight:800; letter-spacing:-.02em; color:var(--neu-c-ink); }
