@@ -600,3 +600,15 @@
 @media (min-width:768px){ .neu-off-clock{ font-size:168px; } .neu-off-what{ font-size:34px; } .neu-off{ padding:64px 72px; } }
 @media (prefers-reduced-motion:reduce){ .neu-off{ animation:none; } }
 .neu-off-key{ margin:12px auto 0; display:flex; }
+
+/* ── MESSAGES ARE ENVELOPES (canvas SD1): each message a raised row with an envelope mark; its true status in ink
+   words with the status light (sent: done; waiting on you: needs you). Raised waits on you; pressed in is gone. ── */
+[data-neu] [data-messages-list] > li{ position:relative; margin:0 0 10px; padding:14px 16px 14px 62px !important; border:0 !important; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); list-style:none; }
+[data-neu] [data-messages-list] > li::before{ content:''; position:absolute; left:18px; top:16px; width:28px; height:20px; box-sizing:border-box; border-radius:4px; border:1.5px solid var(--neu-c-ink2); opacity:.8; }
+[data-neu] [data-messages-list] > li::after{ content:''; position:absolute; left:25px; top:13px; width:14px; height:14px; box-sizing:border-box; border-right:1.5px solid var(--neu-c-ink2); border-bottom:1.5px solid var(--neu-c-ink2); transform:rotate(45deg) scaleY(.75); opacity:.8; }
+[data-neu] [data-messages-list] > li:has([data-message-status][data-tone="ok"]), [data-neu] [data-messages-list] > li:has([data-message-status][data-tone="muted"]){ box-shadow:var(--neu-press); }
+[data-neu][data-neu] [data-message-status]{ color:var(--neu-c-ink2) !important; display:inline-flex; align-items:center; gap:6px; }
+[data-neu] [data-message-status][data-tone="ok"]::before, [data-neu] [data-message-status][data-tone="warn"]::before, [data-neu] [data-message-status][data-tone="danger"]::before{ content:''; width:7px; height:7px; border-radius:50%; flex:none; }
+[data-neu] [data-message-status][data-tone="ok"]::before{ background:var(--neu-status-done); }
+[data-neu] [data-message-status][data-tone="warn"]::before{ background:var(--neu-status-needs); }
+[data-neu] [data-message-status][data-tone="danger"]::before{ background:var(--neu-c-led-danger); }
