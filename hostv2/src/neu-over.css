@@ -44,3 +44,5 @@
 /* A vendor way back opens that vendor: the row is a key into it. */
 [data-neu] .neu-cut.is-go{ cursor:pointer; }
 [data-neu] .neu-cut.is-go:active{ box-shadow:var(--neu-carve-in), inset 0 0 0 2px color-mix(in srgb, var(--neu-c-sh-dark) 25%, transparent); }
+/* Room between the last way back and the lit key. */
+[data-neu][data-neu] [data-neu-over] + *{ margin-top:var(--sp-4); }
