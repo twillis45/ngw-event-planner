@@ -11,6 +11,7 @@
 // the food plan's, and "next" is the engine's lead, never a guess. Nothing is
 // said that the plan does not hold (no "everyone's fed": that is the day's to
 // say, not the plan's).
+import { rsvpState } from '@app/lib/rsvp';
 
 /** The names and dishes friends are bringing, at most `max`, and how many more. */
 export function bringersLine(rows, max = 3) {
@@ -46,4 +47,16 @@ export function moneyDoneCopy({ s, lead }) {
   const st = s || {};
   const line = Number(st.owed) > 0 ? 'Every step is done.' : 'Every step is done, and nothing is owed to a vendor.';
   return { title: 'That’s the money.', line, bringers: { shown: [], more: 0 }, next: nextOf(lead) };
+}
+
+/** Guests' done card (canvas HO2, "Guests are locked · hands over"): shown only
+ *  once she locked the count (guestPathState().locked). Names come from the
+ *  list's own replies; "coming" is the RSVP's own word. Nothing about a late
+ *  reply is promised: the page's lock sheet says what reopening does. */
+export function guestsDoneCopy({ ev, locked, lead }) {
+  const n = Number(locked) || 0;
+  const yes = (Array.isArray(ev && ev.guests) ? ev.guests : []).filter((g) => g && rsvpState(g) === 'yes' && String(g.name || '').trim());
+  const shown = yes.slice(0, 2).map((g) => ({ who: String(g.name).trim().split(/\s+/)[0], what: 'coming' }));
+  const line = n ? 'Locked at ' + n + '. Food and seats plan for ' + n + ' now.' : 'The count is locked.';
+  return { title: 'That’s the count.', line, bringers: { shown, more: Math.max(0, yes.length - shown.length), moreWord: 'more said yes' }, next: nextOf(lead) };
 }
