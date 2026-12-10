@@ -52,6 +52,9 @@ export default function DayPage(props) {
   // under "More for today". Same records and the same Done write as the now card: one day, one answer.
   const neuLive = neuDay && !!liveDay && !!doorsOpen && !!nowCue && !dayAllDone;
   const [neuMore, setNeuMore] = useState(false);
+  // MORE FOR TODAY AS A SHEET (canvas TA1): on the live day the key opens a bottom sheet over the day; the inline
+  // fold (neuMore) stays for the rest of the page, reached from the sheet's last row.
+  const [neuSheet, setNeuSheet] = useState(false);
   // The dial turns on the live day too (owner screenshot 12/9 9:50 PM: "Dial is not moving"): turn it to look at any
   // moment; Done always acts on the moment that is on, and "Back to now" (or the next moment coming on) returns it.
   const [liveIdx, setLiveIdx] = useState(null);
@@ -380,10 +383,56 @@ export default function DayPage(props) {
             {c.owner && !/^(you|host|me)$/i.test(String(c.owner).trim()) && <i className="neu-live-av" aria-label={String(c.owner)}>{ini(c.owner)}</i>}
           </div>
         ))}
-        <button type="button" className="neu-key neu-live-more" aria-expanded={neuMore} data-neu-live-more onClick={() => setNeuMore((v) => !v)}>
+        <button type="button" className="neu-key neu-live-more" aria-expanded={neuMore || neuSheet} aria-haspopup={neuMore ? undefined : 'dialog'} data-neu-live-more onClick={() => (neuMore ? setNeuMore(false) : setNeuSheet(true))}>
           {neuMore ? 'Less' : 'More for today'}
         </button>
+        {neuSheet && neuMoreSheetEl({ minsTo, ids, doneN })}
       </div>
+    );
+  };
+  // TA1: the day's open moments as rows, each with its light from the real cue data (blue = on now, amber = behind,
+  // none = still to come); done ones are only counted. A row turns the dial to that moment. Reminders opens its own
+  // sheet; "The rest of today" opens the fold under the dial.
+  const neuMoreSheetEl = ({ minsTo, ids, doneN }) => {
+    const close = () => setNeuSheet(false);
+    const rows = ros.filter(Boolean).map((r, i) => ({ r, i })).filter(({ r }) => !(r.id && (event.rosDone || {})[r.id]));
+    return (
+      <>
+        <div className="neu-more-scrim" data-neu-more-scrim onClick={close} />
+        <div className="neu-more-sheet" role="dialog" aria-modal="true" aria-label="More for today" data-neu-more-sheet>
+          <span className="neu-more-handle" aria-hidden="true" />
+          <div className="neu-more-head">
+            <h2 className="neu-more-title">More for today</h2>
+            <button type="button" className="neu-more-close" data-neu-more-close onClick={close}>Done</button>
+          </div>
+          <p className="neu-more-count">{doneN} of {ids.length} done · {rows.length} to go</p>
+          <div className="neu-more-list">
+            {rows.map(({ r, i }) => {
+              const isNow = r === nowCue || (!!nowCue.id && r.id === nowCue.id);
+              const d = minsTo(r);
+              const behind = !isNow && d != null && d < 0;
+              return (
+                <button type="button" key={r.id || i} className={'neu-more-row' + (isNow ? ' is-now' : behind ? ' is-needs' : '')} data-neu-more-row
+                  onClick={() => { setLiveIdx(i); close(); }}>
+                  <i className="neu-more-led" aria-hidden="true" />
+                  <span className="neu-more-at">{r.time ? fmt12h(r.time) : ''}</span>
+                  <span className="neu-more-what">{r.segment}
+                    {(isNow || behind) && <small className="neu-live-sub">{isNow ? 'On now' : 'Behind · ' + (-d >= 60 ? Math.floor(-d / 60) + ' hr ' + (-d % 60) + ' min' : -d + ' min')}</small>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {hasDayReminders(event) && (
+            <button type="button" className="neu-more-row neu-more-door" data-neu-more-remind onClick={() => { close(); setSheet({ kind: 'remind' }); }}>
+              <span className="neu-more-what">Reminders in your calendar<small className="neu-live-sub">Each step and arrival, with an alert on your phone</small></span>
+            </button>
+          )}
+          <button type="button" className="neu-more-row neu-more-door" data-neu-more-rest onClick={() => { close(); setNeuMore(true); }}>
+            <span className="neu-more-what">The rest of today<small className="neu-live-sub">The whole list, the crew, and if something goes wrong</small></span>
+          </button>
+        </div>
+      </>
     );
   };
   const neuPastEl = () => {

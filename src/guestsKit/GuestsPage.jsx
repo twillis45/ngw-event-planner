@@ -58,6 +58,7 @@ const GROUPS = [['yes', 'Coming'], ['maybe', 'Maybe'], ['pending', 'No reply yet
 const chevDown = <svg className="gk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 /** The headcount at a glance: each reply against the plan's number. */
+const SEAT_CAP = 12;
 function Headcount({ counts, of }) {
   const named = counts.yes + counts.maybe + counts.pending + counts.no;
   const open = Math.max(0, (of || 0) - named);
@@ -71,6 +72,17 @@ function Headcount({ counts, of }) {
     <div className="hbar" data-headcount role="img" aria-label={said}>
       {[['yes', counts.yes], ['maybe', counts.maybe], ['pending', counts.pending], ['no', counts.no], ['open', open]].filter(([, n]) => n > 0).map(([k, n]) => <i key={k} className={k} style={{ flex: n }} />)}
     </div>
+    {/* THE ROOM OF SEATS (canvas GI2; ?neu=1 only): one seat per person planned for (or named, if more), a filled seat is a yes, an empty one is still open. Twelve at most, then +N; the line under it keeps the true numbers. */}
+    {(() => {
+      const total = Math.max(of || 0, named); const shown = Math.min(total, SEAT_CAP);
+      return total > 0 ? (
+        <div className="seats" data-seats aria-hidden="true">
+          {Array.from({ length: shown }, (_, k) => <i key={k} className={'seat ' + (k < counts.yes ? 'on' : 'off')} />)}
+          {total > shown && <span className="seat-more">+{total - shown}</span>}
+          <span className="seat-line">{counts.yes} of {total} seats filled</span>
+        </div>
+      ) : null;
+    })()}
     {rest.length > 0 && <p className="legend" aria-hidden="true">{rest.map(([n, w], k) => <Fragment key={w}>{k ? ' · ' : ''}<b>{n}</b> {w}</Fragment>)}</p>}
   </>);
 }
@@ -791,7 +803,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
                   return h ? h.map((x) => (
                     <Fragment key={'h-' + x.group}>
                       <p className="hh" data-household={x.group || 'none'}>{x.group || 'Everyone else'} · {x.guests.length}</p>
-                      {x.guests.map(row)}
+                      {/* A HOUSEHOLD IS A TRAY (canvas GI, GI3; ?neu=1 only: kit.css keeps the wrapper out of the layout off the flag). The group is the guest's own `group` (Family, Friends), as read by lib/guestRows households(). */}
+                      <div className="hh-tray" data-tray={x.group || 'none'}>{x.guests.map(row)}</div>
                     </Fragment>
                   )) : shown.map(row);
                 })()}</div>}
