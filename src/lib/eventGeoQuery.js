@@ -7,7 +7,7 @@
 // food-plan audit). Structured city/state first, then the picked metro, then
 // free-text venue, then the host's remembered home city. Empty when truly
 // unknown — never a fabricated location.
-import { isPlausibleCityText, US_STATES } from './cityText';
+import { isPlausibleCityText, US_STATES, parseAnyLocation } from './cityText';
 import { METRO_MARKETS } from './vendorEstimator';
 import { marketFor } from './marketFor';
 
@@ -39,6 +39,8 @@ export { US_STATES };
 // "Where's it happening?" (venueCity/State/Address), the city/state, the picked metro,
 // a real venue string — then defaults to the host's remembered HOME city when it's an
 // at-home event with nothing explicit. Returns '' only when truly nothing is known.
+export const abroadQuery = (city, cc) => `${city},,${cc}`;
+
 export function eventGeoQuery(event, profile) {
   if (!event) return '';
   const st = String(event.venueState || event.state || '').trim().toUpperCase();   // venueFor's order
@@ -52,7 +54,11 @@ export function eventGeoQuery(event, profile) {
   if (city && US_STATES.includes(st)) return `${city}, ${st}, US`;
   // Outside the US (lib/abroadPlace): the town and its ISO country, which the weather geocoder reads.
   const cc = String(event.venueCountry || '').trim().toUpperCase();
-  if (event.venueCity && /^[A-Z]{2}$/.test(cc) && cc !== 'US') return `${String(event.venueCity).trim()}, ${cc}`;
+  // OpenWeather's own form, city,,COUNTRY: the empty middle says "no state", so a Canadian "CA" is never read as California.
+  if (event.venueCity && /^[A-Z]{2}$/.test(cc) && cc !== 'US') return abroadQuery(String(event.venueCity).trim(), cc);
+  // A venue line ending in "City, Country" ("Nizuc Resort and Spa, Cancún, Mexico") is the same place, read the same way.
+  const tail = String(event.venue || '').split(',').map((p) => p.trim()).filter(Boolean);
+  if (tail.length >= 2) { const a = parseAnyLocation(tail.slice(-2).join(', ')); if (a && a.country) return abroadQuery(a.city, a.country); }
   const addr = String(event.venueAddress || '').trim();
   if (addr) return addr;
   // W&W audit fix: an explicit LOCATABLE venue string ("VFW Post 3150 —

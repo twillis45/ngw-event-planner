@@ -320,7 +320,6 @@ import { storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 const icSearchTerm = (line) => storeSearchTerm(line);
 import { parseSmartEventText, HOST_TYPES } from '@app/lib/smartParseEvent';
 import { townChipFields } from '@app/lib/townFieldsToPersist';
-import { countryName } from '@app/lib/abroadPlace';
 import { readPlace } from '@app/lib/readPlace';
 import { createSetDown, undoThatBringsBack, settleCountRow, carrySettled } from './setDown.js';
 import { shouldShowWelcome, isRealHostEvent, LS_WELCOMED } from '@app/lib/welcomeGate';
@@ -2178,7 +2177,7 @@ export default function HostShellV2() {
     // townChipFields (12/3/2026): a ZIP is saved as the ZIP too, and a new town
     // clears the old place's ZIP.
     const parsed = townChipFields(c);
-    if (!parsed) { toast('Add the state or ZIP, like “Annapolis, MD” or “21401”. A city alone could be in any state.'); return; }
+    if (!parsed) { toast('Add the state or ZIP, like “Annapolis, MD” or “21401” — or outside the US, the country, like “Cancún, Mexico”. A city alone could be anywhere.'); return; }
     patchEvent(parsed, 'City noted — weather and the venue check now line up.');
     setCityDraft('');
   };
@@ -9498,9 +9497,9 @@ export default function HostShellV2() {
     // hold a venueFor() result FILE-WIDE, and a bare `v` collides with the
     // vendor loops that also use it — the gate correctly flagged one.
     const vf = venueFor(event);
-    // OUTSIDE THE US (lib/abroadPlace): the prices are US figures, and the line says so rather than naming a region.
-    const abroadName = event.venueCountry && String(event.venueCountry).toUpperCase() !== 'US' ? countryName(event.venueCountry) : '';
-    if (abroadName) return 'US average prices — not adjusted for ' + abroadName + '.';
+    // Outside the US (one reader: venueFor's country, saved or read off the venue line): the prices are US figures,
+    // and the line says so rather than naming a region.
+    if (vf.countryName) return 'US average prices — not adjusted for ' + vf.countryName + '.';
     const base = geoPlanNote(vf.state, foodPP.priceContext, vf.zip || (storePicker && storePicker.zip));
     // The store sentence only appears when a store actually reached something.
     // A picked store that matched nothing must not change what the sheet says.

@@ -16,8 +16,7 @@
 // real state, or a ZIP). `missing` is the one thing to ask for when it is not:
 // 'state' when a town was read with no state, otherwise 'town'.
 import { parseSmartEventText } from './smartParseEvent';
-import { parseVenueLocation } from './cityText';
-import { parseAbroadLocation } from './abroadPlace';
+import { parseVenueLocation, parseAnyLocation } from './cityText';
 
 export function readPlace(text) {
   const raw = String(text || '').trim();
@@ -31,8 +30,8 @@ export function readPlace(text) {
   const located = !!venueCity && !!parseVenueLocation(venueState ? venueCity + ', ' + venueState : venueCity);
   if (!located) {
     // OUTSIDE THE US (owner 12/9/2026 10:24 PM): "Cancún, Mexico" is a located place with a country, not a state.
-    const abroad = parseAbroadLocation(raw);
-    if (abroad) return { venueAddress: '', venueCity: abroad.city, venueState: '', venueZip: '', venueCountry: abroad.country, countryName: abroad.countryName, located: true, abroad: true, missing: null };
+    const any = parseAnyLocation(raw);
+    if (any && any.country) return { venueAddress: '', venueCity: any.city, venueState: '', venueZip: '', venueCountry: any.country, countryName: any.countryName, located: true, abroad: true, missing: null };
   }
   const missing = located ? null : (venueCity && !venueState ? 'state' : 'town');
   return { venueAddress, venueCity, venueState, venueZip, located, missing };
