@@ -12329,7 +12329,9 @@ export default function HostShellV2() {
         {/* Guide voice (Newsreader italic). Honest: the engine sizes food/vendors/shopping off
             the number but does NOT re-split into named categories — so no "I'll re-split the
             plan" promise (the estimator returns only low/high). */}
-        <GuideLine gap={ASK_RHYTHM.eyebrowToValue}>Pick a size, or type your own.</GuideLine>
+        {/* With no estimate for the type (a playbook that declares noCostEstimate) there is
+            no size to pick: the host types the number they plan with. */}
+        <GuideLine gap={ASK_RHYTHM.eyebrowToValue}>{opts.length > 0 ? 'Pick a size, or type your own.' : 'Type the number you want to plan with.'}</GuideLine>
         {opts.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
             {opts.map((n, idx) => {

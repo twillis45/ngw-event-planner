@@ -1806,6 +1806,12 @@ export const DERIVED_STEP_TARGETS = Object.freeze({ 'fa-caterer': 'vendors', 'fa
 // lib/stepFacts). Derived once from the retired text rules, committed.
 export const DERIVED_STEP_FACTS = Object.freeze({ 'fa-caterer': ['or:catering-moot', 'and:caterer-booked', 'guest-count'], 'fa-bringers': [], 'tm-out': [] });
 
+// `forGroup: true` marks a destination step whose words are about a GROUP: room
+// blocks, a planning kit, welcome bags, an arrivals grid for many, "send guests".
+// A playbook for two people declares `meta.audience: 'pair'` and does not get
+// them (playbookChecklist below); every other playbook declares nothing and gets
+// every step, exactly as before. One tag on the step, one declaration on the
+// playbook: no event type is named here.
 export const DESTINATION_TASKS = [
   // DESTINATION-4: kidsLine rides the same hotel call as the room block — the
   // crib/connecting-room ask is one phone call, not a second task. Appended by
@@ -1819,16 +1825,16 @@ export const DESTINATION_TASKS = [
   // unverified cities; completion = the host's own "contacted", never an
   // app-asserted outcome. A courtesy block a CVB sources is the ZERO-risk
   // lodging model — this task deliberately precedes the room-block one.
-  { id: 'dest_t_cvb', target: 'cvb', facts: [], label: 'Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program', when: 'T-240d' },
-  { id: 'dest_t_lodging', target: 'stay', facts: [], label: 'Confirm the room block or share group hotel options with guests', when: 'T-210d', kidsLine: 'traveling with little kids? Ask about cribs and connecting rooms in the same call (one ask, not two)' },
+  { id: 'dest_t_cvb', forGroup: true, target: 'cvb', facts: [], label: 'Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program', when: 'T-240d' },
+  { id: 'dest_t_lodging', forGroup: true, target: 'stay', facts: [], label: 'Confirm the room block or share group hotel options with guests', when: 'T-210d', kidsLine: 'traveling with little kids? Ask about cribs and connecting rooms in the same call (one ask, not two)' },
   // DESTINATION-4: an accessibility WALK, not a checkbox — venues answer "are you
   // accessible?" about the room; the trip fails on everything between the car
   // and the chair. Grounded in accessibility-consultant guidance.
-  { id: 'dest_t_access', target: 'place-notes', facts: [], label: 'Walk the whole guest path, not just the room — door widths, the ground between rooms and the event space, and the distance from parking', when: 'T-90d' },
+  { id: 'dest_t_access', forGroup: true, target: 'place-notes', facts: [], label: 'Walk the whole guest path, not just the room — door widths, the ground between rooms and the event space, and the distance from parking', when: 'T-90d' },
   // The grid matters on ANY trip — the base label is arrival-neutral so a road
   // trip is not told to track flights it does not have. modeLabel restores the
   // specific wording once the host says how people are getting there.
-  { id: 'dest_t_grid', target: 'arrivals', facts: ['then:arrivals-grid'], label: 'Build the arrivals/departures grid — who gets in when', when: 'T-60d',
+  { id: 'dest_t_grid', forGroup: true, target: 'arrivals', facts: ['then:arrivals-grid'], label: 'Build the arrivals/departures grid — who gets in when', when: 'T-60d',
     modeLabel: {
       fly: 'Build the arrivals/departures grid — who’s flying in when',
       drive: 'Build the arrivals/departures grid — who’s driving in when, and roughly how long they’re on the road',
@@ -1838,13 +1844,13 @@ export const DESTINATION_TASKS = [
   // ANSWERED yes (whenChoice; the 'Not sure' default keeps it hidden, so an
   // unanswered question never claims a health need). No medical advice beyond
   // "worth a call to their doctor."
-  { id: 'dest_t_health', target: 'guests', facts: [], label: 'Pace the schedule for the guests who need it — build in real rest, and if the destination is high-altitude or strenuous, a quick call to their doctor is worth it', when: 'T-60d', whenChoice: { id: 'dest_health', in: ['Yes'] } },
+  { id: 'dest_t_health', forGroup: true, target: 'guests', facts: [], label: 'Pace the schedule for the guests who need it — build in real rest, and if the destination is high-altitude or strenuous, a quick call to their doctor is worth it', when: 'T-60d', whenChoice: { id: 'dest_health', in: ['Yes'] } },
   // whenMode as well as whenChoice: the dest_transport DECISION is dropped for a
   // driving trip, and choiceShown treats an absent pick as "unanswered -> show".
   // Without this gate the board correctly hid the question while the checklist
   // still asked the host to confirm a shuttle plan for a group that is driving.
   { id: 'dest_t_transport', target: 'rides', facts: [], label: 'Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage', when: 'T-45d', whenMode: { not: ['drive'] }, whenChoice: { id: 'dest_transport', in: ['Yes, a shuttle or van', 'Not sure yet'] } },
-  { id: 'dest_t_info', target: 'travel', facts: [], label: 'Send guests the getting-here info — how to get there, hotel, transport, cutoff dates', when: 'T-30d',
+  { id: 'dest_t_info', forGroup: true, target: 'travel', facts: [], label: 'Send guests the getting-here info — how to get there, hotel, transport, cutoff dates', when: 'T-30d',
     modeLabel: {
       fly: 'Send guests the getting-here info — airport, hotel, transport, cutoff dates',
       drive: 'Send guests the getting-here info — directions and parking, hotel, cutoff dates',
@@ -1853,8 +1859,8 @@ export const DESTINATION_TASKS = [
   // DESTINATION-4: kids get a real role in the adult event — not the center of
   // it, not parked away from it (Priya Parker's framing). Gated on kids actually
   // coming (whenKids → eventHasKids), never on event type.
-  { id: 'dest_t_kidsjob', target: 'none', facts: [], label: 'Give the kids a real job in the event — welcome-bag duty, the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', when: 'T-14d', whenKids: true },
-  { id: 'dest_t_welcome', target: 'none', facts: [], label: 'Drop welcome bags at the hotel for out-of-town guests', when: 'T-1d' },
+  { id: 'dest_t_kidsjob', forGroup: true, target: 'none', facts: [], label: 'Give the kids a real job in the event — welcome-bag duty, the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', when: 'T-14d', whenKids: true },
+  { id: 'dest_t_welcome', forGroup: true, target: 'none', facts: [], label: 'Drop welcome bags at the hotel for out-of-town guests', when: 'T-1d' },
 ];
 
 // ── DESTINATION-5 — the multi-day pacing template ─────────────────────────────
@@ -1980,7 +1986,8 @@ export function playbookChecklist(event, asOf) {
   // DESTINATION_TASKS already are — they are not authored into the 14 playbooks
   // that use them, so the copy lives once (playbooks/cookLever.js).
   const base = [...playbook.tasks, ...cookTasksFor(playbook)];
-  const taskList = event.isDestination ? [...base, ...DESTINATION_TASKS] : base;
+  const pairOnly = !!(playbook.meta && playbook.meta.audience === 'pair');
+  const taskList = event.isDestination ? [...base, ...(pairOnly ? DESTINATION_TASKS.filter((t) => !t.forGroup) : DESTINATION_TASKS)] : base;
   // THE DINNER'S STEPS ARE ONE GROUP (queued from #222). On a trip with a
   // celebration dinner, the playbook's food-phase steps are the dinner's food
   // (the Spread is sized for the dinner), so they carry the dinner's group.

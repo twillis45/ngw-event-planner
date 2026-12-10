@@ -110,6 +110,14 @@ const couplesTrip = {
       'A trip for two: a getaway, an anniversary, a cruise, a babymoon. This plan starts where couples guides start: decide the budget together before you pick the place. Then it shows only the steps your answers call for, flights if you are flying, passports if you leave the country, insurance if you want it, and the rest stays out of the way. It leaves where you stay to the stay planner and the days to "Your days".',
     // Two people is what the type means, not a survey figure.
     typicalGuests: { low: 2, default: 2, high: 2 },
+    // Two people, no guests: the shared destination steps written for a group (room
+    // blocks, a planning kit, welcome bags, the arrivals grid, "send guests") are
+    // not shown (playbooks/index.js DESTINATION_TASKS, `forGroup`).
+    audience: 'pair',
+    // Owner 12/10/2026: no cost band and no per-person cost for this type. The
+    // budget screen does not fall back to the travel family's estimate for it;
+    // the host sets the budget together (budgetEstimator/totalEstimate.js).
+    noCostEstimate: true,
     // 180 days = AvantStay's anniversary timeline: six months before, set the
     // budget, choose the destination and book. See SET_AT_SIX_MONTHS. A judgment
     // about a runway, not a cited one: the engine labels a playbook-derived

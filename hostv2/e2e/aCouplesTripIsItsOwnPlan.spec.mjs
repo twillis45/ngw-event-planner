@@ -21,7 +21,7 @@ test('typed in one sentence, a couples getaway becomes a plan of its own, not a 
 
   // Set COUPLES_SHOTS=<dir> to keep screenshots of the plan being made.
   const shots = process.env.COUPLES_SHOTS;
-  const snap = async (name) => { if (shots) await page.screenshot({ path: `${shots}/couples-${name}.png`, fullPage: false }); };
+  const snap = async (name) => { if (shots) await page.screenshot({ path: `${shots}/${process.env.COUPLES_SHOTS_PREFIX || "couples"}-${name}.png`, fullPage: false }); };
   await snap('1-created');
   const ev = await savedEvent(page);
   expect(ev.type).toBe('Couples Trip');
@@ -29,6 +29,10 @@ test('typed in one sentence, a couples getaway becomes a plan of its own, not a 
   await page.getByRole('button', { name: /^Open your plan$/ }).click();
   await settled(page);
   await snap('2-plan');
+  // No family-fallback estimate for two people: no tiers, no per-head figure; the host types the number.
+  await expect(page.getByText('Type the number you want to plan with.')).toBeVisible();
+  await expect(page.getByText(/a head/i)).toHaveCount(0);
+  await expect(page.getByText(/Mid.range/)).toHaveCount(0);
 
   await openSectionByName(page, 'Calls to make');
   const kit = page.locator('[data-parts-kit="calls"]');
