@@ -74,7 +74,8 @@ describe('a run for a helper', () => {
 
   test('one store reads as a plain list with its estimate when there is one', () => {
     expect(shoppingRunText({ event: ev, store: 'Costco', helperFirst: 'Maya', lines, range: [54, 72] })).toBe(
-      'Hi Maya, here is the Costco list for Game night.\n\n[ ] Ribs \u2014 18 lb\n\nAbout $54\u2013$72 (an estimate, not live prices).');
+      // The kind the plan names rides with the item (owner 12/10, "systematic").
+      'Hi Maya, here is the Costco list for Game night.\n\n[ ] Ribs (racks) \u2014 18 lb\n\nAbout $54\u2013$72 (an estimate, not live prices).');
   });
 
   test('no estimate line when the app has no figure; nothing at all when nothing is left', () => {
@@ -84,6 +85,6 @@ describe('a run for a helper', () => {
 
   test('the whole list is grouped by store', () => {
     expect(shoppingRunText({ event: ev, store: null, lines, range: null })).toBe(
-      'The shopping list for Game night.\n\nCOSTCO\n[ ] Ribs \u2014 18 lb\n\nGROCERY\n[ ] Slaw \u2014 2 tubs');
+      'The shopping list for Game night.\n\nCOSTCO\n[ ] Ribs (racks) \u2014 18 lb\n\nGROCERY\n[ ] Slaw \u2014 2 tubs');
   });
 });
