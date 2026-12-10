@@ -26537,27 +26537,39 @@ export default function HostShellV2() {
                                   counts it (foodLocked, not paid: she has not bought it yet). Only stores with a real
                                   search page are linked; nothing is fetched or guessed. */}
                               {(() => {
-                                const STORE_SEARCH = { 'Total Wine': (q) => 'https://www.totalwine.com/search/all?text=' + encodeURIComponent(q) };
-                                const store = where.find((w) => STORE_SEARCH[w] && (buyingAt === w || !buyingAt || !STORE_SEARCH[buyingAt])) || null;
-                                if (!store || real || it.skipped || (event.foodGot || {})[it.id]) return null;
+                                // Stores with a real public search page. A line's own "Buy it at" stores come first
+                                // (Costco / Sam's reads as Costco); Walmart and Amazon are offered on every line as the
+                                // two everyone can check (owner 12/10). Nothing is fetched or guessed.
+                                const STORE_SEARCH = {
+                                  'Total Wine': (q) => 'https://www.totalwine.com/search/all?text=' + encodeURIComponent(q),
+                                  Costco: (q) => 'https://www.costco.com/CatalogSearch?dept=All&keyword=' + encodeURIComponent(q),
+                                  Target: (q) => 'https://www.target.com/s?searchTerm=' + encodeURIComponent(q),
+                                  Walmart: (q) => 'https://www.walmart.com/search?q=' + encodeURIComponent(q),
+                                  Amazon: (q) => 'https://www.amazon.com/s?k=' + encodeURIComponent(q),
+                                };
+                                const asStore = (w) => (/^costco/i.test(String(w)) ? 'Costco' : String(w));
+                                if (real || it.skipped || it.broughtByCommunity || (event.foodGot || {})[it.id]) return null;
+                                if (where.length && where.every((w) => /caterer|home|florist|print shop/i.test(String(w)))) return null;
+                                const stores = [...new Set([...where.map(asStore), 'Walmart', 'Amazon'])].filter((w) => STORE_SEARCH[w]);
+                                if (!stores.length) return null;
                                 const q = icSearchTerm(it) || it.short || it.item || name;
                                 const unit = it.unit ? String(it.unit).replace(/s$/, '') : 'one';
                                 const qty = Number(it.qty) || 1;
                                 return (
-                                  <form className="ni-found" data-store-found={store} onSubmit={(e) => {
+                                  <form className="ni-found" data-store-found onSubmit={(e) => {
                                     e.preventDefault();
                                     const v = String(e.currentTarget.elements.found.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
                                     const per = parseFloat(v);
                                     if (!(per >= 0)) return;
                                     const n = Math.max(0, Math.round(per * qty));
                                     patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false }, foodPaidFrom: paidFromTyped(event, it.id) },
-                                      name + ' — counted at ' + fmt(n) + ', the ' + store + ' price you found.');
+                                      name + ' — counted at ' + fmt(n) + ', the price you found.');
                                     e.currentTarget.reset();
                                   }}>
-                                    <a className="ni-row" href={STORE_SEARCH[store](q)} target="_blank" rel="noopener noreferrer" data-store-search>
-                                      <span className="ni-row-l">Check {store}’s price</span>
-                                      <span className="ni-row-r">opens their site<span className="chev" aria-hidden="true">›</span></span>
-                                    </a>
+                                    <span className="ni-cap">Check a price · opens their site</span>
+                                    <span className="ni-found-stores" data-store-search>
+                                      {stores.map((w) => <a key={w} className="mini" href={STORE_SEARCH[w](q)} target="_blank" rel="noopener noreferrer">{w}</a>)}
+                                    </span>
                                     <label className="fo-cap" htmlFor={'found-' + it.id}>Price you found, per {unit}{qty > 1 ? ' · we count it × ' + qty : ''}</label>
                                     <span style={{ display: 'flex', gap: 8 }}>
                                       <input id={'found-' + it.id} name="found" className="field" inputMode="decimal" placeholder="$ a price" style={{ flex: 1 }} />
