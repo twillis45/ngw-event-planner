@@ -11,6 +11,8 @@
 // the food plan's, and "next" is the engine's lead, never a guess. Nothing is
 // said that the plan does not hold (no "everyone's fed": that is the day's to
 // say, not the plan's).
+import { rsvpState } from '@app/lib/rsvp';
+import { moneyText } from '@app/lib/moneyFigures';
 
 /** The names and dishes friends are bringing, at most `max`, and how many more. */
 export function bringersLine(rows, max = 3) {
@@ -41,9 +43,75 @@ export function venueDoneCopy({ s, lead }) {
   return { title: 'That’s the place.', line: where + ' Invites, maps and the weather read from it.', bringers: { shown: [], more: 0 }, next: nextOf(lead) };
 }
 
-/** Money's done card: every step done; says "nothing owed" only when nothing is. */
+/** Money's done card (owner 12/10, "can we make it clear?"): what "done" means
+ *  in money words, from the money model's own figures (moneyText), never a
+ *  bare "every step is done". The budget against what it should cost, then
+ *  what's spent, then whether a vendor is owed. */
 export function moneyDoneCopy({ s, lead }) {
   const st = s || {};
-  const line = Number(st.owed) > 0 ? 'Every step is done.' : 'Every step is done, and nothing is owed to a vendor.';
-  return { title: 'That’s the money.', line, bringers: { shown: [], more: 0 }, next: nextOf(lead) };
+  const mf = st.mf || null;
+  const fig = (k) => (mf ? moneyText(mf, k) : null);
+  const parts = [];
+  if (mf && st.isSet && st.expected > 0) parts.push('Your ' + fig('planned') + ' budget covers what it should cost (' + fig('expected') + '), with ' + fig('headroom') + ' to spare.');
+  if (mf && st.spent > 0) parts.push(fig('spent') + ' spent so far.');
+  parts.push(Number(st.owed) > 0 ? '' : 'Nothing is owed to a vendor.');
+  const line = parts.filter(Boolean).join(' ') || 'Every step is done.';
+  return { title: 'Your money is on track.', line, bringers: { shown: [], more: 0 }, next: nextOf(lead) };
+}
+
+/** Hiring's done card (canvas HO3, "Hiring is done · hands over"): every hired
+ *  vendor by name with the status word the page already shows (`said`). Says
+ *  "nothing still to pay" only when no deposit is owed. */
+export function hiringDoneCopy({ hired, said, owed, lead }) {
+  const list = (hired || []).filter(Boolean);
+  const say = typeof said === 'function' ? said : (x) => String(x || '');
+  const shown = list.slice(0, 3).map((v) => ({ who: String(v.name || v.category || 'Unnamed').trim(), what: String(say(v.status) || '').toLowerCase() }));
+  const n = list.length;
+  const line = (n === 1 ? 'The one vendor you’re hiring is locked in.' : n === 2 ? 'Both vendors you’re hiring are locked in.' : 'All ' + n + ' vendors you’re hiring are locked in.') + (Number(owed) > 0 ? '' : ' Nothing is still to pay up front.');
+  return { title: 'Everyone you’re hiring is set.', line, bringers: { shown, more: Math.max(0, n - shown.length) }, next: nextOf(lead) };
+}
+
+/** Space's done card (canvas HO4): who is helping by name with their part, and
+ *  borrowed things only when there are any still to go back. */
+export function spaceDoneCopy({ helpers, borrowed, lead }) {
+  const hs = (helpers || []).filter((h) => h && String(h.helperName || '').trim());
+  const shown = hs.slice(0, 3).map((h) => ({ who: String(h.helperName).trim(), what: String(h.label || '').trim().toLowerCase() }));
+  const b = borrowed || {};
+  const line = (hs.length ? 'Your helpers know their part.' : 'Everything is covered.') + (b.total ? (b.stillToGo ? ' Still to go back after: ' + b.stillToGo + '.' : ' Everything borrowed is back.') : '');
+  return { title: 'That’s the space.', line, bringers: { shown, more: Math.max(0, hs.length - shown.length) }, next: nextOf(lead) };
+}
+
+/** Seating's done card (canvas HO5): every confirmed guest has a seat; each
+ *  table by its label and the first names at it. */
+export function seatingDoneCopy({ tables, seated, lead }) {
+  const ts = (tables || []).filter((t) => t && (t.guests || []).length);
+  // Names as she entered them ("Aunt Dee" stays whole).
+  const first = (g) => String((g && g.name) || '').trim();
+  const shown = ts.slice(0, 3).map((t) => {
+    const names = t.guests.map(first).filter(Boolean);
+    const what = names.length > 3 ? names.slice(0, 2).join(', ') + ' and ' + (names.length - 2) + ' more' : names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || '';
+    return { who: String(t.label || 'Table').trim(), what };
+  });
+  const n = Number(seated) || 0;
+  const line = (ts.length === 1 ? 'One table' : ts.length + ' tables') + ', ' + n + (n === 1 ? ' person' : ' people') + ', everyone seated.';
+  return { title: 'Everyone has a seat.', line, bringers: { shown, more: Math.max(0, ts.length - shown.length), moreWord: 'more tables' }, next: nextOf(lead) };
+}
+
+/** Guests' done card (canvas HO2, "Guests are locked · hands over"): shown only
+ *  once she locked the count (guestPathState().locked). Names come from the
+ *  list's own replies; "coming" is the RSVP's own word. Nothing about a late
+ *  reply is promised: the page's lock sheet says what reopening does. */
+export function guestsDoneCopy({ ev, locked, lead }) {
+  const n = Number(locked) || 0;
+  const yes = (Array.isArray(ev && ev.guests) ? ev.guests : []).filter((g) => g && rsvpState(g) === 'yes' && String(g.name || '').trim());
+  const shown = yes.slice(0, 2).map((g) => ({ who: String(g.name).trim().split(/\s+/)[0], what: 'coming' }));
+  const line = n ? 'Locked at ' + n + '. Food and seats plan for ' + n + ' now.' : 'The count is locked.';
+  return { title: 'That’s the count.', line, bringers: { shown, more: Math.max(0, yes.length - shown.length), moreWord: 'more said yes' }, next: nextOf(lead) };
+}
+
+/** Date & time's done card (owner 12/10, "after done, where does host go?"):
+ *  the day and the time she set, in words, and the engine's next step. */
+export function dateDoneCopy({ dateWords, timeWords, lead }) {
+  const when = [dateWords, timeWords].filter(Boolean).join(' · ');
+  return { title: 'The date is set.', line: (when ? when + '. ' : '') + 'Every countdown and deadline now counts back from it.', bringers: { shown: [], more: 0 }, next: nextOf(lead) };
 }
