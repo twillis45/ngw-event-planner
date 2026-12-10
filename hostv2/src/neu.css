@@ -566,3 +566,16 @@
 @media (min-width:768px){ .neu-off-clock{ font-size:168px; } .neu-off-what{ font-size:34px; } .neu-off{ padding:64px 72px; } }
 @media (prefers-reduced-motion:reduce){ .neu-off{ animation:none; } }
 .neu-off-key{ margin:12px auto 0; display:flex; }
+
+/* THE SPACE, LANDED ON (owner 12/10, "should scroll to and rim the input"):
+   a row of The space opens its own note field, focused; the rim is the focus
+   ring. The place labels read in ink, not green and amber words. */
+[data-neu] [data-place-note-edit] .field:focus,
+[data-neu] [data-place-note-edit] input:focus{ outline:none; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-c-focus, var(--neu-status-now, var(--steel))); }
+[data-neu][data-neu] .place-line strong{ color:var(--neu-c-ink) !important; }
+/* A part's group folds (owner 12/10): one raised row, its count on the right, opens in place. */
+[data-neu] .neu-fold{ margin:var(--sp-4) 0 0; }
+[data-neu] .neu-fold-h{ list-style:none; display:flex; align-items:center; gap:12px; min-height:56px; padding:0 18px; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); cursor:pointer; font-weight:600; color:var(--neu-c-ink); }
+[data-neu] .neu-fold-h::-webkit-details-marker{ display:none; }
+[data-neu] .neu-fold-n{ margin-left:auto; font-weight:400; color:var(--neu-c-ink2); }
+[data-neu] .neu-fold[open] .neu-fold-h{ box-shadow:var(--neu-press); margin-bottom:var(--sp-2); }

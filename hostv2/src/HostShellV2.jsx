@@ -6919,6 +6919,13 @@ export default function HostShellV2() {
     if (sheet && sheet.kind === 'space' && sheet.focus && PLACE_NOTE_FIELD[sheet.focus]) {
       setPlaceNoteOpen(sheet.focus);
       setPlaceNoteDraft(String(event[PLACE_NOTE_FIELD[sheet.focus]] || ''));
+      // …and the field itself is brought into view and focused (its focus ring is the rim).
+      setTimeout(() => {
+        try {
+          const el = document.querySelector('[data-place-note-edit] input');
+          if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }); }
+        } catch { /* the open editor is still the landing */ }
+      }, 160);
     }
     // Make it yours on the event hashtag (11/21/2026): Sweet 16's "custom
     // hashtag" step lands on the hashtag block, below the invite's own words.
@@ -17373,7 +17380,11 @@ export default function HostShellV2() {
               capture: renderVenueCapture(),
               // Venue owns the place checks (spec §7), and they are edited on
               // the Space sheet's place rows: one tap down, not Space's page.
-              space: legacy('space'),
+              // A row of "The space" lands on its own editor (owner 12/10: "should scroll to and
+              // rim the input"): Parking & access opens with its note field open and focused;
+              // Rain backup opens the rain sheet. A bare tap (no key) opens the sheet as before.
+              space: (f) => (typeof f === 'string' && f === 'rain' ? setSheet({ kind: 'rain', from: here })
+                : setSheet({ kind: 'space', legacy: true, ...(typeof f === 'string' && f ? { focus: f } : {}), from: here })),
               // The old vendor sheet, one tap down (Venue's "Book the venue",
               // Money's "Review vendor payments", and People you're hiring's
               // own rows), never the vendors page over itself.
@@ -18397,9 +18408,10 @@ export default function HostShellV2() {
                     // words say how serious it is.
                     const rowColor = isOpenRow ? 'var(--warn)' : 'var(--ok)';
                     const noteField = PLACE_NOTE_FIELD[s.key];
-                    // Handled/na rows and 'rain' (routes to its own real sheet
-                    // via the CTA below) stay plain text — nothing to tap.
-                    if (!isOpenRow || (s.key !== 'rain' && !noteField)) {
+                    // A row with nothing behind it to edit stays plain text. A SAVED row
+                    // opens too (owner 12/10, "need undo for these"): the same editor,
+                    // filled, with Clear beside Save; every write keeps its Undo toast.
+                    if (s.key !== 'rain' && !noteField) {
                       return (
                         <div key={s.key} className="line" style={{ alignItems: 'flex-start' }}>
                           <span style={{ fontSize: 'var(--t-body-s)' }}>
@@ -18454,7 +18466,7 @@ export default function HostShellV2() {
                             setPlaceNoteOpen(null); setPlaceNotePick(null);
                           };
                           return (
-                            <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
+                            <div className="actions-row" data-place-note-edit style={{ marginTop: 'var(--sp-2)' }}>
                               {noteField === 'venueAddress' ? (
                                 <AddressField value={placeNoteDraft} onChange={setPlaceNoteDraft} onPick={sg => { setPlaceNoteDraft(sg.label); setPlaceNotePick(sg); }} onEnter={save}
                                   placeholder={'Add ' + s.label.toLowerCase() + '…'} ariaLabel={s.label} />
@@ -18465,6 +18477,12 @@ export default function HostShellV2() {
                                   onKeyDown={e => { if (e.key === 'Enter') save(); }} />
                               )}
                               <button className="mini" onClick={save}>Save</button>
+                              {noteField !== 'venue' && String(event[noteField] || '').trim() ? (
+                                <button className="mini" data-place-clear onClick={() => {
+                                  patchEvent({ [noteField]: '' }, s.label + ' cleared.');
+                                  setPlaceNoteOpen(null); setPlaceNotePick(null);
+                                }}>Clear</button>
+                              ) : null}
                             </div>
                           );
                         })()}
