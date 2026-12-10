@@ -121,3 +121,12 @@
 [data-neu] [data-shop-prices-sheet] input[type="text"], [data-neu] [data-shop-prices-sheet] input:not([type]){ border:0; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
 [data-neu] .neu-run .nr-cap{ margin:var(--sp-3) 0 var(--sp-2); font-size:13px; font-weight:600; color:var(--neu-c-muted); }
 [data-neu] .neu-pfrom{ grid-column:1 / -1; }
+
+/* The two ends of an item's estimate share the tray: each takes half, so nothing sits in an empty well. */
+[data-neu] [data-cost-ends]{ display:flex; gap:8px; flex-wrap:nowrap; }
+[data-neu] [data-cost-ends] > .mini{ flex:1 1 0; min-width:0; justify-content:center; text-align:center; }
+/* Add items: the cost box is a carved well that is as wide as its row, so "cost (optional)" is read whole. */
+[data-neu] [data-food-add-cost-wrap]{ flex:1 1 100%; min-width:0; border:0 !important; border-radius:18px !important; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] [data-food-add-cost]{ flex:1 1 0; width:auto !important; min-width:0; }
+/* ...and so does "Who's bringing it (optional)": each takes its own full row (it was cut off at 260px). */
+[data-neu] .actions-row:has([data-food-add-cost-wrap]) > :first-child{ max-width:none !important; flex:1 1 100% !important; }
