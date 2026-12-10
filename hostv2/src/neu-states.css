@@ -557,3 +557,6 @@
 /* a settled line is ink with the green light, not green words */
 [data-neu][data-neu] [data-sweep-done]{ color:var(--neu-c-ink) !important; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 [data-neu][data-neu] [data-sweep-done]::before{ content:''; display:inline-block; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+/* THE NEXT-STEP DOCK, EMPTY: in the depth look the keys stay under their step,
+   so the dock above the tabs holds nothing and takes no room. */
+[data-neu][data-neu] .shell-cta:empty{ display:none; }
