@@ -280,6 +280,8 @@ import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { geoPlanNote, regionForZip, regionForAddress, priceStateFor, ADD_STATE_NUDGE } from '@app/lib/knowledge/geoCostIndex';
 import { storesIn } from '@app/lib/communitySource';
 import { storeOfLine, lineIsAtStore, storeRunCount } from '@app/lib/shoppingStoreRun';
+import { channelRanges } from '@app/lib/shoppingChannelRanges';
+import { priceSourceView } from '@app/lib/priceSourceView';
 import { typeLineFor } from '@app/lib/eventMasthead';
 import { confirmedCovers, coversWithWord } from '@app/lib/confirmedCovers';
 import { shoppingHint } from '@app/lib/shoppableUnit';
@@ -1258,6 +1260,9 @@ function RowValue({ status = 'open', note = false, chev = false, style, children
 // The shopping-run key for "I'm at <the store you priced>" (render f-3). The
 // store-type runs key on the type's own name; this one on the price picker's.
 const PRICED_RUN = '@price';
+// SH3: the per-store ranges for an opened line cost four plan builds, so they are kept per plan object
+// (a new plan object, after any edit, starts a new cache).
+const CHANNEL_CACHE = new WeakMap();
 
 function DoneFold({ text, sub, onOpen, all = false, showLabel = 'Show the list' }) {
   if (all) {
@@ -26212,6 +26217,27 @@ export default function HostShellV2() {
                             {hasWhere ? (
                               <section className="fo-sec" data-fo-sec="where">
                                 <h3>Where to buy</h3>
+                                {neuMode ? (() => {
+                                  // SH10 (?neu=1): where the PRICE came from, read-only, from the line's own
+                                  // provenance (lib/priceSourceView). No source: the existing estimate label only.
+                                  const v = priceSourceView(it, event.type);
+                                  if (!v) return null;
+                                  return (
+                                    <details className="neu-pfrom" data-price-from>
+                                      <summary className="of">Where the price came from</summary>
+                                      {v.kind === 'cited' ? (
+                                        <>
+                                          {(v.checked || v.confidence) ? <p className="v-meta">{[v.checked ? 'Checked ' + v.checked : null, v.confidence ? v.confidence + ' confidence' : null].filter(Boolean).join(' · ')}</p> : null}
+                                          <ul className="npf-src">
+                                            {v.sources.map((s) => (
+                                              <li key={s.org}>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{s.org}</a> : s.org}</li>
+                                            ))}
+                                          </ul>
+                                        </>
+                                      ) : <p className="v-meta">{v.label}</p>}
+                                    </details>
+                                  );
+                                })() : null}
                                 {/* AND WHAT IT PRICED: a price with no product is
                                     unauditable (the shoe-insert case, 2026-09-23). */}
                                 {shelf && shelf.product ? (
@@ -26244,6 +26270,27 @@ export default function HostShellV2() {
                                         </button>
                                       ))}
                                     </div>
+                                    {neuMode ? (() => {
+                                      // SH3 (?neu=1): what each store would count for this line, from the
+                                      // engine (lib/shoppingChannelRanges). Nothing when it has no
+                                      // per-store data for the line.
+                                      let c = CHANNEL_CACHE.get(event);
+                                      if (!c) { c = new Map(); CHANNEL_CACHE.set(event, c); }
+                                      const key = it.id + '|' + String(buyingAt);
+                                      if (!c.has(key)) {
+                                        c.set(key, channelRanges({ event, line: it, buyingAt,
+                                          buildPlan: (ev) => playbookFoodPlan(ev, { priceFactor: foodPP.priceFactor, itemFactors: foodPP.itemFactors }) }));
+                                      }
+                                      const ranges = c.get(key);
+                                      if (!ranges.length) return null;
+                                      return (
+                                        <ul className="neu-chan" data-channel-ranges aria-label="What each store would count">
+                                          {ranges.map((r) => (
+                                            <li key={r.where}><span className="nc-w">{r.where}</span><span className="nc-v">{fmt(r.low)}–{fmt(r.high)}</span></li>
+                                          ))}
+                                        </ul>
+                                      );
+                                    })() : null}
                                   </>
                                 ) : null}
                                 {(alts.length > 0 || it.swappedFrom) ? (
@@ -26276,6 +26323,21 @@ export default function HostShellV2() {
                                         );
                                       })}
                                     </div>
+                                    {neuMode ? (
+                                      // SH9 (?neu=1): the reason each swap is offered, in the line's own words,
+                                      // and what the list counts it at (a swap with no price of its own
+                                      // counts at this line's price; one with its own range re-prices).
+                                      <ul className="neu-swaps" data-swap-reasons>
+                                        {it.swappedFrom ? <li className="ns-now"><span className="ns-n">On your list now</span><span className="ns-r">{name}</span></li> : null}
+                                        {alts.map((na) => (
+                                          <li key={na.name}>
+                                            <span className="ns-n">{na.name}</span>
+                                            {na.note ? <span className="ns-r">{na.note}</span> : null}
+                                            <span className="ns-p">{Array.isArray(na.unitCostRange) ? 'Counts at its own price' : 'Counts at this line’s price'}</span>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    ) : null}
                                   </>
                                 ) : null}
                               </section>

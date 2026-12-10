@@ -12,12 +12,12 @@ const PLAN = { id: 'store-head', name: 'Game night', type: 'Watch Party', create
   guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707',
   sourcing: 'butcher' };
 
-const boot = async (page, query) => {
+const boot = async (page, query, plan = PLAN) => {
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
-  }, PLAN);
+  }, plan);
   await page.goto('?elegant=1&parts=new&shell=new' + query);
   await settled(page);
   await openSectionByName(page, /The spread|Food/, { settle: 700 });
@@ -68,4 +68,37 @@ test('without ?neu=1 the list has no store header and no cart line, and the bar 
   await expect(page.locator('[data-store-head]')).toHaveCount(0);
   await expect(page.locator('[data-shop-cart]')).toHaveCount(0);
   await expect(page.locator('[data-shop-bar] .ft-a')).toHaveText(/(paid|estimated|nothing priced yet)/);
+});
+
+// ─── THE OPENED ITEM (SH3, SH9, SH10), ?neu=1 ────────────────────────────────
+// The default plan prices at the grocery. Chicken wings are a protein line with
+// per-store data, so "Buy it at" shows a range per store from the engine and the
+// price opens to where it came from; Chips have no per-store data, so no ranges.
+const GROCERY_PLAN = { ...PLAN, id: 'item-neu', sourcing: undefined };
+const openRow = async (sheet, name) => {
+  const g = sheet.locator('.fgroup', { has: sheet.page().locator('.fg-label', { hasText: /^Food/ }) }).first();
+  if (!(await g.locator('[data-food-row]').count())) await g.locator('.fg-head').click();
+  await sheet.getByRole('button', { name: new RegExp('^Open ' + name) }).first().click();
+  return sheet.locator('[data-food-open]').first();
+};
+test('?neu=1: a protein line shows each store\'s range, every line can open where its price came from, a swap says why', async ({ page }) => {
+  const sheet = await boot(page, '&neu=1', GROCERY_PLAN);
+  const open = await openRow(sheet, 'Chicken wings');
+  const ranges = open.locator('[data-channel-ranges] li');
+  expect(await ranges.count()).toBeGreaterThanOrEqual(2);
+  for (const t of await ranges.allInnerTexts()) expect(t).toMatch(/\$\d[\d,]*.\$\d[\d,]*/);
+  const from = open.locator('[data-price-from]');
+  await from.locator('summary').click();
+  await expect(from).toContainText(/Checked [A-Z][a-z]+ \d{4}/);
+  await expect(from.locator('li').first()).toBeVisible();
+  await expect(open.locator('[data-swap-reasons] li').first()).toContainText(/Counts at/);
+  await open.getByRole('button', { name: /^Close Chicken wings/ }).click();
+  const chips = await openRow(sheet, 'Chips');
+  await expect(chips.locator('[data-channel-ranges]')).toHaveCount(0);
+  await expect(chips.locator('[data-price-from]')).toHaveCount(1);
+});
+test('without ?neu=1 the opened item has none of these', async ({ page }) => {
+  const sheet = await boot(page, '', GROCERY_PLAN);
+  const open = await openRow(sheet, 'Chicken wings');
+  await expect(open.locator('[data-channel-ranges], [data-price-from], [data-swap-reasons]')).toHaveCount(0);
 });
