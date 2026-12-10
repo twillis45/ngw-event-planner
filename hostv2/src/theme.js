@@ -522,6 +522,9 @@ export function applyStudioMatte(override) {
   set('--neu-c-sh-light2', NEU.shLight2);
   set('--neu-c-edge', NEU.edge);
   set('--neu-c-edge-hi', NEU.edgeHi);
+  // THE LOWER RIM (owner 12/10 5:34 AM, canvas C1 light: "more dimension on edge"): in light a raised key has a dark
+  // 1px rim on its lower right as well as the white one on its upper left; dark has only the upper one.
+  set('--neu-c-rim-lo', isLight ? NEU.edge : 'transparent');
   set('--neu-c-line', NEU.line);
   set('--neu-c-ink', NEU.ink);
   set('--neu-c-ink2', NEU.ink2);
@@ -604,6 +607,16 @@ export function applyStudioMatte(override) {
   set('--neu-status-now', NEU[ST.now]);
   set('--neu-status-done-tint', `color-mix(in srgb, ${NEU[ST.done]} ${ST.tintPct}%, transparent)`);
   set('--neu-status-needs-tint', `color-mix(in srgb, ${NEU[ST.needs]} ${ST.tintPct}%, transparent)`);
+  // The status lip and the status LED (neuTokens.status.lip / .led): every key's bottom-edge light and every status dot.
+  set('--neu-lip-w', ST.lip.width + 'px');
+  set('--neu-lip-mix', ST.lip.mix + '%');
+  set('--neu-lip-glow-mix', ST.lip.glowMix + '%');
+  set('--neu-lip-glow-y', ST.lip.glowY + 'px');
+  set('--neu-lip-glow-blur', ST.lip.glowBlur + 'px');
+  set('--neu-lift-y', '-' + ST.lip.lift + 'px');
+  set('--neu-led-size', ST.led.size + 'px');
+  set('--neu-led-glow-mix', ST.led.glowMix + '%');
+  set('--neu-led-glow-blur', ST.led.glowBlur + 'px');
   // The fixed carbon stage the welcome, the creation reveal and the error
   // screen sit on, and the reveal's two quiet text tiers on it (the tier the
   // color audit T1 kept as a locked brand surface: named, not changed).
