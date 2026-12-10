@@ -8690,8 +8690,8 @@ button.vc-pill::after{
 /* A busy day's marks (three dots and "+N", about 42px) are wider than a phone
    cell's inside (390px: about 37px), and the overflow pushed the calendar 1px
    sideways (e2e theMonthListsThePickedDay (g), 12/9/2026). The row stays in
-   its cell: tighter gap, clipped to the cell's width. */
-.cal-dots{ display:flex; align-items:center; gap:3px; height:12px; line-height:1; max-width:100%; overflow:hidden; }
+   its cell: a 2px gap (the ladder), clipped to the cell's width. */
+.cal-dots{ display:flex; align-items:center; gap:2px; height:12px; line-height:1; max-width:100%; overflow:hidden; }
 .cal-mdot{ width:6px; height:6px; border-radius:50%; background:var(--muted); }
 .cal-more{ font-size:var(--t-caption-min); font-weight:700; color:var(--muted); }
 /* iPad: dots only, as on a phone (owner, 12/6/2026, option C); the cells are a

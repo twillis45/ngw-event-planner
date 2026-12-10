@@ -27,8 +27,8 @@ describe('the live day, behind ?neu=1, is TD5', () => {
     expect(DAY).toContain("{neuMore ? 'Less' : 'More for today'}");
   });
   it('the Done key is the lit key; styles behind the flag, tokens only', () => {
-    expect(NEU).toContain('[data-neu] .neu-live-done:not(:disabled)::after{');
-    expect(NEU).toContain('[data-neu] .neu-live-done:not(:disabled)::before{');
+    expect(NEU).toContain('[data-neu] .neu-live-done:not(.soft):not(:disabled)::after{');
+    expect(NEU).toContain('[data-neu] .neu-live-done:not(.soft):not(:disabled)::before{');
     const sect = NEU.slice(NEU.indexOf('── THE LIVE DAY IS THE DIAL'));
     expect(sect).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|gradient\(/);
   });
