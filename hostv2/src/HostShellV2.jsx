@@ -16270,8 +16270,8 @@ export default function HostShellV2() {
                 </div>
               )}
               {sweepWindow && reconfirmedN === reconfirmables.length && (
-                <div className="later-row" style={{ marginTop: 14, color: 'var(--ok)' }}>
-                  All {reconfirmables.length} vendors answered — everyone’s coming.
+                <div className="later-row" data-sweep-done="" style={{ marginTop: 14, color: 'var(--ok)' }}>
+                  {reconfirmables.length === 1 ? 'Your vendor answered — they’re coming.' : `All ${reconfirmables.length} vendors answered — everyone’s coming.`}
                   <button className="mini" style={{ marginLeft: 'var(--sp-2)' }} onClick={() => setSheet({ kind: 'sweep' })}>See the sweep</button>
                 </div>
               )}

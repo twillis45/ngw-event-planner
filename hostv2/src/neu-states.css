@@ -102,3 +102,16 @@
 [data-neu][data-neu] .day-node[data-day-before] .db-sub,
 [data-neu][data-neu] .day-node[data-day-before] .db-row .chev,
 [data-neu][data-neu] .day-node[data-day-before] .db-row.calm .db-lead{ color:var(--neu-c-muted); }
+
+/* THE DAY-BEFORE PLAN, ONLY WHAT'S LEFT (owner 12/10, "unorganized under
+   plan"): Your plan's keys already show what's done, and the weather and how
+   the day starts live on The Day. So under the headline and the moment, only
+   the rows still waiting on you stay; done rows, the weather card and the
+   schedule row step aside. All done, it's the headline and the moment. */
+[data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="done"],
+[data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="info"],
+[data-neu][data-neu] .day-node[data-day-before] .db-rows > :not(.db-row){ display:none; }
+[data-neu][data-neu] .day-node[data-day-before] .db-rows:not(:has(.db-row[data-db="needs"])){ display:none; }
+/* a settled line is ink with the green light, not green words */
+[data-neu][data-neu] [data-sweep-done]{ color:var(--neu-c-ink) !important; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+[data-neu][data-neu] [data-sweep-done]::before{ content:''; display:inline-block; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }
