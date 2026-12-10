@@ -3,6 +3,7 @@
 @import './neu-lodging.css';
 @import './neu-money-sheets.css';
 @import './neu-states.css';
+@import './neu-vendorcard.css';
 @import './neu-shop.css';
 /* ─── THE DEPTH LOOK (?neu=1 only; owner 12/8/2026) ────────────────────────────
    Every rule here is scoped to a neu-* class that only renders behind the flag,
@@ -592,6 +593,33 @@
 @media (min-width:1600px){ .neu-calm-ring{ width:220px; height:220px; } .neu-calm-well{ width:160px; height:160px; } .neu-calm-n{ font-size:66px; } .neu-calm-name{ font-size:52px; } .neu-calm-ask{ font-size:22px; } }
 @media (prefers-reduced-motion:reduce){ .neu-calm{ animation:none; } }
 
+/* ── ROUND 2 (canvas WM4, Run it again; NeuRoundTwo.jsx). The first view of a copy: title, last time's real figures, what comes
+   with it in a carved well, the host's own note on a raised plate, then the one lit key for the date. The note also rides, quiet, at
+   the top of Your plan (the data records no part for it). ── */
+.neu-r2{ position:fixed; inset:0; z-index:90; display:flex; flex-direction:column; justify-content:space-between; gap:18px; overflow-y:auto;
+  padding:max(56px, env(safe-area-inset-top)) 24px max(40px, env(safe-area-inset-bottom)); background:var(--neu-c-page); color:var(--neu-c-ink);
+  animation:neu-calm-in 360ms cubic-bezier(.2,.8,.2,1) both; }
+.neu-r2-mid{ display:flex; flex-direction:column; gap:18px; width:100%; max-width:520px; margin:0 auto; }
+.neu-r2-head{ display:flex; flex-direction:column; gap:6px; }
+.neu-r2-title{ margin:0; font-size:28px; font-weight:800; letter-spacing:-.02em; line-height:1.15; text-wrap:balance; }
+.neu-r2-line{ margin:0; font-size:14px; line-height:1.5; color:var(--neu-c-ink2); }
+.neu-r2-cap{ font-size:12px; color:var(--neu-c-muted); }
+.neu-r2-well{ display:flex; flex-direction:column; gap:10px; padding:16px 18px; border-radius:24px; font-size:14px; box-shadow:var(--neu-carve); }
+.neu-r2-lesson, .neu-r2-note{ display:flex; flex-direction:column; gap:8px; padding:16px 18px; border-radius:24px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+.neu-r2-quote{ font-family:var(--serif-read, serif); font-size:15px; font-style:italic; line-height:1.45; quotes:"\201C" "\201D"; overflow-wrap:anywhere; }
+.neu-r2-where{ font-size:12px; color:var(--neu-c-muted); }
+.neu-r2-foot{ display:flex; flex-direction:column; gap:12px; width:100%; max-width:520px; margin:0 auto; }
+.neu-r2-ask{ margin:0; font-size:14px; color:var(--neu-c-ink2); }
+.neu-r2-go{ position:relative; width:100%; min-height:58px; border:0; border-radius:20px; background:var(--neu-c-page); color:var(--neu-c-ink);
+  font:inherit; font-size:16px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:12px; cursor:pointer; box-shadow:var(--neu-lit); }
+.neu-r2-go:active{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
+.neu-r2-go:focus-visible, .neu-r2-later:focus-visible, .neu-r2-away:focus-visible{ outline:2px solid var(--neu-c-accent); outline-offset:3px; }
+.neu-r2-later, .neu-r2-away{ align-self:center; min-height:44px; border:0; background:none; font:inherit; font-size:13px; color:var(--neu-c-ink); text-decoration:underline; text-decoration-color:var(--neu-c-line); text-underline-offset:3px; cursor:pointer; }
+.neu-r2-note{ margin:14px 0 0; }
+[data-neu] .board[data-shell-view="plan"] .neu-r2-note{ order:1; }   /* Your plan's board orders its children; the note rides right under the heading */
+.neu-r2-away{ align-self:flex-end; min-height:44px; }
+@media (prefers-reduced-motion:reduce){ .neu-r2{ animation:none; } }
+
 /* ── SCREEN OFF (canvas 07 Screensaver, the lock-screen voice; NeuScreenOff.jsx). Black in both themes (the screen is
    "off"), the clock large and light, what's next at the foot, one thin line filling toward it. No keys, no light:
    tap anywhere to wake. */
@@ -811,3 +839,20 @@
 [data-neu][data-neu] .vc-chip.warn::before, [data-neu][data-neu] .vc-chip.ok::before{ content:''; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; }
 [data-neu][data-neu] .vc-chip.warn::before{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
 [data-neu][data-neu] .vc-chip.ok::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+
+/* ── A CALMER ORDER (WM2, owner YES 12/10/2026): "Here's a calmer order" is a link-key under the runway; the sheet
+   is the canvas card (kicker, headline, the days, the on-track line), the lit key, the quiet key, and the one
+   thing for today in a carved well. Words stay ink; the lit key is the existing .cta.big. ── */
+[data-neu] .pulse-calm{ display:block; margin:0 0 var(--sp-2); padding:var(--sp-1) 0; min-height:var(--tap-min,46px); background:none; border:0; font:inherit; font-size:13px; font-weight:600; color:var(--neu-c-ink); text-align:left; text-decoration:underline; text-decoration-color:var(--neu-c-line); text-decoration-thickness:1px; text-underline-offset:3px; cursor:pointer; }
+[data-neu] .calm-order{ display:flex; flex-direction:column; gap:var(--sp-3); color:var(--neu-c-ink); }
+[data-neu] .calm-order .co-kicker{ margin:0; font-size:13px; color:var(--neu-c-ink2); }
+[data-neu] .calm-order .co-head{ margin:0; font-size:20px; font-weight:700; line-height:1.3; color:var(--neu-c-ink); }
+[data-neu] .calm-order .co-days{ list-style:none; margin:var(--sp-1) 0 0; padding:0; display:flex; flex-direction:column; gap:var(--sp-2); font-size:14px; line-height:1.4; color:var(--neu-c-ink2); }
+[data-neu] .calm-order .co-track{ margin:0; font-size:12px; color:var(--neu-c-muted); }
+[data-neu] .calm-order .co-keys{ display:flex; flex-direction:column; align-items:center; gap:var(--sp-2); margin-top:var(--sp-1); }
+[data-neu] .calm-order .co-keys .cta.big{ width:100%; }
+[data-neu] .calm-order .co-keep{ background:none; border:0; font:inherit; font-size:13px; color:var(--neu-c-muted); padding:var(--sp-2) var(--sp-3); min-height:var(--tap-min,46px); cursor:pointer; }
+[data-neu] .calm-order .co-one{ display:flex; flex-direction:column; gap:var(--sp-1); padding:var(--sp-3) var(--sp-4); border-radius:22px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .calm-order .co-one-k{ font-size:12px; color:var(--neu-c-muted); }
+[data-neu] .calm-order .co-one-t{ font-size:15px; font-weight:600; color:var(--neu-c-ink); }
+[data-neu] .calm-order .co-one-d{ font-size:12.5px; color:var(--neu-c-muted); }

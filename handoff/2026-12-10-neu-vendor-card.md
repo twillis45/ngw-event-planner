@@ -1,0 +1,4 @@
+## 2026-12-10 neu-vendor-card: one vendor's card wears the depth look (canvas HR2–HR8)
+- The opened vendor (`.vcard.open`) behind `?neu=1`: header key and status key with the light beside the words; each group (Who they are, Where it stands, Reach them, The day, Money, Paperwork, What they said) is a raised card; the booking ladder is five keys that climb, the step you are on standing up lit (blue; Confirmed is green), steps behind it green; Call / Text / Email are three raised keys. New `hostv2/src/neu-vendorcard.css`, imported by `neu.css`. No JSX changed; money stays the existing HoldToConfirm.
+- Left out: HR9 (no contract reader), HR10 (the only reply parser is the server's AI one), HR13 (VendorBriefV2 is vendor-facing and carries no `[data-neu]`), the four tabs (the card has no tab grouping; navigation not restructured).
+- Test: `hostv2/test/theVendorCardWearsTheDepthLook.test.mjs`.

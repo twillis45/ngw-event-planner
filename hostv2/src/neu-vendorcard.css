@@ -1,0 +1,64 @@
+/* ─── ONE VENDOR'S CARD (canvas HR section: HR2–HR8; owner 12/10/2026 6:24 AM) ─────────────────────────────────
+   The opened vendor (the sheet's `.vcard.open`) wears the depth look. Nothing is restructured: the card's own groups
+   (Who they are, Where it stands, Reach them, The day, Money, Paperwork, What they said) are the canvas's cards; the
+   booking ladder is the canvas's row of keys with the step you are on standing up and lit.
+     words stay ink; a light sits beside them: done green, the step you are on blue, a part that needs you amber (ringed)
+     money that moves stays the hold it already is (HoldToConfirm); Call, Text and Email open the phone's own apps
+   Tokens only (neu-states.css owns the state tokens), doubled [data-neu] so it wins over styles.css. ── */
+
+/* the opened card is the page; its groups are the cards (HR5–HR8) */
+[data-neu][data-neu] .vcard.open{ background:transparent; border-color:transparent; box-shadow:none; padding-left:0; padding-right:0; }
+[data-neu][data-neu] .vcard.open .vc-avatar{ width:48px; height:48px; border-radius:var(--neu-r-key); background:var(--neu-c-page); color:var(--neu-c-ink); font-weight:700; box-shadow:var(--neu-raise-sm); display:inline-flex; align-items:center; justify-content:center; }
+[data-neu][data-neu] .vcard.open .vc-name{ color:var(--neu-c-ink); font-weight:700; }
+[data-neu][data-neu] .vcard.open .vc-cat, [data-neu][data-neu] .vcard.open .vc-amt .amt{ color:var(--neu-c-ink2); }
+[data-neu][data-neu] .vcard.open .vc-amt .amt{ color:var(--neu-c-ink); }
+[data-neu][data-neu] .vcard.open .vc-paid{ color:var(--neu-c-ink2); }
+[data-neu][data-neu] .vcard.open .vc-paid::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:6px; vertical-align:middle; border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+
+/* the status key by the name: a raised key, ink words, the light beside them (done green; on its way blue) */
+[data-neu][data-neu] .vcard.open .vc-sub .vc-pill{ color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font-weight:600; }
+[data-neu][data-neu] .vcard.open .vc-sub .vc-pill.good::before, [data-neu][data-neu] .vcard.open .vc-sub .vc-pill.mid::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:6px; vertical-align:middle; border-radius:50%; }
+[data-neu][data-neu] .vcard.open .vc-sub .vc-pill.good::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+[data-neu][data-neu] .vcard.open .vc-sub .vc-pill.mid::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+
+/* the one chip: ink words on a tint, with its light (a part that needs you is amber, ringed; never amber words) */
+[data-neu][data-neu] .vcard.open .vc-chip{ color:var(--neu-c-ink); }
+[data-neu][data-neu] .vcard.open .vc-chip.warn::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:6px; vertical-align:middle; border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu][data-neu] .vcard.open .vc-chip.ok::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:6px; vertical-align:middle; border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+
+/* each group is a raised card; its label is a quiet line, its state a word in ink2 with the light beside it */
+[data-neu][data-neu] .vcard.open .vd-group{ margin:16px 0 0; padding:16px; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu][data-neu] .vcard.open .vd-group-label{ margin:0 0 12px; padding:0; border:0; flex-direction:column; align-items:flex-start; gap:4px; color:var(--neu-c-ink); font-size:15px; font-weight:700; }
+[data-neu][data-neu] .vcard.open .vd-group-label::after, [data-neu][data-neu] .vcard.open .vd-group-label::before{ display:none; }
+[data-neu][data-neu] .vcard.open .vd-group-state{ color:var(--neu-c-ink2); font-size:13px; font-weight:500; text-align:left; }
+[data-neu][data-neu] .vcard.open .vd-group-state.warn{ color:var(--neu-c-ink2); }
+[data-neu][data-neu] .vcard.open .vd-group-state.warn::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:6px; vertical-align:middle; border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu][data-neu] .vcard.open .vd-input, [data-neu][data-neu] .vcard.open .vd-group .field{ border-radius:var(--neu-r-field); }
+
+/* the ladder (HR5): five keys that climb left to right. Steps behind you are done (green light), the step you are on
+   stands up, lit (blue light and lip; the last rung, Confirmed, is done, so green); steps ahead rest carved. Tapping a
+   step is the same setVendorStatus it always was. */
+[data-neu][data-neu] .vcard.open .vc-statuspick{ display:grid !important; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:8px !important; align-items:end !important; margin:0 0 16px !important; }   /* the shell sets flex, gap and margin inline */
+[data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill{ position:relative; display:flex; align-items:flex-end; justify-content:center; text-align:center; min-height:56px; padding:8px 2px; border-radius:var(--neu-r-field); background:var(--neu-c-page); color:var(--neu-c-ink2); box-shadow:var(--neu-carve); font-size:11px; font-weight:500; line-height:1.2; overflow-wrap:normal; hyphens:none; }
+[data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill:nth-child(2){ min-height:64px; }
+[data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill:nth-child(3){ min-height:72px; }
+[data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill:nth-child(4){ min-height:80px; }
+[data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill:nth-child(5){ min-height:88px; }
+[data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill::after{ display:none; }
+[data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill:has(~ button.vc-pill[aria-pressed="true"])::before{ content:''; position:absolute; top:8px; left:50%; width:var(--neu-led-size); height:var(--neu-led-size); margin-left:calc(-0.5 * var(--neu-led-size)); border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+[data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill[aria-pressed="true"]{ transform:translateY(var(--neu-lift-y)); color:var(--neu-c-ink); font-weight:700; box-shadow:var(--neu-lift), var(--neu-lip-now); }
+[data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill[aria-pressed="true"]::before{ content:''; position:absolute; top:8px; left:50%; width:var(--neu-led-size); height:var(--neu-led-size); margin-left:calc(-0.5 * var(--neu-led-size)); border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill[aria-pressed="true"]:last-child{ box-shadow:var(--neu-lift), var(--neu-lip-done); }
+[data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill[aria-pressed="true"]:last-child::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+
+/* Call, Text, Email (HR2–HR5): three raised keys across, equal width. They open the phone's own apps. */
+[data-neu][data-neu] .vcard.open [data-vgroup="reach"] .actions-row{ display:flex; flex-wrap:nowrap; gap:12px; }
+[data-neu][data-neu][data-neu] .vcard.open [data-vgroup="reach"] .actions-row > .mini{ flex:1 1 0; min-width:0; min-height:48px; justify-content:center; border-radius:var(--neu-r-key); }
+
+/* paperwork and money's quiet row-trailing links read as small raised keys with ink words */
+[data-neu][data-neu] .vcard.open .vd-link{ color:var(--neu-c-ink); background:var(--neu-c-page); border-radius:var(--neu-r-field); box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] .vcard.open .vd-link:active{ box-shadow:var(--neu-press); }
+
+/* the one lit action: sending the details (it hands the words to the phone; the host sends them) */
+[data-neu][data-neu][data-neu] .vcard.open .vd-send-cta{ background:var(--neu-c-page); color:var(--neu-c-ink); border-radius:20px; box-shadow:var(--neu-lit); }
+[data-neu][data-neu][data-neu] .vcard.open .vd-send-cta:active{ box-shadow:var(--neu-press); }

@@ -1,0 +1,4 @@
+## neu-calmer-order — a calmer order (canvas WM2, owner YES 12/10 6:25 AM)
+- With two or more steps slid, ?neu=1 shows "Here's a calmer order" beside the runway; it opens a sheet (kind `calmer`): the slid steps spread over the days left, today one thing then two a day, in the checklist's own order (due date, then place in the list). `src/lib/calmerOrder.js` is the pure reader; coming steps never move and count against their day.
+- "Use this order" is one `patchEvent` writing each moved step's `leadDays` (the field taskLead reads first); the generic Undo restores the old timeline exactly. "Keep my order" closes. When the days left cannot hold them (Priya's 40th: day tomorrow) the sheet says so, prints no "Still on track" line, and moves nothing.
+- Tests: `src/lib/__tests__/calmerOrder.test.js` (fixtures incl. Priya's shape), `hostv2/test/calmerOrder.test.mjs`. Left out: the board's "about $60" (no price on a step).
