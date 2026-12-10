@@ -1441,3 +1441,30 @@ const trimNum = (n) => {
  * figure is the probing session's own characterization, carried forward with
  * its three named examples and not independently recounted here.
  */
+
+/**
+ * HOW MANY PACKAGES (owner 12/10/2026, "So how many packages?" on Sausage links 2.7 lbs beside a
+ * 14 oz shelf price). A REFERENCE for the opened item, never a total: where the line's unit and the
+ * store's package size are the same kind of measure (weight with weight, volume with volume, count
+ * with count), the whole packages that cover the line and what that comes to at the shelf price.
+ * It skips the allowlist on purpose — the allowlist decides what COUNTS in the list's total; this
+ * only answers "how many do I pick up", and says it is a reference. Null when the measures differ
+ * or either side is missing.
+ */
+export function packsToCover({ qty, unit, size, price } = {}) {
+  const d = unitDimension(unit);
+  const pack = parseStoreSize(size);
+  const q = Number(qty);
+  if (!d || !pack || pack.dimension !== d.dimension || !(q > 0)) return null;
+  const packBase = pack.qty * pack.per;
+  if (!(packBase > 0)) return null;
+  const packs = Math.ceil((q * d.per) / packBase - 1e-9);
+  if (!(packs > 0)) return null;
+  const p = Number(price);
+  return {
+    packs,
+    packText: `${trimNum(pack.qty)} ${pack.unit}`,
+    takeHome: trimNum(round3((packs * packBase) / d.per)),
+    total: p > 0 ? Math.round(p * packs * 100) / 100 : null,
+  };
+}

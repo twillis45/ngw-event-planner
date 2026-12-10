@@ -200,3 +200,20 @@
    and "tap to restore" as one quiet line; the amount and its note step aside. */
 [data-neu] .frow.food-row.skipped{ min-height:0; padding-top:8px; padding-bottom:8px; box-shadow:none; background:transparent; opacity:.7; }
 [data-neu] .frow.food-row.skipped .f-amt, [data-neu] .frow.food-row.skipped .f-amt2, [data-neu] .frow.food-row.skipped .f-store, [data-neu] .frow.food-row.skipped .f-price, [data-neu] .frow.food-row.skipped .r-sub, [data-neu] .frow.food-row.skipped .r-prod{ display:none; }
+.f-kind{ display:block; font-weight:400; color:var(--muted); }
+[data-neu] .f-kind{ color:var(--neu-c-ink2); }
+
+/* PRICES, SIDE BY SIDE (owner 12/10, "can be side by side"): two keys in one row; the lit one
+   is the price in use. The ✓ column goes: the light already says which. */
+[data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"]{ display:grid; grid-template-columns:1fr 1fr; gap:12px; background:none; box-shadow:none; padding:0; }
+[data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"] > .sl-row{ min-height:64px; justify-content:center; text-align:center; border-radius:var(--neu-r-card, 20px); box-shadow:var(--neu-raise-sm); }
+[data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"] > .sl-row[aria-checked="true"]{ box-shadow:var(--neu-press); }
+[data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"] .nr-r{ display:none; }
+[data-neu] .f-buynow{ font-weight:650; color:var(--neu-c-ink); }
+[data-neu] .ni-kind{ margin:0 0 var(--sp-2); color:var(--neu-c-ink2); font-size:var(--t-body,16px); }
+/* The kind sits on its own line and "buy it now" keeps its separator (owner 12/10: "20 drinkscola",
+   "2.5 lbs· buy it now"). shoppingList.css makes every span in the amount line inline-block, which ate
+   the line break and the leading space; these name their own display and draw the dot themselves. */
+.food-row .f-amt > .f-kind{ display:block; }
+.food-row .f-amt > .f-buynow{ display:inline; }
+.food-row .f-amt > .f-buynow.is-after::before{ content:' · '; white-space:pre; }

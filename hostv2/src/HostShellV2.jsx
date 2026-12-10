@@ -228,6 +228,9 @@ import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptLines, rece
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance } from '@app/lib/vendorMoney';
+import { itemKind } from '@app/lib/itemKind';
+import { packsToCover } from '@app/lib/knowledge/storeUnitMap';
+import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { bringRowFor } from '@app/lib/bringRows';
@@ -347,7 +350,7 @@ import { isFoodPricesConfigured, getFoodPriceFactor } from '@app/lib/foodPrices'
 // Northeast that never throws and never looks wrong. `layerForLine` reads the
 // decision the engine recorded (`geoBasis`) instead of re-deriving it.
 import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsNoAlcohol, noAlcoholNote } from '@app/lib/priceLayers';
-import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
+import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, shareBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
 import { rowWords, amountLine } from './shoppingRowWords';
 import { shoppingLight } from './shoppingLight';
 import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
@@ -1418,6 +1421,8 @@ function reserveToastLine(el) {
   }
   if (more) sc.scrollTop += Math.ceil(more);
 }
+
+const kindOf = itemKind;
 
 export default function HostShellV2() {
   const [bootDraft] = useState(readCreateDraft);
@@ -9478,11 +9483,13 @@ export default function HostShellV2() {
   // plan's unit. The store is session-only, so these are the list's own
   // figures: Your money keeps reading the plan's estimates.
   const shopPlan = useMemo(() => {
-    if (!foodPlan || !priceIdx || !priceIdx.size) return foodPlan;
+    if (!foodPlan) return foodPlan;
     const shelfOf = (it) => { const L = layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }); return L.layer === 'store' ? L.exact : null; };
-    const list = splitBundles(foodPlan.list || [], shelfOf);
+    let list = priceIdx && priceIdx.size ? splitBundles(foodPlan.list || [], shelfOf) : (foodPlan.list || []);
+    // Owner 12/10 ("stop bundling"): under ?neu=1 every part carries its own share.
+    if (neuMode) list = shareBundles(list);
     return list === foodPlan.list ? foodPlan : { ...foodPlan, list };
-  }, [foodPlan, priceIdx]);
+  }, [foodPlan, priceIdx, neuMode]);
   const shopStoreTotals = useMemo(() => (shopPlan && priceIdx && priceIdx.size
     ? storeTotalsOf(shopPlan.list || [], (it) => layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }))
     : {}), [shopPlan, priceIdx]);
@@ -9951,6 +9958,12 @@ export default function HostShellV2() {
   // draftShoppingList), so every way out carries the identical list.
   const shopListDraft = () => {
     let shopItems = []; try { shopItems = foodShopItems(foodPlan, event); } catch { shopItems = []; }
+    // The kind the plan names goes out with the list too (owner 12/10, "systematic"). foodShopItems
+    // keeps plan.list's order with the skipped lines out, so the two line up one to one.
+    try {
+      const src = ((foodPlan && foodPlan.list) || []).filter((i) => i && !i.skipped);
+      if (src.length === shopItems.length) shopItems = shopItems.map((x, k) => { const kind = itemKind(src[k]); return kind && !String(x.name || '').includes('(') ? { ...x, name: x.name + ' (' + kind + ')' } : x; });
+    } catch { /* the list goes out as it was */ }
     try {
       let anchor = ''; try { anchor = eventGeoQuery(event, profile); } catch { anchor = ''; }
       const d = draftShoppingList(event, profile, { items: shopItems, anchor });
@@ -26327,7 +26340,7 @@ export default function HostShellV2() {
                                         const second = storeLeads || neuMode ? null : amtRest;
                                         return (
                                           <>
-                                            {parts.length ? (
+                                            {(() => { const buyNow = neuMode && !got && shoppingLight(it, got, (() => { try { return daysUntil(event.date); } catch { return null; } })()) === 'needs'; return (parts.length || buyNow || kindOf(it)) ? (
                                               <span className="v-meta f-amt" data-amount-line>
                                                 {parts.map((w, k) => (
                                                   <Fragment key={w.key}>
@@ -26335,8 +26348,13 @@ export default function HostShellV2() {
                                                     {w.qty ? <b>{w.text}</b> : <span className={w.warn ? 'f-warn' : 'f-word'} data-word={w.key} title={w.key === 'dec' ? undecidedAffects[it.id] : undefined}>{w.text}</span>}
                                                   </Fragment>
                                                 ))}
+                                                {/* WHY THE LIGHT IS AMBER (owner 12/10, "why amber?"): its own buy-by day has come
+                                                    (the playbook's buyAt, e.g. two days out for the mac and cheese; the meat waits
+                                                    for the day before). The row says it in words, in ink. */}
+                                                {buyNow ? <span className={'f-buynow' + (parts.length ? ' is-after' : '')} data-buy-now>{parts.length ? 'buy it now' : 'Buy it now'}</span> : null}
+                                                {kindOf(it) ? <span className="f-kind" data-item-kind>{kindOf(it)}</span> : null}
                                               </span>
-                                            ) : null}
+                                            ) : null; })()}
                                             {storeLeads && !neuMode ? (
                                               <span className="v-meta f-amt2" data-store-math>{storeMathLine(shelf)}</span>
                                             ) : second && second.length ? (
@@ -26450,7 +26468,13 @@ export default function HostShellV2() {
                                       <div className="t">{storeName} shelf price</div>
                                       <div className="m">
                                         {shelf.onSale && shelf.was ? <span className="fo-line">On sale, was ${shelf.was.toFixed(2)}</span> : null}
-                                        {shelf.total != null ? <span className="fo-line">{shelf.math}{shelf.band ? ' ' + shelf.band.note : ''}</span> : null}
+                                        {shelf.total != null ? <span className="fo-line">{shelf.math}{shelf.band ? ' ' + shelf.band.note : ''}</span> : (() => {
+                                          // HOW MANY PACKAGES (owner 12/10, "So how many packages?"): where the
+                                          // line and the package are the same kind of measure, the whole packs
+                                          // that cover it. A reference, like the shelf price itself.
+                                          const pk = (() => { try { return packsToCover({ qty: it.qty, unit: it.unit, size: shelf.size, price: shelf.exact }); } catch { return null; } })();
+                                          return pk ? <span className="fo-line" data-packs-to-cover>{pk.packs} {pk.packs === 1 ? 'pack' : 'packs'} of {pk.packText} cover {it.qty} {it.unit}{pk.total != null ? ' · about $' + pk.total.toFixed(2) : ''} (you take home {pk.takeHome} {it.unit})</span> : null;
+                                        })()}
                                         <span className="fo-line">Your store · a reference, not in your total</span>
                                       </div>
                                     </div>
@@ -26762,6 +26786,8 @@ export default function HostShellV2() {
                           const swapCount = it.swappedFrom ? 'swapped' : alts.length + (alts.length === 1 ? ' swap' : ' swaps');
                           const body = (
                             <>
+                              {/* The kind the plan names, in the item too (owner 12/10, "systematic"). */}
+                              {kindOf(it) ? <p className="ni-kind" data-ni-kind>{kindOf(it).replace(/^./, (c) => c.toUpperCase())}</p> : null}
                               {hasAmount ? (
                                 <div className="ni-amount" data-ni-amount>
                                   {qtyEdit === it.id ? (

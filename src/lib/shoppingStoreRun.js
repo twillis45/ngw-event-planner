@@ -1,3 +1,4 @@
+import { itemKind } from './itemKind';
 // ─── The store header: "Costco 3 of 5" ───────────────────────────────────────
 //
 // When one store is picked ("I'm at Costco"), the list shows that store's run.
@@ -76,7 +77,8 @@ export function runStores(lines, event) {
 const lineText = (it) => {
   const q = Number(it.qty);
   const amount = q > 0 ? ' \u2014 ' + q + (it.unit ? ' ' + String(it.unit).trim() : '') : '';
-  return '[ ] ' + String(it.short || it.item).trim() + amount;
+  const kind = itemKind(it);
+  return '[ ] ' + String(it.short || it.item).trim() + (kind ? ' (' + kind + ')' : '') + amount;
 };
 
 /**
