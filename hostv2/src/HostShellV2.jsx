@@ -12242,7 +12242,7 @@ export default function HostShellV2() {
         // The second way out is a quiet link under the lit key, not a second full-width key
         // pressed against it (owner 12/10, the two keys stacked edge to edge).
         const quiet = <button className="neu-over-change" data-bop-change="" onClick={() => setBudgetChanging(true)}>Or change the budget</button>;
-        const tag = (c) => (c.class === 'safe_cut' ? 'Safe cut' : c.class === 'tradeoff' ? 'A real tradeoff for your guests' : 'Yours to decide');
+        const tag = (c) => (String(c.id || '').startsWith('vendor-diy-') ? 'More on your plate' : c.class === 'safe_cut' ? 'Safe cut' : c.class === 'tradeoff' ? 'A real tradeoff for your guests' : 'Yours to decide');
         return (
           <AskColumn>
             <div className="neu-over" data-neu-over>
