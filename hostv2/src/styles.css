@@ -10807,3 +10807,6 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 
 /* YOUR MONEY, THE WELL (canvas MN7/MN6/MN9): drawn only under ?neu=1 (PartsKitV2 renders them then); hidden otherwise. */
 .neu-moneywell, .neu-costcard, .neu-costtotal, .neu-niceline{ display:none; }
+/* WHO IS WAITING (WM5, owner YES 12/10/2026): the vendors a payments hero groups, named with what each is owed.
+   Hidden off-flag; neu.css shows it under [data-neu]. */
+.owed-list{ display:none; }

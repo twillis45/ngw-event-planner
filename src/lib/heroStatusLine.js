@@ -15,23 +15,36 @@
 // its calm and on-track lines), { text: null } when the line is withheld, or
 // { text, joinedAssurance } when it speaks.
 
+import { lateSubjectLine } from './nextStepWords';
+
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * @param heroIsLateStep        the hero is a late checklist step
  * @param heroSpeaksThisOverdue the hero is a late call the board is asking
  * @param assurance             that call's "the plan uses our pick" sentence
- * @param overdueDecisions      how many calls are late
+ * @param overdueDecisions      how many calls are late (read only when heroLate is not passed)
+ * @param heroLate              the hero's OWN subject and how many of it slid:
+ *                              { noun, nouns, count } from nextStepWords.heroLateSubject,
+ *                              or null when the hero is not late. When passed, the line
+ *                              says that (payments under a payments hero), never the
+ *                              decision board's count.
  * @param compressed            the plan has less runway than usual
  * @param overBy                dollars the expected spend is over the budget
  * @param heroIsBudget          the hero is the budget itself: it already says so
  * @param solemn                a solemn event: no count of late decisions
  * @param fmt                   money formatter
  */
-export function heroStatusLine({ heroIsLateStep, heroSpeaksThisOverdue, heroIsBudget, assurance, overdueDecisions, compressed, overBy, solemn, fmt } = {}) {
+export function heroStatusLine({ heroIsLateStep, heroSpeaksThisOverdue, heroIsBudget, assurance, overdueDecisions, heroLate, compressed, overBy, solemn, fmt } = {}) {
   const slips = [];
   const od = Number(overdueDecisions) || 0;
-  if (od > 0 && !heroSpeaksThisOverdue && !solemn) slips.push(od === 1 ? 'one decision is late' : 'a few decisions are late');
+  if (heroLate !== undefined) {
+    // The hero's own subject, said once and kindly (WM5: late is never a failure).
+    const said = !heroSpeaksThisOverdue && !solemn ? lateSubjectLine(heroLate) : null;
+    if (said) slips.push(said.charAt(0).toLowerCase() + said.slice(1));
+  } else if (od > 0 && !heroSpeaksThisOverdue && !solemn) {
+    slips.push(od === 1 ? 'one decision slid past its date' : 'a few decisions slid past their dates');
+  }
   if (compressed) slips.push('the date is close');
   const over = Number(overBy) || 0;
   if (over > 0 && !heroIsBudget) slips.push(`spending is ${fmt ? fmt(over) : `$${Math.round(over)}`} over your budget`);
