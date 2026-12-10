@@ -73,7 +73,11 @@ test('9+10 · paid deposit and signed vendor are PROTECTED, never suggestions', 
     { id: 'v1', name: 'Paid Caterer', cost: 800, depositAmt: 200, depositPaid: true, status: 'Deposit Paid' },
     { id: 'v2', name: 'Signed DJ', cost: 400, contractSigned: true, status: 'Contracted' },
   ] }));
-  expect(p.suggestions.find(s => /v1|v2/.test(s.id))).toBeUndefined();
+  // Owner 12/10: a booked vendor with money still to pay may be offered ONLY as "ask them about
+  // the price" (no figure) or "do it yourself" (only the part not yet paid). Never as a cut.
+  p.suggestions.filter(s => /v1|v2/.test(s.id)).forEach(s => expect(s.id).toMatch(/^vendor-(diy|talk)-/));
+  const diy1 = p.suggestions.find(s => s.id === 'vendor-diy-v1');
+  if (diy1) expect(diy1.estimatedSavings).toBe(600);
   const prot = p.protectedItems.map(x => x.label);
   expect(prot).toContain('Paid Caterer');
   expect(prot).toContain('Signed DJ');
@@ -162,4 +166,32 @@ test('over budget with everything committed → honest no-safe-options summary',
   if (p.status === 'recovery_available' && p.suggestions.filter(s => s.class !== 'ask').length === 0) {
     expect(p.summary).toMatch(/committed or protected/i);
   }
+});
+
+// Owner 12/10: $552 over, almost all of it a booked DJ's balance, and the only way back offered was
+// $10 of buns. A booked vendor with money still to pay now offers two honest ways back.
+import { buildBudgetRecoveryPlan as planFor } from '../budgetRecovery';
+describe('booked vendor with a balance still to pay', () => {
+  const ev = baseEvent({ totalBudget: 400,
+    vendors: [{ id: 'dj', name: 'Spin City', category: 'DJ', status: 'Deposit Paid', cost: 600, depositAmt: 100, depositPaid: true }] });
+  const plan = planFor(ev, 1);
+  const s = Array.isArray(plan.suggestions) ? plan.suggestions : [];
+  it('offers doing it yourself, saving only what is not yet paid', () => {
+    const diy = s.find((x) => x.id === 'vendor-diy-dj');
+    expect(plan.status).toBe('recovery_available');
+    expect(diy).toBeTruthy();
+    expect(diy.estimatedSavings).toBe(500);
+    expect(diy.savingsConfidence).toBe('upper_bound');
+    expect(diy.why).toMatch(/\$100 already paid is likely gone/i);
+  });
+  it('offers asking them about the price with no promised figure', () => {
+    const talk = s.find((x) => x.id === 'vendor-talk-dj');
+    expect(talk).toBeTruthy();
+    expect(talk.estimatedSavings).toBeNull();
+  });
+  it('never offers either for a vendor paid in full', () => {
+    const paid = planFor({ ...ev, vendors: [{ ...ev.vendors[0], balancePaid: true }] }, 1);
+    const ids = (paid.suggestions || []).map((x) => x.id);
+    expect(ids.some((i) => i.startsWith('vendor-diy-') || i.startsWith('vendor-talk-'))).toBe(false);
+  });
 });
