@@ -4,24 +4,27 @@
 // pays whom, in as few payments as it can (lib/costSplit). Free on every
 // event. NO MONEY MOVES THROUGH THE APP, and nothing here says otherwise: the
 // host copies the summary into the group chat and people pay each other.
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import CityField from './CityField.jsx';
 import { readSplit, settle, transferLine, splitSummary, formatCents, splitDishes, dishFor } from '@app/lib/costSplit';
 import { splitHeadline } from '@app/lib/sectionHeadlines';
 import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
 import { randomId } from '@app/lib/eventIds';
+import { SplitToken } from './NeuMoneySheets.jsx';
 
 const newId = (p) => p + randomId(7);
 
 // `plan` is the shell's playbookFoodPlan: a receipt for a dish a guest brings
 // is listed but not split (lib/costSplit, the reader Shop uses).
-export default function CostSplitSheet({ event, plan, onSave, onLine }) {
+export default function CostSplitSheet({ event, plan, onSave, onLine, neu = false }) {
   const split = readSplit(event, plan);
   const r = settle(split);
   const [name, setName] = useState('');
   const [who, setWho] = useState('');
   const [what, setWhat] = useState('');
   const [amount, setAmount] = useState('');
+  const [selId, setSelId] = useState(null);   // the token the host tapped (depth look): its Remove shows
+  const nameRef = useRef(null);
 
   // `brought`/`bringer` are read from foodOwner each time, never stored.
   const save = (next, msg) => onSave({ costSplit: { ...next, expenses: next.expenses.map(({ brought: _b, bringer: _n, ...x }) => x) } }, msg);
@@ -64,8 +67,34 @@ export default function CostSplitSheet({ event, plan, onSave, onLine }) {
     catch { onLine('Copy didn’t work here — select the summary and copy it yourself.'); }
   };
 
+  const resultEl = (
+    people.length > 1 && r.total > 0 && (
+      <div className="split-result" data-split-result style={{ margin: '0 0 var(--sp-5)' }}>
+        <div className="shelf-label" style={{ margin: '0 0 var(--sp-2)' }}>Who pays whom</div>
+        <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>
+          {formatCents(r.total)} total, split {people.length} ways — {formatCents(r.each)} each{r.people.some((p) => p.share !== r.each) ? ' (a cent more for some, so it adds up)' : ''}.
+        </p>
+        {left.length > 0 && (
+          <p className="grounding" data-split-brought-note style={{ margin: '0 0 var(--sp-2)' }}>
+            Left out: {left.map((x) => x.what).join(', ')} ({formatCents(r.brought)}) — a brought dish isn’t shared spending.
+          </p>
+        )}
+        {r.transfers.length ? (
+          <ul className="split-transfers" data-split-transfers>
+            {r.transfers.map((t, i) => (neu
+              ? <li key={i} className="neu-pays" aria-label={transferLine(t)}>
+                  <SplitToken name={t.fromName} /><span className="neu-pays-w" aria-hidden="true">pays</span><SplitToken name={t.toName} /><span className="neu-pays-a">{formatCents(t.amount)}</span>
+                </li>
+              : <li key={i}>{transferLine(t)}</li>))}
+          </ul>
+        ) : <p className="grounding" style={{ margin: 0 }}>Everyone’s even — nobody owes anything.</p>}
+        <button className={neu ? 'mini neu-key neu-copy' : 'mini'} style={{ marginTop: 'var(--sp-3)' }} data-split-copy onClick={copy}>Copy for the group chat</button>
+      </div>
+    )
+  );
+
   return (
-    <div data-cost-split>
+    <div data-cost-split className={neu ? 'neu-split' : undefined}>
       {/* The strong headline (owner, 11/29/2026; UX_12 §4): what is left to settle,
           from the same settle() the list below prints. */}
       {(() => { const h = splitHeadline(event, plan); return (
@@ -80,27 +109,26 @@ export default function CostSplitSheet({ event, plan, onSave, onLine }) {
       </p>
 
       {/* The answer leads: it is why the host opened the sheet. */}
-      {people.length > 1 && r.total > 0 && (
-        <div className="split-result" data-split-result style={{ margin: '0 0 var(--sp-5)' }}>
-          <div className="shelf-label" style={{ margin: '0 0 var(--sp-2)' }}>Who pays whom</div>
-          <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>
-            {formatCents(r.total)} total, split {people.length} ways — {formatCents(r.each)} each{r.people.some((p) => p.share !== r.each) ? ' (a cent more for some, so it adds up)' : ''}.
-          </p>
-          {left.length > 0 && (
-            <p className="grounding" data-split-brought-note style={{ margin: '0 0 var(--sp-2)' }}>
-              Left out: {left.map((x) => x.what).join(', ')} ({formatCents(r.brought)}) — a brought dish isn’t shared spending.
-            </p>
-          )}
-          {r.transfers.length ? (
-            <ul className="split-transfers" data-split-transfers>
-              {r.transfers.map((t, i) => <li key={i}>{transferLine(t)}</li>)}
-            </ul>
-          ) : <p className="grounding" style={{ margin: 0 }}>Everyone’s even — nobody owes anything.</p>}
-          <button className="mini" style={{ marginTop: 'var(--sp-3)' }} data-split-copy onClick={copy}>Copy for the group chat</button>
+      {!neu && resultEl}
+      <div className="shelf-label" style={{ margin: '0 0 var(--sp-2)' }}>Who’s splitting</div>
+      {neu && (
+        <div className="neu-toks" data-split-tokens role="group" aria-label="Who’s splitting">
+          {people.map((p) => (
+            <div key={p.id} className="neu-tok-cell">
+              <SplitToken name={p.name} on={selId === p.id} label={p.name + (selId === p.id ? ', selected' : '')} onClick={() => setSelId(selId === p.id ? null : p.id)} />
+              <span className="neu-tok-n">{String(p.name || '').split(/\s+/)[0]}</span>
+            </div>
+          ))}
+          <div className="neu-tok-cell">
+            <button type="button" className="neu-tok neu-tok-btn neu-tok-add" aria-label="Add someone to the split" onClick={() => { if (nameRef.current) nameRef.current.focus(); }}><span className="neu-tok-i">+</span></button>
+            <span className="neu-tok-n">Add</span>
+          </div>
         </div>
       )}
-      <div className="shelf-label" style={{ margin: '0 0 var(--sp-2)' }}>Who’s splitting</div>
-      {people.length > 0 && (
+      {neu && selId && people.some((p) => p.id === selId) && (() => { const p = people.find((x) => x.id === selId); return (
+        <button className="mini neu-tok-rm" onClick={() => { setSelId(null); removePerson(p.id); }}>{expenses.some((x) => x.who === p.id) ? `Remove ${String(p.name || '').split(/\s+/)[0]} and what they paid` : `Remove ${String(p.name || '').split(/\s+/)[0]}`}</button>
+      ); })()}
+      {!neu && people.length > 0 && (
         <ul className="split-people" data-split-people>
           {people.map((p) => (
             <li key={p.id}>
@@ -113,7 +141,7 @@ export default function CostSplitSheet({ event, plan, onSave, onLine }) {
       <div className="actions-row" style={{ alignItems: 'flex-end', flexWrap: 'wrap', margin: 'var(--sp-2) 0 0' }}>
         {/* Labeled (cohesion G, UX_11 rule 2). */}
         <label className="field-wrap" style={{ maxWidth: 220 }}><span className="field-label">Add someone to the split</span>
-        <input className="field ex-ph" style={{ maxWidth: 'none', fontSize: 'var(--t-input)' }} placeholder="For example: Sam"
+        <input ref={nameRef} className="field ex-ph" style={{ maxWidth: 'none', fontSize: 'var(--t-input)' }} placeholder="For example: Sam"
           value={name} onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { addPeople([name]); setName(''); } }} /></label>
         <button className="mini" disabled={!name.trim()} onClick={() => { addPeople([name]); setName(''); }}>Add</button>
@@ -133,7 +161,11 @@ export default function CostSplitSheet({ event, plan, onSave, onLine }) {
                 const p = people.find((q) => q.id === x.who);
                 return (
                   <li key={x.id}>
-                    <span><b>{p ? p.name : 'Someone'}</b> · {formatCents(Math.round(x.amount * 100))}{x.what ? ` · ${x.what}` : ''}{x.brought ? <span data-split-brought> · brought, not split</span> : null}</span>
+                    {neu ? <SplitToken name={p ? p.name : 'Someone'} /> : null}
+                    {neu
+                      ? <span className="neu-ex-t"><b>{p ? p.name : 'Someone'}</b>{x.what ? ` · ${x.what}` : ''}{x.brought ? <span data-split-brought> · brought, not split</span> : null}</span>
+                      : <span><b>{p ? p.name : 'Someone'}</b> · {formatCents(Math.round(x.amount * 100))}{x.what ? ` · ${x.what}` : ''}{x.brought ? <span data-split-brought> · brought, not split</span> : null}</span>}
+                    {neu ? <span className="neu-ex-a">{formatCents(Math.round(x.amount * 100))}</span> : null}
                     <button className="mini" aria-label={`Remove ${p ? p.name : 'this'}’s ${formatCents(Math.round(x.amount * 100))}`} onClick={() => removeExpense(x.id)}>Remove</button>
                   </li>
                 );
@@ -155,7 +187,7 @@ export default function CostSplitSheet({ event, plan, onSave, onLine }) {
           </div>
         </>
       )}
-
+      {neu && resultEl}
     </div>
   );
 }

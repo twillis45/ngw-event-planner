@@ -1,0 +1,5 @@
+## 2026-12-10 · neu-system-states · State is a light, shape is depth (?neu=1)
+
+- Owner 12/10 4:57–5:01 AM ("be thorough and tokenize"; "dots or the ring on done and selections"; "rings look blue not for done"; "blue dots missing vs canvas"). New `hostv2/src/neu-states.css`, loaded by neu.css: one set of state tokens (`--neu-done`, `--neu-now`, glows, rings, `--neu-r-*` radii) applied by state (aria-checked/pressed/selected, .on/.pick/.is-done/.s-now), not screen by screen.
+- Measured with a local build and a script that reads every visible element on 24 screens: blue link words (`--steel-soft`) are now ink; picks (radio choices, option rows, On keys) carry the blue light and are pressed in; the step you are on is the blue light (it was ink); done keys on Your plan carry a green light, the one that needs you a blue one; a part's money bar is green paid / blue booked; the calendar rail's coming-day dots now show (they were drawn under the track).
+- Test: `hostv2/test/stateIsALightShapeIsDepth.test.mjs`. Built on #590.
