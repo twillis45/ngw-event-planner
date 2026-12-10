@@ -312,8 +312,8 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
       {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} onBack={onBack} />}
       {page === 'vendors' && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} auto={auto} onBack={onBack} />}
       {page === 'date' && <DatePartPage key={event.id} event={event} engine={engine} a={a} common={common} />}
-      {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} />}
-      {page === 'seating' && <SeatingPartPage key={event.id} event={event} engine={engine} a={a} common={common} />}
+      {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} onBack={onBack} />}
+      {page === 'seating' && <SeatingPartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} />}
       {page === 'checklist' && <ChecklistPartPage key={event.id} event={event} dinnerIds={dinnerIds} a={a} common={common} auto={auto} split={!!(auto || beside)} />}
       {page === 'meaning' && <MeaningPartPage key={event.id} event={event} a={a} common={common} save={save} />}
       {page === 'risks' && <RisksPartPage key={event.id} risks={risks} a={a} common={common} auto={auto} split={!!(auto || beside)} />}
