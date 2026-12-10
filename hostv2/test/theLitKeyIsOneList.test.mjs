@@ -19,9 +19,9 @@ describe('every lit key takes the glow and the LED from one list and one set of 
     // A selector painted with --neu-lit or --neu-lit-hi must also be lit (choices like .decopt.pick are picks, not keys).
     for (const k of ['.cta.big', '.shell-cta .cta', '.gk.gk-v2 .primary', '.neu-handoff-go']) expect(LIT).toContain(k);
   });
-  it('the glow is the lit tokens: thin, below the key, narrower than the key', () => {
+  it('the glow is the lit tokens: thin, below the key, the length of the key', () => {
     const T = JSON.parse(read('neuTokens.json')).lit.glow;
-    expect(T).toMatchObject({ inset: '25%', height: 8, drop: 14, blur: 6 });
+    expect(T).toMatchObject({ inset: '6%', height: 8, drop: 14, blur: 6 });
     expect(T.drop).toBeGreaterThan(T.height);   // wholly below the key's edge: it never bleeds onto the key
   });
 });
