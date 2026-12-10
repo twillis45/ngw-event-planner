@@ -20,17 +20,23 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
   // PINCH TO MONTHS (canvas CA3; owner's list 12/9 "pinch to months"): two fingers pinching in fold the rail to weeks
   // under their months; spreading goes back to days. The Months / Days key does the same for one finger and keyboards.
   const [months, setMonths] = useState(false);
+  // THE PAGE FLIP (canvas FL2 "pageFlip 320", "dateMoved: calendar page flips 320"): every switch between Days and Months
+  // turns the view like a calendar page, around its top edge. CSS only; this counter just flips between two class names
+  // so the animation restarts on each switch. Transform never changes layout, so the rail's height stays put.
+  const [flips, setFlips] = useState(0);
+  const go = (v) => { setMonths(v); setFlips((n) => n + 1); };
+  const wrapCls = 'neu-rail-wrap' + (flips ? (flips % 2 ? ' is-flip-a' : ' is-flip-b') : '');
   const pinch = useRef(null);
   const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   const onTouchStart = (e) => { if (e.touches.length === 2) pinch.current = dist(e.touches); };
   const onTouchMove = (e) => {
     if (!pinch.current || e.touches.length !== 2) return;
     const r = dist(e.touches) / pinch.current;
-    if (r < 0.8 && !months) { setMonths(true); pinch.current = null; try { if (navigator.vibrate) navigator.vibrate(8); } catch { /* fine */ } }
-    else if (r > 1.25 && months) { setMonths(false); pinch.current = null; try { if (navigator.vibrate) navigator.vibrate(8); } catch { /* fine */ } }
+    if (r < 0.8 && !months) { go(true); pinch.current = null; try { if (navigator.vibrate) navigator.vibrate(8); } catch { /* fine */ } }
+    else if (r > 1.25 && months) { go(false); pinch.current = null; try { if (navigator.vibrate) navigator.vibrate(8); } catch { /* fine */ } }
   };
   const onTouchEnd = () => { pinch.current = null; };
-  const toggle = <button type="button" className="neu-key neu-rail-zoom" data-neu-rail-zoom aria-pressed={months} onClick={() => setMonths((v) => !v)}>{months ? 'Days' : 'Months'}</button>;
+  const toggle = <button type="button" className="neu-key neu-rail-zoom" data-neu-rail-zoom aria-pressed={months} onClick={() => go(!months)}>{months ? 'Days' : 'Months'}</button>;
   const box = useRef(null);
   const drag = useRef(null);
   const [knob, setKnob] = useState(null);   // { y, k } while a finger rides the track, else null
@@ -78,7 +84,7 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
     const groups = railMonths(items, today, eventDate);
     const fmt = (d) => dayName(d, { weekday: 'short', month: 'short', day: 'numeric' });
     return (
-      <div className="neu-rail-wrap" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+      <div className={wrapCls} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
         {toggle}
         <p className="neu-rail-hint">Months · a deeper well means more is due</p>
         <div className="neu-months" data-neu-months>
@@ -107,7 +113,7 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
   return (
     // The rail's height follows what it holds (owner screenshot 12/9 13:10, "does this match the canvas": a fixed
     // 440px left three beads stranded in empty space; canvas CA1 spaces five in about that).
-    <div className="neu-rail-wrap" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+    <div className={wrapCls} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
     {toggle}
     <div className="neu-rail" data-neu="1" data-neu-rail aria-label="Your plan by date" ref={box} style={{ height: H }}>
       <span className="neu-rail-track" aria-hidden="true" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
