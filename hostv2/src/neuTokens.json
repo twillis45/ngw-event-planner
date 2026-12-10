@@ -159,7 +159,7 @@
       "settle": 240,
       "bloom": 360,
       "countdown": "900 + min(500, days*6)",
-      "litBreath": 2800
+      "litBreath": 2400
     },
     "press": {
       "translateY": "1px",
@@ -254,5 +254,28 @@
     },
     "behind": "none",
     "tap": "none"
+  },
+  "lit": {
+    "$comment": "THE ONE LIT KEY (owner 12/9 7:51–7:59 PM: \"not bright enough · no pulse\"; \"needs tokenized changes\"). Read by theme.js into --neu-lit-*/--neu-led-* and by neu.css; the canvas reads the same values.",
+    "led": {
+      "size": 8,
+      "glowMin": 4,
+      "glowMax": 14,
+      "opacityMin": 0.55
+    },
+    "glow": {
+      "opacityMin": 0.5,
+      "opacityMax": 1,
+      "blur": 10,
+      "height": 18,
+      "inset": "10%",
+      "drop": 11
+    },
+    "reducedMotion": {
+      "opacityMin": 0.35,
+      "opacityMax": 1,
+      "$why": "Samsung's Remove animations turns on reduced motion: the light still breathes, opacity only"
+    },
+    "breath": "motion.dur.litBreath"
   }
 }
