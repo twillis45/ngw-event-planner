@@ -21,7 +21,7 @@ import { hostNameFor } from '@app/lib/hostNameFor';
 import { storedInviteMessage, inviteDesignEdit } from '@app/lib/inviteDesign';
 import ContactInput from './ContactInput.jsx';
 import { contactForStore } from '@app/lib/contactFormat';
-import { INVITE_PALETTES, parseInviteStyle, formatInviteStyle, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey } from '@app/lib/inviteTone';
+import { INVITE_PALETTES, INVITE_DEEP, INVITE_WINES, INVITE_GOLD, parseInviteStyle, formatInviteStyle, inviteStyleLabel, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey } from '@app/lib/inviteTone';
 
 const InviteV2 = lazy(() => import('./InviteV2.jsx'));
 
@@ -125,9 +125,26 @@ export default function InviteDesignSheet({
               </button>
             ))}
           </div>
+          {/* DEEP AND BRIGHT, WINES AND NEUTRALS and GOLD FOIL (owner, 12/8/2026): grounds in their
+              own groups (lib/inviteTone INVITE_DEEP, INVITE_WINES, INVITE_GOLD). Each is one stored value: a paper. */}
+          {[['Deep and bright', INVITE_DEEP, 'data-invite-deep'], ['Wines and neutrals', INVITE_WINES, 'data-invite-wines'], ['Gold foil', INVITE_GOLD, 'data-invite-gold']].map(([label, list, attr]) => (
+            <div key={label} className="ivd-group">
+              <div className="ivd-lab ivd-gap">{label}</div>
+              <div className="ivd-colors" role="radiogroup" aria-label={label} {...{ [attr]: '' }}>
+                {list.map((p) => (
+                  <button key={p.key} type="button" role="radio" aria-checked={style.kind === 'paper' && style.key === p.key}
+                    className={'ivd-col' + (style.kind === 'paper' && style.key === p.key ? ' on' : '')} data-palette={p.key}
+                    onClick={() => setPaper(p.key)}>
+                    <Swatch paper={p.paper} ink={p.ink} accent={p.foil} line={p.sub} /><span className="ivd-col-name">{p.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
           <p className="grounding ivd-note">
             {style.kind === 'legacy' ? `Now: ${LEGACY_LABEL[style.value] || 'Today’s cream'}, the invite’s original paper.`
               : style.kind === 'auto' ? 'Picked for your occasion and its month. Change the date or the type and it follows.'
+              : style.kind === 'paper' ? `${inviteStyleLabel(paper)}. One ground, one set of words and one accent.`
               : `${paletteByKey(style.key).name}. Swap which color is the paper, the words and the accent below.`}
           </p>
           {arrangements.length > 1 && (
