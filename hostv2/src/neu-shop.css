@@ -1,0 +1,12 @@
+/* ─── THE DEPTH LOOK: THE SHOPPING LIST (SH1–SH11; owner mockups 12/9–12/10/2026) ───
+   Its own file, imported by neu.css like neu-money.css. Same rule: every selector
+   sits under [data-neu], which only renders behind ?neu=1, so the list without the
+   flag is untouched. Depth comes from the --neu-* tokens only. */
+
+/* SH1: the store header. "Costco" large, "3 of 5" small and tabular on the right. */
+[data-neu] .neu-store-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 0 var(--sp-2); }
+[data-neu] .neu-store-head .nsh-name{ margin:0; font-size:24px; font-weight:700; letter-spacing:-.02em; color:var(--neu-c-ink); }
+[data-neu] .neu-store-head .nsh-count{ font-size:13px; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+
+/* SH1: In the cart, beside the approved "paid / still estimated" line. */
+[data-neu] .ftotal-r .ft-cart{ display:block; margin-top:2px; font-size:12px; font-variant-numeric:tabular-nums; color:var(--neu-c-ink2); }

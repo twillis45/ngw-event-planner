@@ -218,7 +218,7 @@ import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
 import { whatMoved, whatMovedLine, movesHeadcount } from '@app/lib/whatMoved';
-import { shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
+import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
@@ -278,7 +278,8 @@ import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, t
 import { readArrival, rememberArrival, arrivalFor, spendArrival } from '@app/lib/acquisition';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { geoPlanNote, regionForZip, regionForAddress, priceStateFor, ADD_STATE_NUDGE } from '@app/lib/knowledge/geoCostIndex';
-import { firstStoreIn, storesIn } from '@app/lib/communitySource';
+import { storesIn } from '@app/lib/communitySource';
+import { storeOfLine, lineIsAtStore, storeRunCount } from '@app/lib/shoppingStoreRun';
 import { typeLineFor } from '@app/lib/eventMasthead';
 import { confirmedCovers, coversWithWord } from '@app/lib/confirmedCovers';
 import { shoppingHint } from '@app/lib/shoppableUnit';
@@ -9479,6 +9480,14 @@ export default function HostShellV2() {
             <span className={'ftotal-r' + (b.allBought ? ' two' : '')} data-shop-bar>
               <span className="ft-a">{line1}</span>
               {b.allBought ? <span className="ft-b">plan {fmt(Math.round(b.plan))}</span> : null}
+              {neuMode ? (() => {
+                // IN THE CART (SH1, ?neu=1 only; it sits BESIDE the approved "paid / still estimated"
+                // line, never in place of it). Read from shoppingSpent, the one function; "est." when
+                // any of it is still an estimate rather than a price she typed or a receipt.
+                const sp = shoppingSpent(event, shopPlan, { storeTotals: shopStoreTotals });
+                if (!(sp.bought > 0 && sp.total > 0)) return null;
+                return <span className="ft-cart" data-shop-cart>In the cart {fmt(Math.round(sp.total))}{sp.estimated > 0 ? ' est.' : ''}</span>;
+              })() : null}
             </span>
           );
         })()
@@ -25508,7 +25517,7 @@ export default function HostShellV2() {
                   // `firstStoreIn` skips the people and returns the shop behind them,
                   // or null when there is no shop at all, which is the honest answer
                   // for a line nobody is buying. buyAt is WHEN, never a store.
-                  const storeOf = (it) => (event.foodWhere || {})[it.id] || firstStoreIn(it.where) || null;
+                  const storeOf = (it) => storeOfLine(it, event.foodWhere);
                   const activeAll = allItems.filter(it => !it.skipped);
                   const stores = [...new Set(activeAll.map(storeOf).filter(Boolean))];
                   // ── "I'M AT <THE STORE YOU PRICED>" (owner, render f-3, 11/24/2026) ──
@@ -25525,11 +25534,11 @@ export default function HostShellV2() {
                   const inStore = (it) => !shopStore || (shopStore === PRICED_RUN
                     ? (layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }).layer === 'store'
                       || grocerish(storeOf(it)) || (Array.isArray(it.where) && it.where.some(grocerish)))
-                    : storeOf(it) === shopStore || (Array.isArray(it.where) && it.where.includes(shopStore)));
+                    : lineIsAtStore(it, shopStore, event.foodWhere));
                   const inStoreFor = (it, key) => (key === PRICED_RUN
                     ? (layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }).layer === 'store'
                       || grocerish(storeOf(it)) || (Array.isArray(it.where) && it.where.some(grocerish)))
-                    : storeOf(it) === key || (Array.isArray(it.where) && it.where.includes(key)));
+                    : lineIsAtStore(it, key, event.foodWhere));
                   const items = shopStore ? activeAll.filter(inStore) : allItems;
                   const runLeft = shopStore ? items.filter(it => !(event.foodGot || {})[it.id]) : [];
                   // Computed store totals where they exist, estimate ranges for the rest.
@@ -26349,6 +26358,18 @@ export default function HostShellV2() {
                       })()}
                       {shopStore && (
                         <>
+                          {neuMode && (() => {
+                            // THE STORE HEADER (SH1, ?neu=1 only): "Costco  3 of 5". The count is the run
+                            // on screen, minus lines a friend brings (lib/shoppingStoreRun).
+                            const rc = storeRunCount(items, event, null, () => true);
+                            if (!rc.total) return null;
+                            return (
+                              <div className="neu-store-head" data-store-head>
+                                <h2 className="nsh-name">{runName}</h2>
+                                <span className="nsh-count">{rc.bought} of {rc.total}</span>
+                              </div>
+                            );
+                          })()}
                           <p className="grounding" style={{ margin: '0 0 10px' }}>
                             {runLeft.length === 0
                               ? 'Everything for ' + runName + ' is bought — nothing left on this run.'
