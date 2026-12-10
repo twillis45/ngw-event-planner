@@ -22,7 +22,7 @@ describe('the depth look’s header and choices read', () => {
     expect(NEU).toContain('[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head .tt-nameit.neu-rename{ position:absolute; top:0; right:56px; margin:0 !important; }');
   });
   it('every colour of the light theme is the canvas: no linen, no honey, no amber words', () => {
-    for (const t of ['--sel-bg: var(--neu-c-page);', '--warn-tint: color-mix(in srgb, var(--neu-c-ink) 7%, transparent);', '--field: var(--neu-c-well);', '--scrim: color-mix(in srgb, var(--neu-c-sh-deep) 70%, transparent);']) expect(NEU).toContain(t);
+    for (const t of ['--sel-bg: var(--neu-c-page);', '--warn-tint: var(--neu-status-needs-tint);', '--field: var(--neu-c-well);', '--scrim: color-mix(in srgb, var(--neu-c-sh-deep) 70%, transparent);']) expect(NEU).toContain(t);
     const TOK = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'neuTokens.json'), 'utf8'));
     expect(TOK.color.light.warn).toBe('#2E3238');
   });
