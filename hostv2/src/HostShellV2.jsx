@@ -13710,9 +13710,12 @@ export default function HostShellV2() {
                 const beforeDayNeeds = (() => {
                   const m = { tasks: 'tasks', count: 'guests', shopping: 'food', vendors: 'vendors', rain: 'rain', helpers: 'space' };
                   try {
-                    if (!(dayBefore && dayBefore.applicable)) return new Set();
-                    return new Set((dayBefore.sections || []).filter((x) => x && m[x.key] && Number(x.open) > 0).map((x) => m[x.key]));
-                  } catch { return new Set(); }
+                    if (!(dayBefore && dayBefore.applicable)) return new Map();
+                    // WHAT IT NEEDS, IN WORDS (owner 12/10, "make sure all is systematic"): a light
+                    // always says why. The key carries its count from the same day-before section.
+                    const words = { tasks: (n) => n + (n === 1 ? ' step' : ' steps'), count: () => 'final count', shopping: (n) => n + ' to get', vendors: (n) => n + ' to reconfirm', rain: () => 'rain plan', helpers: (n) => n + ' to confirm' };
+                    return new Map((dayBefore.sections || []).filter((x) => x && m[x.key] && Number(x.open) > 0).map((x) => [m[x.key], words[x.key](Number(x.open))]));
+                  } catch { return new Map(); }
                 })();
                 const ypNextK = (() => { try { const rows = planRowsInOrder(); return rows.some((r) => r.status === 'now') ? null : nextOpenSection(rows, null); } catch { return null; } })();
                 return (
@@ -13752,7 +13755,8 @@ export default function HostShellV2() {
                               return (
                                 <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} data-yp-next={ypNextK === r.k ? '' : undefined} data-before-day={beforeDayNeeds.has(r.k) ? '' : undefined} onClick={() => goToSection(r.k)}>
                                   {sectionIcon(r.k)}
-                                  <span className="yp-name">{r.label}<small>{r.sub}</small></span><span className="neu-yp-key" aria-hidden="true">{keyWord(r.label)}</span>
+                                  <span className="yp-name">{r.label}<small>{beforeDayNeeds.get(r.k) ? 'Before the day: ' + beforeDayNeeds.get(r.k) : r.sub}</small></span><span className="neu-yp-key" aria-hidden="true">{keyWord(r.label)}</span>
+                                  {beforeDayNeeds.get(r.k) ? <span className="neu-yp-why" aria-hidden="true">{beforeDayNeeds.get(r.k)}</span> : null}
                                   {st(s0)}
                                   <span className="chev" aria-hidden="true">›</span>
                                 </button>
