@@ -177,8 +177,9 @@ describe('the prep row reads the host’s own food answer', () => {
     // drop-off default and renders their caterer twins, so the cooking pair
     // counts absent here: the first kind above, gated to a choice not made.
     expect(authored).toBeGreaterThan(600);
-    // 700 -> 705 on 12/10/2026: Couples Trip's three preparation beats join the corpus.
-    expect(authored).toBeLessThan(705);
+    // 700 -> 707 on 12/10/2026 (measured 706 after both merges): Couples Trip's three preparation beats
+    // and Birthday age bands' added schedule rows join the corpus.
+    expect(authored).toBeLessThan(707);
     //
     // 5 -> 10 on 12/10/2026. Couples Trip (+1): its battery-wheelchair arrival beat is gated
     // to the `access` answer, which a bare event has not given. Birthday age bands (+4): four
