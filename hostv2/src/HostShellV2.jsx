@@ -228,6 +228,7 @@ import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptLines, rece
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance } from '@app/lib/vendorMoney';
+import { itemKind } from '@app/lib/itemKind';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { bringRowFor } from '@app/lib/bringRows';
@@ -1410,16 +1411,7 @@ function reserveToastLine(el) {
   if (more) sc.scrollTop += Math.ceil(more);
 }
 
-/** WHAT KIND (owner 12/10, "Chicken — what kind?"): the playbook names the kind in the item
-    ("Chicken (legs/thighs/quarters)") and the short name drops it. The row says it again,
-    in words: "legs, thighs or quarters". Only what the playbook wrote; nothing guessed. */
-function kindOf(it) {
-  const full = String((it && it.item) || ''), shown = String((it && (it.short || it.name)) || '');
-  const m = full.match(/\(([^)]{2,40})\)\s*$/);
-  if (!m || shown.includes('(') || shown.toLowerCase().includes(m[1].toLowerCase())) return '';
-  const bits = m[1].split('/').map(x => x.trim()).filter(Boolean);
-  return bits.length > 1 ? bits.slice(0, -1).join(', ') + ' or ' + bits[bits.length - 1] : bits[0] || '';
-}
+const kindOf = itemKind;
 
 export default function HostShellV2() {
   const [bootDraft] = useState(readCreateDraft);
@@ -9955,6 +9947,12 @@ export default function HostShellV2() {
   // draftShoppingList), so every way out carries the identical list.
   const shopListDraft = () => {
     let shopItems = []; try { shopItems = foodShopItems(foodPlan, event); } catch { shopItems = []; }
+    // The kind the plan names goes out with the list too (owner 12/10, "systematic"). foodShopItems
+    // keeps plan.list's order with the skipped lines out, so the two line up one to one.
+    try {
+      const src = ((foodPlan && foodPlan.list) || []).filter((i) => i && !i.skipped);
+      if (src.length === shopItems.length) shopItems = shopItems.map((x, k) => { const kind = itemKind(src[k]); return kind && !String(x.name || '').includes('(') ? { ...x, name: x.name + ' (' + kind + ')' } : x; });
+    } catch { /* the list goes out as it was */ }
     try {
       let anchor = ''; try { anchor = eventGeoQuery(event, profile); } catch { anchor = ''; }
       const d = draftShoppingList(event, profile, { items: shopItems, anchor });
@@ -13806,9 +13804,12 @@ export default function HostShellV2() {
                 const beforeDayNeeds = (() => {
                   const m = { tasks: 'tasks', count: 'guests', shopping: 'food', vendors: 'vendors', rain: 'rain', helpers: 'space' };
                   try {
-                    if (!(dayBefore && dayBefore.applicable)) return new Set();
-                    return new Set((dayBefore.sections || []).filter((x) => x && m[x.key] && Number(x.open) > 0).map((x) => m[x.key]));
-                  } catch { return new Set(); }
+                    if (!(dayBefore && dayBefore.applicable)) return new Map();
+                    // WHAT IT NEEDS, IN WORDS (owner 12/10, "make sure all is systematic"): a light
+                    // always says why. The key carries its count from the same day-before section.
+                    const words = { tasks: (n) => n + (n === 1 ? ' step' : ' steps'), count: () => 'final count', shopping: (n) => n + ' to get', vendors: (n) => n + ' to reconfirm', rain: () => 'rain plan', helpers: (n) => n + ' to confirm' };
+                    return new Map((dayBefore.sections || []).filter((x) => x && m[x.key] && Number(x.open) > 0).map((x) => [m[x.key], words[x.key](Number(x.open))]));
+                  } catch { return new Map(); }
                 })();
                 const ypNextK = (() => { try { const rows = planRowsInOrder(); return rows.some((r) => r.status === 'now') ? null : nextOpenSection(rows, null); } catch { return null; } })();
                 return (
@@ -13851,7 +13852,8 @@ export default function HostShellV2() {
                               return (
                                 <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} data-yp-next={ypNextK === r.k ? '' : undefined} data-before-day={beforeDayNeeds.has(r.k) ? '' : undefined} onClick={() => goToSection(r.k)}>
                                   {sectionIcon(r.k)}
-                                  <span className="yp-name">{r.label}<small>{r.sub}</small></span><span className="neu-yp-key" aria-hidden="true">{keyWord(r.label)}</span>
+                                  <span className="yp-name">{r.label}<small>{beforeDayNeeds.get(r.k) ? 'Before the day: ' + beforeDayNeeds.get(r.k) : r.sub}</small></span><span className="neu-yp-key" aria-hidden="true">{keyWord(r.label)}</span>
+                                  {beforeDayNeeds.get(r.k) ? <span className="neu-yp-why" aria-hidden="true">{beforeDayNeeds.get(r.k)}</span> : null}
                                   {st(s0)}
                                   <span className="chev" aria-hidden="true">›</span>
                                 </button>
@@ -26765,6 +26767,8 @@ export default function HostShellV2() {
                           const swapCount = it.swappedFrom ? 'swapped' : alts.length + (alts.length === 1 ? ' swap' : ' swaps');
                           const body = (
                             <>
+                              {/* The kind the plan names, in the item too (owner 12/10, "systematic"). */}
+                              {kindOf(it) ? <p className="ni-kind" data-ni-kind>{kindOf(it).replace(/^./, (c) => c.toUpperCase())}</p> : null}
                               {hasAmount ? (
                                 <div className="ni-amount" data-ni-amount>
                                   {qtyEdit === it.id ? (
@@ -27581,7 +27585,10 @@ export default function HostShellV2() {
                             <div className="vc-cat">{[v.category || 'Vendor', v.arrivalTime ? 'arrives ' + fmt12h(v.arrivalTime) : null,
                               // How this vendor prices (host report): a per-head figure for a caterer/bar
                               // ("$20/head"), "flat rate" / "per item" for the rest — from the one pricing-basis source.
-                              Number(v.cost) > 0 ? vendorPricingHint(v, guestCountFor(event).count || 0) : null].filter(Boolean).join(' · ')}</div>
+                              Number(v.cost) > 0 ? vendorPricingHint(v, guestCountFor(event).count || 0) : null,
+                              // THE BALANCE ON THE ROW (owner 12/10, "systematic"): the same worked-out figure
+                              // the card shows, so the list never says "Deposit paid" without what's left.
+                              Number(v.cost) > 0 && !v.balancePaid && v.depositPaid ? '$' + vendorBalance(v).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' still to pay' : null].filter(Boolean).join(' · ')}</div>
                           {/* HOST-APPROPRIATE-VENDOR-UI: an informal helper isn't
                               missing paperwork — there's none to have. "no status"
                               reads like an incomplete paid booking; this reads like

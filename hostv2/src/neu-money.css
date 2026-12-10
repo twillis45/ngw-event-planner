@@ -151,6 +151,12 @@
 [data-neu] .neu-wl-row b, [data-neu] .neu-wl-total b{ font-weight:500; font-variant-numeric:tabular-nums; }
 [data-neu] .neu-well-lines li + li{ border-top:1px solid var(--neu-c-line); }
 [data-neu] .neu-wl-total{ display:flex; justify-content:space-between; padding:14px 12px; font-weight:600; color:var(--neu-c-ink); }
+
+/* SPENT READS GREEN (owner 12/10, "doesn't look green"): the line was the deep done-green at 2px,
+   which reads as grey on the steel bands. It takes the status light's own green, a touch thicker,
+   with the LED's glow, the same green as every done light. */
+[data-neu][data-neu] .neu-well-spent{ border-top:3px dashed var(--neu-status-done); filter:drop-shadow(0 0 3px color-mix(in srgb, var(--neu-status-done) 70%, transparent)); }
+[data-neu][data-neu] .neu-well-spentnote i{ border-top:3px dashed var(--neu-status-done); filter:drop-shadow(0 0 2px color-mix(in srgb, var(--neu-status-done) 60%, transparent)); }
 /* ─── SET YOUR BUDGET AS A DIAL (canvas "Your money · Set your budget") ───
    A carved ring, the blue light on it, a raised centre. Colour and depth are the state tokens (neu-states.css):
    the arc and its knob are the now light, the picked segment is raised, words stay ink. */
