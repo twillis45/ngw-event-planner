@@ -10797,3 +10797,5 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .pulse-ends{ display:flex; justify-content:space-between; color:var(--faint); font-size:var(--t-caption-min); }
 .pulse-line{ color:var(--muted); font-size:var(--t-caption-min); font-weight:600; }
 
+.vd-balance{ width:100%; display:flex; align-items:baseline; gap:var(--sp-2); flex-wrap:wrap; margin:var(--sp-2) 0 0; }
+.vd-balance strong{ font-size:var(--t-body, 16px); color:var(--ink); }
