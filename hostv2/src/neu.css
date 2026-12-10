@@ -601,3 +601,10 @@
 @media (min-width:768px){ .neu-off-clock{ font-size:168px; } .neu-off-what{ font-size:34px; } .neu-off{ padding:64px 72px; } }
 @media (prefers-reduced-motion:reduce){ .neu-off{ animation:none; } }
 .neu-off-key{ margin:12px auto 0; display:flex; }
+
+/* ── WHO IS WAITING (WM5 "names before numbers"): a payments hero names the vendors and what each is still owed.
+   Words stay ink; the plain word "owed" stays because it moves someone to act. ── */
+[data-neu] .owed-list{ display:block; list-style:none; margin:var(--sp-3) 0 var(--sp-2); padding:0; }
+[data-neu] .owed-list > li{ display:flex; justify-content:space-between; align-items:baseline; gap:var(--sp-3); padding:var(--sp-1) 0; font-size:15px; line-height:1.4; color:var(--neu-c-ink); }
+[data-neu] .owed-list .ow-amt{ font-variant-numeric:tabular-nums; color:var(--neu-c-ink2); white-space:nowrap; }
+[data-neu] .owed-list > li.ow-more{ color:var(--neu-c-ink2); }
