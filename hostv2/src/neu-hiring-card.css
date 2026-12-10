@@ -1,0 +1,123 @@
+/* ─── THE VENDOR CARD IN FOUR TABS, AND ITS ⋯ SHEET (canvas HR5–HR8 and HR12; owner 12/10/2026, HR workflow) ────────
+   The opened vendor card (`.vcard.open`, depth look only) shows ONE of its four tabs at a time: Status | The day | Money |
+   Paperwork, a pressed segmented control at the top. Nothing is added to or taken out of the card: every group
+   (data-vgroup) carries the tab it belongs to (data-vtab) and the card says which tab is showing (data-vtab-on).
+     Status    = who they are, where it stands (the ladder), reach them, what they said   (HR5)
+     The day   = the day: arrival, the note, the app's own ask, surprise, and sending the details   (HR6)
+     Money     = money: what's paid, what's agreed, the balance, the reminder draft, the holds   (HR7)
+     Paperwork = insurance and the signed contract (and the contract read, HR9)   (HR8)
+   The ⋯ key in the card's head opens the sheet (HR12): Download the vendor list, Everyone card by card, and the removal,
+   which is a hold. Red is kept for that one act (neu-danger). Tokens only; every rule starts with [data-neu] or .neu-. ── */
+
+/* ── the tabs: a pressed segmented control; the tab you are on stands up ── */
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on]{ display:flex; flex-direction:column; }
+[data-neu][data-neu] .vcard.open .neu-vc-tabs{ display:flex; gap:4px; margin:12px 0 0; padding:4px; border-radius:var(--neu-r-pill); background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .vcard.open .neu-vc-tab{ flex:1 1 0; min-width:0; min-height:44px; padding:0 6px; border:0; border-radius:var(--neu-r-pill); background:transparent; color:var(--neu-c-ink2); font:inherit; font-size:14px; white-space:nowrap; cursor:pointer; }
+[data-neu][data-neu] .vcard.open .neu-vc-tab[aria-selected="true"]{ background:var(--neu-c-page); color:var(--neu-c-ink); font-weight:700; box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] .vcard.open .neu-vc-tab:focus-visible{ outline:2px solid var(--neu-c-focus, var(--neu-now)); outline-offset:2px; }
+
+/* one tab at a time: whatever is not this tab's is out of the way (still in the card, so goToVendorControl can switch to it) */
+[data-neu][data-neu] .vc-more[data-vtab-on="status"] [data-vtab]:not([data-vtab="status"]),
+[data-neu][data-neu] .vc-more[data-vtab-on="day"] [data-vtab]:not([data-vtab="day"]),
+[data-neu][data-neu] .vc-more[data-vtab-on="money"] [data-vtab]:not([data-vtab="money"]),
+[data-neu][data-neu] .vc-more[data-vtab-on="papers"] [data-vtab]:not([data-vtab="papers"]){ display:none !important; }
+
+/* ── Status (HR5): the ladder, then Call/Text/Email, then I reached out and the paste row; who they are folds to the foot ── */
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on="status"] [data-vgroup="stands"]{ order:1; margin-top:20px; padding:0; background:transparent; box-shadow:none; }
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on="status"] [data-vgroup="reach"]{ order:2; display:flex; flex-direction:column; padding:0; background:transparent; box-shadow:none; }
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on="status"] [data-vgroup="said"]{ order:3; margin-top:0; padding:0; background:transparent; box-shadow:none; }
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on="status"] [data-vgroup="who"]{ order:4; }
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on="status"] [data-vgroup="reach"] > .vd-group-label{ order:0; }
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on="status"] [data-vgroup="reach"] > .actions-row{ order:1; }
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on="status"] [data-vgroup="reach"] > p.grounding{ order:2; }
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on="status"] [data-vgroup="reach"] > [data-vcontactlog]{ order:3; }
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on="status"] [data-vgroup="reach"] > .brow{ order:4; }
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on="status"] [data-vgroup="reach"] > .vd-field{ order:5; }
+/* the group's own label ("Reach them", "Where it stands", "What they said") gives way: the keys say what they are */
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on="status"] [data-vgroup="reach"] > .vd-group-label,
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on="status"] [data-vgroup="said"] > .vd-group-label{ display:none; }
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on="status"] [data-vgroup="stands"] > .vd-group-label{ margin-bottom:8px; }
+/* the ladder's own words, quiet, under the keys */
+[data-neu][data-neu] .vcard.open [data-vgroup="stands"] p.grounding{ color:var(--neu-c-ink2); }
+[data-neu][data-neu][data-neu] .vcard.open [data-vgroup="stands"] p.grounding .rowlink{ display:flex; width:fit-content; align-items:center; margin-top:10px; }   /* the way to the control sits under its sentence, not across it */
+/* I reached out: a well with a light, its words, and what they say under it */
+[data-neu][data-neu] .vcard.open [data-vgroup="reach"] > [data-vcontactlog]{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; margin:12px 0 0; padding:14px 16px; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu][data-neu] .vcard.open [data-vgroup="reach"] > [data-vcontactlog] > .vc-pill{ padding:0; border:0; background:transparent; box-shadow:none; color:var(--neu-c-ink); font-size:16px; font-weight:600; }
+[data-neu][data-neu] .vcard.open [data-vgroup="reach"] > [data-vcontactlog] > .grounding{ color:var(--neu-c-ink2); }
+/* the paste row: title, what it does, a chevron */
+[data-neu][data-neu][data-neu] .vcard.open .neu-vc-row{ position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; min-height:60px; margin:12px 0 0; padding:12px 40px 12px 16px; border:0; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; text-align:left; }
+[data-neu][data-neu][data-neu] .vcard.open .neu-vc-row:active{ box-shadow:var(--neu-press); }
+[data-neu][data-neu] .vcard.open .neu-vc-row-t{ font-size:16px; font-weight:600; }
+[data-neu][data-neu] .vcard.open .neu-vc-row-s{ font-size:13px; color:var(--neu-c-ink2); }
+[data-neu][data-neu] .vcard.open .neu-vc-row-go{ position:absolute; right:16px; top:50%; transform:translateY(-50%); color:var(--neu-c-ink2); font-size:20px; }
+
+/* ── The day (HR6): Arrives, the note, the app's own ask, Is this a surprise ── */
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on="day"] [data-vgroup="day"]{ display:flex; flex-direction:column; margin-top:16px; padding:0; background:transparent; box-shadow:none; }
+[data-neu][data-neu] .vcard.open [data-vgroup="day"] > .vd-group-label{ order:0; }
+[data-neu][data-neu] .vcard.open [data-vgroup="day"] > .actions-row{ order:1; }
+[data-neu][data-neu] .vcard.open [data-vgroup="day"] > p.grounding{ order:2; }
+[data-neu][data-neu] .vcard.open [data-vgroup="day"] > .vd-field{ order:3; }
+[data-neu][data-neu] .vcard.open [data-vgroup="day"] > .neu-vc-draft{ order:4; }
+[data-neu][data-neu] .vcard.open [data-vgroup="day"] > .vendor-surprise{ order:5; }
+[data-neu][data-neu] .vcard.open [data-vgroup="day"] > p.grounding .rowlink{ display:none; }   /* the draft below is the way in */
+[data-neu][data-neu] .vcard.open [data-vgroup="day"] textarea{ min-height:96px; border-radius:var(--neu-r-card); box-shadow:var(--neu-carve); }
+
+/* the app's own draft, readable where it will be used (HR6 ask, HR7 payment reminder): a well, a quiet label, the words */
+[data-neu][data-neu][data-neu] .vcard.open .neu-vc-draft{ display:flex; flex-direction:column; gap:8px; width:100%; margin:12px 0 0; padding:16px; border:0; border-radius:var(--neu-r-card); background:var(--neu-c-well, var(--neu-c-page)); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
+[data-neu][data-neu] .vcard.open .neu-vc-draft-l{ font-size:12px; color:var(--neu-c-ink2); }
+[data-neu][data-neu] .vcard.open .neu-vc-draft-b{ display:block; max-height:220px; overflow:hidden; font-size:15px; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; }
+
+/* ── Money (HR7): what has gone out, the agreed price and its range, the balance, the draft, then the holds ── */
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on="money"] [data-vgroup="money"]{ display:flex; flex-direction:column; margin-top:16px; }
+[data-neu][data-neu] .vcard.open [data-vgroup="money"] > [data-vmoney-fields]{ display:contents; }   /* its fields join the group's order */
+[data-neu][data-neu] .vcard.open [data-vgroup="money"] > .vd-group-label{ order:0; }
+[data-neu][data-neu] .vcard.open [data-vgroup="money"] > .neu-vc-moneybar{ order:1; }
+[data-neu][data-neu] .vcard.open [data-vgroup="money"] [data-vmoney-fields] > *{ order:2; }
+[data-neu][data-neu] .vcard.open [data-vgroup="money"] [data-vmoney-fields] > .vd-balance{ order:3; }
+[data-neu][data-neu] .vcard.open [data-vgroup="money"] > .neu-vc-draft{ order:7; }
+[data-neu][data-neu] .vcard.open [data-vgroup="money"] > [data-vmoney-more]{ order:8; }
+[data-neu][data-neu] .vcard.open [data-vgroup="money"] > p.grounding{ order:9; }
+[data-neu][data-neu] .vcard.open [data-vgroup="money"] [data-vmoney-fields] > .neu-hold-wrap{ order:10; margin-top:12px; }
+[data-neu][data-neu] .vcard.open [data-vgroup="money"] .neu-vc-draft ~ [data-vmoney-more] [data-vremind]{ display:none; }   /* the draft above opens the same sheet */
+[data-neu][data-neu] .vcard.open .neu-vc-moneybar{ margin:0 0 12px; }
+[data-neu][data-neu] .vcard.open .neu-vc-bar{ height:12px; border-radius:var(--neu-r-pill); background:var(--neu-c-page); box-shadow:var(--neu-carve); overflow:hidden; }
+[data-neu][data-neu] .vcard.open .neu-vc-bar > span{ display:block; height:100%; border-radius:var(--neu-r-pill); background:var(--neu-status-done); box-shadow:var(--neu-glow-done); }
+[data-neu][data-neu] .vcard.open .neu-vc-bar-l{ display:flex; justify-content:space-between; gap:12px; margin-top:8px; font-size:13px; color:var(--neu-c-ink2); }
+[data-neu][data-neu] .vcard.open [data-vgroup="money"] .neu-vc-range{ color:var(--neu-c-ink2); }
+
+/* ── Paperwork (HR8): insurance, then the signed contract; the same rows, as two cards ── */
+[data-neu][data-neu] .vcard.open .vc-more[data-vtab-on="papers"] [data-vgroup="papers"]{ margin-top:16px; }
+[data-neu][data-neu] .vcard.open [data-vgroup="papers"] [data-vaction="coi"],
+[data-neu][data-neu] .vcard.open [data-vgroup="papers"] [data-vaction="contract"] .vd-link{ min-height:48px; }
+[data-neu][data-neu] .vcard.open [data-vgroup="papers"] .vd-extract-flag{ color:var(--neu-c-ink); }
+/* insurance: the line, then its two keys side by side (Mark asked | Not needed); its word stays ink (red is kept for removal) */
+[data-neu][data-neu] .vcard.open [data-vgroup="papers"] [id^="v-coi-"]{ gap:12px; margin:8px 0; }
+[data-neu][data-neu][data-neu] .vcard.open [data-vgroup="papers"] [id^="v-coi-"] > .of{ color:var(--neu-c-ink2) !important; }
+[data-neu][data-neu] .vcard.open [data-vgroup="papers"] [id^="v-coi-"] > .vc-detail{ flex:1 1 100%; }
+[data-neu][data-neu] .vcard.open [data-vgroup="papers"] [id^="v-coi-"] > .vd-link{ flex:1 1 0; min-width:0; justify-content:center; text-align:center; }
+
+/* ── the ⋯ key in the card's head (HR5–HR8) ── */
+[data-neu][data-neu] .vcard.open .vc-head{ position:relative; }
+[data-neu][data-neu][data-neu] .vcard.open .neu-vc-more-key{ flex:none; align-self:center; width:48px; height:48px; margin-left:8px; padding:0; border:0; border-radius:var(--neu-r-pill); background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); font:inherit; font-size:22px; line-height:1; cursor:pointer; }
+[data-neu][data-neu][data-neu] .vcard.open .neu-vc-more-key:active{ box-shadow:var(--neu-press); }
+[data-neu][data-neu] .vcard.open .neu-vc-more-key:focus-visible{ outline:2px solid var(--neu-c-focus, var(--neu-now)); outline-offset:2px; }
+
+/* ── the ⋯ sheet (HR12): a raised sheet from the foot, the keys, and the removal as a hold in red ── */
+[data-neu] .neu-vc-scrim{ position:fixed; inset:0; z-index:60; background:var(--scrim); }
+[data-neu] .neu-vc-sheet{ position:fixed; left:0; right:0; bottom:0; z-index:61; box-sizing:border-box; max-width:430px; max-height:80vh; margin:0 auto; display:flex; flex-direction:column; gap:12px; overflow-y:auto; padding:12px 24px 28px; border-radius:32px 32px 0 0; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:0 -10px 24px var(--neu-dark); }
+[data-neu] .neu-vc-grab{ flex:none; align-self:center; width:40px; height:6px; border-radius:3px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu] .neu-vc-sheet-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+[data-neu] .neu-vc-sheet-title{ margin:0; font-size:22px; font-weight:700; letter-spacing:-.01em; color:var(--neu-c-ink); }
+[data-neu] .neu-vc-sheet-done{ min-height:44px; padding:0 14px; border:0; border-radius:14px; background:transparent; color:var(--neu-c-ink2); font:inherit; font-size:15px; cursor:pointer; }
+[data-neu] .neu-vc-sheet-keys{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+[data-neu] .neu-vc-skey{ display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; gap:2px; min-height:96px; padding:14px 16px; border:0; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
+[data-neu] .neu-vc-skey:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-vc-skey-t{ font-size:15px; font-weight:700; line-height:1.25; }
+[data-neu] .neu-vc-skey-s{ font-size:12px; color:var(--neu-c-ink2); }
+[data-neu] .neu-vc-sheet-note{ margin:0; font-size:13px; line-height:1.45; color:var(--neu-c-ink2); }
+/* removal: the one red (the words and their light); the hold is the same key as money that moves */
+[data-neu][data-neu] .neu-vc-remove .neu-hold-label{ color:var(--danger); }
+[data-neu][data-neu] .neu-vc-remove .neu-led{ background:var(--neu-c-led-danger, var(--danger)); }
+[data-neu][data-neu] .neu-vc-remove .neu-hold-hint{ color:var(--neu-c-ink2); }
+
+@media (prefers-reduced-motion: reduce){ [data-neu] .neu-vc-sheet{ transition:none; } }
