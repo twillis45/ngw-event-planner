@@ -313,3 +313,30 @@
 /* The calm entry's "Open the plan" is the same lit key (it kept its own shadow list). */
 [data-neu][data-neu][data-neu] .neu-calm-go{ box-shadow:var(--neu-key-lit-now); }
 [data-neu][data-neu][data-neu] .neu-calm-go:active{ box-shadow:var(--neu-key-pressed); transform:translateY(1px); }
+
+/* THE LIT EDGE, TIGHTER AND SOLID (owner 12/10 12:48: "spread may need to be not as wide and less
+   transparent"). The top-left light is a narrow, firm band (2px out, 3px blur) instead of a soft 8px
+   wash; the same for every key through the one token. */
+[data-neu][data-neu]{ --neu-key-hi: -2px -2px 3px var(--neu-c-sh-light); }
+[data-neu][data-neu]{
+  --neu-key-raised:
+    0 2px 3px var(--neu-c-sh-dark),
+    6px 12px 20px -4px var(--neu-c-sh-dark),
+    var(--neu-key-hi),
+    inset 1px 1px 0 var(--neu-c-edge-hi),
+    inset 0 -4px 6px -3px var(--neu-c-sh-dark);
+  --neu-key-lit-needs:
+    0 3px 4px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
+    8px 18px 28px -6px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
+    var(--neu-key-hi),
+    inset 1px 1px 0 var(--neu-c-edge-hi),
+    inset 0 -2px 0 color-mix(in srgb, var(--neu-status-needs) 85%, transparent),
+    0 10px 14px -8px color-mix(in srgb, var(--neu-status-needs) 95%, transparent);
+  --neu-key-lit-now:
+    0 3px 4px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
+    8px 18px 28px -6px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
+    var(--neu-key-hi),
+    inset 1px 1px 0 var(--neu-c-edge-hi),
+    inset 0 -2px 0 color-mix(in srgb, var(--neu-status-now) 85%, transparent),
+    0 10px 14px -8px color-mix(in srgb, var(--neu-status-now) 95%, transparent);
+}
