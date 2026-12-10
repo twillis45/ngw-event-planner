@@ -17,6 +17,7 @@
 // preview frame (InviteV2, same-origin), never a drawing of it.
 // Off the flag this file is never reached (InviteDesignPage renders the plain page).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { inviteLooks, lookIndexFor, lookColors, lookArrangements, lookFoils, lookFinishes, sameLook } from '@app/lib/inviteLooks';
 import { parseInviteStyle } from '@app/lib/inviteTone';
 import { suggestedInviteLine, INVITE_MESSAGE_MAX } from '@app/lib/inviteDeck';
@@ -121,6 +122,34 @@ export function NeuCardPicture({ plan, room, width, crop, focus, src, plain, tit
   );
 }
 
+/** FULL SIZE (owner 12/10 13:57: "need a way to enlarge views, details don't show well on phone"). The guest's
+ *  page at its real width over the whole screen, scrolled like a guest scrolls it, pinch to look closer. One
+ *  key closes it. Used wherever the card is shown small: the design page and the Next step's picture. */
+export function NeuCardFull({ plan, src, onClose, title = 'Your invite, full size' }) {
+  handToTheCardFrame(plan);
+  const id = String(plan.id) + TRY;
+  const done = useRef(null);
+  useEffect(() => {
+    try { done.current && done.current.focus({ preventScroll: true }); } catch { /* focus is a nicety */ }
+    const esc = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', esc);
+    const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', esc); document.body.style.overflow = prev; };
+  }, [onClose]);
+  if (typeof document === 'undefined') return null;
+  return createPortal(
+    <div data-neu="1" className="neu-ivfull" role="dialog" aria-modal="true" aria-label={title} data-iv-full>
+      <div className="neu-ivfull-head">
+        <span className="neu-ivfull-t">{title}</span>
+        <button ref={done} type="button" className="neu-ivfull-done" data-iv-full-done onClick={onClose}>Done</button>
+      </div>
+      <iframe className="neu-ivfull-page" title="The page guests open" src={(src ? src(id) : './?invite-preview=' + encodeURIComponent(id)) + '&edit=card'} />
+      <p className="neu-ivfull-hint">Scroll it as a guest would · pinch to look closer</p>
+    </div>,
+    document.body
+  );
+}
+
 // A schematic of each layout, drawn in the look's own colours (the app's Tile pattern: nothing is rendered twice).
 function LayoutThumb({ kind, c }) {
   return (
@@ -160,6 +189,7 @@ function LookTile({ c }) {
 const chev = (d) => <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 export default function NeuInviteDesign({ ev, save, status, backRow, onBack, backTo }) {
+  const [full, setFull] = useState(false);
   const kitHost = useKitHost();
   const profile = useMemo(readProfile, []);
   const suggestion = useMemo(() => suggestedInviteLine(ev), [ev]);
@@ -402,11 +432,13 @@ export default function NeuInviteDesign({ ev, save, status, backRow, onBack, bac
           <button type="button" className="neu-iv-step" aria-label="Next look" disabled={shown === n - 1} onClick={() => go(1)}>{chev('M9 6l6 6-6 6')}</button>
         </div>
         <p className="neu-iv-hint" data-iv-hint>Tap to change · Swipe for another · Hold to turn over</p>
+        {full && <NeuCardFull plan={plan} src={kitHost && kitHost.previewSrc} onClose={() => setFull(false)} />}
         <div className="neu-iv-alt" data-iv-alt>
           <button type="button" className="neu-iv-quiet" data-iv-words onClick={() => open('message')}>Your words</button>
           <button type="button" className="neu-iv-quiet" data-iv-who onClick={() => open('who')}>Who it’s from</button>
           <button type="button" className="neu-iv-quiet" data-iv-seeall aria-haspopup="dialog" onClick={() => setGrid(true)}>See all {n}</button>
           <button type="button" className="neu-iv-quiet" data-iv-turn onClick={() => turn('back')}>Turn it over</button>
+          <button type="button" className="neu-iv-quiet" data-iv-fullsize aria-haspopup="dialog" onClick={() => setFull(true)}>Full size</button>
         </div>
 
         {isPaper && (
