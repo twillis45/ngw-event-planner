@@ -39,7 +39,8 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
   const toggle = <button type="button" className="neu-key neu-rail-zoom" data-neu-rail-zoom aria-pressed={months} onClick={() => go(!months)}>{months ? 'Days' : 'Months'}</button>;
   const box = useRef(null);
   const drag = useRef(null);
-  const [knob, setKnob] = useState(null);   // { y, k } while a finger rides the track, else null
+  const [knob, setKnob] = useState(null);
+  const [at, setAt] = useState(null);   // the day the knob rests on after a drag or a tap; null = today   // { y, k } while a finger rides the track, else null
   // ROWS SIT BY THEIR OWN HEIGHT (owner screenshot 12/10 3:30 AM, "what is this supposed to do?"): placing rows by
   // date alone left an empty half-screen under a quiet today and stacked two long steps on top of each other. Dates
   // still set the order and a nearer day still gets a little more room, but after the first paint each row is
@@ -84,10 +85,13 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
   const onUp = () => {
     const d = drag.current; drag.current = null;
     setKnob(null);
-    if (d) { const b = beads[d.k]; if (b && b.date) onOpen(b.date); }
+    if (d) { const b = beads[d.k]; if (b && b.date) { setAt(d.k); onOpen(b.date); } }
   };
-  const focusK = knob ? knob.k : todayK;
-  const knobY = knob ? knob.y : ys[todayK];
+  // The knob STAYS on the day she let go on (owner 12/10, mobile): it used to jump back to
+  // today while the list below showed the day she picked. A tapped row moves it too.
+  const restK = at != null && at < beads.length ? at : todayK;
+  const focusK = knob ? knob.k : restK;
+  const knobY = knob ? knob.y : ys[restK];
   const nextOpen = beads.find((x) => x.kind === 'open');
   const nothingToday = () => {
     if (!nextOpen) return 'Nothing due today';
@@ -148,7 +152,7 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
         return (
           <button key={b.kind + (b.date || '')} type="button" className={'neu-rail-b is-' + b.kind + (k === focusK ? ' is-focus' : '')} data-neu-rail-b
             style={{ top: ys[k] }} disabled={!b.date}
-            onClick={() => b.date && onOpen(b.date)}>
+            onClick={() => { if (!b.date) return; setAt(k); onOpen(b.date); }}>
             <span className="neu-rail-dot" aria-hidden="true" />
             <span className="neu-rail-txt">
               <span className="neu-rail-t">{t}</span>
