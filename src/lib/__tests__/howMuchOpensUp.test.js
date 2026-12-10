@@ -134,8 +134,8 @@ describe('THE POPULATION — small, and that is the finding', () => {
     }
     // +2 on 11/18/2026: Friendsgiving and Thanksgiving Hosting gained `service_style` (sit-down or buffet).
     // 11/19/2026 (G61): the Group Trip playbook joined the corpus (47 types, 4 decisions); this count moved with it.
-    expect(total).toBe(283); // +9 on 12/10/2026: the Couples Trip playbook joined the corpus (48 types, 9 decisions) // +1: Thanksgiving's drinks question (owner, 11/26/2026)
-    expect(withDownstream).toBe(42);
+    expect(total).toBe(285); // +9 on 12/10/2026: Couples Trip (48 types, 9 decisions); +2: Birthday's age_band and surprise // +1: Thanksgiving's drinks question (owner, 11/26/2026)
+    expect(withDownstream).toBe(43); // +1 on 12/10/2026: Birthday's age_band (measured)
   });
 });
 
@@ -186,7 +186,7 @@ describe('the wiring is a board call, and these are the numbers for it', () => {
         if (decisionBlastRadius(pb, d, g).allDecisions > 0) changed++;
       }
     }
-    expect(changed).toBe(42);
+    expect(changed).toBe(43); // +1 on 12/10/2026 (see above)
   });
 });
 
@@ -226,9 +226,9 @@ describe('the inversion that is already shipping', () => {
     }
     // +2 on 11/18/2026: Friendsgiving and Thanksgiving Hosting gained `service_style` (sit-down or buffet).
     // 11/19/2026 (G61): the Group Trip playbook joined the corpus (47 types, 4 decisions); this count moved with it.
-    expect(total).toBe(283); // +9 on 12/10/2026: the Couples Trip playbook joined the corpus (48 types, 9 decisions) // +1: Thanksgiving's drinks question (owner, 11/26/2026)
+    expect(total).toBe(285); // +9 on 12/10/2026: Couples Trip (48 types, 9 decisions); +2: Birthday's age_band and surprise // +1: Thanksgiving's drinks question (owner, 11/26/2026)
     expect(already).toBe(64);
-    expect(wired).toBe(77);
+    expect(wired).toBe(78); // +1 on 12/10/2026 (Birthday's age_band)
   });
 
   test('the packet’s distribution table is the real distribution', () => {
@@ -243,6 +243,6 @@ describe('the inversion that is already shipping', () => {
     // 11/15/2026: the Friendsgiving playbook joined the corpus (46 types, 6 decisions); this count moved with it.
     // 0: 225 -> 227 on 11/18/2026: the two new service_style decisions open nothing up.
     // 0: 227 -> 231 on 11/19/2026: the four Group Trip decisions open nothing up.
-    expect(dist).toEqual({ 0: 241, 1: 28, 2: 5, 3: 4, 5: 4, 6: 1 }); // +1 at 0: Thanksgiving's drinks question (11/26/2026)
+    expect(dist).toEqual({ 0: 242, 1: 28, 2: 6, 3: 4, 5: 4, 6: 1 }); // +1 at 0: Thanksgiving's drinks question (11/26/2026); 12/10/2026: Couples Trip +9 at 0, Birthday +1 at 0 and +1 at 2
   });
 });

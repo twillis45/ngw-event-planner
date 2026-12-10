@@ -180,10 +180,11 @@ describe('the prep row reads the host’s own food answer', () => {
     // 700 -> 705 on 12/10/2026: Couples Trip's three preparation beats join the corpus.
     expect(authored).toBeLessThan(705);
     //
-    // 5 -> 6 on 12/10/2026 (Couples Trip): its battery-wheelchair arrival beat
-    // is gated to the `access` answer, which a bare event has not given, so it
-    // counts absent here: the first kind above, gated to a choice not made. It
-    // reaches a screen once someone answers that one of them needs help.
-    expect(authored - rendered).toBeLessThanOrEqual(6);
+    // 5 -> 10 on 12/10/2026. Couples Trip (+1): its battery-wheelchair arrival beat is gated
+    // to the `access` answer, which a bare event has not given. Birthday age bands (+4): four
+    // schedule rows are gated to a band a bare event has not picked (a first birthday's
+    // wrap-up and cleanup, a child's two length caps); a bare event is the adult-milestone
+    // default. Both count absent here: the first kind above, gated to a choice not made.
+    expect(authored - rendered).toBeLessThanOrEqual(10);
   });
 });

@@ -66,6 +66,30 @@ export function adultsOnlyPickFor(decisions, kidsPolicy) {
   return pick ? { id: d.id, pick } : null;
 }
 
+/**
+ * "Mom's 80th birthday" / "turning 7" → the age call's band, when the playbook
+ * asks one (Birthday's `age_band`). The age comes from the parser's own
+ * `milestone` ("80th"), the same field that names the event; this only reads it
+ * and never parses the sentence again. Only the ages the bands name are
+ * answered (1; 2-12; 13-19; 21; 30, 40, 50, 60; 70 and up); any other age
+ * leaves the call to the host and the authored default. null when she named no
+ * age or the playbook asks no such question.
+ */
+export function ageBandPickFor(decisions, milestone) {
+  const n = parseInt(String(milestone || '').replace(/\D/g, ''), 10);
+  if (!Number.isFinite(n) || n < 1) return null;
+  const want = n === 1 ? /first birthday/i
+    : (n <= 12 ? /\bchild\b/i
+      : (n <= 19 ? /\bteen\b/i
+        : (n === 21 ? /\b21st\b/i
+          : ([30, 40, 50, 60].includes(n) ? /adult milestone/i
+            : (n >= 70 ? /70 or older/i : null)))));
+  if (!want) return null;
+  const d = (decisions || []).find((x) => x && x.id === 'age_band');
+  const pick = d && Array.isArray(d.options) ? d.options.map(String).find((o) => want.test(o)) : null;
+  return pick ? { id: d.id, pick } : null;
+}
+
 /** "including 8 kids", "plus 3 children" → 8. */
 export function heardKidsCount(text) {
   const m = String(text || '').match(new RegExp(`\\b${NUM}\\s+(?:little\\s+)?(?:kids|children|little ones)\\b`, 'i'));

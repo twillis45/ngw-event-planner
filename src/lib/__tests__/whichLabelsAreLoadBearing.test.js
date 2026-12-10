@@ -123,6 +123,7 @@ const PINNED = {
   'Anniversary/menu': ["knowledge-context","timing-category","timing-grounding"],
   'Bachelorette Party/dinner': ["knowledge-context","route"],
   'Bachelorette Party/drinkers': ["knowledge-context"],
+  'Birthday/surprise': ['knowledge-context'], // 12/10/2026: its timing claim is authored copy
   'Conference/sponsor_model': ["knowledge-context"],
   'Couples Trip/access': ["knowledge-context"],
   'Day Party/venue': ["knowledge-context"],

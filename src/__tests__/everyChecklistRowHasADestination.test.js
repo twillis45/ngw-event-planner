@@ -57,10 +57,11 @@ const SHELL_KINDS = new Set(['air', 'budget', 'costshare', 'crabs', 'date', 'dec
 // Halloween's path lights, stroller walk and yard teardown; Holiday Party's
 // decor teardown and toast draft (it has no toast call); Quinceañera's ceremony items; Kwanzaa's zawadi; Retirement's
 // bound book; Thanksgiving's fridge staging.
-// 116 -> 118 (12/10/2026, measured): Couples Trip's "Check that you both have an ID
-// airport security accepts" and "Pack, and download your travel documents" are hands-on
-// work with no screen, and keep no button rather than a wrong one.
-const NO_DESTINATION_CEILING = 118;
+// 116 -> 119 (12/10/2026, measured): Couples Trip adds two hands-on steps with no screen
+// ("Check that you both have an ID airport security accepts", "Pack, and download your
+// travel documents") and Birthday age bands add one (the grown-up bands' "Serve food
+// throughout... line up safe rides home"); they keep no button rather than a wrong one.
+const NO_DESTINATION_CEILING = 119;
 
 const ev = (type) => ({ id: 'dest', type, date: '2026-12-31', guestEstimate: 20, guestMode: 'count', guestCountSource: 'host',
   venue: 'Home', venueKind: 'home', venueCity: 'Austin, TX' });
