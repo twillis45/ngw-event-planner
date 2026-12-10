@@ -24665,8 +24665,11 @@ export default function HostShellV2() {
                         Nothing here is dropped from the product: the count is in
                         the footer, the category split is in Plan, and the scope
                         note is one line lower. */}
-                    <BigValue style={{ fontVariantNumeric: 'tabular-nums', ...(done ? { color: 'var(--ok)' } : null) }}>
-                      {fmt(allInTotal(foodPlan, capacity).low)}–{fmt(allInTotal(foodPlan, capacity).high)}
+                    {/* ONE NUMBER WHEN THE RANGE IS ONE (owner screenshot 12/10 5:39 AM: "$395–$395"): once every line is
+                        priced, low and high meet; a range of one number is said as that number. */}
+                    <BigValue style={{ fontVariantNumeric: 'tabular-nums', ...(done ? { color: 'var(--ok)' } : null) }}
+                      valueProps={done ? { 'data-neu-done': '' } : undefined}>
+                      {(() => { const at = allInTotal(foodPlan, capacity); return fmt(at.low) === fmt(at.high) ? fmt(at.low) : fmt(at.low) + '–' + fmt(at.high); })()}
                     </BigValue>
                     {/* ── "ALL IN" HAS TO BE ALL IN (2026-10-06) ──────────────
                         The headline above sums food AND supplies; this line used
