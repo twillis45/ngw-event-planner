@@ -62,11 +62,6 @@
 [data-neu] .fo-note{ color:var(--neu-c-muted); }
 [data-neu] [data-paid-conflict] .prow{ background:transparent; }
 
-/* SH3: what each store would count. A label on the left, a tabular range on the right. */
-[data-neu] .neu-chan{ list-style:none; margin:var(--sp-2) 0 0; padding:0; display:grid; gap:2px; }
-[data-neu] .neu-chan li{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; min-height:32px; font-size:13px; color:var(--neu-c-ink2); }
-[data-neu] .neu-chan .nc-v{ font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
-
 /* SH9: why each swap is offered. The name, its reason in the line's words, what it counts at. */
 [data-neu] .neu-swaps{ list-style:none; margin:var(--sp-2) 0 0; padding:0; display:grid; gap:10px; }
 [data-neu] .neu-swaps li{ display:grid; gap:2px; }
@@ -75,12 +70,6 @@
 [data-neu] .neu-swaps .ns-p{ font-size:12px; color:var(--neu-c-muted); }
 [data-neu] .neu-swaps .ns-now{ padding:10px 14px; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 
-/* SH10: where the price came from, folded under the price. */
-[data-neu] .neu-pfrom{ margin:var(--sp-2) 0 0; }
-[data-neu] .neu-pfrom summary{ min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; }
-[data-neu] .neu-pfrom .v-meta{ margin:2px 0 6px; color:var(--neu-c-muted); }
-[data-neu] .neu-pfrom .npf-src{ margin:0; padding:0 0 0 18px; display:grid; gap:4px; font-size:13px; color:var(--neu-c-ink2); }
-[data-neu] .neu-pfrom .npf-src a{ color:var(--neu-c-accent-ink); }
 
 /* ═══ SH4 ADD ITEMS ═══ The list box is a carved well; the rest are the shared keys. */
 [data-neu] [data-food-add-name]{ border:0; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
@@ -120,7 +109,6 @@
 /* ═══ SH2 PRICES ═══ The ZIP and the store list use the shared keys; the typed field is carved. */
 [data-neu] [data-shop-prices-sheet] input[type="text"], [data-neu] [data-shop-prices-sheet] input:not([type]){ border:0; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
 [data-neu] .neu-run .nr-cap{ margin:var(--sp-3) 0 var(--sp-2); font-size:13px; font-weight:600; color:var(--neu-c-muted); }
-[data-neu] .neu-pfrom{ grid-column:1 / -1; }
 
 /* The two ends of an item's estimate share the tray: each takes half, so nothing sits in an empty well. */
 [data-neu] [data-cost-ends]{ display:flex; gap:8px; flex-wrap:nowrap; }
@@ -130,3 +118,70 @@
 [data-neu] [data-food-add-cost]{ flex:1 1 0; width:auto !important; min-width:0; }
 /* ...and so does "Who's bringing it (optional)": each takes its own full row (it was cut off at 260px). */
 [data-neu] .actions-row:has([data-food-add-cost-wrap]) > :first-child{ max-width:none !important; flex:1 1 100% !important; }
+
+/* ═══ THE REWORK (owner 12/10/2026: "a little overwhelming"; SH1 and SH3) ═══
+   The list is flat rows under one control, a title and one tray. An opened line is a sheet over it. */
+/* SH1: the one control above the title; Share keeps the right. */
+[data-neu] .shop-head{ align-items:center; gap:12px; }
+[data-neu] .shop-head .shop-share{ margin-left:auto; }
+[data-neu] .neu-prices{ min-height:44px; padding:0 14px; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-weight:600; display:inline-flex; align-items:center; gap:8px; }
+[data-neu] .neu-prices:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-prices .neu-caret{ color:var(--neu-c-muted); }
+[data-neu] .neu-prices:focus-visible, [data-neu] .ni-seg:focus-visible, [data-neu] .ni-row:focus-visible, [data-neu] .ni-qty:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
+
+/* One segmented tray, the same for "I'm at" and "Buy it at": a carved well, the pick raised and in ink. It
+   scrolls sideways rather than wrap when a plan has many stores. */
+[data-neu] .ni-tray{ display:flex; gap:4px; padding:4px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); overflow-x:auto; scrollbar-width:none; margin:0 0 var(--sp-3); }
+[data-neu] .ni-tray::-webkit-scrollbar{ display:none; }
+[data-neu] .ni-seg{ flex:1 0 auto; min-height:44px; padding:0 14px; border:0; border-radius:16px; background:transparent; box-shadow:none; color:var(--neu-c-ink2); font:inherit; font-size:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; white-space:nowrap; cursor:pointer; }
+[data-neu] .ni-seg[aria-checked="true"], [data-neu] .ni-seg[aria-pressed="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-weight:600; }
+[data-neu] .ni-seg .ni-seg-v{ font-size:12px; font-weight:400; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-store-head{ margin-top:var(--sp-3); }
+
+/* SH3: the opened line's sheet. The list shows above it, dimmed; it sits above the list sheet and its scrim. */
+[data-neu] .sheet-scrim.neu-item-scrim{ z-index:55; }
+[data-neu] .sheet.neu-item-sheet{ z-index:60; top:112px; border-radius:32px 32px 0 0; background:var(--neu-c-page); box-shadow:0 -10px 24px var(--neu-dark); }
+[data-neu] .neu-item-sheet .sheet-body{ padding-bottom:var(--sp-4); }
+[data-neu] .neu-item-sheet .sheet-head strong{ color:var(--neu-c-ink); }
+[data-neu] .neu-item-sheet .sheet-done{ color:var(--neu-c-ink2); }
+[data-neu] .ni{ display:flex; flex-direction:column; gap:var(--sp-2); }
+[data-neu] .ni-amount{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
+[data-neu] .ni-qty{ min-height:44px; padding:0; border:0; background:none; font:inherit; font-size:17px; font-weight:600; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; text-decoration:underline dotted; text-underline-offset:5px; cursor:pointer; }
+[data-neu] .ni-of{ font-size:14px; color:var(--neu-c-muted); }
+[data-neu] .ni-link{ min-height:44px; padding:0; border:0; background:none; font:inherit; font-size:13px; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+[data-neu] .ni-qty-edit{ display:inline-flex; align-items:center; gap:8px; }
+[data-neu] .ni-qty-edit input{ width:96px; min-height:44px; padding:0 12px; border:0; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font:inherit; font-size:17px; font-variant-numeric:tabular-nums; }
+[data-neu] .ni-qty-edit input:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
+[data-neu] .ni-unit{ color:var(--neu-c-ink2); }
+[data-neu] .neu-from summary{ min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--neu-c-ink2); font-size:14px; text-decoration:underline; text-underline-offset:3px; }
+[data-neu] .neu-from .v-meta{ margin:2px 0 6px; color:var(--neu-c-muted); }
+[data-neu] .neu-from .npf{ margin-top:var(--sp-2); }
+[data-neu] .neu-from .npf-src{ margin:0; padding:0 0 0 18px; display:grid; gap:4px; font-size:13px; color:var(--neu-c-ink2); }
+[data-neu] .neu-from .npf-src a{ color:var(--neu-c-accent-ink); }
+[data-neu] .ni-quiet{ margin:0; font-size:13px; color:var(--neu-c-muted); }
+[data-neu] .ni-cap{ margin:var(--sp-2) 0 0; font-size:13px; color:var(--neu-c-muted); }
+[data-neu] .ni .ni-tray{ margin:0; }
+[data-neu] .ni .fo-cap{ margin:var(--sp-2) 0 0; }
+[data-neu] .ni .fo-paid{ border:0; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); min-height:48px; }
+[data-neu] .ni .fo-paid:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
+[data-neu] .ni [data-cost-ends], [data-neu] .ni .chips{ margin-top:0 !important; }
+/* Two plain rows: a name on the left, what it does on the right. */
+[data-neu] .ni-rows{ margin-top:var(--sp-2); display:grid; }
+[data-neu] .ni-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:56px; padding:0 4px; border:0; background:none; font:inherit; font-size:16px; color:var(--neu-c-ink); text-align:left; cursor:pointer; list-style:none; }
+[data-neu] .ni-row::-webkit-details-marker{ display:none; }
+[data-neu] .ni-row-r{ display:inline-flex; align-items:center; gap:8px; font-size:14px; color:var(--neu-c-muted); }
+[data-neu] .ni-swaps[open] > summary .chev{ transform:rotate(90deg); }
+[data-neu] .ni-swaps .chips{ margin:0 0 var(--sp-2); }
+[data-neu] .ni-foot{ display:flex; gap:12px; align-items:center; }
+[data-neu] .ni-foot .ni-skip{ flex:0 0 auto; min-width:96px; min-height:56px; border-radius:20px; border-color:transparent; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink2); }
+[data-neu] .ni-foot .ni-got{ flex:1 1 auto; min-height:56px; border-radius:20px; box-shadow:var(--neu-lit); }
+[data-neu] .ni-foot .fo-remove{ flex:0 0 auto; min-height:56px; border-radius:20px; border-color:transparent; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-danger); }
+
+/* SH1: flat rows. Unbought lines first; a hairline, then the bought ones, quieter. The only count is "N of M" by the title. */
+[data-neu] .fgroup.neu-flat .fg-items{ display:block; }
+[data-neu] .frow.first-got{ margin-top:var(--sp-3); border-top:1px solid var(--neu-c-line); border-radius:0 0 16px 16px; padding-top:var(--sp-2); }
+[data-neu] .frow.got .f-name{ color:var(--neu-c-muted); }
+/* SH3: the caption pair above Low end / High end. */
+[data-neu] .ni-capline > span:first-child{ flex:none; white-space:nowrap; }
+[data-neu] .ni-capline{ display:flex; justify-content:space-between; gap:12px; margin:var(--sp-3) 0 var(--sp-1); font-size:13px; color:var(--neu-c-muted); }
+[data-neu] .ni-capline .ni-capsrc{ text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
