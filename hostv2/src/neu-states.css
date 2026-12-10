@@ -474,3 +474,22 @@
    done; while the app is still looking (finding stores, checking prices) the dot is the now light and it pulses.
    Reduced motion: steady (styles.css). ── */
 [data-neu][data-neu] .store-busy-dot, [data-neu][data-neu] .busy-dot{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+/* ── YOUR PLANS (canvas HX6; owner screenshot 12/10 5:47 AM "parity"): each plan is a raised card with its dial, a
+   carved ring holding the runway (days, months, "no date"); the open plan is lifted with the blue light along its
+   bottom edge and a blue light before "Open now"; flat dividers go. Run it again / Delete stay inside the card. ── */
+[data-neu][data-neu] [data-plan-switcher] .sl-panel{ background:none; box-shadow:none; padding:0; }
+[data-neu][data-neu][data-neu] [data-plan-switcher] .sl-item{ margin:0 0 12px; border:0; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); overflow:hidden; }
+[data-neu][data-neu][data-neu] [data-plan-switcher] .sl-item.is-cur{ box-shadow:var(--neu-raise), var(--neu-lip-now); }
+[data-neu][data-neu][data-neu] [data-plan-switcher] .sl-row{ border:0; background:none; align-items:center; }
+[data-neu][data-neu] [data-plan-switcher] .neu-plan-dial{ display:flex; flex-direction:column; align-items:center; justify-content:center; flex:none; width:56px; height:56px; margin-right:12px; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] [data-plan-switcher] .neu-plan-dial b{ font-size:20px; line-height:1; font-weight:800; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; }
+[data-neu][data-neu] [data-plan-switcher] .neu-plan-dial small{ margin-top:2px; font-size:10px; color:var(--neu-c-muted); }
+[data-neu][data-neu] [data-plan-switcher] .sl-tick{ display:none; }
+[data-neu][data-neu] [data-plan-switcher] .sl-item.is-cur .sl-when::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:8px; vertical-align:middle; border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu] [data-plan-switcher] .sl-well{ background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] [data-plan-switcher] .sl-well > b{ background:var(--neu-done); }
+[data-neu][data-neu] [data-plan-switcher] .sl-acts{ border:0; }
+/* "+ New plan" is a raised key, centred, like the canvas's */
+[data-neu][data-neu][data-neu] [data-plan-switcher] .yp-newplan{ justify-content:center; min-height:56px; border:0; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] [data-plan-switcher] .yp-newplan .f-main{ flex:none; text-align:center; }
+[data-neu][data-neu][data-neu] [data-plan-switcher] .yp-newplan:active{ box-shadow:var(--neu-press); }

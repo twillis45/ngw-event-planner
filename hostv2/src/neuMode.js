@@ -202,4 +202,12 @@ export function keyWord(label) {
   const l = String(label || '').trim();
   if (KEY_WORDS[l]) return KEY_WORDS[l];
   return l.split(/,| & /)[0].trim() || l;
+/** A plan's dial (canvas HX6 "Your plans"): the runway in one number and its unit, from days until the day. */
+export function planDial(d) {
+  if (d === null || d === undefined || !Number.isFinite(d)) return { n: '—', u: 'no date' };
+  if (d < 0) return { n: '—', u: 'past' };
+  if (d === 0) return { n: '0', u: 'today' };
+  if (d < 60) return { n: String(d), u: d === 1 ? 'day' : 'days' };
+  const m = Math.round(d / 30);
+  return { n: String(m), u: 'months' };
 }
