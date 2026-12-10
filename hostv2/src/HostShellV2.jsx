@@ -146,6 +146,9 @@ import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
+import DoneCard from './DoneCard.jsx';
+import { guestsDoneCopy } from './partDone.js';
+import { guestPathState } from '@app/lib/guestPath';
 import NeuCalmEntry, { CALM_SEEN_KEY } from './NeuCalmEntry.jsx';
 import { partPathFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
@@ -17196,6 +17199,15 @@ export default function HostShellV2() {
         <GuestsKitV2 event={event} page={guestsKitPage} sample={!eventIsTheHostsOwn}
           backTo={(() => { const f = sheet.from; return f ? (f.kind === 'guests-kit' ? GUESTS_KIT_TITLE[f.page] : f.kind === 'guests' ? GUESTS_KIT_TITLE.guests : f.kind === 'sections' ? 'All sections' : PART_TITLE[f.kind === 'parts-kit' ? f.page : PART_OF_KIND[f.kind]] || 'Back') : 'Your plan'; })()}
           onBack={closeSheet}
+          // GUESTS HAND OVER (?neu=1; canvas HO2; partDone.guestsDoneCopy): once the
+          // count is locked, who's coming by name and the plan's next step, one key back.
+          handoff={neuMode && guestsKitPage === 'guests' ? (() => {
+            let locked = 0; try { locked = guestPathState(event).locked; } catch { locked = 0; }
+            if (!locked) return null;
+            const a = queue[0];
+            const lead = a ? { title: String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''), reason: (() => { try { const r = getActionReason(a, { event }); return r && r.text ? r.text : ''; } catch { return ''; } })() } : null;
+            return <DoneCard copy={guestsDoneCopy({ ev: event, locked, lead })} part="guests" onBack={closeSheet} />;
+          })() : null}
           status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
           push={(pg) => setSheet((s) => ({ kind: 'guests-kit', page: pg, from: s && s.kind === 'guests' ? { kind: 'guests-kit', page: 'guests', from: s.from } : s }))}
           openSheet={kitSheetForDoor(sheet)}
