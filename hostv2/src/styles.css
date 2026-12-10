@@ -10797,3 +10797,7 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .pulse-ends{ display:flex; justify-content:space-between; color:var(--faint); font-size:var(--t-caption-min); }
 .pulse-line{ color:var(--muted); font-size:var(--t-caption-min); font-weight:600; }
 
+
+/* WHO IS WAITING (WM5, owner YES 12/10/2026): the vendors a payments hero groups, named with what each is owed.
+   Hidden off-flag; neu.css shows it under [data-neu]. */
+.owed-list{ display:none; }
