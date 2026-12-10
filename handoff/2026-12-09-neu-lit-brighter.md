@@ -7,3 +7,4 @@ Owner screenshot 12/9 7:51 PM ("not bright enough · no pulse", light theme, "Op
 - Only the first, enabled, non-soft key lights.
 - Test: `theDepthLookKeepsWorking.test.mjs`.
 - Owner screenshot 7:52 PM: the rename key still sat low and apart from search; it lives inside .tt-title-row, so the selector is now a descendant one (.tt-head .tt-nameit.neu-rename) and the key sits level with search, one key-width to its left.
+- Owner 7:59 PM ("needs tokenized changes"): the lit key's numbers live in neuTokens.json `lit` (LED size and glow, glow opacity/blur/height/inset/drop, reduced-motion opacity range) and motion.dur.litBreath (2400ms); theme.js sets --neu-lit-breath, --neu-led-*, --neu-glow-*, --neu-rm-op-*; neu.css reads only those.
