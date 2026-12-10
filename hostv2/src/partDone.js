@@ -98,3 +98,10 @@ export function guestsDoneCopy({ ev, locked, lead }) {
   const line = n ? 'Locked at ' + n + '. Food and seats plan for ' + n + ' now.' : 'The count is locked.';
   return { title: 'That’s the count.', line, bringers: { shown, more: Math.max(0, yes.length - shown.length), moreWord: 'more said yes' }, next: nextOf(lead) };
 }
+
+/** Date & time's done card (owner 12/10, "after done, where does host go?"):
+ *  the day and the time she set, in words, and the engine's next step. */
+export function dateDoneCopy({ dateWords, timeWords, lead }) {
+  const when = [dateWords, timeWords].filter(Boolean).join(' · ');
+  return { title: 'The date is set.', line: (when ? when + '. ' : '') + 'Every countdown and deadline now counts back from it.', bringers: { shown: [], more: 0 }, next: nextOf(lead) };
+}
