@@ -11,7 +11,10 @@ const body = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
 describe('one set of state tokens, applied by state', () => {
   it('is loaded by the depth look and defines done, now, pick and the radii as tokens', () => {
     expect(read('neu.css')).toContain("@import './neu-states.css';");
-    for (const t of ['--neu-done: var(--neu-status-done);', '--neu-now: var(--neu-status-now);', '--neu-ring-done:', '--neu-ring-pick:', '--neu-r-key:', '--neu-r-card:'])
+    // --neu-done is the green LIGHT: a core lifted from the done green, ringed by it (owner 12/10,
+    // "no outline / outline": green wears the ring amber does).
+    expect(CSS).toContain('--neu-glow-done: 0 0 0 1px var(--neu-status-done),');
+    for (const t of ['--neu-done: color-mix(in srgb, var(--neu-status-done)', '--neu-now: var(--neu-status-now);', '--neu-ring-done:', '--neu-ring-pick:', '--neu-r-key:', '--neu-r-card:'])
       expect(CSS).toContain(t);
   });
   it('words are ink (links too); a pick is the blue light; done is green, never blue', () => {

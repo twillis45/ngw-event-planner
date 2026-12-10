@@ -6561,6 +6561,9 @@ export default function HostShellV2() {
   // her first tap or key, and is only ever on one element. With reduced motion
   // the CSS leaves the steady outline alone. An attribute, not a class, so a
   // re-render that rewrites the element's className cannot drop or double it.
+  // WHERE THE HOST IS, FOR THE CRASH SCREEN'S "What broke" (owner 12/10). Written on every render,
+  // so a render that throws still leaves the screen it was drawing: the tab, the sheet, its focus.
+  try { if (typeof window !== 'undefined') window.__ngwAt = [planView, sheet && sheet.kind, sheet && (sheet.page || sheet.section || sheet.focus)].filter(Boolean).join(' · '); } catch (_e) { /* fine */ }
   const cueKey = elegantMode && askMode && stage === 'plan' && !sheet && queue[0]
     ? String(heroAskText || '') + '|' + String(queue[0].id || queue[0].title || '') : null;
   useEffect(() => {
@@ -13807,7 +13810,7 @@ export default function HostShellV2() {
                     if (!(dayBefore && dayBefore.applicable)) return new Map();
                     // WHAT IT NEEDS, IN WORDS (owner 12/10, "make sure all is systematic"): a light
                     // always says why. The key carries its count from the same day-before section.
-                    const words = { tasks: (n) => n + (n === 1 ? ' step' : ' steps'), count: () => 'final count', shopping: (n) => n + ' to get', vendors: (n) => n + ' to reconfirm', rain: () => 'rain plan', helpers: (n) => n + ' to confirm' };
+                    const words = { tasks: (n) => n + (n === 1 ? ' step' : ' steps'), count: () => 'final count', shopping: (n) => n + ' to get', vendors: (n) => n + ' to confirm', rain: () => 'rain plan', helpers: (n) => n + ' to ask' };
                     return new Map((dayBefore.sections || []).filter((x) => x && m[x.key] && Number(x.open) > 0).map((x) => [m[x.key], words[x.key](Number(x.open))]));
                   } catch { return new Map(); }
                 })();

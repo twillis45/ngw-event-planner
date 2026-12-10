@@ -84,6 +84,7 @@ export default class ErrorBoundary extends Component {
             <div style={{ marginTop: 6, textAlign: 'left', wordBreak: 'break-word', fontFamily: 'ui-monospace, Menlo, monospace' }}>
               {String((this.state.error && (this.state.error.message || this.state.error)) || '').slice(0, 300)}
               {this.state.where ? ' · in ' + this.state.where : ''}
+              {typeof window !== 'undefined' && window.__ngwAt ? ' · on ' + String(window.__ngwAt).slice(0, 80) : ''}
             </div>
           </details>
         </div>
