@@ -100,6 +100,10 @@ const rsvpCode = (() => {
 const invitePreviewId = (() => {
   try { return new URLSearchParams(window.location.search).get('invite-preview'); } catch { return null; }
 })();
+// &edit=1: the depth look's card editor draws the card alone, its face (InviteV2 previewEdit).
+const invitePreviewEdit = (() => {
+  try { return new URLSearchParams(window.location.search).get('edit') || false; } catch { return false; }   // '1': the card and its sockets; 'card': the card alone
+})();
 const planInThisBrowser = (id) => {
   try {
     const list = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]');
@@ -163,7 +167,7 @@ const hostPhotoInThisBrowser = () => {
           return () => window.removeEventListener('storage', onStorage);
         }, []);
         const url = photo.useMyHostPhoto(version);
-        return <m.default code={plan.rsvpCode || plan.id} preview={plan} previewPhotoUrl={url} />;
+        return <m.default code={plan.rsvpCode || plan.id} preview={plan} previewPhotoUrl={url} previewEdit={invitePreviewEdit} />;
       }
       return <InvitePreviewWithPhoto />;
     })

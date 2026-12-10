@@ -1,0 +1,53 @@
+// ─── THE INVITE AS A NEXT STEP (the depth look, ?neu=1; canvas IV1 + IV7) ────
+// The plan's Next step when the step is the invite. The card is the step's
+// picture. Before she has said it looks right: "made for you", one key into the
+// card. After: "looks right", hold to send (through the existing pre-send check,
+// because the hold opens the same send door the plain Send key opens), and a
+// quiet way back to the card. Nothing here sends anything by itself.
+import { NeuCardPicture } from './NeuInviteDesign.jsx';
+import HoldToSend from './HoldToSend.jsx';
+
+/** Who is on the list: everyone who has not said no (the same people the Guests page counts as invited). */
+export function listCount(ev) {
+  return (Array.isArray(ev && ev.guests) ? ev.guests : []).filter((g) => g && g.rsvp !== 'No').length;
+}
+
+export default function NeuInviteStep({ ev, plan, onOpenCard, onSend, previewSrc }) {
+  const made = !!(ev && ev.inviteLooksRightAt);
+  const n = listCount(ev);
+  const pic = (
+    <span className="neu-ivstep-pic" aria-hidden="true" data-ivstep-pic>
+      <NeuCardPicture plan={plan} width={96} crop={128} plain title="Your invite" src={previewSrc} />
+    </span>
+  );
+  if (!made) {
+    return (
+      <div className="neu-ivstep" data-neu-invite-step="made">
+        <div className="neu-ivstep-card">
+          {pic}
+          <div className="neu-ivstep-words">
+            <span className="neu-ivstep-eyebrow">Your invite · made for you</span>
+            <span className="neu-ivstep-head">Does it look right?</span>
+          </div>
+        </div>
+        <button type="button" className="primary neu-ivstep-look" data-looks-right-open onClick={onOpenCard}>Look at your invite</button>
+      </div>
+    );
+  }
+  return (
+    <div className="neu-ivstep" data-neu-invite-step="right">
+      <div className="neu-ivstep-card">
+        {pic}
+        <div className="neu-ivstep-words">
+          <span className="neu-ivstep-eyebrow">Your invite · looks right</span>
+          <span className="neu-ivstep-head">Send it to {n > 0 ? 'the ' + n + ' on your list' : 'your list'}</span>
+          {!(ev && ev.rsvpDeadline) && <span className="neu-ivstep-sub">Replies by isn’t set. Guests can still reply.</span>}
+        </div>
+      </div>
+      <HoldToSend className="neu-ivstep-send" onSend={onSend}>Send the invite</HoldToSend>
+      <button type="button" className="neu-ivstep-change" data-change-card onClick={onOpenCard}>
+        <span className="neu-iv-rowt">Change the card<small>Tap opens it where you left it</small></span>
+      </button>
+    </div>
+  );
+}
