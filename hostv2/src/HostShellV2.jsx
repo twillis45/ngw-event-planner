@@ -1636,6 +1636,8 @@ export default function HostShellV2() {
   let neuMode = false;
   // The shopping line opened as a sheet (SH3, ?neu=1): the list's render fills it, the sheet below reads it.
   let neuItem = null;
+  // The list's lines in the order drawn, so the opened item can swipe to the next one (owner 12/10).
+  const neuOrder = [];
   // THE GUESTS KIT IS THE DEFAULT (G2c-2c; owner, 11/28/2026, UX_12 §8a): the
   // plain Guests door opens the shared kit's screens (GuestsKitV2). The old
   // sheet stays reachable with ?guests=old for one release after the switch,
@@ -25795,6 +25797,7 @@ export default function HostShellV2() {
                         // before); the rest of the row opens the item in place.
                         // `foodTune` is now the opened item; there is no "tune".
                         const opened = foodTune === it.id;
+                        if (!it.skipped) neuOrder.push(it.id);
                         const name = it.short || it.item;
                         // "you paid" only when the host TYPED the number
                         // (event.foodReal) — a low/high-end pick is still an estimate.
@@ -30308,7 +30311,16 @@ export default function HostShellV2() {
             )}
           </div>
           {/* ── THE OPENED SHOPPING LINE (SH3, ?neu=1) ── over the list, in the same sheet shell. */}
-          {neuItem ? <NeuItemSheet title={neuItem.title} onClose={neuItem.onClose} foot={neuItem.foot}>{neuItem.body}</NeuItemSheet> : null}
+          {neuItem ? (() => {
+            // SWIPE TO THE NEXT ITEM (owner 12/10 9:07): left for the next line, right for the one
+            // before, in the list's own order; the ‹ › keys do the same. What she typed is kept
+            // first (the item's own close commits it), then the next line opens in its place.
+            const k = neuOrder.indexOf(neuItem.id);
+            const go = (id) => (id ? () => { neuItem.onClose(); setFoodTune(id); } : null);
+            return <NeuItemSheet key={neuItem.id} title={neuItem.title} onClose={neuItem.onClose} foot={neuItem.foot}
+              onPrev={k > 0 ? go(neuOrder[k - 1]) : null} onNext={k >= 0 && k < neuOrder.length - 1 ? go(neuOrder[k + 1]) : null}
+              pos={k >= 0 ? (k + 1) + ' of ' + neuOrder.length : null}>{neuItem.body}</NeuItemSheet>;
+          })() : null}
         </>
       )}
 
