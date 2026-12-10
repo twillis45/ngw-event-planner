@@ -4,7 +4,7 @@
 // line as the page: one owner, no copy to drift. Unchanged otherwise.
 import { resolveEventIdentity } from './eventIdentityEngine';
 import { hostNameFor } from './hostNameFor';
-import { occasionHit } from './inviteOccasions';
+import { OCCASIONS, occasionHit, occasionLine } from './inviteOccasions';
 
 // Deck line — the celebration copy under the event name. The ordered
 // [signal, line] rows now live in lib/inviteOccasions (the one table "Match my
@@ -69,30 +69,49 @@ export function inviteMessage(event, { somber = false, past = false } = {}) {
 // changed suggestion never turns her saved line into a signed message.
 function isSuggestion(event, text) {
   if (text === suggested(event)) return true;
-  const hit = occasionHit(String(event.type || '') + ' ' + String(event.name || ''), 'line');
-  return !!(hit && hit.retired && hit.retired.includes(text));
+  const t = String(event.type || '') + ' ' + String(event.name || '');
+  const hit = occasionHit(t, 'line');
+  if (hit && hit.retired && hit.retired.includes(text)) return true;
+  // A host who saved the line an event used to be shown (the default, or the
+  // generic birthday / wedding line a milestone or a new occasion line now
+  // replaces) still has the suggestion, not "her words".
+  if (text === DECK_DEFAULT) return true;
+  return OCCASIONS.some((o) => (o.line === text || o.gatherLine === text) && o.re.test(t));
 }
 
-function suggested(event) {
+// The identity's labels, primary first, then secondaries. Same derivation
+// experienceContext.js:40-48 performs before handing the result to
+// eventIdentity — reproduced here so the invite reads the identity WITHOUT
+// importing the planning engine. One owner (resolveEventIdentity), same inputs.
+// Never throws: a guest page degrades to the regex fallbacks below.
+function identityLabels(event) {
   try {
-    // Same derivation experienceContext.js:40-48 performs before handing the result
-    // to eventIdentity — reproduced here so the invite reads the identity WITHOUT
-    // importing the planning engine. One owner (resolveEventIdentity), same inputs.
     const typeWords = String(event.type || '').toLowerCase().split(/\s+/).filter(Boolean);
     const nameSansType = String(event.name || '').split(/\s+/)
       .filter(w => !typeWords.includes(w.toLowerCase())).join(' ');
     const freeText = [nameSansType, event.secondaryType, event.honoree, event.theme]
       .filter(Boolean).join('. ');
     const id = resolveEventIdentity(event, event.type, 'self', freeText);
-    if (id) {
-      const labels = [id.primaryEventType, ...(id.secondaryEventTypes || [])].filter(Boolean);
-      for (const label of labels) {
-        const hit = occasionHit(label, 'line');
-        if (hit) return hit.line;
-      }
-    }
-  } catch { /* guest page: fall through to the regex below */ }
+    return id ? [id.primaryEventType, ...(id.secondaryEventTypes || [])].filter(Boolean) : [];
+  } catch { return []; }
+}
+
+// The winning occasion row for one tier ('line', then 'gatherLine'): the
+// identity's own order first, then the type+name text.
+function rowFrom(field, event, t) {
+  for (const label of identityLabels(event)) {
+    const hit = occasionHit(label, field);
+    if (hit) return hit;
+  }
+  return occasionHit(t, field);
+}
+
+function suggested(event) {
   const t = String(event.type || '') + ' ' + String(event.name || '');
-  const hit = occasionHit(t, 'line');
-  return hit ? hit.line : DECK_DEFAULT;
+  // Gathering rows (brunch, game night...) are tried only after every
+  // celebration row has missed, so a "Birthday Brunch" still reads as a birthday.
+  const row = rowFrom('line', event, t);
+  if (row) return occasionLine(row, t);
+  const gather = rowFrom('gatherLine', event, t);
+  return gather ? gather.gatherLine : DECK_DEFAULT;
 }

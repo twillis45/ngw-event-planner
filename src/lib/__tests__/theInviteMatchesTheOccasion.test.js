@@ -20,28 +20,28 @@ describe('occasion name → palette and line, one table', () => {
     ['Bridal Shower', 'sage-mauve', BRIDE],
     ['Holiday Bridal Shower', 'sage-mauve', BRIDE],        // bridal beats holiday
     ['Baby Shower', 'ecru-sky', BABY],
-    ['25th Anniversary', 'dusty-silver', 'Two names, one day'],
+    ['25th Anniversary', 'dusty-silver', 'Twenty-five years of choosing each other'],
     ['Anniversary', 'midnight-gold', 'Two names, one day'],
     ['Holiday Anniversary Dinner', 'midnight-gold', 'Two names, one day'],  // anniversary beats holiday
-    ['New Year’s Eve Party', 'midnight-gold', DEFAULT],
-    ['Holiday Party', 'forest-oxblood', DEFAULT],
+    ['New Year’s Eve Party', 'midnight-gold', 'Ring in the new year together'],
+    ['Holiday Party', 'forest-oxblood', 'The season is better together'],
     ['Wedding', 'midnight-gold', 'Two names, one day'],
     ['Rehearsal Dinner', 'midnight-gold', DEFAULT],
-    ['Engagement Party', 'clay-blush', DEFAULT],
+    ['Engagement Party', 'clay-blush', 'They said yes — come celebrate'],
     ['Retirement Party', 'burgundy-champagne', 'A career worth celebrating'],
-    ['60th Birthday', 'aubergine-lilac', 'Another year, celebrated right'],
+    ['60th Birthday', 'aubergine-lilac', 'Sixty years, and a reason to gather'],
     ['Birthday Party', 'butter-berry', 'Another year, celebrated right'],   // plain birthday: month palette
-    ['Sweet 16', 'butter-berry', DEFAULT],
-    ['Quinceañera', 'clay-blush', DEFAULT],
+    ['Sweet 16', 'butter-berry', 'Sixteen, and worth a proper party'],
+    ['Quinceañera', 'clay-blush', 'Fifteen years, and a celebration to match'],
     ['Bat Mitzvah', 'dusty-silver', DEFAULT],
     ['Bar Mitzvah', 'dusty-silver', DEFAULT],
     ['Baptism', 'ecru-sky', DEFAULT],
     ['First Communion', 'ecru-sky', DEFAULT],
     ['Confirmation', 'ecru-sky', DEFAULT],
-    ['Housewarming', 'cloud-clay', DEFAULT],
-    ['Family Reunion', 'teal-orange', DEFAULT],
+    ['Housewarming', 'cloud-clay', 'Come see the new place'],
+    ['Family Reunion', 'teal-orange', 'It’s been too long — come catch up'],
     ['Graduation Party', 'ecru-sky', 'They did the work — come cheer'],
-    ['Thanksgiving', 'cloud-clay', DEFAULT],
+    ['Thanksgiving', 'cloud-clay', 'Come grateful, come hungry'],
     ['Crab Feast', 'butter-berry', 'Good food, good people'],
   ])('%s → %s, “%s”', (type, palette, line) => {
     const ev = { type, name: type, date: DATE };
@@ -128,5 +128,17 @@ describe('a changed suggestion cannot flip a saved message or its signature', ()
   test('on a past bridal shower the old line is not treated as her words', () => {
     const m = inviteMessage({ ...BRIDAL, deckLine: BABY }, { past: true });
     expect(m.text).toBe('A day worth remembering');
+  });
+});
+
+describe('a saved line stays the suggestion when the suggestion gets more specific (12/9/2026)', () => {
+  test('the default a host saved on a Housewarming is still unsigned', () => {
+    const m = inviteMessage({ type: 'Housewarming', name: 'Housewarming', hostName: 'Dana Reyes', deckLine: DEFAULT });
+    expect(m).toEqual({ text: DEFAULT, signedBy: '' });
+  });
+
+  test('the generic birthday line saved on a 50th birthday is still unsigned', () => {
+    const m = inviteMessage({ type: 'Birthday', name: 'Sam’s 50th Birthday', hostName: 'Dana Reyes', deckLine: 'Another year, celebrated right' });
+    expect(m.signedBy).toBe('');
   });
 });
