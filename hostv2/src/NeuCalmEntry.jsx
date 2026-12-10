@@ -13,7 +13,7 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen }) {
   const num = useRef(null);
   const key = useRef(null);
   useEffect(() => {
-    try { key.current && key.current.focus({ preventScroll: true }); } catch { /* fine */ }
+    try { key.current && key.current.focus({ preventScroll: true, focusVisible: false }); // the key is ready for Enter, without a keyboard ring on a tap screen (owner 12/10, "is this right?") } catch { /* fine */ }
     const el = num.current;
     if (!el || !(days > 0)) return undefined;
     try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined; } catch { /* fine */ }
