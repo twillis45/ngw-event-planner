@@ -62,3 +62,52 @@
 /* the one lit action: sending the details (it hands the words to the phone; the host sends them) */
 [data-neu][data-neu][data-neu] .vcard.open .vd-send-cta{ background:var(--neu-c-page); color:var(--neu-c-ink); border-radius:20px; box-shadow:var(--neu-lit); }
 [data-neu][data-neu][data-neu] .vcard.open .vd-send-cta:active{ box-shadow:var(--neu-press); }
+
+/* ─── READING THE CONTRACT (canvas HR9) and READING A VENDOR'S REPLY (canvas HR10) ─────────────────────────────
+   Both are shown only when the AI service is configured (isAiProxyConfigured). Nothing here changes what they do: the
+   contract read is labelled AI-extracted, dismissible, and writes nothing; the reply read proposes and the host keeps
+   or drops each change, with the vendor's own words under it, and nothing is saved until Apply.
+     the contract's extraction: a carved flag, key dates and action items as quiet rows with a light, never amber words
+     the reply's changes: one raised list, a light on each row (green = kept, carved = dropped), Apply the one lit key */
+
+/* HR9: the extraction sits in the Paperwork card as its own carved well */
+[data-neu][data-neu] .vd-extract{ margin:12px 0; padding:12px; border:0; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .vd-extract-head{ gap:8px; margin-bottom:8px; }
+[data-neu][data-neu] .vd-extract-flag{ display:inline-flex; align-items:center; color:var(--neu-c-ink) !important; font-size:12px; }   /* the flag's ink is inline in the shell */
+[data-neu][data-neu] .vd-extract-flag::before{ content:''; display:inline-block; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:8px; border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu][data-neu] .vd-extract-label{ margin:0 0 4px; color:var(--neu-c-ink2); font-size:12px; font-weight:500 !important; }
+[data-neu][data-neu] .vd-extract-sec + .vd-extract-sec{ margin-top:12px; }
+[data-neu][data-neu] .vd-extract-row{ display:flex; align-items:flex-start; min-height:44px; padding:8px 0; border-bottom:1px solid var(--neu-c-line, transparent); color:var(--neu-c-ink) !important; font-size:14px; line-height:1.35; }
+[data-neu][data-neu] .vd-extract-row:last-child{ border-bottom:0; }
+[data-neu][data-neu] .vd-extract-row::before{ content:''; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); margin:6px 12px 0 0; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }   /* nothing to report yet: a carved dot */
+[data-neu][data-neu] .vd-extract-row[data-priority="high"]::before{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }   /* a high-priority item needs you: the ringed amber light, the words stay ink */
+[data-neu][data-neu] .vd-extract-note{ margin-top:8px !important; color:var(--neu-c-ink2) !important; font-size:12px; }
+[data-neu][data-neu] .vd-extract-note::before{ display:none; }
+[data-neu][data-neu] p.vd-extract-note.vd-extract-row{ min-height:0; padding:0; border:0; }
+[data-neu][data-neu] p.vd-extract-row:not(.vd-extract-note){ margin:0 0 12px !important; }
+
+/* HR10: the reply box is the Paperwork-style card's own; the pasted text is carved, the proposed changes one raised list */
+[data-neu][data-neu] .vd-reply{ margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; }   /* the shell sets its box inline */
+[data-neu][data-neu] .vd-reply-title{ color:var(--neu-c-ink2); font-size:12px; font-weight:500; letter-spacing:0 !important; text-transform:none; }
+[data-neu][data-neu] .vd-reply textarea{ border-radius:var(--neu-r-field); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .vd-reply-rows{ margin-top:12px !important; padding:4px 12px !important; border:0 !important; border-radius:var(--neu-r-card); background:var(--neu-c-page) !important; box-shadow:var(--neu-raise); }
+[data-neu][data-neu] .vd-reply-rows .vd-reply-title{ margin:8px 0 4px !important; }
+[data-neu][data-neu] .vd-reply-row{ align-items:center !important; gap:12px !important; min-height:54px; padding:8px 0 !important; border-top:1px solid var(--neu-c-line, transparent) !important; color:var(--neu-c-ink); }
+[data-neu][data-neu] .vd-reply-row:first-of-type{ border-top:0 !important; }
+[data-neu][data-neu] .vd-reply-row > div{ color:var(--neu-c-ink); }
+[data-neu][data-neu] .vd-reply-row::after{ content:'Drop'; flex:none; color:var(--neu-c-ink2); font-size:12px; }   /* what the light means: kept rows are applied, dropped rows are not */
+[data-neu][data-neu] .vd-reply-row.on::after{ content:'Keep'; }
+/* the checkbox is the light: green when kept, a carved dot when dropped (still the real, labelled control) */
+[data-neu][data-neu] .vd-reply-row input[type="checkbox"]{ appearance:none; -webkit-appearance:none; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); margin:0 !important; border:0; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .vd-reply-row input[type="checkbox"]:checked{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+[data-neu][data-neu] .vd-reply-row input[type="checkbox"]:focus-visible{ outline:2px solid var(--neu-now); outline-offset:3px; }
+[data-neu][data-neu] .vd-reply-from{ color:var(--neu-c-ink2) !important; }
+[data-neu][data-neu] .vd-reply-to{ color:var(--neu-c-ink) !important; }
+[data-neu][data-neu] .vd-reply-quote, [data-neu][data-neu] .vd-reply-note{ color:var(--neu-c-ink2) !important; }
+[data-neu][data-neu] .vd-reply-rows .actions-row{ margin-top:12px !important; margin-bottom:8px; }
+
+/* Apply is the one lit key; Discard is the quiet raised one beside it */
+[data-neu][data-neu][data-neu] .vd-reply-apply{ flex:1 1 0; min-height:52px; border-radius:20px; background:var(--neu-c-page); color:var(--neu-c-ink); font-weight:600; box-shadow:var(--neu-lit); }
+[data-neu][data-neu][data-neu] .vd-reply-apply:active:not(:disabled){ box-shadow:var(--neu-press); }
+[data-neu][data-neu][data-neu] .vd-reply-apply:disabled{ box-shadow:var(--neu-carve); color:var(--neu-c-ink2); }
+[data-neu][data-neu][data-neu] .vd-reply-discard{ min-height:52px; border-radius:20px; }
