@@ -264,7 +264,7 @@
       "opacityMin": 0.55
     },
     "glow": {
-      "$why": "inset 25% (owner 12/9 9:28 PM: 15 too wide, from 10%). Height 8, drop 14, blur 6 (9:33 PM: spread too much under the key and bleeds onto it): the glow now sits wholly below the key's edge, a thin line of light, not a cloud. Inset 6% (9:35 PM: the pulse spans the length of the key). Drop 6, height 5, blur 4 (12/10 5:37 AM: "spread too long"), and it breathes in brightness, barely in width.",
+      "$why": "inset 25% (owner 12/9 9:28 PM: 15 too wide, from 10%). Height 8, drop 14, blur 6 (9:33 PM: spread too much under the key and bleeds onto it): the glow now sits wholly below the key's edge, a thin line of light, not a cloud. Inset 6% (9:35 PM: the pulse spans the length of the key). Drop 6, height 5, blur 4 (12/10 5:37 AM: \"spread too long\"), and it breathes in brightness, barely in width.",
       "opacityMin": 0.5,
       "opacityMax": 1,
       "blur": 4,
