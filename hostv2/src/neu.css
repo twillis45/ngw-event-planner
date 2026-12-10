@@ -612,3 +612,16 @@
 [data-neu] [data-message-status][data-tone="ok"]::before{ background:var(--neu-status-done); }
 [data-neu] [data-message-status][data-tone="warn"]::before{ background:var(--neu-status-needs); }
 [data-neu] [data-message-status][data-tone="danger"]::before{ background:var(--neu-c-led-danger); }
+
+/* ── WHAT WENT OUT AS TOKENS (canvas SD4): each guest it went to is a pressed-in token with a green done light; the
+   words stay ink. HOLD TO SEND (canvas SD2, SD0): the invite's Send key fills while held (HoldToSend.jsx); a tap shows
+   the hint. Reduced motion keeps the hold, drops the fill. ── */
+[data-neu] .si-rcp > li.neu-sent-tok{ position:relative; margin:0 0 8px; padding:12px 16px 12px 36px; border:0; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-press); color:var(--neu-c-ink); }
+[data-neu] .neu-sent-led{ display:block; position:absolute; left:16px; top:50%; width:8px; height:8px; margin-top:-4px; border-radius:50%; background:var(--neu-status-done); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-done) 55%, transparent); }
+[data-neu][data-neu] .si-rcp .si-pill, [data-neu][data-neu] .si-rcp .si-pill.ok{ color:var(--neu-c-ink2); background:transparent; }
+[data-neu] .neu-sendhold{ position:relative; overflow:hidden; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
+[data-neu] .neu-sendhold.is-holding{ box-shadow:var(--neu-press); transform:translateY(1px); }
+[data-neu] .neu-sendhold-fill{ display:block; position:absolute; inset:0; transform-origin:left center; transform:scaleX(var(--neu-hold, 0)); background:color-mix(in srgb, var(--neu-status-now) 28%, transparent); pointer-events:none; }
+[data-neu] .neu-sendhold-label{ position:relative; }
+[data-neu] .neu-sendhold-hint{ display:block; min-height:20px; margin-top:8px; font-size:13px; text-align:center; color:var(--neu-c-ink2); }
+@media (prefers-reduced-motion:reduce){ [data-neu] .neu-sendhold-fill{ display:none; } }
