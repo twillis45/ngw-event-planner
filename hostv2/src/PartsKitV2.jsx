@@ -35,6 +35,7 @@ import MeaningPartPage, { MEANING_TITLE } from './MeaningPartPage.jsx';
 import { engineGo } from './partsEngine.js';
 import { partPathFor, pathStatus } from './partPathFor.js';
 import { neuOn } from './neuMode.js';
+import { Glyph } from './glyphs.jsx';
 import { foodDoneCopy, venueDoneCopy, moneyDoneCopy } from './partDone.js';
 import { bringingRows } from '@app/lib/foodBringing';
 import '@app/guestsKit/kit.css';
@@ -196,7 +197,7 @@ const wellBands = (rows) => {
   const rest = live.filter((r) => !keep.has(r)).reduce((n, r) => n + r.est, 0);
   return [...live.filter((r) => keep.has(r)), { label: 'Everything else', est: rest }];
 };
-const chevron = <svg className="neu-wr-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.4L10.6 8 6 12.6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const chevron = <Glyph name="chevron" size={12} className="neu-wr-chev" />;
 function MoneyWell({ mf, rows, owed, a }) {
   const bands = wellBands(rows);
   const total = bands.reduce((n, b) => n + b.est, 0);
