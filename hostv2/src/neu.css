@@ -566,3 +566,10 @@
 @media (min-width:768px){ .neu-off-clock{ font-size:168px; } .neu-off-what{ font-size:34px; } .neu-off{ padding:64px 72px; } }
 @media (prefers-reduced-motion:reduce){ .neu-off{ animation:none; } }
 .neu-off-key{ margin:12px auto 0; display:flex; }
+
+/* THE SPACE, LANDED ON (owner 12/10, "should scroll to and rim the input"):
+   a row of The space opens its own note field, focused; the rim is the focus
+   ring. The place labels read in ink, not green and amber words. */
+[data-neu] [data-place-note-edit] .field:focus,
+[data-neu] [data-place-note-edit] input:focus{ outline:none; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-c-focus, var(--neu-status-now, var(--steel))); }
+[data-neu][data-neu] .place-line strong{ color:var(--neu-c-ink) !important; }
