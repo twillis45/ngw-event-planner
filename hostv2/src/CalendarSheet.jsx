@@ -399,6 +399,8 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   // A calendar step is a checklist row: its index in the plan's timeline.
   const [opened, setOpened] = useState(null);
   const [adding, setAdding] = useState(false);
+  // The month grid is optional in the depth look (owner 12/10 9:00): the rail leads; a key shows the month.
+  const [monthGrid, setMonthGrid] = useState(false);
   // Past due folds in the depth look (owner screenshot 12/9 13:09: "collapse"): the count and a key, the list on tap.
   const [lateOpen, setLateOpen] = useState(false);
   const neuCal = neuOn(typeof window !== 'undefined' ? window.location.search : '');
@@ -423,7 +425,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   const late = useMemo(() => items.filter((it) => it.overdue && !it.done).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)), [items]);
 
   return (
-    <div data-calendar>
+    <div data-calendar data-month-grid={neuCal && monthGrid ? '' : undefined}>
       {/* THE STRONG HEADLINE (owner, 11/29/2026; UX_12 §4): late, else due today,
           else this week, from calendarToday (the Today view's own groups). */}
       {(() => { const h = calendarHeadline(event); return (
@@ -449,6 +451,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
           ))}
         </div>
         {view !== 'today' && anchor !== today && <button className="mini" data-cal-back onClick={() => { setAnchor(today); setPicked(today); }}>This {view}</button>}
+        {neuCal && <button type="button" className="mini neu-cal-grid" data-cal-grid aria-pressed={monthGrid} onClick={() => { setMonthGrid((v) => !v); pick('month'); }}>{monthGrid ? 'Hide the month' : 'Show the month'}</button>}
         {onSave && <button className={'mini' + (neuCal ? ' neu-cal-add' : '')} data-cal-add aria-label={neuCal ? 'Add a date' : undefined} onClick={() => setAdding(true)}>{neuCal ? '+' : '+ Add a date'}</button>}
       </div>
       {/* NO DATE YET (gaps 8 and 11): the steps are named, in order, with their
