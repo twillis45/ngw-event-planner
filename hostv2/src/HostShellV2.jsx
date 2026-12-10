@@ -147,6 +147,8 @@ import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
 import NeuCalmEntry, { CALM_SEEN_KEY } from './NeuCalmEntry.jsx';
+import NeuRoundTwo, { NeuRoundTwoNote } from './NeuRoundTwo.jsx'; // round 2: the first view of a Run it again copy (canvas WM4)
+import { roundTwoFacts, comesWithYou, roundTwoLine, roundTwoTitle, roundTwoOf, roundTwoWelcomeOpen, roundTwoNoteOpen } from '@app/lib/roundTwo';
 import { partPathFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
@@ -4925,6 +4927,9 @@ export default function HostShellV2() {
     // Its own invite code: the copy carried the source's, and the server
     // resolves a code to ONE event — two events behind one link.
     copy.rsvpCode = mintRsvpToken();
+    // ROUND 2 (canvas WM4): what the ORIGINAL really recorded, kept on the copy so its first view can say it. Each figure is null
+    // when the original never recorded it; the surface leaves that line out.
+    try { copy.roundTwo = roundTwoFacts(src, profile); } catch { /* no welcome is fine */ }
     // MODEL D stamp — a run-it-again copy is a NEW event and gets its own
     // creation-time verdict (it does not inherit the source's grandfather).
     // A fresh brief ledger too: the copy has shared nothing with anyone yet.
@@ -13715,6 +13720,9 @@ export default function HostShellV2() {
                       )}
                       {handledOpen && showProg && <div className="wc-slot" ref={setWcSlot} />}
                     </div>
+                    {neuMode && roundTwoNoteOpen(event) && (
+                      <NeuRoundTwoNote lesson={roundTwoOf(event).lesson} onPutAway={() => patchEvent({ roundTwo: { ...roundTwoOf(event), lessonSeen: true } })} />
+                    )}
                     {groups.map((g, gi) => {
                       // FEELING STUCK? rides right after Ask, as on All sections'
                       // index: the phone's four tabs had no other way in (12/1/2026).
@@ -17182,6 +17190,12 @@ export default function HostShellV2() {
       )}
       {shellTabs && <div className="shell-line" data-shell-line ref={setShellLineSlot} />}
       {shellTabs && shellView === 'next' && <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />}
+      {neuMode && stage === 'plan' && event && roundTwoWelcomeOpen(event) && (
+        <NeuRoundTwo title={roundTwoTitle(event)} line={roundTwoLine(roundTwoOf(event), (n) => formatMoney(n))}
+          comes={comesWithYou(event)} lesson={roundTwoOf(event).lesson}
+          onDate={() => { patchEvent({ roundTwo: { ...roundTwoOf(event), welcomed: true } }); setSheet({ kind: 'date' }); }}
+          onLater={() => patchEvent({ roundTwo: { ...roundTwoOf(event), welcomed: true } })} />
+      )}
       {neuMode && calmOpen && stage === 'plan' && event && event.date && (
         <NeuCalmEntry name={event.name || 'Your event'}
           dateLabel={(() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; } })()}
