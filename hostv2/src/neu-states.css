@@ -134,3 +134,7 @@
 [data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now)::after{ content:''; position:absolute; top:10px; right:10px; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
 /* 5. The hold fills with a light that grows across the key (owner: "on hold should be gradient"). */
 [data-neu][data-neu] .neu-hold-fill{ background:var(--neu-hold-grad); }
+/* A late step on any part's path wears the amber light and says "N late" in ink (owner 12/10,
+   "systematic"): the same light as a late chip, on every part page. */
+[data-neu][data-neu][data-neu] .row.step[data-late] .mark{ background:var(--neu-status-needs) !important; box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent) !important; width:var(--neu-led-size); height:var(--neu-led-size); border:0; }
+[data-neu][data-neu][data-neu] .row.step[data-late] .val{ color:var(--neu-c-ink) !important; font-weight:650; }
