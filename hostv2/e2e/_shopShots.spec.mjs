@@ -8,13 +8,13 @@ test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const PLAN = { id: 'shop-shots', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
   guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707', sourcing: 'butcher' };
 
-const boot = async (page, theme, flag) => {
+const boot = async (page, theme, flag, plan = PLAN) => {
   await page.addInitScript(([e, th]) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
     localStorage.setItem('ngw-theme', th);
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
-  }, [PLAN, theme]);
+  }, [plan, theme]);
   await page.goto('?elegant=1&parts=new&shell=new' + (flag ? '&neu=1' : ''));
   await settled(page);
   await openSectionByName(page, /The spread|Food/, { settle: 700 });
@@ -30,21 +30,31 @@ const pickBiggest = async (sheet) => {
 };
 const shot = async (page, name) => { await page.waitForTimeout(700); await page.screenshot({ path: `${DIR}/${name}.png` }); };
 
+const GROCERY = { ...PLAN, id: 'shop-shots-g', sourcing: undefined };
 for (const [flag, theme] of [[true, 'light'], [true, 'dark'], [false, 'dark']]) {
   const tag = (flag ? 'neu' : 'off') + '-' + theme;
-  test('shots ' + tag, async ({ page }) => {
+  test('list ' + tag, async ({ page }) => {
     const sheet = await boot(page, theme, flag);
     await shot(page, `sh1-list-all-${tag}`);
     await pickBiggest(sheet);
     await sheet.locator('[data-food-row] .fcheck, [data-food-row] button[aria-label^="Mark"]').first().click();
+    await page.waitForTimeout(5200); // the toast goes
+    await sheet.evaluate((el) => { el.scrollTop = 0; });
     await shot(page, `sh1-list-store-${tag}`);
-    // the opened item: the second row's body
-    await sheet.locator('[data-food-row] .fname, [data-food-row] .f-main, [data-food-row]').nth(1).click({ position: { x: 120, y: 10 } });
-    await page.locator('[data-food-open]').first().scrollIntoViewIfNeeded().catch(() => {});
-    await shot(page, `sh3-item-open-${tag}`);
-    if (flag) {
-      await page.keyboard.press('Escape').catch(() => {});
-    }
+  });
+  test('item ' + tag, async ({ page }) => {
+    const sheet = await boot(page, theme, flag, GROCERY);
+    const g = sheet.locator('.fgroup', { has: page.locator('.fg-label', { hasText: /^Food/ }) }).first();
+    if (!(await g.locator('[data-food-row]').count())) await g.locator('.fg-head').click();
+    await sheet.getByRole('button', { name: /^Open Chicken wings/ }).first().click();
+    const open = sheet.locator('[data-food-open]').first();
+    await open.scrollIntoViewIfNeeded();
+    await shot(page, `sh3-item-top-${tag}`);
+    await open.locator('[data-fo-sec="price"]').scrollIntoViewIfNeeded();
+    if (flag) await open.locator('[data-price-from] summary').click();
+    await shot(page, `sh3-item-price-${tag}`);
+    await open.locator('[data-channel-ranges], .fo-skip').first().scrollIntoViewIfNeeded();
+    await shot(page, `sh3-item-buy-${tag}`);
   });
   test('add ' + tag, async ({ page }) => {
     const sheet = await boot(page, theme, flag);
@@ -52,5 +62,14 @@ for (const [flag, theme] of [[true, 'light'], [true, 'dark'], [false, 'dark']]) 
     await sheet.locator('[data-food-add-name]').fill('Napkins\nPaper plates\nLimes');
     await sheet.locator('[data-food-add-name]').scrollIntoViewIfNeeded();
     await shot(page, `sh4-add-items-${tag}`);
+  });
+  test('send ' + tag, async ({ page }) => {
+    const sheet = await boot(page, theme, flag);
+    await sheet.locator('[data-shop-share]').first().click();
+    await shot(page, `sh7-share-${tag}`);
+    if (flag) {
+      await page.locator('[data-share-act="Send a run to a helper"]').click();
+      await shot(page, `sh11-send-run-${tag}`);
+    }
   });
 }

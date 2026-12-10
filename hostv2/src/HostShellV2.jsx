@@ -282,6 +282,7 @@ import { storesIn } from '@app/lib/communitySource';
 import { storeOfLine, lineIsAtStore, storeRunCount, runLines, runStores, shoppingRunText } from '@app/lib/shoppingStoreRun';
 import { channelRanges } from '@app/lib/shoppingChannelRanges';
 import { priceSourceView } from '@app/lib/priceSourceView';
+import { swapReason } from '@app/lib/shoppingSwapReason';
 import { typeLineFor } from '@app/lib/eventMasthead';
 import { confirmedCovers, coversWithWord } from '@app/lib/confirmedCovers';
 import { shoppingHint } from '@app/lib/shoppableUnit';
@@ -22234,7 +22235,7 @@ export default function HostShellV2() {
               const doCopy = () => { if (!text) { toast('Nothing left to send.'); return; } closeSheet(); openDraft(title, text); };
               return (
                 <div className="sl neu-run" data-shop-run-sheet>
-                  <p className="grounding">Pick the list, then who it goes to.</p>
+                  <div className="nr-cap">Which list</div>
                   <div className="navrows sl-panel" role="radiogroup" aria-label="Which list">
                     {stores.map((x) => (
                       <button key={x.store} type="button" className="navrow sl-row" role="radio" aria-checked={store === x.store} data-run-pick={x.store}
@@ -22247,6 +22248,7 @@ export default function HostShellV2() {
                       <span className="nr-l">Whole list</span><span className="nr-r">{runLines(lines, event, null).length} left{store === null ? ' ✓' : ''}</span>
                     </button>
                   </div>
+                  <div className="nr-cap">Who it goes to</div>
                   <div className="navrows sl-panel" role="radiogroup" aria-label="Who">
                     {people.map((h) => (
                       <button key={h.id} type="button" className="navrow sl-row" role="radio" aria-checked={shopRun.helper === h.id} data-run-helper={h.id}
@@ -26190,6 +26192,27 @@ export default function HostShellV2() {
                                           cited source (lib/priceBasis). */}
                                       {it.priceBasis && it.priceBasis.label ? <span className="fo-line" data-testid="price-basis">{priceBasisPhrase(it.priceBasis.label)}</span> : null}
                                     </div>
+                                {neuMode ? (() => {
+                                  // SH10 (?neu=1): where the PRICE came from, read-only, from the line's own
+                                  // provenance (lib/priceSourceView). No source: the existing estimate label only.
+                                  const v = priceSourceView(it, event.type);
+                                  if (!v) return null;
+                                  return (
+                                    <details className="neu-pfrom" data-price-from>
+                                      <summary className="of">Where the price came from</summary>
+                                      {v.kind === 'cited' ? (
+                                        <>
+                                          {(v.checked || v.confidence) ? <p className="v-meta">{[v.checked ? 'Checked ' + v.checked : null, v.confidence ? v.confidence + ' confidence' : null].filter(Boolean).join(' · ')}</p> : null}
+                                          <ul className="npf-src">
+                                            {v.sources.map((s) => (
+                                              <li key={s.org}>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{s.org}</a> : s.org}</li>
+                                            ))}
+                                          </ul>
+                                        </>
+                                      ) : <p className="v-meta">{v.label}</p>}
+                                    </details>
+                                  );
+                                })() : null}
                                   </div>
                                   <div className="v">
                                     {it.added ? (it.low > 0 ? fmt(it.low) : (it.owner ? 'bringing it' : 'no cost yet'))
@@ -26295,27 +26318,6 @@ export default function HostShellV2() {
                             {hasWhere ? (
                               <section className="fo-sec" data-fo-sec="where">
                                 <h3>Where to buy</h3>
-                                {neuMode ? (() => {
-                                  // SH10 (?neu=1): where the PRICE came from, read-only, from the line's own
-                                  // provenance (lib/priceSourceView). No source: the existing estimate label only.
-                                  const v = priceSourceView(it, event.type);
-                                  if (!v) return null;
-                                  return (
-                                    <details className="neu-pfrom" data-price-from>
-                                      <summary className="of">Where the price came from</summary>
-                                      {v.kind === 'cited' ? (
-                                        <>
-                                          {(v.checked || v.confidence) ? <p className="v-meta">{[v.checked ? 'Checked ' + v.checked : null, v.confidence ? v.confidence + ' confidence' : null].filter(Boolean).join(' · ')}</p> : null}
-                                          <ul className="npf-src">
-                                            {v.sources.map((s) => (
-                                              <li key={s.org}>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{s.org}</a> : s.org}</li>
-                                            ))}
-                                          </ul>
-                                        </>
-                                      ) : <p className="v-meta">{v.label}</p>}
-                                    </details>
-                                  );
-                                })() : null}
                                 {/* AND WHAT IT PRICED: a price with no product is
                                     unauditable (the shoe-insert case, 2026-09-23). */}
                                 {shelf && shelf.product ? (
@@ -26410,7 +26412,7 @@ export default function HostShellV2() {
                                         {alts.map((na) => (
                                           <li key={na.name}>
                                             <span className="ns-n">{na.name}</span>
-                                            {na.note ? <span className="ns-r">{na.note}</span> : null}
+                                            {swapReason(na.note) ? <span className="ns-r">{swapReason(na.note)}</span> : null}
                                             <span className="ns-p">{Array.isArray(na.unitCostRange) ? 'Counts at its own price' : 'Counts at this line’s price'}</span>
                                           </li>
                                         ))}

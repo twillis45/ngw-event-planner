@@ -10,3 +10,118 @@
 
 /* SH1: In the cart, beside the approved "paid / still estimated" line. */
 [data-neu] .ftotal-r .ft-cart{ display:block; margin-top:2px; font-size:12px; font-variant-numeric:tabular-nums; color:var(--neu-c-ink2); }
+
+/* ═══ SH1 THE LIST ═══ Groups are not cards: rows sit flat on the plate, a group's
+   progress is a carved track, a tick is a carved circle, and the foot is one carved
+   well (Estimate on the left, the cart on the right in the mockup; here the bought
+   count and the money lines). */
+[data-neu] .fgroup{ background:transparent; border:0; border-radius:0; box-shadow:none; padding:0; margin:0 0 var(--sp-3); overflow:visible; }
+[data-neu] .fg-badge{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); border-radius:12px; }
+[data-neu] .fg-badge.done{ background:var(--neu-c-page); color:var(--neu-c-ok); box-shadow:var(--neu-press); }
+[data-neu] .fg-track{ height:8px; padding:2px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu] .fg-track i{ border-radius:999px; background:var(--neu-c-ink2); }
+[data-neu] .fg-track.done i{ background:var(--neu-c-ok); }
+[data-neu] .food-row{ border-top:0; border-bottom:0; }
+[data-neu] .food-row .fcheck, [data-neu] .fopen .fcheck{ width:22px; height:22px; border:0; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .food-row.got .fcheck, [data-neu] .fopen.got .fcheck{ background:var(--neu-c-ok); box-shadow:none; }
+[data-neu] .food-row .f-name{ color:var(--neu-c-ink); }
+[data-neu] .food-row .f-amt, [data-neu] .food-row .f-amt2, [data-neu] .food-row .f-store{ color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+[data-neu] .food-row.got .f-name, [data-neu] .food-row.got .f-amt b{ color:var(--neu-c-muted); }
+[data-neu] .food-row.selected{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
+[data-neu] .store-pick .store-line{ min-height:44px; padding:0 14px; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .store-pick .store-line:active{ box-shadow:var(--neu-press); }
+[data-neu] .store-menu{ border:0; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-carve); padding:4px; }
+[data-neu] .store-menu .sm-row{ border-top:0; border-radius:14px; }
+[data-neu] .store-menu .sm-row[aria-checked="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font-weight:600; }
+[data-neu] .store-menu .sm-check{ color:var(--neu-c-ink); }
+[data-neu] .run-done{ box-shadow:var(--neu-lit); }
+[data-neu] .run-next{ padding:0 14px; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu] .shop-line .sl-k{ color:var(--neu-c-muted); }
+[data-neu] .shop-line .sl-k b{ color:var(--neu-c-ink); }
+/* The foot: one carved well. The bought count is the label, the money lines the figure. */
+[data-neu] .ftotal.sheet-foot{ align-items:center; margin:0 12px 12px; padding:12px 16px; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .ftotal.sheet-foot .ftotal-l{ font-size:13px; font-weight:600; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; }
+[data-neu] .ftotal.sheet-foot .ftotal-r{ color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }
+[data-neu] .ftotal-r .ft-cart{ color:var(--neu-c-ok); font-weight:600; }
+
+/* ═══ SH3 / SH8 / SH9 / SH10 THE OPENED ITEM ═══ Flat on the plate, sections divided by air,
+   the estimate a carved well, store choices a carved segmented well with the pick pressed. */
+[data-neu] .fopen{ border:0; border-radius:24px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu] .fo-bar{ background:var(--neu-c-page); border-bottom:0; }
+[data-neu] .fo-sec{ border-bottom:0; }
+[data-neu] .fo-sec h3{ color:var(--neu-c-ink); }
+[data-neu] .fo-sec h3 .of, [data-neu] .fo-cap{ color:var(--neu-c-muted); }
+[data-neu] .plist{ border:0; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .prow{ border-top:0; }
+[data-neu] .prow + .prow{ border-top:1px solid var(--neu-c-line); }
+[data-neu] .prow.mine{ background:transparent; }
+[data-neu] .prow .m{ color:var(--neu-c-muted); }
+[data-neu] .prow .v{ font-variant-numeric:tabular-nums; }
+[data-neu][data-neu][data-neu] .fopen .chips{ padding:4px; gap:4px; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu][data-neu][data-neu] .fopen .chips .chip{ background:transparent; box-shadow:none; color:var(--neu-c-ink2); min-height:44px; flex:1 1 auto; justify-content:center; }
+[data-neu][data-neu][data-neu] .fopen .chips .chip[aria-pressed="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
+[data-neu] .fo-skip{ border-top:0; }
+[data-neu] .fo-skip .fo-skipb, [data-neu] .fo-skip .fo-remove{ border-color:transparent; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink2); }
+[data-neu] .fo-skip .fo-remove{ color:var(--neu-c-danger); }
+[data-neu] .fo-note{ color:var(--neu-c-muted); }
+[data-neu] [data-paid-conflict] .prow{ background:transparent; }
+
+/* SH3: what each store would count. A label on the left, a tabular range on the right. */
+[data-neu] .neu-chan{ list-style:none; margin:var(--sp-2) 0 0; padding:0; display:grid; gap:2px; }
+[data-neu] .neu-chan li{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; min-height:32px; font-size:13px; color:var(--neu-c-ink2); }
+[data-neu] .neu-chan .nc-v{ font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
+
+/* SH9: why each swap is offered. The name, its reason in the line's words, what it counts at. */
+[data-neu] .neu-swaps{ list-style:none; margin:var(--sp-2) 0 0; padding:0; display:grid; gap:10px; }
+[data-neu] .neu-swaps li{ display:grid; gap:2px; }
+[data-neu] .neu-swaps .ns-n{ font-size:14px; font-weight:600; color:var(--neu-c-ink); }
+[data-neu] .neu-swaps .ns-r{ font-size:13px; color:var(--neu-c-ink2); line-height:1.4; }
+[data-neu] .neu-swaps .ns-p{ font-size:12px; color:var(--neu-c-muted); }
+[data-neu] .neu-swaps .ns-now{ padding:10px 14px; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+
+/* SH10: where the price came from, folded under the price. */
+[data-neu] .neu-pfrom{ margin:var(--sp-2) 0 0; }
+[data-neu] .neu-pfrom summary{ min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; }
+[data-neu] .neu-pfrom .v-meta{ margin:2px 0 6px; color:var(--neu-c-muted); }
+[data-neu] .neu-pfrom .npf-src{ margin:0; padding:0 0 0 18px; display:grid; gap:4px; font-size:13px; color:var(--neu-c-ink2); }
+[data-neu] .neu-pfrom .npf-src a{ color:var(--neu-c-accent-ink); }
+
+/* ═══ SH4 ADD ITEMS ═══ The list box is a carved well; the rest are the shared keys. */
+[data-neu] [data-food-add-name]{ border:0; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
+[data-neu] [data-food-add-name]:focus-visible{ outline:2px solid var(--neu-c-accent); outline-offset:2px; }
+
+/* ═══ SH5 TRIM TO THE BUDGET ═══ The pinned gap is one raised plate; over or inside is said
+   by its LED, not by an amber or green edge (amber text reads brown in light). */
+[data-neu] .trim-gap::after{ border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu] .trim-gap::before{ background:var(--neu-c-page); }
+[data-neu] .trim-gap b{ color:var(--neu-c-ink); display:inline-flex; align-items:center; gap:8px; }
+[data-neu] .trim-gap b::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-c-led-warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-warn) 60%, transparent); }
+[data-neu] .trim-gap.inside b::before{ background:var(--neu-c-led-ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-ok) 55%, transparent); }
+[data-neu] .trim-gap.over b, [data-neu] .trim-gap.inside b{ color:var(--neu-c-ink); }
+[data-neu] .trim-gap .tg-s{ color:var(--neu-c-muted); }
+
+/* ═══ SH6 THE RECEIPT ═══ A raised sheet; the party's total a carved well; the switch a carved track. */
+[data-neu] .rsheet{ border-top:0; border-radius:32px 32px 0 0; background-color:var(--neu-c-page); box-shadow:0 -10px 24px var(--neu-dark); }
+[data-neu] .rs-grabber{ height:6px; width:40px; opacity:1; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu] .rs-box input{ border:0; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); padding:10px 14px; }
+[data-neu] .rs-party{ border:0; padding:var(--sp-3) 16px; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .rs-row{ border-top:0; }
+[data-neu] .rs-row + .rs-row{ border-top:1px solid var(--neu-c-line); }
+[data-neu] .rs-sw{ border:0; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .rs-sw > i{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .rs-switch[aria-checked="true"] .rs-sw{ background:var(--neu-c-well); border-color:transparent; }
+[data-neu] .rs-switch[aria-checked="true"] .rs-sw > i{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm), inset 0 0 0 2px var(--neu-c-accent); }
+[data-neu] .run-receipt{ border-top:0; color:var(--neu-c-ink2); }
+[data-neu] .rc-card{ border-top:0; margin-bottom:8px; padding:var(--sp-3) 16px; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+
+/* ═══ SH7 / SH11 SHARING AND THE RUN ═══ The rows are the shared sheet rows (neu.css .sl-row);
+   the run sheet only needs air between its panels and its notes quiet. */
+[data-neu] .neu-run .sl-panel + .sl-panel, [data-neu] .neu-run .grounding + .sl-panel{ margin-top:var(--sp-3); }
+[data-neu] .neu-run .grounding{ color:var(--neu-c-muted); }
+[data-neu] .neu-run [data-run-summary]{ color:var(--neu-c-ink); font-variant-numeric:tabular-nums; margin-top:var(--sp-3); }
+[data-neu] .neu-run .sl-row[role="radio"][aria-checked="true"]{ box-shadow:var(--neu-press); }
+
+/* ═══ SH2 PRICES ═══ The ZIP and the store list use the shared keys; the typed field is carved. */
+[data-neu] [data-shop-prices-sheet] input[type="text"], [data-neu] [data-shop-prices-sheet] input:not([type]){ border:0; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
+[data-neu] .neu-run .nr-cap{ margin:var(--sp-3) 0 var(--sp-2); font-size:13px; font-weight:600; color:var(--neu-c-muted); }
+[data-neu] .neu-pfrom{ grid-column:1 / -1; }
