@@ -188,3 +188,5 @@
 /* A store's own price, looked up by her (owner 12/10). */
 [data-neu] .ni-found{ display:flex; flex-direction:column; gap:var(--sp-2); margin:var(--sp-3) 0; }
 [data-neu] .ni-found a.ni-row{ text-decoration:none; color:var(--neu-c-ink); }
+[data-neu] .ni-found-stores{ display:flex; flex-wrap:wrap; gap:8px; }
+[data-neu] .ni-found-stores a{ text-decoration:none; }
