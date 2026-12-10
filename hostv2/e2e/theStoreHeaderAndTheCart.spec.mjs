@@ -26,6 +26,20 @@ const boot = async (page, query, plan = PLAN) => {
 };
 // Picks the store with the most lines (not "All stores"), and returns its name.
 const atBiggestStore = async (sheet) => {
+  // ?neu=1: the store choice is a tray (the rework, 12/10/2026); count each store's run by its heading.
+  const tray = sheet.locator('[data-store-pick][role="radiogroup"]');
+  if (await tray.count()) {
+    const segs = tray.getByRole('radio');
+    const k = await segs.count();
+    let top = { i: -1, n: -1, name: '' };
+    for (let i = 1; i < k; i += 1) {
+      await segs.nth(i).click();
+      const m = Number(((await sheet.locator('[data-store-head] .nsh-count').innerText()).match(/of (\d+)$/) || [])[1] || 0);
+      if (m > top.n) top = { i, n: m, name: (await segs.nth(i).innerText()).trim() };
+    }
+    await segs.nth(top.i).click();
+    return top;
+  }
   await sheet.locator('[data-store-pick] .store-line').click();
   const rows = sheet.locator('.store-menu [role="menuitemradio"]');
   const n = await rows.count();
@@ -73,23 +87,29 @@ const openRow = async (sheet, name) => {
   const g = sheet.locator('.fgroup', { has: sheet.page().locator('.fg-label', { hasText: /^Food/ }) }).first();
   if (!(await g.locator('[data-food-row]').count())) await g.locator('.fg-head').click();
   await sheet.getByRole('button', { name: new RegExp('^Open ' + name) }).first().click();
+  // ?neu=1: the opened item is a sheet over the list (SH3), not inline.
+  const neuSheet = sheet.page().locator('[data-item-sheet]');
+  if (await neuSheet.count()) return neuSheet;
   return sheet.locator('[data-food-open]').first();
 };
 test('?neu=1: a protein line shows each store\'s range, every line can open where its price came from, a swap says why', async ({ page }) => {
   const sheet = await boot(page, '&neu=1', GROCERY_PLAN);
   const open = await openRow(sheet, 'Chicken wings');
-  const ranges = open.locator('[data-channel-ranges] li');
+  const ranges = open.locator('[data-channel-ranges] .nis-seg-r');
   expect(await ranges.count()).toBeGreaterThanOrEqual(2);
   for (const t of await ranges.allInnerTexts()) expect(t).toMatch(/\$\d[\d,]*.\$\d[\d,]*/);
-  const from = open.locator('[data-price-from]');
+  // ONE "Where this number came from": the amount's working and the price's sources together.
+  const from = open.locator('[data-where-from]');
+  await expect(open.getByText('Where this number came from')).toHaveCount(1);
   await from.locator('summary').click();
   await expect(from).toContainText(/Checked [A-Z][a-z]+ \d{4}/);
   await expect(from.locator('li').first()).toBeVisible();
+  await open.locator('[data-swaps] summary').click();
   await expect(open.locator('[data-swap-reasons] li').first()).toContainText(/Counts at/);
-  await open.getByRole('button', { name: /^Close Chicken wings/ }).click();
+  await open.getByRole('button', { name: 'Done' }).click();
   const chips = await openRow(sheet, 'Chips');
-  await expect(chips.locator('[data-channel-ranges]')).toHaveCount(0);
-  await expect(chips.locator('[data-price-from]')).toHaveCount(1);
+  await expect(chips.locator('[data-channel-ranges] .nis-seg-r')).toHaveCount(0);   // a tray of stores, no ranges: the engine has none
+  await expect(chips.locator('[data-where-from]')).toHaveCount(1);
 });
 test('without ?neu=1 the opened item has none of these', async ({ page }) => {
   const sheet = await boot(page, '', GROCERY_PLAN);
@@ -137,14 +157,14 @@ test('?neu=1: the two estimate ends share their tray, and the add-items cost box
   const open = await openRow(sheet, 'Chicken wings');
   const ends = open.locator('[data-cost-ends]');
   await expect(ends).toBeVisible();
-  const btns = ends.locator('.mini');
+  const btns = ends.locator('.nis-end');
   expect(await btns.count()).toBeGreaterThanOrEqual(2);
   const tray = await ends.boundingBox();
   const boxes = [];
   for (let i = 0; i < 2; i += 1) boxes.push(await btns.nth(i).boundingBox());
   expect(Math.abs(boxes[0].width - boxes[1].width), 'the two ends are the same width').toBeLessThanOrEqual(2);
   expect(boxes[0].width + boxes[1].width, 'together they fill the tray').toBeGreaterThanOrEqual(tray.width * 0.9);
-  await open.getByRole('button', { name: /^Close Chicken wings/ }).click();
+  await open.getByRole('button', { name: 'Done' }).click();
   await sheet.getByRole('button', { name: /Add an item you.re bringing or buying/ }).click();
   const cost = sheet.locator('[data-food-add-cost]');
   await expect(cost).toBeVisible();
