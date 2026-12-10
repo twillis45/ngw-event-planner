@@ -11,6 +11,16 @@
   },
   {
     "date": "2026-12-09",
+    "through": "next",
+    "headline": "“Match my event” fits more occasions, and a bridal shower has its own line",
+    "bullets": [
+      "A new invite set to “Match my event” now picks a fitting color for a wedding, rehearsal dinner, retirement, milestone birthday, quinceañera, bar or bat mitzvah, communion, confirmation, housewarming and reunion. Before, these took the color of the month.",
+      "A bridal shower no longer says “Something wonderful is coming”, which is the baby shower line. It now reads “Celebrating the bride to be”, and a holiday bridal shower is a bridal shower first.",
+      "Invites you already made keep their colors. Only ones set to “Match my event” can change."
+    ]
+  },
+  {
+    "date": "2026-12-09",
     "through": "v2026.12.09.3",
     "headline": "Call, text, email, website and directions look the same everywhere",
     "bullets": [
@@ -63,6 +73,15 @@
     "bullets": [
       "A step you’ve finished now shows a tick inside its circle, so done reads without telling green from gray.",
       "In Month, a day with something late shows a ring instead of an amber dot, and a screen reader says how many are late. Each kind of row carries a small mark as well as its color."
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "through": "next",
+    "headline": "37 new invite colors",
+    "bullets": [
+      "Your invite page has three new groups of colors: Deep and bright (dark grounds with one bright accent), Wines and neutrals, and Gold foil (navy, peacock, plum and more, plus ivory, alabaster and oyster).",
+      "Each one shows the same on your invite page, in the picture in your invite email and in the preview. Invites you already made keep their colors."
     ]
   },
   {

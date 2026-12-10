@@ -9658,6 +9658,7 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 .inv2 .inv2-sheet[data-pal] .inv2-hp{ box-shadow:0 0 0 2px var(--stock-paper), 0 0 0 3px var(--stock-line); }
 .inv2 .inv2-sheet[data-pal] .inv2-hp.ini{ background:color-mix(in srgb, var(--hue) 16%, transparent); }
 .ivd-colors-h{ margin-top:0; } /* first under the preview (owner, 12/2/2026) */
+.ivd-group{ margin-top:var(--sp-4); } /* a color group (Deep and bright, Wines and neutrals, Gold foil) sits apart from the one above */
 .ivd-colors{ display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:var(--sp-2); }
 .ivd-col{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:72px; padding:var(--sp-2) 4px;
   border-radius:var(--r-md); border:1px solid var(--line); background:var(--card); color:var(--ink-soft); font:inherit; cursor:pointer; }
