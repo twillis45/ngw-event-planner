@@ -30,6 +30,13 @@ describe('the live day, behind ?neu=1, is TD5', () => {
     expect(DAY).toContain("if (d < 0) return { late: true, t: 'Behind · '");
     expect(NEU).toContain('[data-neu] .neu-live-behind::before{');
   });
+  it('all clear (TD7): the dial full, the thank-you, Walk it again and On to After (the After tab’s own move)', () => {
+    expect(DAY).toContain("const neuClear = neuDay && !!liveDay && !!dayAllDone && Array.isArray(ros) && ros.length > 1;");
+    expect(DAY).toContain('{dayAllDone && neuClear ? null : dayAllDone ? (');
+    expect(DAY).toContain('data-neu-walk-again onClick={() => setLiveIdx(0)}>Walk it again</button>');
+    expect(DAY).toContain('data-neu-on-to-after onClick={goAfter}>On to After</button>');
+    expect(fs.readFileSync(path.join(__dirname, '..', 'src', 'HostShellV2.jsx'), 'utf8')).toContain("goAfter: () => { setStage('after'); setSheet(null); },");
+  });
   it('the Done key is the lit key; styles behind the flag, tokens only', () => {
     expect(NEU).toContain('[data-neu] .neu-live-done:not(.soft):not(:disabled)::after{');
     expect(NEU).toContain('[data-neu] .neu-live-done:not(.soft):not(:disabled)::before{');

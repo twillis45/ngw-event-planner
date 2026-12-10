@@ -39,7 +39,7 @@ export default function DayPage(props) {
     nudgeFor, openCues, openDraft, outdoor, patchEvent, profile, ros, rosBasis, rosDragId, rosNudge,
     rosOverId, rosOverlaps, rosRowFromPoint, rosState, rowEnter, setDayIdx, setDayView, setDayofDoneOpen,
     setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
-    toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx, shellTabs
+    toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx, shellTabs, goAfter
   } = props;
   // SCREEN OFF (canvas 07 Screensaver; owner 12/9 2:20 PM): behind ?neu=1. A key under the dial turns it on; on the
   // day itself it also comes on after two minutes with no touch, so a phone left on the table shows the clock and
@@ -58,6 +58,8 @@ export default function DayPage(props) {
   const nowId = nowCue ? nowCue.id : null;
   useEffect(() => { setLiveIdx(null); }, [nowId]);
   const neuShut = neuLive && !neuMore;
+  // ALL CLEAR (canvas TD7): the dial full, the thank-you, Walk it again and On to After.
+  const neuClear = neuDay && !!liveDay && !!dayAllDone && Array.isArray(ros) && ros.length > 1;
   const wake = useCallback(() => setScreenOff(false), []);
   useEffect(() => {
     if (!neuDay || !liveDay || screenOff) return undefined;
@@ -378,6 +380,22 @@ export default function DayPage(props) {
       </div>
     );
   };
+  const neuClearEl = () => {
+    const n = ros.filter(Boolean).length;
+    const shown = liveIdx == null ? n - 1 : liveIdx;
+    return (
+      <div className="neu-live neu-clear" data-neu-all-clear>
+        <p className="neu-live-count" data-neu-live-count>{n} of {n} done</p>
+        <NeuDayDial ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
+          nowMin={nowMin} minsOf={cueMins} live fmt12h={fmt12h} />
+        <p className="neu-clear-t" data-neu-clear-words>{solemn ? 'That’s all of it. Thank you for carrying today.' : DAY_COMPLETE_COPY.headline}</p>
+        <div className="neu-clear-keys">
+          <button type="button" className="neu-key" data-neu-walk-again onClick={() => setLiveIdx(0)}>Walk it again</button>
+          {typeof goAfter === 'function' && <button type="button" className="cta neu-live-done" data-neu-on-to-after onClick={goAfter}>On to After</button>}
+        </div>
+      </div>
+    );
+  };
   return (<>
           {/* ══════════ THE DAY — live command surface on the day itself,
               walkthrough preview any other day ══════════ */}
@@ -419,6 +437,7 @@ export default function DayPage(props) {
                 {(() => { const h = Math.floor(nowMin / 60); const m = nowMin % 60; return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; })()}
               </div>
               {neuLive && neuLiveEl()}
+              {neuClear && neuClearEl()}
               {dayWhispers.length > 0 && !neuShut && (
                 <div className="pills" style={{ margin: '-14px 0 18px' }}>
                   {dayWhispers.map(w => <span key={w} className="pill p-ok" style={{ cursor: 'default' }}>{w}</span>)}
@@ -486,7 +505,7 @@ export default function DayPage(props) {
                 </div>
                 );
               })}
-              {dayAllDone ? (
+              {dayAllDone && neuClear ? null : dayAllDone ? (
                 // Shared DAY_COMPLETE_COPY (lib/dayOfCopy.js) — same words
                 // legacy renders, not a separately-authored version.
                 <div className="now-card" style={{ borderColor: 'var(--ok)', marginTop: 6, background: 'var(--ok-tint)', boxShadow: '0 0 28px -8px rgba(79,174,122,.4)' }}>
