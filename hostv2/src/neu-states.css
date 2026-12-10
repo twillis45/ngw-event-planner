@@ -430,3 +430,15 @@
     1px 1px 0 color-mix(in srgb, var(--neu-c-sh-deep, var(--neu-c-sh-dark)) 70%, transparent),
     0 1px 1px var(--neu-c-sh-dark);
 }
+
+/* STRONGER ON THE BOTTOM (owner 12/10 15:14). The lower lip is the key's thickness: 2px of the rim colour
+   under it in light, 2px of the deep shadow in dark; the right side stays as it was. */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu]{
+  --neu-edge-lo:
+    inset -1px -1px 0 color-mix(in srgb, var(--neu-c-sh-dark) 75%, transparent),
+    inset 0 -1.5px 0 color-mix(in srgb, var(--neu-c-sh-dark) 85%, transparent),
+    0 2px 0 color-mix(in srgb, var(--neu-c-rim-lo) 70%, transparent),
+    1px 1.5px 0 color-mix(in srgb, var(--neu-c-rim-lo) 55%, transparent),
+    0 2px 1px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
+    1px 1px 0 color-mix(in srgb, var(--neu-c-sh-deep, var(--neu-c-sh-dark)) 70%, transparent);
+}
