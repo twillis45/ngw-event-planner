@@ -182,6 +182,58 @@ function VenuePage({ event, save, engine, a, common, onBack = null }) {
   );
 }
 
+// ── YOUR MONEY, THE WELL (behind ?neu=1; canvas MN7, MN6, MN9) ───────────────
+// A carved well that fills, band by band, to what it should cost, with your
+// budget as a line across it. Every figure is real: planned and expected from
+// moneyFigures, the bands from the page's own costRows, spent and owed from the
+// same money model the steps read. More than five lines fold the smallest into
+// "Everything else" (their real sum) so the legend stays a legend.
+const WELL_FILL = 0.89;   // the line sits at 89% of the well's inner height, like the canvas
+const wellBands = (rows) => {
+  const live = (rows || []).map((r) => ({ label: cap(r.label), est: Number(r.est) || 0 })).filter((r) => r.est > 0);
+  if (live.length <= 5) return live;
+  const keep = new Set([...live].sort((x, y) => y.est - x.est).slice(0, 4));
+  const rest = live.filter((r) => !keep.has(r)).reduce((n, r) => n + r.est, 0);
+  return [...live.filter((r) => keep.has(r)), { label: 'Everything else', est: rest }];
+};
+const chevron = <svg className="neu-wr-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.4L10.6 8 6 12.6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+function MoneyWell({ mf, rows, owed, a }) {
+  const bands = wellBands(rows);
+  const total = bands.reduce((n, b) => n + b.est, 0);
+  const scale = Math.max(mf.planned, mf.expected, total) || 1;
+  const pct = (x) => Math.round((x / scale) * WELL_FILL * 1000) / 10;
+  const tone = (i) => 46 - (bands.length > 1 ? (i * 34) / (bands.length - 1) : 0);
+  const owedSub = owed > 0 ? formatMoney(owed) + ' · deposits and balances' : mf.committed > 0 ? 'Nothing owed' : 'Nothing booked yet';
+  return (<div className="neu-moneywell" data-money-well>
+    <div className="neu-well-stage">
+      <div className="neu-well" role="img" aria-label={'Your budget ' + moneyText(mf, 'planned') + '; ' + moneyText(mf, 'expected') + ' expected; ' + moneyText(mf, 'spent') + ' spent'}>
+        <div className="neu-well-in">
+          <div className="neu-well-stack">
+            {bands.map((b, i) => <span key={b.label} className="neu-band" style={{ height: pct(b.est) + '%', '--tone': tone(i) + '%' }} />)}
+          </div>
+          <span className="neu-well-line" style={{ bottom: pct(mf.planned) + '%' }} />
+          {mf.spent > 0 && <span className="neu-well-spent" style={{ bottom: pct(mf.spent) + '%' }} />}
+        </div>
+      </div>
+      <div className="neu-well-key">
+        <div className="neu-well-budget">
+          <span className="neu-wk-lbl">The line · your budget</span>
+          <b className="neu-wk-fig">{moneyText(mf, 'planned')}</b>
+          <span className="neu-wk-lbl">The well fills to what it should cost: {moneyText(mf, 'expected')}</span>
+        </div>
+        <ul className="neu-well-legend" data-money-legend>
+          {bands.map((b, i) => ({ b, i })).reverse().map(({ b, i }) => <li key={b.label}><i style={{ '--tone': tone(i) + '%' }} /><span>{b.label}</span><b>{formatMoney(b.est)}</b></li>)}
+        </ul>
+        <span className="neu-well-spentnote" data-money-spent>{mf.spent > 0 ? <><i aria-hidden="true" />Spent so far · {moneyText(mf, 'spent')}</> : 'Nothing spent yet'}</span>
+      </div>
+    </div>
+    <div className="neu-wellrows" data-money-rows>
+      <button className="neu-wellrow" data-row="pay" onClick={a.pay}><i className="neu-wr-dot" aria-hidden="true" /><span className="neu-wr-t">Log a payment<small>What’s spent — a receipt, a deposit</small></span>{chevron}</button>
+      <button className={'neu-wellrow' + (owed > 0 ? ' is-owed' : '')} data-row="owed" onClick={a.vendors}><i className="neu-wr-dot" aria-hidden="true" /><span className="neu-wr-t">Owed to vendors<small>{owedSub}</small></span>{chevron}</button>
+    </div>
+  </div>);
+}
+
 // ── YOUR MONEY ───────────────────────────────────────────────────────────────
 function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = null }) {
   const { s, path } = partPathFor('money', { event, spend, engine });
@@ -203,9 +255,12 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   // The same reader and the same rule (lib sizingRange: a band, or a planned
   // count that outranks a short roster), so Money never states a second size.
   const sized = (() => { try { const r = sizingRange(event); return r && (r.spread || r.plannedOverRoster) ? r.label : null; } catch { return null; } })();
+  const neu = neuIsOn();
+  const well = (costRows || []).some((r) => Number(r.est) > 0);
   const lead = !q && (<>
     {s.isSet && sized && <p className="fine" data-money-sized>This budget is sized for {sized} guests.</p>}
-    {mb && bar.length > 0 && <div className="hbar partbar" data-money-bar role="img" aria-label={mb.key}>
+    {neu && mb && well && <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} />}
+    {mb && bar.length > 0 && !(neu && well) && <div className="hbar partbar" data-money-bar role="img" aria-label={mb.key}>
       {bar.map(([k, n]) => <i key={k} className={k} style={{ flex: n / mb.scale }} />)}
     </div>}
     <p className="fine" data-part-lead>
@@ -217,7 +272,19 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   const after = (<>
     <EngineBlock engine={engine} />
     {disagree && <p className="fine warn" data-money-disagree>Your payment records disagree. <button className="link" onClick={a.vendors}>Review vendor payments</button></p>}
-    {(costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
+    {neu && (costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
+      <div className="neu-costcard" data-part-rows="costs">
+        {costRows.map((r, i) => {
+          const est = r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind);
+          return (<button key={'cost-' + i} className={'neu-costrow' + (est ? ' is-est' : '')} data-row={'cost-' + i} onClick={r.go || a.budget}>
+            <span className="neu-cr-t">{cap(r.label)}<small>{est ? <><i className="neu-cr-led" aria-hidden="true" />{r.fromList ? 'estimate · from your shopping list' : 'estimate'}</> : r.fromList ? 'From your shopping list' : SOURCE[r.source] || ''}</small></span>
+            <span className="neu-cr-v">{formatMoney(r.est)}</span>{chevron}
+          </button>);
+        })}
+      </div>
+      {mf.expected > 0 && <div className="neu-costtotal" data-money-total><span>What it should cost</span><b>{moneyText(mf, 'expected')}</b></div>}
+      {spend && spend.optionalLines > 0 && spend.optionalHigh > 0 && <p className="neu-niceline" data-money-nice>Nice-to-haves, not in this total: {formatMoney(spend.optionalLow)}–{formatMoney(spend.optionalHigh)} for {spend.optionalLines} {spend.optionalLines === 1 ? 'line' : 'lines'}.</p>}</>}
+    {!neu && (costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
       <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: r.fromList ? 'From your shopping list' : SOURCE[r.source] || '', val: formatMoney(r.est, { estimate: r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) }) + (r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? ' est.' : ''), go: r.go || a.budget }))} /></>}
     {sponsors && <PartRows data="sponsors" rows={[{ key: 'sponsors', label: 'Sponsors', go: a.sponsors }]} />}
   </>);
@@ -228,9 +295,9 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
       go={{ budget: a.budget, recover: a.budget, pay: a.pay, vendors: a.vendors, ...engineGo(engine) }}
       after={after} moreTitle={PART_TITLE.money}
       more={[[
-        { key: 'pay', label: 'Log a payment', go: a.pay },
-        { key: 'vendors', label: 'Review vendor payments', go: a.vendors },
-        { key: 'split', label: 'Split the costs', go: a.split },
+        { key: 'pay', label: 'Log a payment', sub: neu ? 'a receipt, a deposit' : undefined, go: a.pay },
+        { key: 'vendors', label: 'Review vendor payments', sub: neu ? 'deposits and balances' : undefined, go: a.vendors },
+        { key: 'split', label: 'Split the costs', sub: neu ? 'who paid, who owes' : undefined, go: a.split },
         { key: 'everything', label: 'Everything on one page', go: a.budget },
       ]]} />
   );
