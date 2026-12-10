@@ -227,7 +227,7 @@ import { whatMoved, whatMovedLine, movesHeadcount } from '@app/lib/whatMoved';
 import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
-import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
+import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance } from '@app/lib/vendorMoney';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { bringRowFor } from '@app/lib/bringRows';
@@ -13806,7 +13806,7 @@ export default function HostShellV2() {
                       {showProg && (
                         <button type="button" className="yp-prog" data-yp-prog aria-expanded={handledOpen} aria-controls="whats-counted"
                           onClick={() => setHandledOpen((o) => !o)}>
-                          {shellHandledLine()}<span className="neu-yp-hint"> · a light means this plan needs it (green is done); no light is a tool</span>
+                          {shellHandledLine()}<span className="neu-yp-hint"> · amber needs you, green is done</span>
                           <span className="pp-dot" aria-hidden="true"> · </span>
                           <span className="pp-wc">{handledOpen ? 'What’s counted ▴' : 'What’s counted ▾'}</span>
                         </button>
@@ -27995,8 +27995,17 @@ export default function HostShellV2() {
                                   raised nothing at all before the event.
 
                                   Not shown once it's paid: a due date on a settled balance is noise. */}
+                              {/* THE BALANCE IS WORKED OUT, NOT ASKED FOR (owner 12/10, "calculate balance due"): what
+                                  you agreed, less a deposit you've paid. The field below it is only WHEN it's due. */}
+                              {!v.balancePaid && Number(v.cost) > 0 && (
+                                <p className="vd-balance" data-vendor-balance>
+                                  <span className="of">Balance due</span>
+                                  <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{'$' + vendorBalance(v).toLocaleString('en-US', { maximumFractionDigits: 2 })}</strong>
+                                  {v.depositPaid && Number(v.depositAmt) > 0 ? <span className="grounding"> after the {'$' + Number(v.depositAmt).toLocaleString('en-US', { maximumFractionDigits: 2 })} deposit</span> : null}
+                                </p>
+                              )}
                               {!v.balancePaid && (<>
-                                <label className="of vd-label" htmlFor={'v-paydue-' + v.id}>Balance due</label>
+                                <label className="of vd-label" htmlFor={'v-paydue-' + v.id}>Pay it by</label>
                                 <input id={'v-paydue-' + v.id} className="field" type="date"
                                   style={{ maxWidth: 150, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
                                   value={v.payDueDate || ''}
