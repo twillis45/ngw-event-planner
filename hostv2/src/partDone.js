@@ -56,6 +56,6 @@ export function hiringDoneCopy({ hired, said, owed, lead }) {
   const say = typeof said === 'function' ? said : (x) => String(x || '');
   const shown = list.slice(0, 3).map((v) => ({ who: String(v.name || v.category || 'Unnamed').trim(), what: String(say(v.status) || '').toLowerCase() }));
   const n = list.length;
-  const line = (n === 1 ? 'The one vendor you’re hiring is locked in.' : 'All ' + n + ' vendors you’re hiring are locked in.') + (Number(owed) > 0 ? '' : ' Nothing is still to pay up front.');
+  const line = (n === 1 ? 'The one vendor you’re hiring is locked in.' : n === 2 ? 'Both vendors you’re hiring are locked in.' : 'All ' + n + ' vendors you’re hiring are locked in.') + (Number(owed) > 0 ? '' : ' Nothing is still to pay up front.');
   return { title: 'Everyone you’re hiring is set.', line, bringers: { shown, more: Math.max(0, n - shown.length) }, next: nextOf(lead) };
 }

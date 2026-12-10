@@ -11,7 +11,7 @@ describe("Hiring's done card", () => {
   it('names who is locked in, in the page’s own status words', () => {
     const c = hiringDoneCopy({ hired: [{ name: 'Party Rentals', status: 'confirmed' }, { name: 'Fired Up BBQ', status: 'confirmed' }], said, owed: 0, lead: { title: 'Place the chairs', reason: '' } });
     expect(c.title).toBe('Everyone you’re hiring is set.');
-    expect(c.line).toBe('All 2 vendors you’re hiring are locked in. Nothing is still to pay up front.');
+    expect(c.line).toBe('Both vendors you’re hiring are locked in. Nothing is still to pay up front.');
     expect(c.bringers.shown).toEqual([{ who: 'Party Rentals', what: 'locked in' }, { who: 'Fired Up BBQ', what: 'locked in' }]);
     expect(c.next).toEqual({ title: 'Place the chairs', reason: '' });
   });
