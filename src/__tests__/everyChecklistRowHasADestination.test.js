@@ -54,7 +54,10 @@ const SHELL_KINDS = new Set(['air', 'budget', 'costshare', 'crabs', 'date', 'dec
 // Halloween's path lights, stroller walk and yard teardown; Holiday Party's
 // decor teardown and toast draft (it has no toast call); Quinceañera's ceremony items; Kwanzaa's zawadi; Retirement's
 // bound book; Thanksgiving's fridge staging.
-const NO_DESTINATION_CEILING = 116;
+// 116 -> 117 (12/10/2026, Birthday age bands, measured): the grown-up bands'
+// "Serve food throughout... line up safe rides home" host-rules step is hands-on
+// work with no screen, so it keeps no button rather than a wrong one.
+const NO_DESTINATION_CEILING = 117;
 
 const ev = (type) => ({ id: 'dest', type, date: '2026-12-31', guestEstimate: 20, guestMode: 'count', guestCountSource: 'host',
   venue: 'Home', venueKind: 'home', venueCity: 'Austin, TX' });

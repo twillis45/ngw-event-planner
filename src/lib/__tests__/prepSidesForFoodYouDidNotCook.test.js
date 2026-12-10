@@ -178,6 +178,11 @@ describe('the prep row reads the host’s own food answer', () => {
     // counts absent here: the first kind above, gated to a choice not made.
     expect(authored).toBeGreaterThan(600);
     expect(authored).toBeLessThan(700);
-    expect(authored - rendered).toBeLessThanOrEqual(5);
+    //
+    // 5 -> 9 on 12/10/2026 (Birthday age bands): four schedule rows are gated to a
+    // band a bare event has not picked (a first birthday's wrap-up and cleanup, a
+    // child's two length caps). A bare event is the adult-milestone default, so they
+    // count absent here: the first kind above, gated to a choice not made.
+    expect(authored - rendered).toBeLessThanOrEqual(9);
   });
 });

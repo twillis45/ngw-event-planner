@@ -100,7 +100,10 @@ describe('timing category resolver', () => {
     // researched timingProvenance citing registered sources (the resolver did
     // not reach for them), so the ceiling moves with authored grounding, not
     // with resolver over-reach.
-    expect(grounded).toBeLessThan(36); // still conservative — no over-reach into choice decisions
+    // 12/10/2026: 35 -> 36. Birthday's `surprise` decision AUTHORS a researched
+    // timingProvenance (Paperless Post and Punchbowl, which disagree), the same
+    // way: authored grounding, not resolver reach.
+    expect(grounded).toBeLessThan(37); // still conservative — no over-reach into choice decisions
   });
 });
 

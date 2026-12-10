@@ -14,7 +14,7 @@ import { townFieldsToPersist } from './townFieldsToPersist';
 import { travelFieldsToPersist } from './travelFieldsToPersist';
 import { heardMustHaves, heardStayStyle } from './lodgingIntel';
 import { heardAccessNeeds } from './accessNeeds';
-import { potluckPickFor, byobPickFor, adultsOnlyPickFor, heardKidsCount, heardAllergyCounts, heardOvernightCount } from './heardFacts';
+import { potluckPickFor, byobPickFor, adultsOnlyPickFor, ageBandPickFor, heardKidsCount, heardAllergyCounts, heardOvernightCount } from './heardFacts';
 import { heardVendorIntents } from './heardClauses';
 import { timeOfDayFor } from './knownFacts';
 import { defaultStartTime } from './startTime';
@@ -348,10 +348,11 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
   // Thanksgiving" stored nothing, so who-cooks proposed host-cooks; "BYOB" was
   // listed as dropped while the drinks call proposed its default. Recorded the
   // way her game style is, before the checklist is drawn. "no kids" is her
-  // audience answer the same way (audit lane B, 11/22/2026).
+  // audience answer the same way (audit lane B, 11/22/2026). The age she named
+  // ("Mom's 80th") is Birthday's age-band answer (12/10/2026).
   try {
     const decs = (getPlaybook(ev.type) || {}).decisions || [];
-    [potluckPickFor(decs, smartText), byobPickFor(decs, smartText), adultsOnlyPickFor(decs, ev.kidsPolicy)].filter(Boolean).forEach(({ id, pick }) => {
+    [potluckPickFor(decs, smartText), byobPickFor(decs, smartText), adultsOnlyPickFor(decs, ev.kidsPolicy), ageBandPickFor(decs, parsed.milestone)].filter(Boolean).forEach(({ id, pick }) => {
       ev.foodChoices = { ...(ev.foodChoices || {}), [id]: pick };
       ev.choiceSource = { ...(ev.choiceSource || {}), [id]: 'host' };
     });

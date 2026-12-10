@@ -405,9 +405,9 @@ const TIMING_CATEGORIES = [
     // veto when cake is just one item in a broader menu/catering lock — that decision's
     // timing is the menu, not the cake order.
     antiPattern: /cupcake mix|box cake|bake it yourself|\bmenu\b|catering (order|company)/i,
-    leadDays: [3, 90], // party cake 2–3 weeks → wedding/tiered 6–8 weeks
+    leadDays: [3, 90], // birthday cake 3–5 days (standard) to 1–2 weeks (custom) → wedding cake 6–8 weeks
     sources: ['sweetery-cake'],
-    claim: 'Order a custom cake ~2–3 weeks ahead for a party (a wedding or tiered cake 6–8 weeks); simple designs need only a few days.',
+    claim: 'Birthday cakes: 3 to 5 days\' notice is usually enough for basic decorations and standard sizes; 1 to 2 weeks is best for custom decorations, fondant or larger cakes; wedding cakes 6 to 8 weeks as standard (The Sweetery).',
   },
   {
     category: 'entertainment',
