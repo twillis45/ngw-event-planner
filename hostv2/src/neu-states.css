@@ -105,3 +105,15 @@
 [data-neu][data-neu] [data-overdue-here] ul{ gap:10px !important; margin-top:var(--sp-3) !important; }
 [data-neu][data-neu] [data-overdue-step]{ background:var(--neu-c-page) !important; border-radius:var(--neu-r-row) !important; box-shadow:var(--neu-raise-sm); padding:14px 16px !important; color:var(--neu-c-ink); }
 [data-neu][data-neu] [data-overdue-step] .t{ color:var(--neu-c-ink); }
+
+/* A REMOVAL READS RED (owner 12/10 9:13, "red and other like deletions, remove"):
+   red is kept for the one kind of tap that takes something out of the plan —
+   Remove a guest, a +1, a vendor, a line; Delete a photo. Never for status
+   (green done, blue now, amber needs you). Words only; the key stays raised. */
+[data-neu][data-neu] .gk .row.danger,
+[data-neu][data-neu] .gk .a.rm,
+[data-neu][data-neu] .vd-remove-btn,
+[data-neu][data-neu] .ged-remove,
+[data-neu][data-neu] .fo-remove,
+[data-neu][data-neu] .neu-danger{ color:var(--danger) !important; }
+[data-neu][data-neu] .ged-remove svg{ stroke:currentColor; }
