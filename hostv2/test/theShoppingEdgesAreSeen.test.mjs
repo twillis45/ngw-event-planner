@@ -14,15 +14,20 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 
 describe('shopping focus and selected edges are seen in both themes', () => {
   for (const theme of ['dark', 'light']) {
-    it(`${theme} accentInk clears 3:1 on the page and on a well`, () => {
-      for (const g of ['page', 'well']) expect(ratio(TOK[theme].accentInk, TOK[theme][g])).toBeGreaterThanOrEqual(3);
+    it(`${theme} focus clears 3:1 on the page and on a well`, () => {
+      for (const g of ['page', 'well']) expect(ratio(TOK[theme].focus, TOK[theme][g])).toBeGreaterThanOrEqual(3);
     });
   }
-  it('no outline, border or ring rule in neu-shop.css uses the bare accent light', () => {
+  it('every focus ring and selected edge rule in neu-shop.css uses var(--neu-c-focus) and no other color', () => {
     const bad = [];
-    for (const rule of CSS.split('}')) {
-      for (const decl of rule.split(';')) {
-        if (/(outline|border|ring|box-shadow)/.test(decl) && /--neu-c-accent\)/.test(decl)) bad.push(decl.trim());
+    const rules = CSS.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map((r) => r.split('{'));
+    for (const [sel, body] of rules) {
+      if (!body) continue;
+      const seeing = /:focus|aria-(checked|pressed|selected)|\.(on|sel|picked|is-on)\b/.test(sel);
+      for (const decl of body.split(';')) {
+        const edge = /^\s*outline\s*:/.test(decl) || /inset 0 0 0 \d+px/.test(decl) || (seeing && /^\s*border(-color)?\s*:/.test(decl));
+        if (edge && !/var\(--neu-c-focus\)/.test(decl) && !/(none|transparent)/.test(decl)) bad.push(sel.trim() + ' { ' + decl.trim());
+        if (/(outline|border|box-shadow)/.test(decl) && /--neu-c-accent(-ink)?\)/.test(decl)) bad.push(sel.trim() + ' { ' + decl.trim());
       }
     }
     expect(bad).toEqual([]);
