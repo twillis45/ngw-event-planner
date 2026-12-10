@@ -400,6 +400,9 @@ export default function NeuInviteDesign({ ev, save, status, backRow, onBack, bac
       <header className="neu-iv-head">
         <span className="neu-iv-eyebrow" data-iv-eyebrow>{eyebrow}</span>
         <h1 className="neu-iv-title" data-iv-title>{title}</h1>
+        <button type="button" className="neu-iv-enlarge" data-iv-fullsize aria-haspopup="dialog" aria-label="See your invite full size" onClick={() => setFull(true)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
+        </button>
       </header>
 
       {view !== 'back' && (
@@ -438,7 +441,6 @@ export default function NeuInviteDesign({ ev, save, status, backRow, onBack, bac
           <button type="button" className="neu-iv-quiet" data-iv-who onClick={() => open('who')}>Who it’s from</button>
           <button type="button" className="neu-iv-quiet" data-iv-seeall aria-haspopup="dialog" onClick={() => setGrid(true)}>See all {n}</button>
           <button type="button" className="neu-iv-quiet" data-iv-turn onClick={() => turn('back')}>Turn it over</button>
-          <button type="button" className="neu-iv-quiet" data-iv-fullsize aria-haspopup="dialog" onClick={() => setFull(true)}>Full size</button>
         </div>
 
         {isPaper && (
