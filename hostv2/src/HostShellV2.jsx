@@ -17199,7 +17199,11 @@ export default function HostShellV2() {
         <NeuCalmEntry name={event.name || 'Your event'}
           dateLabel={(() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; } })()}
           days={(() => { try { const d = daysUntil(event.date); return Number.isFinite(d) ? d : null; } catch { return null; } })()}
-          ask={heroAskText || null} onOpen={closeCalm} />
+          ask={heroAskText || null} onOpen={closeCalm}
+          // Big screens (QE-IL): the engine's lead and the next three, the plan's own order and words.
+          lead={queue[0] ? { title: String(queue[0].title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''), sub: (() => { try { const r = getActionReason(queue[0], { event }); return r && r.text ? r.text : ''; } catch { return ''; } })() } : null}
+          then={queue.slice(1, 4).map((a) => ({ title: String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''),
+            sub: Number.isFinite(Number(a.dueInDays)) ? timeStatusLabel(a.dueInDays) : '', late: Number(a.dueInDays) < 0 }))} />
       )}
 
       {/* ── THE GUESTS KIT (G2c-1): Guests as the shared kit's screens. Each page is
