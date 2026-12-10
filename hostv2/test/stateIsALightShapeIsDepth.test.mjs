@@ -56,6 +56,7 @@ describe('one set of state tokens, applied by state', () => {
     expect(planDial(null)).toEqual({ n: '—', u: 'no date' });
     expect(planDial(540)).toEqual({ n: '18', u: 'months' });
     expect(read('PlanSwitcherSheet.jsx')).toContain('<span className="neu-plan-dial" aria-hidden="true">');
+    expect(read('PlanSwitcherSheet.jsx')).toContain('<div className="sl-panel" data-plans="open-now">');
     expect(CSS).toContain('[data-plan-switcher] .sl-item.is-cur{ box-shadow:var(--neu-raise), var(--neu-lip-now); }');
   it('every status word on a row carries its light (sweep 12/10)', () => {
     expect(read('VendorsPartPage.jsx')).toContain("['Confirmed', 'Booked', 'Paid', 'Deposit Paid'].includes(v.status) ? 'ok' : v.status === 'Contracted' ? 'next' : ''");
