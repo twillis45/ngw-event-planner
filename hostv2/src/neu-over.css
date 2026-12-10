@@ -22,3 +22,27 @@
 /* The lit key, then the quiet way out under it, with room between. */
 
 [data-neu] .neu-over-change{ display:block; margin:var(--sp-3) auto 0; min-height:44px; padding:0 12px; border:0; background:none; font:inherit; font-size:15px; font-weight:600; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+
+/* STRONGER DEPTH INSIDE A RAISED CARD (owner 12/10 13:08, "stronger depth" circled on the cut and the
+   key). A raised card's own light and shadow flatten anything carved or raised inside it, so nested
+   surfaces get their own two tokens: deeper, crisper, same direction. Reuse these anywhere a well or a
+   key sits inside a raised card. */
+[data-neu][data-neu]{
+  --neu-carve-in:
+    inset 4px 4px 7px var(--neu-c-sh-dark),
+    inset -3px -3px 6px var(--neu-c-sh-light),
+    inset 0 0 0 1px color-mix(in srgb, var(--neu-c-sh-dark) 30%, transparent);
+  --neu-key-in:
+    0 2px 2px var(--neu-c-sh-dark),
+    5px 9px 14px -3px var(--neu-c-sh-dark),
+    -3px -3px 6px var(--neu-c-sh-light),
+    inset 1px 1px 0 var(--neu-c-edge-hi),
+    inset 0 -3px 5px -3px var(--neu-c-sh-dark);
+}
+[data-neu][data-neu][data-neu] .neu-cut{ box-shadow:var(--neu-carve-in); }
+[data-neu][data-neu][data-neu] .hc-row:has(> [data-neu-over]){ --neu-key-raised:var(--neu-key-in); --neu-raise-sm:var(--neu-key-in); --neu-raise:var(--neu-key-in); }
+/* A vendor way back opens that vendor: the row is a key into it. */
+[data-neu] .neu-cut.is-go{ cursor:pointer; }
+[data-neu] .neu-cut.is-go:active{ box-shadow:var(--neu-carve-in), inset 0 0 0 2px color-mix(in srgb, var(--neu-c-sh-dark) 25%, transparent); }
+/* Room between the last way back and the lit key. */
+[data-neu][data-neu] [data-neu-over] + *{ margin-top:var(--sp-4); }

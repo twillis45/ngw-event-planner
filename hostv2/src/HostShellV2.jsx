@@ -12337,13 +12337,14 @@ export default function HostShellV2() {
       // it saves and whether it is a safe cut or a real tradeoff for the guests. Then the
       // list, lit, and Change the budget, quiet. No cuts to offer: the panel as before.
       const rec = (() => { try { return neuMode ? buildBudgetRecoveryPlan(event, foodPP.priceFactor) : null; } catch { return null; } })();
-      const cuts = rec && rec.status === 'recovery_available' && Array.isArray(rec.suggestions) ? rec.suggestions.filter((x) => x && x.estimatedSavings > 0) : [];
+      // A cut with a figure, or a vendor conversation (no figure: nothing is saved until they agree).
+      const cuts = rec && rec.status === 'recovery_available' && Array.isArray(rec.suggestions) ? rec.suggestions.filter((x) => x && (x.estimatedSavings > 0 || String(x.id || '').startsWith('vendor-talk-'))) : [];
       if (neuMode && cuts.length) {
         const openList = <button className="cta" data-bop-trim="" onClick={() => openShopping({ trim: true })}>Open the list</button>;
         // The second way out is a quiet link under the lit key, not a second full-width key
         // pressed against it (owner 12/10, the two keys stacked edge to edge).
         const quiet = <button className="neu-over-change" data-bop-change="" onClick={() => setBudgetChanging(true)}>Or change the budget</button>;
-        const tag = (c) => (c.class === 'safe_cut' ? 'Safe cut' : c.class === 'tradeoff' ? 'A real tradeoff for your guests' : 'Yours to decide');
+        const tag = (c) => (String(c.id || '').startsWith('vendor-diy-') ? 'More on your plate' : c.class === 'safe_cut' ? 'Safe cut' : c.class === 'tradeoff' ? 'A real tradeoff for your guests' : 'Yours to decide');
         return (
           <AskColumn>
             <div className="neu-over" data-neu-over>
@@ -12353,10 +12354,15 @@ export default function HostShellV2() {
               <h3 className="neu-over-h">Find a way back under</h3>
               <ul className="neu-over-cuts" data-neu-cuts>
                 {cuts.map((c) => (
-                  <li key={c.id} className={'neu-cut' + (c.class === 'safe_cut' ? ' is-safe' : ' is-trade')} data-cut={c.class}>
+                  <li key={c.id} className={'neu-cut' + (c.class === 'safe_cut' ? ' is-safe' : ' is-trade') + (c.route && c.route.vendorId ? ' is-go' : '')} data-cut={c.class}
+                    {...(c.route && c.route.vendorId ? { role: 'button', tabIndex: 0, 'data-cut-vendor': c.route.vendorId,
+                      onClick: () => setSheet({ kind: 'vendors', focus: c.route.vendorId }),
+                      onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSheet({ kind: 'vendors', focus: c.route.vendorId }); } } } : {})}>
                     <span className="neu-cut-l"><span className="neu-cut-nm">{c.label}</span>
-                      <small>{tag(c)} · {c.why}</small></span>
-                    <span className="neu-cut-v">−{fmt(Math.round(c.estimatedSavings))}</span>
+                      <small>{c.class === 'ask' ? c.why : <>{tag(c)} · {c.why}</>}</small></span>
+                    {c.estimatedSavings > 0
+                      ? <span className="neu-cut-v">−{fmt(Math.round(c.estimatedSavings))}</span>
+                      : <span className="neu-cut-v" aria-hidden="true">›</span>}
                   </li>
                 ))}
               </ul>
@@ -26430,7 +26436,7 @@ export default function HostShellV2() {
                                         const second = storeLeads || neuMode ? null : amtRest;
                                         return (
                                           <>
-                                            {parts.length ? (
+                                            {(() => { const buyNow = neuMode && !got && shoppingLight(it, got, (() => { try { return daysUntil(event.date); } catch { return null; } })()) === 'needs'; return (parts.length || buyNow || kindOf(it)) ? (
                                               <span className="v-meta f-amt" data-amount-line>
                                                 {parts.map((w, k) => (
                                                   <Fragment key={w.key}>
@@ -26441,11 +26447,10 @@ export default function HostShellV2() {
                                                 {/* WHY THE LIGHT IS AMBER (owner 12/10, "why amber?"): its own buy-by day has come
                                                     (the playbook's buyAt, e.g. two days out for the mac and cheese; the meat waits
                                                     for the day before). The row says it in words, in ink. */}
-                                                {neuMode && !got && shoppingLight(it, got, (() => { try { return daysUntil(event.date); } catch { return null; } })()) === 'needs'
-                                                  ? <span className="f-buynow" data-buy-now> · buy it now</span> : null}
+                                                {buyNow ? <span className={'f-buynow' + (parts.length ? ' is-after' : '')} data-buy-now>{parts.length ? 'buy it now' : 'Buy it now'}</span> : null}
                                                 {kindOf(it) ? <span className="f-kind" data-item-kind>{kindOf(it)}</span> : null}
                                               </span>
-                                            ) : null}
+                                            ) : null; })()}
                                             {storeLeads && !neuMode ? (
                                               <span className="v-meta f-amt2" data-store-math>{storeMathLine(shelf)}</span>
                                             ) : second && second.length ? (
