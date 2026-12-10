@@ -6,3 +6,4 @@ Owner screenshot 12/9 7:51 PM ("not bright enough · no pulse", light theme, "Op
 - The glow under the key is wider and brighter (.45→1); the reduced-motion fade runs .35→1. The shell key uses the stronger lit recipe (--neu-lit-hi).
 - Only the first, enabled, non-soft key lights.
 - Test: `theDepthLookKeepsWorking.test.mjs`.
+- Owner screenshot 7:52 PM: the rename key still sat low and apart from search; it lives inside .tt-title-row, so the selector is now a descendant one (.tt-head .tt-nameit.neu-rename) and the key sits level with search, one key-width to its left.

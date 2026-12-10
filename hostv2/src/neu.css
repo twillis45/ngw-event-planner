@@ -533,7 +533,7 @@
    search key; .tt-nameit's own margin-top is !important). The search key's slot takes no height, so the header's top
    is the search key's top: the pencil is placed there, one key-width and a gap to its left. */
 [data-neu][data-bp="mobile"] .app.has-phone-search .tt-head{ position:relative; padding-right:112px; }
-[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head > .tt-nameit.neu-rename{ position:absolute; top:0; right:56px; margin:0 !important; }
+[data-neu][data-bp="mobile"] .app.has-phone-search .tt-head .tt-nameit.neu-rename{ position:absolute; top:0; right:56px; margin:0 !important; }   /* it lives in .tt-title-row, not directly in the header (owner screenshot 12/9 7:52 PM: still low, apart) */
 /* ── THE CALM ENTRY (canvas 06 Quiet entry / QE; NeuCalmEntry.jsx). The plate, the days in a carved ring inside a
    raised one, the name, the date, one thing first, the one lit key at the foot, "Everything else can wait."
    Bigger glass gets more air, not more things (QE-IP/D/W). */
