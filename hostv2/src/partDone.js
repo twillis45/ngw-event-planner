@@ -47,3 +47,15 @@ export function moneyDoneCopy({ s, lead }) {
   const line = Number(st.owed) > 0 ? 'Every step is done.' : 'Every step is done, and nothing is owed to a vendor.';
   return { title: 'That’s the money.', line, bringers: { shown: [], more: 0 }, next: nextOf(lead) };
 }
+
+/** Hiring's done card (canvas HO3, "Hiring is done · hands over"): every hired
+ *  vendor by name with the status word the page already shows (`said`). Says
+ *  "nothing still to pay" only when no deposit is owed. */
+export function hiringDoneCopy({ hired, said, owed, lead }) {
+  const list = (hired || []).filter(Boolean);
+  const say = typeof said === 'function' ? said : (x) => String(x || '');
+  const shown = list.slice(0, 3).map((v) => ({ who: String(v.name || v.category || 'Unnamed').trim(), what: String(say(v.status) || '').toLowerCase() }));
+  const n = list.length;
+  const line = (n === 1 ? 'The one vendor you’re hiring is locked in.' : n === 2 ? 'Both vendors you’re hiring are locked in.' : 'All ' + n + ' vendors you’re hiring are locked in.') + (Number(owed) > 0 ? '' : ' Nothing is still to pay up front.');
+  return { title: 'Everyone you’re hiring is set.', line, bringers: { shown, more: Math.max(0, n - shown.length) }, next: nextOf(lead) };
+}
