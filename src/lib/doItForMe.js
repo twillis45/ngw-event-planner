@@ -550,6 +550,18 @@ export function draftVendorOutreach(event, vendor, profile) {
 // write the inquiry the host sends to the places she finds — from facts she
 // already gave, through the same outward headcount gate as every vendor note.
 
+/** "Find local help near you" (ported from the frozen CRA host, 12/10/2026): a
+ *  Google Maps search for a kind of vendor near the event's place. HONEST: it
+ *  opens real search results, never a name, address or distance we made up.
+ *  The anchor is eventGeoQuery's, the one place the list and weather read.
+ *  null with no place to search near. */
+export function vendorSearchUrl(category, anchor) {
+  const what = String(category || '').replace(/\s*\(.*?\)\s*/g, ' ').split('/')[0].trim();
+  const near = String(anchor || '').trim();
+  if (!what || !near) return null;
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(what + ' near ' + near);
+}
+
 /** Google Maps search for event venues in the event's town; null with no town. */
 export function venueSearchUrl(event) {
   const vf = venueFor(event || {});
