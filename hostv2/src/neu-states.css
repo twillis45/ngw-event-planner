@@ -310,3 +310,6 @@
     inset 0 -2px 0 color-mix(in srgb, var(--neu-status-now) 85%, transparent),
     0 10px 14px -8px color-mix(in srgb, var(--neu-status-now) 95%, transparent);
 }
+/* The calm entry's "Open the plan" is the same lit key (it kept its own shadow list). */
+[data-neu][data-neu][data-neu] .neu-calm-go{ box-shadow:var(--neu-key-lit-now); }
+[data-neu][data-neu][data-neu] .neu-calm-go:active{ box-shadow:var(--neu-key-pressed); transform:translateY(1px); }
