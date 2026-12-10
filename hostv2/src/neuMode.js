@@ -161,3 +161,28 @@ export function nextMoment(ros, minsOf, nowMins) {
   if (k < 0) return { next: null, prevMins: null, nextMins: null };
   return { next: timed[k].r, nextMins: timed[k].m, prevMins: k > 0 ? timed[k - 1].m : null };
 }
+
+// PINCH TO MONTHS (canvas CA3): the rail folded to weeks under their months. A deeper well means more is due.
+/** [{ month, weeks: [{ from, to, count, done, first, isDay, isNow }] }] from the calendar's items, in date order. */
+export function railMonths(items, today, eventDate) {
+  const list = (Array.isArray(items) ? items : []).filter((i) => i && i.date && i.kind !== 'event');
+  const monday = (iso) => { const d = new Date(iso + 'T12:00:00'); const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return d.toISOString().slice(0, 10); };
+  const weeks = new Map();
+  // The day stands alone (CA3: "Sat, Dec 12 · The day"), apart from its week.
+  const keyOf = (iso) => (eventDate && iso === eventDate ? eventDate + '~day' : monday(iso));
+  for (const i of list) { const w = keyOf(i.date); if (!weeks.has(w)) weeks.set(w, []); weeks.get(w).push(i); }
+  if (eventDate && !weeks.has(eventDate + '~day')) weeks.set(eventDate + '~day', []);
+  const out = [];
+  for (const [w, its] of [...weeks.entries()].sort()) {
+    const dates = its.map((i) => i.date).sort();
+    const isDay = w.endsWith('~day');
+    const from = isDay && !dates.length ? eventDate : dates[0];
+    const to = isDay && !dates.length ? eventDate : dates[dates.length - 1];
+    const month = new Date(w.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'long' });
+    const wk = { from, to, count: its.length, done: its.length > 0 && its.every((i) => i.done), first: its[0] ? its[0].label : null,
+      isDay, isNow: !isDay && !!today && monday(today) === w };
+    if (!out.length || out[out.length - 1].month !== month) out.push({ month, weeks: [] });
+    out[out.length - 1].weeks.push(wk);
+  }
+  return out;
+}
