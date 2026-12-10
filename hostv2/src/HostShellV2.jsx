@@ -18408,9 +18408,10 @@ export default function HostShellV2() {
                     // words say how serious it is.
                     const rowColor = isOpenRow ? 'var(--warn)' : 'var(--ok)';
                     const noteField = PLACE_NOTE_FIELD[s.key];
-                    // Handled/na rows and 'rain' (routes to its own real sheet
-                    // via the CTA below) stay plain text — nothing to tap.
-                    if (!isOpenRow || (s.key !== 'rain' && !noteField)) {
+                    // A row with nothing behind it to edit stays plain text. A SAVED row
+                    // opens too (owner 12/10, "need undo for these"): the same editor,
+                    // filled, with Clear beside Save; every write keeps its Undo toast.
+                    if (s.key !== 'rain' && !noteField) {
                       return (
                         <div key={s.key} className="line" style={{ alignItems: 'flex-start' }}>
                           <span style={{ fontSize: 'var(--t-body-s)' }}>
@@ -18476,6 +18477,12 @@ export default function HostShellV2() {
                                   onKeyDown={e => { if (e.key === 'Enter') save(); }} />
                               )}
                               <button className="mini" onClick={save}>Save</button>
+                              {noteField !== 'venue' && String(event[noteField] || '').trim() ? (
+                                <button className="mini" data-place-clear onClick={() => {
+                                  patchEvent({ [noteField]: '' }, s.label + ' cleared.');
+                                  setPlaceNoteOpen(null); setPlaceNotePick(null);
+                                }}>Clear</button>
+                              ) : null}
                             </div>
                           );
                         })()}
