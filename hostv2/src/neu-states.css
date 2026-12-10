@@ -174,8 +174,10 @@
     -9px -9px 18px var(--neu-c-sh-light2, var(--neu-c-sh-light)),
     inset 1px 1px 0 var(--neu-c-edge-hi),
     inset 0 -4px 6px -3px var(--neu-c-sh-dark),
-    inset 0 -1px 0 color-mix(in srgb, var(--neu-status-needs) 70%, transparent),
-    0 14px 22px -12px color-mix(in srgb, var(--neu-status-needs) 75%, transparent),
-    0 22px 36px -18px color-mix(in srgb, var(--neu-status-needs) 45%, transparent);
+    inset 0 -2px 0 color-mix(in srgb, var(--neu-status-needs) 85%, transparent),
+    inset 0 -8px 10px -8px color-mix(in srgb, var(--neu-status-needs) 55%, transparent),
+    0 10px 14px -8px color-mix(in srgb, var(--neu-status-needs) 95%, transparent),
+    0 20px 30px -14px color-mix(in srgb, var(--neu-status-needs) 60%, transparent);
 }
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ font-weight:500; padding-inline:2px; letter-spacing:-.01em; }
 @media (prefers-reduced-motion:reduce){ [data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now){ transform:none; } }
