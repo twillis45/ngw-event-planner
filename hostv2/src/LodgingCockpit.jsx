@@ -530,6 +530,11 @@ export default function LodgingCockpit() {
               </button>
             </p></>
           )}
+          {/* WHO SLEEPS WHERE LANDS ON THE ROOMS (owner screenshot 12/9 10:57 PM, "doesn't go to correct place"): the
+              step "Plan who sleeps where" sends focus=rooms, but the room plan lived only in On the books, and a focus
+              may not invent a stage, so a trip not yet booked landed on the town search. The room plan needs people,
+              not a booking: it opens here, above the stage she is really at. */}
+          {focus === 'rooms' && stage !== 'booked' && <RoomsFirst event={event} patch={patch} onBack={goBackToPlan} />}
           <Body stage={stage} event={event} intel={intel} patch={patch} focus={focus} />
           <EventPicker events={events} eventId={eventId} onPick={(id) => { setEventId(id); setViewing(null); }} />
         </main>
@@ -3224,6 +3229,19 @@ function Backups({ event, patch }) {
         </button>
       )}
     </Panel>
+  );
+}
+
+function RoomsFirst({ event, patch, onBack }) {
+  if (roomPlanPeople(event).length) return <RoomPlan event={event} patch={patch} focus="rooms" />;
+  // No names yet: the plan is drawn from who is coming by name, so it says that, and the way back.
+  return (
+    <div data-room-plan>
+      <Panel label="WHO SLEEPS WHERE">
+        <p className="lc-note">Rooms are drawn from who’s coming by name, and this trip has a count but no names yet. Add them on Guests, and the rooms are here when you come back.</p>
+        <button className="cta" data-rooms-need-names onClick={onBack}>Back to the rest of the plan</button>
+      </Panel>
+    </div>
   );
 }
 
