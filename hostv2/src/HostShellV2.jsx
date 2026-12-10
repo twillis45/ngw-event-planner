@@ -23142,10 +23142,10 @@ export default function HostShellV2() {
                   {/* Sound lives here now (host request 2026-07-11) — the header
                       carries only the account icon. Same toggle, same prime. */}
                   {show('look') && (<>
-                  <div className="later-row" style={{ borderTop: 'none', padding: 'var(--sp-1) 2px 14px' }}>
+                  <div className="later-row" style={{ borderTop: 'none' }}>
                     <span className="t">Sound</span>
                     {/* On / Off (cohesion G5): the switch shows the state; the row names the setting. */}
-                    <button className="mini" aria-pressed={!muted} onClick={() => { primeMessageSound(); const m = !muted; setMuted(m); patchProfile({ messageSoundMuted: m }); }}>
+                    <button className="mini set-toggle" aria-pressed={!muted} onClick={() => { primeMessageSound(); const m = !muted; setMuted(m); patchProfile({ messageSoundMuted: m }); }}>
                       {muted ? 'Off' : 'On'}
                     </button>
                   </div>
@@ -23165,7 +23165,7 @@ export default function HostShellV2() {
                       same shape of label. */}
                   <div className="later-row">
                     <span className="t">Light mode</span>
-                    <button className="mini" aria-pressed={theme === 'light'}
+                    <button className="mini set-toggle" aria-pressed={theme === 'light'}
                       onClick={() => { const t = setStoredTheme(theme === 'light' ? 'dark' : 'light'); setThemeState(t); patchProfile({ theme: t }); }}>
                       {theme === 'light' ? 'On' : 'Off'}
                     </button>
@@ -23180,7 +23180,7 @@ export default function HostShellV2() {
                   {show('improve') && (
                   <div className="later-row" style={{ flexWrap: 'wrap' }}>
                     <span className="t">Help improve the app</span>
-                    <button className="mini" aria-pressed={!analyticsOff}
+                    <button className="mini set-toggle" aria-pressed={!analyticsOff}
                       onClick={() => { const off = !analyticsOff; setAnalyticsOptOut(off); setAnalyticsOff(off); patchProfile({ analyticsOff: off }); }}>
                       {analyticsOff ? 'Off' : 'On'}
                     </button>
