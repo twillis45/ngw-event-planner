@@ -35,6 +35,13 @@ describe('one set of state tokens, applied by state', () => {
     expect(read('theme.js')).toContain("set('--neu-lip-mix', ST.lip.mix + '%');");
     expect(CSS).toContain('inset 0 calc(-1 * var(--neu-lip-w)) 0 color-mix(in srgb, var(--neu-status-needs) var(--neu-lip-mix), transparent)');
   });
+  it('Food: one number when the range is one; done figures are ink with the green light; the current source is pressed with the blue light', () => {
+    const SHELL = read('HostShellV2.jsx');
+    expect(SHELL).toContain("return fmt(at.low) === fmt(at.high) ? fmt(at.low) : fmt(at.low) + '–' + fmt(at.high);");
+    expect(SHELL).toContain("valueProps={done ? { 'data-neu-done': '' } : undefined}");
+    expect(CSS).toContain('[data-neu][data-neu] [data-neu-done]{ color:var(--neu-c-ink) !important; }');
+    expect(CSS).toContain('.srctier.on .srctier-name::before{');
+  });
   it('the calendar rail shows a dot for every coming day, above the track', () => {
     expect(CSS).toContain('.neu-rail-b.is-open .neu-rail-dot::before{ width:10px; height:10px; background:var(--neu-c-muted);');
     expect(CSS).toContain('.neu-rail-dot{ position:absolute; left:-58px;');
