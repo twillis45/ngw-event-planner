@@ -238,7 +238,6 @@ import { metroForPlace } from '@app/lib/metroForPlace';
 import CostSplitSheet, { splitRowSub } from './CostSplitSheet.jsx';
 import { PayKeypad, PayCats, CutRows } from './NeuMoneySheets.jsx';
 import ReceiptSheet from './ReceiptSheet.jsx';
-import { NeuItemSheet, NeuAmount } from './NeuItemSheet.jsx';
 import FamilyLinkSheet from './FamilyLinkSheet.jsx';
 import CalendarSheet from './CalendarSheet.jsx';
 import RemindersSheet, { hasDayReminders } from './RemindersSheet.jsx';
@@ -539,6 +538,7 @@ import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights, keyWord } from './neuMode.js';
 import NeuBudgetDial from './NeuBudgetDial.jsx';
 import HoldToConfirm, { PlanLights } from './HoldToConfirm.jsx';
+import NeuItemSheet from './NeuItemSheet.jsx';
 
 
 const fmt = formatCurrency;
@@ -1639,6 +1639,8 @@ export default function HostShellV2() {
   let peopleMode = false;
   // THE DEPTH LOOK (owner, 12/8/2026; neuMode.js): off unless the link says ?neu=1.
   let neuMode = false;
+  // The shopping line opened as a sheet (SH3, ?neu=1): the list's render fills it, the sheet below reads it.
+  let neuItem = null;
   // THE GUESTS KIT IS THE DEFAULT (G2c-2c; owner, 11/28/2026, UX_12 §8a): the
   // plain Guests door opens the shared kit's screens (GuestsKitV2). The old
   // sheet stays reachable with ?guests=old for one release after the switch,
@@ -3339,6 +3341,7 @@ export default function HostShellV2() {
   }, [decisionBoard, event, travel]);
   const [crabAdd, setCrabAdd] = useState({ size: 'large', unit: 'dozen', qty: 1, price: '', sex: null });
   const [foodTune, setFoodTune] = useState(null); // the shopping item opened in place (one at a time)
+  const [qtyEdit, setQtyEdit] = useState(null); // ?neu=1: the opened line whose amount is being typed
   // An opened item scrolls to the top of the sheet, under its own name bar
   // (owner, render f-2b, 11/24/2026). Instant under reduced motion.
   useEffect(() => {
@@ -25580,7 +25583,16 @@ export default function HostShellV2() {
                   );
                 })()}
                 <div className="shelf-label shop-head" data-food-section="list">
-                  <span>The list</span>
+                  {/* ?neu=1 (SH1): ONE control above the title, the prices. What the list's prices are, and the
+                      way to change them, are the one button; "The list" is not a second label over the store's name. */}
+                  {neuMode && !noKitchen && isStorePricesConfigured()
+                    ? (
+                      <button type="button" className="mini neu-prices" data-price-change aria-haspopup="dialog"
+                        onClick={() => setSheet((prev) => ({ kind: 'shop-prices', from: prev }))}>
+                        {priceStore ? priceStore.name : 'Typical prices'}<span className="neu-caret" aria-hidden="true">⌄</span>
+                      </button>
+                    )
+                    : neuMode ? null : <span>The list</span>}
                   {/* SHARE, ONE QUIET HEADER BUTTON (approved renders, 12/4/2026).
                       Our own sheet, because the system share sheet can't hold
                       an Instacart action: Copy, Mail, Messages, Print and the
@@ -25593,19 +25605,7 @@ export default function HostShellV2() {
                 {/* ONE PRICE LINE: what the list's prices are, and Change. The
                     Prices sheet holds "Typical prices" or "A store near you"
                     (the existing Kroger-family picker; no new lookup). */}
-                {!noKitchen && isStorePricesConfigured() && neuMode && (
-                  // SH1 (?neu=1): ONE control above the title. "Typical prices ⌄", or the store
-                  // she priced at; it opens the same Prices sheet. The store choice is the tray
-                  // below the heading, so there is no second line here.
-                  <div className="neu-shop-ctl" data-price-line>
-                    <button type="button" className="neu-pricebtn" data-price-change aria-haspopup="dialog"
-                      onClick={() => setSheet((prev) => ({ kind: 'shop-prices', from: prev }))}>
-                      <span>{priceStore ? priceStore.name : 'Typical prices'}</span>
-                      <Glyph name="caret" />
-                    </button>
-                  </div>
-                )}
-                {!noKitchen && isStorePricesConfigured() && !neuMode && (
+                {!neuMode && !noKitchen && isStorePricesConfigured() && (
                   <div className="shop-line shop-prices" data-price-line>
                     <span className="sl-k">Prices: <b>{priceStore ? priceStore.name : 'typical'}</b></span>
                     <button type="button" className="mini" data-price-change
@@ -25776,7 +25776,8 @@ export default function HostShellV2() {
                   const runLo = runRange.lo;
                   const runHi = runRange.hi;
                   const TRIM_G = 'Biggest first while you trim';
-                  const groups = shopTrim ? [TRIM_G] : (foodPlan.groups && foodPlan.groups.length ? foodPlan.groups : [...new Set(items.map(it => it.group || 'Other'))]);
+                  const NEU_FLAT = 'The list'; // ?neu=1 (SH1): one flat list, no group cards
+                  const groups = shopTrim ? [TRIM_G] : neuMode ? [NEU_FLAT] : (foodPlan.groups && foodPlan.groups.length ? foodPlan.groups : [...new Set(items.map(it => it.group || 'Other'))]);
                   // The one group that carries the no-alcohol note: the first
                   // one holding an alcohol line, so it is said once.
                   const noAlcoholGroup = noAlcoholHere
@@ -25818,7 +25819,9 @@ export default function HostShellV2() {
                     return out;
                   })();
                   const groupRows = groups.map(g => {
-                    const gItems = g === TRIM_G ? trimOrder(items, shopStoreTotals) : items.filter(it => (it.group || 'Other') === g);
+                    const gItems = g === TRIM_G ? trimOrder(items, shopStoreTotals)
+                      : g === NEU_FLAT ? [...items].sort((a, b) => (((event.foodGot || {})[a.id] ? 1 : 0) - ((event.foodGot || {})[b.id] ? 1 : 0))) // unbought first, bought last
+                      : items.filter(it => (it.group || 'Other') === g);
                     if (!gItems.length) return null;
                     const gActive = gItems.filter(it => !it.skipped);
                     // A TAG ON EVERY LINE SAYS NOTHING (owner, 12/2/2026): the list carries
@@ -25841,7 +25844,7 @@ export default function HostShellV2() {
                     // Accordion (never-dense): a group opens when tapped, when a
                     // deep-link targets one of its lines, or while tuning one.
                     const focusHere = gItems.some(it => it.id === sheet.focus || it.id === foodTune);
-                    const isOpen = !!foodGroupsOpen[g] || focusHere || !!shopStore || g === TRIM_G; // run and trim modes open the shelves
+                    const isOpen = !!foodGroupsOpen[g] || focusHere || !!shopStore || g === TRIM_G || neuMode; // run and trim modes open the shelves
                     const gDone = gBought === gActive.length;
                     // A FINISHED GROUP COLLAPSES (owner, render 8b, 11/24/2026):
                     // one green row until she reopens it. Not in a store run (it
@@ -25852,27 +25855,31 @@ export default function HostShellV2() {
                       if (gItems.some(it => it.id === foodTune)) setFoodTune(null);
                       if (gItems.some(it => it.id === sheet.focus)) setSheet(sh => (sh ? { ...sh, focus: null } : sh));
                     });
-                    if (gDone && gActive.length > 0 && !shopStore && !shopTrim && !focusHere && !gReopened) {
+                    if (gDone && gActive.length > 0 && !shopStore && !shopTrim && !focusHere && !gReopened && !neuMode) {
                       return (
                         <DoneFold key={g} text={`${g} · all ${gActive.length} bought` + (gMoneyText ? ' · ' + gMoneyText : '')}
                           onOpen={() => { reopened.reopen('shop:' + g); setFoodGroupsOpen(m => ({ ...m, [g]: true })); }} />
                       );
                     }
                     return (
-                    <div key={g} className={'fgroup' + (isOpen ? ' open' : '')}>
-                      <button className="fg-head" onClick={() => setFoodGroupsOpen(m => ({ ...m, [g]: !isOpen }))}>
+                    <div key={g} className={'fgroup' + (isOpen ? ' open' : '') + (neuMode && g === NEU_FLAT ? ' neu-flat' : '')}>
+                      {neuMode && g === NEU_FLAT ? null : <button className="fg-head" onClick={() => setFoodGroupsOpen(m => ({ ...m, [g]: !isOpen }))}>
                         <div className={'fg-badge' + (gDone ? ' done' : '')} aria-hidden>{groupGlyph[g] || g.trim().charAt(0).toUpperCase()}</div>
                         <div className="fg-id">
                           <div className="fg-label">{g}{atPriced ? ' at ' + priceStore.name : ''}
                             {gDecisions > 0 ? <span className="tag essential" style={{ marginLeft: 'var(--sp-2)' }}>{gDecisions} decision{gDecisions === 1 ? '' : 's'} open</span> : null}
                           </div>
                           <div className="fg-sub" style={{ color: gDone ? 'var(--ok)' : 'var(--muted)' }}>
-                            {!gActive.length ? 'all skipped' : gDone ? 'all ' + gActive.length + ' bought' + (gMoneyText ? ' · ' + gMoneyText : '') : gBought + ' of ' + gActive.length + ' bought' + (gMoneyText ? ' · ' + gMoneyText : foodPlan.hasRealCount ? ' · ' + (gLow === gHigh ? fmt(gLow) : fmt(gLow) + '–' + fmt(gHigh)) + ' est.' : '')}
+                            {neuMode
+                              // ?neu=1: the title's "N of M" is the only count, so the group says only its money.
+                              ? (!gActive.length ? 'all skipped' : gDone ? 'all bought' + (gMoneyText ? ' · ' + gMoneyText : '') : (gMoneyText || (foodPlan.hasRealCount ? (gLow === gHigh ? fmt(gLow) : fmt(gLow) + '–' + fmt(gHigh)) + ' est.' : '')))
+                              : !gActive.length ? 'all skipped' : gDone ? 'all ' + gActive.length + ' bought' + (gMoneyText ? ' · ' + gMoneyText : '') : gBought + ' of ' + gActive.length + ' bought' + (gMoneyText ? ' · ' + gMoneyText : foodPlan.hasRealCount ? ' · ' + (gLow === gHigh ? fmt(gLow) : fmt(gLow) + '–' + fmt(gHigh)) + ' est.' : '')}
                           </div>
+                          {/* ?neu=1 (SH1): no group progress bar; "N of M" by the title is the only count. */}
                           {neuMode ? null : <div className={'fg-track' + (gDone ? ' done' : '')}><i style={{ '--fill': gActive.length ? gBought / gActive.length : 1 }} /></div>}
                         </div>
                         <span className="fg-chev" aria-hidden="true">›</span>
-                      </button>
+                      </button>}
                       {/* ── ALL OF THIS SHELF, IN ONE TAP (host, 2026-09-22) ──
                           Standing in a store checking off fourteen lines one at
                           a time is the worst moment this sheet has. The control
@@ -25914,7 +25921,7 @@ export default function HostShellV2() {
                           </button>
                         </div>
                       ) : null}
-                      {isOpen && noAlcoholGroup === g ? (
+                      {isOpen && (noAlcoholGroup === g || (neuMode && g === NEU_FLAT && noAlcoholGroup)) ? (
                         <div data-no-alcohol-note style={{ padding: '0 var(--sp-3) var(--sp-2)' }}>
                           <Grounding gap={0}>{noAlcoholNote(noAlcoholHere)}</Grounding>
                         </div>
@@ -26016,11 +26023,11 @@ export default function HostShellV2() {
                         // In pane mode the opened item's own row stays in the list,
                         // selected, and the item opens in the detail pane beside it.
                         const inPane = opened && shopPanes;
-                        // ?neu=1 on a phone: the opened item is a sheet over the list, and its own
-                        // row stays in the list, closed (SH3).
-                        const neuSheet = neuMode && opened && !inPane;
+                        // ?neu=1: an opened line is a sheet over the list, never an expansion inside it (SH3).
+                        const asSheet = neuMode && opened && !shopPanes;
                         let paneRow = null;
-                        if (!opened || inPane || neuSheet) {
+                        let neuRowHints = []; // ?neu=1: what the row used to carry beyond name and amount; the sheet says it once
+                        if (!opened || inPane || asSheet) {
                           // ── THE CLOSED ROW: what, how much, where; the price on the right ──
                           // TAGS ARE WORDS ON THE AMOUNT LINE (round 7, approved 12/4/2026):
                           // "12 lbs · Not pescatarian", "13 servings · Essential". No pills.
@@ -26044,6 +26051,7 @@ export default function HostShellV2() {
                           // The store line, smaller, underneath. WHICH REGIONAL ANSWER
                           // the line got (board ruling 2026-09-27, option A) is printed
                           // verbatim from priceLayers, store or no store.
+                          neuRowHints = [...words.filter(w => !w.qty && w.key !== 'diet').map(w => w.text), ...amtRest];
                           let storeLine = null;
                           if (storeLeads) {
                             storeLine = null; // its math leads the second line, below
@@ -26076,7 +26084,7 @@ export default function HostShellV2() {
                           // ask was to allow host to input true cost without the extra
                           // click"), holding what she paid, so a correction is typed here too.
                           // One Paid field: the selected row drops its own while the pane is open.
-                          const showPaid = got && !it.skipped && !it.added && !it.broughtByCommunity && !withDish && !inPane;
+                          const showPaid = !neuMode && got && !it.skipped && !it.added && !it.broughtByCommunity && !withDish && !inPane;
                           const estPaid = it.locked != null ? Number(it.locked) : Math.round(fig.count);
                           const commitRowPaid = (el) => {
                             const v = String(el.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
@@ -26088,7 +26096,7 @@ export default function HostShellV2() {
                           };
                           const rowEl = (
                             <Fragment key={it.id}>
-                            <div data-light={shoppingLight(it, got, (() => { try { return daysUntil(event.date); } catch { return null; } })())} className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '') + (swipeHere ? ' swiping' : '') + (inPane ? ' selected' : '')}
+                            <div data-light={shoppingLight(it, got, (() => { try { return daysUntil(event.date); } catch { return null; } })())} className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '') + (neuMode && got && i > 0 && !(event.foodGot || {})[gItems[i - 1].id] ? ' first-got' : '') + (swipeHere ? ' swiping' : '') + (inPane ? ' selected' : '')}
                               aria-current={inPane ? 'true' : undefined}
                               data-food-row={it.id} data-swipe={swipeHere ? swipeHere.dir : undefined}
                               style={{ animation: rowEnter(i), ...(swipeHere ? { '--sx': swipeHere.dx + 'px' } : null) }}
@@ -26151,8 +26159,8 @@ export default function HostShellV2() {
                                         // Line one: the amount, then the words. Line two: the
                                         // store's math when its total counts (the pack size
                                         // leads it), else the rate and the hints.
-                                        const parts = amountLine(it, words);
-                                        const second = storeLeads ? null : amtRest;
+                                        const parts = amountLine(it, words).filter(w => !neuMode || w.qty);
+                                        const second = storeLeads || neuMode ? null : amtRest;
                                         return (
                                           <>
                                             {parts.length ? (
@@ -26165,7 +26173,7 @@ export default function HostShellV2() {
                                                 ))}
                                               </span>
                                             ) : null}
-                                            {storeLeads ? (
+                                            {storeLeads && !neuMode ? (
                                               <span className="v-meta f-amt2" data-store-math>{storeMathLine(shelf)}</span>
                                             ) : second && second.length ? (
                                               <span className="v-meta f-amt2">{second.join(' · ')}</span>
@@ -26173,7 +26181,7 @@ export default function HostShellV2() {
                                           </>
                                         );
                                       })()}
-                                      {storeLine ? <span className="v-meta f-store">{storeLine}</span> : null}
+                                      {storeLine && !neuMode ? <span className="v-meta f-store">{storeLine}</span> : null}
                                       {(event.paidConflicts || {})[it.id] ? <span className="v-meta f-warn" data-paid-conflict-row={it.id}>Two prices entered · tap to pick one</span> : null}
                                     </>
                                   )}
@@ -26214,7 +26222,7 @@ export default function HostShellV2() {
                             ) : null}
                             </Fragment>
                           );
-                          if (!inPane && !neuSheet) return rowEl;
+                          if (!inPane && !asSheet) return rowEl;
                           paneRow = rowEl;
                         }
                         // ── THE OPENED ITEM (render f-2): a slim name bar, then
@@ -26235,344 +26243,32 @@ export default function HostShellV2() {
                           ? (storeLeads ? 'Your list uses ' + storeName + '’s ' + fmt(fig.count) : 'Your list uses the estimate')
                           : real ? 'Your list uses what you paid' : 'Your list uses ' + fmt(it.locked);
                         const hasWhere = (shelf && shelf.product) || where.length > 1 || alts.length > 0 || !!it.swappedFrom;
-                        const paneAct = got
-                          ? <button type="button" className="mini" data-pane-act onClick={toggle}>Uncheck</button>
-                          : <button type="button" className="cta" data-pane-act onClick={toggle}>Mark {name} bought</button>;
-                        // ── THE OPENED ITEM AS A SHEET (SH3, ?neu=1; owner 12/10/2026: "getting a
-                        // little overwhelming. Rework.") ── Never inline in the list. Title; the amount
-                        // as one line that edits on tap; ONE "Where this number came from"; "Buy it at"
-                        // as a tray with each store's range (only where the engine has per-store data);
-                        // Low end / High end; "What you paid · optional"; plain rows only when real;
-                        // Skip / Got it at the foot. The estimate card is gone: the keys say the range.
-                        if (neuSheet) {
-                          const sheetHost = sheetRef.current;
-                          if (!sheetHost) return paneRow;
-                          const closeIt = () => { commitPaid(); setFoodTune(null); };
-                          const ranges = (() => {
-                            if (where.length < 2) return [];
-                            let c = CHANNEL_CACHE.get(event);
-                            if (!c) { c = new Map(); CHANNEL_CACHE.set(event, c); }
-                            const key = it.id + '|' + String(buyingAt);
-                            if (!c.has(key)) {
-                              c.set(key, channelRanges({ event, line: it, buyingAt,
-                                buildPlan: (ev) => playbookFoodPlan(ev, { priceFactor: foodPP.priceFactor, itemFactors: foodPP.itemFactors }) }));
-                            }
-                            return c.get(key);
-                          })();
-                          const rangeFor = (w) => ranges.find((r) => r.where === w) || null;
-                          const pv = priceSourceView(it, event.type);
-                          // "27 drinks · 3 a guest · 9 guests": the amount, then its rate and headcount.
-                          const headTail = amountHead && it.unit ? amountHead.replace(' ' + it.unit + ' a ', ' a ') : amountHead;
-                          const amtText = it.qty != null && it.unit ? [it.qty + ' ' + it.unit, headTail].filter(Boolean).join(' · ') : (amountHead || null);
-                          const workAmt = [voice.say, voice.sum ? voice.sum + '.' : null, voice.changes, voice.basedOn ? voice.basedOn + '.' : null].filter(Boolean);
-                          const workPrice = [
-                            rate && it.qty ? rate.replace('/', ' a ') + ' × ' + it.qty + ' ' + (it.unit || '') : null,
-                            priceLayerPhrase(estLayer),
-                            it.priceBasis && it.priceBasis.label ? priceBasisPhrase(it.priceBasis.label) : null,
-                          ].filter(Boolean);
-                          const hasEnds = !it.added && foodPlan.hasRealCount && (Number(it.low) || Number(it.high));
-                          const swapCount = alts.length;
-                          const nb = (
-                            <>
-                              {dietText ? <p className="nis-quiet" data-diet-quiet>{dietText}</p> : null}
-                              {voice.diet ? <p className="nis-quiet" data-diet-note>{voice.diet}</p> : null}
-                              <section className="nis-sec" data-fo-sec="amount">
-                                {amtText ? (
-                                  <NeuAmount text={amtText} label={'How much ' + name + '. Change it'}>
-                                    <div className="fo-stepper" role="group" aria-label={'How much ' + name}>
-                                      <button type="button" aria-label={'Less ' + name} onClick={() => {
-                                        const q = Math.max(0, (Number(it.qty) || 0) - 1);
-                                        patchEvent({ foodQty: { ...(event.foodQty || {}), [it.id]: q } }, 'Sized to ' + q + ' ' + (it.unit || '') + ' — cost updated.');
-                                      }}>−</button>
-                                      <span className="fo-qty">{it.qty} {it.unit}</span>
-                                      <button type="button" aria-label={'More ' + name} onClick={() => {
-                                        const q = (Number(it.qty) || 0) + 1;
-                                        patchEvent({ foodQty: { ...(event.foodQty || {}), [it.id]: q } }, 'Sized to ' + q + ' ' + (it.unit || '') + ' — cost updated.');
-                                      }}>+</button>
-                                    </div>
-                                    {it.qtyOverridden && it.baseQty != null && Number(it.baseQty) !== Number(it.qty) ? (
-                                      <div className="nis-reset">
-                                        <span>aim ~{it.baseQty} {it.unit}</span>
-                                        <button type="button" className="mini" onClick={() => {
-                                          const m = { ...(event.foodQty || {}) }; delete m[it.id];
-                                          patchEvent({ foodQty: m }, name + ' back to the recommended ' + it.baseQty + ' ' + (it.unit || '') + '.');
-                                        }}>reset</button>
-                                      </div>
-                                    ) : null}
-                                  </NeuAmount>
-                                ) : null}
-                                {(workAmt.length || workPrice.length || pv) ? (
-                                  <details className="nis-from" data-where-from>
-                                    <summary>Where this number came from</summary>
-                                    {workAmt.length ? <p className="nis-cap">The amount</p> : null}
-                                    {workAmt.map((t, k) => <p key={'a' + k} className="v-meta">{t}</p>)}
-                                    {(workPrice.length || pv) && workAmt.length ? <p className="nis-cap">The price</p> : null}
-                                    {workPrice.map((t, k) => <p key={'p' + k} className="v-meta">{t}</p>)}
-                                    {pv ? (pv.kind === 'cited' ? (
-                                      <>
-                                        {(pv.checked || pv.confidence) ? <p className="v-meta" data-price-from>{[pv.checked ? 'Checked ' + pv.checked : null, pv.confidence ? pv.confidence + ' confidence' : null].filter(Boolean).join(' · ')}</p> : null}
-                                        <ul className="npf-src">
-                                          {pv.sources.map((s) => (
-                                            <li key={s.org}>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{s.org}</a> : s.org}</li>
-                                          ))}
-                                        </ul>
-                                      </>
-                                    ) : <p className="v-meta" data-price-from>{pv.label}</p>) : null}
-                                  </details>
-                                ) : null}
-                              </section>
-                              {where.length > 1 ? (
-                                <section className="nis-sec" data-fo-sec="where">
-                                  <div className="nis-cap">Buy it at</div>
-                                  <div className="nis-seg" role="radiogroup" aria-label="Buy it at" data-channel-ranges={ranges.length ? '' : undefined}>
-                                    {where.map((w) => {
-                                      const rg = rangeFor(w);
-                                      return (
-                                        <button key={w} type="button" role="radio" aria-checked={buyingAt === w}
-                                          onClick={() => {
-                                            patchEvent({ foodWhere: { ...(event.foodWhere || {}), [it.id]: w } },
-                                              'Buying at ' + w + ' — estimate re-priced to that channel when we have real numbers for it.');
-                                          }}>
-                                          <span className="nis-seg-n">{shelf && priceStore && /grocery|supermarket/i.test(String(w)) ? priceStore.name : w}</span>
-                                          {rg ? <span className="nis-seg-r">{fmt(rg.low)}–{fmt(rg.high)}</span> : null}
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-                                </section>
-                              ) : null}
-                              {shelf ? (
-                                <section className="nis-sec nis-shelf" data-fo-sec="shelf">
-                                  <div className="nis-row" data-store-total-row={storeLeads ? '' : undefined}>
-                                    <span className="nis-row-l">{storeName}{shelf.product ? ' · ' + shelf.product : ''}</span>
-                                    <span className="nis-row-r">{storeLeads ? fmt(fig.count) : '$' + shelf.exact.toFixed(2) + (shelf.size ? ' · ' + shelf.size : '')}</span>
-                                  </div>
-                                  <p className="nis-quiet">
-                                    {storeLeads ? storeMathLine(shelf, { full: true }) + (shelf.band ? ' ' + shelf.band.note : '') + ' · ' : ''}
-                                    {shelf.onSale && shelf.was ? 'On sale, was $' + shelf.was.toFixed(2) + ' · ' : ''}
-                                    {storeLeads ? (it.locked == null ? 'Counts in your total' : 'A reference; your own number counts') : 'Your store · a reference, not in your total'}
-                                  </p>
-                                </section>
-                              ) : null}
-                              <section className="nis-sec" data-fo-sec="price">
-                                {it.added ? (
-                                  <div className="nis-row"><span className="nis-row-l">Your number</span>
-                                    <span className="nis-row-r">{it.low > 0 ? fmt(it.low) : (it.owner ? 'bringing it' : 'no cost yet')}</span></div>
-                                ) : (hasEnds || it.locked != null) ? (
-                                  <div className="nis-capline"><span>{priceHead}</span><span>{priceLayerPhrase(estLayer) || ''}</span></div>
-                                ) : null}
-                                {(event.paidConflicts || {})[it.id] ? (
-                                  <div className="nis-conflict" data-paid-conflict={it.id}>
-                                    <p className="nis-quiet">Two prices were entered, one on each device. Until you pick, your list uses the estimate.</p>
-                                    <div className="nis-keys">
-                                      {(((event.paidConflicts[it.id] || {}).amounts) || []).filter((n) => typeof n === 'number').map((n, k) => (
-                                        <button key={k} type="button" className="neu-key" onClick={() => {
-                                          setTuneCost(paidText(n));
-                                          patchEvent(resolvePaidConflict(event, it.id, n), name + ' — kept $' + n.toFixed(2) + ' as what you paid.');
-                                        }}>Keep ${n.toFixed(2)}</button>
-                                      ))}
-                                    </div>
-                                  </div>
-                                ) : null}
-                                {real ? (
-                                  <div className="nis-keys">
-                                    <button type="button" className="neu-key" onClick={() => {
-                                      const m = { ...(event.foodLocked || {}) }; delete m[it.id];
-                                      const rm = { ...(event.foodReal || {}) }; delete rm[it.id];
-                                      setTuneCost('');
-                                      patchEvent({ foodLocked: m, foodReal: rm, foodPaidFrom: paidFromTyped(event, it.id) }, name + ' — what you paid cleared; back to the estimate.');
-                                    }}>Clear what I paid</button>
-                                  </div>
-                                ) : (hasEnds || it.locked != null) ? (
-                                  <div className="nis-keys" data-cost-ends>
-                                    {hasEnds ? (
-                                      <>
-                                        <button type="button" className="neu-key nis-end" onClick={() => setEnd(Math.max(0, Math.round(Number(it.low) || 0)), 'low end')}>
-                                          <span>Low end</span><b>{fmt(Math.round(Number(it.low) || 0))}</b>
-                                        </button>
-                                        <button type="button" className="neu-key nis-end" onClick={() => setEnd(Math.max(0, Math.round(Number(it.high) || 0)), 'high end')}>
-                                          <span>High end</span><b>{fmt(Math.round(Number(it.high) || 0))}</b>
-                                        </button>
-                                      </>
-                                    ) : null}
-                                    {it.locked != null ? (
-                                      <button type="button" className="neu-key nis-back" onClick={() => {
-                                        const m = { ...(event.foodLocked || {}) }; delete m[it.id];
-                                        const rm = { ...(event.foodReal || {}) }; delete rm[it.id];
-                                        patchEvent({ foodLocked: m, foodReal: rm, foodPaidFrom: paidFromTyped(event, it.id) }, name + ' back to the estimate range.');
-                                      }}>Back to the estimate</button>
-                                    ) : null}
-                                  </div>
-                                ) : null}
-                                <label className="nis-paid" htmlFor={'paid-' + it.id}>
-                                  <span>What you paid · optional</span>
-                                  <input id={'paid-' + it.id} type="number" min="0" inputMode="decimal" placeholder="$"
-                                    aria-label={'What you paid for ' + name}
-                                    value={tuneCost} onChange={(e) => setTuneCost(e.target.value)}
-                                    onKeyDown={(e) => {
-                                      if (e.key === 'Enter') commitPaid();
-                                      else if (e.key === 'Escape') setTuneCost(real ? paidText(it.locked) : '');
-                                    }}
-                                    onBlur={commitPaid} />
-                                </label>
-                              </section>
-                              <section className="nis-sec nis-rows" data-fo-sec="more">
-                                {!it.added && !it.broughtByCommunity ? (
-                                  <button type="button" className="nis-link" data-item-instacart
-                                    onClick={() => openInstacart(instacartSearchUrl(icSearchTerm(it) || it.short || it.item))}>
-                                    <span className="nis-link-l">Find it on Instacart</span>
-                                    <span className="nis-link-r">opens a search<Glyph name="chevron" className="nis-chev" /></span>
-                                  </button>
-                                ) : null}
-                                {(alts.length > 0 || it.swappedFrom) ? (
-                                  <details className="nis-swap" data-swaps>
-                                    <summary className="nis-link">
-                                      <span className="nis-link-l">Or buy instead</span>
-                                      <span className="nis-link-r">{it.swappedFrom ? 'swapped' : swapCount + (swapCount === 1 ? ' swap' : ' swaps')}<Glyph name="caret" className="nis-chev" /></span>
-                                    </summary>
-                                    <div className="nis-seg nis-seg-wrap">
-                                      {it.swappedFrom ? (
-                                        <button type="button" onClick={() => {
-                                          const m = { ...(event.foodSwap || {}) }; delete m[it.id];
-                                          patchEvent({ foodSwap: m }, 'Back to ' + it.swappedFrom + ' — original pricing restored.');
-                                        }}>back to {it.swappedFrom}</button>
-                                      ) : null}
-                                      {alts.map((na) => {
-                                        const isActive = activeSwapName === na.name;
-                                        const altCost = (!isActive && foodPlan.hasRealCount && Array.isArray(na.unitCostRange) && it.units)
-                                          ? (Number(it.units) || 0) * ((Number(na.unitCostRange[0]) || 0) + (Number(na.unitCostRange[1]) || 0)) / 2 : null;
-                                        const delta = (altCost != null && cost) ? Math.round(altCost - cost) : null;
-                                        const deltaLabel = (delta != null && delta !== 0)
-                                          ? (delta < 0 ? ' · saves ~' + fmt(Math.abs(delta)) : ' · ~' + fmt(Math.abs(delta)) + ' more') : '';
-                                        return (
-                                          <button key={na.name} type="button" role="radio" aria-checked={isActive}
-                                            onClick={() => patchEvent({ foodSwap: { ...(event.foodSwap || {}), [it.id]: na.name } }, 'Swapped to ' + na.name + ' — priced with its own real range.')}>
-                                            {na.name}{deltaLabel}
-                                          </button>
-                                        );
-                                      })}
-                                    </div>
-                                    <ul className="neu-swaps" data-swap-reasons>
-                                      {it.swappedFrom ? <li className="ns-now"><span className="ns-n">On your list now</span><span className="ns-r">{name}</span></li> : null}
-                                      {alts.map((na) => (
-                                        <li key={na.name}>
-                                          <span className="ns-n">{na.name}</span>
-                                          {swapReason(na.note) ? <span className="ns-r">{swapReason(na.note)}</span> : null}
-                                          <span className="ns-p">{Array.isArray(na.unitCostRange) ? 'Counts at its own price' : 'Counts at this line’s price'}</span>
-                                        </li>
-                                      ))}
-                                    </ul>
-                                  </details>
-                                ) : null}
-                                {it.added ? (
-                                  <button type="button" className="nis-link nis-remove" onClick={() => {
-                                    setFoodTune(null);
-                                    patchEvent({ foodAdd: (event.foodAdd || []).filter((a) => a.id !== it.id) }, name + ' removed.');
-                                  }}><span className="nis-link-l">Remove {name}</span></button>
-                                ) : null}
-                              </section>
-                            </>
-                          );
-                          const foot = (
-                            <>
-                              <button type="button" className="neu-key nis-skip" aria-label={'Skip ' + name} onClick={() => {
-                                setFoodTune(null);
-                                patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : name + ' skipped and out of the total.');
-                              }}>Skip</button>
-                              {got ? (
-                                <button type="button" className="neu-key nis-got" aria-label={'Uncheck ' + name} onClick={() => { commitPaid(); toggle(); setFoodTune(null); }}>Uncheck</button>
-                              ) : (
-                                <button type="button" className="neu-key is-lit nis-got" aria-label={'Mark ' + name + ' bought'} onClick={() => { commitPaid(); toggle(); setFoodTune(null); }}>
-                                  <i className="nis-led" aria-hidden="true" />Got it
-                                </button>
-                              )}
-                            </>
-                          );
-                          return (
-                            <Fragment key={it.id}>
-                              {paneRow}
-                              {createPortal(<NeuItemSheet title={name} onDone={closeIt} foot={foot}>{nb}</NeuItemSheet>, sheetHost)}
-                            </Fragment>
-                          );
-                        }
-                        const openEl = (
-                          <div key={it.id} className={'fopen' + (got ? ' got' : '') + (inPane ? ' fo-pane' : '')} data-food-row={inPane ? undefined : it.id} data-food-open={it.id}
-                            role={inPane ? 'region' : undefined} aria-label={inPane ? name : undefined}>
-                            {inPane ? (
-                              <div className="fo-bar fo-pane-bar">
-                                <span className="fo-name">
-                                  {name}
-                                  {dietText ? <span className="tag plan">{dietText}</span> : null}
-                                </span>
-                                {paneAct}
-                              </div>
-                            ) : (
-                            <div className="fo-bar">
-                              {checkBtn}
-                              <span className="fo-name">
-                                {name}
-                                {dietText ? <span className="tag plan">{dietText}</span> : null}
-                              </span>
-                              <button type="button" className="fo-close" aria-expanded="true" aria-label={'Close ' + name}
-                                onClick={() => { commitPaid(); setFoodTune(null); }}>
-                                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                              </button>
-                            </div>
-                            )}
-                            <section className="fo-sec" data-fo-sec="amount">
-                              <h3>Amount{amountHead ? <span className="of">{amountHead}</span> : null}</h3>
-                              {/* The engine's own knob: foodQty re-prices the line. */}
-                              <div className="fo-stepper" role="group" aria-label={'How much ' + name}>
-                                <button type="button" aria-label={'Less ' + name} onClick={() => {
-                                  const q = Math.max(0, (Number(it.qty) || 0) - 1);
-                                  patchEvent({ foodQty: { ...(event.foodQty || {}), [it.id]: q } }, 'Sized to ' + q + ' ' + (it.unit || '') + ' — cost updated.');
-                                }}>−</button>
-                                <span className="fo-qty">{it.qty} {it.unit}</span>
-                                <button type="button" aria-label={'More ' + name} onClick={() => {
-                                  const q = (Number(it.qty) || 0) + 1;
-                                  patchEvent({ foodQty: { ...(event.foodQty || {}), [it.id]: q } }, 'Sized to ' + q + ' ' + (it.unit || '') + ' — cost updated.');
-                                }}>+</button>
-                              </div>
-                              {/* Drift cue + reset (host request 2026-07-12): stepped off
-                                  the recommended baseline, show it and a one-tap way back. */}
-                              {it.qtyOverridden && it.baseQty != null && Number(it.baseQty) !== Number(it.qty) && (
-                                <div className="actions-row" style={{ marginTop: 'var(--sp-2)', alignItems: 'center' }}>
-                                  <span className="of" style={{ color: 'var(--muted)' }}>aim ~{it.baseQty} {it.unit}</span>
-                                  <button className="mini" onClick={() => {
-                                    const m = { ...(event.foodQty || {}) }; delete m[it.id];
-                                    patchEvent({ foodQty: m }, name + ' back to the recommended ' + it.baseQty + ' ' + (it.unit || '') + '.');
-                                  }}>reset</button>
-                                </div>
-                              )}
-                              {/* HOST VOICE (owner, 12/2/2026, artifact EkmYWitsoeA3FpUtsRMP4W):
-                                  one sentence a host would say, the working folded
-                                  below. lib/itemHostVoice is the one source of this
-                                  text; the research note stays on the playbook. */}
-                              {/* WHO IT IS FOR (owner OK, 12/2/2026, diet spec): a line a
-                                  guest's reply added, or a note a reply put on it. */}
-                              {voice.diet ? <p className="fo-why" data-diet-note>{voice.diet}</p> : null}
-                              {(() => {
-                                if (!voice.say && !voice.sum && !voice.basedOn) return null;
-                                return (
-                                  <>
-                                    {voice.say ? <p className="fo-why" data-host-say>{voice.say}</p> : null}
-                                    <details data-where-from style={{ marginTop: 'var(--sp-2)' }}>
-                                      <summary className="of">Where this number came from</summary>
-                                      {voice.sum ? <p className="v-meta" style={{ margin: '2px 0 0' }}>{voice.sum}.</p> : null}
-                                      {voice.changes ? <p className="v-meta" style={{ margin: '2px 0 0' }}>{voice.changes}</p> : null}
-                                      {voice.basedOn ? <p className="v-meta" style={{ margin: '2px 0 0' }}>{voice.basedOn}.</p> : null}
-                                    </details>
-                                  </>
-                                );
-                              })()}
-                            </section>
-                            <section className="fo-sec" data-fo-sec="price">
-                              <h3>Price<span className="of">{priceHead}</span></h3>
-                              <div className="plist">
-                                {/* WHEN THE STORE TOTAL COUNTS it is the first row and the
-                                    estimate below it is the reference (approved render). */}
-                                {storeLeads && (
-                                  <div className={'prow' + (it.locked == null ? ' mine' : '')} data-store-total-row>
+                        // The writes the opened item makes, named once: the list's own opened row (flag off)
+                        // and the item sheet (?neu=1) both call these, so neither forks the logic.
+                        const setQty = (q) => patchEvent({ foodQty: { ...(event.foodQty || {}), [it.id]: q } }, 'Sized to ' + q + ' ' + (it.unit || '') + ' — cost updated.');
+                        const resetQty = () => {
+                          const m = { ...(event.foodQty || {}) }; delete m[it.id];
+                          patchEvent({ foodQty: m }, name + ' back to the recommended ' + it.baseQty + ' ' + (it.unit || '') + '.');
+                        };
+                        // A store pick re-prices this line's estimate to that channel when there is
+                        // cited data for it; never a "paid" price (that is foodLocked).
+                        const pickStore = (w) => patchEvent({ foodWhere: { ...(event.foodWhere || {}), [it.id]: w } },
+                          'Buying at ' + w + ' — estimate re-priced to that channel when we have real numbers for it.');
+                        // With a store priced, the grocery choice names it (approved renders, 12/4/2026):
+                        // the store's own name, not "Grocery". The value written stays the type.
+                        const storeLabel = (w) => (shelf && priceStore && /grocery|supermarket/i.test(String(w)) ? priceStore.name : w);
+                        const skipIt = () => {
+                          setFoodTune(null);
+                          patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : name + ' skipped and out of the total.');
+                        };
+                        const removeIt = () => {
+                          setFoodTune(null);
+                          patchEvent({ foodAdd: (event.foodAdd || []).filter(a => a.id !== it.id) }, name + ' removed.');
+                        };
+                        // Pieces of the opened item that both layouts show (the list's own row with the
+                        // flag off, the item sheet with ?neu=1), defined once.
+                        const storeLeadsRow = !storeLeads ? null : (
+<div className={'prow' + (it.locked == null ? ' mine' : '')} data-store-total-row>
                                     <div className="k">
                                       <div className="t">{storeName}</div>
                                       <div className="m">
@@ -26583,64 +26279,9 @@ export default function HostShellV2() {
                                     </div>
                                     <div className="v">{fmt(fig.count)}</div>
                                   </div>
-                                )}
-                                <div className={'prow' + (it.locked == null && !storeLeads ? ' mine' : '')}>
-                                  <div className="k">
-                                    <div className="t">{it.added ? 'Your number' : 'Estimate'}</div>
-                                    <div className="m">
-                                      {rate && it.qty ? <span className="fo-line">{rate.replace('/', ' a ')} × {it.qty} {it.unit}</span> : null}
-                                      {/* The estimate's own layer: with a shelf price on the
-                                          line, the band below it is still the area's or the
-                                          nation's, and says which. */}
-                                      {priceLayerPhrase(estLayer) ? <span className="fo-line">{priceLayerPhrase(estLayer)}</span> : null}
-                                      {/* The price's own basis, in words, when it is not a
-                                          cited source (lib/priceBasis). */}
-                                      {it.priceBasis && it.priceBasis.label ? <span className="fo-line" data-testid="price-basis">{priceBasisPhrase(it.priceBasis.label)}</span> : null}
-                                    </div>
-                                {neuMode ? (() => {
-                                  // SH10 (?neu=1): where the PRICE came from, read-only, from the line's own
-                                  // provenance (lib/priceSourceView). No source: the existing estimate label only.
-                                  const v = priceSourceView(it, event.type);
-                                  if (!v) return null;
-                                  return (
-                                    <details className="neu-pfrom" data-price-from>
-                                      <summary className="of">Where the price came from</summary>
-                                      {v.kind === 'cited' ? (
-                                        <>
-                                          {(v.checked || v.confidence) ? <p className="v-meta">{[v.checked ? 'Checked ' + v.checked : null, v.confidence ? v.confidence + ' confidence' : null].filter(Boolean).join(' · ')}</p> : null}
-                                          <ul className="npf-src">
-                                            {v.sources.map((s) => (
-                                              <li key={s.org}>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{s.org}</a> : s.org}</li>
-                                            ))}
-                                          </ul>
-                                        </>
-                                      ) : <p className="v-meta">{v.label}</p>}
-                                    </details>
-                                  );
-                                })() : null}
-                                  </div>
-                                  <div className="v">
-                                    {it.added ? (it.low > 0 ? fmt(it.low) : (it.owner ? 'bringing it' : 'no cost yet'))
-                                      : (foodPlan.hasRealCount ? fmt(it.low) + '–' + fmt(it.high) : '—')}
-                                    {!it.added && foodPlan.hasRealCount ? <small>est.</small> : null}
-                                  </div>
-                                </div>
-                                {it.locked != null && (
-                                  <div className="prow mine">
-                                    <div className="k">
-                                      <div className="t">{real ? 'What you paid' : 'Set at'}</div>
-                                      <div className="m">The number your list counts.</div>
-                                    </div>
-                                    <div className="v">{fmt(it.locked)}<small>{real ? (paidFromReceipt(event, it.id) ? 'from your receipt' : 'you paid') : 'est.'}</small></div>
-                                  </div>
-                                )}
-                                {/* THE SHELF PRICE, BESIDE THE ESTIMATE: a different KIND
-                                    of number — one package at one store today. NOT ROUNDED,
-                                    and the size travels with it. The arithmetic is printed
-                                    when the unit map reconciles the line, and a band that
-                                    disagrees is said, never explained. */}
-                                {shelf && !storeLeads && (
-                                  <div className="prow">
+                        );
+                        const shelfRow = !(shelf && !storeLeads) ? null : (
+<div className="prow">
                                     <div className="k">
                                       <div className="t">{storeName} shelf price</div>
                                       <div className="m">
@@ -26651,13 +26292,19 @@ export default function HostShellV2() {
                                     </div>
                                     <div className="v">${shelf.exact.toFixed(2)}{shelf.size ? <small>{shelf.size}</small> : null}</div>
                                   </div>
-                                )}
-                              </div>
-                              {/* TWO PRICES, ONE ON EACH DEVICE (owner decision 7, 12/5/2026):
-                                  the merge kept both and counts the estimate until she
-                                  picks (lib/mergePlan resolvePaidConflict). */}
-                              {(event.paidConflicts || {})[it.id] ? (
-                                <div className="plist" data-paid-conflict={it.id}>
+                        );
+                        const productRow = !(shelf && shelf.product) ? null : (
+<div className="plist">
+                                    <div className="prow">
+                                      <div className="k">
+                                        <div className="t">{shelf.product}</div>
+                                        <div className="m">{storeName} · the product that shelf price is for</div>
+                                      </div>
+                                    </div>
+                                  </div>
+                        );
+                        const conflictEl = !(event.paidConflicts || {})[it.id] ? null : (
+<div className="plist" data-paid-conflict={it.id}>
                                   <div className="prow mine">
                                     <div className="k">
                                       <div className="t">Two prices were entered</div>
@@ -26673,8 +26320,10 @@ export default function HostShellV2() {
                                     ))}
                                   </div>
                                 </div>
-                              ) : null}
-                              <label className="fo-cap" htmlFor={'paid-' + it.id}>What you paid · optional</label>
+                        );
+                        const paidEl = (
+<>
+<label className="fo-cap" htmlFor={'paid-' + it.id}>What you paid · optional</label>
                               <input id={'paid-' + it.id} className="field fo-paid" type="number" min="0" inputMode="decimal" placeholder="$ paid"
                                 aria-label={'What you paid for ' + name}
                                 value={tuneCost} onChange={e => setTuneCost(e.target.value)}
@@ -26683,7 +26332,9 @@ export default function HostShellV2() {
                                   else if (e.key === 'Escape') setTuneCost(real ? paidText(it.locked) : '');
                                 }}
                                 onBlur={commitPaid} />
-                              {real ? (
+</>
+                        );
+                        const endsEl = real ? (
                                 /* Once she has typed what she paid, one tap on an estimate end
                                    would quietly overwrite it (owner, 12/2/2026): the ends give
                                    way to one plain way to take it back out. */
@@ -26718,69 +26369,8 @@ export default function HostShellV2() {
                                     }}>Back to the estimate</button>
                                   )}
                                 </div>
-                              ) : null}
-                            </section>
-                            {hasWhere ? (
-                              <section className="fo-sec" data-fo-sec="where">
-                                <h3>Where to buy</h3>
-                                {/* AND WHAT IT PRICED: a price with no product is
-                                    unauditable (the shoe-insert case, 2026-09-23). */}
-                                {shelf && shelf.product ? (
-                                  <div className="plist">
-                                    <div className="prow">
-                                      <div className="k">
-                                        <div className="t">{shelf.product}</div>
-                                        <div className="m">{storeName} · the product that shelf price is for</div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                ) : null}
-                                {where.length > 1 ? (
-                                  <>
-                                    <div className="fo-cap">Buy it at</div>
-                                    <div className="chips">
-                                      {where.map(w => (
-                                        <button key={w} type="button" className="chip" aria-pressed={buyingAt === w}
-                                          onClick={() => {
-                                            // A store pick re-prices this line's estimate to that
-                                            // channel when there is cited data for it; never a
-                                            // "paid" price (that is foodLocked).
-                                            patchEvent({ foodWhere: { ...(event.foodWhere || {}), [it.id]: w } },
-                                              'Buying at ' + w + ' — estimate re-priced to that channel when we have real numbers for it.');
-                                          }}>
-                                          {/* With a store priced, the grocery choice names it
-                                              (approved renders, 12/4/2026): the store's own name,
-                                              not "Grocery". The value written stays the type. */}
-                                          {shelf && priceStore && /grocery|supermarket/i.test(String(w)) ? priceStore.name : w}
-                                        </button>
-                                      ))}
-                                    </div>
-                                    {neuMode ? (() => {
-                                      // SH3 (?neu=1): what each store would count for this line, from the
-                                      // engine (lib/shoppingChannelRanges). Nothing when it has no
-                                      // per-store data for the line.
-                                      let c = CHANNEL_CACHE.get(event);
-                                      if (!c) { c = new Map(); CHANNEL_CACHE.set(event, c); }
-                                      const key = it.id + '|' + String(buyingAt);
-                                      if (!c.has(key)) {
-                                        c.set(key, channelRanges({ event, line: it, buyingAt,
-                                          buildPlan: (ev) => playbookFoodPlan(ev, { priceFactor: foodPP.priceFactor, itemFactors: foodPP.itemFactors }) }));
-                                      }
-                                      const ranges = c.get(key);
-                                      if (!ranges.length) return null;
-                                      return (
-                                        <ul className="neu-chan" data-channel-ranges aria-label="What each store would count">
-                                          {ranges.map((r) => (
-                                            <li key={r.where}><span className="nc-w">{r.where}</span><span className="nc-v">{fmt(r.low)}–{fmt(r.high)}</span></li>
-                                          ))}
-                                        </ul>
-                                      );
-                                    })() : null}
-                                  </>
-                                ) : null}
-                                {(alts.length > 0 || it.swappedFrom) ? (
-                                  <>
-                                    <div className="fo-cap">Or buy instead</div>
+                              ) : null;
+                        const swapChips = (
                                     <div className="chips">
                                       {it.swappedFrom && (
                                         <button type="button" className="chip" onClick={() => {
@@ -26808,21 +26398,141 @@ export default function HostShellV2() {
                                         );
                                       })}
                                     </div>
-                                    {neuMode ? (
-                                      // SH9 (?neu=1): the reason each swap is offered, in the line's own words,
-                                      // and what the list counts it at (a swap with no price of its own
-                                      // counts at this line's price; one with its own range re-prices).
-                                      <ul className="neu-swaps" data-swap-reasons>
-                                        {it.swappedFrom ? <li className="ns-now"><span className="ns-n">On your list now</span><span className="ns-r">{name}</span></li> : null}
-                                        {alts.map((na) => (
-                                          <li key={na.name}>
-                                            <span className="ns-n">{na.name}</span>
-                                            {swapReason(na.note) ? <span className="ns-r">{swapReason(na.note)}</span> : null}
-                                            <span className="ns-p">{Array.isArray(na.unitCostRange) ? 'Counts at its own price' : 'Counts at this line’s price'}</span>
-                                          </li>
-                                        ))}
-                                      </ul>
-                                    ) : null}
+                        );
+                        const paneAct = got
+                          ? <button type="button" className="mini" data-pane-act onClick={toggle}>Uncheck</button>
+                          : <button type="button" className="cta" data-pane-act onClick={toggle}>Mark {name} bought</button>;
+                        const openEl = neuMode ? null : (
+                          <div key={it.id} className={'fopen' + (got ? ' got' : '') + (inPane ? ' fo-pane' : '')} data-food-row={inPane ? undefined : it.id} data-food-open={it.id}
+                            role={inPane ? 'region' : undefined} aria-label={inPane ? name : undefined}>
+                            {inPane ? (
+                              <div className="fo-bar fo-pane-bar">
+                                <span className="fo-name">
+                                  {name}
+                                  {dietText ? <span className="tag plan">{dietText}</span> : null}
+                                </span>
+                                {paneAct}
+                              </div>
+                            ) : (
+                            <div className="fo-bar">
+                              {checkBtn}
+                              <span className="fo-name">
+                                {name}
+                                {dietText ? <span className="tag plan">{dietText}</span> : null}
+                              </span>
+                              <button type="button" className="fo-close" aria-expanded="true" aria-label={'Close ' + name}
+                                onClick={() => { commitPaid(); setFoodTune(null); }}>
+                                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                              </button>
+                            </div>
+                            )}
+                            <section className="fo-sec" data-fo-sec="amount">
+                              <h3>Amount{amountHead ? <span className="of">{amountHead}</span> : null}</h3>
+                              {/* The engine's own knob: foodQty re-prices the line. */}
+                              <div className="fo-stepper" role="group" aria-label={'How much ' + name}>
+                                <button type="button" aria-label={'Less ' + name} onClick={() => setQty(Math.max(0, (Number(it.qty) || 0) - 1))}>−</button>
+                                <span className="fo-qty">{it.qty} {it.unit}</span>
+                                <button type="button" aria-label={'More ' + name} onClick={() => setQty((Number(it.qty) || 0) + 1)}>+</button>
+                              </div>
+                              {/* Drift cue + reset (host request 2026-07-12): stepped off
+                                  the recommended baseline, show it and a one-tap way back. */}
+                              {it.qtyOverridden && it.baseQty != null && Number(it.baseQty) !== Number(it.qty) && (
+                                <div className="actions-row" style={{ marginTop: 'var(--sp-2)', alignItems: 'center' }}>
+                                  <span className="of" style={{ color: 'var(--muted)' }}>aim ~{it.baseQty} {it.unit}</span>
+                                  <button className="mini" onClick={resetQty}>reset</button>
+                                </div>
+                              )}
+                              {/* HOST VOICE (owner, 12/2/2026, artifact EkmYWitsoeA3FpUtsRMP4W):
+                                  one sentence a host would say, the working folded
+                                  below. lib/itemHostVoice is the one source of this
+                                  text; the research note stays on the playbook. */}
+                              {/* WHO IT IS FOR (owner OK, 12/2/2026, diet spec): a line a
+                                  guest's reply added, or a note a reply put on it. */}
+                              {voice.diet ? <p className="fo-why" data-diet-note>{voice.diet}</p> : null}
+                              {(() => {
+                                if (!voice.say && !voice.sum && !voice.basedOn) return null;
+                                return (
+                                  <>
+                                    {voice.say ? <p className="fo-why" data-host-say>{voice.say}</p> : null}
+                                    <details data-where-from style={{ marginTop: 'var(--sp-2)' }}>
+                                      <summary className="of">Where this number came from</summary>
+                                      {voice.sum ? <p className="v-meta" style={{ margin: '2px 0 0' }}>{voice.sum}.</p> : null}
+                                      {voice.changes ? <p className="v-meta" style={{ margin: '2px 0 0' }}>{voice.changes}</p> : null}
+                                      {voice.basedOn ? <p className="v-meta" style={{ margin: '2px 0 0' }}>{voice.basedOn}.</p> : null}
+                                    </details>
+                                  </>
+                                );
+                              })()}
+                            </section>
+                            <section className="fo-sec" data-fo-sec="price">
+                              <h3>Price<span className="of">{priceHead}</span></h3>
+                              <div className="plist">
+                                {/* WHEN THE STORE TOTAL COUNTS it is the first row and the
+                                    estimate below it is the reference (approved render). */}
+{storeLeadsRow}
+                                <div className={'prow' + (it.locked == null && !storeLeads ? ' mine' : '')}>
+                                  <div className="k">
+                                    <div className="t">{it.added ? 'Your number' : 'Estimate'}</div>
+                                    <div className="m">
+                                      {rate && it.qty ? <span className="fo-line">{rate.replace('/', ' a ')} × {it.qty} {it.unit}</span> : null}
+                                      {/* The estimate's own layer: with a shelf price on the
+                                          line, the band below it is still the area's or the
+                                          nation's, and says which. */}
+                                      {priceLayerPhrase(estLayer) ? <span className="fo-line">{priceLayerPhrase(estLayer)}</span> : null}
+                                      {/* The price's own basis, in words, when it is not a
+                                          cited source (lib/priceBasis). */}
+                                      {it.priceBasis && it.priceBasis.label ? <span className="fo-line" data-testid="price-basis">{priceBasisPhrase(it.priceBasis.label)}</span> : null}
+                                    </div>
+                                  </div>
+                                  <div className="v">
+                                    {it.added ? (it.low > 0 ? fmt(it.low) : (it.owner ? 'bringing it' : 'no cost yet'))
+                                      : (foodPlan.hasRealCount ? fmt(it.low) + '–' + fmt(it.high) : '—')}
+                                    {!it.added && foodPlan.hasRealCount ? <small>est.</small> : null}
+                                  </div>
+                                </div>
+                                {it.locked != null && (
+                                  <div className="prow mine">
+                                    <div className="k">
+                                      <div className="t">{real ? 'What you paid' : 'Set at'}</div>
+                                      <div className="m">The number your list counts.</div>
+                                    </div>
+                                    <div className="v">{fmt(it.locked)}<small>{real ? (paidFromReceipt(event, it.id) ? 'from your receipt' : 'you paid') : 'est.'}</small></div>
+                                  </div>
+                                )}
+                                {/* THE SHELF PRICE, BESIDE THE ESTIMATE: a different KIND
+                                    of number — one package at one store today. NOT ROUNDED,
+                                    and the size travels with it. The arithmetic is printed
+                                    when the unit map reconciles the line, and a band that
+                                    disagrees is said, never explained. */}
+{shelfRow}
+                              </div>
+                              {/* TWO PRICES, ONE ON EACH DEVICE (owner decision 7, 12/5/2026):
+                                  the merge kept both and counts the estimate until she
+                                  picks (lib/mergePlan resolvePaidConflict). */}
+{conflictEl}{paidEl}{endsEl}
+                            </section>
+                            {hasWhere ? (
+                              <section className="fo-sec" data-fo-sec="where">
+                                <h3>Where to buy</h3>
+                                {/* AND WHAT IT PRICED: a price with no product is
+                                    unauditable (the shoe-insert case, 2026-09-23). */}
+{productRow}
+                                {where.length > 1 ? (
+                                  <>
+                                    <div className="fo-cap">Buy it at</div>
+                                    <div className="chips">
+                                      {where.map(w => (
+                                        <button key={w} type="button" className="chip" aria-pressed={buyingAt === w} onClick={() => pickStore(w)}>
+                                          {storeLabel(w)}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </>
+                                ) : null}
+                                {(alts.length > 0 || it.swappedFrom) ? (
+                                  <>
+                                    <div className="fo-cap">Or buy instead</div>
+                                    {swapChips}
                                   </>
                                 ) : null}
                               </section>
@@ -26846,20 +26556,181 @@ export default function HostShellV2() {
                                     (owner, 12/4/2026: skipping is not a warning, so it is
                                     not amber; amber is for real warnings only). */}
                                 {it.added && (
-                                  <button type="button" className="mini fo-remove" onClick={() => {
-                                    setFoodTune(null);
-                                    patchEvent({ foodAdd: (event.foodAdd || []).filter(a => a.id !== it.id) }, name + ' removed.');
-                                  }}>Remove {name}</button>
+                                  <button type="button" className="mini fo-remove" onClick={removeIt}>Remove {name}</button>
                                 )}
-                                <button type="button" className="mini fo-skipb" onClick={() => {
-                                  setFoodTune(null);
-                                  patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : name + ' skipped and out of the total.');
-                                }}>Skip {name}</button>
+                                <button type="button" className="mini fo-skipb" onClick={skipIt}>Skip {name}</button>
                               </div>
                               <p className="fo-note">Takes it out of the total. Tap its row to bring it back.</p>
                             </div>
                           </div>
                         );
+                        if (neuMode) {
+                          // ── THE OPENED LINE, AS A SHEET (SH3, owner 12/10/2026: "a little overwhelming") ──
+                          // Title and Done are the sheet's own head. Then, in this order: the amount as one
+                          // line (tap it to type), ONE "where this came from", Buy it at as a store tray with
+                          // what each store would count, Low end / High end, what you paid, two plain rows
+                          // (Instacart, swaps), and Skip / Got it docked at the bottom. A part with no data
+                          // behind it is not drawn. It is the same pieces and the same writes as the list's
+                          // own opened row (setQty, pickStore, skipIt, paidEl, endsEl, swapChips), re-laid.
+                          let ranges = [];
+                          if (where.length > 1) {
+                            let c = CHANNEL_CACHE.get(event);
+                            if (!c) { c = new Map(); CHANNEL_CACHE.set(event, c); }
+                            const key = it.id + '|' + String(buyingAt);
+                            if (!c.has(key)) {
+                              c.set(key, channelRanges({ event, line: it, buyingAt,
+                                buildPlan: (ev) => playbookFoodPlan(ev, { priceFactor: foodPP.priceFactor, itemFactors: foodPP.itemFactors }) }));
+                            }
+                            ranges = c.get(key);
+                          }
+                          const pv = priceSourceView(it, event.type);
+                          const hasAmount = it.qty != null && !!it.unit;
+                          const drifted = it.qtyOverridden && it.baseQty != null && Number(it.baseQty) !== Number(it.qty);
+                          const quiet = [dietText, voice.diet, ...neuRowHints].filter(Boolean).join(' · ');
+                          // The amount box commits on Enter or on leaving it, through the same setQty as the old stepper.
+                          const commitQty = (el) => {
+                            const q = parseFloat(el.value);
+                            setQtyEdit(null);
+                            if (Number.isFinite(q) && q >= 0 && q !== Number(it.qty)) setQty(q);
+                          };
+                          const leave = (fn) => () => { commitPaid(); fn(); setFoodTune(null); };
+                          const closeIt = () => { commitPaid(); setFoodTune(null); };
+                          const swapCount = it.swappedFrom ? 'swapped' : alts.length + (alts.length === 1 ? ' swap' : ' swaps');
+                          const body = (
+                            <>
+                              {hasAmount ? (
+                                <div className="ni-amount" data-ni-amount>
+                                  {qtyEdit === it.id ? (
+                                    <span className="ni-qty-edit">
+                                      <input type="number" inputMode="decimal" min="0" step="any" autoFocus enterKeyHint="done" defaultValue={it.qty}
+                                        aria-label={'How much ' + name}
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter') { e.preventDefault(); commitQty(e.currentTarget); }
+                                          else if (e.key === 'Escape') { e.currentTarget.value = String(it.qty); setQtyEdit(null); }
+                                        }}
+                                        onBlur={(e) => commitQty(e.currentTarget)} />
+                                      <span className="ni-unit">{it.unit}</span>
+                                    </span>
+                                  ) : (
+                                    <button type="button" className="ni-qty" data-qty-edit aria-label={'How much ' + name + ': ' + it.qty + ' ' + it.unit + '. Tap to change.'}
+                                      onClick={() => setQtyEdit(it.id)}>{it.qty} {it.unit}</button>
+                                  )}
+                                  {amountHead ? <span className="ni-of">{amountHead}</span> : null}
+                                  {drifted ? <button type="button" className="ni-link" onClick={resetQty}>Back to {it.baseQty}</button> : null}
+                                </div>
+                              ) : null}
+                              {(voice.say || voice.sum || voice.changes || voice.basedOn || pv) ? (
+                                <details className="neu-from" data-where-from>
+                                  <summary>Where this number came from</summary>
+                                  {voice.say ? <p className="v-meta" data-host-say>{voice.say}</p> : null}
+                                  {voice.sum ? <p className="v-meta">{voice.sum}.</p> : null}
+                                  {voice.changes ? <p className="v-meta">{voice.changes}</p> : null}
+                                  {voice.basedOn ? <p className="v-meta">{voice.basedOn}.</p> : null}
+                                  {pv ? (
+                                    // SH10: the price's own provenance, read-only (lib/priceSourceView); no source, the estimate label only.
+                                    <div className="npf" data-price-from>
+                                      {pv.kind === 'cited' ? (
+                                        <>
+                                          {(pv.checked || pv.confidence) ? <p className="v-meta">{[pv.checked ? 'Checked ' + pv.checked : null, pv.confidence ? pv.confidence + ' confidence' : null].filter(Boolean).join(' · ')}</p> : null}
+                                          <ul className="npf-src">
+                                            {pv.sources.map((x) => (
+                                              <li key={x.org}>{x.url ? <a href={x.url} target="_blank" rel="noopener noreferrer">{x.org}</a> : x.org}</li>
+                                            ))}
+                                          </ul>
+                                        </>
+                                      ) : <p className="v-meta">{pv.label}</p>}
+                                    </div>
+                                  ) : null}
+                                </details>
+                              ) : null}
+                              {quiet ? <p className="ni-quiet" data-ni-quiet>{quiet}</p> : null}
+                              {productRow}
+                              {(storeLeadsRow || shelfRow) ? <div className="plist">{storeLeadsRow}{shelfRow}</div> : null}
+                              {where.length > 1 ? (
+                                <>
+                                  <div className="ni-cap" id={'ni-at-' + it.id}>Buy it at</div>
+                                  <div className="ni-tray" role="group" aria-labelledby={'ni-at-' + it.id} data-buy-at>
+                                    {where.map((w) => {
+                                      const r = ranges.find((x) => x.where === w);
+                                      return (
+                                        <button key={w} type="button" className="ni-seg" aria-pressed={buyingAt === w} onClick={() => pickStore(w)}>
+                                          <span className="ni-seg-l">{storeLabel(w)}</span>
+                                          {r ? <span className="ni-seg-v" data-channel-range>{fmt(r.low)}–{fmt(r.high)}</span> : null}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </>
+                              ) : null}
+                              {(!real && ((!it.added && foodPlan.hasRealCount && (Number(it.low) || Number(it.high))) || it.locked != null)) ? (
+                                <div className="ni-capline" data-ni-caps>
+                                  <span>Counts in your total</span>
+                                  {(() => { const src = pv ? (pv.kind === 'cited' ? (pv.sources.length ? 'From cited sources' : null) : pv.label) : null; /* names live in the where-from disclosure; one here truncates */ return src ? <span className="ni-capsrc">{src}</span> : null; })()}
+                                </div>
+                              ) : null}
+                              {endsEl}
+                              {conflictEl}
+                              {paidEl}
+                              <div className="ni-rows">
+                                {/* The share sheet's "Search on Instacart · one search per item" runs on lines that are still
+                                    to buy (not skipped, not bought, not brought by someone) with the same term and builder. */}
+                                {(it.item && !it.skipped && !it.broughtByCommunity && !(event.foodGot || {})[it.id]) ? (
+                                  <button type="button" className="ni-row" data-ni-instacart onClick={() => openInstacart(instacartSearchUrl(icSearchTerm(it) || it.short || it.item))}>
+                                    <span className="ni-row-l">Find it on Instacart</span>
+                                    <span className="ni-row-r">opens a search<span className="chev" aria-hidden="true">›</span></span>
+                                  </button>
+                                ) : null}
+                                {(alts.length > 0 || it.swappedFrom) ? (
+                                  <details className="ni-swaps" data-swaps>
+                                    <summary className="ni-row">
+                                      <span className="ni-row-l">Or buy instead</span>
+                                      <span className="ni-row-r">{swapCount}<span className="chev" aria-hidden="true">›</span></span>
+                                    </summary>
+                                    {swapChips}
+                                    {/* SH9: the reason each swap is offered, in the line's own words, and what the
+                                        list counts it at (a swap with no price of its own counts at this line's price). */}
+                                    <ul className="neu-swaps" data-swap-reasons>
+                                      {it.swappedFrom ? <li className="ns-now"><span className="ns-n">On your list now</span><span className="ns-r">{name}</span></li> : null}
+                                      {alts.map((na) => (
+                                        <li key={na.name}>
+                                          <span className="ns-n">{na.name}</span>
+                                          {swapReason(na.note) ? <span className="ns-r">{swapReason(na.note)}</span> : null}
+                                          <span className="ns-p">{Array.isArray(na.unitCostRange) ? 'Counts at its own price' : 'Counts at this line’s price'}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </details>
+                                ) : null}
+                              </div>
+                            </>
+                          );
+                          const foot = (
+                            <div className={'ni-foot' + (inPane ? '' : ' sheet-foot')} data-ni-foot>
+                              {it.added ? <button type="button" className="mini fo-remove" onClick={removeIt}>Remove</button> : null}
+                              <button type="button" className="mini ni-skip" aria-label={'Skip ' + name} onClick={skipIt}>Skip</button>
+                              {inPane ? null : got
+                                ? <button type="button" className="mini ni-got" aria-label={'Put ' + name + ' back'} onClick={leave(toggle)}>Not bought</button>
+                                : <button type="button" className="cta ni-got" aria-label={'Got it: ' + name} onClick={leave(toggle)}>Got it</button>}
+                            </div>
+                          );
+                          if (inPane) {
+                            return (
+                              <Fragment key={it.id}>
+                                {paneRow}
+                                <div className={'fopen fo-pane' + (got ? ' got' : '')} data-food-open={it.id} role="region" aria-label={name}>
+                                  <div className="fo-bar fo-pane-bar">
+                                    <span className="fo-name">{name}</span>
+                                    {paneAct}
+                                  </div>
+                                  <div className="ni">{body}</div>
+                                  {foot}
+                                </div>
+                              </Fragment>
+                            );
+                          }
+                          neuItem = { id: it.id, title: name, onClose: closeIt, body: <div className="ni" data-food-open={it.id}>{body}</div>, foot };
+                          return paneRow;
+                        }
                         return paneRow ? <Fragment key={it.id}>{paneRow}{openEl}</Fragment> : openEl;
                       })}
                       </div>
@@ -26868,7 +26739,20 @@ export default function HostShellV2() {
                   });
                   return (
                     <>
-                      {!neuMode && (stores.length > 1 || priceStore) && (() => {
+                      {neuMode && (() => {
+                        // THE TITLE (SH1, ?neu=1 only): "Costco  3 of 5", or "The list" while no store is picked. The
+                        // count is the lines on screen, minus lines a friend brings (lib/shoppingStoreRun), and is the
+                        // only count on the list.
+                        const rc = storeRunCount(items, event, null, () => true);
+                        if (!rc.total) return null;
+                        return (
+                          <div className="neu-store-head" {...(shopStore ? { 'data-store-head': '' } : { 'data-list-head': '' })}>
+                            <h2 className="nsh-name">{shopStore ? runName : 'The list'}</h2>
+                            <span className="nsh-count">{rc.bought} of {rc.total}</span>
+                          </div>
+                        );
+                      })()}
+                      {(stores.length > 1 || priceStore) && (() => {
                         // ── ONE LINE, NOT A CHIP RAIL (round 7, approved 12/4/2026) ──
                         // "All stores ⌄" opens a menu: All stores · the priced store ·
                         // each store type, a check on the current one, the item count
@@ -26881,6 +26765,21 @@ export default function HostShellV2() {
                           ...stores.map((x) => [x, x]),
                         ];
                         const here = shopStore === PRICED_RUN && priceStore ? priceStore.name : shopStore;
+                        // ?neu=1 (SH1): "I'm at" is one segmented tray under the title, the pick pressed in. It sets the
+                        // same session-only shopStore the menu below does.
+                        if (neuMode) {
+                          const trayOpts = [...(priceStore ? [[PRICED_RUN, priceStore.name]] : []), ...stores.map((x) => [x, x]), [null, 'All']];
+                          return (
+                            <div className="ni-tray ni-stores" role="radiogroup" aria-label="Where you’re shopping" data-store-pick>
+                              {trayOpts.map(([key, label]) => (
+                                <button key={String(key)} type="button" role="radio" aria-checked={shopStore === key || (!shopStore && key == null)}
+                                  className="ni-seg" data-count={countFor(key)} onClick={() => setShopStore(key)}>
+                                  <span className="ni-seg-l sm-l">{label}</span>
+                                </button>
+                              ))}
+                            </div>
+                          );
+                        }
                         return (
                           <div className="store-pick" data-store-pick>
                             <button type="button" className="store-line" aria-haspopup="menu" aria-expanded={storeMenuOpen}
@@ -26905,24 +26804,14 @@ export default function HostShellV2() {
                       })()}
                       {shopStore && (
                         <>
-                          {neuMode && (() => {
-                            // THE STORE HEADER (SH1, ?neu=1 only): "Costco  3 of 5". The count is the run
-                            // on screen, minus lines a friend brings (lib/shoppingStoreRun).
-                            const rc = storeRunCount(items, event, null, () => true);
-                            if (!rc.total) return null;
-                            return (
-                              <div className="neu-store-head" data-store-head>
-                                <h2 className="nsh-name">{runName}</h2>
-                                <span className="nsh-count">{rc.bought} of {rc.total}</span>
-                              </div>
-                            );
-                          })()}
-                          {/* SH1 (?neu=1): no sentence under the store heading; "3 of 5" is the count. */}
-                          {neuMode ? null : <p className="grounding" style={{ margin: '0 0 10px' }}>
-                            {runLeft.length === 0
-                              ? 'Everything for ' + runName + ' is bought — nothing left on this run.'
-                              : runLeft.length + ' left at ' + runName + ' — walk in expecting about ' + fmt(runLo) + (runHi > runLo ? '–' + fmt(runHi) : '')}
-                          </p>}
+                          {/* ?neu=1: no sentence here; the title above says which store and how far along. */}
+                          {neuMode ? null : (
+                            <p className="grounding" style={{ margin: '0 0 10px' }}>
+                              {runLeft.length === 0
+                                ? 'Everything for ' + runName + ' is bought — nothing left on this run.'
+                                : runLeft.length + ' left at ' + runName + ' — walk in expecting about ' + fmt(runLo) + (runHi > runLo ? '–' + fmt(runHi) : '')}
+                            </p>
+                          )}
                           {/* #8 BULK CHECK-OFF (AnyList/Instacart parity): a real store
                               run is one cart, not 18 taps. One button marks every line
                               left at THIS store bought — same foodGot write the per-row
@@ -26931,22 +26820,6 @@ export default function HostShellV2() {
                               faster tapped directly). */}
                         </>
                       )}
-                      {neuMode && (stores.length > 1 || priceStore) && (() => {
-                        // SH1 (?neu=1): the store choice is one segmented tray under the heading
-                        // (it was "I’m at <store> ⌄" and its menu). Same session-only setShopStore.
-                        const opts = [[null, 'All'], ...(priceStore ? [[PRICED_RUN, priceStore.name]] : []), ...stores.map((x) => [x, x])];
-                        return (
-                          <div className="neu-tray-seg" data-store-pick role="radiogroup" aria-label="Where you’re shopping">
-                            {opts.map(([key, label]) => {
-                              const on = shopStore === key || (!shopStore && key == null);
-                              return (
-                                <button key={String(key)} type="button" role="radio" aria-checked={on}
-                                  onClick={() => setShopStore(key)}>{label}</button>
-                              );
-                            })}
-                          </div>
-                        );
-                      })()}
                       {/* EVERY GROUP BOUGHT: the whole list is one line (owner,
                           render 8, 11/24/2026) until "Show the list". */}
                       {(() => {
@@ -30536,6 +30409,8 @@ export default function HostShellV2() {
                 onCancel={() => setRcpt(null)} />
             )}
           </div>
+          {/* ── THE OPENED SHOPPING LINE (SH3, ?neu=1) ── over the list, in the same sheet shell. */}
+          {neuItem ? <NeuItemSheet title={neuItem.title} onClose={neuItem.onClose} foot={neuItem.foot}>{neuItem.body}</NeuItemSheet> : null}
         </>
       )}
 

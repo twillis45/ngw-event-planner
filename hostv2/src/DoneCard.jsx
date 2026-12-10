@@ -16,7 +16,7 @@ export default function DoneCard({ copy, part, onBack }) {
           {copy.bringers.more > 0 && <li className="fine">and {copy.bringers.more} {copy.bringers.moreWord || 'more'}</li>}
         </ul>
       )}
-      {copy.next && <p className="neu-handoff-next" data-next><span className="fine">Next</span> {copy.next.title}{copy.next.reason ? <span className="fine"> · {copy.next.reason}</span> : null}</p>}
+      {copy.next && <p className="neu-handoff-next" data-next><span className="fine">Next in your plan</span> {copy.next.title}{copy.next.reason ? <span className="fine"> · {copy.next.reason}</span> : null}</p>}
       {onBack && <button type="button" className="neu-handoff-go" onClick={onBack}>Back to your next step</button>}
     </div>
   );

@@ -62,11 +62,6 @@
 [data-neu] .fo-note{ color:var(--neu-c-muted); }
 [data-neu] [data-paid-conflict] .prow{ background:transparent; }
 
-/* SH3: what each store would count. A label on the left, a tabular range on the right. */
-[data-neu] .neu-chan{ list-style:none; margin:var(--sp-2) 0 0; padding:0; display:grid; gap:2px; }
-[data-neu] .neu-chan li{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; min-height:32px; font-size:13px; color:var(--neu-c-ink2); }
-[data-neu] .neu-chan .nc-v{ font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
-
 /* SH9: why each swap is offered. The name, its reason in the line's words, what it counts at. */
 [data-neu] .neu-swaps{ list-style:none; margin:var(--sp-2) 0 0; padding:0; display:grid; gap:10px; }
 [data-neu] .neu-swaps li{ display:grid; gap:2px; }
@@ -75,12 +70,6 @@
 [data-neu] .neu-swaps .ns-p{ font-size:12px; color:var(--neu-c-muted); }
 [data-neu] .neu-swaps .ns-now{ padding:10px 14px; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 
-/* SH10: where the price came from, folded under the price. */
-[data-neu] .neu-pfrom{ margin:var(--sp-2) 0 0; }
-[data-neu] .neu-pfrom summary{ min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; }
-[data-neu] .neu-pfrom .v-meta{ margin:2px 0 6px; color:var(--neu-c-muted); }
-[data-neu] .neu-pfrom .npf-src{ margin:0; padding:0 0 0 18px; display:grid; gap:4px; font-size:13px; color:var(--neu-c-ink2); }
-[data-neu] .neu-pfrom .npf-src a{ color:var(--neu-c-accent-ink); }
 
 /* ═══ SH4 ADD ITEMS ═══ The list box is a carved well; the rest are the shared keys. */
 [data-neu] [data-food-add-name]{ border:0; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
@@ -120,7 +109,6 @@
 /* ═══ SH2 PRICES ═══ The ZIP and the store list use the shared keys; the typed field is carved. */
 [data-neu] [data-shop-prices-sheet] input[type="text"], [data-neu] [data-shop-prices-sheet] input:not([type]){ border:0; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
 [data-neu] .neu-run .nr-cap{ margin:var(--sp-3) 0 var(--sp-2); font-size:13px; font-weight:600; color:var(--neu-c-muted); }
-[data-neu] .neu-pfrom{ grid-column:1 / -1; }
 
 /* The two ends of an item's estimate share the tray: each takes half, so nothing sits in an empty well. */
 [data-neu] [data-cost-ends]{ display:flex; gap:8px; flex-wrap:nowrap; }
@@ -131,85 +119,69 @@
 /* ...and so does "Who's bringing it (optional)": each takes its own full row (it was cut off at 260px). */
 [data-neu] .actions-row:has([data-food-add-cost-wrap]) > :first-child{ max-width:none !important; flex:1 1 100% !important; }
 
-/* ═══ REWORK 12/10/2026: SH1 ONE CONTROL ROW + THE STORE TRAY, SH3 THE ITEM AS A SHEET ═══
-   Owner: "getting a little overwhelming. Rework." The list loses its second price line, the store sentence and
-   the group's bar and bulk button (HostShellV2, behind neuMode); an opened item is a sheet (NeuItemSheet.jsx).
-   Tokens only; every selector sits under [data-neu], which only renders behind ?neu=1. */
+/* ═══ THE REWORK (owner 12/10/2026: "a little overwhelming"; SH1 and SH3) ═══
+   The list is flat rows under one control, a title and one tray. An opened line is a sheet over it. */
+/* SH1: the one control above the title; Share keeps the right. */
+[data-neu] .shop-head{ align-items:center; gap:12px; }
+[data-neu] .shop-head .shop-share{ margin-left:auto; }
+[data-neu] .neu-prices{ min-height:44px; padding:0 14px; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-weight:600; display:inline-flex; align-items:center; gap:8px; }
+[data-neu] .neu-prices:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-prices .neu-caret{ color:var(--neu-c-muted); }
+[data-neu] .neu-prices:focus-visible, [data-neu] .ni-seg:focus-visible, [data-neu] .ni-row:focus-visible, [data-neu] .ni-qty:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
 
-/* SH1: "Typical prices ⌄" is the one control above the title. */
-[data-neu] .neu-shop-ctl{ margin:0 0 var(--sp-2); }
-[data-neu] .neu-pricebtn{ display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 16px; border:0; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; font-size:14px; cursor:pointer; }
-[data-neu] .neu-pricebtn:active{ box-shadow:var(--neu-press); }
-[data-neu] .neu-pricebtn:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
+/* One segmented tray, the same for "I'm at" and "Buy it at": a carved well, the pick raised and in ink. It
+   scrolls sideways rather than wrap when a plan has many stores. */
+[data-neu] .ni-tray{ display:flex; gap:4px; padding:4px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); overflow-x:auto; scrollbar-width:none; margin:0 0 var(--sp-3); }
+[data-neu] .ni-tray::-webkit-scrollbar{ display:none; }
+[data-neu] .ni-seg{ flex:1 0 auto; min-height:44px; padding:0 14px; border:0; border-radius:16px; background:transparent; box-shadow:none; color:var(--neu-c-ink2); font:inherit; font-size:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; white-space:nowrap; cursor:pointer; }
+[data-neu] .ni-seg[aria-checked="true"], [data-neu] .ni-seg[aria-pressed="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-weight:600; }
+[data-neu] .ni-seg .ni-seg-v{ font-size:12px; font-weight:400; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-store-head{ margin-top:var(--sp-3); }
 
-/* SH1 / SH3: a segmented tray. A carved well; the pick is the raised key in it. */
-[data-neu] .neu-tray-seg, [data-neu] .nis-seg{ display:flex; gap:4px; padding:4px; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); overflow-x:auto; overscroll-behavior-x:contain; }
-[data-neu] .neu-tray-seg{ margin:0 0 var(--sp-3); }
-[data-neu] .neu-tray-seg > button, [data-neu] .nis-seg > button{ flex:1 0 auto; min-height:44px; padding:0 12px; border:0; border-radius:14px; background:transparent; box-shadow:none; color:var(--neu-c-ink2); font:inherit; font-size:13px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; white-space:nowrap; }
-[data-neu] .nis-seg > button{ min-height:52px; }
-[data-neu] .neu-tray-seg > button[aria-checked="true"], [data-neu] .nis-seg > button[aria-checked="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-weight:600; }
-[data-neu] .neu-tray-seg > button:focus-visible, [data-neu] .nis-seg > button:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
-[data-neu] .nis-seg .nis-seg-r{ font-size:11px; font-weight:400; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
-[data-neu] .nis-seg-wrap{ flex-wrap:wrap; margin:0 0 var(--sp-2); }
+/* SH3: the opened line's sheet. The list shows above it, dimmed; it sits above the list sheet and its scrim. */
+[data-neu] .sheet-scrim.neu-item-scrim{ z-index:55; }
+[data-neu] .sheet.neu-item-sheet{ z-index:60; top:112px; border-radius:32px 32px 0 0; background:var(--neu-c-page); box-shadow:0 -10px 24px var(--neu-dark); }
+[data-neu] .neu-item-sheet .sheet-body{ padding-bottom:var(--sp-4); }
+[data-neu] .neu-item-sheet .sheet-head strong{ color:var(--neu-c-ink); }
+[data-neu] .neu-item-sheet .sheet-done{ color:var(--neu-c-ink2); }
+[data-neu] .ni{ display:flex; flex-direction:column; gap:var(--sp-2); }
+[data-neu] .ni-amount{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
+[data-neu] .ni-qty{ min-height:44px; padding:0; border:0; background:none; font:inherit; font-size:17px; font-weight:600; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; text-decoration:underline dotted; text-underline-offset:5px; cursor:pointer; }
+[data-neu] .ni-of{ font-size:14px; color:var(--neu-c-muted); }
+[data-neu] .ni-link{ min-height:44px; padding:0; border:0; background:none; font:inherit; font-size:13px; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+[data-neu] .ni-qty-edit{ display:inline-flex; align-items:center; gap:8px; }
+[data-neu] .ni-qty-edit input{ width:96px; min-height:44px; padding:0 12px; border:0; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font:inherit; font-size:17px; font-variant-numeric:tabular-nums; }
+[data-neu] .ni-qty-edit input:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
+[data-neu] .ni-unit{ color:var(--neu-c-ink2); }
+[data-neu] .neu-from summary{ min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--neu-c-ink2); font-size:14px; text-decoration:underline; text-underline-offset:3px; }
+[data-neu] .neu-from .v-meta{ margin:2px 0 6px; color:var(--neu-c-muted); }
+[data-neu] .neu-from .npf{ margin-top:var(--sp-2); }
+[data-neu] .neu-from .npf-src{ margin:0; padding:0 0 0 18px; display:grid; gap:4px; font-size:13px; color:var(--neu-c-ink2); }
+[data-neu] .neu-from .npf-src a{ color:var(--neu-c-accent-ink); }
+[data-neu] .ni-quiet{ margin:0; font-size:13px; color:var(--neu-c-muted); }
+[data-neu] .ni-cap{ margin:var(--sp-2) 0 0; font-size:13px; color:var(--neu-c-muted); }
+[data-neu] .ni .ni-tray{ margin:0; }
+[data-neu] .ni .fo-cap{ margin:var(--sp-2) 0 0; }
+[data-neu] .ni .fo-paid{ border:0; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); min-height:48px; }
+[data-neu] .ni .fo-paid:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
+[data-neu] .ni [data-cost-ends], [data-neu] .ni .chips{ margin-top:0 !important; }
+/* Two plain rows: a name on the left, what it does on the right. */
+[data-neu] .ni-rows{ margin-top:var(--sp-2); display:grid; }
+[data-neu] .ni-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:56px; padding:0 4px; border:0; background:none; font:inherit; font-size:16px; color:var(--neu-c-ink); text-align:left; cursor:pointer; list-style:none; }
+[data-neu] .ni-row::-webkit-details-marker{ display:none; }
+[data-neu] .ni-row-r{ display:inline-flex; align-items:center; gap:8px; font-size:14px; color:var(--neu-c-muted); }
+[data-neu] .ni-swaps[open] > summary .chev{ transform:rotate(90deg); }
+[data-neu] .ni-swaps .chips{ margin:0 0 var(--sp-2); }
+[data-neu] .ni-foot{ display:flex; gap:12px; align-items:center; }
+[data-neu] .ni-foot .ni-skip{ flex:0 0 auto; min-width:96px; min-height:56px; border-radius:20px; border-color:transparent; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink2); }
+[data-neu] .ni-foot .ni-got{ flex:1 1 auto; min-height:56px; border-radius:20px; box-shadow:var(--neu-lit); }
+[data-neu] .ni-foot .fo-remove{ flex:0 0 auto; min-height:56px; border-radius:20px; border-color:transparent; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-danger); }
 
-/* SH3: the sheet. The rise is the receipt sheet's; reduced motion stops it. */
-[data-neu] .nis-layer{ position:absolute; inset:0; z-index:60; }
-[data-neu] .nis-scrim{ position:absolute; inset:0; background:var(--scrim); }
-[data-neu] .nis-sheet{ position:absolute; left:0; right:0; bottom:0; max-height:calc(100% - 48px); display:flex; flex-direction:column; box-sizing:border-box; padding:12px 12px max(24px, env(safe-area-inset-bottom)); border-radius:32px 32px 0 0; background-color:var(--neu-c-page); box-shadow:0 -10px 24px var(--neu-dark); outline:none; animation:rs-rise 320ms cubic-bezier(0.22, 1, 0.36, 1); }
-@media (prefers-reduced-motion: reduce){ [data-neu] .nis-sheet{ animation:none; } }
-[data-neu] .nis-grabber{ width:40px; height:6px; margin:0 auto 12px; border-radius:3px; background:var(--neu-c-page); box-shadow:var(--neu-carve); touch-action:none; }
-[data-neu] .nis-head{ padding:0 12px; display:flex; align-items:center; justify-content:space-between; gap:12px; touch-action:none; user-select:none; -webkit-user-select:none; }
-[data-neu] .nis-title{ margin:0; min-width:0; font-size:22px; font-weight:700; letter-spacing:-.01em; color:var(--neu-c-ink); overflow-wrap:anywhere; }
-[data-neu] .nis-scroll{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:grid; align-content:start; gap:16px; padding:12px 12px 12px; }
-[data-neu] .nis-sec{ display:grid; gap:8px; }
-[data-neu] .nis-cap{ margin:0; font-size:13px; color:var(--neu-c-muted); }
-[data-neu] .nis-quiet{ margin:0; font-size:13px; line-height:1.4; color:var(--neu-c-muted); }
-[data-neu] .nis-capline{ display:flex; justify-content:space-between; gap:12px; font-size:13px; color:var(--neu-c-muted); }
-
-/* The amount: one line; tapping it opens the knob. */
-[data-neu] .nis-amt-line{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; width:100%; min-height:44px; padding:0; border:0; background:transparent; font:inherit; color:var(--neu-c-ink); cursor:pointer; text-align:left; }
-[data-neu] .nis-amt-t{ font-size:15px; font-variant-numeric:tabular-nums; }
-[data-neu] .nis-amt-hint{ flex:0 0 auto; font-size:12px; color:var(--neu-c-muted); text-decoration:underline; text-underline-offset:3px; }
-[data-neu] .nis-amt-line:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
-[data-neu] .nis-amt-knob{ display:grid; gap:8px; justify-items:start; }
-[data-neu] .nis-reset{ display:flex; align-items:center; gap:12px; font-size:13px; color:var(--neu-c-muted); }
-
-/* ONE "Where this number came from". */
-[data-neu] .nis-from summary{ display:flex; align-items:center; min-height:44px; cursor:pointer; font-size:13px; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; }
-[data-neu] .nis-from summary:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
-[data-neu] .nis-from .v-meta{ margin:2px 0 4px; color:var(--neu-c-muted); }
-[data-neu] .nis-from .nis-cap{ margin:8px 0 0; }
-[data-neu] .nis-from .npf-src{ margin:0; padding:0 0 0 20px; display:grid; gap:4px; font-size:13px; color:var(--neu-c-ink2); }
-[data-neu] .nis-from .npf-src a{ color:var(--neu-c-accent-ink); }
-
-/* Low end / High end are two raised keys; the paid box is a carved well. */
-[data-neu] .nis-keys{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
-[data-neu] .nis-keys .nis-back{ grid-column:1 / -1; }
-[data-neu] .nis-end{ flex-direction:column; gap:2px; min-height:52px; border-radius:16px; }
-[data-neu] .nis-end span{ font-size:12px; font-weight:400; color:var(--neu-c-muted); }
-[data-neu] .nis-end b{ font-size:14px; font-weight:500; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; }
-[data-neu] .nis-paid{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:52px; padding:0 16px; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); font-size:14px; color:var(--neu-c-muted); }
-[data-neu][data-neu][data-neu][data-neu][data-neu] .nis-paid input{ width:6em; min-width:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; text-align:right; font:inherit; font-size:14px; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; }
-[data-neu] .nis-paid:focus-within{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
-[data-neu] .nis-paid input:focus-visible{ outline:none; }
-
-/* A store's own shelf price, and the plain rows (Instacart, swaps, remove): rows, never cards. */
-[data-neu] .nis-row{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:14px; color:var(--neu-c-ink); }
-[data-neu] .nis-row-r{ flex:0 0 auto; font-variant-numeric:tabular-nums; }
-[data-neu] .nis-rows{ gap:0; }
-[data-neu] .nis-link{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:48px; padding:0 4px; border:0; background:transparent; font:inherit; font-size:14px; color:var(--neu-c-ink2); cursor:pointer; text-align:left; list-style:none; box-sizing:border-box; }
-[data-neu] .nis-link::-webkit-details-marker{ display:none; }
-[data-neu] .nis-link:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
-[data-neu] .nis-link-l{ flex:1 1 auto; }
-[data-neu] .nis-link-r{ flex:0 0 auto; display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--neu-c-muted); }
-[data-neu] .nis-chev{ flex:0 0 auto; }
-[data-neu] .nis-swap[open] .nis-chev{ transform:rotate(180deg); }
-[data-neu] .nis-remove{ color:var(--neu-c-danger); }
-
-/* The foot: Skip small, Got it large and lit. */
-[data-neu] .nis-foot{ flex:0 0 auto; display:grid; grid-template-columns:1fr 2fr; gap:12px; padding:12px 12px 0; }
-[data-neu] .nis-foot .nis-skip{ min-height:56px; border-radius:20px; }
-[data-neu] .nis-foot .nis-got{ min-height:58px; border-radius:20px; font-size:15px; }
-[data-neu] .nis-led{ width:8px; height:8px; border-radius:50%; background:var(--neu-c-accent); box-shadow:0 0 6px 1px var(--neu-c-accent-70), 0 0 16px 4px var(--neu-c-accent-30); }
-[data-neu][data-neu][data-neu][data-neu][data-neu] .nis-paid input{ -moz-appearance:textfield; appearance:textfield; }
-[data-neu] .nis-paid input::-webkit-outer-spin-button, [data-neu] .nis-paid input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+/* SH1: flat rows. Unbought lines first; a hairline, then the bought ones, quieter. The only count is "N of M" by the title. */
+[data-neu] .fgroup.neu-flat .fg-items{ display:block; }
+[data-neu] .frow.first-got{ margin-top:var(--sp-3); border-top:1px solid var(--neu-c-line); border-radius:0 0 16px 16px; padding-top:var(--sp-2); }
+[data-neu] .frow.got .f-name{ color:var(--neu-c-muted); }
+/* SH3: the caption pair above Low end / High end. */
+[data-neu] .ni-capline > span:first-child{ flex:none; white-space:nowrap; }
+[data-neu] .ni-capline{ display:flex; justify-content:space-between; gap:12px; margin:var(--sp-3) 0 var(--sp-1); font-size:13px; color:var(--neu-c-muted); }
+[data-neu] .ni-capline .ni-capsrc{ text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
