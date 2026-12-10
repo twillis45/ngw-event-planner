@@ -256,6 +256,19 @@
   --neu-led-real-done: var(--neu-led-lens), inset 0 0 0 1px color-mix(in srgb, var(--neu-status-done) 70%, var(--neu-c-sh-deep, var(--neu-c-sh-dark))), var(--neu-led-socket), 0 0 7px 2px color-mix(in srgb, var(--neu-status-done) 45%, transparent);
   --neu-led-real-now: var(--neu-led-lens), inset 0 0 0 1px color-mix(in srgb, var(--neu-status-now) 70%, var(--neu-c-sh-deep, var(--neu-c-sh-dark))), var(--neu-led-socket), 0 0 8px 2px color-mix(in srgb, var(--neu-status-now) 50%, transparent);
 }
+
+/* A SUNK KEY KEEPS ITS EDGE (owner 12/10 11:58, dark: "the screen is blending a bit — colour? shadow?").
+   Both: the dark rim went to near-black (11:41), so raised keys lost their lit edge, and a pressed
+   (done) key has no rim at all, so in dark a board of done keys melts into the plate. The rim is now
+   between (#3A3E45); a pressed key keeps a hairline of the same rim round its well. One token. */
+[data-neu][data-neu]{
+  --neu-key-pressed:
+    inset 6px 6px 12px var(--neu-c-sh-dark),
+    inset -5px -5px 10px var(--neu-c-sh-light),
+    inset 1px 1px 2px var(--neu-c-sh-dark),
+    0 0 0 1px color-mix(in srgb, var(--neu-c-edge-hi) 55%, transparent),
+    0 1px 0 1px var(--neu-c-sh-light);
+}
 /* ── a figure that is done says so with the green light, in ink (owner screenshot 12/10 5:39 AM: the food total
    printed in green words). [data-neu-done] marks it (BigValue's valueProps). ── */
 [data-neu][data-neu] [data-neu-done]{ color:var(--neu-c-ink) !important; }
