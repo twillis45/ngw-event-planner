@@ -252,8 +252,8 @@
 [data-neu] .hero.elegant .card.hero-card .cta::after,
 [data-neu] .shell-cta .cta::after,
 [data-neu] .gk.gk-v2 .action > .primary:not(:disabled)::after{
-  content:''; position:absolute; left:var(--neu-glow-inset, 25%); right:var(--neu-glow-inset, 25%); bottom:var(--neu-glow-drop, -11px); height:var(--neu-glow-h, 18px); border-radius:50%;
-  background:var(--neu-c-accent); filter:blur(var(--neu-glow-blur, 10px)); opacity:var(--neu-glow-op-min, .5); transform:scaleX(.82); z-index:-1; pointer-events:none;
+  content:''; position:absolute; left:var(--neu-glow-inset, 25%); right:var(--neu-glow-inset, 25%); bottom:var(--neu-glow-drop, -14px); height:var(--neu-glow-h, 8px); border-radius:50%;
+  background:var(--neu-c-accent); filter:blur(var(--neu-glow-blur, 6px)); opacity:var(--neu-glow-op-min, .5); transform:scaleX(.82); z-index:-1; pointer-events:none;
   animation:neu-lit-glow var(--neu-lit-breath, 2400ms) ease-in-out infinite;
 }
 @keyframes neu-lit-glow{ 0%,100%{ opacity:var(--neu-glow-op-min, .5); transform:scaleX(.82); } 50%{ opacity:var(--neu-glow-op-max, 1); transform:scaleX(1); } }
