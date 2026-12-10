@@ -13,11 +13,10 @@ describe('the live day, behind ?neu=1, is TD5', () => {
     expect(DAY).toContain('const neuLive = neuDay && !!liveDay && !!doorsOpen && !!nowCue && !dayAllDone;');
     expect(DAY).toContain('{neuLive && neuLiveEl()}');
   });
-  it('the dial sits still on the moment that is on; Done is the now card’s own write', () => {
-    expect(DAY).toContain('<NeuDayDial ros={ros} dayIdx={nowIdx} setDayIdx={() => {}}');
-    expect(DAY).toContain('nowMin={nowMin} minsOf={cueMins} live still fmt12h={fmt12h} />');
+  it('the dial opens on the moment that is on and turns to look; Done is the now card’s own write', () => {
+    expect(DAY).toContain('<NeuDayDial ros={ros} dayIdx={shown} setDayIdx={setLiveIdx}');
+    expect(DAY).toContain('Back to now</button>');   // it turns to look (owner 9:50 PM); Done still acts on the moment that is on
     expect(DAY).toContain("patchEvent({ rosDone: { ...(event.rosDone || {}), [nowCue.id]: true } }, null);");
-    expect(DIAL).toContain("{!still && <div className=\"neu-dial-turn\">");
   });
   it('no second now card; the next two moments; the rest folds under More for today', () => {
     expect(DAY).toContain(') : nowCue && !neuLive && (');

@@ -617,3 +617,4 @@
 [data-neu] .neu-live-what{ flex:1; min-width:0; font-size:14px; line-height:1.35; }
 [data-neu] .neu-live-av{ flex:none; width:30px; height:30px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:11px; font-weight:700; color:var(--neu-c-ink2); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 [data-neu] .neu-live-more{ align-self:center; }
+[data-neu] .neu-live-back{ align-self:center; }
