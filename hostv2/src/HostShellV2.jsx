@@ -913,6 +913,21 @@ function publishPinnedHeight(el) {
   return () => { ro.disconnect(); block.style.removeProperty('--pinned-h'); };
 }
 
+// ── YOU & SETTINGS IN THE DEPTH LOOK (owner 12/10/2026; canvas NV5–NV8, NV10, C21) ──
+// Behind ?neu=1 the sheet opens on an index of raised keys, each opening its own section of the same sheet
+// (sheet.section). The controls inside are the ones that were always here; only the grouping is new.
+const NEU_SET_KEYS = [
+  { k: 'account', label: 'Your account', icon: <><circle cx="8" cy="5.6" r="2.6" /><path d="M2.8 14c.6-2.8 2.7-4.2 5.2-4.2s4.6 1.4 5.2 4.2" /></> },
+  { k: 'plan', label: 'How you plan', icon: <><path d="M2 4.4l1.6 1.6L6.4 3" /><path d="M2 11.1l1.6 1.6 2.8-3" /><path d="M8.6 4.6h5.4" /><path d="M8.6 11.4h5.4" /></> },
+  { k: 'area', label: 'Your area', icon: <><path d="M8 14.4s-4.6-4.2-4.6-7.8a4.6 4.6 0 0 1 9.2 0c0 3.6-4.6 7.8-4.6 7.8z" /><circle cx="8" cy="6.6" r="1.6" /></> },
+  { k: 'alerts', label: 'Alerts', icon: <><path d="M4 11V7a4 4 0 0 1 8 0v4l1.2 1.4H2.8z" /><path d="M6.6 14a1.5 1.5 0 0 0 2.8 0" /></> },
+  { k: 'look', label: 'Look & sound', icon: <><circle cx="8" cy="8" r="3" /><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6" /></> },
+  { k: 'data', label: 'Your data', icon: <><path d="M2 5l6-3 6 3v6l-6 3-6-3z" /><path d="M2 5l6 3 6-3M8 8v6" /></> },
+  { k: 'help', label: 'Help', icon: <><circle cx="8" cy="8" r="6.2" /><path d="M6.3 6.2a1.8 1.8 0 1 1 2.5 1.7c-.5.2-.8.6-.8 1.1v.4M8 11.4h.01" /></> },
+  { k: 'improve', label: 'Help improve the app', icon: <><circle cx="8" cy="8" r="6.1" /><path d="M6.2 6.3a1.85 1.85 0 0 1 3.6.6c0 1.2-1.8 1.5-1.8 2.7" /><path d="M8 11.7h.01" /></> },
+];
+const NEU_SET_TITLE = Object.fromEntries(NEU_SET_KEYS.map(x => [x.k, x.label]));
+
 // ── Sheet hero (host request 2026-07-11) — the ONE pattern every count-bearing
 // sheet opens with: eyebrow, 38px star, warm honest mega-sub, optional grounding.
 // Markup matches the food/vendors/guests heroes exactly; figures always come
@@ -17645,6 +17660,7 @@ export default function HostShellV2() {
                   </button>
                 )}
               <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : (peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -22995,8 +23011,49 @@ export default function HostShellV2() {
             })()}
             {sheet.kind === 'settings' && (() => {
               const mem = (() => { try { return summarizeHostIntel(profile); } catch { return { present: false, groups: [] }; } })();
+              // Under ?neu=1: which section is open ('' = the index). Off the flag every block shows, as before.
+              const nsec = neuMode ? (sheet.section || (sheet.account || sheet.keep ? 'account' : '')) : '';
+              const show = (k) => !neuMode || nsec === k;
+              const SetWrap = neuMode && nsec ? 'div' : Fragment;
+              const backToIndex = () => setSheet(s => ({ ...s, section: '', account: false, keep: false }));
+              const openFrom = (next) => setSheet(s => ({ ...next, from: s }));
+              const hostEmail = (session && session.user && session.user.email) || '';
+              const keySub = {
+                account: session ? 'Signed in' + (hostEmail ? ' · ' + hostEmail : '') : isSupabaseConfigured() ? 'Not signed in' : 'Saved on this device',
+                plan: profile && profile.hostExperience ? (profile.hostExperience === 'first_time' ? 'First time hosting this' : 'Done this before') : profile && profile.hostCapacity ? (profile.hostCapacity === 'solo' ? 'Planning on my own' : 'People helping me') : 'Two quick questions',
+                area: (profile && profile.city) || 'Prices and weather',
+                alerts: 'Device and calendar',
+                look: (theme === 'light' ? 'Light' : 'Dark') + ' · sound ' + (muted ? 'off' : 'on'),
+                data: 'Copies and restore',
+                help: 'Email us',
+                improve: analyticsOff ? 'Off' : 'On',
+              };
+              const keyLit = { plan: Boolean(profile && (profile.hostExperience || profile.hostCapacity)) };
               return (
                 <>
+                  {neuMode && nsec && (
+                    <button type="button" className="neu-set-back" onClick={backToIndex}>‹ You &amp; settings</button>
+                  )}
+                  {neuMode && !nsec && (
+                    <>
+                      {/* NV5: one heading (the sheet's own), the one honest line, then the keys. */}
+                      <p className="neu-set-sub">{mem && mem.present
+                        ? `How you host, your area and your data — ${(mem.groups || []).length} thing${(mem.groups || []).length === 1 ? '' : 's'} remembered, yours to change or clear.`
+                        : 'How you host, your area and your data. Nothing is guessed about you.'}</p>
+                      <div className="neu-set-keys">
+                        {NEU_SET_KEYS.map(x => (
+                          <button type="button" key={x.k} className="neu-set-key" data-set-key={x.k} data-lit={keyLit[x.k] ? '' : undefined}
+                            onClick={() => setSheet(s => ({ ...s, section: x.k }))}>
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{x.icon}</svg>
+                            <span className="neu-set-key-t">{x.label}</span>
+                            <span className="neu-set-key-s">{keySub[x.k]}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  <SetWrap {...(neuMode && nsec ? { className: 'neu-set-sec', 'data-set-section': nsec, id: nsec === 'account' ? 'your-account' : undefined } : null)}>
+                  {show('account') && (<>
                   {/* HERO PARITY (host, 2026-08-21): settings opened straight on
                       the Sound row. The star is what this surface actually holds
                       — how much of you the app remembers — read from the same
@@ -23006,19 +23063,21 @@ export default function HostShellV2() {
                       the same row as in "Your invite". */}
                   <HostPhotoRow profile={profile} patchProfile={patchProfile} signedIn={Boolean(session)} variant="settings"
                     hostName={(profile && profile.name) || ''} />
-                  <SheetHero
+                  </>)}
+                  {!neuMode && (<SheetHero
                     eyebrow="You & settings"
                     star="Your setup"
                     sub={mem && mem.present
                       ? `How you host, your area and your data — ${(mem.groups || []).length} thing${(mem.groups || []).length === 1 ? '' : 's'} remembered, yours to change or clear.`
                       : 'How you host, your area and your data. Nothing is guessed about you.'}
-                  />
+                  />)}
                   {/* Sound lives here now (host request 2026-07-11) — the header
                       carries only the account icon. Same toggle, same prime. */}
-                  <div className="later-row" style={{ borderTop: 'none', padding: 'var(--sp-1) 2px 14px' }}>
+                  {show('look') && (<>
+                  <div className="later-row" style={{ borderTop: 'none' }}>
                     <span className="t">Sound</span>
                     {/* On / Off (cohesion G5): the switch shows the state; the row names the setting. */}
-                    <button className="mini" aria-pressed={!muted} onClick={() => { primeMessageSound(); const m = !muted; setMuted(m); patchProfile({ messageSoundMuted: m }); }}>
+                    <button className="mini set-toggle" aria-pressed={!muted} onClick={() => { primeMessageSound(); const m = !muted; setMuted(m); patchProfile({ messageSoundMuted: m }); }}>
                       {muted ? 'Off' : 'On'}
                     </button>
                   </div>
@@ -23038,20 +23097,22 @@ export default function HostShellV2() {
                       same shape of label. */}
                   <div className="later-row">
                     <span className="t">Light mode</span>
-                    <button className="mini" aria-pressed={theme === 'light'}
+                    <button className="mini set-toggle" aria-pressed={theme === 'light'}
                       onClick={() => { const t = setStoredTheme(theme === 'light' ? 'dark' : 'light'); setThemeState(t); patchProfile({ theme: t }); }}>
                       {theme === 'light' ? 'On' : 'Off'}
                     </button>
                   </div>
+                  </>)}
                   {/* ── HELP IMPROVE THE APP (owner ruling 2026-11-02, option A) ──
                       The visible opt-out the privacy copy promises. Until today
                       the only way out was ?noanalytics=1 in the address bar —
                       a mechanism, not a choice. Same row shape as Sound and
                       Light mode beside it; the line under it says plainly what
                       is and is not sent. */}
+                  {show('improve') && (
                   <div className="later-row" style={{ flexWrap: 'wrap' }}>
                     <span className="t">Help improve the app</span>
-                    <button className="mini" aria-pressed={!analyticsOff}
+                    <button className="mini set-toggle" aria-pressed={!analyticsOff}
                       onClick={() => { const off = !analyticsOff; setAnalyticsOptOut(off); setAnalyticsOff(off); patchProfile({ analyticsOff: off }); }}>
                       {analyticsOff ? 'Off' : 'On'}
                     </button>
@@ -23061,11 +23122,20 @@ export default function HostShellV2() {
                         : 'Shares which features you use, never your guests, your plans’ contents, or anything you type.'}
                     </span>
                   </div>
+                  )}
                   {/* DEVICE NOTIFICATIONS (owner decision "B", 11/20/2026). Same
                       row shape as the three above. Renders nothing unless it
                       can work on this device and the server is set up, and asks
                       the browser for permission only when tapped on. */}
+                  {show('alerts') && (<>
                   <DeviceNotificationsRow signedIn={Boolean(session)} />
+                  {neuMode && (
+                    <button type="button" className="later-row neu-set-go" data-set-go="remind" onClick={() => openFrom({ kind: 'remind' })}>
+                      <span className="t">Reminders in your calendar<small className="of">The day’s timed moments, as alerts in your calendar app</small></span>
+                      <span className="chev" aria-hidden="true">›</span>
+                    </button>
+                  )}
+                  </>)}
                   {/* ── YOUR DATA (2026-09-02, review board) ─────────────────
                       The board's ONE THING, named by six of ten seats. Four
                       recovery functions were implemented, guarded, unit-tested
@@ -23078,7 +23148,8 @@ export default function HostShellV2() {
                       reassuringly: on a browser that refuses persistence the
                       honest sentence is that this copy can be cleared, and a
                       host who reads it can act on it. */}
-                  <div className="shelf-label" style={{ margin: '2px 0 6px' }}>Your data</div>
+                  {show('data') && (<>
+                  {!neuMode && <div className="shelf-label" style={{ margin: '2px 0 6px' }}>Your data</div>}
                   {(() => {
                     void dataTick;   // re-read after a restore or import
                     const dur = (() => { try { return durabilityStatus(); } catch { return { state: 'unknown' }; } })();
@@ -23194,30 +23265,51 @@ export default function HostShellV2() {
                       </>
                     );
                   })()}
+                  </>)}
+                  {show('account') && (<>
                   <div className="shelf-label" style={{ margin: '14px 0 6px' }}>You</div>
                   <label className="field-label" htmlFor="set-name">Your name — it signs the notes we draft for you</label>
                   <input id="set-name" className="field ex-ph" style={{ maxWidth: 'none' }} placeholder="For example: Rosa Delgado"
                     defaultValue={(profile && profile.name) || ''}
                     onBlur={e => { const v = e.target.value.trim(); if (v !== ((profile && profile.name) || '')) patchProfile({ name: v }, v ? 'Your notes now sign as ' + v + '.' : 'Signature cleared.'); }} />
-                  <div className="shelf-label" style={{ margin: '14px 0 6px' }}>Your area</div>
+                  </>)}
+                  {show('area') && (<>
+                  {!neuMode && <div className="shelf-label" style={{ margin: '14px 0 6px' }}>Your area</div>}
                   <label className="field-label" htmlFor="set-area">Your town or city</label>
                   <AreaField profile={profile} patchProfile={patchProfile} toast={toast} />
                   <p className="grounding" style={{ margin: '6px 0 0' }}>Used for local food prices and as the weather fallback when an event has no town of its own.</p>
+                  </>)}
 
+                  {show('account') && (<>
                   <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 6px' }}>Your plan</div>
                   <button className="later-row" style={{ width: '100%', textAlign: 'left', cursor: 'pointer', borderTop: 'none' }} onClick={() => setSheet({ kind: 'pass' })}>
                     <span className="t" style={{ fontWeight: 550 }}>The One-Event Pass<span className="of" style={{ marginLeft: 6 }}>{passPriceLabel() ? passPriceLabel() + ' · one event, no subscription' : 'One event, no subscription'}</span></span>
                     <span className="chev" aria-hidden="true">›</span>
                   </button>
+                  </>)}
 
                   {/* HELP (owner decision, 11/11/2026): the app had no way to reach a
                       person, while the server's own refusals said "contact support". */}
-                  <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 8px' }}>Help</div>
+                  {show('help') && (<>
+                  {!neuMode && <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 8px' }}>Help</div>}
+                  {neuMode && (<>
+                    <button type="button" className="later-row neu-set-go" data-set-go="help" onClick={() => openFrom({ kind: 'help' })}>
+                      <span className="t">Feeling stuck?<small className="of">Where you stand, and the next move</small></span>
+                      <span className="chev" aria-hidden="true">›</span>
+                    </button>
+                    <button type="button" className="later-row neu-set-go" data-set-go="ask" onClick={() => { setAskQ(''); setAskResult(null); setAskLLM(null); openFrom({ kind: 'ask' }); }}>
+                      <span className="t">{ASK_LABEL}<small className="of">A question, answered from your plan</small></span>
+                      <span className="chev" aria-hidden="true">›</span>
+                    </button>
+                  </>)}
                   <div className="actions-row">
                     <ContactLink kind="email" value={BRAND.support} subject={BRAND.full + ' help'} detail={BRAND.support} className="help-email" />
                   </div>
+                  {neuMode && <p className="grounding">A person reads it. The app never answers for us.</p>}
+                  </>)}
 
-                  <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 6px' }}>What {BRAND.short} remembers</div>
+                  {show('data') && (<>
+                  {!neuMode && <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 6px' }}>What {BRAND.short} remembers</div>}
                   {mem.present && mem.groups.length ? (
                     <>
                       {mem.groups.map(g => (
@@ -23233,6 +23325,7 @@ export default function HostShellV2() {
                   ) : (
                     <p className="grounding" style={{ margin: 0 }}>Nothing yet. After an event, note how it went and future plans learn from it.</p>
                   )}
+                  </>)}
 
                   {/* ── THE TWO THINGS THE ENGINE ASKED FOR AND NOBODY COLLECTED ──
                       computeHostAdaptation has taken `experience` and `capacity`
@@ -23252,7 +23345,8 @@ export default function HostShellV2() {
                       board is byte-identical to before — 'standard' is the neutral
                       default the engine already had.
                       docs/audits/2026-08-17_DECISION_ENGINE_RESCORE.md */}
-                  <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 6px' }}>How you plan</div>
+                  {show('plan') && (<>
+                  {!neuMode && <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 6px' }}>How you plan</div>}
                   <p className="grounding" style={{ margin: '0 0 8px' }}>Two things that change how much I walk you through. Skip them and nothing changes.</p>
                   {/* askKit's OptionList API is {options, value, onPick} with
                       option.value — NOT {id, selected, onSelect}. Written the
@@ -23281,8 +23375,10 @@ export default function HostShellV2() {
                       { hostCapacity: (profile && profile.hostCapacity) === v ? null : v },
                       (profile && profile.hostCapacity) === v ? 'Cleared.' : 'Noted.')}
                   />
+                  </>)}
 
-                  <div className="shelf-label" id="your-account" style={{ margin: 'var(--sp-4) 0 6px' }}>Your account</div>
+                  {show('account') && (<>
+                  {!neuMode && <div className="shelf-label" id="your-account" style={{ margin: 'var(--sp-4) 0 6px' }}>Your account</div>}
                   {/* The review board's wording (11/12/2026): "keep" alone read as a threat. */}
                   {sheet.keep && isSupabaseConfigured() && !session && (
                     <p className="grounding" data-keep-signin style={{ margin: '0 0 var(--sp-2)', color: 'var(--ink-soft)' }}>Make a free account to keep your plan and send your invite.</p>
@@ -23362,7 +23458,8 @@ export default function HostShellV2() {
                       shown for a curated sample (eventIsSyncable false), since
                       a sample never touches the cloud and a claim about it
                       would be fiction either way. */}
-                  {isSupabaseConfigured() && eventIsSyncable && (() => {
+                  </>)}
+                  {show('account') && isSupabaseConfigured() && eventIsSyncable && (() => {
                     const status = getEventSyncStatus(event);
                     if (!status) return null;
                     const lastSync = status === SYNC_STATUS.SYNCED ? getLastSyncTime(event.id) : null;
@@ -23473,7 +23570,8 @@ export default function HostShellV2() {
                   })()}
                   {/* Which release this page is (owner, 11/21/2026): one quiet line,
                       last. It opens What's new in place (owner, 11/22/2026). */}
-                  <VersionAndWhatsNew />
+                  {(!neuMode || !nsec) && <VersionAndWhatsNew />}
+                  </SetWrap>
                 </>
               );
             })()}
