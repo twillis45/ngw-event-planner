@@ -1,10 +1,13 @@
 @import './neu-money.css';
+@import './neu-over.css';
 @import './neu-sections.css';
 @import './neu-lodging.css';
 @import './neu-money-sheets.css';
 @import './neu-states.css';
 @import './neu-vendorcard.css';
+@import './neu-hiring-card.css';
 @import './neu-shop.css';
+@import './neu-hiring.css';
 /* ─── THE DEPTH LOOK (?neu=1 only; owner 12/8/2026) ────────────────────────────
    Every rule here is scoped to a neu-* class that only renders behind the flag,
    so the app without ?neu=1 is untouched. Depth is built from the theme's own
