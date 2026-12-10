@@ -6699,7 +6699,7 @@ export default function HostShellV2() {
     // THE DEPTH LOOK KEEPS THE KEYS UNDER THEIR STEP (owner screenshot 12/10,
     // "doesn't feel right in place"; canvas P1): the act sits right under what
     // it acts on, in the page, never in a dock a screen away from its card.
-    if (neuOn()) return group(el);
+    if (neuMode) return group(el);
     if (shellCtaAtFoot) return createPortal(group(el), shellCtaSlot);
     return group(createPortal(el, shellCtaSlot));
   };
