@@ -23,6 +23,11 @@ describe('one set of state tokens, applied by state', () => {
     expect(CSS).toContain('.yp-row:has(.yp-st.is-done)::after{');
     expect(CSS).toContain('.partbar .spent{ background:var(--neu-done); }');
   });
+  it('light keys carry the lower rim; a part that needs you is lifted with the amber light on its bottom edge (canvas C1)', () => {
+    expect(read('theme.js')).toContain("set('--neu-c-rim-lo', isLight ? NEU.edge : 'transparent');");
+    expect(CSS).toContain('inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi)');
+    expect(CSS).toContain('.yp-row:has(.yp-st.is-now){ transform:translateY(-3px); box-shadow:var(--neu-lift), var(--neu-lip-needs); }');
+  });
   it('the calendar rail shows a dot for every coming day, above the track', () => {
     expect(CSS).toContain('.neu-rail-b.is-open .neu-rail-dot::before{ width:10px; height:10px; background:var(--neu-c-muted);');
     expect(CSS).toContain('.neu-rail-dot{ position:absolute; left:-58px;');
