@@ -30,3 +30,9 @@
 
 /* the next key, when nothing is asking: lifted, bold, the blue light along its bottom edge (canvas YP1's lit Food) */
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-next]{ transform:translateY(var(--neu-lift-y, -3px)); font-weight:700; box-shadow:var(--neu-lift, var(--neu-raise)), var(--neu-lip-now, 0 0 0 0 transparent); }   /* tokens: neu-states.css (#609) */
+
+/* Before the day (owner 12/10): a key whose section still has something before the
+   day wears the amber light in its corner; the day-before rows under the keys step
+   aside, since the keys now say it. The headline and the moment stay. */
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-before-day]::after{ content:''; position:absolute; top:10px; right:10px; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu][data-neu] .board[data-shell-view="plan"] .day-node[data-day-before] .db-rows{ display:none; }
