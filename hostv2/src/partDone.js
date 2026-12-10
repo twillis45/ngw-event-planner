@@ -85,6 +85,7 @@ export function seatingDoneCopy({ tables, seated, lead }) {
   const n = Number(seated) || 0;
   const line = (ts.length === 1 ? 'One table' : ts.length + ' tables') + ', ' + n + (n === 1 ? ' person' : ' people') + ', everyone seated.';
   return { title: 'Everyone has a seat.', line, bringers: { shown, more: Math.max(0, ts.length - shown.length), moreWord: 'more tables' }, next: nextOf(lead) };
+}
 
 /** Guests' done card (canvas HO2, "Guests are locked · hands over"): shown only
  *  once she locked the count (guestPathState().locked). Names come from the
