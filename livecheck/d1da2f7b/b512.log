@@ -1,0 +1,8 @@
+ok   D1 dietary step reopens, names shellfish @390 {"err":null,"newFromReply":"New from a reply: gluten-free, shellfish ","glutenNamed":true}
+ok   D2 "That’s everyone — noted" offered @390 {"noted":1}
+ok   D3 Food row not Done @390 {"foodRow":"now"}
+ok   D1 dietary step reopens, names shellfish @1194 {"err":null,"newFromReply":"New from a reply: gluten-free, shellfish ","glutenNamed":true}
+ok   D2 "That’s everyone — noted" offered @1194 {"noted":1}
+ok   D3 Food row not Done @1194 {"foodRow":"now"}
+ok   E errors + sends {"errs":[],"sends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":3}}
+PASS

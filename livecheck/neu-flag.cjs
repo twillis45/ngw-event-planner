@@ -21,6 +21,8 @@ const out = { errs: [], sends: 0, runs: {} };
       localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, EV);
     await p.goto(BASE + '?noanalytics=1&elegant=1' + (flag === 'on' ? '&neu=1' : ''), { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
     await p.waitForTimeout(3000);
+    r.calm = await p.evaluate(() => { const c = document.querySelector('[data-neu-calm]'); return c ? { text: c.innerText.replace(/\s+/g, ' ').trim().slice(0, 160) } : null; });
+    if (r.calm) { await p.screenshot({ path: `${OUT}/calm-${flag}-${w}.png` }); await p.getByRole('button', { name: /Open the plan/ }).first().click({ timeout: 4000 }); await p.waitForTimeout(1500); }
     r.hero = await p.evaluate(() => ({ hold: !!document.querySelector('[data-neu-hold]'), lights: !!document.querySelector('[data-neu-lights]'),
       neuNodes: document.querySelectorAll('[class*="neu-"]').length, buttons: [...document.querySelectorAll('button.cta')].map((x) => x.innerText.replace(/\s+/g, ' ').trim()).slice(0, 4),
       markPaid: [...document.querySelectorAll('button')].filter((x) => /mark as paid/i.test(x.innerText)).length,
