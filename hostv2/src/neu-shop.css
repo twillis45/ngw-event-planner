@@ -186,3 +186,10 @@
 [data-neu] .ni-capline{ display:flex; justify-content:space-between; gap:12px; margin:var(--sp-3) 0 var(--sp-1); font-size:13px; color:var(--neu-c-muted); }
 [data-neu] .ni-capline .ni-capsrc{ text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 [data-neu] .f-kind{ font-weight:400; color:var(--neu-c-ink2); }
+
+/* PRICES, SIDE BY SIDE (owner 12/10, "can be side by side"): two keys in one row; the lit one
+   is the price in use. The ✓ column goes: the light already says which. */
+[data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"]{ display:grid; grid-template-columns:1fr 1fr; gap:12px; background:none; box-shadow:none; padding:0; }
+[data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"] > .sl-row{ min-height:64px; justify-content:center; text-align:center; border-radius:var(--neu-r-card, 20px); box-shadow:var(--neu-raise-sm); }
+[data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"] > .sl-row[aria-checked="true"]{ box-shadow:var(--neu-press); }
+[data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"] .nr-r{ display:none; }
