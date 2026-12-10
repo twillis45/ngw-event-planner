@@ -3,6 +3,7 @@
 import { calmerOrder, applyOrder, onTrackLine, tightLine, splitStep } from '../calmerOrder';
 import { planRunway, planRunwayLine } from '../planRunway';
 import { taskDueInDays } from '../taskLead';
+import { shopRunFor } from '../shopTaskItems';
 
 const NOW = new Date('2026-12-08T12:00:00'); // a Tuesday
 const ev = (timeline, date) => ({ id: 'e', name: 'Winter Cookout', type: 'Cookout', date, timeline });
@@ -44,7 +45,7 @@ describe('five slid, four days out (the canvas)', () => {
   test('the lines come only from the facts', () => {
     expect(onTrackLine(o)).toBe('Still on track for Saturday.');
     expect(tightLine(o)).toBeNull();
-    expect(o.today).toEqual({ title: 'Shop the list', detail: 'ribs, chicken and patties' });
+    expect(o.today).toEqual({ id: 's2', title: 'Shop the list', detail: 'ribs, chicken and patties' });
   });
   test('each move is a new lead that lands the step on its day, and the old lead is kept', () => {
     const moved = applyOrder(e.timeline, o.moves);
@@ -131,5 +132,30 @@ describe('the words', () => {
   test('a step\'s lead and detail are split the way the checklist rows split them', () => {
     expect(splitStep('Shop the list: ribs')).toEqual({ lead: 'Shop the list', detail: 'ribs' });
     expect(splitStep('Spread the word')).toEqual({ lead: 'Spread the word', detail: '' });
+  });
+});
+
+describe('the shop step on today\'s card: what it covers and about what it costs, from the list\'s own lines', () => {
+  const plan = { list: [
+    { id: 'l1', item: 'Ribs (St. Louis cut)', low: 20, high: 30, group: 'Meat' },
+    { id: 'l2', item: 'Chicken thighs', low: 10, high: 20 },
+    { id: 'l3', item: 'Patties', low: 15, high: 15 },
+    { id: 'l4', item: 'Buns', low: 4, high: 6 },
+    { id: 'l5', item: 'Ice', low: 6, high: 6, skipped: true },
+  ] };
+  const shop = { id: 'sh', task: 'Shop the list', leadDays: -10, target: 'list', shopClock: true };
+  const e = ev([shop, ...slidFive.slice(1)], '2026-12-12');
+  test('names the unbought lines and the list\'s own estimate (the midpoints it prints)', () => {
+    const r = shopRunFor({ ...e, foodGot: { l4: true } }, shop, plan);
+    expect(r).toEqual({ names: ['Ribs', 'Chicken thighs', 'Patties'], more: 0, estimate: 55 });
+  });
+  test('a step that is not a declared shop run, or covers nothing, says nothing extra', () => {
+    expect(shopRunFor(e, { id: 'x', task: 'Shop the list', leadDays: -3 }, plan)).toBeNull();
+    expect(shopRunFor(e, { ...shop, task: 'Call the grill master' }, plan)).toBeNull();
+    expect(shopRunFor({ ...e, foodGot: { l1: true, l2: true, l3: true, l4: true } }, shop, plan)).toBeNull();
+  });
+  test('no price on any line: no estimate, the names stay', () => {
+    const r = shopRunFor(e, shop, { list: [{ id: 'l1', item: 'Ribs' }] });
+    expect(r).toEqual({ names: ['Ribs'], more: 0, estimate: null });
   });
 });

@@ -29,6 +29,15 @@ describe('A calmer order', () => {
     expect(part).toMatch(/data-calmer-keep onClick=\{closeSheet\}/);
     expect(part).toContain('className="cta big"');
   });
+  it('a shop step names its unbought lines and "about $X" from the list\'s own reader; no estimate, no clause', () => {
+    const a = SHELL.indexOf("sheet.kind === 'calmer' && (() => {");
+    const part = SHELL.slice(a, SHELL.indexOf("sheet.kind === 'rain' && (", a));
+    expect(part).toContain('shopRunFor(event,');
+    expect(part).toContain("run.estimate ? ' · about ' + formatMoney(run.estimate, { estimate: true }) : ''");
+    expect(part).toContain('data-calm-today-detail');
+    // nothing here prices a line itself
+    expect(part).not.toMatch(/unitCostRange|shoppingLineCost|\.low|\.high/);
+  });
   it('hidden off-flag; every neu rule is scoped, with no literal or gradient', () => {
     expect(STYLES).toContain('.pulse-calm, .calm-order{ display:none; }');
     const part = NEU.slice(NEU.indexOf('── A CALMER ORDER'));

@@ -112,7 +112,7 @@ export function calmerOrder(event, now, { perDay = PER_DAY, todayPerDay = TODAY_
   return {
     fits, slid: slid.length, daysLeft: days, dayLabel: eventDay,
     days: outDays, moves, left,
-    today: todayStep ? { title: todayStep.title, detail: todayStep.detail } : null,
+    today: todayStep ? { id: todayStep.id, title: todayStep.title, detail: todayStep.detail } : null,
   };
 }
 

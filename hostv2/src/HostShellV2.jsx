@@ -439,6 +439,7 @@ import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether
 import { planPartsProgress, planPartsLine, planPartsCount } from '@app/lib/planProgress';
 import { planRunway, planRunwayLine } from '@app/lib/planRunway';
 import { calmerOrder, applyOrder, onTrackLine, tightLine } from '@app/lib/calmerOrder';
+import { shopRunFor } from '@app/lib/shopTaskItems';
 import { numberWord, capFirst } from '@app/lib/nextStepWords';
 import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, estNote } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
@@ -23442,13 +23443,22 @@ export default function HostShellV2() {
                       : <button type="button" className="cta big" data-calmer-checklist onClick={() => setSheet({ kind: 'tasks', focus: (o.days[0] && o.days[0].steps[0] && o.days[0].steps[0].id) || null })}>Open my checklist</button>}
                     <button type="button" className="link co-keep" data-calmer-keep onClick={closeSheet}>Keep my order</button>
                   </div>
-                  {o.today ? (
-                    <div className="co-one" data-calm-today>
-                      <span className="co-one-k">Today, just one thing</span>
-                      <strong className="co-one-t">{o.today.title}.</strong>
-                      {o.today.detail ? <span className="co-one-d">{capFirst(o.today.detail.replace(/[.)]+$/, ''))}</span> : null}
-                    </div>
-                  ) : null}
+                  {o.today ? (() => {
+                    // A shop step says what it buys and about what that costs, from the
+                    // shopping list's own lines and estimates (lib/shopTaskItems shopRunFor).
+                    let run = null;
+                    try { run = shopRunFor(event, (event.timeline || []).find((t) => t && t.id === o.today.id), foodPlan); } catch { run = null; }
+                    const nm = run ? run.names.map((n, k) => (k === 0 ? capFirst(n) : n.charAt(0).toLowerCase() + n.slice(1))) : [];
+                    const said = run ? (run.more ? nm.join(', ') + ' and ' + run.more + ' more' : nm.length > 1 ? nm.slice(0, -1).join(', ') + ' and ' + nm[nm.length - 1] : nm[0]) : '';
+                    const detail = run ? said + (run.estimate ? ' · about ' + formatMoney(run.estimate, { estimate: true }) : '') : (o.today.detail ? capFirst(o.today.detail.replace(/[.)]+$/, '')) : '');
+                    return (
+                      <div className="co-one" data-calm-today>
+                        <span className="co-one-k">Today, just one thing</span>
+                        <strong className="co-one-t">{o.today.title}.</strong>
+                        {detail ? <span className="co-one-d" data-calm-today-detail>{detail}</span> : null}
+                      </div>
+                    );
+                  })() : null}
                 </div>
               );
             })()}
