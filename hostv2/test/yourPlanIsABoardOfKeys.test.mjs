@@ -17,6 +17,11 @@ describe('Your plan under the flag is square keys, four across', () => {
     expect(SHELL).toContain('<span className="neu-yp-key" aria-hidden="true">{keyWord(r.label)}</span>');
     expect(read('styles.css')).toContain('.neu-yp-key, .neu-yp-hint{ display:none; }');
   });
+  it('when nothing is asking, the next open section is the one lit key', () => {
+    expect(SHELL).toContain("return rows.some((r) => r.status === 'now') ? null : nextOpenSection(rows, null);");
+    expect(SHELL).toContain("data-yp-next={ypNextK === r.k ? '' : undefined}");
+    expect(CSS).toContain('.yp-row[data-yp-next]{ transform:translateY(var(--neu-lift-y, -3px)); font-weight:700;');
+  });
   it('done is pressed in, the one that needs you is raised and lit, four across', () => {
     expect(CSS).toContain('grid-template-columns:repeat(4, minmax(0, 1fr))');
     expect(CSS).toContain('.yp-row:has(.yp-st.is-done){ box-shadow:var(--neu-press);');

@@ -27,3 +27,6 @@
 [data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .yp-name, [data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .yp-st, [data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .chev{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 [data-neu][data-neu] .board[data-shell-view="plan"] .yp-row{ position:relative; }
 [data-neu][data-neu] .board[data-shell-view="plan"] .neu-yp-key{ display:block; max-width:100%; font-size:12px; line-height:1.2; overflow-wrap:anywhere; }
+
+/* the next key, when nothing is asking: lifted, bold, the blue light along its bottom edge (canvas YP1's lit Food) */
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-next]{ transform:translateY(var(--neu-lift-y, -3px)); font-weight:700; box-shadow:var(--neu-lift, var(--neu-raise)), var(--neu-lip-now, 0 0 0 0 transparent); }   /* tokens: neu-states.css (#609) */
