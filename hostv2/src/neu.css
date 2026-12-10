@@ -566,3 +566,22 @@
 @media (min-width:768px){ .neu-off-clock{ font-size:168px; } .neu-off-what{ font-size:34px; } .neu-off{ padding:64px 72px; } }
 @media (prefers-reduced-motion:reduce){ .neu-off{ animation:none; } }
 .neu-off-key{ margin:12px auto 0; display:flex; }
+
+/* CA1's rail words and its round + (owner 12/9 1:10 PM: "does this match the canvas"; 2:24 PM "the next in order"):
+   the day's own line ("5 steps on the day · starts 3 PM") sits small under it; "+ Add a date" is a round + key. */
+[data-neu] .neu-rail-more{ font-size:var(--t-note, 12px); color:var(--neu-c-ink2); }
+[data-neu][data-neu][data-neu] .neu-cal-add{ width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; font-size:22px; line-height:1; display:inline-flex; align-items:center; justify-content:center; }
+
+/* ── PINCH TO MONTHS (canvas CA3): weeks under their months; a deeper, wider well means more is due; the day is lit;
+   this week is raised. Months / Days is a quiet key above the rail. ── */
+[data-neu] .neu-rail-wrap{ display:flex; flex-direction:column; gap:8px; }
+[data-neu] .neu-rail-zoom{ align-self:flex-end; min-height:40px; }
+[data-neu] .neu-rail-hint{ margin:0; font-size:12px; color:var(--neu-c-muted); }
+[data-neu] .neu-months{ display:flex; flex-direction:column; gap:14px; }
+[data-neu] .neu-month-t{ margin:0 0 4px 56px; font-size:13px; color:var(--neu-c-muted); }
+[data-neu] .neu-week{ display:flex; align-items:center; gap:18px; width:100%; min-height:56px; padding:4px 0; border:0; background:none; text-align:left; font:inherit; color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] .neu-week-well{ flex:none; width:40px; display:flex; justify-content:center; }
+[data-neu] .neu-week-well::before{ content:''; width:calc(14px + var(--neu-well, 1) * 5px); height:calc(14px + var(--neu-well, 1) * 5px); border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-week.is-now .neu-week-well::before{ box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-week.is-day .neu-week-well::before{ box-shadow:var(--neu-raise-sm), 0 0 0 2px var(--neu-status-now, var(--neu-c-accent)); }
+[data-neu] .neu-week.is-done .neu-rail-t{ color:var(--neu-c-ink2); }
