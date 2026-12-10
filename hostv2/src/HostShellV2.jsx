@@ -3998,7 +3998,7 @@ export default function HostShellV2() {
   // target (lib/stepTarget, cause 1) — the crab, pickers and space regexes over
   // its label are gone.
   const routeUpNext = (u) => {
-    if (u.kind === 'lodging') { goToLodgingCockpit(); return; }
+    if (u.kind === 'lodging') { goToLodgingCockpit(u.focus); return; }   // the row's own focus ("Plan who sleeps where" → rooms)
     if (u.kind === 'ground') { setSheet({ kind: 'ground', focus: 'riders' }); return; } // land on the rows that still need a ride
     if (u.kind === 'air') { setSheet({ kind: 'air', focus: u.guestId != null ? u.guestId : null }); return; } // land on the exact conflicted row
     if (u.kind === 'call') { setSheet({ kind: 'decisions', focus: u.id || null }); return; }
