@@ -89,3 +89,7 @@
 [data-neu][data-neu] [data-plan-switcher] .sl-well{ background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu][data-neu] [data-plan-switcher] .sl-well > b{ background:var(--neu-done); }
 [data-neu][data-neu] [data-plan-switcher] .sl-acts{ border:0; }
+/* "+ New plan" is a raised key, centred, like the canvas's */
+[data-neu][data-neu][data-neu] [data-plan-switcher] .yp-newplan{ justify-content:center; min-height:56px; border:0; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] [data-plan-switcher] .yp-newplan .f-main{ flex:none; text-align:center; }
+[data-neu][data-neu][data-neu] [data-plan-switcher] .yp-newplan:active{ box-shadow:var(--neu-press); }

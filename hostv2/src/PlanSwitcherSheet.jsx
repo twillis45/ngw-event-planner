@@ -117,6 +117,7 @@ export default function PlanSwitcherSheet({
       <div key={e.id} className={'sl-item' + (isActive ? ' is-cur' : '')}>
         <button type="button" className="frow sl-row" style={{ animation: rowEnter(i, 30) }} aria-current={isActive ? 'true' : undefined}
           onClick={() => onSwitch(e.id)}>
+          {(() => { const dl = planDial(d); return <span className="neu-plan-dial" aria-hidden="true"><b>{dl.n}</b><small>{dl.u}</small></span>; })()}
           <span className="f-main">
             <span className="f-name">{label}{isSample ? <span className="eb-sample">Sample</span> : null}</span>
             {meta && <span className="v-meta">{meta}</span>}
