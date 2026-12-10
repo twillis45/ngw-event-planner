@@ -5426,7 +5426,7 @@ export default function HostShellV2() {
     const high = n !== '' ? paymentAboveWholePlan(n, money) : null;
     if (high && vendorCostConfirmed.current !== v.id + ':' + raw) {
       vendorCostConfirmed.current = v.id + ':' + raw;
-      setVendorCostError({ eventId: event.id, vendorId: v.id, message: fmt(n) + ' is more than ' + (high.basis === 'plan' ? 'your whole plan (' + fmt(high.ref) + ')' : fmt(high.ref)) + '. Check the amount, or press Enter again to keep it.' });
+      setVendorCostError({ eventId: event.id, vendorId: v.id, message: fmt(n) + ' is more than ' + (high.basis === 'plan' ? 'your whole plan (' + fmt(high.ref) + ')' : fmt(high.ref)) + '. Check the amount, or keep it.', keep: fmt(n) });
       return;
     }
     vendorCostConfirmed.current = null;
@@ -27347,9 +27347,11 @@ export default function HostShellV2() {
                       count: "Bought so far", "Seated so far". The green only lands when
                       CONFIRMED === total (below), so the colour was already honest —
                       it was the label that overreached. */}
-                  <Eyebrow>Booked so far</Eyebrow>
+                  {/* HR1 (owner 12/10, "redo this"): under the depth look the figure is the board's —
+                      "People you're hiring / N hired" — and the rows under it are the cards. */}
+                  <Eyebrow>{neuMode ? 'People you’re hiring' : 'Booked so far'}</Eyebrow>
                   <BigValue style={{ fontVariantNumeric: 'tabular-nums', ...((rc.total > 0 && (rc.confirmed || 0) >= rc.total && !(event.vendors || []).some(vendorDepositOwed)) ? { color: 'var(--ok)' } : null) }}>
-                    {rc.ready} of {rc.total}
+                    {neuMode ? rc.ready + ' hired' : rc.ready + ' of ' + rc.total}
                   </BigValue>
                   <GuideLine>
                     {/* RECON (2026-07-11): the star is the ROLLUP's booked bar — the
@@ -27395,7 +27397,9 @@ export default function HostShellV2() {
 
                   Tapping opens that vendor's card, where the six axes and the
                   next action already live. No new surface; a way in. */}
-              {!besideVendor && (() => {
+              {!besideVendor && !neuMode && (() => {
+                // Not in the depth look (owner 12/10, "redo this"): each card below already
+                // wears its own light and next step, so a second line naming one was a repeat.
                 const paid = hiredVendors(event);
                 if (paid.length < 2) return null;
                 let top = null;
@@ -28110,6 +28114,12 @@ export default function HostShellV2() {
                                 aria-describedby={vendorCostError?.eventId === event.id && vendorCostError?.vendorId === v.id ? 'v-cost-error-' + v.id : undefined}
                                 aria-label="What you agreed to pay" />
                               {vendorCostError?.eventId === event.id && vendorCostError?.vendorId === v.id && <p id={'v-cost-error-' + v.id} role="alert" className="grounding">{vendorCostError.message}</p>}
+                              {/* NOT SAVED UNTIL KEPT (owner 12/10, "where is deposit balance"): "press Enter
+                                  again" had no key on a phone, so the price sat unsaved and the deposit and
+                                  balance below hid. The second commit is a key. */}
+                              {vendorCostError?.eventId === event.id && vendorCostError?.vendorId === v.id && vendorCostError.keep && (
+                                <button type="button" className="mini" data-vcost-keep onClick={() => commitVendorCost(v)}>Keep {vendorCostError.keep}</button>
+                              )}
                               {/* THE ESTIMATE THE APP ALREADY MADE, AND THEN THREW AWAY.
                                   buildVendorPlan computes a real range for every category —
                                   the playbook's authored costRange × guests × the metro factor
@@ -28173,7 +28183,10 @@ export default function HostShellV2() {
                                   mark a deposit paid but never say how much it was, so the balance could
                                   not be worked out. The donor is the legacy card's own field and its rule:
                                   a deposit can't be more than the agreed price. */}
-                              {Number(v.cost) > 0 && !v.balancePaid && (<>
+                              {/* Shown whether or not the price is saved yet (owner 12/10, "where is deposit
+                                  balance": his $500 was still waiting on "press Enter again", so the
+                                  deposit field and the balance both hid). */}
+                              {!v.balancePaid && (<>
                                 <label className="of vd-label" htmlFor={'v-dep-' + v.id}>Deposit ($)</label>
                                 <input key={'dep-' + v.id + '-' + (v.depositAmt ?? '')} id={'v-dep-' + v.id} className="field" type="text" inputMode="decimal" placeholder="0"
                                   data-vendor-deposit
@@ -28184,7 +28197,7 @@ export default function HostShellV2() {
                                     const raw = String(e.target.value || '').replace(/[$,\s]/g, '');
                                     const n = raw === '' ? 0 : Number(raw);
                                     if (!Number.isFinite(n) || n < 0) { toast('That isn’t an amount.'); e.target.value = Number(v.depositAmt) > 0 ? String(v.depositAmt) : ''; return; }
-                                    if (n > Number(v.cost)) { toast('A deposit can’t be more than the agreed price.'); e.target.value = Number(v.depositAmt) > 0 ? String(v.depositAmt) : ''; return; }
+                                    if (Number(v.cost) > 0 && n > Number(v.cost)) { toast('A deposit can’t be more than the agreed price.'); e.target.value = Number(v.depositAmt) > 0 ? String(v.depositAmt) : ''; return; }
                                     if (n === (Number(v.depositAmt) || 0)) return;
                                     writeVendor(v.id, { depositAmt: n }, n ? 'Deposit noted.' : null);
                                   }}
@@ -28217,6 +28230,10 @@ export default function HostShellV2() {
                                   Not shown once it's paid: a due date on a settled balance is noise. */}
                               {/* THE BALANCE IS WORKED OUT, NOT ASKED FOR (owner 12/10, "calculate balance due"): what
                                   you agreed, less a deposit you've paid. The field below it is only WHEN it's due. */}
+                              {!v.balancePaid && !(Number(v.cost) > 0) && (
+                                // No saved price yet: say so where the balance would be, never a $0.
+                                <p className="vd-balance" data-vendor-balance-none><span className="of">Balance due</span><span className="grounding">once the agreed price is saved</span></p>
+                              )}
                               {!v.balancePaid && Number(v.cost) > 0 && (
                                 <p className="vd-balance" data-vendor-balance>
                                   <span className="of">Balance due</span>

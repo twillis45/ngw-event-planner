@@ -522,6 +522,8 @@ export function applyStudioMatte(override) {
   set('--neu-c-sh-light2', NEU.shLight2);
   set('--neu-c-edge', NEU.edge);
   set('--neu-c-edge-hi', NEU.edgeHi);
+  // The specular point on a light's lens (owner 12/10, "still not real"): white in both themes.
+  set('--neu-c-spec', NEU.spec || NEU.edgeHi);
   // THE LOWER RIM (owner 12/10 5:34 AM, canvas C1 light: "more dimension on edge"): in light a raised key has a dark
   // 1px rim on its lower right as well as the white one on its upper left; dark has only the upper one.
   set('--neu-c-rim-lo', isLight ? NEU.edge : 'transparent');

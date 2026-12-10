@@ -121,3 +121,13 @@
 [data-neu][data-neu] .neu-vc-remove .neu-hold-hint{ color:var(--neu-c-ink2); }
 
 @media (prefers-reduced-motion: reduce){ [data-neu] .neu-vc-sheet{ transition:none; } }
+
+/* THE OPEN CARD IS THE PAGE (owner 12/10, the avatar hanging over the card's edge; canvas HR5). Two
+   rules fought: the open card flat on the page with no side padding (the vendor card's own), and every
+   .vcard raised as a card (neu.css). Open, it is the page: no outer card, so the avatar, the tabs and
+   the tab's own card line up on the page's margin. Closed rows stay raised. */
+[data-neu][data-neu][data-neu] .sheet .vcard.open, [data-neu][data-neu][data-neu] .vcard.open{ background:transparent; box-shadow:none; border:0; border-radius:0; padding-left:0; padding-right:0; }
+/* A vendor still on its way to locked in NEEDS YOU, so its status light is amber, not blue (owner 12/10,
+   the blue dot beside "Deposit paid" under an amber "1 to confirm"): blue is only the lit step/action. */
+[data-neu][data-neu][data-neu] .vcard .vc-sub .vc-pill.mid::before, [data-neu][data-neu][data-neu] button.vc-pill[data-vstate="now"]::before{ background:var(--neu-status-needs); box-shadow:var(--neu-led-real-needs, 0 0 0 1px var(--neu-c-led-warn-ring, transparent)); }
+[data-neu][data-neu][data-neu] .vcard .vc-sub .vc-pill.good::before, [data-neu][data-neu][data-neu] button.vc-pill[data-vstate="done"]::before{ box-shadow:var(--neu-led-real-done, var(--neu-glow-done)); }
