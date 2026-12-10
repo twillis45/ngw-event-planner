@@ -9,9 +9,13 @@
    Words stay ink: blue is only ever a light, never the colour of words (links are ink, underlined). The rail's
    rounding is tokens too (--neu-r-*). Loaded last (neu.css @import), doubled [data-neu] so it wins. ── */
 [data-neu][data-neu]{
-  --neu-done: var(--neu-status-done);
+  /* ONE LIGHT, ONE LOOK (owner 12/10, "no outline / outline"): the amber light is a bright core
+     in a darker ring; green now is too. The core is the done green lifted toward mint, the ring is
+     the done green itself, so in light the green holds on the pale plate the way amber does, and
+     in dark (where done is already bright) the ring all but meets the core, as amber's does. */
+  --neu-done: color-mix(in srgb, var(--neu-status-done) 72%, #7CF0A8);
   --neu-now: var(--neu-status-now);
-  --neu-glow-done: 0 0 var(--neu-led-glow-blur) 1px color-mix(in srgb, var(--neu-status-done) var(--neu-led-glow-mix), transparent);
+  --neu-glow-done: 0 0 0 1px var(--neu-status-done), 0 0 var(--neu-led-glow-blur) 1px color-mix(in srgb, var(--neu-status-done) var(--neu-led-glow-mix), transparent);
   --neu-glow-now: 0 0 var(--neu-led-glow-blur) 2px color-mix(in srgb, var(--neu-status-now) var(--neu-led-glow-mix), transparent);
   --neu-ring-done: 0 0 0 2px var(--neu-status-done);
   --neu-ring-pick: 0 0 0 2px var(--neu-status-now);
@@ -60,7 +64,7 @@
 
 /* ── done: green, never blue. A done key (Your plan) is pressed in with its green light in the corner; a done
    step's mark is green; the day's rail bead only wears the blue ring while it is still ahead ── */
-[data-neu][data-neu] .gk .step .mark.s-done, [data-neu][data-neu] .mark.s-done{ color:var(--neu-done); }
+[data-neu][data-neu] .gk .step .mark.s-done, [data-neu][data-neu] .mark.s-done{ color:var(--neu-status-done); }
 [data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done)::after{ content:''; position:absolute; top:10px; right:10px; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }
 [data-neu][data-neu] .neu-rail-b.is-done .neu-rail-dot::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
 /* the section that needs you (Your plan, "Needs you") is lifted with the amber light along its bottom edge, as on
