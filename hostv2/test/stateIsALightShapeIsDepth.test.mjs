@@ -35,6 +35,10 @@ describe('one set of state tokens, applied by state', () => {
     expect(read('theme.js')).toContain("set('--neu-lip-mix', ST.lip.mix + '%');");
     expect(CSS).toContain('inset 0 calc(-1 * var(--neu-lip-w)) 0 color-mix(in srgb, var(--neu-status-needs) var(--neu-lip-mix), transparent)');
   });
+  it('the runway reads: both ends named, late is amber, the day is blue (12/10 6:04)', () => {
+    expect(CSS).toContain('.pulse-rw > .pulse-ends > span:first-child, [data-neu][data-neu][data-neu] .pulse-rw > .pulse-ends > span:last-child{ display:inline; }');
+    expect(CSS).toContain('.pulse-mk.is-late{ background:var(--neu-status-needs);');
+  });
   it('the calendar rail shows a dot for every coming day, above the track', () => {
     expect(CSS).toContain('.neu-rail-b.is-open .neu-rail-dot::before{ width:10px; height:10px; background:var(--neu-c-muted);');
     expect(CSS).toContain('.neu-rail-dot{ position:absolute; left:-58px;');
