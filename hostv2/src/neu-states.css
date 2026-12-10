@@ -283,3 +283,30 @@
 }
 /* No seat ring at all: even a hairline in the plate's shadow colour read as a pale collar in light. */
 [data-neu][data-neu]{ --neu-led-socket: 0 0 0 0 transparent; }
+
+/* ── HEIGHT, NOT HAZE (owner 12/10 12:28 on the calm entry's lit key: "is spread making it look too
+   close to surface?"). Yes: the wide top-left light shadow spread a pale haze over the plate above the
+   key, which reads as the key lying in it. A key that stands up casts its shadow DOWN and away, with a
+   tight contact shadow at its foot and only a thin lit edge above. Same tokens, new values. */
+[data-neu][data-neu]{
+  --neu-key-raised:
+    0 2px 3px var(--neu-c-sh-dark),
+    6px 12px 20px -4px var(--neu-c-sh-dark),
+    -4px -4px 8px var(--neu-c-sh-light),
+    inset 1px 1px 0 var(--neu-c-edge-hi),
+    inset 0 -4px 6px -3px var(--neu-c-sh-dark);
+  --neu-key-lit-needs:
+    0 3px 4px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
+    8px 18px 28px -6px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
+    -4px -4px 8px var(--neu-c-sh-light),
+    inset 1px 1px 0 var(--neu-c-edge-hi),
+    inset 0 -2px 0 color-mix(in srgb, var(--neu-status-needs) 85%, transparent),
+    0 10px 14px -8px color-mix(in srgb, var(--neu-status-needs) 95%, transparent);
+  --neu-key-lit-now:
+    0 3px 4px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
+    8px 18px 28px -6px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
+    -4px -4px 8px var(--neu-c-sh-light),
+    inset 1px 1px 0 var(--neu-c-edge-hi),
+    inset 0 -2px 0 color-mix(in srgb, var(--neu-status-now) 85%, transparent),
+    0 10px 14px -8px color-mix(in srgb, var(--neu-status-now) 95%, transparent);
+}
