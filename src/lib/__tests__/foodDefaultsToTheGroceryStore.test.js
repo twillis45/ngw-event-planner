@@ -152,6 +152,7 @@ const EXPLICIT_ON_MAIN = {
   "New Year's Eve Party": { butcher: [225,645], costco: [205,580] },
   "PTA / Booster Fundraiser": { butcher: [20,50], costco: [15,45] },
   "Group Trip": { butcher: [0,0], costco: [0,0] },
+  "Couples Trip": { butcher: [0,0], costco: [0,0] },
 };
 
 describe("an explicitly saved tier is preserved", () => {

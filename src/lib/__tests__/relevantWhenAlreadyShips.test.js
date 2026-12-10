@@ -43,7 +43,7 @@ const DIALECTS = ['whenChoice', 'standsDownWhen', 'optionGates', 'recommendedWhe
 const allDecisions = () => ALL_PLAYBOOKS.flatMap((pb) => (pb.decisions || []).map((d) => ({ type: pb.type, d })));
 
 describe('the census the spec should have carried', () => {
-  test('21 decisions already declare a relevance condition, in four dialects', () => {
+  test('23 decisions already declare a relevance condition, in four dialects', () => {
     const counts = {};
     const conditional = new Set();
     for (const { type, d } of allDecisions()) {
@@ -60,7 +60,9 @@ describe('the census the spec should have carried', () => {
     // See theRuleMatchesItsOwnSentence.test.js for where each threshold came
     // from and the guard that keeps it matching its own sentence.
     expect(counts).toEqual({
-      whenChoice: 4, standsDownWhen: 9, optionGates: 5, recommendedWhen: 7,
+      // whenChoice 4 -> 6 on 12/10/2026: Birthday's alcohol and surprise decisions are
+      // asked only when the guest of honor is a grown-up (age_band).
+      whenChoice: 6, standsDownWhen: 9, optionGates: 5, recommendedWhen: 7,
     });
     // 25 declarations on 19 decisions. The overlap GREW with the four new rules
     // and that is the interesting part: only ONE of the four landed on a
@@ -72,7 +74,7 @@ describe('the census the spec should have carried', () => {
     // Six decisions carrying two dialects, up from three, is the argument for
     // one name getting stronger on its own, stated as a number rather than as
     // an opinion.
-    expect(conditional.size).toBe(19);
+    expect(conditional.size).toBe(21); // 19 -> 21 on 12/10/2026: Birthday's alcohol and surprise
   });
 });
 

@@ -4,7 +4,7 @@
 //
 // The fix drops a RESTATEMENT, never a fact — so these tests are mostly about
 // the cases where the type must SURVIVE.
-import { typeIsRestatedByName } from '../eventMasthead';
+import { typeIsRestatedByName, typeLineFor } from '../eventMasthead';
 import { ALL_PLAYBOOKS } from '../playbooks';
 
 describe('the masthead says each thing once', () => {
@@ -71,7 +71,6 @@ describe('the masthead says each thing once', () => {
 // act of hosting ("Hosting", "Gathering") rather than the kind of event says
 // nothing the title has not: "Thanksgiving Dinner" over "Thanksgiving Hosting"
 // is the same fact twice. "Grandma's 80th" over "Birthday Party" is not.
-import { typeLineFor } from '../eventMasthead';
 
 describe('the type line only when it adds', () => {
   test('the owner’s two examples', () => {
@@ -93,15 +92,15 @@ describe('the type line only when it adds', () => {
     expect(typeLineFor('Saturday', '')).toBe('');
   });
 
-  test('all 47 playbook types: a name that does not say the type keeps the line', () => {
-    expect(ALL_PLAYBOOKS.length).toBe(47);
+  test('all 48 playbook types: a name that does not say the type keeps the line', () => {
+    expect(ALL_PLAYBOOKS.length).toBe(48);
     for (const pb of ALL_PLAYBOOKS) {
       expect(typeLineFor('Saturday with everyone', pb.type)).toBe(pb.type);
       expect(typeLineFor('Grandma’s 80th', pb.type)).toBe(pb.type);
     }
   });
 
-  test('all 47 playbook types: a name that already says the type drops the line', () => {
+  test('all 48 playbook types: a name that already says the type drops the line', () => {
     const HOSTING_WORDS = /\b(hosting|gathering|party|celebration|event)\b/gi;
     for (const pb of ALL_PLAYBOOKS) {
       // The type as its own name.

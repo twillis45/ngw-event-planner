@@ -1703,9 +1703,29 @@ export function parseSmartEventText(text, opts = {}) {
     // Dec 31 must be a night of the trip: on or after the first day, before the last.
     return date <= eve && eve < last ? eve : null;
   })();
-  const _tripType = (!type && _tripSaid && _spanSaid) || _nyeNight ? 'Group Trip' : null;
-  const typeOut = _tripType || type;
-  const typeBasisOut = _tripType ? 'named' : typeBasis;
+  // A TRIP WITH HER SPOUSE OR PARTNER, and no one else named, is a trip for two
+  // (12/10/2026: "trip with my wife to Rome" named no type, and "weekend getaway
+  // with my husband" fell to the group trip below). Only when no type was named
+  // ("50th birthday trip with my husband" is a Birthday), only when nobody else
+  // comes ("with my wife and kids", "with my wife's family" are not this), and
+  // never a business, field or day trip (NOT_A_GROUP_TRIP).
+  const _pairTrip = !type && !NOT_A_GROUP_TRIP.test(t)
+    && /\b(?:trip|getaway|vacation|escape|weekend\s+away)\s+(?:away\s+)?with\s+(?:my|our)\s+(?:wife|husband|spouse|partner|fianc[eé]e?|girlfriend|boyfriend|significant\s+other)(?![a-z\u00e9])(?!['’]s)(?!\s*(?:,|and\b|&|\+|plus\b))/i.test(t);
+  const _tripType = _pairTrip ? 'Couples Trip'
+    : ((!type && _tripSaid && _spanSaid) || _nyeNight ? 'Group Trip' : null);
+  // A PLAN FOR TWO, SAID FOR MORE THAN TWO (12/10/2026). "couples trip for 8" and
+  // "two couples trip" name a trip of several couples; a plan declared for a pair
+  // (`meta.audience: 'pair'`) says where more than two people go
+  // (`meta.moreThanTwoGoTo`), and that is the plan it gets. Reads the declaration,
+  // names no type. A count she gave (guests, N couples), or "N other couples" /
+  // "another couple", is what says more than two.
+  const _namedType = _tripType || type;
+  const _pairPlan = _namedType ? ALL_PLAYBOOKS.find((pb) => pb && pb.type === _namedType && pb.meta && pb.meta.audience === 'pair') : null;
+  const _moreThanTwo = (guests != null && guests > 2) || (guestPairs != null && guestPairs > 1)
+    || /\b(?:(?:two|three|four|five|six|seven|eight|nine|ten)|(?:[2-9]|\d{2}))\s+(?:other\s+)?couples\b|\b(?:another|other)\s+couples?\b/i.test(t);
+  const _pairOverflow = _pairPlan && _pairPlan.meta.moreThanTwoGoTo && _moreThanTwo ? _pairPlan.meta.moreThanTwoGoTo : null;
+  const typeOut = _pairOverflow || _tripType || type;
+  const typeBasisOut = (_tripType || _pairOverflow) ? 'named' : typeBasis;
 
   // ── THE DAYS ARE OWED, NOT GUESSED ──────────────────────────────────────
   // True when the sentence clearly means more than one day and the last day

@@ -32,6 +32,21 @@ export const LEGAL_SOURCES = {
     fetched: '2026-07-16',
     claim: 'A public-space or large event typically requires a special-event permit (apply ~60 days ahead, sometimes months for big crowds) and a Certificate of Insurance — commonly $1–2M general liability naming the venue/city as an additional insured; outside vendors must provide their own liability coverage; and the event must comply with local noise ordinances.',
   },
+  // --- Added 2026-12-10: birthday age-band and Couples Trip sources (re-read page by page; step 1, no playbook edits) ---
+  'niaaa-social-host-2019': {
+    org: 'NITriple-A, hosted by Health and Human Services (Office of Disease Prevention and Health Promotion) Healthy People 2030 — Underage drinking: prohibitions against hosting underage drinking parties (last reviewed January 2019)',
+    url: 'https://odphp.health.gov/healthypeople/tools-action/browse-evidence-based-resources/underage-drinking-prohibitions-against-hosting-underage-drinking-parties',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: 'Social host laws "impose liability against people responsible for underage drinking that happens on property they control." The page defines the policy only; it does not list which states have such laws or the penalties, so those are not recorded here. Last Reviewed: January 2019.',
+  },
+  'wa-lcb-hosting-parties': {
+    org: 'Washington State Liquor and Cannabis Board — Hosting Parties (Washington State only; page undated)',
+    url: 'https://lcb.wa.gov/education/parties',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: '"Don\'t serve alcohol to minors. Hosts are responsible for ensuring anyone under 21 years of age is not drinking." "Serve food throughout the event, especially foods high in protein and healthy fat." "Always have non-alcoholic drinks available for guests." "Stop serving alcohol one to two hours before the event ends but continue serving nonalcoholic drinks and food"; "Find safe rides home using ride-sharing services, taxis, or non-drinking designated drivers." Washington State guidance; other states differ.',
+  },
 };
 
 const LEGAL_CATEGORIES = [

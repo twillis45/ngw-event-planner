@@ -168,7 +168,7 @@ import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay, taskWasReachable } from '@app/lib/taskLead';
 // playbookDayOfChecklist was a finished engine with ZERO hostv2 imports — the
 // frozen CRA rendered it and the shipping shell never did (audit 2026-08-21).
-import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing } from '@app/lib/playbooks';
+import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor } from '@app/lib/playbooks';
 import { settleChoicePatch, choiceStateFor, choiceAttribution } from '@app/lib/choiceProvenance';
 import { reconcileChecklist, reconcileSummary } from '@app/lib/checklistReconcile';
 import { measureRows, playReorder } from '@app/lib/flipReorder';
@@ -3209,6 +3209,10 @@ export default function HostShellV2() {
   // grid + per-row staleness. relevant:false unless event.isDestination — the
   // same Phase 1 flag the vendor plan and dest_* decisions already read.
   const travel = useMemo(() => { try { return buildTravelPlan(event); } catch { return { relevant: false }; } }, [event]);
+  // Is the group-transport call asked of THIS plan at all? A plan for two is not
+  // asked it (playbooks `forGroup`), so its card and "not decided yet" lines have
+  // nothing to point at.
+  const transportAsked = useMemo(() => { try { return injectedDecisionsFor(event, getPlaybook(event.type)).some((d) => d.id === 'dest_transport'); } catch { return true; } }, [event]);
   // Sprint 1 seating — the shared engine (lib/seatingPlan, extracted verbatim
   // from the legacy Seating tab): tables are a COUNT, only rsvp==='Yes' guests
   // seat, and there is no per-table capacity in the data — none is shown.
@@ -12483,7 +12487,9 @@ export default function HostShellV2() {
         {/* Guide voice (Newsreader italic). Honest: the engine sizes food/vendors/shopping off
             the number but does NOT re-split into named categories — so no "I'll re-split the
             plan" promise (the estimator returns only low/high). */}
-        {!neuMode && <GuideLine gap={ASK_RHYTHM.eyebrowToValue}>Pick a size, or type your own.</GuideLine>}
+        {/* With no estimate for the type (a playbook that declares noCostEstimate) there is
+            no size to pick: the host types the number they plan with. */}
+        {!neuMode && <GuideLine gap={ASK_RHYTHM.eyebrowToValue}>{opts.length > 0 ? 'Pick a size, or type your own.' : 'Type the number you want to plan with.'}</GuideLine>}
         {!neuMode && opts.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
             {opts.map((n, idx) => {
@@ -17302,7 +17308,7 @@ export default function HostShellV2() {
                                 : 'no one needs a ride right now')
                             : (gr.transportProvided === true ? 'a shuttle or van is the plan'
                               : gr.transportProvided === false ? 'everyone gets themselves around'
-                              : 'group transport not decided yet'),
+                              : transportAsked ? 'group transport not decided yet' : undefined),
                           // WAVE-6 (one number per row): the ground raise is an aggregate
                           // (one raise for the whole ride gap; the sub carries the real
                           // "N need a ride" math). Tint only, no ledger badge.
@@ -21045,7 +21051,7 @@ export default function HostShellV2() {
                         sub="No one needs a ride right now — tap a name when that changes."
                       />
                     )
-                  ) : (
+                  ) : (!transportAsked && gr.transportProvided == null) ? null : (
                     <SheetHero
                       eyebrow="Getting around"
                       star={gr.transportProvided === true ? 'Shuttle’s the plan' : gr.transportProvided === false ? 'No shuttle' : 'Not decided yet'}
@@ -21059,13 +21065,13 @@ export default function HostShellV2() {
                   )}
                   {/* The transport call folds to a settled card (Figma 430); the
                       chevron routes to the decision — the single source of truth. */}
-                  <SettledCard
+                  {(transportAsked || gr.transportProvided != null) && <SettledCard
                     title="Group transport"
                     tone={gr.transportProvided === true ? 'ok' : 'default'}
                     sub={(gr.transportPick || (gr.transportProvided === true ? 'A shuttle or van' : gr.transportProvided === false ? 'Guests get themselves around' : 'Not decided yet')) + (gr.transportProvided != null ? ' — decided' : '')}
                     action={gr.transportProvided == null ? 'Decide it' : 'Change the call'}
                     onOpen={() => setSheet({ kind: 'decisions', focus: 'dest_transport' })}
-                  />
+                  />}
                   {/* The note form folds once it has content (Figma 430) — tap
                       to edit; the ride board stays open below. */}
                   {(() => {

@@ -1,0 +1,711 @@
+{
+ "def": {
+  "ck": [
+   [
+    "t_invite",
+    "Send invites with date/time/place + RSVP-by + allergy ask",
+    "guest"
+   ],
+   [
+    "t_rsvp",
+    "Chase non-responders; lock the count",
+    "guest"
+   ],
+   [
+    "t_decor_shop",
+    "Decor, balloons, drinks, paper goods, favors run",
+    "shopping"
+   ],
+   [
+    "t_food_shop",
+    "Food + pick up the cake",
+    "shopping"
+   ],
+   [
+    "t_prep_ahead",
+    "Prep the make-ahead sides; assemble the favor bags; charge the speaker",
+    "food"
+   ],
+   [
+    "t_decorate",
+    "Hang decor, blow up balloons, set the table + food station",
+    "setup"
+   ],
+   [
+    "t_chill",
+    "Chill drinks; set up the drinks station + ice",
+    "beverage"
+   ],
+   [
+    "t_cake",
+    "Cake + candles moment; cut + serve",
+    "food"
+   ],
+   [
+    "t_reset",
+    "Pack leftovers, hand out favors, bag trash + recycling, deflate/clear decor",
+    "cleanup"
+   ],
+   [
+    "t_after_giftlog",
+    "Go through the gifts with the guest list beside you and write down the giver next to each one — the cards come off in the unwrapping and this is the last hour anyone remembers",
+    "guest"
+   ],
+   [
+    "t_after_cashgifts",
+    "Record the cash and gift cards separately, with the amount, then put them somewhere that is not the card box on the counter",
+    "guest"
+   ],
+   [
+    "t_after_absent",
+    "Add the gifts that arrived by mail or came from people who could not make it — those are the ones that get thanked last, if at all",
+    "guest"
+   ],
+   [
+    "t_after_album",
+    "Start a shared album and send the link to everyone who was there, asking them to drop in what they shot — you will get more in the first two days than in the next two months",
+    "photo"
+   ],
+   [
+    "t_after_bestshots",
+    "Pull out the handful of photos worth printing — the candles, the whole room together — and send those to the guest of honor on their own",
+    "photo"
+   ],
+   [
+    "t_after_deposits",
+    "Ask for the refundable deposits back: the venue or clubhouse hold, the rental damage deposit, the bounce-house or equipment security — none of them return on their own",
+    "budget"
+   ],
+   [
+    "t_after_invoices",
+    "Pay the last invoices while the numbers are fresh — the bartender's hours, anything that ran over",
+    "budget"
+   ],
+   [
+    "t_after_thanks",
+    "Write the thank-yous off the gift log, naming the actual gift so it does not read as a form note",
+    "guest"
+   ],
+   [
+    "t_after_thanks_help",
+    "Thank the people who did the work rather than brought a box — whoever picked up the cake, ran the grill, or stayed to clean up",
+    "guest"
+   ]
+  ],
+  "fl": [
+   [
+    "fa-catering",
+    "Catering — the caterer provides the food",
+    21,
+    null,
+    null
+   ],
+   [
+    "p_softdrinks",
+    "Soft drinks",
+    42,
+    null,
+    "beverage"
+   ],
+   [
+    "p_softdrinks_juice",
+    "Juice",
+    42,
+    null,
+    "beverage"
+   ],
+   [
+    "p_softdrinks_water",
+    "Bottled water",
+    42,
+    null,
+    "beverage"
+   ],
+   [
+    "p_alcohol",
+    "Beer / wine (adult parties)",
+    63,
+    null,
+    "beverage"
+   ],
+   [
+    "p_ice",
+    "Ice",
+    31.5,
+    null,
+    "beverage"
+   ],
+   [
+    "p_candles",
+    "Birthday candles",
+    1,
+    null,
+    "decor"
+   ],
+   [
+    "p_candles_lighter",
+    "A lighter",
+    1,
+    null,
+    "decor"
+   ],
+   [
+    "p_tableware",
+    "Paper plates",
+    32,
+    null,
+    "rental"
+   ],
+   [
+    "p_tableware_cups",
+    "Cups",
+    32,
+    null,
+    "rental"
+   ],
+   [
+    "p_tableware_napkins",
+    "Napkins",
+    32,
+    null,
+    "rental"
+   ],
+   [
+    "p_tableware_cutlery",
+    "Plastic cutlery",
+    32,
+    null,
+    "rental"
+   ],
+   [
+    "p_paper",
+    "Paper goods (tablecloth, foil, leftover containers)",
+    1,
+    null,
+    "logistics"
+   ],
+   [
+    "p_cleanup",
+    "Trash and recycling bags",
+    1,
+    null,
+    "cleanup"
+   ],
+   [
+    "p_cleanup_towels",
+    "Paper towels",
+    1,
+    null,
+    "cleanup"
+   ],
+   [
+    "p_cleanup_wipes",
+    "Wet wipes",
+    1,
+    null,
+    "cleanup"
+   ]
+  ],
+  "rk": [
+   "r_allergy",
+   "r_shared_impaired_driving",
+   "r_shared_food_temp",
+   "r_shared_heat",
+   "r_common_weather",
+   "r_cake",
+   "r_common_ice",
+   "r_common_running_late",
+   "r_common_cleanup"
+  ],
+  "dof": "{\"items\":[{\"id\":\"pbt-e1-t_decorate\",\"key\":\"pbt-e1-t_decorate\",\"label\":\"Hang decor, blow up balloons, set the table + food station\",\"short\":\"Hang decor, blow up balloons, set the table + food station\",\"detail\":\"\",\"severity\":\"high\",\"rank\":1},{\"id\":\"pbt-e1-t_chill\",\"key\":\"pbt-e1-t_chill\",\"label\":\"Chill drinks; set up the drinks station + ice\",\"short\":\"Chill drinks; set up the drinks station + ice\",\"detail\":\"\",\"severity\":\"high\",\"rank\":1},{\"id\":\"pbt-e1-t_cake\",\"key\":\"pbt-e1-t_cake\",\"label\":\"Cake + candles moment; cut + serve\",\"short\":\"Cake + candles moment; cut + serve\",\"detail\":\"\",\"severity\":\"high\",\"rank\":1},{\"id\":\"pbt-e1-t_reset\",\"key\":\"pbt-e1-t_reset\",\"label\":\"Pack leftovers, hand out favors, bag trash + recycling, deflate/clear decor\",\"short\":\"Pack leftovers, hand out favors, bag trash + recycling, deflate/clear decor\",\"detail\":\"\",\"severity\":\"high\",\"rank\":1},{\"id\":\"food\",\"key\":\"food\",\"label\":\"Food safety\",\"short\":\"Food safety\",\"detail\":\"Keep cold food cold and hot food hot; nothing perishable sitting out more than ~2 hours. Cook anything to safe internal temps.\",\"severity\":\"high\",\"rank\":1},{\"id\":\"weather\",\"key\":\"weather\",\"label\":\"Rain / heat plan\",\"short\":\"Rain / heat plan\",\"detail\":\"Where does everyone go if the weather turns? Cover or an indoor fallback ready before guests arrive.\",\"severity\":\"high\",\"rank\":1},{\"id\":\"rides\",\"key\":\"rides\",\"label\":\"Everyone has a sober way home\",\"short\":\"Everyone has a sober way home\",\"detail\":\"NHTSA’s host rule: make sure every guest leaves with a sober driver. If someone has been drinking, take their keys and arrange the ride, or offer the couch.\",\"severity\":\"high\",\"rank\":1},{\"id\":\"cleanup\",\"key\":\"cleanup\",\"label\":\"Trash + cleanup ready\",\"short\":\"Trash + cleanup ready\",\"detail\":\"Trash and recycling bags staged, paper towels out, and a spot to swap a full bag before it overflows.\",\"severity\":\"med\",\"rank\":2},{\"id\":\"emergency\",\"key\":\"emergency\",\"label\":\"Emergency basics\",\"short\":\"Emergency basics\",\"detail\":\"First-aid kit on hand; know the nearest ER; phones charged.\",\"severity\":\"low\",\"rank\":3}],\"count\":9,\"isDefault\":false,\"because\":\"the birthday’s own day-of steps and the safety basics every event shares\"}",
+  "serves": true
+ },
+ "dry": {
+  "ck": [
+   [
+    "t_invite",
+    "Send invites with date/time/place + RSVP-by + allergy ask",
+    "guest"
+   ],
+   [
+    "t_rsvp",
+    "Chase non-responders; lock the count",
+    "guest"
+   ],
+   [
+    "t_decor_shop",
+    "Decor, balloons, drinks, paper goods, favors run",
+    "shopping"
+   ],
+   [
+    "t_food_shop",
+    "Food + pick up the cake",
+    "shopping"
+   ],
+   [
+    "t_prep_ahead",
+    "Prep the make-ahead sides; assemble the favor bags; charge the speaker",
+    "food"
+   ],
+   [
+    "t_decorate",
+    "Hang decor, blow up balloons, set the table + food station",
+    "setup"
+   ],
+   [
+    "t_chill",
+    "Chill drinks; set up the drinks station + ice",
+    "beverage"
+   ],
+   [
+    "t_cake",
+    "Cake + candles moment; cut + serve",
+    "food"
+   ],
+   [
+    "t_reset",
+    "Pack leftovers, hand out favors, bag trash + recycling, deflate/clear decor",
+    "cleanup"
+   ],
+   [
+    "t_after_giftlog",
+    "Go through the gifts with the guest list beside you and write down the giver next to each one — the cards come off in the unwrapping and this is the last hour anyone remembers",
+    "guest"
+   ],
+   [
+    "t_after_cashgifts",
+    "Record the cash and gift cards separately, with the amount, then put them somewhere that is not the card box on the counter",
+    "guest"
+   ],
+   [
+    "t_after_absent",
+    "Add the gifts that arrived by mail or came from people who could not make it — those are the ones that get thanked last, if at all",
+    "guest"
+   ],
+   [
+    "t_after_album",
+    "Start a shared album and send the link to everyone who was there, asking them to drop in what they shot — you will get more in the first two days than in the next two months",
+    "photo"
+   ],
+   [
+    "t_after_bestshots",
+    "Pull out the handful of photos worth printing — the candles, the whole room together — and send those to the guest of honor on their own",
+    "photo"
+   ],
+   [
+    "t_after_deposits",
+    "Ask for the refundable deposits back: the venue or clubhouse hold, the rental damage deposit, the bounce-house or equipment security — none of them return on their own",
+    "budget"
+   ],
+   [
+    "t_after_invoices",
+    "Pay the last invoices while the numbers are fresh — the bartender's hours, anything that ran over",
+    "budget"
+   ],
+   [
+    "t_after_thanks",
+    "Write the thank-yous off the gift log, naming the actual gift so it does not read as a form note",
+    "guest"
+   ],
+   [
+    "t_after_thanks_help",
+    "Thank the people who did the work rather than brought a box — whoever picked up the cake, ran the grill, or stayed to clean up",
+    "guest"
+   ]
+  ],
+  "fl": [
+   [
+    "fa-catering",
+    "Catering — the caterer provides the food",
+    21,
+    null,
+    null
+   ],
+   [
+    "p_softdrinks",
+    "Soft drinks",
+    42,
+    null,
+    "beverage"
+   ],
+   [
+    "p_softdrinks_juice",
+    "Juice",
+    42,
+    null,
+    "beverage"
+   ],
+   [
+    "p_softdrinks_water",
+    "Bottled water",
+    42,
+    null,
+    "beverage"
+   ],
+   [
+    "p_ice",
+    "Ice",
+    31.5,
+    null,
+    "beverage"
+   ],
+   [
+    "p_candles",
+    "Birthday candles",
+    1,
+    null,
+    "decor"
+   ],
+   [
+    "p_candles_lighter",
+    "A lighter",
+    1,
+    null,
+    "decor"
+   ],
+   [
+    "p_tableware",
+    "Paper plates",
+    32,
+    null,
+    "rental"
+   ],
+   [
+    "p_tableware_cups",
+    "Cups",
+    32,
+    null,
+    "rental"
+   ],
+   [
+    "p_tableware_napkins",
+    "Napkins",
+    32,
+    null,
+    "rental"
+   ],
+   [
+    "p_tableware_cutlery",
+    "Plastic cutlery",
+    32,
+    null,
+    "rental"
+   ],
+   [
+    "p_paper",
+    "Paper goods (tablecloth, foil, leftover containers)",
+    1,
+    null,
+    "logistics"
+   ],
+   [
+    "p_cleanup",
+    "Trash and recycling bags",
+    1,
+    null,
+    "cleanup"
+   ],
+   [
+    "p_cleanup_towels",
+    "Paper towels",
+    1,
+    null,
+    "cleanup"
+   ],
+   [
+    "p_cleanup_wipes",
+    "Wet wipes",
+    1,
+    null,
+    "cleanup"
+   ]
+  ],
+  "rk": [
+   "r_allergy",
+   "r_shared_food_temp",
+   "r_shared_heat",
+   "r_common_weather",
+   "r_cake",
+   "r_common_ice",
+   "r_common_running_late",
+   "r_common_cleanup"
+  ],
+  "dof": "{\"items\":[{\"id\":\"pbt-e1-t_decorate\",\"key\":\"pbt-e1-t_decorate\",\"label\":\"Hang decor, blow up balloons, set the table + food station\",\"short\":\"Hang decor, blow up balloons, set the table + food station\",\"detail\":\"\",\"severity\":\"high\",\"rank\":1},{\"id\":\"pbt-e1-t_chill\",\"key\":\"pbt-e1-t_chill\",\"label\":\"Chill drinks; set up the drinks station + ice\",\"short\":\"Chill drinks; set up the drinks station + ice\",\"detail\":\"\",\"severity\":\"high\",\"rank\":1},{\"id\":\"pbt-e1-t_cake\",\"key\":\"pbt-e1-t_cake\",\"label\":\"Cake + candles moment; cut + serve\",\"short\":\"Cake + candles moment; cut + serve\",\"detail\":\"\",\"severity\":\"high\",\"rank\":1},{\"id\":\"pbt-e1-t_reset\",\"key\":\"pbt-e1-t_reset\",\"label\":\"Pack leftovers, hand out favors, bag trash + recycling, deflate/clear decor\",\"short\":\"Pack leftovers, hand out favors, bag trash + recycling, deflate/clear decor\",\"detail\":\"\",\"severity\":\"high\",\"rank\":1},{\"id\":\"food\",\"key\":\"food\",\"label\":\"Food safety\",\"short\":\"Food safety\",\"detail\":\"Keep cold food cold and hot food hot; nothing perishable sitting out more than ~2 hours. Cook anything to safe internal temps.\",\"severity\":\"high\",\"rank\":1},{\"id\":\"weather\",\"key\":\"weather\",\"label\":\"Rain / heat plan\",\"short\":\"Rain / heat plan\",\"detail\":\"Where does everyone go if the weather turns? Cover or an indoor fallback ready before guests arrive.\",\"severity\":\"high\",\"rank\":1},{\"id\":\"cleanup\",\"key\":\"cleanup\",\"label\":\"Trash + cleanup ready\",\"short\":\"Trash + cleanup ready\",\"detail\":\"Trash and recycling bags staged, paper towels out, and a spot to swap a full bag before it overflows.\",\"severity\":\"med\",\"rank\":2},{\"id\":\"emergency\",\"key\":\"emergency\",\"label\":\"Emergency basics\",\"short\":\"Emergency basics\",\"detail\":\"First-aid kit on hand; know the nearest ER; phones charged.\",\"severity\":\"low\",\"rank\":3}],\"count\":8,\"isDefault\":false,\"because\":\"the birthday’s own day-of steps and the safety basics every event shares\"}",
+  "serves": false
+ },
+ "bar": {
+  "ck": [
+   [
+    "t_invite",
+    "Send invites with date/time/place + RSVP-by + allergy ask",
+    "guest"
+   ],
+   [
+    "t_rsvp",
+    "Chase non-responders; lock the count",
+    "guest"
+   ],
+   [
+    "t_decor_shop",
+    "Decor, balloons, drinks, paper goods, favors run",
+    "shopping"
+   ],
+   [
+    "t_food_shop",
+    "Food + pick up the cake",
+    "shopping"
+   ],
+   [
+    "t_prep_ahead",
+    "Prep the make-ahead sides; assemble the favor bags; charge the speaker",
+    "food"
+   ],
+   [
+    "t_cm_oven",
+    "If anything goes in the oven, work out the order — one oven will not hold three dishes at three temperatures",
+    "food"
+   ],
+   [
+    "t_decorate",
+    "Hang decor, blow up balloons, set the table + food station",
+    "setup"
+   ],
+   [
+    "t_chill",
+    "Chill drinks; set up the drinks station + ice",
+    "beverage"
+   ],
+   [
+    "t_cake",
+    "Cake + candles moment; cut + serve",
+    "food"
+   ],
+   [
+    "t_reset",
+    "Pack leftovers, hand out favors, bag trash + recycling, deflate/clear decor",
+    "cleanup"
+   ],
+   [
+    "t_after_giftlog",
+    "Go through the gifts with the guest list beside you and write down the giver next to each one — the cards come off in the unwrapping and this is the last hour anyone remembers",
+    "guest"
+   ],
+   [
+    "t_after_cashgifts",
+    "Record the cash and gift cards separately, with the amount, then put them somewhere that is not the card box on the counter",
+    "guest"
+   ],
+   [
+    "t_after_absent",
+    "Add the gifts that arrived by mail or came from people who could not make it — those are the ones that get thanked last, if at all",
+    "guest"
+   ],
+   [
+    "t_after_album",
+    "Start a shared album and send the link to everyone who was there, asking them to drop in what they shot — you will get more in the first two days than in the next two months",
+    "photo"
+   ],
+   [
+    "t_after_bestshots",
+    "Pull out the handful of photos worth printing — the candles, the whole room together — and send those to the guest of honor on their own",
+    "photo"
+   ],
+   [
+    "t_after_deposits",
+    "Ask for the refundable deposits back: the venue or clubhouse hold, the rental damage deposit, the bounce-house or equipment security — none of them return on their own",
+    "budget"
+   ],
+   [
+    "t_after_invoices",
+    "Pay the last invoices while the numbers are fresh — the bartender's hours, anything that ran over",
+    "budget"
+   ],
+   [
+    "t_after_thanks",
+    "Write the thank-yous off the gift log, naming the actual gift so it does not read as a form note",
+    "guest"
+   ],
+   [
+    "t_after_thanks_help",
+    "Thank the people who did the work rather than brought a box — whoever picked up the cake, ran the grill, or stayed to clean up",
+    "guest"
+   ]
+  ],
+  "fl": [
+   [
+    "p_mains",
+    "Pizza or grill proteins (party trays)",
+    10.5,
+    null,
+    "food"
+   ],
+   [
+    "p_chips",
+    "Chips",
+    3.2,
+    null,
+    "food"
+   ],
+   [
+    "p_veggietray",
+    "Veggie tray",
+    1,
+    null,
+    "food"
+   ],
+   [
+    "p_salad",
+    "Salad",
+    5.3,
+    null,
+    "food"
+   ],
+   [
+    "p_cake",
+    "Cake or cupcakes",
+    2,
+    null,
+    "food"
+   ],
+   [
+    "p_softdrinks",
+    "Soft drinks",
+    42,
+    null,
+    "beverage"
+   ],
+   [
+    "p_softdrinks_juice",
+    "Juice",
+    42,
+    null,
+    "beverage"
+   ],
+   [
+    "p_softdrinks_water",
+    "Bottled water",
+    42,
+    null,
+    "beverage"
+   ],
+   [
+    "p_alcohol",
+    "Beer / wine (adult parties)",
+    63,
+    null,
+    "beverage"
+   ],
+   [
+    "p_ice",
+    "Ice",
+    31.5,
+    null,
+    "beverage"
+   ],
+   [
+    "p_bar_spirits",
+    "Liquor for the bar (vodka, whiskey or bourbon, rum, tequila)",
+    1,
+    null,
+    "beverage"
+   ],
+   [
+    "p_bar_mixers",
+    "Mixers for the bar (tonic, club soda, ginger ale, cola, juice)",
+    16,
+    null,
+    "beverage"
+   ],
+   [
+    "p_bar_garnish",
+    "Garnish for the bar (limes and lemons)",
+    2,
+    null,
+    "beverage"
+   ],
+   [
+    "p_candles",
+    "Birthday candles",
+    1,
+    null,
+    "decor"
+   ],
+   [
+    "p_candles_lighter",
+    "A lighter",
+    1,
+    null,
+    "decor"
+   ],
+   [
+    "p_tableware",
+    "Paper plates",
+    32,
+    null,
+    "rental"
+   ],
+   [
+    "p_tableware_cups",
+    "Cups",
+    32,
+    null,
+    "rental"
+   ],
+   [
+    "p_tableware_napkins",
+    "Napkins",
+    32,
+    null,
+    "rental"
+   ],
+   [
+    "p_tableware_cutlery",
+    "Plastic cutlery",
+    32,
+    null,
+    "rental"
+   ],
+   [
+    "p_paper",
+    "Paper goods (tablecloth, foil, leftover containers)",
+    1,
+    null,
+    "logistics"
+   ],
+   [
+    "p_cleanup",
+    "Trash and recycling bags",
+    1,
+    null,
+    "cleanup"
+   ],
+   [
+    "p_cleanup_towels",
+    "Paper towels",
+    1,
+    null,
+    "cleanup"
+   ],
+   [
+    "p_cleanup_wipes",
+    "Wet wipes",
+    1,
+    null,
+    "cleanup"
+   ]
+  ],
+  "rk": [
+   "r_allergy",
+   "r_shared_impaired_driving",
+   "r_shared_food_temp",
+   "r_shared_heat",
+   "r_common_weather",
+   "r_cake",
+   "r_common_ice",
+   "r_common_running_late",
+   "r_common_cleanup"
+  ],
+  "dof": "{\"items\":[{\"id\":\"pbt-e1-t_decorate\",\"key\":\"pbt-e1-t_decorate\",\"label\":\"Hang decor, blow up balloons, set the table + food station\",\"short\":\"Hang decor, blow up balloons, set the table + food station\",\"detail\":\"\",\"severity\":\"high\",\"rank\":1},{\"id\":\"pbt-e1-t_chill\",\"key\":\"pbt-e1-t_chill\",\"label\":\"Chill drinks; set up the drinks station + ice\",\"short\":\"Chill drinks; set up the drinks station + ice\",\"detail\":\"\",\"severity\":\"high\",\"rank\":1},{\"id\":\"pbt-e1-t_cake\",\"key\":\"pbt-e1-t_cake\",\"label\":\"Cake + candles moment; cut + serve\",\"short\":\"Cake + candles moment; cut + serve\",\"detail\":\"\",\"severity\":\"high\",\"rank\":1},{\"id\":\"pbt-e1-t_reset\",\"key\":\"pbt-e1-t_reset\",\"label\":\"Pack leftovers, hand out favors, bag trash + recycling, deflate/clear decor\",\"short\":\"Pack leftovers, hand out favors, bag trash + recycling, deflate/clear decor\",\"detail\":\"\",\"severity\":\"high\",\"rank\":1},{\"id\":\"food\",\"key\":\"food\",\"label\":\"Food safety\",\"short\":\"Food safety\",\"detail\":\"Keep cold food cold and hot food hot; nothing perishable sitting out more than ~2 hours. Cook anything to safe internal temps.\",\"severity\":\"high\",\"rank\":1},{\"id\":\"weather\",\"key\":\"weather\",\"label\":\"Rain / heat plan\",\"short\":\"Rain / heat plan\",\"detail\":\"Where does everyone go if the weather turns? Cover or an indoor fallback ready before guests arrive.\",\"severity\":\"high\",\"rank\":1},{\"id\":\"rides\",\"key\":\"rides\",\"label\":\"Everyone has a sober way home\",\"short\":\"Everyone has a sober way home\",\"detail\":\"NHTSA’s host rule: make sure every guest leaves with a sober driver. If someone has been drinking, take their keys and arrange the ride, or offer the couch.\",\"severity\":\"high\",\"rank\":1},{\"id\":\"cleanup\",\"key\":\"cleanup\",\"label\":\"Trash + cleanup ready\",\"short\":\"Trash + cleanup ready\",\"detail\":\"Trash and recycling bags staged, paper towels out, and a spot to swap a full bag before it overflows.\",\"severity\":\"med\",\"rank\":2},{\"id\":\"emergency\",\"key\":\"emergency\",\"label\":\"Emergency basics\",\"short\":\"Emergency basics\",\"detail\":\"First-aid kit on hand; know the nearest ER; phones charged.\",\"severity\":\"low\",\"rank\":3}],\"count\":9,\"isDefault\":false,\"because\":\"the birthday’s own day-of steps and the safety basics every event shares\"}",
+  "serves": true
+ }
+}

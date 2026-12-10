@@ -8,6 +8,30 @@ export const BUDGET_SOURCES = {
     fetched: '2026-07-16',
     claim: 'A common event-budget framework is the 60/30/10 rule — ~60% to the core experience (venue + food/beverage + production), ~30% to logistics/operations, ~10% to contingency; food & beverage alone runs 20-30%. Keep a 5-15% contingency (20% for a first-time event with no history), and get budget sign-off IN WRITING before committing spend so "I never agreed to that" can\'t happen at invoice time.',
   },
+  // --- Added 2026-12-10: birthday age-band and Couples Trip sources (re-read page by page; step 1, no playbook edits) ---
+  'tui-couples-2026': {
+    org: 'Tui Group newsroom — Tui Musement study by Appinio, December 2025, UK, Spain and Italy only (January 29, 2026)',
+    url: 'https://www.tuigroup.com/en/newsroom/news/when-love-ends-but-the-trip-is-booked-51-would-travel-with-an-ex-according-to-a-new-tui-musement-study',
+    fetched: '2026-12-10',
+    sourceClass: 'commercial_practitioner',
+    limitations: ['commercial_interest_disclosed'],
+    claim: 'From a survey conducted by Appinio for Tui Musement in December 2025 in the UK, Spain and Italy (not the United States): "66% of couples prefer to make these decisions together"; "Managing the travel budget remains one of the main sources of tension for couples on holiday. Overall, 69% of respondents say they either split costs equally or use a shared budget"; in the UK "one partner pays more in 45% of cases"; "more than 42% of respondents admit they argued more than expected with their partner while on holiday."',
+  },
+  'vacasa-couples': {
+    org: 'Vacasa (vacation-rental company) — how to plan a couples trip (page undated, 2026 copyright)',
+    url: 'https://www.vacasa.com/discover/how-to-plan-a-couples-trip',
+    fetched: '2026-12-10',
+    sourceClass: 'commercial_practitioner',
+    limitations: ['commercial_interest_disclosed'],
+    claim: '"Deciding on a budget together will better inform the destination you pick." "Leaving a little wiggle room in your schedule allows for those special moments you just can\'t plan." The page gives no lead times and no insurance advice.',
+  },
+  'smartertravel-companion-2017': {
+    org: 'SmarterTravel, Ed Hewitt — 18 Ways to Keep the Peace With Your Travel Companion (June 19, 2017)',
+    url: 'https://www.smartertravel.com/18-ways-keep-peace-travel-companion/',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: 'Tip 12, "Agree on a General Budget": "Decide ahead of time on a budget that\'s agreeable to both parties, and stick to it." "Hitting your stride together might be even more important than hitting the sights together"; make sure "each of you has a roughly equal number of activities to look forward to"; "it doesn\'t hurt to take a walk on your own or to head your separate ways for a day or an afternoon." Written for any two travelers, not only couples.',
+  },
 };
 const BUDGET_CATEGORIES = [{
   category: 'budget_authority',

@@ -38,6 +38,9 @@ test('parking opens the parking note', () => {
 test('a dish nobody claimed opens who brings each dish', () => {
   expect(wrong((r) => /potluck|duplicate (dishes|sides)|bring the same dish/i.test(r.trigger), 'bringing')).toEqual([]);
 });
-test('fewer risks open nowhere: at most 80 of the corpus (was 141)', () => {
-  expect(ALL.filter((r) => !r.target || r.target === 'none').length).toBeLessThanOrEqual(80);
+// 80 -> 82 on 12/10/2026 (Couples Trip): its two health risks, an illness on the ship and
+// blood clots on a long trip, are things to know and act on in the body, not on a page; the
+// other six of its risks open travel, money or Your days.
+test('fewer risks open nowhere: at most 82 of the corpus (was 141)', () => {
+  expect(ALL.filter((r) => !r.target || r.target === 'none').length).toBeLessThanOrEqual(82);
 });
