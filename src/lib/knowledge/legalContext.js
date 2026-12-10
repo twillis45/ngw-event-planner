@@ -34,7 +34,7 @@ export const LEGAL_SOURCES = {
   },
   // --- Added 2026-12-10: birthday age-band and Couples Trip sources (re-read page by page; step 1, no playbook edits) ---
   'niaaa-social-host-2019': {
-    org: 'NIAAA, hosted by HHS ODPHP Healthy People 2030 — Underage drinking: prohibitions against hosting underage drinking parties (last reviewed January 2019)',
+    org: 'NITriple-A, hosted by Health and Human Services (Office of Disease Prevention and Health Promotion) Healthy People 2030 — Underage drinking: prohibitions against hosting underage drinking parties (last reviewed January 2019)',
     url: 'https://odphp.health.gov/healthypeople/tools-action/browse-evidence-based-resources/underage-drinking-prohibitions-against-hosting-underage-drinking-parties',
     fetched: '2026-12-10',
     sourceClass: 'independent',

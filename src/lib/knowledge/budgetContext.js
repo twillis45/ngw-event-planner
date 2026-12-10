@@ -10,12 +10,12 @@ export const BUDGET_SOURCES = {
   },
   // --- Added 2026-12-10: birthday age-band and Couples Trip sources (re-read page by page; step 1, no playbook edits) ---
   'tui-couples-2026': {
-    org: 'TUI Group newsroom — TUI Musement study by Appinio, December 2025, UK, Spain and Italy only (January 29, 2026)',
+    org: 'Tui Group newsroom — Tui Musement study by Appinio, December 2025, UK, Spain and Italy only (January 29, 2026)',
     url: 'https://www.tuigroup.com/en/newsroom/news/when-love-ends-but-the-trip-is-booked-51-would-travel-with-an-ex-according-to-a-new-tui-musement-study',
     fetched: '2026-12-10',
     sourceClass: 'commercial_practitioner',
     limitations: ['commercial_interest_disclosed'],
-    claim: 'From a survey conducted by Appinio for TUI Musement in December 2025 in the UK, Spain and Italy (not the United States): "66% of couples prefer to make these decisions together"; "Managing the travel budget remains one of the main sources of tension for couples on holiday. Overall, 69% of respondents say they either split costs equally or use a shared budget"; in the UK "one partner pays more in 45% of cases"; "more than 42% of respondents admit they argued more than expected with their partner while on holiday."',
+    claim: 'From a survey conducted by Appinio for Tui Musement in December 2025 in the UK, Spain and Italy (not the United States): "66% of couples prefer to make these decisions together"; "Managing the travel budget remains one of the main sources of tension for couples on holiday. Overall, 69% of respondents say they either split costs equally or use a shared budget"; in the UK "one partner pays more in 45% of cases"; "more than 42% of respondents admit they argued more than expected with their partner while on holiday."',
   },
   'vacasa-couples': {
     org: 'Vacasa (vacation-rental company) — how to plan a couples trip (page undated, 2026 copyright)',
