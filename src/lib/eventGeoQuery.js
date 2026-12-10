@@ -50,6 +50,9 @@ export function eventGeoQuery(event, profile) {
     .map((x) => String(x || '').trim())
     .find(isPlausibleCityText) || '';
   if (city && US_STATES.includes(st)) return `${city}, ${st}, US`;
+  // Outside the US (lib/abroadPlace): the town and its ISO country, which the weather geocoder reads.
+  const cc = String(event.venueCountry || '').trim().toUpperCase();
+  if (event.venueCity && /^[A-Z]{2}$/.test(cc) && cc !== 'US') return `${String(event.venueCity).trim()}, ${cc}`;
   const addr = String(event.venueAddress || '').trim();
   if (addr) return addr;
   // W&W audit fix: an explicit LOCATABLE venue string ("VFW Post 3150 —

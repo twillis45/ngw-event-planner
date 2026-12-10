@@ -28,6 +28,7 @@ function typedFields(typed) {
   const place = readPlace(typed);
   const street = place.venueAddress ? { venueAddress: place.venueAddress } : {};
   const zip = place.venueZip ? { venueZip: place.venueZip } : {};
+  if (place.abroad) return { venueCity: place.venueCity, venueState: '', venueCountry: place.venueCountry };
   if (place.located) {
     return { ...street, ...(place.venueState ? { venueCity: place.venueCity, venueState: place.venueState } : { venueCity: place.venueCity }), ...zip };
   }

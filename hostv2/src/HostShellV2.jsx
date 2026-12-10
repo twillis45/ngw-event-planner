@@ -320,6 +320,7 @@ import { storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 const icSearchTerm = (line) => storeSearchTerm(line);
 import { parseSmartEventText, HOST_TYPES } from '@app/lib/smartParseEvent';
 import { townChipFields } from '@app/lib/townFieldsToPersist';
+import { countryName } from '@app/lib/abroadPlace';
 import { readPlace } from '@app/lib/readPlace';
 import { createSetDown, undoThatBringsBack, settleCountRow, carrySettled } from './setDown.js';
 import { shouldShowWelcome, isRealHostEvent, LS_WELCOMED } from '@app/lib/welcomeGate';
@@ -9497,6 +9498,9 @@ export default function HostShellV2() {
     // hold a venueFor() result FILE-WIDE, and a bare `v` collides with the
     // vendor loops that also use it — the gate correctly flagged one.
     const vf = venueFor(event);
+    // OUTSIDE THE US (lib/abroadPlace): the prices are US figures, and the line says so rather than naming a region.
+    const abroadName = event.venueCountry && String(event.venueCountry).toUpperCase() !== 'US' ? countryName(event.venueCountry) : '';
+    if (abroadName) return 'US average prices — not adjusted for ' + abroadName + '.';
     const base = geoPlanNote(vf.state, foodPP.priceContext, vf.zip || (storePicker && storePicker.zip));
     // The store sentence only appears when a store actually reached something.
     // A picked store that matched nothing must not change what the sheet says.
@@ -12437,7 +12441,7 @@ export default function HostShellV2() {
       if (_place && !_place.located) {
         toast(_place.missing === 'state'
           ? 'Add the state or ZIP for ' + _typed + ' — a city name alone could be in any state.'
-          : 'Add the town and state, or a ZIP, for ' + _typed + '.');
+          : 'Add the town and state, a ZIP, or outside the US the country (Cancún, Mexico), for ' + _typed + '.');
       }
     } catch { /* never let a notice block a creation */ }
     // Build-map #3: a freshly created event is the host's new resume pointer.
