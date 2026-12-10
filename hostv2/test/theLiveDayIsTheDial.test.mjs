@@ -25,6 +25,11 @@ describe('the live day, behind ?neu=1, is TD5', () => {
     expect(DAY).toContain('if (neuShut) return null;');
     expect(DAY).toContain("{neuMore ? 'Less' : 'More for today'}");
   });
+  it('behind (TD6): the count says how many, a late row says by how much, from the clock and the run of show', () => {
+    expect(DAY).toContain('{behindN > 0 && <span className="neu-live-behind" data-neu-live-behind> · {behindN} behind</span>}');
+    expect(DAY).toContain("if (d < 0) return { late: true, t: 'Behind · '");
+    expect(NEU).toContain('[data-neu] .neu-live-behind::before{');
+  });
   it('the Done key is the lit key; styles behind the flag, tokens only', () => {
     expect(NEU).toContain('[data-neu] .neu-live-done:not(.soft):not(:disabled)::after{');
     expect(NEU).toContain('[data-neu] .neu-live-done:not(.soft):not(:disabled)::before{');

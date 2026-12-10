@@ -344,12 +344,18 @@ export default function DayPage(props) {
   const neuLiveEl = () => {
     const nowIdx = Math.max(0, ros.findIndex((r) => r && (r === nowCue || (nowCue.id && r.id === nowCue.id))));
     const shown = liveIdx == null ? nowIdx : liveIdx;
+    // BEHIND (canvas TD6): open moments whose time has passed, the moment that is on aside; each row says by how much,
+    // and a moment coming within the hour says when. From the clock and the run of show, nothing else.
+    const minsTo = (c) => { const m = c && c.time ? cueMins(c.time) : null; return m == null || Number.isNaN(m) ? null : m - nowMin; };
+    const behindN = (openCues || []).filter((c) => c !== nowCue && (minsTo(c) ?? 0) < 0).length;
+    const rowSub = (c) => { const d = minsTo(c); if (d == null) return null; if (d < 0) return { late: true, t: 'Behind · ' + (-d >= 60 ? Math.floor(-d / 60) + ' hr ' + (-d % 60) + ' min' : -d + ' min') }; if (d <= 60) return { late: false, t: 'Next · in ' + d + ' min' }; return null; };
     const ids = ros.filter(Boolean).map((r) => r.id).filter(Boolean);
     const doneN = ids.filter((id) => (event.rosDone || {})[id]).length;
     const ini = (w) => String(w || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
     return (
       <div className="neu-live" data-neu-live-day>
-        <p className="neu-live-count" data-neu-live-count>{doneN} of {ids.length} done</p>
+        <p className="neu-live-count" data-neu-live-count>{doneN} of {ids.length} done
+          {behindN > 0 && <span className="neu-live-behind" data-neu-live-behind> · {behindN} behind</span>}</p>
         <NeuDayDial ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
           nowMin={nowMin} minsOf={cueMins} live fmt12h={fmt12h} />
         {shown !== nowIdx && <button type="button" className="neu-key neu-live-back" data-neu-live-back onClick={() => setLiveIdx(null)}>Back to now</button>}
@@ -362,7 +368,7 @@ export default function DayPage(props) {
         {cuesAfterNow.slice(0, 2).map((c, i) => (
           <div className="neu-live-row" key={c.id || i} data-neu-live-next>
             <span className="neu-live-at">{c.time ? fmt12h(c.time) : ''}</span>
-            <span className="neu-live-what">{c.segment}</span>
+            <span className="neu-live-what">{c.segment}{(() => { const sub = rowSub(c); return sub ? <small className={'neu-live-sub' + (sub.late ? ' is-late' : '')}>{sub.t}</small> : null; })()}</span>
             {c.owner && !/^(you|host|me)$/i.test(String(c.owner).trim()) && <i className="neu-live-av" aria-label={String(c.owner)}>{ini(c.owner)}</i>}
           </div>
         ))}
