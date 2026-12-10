@@ -177,7 +177,8 @@ describe('the prep row reads the host’s own food answer', () => {
     // drop-off default and renders their caterer twins, so the cooking pair
     // counts absent here: the first kind above, gated to a choice not made.
     expect(authored).toBeGreaterThan(600);
-    expect(authored).toBeLessThan(700);
+    // 700 -> 705 on 12/10/2026: Couples Trip's three preparation beats join the corpus.
+    expect(authored).toBeLessThan(705);
     //
     // 5 -> 6 on 12/10/2026 (Couples Trip): its battery-wheelchair arrival beat
     // is gated to the `access` answer, which a bare event has not given, so it
