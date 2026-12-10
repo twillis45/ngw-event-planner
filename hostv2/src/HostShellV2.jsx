@@ -2177,7 +2177,7 @@ export default function HostShellV2() {
     // townChipFields (12/3/2026): a ZIP is saved as the ZIP too, and a new town
     // clears the old place's ZIP.
     const parsed = townChipFields(c);
-    if (!parsed) { toast('Add the state or ZIP, like “Annapolis, MD” or “21401”. A city alone could be in any state.'); return; }
+    if (!parsed) { toast('Add the state or ZIP, like “Annapolis, MD” or “21401” — or outside the US, the country, like “Cancún, Mexico”. A city alone could be anywhere.'); return; }
     patchEvent(parsed, 'City noted — weather and the venue check now line up.');
     setCityDraft('');
   };
@@ -9497,6 +9497,9 @@ export default function HostShellV2() {
     // hold a venueFor() result FILE-WIDE, and a bare `v` collides with the
     // vendor loops that also use it — the gate correctly flagged one.
     const vf = venueFor(event);
+    // Outside the US (one reader: venueFor's country, saved or read off the venue line): the prices are US figures,
+    // and the line says so rather than naming a region.
+    if (vf.countryName) return 'US average prices — not adjusted for ' + vf.countryName + '.';
     const base = geoPlanNote(vf.state, foodPP.priceContext, vf.zip || (storePicker && storePicker.zip));
     // The store sentence only appears when a store actually reached something.
     // A picked store that matched nothing must not change what the sheet says.
@@ -12437,7 +12440,7 @@ export default function HostShellV2() {
       if (_place && !_place.located) {
         toast(_place.missing === 'state'
           ? 'Add the state or ZIP for ' + _typed + ' — a city name alone could be in any state.'
-          : 'Add the town and state, or a ZIP, for ' + _typed + '.');
+          : 'Add the town and state, a ZIP, or outside the US the country (Cancún, Mexico), for ' + _typed + '.');
       }
     } catch { /* never let a notice block a creation */ }
     // Build-map #3: a freshly created event is the host's new resume pointer.
