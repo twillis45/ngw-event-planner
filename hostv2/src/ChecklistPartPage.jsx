@@ -13,6 +13,8 @@
 // 1024 beside the sidebar the step up next docks beside the list (the lead item).
 import { useEffect } from 'react';
 import PartPage from '@app/guestsKit/PartPage.jsx';
+import NeuChecklist from './NeuChecklist.jsx';
+import { neuIsOn } from './DoneCard.jsx';
 import { partPath } from '@app/lib/partPath';
 import { checklistPhases, keepDinnerTogether, stepDateText } from '@app/lib/checklistPhases';
 import { checklistProgress, timelineStepResolved } from '@app/lib/taskEngine';
@@ -59,9 +61,10 @@ export function checklistModel(event, dinnerIds = null, now = new Date()) {
   const isOpen = (t) => !t.done && !timelineStepResolved(event, t);
   const phases = keepDinnerTogether(checklistPhases(event, live, now), dinnerIds)
     .map((p) => {
-      const open = p.rows.filter((r) => isOpen(r.t));
       // Late by the runway's own rule (taskWasReachable), so the list and the runway agree.
-      return { ...p, left: open.length, late: open.filter((r) => typeof r.dueIn === 'number' && r.dueIn < 0 && taskWasReachable(r.t, event) && !planningStepAfterTheDay(r.t, event, now)).length };
+      const isLate = (r) => isOpen(r.t) && typeof r.dueIn === 'number' && r.dueIn < 0 && taskWasReachable(r.t, event) && !planningStepAfterTheDay(r.t, event, now);
+      const rows = p.rows.map((r) => ({ ...r, late: isLate(r) }));
+      return { ...p, rows, left: rows.filter((r) => isOpen(r.t)).length, late: rows.filter((r) => r.late).length };
     });
   // The step up next is the old sheet's (upNextStep): never one the plan already
   // handled, nor, once the day has passed, one whose job was to get it ready.
@@ -108,11 +111,15 @@ export default function ChecklistPartPage({ event, dinnerIds = null, a, common, 
       <button className="link" onClick={open(next.t.id)}>Open the step</button>
     </div>
   ) : null;
-  const after = borrowed || upNext ? <>{borrowed}{upNext}</> : null;
+  // THE DEPTH LOOK (?neu=1; canvas CK1-CK6): the phases are keys with their lights, the open phase's
+  // steps are rows with lights, the step up next is the lit one. The path's own list steps aside.
+  const neu = neuIsOn() && phases.length > 0;
+  const after = neu ? <>{borrowed}<NeuChecklist phases={phases} path={path} next={next} isOpen={isOpen} open={open} /></>
+    : borrowed || upNext ? <>{borrowed}{upNext}</> : null;
   return (
-    <PartPage {...common} pathAside={false} pathInline part="checklist" sub="" question={null}
+    <PartPage {...common} pathAside={false} pathInline={!neu} hideEmptyPath={neu} part="checklist" sub="" question={null}
       hero={prog.total ? { label: 'Checked off', figure: prog.done + ' of ' + prog.total } : (({ label, figure }) => ({ label, figure }))(tasksEmptyHeadline())}
-      guide={guide} heading="Your checklist, start to finish" path={path} tap={tap}
+      guide={guide} heading="Your checklist, start to finish" path={neu ? { ...path, steps: [] } : path} tap={tap}
       go={{ check: next ? () => a.checkTask(next.t.id) : null, draft: a.draftTasks }}
       after={after} moreTitle={CHECKLIST_TITLE}
       more={[[{ key: 'all', label: 'Every step on one page', go: a.tasks },

@@ -1,0 +1,63 @@
+/* ─── CALLS TO MAKE (canvas CL0-CL5) AND YOUR CHECKLIST (canvas CK1-CK6), in the depth look ───────────────
+   A call is a key in a row; the one in front of you is lit, a decided one is pressed in with its green light.
+   A phase is a key with its light and its count; the steps of the open phase are rows with a light each.
+   Tokens only: raise / press / carve, the LEDs (.neu-light), --neu-c-* words. State is a light, words are ink. */
+
+/* ── Calls: the row of keys ── */
+[data-neu] .neu-calls{ display:flex; flex-direction:column; gap:var(--sp-3); margin-top:var(--sp-3); }
+[data-neu] .neu-calls-chips{ display:flex; gap:10px; margin:0 -16px; padding:8px 16px 14px; overflow-x:auto; scroll-snap-type:x proximity; scroll-padding-inline:16px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+[data-neu] .neu-calls-chips::-webkit-scrollbar{ display:none; }
+[data-neu][data-neu] .neu-calls-chip{ flex:none; scroll-snap-align:start; min-width:64px; max-width:170px; min-height:44px; padding:0 14px; gap:8px; border-radius:var(--neu-r-key); background:var(--neu-c-page); color:var(--neu-c-ink); font-size:13.5px; font-weight:600; }
+[data-neu] .neu-calls-chip > span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+[data-neu] .neu-calls-chip .neu-light{ flex:none; }
+[data-neu][data-neu][data-neu] .neu-calls-chip.is-pressed{ box-shadow:var(--neu-key-pressed, var(--neu-press)); color:var(--neu-c-ink2); }
+[data-neu][data-neu][data-neu] .neu-calls-chip.is-lit{ box-shadow:var(--neu-key-lit-now, var(--neu-raise-sm)); font-weight:700; }
+
+/* ── Calls: the call in front of you ── */
+[data-neu] .neu-calls-card, [data-neu] .neu-calls-done{ display:flex; flex-direction:column; gap:var(--sp-3); padding:20px 16px 18px; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise); color:var(--neu-c-ink); }
+[data-neu] .neu-calls-due{ margin:0; font-size:13px; line-height:1.3; font-weight:600; color:var(--neu-c-ink); }
+[data-neu] .neu-calls-due[data-late]::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:8px; vertical-align:middle; border-radius:50%; background:var(--neu-status-needs); box-shadow:var(--neu-led-real-needs); }
+[data-neu] .neu-calls-q{ margin:0; font-size:24px; line-height:1.15; font-weight:800; letter-spacing:-.02em; color:var(--neu-c-ink); overflow-wrap:anywhere; }
+[data-neu] .neu-calls-answers{ display:flex; flex-direction:column; gap:12px; margin-top:4px; }
+[data-neu][data-neu] .neu-calls-ans, [data-neu][data-neu] .neu-calls-go{ display:flex; align-items:center; justify-content:flex-start; gap:14px; width:100%; min-height:56px; padding:10px 16px; border-radius:var(--neu-r-row); background:var(--neu-c-page); color:var(--neu-c-ink); text-align:left; font-weight:500; }
+[data-neu] .neu-calls-ans .neu-light, [data-neu] .neu-calls-go .neu-light{ flex:none; }
+[data-neu] .neu-calls-an{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:16px; line-height:1.3; }
+[data-neu] .neu-calls-an b{ font-weight:inherit; }
+[data-neu] .neu-calls-an small{ font-size:12.5px; color:var(--neu-c-muted); font-weight:400; }
+[data-neu] .neu-calls-ans.is-lit .neu-calls-an b{ font-weight:700; }
+[data-neu][data-neu][data-neu] .neu-calls-ans.is-lit, [data-neu][data-neu][data-neu] .neu-calls-go{ box-shadow:var(--neu-key-lit-now, var(--neu-raise-sm)); }
+[data-neu] .neu-calls-ourpick{ flex:none; font-size:12px; font-weight:700; color:var(--neu-c-ink); }
+[data-neu] .neu-calls-why{ margin:0; font-size:13.5px; line-height:1.45; color:var(--neu-c-muted); }
+[data-neu] .neu-calls-foot{ margin:2px 6px 0; text-align:center; font-size:13px; line-height:1.4; color:var(--neu-c-muted); }
+/* every call made: the card is carved, a green light in a raised seal (CL3) */
+[data-neu] .neu-calls-done{ align-items:center; text-align:center; background:var(--neu-c-well); box-shadow:var(--neu-carve); padding-block:28px; }
+[data-neu] .neu-calls-seal{ display:flex; align-items:center; justify-content:center; width:64px; height:64px; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-calls-done .neu-calls-q{ font-size:19px; font-weight:700; }
+
+/* ── Checklist: phases as keys, the open phase's steps under it ── */
+[data-neu] .neu-ck{ margin-top:var(--sp-3); }
+[data-neu] .neu-ck-phases{ display:flex; flex-direction:column; gap:12px; }
+[data-neu] .neu-ck-group{ display:flex; flex-direction:column; gap:8px; }
+[data-neu][data-neu] .neu-ck-phase{ display:flex; align-items:center; justify-content:flex-start; gap:14px; width:100%; min-height:60px; padding:8px 16px; border-radius:var(--neu-r-row); background:var(--neu-c-page); color:var(--neu-c-ink); text-align:left; font-weight:500; }
+[data-neu] .neu-ck-phase .neu-light, [data-neu] .neu-ck-step .neu-light{ flex:none; }
+[data-neu] .neu-ck-nm{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:15px; line-height:1.3; }
+[data-neu] .neu-ck-nm b{ font-weight:600; }
+[data-neu] .neu-ck-nm small{ font-size:12.5px; color:var(--neu-c-muted); font-weight:400; }
+[data-neu] .neu-ck-val{ flex:none; font-size:13px; font-variant-numeric:tabular-nums; color:var(--neu-c-muted); }
+[data-neu][data-neu] .neu-ck-phase[data-late] .neu-ck-val{ color:var(--neu-c-ink); font-weight:650; }
+[data-neu][data-neu] .neu-ck-phase[aria-expanded="true"] .neu-ck-nm b{ font-weight:700; }
+[data-neu][data-neu][data-neu] .neu-ck-phase.is-pressed{ box-shadow:var(--neu-key-pressed, var(--neu-press)); }
+[data-neu] .neu-ck-steps{ list-style:none; margin:0; padding:8px; display:flex; flex-direction:column; gap:4px; border-radius:var(--neu-r-card); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .neu-ck-step{ display:flex; align-items:center; gap:14px; width:100%; min-height:52px; padding:8px 12px; border:0; border-radius:var(--neu-r-row); background:transparent; color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
+[data-neu][data-neu] .neu-ck-step:active{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
+[data-neu][data-neu] .neu-ck-step.is-next{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-ck-t{ font-size:14.5px; line-height:1.35; overflow-wrap:anywhere; }
+[data-neu] .neu-ck-step.is-next .neu-ck-t{ font-weight:700; }
+[data-neu] .neu-ck-step.is-got .neu-ck-t{ color:var(--neu-c-ink2); }
+[data-neu] .neu-ck-step:focus-visible, [data-neu] .neu-calls-chip:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
+/* the engine's own lead, said as a picked row (a pick shown, not chosen here: the page's bottom key takes it) */
+[data-neu][data-neu][data-neu] .neu-calls-ans.is-picked{ box-shadow:var(--neu-press); }
+
+/* The blue light had a lens and a socket but no colour of its own (.neu-light.is-now set only a box-shadow), so it read
+   as a pale ring on the calls and the steps. Its colour is the one --neu-status-now, like done and needs-you. */
+[data-neu][data-neu] .neu-light.is-now{ background:var(--neu-status-now); }

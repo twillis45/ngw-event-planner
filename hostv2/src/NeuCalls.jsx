@@ -1,0 +1,99 @@
+import { questionFrom } from '@app/lib/askVoice';
+
+// CALLS TO MAKE IN THE DEPTH LOOK (?neu=1; canvas CL0-CL5). One call at a time: a row of keys, one per call
+// (the lit one is the call in front of you, a decided one is pressed in with its green light, an overdue one wears
+// the amber light), and under it the call itself, its answers as keys with our pick lit. Tapping an answer
+// settles the call (the page's own `a.decide`); tapping a decided call's key reopens it where it already
+// reopens. Nothing here is its own data: the rows, the answers and our pick are the board's.
+const isCall = (r) => r && !/^f-/.test(String(r.id || ''));
+
+// "Was due 10 days ago. · costly to change": only what the row itself says.
+export function callDueLine(r) {
+  if (!r) return '';
+  const parts = [];
+  if (r.status === 'overdue' && typeof r.daysOut === 'number' && r.daysOut < 0) {
+    const n = -r.daysOut;
+    parts.push('Was due ' + n + (n === 1 ? ' day' : ' days') + ' ago.');
+  }
+  if (r.reversibility === 'costly' || r.reversibility === 'locked') parts.push('costly to change');
+  const line = parts.join(' · ');
+  return line.charAt(0).toUpperCase() + line.slice(1);
+}
+
+export default function NeuCalls({ list, settled, leadRow, selRow, onSel, engineLead, ndFor, a, openCall }) {
+  const row = selRow || leadRow;
+  const nd = row ? (() => { try { return ndFor(row); } catch { return null; } })() : null;
+  const pick = nd && nd.proposed ? (nd.options || []).find((o) => o.value === nd.proposed.value) || null : null;
+  const decided = (settled || []).filter(isCall);
+  const keys = [...decided.map((r) => ({ r, decided: true })), ...list.filter(isCall).map((r) => ({ r, decided: false }))];
+  const ask = row ? String(row.ask || questionFrom(row.label) || row.label) : '';
+  const due = callDueLine(row);
+  return (
+    <div className="neu-calls" data-neu-calls>
+      {keys.length > 0 && (
+        <div className="neu-calls-chips" role="group" aria-label="Your calls">
+          {keys.map(({ r, decided: d }) => {
+            const on = !d && row && r.id === row.id;
+            const light = d ? 'is-done' : r.status === 'overdue' ? 'is-needs' : null;
+            return (
+              <button key={r.id} type="button" className={'neu-key neu-calls-chip' + (on ? ' is-lit' : '') + (d ? ' is-pressed' : '')}
+                data-neu-call={r.id} data-state={d ? 'done' : on ? 'now' : 'open'} aria-current={on ? 'true' : undefined}
+                onClick={d ? openCall(r.id) : () => onSel(r.id)}>
+                {light && <i className={'neu-light ' + light} aria-hidden="true" />}
+                <span>{r.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {!row && engineLead ? (
+        // The engine's own lead, a call that is not on this board (the food approach): said as the call in front
+        // of you; the page's one bottom key takes our pick.
+        <div className="neu-calls-card" data-engine-pick data-engine-step={engineLead.step}>
+          <h2 className="neu-calls-q">{engineLead.ask || engineLead.title}</h2>
+          {engineLead.pick && (
+            <div className="neu-calls-ans is-picked" data-picked role="note">
+              <i className="neu-light is-now" aria-hidden="true" />
+              <span className="neu-calls-an"><b>{engineLead.pick}</b></span><span className="neu-calls-ourpick">Our pick</span>
+            </div>
+          )}
+          {engineLead.pickWhy && <p className="neu-calls-why" data-engine-why>{engineLead.pickWhy}</p>}
+          {engineLead.reason && <p className="neu-calls-why" data-engine-reason>{engineLead.reason}</p>}
+        </div>
+      ) : row ? (
+        <div className="neu-calls-card" data-next-call={row.id}>
+          {due && <p className="neu-calls-due" data-call-due data-late={row.status === 'overdue' ? '' : undefined}>{due}</p>}
+          <h2 className="neu-calls-q">{ask}</h2>
+          {nd && (nd.options || []).length ? (
+            <div className="neu-calls-answers">
+              {nd.options.map((o) => {
+                const lit = !!(pick && o.value === pick.value);
+                return (
+                  <button key={o.label} type="button" className={'neu-key neu-calls-ans' + (lit ? ' is-lit' : '')}
+                    data-choice={o.label} data-our-pick={lit || undefined} onClick={() => a.decide(nd, o.value)}>
+                    <i className={'neu-light ' + (lit ? 'is-now' : 'is-open')} aria-hidden="true" />
+                    <span className="neu-calls-an"><b>{o.label}</b>{o.note && <small>{o.note}</small>}</span>
+                    {lit && <span className="neu-calls-ourpick">Our pick</span>}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <button type="button" className="neu-key is-lit neu-calls-go" onClick={openCall(row.id)}>
+              <i className="neu-light is-now" aria-hidden="true" />Make the call
+            </button>
+          )}
+          {nd && nd.proposed && nd.proposed.why && <p className="neu-calls-why" data-engine-why>{nd.proposed.why}</p>}
+          {row.because && <p className="neu-calls-why" data-call-because>{row.because}</p>}
+        </div>
+      ) : !engineLead ? (
+        <div className="neu-calls-done" data-neu-calls-done role="status">
+          <span className="neu-calls-seal"><i className="neu-light is-done" aria-hidden="true" /></span>
+          <h2 className="neu-calls-q">Every call is made.</h2>
+          {decided.length > 0 && <p className="neu-calls-why">Tap any key above to change one.</p>}
+        </div>
+      ) : null}
+      {row && pick && <p className="neu-calls-foot" data-neu-calls-foot>The lit one is our pick. Tap an answer to settle it.</p>}
+    </div>
+  );
+}

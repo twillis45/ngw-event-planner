@@ -8,17 +8,20 @@
 //
 // Pinning, "Note why", reopening a settled call and the deferred shelf stay on
 // the old sheet, one tap down (`legacy`); its Back returns here.
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { CALLS_PART } from '@app/lib/partPaths';
 import { questionFrom } from '@app/lib/askVoice';
 import { engineGo } from './partsEngine.js';
+import NeuCalls from './NeuCalls.jsx';
+import { neuIsOn } from './DoneCard.jsx';
 import { partPathFor } from './partPathFor.js';
 
 export const CALLS_TITLE = 'Calls to make';
 
 export default function CallsPartPage({ event, board, ordered, ndFor, engine, a, common, auto = false }) {
   const list = ordered || [];
+  const [sel, setSel] = useState(null);
   const engineCall = engine && engine.lead && engine.lead.decisionId;
   // The call the page leads with. When the engine leads with a call that is
   // not on this board (the food approach), its own block says it instead.
@@ -55,7 +58,19 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
   // The engine block carries its order and risks; its lead is the card above
   // when it is a call on this board, so it is not said twice.
   const engineRest = engine && leadRow && engineCall ? { ...engine, lead: null } : engine;
-  const after = (<>
+  // THE DEPTH LOOK (?neu=1; canvas CL0-CL5): the calls are a row of keys, the call in front of you
+  // is the card with its answers as keys. Its answers settle it, so no second lit key below.
+  const neu = neuIsOn();
+  // A call picked from the row of keys leads the page in its place: its answers are the page's one action.
+  const selRow = neu && sel ? list.find((r) => r.id === sel) || null : null;
+  const neuCard = neu ? <NeuCalls list={list} settled={locked} leadRow={leadRow} selRow={selRow} onSel={setSel} engineLead={engine && !leadRow && !selRow && engine.lead && (engine.lead.pick || engine.lead.reason) ? engine.lead : null} ndFor={ndFor} a={a} openCall={openCall} /> : null;
+  const after = neu ? (<>
+    {neuCard}
+    <EngineBlock engine={engine ? { ...engine, lead: null } : engine} />
+    <PartRows data="later" rows={[
+      deferred.length ? { key: 'soon', label: 'Comes up closer to the date', val: String(deferred.length), go: a.calls } : null,
+    ]} />
+  </>) : (<>
     {card}
     <EngineBlock engine={engineRest} />
     {rest.length > 0 && <><h2 className="psh">Also open</h2>
@@ -81,8 +96,8 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
         if (!n) return 'Each one settles in a tap below and reshapes the plan.';
         return n + (n === 1 ? ' is past its easy window' : ' are past their easy window') + (blocked ? ' — start there.' : ', so the plan is using our pick for now.');
       })()}
-      hero={{ label: 'Open now', figure: s.open ? s.open + ' to settle' : s.deferred ? 'Nothing needs you yet' : 'All settled' }}
-      heading="Your calls, start to finish" path={path}
+      hero={{ label: 'Open now', figure: neu ? (s.open ? s.open + ' open' : 'None open') : s.open ? s.open + ' to settle' : s.deferred ? 'Nothing needs you yet' : 'All settled' }}
+      heading="Your calls, start to finish" hideEmptyPath={neu} path={neu ? { ...path, steps: [], action: leadRow || selRow ? null : path.action } : path}
       tap={{ now: leadRow ? openCall(leadRow.id) : a.calls, soon: a.calls, settled: a.calls }}
       go={go} after={after} moreTitle={CALLS_TITLE}
       more={[[
