@@ -36,7 +36,8 @@ export default function InviteSentRecord({ sent, recipients, onUpdate, label = n
       {recipients.length ? (
         <ul className="si-rcp">
           {recipients.map((g) => (
-            <li key={g.id} data-sent-guest={g.id}>
+            <li key={g.id} data-sent-guest={g.id} className="neu-sent-tok">
+              <span className="neu-sent-led" aria-hidden="true" />
               <span className="si-rn">{g.name}</span>
               <span className="si-rc">{g.channel}</span>
               <span className={'si-pill' + (g.tone === 'ok' ? ' ok' : '')}>{g.status}</span>
