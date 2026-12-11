@@ -12460,7 +12460,7 @@ export default function HostShellV2() {
       const rec = (() => { try { return neuMode ? buildBudgetRecoveryPlan(event, foodPP.priceFactor) : null; } catch { return null; } })();
       // A cut with a figure, or a vendor conversation (no figure: nothing is saved until they agree).
       const cuts = rec && rec.status === 'recovery_available' && Array.isArray(rec.suggestions) ? rec.suggestions.filter((x) => x && (x.estimatedSavings > 0 || String(x.id || '').startsWith('vendor-talk-'))) : [];
-      if (neuMode && cuts.length) {
+      if (neuMode) {
         const openList = <button className="cta" data-bop-trim="" onClick={() => openShopping({ trim: true })}>Open the list</button>;
         // The second way out is a quiet link under the lit key, not a second full-width key
         // pressed against it (owner 12/10, the two keys stacked edge to edge).
@@ -12470,10 +12470,32 @@ export default function HostShellV2() {
           <AskColumn>
             <div className="neu-over" data-neu-over>
               <p className="neu-over-lbl">{fmt(Number(bf.total))} budget</p>
-              <p className="neu-over-fig" role="heading" aria-level={2}>{fmt(Math.round(rec.overBudgetAmount))} over</p>
-              <Grounding><span data-bop-sentence="">{overPanel.sentence}</span></Grounding>
-              <h3 className="neu-over-h">Find a way back under</h3>
-              <ul className="neu-over-cuts" data-neu-cuts>
+              <p className="neu-over-fig" role="heading" aria-level={2}>{fmt(Math.round(overPanel.over))} over</p>
+              {/* The canvas's bar (MN4): a sunk well, the budget in steel and what is past it in amber, one scale.
+                  Drawn, not read: the figures above carry the words. */}
+              <div className="neu-over-bar" data-neu-over-bar aria-hidden="true">
+                <span className="neu-over-bar-in" style={{ flex: Math.max(1, Math.round(overPanel.budget)) }} />
+                <span className="neu-over-bar-past" style={{ flex: Math.max(1, Math.round(overPanel.over)) }} />
+              </div>
+              <Grounding><span data-bop-sentence="">{overPanel.plain || overPanel.sentence}</span></Grounding>
+              {/* WHERE THE MONEY IS (owner 12/11: "unclear — $ not shown"): the expected total by part,
+                  biggest first, each opening its own page. The figures are hostSpending's, nothing new. */}
+              {overPanel.parts.length > 0 && (<>
+                <h3 className="neu-over-h">Where the {fmt(overPanel.expected)} is</h3>
+                <ul className="neu-over-parts" data-neu-over-parts>
+                  {overPanel.parts.map((pt) => (
+                    <li key={pt.key}><button type="button" className="neu-over-part" data-bop-part={pt.label} onClick={() => goMoneyPart(pt)}>
+                      <span className="neu-over-part-nm">{pt.label}{pt.estimated && <small> · estimated</small>}</span>
+                      <span className="neu-over-part-v">{fmt(pt.amount)}</span>
+                    </button></li>
+                  ))}
+                </ul>
+              </>)}
+              {cuts.length === 0 && (
+                <p className="neu-over-left" data-neu-over-none>No unbought cut to suggest right now. Open a part above to change it, or change the budget.</p>
+              )}
+              {cuts.length > 0 && <h3 className="neu-over-h">Find a way back under</h3>}
+              {cuts.length > 0 && <ul className="neu-over-cuts" data-neu-cuts>
                 {cuts.map((c) => (
                   <li key={c.id} className={'neu-cut' + (c.class === 'safe_cut' ? ' is-safe' : ' is-trade') + (c.route && c.route.vendorId ? ' is-go' : '')} data-cut={c.class}
                     {...(c.route && c.route.vendorId ? { role: 'button', tabIndex: 0, 'data-cut-vendor': c.route.vendorId,
@@ -12486,10 +12508,20 @@ export default function HostShellV2() {
                       : <Glyph name="chevron" size={12} className="neu-cut-v" />}
                   </li>
                 ))}
-              </ul>
+              </ul>}
+              {cuts.length > 0 && (() => {
+                // What the cuts add up to, against the gap: a $10 cut under "$552 over" must not read as the way back.
+                const found = Math.round(cuts.reduce((n, c) => n + (Number(c.estimatedSavings) > 0 ? Number(c.estimatedSavings) : 0), 0));
+                const gap = Math.round(overPanel.over);
+                return found > 0 && found < gap
+                  ? <p className="neu-over-left" data-neu-over-left>{`These find ${fmt(found)} of the ${fmt(gap)}. The rest is in the parts above — open one to change it, or change the budget.`}</p>
+                  : null;
+              })()}
             </div>
             {roomsNote}
-            {(inPage || !shellCtaAtFoot) ? <><CtaRow>{lit(openList)}</CtaRow><CtaRow>{quiet}</CtaRow></> : toShellCta(openList, quiet)}
+            {(cuts.length > 0 || overPanel.trimMain)
+              ? ((inPage || !shellCtaAtFoot) ? <><CtaRow>{lit(openList)}</CtaRow><CtaRow>{quiet}</CtaRow></> : toShellCta(openList, quiet))
+              : <CtaRow>{lit(change)}</CtaRow>}
           </AskColumn>
         );
       }
