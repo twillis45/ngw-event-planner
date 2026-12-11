@@ -248,7 +248,7 @@ function MoneyWell({ mf, rows, owed, a }) {
         {sorted.map((b, i) => {
           const h = pct(b.est);
           return (
-            <button key={b.label} type="button" className={'neu-wq-band' + (picked ? (picked === b ? ' is-picked' : ' is-dim') : '')}
+            <button key={b.label} type="button" className={'neu-wq-band' + ((sorted.length > 1 ? i / (sorted.length - 1) : 0) < 0.5 ? ' is-deep' : '') + (picked ? (picked === b ? ' is-picked' : ' is-dim') : '')}
               style={{ height: h + '%', '--k': sorted.length > 1 ? i / (sorted.length - 1) : 0 }} aria-pressed={picked === b} onClick={() => toggle(b.label)}>
               {h >= 7 ? <><span>{b.label}</span><b>{formatMoney(b.est)}</b></> : null}
             </button>

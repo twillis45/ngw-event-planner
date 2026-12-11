@@ -200,3 +200,6 @@
 [data-neu] .neu-wq-sp i{ display:inline-block; width:18px; margin-right:6px; vertical-align:middle; border-top:3px dashed var(--neu-status-done); }
 [data-neu] .neu-wq-small{ list-style:none; margin:var(--sp-3) 0 0; padding:0; display:grid; gap:4px; }
 [data-neu] .neu-wq-small button{ width:100%; min-height:44px; display:flex; justify-content:space-between; align-items:center; padding:0 4px; border:0; background:none; font:inherit; color:var(--neu-c-ink); cursor:pointer; }
+/* Words that read on every layer, in both themes (neuTokens.well.deepLabel). */
+[data-neu][data-neu] .neu-wq-band{ color:var(--neu-well-light-label); }
+[data-neu][data-neu] .neu-wq-band.is-deep{ color:var(--neu-well-deep-label); }
