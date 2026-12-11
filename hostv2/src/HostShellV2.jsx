@@ -27064,7 +27064,7 @@ export default function HostShellV2() {
 
                           </div>
                           </>)}
-                          <div className="vd-group" data-vgroup="reach">
+                          <div className="vd-group" data-vgroup="reach" data-vtab="status">
                             <div className="shelf-label vd-group-label"><span>{isOrderVendor(v) ? 'How to order' : 'Reach them'}</span>{axesBy.communication ? <span className={'vd-group-state' + (axisWarn('communication') ? ' warn' : '')}>{axesBy.communication.note}</span> : null}</div>
                             <label className="vd-field" htmlFor={'v-phone-' + v.id}><span className="of vd-label">Phone</span>
                               <ContactInput kind="phone" label="Phone" id={'v-phone-' + v.id} className="field vd-input" value={v.phone} onWrite={(x) => writeVendor(v.id, { phone: x }, null)} problemClassName="grounding warn-note" /></label>
