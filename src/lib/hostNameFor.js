@@ -17,6 +17,23 @@ export function hostNameFor(event, profile) {
     || clean(profile && profile.name);
 }
 
+// ─── THE MONOGRAM (owner, 12/6/2026: "Add monogram ring"; the approved
+// "Invite Foil Renders" round 3 draws its host Vida's "V"). The first letter
+// or digit of the host line (hostNameFor), else of the event's name, past any
+// quote mark; '' when there is none. One helper for every paper. PURE.
+export function monogramFor(event) {
+  const m = (hostNameFor(event) || clean(event && event.name)).match(/[\p{L}\p{N}]/u);
+  return m ? m[0].toLocaleUpperCase() : '';
+}
+
+// THE HOST'S SWITCH (owner, 12/6/2026: hosts need a way to turn it off). The
+// monogram shows unless she turned it off (inviteMonogram 'off') or turned the
+// artwork off (inviteCrest 'off', "purely typographic"). The one place both
+// the invite and Design this page read it. PURE.
+export function inviteMonogramOn(event) {
+  return !!event && event.inviteMonogram !== 'off' && event.inviteCrest !== 'off';
+}
+
 // ─── IS THIS NAME THE HOST? (Wanda audit P1-6, 11/22/2026) ───────────────────
 // Steps owned by "Wanda" were filed as a helper's job ("Send Wanda their job",
 // "Helpers 1 of 9") because the helper readers knew the host only as
