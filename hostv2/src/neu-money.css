@@ -206,6 +206,26 @@
 /* Words that read on every layer, in both themes (neuTokens.well.deepLabel). */
 [data-neu][data-neu] .neu-wq-band{ color:var(--neu-well-light-label); }
 [data-neu][data-neu] .neu-wq-band.is-deep{ color:var(--neu-well-deep-label); }
+
+/* THE MONEY PAGE FOR THE HOST'S WORKFLOW (owner 12/10 10:00 PM): the well is a 190px summary; under it what is
+   spent and what is still to pay, then the ways back under (the recovery engine's own), then the payment rows.
+   The spent line never crosses a name: names sit a little below centre, the dashed line is thin and behind them. */
+[data-neu] .neu-wq-band > span, [data-neu] .neu-wq-band > b{ position:relative; z-index:5; text-shadow:none; }
+[data-neu] .neu-wq-spent{ z-index:2; border-top-width:2px; }
+[data-neu] .neu-wq-ways{ margin-top:var(--sp-4); }
+[data-neu] .neu-wq-wh{ display:block; font-size:15px; font-weight:700; margin-bottom:var(--sp-2); }
+[data-neu] .neu-wq-ways ul{ list-style:none; margin:0; padding:6px; border-radius:22px; display:grid; gap:6px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu] .neu-wq-way{ width:100%; min-height:56px; display:flex; align-items:center; gap:12px; padding:10px 14px; border:0; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font:inherit; color:var(--neu-c-ink); text-align:left; cursor:pointer; }
+[data-neu] .neu-wq-way:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-wq-wt{ flex:1; min-width:0; font-weight:600; font-size:14px; }
+[data-neu] .neu-wq-wt small{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-weight:400; font-size:12px; color:var(--neu-c-muted); margin-top:2px; }
+[data-neu] .neu-wq-way b{ flex:none; font-size:15px; font-variant-numeric:tabular-nums; }
+[data-neu][data-neu] .neu-wq-key{ flex-wrap:wrap; column-gap:16px; row-gap:6px; justify-content:flex-start; }
+[data-neu][data-neu] .neu-wq-key > span:last-child{ margin-left:auto; }
+[data-neu] .neu-wq-bl i{ display:inline-block; width:18px; height:3px; margin-right:6px; vertical-align:middle; border-radius:2px; background:var(--neu-c-ink); }
+/* Each name sits at the top of its layer, so the budget line (inside a layer) passes under it, never through it. */
+[data-neu][data-neu] .neu-wq-band{ align-items:flex-start; padding-top:5px; line-height:1.2; }
+[data-neu][data-neu] .neu-wq-band.is-low{ align-items:flex-end; padding-top:0; padding-bottom:9px; }
 /* ─── SET YOUR BUDGET AS A DIAL (canvas "Your money · Set your budget") ───
    A carved ring, the blue light on it, a raised centre. Colour and depth are the state tokens (neu-states.css):
    the arc and its knob are the now light, the picked segment is raised, words stay ink. */

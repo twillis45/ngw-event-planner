@@ -17658,6 +17658,10 @@ export default function HostShellV2() {
               budget: legacy('budget'),
               budgetAsk: budgetEditorBlock(false, { inPage: true }),
               pay: pay(null),
+              // The money page's ways back under (owner 12/10 10:00 PM, "yes" to the host-workflow money page):
+              // the same recovery engine the over-budget card reads, and the shopping list opened to trim.
+              recovery: (() => { try { return buildBudgetRecoveryPlan(event, foodPP.priceFactor); } catch { return null; } })(),
+              trim: () => openShopping({ trim: true }),
               split: over({ kind: 'split' }),
               sponsors: over({ kind: 'budget', focus: 'sponsors' }),
               // People you're hiring: a vendor's own card, at its section.

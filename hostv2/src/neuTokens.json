@@ -323,7 +323,8 @@
       "inkTo": 50,
       "deepLabel": "ink"
     },
-    "height": 320,
-    "$label": "deepLabel: the words on the deeper half of the layers: the page colour where those layers are dark (light), the ink where they are not (dark)."
+    "height": 190,
+    "$label": "deepLabel: the words on the deeper half of the layers: the page colour where those layers are dark (light), the ink where they are not (dark).",
+    "$height": "190 (owner 12/10 10:00 PM): the well is the summary picture, not the page; the ways back under and the payment rows stay on the first screen."
   }
 }
