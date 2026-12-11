@@ -456,3 +456,11 @@
     inset -1px 0 0 color-mix(in srgb, var(--neu-c-sh-dark) 70%, transparent),
     0 1px 0 color-mix(in srgb, var(--neu-c-sh-deep, var(--neu-c-sh-dark)) 80%, transparent);
 }
+
+/* FULL COLOUR UNDER THE GLASS (owner 12/10 10:16 PM, "statuses feel desaturated"). The dome's broad white wash and
+   its grey rim were mixing the colour toward grey. Now: one small hard highlight up and left (the glass), no rim
+   shading at all, and the halo a touch stronger (neuTokens status.led.glowMix). Green, amber and blue keep their full saturation in the body of the light. */
+[data-neu][data-neu][data-neu]{
+  --neu-led-dome:
+    radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--neu-c-spec) 90%, transparent) 0, color-mix(in srgb, var(--neu-c-spec) 0%, transparent) 22%);
+}

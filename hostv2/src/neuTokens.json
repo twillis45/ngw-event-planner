@@ -265,8 +265,22 @@
     "now": "accent",
     "tintPct": 30,
     "$tint": "30 (owner 12/10 5:37 AM, \"1 day late\": is this the correct colour?): at 16 the amber fill under ink read beige; 30 reads amber and ink still reads on it.",
-    "lip": { "$why": "The status light along a key's bottom edge (canvas C1 \"Money, needs you\"; owner 12/10 5:35 AM: saturate it a bit more, tokenize everything).", "width": 3, "mix": 90, "glowMix": 70, "glowY": 10, "glowBlur": 16, "lift": 3 },
-    "led": { "$why": "A status dot and its glow, everywhere a state shows as a light.", "size": 7, "glowMix": 55, "glowBlur": 7 }
+    "lip": {
+      "$why": "The status light along a key's bottom edge (canvas C1 \"Money, needs you\"; owner 12/10 5:35 AM: saturate it a bit more, tokenize everything).",
+      "width": 3,
+      "mix": 90,
+      "glowMix": 70,
+      "glowY": 10,
+      "glowBlur": 16,
+      "lift": 3
+    },
+    "led": {
+      "$why": "A status dot and its glow, everywhere a state shows as a light.",
+      "size": 7,
+      "glowMix": 75,
+      "glowBlur": 7,
+      "$sat": "glowMix 75 (owner 12/10 10:16 PM, \"statuses feel desaturated\")."
+    }
   },
   "lit": {
     "$comment": "THE ONE LIT KEY (owner 12/9 7:51–7:59 PM: \"not bright enough · no pulse\"; \"needs tokenized changes\"). Read by theme.js into --neu-lit-*/--neu-led-* and by neu.css; the canvas reads the same values.",
