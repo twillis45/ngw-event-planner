@@ -592,6 +592,9 @@ export function applyStudioMatte(override) {
   // dark #5DBE8A / #E3A54A / #E5675E; light #1F7A4C / #F0A12E / #B3261E.
   set('--neu-c-led-ok', NEU.ok);
   set('--neu-c-led-warn', NEU.warnLight);
+  // (B) the ring that keeps a full-amber light amber on the pale plate (light);
+  // in dark the ring is the light itself, so nothing changes there.
+  set('--neu-c-led-warn-ring', NEU.warnRing);
   set('--neu-c-led-danger', NEU.danger);
   // STATUS, FROM ONE PLACE (neuTokens.status): done, needs you and now, each one token; the tints are the same hue
   // washed (status.tintPct) for fills behind ink words.

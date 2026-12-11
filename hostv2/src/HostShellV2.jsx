@@ -9592,6 +9592,10 @@ export default function HostShellV2() {
           <div className="bop-bar" data-bop-bar="">
             <i className="bop-bought" data-bop-bought="" style={{ width: p.bar.boughtPct + '%' }} />
             <i className="bop-still" data-bop-still="" style={{ width: p.bar.stillPct + '%' }} />
+            {/* (C) the overrun as an amber fill (owner 12/9 8:29 PM): from the
+                budget tick to where expected ends. Depth look only (neu.css). */}
+            <i className="bop-over" data-bop-over="" aria-hidden="true"
+              style={{ left: p.bar.budgetPct + '%', width: Math.max(0, p.bar.boughtPct + p.bar.stillPct - p.bar.budgetPct) + '%' }} />
           </div>
           <span className="bop-tick" data-bop-tick="" style={{ left: p.bar.budgetPct + '%' }} />
         </div>
