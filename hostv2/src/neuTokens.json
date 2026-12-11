@@ -283,6 +283,8 @@
       "glowMix": 75,
       "glowBlur": 7,
       "$sat": "glowMix 75 (owner 12/10 10:16 PM, \"statuses feel desaturated\")."
+      "glowMix": 55,
+      "glowBlur": 7
     }
   },
   "lit": {
@@ -308,5 +310,21 @@
       "$why": "Samsung's Remove animations turns on reduced motion: the light still breathes, opacity only"
     },
     "breath": "motion.dur.litBreath"
+  },
+  "well": {
+    "$why": "The money well, option Q (owner 12/10 9:41 PM): greys from the ink, deep at the bottom and lighter as it rises; the fill meets the walls and sits inside. inkFrom is the bottom layer's share of ink in the page, inkTo the top layer's.",
+    "light": {
+      "inkFrom": 62,
+      "inkTo": 14,
+      "deepLabel": "page"
+    },
+    "dark": {
+      "inkFrom": 14,
+      "inkTo": 50,
+      "deepLabel": "ink"
+    },
+    "height": 190,
+    "$label": "deepLabel: the words on the deeper half of the layers: the page colour where those layers are dark (light), the ink where they are not (dark).",
+    "$height": "190 (owner 12/10 10:00 PM): the well is the summary picture, not the page; the ways back under and the payment rows stay on the first screen."
   }
 }

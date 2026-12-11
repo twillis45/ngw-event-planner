@@ -1,0 +1,5 @@
+## 2026-12-10 · neu-money-mn · Your money, the page (?neu=1)
+
+- Owner 12/10 6:01 AM ("parity with MN section"). Canvas MN7: a carved well under the headline that fills band by band (the page's own cost lines, the five largest and an "Everything else" for the rest) up to what it should cost, your budget as a line across it, spent as a dashed done-green line; "Log a payment" and "Owed to vendors" are one raised card under it (amber light when money is owed). Replaces the flat bar under the flag; off the flag the bar is unchanged.
+- MN6: Expected costs are one raised card of rows, "estimate" is an ink word beside an amber light, ending with "What it should cost" in a carved well. MN9: the nice-to-haves line reads `spend.optionalLines/Low/High` (shown only when the plan prices some). MN10: the ⋯ sheet is raised keys two to a row. Left out: MN9's separate page (its links to Food per head / Real prices / price sources have no home in the app), MN1/MN8, MN3, MN4/MN11, MN5.
+- Test: `hostv2/test/yourMoneyIsAWell.test.mjs`. Built on neu-system-states.
