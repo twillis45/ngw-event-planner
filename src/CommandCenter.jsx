@@ -2262,6 +2262,12 @@ export function eventPlan(event, ctx = null) {
     // vendor kind is about. heroAskFor reads these, never the title.
     askKind: top.askKind || null,
     ...(top.vendorId != null ? { vendorId: top.vendorId } : null),
+    // WHAT A BUY IS BUYING (owner's phone 12/11/2026 3:31, "Get the food." over
+    // cards + dominoes, again). Tier 6.5 stamped the purchase category as `phase`
+    // and heroAskFor reads it to say food or supplies — and this whitelist ate it,
+    // so every playbook buy reached the shell as food. Carried by name.
+    ...(top.phase ? { phase: top.phase } : null),
+    ...(top.item ? { item: top.item } : null),
     // THE SIXTH (owner's phone, 9:09 PM 11/19/2026). A bunch of late steps
     // says it is led by a checklist step, so the headline asks it as a step
     // ("Catch up on this step."). Dropped here, the headline fell to the CTA
