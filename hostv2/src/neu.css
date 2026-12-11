@@ -574,3 +574,8 @@
 [data-neu][data-neu] [data-steps-before-day] ul{ margin-top:var(--sp-3) !important; gap:12px !important; }
 [data-neu][data-neu] [data-steps-before-day] .later-row{ border-radius:18px; padding:14px 16px !important; background:var(--bg) !important; box-shadow:var(--neu-raise-sm); }
 [data-neu][data-neu] [data-steps-before-day] .later-row:active{ box-shadow:var(--neu-press); }
+/* A SHORT LIST, SO THE PAGE DOES NOT NUDGE ITSELF UP (owner 12/11 6:32, not scrolled: the slim name bar was
+   showing). The page scrolls itself to fit what is below; three long steps made it taller than the screen,
+   so each step reads in two lines, the full text one tap away in the checklist. */
+[data-neu][data-neu] [data-steps-before-day] .later-row .t{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+[data-neu][data-neu] [data-steps-before-day] ul{ gap:8px !important; }
