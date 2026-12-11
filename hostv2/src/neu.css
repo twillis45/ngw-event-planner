@@ -575,6 +575,13 @@
 /* ── PINCH TO MONTHS (canvas CA3): weeks under their months; a deeper, wider well means more is due; the day is lit;
    this week is raised. Months / Days is a quiet key above the rail. ── */
 [data-neu] .neu-rail-wrap{ display:flex; flex-direction:column; gap:8px; }
+/* THE PAGE FLIP (canvas FL2 pageFlip 320): Days <-> Months turns like a calendar page around its top edge. Transform only,
+   so the rail never changes height; two class names so each switch restarts it. Reduced motion: a plain swap. */
+@keyframes neu-page-flip{ from{ transform:perspective(900px) rotateX(-70deg); opacity:.4; } to{ transform:perspective(900px) rotateX(0); opacity:1; } }
+[data-neu] .neu-rail-wrap.is-flip-a, [data-neu] .neu-rail-wrap.is-flip-b{ transform-origin:50% 0; backface-visibility:hidden; animation:neu-page-flip 320ms cubic-bezier(.2,.8,.2,1) both; }
+[data-neu] .neu-rail-wrap.is-flip-b{ animation-name:neu-page-flip-b; }
+@keyframes neu-page-flip-b{ from{ transform:perspective(900px) rotateX(-70deg); opacity:.4; } to{ transform:perspective(900px) rotateX(0); opacity:1; } }
+@media (prefers-reduced-motion:reduce){ [data-neu] .neu-rail-wrap.is-flip-a, [data-neu] .neu-rail-wrap.is-flip-b{ animation:none; } }
 [data-neu] .neu-rail-zoom{ align-self:flex-end; min-height:40px; }
 [data-neu] .neu-rail-hint{ margin:0; font-size:12px; color:var(--neu-c-muted); }
 [data-neu] .neu-months{ display:flex; flex-direction:column; gap:14px; }

@@ -24,8 +24,8 @@ describe('the calendar rail folds to months', () => {
     expect(dec[1]).toMatchObject({ from: '2026-12-12', to: '2026-12-12', count: 1, isDay: true });
   });
   it('a pinch in folds, a spread unfolds, and a key does the same for one finger', () => {
-    expect(RAIL).toContain('if (r < 0.8 && !months) { setMonths(true);');
-    expect(RAIL).toContain('else if (r > 1.25 && months) { setMonths(false);');
+    expect(RAIL).toContain('if (r < 0.8 && !months) { go(true);');
+    expect(RAIL).toContain('else if (r > 1.25 && months) { go(false);');
     expect(RAIL).toContain("{months ? 'Days' : 'Months'}</button>");
     expect(RAIL).toContain('if (monthsEl) return monthsEl;');   // after every hook
   });
