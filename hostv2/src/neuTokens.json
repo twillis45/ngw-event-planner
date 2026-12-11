@@ -1,5 +1,40 @@
 {
   "$comment": "THE DEPTH LOOK'S TOKENS, ONE SOURCE (owner, 12/9/2026 9:09 AM: 'make sure we're tokenizing as we build'). The app (theme.js sets --neu-c-* from this file under ?neu=1) and the design canvas (gen/ reads this file and writes :root vars into every board) use the same values. Change a value here and both move. Dark and light from the approved canvas (gen/build.py .rz/.in/.pulse; gen/light.py).",
+  "rim": {
+    "$comment": "THE 1PX RIMS (owner 12/11 04:57, light surfaces to the canvas). Each entry is [offset px, colour token]: an inset hairline drawn at that offset. Light canvas Light-YP1: raised plates have a shade line bottom-right and a white line top-left; carved wells have the shade line top-left. Dark keeps its one lit edge.",
+    "dark": {
+      "raise": [
+        [
+          1,
+          "edgeHi"
+        ]
+      ],
+      "carve": [
+        [
+          -1,
+          "edge"
+        ]
+      ]
+    },
+    "light": {
+      "raise": [
+        [
+          -1,
+          "edge"
+        ],
+        [
+          1,
+          "edgeHi"
+        ]
+      ],
+      "carve": [
+        [
+          1,
+          "edge"
+        ]
+      ]
+    }
+  },
   "color": {
     "dark": {
       "page": "#1E2024",
@@ -256,40 +291,5 @@
     },
     "behind": "none",
     "tap": "none"
-  },
-  "rim": {
-    "$comment": "THE 1PX RIMS (owner 12/11 04:57, light surfaces to the canvas). Each entry is [offset px, colour token]: an inset hairline drawn at that offset. Light canvas Light-YP1: raised plates have a shade line bottom-right and a white line top-left; carved wells have the shade line top-left. Dark keeps its one lit edge.",
-    "dark": {
-      "raise": [
-        [
-          1,
-          "edgeHi"
-        ]
-      ],
-      "carve": [
-        [
-          -1,
-          "edge"
-        ]
-      ]
-    },
-    "light": {
-      "raise": [
-        [
-          -1,
-          "edge"
-        ],
-        [
-          1,
-          "edgeHi"
-        ]
-      ],
-      "carve": [
-        [
-          1,
-          "edge"
-        ]
-      ]
-    }
   }
 }
