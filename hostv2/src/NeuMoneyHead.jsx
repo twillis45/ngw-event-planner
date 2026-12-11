@@ -27,12 +27,14 @@ export default function NeuMoneyHead({ mf, lean, say, estimated }) {
       {say ? <p className="neu-mh-say">{say}</p> : null}
 
       <div className="neu-mh-track" role="img" aria-label={bar.key}>
+        <div className="neu-mh-in">
         <div className="neu-mh-fill">
           {bar.segments.filter((g) => g.pct > 0).map((g) => (
             <i key={g.key} data-mh-seg={g.key} style={{ width: pct(g.pct) + '%', '--tone': TONE[g.key] + '%' }} />
           ))}
         </div>
         <span className="neu-mh-line" style={{ left: pct(bar.linePct) + '%' }} aria-hidden="true" />
+        </div>
       </div>
       <div className="neu-mh-key">
         {bar.parts.map((p) => (
