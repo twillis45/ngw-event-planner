@@ -22446,14 +22446,14 @@ export default function HostShellV2() {
                     <div className="brow neu-pass-panel" data-pass-panel style={neuMode ? undefined : { borderTop: 'none', background: 'var(--steel-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginTop: 'var(--sp-3)' }}>
                       <p className="f-name" style={{ margin: '0 0 2px' }}>This is a sample event</p>
                       <p className="grounding" style={{ margin: 0 }}>The pass is for an event of your own. Start yours, and you can get the pass there.</p>
-                      <button className="cta" style={{ marginTop: 'var(--sp-3)', width: '100%' }} onClick={startNewEvent}>Start your own event</button>
+                      <button className={neuMode ? 'cta big' : 'cta'} style={{ marginTop: 'var(--sp-3)', width: '100%' }} onClick={startNewEvent}>Start your own event</button>
                     </div>
                   ) : canCharge ? (
                     <>
                       {/* THE REFUND RULE, BEFORE THE MONEY (owner ruling 11/12/2026,
                           lib/refundRule). Above the button, so it is read before paying. */}
                       <p className="grounding" data-refund-rule style={{ margin: 'var(--sp-3) 0 0', textAlign: 'center' }}>{refundLine(devicePassPriceCents())}</p>
-                      <button className="cta" style={{ marginTop: 'var(--sp-2)', width: '100%' }} onClick={buyPass} disabled={openingCheckout} aria-busy={openingCheckout}>{openingCheckout ? 'Opening checkout…' : withPassPrice('Get the pass')}</button>
+                      <button className={neuMode ? 'cta big' : 'cta'} style={{ marginTop: 'var(--sp-2)', width: '100%' }} onClick={buyPass} disabled={openingCheckout} aria-busy={openingCheckout}>{openingCheckout ? 'Opening checkout…' : withPassPrice('Get the pass')}</button>
                       <p className="grounding" style={{ margin: '8px 0 0', textAlign: 'center' }}>Secure checkout on Stripe. We never see your card.</p>
                       {/* BEFORE THE MONEY (stage 9, 11/11/2026): a person to ask, and the
                           policies once published. */}
