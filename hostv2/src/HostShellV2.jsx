@@ -13483,7 +13483,7 @@ export default function HostShellV2() {
           {updateWaiting && !isOffline && !(neuMode && updTyping) && (
             <div className="shell-update" role="status">
               {neuMode && <span className="neu-light is-now neu-upd-light" aria-hidden="true" />}
-              <span>{neuMode ? 'App update ready' : 'An update is ready.'}</span>
+              <span>{neuMode ? 'Update ready' : 'An update is ready.'}</span>
               {!neuMode && <span className="shell-update-r">Close the app and open it again.</span>}
               {/* The host's own tap, never a takeover: nothing reloads until they choose it, and the plan is already saved. */}
               {neuMode && <button type="button" className="neu-key neu-upd-go" onClick={() => { try { window.location.reload(); } catch {} }}>Update now</button>}
