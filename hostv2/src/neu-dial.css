@@ -98,3 +98,20 @@
 [data-neu][data-neu] .neu-dial-well[role=button]:active{ transform:scale(.985); }
 [data-neu][data-neu] .neu-dial-well[role=button]:focus-visible{ outline:2px solid var(--neu-c-accent); outline-offset:4px; }
 @media (prefers-reduced-motion:reduce){ [data-neu][data-neu] .neu-dial-well[role=button]:active{ transform:none; } }
+/* THE OUTER RING, REFINED (owner 12/11 03:20 "bring sophistication to outer"): the day is one fine,
+   seamless line of light — thinner, fully opaque so the gradient segments leave no seams — with the
+   moments as small quiet beads on it; only the current moment glows. */
+[data-neu][data-neu] .neu-dial-band{ stroke-width:1.1; opacity:1; }
+[data-neu][data-neu] .neu-dial-track{ opacity:.9; }
+[data-neu][data-neu] .neu-dial-track-base{ stroke:color-mix(in oklab, var(--neu-c-muted) 16%, transparent); stroke-width:.35; }
+[data-neu][data-neu][data-neu] .neu-dial-dot{ width:6px; height:6px; margin:-3px 0 0 -3px;
+  background:var(--neu-c-ink); box-shadow:0 0 0 2.5px var(--neu-c-page); }
+[data-neu][data-neu][data-neu] .neu-dial-dot.is-penciled{ background:var(--neu-c-page);
+  box-shadow:inset 0 0 0 1px var(--neu-c-muted), 0 0 0 2.5px var(--neu-c-page); }
+[data-neu][data-neu][data-neu] .neu-dial-dot.is-done{ background:var(--neu-c-faint); transform:none; }
+[data-neu][data-neu][data-neu][data-neu] .neu-dial-dot.is-active{ width:12px; height:12px; margin:-6px 0 0 -6px;
+  background:var(--neu-c-ink); box-shadow:0 0 0 2.5px var(--neu-c-page), 0 0 0 3.5px var(--steel), 0 0 12px 2px color-mix(in oklab, var(--steel) 55%, transparent); }
+/* the bead is small; its tap target is not */
+[data-neu][data-neu] .neu-dial-dot::after{ content:''; position:absolute; inset:-14px; border-radius:50%; }
+[data-neu][data-neu] .neu-dial-tick::before{ opacity:.55; }
+[data-neu][data-neu] .neu-dial-tick > b{ font-weight:500; letter-spacing:.02em; }
