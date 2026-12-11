@@ -16,7 +16,7 @@ import PartPage from '@app/guestsKit/PartPage.jsx';
 import { partPath } from '@app/lib/partPath';
 import { checklistPhases, keepDinnerTogether, stepDateText } from '@app/lib/checklistPhases';
 import { checklistProgress, timelineStepResolved } from '@app/lib/taskEngine';
-import { planningStepAfterTheDay } from '@app/lib/taskLead';
+import { planningStepAfterTheDay, taskWasReachable } from '@app/lib/taskLead';
 import { tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { getPlaybook } from '@app/lib/playbooks';
 
@@ -42,7 +42,10 @@ export function checklistPart(phases, next) {
     questions: [],
     steps: phases.map((p) => {
       const [name, when] = phaseName(p);
-      return { k: p.key, label: name, sub: () => when, value: () => (p.left ? p.left + ' left' : 'Done'), done: () => p.left === 0 };
+      // A PAST PHASE WITH OPEN STEPS IS LATE, AND SAYS SO (owner 12/10, "systematic": a light
+      // always says why, amber is needs-you). November with two open steps on Dec 10 read as
+      // the blue "now" with "2 left"; it reads "2 late" with the amber light.
+      return { k: p.key, label: name, sub: () => when, value: () => (p.late ? p.late + ' late' + (p.left > p.late ? ' · ' + (p.left - p.late) + ' more' : '') : p.left ? p.left + ' left' : 'Done'), done: () => p.left === 0, late: () => p.late > 0 };
     }),
     action: () => (!phases.length ? { kind: 'draft', label: 'Draft my checklist from the playbook' }
       : next ? { kind: 'check', label: 'Check it off' } : null),
@@ -55,7 +58,11 @@ export function checklistModel(event, dinnerIds = null, now = new Date()) {
   const live = (Array.isArray(event.timeline) ? event.timeline : []).map((t, i) => ({ t, i })).filter((x) => x.t && !x.t.retired);
   const isOpen = (t) => !t.done && !timelineStepResolved(event, t);
   const phases = keepDinnerTogether(checklistPhases(event, live, now), dinnerIds)
-    .map((p) => ({ ...p, left: p.rows.filter((r) => isOpen(r.t)).length }));
+    .map((p) => {
+      const open = p.rows.filter((r) => isOpen(r.t));
+      // Late by the runway's own rule (taskWasReachable), so the list and the runway agree.
+      return { ...p, left: open.length, late: open.filter((r) => typeof r.dueIn === 'number' && r.dueIn < 0 && taskWasReachable(r.t, event) && !planningStepAfterTheDay(r.t, event, now)).length };
+    });
   // The step up next is the old sheet's (upNextStep): never one the plan already
   // handled, nor, once the day has passed, one whose job was to get it ready.
   const next = phases.flatMap((p) => p.rows).find((r) => isOpen(r.t) && !planningStepAfterTheDay(r.t, event, now)) || null;
