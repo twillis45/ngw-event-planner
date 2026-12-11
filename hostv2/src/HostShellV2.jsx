@@ -529,6 +529,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights } from './neuMode.js';
+import { installPress, pressPrefs, setPressPref, keyClick, buzz, reduceMotion } from './neuPress.js';
 import HoldToConfirm, { PlanLights } from './HoldToConfirm.jsx';
 
 
@@ -10416,6 +10417,11 @@ export default function HostShellV2() {
   //   act   → 'commit'  "a value committed"                      (copy, mark done)
   //   tick  → 'select'  "a light scan-a-choice tick"             (toggle, expand)
   //   error → 'error'   (defined both sides; no call site today)
+  // Press feedback in the depth look (owner 12/11/2026): a soft key click and a light tap on
+  // every press, each with its own switch under Look & sound. See neuPress.js.
+  const [keyClicks, setKeyClicks] = useState(() => pressPrefs().keys);
+  const [hapticsOn, setHapticsOn] = useState(() => pressPrefs().haptics);
+  useEffect(() => (neuMode ? installPress() : undefined), []);
   const feedback = (kind) => {
     haptic(FEEDBACK_BAND[kind] || 'tap');
     if (kind === 'magic' && !muted) { try { playMessageChime(); } catch { /* no audio */ } }
@@ -22887,7 +22893,7 @@ export default function HostShellV2() {
                 plan: profile && profile.hostExperience ? (profile.hostExperience === 'first_time' ? 'First time hosting this' : 'Done this before') : profile && profile.hostCapacity ? (profile.hostCapacity === 'solo' ? 'Planning on my own' : 'People helping me') : 'Two quick questions',
                 area: (profile && profile.city) || 'Prices and weather',
                 alerts: 'Device and calendar',
-                look: (theme === 'light' ? 'Light' : 'Dark') + ' · sound ' + (muted ? 'off' : 'on'),
+                look: (theme === 'light' ? 'Light' : 'Dark') + ' · sound ' + (muted ? 'off' : 'on') + (neuMode && !hapticsOn ? ' · no haptics' : ''),
                 data: 'Copies and restore',
                 help: 'Email us',
                 improve: analyticsOff ? 'Off' : 'On',
@@ -22945,6 +22951,31 @@ export default function HostShellV2() {
                       {muted ? 'Off' : 'On'}
                     </button>
                   </div>
+                  {neuMode && (<>
+                  <div className="later-row" style={{ flexWrap: 'wrap' }} data-set-row="keyclicks">
+                    <span className="t">Key clicks</span>
+                    <button className="mini set-toggle" aria-pressed={keyClicks && !muted} disabled={muted}
+                      onClick={() => { const on = !keyClicks; setPressPref('keys', on); setKeyClicks(on); if (on) keyClick(); }}>
+                      {keyClicks && !muted ? 'On' : 'Off'}
+                    </button>
+                    <span className="v-meta" style={{ flexBasis: '100%', margin: '4px 0 0' }}>
+                      {muted ? 'Sound is off, so keys are quiet too.' : 'A soft click each time you press a key.'}
+                    </span>
+                  </div>
+                  <div className="later-row" style={{ flexWrap: 'wrap' }} data-set-row="haptics">
+                    <span className="t">Haptics</span>
+                    <button className="mini set-toggle" aria-pressed={hapticsOn}
+                      onClick={() => { const on = !hapticsOn; setPressPref('haptics', on); setHapticsOn(on); if (on) buzz(); }}>
+                      {hapticsOn ? 'On' : 'Off'}
+                    </button>
+                    <span className="v-meta" style={{ flexBasis: '100%', margin: '4px 0 0' }}>
+                      {hapticsOn ? 'A light tap you feel on each press, on phones that can. Off turns off every vibration in the app.' : 'Off. Nothing in the app vibrates.'}
+                    </span>
+                  </div>
+                  {reduceMotion() && (
+                    <p className="v-meta" style={{ margin: '8px 0 0' }} data-set-calm>Your phone is set to reduce motion, so clicks and taps stay off.</p>
+                  )}
+                  </>)}
                   {/* ── LIGHT MODE (host, 2026-09-29) ───────────────────────
                       It shipped the day before with no control anywhere: the
                       only way to reach it was to type ?theme=light into the

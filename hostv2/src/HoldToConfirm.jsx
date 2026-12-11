@@ -9,6 +9,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { HOLD_MS, holdProgress, holdKey } from './neuMode.js';
 import './neu.css';
+// Haptics follow the one switch in Look & sound, at a strength you can feel (owner 12/11/2026).
+import { buzz } from './neuPress.js';
+import { VIBE_BANDS } from '@app/lib/feedback';
 
 export default function HoldToConfirm({ label, hint = 'Hold to confirm · let go to cancel', onConfirm, ms = HOLD_MS }) {
   const [p, setP] = useState(0);
@@ -38,7 +41,7 @@ export default function HoldToConfirm({ label, hint = 'Hold to confirm · let go
     if (pr >= 1) {
       start.current = null;
       fired.current = true;
-      try { if (navigator.vibrate) navigator.vibrate(12); } catch { /* no haptics here */ }
+      buzz(VIBE_BANDS.commit);
       if (onConfirm) onConfirm();
       // If the caller's write leaves this button mounted, it can be held again.
       reset.current = setTimeout(() => { fired.current = false; setP(0); }, 1500);

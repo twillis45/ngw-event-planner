@@ -14,6 +14,9 @@
 import { useRef, useState } from 'react';
 import './neu.css';
 import { railBeads, railLayout } from './neuMode.js';
+// Haptics follow the one switch in Look & sound, at a strength you can feel (owner 12/11/2026).
+import { buzz } from './neuPress.js';
+import { VIBE_BANDS } from '@app/lib/feedback';
 
 export default function NeuCalendarRail({ items, today, eventDate, dayName, onOpen }) {
   const beads = railBeads(items, today, eventDate);
@@ -34,7 +37,7 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
   const onMove = (e) => {
     if (!drag.current) return;
     const y = yAt(e); const k = nearest(y);
-    if (k !== drag.current.k) { drag.current.k = k; try { if (navigator.vibrate) navigator.vibrate(5); } catch { /* no haptics here */ } }
+    if (k !== drag.current.k) { drag.current.k = k; buzz(VIBE_BANDS.select); }
     setKnob({ y, k });
   };
   const onUp = () => {
