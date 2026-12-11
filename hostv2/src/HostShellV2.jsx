@@ -4111,6 +4111,8 @@ export default function HostShellV2() {
   // the plain forecast the Calendar and Date & time show. Live only — never
   // the sample, which describes no real sky.
   const [dayWx, setDayWx] = useState(null);
+  // The day's forecast is on its way (the depth look holds the weather row's place, so nothing jumps when it lands).
+  const [dayWxLoading, setDayWxLoading] = useState(false);
   // FINISHED CHECKS FOLD AWAY (owner, 11/26/2026: "Collapse or remove checks
   // as they finish" / "Allow collapsing of section"). `dayofDoneOpen` shows the
   // folded checked rows; `dayofHidden` hides the whole list under its count and
@@ -4125,6 +4127,7 @@ export default function HostShellV2() {
     setLiveWx(null);
     setLiveWxSpan(null);
     setDayWx(null);
+    setDayWxLoading(false);
     (async () => {
       try {
         if (!isWeatherConfigured() || !event.date) return;
@@ -4153,6 +4156,7 @@ export default function HostShellV2() {
           || (!homeish ? vf.name : '')
           || withState(String((profile && profile.city) || '').trim(), String((profile && profile.state) || '').trim()); // your usual area backs up a bare backyard
         if (!q) return;
+        setDayWxLoading(true);
         const coords = await geocodeVenue(q);
         if (dead || !coords) return;
         const span = await getEventWeatherSpan(coords.lat, coords.lon, event);
@@ -4164,7 +4168,7 @@ export default function HostShellV2() {
           // the headline, so the panel list renders only from 2 days up.
           setLiveWxSpan(span.days.length > 1 ? span.days : null);
         }
-      } catch { /* stay quiet — no forecast beats a wrong one */ }
+      } catch { /* stay quiet — no forecast beats a wrong one */ } finally { if (!dead) setDayWxLoading(false); }
     })();
     return () => { dead = true; };
   }, [event.id, event.date, event.endDate, vf.name, vf.city, vf.state, event.notes]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -13150,8 +13154,40 @@ export default function HostShellV2() {
   // (lib/dayBefore dayWeatherLabel: "Tomorrow’s weather").
   const dayWeatherCard = (title) => {
     const w = (() => { try { return dayWeather(dayWx); } catch { return null; } })();
-    if (!w) return null;
+    if (!w && neuMode && dayWxLoading) return (
+      <div className="neu-day-wx is-loading" data-day-weather="loading" aria-busy="true">
+        <div className="neu-day-wx-row"><span className="neu-day-wx-sk" aria-hidden="true" /><p className="neu-day-wx-line">Checking the forecast…</p></div>
+      </div>
+    );
+    if (!w) return null;   // no forecast (not configured, out of range, or it failed): nothing, never an empty card
     const ticked = (event.safetyChecked && typeof event.safetyChecked === 'object') ? event.safetyChecked : {};
+    // THE DEPTH LOOK (canvas TD4; owner 12/10): the weather is one compact raised row, the glyph and the forecast's own
+    // line, with "If it rains ›" (the rain plan) beside it when the place is outdoors. A rain/heat arrival keeps its
+    // advice, its checks and the note to guests under it, in the same row's well.
+    if (neuMode) {
+      return (
+        <div className="neu-day-wx" data-day-weather={w.arrival ? w.arrival.kind : 'clear'}>
+          <div className="neu-day-wx-row">
+            <span className="wx-glyph" aria-hidden="true">{weatherGlyph(w.glyph, { mono: true })}</span>
+            <p className="neu-day-wx-line" data-day-weather-line>{title ? <b>{title}</b> : null}{w.line}</p>
+            {outdoor && <button type="button" className="neu-day-wx-rain" data-day-rain onClick={() => setSheet({ kind: 'rain' })}>If it rains ›</button>}
+          </div>
+          {w.arrival && (
+            <div className="neu-day-wx-more">
+              <p className="neu-day-wx-adv">{w.arrival.advice}</p>
+              {w.arrival.checks.map((c) => (
+                <button key={c.key} type="button" className={'neu-day-row' + (ticked[c.key] ? ' is-got' : '')} data-wx-check={c.key}
+                  onClick={() => { const ed = dayOfTickEdit(event, c.key, c.label); patchEvent(ed.patch, ed.msg); }}>
+                  <i className={'neu-light ' + (ticked[c.key] ? 'is-done' : 'is-open')} aria-hidden="true" />
+                  <span className="neu-day-row-t">{c.label}</span>
+                </button>
+              ))}
+              <button type="button" className="neu-key" data-wx-day-note onClick={() => { try { openDraft('Weather note to guests', guestTravelMessage(event, w.arrival)); } catch { toast('Couldn’t draft the note.'); } }}>Weather note to guests</button>
+            </div>
+          )}
+        </div>
+      );
+    }
     return (
       <div className="card dayof-card" data-day-weather={w.arrival ? w.arrival.kind : 'clear'}>
         {title && <p className="eyebrow" data-day-weather-title>{title}</p>}
