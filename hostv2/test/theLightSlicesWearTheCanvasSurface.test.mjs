@@ -28,3 +28,23 @@ describe('light slices wear the canvas surface', () => {
     expect(/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(block.slice(0, block.indexOf('}')))).toBe(false);
   });
 });
+
+describe('the Day dial and the Money well wear the rims too (owner 12/11 05:36)', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../src/neu.css'), 'utf8');
+  it('dial ring, dial avatar and money well each carry a rim token in light only', () => {
+    for (const sel of ['.neu-dial-well{', '.neu-dial-well .neu-dial-av{', '.neu-well{']) {
+      const i = css.indexOf('[data-neu-light] ' + sel);
+      expect(i > -1).toBe(true);
+      expect(/var\(--neu-c-rim-(raise|carve)\)/.test(css.slice(i, css.indexOf('}', i)))).toBe(true);
+    }
+  });
+});
+
+// THE QUIET HEADER ON NEXT STEP (canvas NV1): on the phone the event name is a small muted line, so the step is the title.
+describe('Next step wears the canvas quiet header', () => {
+  it('shrinks the event name to 13px on the next view only', () => {
+    const at = NEU.indexOf('[data-shell-view="next"] .tt-title-row:not(.tt-renaming) .tt-name{');
+    expect(at > 0).toBe(true);
+    expect(/font-size:13px !important/.test(NEU.slice(at, at + 300))).toBe(true);
+  });
+});

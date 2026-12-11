@@ -56,6 +56,10 @@ export const ASK_KINDS = Object.freeze({
   // A buy that is not food (a bug-spray kit, plates, ice-chest supplies) is
   // not "the food" (owner screenshot 12/9/2026). The list's own groups decide.
   'get-supplies': 'Get the supplies.',
+  // DRINKS ARE NOT "THE FOOD" (owner's phone 12/11/2026 5:46, "Get the food." over the beer note:
+  // "where is this taking me and what do you want me to do?"). A drinks-only buy says drinks.
+  'get-drinks': 'Get the drinks.',
+  'get-food-drinks': 'Get the food and drinks.',
   'do-shopping': 'Do the shopping.',
   'catch-up': 'Catch up on this step.',
 });
@@ -140,7 +144,8 @@ export function heroAskFor(a, event) {
       // The playbook's purchase category rides the buy task as `phase`: food and
       // beverage are the food; anything else on the list is a supply.
       const ph = String(a.phase || '').toLowerCase();
-      return ASK_KINDS[ph && !['food', 'beverage', 'shopping'].includes(ph) ? 'get-supplies' : 'get-food'];
+      if (ph === 'beverage') return ASK_KINDS['get-drinks'];
+      return ASK_KINDS[ph && !['food', 'shopping'].includes(ph) ? 'get-supplies' : 'get-food'];
     }
     const d = String((a && a.domain) || '').toLowerCase();
     if (DOMAIN_KIND[d]) return ASK_KINDS[DOMAIN_KIND[d]];

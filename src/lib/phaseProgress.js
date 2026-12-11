@@ -342,7 +342,11 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
     // all supplies → "Get the supplies.", both → "Do the shopping." (12/9/2026).
     const shoppingAskKind = (items) => {
       const sup = items.filter((i) => i && i.group === 'Supplies').length;
-      return sup === 0 ? 'get-food' : sup === items.length ? 'get-supplies' : 'do-shopping';
+      // Drinks are named as drinks (owner 12/11/2026 5:46): all drinks → "Get the drinks.",
+      // food and drinks → "Get the food and drinks.".
+      const dr = items.filter((i) => i && i.group === 'Drinks').length;
+      if (sup === 0) return dr === 0 ? 'get-food' : dr === items.length ? 'get-drinks' : 'get-food-drinks';
+      return sup === items.length ? 'get-supplies' : 'do-shopping';
     };
     const unboughtItems = linesLeftToBuy(plan, ev);
     const unbought = unboughtItems.length;

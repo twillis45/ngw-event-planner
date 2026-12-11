@@ -1025,6 +1025,19 @@
 [data-neu][data-neu][data-neu][data-neu-light] .neu-dial-well{ box-shadow:inset 4px 4px 9px var(--neu-c-sh-dark), inset -4px -4px 9px var(--neu-c-sh-light), var(--neu-c-rim-carve), inset 0 0 0 1px color-mix(in srgb, var(--dial-phase, transparent) 22%, transparent); }
 [data-neu][data-neu][data-neu][data-neu-light] .neu-dial-well .neu-dial-av{ box-shadow:3px 3px 6px var(--neu-c-sh-dark), -3px -3px 6px var(--neu-c-sh-light), var(--neu-c-rim-raise); }
 [data-neu][data-neu][data-neu][data-neu-light] .neu-well{ box-shadow:inset 8px 8px 16px var(--neu-c-sh-dark), inset -6px -6px 14px var(--neu-c-sh-light), inset 2px 2px 4px var(--neu-c-sh-dark), var(--neu-c-rim-carve); }
+/* THE QUIET HEADER ON NEXT STEP (canvas NV1, light and dark): the event's name is one small muted line, not a
+   four-line title; the date sits under it in the same voice; the step below is the one loud thing. Rename, the
+   events list (tap the name) and the Sample chip are unchanged. Phone only. The !important answers the shared
+   screen-title rule (styles.css, .tt-name 28/800 !important): here the step, not the name, is the screen's title. */
+[data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-title-row:not(.tt-renaming) .tt-name{
+  font-size:13px !important; line-height:1.35; font-weight:500 !important; letter-spacing:0 !important; color:var(--neu-c-ink2, var(--muted));
+  display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+[data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-title{ display:flex; align-items:center; min-width:0; flex:0 1 auto !important; }
+[data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-caret{ font-size:10px; margin-left:6px; color:var(--neu-c-ink2, var(--muted)); }
+[data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-head > .tt-r1{ display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; gap:8px; margin-top:2px; }
+[data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-head > .tt-r1 span:not(.tt-chip), [data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-head > .tt-r1 button{ font-size:13px !important; font-weight:500 !important; color:var(--neu-c-ink2, var(--muted)) !important; }
+[data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-head > .tt-r1 > *{ flex:0 1 auto; width:auto; min-width:0; }
+[data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-head > .tt-r1 .tt-chip{ order:2; padding:2px 10px; font-size:12px; }
 /* THE RUNWAY A DAY OUT (owner screenshot 12/11 05:16, "What is this asking?"): with the day today or tomorrow every
    mark sits on one end or the other, so the groove says nothing. Behind the flag it steps aside and the line reads
    alone ("4 steps before tomorrow"). A chevron says the strip is a door: it opens your checklist. */
