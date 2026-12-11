@@ -528,6 +528,8 @@ export function applyStudioMatte(override) {
   set('--neu-c-muted', NEU.muted);
   set('--neu-c-faint', NEU.faint);
   set('--neu-c-accent', NEU.accent);
+  // Words on a filled accent pill (owner 12/11 pop-up card): deep ink, 7:1 on the accent.
+  set('--neu-c-on-accent', NEU.onAccent);
   set('--neu-c-accent-40', `rgba(${NEU.accentRgb},.4)`);
   set('--neu-c-accent-80', `rgba(${NEU.accentRgb},.8)`);
   set('--neu-c-accent-30', `rgba(${NEU.accentRgb},.3)`);
