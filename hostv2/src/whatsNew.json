@@ -169,6 +169,16 @@
   },
   {
     "date": "2026-12-06",
+    "through": "v2026.12.06.99",
+    "headline": "The foil on a paper invite catches the light",
+    "bullets": [
+      "On a paper invite with gold foil, the title is now foil too, and when your guest opens the invite, one slow pass of light crosses the foil, then it rests.",
+      "On iPhone and iPad, a quiet line under the title reads “Tap to see the foil catch the light”. Tapping it asks to use motion; after your guest allows it, tilting the phone moves the light. With Reduce Motion on, the foil holds still.",
+      "On Ivory and Plum paper, a foil ring with the host’s initial now sits above the title, and it catches the light with it. Don’t want it? Turn it off under Monogram on Design this page."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "through": "v2026.12.06.10",
     "headline": "Choosing a hashtag finishes Make it yours and moves you on",
     "bullets": [
@@ -248,6 +258,15 @@
     "bullets": [
       "The food page, the food list and Your money now all divide by the same guest count and name it. On a guest list that is the replies: “0–6 guests” while you wait, “7 guests” once five say yes and bring two kids. The food page used to say 6, and Your money said 16 beside the list’s 15.",
       "On a phone, a shopping row’s price stacks its estimate over its range, so the item’s name keeps room, and “Not pescatarian” stays on one line."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.05.99",
+    "headline": "Your guest’s reply shows as picked on every invite look",
+    "bullets": [
+      "On an invite in any of your colors or papers, tapping “Yes, I’m in”, “Can’t make it” or “Maybe” now turns that button green, so your guest can see what they chose. Before, it looked the same as the others.",
+      "The meal choices (Standard, Vegetarian, Vegan, Pescatarian) turn green the same way when picked."
     ]
   },
   {

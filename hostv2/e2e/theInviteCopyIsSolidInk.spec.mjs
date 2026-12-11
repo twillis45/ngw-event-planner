@@ -7,6 +7,8 @@
 // (::after) painted OVER the title, lighter on its left. The paper's layers now
 // sit under the copy, the sheen is gone, and the paper's colour is even.
 // Measured on the rendered page, at 390 and 1194, on a light and a dark paper.
+// The plan's foil (12/6/2026) is the only copy clipped to a gradient: the title
+// and the monogram's letter, on Plum and Ivory.
 // Made-up event; no real names.
 //
 // 12/11/2026 AMENDMENT (owner approved scoping it: "Yes title"): the ruling is relaxed for ONE element, the TITLE
@@ -48,17 +50,25 @@ const lstar = (r, g, b) => {
 };
 const pixels = (buf) => { const png = PNG.sync.read(buf); return { w: png.width, h: png.height, at: (x, y) => { const i = (y * png.width + x) * 4; return lstar(png.data[i], png.data[i + 1], png.data[i + 2]); } }; };
 
-// The paper cards too (coordinator ruling, 12/4/2026: the owner's 12/2 rule
-// wins on papers): the title is the paper's one flat foil ink, the foil
-// gradient on the rules and ornaments only.
+// The paper cards too. A paper with a foil gradient (Plum, Ivory) follows the
+// approved foil plan (round 3; Ivory d3 the owner's pick 12/4; restored
+// 12/6/2026): its TITLE is foil, the gradient clipped to the letters, and is
+// the one clipped copy; every other word stays one solid ink. Taupe (no
+// gradient) keeps the flat title.
 const CASES = [['a light paper', 'cloud-clay'], ['a dark paper', 'midnight-gold:4'],
   ['Plum suede', 'plum-suede'], ['Taupe suede', 'taupe-suede'], ['Ivory paper', 'ivory-paper']];
 const DARK = new Set(['midnight-gold:4', 'plum-suede', 'taupe-suede']);
+const FOIL_TITLE = new Set(['plum-suede', 'ivory-paper']);
 const SIZES = [{ width: 390, height: 844 }, { width: 1194, height: 834 }];
 
 for (const [label, style] of CASES) for (const size of SIZES) {
   test.describe(`${label} at ${size.width}`, () => {
-    test('the title is one ink from its left to its right', async ({ page }) => {
+    if (FOIL_TITLE.has(style)) test('the title is the plan’s foil: a gradient clipped to its letters', async ({ page }) => {
+      await open(page, size, style);
+      const t = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.inv2-name')); return { clip: c.webkitBackgroundClip || c.backgroundClip, grad: /linear-gradient/.test(c.backgroundImage) }; });
+      expect(t).toEqual({ clip: 'text', grad: true });
+    });
+    else test('the title is one ink from its left to its right', async ({ page }) => {
       await open(page, size, style);
       const shot = pixels(await page.locator('.inv2-name').screenshot());
       // The glyph ink in each third: the darkest pixels on a light paper, the brightest on a dark one.
@@ -89,7 +99,8 @@ for (const [label, style] of CASES) for (const size of SIZES) {
         return { clipped, isolation: getComputedStyle(sheet).isolation, beforeZ: b.zIndex, afterZ: a.zIndex, sheen: /118deg/.test(a.backgroundImage),
           blend: [b.mixBlendMode, a.mixBlendMode] };
       });
-      expect(found).toEqual({ clipped: [], isolation: 'isolate', beforeZ: '-1', afterZ: '-1', sheen: false, blend: ['normal', 'normal'] });
+      found.clipped = found.clipped.map((c) => (/inv2-name/.test(c) ? 'the title' : /inv2-mono-v/.test(c) ? 'the monogram letter' : c));
+      expect(found).toEqual({ clipped: FOIL_TITLE.has(style) ? ['the monogram letter', 'the title'] : [], isolation: 'isolate', beforeZ: '-1', afterZ: '-1', sheen: false, blend: ['normal', 'normal'] });
     });
 
     test('the paper is one even colour: no top-left glow, no mottle', async ({ page }) => {

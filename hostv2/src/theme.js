@@ -568,6 +568,11 @@ export function applyStudioMatte(override) {
   // The opaque stop of an edge-fade mask. A mask reads alpha only; the color
   // is never painted.
   set('--mask-solid', '#000');
+  // The invite's picked reply or meal (owner 12/6/2026: "You had yes as green";
+  // "for the color changes, we're tokenizing"): the one white-text-safe selected
+  // green (audit B1) and its white words, 5.07:1. Same on every invite look.
+  set('--inv-picked', '#3E7A5A');
+  set('--inv-picked-ink', '#fff');
 
   // ── Motion: choreography timings, no bounce ever ──
   set('--ease-out', easings.out || 'cubic-bezier(0,0,.2,1)');

@@ -22,7 +22,8 @@ import { track as trackInvite, EVENTS as INVITE_EVENTS } from '@app/lib/analytic
 import { isRsvpApiConfigured, checkRsvpCapability, submitRsvp, rsvpIdempotencyKey, existingRsvpKey, fetchMyRsvp, withdrawRsvp, flushRsvpOutbox, fetchPublicInvite, INVITE_FETCH_FAILED } from '@app/lib/api/rsvp';
 import { rsvpDeadlineFor, daysUntil, daysUntilEnd, spanEnd } from '@app/lib/dates';
 import { eventTimeLine } from '@app/lib/eventWhen';
-import { inviteTone, invitePalette, invitePaletteFor, inviteSheetVars } from '@app/lib/inviteTone';
+import { inviteTone, invitePalette, invitePaletteFor, inviteSheetVars, carriesMonogram } from '@app/lib/inviteTone';
+import { useFoilLight } from './useFoilLight';
 // Optional contact at RSVP (host-approved 2026-07-14): ONE formatter/validator
 // with the host shell (lib/contactFormat — zero imports, so the guest bundle
 // pays nothing), so a number typed here reads identically in the roster and
@@ -63,6 +64,7 @@ import { isGuestMessagesApiConfigured, recordInviteOpened, inviteDeviceId } from
 import { isGuestPhotosApiConfigured } from '@app/lib/api/guestPhotos';
 import { MEALS, ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
 import { rsvpContactLine, rsvpReplyNote, rsvpOpenedLine } from '@app/lib/rsvpContactLine';
+import { monogramFor, inviteMonogramOn } from '@app/lib/hostNameFor';
 
 // Identity crest — the SAME registry the app's glyph system reads (real PD
 // artwork; artwork doctrine), and the HOST'S call whether it appears:
@@ -529,6 +531,10 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   // as top padding, so the form grows downward only.
   const sheetRef = useRef(null);
   const [holdTop, setHoldTop] = useState(null);
+  // The foil catches the light, as planned (useFoilLight): M2's one pass, and
+  // tilt behind "our ask, then Apple's" on the guest's page (not the host's
+  // framed preview).
+  const { mode: foilLight, ask: foilAsk } = useFoilLight(sheetRef, !!(colors && colors.finish && colors.foil && colors.foilGradient), { asks: !preview });
   const pinSheet = () => {
     const sheet = sheetRef.current;
     const mast = sheet && sheet.querySelector('.inv2-mast');
@@ -950,6 +956,15 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   const pinIcon = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>;
   const chev = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>;
   const mark = markUrlFor(event);
+  // THE MONOGRAM (owner, 12/6/2026: "Add monogram ring"; the plan's round 3
+  // renders): on a paper whose title is foil (carriesMonogram), a double ring
+  // and the host's initial take the event crest's place, as the renders draw
+  // it. The crest is the app's event artwork, not the host's own image. The
+  // host can turn it off (inviteMonogramOn: inviteMonogram or the artwork
+  // 'off'); then the slot is empty and the title takes the no-mark spacing.
+  const paperMono = carriesMonogram(colors);
+  const monogram = paperMono && inviteMonogramOn(event) ? monogramFor(event) : '';
+  const slotMark = paperMono ? null : mark;
 
   let rvIdx = 0;
   const rv = (extra) => ({
@@ -1001,7 +1016,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
             // A paper (round 2b, 12/4/2026): its finish, and its foil on or off
             // (styles.css "THE PAPERS"). Foil on wears the spec's gradient on the
             // rules where the paper has one; Taupe has none yet, so it reads as
-            // foil off. The name is always the foil's one flat ink.
+            // foil off. With foil on the name wears the title foil (the plan, 12/6/2026).
             data-paper={colors && colors.finish ? colors.key : undefined}
             data-finish={colors && colors.finish ? colors.finish : undefined}
             // A stock (12/10/2026): the paper's textured ground; styles.css THE STOCKS.
@@ -1011,12 +1026,18 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
             // presses the foil only, so foil off presses nothing; a stock presses its title either way (Debossed).
             data-metal={colors && colors.finish ? colors.metal : undefined}
             data-press={colors && colors.finish && (colors.foil || colors.stock) ? colors.press : undefined}
-            // The title's own metal gradient (prototype, owner 12/11/2026): a stock with foil on whose metal passed its gate;
-            // the one element a gradient may fill. Foil off or Debossed: solid ink, as before.
-            data-title-foil={colors && colors.titleFoil ? 'on' : undefined}
+            data-light={colors && colors.finish && colors.foil && colors.foilGradient ? foilLight : undefined}
+            // Two title foils, one attribute: a stock's own metal gradient (prototype, owner 12/11/2026; the one element a
+            // gradient may fill, solid when foil is off or Debossed) and a paper's planned title gradient (the foil as planned).
+            data-title-foil={colors && ((colors.finish && colors.foil && colors.foilGradient && colors.titleGradient) || colors.titleFoil) ? 'on' : undefined}
             style={{ ...(colors ? inviteSheetVars(colors) : {}),
-              ...(colors && colors.finish && colors.foil && colors.foilGradient ? { '--foil': colors.foilGradient } : {}),
-              ...(colors && colors.titleFoil ? { '--title-foil': colors.titleFoil } : {}),
+              ...(colors && colors.finish && colors.foil && colors.foilGradient ? { '--foil': colors.foilGradient, '--foil-solid': colors.foilInk } : {}),
+              ...(colors && colors.titleFoil ? { '--title-foil': colors.titleFoil, '--foil-solid': colors.foilInk } : {}),
+              // The plan's foil: the title's gradient and the light band over the foil.
+              ...(colors && colors.finish && colors.foil && colors.titleGradient ? { '--foil-title': colors.titleGradient } : {}),
+              ...(colors && colors.foilBand ? { '--foil-band': colors.foilBand.layers, '--foil-band-size': colors.foilBand.size,
+                '--foil-band-pos': colors.foilBand.pos, '--foil-band-blend': colors.foilBand.blend, '--grain-blend': colors.foilBand.grain } : {}),
+              ...(colors && colors.fieldSolid ? { '--field-solid': colors.fieldSolid } : {}),
               // A metal's text parts that read --hue-deep (labels, links) take
               // the label ink; the Yes button's own fill moves to --yes.
               ...(colors && colors.outline ? { '--outline': colors.outline, '--field': colors.field } : {}),
@@ -1028,7 +1049,11 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
             <div {...rv()}>
               <div className="inv2-mast lp"><span>An invitation</span><span className="mr" aria-hidden /><span>{mastRight}</span></div>
             </div>
-            {mark && (
+            {monogram ? (
+              <div {...rv()}>
+                <div className="inv2-mono" aria-hidden="true"><span className="inv2-mono-ring" /><span className="inv2-mono-v">{monogram}</span></div>
+              </div>
+            ) : slotMark && (
               <div {...rv()}>
                 <div className="inv2-crest" style={{ '--crabimg': 'url("' + mark + '")' }}>
                   <img src={mark} alt="" />
@@ -1043,12 +1068,17 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                   cannot ("Thank you for coming" on a recap; "Please join us" on a memorial,
                   where "An invitation" would be tonally wrong) — so they still render. */}
               {(isPast || somber) && (
-                <div className="inv2-eyebrow lp" style={{ marginTop: mark ? 10 : 22 }}>{isPast ? 'Thank you for coming' : 'Please join us'}</div>
+                <div className="inv2-eyebrow lp" style={{ marginTop: slotMark || monogram ? 10 : 22 }}>{isPast ? 'Thank you for coming' : 'Please join us'}</div>
               )}
             </div>
             {/* The dropped eyebrow was carrying the air above the name — without it the
                 crest would sit on the title. The space stays; only the duplicate words go. */}
-            <h1 {...rv('inv2-name lp-display')} style={(isPast || somber) ? undefined : { marginTop: mark ? 18 : 26 }}>{event.name}</h1>
+            <h1 {...rv('inv2-name lp-display')} style={(isPast || somber) ? undefined : { marginTop: monogram ? 12 : slotMark ? 18 : 26 }}>{event.name}</h1>
+            {/* The plan's "our ask, then Apple's": only a tap on this line calls
+                the iOS motion prompt (useFoilLight). */}
+            {foilAsk && (
+              <div className="inv2-foil-askrow"><button type="button" className="inv2-foil-ask" data-foil-ask onClick={foilAsk}>Tap to see the foil catch the light</button></div>
+            )}
             {/* THE HOST'S MESSAGE (owner, 11/24/2026) in the deck line's place:
                 her words signed "— <first name>" (beside her photo on Classic),
                 or the suggested line, unsigned (lib/inviteDeck inviteMessage). */}

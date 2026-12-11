@@ -3156,16 +3156,13 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    necessarily darker than --ok's TEXT greens (which fail behind white in dark
    mode), so it can't collapse into --ok. Defined once here; the dark-invite rule
    below no longer re-declares it (base rule already applies in both modes). */
-.inv2-sheet .chip[aria-pressed="true"], .inv2-sheet .chip[aria-checked="true"]{ background:#3E7A5A; border-color:#3E7A5A; color:#fff;
-  box-shadow:0 3px 10px rgba(62,122,90,.35); }
+.inv2-sheet .chip[aria-pressed="true"], .inv2-sheet .chip[aria-checked="true"]{ background:var(--inv-picked); border-color:var(--inv-picked); color:var(--inv-picked-ink);
+  box-shadow:0 3px 10px color-mix(in srgb, var(--inv-picked) 35%, transparent); }
 .inv2-dark .inv2-sheet .chip{ background:#22262b; border-color:rgba(255,244,224,.14); color:#ece5d8;
   box-shadow:inset 0 1px 0 rgba(255,246,230,.08), inset 0 -1px 1px rgba(0,0,0,.5); }
-/* THE PICK WAS INVISIBLE ON THE DARK INVITE (found 11/11/2026 in the state
-   screenshots). The rule above has the same specificity as the selected rule
-   and comes after it, so a picked reply or meal stayed charcoal: a guest could
-   not see what they chose. The selected fill is restated here, after it. */
-.inv2-dark .inv2-sheet .chip[aria-pressed="true"], .inv2-dark .inv2-sheet .chip[aria-checked="true"]{
-  background:#3E7A5A; border-color:#3E7A5A; color:#fff; box-shadow:0 3px 10px rgba(0,0,0,.45); }
+/* The selected fill (the green above) is restated once more, after every
+   invite look's own chip rule: see "A PICKED REPLY SHOWS" at the end of the
+   papers section. */
 .inv2-sheet .field{ background:rgba(255,255,255,.7); border-color:rgba(196,178,148,.6); color:#1a1a1a; }
 .inv2-dark .inv2-sheet .field{ background:#1c2024; border-color:rgba(255,244,224,.16); color:#ece5d8; }
 .inv2-sheet .shelf-label{ color:var(--hue-deep); }
@@ -10668,8 +10665,10 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
    carries data-paper, data-finish (suede | paper) and data-foil (on | off), and
    the palette's seven variables, the foil's one ink as --hue/--hue-deep. Foil
    on adds --foil (rules, the masthead's rule and diamond), the spec's gradient
-   verbatim; the name is always the foil's one flat ink (owner 12/2, "one ink
-   from its left to its right"). Taupe has no gradient yet, so it is foil off.
+   verbatim. With gold foil on, the name wears the title foil (data-title-foil:
+   Ivory's d3, the owner's 12/4 pick, and Plum's foil gradient), clipped to its
+   letters; otherwise it is the foil's one flat ink. Taupe has no gradient yet,
+   so it is foil off.
      · the paper is its own flat color; its texture (the spec's suede or paper
        fiber, SVG turbulence) sits under the copy, as the stock's grain does;
      · its labels are in sentence case (coordinator: "When", "Where", no
@@ -10695,18 +10694,78 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .inv2 .inv2-sheet[data-paper] .inv2-mast .mr{ opacity:1; }
 .inv2 .inv2-sheet[data-foil="on"] .inv2-rule, .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr,
 .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr::after{ background-image:var(--foil); }
+/* THE FOIL, AS PLANNED (approved "Invite Foil Renders", round 3; owner
+   12/6/2026: "make sure we're adhering to what we had actually planned").
+   Ported from the plan's motion/m2.html and m2-ivory.html. Each paper's foil
+   (lib/inviteTone INVITE_PAPERS) reaches the card as variables: --foil (the
+   thin foil's gradient), --foil-title (the title's: Ivory d3, the owner's pick
+   12/4; Plum its gold), and the light band over both (--foil-band, its sizes,
+   positions and blends; Ivory a dark band, Plum a bright band, a glow and a
+   shade). The band sits at --bx: the plan's M2 is one slow pass, 1.6 s, from
+   85% to its rest at 52.5% (data-light="glint"); a tilt steers it
+   (data-light="tilt", useFoilLight.js); Reduce Motion holds it at rest. The
+   paper grain (the plan's webp) multiplies over the foil.
+   Guarded by e2e/theFoilCatchesTheLight.spec.mjs. */
+@property --bx{ syntax:'<percentage>'; inherits:true; initial-value:52.5%; }
+.inv2 .inv2-sheet[data-foil="on"]{ --bx:52.5%;
+  --foil-grain:url("data:image/webp;base64,UklGRtICAABXRUJQVlA4IMYCAACwGQCdASrAAMAAPmEwlkikIqIkIEgAgAwJaW1+/739/+qOF/2v+Q/1f7S/tQEVA4D2ZOvGNUv/0/zr8ATlieSKmxkBnS2tTqARMhw4xMdmnCHlDwJlmJU8EJ+LxhERKp0z1tfFLWu9Zp3ir0P262LESXkjdE+VwrPCMmy0JbLG73umRHsY4AH1h/6DkqN7BSgFWTXz1nWjuDzYt7uw9YlBGLZEuHtgvjMSfc+jYfg1Bt8QtD+OZnIprINDpW1vGn6E3xmv6XcMNgFOMQcv+w4lG4RAWEGAAP73kKmDcj//CtZ66MOND91xjv4Jfq3Ys0RB7bA9RmWKwnh+rOu7t+9XShUaZr483fpVq7U3w4DKkjFFqzF3xHxLQP2wI36nsuwLm1ydBIB+VJf+X08MFK2FG7Sjo1JFPEnBos7JOUDQRV6mYHNKcWZ+3EqkSLdnfZwNO9A3V3hPbtUOpi7VSmxmE0ns+e0etPBCfY7tIfjSQvKsgw5uPqkPDcxFswAdL0rGTk7yqICDNDuZTN3jqfhZOBB35t5gMTXbdaLOaW4MCmLk9qqlXovAnCkDK2ydI8pIN+rwV1gW1qKCkR4eCZJMv8dSLf8Yq/mFObdleGje7F7y55DRhoFZZpQBip9VEiOEzlNr1wTsbtQVvgwsYQSPoAdcMXOIkWGJJSAnxssvSDijMS2w9kUwxTLEM+U81aRX9bASpf2zWSs3WOaPw8kA0Ncd7xaKx5mKROHQIsYxiOA2yZGCXe+XrvwZZxBhcWARlSIpV/j7FXxRaW+Yy05WBlLLt0qjwoa+fh98MSRDSsYGGDzKyLfXSAf85/JT/pmTrZVFD3udIcAh85USIB6p2uek+x2CtkgRxHuqEKQl6FFAS5QyZyUt8ZSTipsFtrmw+R/5LfKUaalnWK8eJnqWoS13bE331GMtJC4CsQ8NmrFsmzrAAA=="); }
+.inv2 .inv2-sheet[data-foil="on"][data-light="glint"]{ animation:inv2-glint 1.6s cubic-bezier(.45,.05,.25,1) .35s both; }
+@keyframes inv2-glint{ 0%{ --bx:85%; } 100%{ --bx:52.5%; } }
+.inv2 .inv2-sheet[data-foil="on"] .inv2-rule, .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr,
+.inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr::after, .inv2 .inv2-sheet[data-foil="on"] .inv2-mono-ring{
+  background-image:var(--foil-grain), var(--foil-band), var(--foil);
+  background-size:120px 120px, var(--foil-band-size), 100% 100%;
+  background-position:0 0, var(--foil-band-pos), 0 0;
+  background-blend-mode:var(--grain-blend), var(--foil-band-blend), normal; }
+/* A stock's title has its own gradient (THE STOCKS, below: no band, no blend mode, no filter), so the plan's foil leaves it out. */
+.inv2 .inv2-sheet[data-foil="on"][data-title-foil="on"]:not([data-stock]) .inv2-name,
+.inv2 .inv2-sheet[data-foil="on"][data-title-foil="on"] .inv2-mono-v{
+  background-image:var(--foil-grain), var(--foil-band), var(--foil-title);
+  background-size:120px 120px, var(--foil-band-size), 100% 100%;
+  background-position:0 0, var(--foil-band-pos), 0 0;
+  background-blend-mode:var(--grain-blend), var(--foil-band-blend), normal;
+  -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+/* THE MONOGRAM (owner, 12/6/2026: "Add monogram ring"), the plan's .monob:
+   76px, a double ring (r 41 at 1.6, r 36 at .8 of 88) drawn by a mask over
+   the thin foil, and the host's initial in the title foil, 35px serif bold.
+   Its colors are the rules above (--foil, --foil-title, the band at --bx), so
+   M2 and the tilt move it with the title. Guarded by
+   e2e/aPaperCardWearsItsMonogram.spec.mjs. */
+.inv2 .inv2-mono{ position:relative; width:76px; height:76px; margin:16px auto 0; }
+.inv2 .inv2-mono-ring{ position:absolute; inset:0;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 88'%3E%3Ccircle cx='44' cy='44' r='41' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Ccircle cx='44' cy='44' r='36' fill='none' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 88'%3E%3Ccircle cx='44' cy='44' r='41' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Ccircle cx='44' cy='44' r='36' fill='none' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E") center/contain no-repeat; }
+.inv2 .inv2-mono-v{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding-top:2px;
+  font-family:var(--serif); font-weight:700; font-size:35px; line-height:1; }
+/* The line that asks for motion (the plan's "our ask, then Apple's"): quiet,
+   under the title; only a tap on it calls the iOS prompt. */
+.inv2 .inv2-foil-ask{ display:inline-flex; align-items:center; gap:7px; margin:10px auto 2px; padding:6px 14px; min-height:32px;
+  border:1px solid color-mix(in srgb, var(--hue) 35%, transparent); border-radius:999px; background:transparent;
+  color:var(--hue); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+.inv2 .inv2-foil-ask::before{ content:""; width:6px; height:6px; border-radius:50%; background:currentColor; opacity:.8; }
+.inv2 .inv2-foil-askrow{ display:flex; justify-content:center; }
+@media (prefers-reduced-motion: reduce){
+  .inv2 .inv2-sheet[data-foil="on"]{ animation:none !important; --bx:52.5% !important; } }
+/* The plan's fallbacks. No text clipping (old WebViews): the title in the
+   foil's solid ink. */
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){
+  .inv2 .inv2-sheet[data-title-foil="on"] .inv2-name, .inv2 .inv2-sheet[data-title-foil="on"] .inv2-mono-v{ background:none !important; color:var(--foil-solid) !important; -webkit-text-fill-color:var(--foil-solid) !important; }
+  .inv2 .inv2-sheet[data-title-foil="on"] .inv2-mono-ring{ background:var(--foil-solid) !important; } }
+/* Reduced transparency: a paper's translucent fields become solid. */
+@media (prefers-reduced-transparency: reduce){
+  .inv2 .inv2-sheet[data-paper] .field{ background:var(--field-solid, var(--stock-paper)) !important; } }
 /* FINISH (round 3, 2c; renders B1/B2): it presses the foil only (the name
-   here: the app has no monogram), light from the top-left. Embossed is the
+   and the monogram, as the plan's .emboss), light from the top-left. Embossed is the
    spec's drop-shadows (the papers' look before round 3); Debossed reverses
    the two edges; Flat (data-press="flat") and foil off (no data-press) press
-   nothing. The name stays the foil's one flat ink (owner 12/2). */
-.inv2 .inv2-sheet[data-press="embossed"][data-finish="suede"] .inv2-name{
+   nothing. */
+.inv2 .inv2-sheet[data-press="embossed"][data-finish="suede"] .inv2-name, .inv2 .inv2-sheet[data-press="embossed"][data-finish="suede"] .inv2-mono{
   filter:drop-shadow(-0.6px -0.6px 0 rgba(24,8,18,.6)) drop-shadow(0.7px 0.8px 0 rgba(255,232,196,.30)) drop-shadow(0 0 3px rgba(16,4,12,.55)); }
-.inv2 .inv2-sheet[data-press="embossed"][data-finish="paper"] .inv2-name{
+.inv2 .inv2-sheet[data-press="embossed"][data-finish="paper"] .inv2-name, .inv2 .inv2-sheet[data-press="embossed"][data-finish="paper"] .inv2-mono{
   filter:drop-shadow(-0.5px -0.5px 0 rgba(90,64,24,.35)) drop-shadow(0.7px 0.8px 0 rgba(255,255,255,.9)) drop-shadow(0 0 2.5px rgba(120,92,48,.28)); }
-.inv2 .inv2-sheet[data-press="debossed"][data-finish="suede"] .inv2-name{
+.inv2 .inv2-sheet[data-press="debossed"][data-finish="suede"] .inv2-name, .inv2 .inv2-sheet[data-press="debossed"][data-finish="suede"] .inv2-mono{
   filter:drop-shadow(0.6px 0.6px 0 rgba(24,8,18,.6)) drop-shadow(-0.7px -0.8px 0 rgba(255,232,196,.30)) drop-shadow(0 0 3px rgba(16,4,12,.55)); }
-.inv2 .inv2-sheet[data-press="debossed"][data-finish="paper"] .inv2-name{
+.inv2 .inv2-sheet[data-press="debossed"][data-finish="paper"] .inv2-name, .inv2 .inv2-sheet[data-press="debossed"][data-finish="paper"] .inv2-mono{
   filter:drop-shadow(0.5px 0.5px 0 rgba(90,64,24,.35)) drop-shadow(-0.7px -0.8px 0 rgba(255,255,255,.9)) drop-shadow(0 0 2.5px rgba(120,92,48,.28)); }
 /* LABELS FOLLOW THE FOIL (owner, 12/4/2026), Silver/Pewter and Rose gold only:
    the labels, link and ring are --hue (the label ink), the Yes button is
@@ -10721,12 +10780,23 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
    outlined buttons and the field edge clear 3:1, from paperPalette (one source). */
 .inv2 .inv2-sheet[data-paper] .inv2-replies .chip:not(.inv2-yes){ border-color:var(--outline); }
 .inv2 .inv2-sheet[data-paper] .field{ border-color:var(--field); }
+/* A PICKED REPLY SHOWS, ON EVERY INVITE (owner bug, 12/6/2026: "You had yes as
+   green. Just fix it."). The palettes (11/24/2026) gave the light card's chips
+   a more specific rule than the selected green, so on every palette and paper a
+   picked reply or meal kept the unpicked fill (the dark invite had the same
+   bug on 11/11). The selected green (--inv-picked, theme.js), white words at
+   5.07:1, is restated here,
+   after every look's chip and outline rule, so it wins on all of them.
+   Guarded by e2e/aPickedReplyShowsOnEveryInvite.spec.mjs. */
+.inv2 .inv2-sheet .chips .chip.chip:is([aria-pressed="true"], [aria-checked="true"]){
+  background:var(--inv-picked); border-color:var(--inv-picked); color:var(--inv-picked-ink); }
 .inv2 .inv2-sheet[data-metal="silver"] :focus-visible, .inv2 .inv2-sheet[data-metal="rose"] :focus-visible,
 .inv2 .inv2-sheet[data-metal="silver"] .field:focus, .inv2 .inv2-sheet[data-metal="rose"] .field:focus,
 .inv2 .inv2-sheet[data-metal="copper"] :focus-visible, .inv2 .inv2-sheet[data-metal="copper"] .field:focus{ outline-color:var(--hue); }
 @media (forced-colors:active){
-  .inv2 .inv2-sheet[data-paper] .inv2-name{ filter:none; }
-  .inv2 .inv2-sheet[data-paper] .inv2-rule, .inv2 .inv2-sheet[data-paper] .inv2-mast .mr{ background-image:none; }
+  .inv2 .inv2-sheet[data-paper] .inv2-name, .inv2 .inv2-sheet[data-paper] .inv2-mono-v{ filter:none; background:none !important; color:CanvasText !important; -webkit-text-fill-color:CanvasText !important; }
+  .inv2 .inv2-sheet[data-paper] .inv2-rule, .inv2 .inv2-sheet[data-paper] .inv2-mast .mr{ background-image:none; background-color:CanvasText; }
+  .inv2 .inv2-sheet[data-paper] .inv2-mono-ring{ background-image:none !important; background-color:CanvasText !important; }
 }
 /* PRINT, the honest flat version. The app's print rule hides `body *` and
    re-shows its own .printsheet; the guest's invite page has none, so the invite
@@ -10738,9 +10808,10 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
   .inv2 .inv2-sheet[data-paper]{ background:var(--stock-paper) !important; box-shadow:none !important;
     -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   .inv2 .inv2-sheet[data-paper]::before, .inv2 .inv2-sheet[data-paper]::after{ display:none; }
-  .inv2 .inv2-sheet[data-paper] .inv2-name{ filter:none; }
+  .inv2 .inv2-sheet[data-paper] .inv2-name, .inv2 .inv2-sheet[data-paper] .inv2-mono-v{ filter:none; background:none !important; color:var(--hue) !important; -webkit-text-fill-color:var(--hue) !important; }
+  .inv2 .inv2-sheet[data-paper] .inv2-mono{ filter:none; }
   .inv2 .inv2-sheet[data-paper] .inv2-rule, .inv2 .inv2-sheet[data-paper] .inv2-mast .mr,
-  .inv2 .inv2-sheet[data-paper] .inv2-mast .mr::after{ background-image:none !important; background-color:var(--hue); }
+  .inv2 .inv2-sheet[data-paper] .inv2-mast .mr::after, .inv2 .inv2-sheet[data-paper] .inv2-mono-ring{ background-image:none !important; background-color:var(--hue); }
 }
 
 /* ── THE STOCKS (owner-approved texture study, 12/8–12/10/2026; docs/STOCKS.md) ──
