@@ -539,3 +539,7 @@
 
 /* The guest token (GuestsPage .tok) is the depth look's (hostv2 neu.css); off the flag it is not drawn. */
 .gk .row.guest .tok { display: none; }
+
+/* Household trays, the room of seats and the text queue's tokens are the depth look's (hostv2 neu.css); off the flag they are not drawn. */
+.gk .hh-tray { display: contents; }
+.gk .seats, .gk .tq-tok { display: none; }
