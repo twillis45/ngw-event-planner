@@ -1478,15 +1478,15 @@ export default function DayPage(props) {
                     <div className="neu-day-screen" data-neu-screen-keys role="group" aria-label="The screen">
                       <p className="neu-day-screen-h">The screen</p>
                       <button type="button" className="neu-day-scr" data-neu-screen-off-key onClick={() => setScreenOff(true)}>
-                        <span className="t">Clock now</span><span className="s">Tap anywhere to wake</span>
+                        <span className="t">Clock now</span><span className="s">Tap to wake</span>
                       </button>
                       <button type="button" className="neu-day-scr" data-neu-auto-clock aria-pressed={autoClock}
                         onClick={() => { const v = !autoClock; setAutoClock(v); savePref('ngw.day.autoClock', v); }}>
-                        <span className="t">Clock when idle</span><span className="s">{autoClock ? 'On · after 2 minutes on the day' : 'Off'}</span>
+                        <span className="t">Clock when idle</span><span className="s">{autoClock ? 'On · 2 min' : 'Off'}</span>
                       </button>
                       <button type="button" className="neu-day-scr" data-neu-keep-awake aria-pressed={canWake && keepAwake} disabled={!canWake}
                         onClick={() => { const v = !keepAwake; setKeepAwake(v); savePref('ngw.day.keepAwake', v); }}>
-                        <span className="t">Keep screen on</span><span className="s">{!canWake ? 'This browser can’t' : keepAwake ? 'On while The Day is open' : 'Off'}</span>
+                        <span className="t">Keep screen on</span><span className="s">{!canWake ? 'This browser can’t' : keepAwake ? 'On' : 'Off'}</span>
                       </button>
                     </div>
                   )}
