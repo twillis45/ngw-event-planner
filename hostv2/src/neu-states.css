@@ -464,3 +464,9 @@
   --neu-led-dome:
     radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--neu-c-spec) 90%, transparent) 0, color-mix(in srgb, var(--neu-c-spec) 0%, transparent) 22%);
 }
+[data-neu][data-neu][data-neu][data-neu]{
+  /* no white lens and no grey ring over the colour: the halo only (same owner note) */
+  --neu-led-real-needs: 0 0 7px 2px color-mix(in srgb, var(--neu-status-needs) 70%, transparent);
+  --neu-led-real-done: 0 0 7px 2px color-mix(in srgb, var(--neu-done, var(--neu-status-done)) 60%, transparent);
+  --neu-led-real-now: 0 0 7px 2px color-mix(in srgb, var(--neu-status-now) 65%, transparent);
+}
