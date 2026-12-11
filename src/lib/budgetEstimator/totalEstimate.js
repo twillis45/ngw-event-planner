@@ -65,6 +65,13 @@ function requiredVendorFloor(type, guests) {
   } catch (_e) { return null; }
 }
 
+function playbookDeclinesEstimate(type) {
+  try {
+    const pb = getPlaybook(type);
+    return !!(pb && pb.meta && pb.meta.noCostEstimate === true);
+  } catch (_e) { return false; }
+}
+
 function playbookPerHead(type) {
   try {
     const pb = getPlaybook(type);
@@ -158,6 +165,10 @@ export const PER_HEAD_FALLBACK_PROVENANCE  = moneyProvenanceFor('budget.perHeadF
 export function estimateTotalRange({ type, guestCount, date = null, timeOfDay = 'afternoon', metroFactor = 1, isDestination = false, nights = 0, lodgingFloor = null }) {
   const guests = Math.max(0, Number(guestCount) || 0);
   if (!type || guests < 1) return null;
+  // A playbook can decline to carry any cost estimate (`meta.noCostEstimate`):
+  // no band, no per-head figure, and no fall back to its family's band. Nothing
+  // here knows which types do; a type that declares nothing is estimated as before.
+  if (playbookDeclinesEstimate(type)) return null;
   // PROVENANCE TRACKING (added with moneyProvenance.js). Records WHICH unsourced
   // constant tables actually built this figure, so a surface can ask
   // `moneyDisclosure(result.provenanceKeys)` instead of guessing. Collected as

@@ -54,7 +54,7 @@ import { confidencePersona, confidenceFor } from './lib/confidenceGrammar';
 // in the vendor detail. Surfaced here so the Portfolio triage column + its
 // "Waiting on" word (both derived from this engine) agree.
 import { getVendorCOIState, coiNextAction } from './lib/vendorIntelligence';
-import { topPlaybookTask, topPlaybookDecision, nextUpcomingTask, playbookCapacity, playbookInfraPrompts, playbookFoodPlan, playbookDecisionBoard, costSettingCallOpen } from './lib/playbooks';
+import { topPlaybookTask, topPlaybookDecision, nextUpcomingTask, playbookCapacity, playbookInfraPrompts, playbookFoodPlan, playbookDecisionBoard, costSettingCallOpen, isPairEvent } from './lib/playbooks';
 import { deriveEventPhaseProgress, cueActionLabel } from './lib/phaseProgress';
 import { startTimeIsConfirmed } from './lib/startTime';
 import { taskIsOverdue, taskDueInDays, taskLeadDays } from './lib/taskLead';
@@ -91,6 +91,7 @@ import { deriveDecisionBlockers, buildBlockerStage } from './lib/assembleRevealE
 // The ONE place reader — used here only to name the town in the venue ask.
 import { venueFor as venueForEvent } from './lib/venueFor';
 import { lodgingIsHeld, lodgingAsk } from './lib/lodgingIntel';
+import { stayWords } from './lib/stayWords';
 import { daysUntil } from './lib/dates';
 
 // An approval counts as SENT (ball in the client's court) when it's gone out —
@@ -1723,11 +1724,11 @@ export function _eventFoundationActions(event) {
       // the readiness ledger uses (phaseProgress), so the hero and "Then, in
       // order" cannot ask two different things about one stay.
       id: 'lodging', domain: 'lodging',
-      title: `${(!lodgingSettled && (() => { try { return lodgingAsk(event); } catch (_e) { return null; } })()) || 'Sort where everyone stays'}.`,
+      title: `${(!lodgingSettled && (() => { try { return lodgingAsk(event, { pair: isPairEvent(event) }); } catch (_e) { return null; } })()) || stayWords(isPairEvent(event)).ask}.`,
       // Its ask is its own words (lodgingAsk owns them): the title ladder asked
       // "Add who's coming." over "3 guests still need a room" (cause 1, part 2).
-      ask: `${(!lodgingSettled && (() => { try { return lodgingAsk(event); } catch (_e) { return null; } })()) || 'Sort where everyone stays'}.`,
-      consequence: 'Rooms sell out and group rates expire — this one has a deadline the rest of the plan does not.',
+      ask: `${(!lodgingSettled && (() => { try { return lodgingAsk(event, { pair: isPairEvent(event) }); } catch (_e) { return null; } })()) || stayWords(isPairEvent(event)).ask}.`,
+      consequence: stayWords(isPairEvent(event)).consequence,
       cta: 'Sort lodging', route: { tab: 'Travel', focusField: 'lodging' },
       done: lodgingSettled,
       handledFact: (lodgingSettled && event.lodging && String(event.lodging.hotelName || '').trim())

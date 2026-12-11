@@ -12,7 +12,8 @@ describe('type resolution', () => {
   });
   test('"destination X" resolves to X, not Wellness Retreat (DESTINATION-1)', () => {
     expect(parseSmartEventText('destination 80th birthday celebration', { now: NOW }).type).toBe('Birthday');
-    expect(parseSmartEventText('a destination anniversary trip', { now: NOW }).type).toBe('Anniversary');
+    // 12/10/2026: an anniversary TRIP is now its own plan (Couples Trip, owner-approved); the point here is only that "destination" does not turn it into Wellness Retreat.
+    expect(parseSmartEventText('a destination anniversary trip', { now: NOW }).type).toBe('Couples Trip');
   });
   test('a genuine destination trip/getaway does not get swallowed by another type either', () => {
     // 'Wellness Retreat' has no playbook of its own (confirmed separately), so

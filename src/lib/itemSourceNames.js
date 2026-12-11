@@ -19,4 +19,6 @@ export const SOURCE_NAMES = {
   'almanac-party-planner-2026': 'The Old Farmer’s Almanac party planner',
   'foodnetwork-portion-planner-2026': 'Food Network’s Thanksgiving planner',
   'surlatable-thanksgiving-2026': 'Sur La Table’s Thanksgiving guide',
+  'vistaprint-bday-bar-2026': 'a print and party-supply company’s birthday guide',
+  'thebash-sweet16-bar-2026': 'a party-vendor marketplace’s planning checklist',
 };

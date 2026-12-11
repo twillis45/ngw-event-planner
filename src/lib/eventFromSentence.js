@@ -14,7 +14,7 @@ import { townFieldsToPersist } from './townFieldsToPersist';
 import { travelFieldsToPersist } from './travelFieldsToPersist';
 import { heardMustHaves, heardStayStyle } from './lodgingIntel';
 import { heardAccessNeeds } from './accessNeeds';
-import { potluckPickFor, byobPickFor, adultsOnlyPickFor, heardKidsCount, heardAllergyCounts, heardOvernightCount } from './heardFacts';
+import { potluckPickFor, byobPickFor, adultsOnlyPickFor, ageBandPickFor, surprisePickFor, heardKidsCount, heardAllergyCounts, heardOvernightCount } from './heardFacts';
 import { heardVendorIntents } from './heardClauses';
 import { timeOfDayFor } from './knownFacts';
 import { defaultStartTime } from './startTime';
@@ -139,7 +139,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
     // honoree or her own name when she gave one, else the occasion phrase
     // her sentence opens with — never "My <Type>". A bare occasion is a
     // placeholder that lib/outwardReady asks her to replace before a send.
-    name: eventNameFrom({ sentence: smartText, honoree: effName, hostName: parsed.hostName, milestoneName }).name,
+    name: eventNameFrom({ sentence: smartText, honoree: effName, hostName: parsed.hostName, milestoneName, phraseIsStale: !!parsed.typeRoutedFrom && effType !== parsed.typeRoutedFrom }).name,
     honoree: effName || '',
     // …and when she did not name herself, the invitation is from the name
     // her profile already holds (hostNameFor), not a blank she is asked to fill.
@@ -348,10 +348,12 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
   // Thanksgiving" stored nothing, so who-cooks proposed host-cooks; "BYOB" was
   // listed as dropped while the drinks call proposed its default. Recorded the
   // way her game style is, before the checklist is drawn. "no kids" is her
-  // audience answer the same way (audit lane B, 11/22/2026).
+  // audience answer the same way (audit lane B, 11/22/2026). The age she named
+  // ("Mom's 80th") is Birthday's age-band answer (12/10/2026).
   try {
     const decs = (getPlaybook(ev.type) || {}).decisions || [];
-    [potluckPickFor(decs, smartText), byobPickFor(decs, smartText), adultsOnlyPickFor(decs, ev.kidsPolicy)].filter(Boolean).forEach(({ id, pick }) => {
+    const _band = ageBandPickFor(decs, parsed.milestone, smartText);
+    [potluckPickFor(decs, smartText), byobPickFor(decs, smartText), adultsOnlyPickFor(decs, ev.kidsPolicy), _band, surprisePickFor(decs, smartText, _band)].filter(Boolean).forEach(({ id, pick }) => {
       ev.foodChoices = { ...(ev.foodChoices || {}), [id]: pick };
       ev.choiceSource = { ...(ev.choiceSource || {}), [id]: 'host' };
     });

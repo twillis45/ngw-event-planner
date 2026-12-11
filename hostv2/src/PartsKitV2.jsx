@@ -23,7 +23,7 @@ import { formatCurrency, formatMoney } from '@app/lib/currency';
 import { confirmVenue } from '@app/lib/venueFor';
 import { unparkVenuePatch } from '@app/lib/venuePark';
 import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
-import { sizingRange } from '@app/lib/playbooks';
+import { sizingRange, isPairEvent } from '@app/lib/playbooks';
 import VendorsPartPage, { VENDORS_TITLE } from './VendorsPartPage.jsx';
 import CallsPartPage, { CALLS_TITLE } from './CallsPartPage.jsx';
 import DatePartPage, { DATE_TITLE } from './DatePartPage.jsx';
@@ -165,7 +165,8 @@ function VenuePage({ event, save, engine, a, common, onBack = null }) {
       after={after} moreTitle={PART_TITLE.venue}
       more={[[
         { key: 'change', label: vf.display ? 'Change the place' : 'Add the place', go: a.venue },
-        { key: 'space-sheet', label: 'Space, seats & helpers', go: a.space },
+        // a plan for two has no space door (lib/sectionDirectory)
+        ...(isPairEvent(event) ? [] : [{ key: 'space-sheet', label: 'Space, seats & helpers', go: a.space }]),
         { key: 'everything', label: 'Everything on one page', go: a.venue },
       ]]} />
   );

@@ -65,6 +65,8 @@ const TYPE_ESSENCE = {
   'client dinner': 'a dinner with clients',
   // 11/19/2026 (G61): the Group Trip playbook joined the corpus.
   'group trip': 'a trip with friends',
+  // 12/10/2026: the Couples Trip playbook joined the corpus.
+  'couples trip': 'a trip for two',
   // Type families / free-text fallbacks (soft contains-match below).
   graduation: 'a celebration of an achievement',
   retirement: 'recognition of a career and a new chapter',
@@ -132,6 +134,8 @@ const NO_HONOREE_TYPES = new Set([
   'board meeting', 'conference', 'team retreat', 'pta / booster fundraiser',
   // 11/19/2026 (G61): a friends' trip has no honoree; a host who names one keeps it.
   'group trip',
+  // 12/10/2026: a trip for two has no honoree either; a host who names one keeps it.
+  'couples trip',
 ]);
 export function honoreeApplies(type) {
   return !NO_HONOREE_TYPES.has(norm(type));

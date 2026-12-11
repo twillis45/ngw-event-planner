@@ -248,3 +248,35 @@ not transformational - and that is the honest number to decide against.
 Grouping is safe only where the uncertainty has already been removed - one field, one
 source, one tier, one reason, no value change. Everywhere else, the correct throughput is
 one at a time, and the correct answer to "can we go faster" is sometimes no.
+
+---
+
+# 7. The `knowledge_sources` table (12/10/2026)
+
+Owner ruling 12/10/2026: real sources are stored in the backend, under the same stable ids the
+playbooks already cite, so they can be re-checked periodically.
+
+- **Table.** `supabase/migrations/045_knowledge_sources.sql`. One row per source id (469 today across
+  20 axes). Server-only: RLS on, no policy, no grant to `anon` or `authenticated`. Only the service-role
+  key reads or writes it. `axis` is the label `groundingSourceCatalog()` reports (`Cost`, `Quantity`, ...),
+  because the re-check horizons in `sourceFreshness.js` are keyed on it.
+- **The cron is OFF, pending owner approval.** Nothing schedules the seed or the check: no workflow, no
+  `render.yaml` entry, no pg_cron job. Both scripts are run by hand.
+- **It records; it never decides.** A `dead` or `changed` row is a note for a human. It does not invalidate a
+  source, edit a playbook or a value, or withdraw grounding. Freshness stays a warning system.
+  `changed` only means the page hash differs from the stored one, which dynamic pages do constantly, so read
+  it as "look at this", not "this claim moved". On `changed` the stored hash is deliberately kept as the
+  baseline.
+- **Seed (by hand).** `node scripts/seedKnowledgeSources.mjs --dry-run` prints counts per axis and how many
+  registry entries lack a url, date, tier or claim (stored as NULL, never filled in). Without `--dry-run` it
+  prints idempotent upsert SQL (`--out seed.sql` writes a file); paste it into the Supabase SQL editor. It
+  never connects to a database. Re-running refreshes descriptive fields and never touches check state.
+- **Check (by hand).** `node scripts/checkKnowledgeSources.mjs` is a dry run by default: it fetches each due
+  page and prints what it would record. `--apply` writes it back, and needs `SUPABASE_URL` and
+  `SUPABASE_SERVICE_ROLE_KEY`. `--rows file.json` runs a dry run against rows from a file, `--limit N` caps it.
+  404, 410 and a network failure record `dead`; a differing hash records `changed`; a 2xx otherwise records
+  `ok`; anything else (403, 429, 5xx) records `unchecked` with the status, because an unreadable page is not a
+  gone page. `next_check_due` advances by the `aging` horizon from `sourceFreshness.js` (60 days for Cost and
+  Quantity, 270 for the rest), imported, not copied.
+- **Logic and tests** live in `src/lib/knowledge/knowledgeSourcesTable.js` and its test; the scripts are thin
+  wrappers that bundle it with esbuild.

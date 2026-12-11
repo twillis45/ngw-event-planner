@@ -66,6 +66,8 @@ export const CURATED_VENDORS = {
   'Fundraiser / Gala': ['Venue', 'Catering', 'Mobile Bar', 'AV / Tech', 'Band / Live Music', 'Auctioneer', 'Fundraising Platform', 'Photography', 'Florals', 'Lighting', 'Live Streaming / Hybrid', 'Staffing', 'Printing / Signage'],
   'Networking Event':  ['Venue', 'Catering', 'Mobile Bar', 'AV / Tech', 'Registration / Badging', 'Entertainment', 'Photography', 'Printing / Signage', 'Event App'],
   'Wellness Retreat':  ['Venue', 'Lodging / Concierge', 'Catering', 'Facilitator / Trainer', 'Activities', 'Transport', 'Photography', 'Printing / Signage'],
+  // 12/10/2026: a trip for two books a place to stay, getting there and things to do; nothing else is sourced.
+  'Couples Trip':      ['Lodging / Concierge', 'Transport', 'Activities'],
 
   // ── On-trend ceremonies & milestones ─────────────────────────────────────
   'Elopement':         ['Venue', 'Officiant', 'Photography', 'Videography', 'Florals', 'Hair & Makeup', 'Lodging / Concierge', 'Transport', 'Cake'],

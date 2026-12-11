@@ -5,7 +5,8 @@
 
 import { occasionNoun } from './occasionWords';
 import { honoreeApplies } from './eventIdentity';
-import { playbookFoodPlan, effectiveRos, decisionSettledByData } from './playbooks';
+import { playbookFoodPlan, effectiveRos, decisionSettledByData, isPairEvent } from './playbooks';
+import { stayWords } from './stayWords';
 import { ceremonyName, CEREMONY_TIMING_CALL } from './knownFacts';
 // Was: Math.floor((eventMidnight - new Date()) / 86400000) — a floor over a diff whose
 // right side still carried the wall clock, so for most of every day it reported one day
@@ -442,7 +443,9 @@ function assemblePlanningDomains(event, profile, foodPP) {
           // spanNights wins wherever it can answer, so there is one number.
           nights: spanNights(event) || Number(event.statedNights) || 0,
           // true | false | null — null is NOT TOLD, and stays null here.
-          kitchen: lodgingKitchen(event)
+          kitchen: lodgingKitchen(event),
+          // a plan for two says "you", not "everyone" (lib/stayWords)
+          pair: isPairEvent(event)
         }
       });
     }
@@ -552,7 +555,7 @@ function buildDomainStage(domain) {
     },
     lodging: {
       icon: 'home',
-      title: 'Where Everyone Stays',
+      title: (data) => stayWords(data.pair).stage,
       // Never guesses a stay and never invents a night count: an unpicked stay
       // says so. The span is the host's own dates, not an assumption.
       buildWhat: (data) => {
@@ -568,7 +571,7 @@ function buildDomainStage(domain) {
       buildWhy: (data) => {
         if (data.kitchen === true) return 'A kitchen means the food plan is a grocery run, not reservations.';
         if (data.kitchen === false) return 'No kitchen means the food plan is reservations, not a grocery run.';
-        return 'Where everyone sleeps decides the food plan — so this one comes first.';
+        return stayWords(data.pair).why;
       },
       status: (data) => (data.stayLabel ? 'Ready' : 'Awaiting Decision')
     },
@@ -665,7 +668,7 @@ function buildDomainStage(domain) {
   return {
     key: domain.type,
     icon: meta.icon,
-    title: meta.title,
+    title: typeof meta.title === 'function' ? meta.title(domain.data) : meta.title,
     what: meta.buildWhat(domain.data),
     why: meta.buildWhy(domain.data),
     // Most stages carry a fixed status; lodging's depends on whether a stay is

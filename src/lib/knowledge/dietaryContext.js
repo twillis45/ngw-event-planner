@@ -24,6 +24,14 @@ export const DIETARY_SOURCES = {
     fetched: '2026-11-15',
     claim: 'For a shared holiday meal: "Consider creating ingredient labels so that everyone can see what\'s in each dish"; "Hang on to packaging, or snap a photo of the ingredients label"; "Let individuals with food allergies serve themselves first to limit the risk of cross-contact"; and a separate container and serving utensil for the person with the allergy.',
   },
+  // --- Added 2026-12-10: birthday age-band and Couples Trip sources (re-read page by page; step 1, no playbook edits) ---
+  'eatright-allergy-party-2024': {
+    org: 'Academy of Nutrition and Dietetics, Kids Eat Right (Rima Kleiner, registered dietitian) — Easy Ways to Make Your Child\'s Birthday an Allergy Safe Bash (published May 17, 2019; reviewed April 22, 2024)',
+    url: 'https://www.eatright.org/health/health-conditions/allergies-and-intolerances/easy-ways-to-make-your-childs-birthday-an-allergysafe-bash',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: '"If you\'re hosting, ask parents to list all their child\'s food allergies when they RSVP." "Avoid guesswork about allergens by giving out non-food goodies such as small toys, books, trading cards, bubbles or glow sticks." "For drop-off parties, talk to parents of kids with food allergies to ensure they\'ll bring an action plan and medications"; ask how comfortable the child is administering epinephrine and, on the day, where the medication can be found. Keep "safe" foods in a separate, clean area, use separate dish cloths and utensils for safe and unsafe foods, and have all guests wash their hands before and after handling food.',
+  },
 };
 
 const DIETARY_CATEGORIES = [

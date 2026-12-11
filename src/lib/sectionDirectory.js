@@ -27,6 +27,8 @@ import { BRAND } from './brand';
 import { moneyDatesFor } from './moneyDates';
 import { spanNights } from './dates';
 import { formatPassPrice, PASS_PRICE_CENTS } from './passPrice';
+import { isPairEvent } from './playbooks';
+import { stayWords } from './stayWords';
 
 /**
  * sectionGroups({ event, travel, crab, outdoor }) -> [{ title, rows: [{k, label, sub}] }]
@@ -57,7 +59,9 @@ export const ASK_LABEL = `Ask ${BRAND.short}`;
 // ONE NAME FOR THE LODGING DOOR AND ITS SHEET (cohesion G3, owner 11/24/2026):
 // the door said "Travel & where everyone stays" and the sheet's title said
 // "Where everyone stays". The shell's title reads this too.
-export const LODGING_LABEL = 'Travel & where everyone stays';
+export const LODGING_LABEL = stayWords(false).door;
+// The same door for a plan for two says "you" (lib/stayWords): one source.
+export const lodgingLabelFor = (event) => stayWords(isPairEvent(event)).door;
 
 export function sectionGroups(state) {
   // `state || {}` rather than a default parameter: a default only covers
@@ -67,6 +71,10 @@ export function sectionGroups(state) {
   // Absent → $39; null → not yet known, so the row names no price.
   const { event, travel, crab, outdoor, passCents = PASS_PRICE_CENTS } = (state || {});
   const ev = event || {};
+  // A plan for two (playbook `meta.audience: 'pair'`) has no tables, chairs, rentals
+  // or helpers to organize and no floor plan to seat, so those two doors are not
+  // listed for it. "Your days" stays: it opens the same sheet, focused on the program.
+  const pair = isPairEvent(ev);
 
   return [
     { title: 'Your plan', rows: [
@@ -78,7 +86,7 @@ export function sectionGroups(state) {
       { k: 'food', label: 'Food, drinks & supplies', sub: 'Menu, shopping list and who brings what' },
       { k: 'budget', label: 'Your money', sub: 'Budget, expected, and spent' },
       { k: 'vendors', label: 'People you’re hiring', sub: 'Bookings, deposits, day-of arrival' },
-      { k: 'space', label: 'Space, seats & helpers', sub: 'Tables, chairs, rentals, who’s helping' },
+      ...(pair ? [] : [{ k: 'space', label: 'Space, seats & helpers', sub: 'Tables, chairs, rentals, who’s helping' }]),
       // THE FURNITURE-LABEL DEFECT (2026-08-08 drive, fixed 2026-08-21): a
       // five-day trip's day-by-day program rendered inside "Space, seats &
       // helpers / Tables, chairs, rentals" — a full drive missed it entirely.
@@ -86,7 +94,7 @@ export function sectionGroups(state) {
       // VIRTUAL kind: goToSection routes it to the space sheet focused on the
       // program block — one surface, two honest doors, no duplicate render.
       ...(spanNights(ev) >= 1 ? [{ k: 'days', label: 'Your days', sub: 'The plan, day by day' }] : []),
-      { k: 'seating', label: 'Who sits where', sub: 'The floor plan' },
+      ...(pair ? [] : [{ k: 'seating', label: 'Who sits where', sub: 'The floor plan' }]),
       { k: 'tasks', label: 'Your checklist', sub: 'Every step, in the order it matters' },
       // CALENDAR (owner, 11/16/2026: week and month toggle): the checklist and
       // vendor dates by date — a view, nothing typed in twice.
@@ -115,7 +123,7 @@ export function sectionGroups(state) {
         const md = moneyDatesFor(ev);
         const due = md.relevant ? md.rows.filter((r) => !r.passed && r.daysLeft <= 14) : [];
         const shortlist = (ev.lodgingOptions || []).length;
-        return { k: 'lodging', label: LODGING_LABEL,
+        return { k: 'lodging', label: lodgingLabelFor(ev),
           sub: due.length ? due[0].label.toLowerCase() + ' in ' + due[0].daysLeft + (due[0].daysLeft === 1 ? ' day' : ' days')
             : shortlist ? shortlist + (shortlist === 1 ? ' place on your shortlist' : ' places on your shortlist')
             // Her own list of who stays where (Wanda audit P0-5).

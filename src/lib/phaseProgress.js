@@ -20,7 +20,8 @@
 // Thin composition over existing single sources (guestCountResolved, weather
 // readers, dayBefore-style vendor gaps, playbook plans) — not a new engine.
 
-import { playbookFoodPlan, playbookCapacity, guestCountResolved, effectiveRos, openFoodChoices, menuChoicesTally, getPlaybook } from './playbooks';
+import { playbookFoodPlan, playbookCapacity, guestCountResolved, effectiveRos, openFoodChoices, menuChoicesTally, getPlaybook, isPairEvent } from './playbooks';
+import { stayWords } from './stayWords';
 import { rainPlanStatus } from './weather';
 import { placeIsOutdoors, OUTDOOR_TYPE } from './placeIntelligence';
 import { spanNights } from './dates';
@@ -403,11 +404,11 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   // Under a self-book plan the ask names how many guests still need a room.
   // lodgingAsk (lib/lodgingIntel) owns the wording for every surface.
   add('lodging', ev.isDestination === true, _lodgingPicked,
-    lodgingAsk(ev) || 'Sort where everyone stays',
+    lodgingAsk(ev, { pair: isPairEvent(ev) }) || stayWords(isPairEvent(ev)).ask,
     { tab: 'Travel', focusField: 'lodging' }, 4,
     // Its ask is its own words (cause 1, part 2): the title ladder asked
     // "Add who's coming." over "3 guests still need a room".
-    { records: ['dest_lodging'], ask: (lodgingAsk(ev) || 'Sort where everyone stays') + '.', why: 'Rooms not held yet' });
+    { records: ['dest_lodging'], ask: (lodgingAsk(ev, { pair: isPairEvent(ev) }) || stayWords(isPairEvent(ev)).ask) + '.', why: 'Rooms not held yet' });
 
   // Vendors — only when the host uses vendors; first-undone routing.
   const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(v => v && String(v.name || '').trim());
