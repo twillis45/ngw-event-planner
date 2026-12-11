@@ -13,7 +13,7 @@
 // Order (owner, 12/2/2026, renders approved): the preview, then Paper's colors and
 // Arrange, then the layout, the message, who it's from and the rest; from 1024
 // wide the preview is pinned in its own column beside them.
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { Fragment, lazy, Suspense, useMemo, useState } from 'react';
 import { SettledRow, OptionList } from './parity/askKit';
 import HostPhotoRow, { useMyHostPhoto } from './HostPhotoRow.jsx';
 import { suggestedInviteLine, INVITE_MESSAGE_MAX } from '@app/lib/inviteDeck';
@@ -21,7 +21,7 @@ import { hostNameFor } from '@app/lib/hostNameFor';
 import { storedInviteMessage, inviteDesignEdit } from '@app/lib/inviteDesign';
 import ContactInput from './ContactInput.jsx';
 import { contactForStore } from '@app/lib/contactFormat';
-import { INVITE_PALETTES, INVITE_DEEP, INVITE_WINES, INVITE_GOLD, parseInviteStyle, formatInviteStyle, inviteStyleLabel, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey, INVITE_STOCK_FAMILIES, formatPaper, paperByKey } from '@app/lib/inviteTone';
+import { INVITE_PALETTES, INVITE_DEEP, INVITE_WINES, INVITE_GOLD, INVITE_STOCK_FAMILIES, parseInviteStyle, formatInviteStyle, formatPaper, inviteStyleLabel, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey, paperByKey } from '@app/lib/inviteTone';
 import { lookFoils, lookFinishes } from '@app/lib/inviteLooks';
 
 const InviteV2 = lazy(() => import('./InviteV2.jsx'));
@@ -146,6 +146,7 @@ export default function InviteDesignSheet({
           <p className="grounding ivd-note">
             {style.kind === 'legacy' ? `Now: ${LEGACY_LABEL[style.value] || 'Today’s cream'}, the invite’s original paper.`
               : style.kind === 'auto' ? 'Picked for your occasion and its month. Change the date or the type and it follows.'
+              : style.kind === 'paper' && paperByKey(style.key).group ? `${inviteStyleLabel(paper)}. One ground, one set of words and one accent.`
               : style.kind === 'paper' ? `${inviteStyleLabel(paper)}. One ground, one set of words and one accent.`
               : style.kind === 'paper' ? `${paperByKey(style.key).name}, with its own foil and finish below.`
               : `${paletteByKey(style.key).name}. Swap which color is the paper, the words and the accent below.`}
@@ -174,11 +175,17 @@ export default function InviteDesignSheet({
               onClick={() => { if (stock) setPaper('auto'); }}>
               <span className="ivd-col-name">Plain paper</span>
             </button>
-            {INVITE_STOCK_FAMILIES.flatMap((f) => f.stocks).map((s) => (
-              <button key={s.key} type="button" role="radio" aria-checked={stock === s.key} className={'ivd-col' + (stock === s.key ? ' on' : '')} data-stock-pick={s.key}
-                onClick={() => setPaper(stock ? formatPaper(s.key, style.foil, style.metal, s.deboss ? style.press : 'embossed') : s.key)}>
-                <Swatch paper={s.paper} ink={s.ink} accent={s.foil} line={s.foil} /><span className="ivd-col-name">{s.name}</span>
-              </button>
+            {INVITE_STOCK_FAMILIES.map((f) => (
+              <Fragment key={f.key}>
+                {/* The textures, each with its grounds (12/11/2026): Linen, Leather, Paper. */}
+                <div className="ivd-stock-h" aria-hidden="true">{f.short}</div>
+                {f.stocks.map((s) => (
+                  <button key={s.key} type="button" role="radio" aria-checked={stock === s.key} className={'ivd-col' + (stock === s.key ? ' on' : '')} data-stock-pick={s.key}
+                    onClick={() => setPaper(stock ? formatPaper(s.key, style.foil, style.metal, s.deboss ? style.press : 'embossed') : s.key)}>
+                    <Swatch paper={s.paper} ink={s.ink} accent={s.foil} line={s.foil} /><span className="ivd-col-name">{s.name}</span>
+                  </button>
+                ))}
+              </Fragment>
             ))}
           </div>
           {stock && (

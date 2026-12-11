@@ -75,9 +75,9 @@ test('a palette card has no Foil menu; Escape closes the Foil menu first', async
   await expect(page.locator('[data-foil-menu]')).toHaveCount(0);
   await pick(page, 'taupe-suede');
   await page.locator('[data-foil-menu]').click();
-  await expect(page.getByRole('menu', { name: 'Foil' })).toBeVisible();
+  await expect(page.getByRole('menu', { name: 'Foil', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('menu', { name: 'Foil' })).toHaveCount(0);
+  await expect(page.getByRole('menu', { name: 'Foil', exact: true })).toHaveCount(0);
   await expect(page.locator('[data-foil-menu]')).toBeFocused();
   await expect(page.locator('[data-looks-deck]')).toBeVisible();
 });

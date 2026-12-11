@@ -48,6 +48,7 @@ const guestSheet = async (page, style) => {
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.inv2 .rv')].every((el) => getComputedStyle(el).opacity === '1')), { timeout: 10_000 }).toBe(true);
 };
 const look = (page) => page.evaluate(() => {
+  const clip = (el) => { const cs = getComputedStyle(el); return /text/.test(cs.backgroundClip || '') || /text/.test(cs.webkitBackgroundClip || ''); };
   const s = document.querySelector('.inv2-sheet');
   const b = getComputedStyle(s, '::before');
   return { paper: s.getAttribute('data-paper'), stock: s.getAttribute('data-stock'), press: s.getAttribute('data-press'),
@@ -56,7 +57,9 @@ const look = (page) => page.evaluate(() => {
     lpShadow: getComputedStyle(document.querySelector('.inv2-label.lp')).textShadow,
     // The owner's 12/1 rules, held on a texture too: no copy filled with a gradient, no blend mode in the sheet,
     // the texture under the copy (z -1, an isolated sheet).
-    clipped: [...s.querySelectorAll('*')].filter((el) => { const cs = getComputedStyle(el); return /text/.test(cs.backgroundClip || '') || /text/.test(cs.webkitBackgroundClip || ''); }).length,
+    // The title alone may be gradient-clipped (its metal, 12/11/2026 "Yes title"; theInviteCopyIsSolidInk.spec.mjs): every OTHER element must not be.
+    clipped: [...s.querySelectorAll('*')].filter((el) => !el.classList.contains('inv2-name') && clip(el)).length,
+    titleClipped: clip(document.querySelector('.inv2-name')),
     blend: [b.mixBlendMode, getComputedStyle(s, '::after').mixBlendMode], z: b.zIndex, isolation: getComputedStyle(s).isolation };
 });
 
@@ -72,7 +75,10 @@ for (const scheme of ['light', 'dark']) {
         expect(l.tile, 'the stock’s own tile, under the copy').toContain(`/assets/${key}__`);
         expect(l.repeat).toBe('repeat');
         expect(l).toMatchObject({ clipped: 0, blend: ['normal', 'normal'], z: '-1', isolation: 'isolate' });
-        expect(l.name, 'the title is one flat foil ink').toBe(rgb(foil));
+        // The title's `color` stays the one flat foil ink (the fallback, and the card's); with foil on it is also filled with
+        // the metal's gradient, except where the stock's ground cannot hold it at 3:1 (Cream linen: solid ink).
+        expect(l.name, 'the title’s fallback color is the one flat foil ink').toBe(rgb(foil));
+        expect(l.titleClipped, 'the title wears its metal where it clears the gate').toBe(key !== 'linen-cream');
         expect(l.nameFilter, 'embossed has no relief on the letters').toBe('none');
         // Small copy keeps a thin impression on the DARK stocks only.
         if (dark) expect(l.lpShadow).not.toBe('none'); else expect(l.lpShadow).toBe('none');
@@ -122,6 +128,7 @@ test('Debossed presses the title with a moat; it is drawn only where it reads (t
   const l = await look(page);
   expect(l.press).toBe('debossed');
   expect(l.nameFilter).toMatch(/drop-shadow/);
+  expect(l.titleClipped, 'a pressed title carries a filter, so it stays one solid ink').toBe(false);
 });
 
 test('the Looks deck: a stock is a card with Foil and Finish; Debossed is saved with Use; a light stock has no Finish menu', async ({ page }) => {
@@ -156,24 +163,144 @@ test('the classic Invite page sheet: a Stock group beside the colors; Plain pape
   await expect(partTitle(page)).toHaveText('Invite page', { timeout: 10_000 });
   await sheetSettled(page);
   const group = page.getByRole('radiogroup', { name: 'Stock' });
-  await expect(group.getByRole('radio')).toHaveCount(7);
+  await expect(group.getByRole('radio')).toHaveCount(23);   // Plain paper, the six approved stocks and the sixteen palette stocks
   await expect(group.getByRole('radio', { name: 'Plain paper' })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByRole('radiogroup', { name: 'Foil' })).toHaveCount(0);
+  await expect(page.getByRole('radiogroup', { name: 'Foil', exact: true })).toHaveCount(0);
   await group.getByRole('radio', { name: /Navy linen/ }).click();
   const sheet = page.locator('[data-invite-preview] .inv2-sheet');
   await expect(sheet).toHaveAttribute('data-paper', 'linen-navy');
-  await expect(page.getByRole('radiogroup', { name: 'Foil' }).getByRole('radio')).toHaveCount(4);
-  await page.getByRole('radiogroup', { name: 'Foil' }).getByRole('radio', { name: 'Silver' }).click();
+  await expect(page.getByRole('radiogroup', { name: 'Foil', exact: true }).getByRole('radio')).toHaveCount(5);
+  await page.getByRole('radiogroup', { name: 'Foil', exact: true }).getByRole('radio', { name: 'Silver' }).click();
   await expect(sheet).toHaveAttribute('data-metal', 'silver');
   await page.getByRole('radiogroup', { name: 'Finish' }).getByRole('radio', { name: 'Debossed' }).click();
   await expect(sheet).toHaveAttribute('data-press', 'debossed');
-  await group.getByRole('radio', { name: /Cream linen/ }).click();      // the foil and the metal come along; Debossed is not offered on cream
+  await group.getByRole('radio', { name: /Cream linen/ }).click();      // the foil comes along; Debossed is not offered on cream, nor is Silver
   await expect(sheet).toHaveAttribute('data-paper', 'linen-cream');
-  await expect(sheet).toHaveAttribute('data-metal', 'silver');
+  await expect(sheet).toHaveAttribute('data-metal', 'gold');   // Cream linen does not offer Silver (docs/STOCKS.md, Foils and metals): a metal the new stock lacks falls back to its own foil
   await expect(page.getByRole('radiogroup', { name: 'Finish' })).toHaveCount(0);
   await group.getByRole('radio', { name: 'Plain paper' }).click();
   await expect(sheet).not.toHaveAttribute('data-paper', /./);
   await group.getByRole('radio', { name: /Oxblood leather/ }).click();
   await page.getByRole('button', { name: 'Save your invite page' }).click();
   await expect.poll(async () => (await stored(page)).inviteStyle).toBe('pebble-oxblood');
+});
+
+// ─── STOCK COLORS (owner, 12/11/2026): approved palettes on linen, leather and paper ──
+// Each is a stock: the guest's sheet is ITS OWN tile over the palette's ground, the title is the palette's one flat
+// foil ink, no blend, one ink, the thin impression on the dark grounds and none on a light one. Every entry at 390 light;
+// the dark ones that carry a new palette (Graphite, Cherry) and the first four's linen at 390 dark.
+// [key, name, ground, foil, family, dark?, colorful: also checked at 390 dark]
+const PAL = [
+  ['deep-forest-marigold', 'Deep Forest & Marigold', '#172619', '#E09E25'],
+  ['deep-plum-marigold', 'Plum & Marigold', '#490839', '#E09E25'],
+  ['deep-navy-marigold', 'Navy & Marigold', '#1B2C3B', '#E09E25'],
+  ['wine-merlot-cashmere', 'Merlot & Cashmere', '#51121A', '#A4B9CE'],
+  ['deep-graphite-pink', 'Graphite & Neon Pink', '#303030', '#F860A3'],
+  ['wine-cherry-blush', 'Cherry & Blush', '#670626', '#E8B7C2'],
+  ['wine-noir-caramel', 'Noir & Caramel', '#231F1B', '#A9855F'],
+];
+const COMBOS = [
+  ...['linen', 'pebble'].flatMap((t) => PAL.map(([pk, name, ground, foil]) => [`${t}-${pk}`, `${name} ${t === 'linen' ? 'linen' : 'leather'}`, ground, foil, t, true])),
+  ['heavy-wine-champagne-mocha', 'Champagne & Mocha paper', '#D8C2A8', '#5A4A3E', 'heavy', false],
+  ['heavy-clay-blush', 'Clay & Blush paper', '#F7E7E1', '#9B573E', 'heavy', false],
+];
+const NEW_FIVE = ['linen-deep-graphite-pink', 'linen-wine-cherry-blush', 'pebble-deep-graphite-pink', 'pebble-wine-cherry-blush', 'heavy-wine-champagne-mocha', 'linen-wine-noir-caramel', 'pebble-wine-noir-caramel', 'heavy-clay-blush'];
+for (const scheme of ['light', 'dark']) {
+  test.describe(`stock colors, ${scheme}, 390 at 2x`, () => {
+    test.use({ colorScheme: scheme, deviceScaleFactor: 2 });
+    COMBOS.filter(([key]) => scheme === 'light' || /^linen-deep-(forest|plum|navy)|^linen-wine-merlot|graphite|cherry|noir/.test(key)).forEach(([key, name, ground, foil, family, dark]) => {
+      test(`${name}: its own tile over the palette's ground, one flat foil ink${dark ? ', a thin impression' : ', no impression'}`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await guestSheet(page, key);
+        const l = await look(page);
+        expect(l).toMatchObject({ paper: key, stock: family, bg: rgb(ground), opacity: '1' });
+        expect(l.tile, 'the stock’s own tile, under the copy').toContain(`/assets/${key}__`);
+        expect(l.repeat).toBe('repeat');
+        expect(l).toMatchObject({ clipped: 0, blend: ['normal', 'normal'], z: '-1', isolation: 'isolate' });
+        expect(l.name, 'the title’s fallback color is the one flat foil ink').toBe(rgb(foil));
+        expect(l.titleClipped, 'the title wears its metal').toBe(true);
+        expect(l.nameFilter).toBe('none');
+        if (dark) expect(l.lpShadow, 'dark grounds keep the thin impression').not.toBe('none'); else expect(l.lpShadow, 'a light ground has no impression').toBe('none');
+        await shot(page, `${key}-${scheme}-guest`);
+      });
+    });
+  });
+}
+test('the eight newest entries are in the table above', () => { NEW_FIVE.forEach((k) => expect(COMBOS.map((c) => c[0])).toContain(k)); });
+
+for (const scheme of ['light', 'dark']) test.describe(`picker, ${scheme}`, () => { test.use({ colorScheme: scheme, deviceScaleFactor: 2 });
+test('the classic sheet groups its stocks Linen, Leather, Paper; a palette stock is picked, keeps its foil, and saves', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(page, {});
+  await page.goto(withPartsOld('?open=invite'));
+  await expect(partTitle(page)).toHaveText('Invite page', { timeout: 10_000 });
+  await sheetSettled(page);
+  const group = page.getByRole('radiogroup', { name: 'Stock' });
+  await expect(group.locator('.ivd-stock-h')).toHaveText(['Linen', 'Leather', 'Paper']);
+  await expect(group.getByRole('radio', { name: 'Champagne & Mocha paper' })).toBeVisible();   // under Paper, beside Heavy ivory
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no horizontal scroll at 390').toBe(true);
+  const names = await group.getByRole('radio').evaluateAll((els) => els.map((e) => ({ n: e.textContent.trim(), h: Math.round(e.getBoundingClientRect().height) })));
+  names.forEach((x) => expect(x.h, x.n).toBeGreaterThanOrEqual(44));
+  const sheet = page.locator('[data-invite-preview] .inv2-sheet');
+  await group.scrollIntoViewIfNeeded(); await page.waitForTimeout(600); await shot(page, `picker-${scheme}-stock-group`);
+  await group.getByRole('radio', { name: 'Plum & Marigold linen' }).click();
+  await expect(sheet).toHaveAttribute('data-paper', 'linen-deep-plum-marigold');
+  await page.getByRole('radiogroup', { name: 'Foil', exact: true }).getByRole('radio', { name: 'Silver' }).click();
+  await expect(page.getByRole('radiogroup', { name: 'Finish' })).toHaveCount(0);   // Debossed is not offered on a palette stock
+  await group.getByRole('radio', { name: 'Plum & Marigold leather' }).click();
+  await expect(sheet).toHaveAttribute('data-paper', 'pebble-deep-plum-marigold');
+  await expect(sheet).toHaveAttribute('data-metal', 'silver');
+  await page.getByRole('button', { name: 'Save your invite page' }).click();
+  await expect.poll(async () => (await stored(page)).inviteStyle).toBe('pebble-deep-plum-marigold:silver');
+}); });
+
+// ─── FOILS AND METALS (owner, 12/11/2026: "make sure metallic and foil options are correct and added") ─────────────
+// A sample of the audit (docs/STOCKS.md, "Foils and metals"): one stock per texture and per family. The Foil menu names each stock's own
+// foil for what it is (Gold, Antique gold, or the palette's color: never "Gold" on a pink), then Silver (Pewter on a light stock), Rose gold,
+// Copper, Off; each metal draws one flat label ink on the guest's sheet and the sheet wears it; Cream linen offers only its own foil.
+const METAL_SAMPLE = [
+  // [key, menu names, metal -> the label ink (the title's color)]
+  ['linen-brown', ['Gold', 'Silver', 'Rose gold', 'Copper', 'Off'], { gold: '#C0912E', silver: '#D0D5DD', rose: '#ECCEC7', copper: '#E8A878' }],
+  ['pebble-wine-cherry-blush', ['Blush', 'Silver', 'Rose gold', 'Copper', 'Off'], { gold: '#E8B7C2', silver: '#D0D5DD', rose: '#ECCEC7', copper: '#E8A878' }],
+  ['linen-deep-graphite-pink', ['Neon pink', 'Silver', 'Rose gold', 'Copper', 'Off'], { gold: '#F860A3', silver: '#D0D5DD', rose: '#ECCEC7', copper: '#E8A878' }],
+  ['heavy-wine-champagne-mocha', ['Mocha', 'Pewter', 'Rose gold', 'Copper', 'Off'], { gold: '#5A4A3E', silver: '#4B525B', rose: '#784336', copper: '#7F401D' }],
+  ['heavy-ivory', ['Antique gold', 'Pewter', 'Rose gold', 'Copper', 'Off'], { gold: '#855F1F', silver: '#505761', rose: '#804739', copper: '#8A4620' }],
+  ['linen-cream', ['Antique gold', 'Off'], { gold: '#6F4E19' }],
+];
+for (const [key, names, inks] of METAL_SAMPLE) {
+  test.describe(`foils, ${key}, 390 light at 2x`, () => {
+    test.use({ colorScheme: 'light', deviceScaleFactor: 2 });
+    test(`the Foil menu: ${names.join(', ')}`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await seed(page, { inviteStyle: key });   // a stock she wears rides as her own first card (the deal is the six approved stocks only)
+      await page.goto('?open=invite');
+      await settled(page);
+      await openInviteDesign(page);
+      await expect(page.locator('[data-look-name]')).toBeVisible({ timeout: 10_000 });
+      await page.locator('[data-foil-menu]').click();
+      await expect(page.getByRole('menuitemradio')).toHaveText(names.map((n) => new RegExp('^' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))));
+      for (const n of names) expect((await page.getByRole('menuitemradio', { name: new RegExp('^' + n) }).boundingBox()).height, `${n} reads on one line`).toBeLessThan(70);
+      await page.waitForTimeout(400);
+      await shot(page, `foilmenu-${key}`);
+    });
+    for (const metal of Object.keys(inks)) {
+      test(`${metal === 'gold' ? 'its own foil' : metal}: the guest's sheet wears ${inks[metal]} as one flat ink`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await guestSheet(page, key + (metal === 'gold' ? '' : ':' + metal));
+        const l = await look(page);
+        expect(l.name).toBe(rgb(inks[metal]));
+        expect(l.nameFilter).toBe('none');
+        expect(await page.evaluate(() => document.querySelector('.inv2-sheet').getAttribute('data-metal'))).toBe(metal);
+        await shot(page, `metal-${key}-${metal}`);
+      });
+    }
+  });
+}
+test('a saved ":silver" on Cream linen, which does not offer it, shows its Antique gold', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await guestSheet(page, 'linen-cream:silver');
+  const l = await look(page);
+  expect(l).toMatchObject({ paper: 'linen-cream', name: rgb('#6F4E19') });
+  expect(await page.evaluate(() => document.querySelector('.inv2-sheet').getAttribute('data-metal'))).toBe('gold');
 });

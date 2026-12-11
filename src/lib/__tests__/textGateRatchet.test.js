@@ -491,7 +491,13 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 // in both apps for scope: 'local'. The claim is about EVERY call site,
 // including ones no e2e reaches (the account-deleted path), so the source is
 // the evidence. Its behavior halves (the send gate, authedFetch) run in jest.
-const MAX_HOSTV2_TEXT_GATES = 77;
+// 77 → 79 (12/11/2026, invite stocks and title foil): theStockColors.test.js
+// and theInviteTitleFoil.test.js read hostv2 source. The claims are about FILE
+// CONTENT: every palette row has its tile files and CSS lines, and the title
+// foil's gradient carries a solid-color fallback with no blend modes or
+// filters. The rendered behavior is covered by the hostv2 e2e specs
+// (aStockIsDrawnFromItsTile, theInviteCopyIsSolidInk).
+const MAX_HOSTV2_TEXT_GATES = 79;
 
 const walk = (d, out = []) => {
   if (!fs.existsSync(d)) return out;

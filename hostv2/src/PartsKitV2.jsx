@@ -149,9 +149,6 @@ function VenuePage({ event, save, engine, a, common, onBack = null }) {
   // THE DEPTH LOOK (?neu=1, canvas VN1-VN7, HO1): its own page; the path, the writes and the sheets are this page's.
   if (neuIsOn()) return <NeuVenuePage event={event} save={save} engine={engine} a={a} common={common} s={s} path={path} onBack={onBack} unpark={unpark} vDone={vDone} more={venueMore} />;
   const after = (<>
-    <EngineBlock engine={engine} path={path} />
-    {s.place.items.length > 0 && vf.display && <><h2 className="psh">The space</h2>
-      <PartRows data="space" rows={s.place.items.map((x) => ({ key: 'space-' + x, label: x, val: 'To check', go: a.space }))} /></>}
     <EngineBlock engine={engine} />
     {s.place.items.length > 0 && vf.display && (neuIsOn()
       // THE SPACE FOLDS (owner 12/10, "what about collapsible like with neumorphism?"): one raised
@@ -162,6 +159,9 @@ function VenuePage({ event, save, engine, a, common, onBack = null }) {
         </details>
       : <><h2 className="psh">The space</h2>
       <PartRows data="space" rows={s.place.items.map((x, i) => ({ key: 'space-' + x, label: x, val: 'To check', go: () => a.space((s.place.keys || [])[i]) }))} /></>)}
+    <EngineBlock engine={engine} path={path} />
+    {s.place.items.length > 0 && vf.display && <><h2 className="psh">The space</h2>
+      <PartRows data="space" rows={s.place.items.map((x) => ({ key: 'space-' + x, label: x, val: 'To check', go: a.space }))} /></>}
     {/* G63 (owner ruling 11/19/2026): the row says what its tap opens. Locked,
         it opens the Pass sheet and says so; open, it names the search. */}
     {a.stay && <PartRows data="stay" rows={[{ key: 'stay', label: a.stayLocked ? 'Where everyone stays — with the Pass' : 'Where everyone stays',

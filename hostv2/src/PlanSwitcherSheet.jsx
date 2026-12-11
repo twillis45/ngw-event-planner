@@ -14,8 +14,8 @@ import EventNameField from './EventNameField.jsx';
 import { whenLabel } from './shellLists.js';
 import { planStatus } from '@app/lib/planStatus';
 import './shellLists.css';
-import { Glyph } from './glyphs';
 import { planDial, neuOn } from './neuMode.js';
+import { Glyph } from './glyphs';
 
 export default function PlanSwitcherSheet({
   eventId, realEvents, hydratedEvents, customs, roster, crabSample, appCrab,
@@ -71,9 +71,9 @@ export default function PlanSwitcherSheet({
               </span>
             )}
           </span>
-          <span className="sl-when">{isActive ? <><Glyph name="tick" size={12} /> Open now</> : whenLabel(d)}</span>
-          {!isActive && <Glyph name="chevron" size={12} className="chev" />}
           <span className="sl-when">{isActive ? <><span className="sl-tick">✓ </span>Open now</> : whenLabel(d)}</span>
+          {!isActive && <Glyph name="chevron" size={12} className="chev" />}
+          <span className="sl-when">{isActive ? <><Glyph name="tick" size={12} /> Open now</> : whenLabel(d)}</span>
           {!isActive && <Glyph name="chevron" size={12} className="chev" />}
         </button>
         {hasActs && (
@@ -125,9 +125,9 @@ export default function PlanSwitcherSheet({
             <span className="f-name">{label}{isSample ? <span className="eb-sample">Sample</span> : null}</span>
             {meta && <span className="v-meta">{meta}</span>}
           </span>
-          <span className="sl-when">{isActive ? <><Glyph name="tick" size={12} /> Open now</> : whenLabel(d)}</span>
-          {!isActive && <Glyph name="chevron" size={12} className="chev" />}
           <span className="sl-when">{isActive ? <><span className="sl-tick">✓ </span>Open now</> : whenLabel(d)}</span>
+          {!isActive && <Glyph name="chevron" size={12} className="chev" />}
+          <span className="sl-when">{isActive ? <><Glyph name="tick" size={12} /> Open now</> : whenLabel(d)}</span>
           {!isActive && <Glyph name="chevron" size={12} className="chev" />}
         </button>
       </div>

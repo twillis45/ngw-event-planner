@@ -14,7 +14,7 @@ describe('inviteLooks: the order', () => {
     const looks = inviteLooks({ ...THANKSGIVING, inviteStyle: 'auto' });
     expect(looks[0]).toEqual({ value: 'auto', name: 'Match my event' });
     // MIGRATED (round 2b, 12/4/2026): the three paper cards join the palettes.
-    expect(looks.slice(1).map((l) => l.value)).toHaveLength(INVITE_PALETTES.length + INVITE_PAPERS.length + INVITE_STOCKS.length);   // MIGRATED (stocks, 12/10/2026): the six stocks join the papers.
+    expect(looks.slice(1).map((l) => l.value)).toHaveLength(INVITE_PALETTES.length + INVITE_PAPERS.length + INVITE_STOCKS.filter((s) => !s.palette).length);   // MIGRATED (stocks, 12/10/2026): the six stocks join the papers; the palette stocks (12/11) are not dealt.
     // Thanksgiving's fit (Cloud & Clay), then November's (also Cloud & Clay): once.
     expect(looks[1]).toEqual({ value: 'cloud-clay', name: 'Cloud & Clay' });
     expect(new Set(looks.map((l) => l.value)).size).toBe(looks.length);

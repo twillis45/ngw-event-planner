@@ -621,11 +621,11 @@ export function applyStudioMatte(override) {
   set('--neu-c-dim', NEU.dim);
   set('--neu-c-hint', NEU.hint);
   set('--neu-c-accent-ink', NEU.accentInk);
+  // Focus rings and selected edges (3:1 on page and well, both themes); never the accent light.
+  set('--neu-c-focus', NEU.focus);
   // GLYPH WEIGHT (canvas Glyphs board: 16 grid, 1.3 stroke): one token, read by `.gl` under [data-neu] (neu.css).
   set('--neu-gl-stroke', String(NEU_TOKENS.glyph.stroke.key));
   set('--neu-gl-stroke-mark', String(NEU_TOKENS.glyph.stroke.mark));
-  // Focus rings and selected edges (3:1 on page and well, both themes); never the accent light.
-  set('--neu-c-focus', NEU.focus);
   // THE LIGHTS ARE LIGHTS, NOT TEXT (owner screenshot, 12/9 7:41 AM, light):
   // the plan's dots wore the text inks (--ok #0A562C, --warn #532B04), built
   // for words on linen, so "needs you" read as a brown dot. The canvas's lights:

@@ -3,25 +3,6 @@
    side by side without colliding. Same rule as neu.css: every selector starts
    with .neu- or [data-neu]. */
 
-/* ── ALL SECTIONS IN THE DEPTH LOOK (owner screenshot 12/11/2026, "Didn't get updated") ──
-   The sheet still drew the flat index: bare icon + label rows on the page. Every door is a
-   raised plate now, pressed when tapped, the search a carved well, the pass row a plate. Tokens
-   only; the shapes are .neu-key's. */
-[data-neu] .sl-index .tt-tiles{ gap:14px; }
-[data-neu] .sl-index .tt-tile{
-  min-height:72px; padding:14px 16px; border:0; border-radius:18px;
-  background:var(--bg); box-shadow:var(--neu-raise-sm); font-weight:600;
-  transition:box-shadow .15s ease, transform .15s ease;
-}
-[data-neu] .sl-index .tt-tile:hover{ background:var(--bg); }
-[data-neu] .sl-index .tt-tile:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
-[data-neu] .sl-index .tt-tile:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
-[data-neu] .sl-index .tt-tile[data-dim]{ box-shadow:none; opacity:.5; }
-[data-neu] .sl-index .tt-tile .srail-i{ color:var(--steel); }
-[data-neu] .sl-index .tt-index-search{ border:0; border-radius:999px; background:var(--bg); box-shadow:var(--neu-carve); }
-[data-neu] .sl-index .tt-index-pass{ border:0; border-radius:18px; background:var(--bg); box-shadow:var(--neu-raise-sm); }
-[data-neu] .sl-index .tt-index-pass:active{ box-shadow:var(--neu-press); }
-[data-neu] .sl-index .shelf-label{ margin-top:8px; }
 /* ── YOUR PLAN IS A BOARD OF KEYS (canvas YP1 / Light-YP1; owner screenshot 12/10 3:31 AM "Get parity of Your plan").
    The event and date, then "Your plan", then "N of M sections done · pressed in means done". Every section is a square
    key, four across: its icon and one word; done is pressed in, the one that needs you is raised and lit, the rest are
@@ -61,6 +42,25 @@
 /* A key that says why packs tighter so the line fits inside the square at 390 (owner 12/10). */
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.neu-yp-why){ gap:3px; padding-block:6px; }
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ margin-top:0; font-size:11px; }
+/* ── ALL SECTIONS IN THE DEPTH LOOK (owner screenshot 12/11/2026, "Didn't get updated") ──
+   The sheet still drew the flat index: bare icon + label rows on the page. Every door is a
+   raised plate now, pressed when tapped, the search a carved well, the pass row a plate. Tokens
+   only; the shapes are .neu-key's. */
+[data-neu] .sl-index .tt-tiles{ gap:14px; }
+[data-neu] .sl-index .tt-tile{
+  min-height:72px; padding:14px 16px; border:0; border-radius:18px;
+  background:var(--bg); box-shadow:var(--neu-raise-sm); font-weight:600;
+  transition:box-shadow .15s ease, transform .15s ease;
+}
+[data-neu] .sl-index .tt-tile:hover{ background:var(--bg); }
+[data-neu] .sl-index .tt-tile:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
+[data-neu] .sl-index .tt-tile:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
+[data-neu] .sl-index .tt-tile[data-dim]{ box-shadow:none; opacity:.5; }
+[data-neu] .sl-index .tt-tile .srail-i{ color:var(--steel); }
+[data-neu] .sl-index .tt-index-search{ border:0; border-radius:999px; background:var(--bg); box-shadow:var(--neu-carve); }
+[data-neu] .sl-index .tt-index-pass{ border:0; border-radius:18px; background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .sl-index .tt-index-pass:active{ box-shadow:var(--neu-press); }
+[data-neu] .sl-index .shelf-label{ margin-top:8px; }
 
 /* ONE KEY, ONE COLOUR (owner 12/11, "Did plan lit regress"): when the next key also wears the amber "before the
    day" light in its corner, its bottom light is amber too, so the lit key never shows blue beside its own amber. */

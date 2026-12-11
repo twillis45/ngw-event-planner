@@ -10,6 +10,14 @@
 // The plan's foil (12/6/2026) is the only copy clipped to a gradient: the title
 // and the monogram's letter, on Plum and Ivory.
 // Made-up event; no real names.
+//
+// 12/11/2026 AMENDMENT (owner approved scoping it: "Yes title"): the ruling is relaxed for ONE element, the TITLE
+// (.inv2-name), on a STOCK with foil on. There the title may be filled with the chosen metal's gradient (a mirror on a
+// dark stock, a restrained leaf on a light one; lib/inviteTone titleFoil, gated at 3:1 on the stock's ground).
+// Nothing else is relaxed: every other line of copy is still one solid ink on an even paper, a paper (not a stock)
+// keeps its flat title, and foil Off, Debossed and a metal that cannot clear the gate (Cream linen) stay solid.
+// The title that wears a gradient keeps a solid `color` fallback, has no blend mode, no filter and no animation, and
+// NO other element is gradient-clipped (the last block of this file).
 import { test, expect } from '@playwright/test';
 import { PNG } from 'pngjs';
 import { addSheet } from './fixtures.mjs';
@@ -117,6 +125,57 @@ for (const [label, style] of CASES) for (const size of SIZES) {
       const avg = (a) => a.reduce((s, c) => s + c.v, 0) / a.length;
       const lift = avg(corner) - avg(mid);
       expect({ spread: spread <= 4, lift: lift <= 2.5 }, `spread ${spread.toFixed(2)} L*, top-left lift ${lift.toFixed(2)} L*`).toEqual({ spread: true, lift: true });
+    });
+  });
+}
+
+// ─── The title of a STOCK may wear its metal; nothing else may (12/11/2026, owner: "Yes title") ──────────────────
+// [label, inviteStyle, wears a gradient]
+const STOCK_CASES = [
+  ['Navy linen, gold (dark, mirror)', 'linen-navy', true],
+  ['Oxblood leather, silver (dark, mirror)', 'pebble-oxblood:silver', true],
+  ['Noir & Caramel linen, rose gold (dark, mirror)', 'linen-wine-noir-caramel:rose', true],
+  ['Heavy ivory, gold (light, leaf)', 'heavy-ivory', true],
+  ['Cream linen (cannot clear 3:1: solid ink)', 'linen-cream', false],
+  ['Navy linen, foil off (solid ink)', 'linen-navy:flat', false],
+  ['Brown linen, Debossed (a filter: solid ink)', 'linen-brown:debossed', false],
+];
+for (const [label, style, wears] of STOCK_CASES) for (const size of SIZES) {
+  test.describe(`${label} at ${size.width}`, () => {
+    test(wears ? 'the title is the metal’s gradient over a solid color fallback; no blend, no filter, no animation' : 'the title stays one solid ink', async ({ page }) => {
+      await open(page, size, style);
+      const t = await page.evaluate(() => {
+        const el = document.querySelector('.inv2-name'), cs = getComputedStyle(el);
+        return { color: cs.color, fill: cs.webkitTextFillColor, clip: cs.webkitBackgroundClip || cs.backgroundClip, image: cs.backgroundImage,
+          blend: cs.mixBlendMode, filter: cs.filter, animation: cs.animationName, transition: cs.transitionProperty };
+      });
+      // A solid color fallback either way: the one flat foil ink, opaque.
+      expect(t.color).toMatch(/^rgb\(\d+, \d+, \d+\)$/);
+      expect(t.blend).toBe('normal');
+      expect(t.animation, 'static: no shimmer').toBe('none');
+      if (wears) {
+        expect(t.filter, 'the gradient title carries no filter').toBe('none');
+        expect(t.clip).toBe('text');
+        expect(t.image).toMatch(/^linear-gradient\(/);
+        expect(t.fill).toBe('rgba(0, 0, 0, 0)');
+      } else {
+        // Debossed keeps its pressed-letter filter on ONE solid ink (as it always did); it is never combined with the gradient.
+        expect(t.clip).not.toBe('text');
+        expect(t.image).toBe('none');
+      }
+    });
+    test('no other element is gradient-clipped, and the stock’s layers sit under the copy with no blend', async ({ page }) => {
+      await open(page, size, style);
+      const found = await page.evaluate(() => {
+        const sheet = document.querySelector('.inv2-sheet');
+        const clipped = [...sheet.querySelectorAll('*')].filter((el) => {
+          const cs = getComputedStyle(el);
+          return /text/.test(cs.backgroundClip || '') || /text/.test(cs.webkitBackgroundClip || '') || cs.webkitTextFillColor === 'rgba(0, 0, 0, 0)';
+        }).map((el) => (el.classList.contains('inv2-name') ? 'TITLE' : el.className));
+        const b = getComputedStyle(sheet, '::before'), a = getComputedStyle(sheet, '::after');
+        return { clipped, isolation: getComputedStyle(sheet).isolation, beforeZ: b.zIndex, afterZ: a.zIndex, blend: [b.mixBlendMode, a.mixBlendMode] };
+      });
+      expect(found).toEqual({ clipped: wears ? ['TITLE'] : [], isolation: 'isolate', beforeZ: '-1', afterZ: '-1', blend: ['normal', 'normal'] });
     });
   });
 }

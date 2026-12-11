@@ -33,7 +33,7 @@ for f in sorted(glob.glob('hostv2/src/*.jsx')):
     # "Label ↗" at the end of a link or line
     s = sub(r'([A-Za-z\'’)}\w]) ↗(</a>|\n)', lambda m: m.group(1) + ' <Glyph name="external" size={12} />' + m.group(2), s, 'external')
     if s != o:
-        if not re.search(r"import\s*\{[^}]*\bGlyph\b[^}]*\}\s*from\s*'\./glyphs'", s):
+        if not re.search(r"import\s*\{[^}]*\bGlyph\b[^}]*\}\s*from\s*'\./glyphs(?:\.jsx)?'", s):
             idx = [m.end() for m in re.finditer(r"^import (?:[^\n{]*|\{[^\n}]*\}[^\n]*) from '[^']+';\n|^import '[^']+';\n", s, re.M)]
             s = s[:idx[-1]] + "import { Glyph } from './glyphs';\n" + s[idx[-1]:]
         open(f, 'w').write(s)

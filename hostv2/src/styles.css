@@ -9679,6 +9679,7 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 .ivd-col{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:72px; padding:var(--sp-2) 4px;
   border-radius:var(--r-md); border:1px solid var(--line); background:var(--card); color:var(--ink-soft); font:inherit; cursor:pointer; }
 .ivd-col.on, .ivd-arr-b.on{ border:2px solid var(--sel-line); background:var(--sel-bg); color:var(--ink); }
+.ivd-stock-h{ grid-column:1 / -1; margin-top:var(--sp-2); font-size:var(--t-tag, 12px); font-weight:650; opacity:.7; }
 .ivd-col-name{ font-size:var(--t-tag, 12px); font-weight:650; text-align:center; line-height:1.2; }
 .ivd-sw{ width:44px; height:32px; display:block; }
 .ivd-auto{ font-size:20px; line-height:32px; color:var(--steel-soft); }
@@ -10742,7 +10743,8 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
   background-size:120px 120px, var(--foil-band-size), 100% 100%;
   background-position:0 0, var(--foil-band-pos), 0 0;
   background-blend-mode:var(--grain-blend), var(--foil-band-blend), normal; }
-.inv2 .inv2-sheet[data-foil="on"][data-title-foil="on"] .inv2-name,
+/* A stock's title has its own gradient (THE STOCKS, below: no band, no blend mode, no filter), so the plan's foil leaves it out. */
+.inv2 .inv2-sheet[data-foil="on"][data-title-foil="on"]:not([data-stock]) .inv2-name,
 .inv2 .inv2-sheet[data-foil="on"][data-title-foil="on"] .inv2-mono-v{
   background-image:var(--foil-grain), var(--foil-band), var(--foil-title);
   background-size:120px 120px, var(--foil-band-size), 100% 100%;
@@ -10797,7 +10799,8 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
    and the field borders take the renders' --outline and --field. Gold looks
    are unchanged. Guarded by e2e/aPaperWearsItsMetal.spec.mjs. */
 .inv2 .inv2-sheet[data-metal="silver"] .inv2-replies:not(.chosen) .inv2-yes, .inv2 .inv2-sheet[data-metal="silver"] .cta,
-.inv2 .inv2-sheet[data-metal="rose"] .inv2-replies:not(.chosen) .inv2-yes, .inv2 .inv2-sheet[data-metal="rose"] .cta{
+.inv2 .inv2-sheet[data-metal="rose"] .inv2-replies:not(.chosen) .inv2-yes, .inv2 .inv2-sheet[data-metal="rose"] .cta,
+.inv2 .inv2-sheet[data-metal="copper"] .inv2-replies:not(.chosen) .inv2-yes, .inv2 .inv2-sheet[data-metal="copper"] .cta{
   background:var(--yes); border-color:var(--yes); }
 /* Every paper, gold included (WCAG 1.4.11, coordinator 12/4/2026): the
    outlined buttons and the field edge clear 3:1, from paperPalette (one source). */
@@ -10814,7 +10817,8 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .inv2 .inv2-sheet .chips .chip.chip:is([aria-pressed="true"], [aria-checked="true"]){
   background:var(--inv-picked); border-color:var(--inv-picked); color:var(--inv-picked-ink); }
 .inv2 .inv2-sheet[data-metal="silver"] :focus-visible, .inv2 .inv2-sheet[data-metal="rose"] :focus-visible,
-.inv2 .inv2-sheet[data-metal="silver"] .field:focus, .inv2 .inv2-sheet[data-metal="rose"] .field:focus{ outline-color:var(--hue); }
+.inv2 .inv2-sheet[data-metal="silver"] .field:focus, .inv2 .inv2-sheet[data-metal="rose"] .field:focus,
+.inv2 .inv2-sheet[data-metal="copper"] :focus-visible, .inv2 .inv2-sheet[data-metal="copper"] .field:focus{ outline-color:var(--hue); }
 @media (forced-colors:active){
   .inv2 .inv2-sheet[data-paper] .inv2-name, .inv2 .inv2-sheet[data-paper] .inv2-mono-v{ filter:none; background:none !important; color:CanvasText !important; -webkit-text-fill-color:CanvasText !important; }
   .inv2 .inv2-sheet[data-paper] .inv2-rule, .inv2 .inv2-sheet[data-paper] .inv2-mast .mr{ background-image:none; background-color:CanvasText; }
@@ -10857,9 +10861,44 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .inv2 .inv2-sheet[data-paper="pebble-oxblood"]::before{ background-image:url("./assets/stocks/pebble-oxblood__ambientcg-Leather037_cc0__mag1p5_ks0p22_kd0p06_blur2p5_clip1p0__1400px_q80.jpg"); background-size:1170px auto; }
 .inv2 .inv2-sheet[data-paper="pebble-navy"]::before{ background-image:url("./assets/stocks/pebble-navy__ambientcg-Leather037_cc0__mag1p5_ks0p22_kd0p06_blur2p5_clip1p0__1400px_q80.jpg"); background-size:1170px auto; }
 .inv2 .inv2-sheet[data-paper="heavy-ivory"]::before{ background-image:url("./assets/stocks/heavy-ivory__ambientcg-Paper001_cc0__paper-medium_on-240-230-208__1024x600px_q82.jpg"); background-size:390px auto; }
+/* Stock colors (12/11/2026): approved palettes on linen and leather, the same tiles method and scale. */
+.inv2 .inv2-sheet[data-paper="linen-deep-forest-marigold"]::before{ background-image:url("./assets/stocks/linen-deep-forest-marigold__polyhaven-rough_linen_cc0__sc0p4_ks0p35_kc0p15_kd0p1__640px_q80.jpg"); background-size:312px auto; }
+.inv2 .inv2-sheet[data-paper="linen-deep-plum-marigold"]::before{ background-image:url("./assets/stocks/linen-deep-plum-marigold__polyhaven-rough_linen_cc0__sc0p4_ks0p35_kc0p15_kd0p1__640px_q80.jpg"); background-size:312px auto; }
+.inv2 .inv2-sheet[data-paper="linen-deep-navy-marigold"]::before{ background-image:url("./assets/stocks/linen-deep-navy-marigold__polyhaven-rough_linen_cc0__sc0p4_ks0p35_kc0p15_kd0p1__640px_q80.jpg"); background-size:312px auto; }
+.inv2 .inv2-sheet[data-paper="linen-wine-merlot-cashmere"]::before{ background-image:url("./assets/stocks/linen-wine-merlot-cashmere__polyhaven-rough_linen_cc0__sc0p4_ks0p35_kc0p15_kd0p1__640px_q80.jpg"); background-size:312px auto; }
+.inv2 .inv2-sheet[data-paper="pebble-deep-forest-marigold"]::before{ background-image:url("./assets/stocks/pebble-deep-forest-marigold__ambientcg-Leather037_cc0__mag1p5_ks0p22_kd0p06_blur2p5_clip1p0__1400px_q80.jpg"); background-size:1170px auto; }
+.inv2 .inv2-sheet[data-paper="pebble-deep-plum-marigold"]::before{ background-image:url("./assets/stocks/pebble-deep-plum-marigold__ambientcg-Leather037_cc0__mag1p5_ks0p22_kd0p06_blur2p5_clip1p0__1400px_q80.jpg"); background-size:1170px auto; }
+.inv2 .inv2-sheet[data-paper="pebble-deep-navy-marigold"]::before{ background-image:url("./assets/stocks/pebble-deep-navy-marigold__ambientcg-Leather037_cc0__mag1p5_ks0p22_kd0p06_blur2p5_clip1p0__1400px_q80.jpg"); background-size:1170px auto; }
+.inv2 .inv2-sheet[data-paper="pebble-wine-merlot-cashmere"]::before{ background-image:url("./assets/stocks/pebble-wine-merlot-cashmere__ambientcg-Leather037_cc0__mag1p5_ks0p22_kd0p06_blur2p5_clip1p0__1400px_q80.jpg"); background-size:1170px auto; }
+/* More stock colors (12/11/2026): Graphite & Neon Pink and Cherry & Blush on linen and leather; Champagne & Mocha on heavy paper (the Heavy ivory tile method, 390 CSS px). */
+.inv2 .inv2-sheet[data-paper="linen-deep-graphite-pink"]::before{ background-image:url("./assets/stocks/linen-deep-graphite-pink__polyhaven-rough_linen_cc0__sc0p4_ks0p35_kc0p15_kd0p1__640px_q80.jpg"); background-size:312px auto; }
+.inv2 .inv2-sheet[data-paper="linen-wine-cherry-blush"]::before{ background-image:url("./assets/stocks/linen-wine-cherry-blush__polyhaven-rough_linen_cc0__sc0p4_ks0p35_kc0p15_kd0p1__640px_q80.jpg"); background-size:312px auto; }
+.inv2 .inv2-sheet[data-paper="pebble-deep-graphite-pink"]::before{ background-image:url("./assets/stocks/pebble-deep-graphite-pink__ambientcg-Leather037_cc0__mag1p5_ks0p22_kd0p06_blur2p5_clip1p0__1400px_q80.jpg"); background-size:1170px auto; }
+.inv2 .inv2-sheet[data-paper="pebble-wine-cherry-blush"]::before{ background-image:url("./assets/stocks/pebble-wine-cherry-blush__ambientcg-Leather037_cc0__mag1p5_ks0p22_kd0p06_blur2p5_clip1p0__1400px_q80.jpg"); background-size:1170px auto; }
+.inv2 .inv2-sheet[data-paper="heavy-wine-champagne-mocha"]::before{ background-image:url("./assets/stocks/heavy-wine-champagne-mocha__ambientcg-Paper001_cc0__paper-medium_on-216-194-168__1024x600px_q82.jpg"); background-size:390px auto; }
+/* Third round (12/11/2026): Noir & Caramel (lifted ground #231F1B) on linen and leather; Clay & Blush on heavy paper. */
+.inv2 .inv2-sheet[data-paper="linen-wine-noir-caramel"]::before{ background-image:url("./assets/stocks/linen-wine-noir-caramel__polyhaven-rough_linen_cc0__sc0p4_ks0p35_kc0p15_kd0p1__640px_q80.jpg"); background-size:312px auto; }
+.inv2 .inv2-sheet[data-paper="pebble-wine-noir-caramel"]::before{ background-image:url("./assets/stocks/pebble-wine-noir-caramel__ambientcg-Leather037_cc0__mag1p5_ks0p22_kd0p06_blur2p5_clip1p0__1400px_q80.jpg"); background-size:1170px auto; }
+.inv2 .inv2-sheet[data-paper="heavy-clay-blush"]::before{ background-image:url("./assets/stocks/heavy-clay-blush__ambientcg-Paper001_cc0__paper-medium_on-247-231-225__1024x600px_q82.jpg"); background-size:390px auto; }
 /* Debossed, dark stocks: light from the top left, so the top-left wall is in shade and the lip at the bottom right is lit. */
 .inv2 .inv2-sheet[data-stock][data-press="debossed"] .inv2-name{
   filter:drop-shadow(-0.7px -0.8px 0 rgba(0,0,0,.6)) drop-shadow(0.8px 0.9px 0 rgba(255,236,200,.28)) drop-shadow(0 0 5px rgba(0,0,0,.55)); }
+/* THE TITLE'S FOIL (prototype, owner 12/11/2026, "Yes title"): a stock with foil on draws the TITLE, and only the
+   title, as the metal's gradient clipped to the letters (a mirror on a dark stock, a restrained leaf on a light one;
+   lib/inviteTone titleFoil, gated at 3:1 on the stock's own ground). The solid `color` stays the fallback (a
+   browser without background-clip:text, forced colors, print) and is the flat card's one ink. No blend mode, no filter
+   on the title, no animation: it is static. Foil off, Debossed (it carries a filter) and a metal that did not pass
+   its gate are solid ink, as before. Every other line of copy stays one solid ink. */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .inv2 .inv2-sheet[data-stock][data-title-foil="on"] .inv2-name{
+    background-image:var(--title-foil); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+}
+@media (forced-colors:active){
+  .inv2 .inv2-sheet[data-stock][data-title-foil="on"] .inv2-name{ background-image:none; -webkit-text-fill-color:currentColor; }
+}
+@media print{
+  .inv2 .inv2-sheet[data-stock][data-title-foil="on"] .inv2-name{ background-image:none; -webkit-text-fill-color:currentColor; }
+}
 /* Small copy on a dark stock: a thin stamped impression (hair of moat, lit lip). Outranks the papers' "no letterpress". */
 .inv2.inv2.inv2-dark .inv2-sheet[data-stock][data-pal] .lp{
   text-shadow:0 0 2px rgba(0,0,0,.45), 0.5px 0.6px 0 rgba(255,236,200,.16); }

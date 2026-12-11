@@ -1027,12 +1027,14 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
             // Round 3 (2c): the metal (labels follow it) and the finish, which
             // presses the foil only, so foil off presses nothing; a stock presses its title either way (Debossed).
             data-metal={colors && colors.finish ? colors.metal : undefined}
-            data-press={colors && colors.finish && colors.foil ? colors.press : undefined}
-            data-light={colors && colors.finish && colors.foil && colors.foilGradient ? foilLight : undefined}
-            data-title-foil={colors && colors.finish && colors.foil && colors.foilGradient && colors.titleGradient ? 'on' : undefined}
             data-press={colors && colors.finish && (colors.foil || colors.stock) ? colors.press : undefined}
+            data-light={colors && colors.finish && colors.foil && colors.foilGradient ? foilLight : undefined}
+            // Two title foils, one attribute: a stock's own metal gradient (prototype, owner 12/11/2026; the one element a
+            // gradient may fill, solid when foil is off or Debossed) and a paper's planned title gradient (the foil as planned).
+            data-title-foil={colors && ((colors.finish && colors.foil && colors.foilGradient && colors.titleGradient) || colors.titleFoil) ? 'on' : undefined}
             style={{ ...(colors ? inviteSheetVars(colors) : {}),
               ...(colors && colors.finish && colors.foil && colors.foilGradient ? { '--foil': colors.foilGradient, '--foil-solid': colors.foilInk } : {}),
+              ...(colors && colors.titleFoil ? { '--title-foil': colors.titleFoil, '--foil-solid': colors.foilInk } : {}),
               // The plan's foil: the title's gradient and the light band over the foil.
               ...(colors && colors.finish && colors.foil && colors.titleGradient ? { '--foil-title': colors.titleGradient } : {}),
               ...(colors && colors.foilBand ? { '--foil-band': colors.foilBand.layers, '--foil-band-size': colors.foilBand.size,
