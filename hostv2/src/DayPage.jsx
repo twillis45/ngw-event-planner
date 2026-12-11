@@ -39,13 +39,39 @@ export default function DayPage(props) {
     nudgeFor, openCues, openDraft, outdoor, patchEvent, profile, ros, rosBasis, rosDragId, rosNudge,
     rosOverId, rosOverlaps, rosRowFromPoint, rosState, rowEnter, setDayIdx, setDayView, setDayofDoneOpen,
     setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
-    toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx, shellTabs
+    toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx, shellTabs, goAfter
   } = props;
   // SCREEN OFF (canvas 07 Screensaver; owner 12/9 2:20 PM): behind ?neu=1. A key under the dial turns it on; on the
   // day itself it also comes on after two minutes with no touch, so a phone left on the table shows the clock and
   // what's next. Any touch or key wakes it.
   const neuDay = neuOn(typeof window !== 'undefined' ? window.location.search : '');
   const [screenOff, setScreenOff] = useState(false);
+  // THE LIVE DAY IS THE DIAL (canvas TD5; owner 12/9 9:26 PM "Yes … canvas parity in preview"): behind ?neu=1,
+  // once the doors are open and a moment is on, the dial leads with the moment inside it, one lit Done key under
+  // it and the next two moments; the rest of the day (the full list, the crew, If something goes wrong) folds
+  // under "More for today". Same records and the same Done write as the now card: one day, one answer.
+  const neuLive = neuDay && !!liveDay && !!doorsOpen && !!nowCue && !dayAllDone;
+  const [neuMore, setNeuMore] = useState(false);
+  const [neuListAll, setNeuListAll] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(-1);
+  const [morningOpen, setMorningOpen] = useState(false);
+  // MORE FOR TODAY AS A SHEET (canvas TA1): on the live day the key opens a bottom sheet over the day; the inline
+  // fold (neuMore) stays for the rest of the page, reached from the sheet's last row.
+  const [neuSheet, setNeuSheet] = useState(false);
+  // The dial turns on the live day too (owner screenshot 12/9 9:50 PM: "Dial is not moving"): turn it to look at any
+  // moment; Done always acts on the moment that is on, and "Back to now" (or the next moment coming on) returns it.
+  const [liveIdx, setLiveIdx] = useState(null);
+  const nowId = nowCue ? nowCue.id : null;
+  useEffect(() => { setLiveIdx(null); }, [nowId]);
+  // THE MORNING (canvas TD4): before the doors, the page is the handled chips, the weather, Before guests arrive and
+  // what's up first. The path, the reminders row, the nudge and the moment suggestion wait under More for today.
+  const neuMorning = neuDay && !!liveDay && !doorsOpen && !dayAllDone;
+  const neuShut = (neuLive || neuMorning) && !neuMore;
+  // AS IT RAN (canvas TD11): after the day, the count of moments checked off leads, in plain words, with one lit key
+  // to After ("How it landed"). The walk-through and the dial stay below to look back through.
+  const neuPast = neuDay && !!isPast && Array.isArray(ros) && ros.filter(Boolean).length > 1;
+  // ALL CLEAR (canvas TD7): the dial full, the thank-you, Walk it again and On to After.
+  const neuClear = neuDay && !!liveDay && !!dayAllDone && Array.isArray(ros) && ros.length > 1;
   const wake = useCallback(() => setScreenOff(false), []);
   useEffect(() => {
     if (!neuDay || !liveDay || screenOff) return undefined;
@@ -60,6 +86,16 @@ export default function DayPage(props) {
   // phone's new shell The Day opens with its large title, like every section,
   // below the round Search button's own row (HostShellV2, data-phone-search),
   // as on the other three tabs.
+  // THE DAY'S HEAD IN THE DEPTH LOOK (canvas TD1/TD2): the date and how far off it is, small, over the large title.
+  const neuHeadEl = (shellTabs && neuDay && event.date) ? (
+    <div className="day-head neu-day-head" data-day-head>
+      <p className="neu-day-eyebrow" data-neu-day-eyebrow>
+        {new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+        {' · '}{isPast ? 'as it ran' : (days > 0 ? (days === 1 ? 'tomorrow' : days + ' days') : 'preview')}
+      </p>
+      <h2 className="day-title">The Day</h2>
+    </div>
+  ) : null;
   const dayHead = shellTabs ? <div className="day-head" data-day-head><h2 className="day-title">The Day</h2></div> : null;
   // The live day's path folds to one row; it opens in place (?parts=new).
   const [pathOpen, setPathOpen] = useState(false);
@@ -126,7 +162,7 @@ export default function DayPage(props) {
                 if (!sugg.length) return null;
                 const m = sugg[0];
                 return (
-                  <div className="later-row" style={{ marginTop: 14, marginBottom: 'var(--sp-2)' }}>
+                  <div className={'later-row' + (neuDay ? ' neu-day-suggest' : '')} data-day-suggest style={neuDay ? undefined : { marginTop: 14, marginBottom: 'var(--sp-2)' }}>
                     <span className="t" style={{ color: 'var(--carbon-muted)', fontWeight: 550, fontSize: 'var(--t-row-sub)' }}>
                       Worth a spot on the schedule: {m.label || m.title || m.name}
                     </span>
@@ -192,6 +228,35 @@ export default function DayPage(props) {
                   const finishes = partsNew && it && !it.checked && done === rc.items.length - 1;
                   patchEvent(ed.patch, finishes ? '✓ ' + DAY_OF_LIST_LABEL + ' is done.' + (liveDay ? '' : ' The rest of the day opens on the day.') : ed.msg);
                 };
+                if (neuDay) {
+                  // THE LIST AS A CARVED WELL (canvas TD4): the title and its count in one line, then each check as a
+                  // row with a light (green done, an empty ring still open). Words stay ink; the check's own detail
+                  // rides as the row's title, not as more text on the page.
+                  return (
+                    <div className="neu-day-list" data-neu-day-list>
+                      <div className="neu-day-lh">
+                        <h3 className="neu-day-lt">{partsNew ? DAY_OF_LIST_LABEL : eyebrow}</h3>
+                        <span className="neu-day-lc">{done} of {rc.items.length}</span>
+                      </div>
+                      {rc.isDefault && <p className="neu-day-note">The safety basics every event shares; we have none written for {String(event.type || 'this type').toLowerCase()} yet.</p>}
+                      <div className="neu-day-well">
+                        {(neuListAll ? rc.items : [...rc.items.filter((p) => !isChecked(p)), ...rc.items.filter(isChecked)].slice(0, 4)).map((p) => (
+                          <button key={p.key} type="button" className={'neu-day-row' + (isChecked(p) ? ' is-got' : '')} data-dayof-item={p.key} title={p.detail || undefined}
+                            aria-pressed={isChecked(p)}
+                            onClick={() => (isRainRow(p) && (rainHas || !checked[p.key]) ? setSheet({ kind: 'rain' }) : toggle(p.key))}>
+                            <i className={'neu-light ' + (isChecked(p) ? 'is-done' : 'is-open')} aria-hidden="true" />
+                            <span className="neu-day-row-t">{p.label}{p.detail ? <small className="neu-day-row-d">{p.detail}</small> : null}</span>
+                          </button>
+                        ))}
+                        {rc.items.length > 4 && (
+                          <button type="button" className="neu-day-row neu-day-more" data-neu-day-list-all aria-expanded={neuListAll} onClick={() => setNeuListAll((v) => !v)}>
+                            <span className="neu-day-row-t">{neuListAll ? 'Fewer' : (rc.items.length - 4) + ' more'}</span><span aria-hidden="true">{neuListAll ? '⌃' : '›'}</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                }
                 return (
                   <div className="card dayof-card">
                     <SheetHero
@@ -327,11 +392,156 @@ export default function DayPage(props) {
       )}
     </div>
   ) : null;
+  // START TO FINISH IN THE DEPTH LOOK: the five phases are one quiet key; it opens a carved well of them, each with its
+  // light from the path's own state (green done, blue now, an empty ring still to come). Words are ink.
+  const neuPathEl = dayPath && dayPath.steps.length > 0 ? (
+    <div className="neu-day-path" data-neu-day-path>
+      <button type="button" className="neu-day-pathkey" aria-expanded={pathOpen} onClick={() => setPathOpen((o) => !o)}>
+        <span className="neu-day-pathk-t">Start to finish</span>
+        <span className="neu-day-pathk-s">{dayPath.steps.filter((st) => st.state === 'done').length} of {dayPath.steps.length}</span>
+        <span aria-hidden="true">{pathOpen ? '⌄' : '›'}</span>
+      </button>
+      {pathOpen && (
+        <div className="neu-day-well" data-day-path>
+          {dayPath.steps.map((st) => (
+            <div key={st.k} className="neu-day-row" data-step={st.k} data-state={st.state} aria-current={st.state === 'now' ? 'step' : undefined}>
+              <i className={'neu-light ' + (st.state === 'done' ? 'is-done' : st.state === 'now' ? 'is-now' : 'is-open')} aria-hidden="true" />
+              <span className="neu-day-row-t">{st.label}</span>
+              {st.val ? <span className="neu-day-row-v">{st.val}</span> : null}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  ) : null;
+  // THE PENCIL PROMPT (canvas TD1 "Is 3 PM right?"): one raised surface, the question large, the why in plain words, one
+  // lit key. The same question and the same write as the path's.
+  const neuStartQEl = startQ ? (
+    <div className="neu-day-ask" data-day-question="start-time">
+      <p className="neu-day-ask-e"><i className="neu-light is-now" aria-hidden="true" />Want me to pencil in times?</p>
+      <h3 className="neu-day-ask-q">{startQ.ask}</h3>
+      {startQ.why ? <p className="neu-day-ask-w">{startQ.why}</p> : null}
+      <button type="button" className="neu-key is-lit is-big" data-day-action={startQ.action.kind} onClick={answerStart}>{startQ.action.label}</button>
+    </div>
+  ) : null;
+  // TD5's live block: the dial on the now moment, its Done key (the now card's own write), the next two moments,
+  // and More for today. Rendered only when neuLive.
+  const neuLiveEl = () => {
+    const nowIdx = Math.max(0, ros.findIndex((r) => r && (r === nowCue || (nowCue.id && r.id === nowCue.id))));
+    const shown = liveIdx == null ? nowIdx : liveIdx;
+    // BEHIND (canvas TD6): open moments whose time has passed, the moment that is on aside; each row says by how much,
+    // and a moment coming within the hour says when. From the clock and the run of show, nothing else.
+    const minsTo = (c) => { const m = c && c.time ? cueMins(c.time) : null; return m == null || Number.isNaN(m) ? null : m - nowMin; };
+    const behindN = (openCues || []).filter((c) => c !== nowCue && (minsTo(c) ?? 0) < 0).length;
+    const rowSub = (c) => { const d = minsTo(c); if (d == null) return null; if (d < 0) return { late: true, t: 'Behind · ' + (-d >= 60 ? Math.floor(-d / 60) + ' hr ' + (-d % 60) + ' min' : -d + ' min') }; if (d <= 60) return { late: false, t: 'Next · in ' + d + ' min' }; return null; };
+    const ids = ros.filter(Boolean).map((r) => r.id).filter(Boolean);
+    const doneN = ids.filter((id) => (event.rosDone || {})[id]).length;
+    const ini = (w) => String(w || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
+    return (
+      <div className="neu-live" data-neu-live-day>
+        <p className="neu-live-count" data-neu-live-count>{doneN} of {ids.length} done
+          {behindN > 0 && <span className="neu-live-behind" data-neu-live-behind>{behindN} behind</span>}</p>
+        <NeuDayDial ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
+          nowMin={nowMin} minsOf={cueMins} live fmt12h={fmt12h} />
+        {shown !== nowIdx && <button type="button" className="neu-key neu-live-back" data-neu-live-back onClick={() => setLiveIdx(null)}>Back to now</button>}
+        <button type="button" className="cta neu-live-done" data-neu-live-done onClick={() => {
+          if (nowCue.id) {
+            patchEvent({ rosDone: { ...(event.rosDone || {}), [nowCue.id]: true } }, null);
+            if (!solemn && openCues.length === 1) feedback('magic');
+          }
+        }}>{cueDoneLabel({ solemn, last: openCues.length === 1 })}</button>
+        {cuesAfterNow.slice(0, 2).map((c, i) => (
+          <div className="neu-live-row" key={c.id || i} data-neu-live-next>
+            <span className="neu-live-at">{c.time ? fmt12h(c.time) : ''}</span>
+            <span className="neu-live-what">{c.segment}{(() => { const sub = rowSub(c); return sub ? <small className={'neu-live-sub' + (sub.late ? ' is-late' : '')}>{sub.t}</small> : null; })()}</span>
+            {c.owner && !/^(you|host|me)$/i.test(String(c.owner).trim()) && <i className="neu-live-av" aria-label={String(c.owner)}>{ini(c.owner)}</i>}
+          </div>
+        ))}
+        <button type="button" className="neu-key neu-live-more" aria-expanded={neuMore || neuSheet} aria-haspopup={neuMore ? undefined : 'dialog'} data-neu-live-more onClick={() => (neuMore ? setNeuMore(false) : setNeuSheet(true))}>
+          {neuMore ? 'Less' : 'More for today'}
+        </button>
+        {neuSheet && neuMoreSheetEl({ minsTo, ids, doneN })}
+      </div>
+    );
+  };
+  // TA1: the day's open moments as rows, each with its light from the real cue data (blue = on now, amber = behind,
+  // none = still to come); done ones are only counted. A row turns the dial to that moment. Reminders opens its own
+  // sheet; "The rest of today" opens the fold under the dial.
+  const neuMoreSheetEl = ({ minsTo, ids, doneN }) => {
+    const close = () => setNeuSheet(false);
+    const rows = ros.filter(Boolean).map((r, i) => ({ r, i })).filter(({ r }) => !(r.id && (event.rosDone || {})[r.id]));
+    return (
+      <>
+        <div className="neu-more-scrim" data-neu-more-scrim onClick={close} />
+        <div className="neu-more-sheet" role="dialog" aria-modal="true" aria-label="More for today" data-neu-more-sheet>
+          <span className="neu-more-handle" aria-hidden="true" />
+          <div className="neu-more-head">
+            <h2 className="neu-more-title">More for today</h2>
+            <button type="button" className="neu-more-close" data-neu-more-close onClick={close}>Done</button>
+          </div>
+          <p className="neu-more-count">{doneN} of {ids.length} done · {rows.length} to go</p>
+          <div className="neu-more-list">
+            {rows.map(({ r, i }) => {
+              const isNow = r === nowCue || (!!nowCue.id && r.id === nowCue.id);
+              const d = minsTo(r);
+              const behind = !isNow && d != null && d < 0;
+              return (
+                <button type="button" key={r.id || i} className={'neu-more-row' + (isNow ? ' is-now' : behind ? ' is-needs' : '')} data-neu-more-row
+                  onClick={() => { setLiveIdx(i); close(); }}>
+                  <i className="neu-more-led" aria-hidden="true" />
+                  <span className="neu-more-at">{r.time ? fmt12h(r.time) : ''}</span>
+                  <span className="neu-more-what">{r.segment}
+                    {(isNow || behind) && <small className="neu-live-sub">{isNow ? 'On now' : 'Behind · ' + (-d >= 60 ? Math.floor(-d / 60) + ' hr ' + (-d % 60) + ' min' : -d + ' min')}</small>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {hasDayReminders(event) && (
+            <button type="button" className="neu-more-row neu-more-door" data-neu-more-remind onClick={() => { close(); setSheet({ kind: 'remind' }); }}>
+              <span className="neu-more-what">Reminders in your calendar<small className="neu-live-sub">Each step and arrival, with an alert on your phone</small></span>
+            </button>
+          )}
+          <button type="button" className="neu-more-row neu-more-door" data-neu-more-rest onClick={() => { close(); setNeuMore(true); }}>
+            <span className="neu-more-what">The rest of today<small className="neu-live-sub">The whole list, the crew, and if something goes wrong</small></span>
+          </button>
+        </div>
+      </>
+    );
+  };
+  const neuPastEl = () => {
+    const list = ros.filter(Boolean);
+    const n = list.length;
+    const ran = list.filter((r) => r.id && (event.rosDone || {})[r.id]).length;
+    return (
+      <div className="neu-live neu-past" data-neu-as-it-ran>
+        <p className="neu-past-fig">{ran} of {n}</p>
+        <p className="neu-clear-t">{ran === n ? 'Every moment ran. After is waiting when you are.' : (n - ran) + (n - ran === 1 ? ' moment wasn’t' : ' moments weren’t') + ' checked off. After is waiting when you are.'}</p>
+        {typeof goAfter === 'function' && <button type="button" className="cta neu-live-done" data-neu-how-it-landed onClick={goAfter}>How it landed</button>}
+      </div>
+    );
+  };
+  const neuClearEl = () => {
+    const n = ros.filter(Boolean).length;
+    const shown = liveIdx == null ? n - 1 : liveIdx;
+    return (
+      <div className="neu-live neu-clear" data-neu-all-clear>
+        <p className="neu-live-count" data-neu-live-count>{n} of {n} done</p>
+        <NeuDayDial ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
+          nowMin={nowMin} minsOf={cueMins} live fmt12h={fmt12h} />
+        <p className="neu-clear-t" data-neu-clear-words>{solemn ? 'That’s all of it. Thank you for carrying today.' : DAY_COMPLETE_COPY.headline}</p>
+        <div className="neu-clear-keys">
+          <button type="button" className="neu-key" data-neu-walk-again onClick={() => setLiveIdx(0)}>Walk it again</button>
+          {typeof goAfter === 'function' && <button type="button" className="cta neu-live-done" data-neu-on-to-after onClick={goAfter}>On to After</button>}
+        </div>
+      </div>
+    );
+  };
   return (<>
           {/* ══════════ THE DAY — live command surface on the day itself,
               walkthrough preview any other day ══════════ */}
           {stage === 'day' && liveDay && (
-            <section className="day-sec" role="main">
+            <section className="day-sec" role="main" data-neu-day-morning={neuMorning ? '' : undefined}>
               {dayHead}
               {/* DAY-OF NAV DEAD-END (host report 2026-09-13, "no way to get back from
                   day of"): elegantMode hides the floating dock (.dock.dock-retired{display:none})
@@ -367,15 +577,17 @@ export default function DayPage(props) {
               <div className="clock">
                 {(() => { const h = Math.floor(nowMin / 60); const m = nowMin % 60; return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; })()}
               </div>
-              {dayWhispers.length > 0 && (
-                <div className="pills" style={{ margin: '-14px 0 18px' }}>
-                  {dayWhispers.map(w => <span key={w} className="pill p-ok" style={{ cursor: 'default' }}>{w}</span>)}
+              {neuLive && neuLiveEl()}
+              {neuClear && neuClearEl()}
+              {dayWhispers.length > 0 && !(neuLive && !neuMore) && (
+                <div className={neuDay ? 'pills neu-day-chips' : 'pills'} style={neuDay ? undefined : { margin: '-14px 0 18px' }}>
+                  {dayWhispers.map(w => <span key={w} className={neuDay ? 'neu-day-chip' : 'pill p-ok'} style={{ cursor: 'default' }}>{neuDay && <i className="neu-light is-done" aria-hidden="true" />}{w}</span>)}
                 </div>
               )}
-              {(!foldDay || pathLitsTheList) && dayPathEl}
+              {(!foldDay || pathLitsTheList) && !neuShut && dayPathEl}
               {/* Until the doors open: once the event is under way the timeline leads. */}
               {dayWeatherCard()}
-              {!foldDay && dayRemindersRow()}
+              {!foldDay && !neuShut && dayRemindersRow()}
               {!doorsOpen && dayOfCard('Before guests arrive')}
               {/* Day alerts — the SAME engine the production app reads
                   (lib/dayAlerts): what needs you RIGHT NOW, three calm tiers. */}
@@ -386,8 +598,8 @@ export default function DayPage(props) {
                   </span>
                 </div>
               )}
-              {!foldDay && nudgeFor('program')}
-              {!foldDay && momentSuggestion()}
+              {!foldDay && !neuShut && nudgeFor('program')}
+              {!foldDay && !neuShut && momentSuggestion()}
               {/* "Next up at …" names the moment the now card or the next row
                   already shows; on the live day (?parts=new) it is not repeated. */}
               {dayAlerts.filter(a => !(foldDay && a.id === 'heads-next')).map(a => {
@@ -434,7 +646,7 @@ export default function DayPage(props) {
                 </div>
                 );
               })}
-              {dayAllDone ? (
+              {dayAllDone && neuClear ? null : dayAllDone ? (
                 // Shared DAY_COMPLETE_COPY (lib/dayOfCopy.js) — same words
                 // legacy renders, not a separately-authored version.
                 <div className="now-card" style={{ borderColor: 'var(--ok)', marginTop: 6, background: 'var(--ok-tint)', boxShadow: '0 0 28px -8px rgba(79,174,122,.4)' }}>
@@ -442,7 +654,29 @@ export default function DayPage(props) {
                   <h2>{DAY_COMPLETE_COPY.headline}</h2>
                   <p className="meta">{DAY_COMPLETE_COPY.body}</p>
                 </div>
-              ) : nowCue && (
+              ) : neuMorning && nowCue && morningOpen ? (
+                <>
+                  {neuLiveEl()}
+                  <button type="button" className="neu-key neu-live-back" data-neu-morning-back onClick={() => { setMorningOpen(false); setLiveIdx(null); }}>Back to the morning</button>
+                </>
+              ) : neuMorning && nowCue ? (
+                // UP FIRST (canvas TD4): the morning's one lit key names the first moment and its time. It is the now
+                // card's own write (the same rosDone), the one button on the page.
+                <button type="button" id="ros-now" className="neu-key is-lit is-big neu-day-first" data-neu-up-first onClick={() => {
+                  // OPENS THE MOMENT, never marks it done: the live view's dial, turned to this moment, with the moment's own
+                  // Done key. The morning is one tap from it and one tap back.
+                  const at = ros.findIndex((r) => r && (r === nowCue || (nowCue.id && r.id === nowCue.id)));
+                  setLiveIdx(at >= 0 ? at : null);
+                  setMorningOpen(true);
+                  requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector('[data-neu-dial]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
+                }}>
+                  <i className="neu-light is-now" aria-hidden="true" />
+                  <span className="neu-day-first-t">
+                    <b>{(nowActive ? 'On now' : dayStarted ? 'Next up' : 'Up first') + (nowCue.time ? ' · ' + fmt12h(nowCue.time) : '')}</b>
+                    <small>{nowCue.segment}</small>
+                  </span>
+                </button>
+              ) : nowCue && !neuLive && (
                 // "Green means live" — ported from legacy's day-of spine (App.js
                 // ~34667: live-bordered card, tinted background, glow) so the
                 // ONE moment actually happening now reads unmistakably
@@ -484,9 +718,10 @@ export default function DayPage(props) {
                   </button>
                 </div>
               )}
+              {neuMorning && !morningOpen && <button type="button" className="neu-key neu-live-more" aria-expanded={neuMore} data-neu-live-more onClick={() => setNeuMore((v) => !v)}>{neuMore ? 'Less' : 'More for today'}</button>}
               {foldDay && !pathLitsTheList && dayPathEl}
               {foldDay && doorsOpen && listAfterDoors && dayOfCard(DAY_OF_LIST_LABEL)}
-              {cuesAfterNow.length > 0 && (
+              {cuesAfterNow.length > 0 && !neuShut && (
                 <div className="then">
                   {/* Bridges the Happening Now bounding box straight into the
                       spine rail below, so the green reads as one continuous
@@ -592,6 +827,7 @@ export default function DayPage(props) {
                 );
               })()}
                 </>);
+                if (neuShut) return null;
                 return foldDay ? (
                   <details className="latercard" data-day-more>
                     <summary>More for today</summary>
@@ -605,8 +841,8 @@ export default function DayPage(props) {
             </section>
           )}
           {stage === 'day' && !liveDay && (
-            <section className="day-sec" role="main">
-              {dayHead}
+            <section className="day-sec" role="main" data-neu-day-preview={neuDay ? '' : undefined}>
+              {neuHeadEl || dayHead}
               {/* Same day-of nav dead-end fix as the liveDay branch above — see
                   that comment. This is the branch a same-day event with no ROS
                   times set yet actually renders (host-confirmed dead end). */}
@@ -643,12 +879,14 @@ export default function DayPage(props) {
                   the borrowed playbook does: 32 of 39 playbooks author no
                   day-of list, and a generic safety floor presented as this
                   event's own would be a claim we have not earned. */}
+              {neuPast ? neuPastEl() : neuDay ? null : (<>
               {dayPathEl}
               {dayWeatherCard()}
               {dayRemindersRow()}
               {dayOfCard('Before the big day')}
               {!listSettled && momentSuggestion()}
-              <div className="eyebrow">{event.date ? new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : 'No date'} · {isPast ? 'as it ran' : 'preview'}</div>
+              </>)}
+              {!neuDay && <div className="eyebrow">{event.date ? new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : 'No date'} · {isPast ? 'as it ran' : 'preview'}</div>}
               {days === 0 && rosState === 'untimed' && (
                 <p className="grounding" style={{ margin: 'var(--sp-2) 0 0', color: 'var(--carbon-muted)' }}>
                   No times are set yet, so there’s no live clock. Walking through by hand still records what’s done.
@@ -793,7 +1031,7 @@ export default function DayPage(props) {
                     const derived = String(event.startTimeSource || '') === 'derived' && String(event.startTime || '').trim();
                     const reading = derived ? startTimeReading(event) : null;
                     return (
-                      <div className="later-row" style={{ margin: '0 0 var(--sp-3)', background: 'var(--card)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px' }}>
+                      <div className={neuDay ? 'later-row neu-day-ask neu-day-time' : 'later-row'} data-day-time-card={neuDay ? '' : undefined} style={neuDay ? undefined : { margin: '0 0 var(--sp-3)', background: 'var(--card)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px' }}>
                         <p className="grounding" style={{ margin: 0 }}>
                           {/* "We pencilled it — not you" is true of a time the app
                               built from a bucket, and FALSE of one the host typed
@@ -811,7 +1049,7 @@ export default function DayPage(props) {
                         </p>
                         <div className="actions-row" style={{ marginTop: 'var(--sp-2)', alignItems: 'center' }}>
                           <span className="of">{startTimeFieldWords(event).label}</span>
-                          <input className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
+                          <input className="field neu-day-time-in" type="time" style={neuDay ? undefined : { maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
                             value={event.startTime || ''}
                             onChange={e => writeStartTime({ startTime: e.target.value }, 'Start time set — the whole day reads from it now.')}
                             aria-label={startTimeFieldWords(event).aria} />
@@ -826,6 +1064,9 @@ export default function DayPage(props) {
                               use {prop.label}
                             </button>
                           )}
+                          {neuDay && (derived || prop) && (
+                            <button type="button" className="neu-key neu-day-another" data-day-another-time onClick={(e) => { const i = e.currentTarget.closest('[data-day-time-card]'); const f = i && i.querySelector('input[type="time"]'); if (f) { f.focus(); try { f.showPicker && f.showPicker(); } catch { /* the field is focused */ } } }}>Another time</button>
+                          )}
                         </div>
                         {derived && event.startTimeWhy
                           ? <p className="grounding" style={{ margin: '6px 0 0' }}>{event.startTimeWhy}</p>
@@ -833,7 +1074,7 @@ export default function DayPage(props) {
                       </div>
                     );
                   })()}
-                  <div className="agenda">
+                  <div className={neuDay ? 'agenda neu-day-agenda' : 'agenda'} data-neu-day-agenda={neuDay ? '' : undefined}>
                     {ros.map((r, i) => {
                       const prev = ros[i - 1];
                       const clash = !!(r && r.time && prev && prev.time && r.time <= prev.time);
@@ -849,10 +1090,11 @@ export default function DayPage(props) {
                               knowledge we have ("2h before guests arrive"), not an em-dash and
                               not an invented "15:00". */}
                           {/* 12-hour only on agendas (host order 2026-07-28) — stored HH:MM stays 24h, display never. */}
+                          {neuDay && <i className={'neu-light ' + ((r.done || (r.id && (event.rosDone || {})[r.id])) ? 'is-done' : 'is-open')} aria-hidden="true" />}
                           <span className="d" style={{ minWidth: 54 }}>{r.time ? fmt12h(r.time) : (r.rel ? '·' : '—')}</span>
                           {/* An owner prints only when it names someone: the engine's
                               literal "Host" on every row said nothing (Wanda audit P0-4). */}
-                          <span style={{ flex: 1, minWidth: 0 }}>{r.segment}{r.vendorName ? ' — ' + r.vendorName : ''}{r.owner && r.owner !== r.vendorName && !/^(host|you|me)$/i.test(String(r.owner).trim()) ? <span style={{ color: 'var(--carbon-muted)' }}> · {r.owner}</span> : null}
+                          <span style={{ flex: 1, minWidth: 0 }}>{r.segment}{r.vendorName ? ' — ' + r.vendorName : ''}{r.owner && r.owner !== r.vendorName && !/^(host|you|me)$/i.test(String(r.owner).trim()) ? <span className="neu-day-ag-owner" style={{ color: 'var(--carbon-muted)' }}> · {r.owner}</span> : null}
                             {!r.time && r.rel && <span style={{ color: 'var(--carbon-muted)' }}> · {r.rel}</span>}</span>
                           {/* HIDE MARKED SURPRISES (owner, 11/22/2026): a marked moment is
                               left out of the family link. Her own rows only — the
@@ -863,8 +1105,8 @@ export default function DayPage(props) {
                               {r.surprise ? 'Surprise · hidden from family' : 'Surprise?'}
                             </button>
                           )}
-                          {clash && <span className="tag plan" style={{ color: 'var(--warn)', background: 'var(--warn-tint)' }}>overlaps</span>}
-                          {r.done && <span className="tag plan" style={{ color: 'var(--ok)', background: 'var(--ok-tint)' }}>Done</span>}
+                          {clash && <span className="tag plan neu-day-ag-flag" style={{ color: 'var(--warn)', background: 'var(--warn-tint)' }}>overlaps</span>}
+                          {r.done && <span className="tag plan neu-day-ag-done" style={{ color: 'var(--ok)', background: 'var(--ok-tint)' }}>Done</span>}
                           {/* DRAG HANDLE (host ask 2026-07-28) — pointer-drag reorders (touch
                               included; touch-action none keeps scroll from hijacking), arrow
                               keys nudge one slot for keyboard/SR users. Real stroke SVG grip
@@ -930,7 +1172,7 @@ export default function DayPage(props) {
                     // budget B1, tighter card rhythm. The eyebrow/why/accept shape is the
                     // shared Propose-Don't-Ask primitive (day-of 331:61 + budget 344:61).
                     return (
-                      <div className="now-card" style={{ marginBottom: 'var(--sp-3)', borderColor: 'var(--steel-muted)' }}>
+                      <div className="now-card" data-day-offer style={{ marginBottom: 'var(--sp-3)', borderColor: 'var(--steel-muted)' }}>
                         {/* Same distinction as the run-of-show row above: a time
                             the host gave the number for was not pencilled by us. */}
                         <Eyebrow tone="steel">{derived ? (reading ? 'We read the half of the day' : 'We pencilled the times — not you') : 'Want me to pencil in times?'}</Eyebrow>
@@ -958,9 +1200,7 @@ export default function DayPage(props) {
                     <NeuDayDial ros={ros} dayIdx={dayIdx} setDayIdx={setDayIdx} done={event.rosDone || {}}
                       nowMin={nowMin} minsOf={cueMins} live={!!liveDay} fmt12h={fmt12h} />
                   )}
-                  {neuDay && (
-                    <button type="button" className="neu-key neu-off-key" data-neu-screen-off-key onClick={() => setScreenOff(true)}>Screen off</button>
-                  )}
+                  {neuDay && neuStartQEl}
                   {neuDay && screenOff && <NeuScreenOff ros={ros} minsOf={cueMins} fmt12h={fmt12h} onWake={wake} live={!!liveDay} />}
                   {(() => {
                     const cur = ros[dayIdx];
@@ -980,7 +1220,7 @@ export default function DayPage(props) {
                     return (
                       <div style={{ marginTop: 'var(--sp-2)' }}>
                         {/* Eyebrow: time-set promotes to a live "10:30 · NOW" (state 2); otherwise the calm sequence label (state 1). */}
-                        <div className="now-label" style={timeSet ? { color: 'var(--warn)' } : undefined}>
+                        {!neuDay && <div className="now-label" style={timeSet ? { color: 'var(--warn)' } : undefined}>
                           {/* "NOW" ONLY MEANS NOW (UX_11 rule 13, 11/24/2026). This
                               walkthrough runs any day, and every timed step wore
                               "· NOW ·" the day before and two days after. It says
@@ -989,19 +1229,25 @@ export default function DayPage(props) {
                           {timeSet
                             ? fmt12h(cur.time) + ((() => { try { const h = dayOfHero(event, new Date()); return !!(h && h.state === 'now' && h.cue && (h.cue === cur || (h.cue.id && h.cue.id === cur.id))); } catch (_e) { return false; } })() ? ' · now · you run this' : ' · you run this')
                             : (dayIdx === 0 ? (isPast ? 'How it started' : 'Today · you run it') : 'Then')}
-                        </div>
-                        {dayIdx === 0 && !timeSet && !solemn && <div className="of" style={{ marginTop: 6, color: 'var(--muted)' }}>First thing</div>}
+                        </div>}
+                        {!neuDay && dayIdx === 0 && !timeSet && !solemn && <div className="of" style={{ marginTop: 6, color: 'var(--muted)' }}>First thing</div>}
                         {/* The moment NAME is the hero (Figma). Solemn → the calm serif leads. */}
+                        {neuDay && guide && (
+                          <button type="button" className={'neu-day-guide' + (guideOpen === dayIdx ? ' is-open' : '')} data-neu-day-guide aria-expanded={guideOpen === dayIdx}
+                            onClick={() => setGuideOpen(guideOpen === dayIdx ? -1 : dayIdx)}>{guide}</button>
+                        )}
+                        {!neuDay && (<>
                         <h2 style={solemn
                           ? { fontFamily: 'var(--serif-read)', fontWeight: 500, fontSize: 'var(--t-display-l)', letterSpacing: '-.01em', lineHeight: 1.12, margin: 'var(--sp-3) 0 0' }
                           : { fontFamily: 'var(--sans)', fontWeight: 750, fontSize: 'var(--t-display-l)', letterSpacing: '-.02em', lineHeight: 1.1, margin: 'var(--sp-3) 0 0' }}>{name}</h2>
                         {/* The guide sentence — the host GUIDE VOICE (Newsreader italic). */}
                         {guide && <p style={{ fontFamily: 'var(--serif-read)', fontStyle: 'normal', color: 'var(--ink-soft)', fontSize: 'var(--t-input)', lineHeight: 1.45, margin: 'var(--sp-2) 0 0' }}>{guide}</p>}
+                        </>)}
                         {/* ONE honest line — owner · time. Set → the clock; unset → "Set a time ›" (no fake clock).
                             The full time+owner editor lives in Full agenda; Walk it stays calm. */}
                         <p className="meta" style={{ margin: 'var(--sp-4) 0 0', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                           <span aria-hidden="true" className="meta-dot" style={{ width: 6, height: 6, borderRadius: '50%', background: timeSet ? 'var(--warn)' : 'var(--steel-soft)', display: 'inline-block', flexShrink: 0 }} />
-                          <span>{ownerPhrase}</span>
+                          <span className="neu-day-owner">{ownerPhrase}</span>
                           {!isPast && cur.id ? ((timeSet || editing) ? (
                             <input id="ros-cue-time" className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
                               value={cur.time || ''} autoFocus={!cur.time}
@@ -1018,7 +1264,7 @@ export default function DayPage(props) {
                             quietly: "Next moment ›", never lit; "Done — next" is for the
                             day itself (owner, 12/2/2026, "Go with Recommended"; for
                             everyone, flag or not: "Unflag both for everyone too"). */}
-                        <button className={days !== 0 ? 'mini' : 'cta' + ((dayPencilOffer || startQ) ? ' soft' : '')} style={{ marginTop: 'var(--sp-4)' }} onClick={() => {
+                        {(!neuDay || days === 0) && <button className={days !== 0 ? 'mini' : 'cta' + ((dayPencilOffer || startQ) ? ' soft' : '')} style={{ marginTop: 'var(--sp-4)' }} onClick={() => {
                           const cue = cur;
                           // DAY-OF ONLY: write the per-cue done flag (event.rosDone; effectiveRos overlays it).
                           if (days === 0 && cue && cue.id) {
@@ -1030,7 +1276,7 @@ export default function DayPage(props) {
                           setDayIdx(i => i + 1);
                         }}>
                           {days !== 0 ? 'Next moment ›' : cueDoneLabel({ solemn, last: dayIdx === ros.length - 1, walk: true })}
-                        </button>
+                        </button>}
                       </div>
                     );
                   })()}
@@ -1041,7 +1287,7 @@ export default function DayPage(props) {
                       call-sheet ruling rejected. So: HIERARCHY, not a flat list. The next
                       moment keeps its weight; the one after it is a quieter line beneath.
                       The whole editable agenda still lives in "Full agenda". */}
-                  {dayIdx < ros.length - 1 && (() => {
+                  {!neuDay && dayIdx < ros.length - 1 && (() => {
                     const clean = (r) => String((r && r.segment) || '').replace(/\s*[:;]\s*/g, ' · ').replace(/,\s+/g, ' · ');
                     const nx = ros[dayIdx + 1];
                     const after = dayIdx + 2 < ros.length ? ros[dayIdx + 2] : null;
@@ -1103,6 +1349,7 @@ export default function DayPage(props) {
                     // anchored on her start time (dayState's doors rule).
                     // For everyone, flag or not (owner, 12/2/2026: "Approve the spine
                     // for everyone").
+                    if (neuDay) return null;   // the depth look walks the day on the dial; the phases are Start to finish below
                     const { phases, programme } = (() => { try { return daySpine(event, ros); } catch { return { phases: [], programme: [] }; } })();
                     const manyDays = programme.length > 1;
                     if (!manyDays && phases.length < 2) return null;   // one phase is not a spine
@@ -1195,11 +1442,21 @@ export default function DayPage(props) {
                   })()}
                   {/* Quiet count + print (Figma: "4 of 9 done · Print the day sheet"). */}
                   <div className="actions-row" style={{ marginTop: 'var(--sp-5)', alignItems: 'center', gap: 'var(--sp-3)' }}>
-                    <span className="of">{ros.filter(r => r && r.done).length} of {ros.length} done</span>
+                    {!neuDay && <span className="of">{ros.filter(r => r && r.done).length} of {ros.length} done</span>}
                     <button className="mini" onClick={() => window.print()}>Print the day sheet</button>
                     {(vf.name || vf.city) && <button className="mini" onClick={() => { try { openDraft('Parking instructions', draftParkingInstructions(event)); } catch { toast('Couldn’t draft it.'); } }}>Parking note</button>}
+                    {neuDay && <button type="button" className="mini" data-neu-screen-off-key onClick={() => setScreenOff(true)}>Screen off</button>}
                   </div>
                 </>
+              )}
+              {neuDay && !neuPast && (
+                <div className="neu-day-tail" data-neu-day-tail>
+                  {dayWeatherCard()}
+                  {dayRemindersRow()}
+                  {dayOfCard('Before the big day')}
+                  {!listSettled && momentSuggestion()}
+                  {neuPathEl}
+                </div>
               )}
             </section>
           )}

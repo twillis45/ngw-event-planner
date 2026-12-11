@@ -1,0 +1,102 @@
+/* ─── PEOPLE YOU'RE HIRING, THE HR WORKFLOW (canvas HR0–HR4, HR11; owner 12/10/2026, "the whole HR workflow from canvas") ───
+   The part page under ?neu=1 (VendorsPartPage → NeuHiring.jsx). One page, three views:
+     roles    HR1   a strip of lights (one per step: done green, the lit one blue, the rest carved), then one SUNKEN row per
+                    playbook role with a two-key Hire | DIY switch (the chosen key stands up), "Helping, not hired", the row
+                    into the suggestions
+     focus    HR2–4 ONE raised card for the vendor the lit step is about: the deposit owed or the details to send, each with
+                    the hold it already was (HoldToConfirm); confirmed is a carved card
+     suggest  HR11  one raised list, a row per role with an Add key
+   Words stay ink; lights carry the state (done green, now blue, a part that needs you amber, ringed). Tokens only
+   (neu.css, neu-states.css), every selector scoped, no gradients of its own. ── */
+
+/* the page's own title is the strip's eyebrow here: the figure carries the headline (HR1) */
+[data-neu][data-neu] .view[data-view="vendors"] .ltrow .lt{ display:none; }
+[data-neu][data-neu] .view[data-view="vendors"] .ltrow{ justify-content:flex-end; min-height:0; }
+
+/* the strip (HR1–HR4) */
+[data-neu][data-neu] .neu-hr-strip{ display:flex; align-items:center; gap:8px; width:100%; margin:0 0 12px; padding:6px 2px; border:0; background:none; color:var(--neu-c-ink2); font:inherit; font-size:12px; text-align:left; box-shadow:none; }
+[data-neu][data-neu] button.neu-hr-strip{ cursor:pointer; }
+[data-neu][data-neu] .neu-hr-dots{ display:inline-flex; align-items:center; gap:8px; }
+[data-neu][data-neu] .neu-hr-dot{ flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .neu-hr-dot.is-done{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+[data-neu][data-neu] .neu-hr-dot.is-now{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu] .neu-hr-step{ margin-left:6px; color:var(--neu-c-ink2); }
+[data-neu][data-neu] .neu-hr-n{ margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }
+/* owner 12/10, HR workflow (HR1): a DIY role is covered; the strip says how many, in words. */
+[data-neu][data-neu] .neu-hr-note{ font-size:12px; font-weight:500; color:var(--neu-c-ink2); }
+
+/* the roles (HR1): a sunken row each; the one to decide stands up and is lit */
+[data-neu][data-neu] .neu-hr-roles{ display:flex; flex-direction:column; gap:8px; }
+[data-neu][data-neu] .neu-hr-role{ display:flex; align-items:center; gap:10px; width:100%; padding:10px 10px 10px 14px; border:0; border-radius:var(--neu-r-key); background:var(--neu-c-page); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font:inherit; text-align:left; }
+[data-neu][data-neu] .neu-hr-role.is-lit{ box-shadow:var(--neu-raise); }
+[data-neu][data-neu] .neu-hr-role.is-lit .neu-hr-t, [data-neu][data-neu] .neu-hr-role.is-lit .neu-hr-rolelink{ font-weight:600; }
+[data-neu][data-neu] button.neu-hr-extra{ cursor:pointer; }
+[data-neu][data-neu] .neu-hr-light{ flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .neu-hr-light.is-ok{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+[data-neu][data-neu] .neu-hr-light.is-now, [data-neu][data-neu] .neu-hr-light.is-next{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu] .neu-hr-light.is-needs{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }   /* needs you: amber, ringed, never amber words */
+[data-neu][data-neu] .neu-hr-rolename{ flex:1; display:flex; flex-direction:column; gap:2px; min-width:0; }
+[data-neu][data-neu] .neu-hr-t, [data-neu][data-neu] .neu-hr-rolelink{ color:var(--neu-c-ink); font-size:13.5px; }
+[data-neu][data-neu] .neu-hr-rolelink{ display:inline-flex; align-items:center; align-self:flex-start; gap:4px; padding:0; border:0; background:none; font:inherit; font-size:13.5px; text-align:left; cursor:pointer; }
+[data-neu][data-neu] .neu-hr-rolename small{ color:var(--neu-c-ink2); font-size:11px; line-height:1.3; }
+[data-neu][data-neu] .neu-hr-chev{ flex:none; width:14px; height:14px; color:var(--neu-c-ink2); }
+
+/* Hire | DIY: a carved track, two keys; the chosen one is raised and stands in ink */
+[data-neu][data-neu] .neu-hr-switch{ flex:none; display:flex; gap:3px; width:140px; padding:3px; border-radius:14px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .neu-hr-key{ flex:1; height:36px; padding:0; border:0; border-radius:11px; background:transparent; color:var(--neu-c-ink2); font:inherit; font-size:12px; cursor:pointer; }
+[data-neu][data-neu] .neu-hr-key[aria-pressed="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-weight:600; }
+[data-neu][data-neu] .neu-hr-key:active:not(:disabled){ box-shadow:var(--neu-press); }
+[data-neu][data-neu] .neu-hr-key:disabled{ cursor:default; opacity:.5; }
+
+[data-neu][data-neu] .neu-hr-h{ margin:18px 0 8px; padding:0 4px; color:var(--neu-c-ink2); font-size:12px; font-weight:500; }
+[data-neu][data-neu] .neu-hr-helpers{ display:flex; flex-wrap:wrap; justify-content:space-around; gap:10px 6px; padding:10px 8px; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .neu-hr-helper{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
+[data-neu][data-neu] .neu-hr-avatar{ display:flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-size:14px; font-weight:600; }
+[data-neu][data-neu] .neu-hr-helpername{ color:var(--neu-c-ink2); font-size:10.5px; white-space:nowrap; }
+[data-neu][data-neu] .neu-hr-more{ display:flex; align-items:center; justify-content:center; gap:4px; width:100%; margin:14px 0 0; padding:10px; border:0; background:none; color:var(--neu-c-ink2); font:inherit; font-size:12.5px; cursor:pointer; }
+
+/* back to the roles (HR2–HR4, HR11) */
+[data-neu][data-neu] .neu-hr-back{ display:inline-flex; align-items:center; gap:6px; align-self:flex-start; margin:0 0 6px; padding:6px 0; border:0; background:none; color:var(--neu-c-ink2); font:inherit; font-size:14px; cursor:pointer; }
+[data-neu][data-neu] .neu-hr-back svg{ width:14px; height:14px; }
+
+/* the one vendor (HR2–HR4) */
+[data-neu][data-neu] .neu-hr-focus{ display:flex; flex-direction:column; gap:12px; }
+[data-neu][data-neu] .neu-hr-head{ display:flex; align-items:center; gap:12px; }
+[data-neu][data-neu] .neu-hr-tile{ flex:none; display:flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-raise); color:var(--neu-c-ink); font-size:16px; font-weight:700; }
+[data-neu][data-neu] .neu-hr-headtxt{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+[data-neu][data-neu] .neu-hr-name{ color:var(--neu-c-ink); font-size:20px; font-weight:700; }
+[data-neu][data-neu] .neu-hr-headtxt small{ color:var(--neu-c-ink2); font-size:12px; }
+[data-neu][data-neu] .neu-hr-reach{ display:flex; gap:8px; }
+[data-neu][data-neu] .neu-hr-reachkey{ flex:1; display:flex; align-items:center; justify-content:center; height:44px; border-radius:var(--neu-r-key); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-size:14.5px; text-decoration:none; }
+[data-neu][data-neu] a.neu-hr-reachkey:active{ box-shadow:var(--neu-press); }
+[data-neu][data-neu] .neu-hr-reachkey.is-off{ box-shadow:var(--neu-carve); color:var(--neu-c-ink2); }   /* nothing on their card to open */
+[data-neu][data-neu] .neu-hr-card{ display:flex; flex-direction:column; gap:12px; padding:18px; border-radius:28px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu][data-neu] .neu-hr-lbl{ color:var(--neu-c-ink2); font-size:13px; }
+[data-neu][data-neu] .neu-hr-fig{ color:var(--neu-c-ink); font-size:38px; line-height:1; font-weight:800; letter-spacing:-.025em; font-variant-numeric:tabular-nums; }
+[data-neu][data-neu] .neu-hr-title{ color:var(--neu-c-ink); font-size:20px; font-weight:700; line-height:1.2; }
+[data-neu][data-neu] .neu-hr-fine{ color:var(--neu-c-ink2); font-size:12px; line-height:1.4; }
+[data-neu][data-neu] .neu-hr-well{ display:flex; flex-direction:column; gap:4px; padding:10px 12px; border-radius:14px; background:var(--neu-c-page); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font-size:12.5px; line-height:1.4; white-space:pre-wrap; overflow-wrap:anywhere; }
+/* the one lit key where the card is not a hold: it opens something (the card, the phone's Messages) */
+[data-neu][data-neu] .neu-hr-lit{ display:flex; align-items:center; justify-content:center; gap:10px; min-height:64px; padding:0 16px; border:0; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-lit); color:var(--neu-c-ink); font:inherit; font-size:14.5px; font-weight:600; text-decoration:none; cursor:pointer; }
+[data-neu][data-neu] .neu-hr-lit::before{ content:''; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu] .neu-hr-lit:active{ box-shadow:var(--neu-press); }
+/* confirmed (HR4): carved, a green mark */
+[data-neu][data-neu] .neu-hr-card.is-done{ flex-direction:row; align-items:center; gap:14px; padding:20px; box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .neu-hr-donemark{ flex:none; display:flex; align-items:center; justify-content:center; width:60px; height:60px; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .neu-hr-donemark::before{ content:'✓'; color:var(--neu-done); font-size:26px; font-weight:700; }
+[data-neu][data-neu] .neu-hr-donetxt{ display:flex; flex-direction:column; gap:3px; }
+[data-neu][data-neu] .neu-hr-card.is-done .neu-hr-title{ font-size:18px; }
+[data-neu][data-neu] .neu-hr-link{ align-self:center; padding:8px; border:0; background:none; color:var(--neu-c-ink2); font:inherit; font-size:12.5px; cursor:pointer; }
+
+/* the suggestions (HR11): one raised list; a covered role says who is on it */
+[data-neu][data-neu] .neu-hr-sugg{ padding:4px 8px; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu][data-neu] .neu-hr-sugrow{ display:flex; align-items:center; gap:12px; min-height:60px; padding:4px 8px; border-top:1px solid var(--neu-c-line, transparent); }
+[data-neu][data-neu] .neu-hr-sugrow:first-child{ border-top:0; }
+[data-neu][data-neu] .neu-hr-add{ flex:none; height:36px; padding:0 14px; border:0; border-radius:var(--neu-r-field); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; }
+[data-neu][data-neu] .neu-hr-add:active{ box-shadow:var(--neu-press); }
+[data-neu][data-neu] .neu-hr-foot{ margin:12px 0 0; padding:0 4px; color:var(--neu-c-ink2); font-size:11px; line-height:1.4; }
+
+/* THE SAVED LINE ("Bar / Bartender — you're doing it yourself. Undo"): words are ink, state is a light (owner 12/10, coordinator note).
+   Same pattern as [data-sweep-done] in neu-states.css: a green light before it, never green words. */
+[data-neu][data-neu] p.done[data-done]{ color:var(--neu-c-ink) !important; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+[data-neu][data-neu] p.done[data-done]::before{ content:''; display:inline-block; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }

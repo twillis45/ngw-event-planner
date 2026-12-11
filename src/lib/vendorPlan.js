@@ -23,6 +23,25 @@ import { isVendorBooked } from './workstreams';
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const fmt = (n) => '$' + Math.round(Math.abs(n)).toLocaleString();
 
+// ONE ROLE MAPPING (owner 12/10, HR workflow; Buttercream): which playbook role a vendor's category sits under. Every
+// surface (the plan's rows, the strip, the page's "Also on your list") reads it from here, never a second matcher.
+// Same keyword matcher as before (normalizeCategory); only the 'other' case is new. "Cake" and "Cake / bakery" both
+// normalize to 'other', and 'other' never matched, so a cake vendor sat beside a still-open "Cake / bakery" role. Two
+// categories that BOTH read 'other' now match on a shared whole word of 4+ letters ("cake"), minus the filler words.
+const ROLE_FILLER = new Set(['and', 'the', 'for', 'with', 'party', 'room', 'service', 'services', 'other', 'misc', 'host', 'your', 'kids', 'free']);
+const roleWords = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/)
+  .filter((w) => w.length >= 4 && !ROLE_FILLER.has(w));
+export function vendorFitsRole(vendorCategory, roleCategory) {
+  const a = String(vendorCategory || '').trim().toLowerCase();
+  const b = String(roleCategory || '').trim().toLowerCase();
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const na = normalizeCategory(a), nb = normalizeCategory(b);
+  if (na !== 'other' || nb !== 'other') return na === nb;
+  const wa = new Set(roleWords(a));
+  return roleWords(b).some((w) => wa.has(w));
+}
+
 // The caterer the host CHOSE to hire (requiredByChoice) and has not booked —
 // the row the hero's "Book your catering" raise reads (surfaceRegistry: no
 // matched vendor, or one isVendorBooked says is not booked). The phase ledger
@@ -108,15 +127,8 @@ export function buildVendorPlan(event, opts = {}) {
     // estimate silently hid AND the suggestion never retired: the host was told to hire a
     // caterer while their caterer sat one row up. normalizeCategory (the accountability
     // engine's own keyword matcher) maps both to 'catering'. Two categories that both
-    // normalize to 'other' still require literal equality — 'other' ≠ 'other-shaped'.
-    const match = booked.find(v => {
-      if (!v) return false;
-      const a = String(v.category || '').trim().toLowerCase();
-      const b = String(cat.category || '').trim().toLowerCase();
-      if (a === b) return true;
-      const na = normalizeCategory(a), nb = normalizeCategory(b);
-      return na === nb && na !== 'other';
-    });
+    // normalize to 'other' now match on a shared whole word (vendorFitsRole, owner 12/10: Buttercream).
+    const match = booked.find(v => vendorFitsRole(v && v.category, cat.category));
     const hasRealCost = !!(match && num(match.cost) > 0);
 
     const perGuest = String(cat.costUnit || '').trim().toLowerCase() === 'per guest';

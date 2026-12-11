@@ -5,7 +5,7 @@
 // P0-2; "Order the turkey" → the who's-cooking editor, P1-2). Now each step
 // declares `target`, and lib/stepTarget is the only reader.
 //
-// This walks EVERY playbook (all 47), and for each one the checklist under the
+// This walks EVERY playbook (all 48), and for each one the checklist under the
 // default picks, every single pick of every call, a roster event (replies
 // tracked) and a destination trip (fly and drive), and asserts for every row:
 //   1. the step declares a known target (none is a declared "no button");
@@ -56,7 +56,7 @@ describe('every step declares where its work is done', () => {
       }
     }
     expect(bad).toEqual([]);
-    expect(pbm.ALL_PLAYBOOKS.length).toBe(47);
+    expect(pbm.ALL_PLAYBOOKS.length).toBe(48);
     expect(n).toBeGreaterThan(1500);
   });
 
@@ -88,7 +88,7 @@ describe('every step declares where its work is done', () => {
       }
     }
     expect(wrong.slice(0, 40)).toEqual([]);
-    expect(playbooks.size).toBe(47);
+    expect(playbooks.size).toBe(48);
     expect(rows).toBeGreaterThan(5000);
   });
 
@@ -582,7 +582,7 @@ describe('when she cooks, only a step that is purely catering drops', () => {
 
   test('every step whose caterer comes out when she cooks is classified', () => {
     const bad = [];
-    expect(HOST.length).toBe(44);
+    expect(HOST.length).toBe(45);
     expect(HOST.some((pb) => pb.type === 'Board Meeting')).toBe(false);
     for (const pb of HOST) {
       for (const s of stepsOf(pb)) {
@@ -773,6 +773,7 @@ describe('each host-shell playbook’s shop clock is its real grocery run', () =
     'Client Dinner': 'a restaurant dinner; its one purchase is the client gift',
     'Fundraiser / Gala': 'catered; no step buys food',
     'Group Trip': 'meals are planned per day on the trip (house, out, own); no step is a grocery run',
+    'Couples Trip': 'meals are the trip\'s own (out, or wherever you stay); no step is a grocery run',
   };
   test('every host-shell playbook declares its grocery runs, or is listed with why it has none', () => {
     const got = {};

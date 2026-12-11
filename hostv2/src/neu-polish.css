@@ -1,0 +1,60 @@
+/* ═══ CANVAS POLISH, FIVE PAGES (?neu=1; owner 12/10): Risks (RK1-RK2), Calendar (CA1-CA4), Make it yours (MK1),
+   Ask No Guesswork (AK1), Co-hosts (CO1). Raise / press / carve and the round lights only; state is a light, words are ink,
+   one lit key a screen. Every rule here is scoped to [data-neu] or a neu-* class, so the app without ?neu=1 is untouched. ═══ */
+
+/* ── Risks: the lead card has air inside it (its words sat on the card edge), and "I've covered this" is a key ── */
+[data-neu] .gk-card[data-lead-risk]{ display:flex; flex-direction:column; gap:10px; padding:20px 16px 16px; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise); color:var(--neu-c-ink); }
+[data-neu] .gk-card[data-lead-risk] .lbl{ margin:0; font-size:13px; font-weight:600; color:var(--neu-c-ink2); }
+[data-neu] .gk-card[data-lead-risk] .gk-q{ margin:0; font-size:22px; line-height:1.2; font-weight:800; letter-spacing:-.02em; color:var(--neu-c-ink); }
+[data-neu] .gk-card[data-lead-risk] .fine{ margin:0; font-size:14px; line-height:1.45; color:var(--neu-c-muted); }
+[data-neu][data-neu] .neu-rk-covered{ width:100%; min-height:48px; margin-top:4px; border-radius:var(--neu-r-row); background:var(--neu-c-page); color:var(--neu-c-ink); font-weight:600; text-decoration:none; }
+[data-neu] .view[data-view="risks"] .partpage .parthero{ margin:2px 2px 10px; }
+[data-neu] .view[data-view="risks"] .partpage .parthero .lbl{ font-size:14px; font-weight:500; color:var(--neu-c-ink2); }
+[data-neu] .view[data-view="risks"] .partpage .parthero .fig{ font-size:38px; font-weight:800; letter-spacing:-.03em; color:var(--neu-c-ink); }
+/* the rows: height is the tier. Safety stands highest, worth planning now stands up, the quiet two sit low and flat */
+[data-neu] .neu-rk-list{ display:flex; flex-direction:column; gap:12px; margin-top:var(--sp-3); }
+[data-neu][data-neu] .neu-rk-row{ display:grid; grid-template-columns:auto 1fr; align-items:center; column-gap:14px; row-gap:2px; width:100%; min-height:52px; padding:8px 16px; border:0; border-radius:var(--neu-r-row); background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
+[data-neu] .neu-rk-row .neu-light{ flex:none; }
+[data-neu] .neu-rk-t{ grid-column:2; min-width:0; font-size:15px; line-height:1.3; font-weight:500; overflow-wrap:anywhere; }
+/* the tier is a quiet line under the title, so long titles keep the full width (owner 12/10) */
+[data-neu] .neu-rk-tier{ grid-column:2; font-size:12.5px; line-height:1.25; text-align:left; color:var(--neu-c-muted); }
+[data-neu] .neu-rk-row .neu-light{ grid-row:1 / span 2; }
+[data-neu][data-neu][data-neu] .neu-rk-row.is-critical{ box-shadow:var(--neu-raise); min-height:60px; }
+[data-neu][data-neu][data-neu] .neu-rk-row.is-high{ box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu][data-neu] .neu-rk-row.is-medium{ box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu][data-neu] .neu-rk-row.is-low{ box-shadow:none; }
+[data-neu][data-neu][data-neu] .neu-rk-row:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-rk-row:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
+
+/* ── Calendar: the rail reads like CA1. Coming days are empty rings, not dark dots; the date is small, the step
+   plain; "+ N more" has its own muted line; the Months key is a quiet 44px key ── */
+[data-neu][data-neu][data-neu] .neu-rail-b.is-open .neu-rail-dot::before{ width:14px; height:14px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-rail-b.is-open .neu-rail-sub{ font-weight:500; }
+[data-neu] .neu-rail-b .neu-rail-more{ font-size:12.5px; color:var(--neu-c-muted); }
+[data-neu] .neu-rail-txt{ gap:3px; }
+[data-neu][data-neu] .neu-rail-zoom{ min-height:44px; padding:0 18px; }
+[data-neu] .neu-rail-wrap{ gap:12px; }
+
+/* ── Make it yours: the lights and "N to answer" (the date page's head), the question card with air, Skip as a key ── */
+[data-neu] .view[data-view="meaning"] .partpage .parthero{ margin:2px 2px 10px; }
+[data-neu] .view[data-view="meaning"] .partpage .parthero .lbl{ font-size:14px; font-weight:500; color:var(--neu-c-ink2); }
+[data-neu] .view[data-view="meaning"] .partpage .parthero .fig{ font-size:38px; font-weight:800; letter-spacing:-.03em; color:var(--neu-c-ink); text-wrap:balance; }
+[data-neu] .heart-ask.gk-card{ display:flex; flex-direction:column; gap:12px; padding:20px 16px 16px; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise); color:var(--neu-c-ink); }
+[data-neu] .heart-ask .gk-q{ margin:0; font-size:22px; line-height:1.2; font-weight:800; letter-spacing:-.02em; }
+[data-neu][data-neu] .heart-ask > .link{ display:flex; align-items:center; justify-content:center; width:100%; min-height:48px; border:0; border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; font-weight:600; text-decoration:none; cursor:pointer; }
+[data-neu][data-neu] .heart-ask > .link:active{ box-shadow:var(--neu-press); }
+
+/* ── Ask No Guesswork: the suggestions are a 2 x 2 plate of keys (AK1); the headline is a plain-sized one ── */
+[data-neu] .neu-ak-hero span[style*="font-size"]{ font-size:34px !important; line-height:1.1 !important; letter-spacing:-.025em; }
+[data-neu] .neu-ak-keys{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px; }
+[data-neu][data-neu] .neu-ak-key{ justify-content:flex-start; min-height:60px; padding:8px 14px; border-radius:var(--neu-r-row); background:var(--neu-c-page); color:var(--neu-c-ink); font-size:14.5px; font-weight:500; line-height:1.3; text-align:left; }
+
+/* ── Co-hosts: what they are, how one is added, and the sign-in key when that is what stands in the way ── */
+[data-neu] .neu-co-lead{ margin:4px 2px 14px; font-size:15px; line-height:1.45; color:var(--neu-c-ink); }
+[data-neu] .neu-co-how{ margin:0 0 14px; padding:16px; border-radius:var(--neu-r-card); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-co-h{ margin:0 0 8px; font-size:13px; font-weight:650; color:var(--neu-c-ink2); }
+[data-neu] .neu-co-how ol{ margin:0; padding-left:20px; display:flex; flex-direction:column; gap:6px; font-size:14.5px; line-height:1.4; color:var(--neu-c-ink); }
+[data-neu] .neu-co-need{ display:flex; align-items:center; gap:12px; margin:0 2px 18px; }
+[data-neu] .neu-co-need p{ margin:0; font-size:14px; line-height:1.4; color:var(--neu-c-ink); }
+[data-neu] .neu-co-need .neu-light{ flex:none; }
+[data-neu][data-neu] .neu-co-key{ width:100%; min-height:56px; border-radius:var(--neu-r-row); background:var(--neu-c-page); color:var(--neu-c-ink); }

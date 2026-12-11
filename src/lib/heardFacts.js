@@ -66,6 +66,87 @@ export function adultsOnlyPickFor(decisions, kidsPolicy) {
   return pick ? { id: d.id, pick } : null;
 }
 
+/**
+ * "Mom's 80th birthday" / "turning 7" → the age call's band, when the playbook
+ * asks one (Birthday's `age_band`). The age comes from the parser's own
+ * `milestone` ("80th"), the same field that names the event; this only reads it
+ * and never parses the sentence again. Only the ages the bands name are
+ * answered (1; 2-12; 13-17; 18-20; 21; 30, 40, 50, 60; 70 and up); any other age
+ * leaves the call to the host and the authored default. null when she named no
+ * age or the playbook asks no such question.
+ *
+ * WHEN THE PARSER READ NO MILESTONE (12/10/2026), her sentence may still name one
+ * age in words the ordinal does not catch: "first birthday", "1st bday", "my 3
+ * year old". Those are read here, only when `milestone` named nothing, and only
+ * when the sentence names exactly ONE age: "my 3 year old and my 40 year old
+ * brother" names two, so the call is left to her. "kids" or "adult" alone name no
+ * age and are not read.
+ */
+const FIRST_BDAY_WORDS = /\b(?:1st|first|one[-\s]year)\s+(?:birthday|b-?day)\b/i;
+const YEARS_OLD = /\b(\d{1,3})[\s-]*(?:years?|yrs?)[\s-]*old\b/gi;
+function agesHeardIn(text) {
+  const t = String(text || '');
+  const ages = new Set();
+  let m;
+  YEARS_OLD.lastIndex = 0;
+  while ((m = YEARS_OLD.exec(t))) ages.add(parseInt(m[1], 10));
+  if (FIRST_BDAY_WORDS.test(t)) ages.add(1);
+  return ages;
+}
+function ageHeardIn(text) {
+  const ages = agesHeardIn(text);
+  return ages.size === 1 ? [...ages][0] : null;
+}
+// "kids birthday", "kid's party", "children's birthday" / "adult birthday",
+// "grown-up birthday" (owner 12/10/2026): who the party is for, with no age.
+// Read only when the sentence names NO age at all (an age wins, even one no band
+// names), and only when it says one of the two: both is a mixed sentence.
+const KIDS_PARTY_WORDS = /\b(?:kids?|kid['’]s|children['’]?s?)\s+(?:birthday|b-?day|party)\b/i;
+const ADULT_PARTY_WORDS = /\b(?:adult|grown[-\s]?up)s?['’]?\s+(?:birthday|b-?day)\b/i;
+function partyWordsHeardIn(text) {
+  const t = String(text || '');
+  const kids = KIDS_PARTY_WORDS.test(t);
+  const adult = ADULT_PARTY_WORDS.test(t);
+  return kids === adult ? null : (kids ? 'kids' : 'adult');
+}
+export function ageBandPickFor(decisions, milestone, text) {
+  const fromMilestone = parseInt(String(milestone || '').replace(/\D/g, ''), 10);
+  const hasMilestone = Number.isFinite(fromMilestone) && fromMilestone >= 1;
+  const n = hasMilestone ? fromMilestone : ageHeardIn(text);
+  let want = null;
+  if (Number.isFinite(n) && n !== null && n >= 1) {
+    want = n === 1 ? /first birthday/i
+      : (n <= 12 ? /\bchild\b/i
+        : (n <= 17 ? /\bteen\b/i
+          : (n <= 20 ? /18 to 20/i
+            : (n === 21 ? /\b21st\b/i
+              : ([30, 40, 50, 60].includes(n) ? /adult milestone/i
+                : (n >= 70 ? /70 or older/i : null))))));
+  } else if (!hasMilestone && agesHeardIn(text).size === 0) {
+    const words = partyWordsHeardIn(text);
+    want = words === 'kids' ? /\bchild\b/i : (words === 'adult' ? /adult milestone/i : null);
+  }
+  if (!want) return null;
+  const d = (decisions || []).find((x) => x && x.id === 'age_band');
+  const pick = d && Array.isArray(d.options) ? d.options.map(String).find((o) => want.test(o)) : null;
+  return pick ? { id: d.id, pick } : null;
+}
+
+/**
+ * "Dad's 70th surprise" → the Birthday's surprise call, answered "a surprise" —
+ * only when the sentence says "surprise" AND the age it named is an adult band
+ * (`pick` is the age band just read; a minor band, or none heard, leaves the call
+ * to the host). Reads the playbook's own surprise option; names no wording of it.
+ */
+export function surprisePickFor(decisions, text, bandPick) {
+  if (!bandPick || !/\bsurprise/i.test(String(text || ''))) return null;
+  const band = (decisions || []).find((x) => x && x.id === 'age_band');
+  if (!band || !Array.isArray(band.adultAnswers) || !band.adultAnswers.includes(bandPick.pick)) return null;
+  const d = (decisions || []).find((x) => x && x.id === 'surprise');
+  const pick = d && Array.isArray(d.options) ? d.options.map(String).find((o) => /\bsurprise party\b/i.test(o)) : null;
+  return pick ? { id: d.id, pick } : null;
+}
+
 /** "including 8 kids", "plus 3 children" → 8. */
 export function heardKidsCount(text) {
   const m = String(text || '').match(new RegExp(`\\b${NUM}\\s+(?:little\\s+)?(?:kids|children|little ones)\\b`, 'i'));

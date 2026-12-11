@@ -4,9 +4,8 @@ import {
   TIMING_SOURCES, resolveTimingProvenance, isGroundedTiming,
   detectTimingCategory, effectiveTimingProvenance, timingConflict, timingDisagreementNote,
 } from './timingProvenance';
-import { playbookDecisionBoard } from '../playbooks';
+import { playbookDecisionBoard, ALL_PLAYBOOKS } from '../playbooks';
 import { detectGapsInPlaybook } from './playbookSchema';
-import { ALL_PLAYBOOKS } from '../playbooks';
 
 describe('timing category resolver', () => {
   test('grounds the clear cross-event logistics categories', () => {
@@ -100,7 +99,11 @@ describe('timing category resolver', () => {
     // researched timingProvenance citing registered sources (the resolver did
     // not reach for them), so the ceiling moves with authored grounding, not
     // with resolver over-reach.
-    expect(grounded).toBeLessThan(36); // still conservative — no over-reach into choice decisions
+    // 12/10/2026: 35 -> 45. The nine Couples Trip decisions each AUTHOR a researched
+    // timingProvenance citing avantstay-anniversary-2026 (decide at six months out), and
+    // Birthday's `surprise` decision authors one too (Paperless Post and Punchbowl, which
+    // disagree): authored grounding, not resolver reach.
+    expect(grounded).toBeLessThan(46); // still conservative — no over-reach into choice decisions
   });
 });
 

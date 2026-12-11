@@ -8,7 +8,7 @@
 // The lit step and the button come from one source (the path's `action`).
 // What the page shows around the path (a line above it, rows below it, the ⋯
 // sheet's rows) is the part's own and is passed in; the page owns the layout.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Sheet from './Sheet.jsx';
 
 // Which parts' paths are open, for this visit: a card opened from the list
@@ -25,7 +25,7 @@ export function PartRows({ rows, data }) {
       {shown.map((r) => {
         const inner = (<>
           <span className="nm">{r.label}{r.sub && <small>{r.sub}</small>}</span>
-          {r.val && <span className={'val' + (r.warn ? ' warn' : '')}>{r.val}</span>}
+          {r.val && <span className={'val' + (r.warn ? ' warn' : r.tone ? ' ' + r.tone : '')}>{r.val}</span>}
           {(r.go || r.href) && chev}
         </>);
         if (r.href) return <a key={r.key} className="row gk-go" data-row={r.key} href={r.href} target="_blank" rel="noopener noreferrer">{inner}</a>;
@@ -105,8 +105,10 @@ export function EngineBlock({ engine }) {
  * @param {Array} p.more         the ⋯ sheet's groups of rows: [[row, …], …]
  * @param {boolean} p.hideEmptyPath  no fold when no step applies yet (opt-in; After's preview)
  * @param {boolean} p.actionOff  a docked card holds the step's action, so the page shows none
+ * @param {*} p.kicker       a line between the Back link and the large title (the depth look's lights)
+ * @param {boolean} p.hidePath  no Start to finish fold: the page's own lights carry it (the depth look's Date & time)
  */
-export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, moreTitle, more, pathAside = false, pathInline = false, hideEmptyPath = false, actionOff = false }) {
+export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, moreTitle, more, pathAside = false, pathInline = false, hideEmptyPath = false, actionOff = false, kicker = null, hidePath = false }) {
   const [sheet, setSheet] = useState(false);
   const [pathOpen, setPathOpenState] = useState(() => openPaths.has(part));
   const setPathOpen = (fn) => setPathOpenState((o) => { const n = fn(o); if (n) openPaths.add(part); else openPaths.delete(part); return n; });
@@ -124,13 +126,22 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
   // does not repeat it (`actionOff`, PartsKitV2).
   const action = actionOff ? null : question ? (questionAction || null)
     : path.action && go[path.action.kind] ? { label: path.action.label, go: go[path.action.kind], kind: path.action.kind } : null;
+  // THE TICK DRAWS ITSELF (canvas FL1, motion.dur.tickDraw 280; haptic.tick [8,40,8]): only a step that turned
+  // done while this page was open, never the ticks already there when it opened (one move, at the change).
+  const seen = useRef(null);
+  const nowStates = Object.fromEntries(((path && path.steps) || []).map((st) => [st.k, st.state]));
+  const justDone = seen.current ? Object.keys(nowStates).filter((k) => nowStates[k] === 'done' && seen.current[k] && seen.current[k] !== 'done') : [];
+  useEffect(() => {
+    if (justDone.length) { try { if (navigator.vibrate) navigator.vibrate([8, 40, 8]); } catch { /* no haptics here */ } }
+    seen.current = nowStates;
+  });   // eslint-disable-line react-hooks/exhaustive-deps
   const stepRow = (st) => {
     const inner = (<>
-      <span className={'mark s-' + st.state} aria-hidden="true">{st.state === 'done' ? '✓' : ''}</span>
+      <span className={'mark s-' + st.state + (justDone.includes(st.k) ? ' just-done' : '')} aria-hidden="true">{st.state === 'done' ? '✓' : ''}</span>
       <span className="nm">{st.label}{st.sub && <small>{st.sub}</small>}</span>
       {st.val && <span className={'val' + (st.state === 'now' ? ' next' : '')}>{st.val}</span>}
     </>);
-    const a = { key: st.k, 'data-step': st.k, 'data-state': st.state, 'aria-current': st.state === 'now' ? 'step' : undefined };
+    const a = { key: st.k, 'data-step': st.k, 'data-state': st.state, 'data-late': st.late ? '' : undefined, 'aria-current': st.state === 'now' ? 'step' : undefined };
     return tap[st.k] ? <button className={'row gk-go step s-' + st.state} {...a} onClick={tap[st.k]}>{inner}{chev}</button>
       : <div className={'row step s-' + st.state} {...a}>{inner}</div>;
   };
@@ -138,7 +149,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
   const close = (r) => (r.go ? { ...r, go: () => { setSheet(false); r.go(); } } : r);
   const body = (<>
     <main className="view" data-view={part}>
-      {nav(acts)}
+      {nav(acts, kicker)}
       <section className={'partpage' + (pathAside && !question ? ' with-aside' : '')} data-part={part}>
         {/* THE HYBRID PAGE (owner, 11/30/2026: "go with the hybrid for all
             five pages"; the old sheets read less busy). One strong headline and
@@ -168,7 +179,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
               12/1/2026) shows Start to finish open in place: one list. */}
           {/* A page with no step that applies yet (After before the day; opt-in)
               shows no "0 of 0 done" fold. */}
-          {hideEmptyPath && !path.steps.length ? null : pathInline ? (<>
+          {hidePath || (hideEmptyPath && !path.steps.length) ? null : pathInline ? (<>
             <h2 className="psh">Start to finish</h2>
             <div className="grp path" data-path aria-label={heading}>{path.steps.map(stepRow)}</div>
           </>) : pathAside ? (
@@ -185,7 +196,11 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
             const foldDone = path.steps.length > 0 && doneN === path.steps.length;
             return (<>
           <div className="grp" data-path-fold>
-            <button className={'row gk-go' + (foldDone ? ' step s-done' : '')} data-state={foldDone ? 'done' : undefined} aria-expanded={pathOpen} aria-label={heading} onClick={() => setPathOpen((o) => !o)}>
+            <button className={'row gk-go' + (foldDone ? ' step s-done' : '')} data-state={foldDone ? 'done' : undefined} aria-expanded={pathOpen} aria-label={heading} onClick={(e) => {
+              const opening = !pathOpen; setPathOpen(() => opening); // setPathOpen takes an updater, never a value (a value crashed every part page's Start to finish, 12/10)
+              // Opened below the fold, the steps are brought into view (owner 12/10: "if extending goes beyond scroll, need to take user").
+              if (opening) { const btn = e.currentTarget; setTimeout(() => { try { const list = btn.closest('[data-path-fold]').nextElementSibling; if (list) list.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch { /* fine */ } }, 80); }
+            }}>
               {foldDone && <span className="mark s-done" aria-hidden="true">✓</span>}
               <span className="nm">Start to finish</span>
               <span className="val">{doneN} of {path.steps.length} done</span>{chev}

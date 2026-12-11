@@ -217,8 +217,11 @@ describe('1 — the source universe is what we think it is', () => {
     // results that day.)
     // (469 since 12/1/2026, the full bar's pours: `niaaa-standard-drink-2026`
     // in QTY_SOURCES, NIAAA's "What Is A Standard Drink?" read that day.)
-    expect(cat.reduce((n, g) => n + g.sources.length, 0)).toBe(469);
-    expect(unionIds().size).toBe(469);        // therefore every id is globally unique
+    // (535 since 12/10/2026, the birthday age-band and Couples Trip sources:
+    // 66 ids across 12 registries, every page re-read that day; listed in
+    // playbookSourcesStep1.test.js.)
+    expect(cat.reduce((n, g) => n + g.sources.length, 0)).toBe(535);
+    expect(unionIds().size).toBe(535);        // therefore every id is globally unique
   });
 
   test('no id appears in two axes', () => {

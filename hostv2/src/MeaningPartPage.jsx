@@ -15,6 +15,8 @@ import { useState } from 'react';
 import PartPage, { PartRows } from '@app/guestsKit/PartPage.jsx';
 import { partPath } from '@app/lib/partPath';
 import { heartFieldsFor, heartPlaceholders } from '@app/lib/heartPrompts';
+import { neuIsOn } from './DoneCard.jsx';
+import { NeuDateKick } from './NeuDatePage.jsx';
 
 export const MEANING_TITLE = 'Make it yours';
 export const MEANING_ASK = 'What matters most about this one?';
@@ -66,6 +68,14 @@ export default function MeaningPartPage({ event, a, common, save }) {
     </div>
   );
   const tag = tagOf(event);
+  // THE DEPTH LOOK (?neu=1; canvas MK1-MK5): a light for each step under the Back link with how many are done, and
+  // "N to answer" as the headline, counted from the same four steps (who, why, the moment, the hashtag).
+  const neu = neuIsOn();
+  const stepList = path.steps || [];
+  const toAnswer = stepList.filter((x) => x.state !== 'done').length;
+  const litK = (stepList.find((x) => x.state !== 'done') || {}).k;
+  const kick = neu ? <NeuDateKick steps={stepList.map((x) => ({ ...x, state: x.state === 'done' ? 'done' : x.k === litK ? 'now' : 'open' }))} /> : null;
+  const neuHero = neu && toAnswer > 0 ? { label: 'Make it yours · what matters most', figure: toAnswer + ' to answer' } : null;
   const after = (<>
     {questionEl}
     <PartRows data="extras" rows={[
@@ -77,7 +87,8 @@ export default function MeaningPartPage({ event, a, common, save }) {
   </>);
   return (
     <PartPage {...common} part="meaning" sub="" question={null}
-      hero={{ label: 'The heart of it', figure: h.honoree ? 'For ' + String(h.honoree).trim() : MEANING_ASK }}
+      kicker={kick}
+      hero={neuHero || { label: 'The heart of it', figure: h.honoree ? 'For ' + String(h.honoree).trim() : MEANING_ASK }}
       guide={ask ? 'Nothing here is required; skip any you like.' : 'Your words go into the schedule, the toast and the note we draft the day before.'}
       heading="Make it yours, start to finish" path={path}
       tap={{ who: a.meaningAll, why: a.meaningAll, moment: a.meaningAll, tag: a.meaningAll }}

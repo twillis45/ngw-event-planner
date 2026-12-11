@@ -51,10 +51,10 @@ export function occasionPhraseFrom(sentence, occasion) {
 }
 
 /**
- * eventNameFrom({ sentence, honoree, hostName, milestoneName }) →
+ * eventNameFrom({ sentence, honoree, hostName, milestoneName, phraseIsStale }) →
  *   { name, placeholder } — placeholder is true when nothing she said named it.
  */
-export function eventNameFrom({ sentence = '', honoree = '', hostName = '', milestoneName = '' } = {}) {
+export function eventNameFrom({ sentence = '', honoree = '', hostName = '', milestoneName = '', phraseIsStale = false } = {}) {
   const occasion = String(milestoneName || '').trim() || 'Event';
   // HER WORDS NAME IT (owner ruling, 11/24/2026): "Aunt Rosa's Thanksgiving
   // Dinner for 14" is "Aunt Rosa's Thanksgiving Dinner", not the honoree plus
@@ -63,7 +63,10 @@ export function eventNameFrom({ sentence = '', honoree = '', hostName = '', mile
   if (whose) return { name: own, placeholder: false };
   if (String(honoree || '').trim()) return { name: `${String(honoree).trim()}’s ${occasion}`, placeholder: false };
   if (String(hostName || '').trim()) return { name: `${String(hostName).trim()}’s ${occasion}`, placeholder: false };
-  const phrase = own;
+  // `phraseIsStale`: routing moved the type, so the sentence's opening words name
+  // the plan she was moved off ("couples trip" over a trip with friends). Her
+  // own naming (a possessive, who it is for) was handled above and stands.
+  const phrase = phraseIsStale ? '' : own;
   if (phrase && phrase.toLowerCase() !== occasion.toLowerCase()) return { name: phrase, placeholder: false };
   return { name: phrase || occasion, placeholder: true };
 }

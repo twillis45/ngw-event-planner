@@ -65,7 +65,8 @@ export function inviteCardModel(event) {
       // (foilGradient) when the page does: foil on, and the paper has a gradient.
       if (pal.finish) return { hue: pal.foilInk, hueDeep: pal.foilInk, ink: pal.ink, sub: pal.sub, body: pal.ink, name: pal.foilInk,
         paper: pal.dark ? 'dark' : 'light', paperHex: pal.paper, palette: pal.key, flat: true,
-        ...(pal.foil && pal.foilGradient ? { foilGradient: pal.foilGradient } : {}) };
+        // A STOCK's picture is the ground, the ink and ONE flat foil ink (owner, 12/10/2026): no gradient either.
+        ...(pal.foil && pal.foilGradient && !pal.stock ? { foilGradient: pal.foilGradient } : {}) };
       return { hue: pal.hue, hueDeep: pal.accent, ink: pal.ink, sub: pal.sub, body: pal.ink, paper: pal.dark ? 'dark' : 'light', paperHex: pal.paper, palette: pal.key };
     })(),
     mast: ['An invitation', ev.date ? dfmt(ev.date, { month: 'short', year: 'numeric' }) : ''],

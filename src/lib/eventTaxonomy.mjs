@@ -91,6 +91,15 @@ const EVENT_TAXONOMY = {
   // group chat, destination, buy-in, lodging, travel, itinerary, balances);
   // the wellness graph is a ticketed program with registration and COIs.
   'Group Trip':         { parent: 'Social & Fundraising', solveFamily: 'bachelorette',     family: 'travel_led',   shareFamily: 'fallback', travel: true, multiDay: true },
+  // Couples Trip (12/10/2026, owner approval): a trip for two (a couples getaway,
+  // an anniversary trip, a cruise, a babymoon) — see data/couplesTrip.js. The
+  // axes match Group Trip (travel_led, multi-day, travel) so the budget family,
+  // the travel exclusions and the multi-day Pass stamp behave the same.
+  // solveFamily null on purpose: the 'bachelorette' graph Group Trip borrows
+  // collects a budget buy-in from a group and locks a group chat, and the
+  // wellness graph is a ticketed program; neither is a trip for two, and no
+  // registered source supports a new graph. null is the honest "no model yet".
+  'Couples Trip':       { parent: 'Social & Fundraising', solveFamily: null,               family: 'travel_led',   shareFamily: 'fallback', travel: true, multiDay: true },
   'Other':              { parent: 'Social & Fundraising', solveFamily: null,               family: 'host_driven',  shareFamily: 'fallback' },
 
   // ── At-Home Gatherings ────────────────────────────────────────────────────
@@ -230,6 +239,17 @@ const KEYWORDS = [
   // dinner", "Penelope's 30th" and "Antelope Valley" as elopements.
   [/\belop(?:e|ed|es|ing|ement|ements)\b|micro.?wedding|minimony/, 'Elopement'],
   [/destination\s*wedding/, 'Wedding'],
+  // ── Couples trips (12/10/2026) — a trip for two, named as one, WHOLE WORDS.
+  // Ahead of the group-trip rule and the generic travel line (which owned
+  // "getaway" and "cruise" and sent them to Wellness Retreat). Only trips the
+  // host says are for two or a couple: "couples trip/getaway/vacation/cruise",
+  // "romantic [weekend] trip/getaway" (12/10/2026: "romantic weekend trip" fell
+  // through to the parser's generic trip-with-days Group Trip), "anniversary trip/getaway/vacation/cruise",
+  // "babymoon" and "trip for two". It does NOT take "anniversary dinner" or
+  // any other anniversary (the Anniversary rule below), "honeymoon" (still the
+  // wedding follow-up, Wellness Retreat), a bare "getaway" or "cruise", a
+  // bachelor(ette) trip (matched earlier), or a trip with friends.
+  [/\bcouples?['’]?s?\s*(?:trip|getaway|vacation|cruise|escape)\b|\bromantic\s*(?:(?:long\s+)?weekend\s+)?(?:trip|getaway|vacation|cruise|escape)\b|\banniversary\s*(?:weekend\s+)?(?:trip|getaway|vacation|cruise)\b|\bbabymoon\b|\b(?:trip|getaway|vacation|cruise)\s+for\s+(?:two|2)\b/, 'Couples Trip'],
   // ── Group trips (G61, 11/19/2026) — ahead of the corporate and at-home
   // blocks, so "brunch", "bbq", "the Masters" or "cooking class" inside a
   // trip sentence cannot take it, and ahead of the generic travel line, which

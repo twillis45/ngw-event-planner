@@ -522,6 +522,11 @@ export function applyStudioMatte(override) {
   set('--neu-c-sh-light2', NEU.shLight2);
   set('--neu-c-edge', NEU.edge);
   set('--neu-c-edge-hi', NEU.edgeHi);
+  // The specular point on a light's lens (owner 12/10, "still not real"): white in both themes.
+  set('--neu-c-spec', NEU.spec || NEU.edgeHi);
+  // THE LOWER RIM (owner 12/10 5:34 AM, canvas C1 light: "more dimension on edge"): in light a raised key has a dark
+  // 1px rim on its lower right as well as the white one on its upper left; dark has only the upper one.
+  set('--neu-c-rim-lo', isLight ? NEU.edge : 'transparent');
   set('--neu-c-line', NEU.line);
   set('--neu-c-ink', NEU.ink);
   set('--neu-c-ink2', NEU.ink2);
@@ -532,6 +537,21 @@ export function applyStudioMatte(override) {
   set('--neu-c-accent-80', `rgba(${NEU.accentRgb},.8)`);
   set('--neu-c-accent-30', `rgba(${NEU.accentRgb},.3)`);
   set('--neu-c-accent-70', `rgba(${NEU.accentRgb},.7)`);
+  // THE ONE LIT KEY, from the tokens (neuTokens.json lit + motion.dur.litBreath; owner 12/9 7:59 PM "needs tokenized").
+  const LIT = NEU_TOKENS.lit;
+  set('--neu-lit-breath', NEU_TOKENS.motion.dur.litBreath + 'ms');
+  set('--neu-led-size', LIT.led.size + 'px');
+  set('--neu-led-glow-min', LIT.led.glowMin + 'px');
+  set('--neu-led-glow-max', LIT.led.glowMax + 'px');
+  set('--neu-led-op-min', String(LIT.led.opacityMin));
+  set('--neu-glow-op-min', String(LIT.glow.opacityMin));
+  set('--neu-glow-op-max', String(LIT.glow.opacityMax));
+  set('--neu-glow-blur', LIT.glow.blur + 'px');
+  set('--neu-glow-h', LIT.glow.height + 'px');
+  set('--neu-glow-inset', LIT.glow.inset);
+  set('--neu-glow-drop', '-' + LIT.glow.drop + 'px');
+  set('--neu-rm-op-min', String(LIT.reducedMotion.opacityMin));
+  set('--neu-rm-op-max', String(LIT.reducedMotion.opacityMax));
   set('--neu-c-ok', NEU.ok);
   set('--neu-c-warn', NEU.warn);
   set('--neu-c-warn-light', NEU.warnLight);
@@ -540,19 +560,70 @@ export function applyStudioMatte(override) {
   // SCREEN OFF IS BLACK IN BOTH THEMES (canvas 07 Screensaver; NeuScreenOff.jsx): the dark canvas's night and inks,
   // whatever the theme, because the screen is "off" on the table.
   set('--neu-c-off', NEU_DARK.night);
+  // THE CARBON STAGE IS DARK IN BOTH THEMES (owner screenshot 12/9 10:25 PM, light theme: the creation reveal's keys
+  // were light-plate keys on the dark stage, words gone). The dark canvas tokens, always, as --neu-d-*; neu.css points
+  // the stage's own --neu-c-* at them, so a key on the stage is a dark-plate key whatever the theme.
+  set('--neu-d-page', NEU_DARK.page);
+  set('--neu-d-well', NEU_DARK.well);
+  set('--neu-d-night', NEU_DARK.night);
+  set('--neu-d-sh-dark', NEU_DARK.shDark);
+  set('--neu-d-sh-light', NEU_DARK.shLight);
+  set('--neu-d-sh-deep', NEU_DARK.shDeep);
+  set('--neu-d-sh-light2', NEU_DARK.shLight2);
+  set('--neu-d-edge', NEU_DARK.edge);
+  set('--neu-d-edge-hi', NEU_DARK.edgeHi);
+  set('--neu-d-line', NEU_DARK.line);
+  set('--neu-d-ink', NEU_DARK.ink);
+  set('--neu-d-ink2', NEU_DARK.ink2);
+  set('--neu-d-muted', NEU_DARK.muted);
+  set('--neu-d-faint', NEU_DARK.faint);
+  set('--neu-d-dim', NEU_DARK.dim);
+  set('--neu-d-hint', NEU_DARK.hint);
+  set('--neu-d-accent', NEU_DARK.accent);
+  set('--neu-d-accent-ink', NEU_DARK.accentInk);
+  set('--neu-d-accent-40', `rgba(${NEU_DARK.accentRgb},.4)`);
+  set('--neu-d-accent-80', `rgba(${NEU_DARK.accentRgb},.8)`);
+  set('--neu-d-accent-30', `rgba(${NEU_DARK.accentRgb},.3)`);
+  set('--neu-d-accent-70', `rgba(${NEU_DARK.accentRgb},.7)`);
   set('--neu-c-off-ink', NEU_DARK.ink);
   set('--neu-c-off-muted', NEU_DARK.muted);
   set('--neu-c-off-line', NEU_DARK.line);
   set('--neu-c-dim', NEU.dim);
   set('--neu-c-hint', NEU.hint);
   set('--neu-c-accent-ink', NEU.accentInk);
+  // Focus rings and selected edges (3:1 on page and well, both themes); never the accent light.
+  set('--neu-c-focus', NEU.focus);
   // THE LIGHTS ARE LIGHTS, NOT TEXT (owner screenshot, 12/9 7:41 AM, light):
   // the plan's dots wore the text inks (--ok #0A562C, --warn #532B04), built
   // for words on linen, so "needs you" read as a brown dot. The canvas's lights:
   // dark #5DBE8A / #E3A54A / #E5675E; light #1F7A4C / #F0A12E / #B3261E.
   set('--neu-c-led-ok', NEU.ok);
   set('--neu-c-led-warn', NEU.warnLight);
+  // (B) the ring that keeps a full-amber light amber on the pale plate (light);
+  // in dark the ring is the light itself, so nothing changes there.
+  set('--neu-c-led-warn-ring', NEU.warnRing);
   set('--neu-c-led-danger', NEU.danger);
+  // THE MONEY WELL'S GREYS (neuTokens.well; owner 12/10 9:41 PM, option Q): each layer is the ink mixed into the
+  // page, from inkFrom at the bottom to inkTo at the top, so light and dark each read deep at the bottom.
+  { const W = NEU_TOKENS.well[isLight ? 'light' : 'dark']; set('--neu-well-ink-from', W.inkFrom + '%'); set('--neu-well-ink-to', W.inkTo + '%'); set('--neu-well-h', NEU_TOKENS.well.height + 'px'); set('--neu-well-deep-label', NEU[W.deepLabel]); set('--neu-well-light-label', NEU.ink); }
+  // STATUS, FROM ONE PLACE (neuTokens.status): done, needs you and now, each one token; the tints are the same hue
+  // washed (status.tintPct) for fills behind ink words.
+  const ST = NEU_TOKENS.status;
+  set('--neu-status-done', NEU[ST.done]);
+  set('--neu-status-needs', NEU[ST.needs]);
+  set('--neu-status-now', NEU[ST.now]);
+  set('--neu-status-done-tint', `color-mix(in srgb, ${NEU[ST.done]} ${ST.tintPct}%, transparent)`);
+  set('--neu-status-needs-tint', `color-mix(in srgb, ${NEU[ST.needs]} ${ST.tintPct}%, transparent)`);
+  // The status lip and the status LED (neuTokens.status.lip / .led): every key's bottom-edge light and every status dot.
+  set('--neu-lip-w', ST.lip.width + 'px');
+  set('--neu-lip-mix', ST.lip.mix + '%');
+  set('--neu-lip-glow-mix', ST.lip.glowMix + '%');
+  set('--neu-lip-glow-y', ST.lip.glowY + 'px');
+  set('--neu-lip-glow-blur', ST.lip.glowBlur + 'px');
+  set('--neu-lift-y', '-' + ST.lip.lift + 'px');
+  set('--neu-led-size', ST.led.size + 'px');
+  set('--neu-led-glow-mix', ST.led.glowMix + '%');
+  set('--neu-led-glow-blur', ST.led.glowBlur + 'px');
   // The fixed carbon stage the welcome, the creation reveal and the error
   // screen sit on, and the reveal's two quiet text tiers on it (the tier the
   // color audit T1 kept as a locked brand surface: named, not changed).
@@ -568,6 +639,11 @@ export function applyStudioMatte(override) {
   // The opaque stop of an edge-fade mask. A mask reads alpha only; the color
   // is never painted.
   set('--mask-solid', '#000');
+  // The invite's picked reply or meal (owner 12/6/2026: "You had yes as green";
+  // "for the color changes, we're tokenizing"): the one white-text-safe selected
+  // green (audit B1) and its white words, 5.07:1. Same on every invite look.
+  set('--inv-picked', '#3E7A5A');
+  set('--inv-picked-ink', '#fff');
 
   // ── Motion: choreography timings, no bounce ever ──
   set('--ease-out', easings.out || 'cubic-bezier(0,0,.2,1)');

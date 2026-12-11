@@ -19,6 +19,7 @@ import { derivePlaceIntelligence } from './placeIntelligence';
 import { isVendorBooked, isVendorConfirmed, hiredVendors, vendorCounts, vendorDepositOwed } from './workstreams';
 import { coiNextAction } from './vendorIntelligence';
 import { SURFACES } from './surfaceRegistry';
+import { buildVendorPlan } from './vendorPlan';
 import { budgetFor } from './budgetFor';
 import { formatCurrency, formatMoney } from './currency';
 import { partQuestions, partPath } from './partPath';
@@ -179,7 +180,7 @@ export function venuePathState(ev) {
     vf,
     parked: venueParked(ev),
     booked: venueBooked(ev),
-    place: { status: pi.status, missing: (pi.missingItems || []).length, items: pi.missingItems || [] },
+    place: { status: pi.status, missing: (pi.missingItems || []).length, items: pi.missingItems || [], keys: pi.missingKeys || [] },
   };
 }
 
@@ -263,8 +264,8 @@ export const VENDORS_PART = {
     // Who she needs is her list AND the key roles the engine says are still
     // open with no one on it (s.toBook, surfaceRegistry 'vendor-unbooked'), so
     // the page never reads "all booked" over the engine's "not booked yet".
-    { k: 'who', label: 'Who you need', done: (s) => s.total > 0 && !(s.toBook || []).length,
-      value: (s) => (s.total ? s.total + ' on your list' : 'No one yet'),
+    { k: 'who', label: 'Who you need', done: (s) => (s.total > 0 || (s.diyRoles || []).length > 0) && !(s.toBook || []).length,
+      value: (s) => (s.total ? s.total + ' on your list' : (s.diyRoles || []).length ? 'You’re doing it yourself' : 'No one yet') + (s.total && (s.diyRoles || []).length ? ' · ' + s.diyRoles.length + ' you’re doing' : ''),
       sub: (s) => [(s.toBook || []).length ? (s.toBook.length === 1 ? '1 key role to fill' : s.toBook.length + ' key roles to fill') : '',
         s.helping ? s.helping + ' helping, not hired' : ''].filter(Boolean).join(' · ') },
     { k: 'booked', label: 'Booked', when: (s) => s.total > 0, done: (s) => s.booked === s.total + (s.toBook || []).length,
@@ -301,9 +302,24 @@ export function vendorsPathState(ev) {
   // list (a shortlisted vendor is already on it, so it is not counted twice).
   const toBook = safe(() => (SURFACES.find((x) => x.id === 'vendor-unbooked').raise(ev) || [])
     .filter((r) => r && !(r.route && r.route.vendorId)).map((r) => String(r.key || '').replace(/^vendor-unbooked:/, '')).filter(Boolean), []);
+  // THE ROLES THE HOST SAID SHE'LL DO HERSELF (owner 12/10, HR workflow, HR1: Hire | DIY). `event.vendorDiy = { [category]: true }`.
+  // A DIY role is COVERED: it has no one on it and asks nothing (surfaceRegistry's 'vendor-unbooked' skips it, so `toBook`
+  // above already leaves it out); it is counted here so the strip and the hero can say it in plain words. A role that
+  // has a vendor on it is that vendor's, whatever the flag says.
+  // ONE COUNT (coordinator 12/10): roles covered of roles needed, hired + DIY, read by the hero AND the strip.
+  const cover = safe(() => {
+    const flags = (ev && ev.vendorDiy) || {};
+    const plan = buildVendorPlan(ev);
+    const rows = plan && plan.relevant ? plan.categories.filter(Boolean) : [];
+    const diy = rows.filter((r) => flags[r.category] && !r.vendorId).map((r) => r.category);
+    return { roles: rows.length, hired: rows.filter((r) => r.vendorId).length, diy };
+  }, { roles: 0, hired: 0, diy: [] });
+  const diyRoles = cover.diy;
   return {
     qs: [],
     toBook,
+    diyRoles,
+    roleCover: { roles: cover.roles, hired: cover.hired, diy: cover.diy.length, covered: cover.hired + cover.diy.length },
     total: c.total,
     booked: c.booked,
     confirmed: c.confirmed,
@@ -443,16 +459,61 @@ export function engineStepFor(part, a, ev, plan) {
   return null;
 }
 
-/** "Go with <the pick>" (cohesion F1, owner 11/24/2026): the option's head, as the board's lit pick says it. */
+// ─── THE CALL BUTTON READS AS A SENTENCE FOR EVERY OPTION (owner review, 12/10/2026) ─
+// The button was "Go with " + the option, which is only grammatical when the
+// option is a noun phrase ("Go with potluck"). A Couples Trip's pinned button read
+// "Go with decide the budget together first". The options a playbook writes are
+// of three shapes, and the ONE builder below (every caller reads it) names each
+// the way it reads:
+//   • a verb phrase is the act itself:        "Decide the budget together first", "Hire a DJ"
+//   • a statement is the answer, quoted:      Go with “No, guests self-manage”
+//   • a noun phrase keeps the old form:       "Go with potluck", "Go with Super Bowl"
+// and one that would not fit a phone line (CALL_LABEL_MAX) is "Go with our pick",
+// never a cut sentence: a cut can say something the option does not. No capitals
+// are added; a name keeps its own.
+export const CALL_LABEL_MAX = 38;
+// Opens a verb phrase. Words that are also nouns (open, host, mix, split, drop, set,
+// rent, cook) count only before a determiner: "Open a new relationship", not "Open bar".
+const CALL_VERBS = new Set(['add', 'ask', 'assign', 'bake', 'bid', 'book', 'borrow', 'bring', 'buy', 'call', 'choose', 'come', 'create', 'decide', 'designate', 'email', 'get', 'have', 'hire', 'hold', 'invite', 'keep', 'let', 'make', 'order', 'pick', 'plan', 'propose', 'read', 'reserve', 'save', 'send', 'share', 'skip', 'source', 'tell', 'text', 'thank', 'try', 'use', 'weave', 'write']);
+const CALL_MAYBE_VERBS = new Set(['cook', 'drop', 'host', 'mix', 'open', 'rent', 'set', 'split']);
+const CALL_DETERMINER = /^(?:a|an|the|it|one|another|some|all|any|each|your|our|from)$/i;
+// Opens a statement (an answer with its own subject): "No, …", "We …", "Everyone …".
+const CALL_STATEMENT = /^(?:yes|no|not|we|i|they|everyone|each|guests|host|nobody|whoever)$/i;
+
+/** "Go with <the pick>" (cohesion F1, owner 11/24/2026), grammatical for every option; see above. */
 export function goWithLabel(label) {
-  // The words before a slash, and never half a bracket (design pass, 12/8/2026:
-  // the cookout's "Designated grill master (uncle / family pitmaster)" read
-  // "Go with designated grill master (uncle"): a bracket the cut leaves open goes.
-  const t = String(label || '').replace(/\s*\/.*$/, '').replace(/\s*\([^)]*$/, '').trim();
-  // A name keeps its capitals (owner OK 12/3/2026, Guests audit F-25): "Go with
-  // Super Bowl", not "Go with super Bowl". A title-cased pick (a later word is
-  // Capitalized, or a number: "Daytona 500") is a name; a plain phrase still
-  // reads lower case ("living-room TV": an acronym is not a title word).
-  const isName = /\s(?:[A-Z][a-z]|\d)/.test(t);
-  return 'Go with ' + (/^[A-Z][a-z]/.test(t) && !isName ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+  const lead = (x) => String(x).split(/[\s/]+/)[0].replace(/[,.;:—-]+$/, '').toLowerCase();
+  const isVerb = (x) => { const w = String(x).split(/\s+/); return CALL_VERBS.has(lead(x)) || (CALL_MAYBE_VERBS.has(lead(x)) && !!w[1] && CALL_DETERMINER.test(w[1])); };
+  // The words before a spaced slash, and never half a bracket (design pass,
+  // 12/8/2026: the cookout's "Designated grill master (uncle / family pitmaster)"
+  // read "Go with designated grill master (uncle"): a bracket the cut leaves open
+  // goes. A slash inside a word ("beer/wine") is not a cut. A cut that would leave
+  // a lone verb or a lone Yes/No/Host ("Skip / candids only") is not made.
+  const whole = String(label || '').trim();
+  let t = whole.replace(/\s+\/\s+.*$/, '').replace(/\s*\([^)]*$/, '').trim();
+  if (!t || (!/\s/.test(t) && (CALL_VERBS.has(lead(t)) || CALL_STATEMENT.test(lead(t))))) t = whole.replace(/\s*\([^)]*$/, '').trim();
+  if (!t) return 'Go with our pick';
+  const say = (x) => {
+    const w = x.split(/\s+/);
+    if (isVerb(x)) return x.charAt(0).toUpperCase() + x.slice(1);
+    if (CALL_STATEMENT.test(lead(x)) && !/^(?:s|’s|'s)$/.test(w[1] || '')) return 'Go with “' + x.charAt(0).toUpperCase() + x.slice(1) + '”';
+    // A name keeps its capitals (owner OK 12/3/2026, Guests audit F-25): "Go with
+    // Super Bowl", not "Go with super Bowl". A title-cased pick (a later word is
+    // Capitalized, or a number: "Daytona 500") is a name; a plain phrase still
+    // reads lower case ("living-room TV": an acronym is not a title word).
+    const art = /^(?:A|An|The)\s/.test(x);
+    const isName = /\s(?:[A-Z][a-z]|\d)/.test(art ? x.replace(/^\S+\s+/, ' ') : x);
+    return 'Go with ' + ((/^[A-Z][a-z]/.test(x) || art) && (art || !isName) ? x.charAt(0).toLowerCase() + x.slice(1) : x);
+  };
+  let out = say(t);
+  // Too long for a phone line: drop a closed gloss (a bracket, or what follows a
+  // dash or colon), which only qualifies the pick. A Yes/No answer or a one-word
+  // head keeps its words, and nothing is cut mid-phrase: what still does not fit
+  // is "our pick" (the answer is on the page above the button).
+  for (const gloss of [/\s*\([^)]*\)\s*$/, /\s+[—–]\s+.*$/, /:\s+.*$/]) {
+    if (out.length <= CALL_LABEL_MAX) break;
+    const head = t.replace(gloss, '').replace(/\s*\([^)]*$/, '').trim();
+    if (head !== t && !/^(?:yes|no)\b/i.test(head) && (/\s/.test(head) || !(CALL_VERBS.has(lead(head)) || CALL_STATEMENT.test(lead(head))))) { t = head; out = say(t); }
+  }
+  return out.length <= CALL_LABEL_MAX ? out : 'Go with our pick';
 }

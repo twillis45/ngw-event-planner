@@ -22,7 +22,8 @@ import { track as trackInvite, EVENTS as INVITE_EVENTS } from '@app/lib/analytic
 import { isRsvpApiConfigured, checkRsvpCapability, submitRsvp, rsvpIdempotencyKey, existingRsvpKey, fetchMyRsvp, withdrawRsvp, flushRsvpOutbox, fetchPublicInvite, INVITE_FETCH_FAILED } from '@app/lib/api/rsvp';
 import { rsvpDeadlineFor, daysUntil, daysUntilEnd, spanEnd } from '@app/lib/dates';
 import { eventTimeLine } from '@app/lib/eventWhen';
-import { inviteTone, invitePalette, invitePaletteFor, inviteSheetVars } from '@app/lib/inviteTone';
+import { inviteTone, invitePalette, invitePaletteFor, inviteSheetVars, carriesMonogram } from '@app/lib/inviteTone';
+import { useFoilLight } from './useFoilLight';
 // Optional contact at RSVP (host-approved 2026-07-14): ONE formatter/validator
 // with the host shell (lib/contactFormat — zero imports, so the guest bundle
 // pays nothing), so a number typed here reads identically in the roster and
@@ -63,6 +64,8 @@ import { isGuestMessagesApiConfigured, recordInviteOpened, inviteDeviceId } from
 import { isGuestPhotosApiConfigured } from '@app/lib/api/guestPhotos';
 import { MEALS, ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
 import { rsvpContactLine, rsvpReplyNote, rsvpOpenedLine } from '@app/lib/rsvpContactLine';
+import { monogramFor, inviteMonogramOn } from '@app/lib/hostNameFor';
+import { inviteSockets } from './inviteSockets.js';
 
 // Identity crest — the SAME registry the app's glyph system reads (real PD
 // artwork; artwork doctrine), and the HOST'S call whether it appears:
@@ -188,7 +191,7 @@ export function AddressLines({ place }) {
 // `preview` (the host's "Your invite" panel, 11/24/2026): render THIS event,
 // as typed, with the same component the guest opens: nothing is fetched,
 // sent, counted or stored, and the page chrome is left to the panel.
-export default function InviteV2({ code, preview = null, previewPhotoUrl = null }) {
+export default function InviteV2({ code, preview = null, previewPhotoUrl = null, previewEdit = false }) {
   // Resolution order: local pool + patch layers FIRST (fast path — same-device
   // demos keep working offline, exactly as before), then the backend public
   // resolver for a guest opening the link on their own phone (the original's
@@ -529,6 +532,10 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   // as top padding, so the form grows downward only.
   const sheetRef = useRef(null);
   const [holdTop, setHoldTop] = useState(null);
+  // The foil catches the light, as planned (useFoilLight): M2's one pass, and
+  // tilt behind "our ask, then Apple's" on the guest's page (not the host's
+  // framed preview).
+  const { mode: foilLight, ask: foilAsk } = useFoilLight(sheetRef, !!(colors && colors.finish && colors.foil && colors.foilGradient), { asks: !preview });
   const pinSheet = () => {
     const sheet = sheetRef.current;
     const mast = sheet && sheet.querySelector('.inv2-mast');
@@ -950,11 +957,21 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   const pinIcon = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>;
   const chev = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>;
   const mark = markUrlFor(event);
+  // THE MONOGRAM (owner, 12/6/2026: "Add monogram ring"; the plan's round 3
+  // renders): on a paper whose title is foil (carriesMonogram), a double ring
+  // and the host's initial take the event crest's place, as the renders draw
+  // it. The crest is the app's event artwork, not the host's own image. The
+  // host can turn it off (inviteMonogramOn: inviteMonogram or the artwork
+  // 'off'); then the slot is empty and the title takes the no-mark spacing.
+  const paperMono = carriesMonogram(colors);
+  const monogram = paperMono && inviteMonogramOn(event) ? monogramFor(event) : '';
+  const slotMark = paperMono ? null : mark;
 
   let rvIdx = 0;
+  // The card under edit is drawn at once: it is reloaded on every change she makes, so nothing fades in.
   const rv = (extra) => ({
-    className: 'rv' + (rvOn ? ' in' : '') + (extra ? ' ' + extra : ''),
-    style: { transitionDelay: rvOn ? (0.15 + (rvIdx++) * 0.28) + 's' : '0s' },
+    className: 'rv' + (rvOn || previewEdit ? ' in' : '') + (extra ? ' ' + extra : ''),
+    style: previewEdit ? { transition: 'none' } : { transitionDelay: rvOn ? (0.15 + (rvIdx++) * 0.28) + 's' : '0s' },
   });
 
   const toneClass = pal.dark ? 'inv2-dark' : somber ? 'inv2-muted' : '';
@@ -1001,16 +1018,26 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
             // A paper (round 2b, 12/4/2026): its finish, and its foil on or off
             // (styles.css "THE PAPERS"). Foil on wears the spec's gradient on the
             // rules where the paper has one; Taupe has none yet, so it reads as
-            // foil off. The name is always the foil's one flat ink.
+            // foil off. With foil on the name wears the title foil (the plan, 12/6/2026).
             data-paper={colors && colors.finish ? colors.key : undefined}
             data-finish={colors && colors.finish ? colors.finish : undefined}
+            // A stock (12/10/2026): the paper's textured ground; styles.css THE STOCKS.
+            data-stock={colors && colors.stock ? colors.stock : undefined}
             data-foil={colors && colors.finish ? (colors.foil && colors.foilGradient ? 'on' : 'off') : undefined}
             // Round 3 (2c): the metal (labels follow it) and the finish, which
-            // presses the foil only, so foil off presses nothing.
+            // presses the foil only, so foil off presses nothing; a stock presses its title either way (Debossed).
             data-metal={colors && colors.finish ? colors.metal : undefined}
             data-press={colors && colors.finish && colors.foil ? colors.press : undefined}
+            data-light={colors && colors.finish && colors.foil && colors.foilGradient ? foilLight : undefined}
+            data-title-foil={colors && colors.finish && colors.foil && colors.foilGradient && colors.titleGradient ? 'on' : undefined}
+            data-press={colors && colors.finish && (colors.foil || colors.stock) ? colors.press : undefined}
             style={{ ...(colors ? inviteSheetVars(colors) : {}),
-              ...(colors && colors.finish && colors.foil && colors.foilGradient ? { '--foil': colors.foilGradient } : {}),
+              ...(colors && colors.finish && colors.foil && colors.foilGradient ? { '--foil': colors.foilGradient, '--foil-solid': colors.foilInk } : {}),
+              // The plan's foil: the title's gradient and the light band over the foil.
+              ...(colors && colors.finish && colors.foil && colors.titleGradient ? { '--foil-title': colors.titleGradient } : {}),
+              ...(colors && colors.foilBand ? { '--foil-band': colors.foilBand.layers, '--foil-band-size': colors.foilBand.size,
+                '--foil-band-pos': colors.foilBand.pos, '--foil-band-blend': colors.foilBand.blend, '--grain-blend': colors.foilBand.grain } : {}),
+              ...(colors && colors.fieldSolid ? { '--field-solid': colors.fieldSolid } : {}),
               // A metal's text parts that read --hue-deep (labels, links) take
               // the label ink; the Yes button's own fill moves to --yes.
               ...(colors && colors.outline ? { '--outline': colors.outline, '--field': colors.field } : {}),
@@ -1019,10 +1046,26 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                 (display:contents) and the column reads exactly as before; at 1024
                 and up it is the left column, beside the reply. */}
             <div className="inv2-face">
+            {previewEdit && previewEdit !== 'card' && (() => {
+              const socks = inviteSockets(event);
+              return socks.length ? (
+                <div className="neu-inv-socks" data-edit-sockets>
+                  {socks.map((k) => (
+                    <span key={k.k} className={'neu-inv-sock' + (k.lit ? ' is-lit' : '') + (k.need ? ' is-need' : '')} data-edit={k.k} data-socket={k.k}>
+                      {(k.lit || k.need) && <i className="neu-inv-led" aria-hidden="true" />}{k.label}
+                    </span>
+                  ))}
+                </div>
+              ) : null;
+            })()}
             <div {...rv()}>
               <div className="inv2-mast lp"><span>An invitation</span><span className="mr" aria-hidden /><span>{mastRight}</span></div>
             </div>
-            {mark && (
+            {monogram ? (
+              <div {...rv()}>
+                <div className="inv2-mono" aria-hidden="true"><span className="inv2-mono-ring" /><span className="inv2-mono-v">{monogram}</span></div>
+              </div>
+            ) : slotMark && (
               <div {...rv()}>
                 <div className="inv2-crest" style={{ '--crabimg': 'url("' + mark + '")' }}>
                   <img src={mark} alt="" />
@@ -1037,19 +1080,24 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                   cannot ("Thank you for coming" on a recap; "Please join us" on a memorial,
                   where "An invitation" would be tonally wrong) — so they still render. */}
               {(isPast || somber) && (
-                <div className="inv2-eyebrow lp" style={{ marginTop: mark ? 10 : 22 }}>{isPast ? 'Thank you for coming' : 'Please join us'}</div>
+                <div className="inv2-eyebrow lp" style={{ marginTop: slotMark || monogram ? 10 : 22 }}>{isPast ? 'Thank you for coming' : 'Please join us'}</div>
               )}
             </div>
             {/* The dropped eyebrow was carrying the air above the name — without it the
                 crest would sit on the title. The space stays; only the duplicate words go. */}
-            <h1 {...rv('inv2-name lp-display')} style={(isPast || somber) ? undefined : { marginTop: mark ? 18 : 26 }}>{event.name}</h1>
+            <h1 {...rv('inv2-name lp-display')} style={(isPast || somber) ? undefined : { marginTop: monogram ? 12 : slotMark ? 18 : 26 }}>{event.name}</h1>
+            {/* The plan's "our ask, then Apple's": only a tap on this line calls
+                the iOS motion prompt (useFoilLight). */}
+            {foilAsk && (
+              <div className="inv2-foil-askrow"><button type="button" className="inv2-foil-ask" data-foil-ask onClick={foilAsk}>Tap to see the foil catch the light</button></div>
+            )}
             {/* THE HOST'S MESSAGE (owner, 11/24/2026) in the deck line's place:
                 her words signed "— <first name>" (beside her photo on Classic),
                 or the suggested line, unsigned (lib/inviteDeck inviteMessage). */}
-            <p {...rv('inv2-msg lp')} data-invite-message>
+            <p {...rv('inv2-msg lp')} data-invite-message data-edit="message">
               {deck.text}
               {deck.signedBy && (
-                <span className={'sig' + (!glance ? ' sigp' : '')} data-invite-sig>
+                <span className={'sig' + (!glance ? ' sigp' : '')} data-invite-sig data-edit="who">
                   {!glance && <HostAvatar src={photoSrc} name={hostLine} size="sig" />}
                   <span>— {deck.signedBy}</span>
                 </span>
@@ -1097,7 +1145,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                       </span>
                       {hostLink}
                     </>);
-                    return <div className="inv2-fact" data-fact="host">{inner}</div>;
+                    return <div className="inv2-fact" data-fact="host" data-edit="who">{inner}</div>;
                   })()}
                 </div>
               ) : (<>
@@ -1191,11 +1239,11 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                   11/24/2026). Field-name truth: the local pool carries hostName,
                   the backend whitelist ships hostNames too (rsvp.py). On "At a
                   glance" it is the fact row above. */}
-              {!glance && !isPast && hostLine && (<><div className="inv2-label lp">Hosted by</div>
-                <div className="inv2-val lp">{hostLine}</div>
-                {hostLink && <div className="actions-row" style={{ marginTop: 6 }}>{hostLink}</div>}</>)}
-              {!isPast && !hostLine && hostLink && (<><div className="inv2-label lp">Host</div>
-                <div className="actions-row" style={{ marginTop: 6 }}>{hostLink}</div></>)}
+              {!glance && !isPast && hostLine && (<><div className="inv2-label lp" data-edit="who">Hosted by</div>
+                <div className="inv2-val lp" data-edit="who">{hostLine}</div>
+                {hostLink && <div className="actions-row" data-edit="who" style={{ marginTop: 6 }}>{hostLink}</div>}</>)}
+              {!isPast && !hostLine && hostLink && (<><div className="inv2-label lp" data-edit="who">Host</div>
+                <div className="actions-row" data-edit="who" style={{ marginTop: 6 }}>{hostLink}</div></>)}
               {/* A REPLY-BY DATE THE HOST NEVER SET (2026-07-14).
                   rsvpDeadlineFor() returns `source: 'derived'` with `hard: true` when the
                   host set nothing — an invented `event.date − 7d` flagged as FIRM — and this
@@ -1233,7 +1281,19 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
             )}
             </div>
 
-            {isPast ? (
+            {previewEdit ? (
+              // THE CARD UNDER EDIT (the depth look's invite editor, ?invite-preview=…&edit=1; canvas IV1):
+              // the invitation itself, its face, with the one line of the ask the host sets here. The reply
+              // form, the footer and the guests' own sections are not part of the card, so they are not drawn.
+              <div className="inv2-ask inv2-editfoot" data-edit-foot>
+                <div className="inv2-label lp" data-edit="replyby" style={{ textAlign: glance ? 'center' : 'left', margin: '0 0 4px' }}>The favor of a reply</div>
+                {replyByLive && (
+                  <p className={'inv2-fine inv2-replyby' + (glance ? ' c' : '')} data-invite-replyby data-edit="replyby" style={{ margin: 0 }}>
+                    {glance ? 'by ' : 'Kindly reply by '}<b>{dfmt(rsvpBy.iso, { weekday: 'long', month: 'long', day: 'numeric' })}</b>
+                  </p>
+                )}
+              </div>
+            ) : isPast ? (
               <div {...rv('inv2-ask')}>
                 {/* Post-event recap — a keepsake close, replacing the RSVP ask once
                     the date has passed. Everything here is real: the attendance
@@ -1295,11 +1355,11 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                   </div>
                 )}
                 {/* THE ONE ASK — attendance alone; everything else is earned */}
-                <div className="inv2-label lp" style={{ textAlign: glance ? 'center' : 'left', margin: replyByLive ? '0 0 4px' : '0 0 8px' }}>The favor of a reply</div>
+                <div className="inv2-label lp" data-edit="replyby" style={{ textAlign: glance ? 'center' : 'left', margin: replyByLive ? '0 0 4px' : '0 0 8px' }}>The favor of a reply</div>
                 {/* The reply-by date the HOST set, bold (owner, 11/24/2026). A date she
                     never set is never printed (2026-07-14), and a lapsed one stops. */}
                 {replyByLive && (
-                  <p className={'inv2-fine inv2-replyby' + (glance ? ' c' : '')} data-invite-replyby>
+                  <p className={'inv2-fine inv2-replyby' + (glance ? ' c' : '')} data-invite-replyby data-edit="replyby">
                     {glance ? 'by ' : 'Kindly reply by '}<b>{dfmt(rsvpBy.iso, { weekday: 'long', month: 'long', day: 'numeric' })}</b>
                   </p>
                 )}
@@ -1648,6 +1708,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
             )}
           </div>
 
+          {!previewEdit && (<>
           {/* ── Photos (rulings B–D) and "Ask your host" (ruling A), 11/16/2026.
               Outside the stationery sheet on purpose: the reply form's geometry
               (G28, theReplyFormHoldsStill) is not touched by either. ── */}
@@ -1728,6 +1789,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
           <PolicyLinks prefix="How your answer is used:" style={{ marginTop: 8, textAlign: 'center' }} />
           <div {...rv('inv2-wordmark')}>{BRAND.full}<span className="inv2-wm-dot" aria-hidden="true" /></div>
           </div>
+          </>)}
         </section>
   );
   // The host's panel shows the invitation alone, in its own frame.

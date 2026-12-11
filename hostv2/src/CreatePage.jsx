@@ -26,6 +26,20 @@ import { likelyAttendancePhrase } from '@app/lib/attendanceModel';
 import { landingStage } from '@app/lib/landingStage';
 import { heardRows } from './createRows.js';
 
+// A row's editor opens in place, and on a short phone that is behind the pinned
+// "Put my plan together" bar (owner review 12/10/2026: 360x640, editor at 451 to
+// 532, bar from 447). It scrolls itself clear of the bar: its scroll margin is the
+// bar's own height while the bar is pinned (sticky; from 1280 it is a grid cell,
+// not over anything), so the one measure follows the bar's wording and wrapping.
+// Module-level so the ref callback is stable and runs once per opening.
+function revealAboveBar(el) {
+  if (!el) return;
+  const bar = el.ownerDocument.querySelector('.create-submitbar');
+  const pinned = !!bar && getComputedStyle(bar).position === 'sticky';
+  el.style.scrollMarginBottom = pinned ? bar.offsetHeight + 12 + 'px' : '0px';
+  if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' });
+}
+
 export default function CreatePage({ c }) {
   const {
     smartText, setSmartText, listening, startVoice, stopVoice, intakeOpen, setIntakeOpen, intakePick, setIntakePick,
@@ -169,8 +183,8 @@ export default function CreatePage({ c }) {
       <div className="hc-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
         {/* CityField, not a bare input (2026-07-23): the shared suggestion list. */}
         <CityField value={fCity || effCityText} onChange={v => setFCity(v)} onPick={v => setFCity(v)}
-          placeholder="Street, city, state — or a city or ZIP" ariaLabel="Town or ZIP" />
-        <p className="grounding create-flush">The town is how weather and maps find a backyard — it rides into the plan from day one.</p>
+          placeholder="Street, city, state — a ZIP, or City, Country" ariaLabel="Town or ZIP" />
+        <p className="grounding create-flush">The town is how weather and maps find the place — it rides into the plan from day one. A resort or hall goes under Venue; outside the US, add the country: Cancún, Mexico.</p>
       </div>
     );
     if (key === 'budget') {
@@ -375,7 +389,7 @@ export default function CreatePage({ c }) {
                     ? <div className="heard-row" data-heard-row={r.key}>{inner}</div>
                     : <button type="button" className="heard-row" data-heard-row={r.key} onClick={() => openRow(r)}
                         {...(r.edit ? { 'aria-expanded': open } : {})}>{inner}</button>}
-                  {open && <div className="heard-editor">{editor(r.edit)}</div>}
+                  {open && <div className="heard-editor" ref={revealAboveBar}>{editor(r.edit)}</div>}
                 </React.Fragment>
               );
             })}

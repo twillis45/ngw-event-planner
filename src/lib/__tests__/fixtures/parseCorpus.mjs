@@ -61,6 +61,9 @@ export function corpusNow() {
 // a typo'd field name in an `expect` block — an expectation on a field that
 // does not exist would otherwise pass forever by comparing undefined.
 export const PARSER_FIELDS = [
+  // `typeRoutedFrom` added 2026-12-10: the type the sentence named before a plan
+  // declared for two moved it ("couples trip for 8" -> Group Trip), null otherwise;
+  // the default event name reads it so the name follows the plan.
   // `typeBasis` added 2026-09-23: 'named' when something in the sentence named
   // the event type, 'generic' when only the "party" catch-all held it up. It
   // exists because deleting ONE character from the type word lands 35 of 45
@@ -81,7 +84,7 @@ export const PARSER_FIELDS = [
   // that.
   // `hostName` added 2026-11-05: "<Name> is hosting …" names the host (issue #100, D-2).
   'hostName',
-  'type', 'typeBasis', 'typeHeard', 'secondaryType', 'theme', 'themeBasis', 'guests', 'guestPairs', 'budget', 'date', 'impossibleDate', 'endDate', 'monthYear', 'healthNoted',
+  'type', 'typeRoutedFrom', 'typeBasis', 'typeHeard', 'secondaryType', 'theme', 'themeBasis', 'guests', 'guestPairs', 'budget', 'date', 'impossibleDate', 'endDate', 'monthYear', 'healthNoted',
   // `datesToConfirm` added 2026-11-21 (owner report "Multi day trip not being
   // picked up at creation"): the sentence means more than one day and did not
   // say which ("a long weekend", "July 4th weekend", a trip with only a
@@ -277,4 +280,19 @@ export const PARSE_CORPUS = [
   { text: "Baby shower in Aisha's honor for 25", from: 'CITY-SAID-1 negative — a possessive first name in the town slot', expect: { type: 'Baby Shower', guests: 25, honoree: 'Aisha', venueCity: null, venueState: null } },
   { text: "Retirement party in Honor of Wanda for 60", from: 'CITY-SAID-1 negative — an abstract noun in the town slot', expect: { type: 'Retirement Party', guests: 60, venueCity: null, venueState: null } },
   { text: "Cookout at 20770 Main St for 30", from: 'CITY-SAID-1 negative — a house number is not a ZIP', expect: { type: 'The Cookout', guests: 30, venueAddress: '20770 Main St', venueCity: null, venueState: null } },
+  // ── COUPLES TRIP (12/10/2026, owner approval): a trip for two resolves to its
+  // own playbook (data/couplesTrip.js). Added with the playbook; every expectation
+  // below was read off the parser, then checked by hand, one field at a time. ──
+  { text: "Couples getaway to Napa, 3 nights", from: 'COUPLES-TRIP-1 route — "couples getaway" used to resolve to Wellness Retreat in the taxonomy and to Group Trip in the parser', expect: { type: 'Couples Trip', typeBasis: 'named', nights: 3, datesToConfirm: true, isDestination: true, venueCity: 'Napa', venueState: 'CA' } },
+  { text: "Babymoon in Hawaii in March", from: 'COUPLES-TRIP-1 route — "babymoon" resolved to no type at all before', expect: { type: 'Couples Trip', typeBasis: 'named', isDestination: true, venueState: 'HI' } },
+  { text: "Anniversary trip to Charleston Oct 10-13", from: 'COUPLES-TRIP-1 route', expect: { type: 'Couples Trip', typeBasis: 'named', date: '2026-10-10', endDate: '2026-10-13', isDestination: true, venueCity: 'Charleston' }, note: 'MOVED 12/10/2026 from Anniversary: a trip for two is the Couples Trip plan, not the anniversary party plan. Only "anniversary trip/getaway/vacation/cruise" moved; every other anniversary sentence below stays.' },
+  { text: "Romantic getaway for two", from: 'COUPLES-TRIP-1 route', expect: { type: 'Couples Trip', typeBasis: 'named', datesToConfirm: true, isDestination: true } },
+  { text: "Couples cruise to Alaska next summer", from: 'COUPLES-TRIP-1 route — a bare "cruise" is still Wellness Retreat', expect: { type: 'Couples Trip', typeBasis: 'named', monthYear: { year: 2027, month: 6, label: 'Summer 2027' } } },
+  // ── what must NOT move ──
+  { text: "Anniversary party for 40", from: 'COUPLES-TRIP-1 must-not-move — an anniversary party is still the Anniversary playbook', expect: { type: 'Anniversary', guests: 40 } },
+  { text: "Romantic anniversary dinner at home", from: 'COUPLES-TRIP-1 must-not-move — "romantic" and "anniversary" with no trip word stay a dinner', expect: { type: 'Anniversary', isDestination: false } },
+  { text: "Honeymoon in Bali", from: 'COUPLES-TRIP-1 must-not-move — a honeymoon is still the wedding follow-up (taxonomy: Wellness Retreat), not the Couples Trip', expect: { type: null, isDestination: true }, note: 'the parser names no type; resolveCanonicalType still answers Wellness Retreat (pinned in couplesTripRoutes.test.js)' },
+  { text: "Cruise to the Bahamas", from: 'COUPLES-TRIP-1 must-not-move — a cruise with no couple named is not a trip for two', expect: { type: null } },
+  { text: "Girls trip to Nashville March 6–9 for 8", from: 'COUPLES-TRIP-1 must-not-move — the Group Trip sentence of record (G61)', expect: { type: 'Group Trip', guests: 8, date: '2027-03-06', endDate: '2027-03-09' } },
+  { text: "Friends trip to Tulum", from: 'COUPLES-TRIP-1 must-not-move — a trip with friends is still a Group Trip', expect: { type: 'Group Trip', isDestination: true } },
 ];

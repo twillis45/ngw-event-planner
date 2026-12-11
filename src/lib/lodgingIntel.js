@@ -27,7 +27,7 @@
 //      notes, status: 'option'|'chosen' }]
 // The chosen option feeds the existing trip-brief `event.lodging` surface.
 
-import { spanNights, spanEnd } from './dates';
+import { spanNights, spanEnd, localISO } from './dates';
 import { BOOKING_RISK_SOURCES } from './knowledge/bookingRiskContext';
 import { venueFor } from './venueFor';
 import { guestCountFor } from './guestCountFor';
@@ -39,10 +39,10 @@ import { googleTravelTs } from './googleTravelTs';
 // because InviteV2 imports this module. See destLodgingOptions.js.
 import { DEST_LODGING_OPTIONS, kitchenFromLodgingPick } from './destLodgingOptions';
 import { buildTravelPlan } from './travelPlan';
+import { stayWords } from './stayWords';
 // LOCAL calendar date, from the canonical formatter in ./dates. `toISOString()`
 // is UTC and slides a day whenever the two calendars disagree — measured at
 // TZ=Pacific/Kiritimati (UTC+14) on 2026-09-26.
-import { localISO } from './dates';
 
 // ─── A PHOTO VIEWER IS NOT A DIFFERENT HOUSE ────────────────────────────────
 // Opening a listing's gallery keeps the listing URL and swaps the title, so a
@@ -3463,7 +3463,8 @@ export function selfBookRoster(event) {
 }
 
 // THE ONE LODGING ASK, NAMING THE ACT (owner rulings, 11/20/2026). null when held.
-export function lodgingAsk(event) {
+// `pair` (a plan for two, playbooks isPairEvent) changes only the unnamed ask's words.
+export function lodgingAsk(event, { pair = false } = {}) {
   if (lodgingIsHeld(event)) return null;
   const sb = selfBookRoster(event);
   if (sb.selfBook) {
@@ -3472,7 +3473,7 @@ export function lodgingAsk(event) {
       : 'Check who still needs a room';
   }
   const name = String((event && event.lodging && event.lodging.hotelName) || '').trim();
-  return name ? `Book ${name}` : 'Sort where everyone stays';
+  return name ? `Book ${name}` : stayWords(pair).ask;
 }
 
 export function stayFromPick(event, intel) {

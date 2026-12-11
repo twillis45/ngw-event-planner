@@ -9,6 +9,10 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewport, 390x844 (the store header and the cart line, ?neu=1, SH1 12/10/2026).
+  '**/theStoreHeaderAndTheCart.spec.mjs',
+  // Its own viewport, 390x844 at 2x, light and dark (a stock is drawn from its own tile, owner-approved study 12/10/2026).
+  '**/aStockIsDrawnFromItsTile.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, light (the budget follows the planned count, owner 12/6/2026).
   '**/theBudgetFollowsThePlannedCount.spec.mjs',
   // Its own viewports, 390x844, 834x1194 and 1194x834, dark and light (status reads in solid chips, owner option B, 12/5/2026).
@@ -27,6 +31,12 @@ const SELF_PINNED = [
   '**/everyPerHeadNamesOneCount.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, dark and light (a shopping row keeps its name column, live check of v2026.12.05.17).
   '**/aShoppingRowKeepsItsNameColumn.spec.mjs',
+  // Its own viewport, 834x1194 with touch (the foil catches the light on the guest's iPad, owner 12/6/2026).
+  '**/theFoilCatchesTheLight.spec.mjs',
+  '**/aPaperCardWearsItsMonogram.spec.mjs',
+  '**/aHostTurnsTheMonogramOff.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834 (a picked reply shows on every invite look, owner bug 12/6/2026).
+  '**/aPickedReplyShowsOnEveryInvite.spec.mjs',
   // Its own viewports, 390x844 and 1194x834 (food defaults to the grocery store, owner ruling 12/5/2026).
   '**/foodDefaultsToTheGroceryStore.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, dark and light, and the 5277 rsvpsync bundle (contact comes with the name, owner 12/5/2026).
@@ -37,6 +47,8 @@ const SELF_PINNED = [
   '**/aReceiptOpensInThePane.spec.mjs',
   // Its own viewports, 390x844 and 1194x834 (nothing shows around a pinned bar, live check 12/5/2026).
   '**/nothingShowsAroundAPinnedBar.spec.mjs',
+  // Its own viewports, 390x844 and 360x640 (the heard editor opens above the pinned button, owner review 12/10/2026).
+  '**/theHeardEditorOpensAboveThePinnedButton.spec.mjs',
   // Its own viewports, 390 and 1194, on its own 5277 bundle (the sign-in work runs once, live check 12/5/2026).
   '**/theSignInWorkRunsOnce.spec.mjs',
   // Its own viewports, 390 and 1194, on the 5244 synctest bundle (two devices' checks combine, owner decision 7, 12/5/2026).

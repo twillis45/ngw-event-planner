@@ -12,8 +12,8 @@ describe('DESTINATION-1 — "destination X" resolves to X, not Wellness Retreat'
   test('destination birthday celebration → Birthday, not Wellness Retreat', () => {
     expect(resolveCanonicalType('destination 80th birthday celebration in Santa Fe, New Mexico')).toBe('Birthday');
   });
-  test('destination anniversary → Anniversary (previously would have been hijacked)', () => {
-    expect(resolveCanonicalType('a destination anniversary trip')).toBe('Anniversary');
+  test('destination anniversary trip → Couples Trip, not Wellness Retreat (an anniversary TRIP is its own plan since 12/10/2026)', () => {
+    expect(resolveCanonicalType('a destination anniversary trip')).toBe('Couples Trip');
   });
   test('destination baby shower → Baby Shower', () => {
     expect(resolveCanonicalType('destination baby shower in Palm Springs')).toBe('Baby Shower');

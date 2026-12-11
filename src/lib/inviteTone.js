@@ -12,6 +12,8 @@
 // the EVT_IDENT quiet-mark check — is injectable via opts.isQuiet(event); the
 // built-in default recognises the somber types by name.
 
+import { occasionHit } from './inviteOccasions';
+
 const SOMBER_DEFAULT = (event) =>
   /memorial|remembrance|funeral|repast|celebration of life/i
     .test(String((event && event.type) || '') + ' ' + String((event && event.name) || ''));
@@ -88,22 +90,36 @@ export const paletteByKey = (key) => PALETTE_BY_KEY[key] || null;
 //   ink: the spec's label gold; the TITLE always wears it, and so does every
 //   foil part wherever foil cannot be drawn: foil off, the email's picture,
 //   print, forced colors), and the foil gradient for the rules and ornaments.
-// THE TITLE IS ONE INK (coordinator ruling, 12/4/2026: the owner's 12/2 rule
-// "the title is one ink from its left to its right" wins on papers): the
-// spec's title gradients (Ivory's Antique gold d3 measured 2.55–3.26:1 on its
-// paper, under 4.5) are not used; the name is the flat foil ink.
+// THE TITLE IS FOIL, AS PLANNED (the approved "Invite Foil Renders", round 3;
+// restored 12/6/2026, owner: "make sure we're adhering to what we had actually
+// planned"). 95ed1dff4 (12/4) flattened it to the foil ink, citing the 12/2
+// "one ink" rule, over the owner's later explicit pick of Ivory's d3: "the
+// title and monogram letter in a brighter gold gated at 3:1 as large text;
+// the thin foil keeps option (a)". titleGradient is the title's foil (Ivory
+// d3; Plum its own gold), foilBand the plan's light band over the foil
+// (moved by --bx), fieldSolid a field under reduced transparency. The flat
+// foil ink stays wherever foil cannot be drawn.
 // TAUPE (coordinator, 12/4/2026): the spec carries no CSS for it. Paper, words
 // and foil ink are sampled from its render; it has no gradient ("don't invent
 // one"), so its foil is the flat ink, foil on or off. No quieter-words color
 // was sampled, so its sub is its ink.
 export const INVITE_PAPERS = [
   { key: 'plum-suede', name: 'Plum suede', finish: 'suede', paper: '#4A2A40', ink: '#F5EEE8', sub: '#D9C9D2', foil: '#E8D3A0',
-    foilGradient: 'linear-gradient(115deg,#C8A05A 0%,#E6CC8E 22%,#F4E3AE 40%,#D8B56C 55%,#CBA45E 78%,#EAD39A 100%)' },
+    foilGradient: 'linear-gradient(115deg,#C8A05A 0%,#E6CC8E 22%,#F4E3AE 40%,#D8B56C 55%,#CBA45E 78%,#EAD39A 100%)',
+    foilBand: { layers: 'linear-gradient(112deg, rgba(255,247,222,0) 0 48.9%, rgba(255,247,222,.78) 49.7%, rgba(255,247,222,.78) 50.3%, rgba(255,247,222,0) 51.1% 100%), linear-gradient(112deg, rgba(255,240,205,0) 0 52%, rgba(255,240,205,.28) 55%, rgba(255,240,205,0) 58% 100%), linear-gradient(180deg, rgba(214,170,90,.32), rgba(255,240,200,0) 45%, rgba(190,150,80,.22))',
+      size: '300% 100%, 300% 100%, 100% 100%', pos: 'var(--bx) 0, var(--bx) 0, 0 0', blend: 'normal, screen, multiply', grain: 'soft-light' },
+    fieldSolid: '#563748' },
   { key: 'taupe-suede', name: 'Taupe suede', finish: 'suede', paper: '#4D423A', ink: '#F6F0E9', sub: '#F6F0E9', foil: '#EBD6A6',
     foilGradient: null },
   { key: 'ivory-paper', name: 'Ivory paper', finish: 'paper', paper: '#F7F1E4', ink: '#241F18', sub: '#5D5A62', foil: '#6E5212',
-    foilGradient: 'linear-gradient(115deg,#846310 0%,#9A7413 22%,#9F7714 40%,#916D12 55%,#76590F 78%,#97740C 100%)' },
-];
+    foilGradient: 'linear-gradient(115deg,#846310 0%,#9A7413 22%,#9F7714 40%,#916D12 55%,#76590F 78%,#97740C 100%)',
+    titleGradient: 'linear-gradient(115deg,#AF890D 0%,#BC930E 22%,#B7900E 40%,#B68E0E 55%,#A4810C 78%,#BC930E 100%)',
+    // Special case, from the plan's m2-ivory.html: on light paper a light band
+    // would vanish, so Ivory's band is a darker gold line, multiplied, alone.
+    foilBand: { layers: 'linear-gradient(112deg, rgba(150,112,44,0) 0 48.9%, rgba(120,88,20,.5) 49.7%, rgba(120,88,20,.5) 50.3%, rgba(150,112,44,0) 51.1% 100%)',
+      size: '300% 100%', pos: 'var(--bx) 0', blend: 'normal', grain: 'multiply' },
+    fieldSolid: '#FCF9F3' },
+].map((p) => ({ ...p, titleGradient: p.titleGradient || p.foilGradient || null }));
 const PAPER_BY_KEY = Object.fromEntries(INVITE_PAPERS.map((p) => [p.key, p]));
 
 // ─── EACH PAPER'S FOILS (round 3, 2c: owner-approved renders, "Round 3: Foil
@@ -185,6 +201,173 @@ export const worstOnPaper = (fg, paper) => Math.min(contrastRatio(fg, paper), co
 export const worstOnDrawnDark = (fg, paper) => Math.min(contrastRatio(fg, paper), contrastRatio(fg, tintHex(paper, 0.03)), contrastRatio(fg, tintHex(paper, -0.05)));
 export const GATE = { ink: 4.5, inkTarget: 7, text: 4.5 };
 const isDarkHex = (h) => lumOf(h) < 0.18;
+
+// ─── DEEP AND BRIGHT (owner, 12/8/2026: "Build all 16 into the app") ─────────
+// Sixteen dark grounds, each with cream words and ONE hot accent, offered as
+// their own group in the picker. They are papers (the same stored value, the
+// same page, picture and email path as Taupe suede), added BESIDE the old
+// palettes and papers: nothing saved before changes. FLAT: no foil gradient
+// (foilGradient null, so the page draws foil off and the picture draws the
+// accent as one ink) and no texture (finish 'matte' has none in styles.css).
+//   - words: cream on every ground (13.6 to 8.2:1 measured);
+//   - quiet words: that cream eased 20% toward the ground (5.9:1 or better);
+//   - the accent is the labels, links, rules, the name and the Yes fill (the
+//     owner's comparison page measured it 4.51 to 7.51:1 on its ground);
+//   - the Yes button's words (onAccent): the GROUND, which is the accent's own
+//     ratio read the other way (the same 4.5:1 floor the accent already
+//     clears). Special case, kept for a future palette: where the ground does
+//     not clear 4.5:1 on the accent, dark ink is used. None needs it today
+//     (theDeepAndBrightPapers.test.mjs measures every one).
+// One list: the picker, the page, the picture and the email all read it.
+export const DEEP_CREAM = '#F8F1E4';
+const DEEP_DARK_INK = '#1A1412';
+// A light ground (Champagne, Warm Ivory) takes dark ink for its words, as the
+// owner specified (12/8/2026); the quiet words ease the words 20% toward the ground.
+export const DEEP_BROWN_INK = '#2A1D14';
+const flatPaper = (group, key, name, ground, accent, ink = DEEP_CREAM) => ({
+  key, name, group, finish: 'matte', paper: ground, ink, sub: mixHex(ink, ground, 0.2),
+  foil: accent, foilGradient: null, onAccent: contrastRatio(ground, accent) >= 4.5 ? ground : DEEP_DARK_INK,
+});
+const deepPaper = (...a) => flatPaper('deep', ...a);
+const winePaper = (...a) => flatPaper('wines', ...a);
+export const INVITE_DEEP = [
+  deepPaper('deep-plum-carrot', 'Plum & Carrot', '#490839', '#FF4A04'),
+  deepPaper('deep-plum-marigold', 'Plum & Marigold', '#490839', '#E09E25'),
+  deepPaper('deep-tyrian-fulvous', 'Tyrian & Fulvous', '#601938', '#EE810C'),
+  deepPaper('deep-tyrian-mandarin', 'Tyrian & Mandarin', '#601938', '#EB8341'),
+  deepPaper('deep-merlot-mandarin', 'Merlot & Mandarin', '#51121A', '#EB8341'),
+  deepPaper('deep-ruby-rajah', 'Dark Ruby & Rajah', '#63001F', '#F5B55A'),
+  deepPaper('deep-wine-orange', 'Vintage Wine & Orange', '#3F1521', '#F57E1E'),
+  deepPaper('deep-forest-marigold', 'Deep Forest & Marigold', '#172619', '#E09E25'),
+  deepPaper('deep-forest-bubblegum', 'Forest & Bubblegum', '#25503D', '#F89ABC'),
+  deepPaper('deep-eucalyptus-pink', 'Eucalyptus & Persian Pink', '#3D4533', '#E895C6'),
+  deepPaper('deep-peacock-mandarin', 'Peacock & Mandarin', '#194244', '#ED8E51'),
+  deepPaper('deep-peacock-candy', 'Peacock & Candy', '#194244', '#FFA7EC'),
+  deepPaper('deep-navy-carrot', 'Navy & Carrot', '#1B2C3B', '#FF5716'),
+  deepPaper('deep-navy-marigold', 'Navy & Marigold', '#1B2C3B', '#E09E25'),
+  deepPaper('deep-graphite-pink', 'Graphite & Neon Pink', '#303030', '#F860A3'),
+  deepPaper('deep-oxblood-mauve', 'Oxblood & French Mauve', '#391B1D', '#C970CE'),
+];
+// WINES AND NEUTRALS (owner, 12/8/2026: ten more, the same mechanism, their own
+// picker group). Accents tuned only where the printed one missed 4.5:1 on its
+// ground, in HSL lightness with the hue kept, in 0.5% steps, just enough:
+//   Dark Ruby & Raspberry   #B95F7D -> #C88198 (3.22 -> 4.55:1)
+//   Vintage Wine & Cypress  #7D7F2E -> #8E9034 (3.69 -> 4.62:1)
+//   Deep Forest & Raspberry #B95F7D -> #C1718B (3.76 -> 4.52:1)
+// Espresso Suede's words are cream (6.39:1; dark ink is 2.28:1): one of two papers (Tobacco & Gold, 6.40, is the other)
+// under the 7:1 ink target, over the 4.5:1 floor, so the test names it.
+export const INVITE_WINES = [
+  winePaper('wine-merlot-cashmere', 'Merlot & Cashmere', '#51121A', '#A4B9CE'),
+  winePaper('wine-cherry-blush', 'Cherry & Blush', '#670626', '#E8B7C2'),
+  winePaper('wine-ruby-raspberry', 'Dark Ruby & Raspberry', '#63001F', '#C88198'),
+  winePaper('wine-vintage-cypress', 'Vintage Wine & Cypress', '#3F1521', '#8E9034'),
+  winePaper('wine-forest-raspberry', 'Deep Forest & Raspberry', '#172619', '#C1718B'),
+  winePaper('wine-tyrian-pink', 'Tyrian & Persian Pink', '#601938', '#E480BB'),
+  winePaper('wine-champagne-mocha', 'Champagne & Mocha', '#D8C2A8', '#5A4A3E', DEEP_BROWN_INK),
+  winePaper('wine-ivory-mocha', 'Warm Ivory & Mocha', '#F2E8DD', '#5A4A3E', DEEP_BROWN_INK),
+  winePaper('wine-noir-caramel', 'Eclipse Noir & Caramel', '#151311', '#A9855F'),
+  winePaper('wine-espresso-lace', 'Espresso Suede & Ivory Lace', '#635549', '#DAD6CD'),
+];
+// GOLD FOIL (owner, 12/8/2026: eleven more, from the comparison page): a ground
+// with GOLD as its accent, the one flat gold ink (labels, link, the name, the
+// Yes fill) and the gold gradient on the rules, the page's existing foil
+// mechanism (foilGradient, data-foil on). The picture and the email draw the
+// flat gold, as for every paper (a picture cannot carry foil honestly).
+// Eight deep grounds share one gold; three creams share a deeper one.
+//   words/quiet words/gold are the page's own values, verbatim;
+//   `line` is the rule's translucent gold (stock line).
+// SPECIAL CASE, Oyster (#D9C4A8): the creams' shared gold (#7A5714) gives only
+// 3.88:1 on it, under the 4.5:1 floor, so Oyster's gold is deeper: flat
+// #6B4A0E (4.75:1), with its own gradient and rule. Measured in
+// theDeepAndBrightPapers.test.mjs. Foil stops: the darkest stop is the flat
+// gold (4.5:1 or better on every ground); on the creams the lightest stop
+// (#B48A2B, #A27624) reads 2.27 to 2.41:1, a decorative rule and ornament
+// (never words), so the test pins that floor rather than gating it at 3:1.
+const GOLD_DEEP = { ink: '#F2DBBB', sub: '#D9C4A8', gold: '#E3CB8F', line: 'rgba(227,203,143,.55)',
+  gradient: 'linear-gradient(115deg,#C9A05A 0%,#E6CC8E 22%,#F4E3AE 40%,#D8B56C 55%,#CBA45E 78%,#EAD39A 100%)' };
+const GOLD_CREAM = { ink: '#2A1D14', sub: '#5E4B3C', gold: '#7A5714', line: 'rgba(122,87,20,.5)',
+  gradient: 'linear-gradient(115deg,#7A5714 0%,#A57C22 24%,#B48A2B 42%,#8F6A1B 60%,#7A5714 100%)' };
+const GOLD_OYSTER = { ...GOLD_CREAM, gold: '#6B4A0E', line: 'rgba(107,74,14,.5)',
+  gradient: 'linear-gradient(115deg,#6B4A0E 0%,#94691B 24%,#A27624 42%,#7D5A14 60%,#6B4A0E 100%)' };
+const goldPaper = (key, name, ground, g) => ({
+  key, name, group: 'gold', finish: 'matte', paper: ground, ink: g.ink, sub: g.sub, foil: g.gold, foilGradient: g.gradient, line: g.line,
+  onAccent: contrastRatio(ground, g.gold) >= 4.5 ? ground : DEEP_DARK_INK,
+});
+export const INVITE_GOLD = [
+  goldPaper('gold-navy', 'Navy & Gold', '#1B2C3B', GOLD_DEEP),
+  goldPaper('gold-peacock', 'Peacock & Gold', '#194244', GOLD_DEEP),
+  goldPaper('gold-eucalyptus', 'Eucalyptus & Gold', '#3D4533', GOLD_DEEP),
+  goldPaper('gold-oxblood', 'Oxblood & Gold', '#391B1D', GOLD_DEEP),
+  goldPaper('gold-plum', 'Plum & Gold', '#472533', GOLD_DEEP),
+  goldPaper('gold-graphite', 'Graphite & Gold', '#303030', GOLD_DEEP),
+  goldPaper('gold-slate', 'Slate & Gold', '#2F3841', GOLD_DEEP),
+  goldPaper('gold-tobacco', 'Tobacco & Gold', '#753D1E', GOLD_DEEP),
+  goldPaper('gold-ivory', 'Ivory & Gold', '#EFDDC1', GOLD_CREAM),
+  goldPaper('gold-alabaster', 'Alabaster & Gold', '#EBD7BF', GOLD_CREAM),
+  goldPaper('gold-oyster', 'Oyster & Gold', '#D9C4A8', GOLD_OYSTER),
+];
+// They are papers to every reader (parse, tone, page, picture): registered here.
+[...INVITE_DEEP, ...INVITE_WINES, ...INVITE_GOLD].forEach((p) => { PAPER_BY_KEY[p.key] = p; });
+const isDeepKey = (key) => !!(PAPER_BY_KEY[key] && PAPER_BY_KEY[key].group);
+// ─── THE STOCKS (owner-approved texture study, 12/8–12/10/2026) ──────────────
+// A stock is a PAPER with a textured ground: it rides the papers' whole
+// mechanism (one stored value, '<key>' foil on or '<key>:flat' off, ':silver',
+// ':rose', ':debossed'; the same parse, label, tone, deck, foil menu, flat
+// email picture and print), and adds only a pre-rendered tile the page draws
+// under the copy (styles.css THE STOCKS; hostv2/src/assets/stocks, docs/STOCKS.md).
+//   linen   Rough Linen (Poly Haven rough_linen, CC0): brown, navy, cream
+//   pebble  Pebble leather (ambientCG Leather037, CC0): oxblood, navy
+//   heavy   Heavy ivory paper (ambientCG Paper001, CC0)
+// `paper` is the stock's ground color: the tile's mean, the page's fallback color
+// and the flat picture's ground. Every value below is the study's measured flat
+// output (finish12/14/16 contrast tables, flat_ink on the Gold ramp), and
+// theInviteStocks.test.js measures each pair again. `foil` is the ONE flat foil
+// ink (the title, the labels and, wherever foil cannot be drawn, the foil);
+// `foilGradient` is the rules' foil where the page can draw it. A stock's flat
+// picture is the ground, the ink and that one ink: no gradient, no texture.
+// `deboss`: the stock offers Debossed (pressed letters with a stamped zone,
+// drawn in CSS). Embossed has NO relief on the letters (owner, 12/10/2026): it
+// is the stock as it is, so it is not a second finish; on a stock the default is
+// the one unpressed look.
+const goldRules = (ink, dark) => {
+  const at = ['0%', '22%', '40%', '55%', '78%', '100%'];
+  const stops = dark ? [ink, '#D9A83C', '#EEC862', '#D9A83C', ink, '#E4B84F']
+    : [0, 0.3, 0.1, 0.25, 0.35, 0.05].map((t) => mixHex(ink, '#4F3510', t));
+  return `linear-gradient(115deg,${stops.map((s, i) => `${s} ${at[i]}`).join(',')})`;
+};
+const STOCK_DARK_INK = { ink: '#F2DBBB', sub: '#D9C4A8' };
+const STOCK_LIGHT_INK = { ink: '#2A1D14', sub: '#5E4B3C' };
+const makeStock = (key, name, family, paper, foil, tone, deboss) => ({
+  key, name, finish: family, stock: family, paper, ...tone, foil, foilGradient: goldRules(foil, tone === STOCK_DARK_INK), deboss,
+});
+export const INVITE_STOCKS = [
+  makeStock('linen-brown', 'Brown linen', 'linen', '#402B22', '#C0912E', STOCK_DARK_INK, true),
+  makeStock('linen-navy', 'Navy linen', 'linen', '#1E2C52', '#BD8E2C', STOCK_DARK_INK, true),
+  makeStock('linen-cream', 'Cream linen', 'linen', '#D1CABA', '#6F4E19', STOCK_LIGHT_INK, false),
+  makeStock('pebble-oxblood', 'Oxblood leather', 'pebble', '#401C1D', '#B98A2A', STOCK_DARK_INK, true),
+  makeStock('pebble-navy', 'Navy leather', 'pebble', '#1E2C52', '#BD8E2C', STOCK_DARK_INK, true),
+  makeStock('heavy-ivory', 'Heavy ivory paper', 'heavy', '#F0E5CF', '#855F1F', STOCK_LIGHT_INK, false),
+];
+/** The stocks as the picker names them: a stock, then its grounds. */
+export const INVITE_STOCK_FAMILIES = [
+  { key: 'linen', name: 'Rough linen' }, { key: 'pebble', name: 'Pebble leather' }, { key: 'heavy', name: 'Heavy ivory paper' },
+].map((f) => ({ ...f, stocks: INVITE_STOCKS.filter((s) => s.stock === f.key) }));
+// Each stock's silver and rose gold: the papers' own metals (plum's on the dark
+// stocks, ivory's on the light), each color eased until it clears the same gates
+// on THIS ground (label 4.5, edges 3.3, rules 3.3 dark / 3.0 light).
+const clearing = (c, paper, gate) => {
+  if (contrastRatio(c, paper) >= gate) return c.toUpperCase();
+  const to = isDarkHex(paper) ? '#ffffff' : '#000000';
+  for (let t = 0.02; t <= 1.0001; t += 0.02) { const m = mixHex(c, to, t); if (contrastRatio(m, paper) >= gate) return m.toUpperCase(); }
+  return to;
+};
+const stocksMetal = (p) => {
+  const dark = isDarkHex(p.paper), src = METALS[dark ? 'plum-suede' : 'ivory-paper'], rules = dark ? 3.3 : 3.0;
+  const fit = (m) => ({ ...m, label: clearing(m.label, p.paper, GATE.text), outline: clearing(m.outline, p.paper, 3.3), field: clearing(m.field, p.paper, 3.3),
+    gradient: m.gradient.replace(/#[0-9a-fA-F]{6}/g, (h) => clearing(h, p.paper, rules).toLowerCase()) });
+  return { gold: dark ? 'Gold' : 'Antique gold', silver: fit(src.silver), rose: fit(src.rose) };
+};
+INVITE_STOCKS.forEach((p) => { PAPER_BY_KEY[p.key] = p; METALS[p.key] = stocksMetal(p); });
 
 // ── A DARK PAPER IS A REAL COLOR (owner, 12/1/2026: "Darker color papers
 // don't have enough saturation, too washed") ─────────────────────────────────
@@ -288,9 +471,14 @@ export function parseInviteStyle(value) {
   if (v === 'bright' || v === 'elegant') return { kind: 'legacy', value: v };
   if (v === 'auto') return { kind: 'auto' };
   const pm = /^([a-z-]+)(?::(flat|silver|rose))?(?::(debossed|unpressed))?$/.exec(v);
-  if (pm && PAPER_BY_KEY[pm[1]]) {
+  // A deep and bright paper is flat: it has no foil or finish to suffix, so a suffixed value is unknown.
+  if (pm && PAPER_BY_KEY[pm[1]] && !(isDeepKey(pm[1]) && (pm[2] || pm[3]))) {
+    const press = pm[3] === 'debossed' ? 'debossed' : pm[3] === 'unpressed' ? 'flat' : 'embossed';
+    // A stock's letters have no relief of their own (owner, 12/10/2026): only Debossed, and only
+    // where the stock offers it, presses them; any other value reads as the stock as it is.
+    const st = PAPER_BY_KEY[pm[1]];
     return { kind: 'paper', key: pm[1], foil: pm[2] !== 'flat', metal: pm[2] === 'silver' || pm[2] === 'rose' ? pm[2] : 'gold',
-      press: pm[3] === 'debossed' ? 'debossed' : pm[3] === 'unpressed' ? 'flat' : 'embossed' };
+      press: st.stock ? (press === 'debossed' && st.deboss ? 'debossed' : 'embossed') : press };
   }
   const m = /^([a-z-]+)(?::(\d+))?$/.exec(v);
   if (m && PALETTE_BY_KEY[m[1]]) return { kind: 'palette', key: m[1], arrangement: m[2] ? Number(m[2]) : 0 };
@@ -310,17 +498,8 @@ export function inviteStyleLabel(value) {
 export const formatInviteStyle = (key, arrangement) => (arrangement ? `${key}:${arrangement}` : key);
 
 // "Match my event" (owner's mapping, 11/24/2026). PURE. Returns 'muted',
-// 'dark' or a palette key.
-const BY_TYPE = [
-  [/thanksgiving|friendsgiving/i, 'cloud-clay'],
-  [/25th\s*anniversary|silver\s*anniversary|hanukkah|chanukah/i, 'dusty-silver'],
-  [/christmas|holiday/i, 'forest-oxblood'],
-  [/new\s*year|\bnye\b|anniversary/i, 'midnight-gold'],
-  [/baby\s*shower|christening|baptism|graduat/i, 'ecru-sky'],
-  [/bridal\s*shower|\btea\b|garden\s*party/i, 'sage-mauve'],
-  [/engagement|bachelorette/i, 'clay-blush'],
-  [/kid|sweet\s*16|sweet\s*sixteen|brunch|first\s*birthday|1st\s*birthday/i, 'butter-berry'],
-];
+// 'dark' or a palette key. The occasion -> palette rows live in
+// lib/inviteOccasions, the one table the suggested line reads too.
 export function monthPalette(dateIso) {
   const m = /^\d{4}-(\d{2})/.exec(String(dateIso || ''));
   if (!m) return 'cloud-clay';
@@ -337,8 +516,8 @@ export function autoInvitePalette(event, opts = {}) {
   if (isQuiet(ev)) return 'muted';
   if (FORMAL.test(String(ev.type || '').toLowerCase())) return 'dark';
   const text = String(ev.type || '') + ' ' + String(ev.name || '');
-  const hit = BY_TYPE.find(([re]) => re.test(text));
-  return hit ? hit[1] : monthPalette(ev.date);
+  const hit = occasionHit(text, 'palette');
+  return hit ? hit.palette : monthPalette(ev.date);
 }
 
 // Today's cream, with the contrast-passing rust (11/24/2026).
@@ -358,8 +537,8 @@ export function paperPalette(key, foil = true, metal = 'gold', press = 'embossed
   const p = PAPER_BY_KEY[key];
   if (!p) return null;
   const base = { key, name: p.name, index: 0, paper: p.paper, ink: p.ink, sub: p.sub, dark: isDarkHex(p.paper), finish: p.finish,
-    foil: !!foil, press };
-  const m = foil && (metal === 'silver' || metal === 'rose') ? METALS[key][metal] : null;
+    foil: !!foil, press, ...(p.stock ? { stock: p.stock } : {}) };
+  const m = foil && METALS[key] && (metal === 'silver' || metal === 'rose') ? METALS[key][metal] : null;
   if (m) {
     return { ...base, metal, hue: m.label, accent: m.yes, onAccent: m.onYes, line: m.label, outline: m.outline, field: m.field,
       foilInk: m.label, foilGradient: m.gradient };
@@ -367,8 +546,11 @@ export function paperPalette(key, foil = true, metal = 'gold', press = 'embossed
   // Gold (and foil off): the outlines are the foil ink, as before; the field
   // edge, a translucent cream at 1.43–1.83:1 until 12/4/2026 (WCAG 1.4.11),
   // is the foil ink eased toward the paper, held at 3.5:1 or better.
-  return { ...base, metal: 'gold', hue: p.foil, accent: p.foil, onAccent: p.paper, line: p.foil, outline: p.foil,
+  return { ...base, metal: 'gold', hue: p.foil, accent: p.foil, onAccent: p.onAccent || p.paper, line: p.line || p.foil, outline: p.foil,
     field: edgeOn(p.foil, p.paper), foilInk: p.foil, foilGradient: p.foilGradient };
+  return { ...base, metal: 'gold', hue: p.foil, accent: p.foil, onAccent: p.paper, line: p.foil, outline: p.foil,
+    field: edgeOn(p.foil, p.paper), foilInk: p.foil, foilGradient: p.foilGradient,
+    titleGradient: foil ? p.titleGradient : null, foilBand: foil ? p.foilBand || null : null, fieldSolid: p.fieldSolid || null };
 }
 
 /** The palette an event's invite wears, or null for today's tone classes. */
@@ -385,6 +567,12 @@ export function invitePaletteFor(event, opts = {}) {
   const offered = arrangementsFor(key);
   const pick = offered.find((o) => o.index === arrangement) || offered[0];
   return pick ? { key, name: PALETTE_BY_KEY[key].name, ...pick } : null;
+}
+
+// A paper carries the plan's monogram when its title is foil (Ivory, Plum):
+// the one test the invite and Design this page's Monogram switch share.
+export function carriesMonogram(c) {
+  return !!(c && c.finish && c.foil && c.foilGradient && c.titleGradient);
 }
 
 /** The seven variables .inv2-sheet reads. */

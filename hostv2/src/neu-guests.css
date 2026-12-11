@@ -1,0 +1,97 @@
+/* ─── GUESTS, IN THE DEPTH LOOK (?neu=1 only; canvas GI and GA; NeuGuests.jsx) ──
+   Step lights over a counts header, the five questions as one sentence of keys,
+   the room of tokens with households as trays, replies as tokens. Surfaces are the
+   plate's own tokens (--neu-raise*, --neu-carve, --neu-press, --neu-lit-hi); state is a
+   round light (.neu-light) or the token's own depth; words are always ink. One lit
+   key per screen: the sentence's blank key, or the page's bottom key. */
+
+[data-neu] .neu-g{ display:flex; flex-direction:column; gap:14px; margin-top:4px; color:var(--neu-c-ink); }
+[data-neu] .neu-g .neu-light{ flex:none; }
+
+/* step lights */
+[data-neu] .neu-g-steps{ padding-left:6px; display:flex; align-items:center; gap:12px; min-height:28px; font-size:13px; color:var(--neu-c-ink2); }
+[data-neu] .neu-g-lights{ display:inline-flex; align-items:center; gap:7px; }
+[data-neu] .neu-g-stepname{ flex:1; min-width:0; color:var(--neu-c-ink); }
+[data-neu] .neu-g-stepof{ font-variant-numeric:tabular-nums; color:var(--neu-c-ink2); }
+
+/* counts header */
+[data-neu] .neu-g-counts{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px; padding:2px 2px 0; }
+[data-neu] .neu-g-cl{ margin:0; font-size:14px; color:var(--neu-c-ink2); }
+[data-neu] .neu-g-cn{ margin:0; font-size:44px; line-height:1.05; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-g-cr{ text-align:right; font-size:13px; line-height:1.45; color:var(--neu-c-ink2); }
+[data-neu] .neu-g-cr p{ margin:0; }
+
+/* quiet words */
+[data-neu] .neu-g-fine{ margin:0; padding:0 4px; font-size:12.5px; line-height:1.45; color:var(--neu-c-ink2); }
+[data-neu] .neu-g-ask{ margin:4px 4px 0; font-size:14px; color:var(--neu-c-ink2); }
+[data-neu] .neu-g-note{ margin:0; padding:12px 16px; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); font-size:14px; }
+[data-neu] .neu-g-link{ align-self:flex-start; min-height:44px; padding:0 4px; border:0; background:none; font:inherit; font-size:13px; color:var(--neu-c-ink); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+
+/* the sentence (GI1): a raised plate, answered keys carved, the one left raised and lit */
+[data-neu] .neu-g-sentence{ padding:18px 16px; border-radius:28px; background:var(--neu-c-page); box-shadow:var(--neu-raise); font-size:19px; line-height:2.2; color:var(--neu-c-ink2); }
+[data-neu] .neu-g-skey{ display:inline-flex; align-items:center; gap:7px; min-height:44px; margin:2px 2px; padding:0 13px; border:0; border-radius:14px; vertical-align:middle; font:inherit; font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); background:var(--neu-c-well); box-shadow:var(--neu-carve); cursor:pointer; }
+[data-neu] .neu-g-skey.is-blank{ color:var(--neu-c-muted); font-weight:400; }
+[data-neu] .neu-g-skey.is-lit{ background:var(--neu-c-page); box-shadow:var(--neu-lit-hi); }
+[data-neu] .neu-g-skey:focus-visible, [data-neu] .neu-g-choice:focus-within, [data-neu] .neu-g-tok:focus-visible .neu-g-disc, [data-neu] .neu-g-row:focus-visible, [data-neu] .neu-g-nkey:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:3px; }
+
+/* the answer cards under it */
+[data-neu] .neu-g-choices{ display:flex; gap:12px; }
+[data-neu] .neu-g-choices.is-col{ flex-direction:column; }
+[data-neu] .neu-g-choice{ position:relative; flex:1; min-width:0; min-height:76px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:4px; padding:12px 14px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font:inherit; color:var(--neu-c-ink); text-align:left; cursor:pointer; }
+[data-neu] .neu-g-choice.is-on{ box-shadow:var(--neu-lit-hi); }
+[data-neu] .neu-g-choice-l{ font-size:15px; font-weight:600; }
+[data-neu] .neu-g-choice-s{ font-size:12px; color:var(--neu-c-ink2); }
+[data-neu] .neu-g-pickdate .neu-g-date{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+[data-neu] .neu-g-wide{ min-height:52px; border:0; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font:inherit; font-size:15px; font-weight:600; color:var(--neu-c-ink); cursor:pointer; }
+
+/* the count, two number keys and the number between them */
+[data-neu] .neu-g-count{ display:flex; align-items:center; justify-content:center; gap:16px; padding:6px 0; }
+[data-neu] .neu-g-nkey{ width:64px; height:64px; border:0; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font:inherit; font-size:28px; color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] .neu-g-nkey:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-g-num{ width:112px; height:64px; border:0; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); font:inherit; font-size:36px; font-weight:800; text-align:center; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; display:inline-flex; align-items:center; justify-content:center; }
+
+/* the room (GI2/GI3/GI7): a carved plate; tokens sit on it, households in trays */
+[data-neu] .neu-g-room{ display:flex; flex-direction:column; gap:12px; padding:14px; border-radius:28px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-g-tray{ padding:10px 10px 12px; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-g-traylab{ margin:0 0 8px 4px; font-size:12px; color:var(--neu-c-ink2); }
+[data-neu] .neu-g-toks{ display:flex; flex-wrap:wrap; gap:14px 10px; }
+[data-neu] .neu-g-tok{ width:68px; display:flex; flex-direction:column; align-items:center; gap:6px; padding:0; border:0; background:none; font:inherit; color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] .neu-g-disc{ position:relative; width:54px; height:54px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-g-tok:active .neu-g-disc{ box-shadow:var(--neu-press); }
+[data-neu] .neu-g-toklab{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--neu-c-ink2); }
+/* a reply is how the token sits: raised = coming, sunken = no reply, outline = can't make it, an amber light = maybe */
+[data-neu] .neu-g-disc.r-pending{ box-shadow:var(--neu-press); font-weight:500; color:var(--neu-c-ink2); }
+[data-neu] .neu-g-disc.r-no{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--neu-c-muted); font-weight:500; color:var(--neu-c-ink2); }
+[data-neu] .neu-g-disc.r-maybe::after{ content:''; position:absolute; top:1px; right:1px; width:var(--neu-led-size, 9px); height:var(--neu-led-size, 9px); border-radius:50%; background:var(--neu-status-needs); box-shadow:var(--neu-led-real-needs, 0 0 6px 1px var(--neu-status-needs)); }
+[data-neu] .neu-g-seat{ width:54px; height:54px; margin-bottom:22px; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-press); }
+[data-neu] .neu-g-more{ text-align:center; }
+[data-neu] .neu-g-find{ min-height:48px; padding:0 16px; border:0; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); font:inherit; font-size:15px; color:var(--neu-c-ink); }
+
+/* add a guest: one carved field with its plus */
+[data-neu] .neu-g-add{ display:flex; align-items:center; gap:8px; min-height:52px; padding:4px 6px 4px 16px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-g-addin{ flex:1; min-width:0; height:30px; padding:0; border:0; resize:none; outline:0; background:none; font:inherit; font-size:15px; line-height:30px; color:var(--neu-c-ink); }
+[data-neu] .neu-g-addin::placeholder{ color:var(--neu-c-muted); }
+[data-neu] .neu-g-addgo{ width:44px; height:44px; border:0; border-radius:50%; background:none; font:inherit; font-size:22px; color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] .neu-g-addgo:disabled{ color:var(--neu-c-muted); cursor:default; }
+
+/* the links out: raised rows, a chevron, never lit */
+[data-neu] .neu-g-row{ display:flex; align-items:center; gap:10px; min-height:56px; padding:8px 16px; border:0; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font:inherit; color:var(--neu-c-ink); text-align:left; cursor:pointer; }
+[data-neu] .neu-g-rowl{ flex:1; min-width:0; font-size:15px; font-weight:600; }
+[data-neu] .neu-g-rowl small{ display:block; margin-top:2px; font-size:12px; font-weight:400; color:var(--neu-c-ink2); }
+[data-neu] .neu-g-rowv{ font-size:12.5px; color:var(--neu-c-ink2); }
+[data-neu] .neu-g-chev{ flex:none; width:14px; height:14px; color:var(--neu-c-ink2); }
+
+/* one guest (GA1): the reply as three keys, rows that open in place, two carved fields side by side, quiet acts */
+[data-neu] .neu-g-guest{ display:flex; flex-direction:column; gap:12px; padding-bottom:8px; }
+[data-neu] .neu-g-seg{ display:flex; gap:4px; padding:4px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-g-seg button{ flex:1; min-height:48px; padding:0 6px; border:0; border-radius:16px; background:none; font:inherit; font-size:14px; color:var(--neu-c-ink2); cursor:pointer; }
+[data-neu] .neu-g-seg button[aria-pressed="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font-weight:700; color:var(--neu-c-ink); }
+[data-neu] .neu-g-panel{ display:flex; flex-direction:column; gap:10px; padding:4px 4px 8px; }
+[data-neu] .neu-g-two{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+[data-neu] .neu-g-lab{ display:flex; flex-direction:column; gap:6px; min-width:0; font-size:12px; color:var(--neu-c-ink2); }
+[data-neu] .neu-g-quiet{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; margin-top:4px; }
+[data-neu] .neu-g-plain{ min-height:44px; padding:0 4px; border:0; background:none; font:inherit; font-size:15px; text-align:left; color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] .neu-g-plain small{ display:block; font-size:12px; color:var(--neu-c-ink2); }
+[data-neu] .neu-g-plain.is-danger{ color:var(--neu-c-danger); }
+[data-neu] .neu-g-row .gk-chev{ flex:none; width:14px; height:14px; color:var(--neu-c-ink2); }
+[data-neu][data-neu] .gk .neu-g-addin{ background:transparent; box-shadow:none; border-radius:0; padding:0; min-height:0; }

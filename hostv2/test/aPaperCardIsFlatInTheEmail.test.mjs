@@ -31,7 +31,7 @@ const GRAIN = { width: 1140, height: 2400 };
 const ev = (inviteStyle) => ({ id: 'e1', name: 'Sample Dinner', type: 'Dinner', date: '2027-03-06', venueAddress: '12 Example Ln', venueCity: 'Springfield', hostName: 'Sam', inviteStyle });
 
 describe('the paper under a paper card’s picture', () => {
-  for (const style of ['plum-suede', 'taupe-suede', 'ivory-paper', 'plum-suede:flat']) {
+  for (const style of ['plum-suede', 'taupe-suede', 'ivory-paper', 'plum-suede:flat', 'linen-brown', 'pebble-navy:silver', 'heavy-ivory:flat']) {   // + the stocks (12/10/2026): flat, no grain
     it(`${style}: one flat fill of the paper’s color, no gradient, no grain`, () => {
       const c = inviteCardModel(ev(style)).colors;
       const ctx = recorder();

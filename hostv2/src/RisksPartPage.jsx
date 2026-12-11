@@ -13,6 +13,7 @@
 import { useEffect } from 'react';
 import PartPage, { PartRows } from '@app/guestsKit/PartPage.jsx';
 import { partPath } from '@app/lib/partPath';
+import { neuIsOn } from './DoneCard.jsx';
 import { normalizeRiskSeverity, riskSeverityLabel } from '@app/lib/riskSeverity';
 
 export const RISKS_TITLE = 'What could go wrong';
@@ -53,6 +54,7 @@ export default function RisksPartPage({ risks, a, common, auto = false, split = 
   const leadId = lead ? lead.focusKey : null;
   // From 1024 beside the sidebar the lead risk opens beside the list.
   useEffect(() => { if (auto && leadId != null) a.openRisk(leadId, { lead: true }); }, [auto, leadId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const neu = neuIsOn();
   const first = (n) => rows.find((r) => TIER[r.sev] === n);
   const tap = Object.fromEntries([['safety', 0], ['now', 1], ['rest', 2]].map(([k, n]) => [k, first(n) ? () => a.openRisk(first(n).focusKey) : a.risksAll]));
   // On one column the lead risk is a card above the rows; beside the list it is the card.
@@ -61,15 +63,28 @@ export default function RisksPartPage({ risks, a, common, auto = false, split = 
       <p className="lbl">{lead.tierLabel}</p>
       <h3 className="gk-q sec">{lead.title}</h3>
       {lead.mitigation && <p className="fine">{lead.mitigation}</p>}
-      {lead.id && <button className="link" onClick={() => a.coverRisk(lead.id)}>I’ve covered this</button>}
+      {lead.id && <button className={neu ? 'neu-key neu-rk-covered' : 'link'} onClick={() => a.coverRisk(lead.id)}>I’ve covered this</button>}
     </div>
   ) : null;
   const listed = split ? rows : rows.slice(1);
+  // THE DEPTH LOOK (?neu=1; canvas RK1-RK2): height is the tier. Safety stands highest with the amber light, worth
+  // planning now stands up with it, the quiet two sit low with an empty ring; the tier is said at the row's right.
+  const neuRows = (
+    <div className="neu-rk-list" data-neu-risks>
+      {listed.map((r) => (
+        <button key={'risk-' + r.key} type="button" className={'neu-rk-row is-' + r.sev} data-row={'risk-' + r.key} data-tier={r.sev} onClick={() => a.openRisk(r.focusKey)}>
+          <i className={'neu-light ' + (r.sev === 'critical' || r.sev === 'high' ? 'is-needs' : 'is-open')} aria-hidden="true" />
+          <span className="neu-rk-t">{r.title}</span>
+          <span className="neu-rk-tier">{r.tierLabel}</span>
+        </button>
+      ))}
+    </div>
+  );
   const after = (<>
     {card}
     {listed.length > 0 && <>
       <h2 className="psh">{split ? 'All of them' : 'Also worth a plan'}</h2>
-      <PartRows data="risks" rows={listed.map((r) => ({ key: 'risk-' + r.key, label: r.title, sub: r.tierLabel, go: () => a.openRisk(r.focusKey) }))} />
+      {neu ? neuRows : <PartRows data="risks" rows={listed.map((r) => ({ key: 'risk-' + r.key, label: r.title, sub: r.tierLabel, go: () => a.openRisk(r.focusKey) }))} />}
     </>}
   </>);
   return (
