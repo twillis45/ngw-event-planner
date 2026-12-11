@@ -47,8 +47,8 @@
 [data-neu] .neu-dial-dot.is-p-program{ --dial-dot:var(--neu-phase-program); }
 [data-neu] .neu-dial-dot.is-p-wrap{ --dial-dot:var(--neu-phase-wrap); }
 [data-neu][data-neu] .neu-dial-dot{ width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%;
-  background:color-mix(in srgb, var(--dial-dot, var(--neu-c-muted)) 62%, var(--neu-c-page));
-  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--dial-dot, var(--neu-c-muted)) 80%, transparent); outline:0; }
+  background:color-mix(in srgb, var(--dial-dot, var(--neu-c-muted)) 40%, var(--neu-c-page));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--dial-dot, var(--neu-c-muted)) 55%, transparent); outline:0; }
 [data-neu][data-neu] .neu-dial-dot.is-penciled{ background:color-mix(in srgb, var(--dial-dot, var(--neu-c-muted)) 24%, var(--neu-c-page));
   box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--dial-dot, var(--neu-c-muted)) 45%, transparent); }
 [data-neu][data-neu] .neu-dial-dot.is-done{ background:var(--neu-c-muted); box-shadow:none; transform:scale(.8); }
