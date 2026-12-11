@@ -17,8 +17,6 @@ import { Token, initials, tokLabel, firstOf } from './NeuGuests.jsx';
 
 const TRAY_SHOWN = 4;
 const RING_MAX = 14;
-// Layout only, not a capacity: tokens of a table with no seat count sit an eighth of the ring apart.
-const SPACING = 8;
 const plural = (n, one, many) => (n === 1 ? one : many);
 
 // A guest's tokens at a table: the guest, then one "+1" for each person riding their row.
@@ -32,7 +30,7 @@ function TableFigure({ tb, pick, onTap, onSeat }) {
   const word = pick ? 'Seat ' + (pick.name || 'them') + ' at ' + tb.label : tb.label + ', ' + tb.count + (tb.seats != null ? ' of ' + tb.seats : '') + ' seated';
   return (
     <div className={'neu-s-table' + (tb.over ? ' is-over' : '')} data-seat-table={tb.number}>
-      <div className="neu-s-ring" style={{ '--n': tb.seats != null ? Math.max(slots, 1) : Math.max(slots, SPACING) }}>
+      <div className="neu-s-ring" style={{ '--n': Math.max(slots, 1) }}>
         {Array.from({ length: slots }, (_, i) => {
           const t = toks[i];
           return (

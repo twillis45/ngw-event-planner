@@ -41,7 +41,7 @@ test('only confirmed guests are drawn, and no table capacity is invented', () =>
   assert.match(SEATS, /sp\.unassigned/);
   assert.match(SEATS, /tb\.seats != null/);
   assert.doesNotMatch(SEATS, /seats\s*[:=]\s*\d/);
-  assert.match(SEATS, /tb\.seats != null \? Math\.max\(slots, 1\) : Math\.max\(slots, SPACING\)/);
+  assert.match(SEATS, /'--n': Math\.max\(slots, 1\)/);
 });
 
 test('every selector is scoped, no colour literals, tap targets at least 44px', () => {
