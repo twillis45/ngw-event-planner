@@ -66,12 +66,19 @@
 /* The track: a carved hairline circle under the pips, and each phase's run as a soft band in its hue. */
 [data-neu] .neu-dial-track{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
 [data-neu] .neu-dial-track-base{ fill:none; stroke:color-mix(in srgb, var(--neu-c-muted) 22%, transparent); stroke-width:.5; }
-[data-neu] .neu-dial-band{ fill:none; stroke:var(--dial-band); stroke-width:2.2; stroke-linecap:round; opacity:.55; }
+[data-neu] .neu-dial-band{ fill:none; stroke-width:2.4; stroke-linecap:butt; opacity:.85; }
 [data-neu] .neu-dial-band.is-p-setup{ --dial-band:var(--neu-phase-setup); }
 [data-neu] .neu-dial-band.is-p-doors{ --dial-band:var(--neu-phase-doors); }
 [data-neu] .neu-dial-band.is-p-program{ --dial-band:var(--neu-phase-program); }
 [data-neu] .neu-dial-band.is-p-wrap{ --dial-band:var(--neu-phase-wrap); }
-/* The inlay stays the one light base, untinted: the phase tint turned it beige on the dark page. The phase is its tag. */
+/* THE INLAY CARRIES ITS PHASE (owner screenshot 12/11 02:51, "inlay color is gone"): the lit moment's hue washes the
+   disc from the top left and fades to the base, so it reads as that phase's light, not a flat beige. Same disc, same
+   ink in both themes; the hue is the colour the ring shows at that moment. */
 [data-neu][data-neu][data-neu] .neu-dial-well{
-  background:radial-gradient(120% 90% at 30% 20%, color-mix(in srgb, var(--neu-dial-spec) 30%, transparent), transparent 60%), var(--neu-dial-base);
-  box-shadow:inset 4px 4px 10px var(--neu-dial-sh), inset -4px -4px 10px var(--neu-dial-hi); }
+  background:
+    radial-gradient(120% 90% at 30% 20%, color-mix(in srgb, var(--neu-dial-spec) 26%, transparent), transparent 60%),
+    linear-gradient(150deg, color-mix(in oklab, var(--dial-phase) 34%, var(--neu-dial-base)) 0%,
+      color-mix(in oklab, var(--dial-phase) 12%, var(--neu-dial-base)) 70%);
+  box-shadow:inset 4px 4px 10px var(--neu-dial-sh), inset -4px -4px 10px var(--neu-dial-hi),
+    inset 0 0 0 1.5px color-mix(in oklab, var(--dial-phase) 45%, transparent),
+    0 0 22px -6px color-mix(in oklab, var(--dial-phase) 55%, transparent); }

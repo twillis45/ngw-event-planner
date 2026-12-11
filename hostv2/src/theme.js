@@ -518,7 +518,10 @@ export function applyStudioMatte(override) {
   // lib/dayPhases derives (Setup, Doors, The event, Send-off); the inlay mixes it faintly into the well.
   // Owner 12/11: the same hues on the same LIGHT base in both themes, so a phase reads as one colour in light and
   // dark. The inlay is a lit disc set into the dial; its words use the light ink so they still read on it in dark.
-  const PHASE = { setup: '#B06400', doors: '#087FFF', program: '#7A4FD0', wrap: '#5D636C' };
+  // THE DAY'S OWN LIGHT (owner screenshot 12/11 02:51, "wrong color", "gradient in direction of day"): the hues run
+  // like the day itself, morning gold → daylight blue → evening violet → night slate. The old setup #B06400 read brown
+  // on the dark page; this gold stays clean in both themes. The dial draws them as ONE gradient along the ring.
+  const PHASE = { setup: '#E5A21C', doors: '#2F8CFF', program: '#8A5CF0', wrap: '#6B7380' };
   const DIAL_BASE = NEU_TOKENS.color.light;
   set('--neu-dial-base', DIAL_BASE.well);
   set('--neu-dial-ink', DIAL_BASE.ink);
