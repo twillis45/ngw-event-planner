@@ -134,13 +134,35 @@ export default function PlanSwitcherSheet({
   const floatOn = (() => { try { return neuOn(window.location.search); } catch { return false; } })();
   const curOwn = floatOn ? own.find((e) => e.id === eventId) : null;
   const curSample = floatOn && !curOwn ? roster.find((e) => e && e.id === eventId) : null;
-  const ownList = curOwn ? own.filter((e) => e.id !== eventId) : own;
+  // SOONEST FIRST, PAST LAST (owner 12/11 04:40): in the depth look a party two days gone sat above tomorrow's.
+  // Upcoming by days left, then past ones, most recent first; a plan with no date keeps its place after them.
+  const byWhen = (a, b) => {
+    const da = daysUntil(a.date); const db = daysUntil(b.date);
+    const rank = (d) => (d == null || !Number.isFinite(d) ? 2 : d < 0 ? 1 : 0);
+    const ra = rank(da); const rb = rank(db);
+    if (ra !== rb) return ra - rb;
+    if (ra === 0) return da - db;
+    if (ra === 1) return db - da;
+    return 0;
+  };
+  const ownBase = curOwn ? own.filter((e) => e.id !== eventId) : own;
+  const ownList = floatOn ? [...ownBase].sort(byWhen) : ownBase;
+  // CREATE AT THE TOP (owner 12/11 04:40, "Should new plan be at bottom?"): in the depth look it is the key under the
+  // open plan, where a thumb finds it without scrolling past every plan and sample.
+  const newKey = (
+    <div className="sl-panel">
+      <button type="button" className="frow sl-row yp-newplan" data-new-plan onClick={startNewEvent}>
+        <span className="f-main"><span className="f-name">+ New plan</span></span>
+      </button>
+    </div>
+  );
   const sampleList = curSample ? roster.filter((e) => e !== curSample) : roster;
   return (
     <div className="sl" data-plan-switcher>
       {(curOwn || curSample) && (
         <div className="sl-panel" data-plans="open-now">{curOwn ? ownItem(curOwn, 0) : sampleItem(curSample, 0)}</div>
       )}
+      {floatOn && shellOn && newKey}
       {own.length > 0 && (
         <>
           <h3 className="sl-gt">Yours</h3>
@@ -148,13 +170,7 @@ export default function PlanSwitcherSheet({
           <div className="sl-panel" data-plans="yours">{ownList.map(ownItem)}</div>
           {/* CREATE IS AN ACTION, NOT A PLACE (?shell=new; owner 11/29/2026):
               right under her plans, not below the samples (owner, 12/1/2026). */}
-          {shellOn && (
-            <div className="sl-panel">
-              <button type="button" className="frow sl-row yp-newplan" data-new-plan onClick={startNewEvent}>
-                <span className="f-main"><span className="f-name">+ New plan</span></span>
-              </button>
-            </div>
-          )}
+          {shellOn && !floatOn && newKey}
           <h3 className="sl-gt">Samples</h3>
         </>
       )}
@@ -164,13 +180,7 @@ export default function PlanSwitcherSheet({
           <button type="button" className="mini" onClick={onReset}>Reset changes to this event</button>
         </div>
       )}
-      {!own.length && shellOn && (
-        <div className="sl-panel">
-          <button type="button" className="frow sl-row yp-newplan" data-new-plan onClick={startNewEvent}>
-            <span className="f-main"><span className="f-name">+ New plan</span></span>
-          </button>
-        </div>
-      )}
+      {!own.length && shellOn && !floatOn && newKey}
     </div>
   );
 }

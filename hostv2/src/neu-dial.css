@@ -82,7 +82,9 @@
   background:
     radial-gradient(80% 50% at 50% 108%, color-mix(in oklch, var(--dial-phase) 42%, transparent) 0%, transparent 100%),
     radial-gradient(90% 70% at 30% 18%, color-mix(in oklab, var(--neu-dial-spec) 7%, transparent) 0%, transparent 60%),
-    linear-gradient(165deg, color-mix(in oklab, var(--neu-c-sh-deep) 70%, var(--neu-c-page)) 0%, var(--neu-c-sh-deep) 100%);
+    /* The glass is the dark look's in both themes (owner 12/11 04:38, light: "can't read it"): the light theme's
+       deep shadow is pale grey, and the white words vanished on it. */
+    linear-gradient(165deg, color-mix(in oklab, var(--neu-d-sh-deep) 70%, var(--neu-d-page)) 0%, var(--neu-d-sh-deep) 100%);
   box-shadow:
     0 0 0 1px color-mix(in oklab, var(--neu-dial-spec) 16%, transparent),
     inset 0 1px 0 color-mix(in oklab, var(--neu-dial-spec) 10%, transparent),
