@@ -468,6 +468,8 @@ export default function LodgingCockpit() {
           {(() => {
             let vf = {}; try { vf = venueFor(event) || {}; } catch { vf = {}; }
             if (!vf.isSet) return null;
+            // A trip names where it is STAYING (type or a country said), so the line and key say so; same write underneath.
+            const tripSaid = /trip/i.test(String(event.type || '')) || !!String(event.venueCountry || '').trim();
             const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
             const partyHotel = !vf.isHome && !String(stay.hotelName || '').trim()
               && /\b(hotel|inn|suites|resort|marriott|hilton|hyatt|sheraton|westin|lodge|motel|courtyard|hampton)\b/i.test(String(vf.display || ''));
@@ -476,14 +478,14 @@ export default function LodgingCockpit() {
                 <p className="lc-note" data-stay-party>
                   {/* The one place line (formatVenueAddress): a picked address already
                       carries its town, so the town is not said twice. */}
-                  The party: <b>{vf.isHome ? 'your place' : formatVenueAddress(event)}</b>{vf.isHome && vf.townLine ? ` · ${vf.townLine}` : ''}
-                  {' · '}<button type="button" className="lc-link tap-44" onClick={goAddVenue}>Change the venue</button>
+                  {tripSaid ? 'Your stay' : 'The party'}: <b>{vf.isHome ? (tripSaid ? 'with people' : 'your place') : formatVenueAddress(event)}</b>{vf.isHome && vf.townLine ? ` · ${vf.townLine}` : ''}
+                  {' · '}<button type="button" className="lc-link tap-44" onClick={goAddVenue}>{tripSaid ? 'Change it' : 'Change the venue'}</button>
                 </p>
                 {partyHotel && (
                   <div className="lc-ctas">
-                    <button className="cta soft" data-stay-party-hotel
+                    <button className={tripSaid ? 'cta' : 'cta soft'} data-stay-party-hotel
                       onClick={() => patch({ lodging: { ...stay, hotelName: vf.display, from: STAY_FROM_PLAN } })}>
-                      Guests stay at {vf.display} too
+                      {tripSaid ? `We’re staying at ${vf.display}` : `Guests stay at ${vf.display} too`}
                     </button>
                   </div>
                 )}
