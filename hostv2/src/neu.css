@@ -10,6 +10,7 @@
 @import './neu-day.css';
 @import './neu-hiring.css';
 @import './neu-invite.css';
+@import './neu-date.css';
 /* ─── THE DEPTH LOOK (?neu=1 only; owner 12/8/2026) ────────────────────────────
    Every rule here is scoped to a neu-* class that only renders behind the flag,
    so the app without ?neu=1 is untouched. Depth is built from the theme's own
