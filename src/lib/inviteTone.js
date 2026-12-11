@@ -486,7 +486,8 @@ const TITLE_LIGHT_SWING = 0.5;      // a light stock's leaf: the metal's own swi
 const MIRROR = [['lo', 0], ['mid', 12], ['hi', 26], ['lo', 38], ['mid', 56], ['hi', 72], ['mid', 82], ['lo', 100]];
 const LEAF = [['lo', 0], ['mid', 34], ['hi', 52], ['mid', 70], ['lo', 100]];
 const hexList = (g) => (String(g || '').match(/#[0-9a-fA-F]{6}/g) || []).map((h) => h.toUpperCase());
-const GOLD_HUE = hslOf('#D9A83C')[0];
+const GOLD_HUE = hslOf('#D9A83C')[0], GOLD_SAT = 0.5;   // a gold ink is warm AND saturated (the gold stocks' foils are 0.62 to 0.76); a tan (Noir & Caramel, 0.30) is not
+
 const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
 // A WCAG ratio of a stop against the title's worst textured ground (a dark stock: the brightest 5% of it).
 export const titleWorst = (stop, key, dark) => {
@@ -510,9 +511,9 @@ export function titleFoil(key, metal = 'gold') {
   if (!p || !p.stock || !TITLE_GROUND[key]) return null;
   const dark = isDarkHex(p.paper), m = metal === 'silver' || metal === 'rose' ? METALS[key][metal] : null;
   const flat = (m ? m.label : p.foil).toUpperCase(), src = m ? m.gradient : p.foilGradient;
-  // The metal's own stops. A palette's gold is its own foil hue, and the gold ramp's literal highlights suit a gold ink only.
+  // The metal's own stops. A palette's gold is its own foil hue, and the gold ramp's literal highlights suit a saturated gold ink only.
   let stops = hexList(src);
-  if (!m && dark && hueGap(hslOf(flat)[0], GOLD_HUE) > 30) {
+  if (!m && dark && (hueGap(hslOf(flat)[0], GOLD_HUE) > 30 || hslOf(flat)[1] < GOLD_SAT)) {
     const ref = '#BD8E2C', k = (to) => { let lo = 0, hi = 1; for (let i = 0; i < 20; i++) { const t = (lo + hi) / 2; if (lumOf(mixHex(ref, '#ffffff', t)) < lumOf(to)) lo = t; else hi = t; } return hi; };
     stops = [flat, mixHex(flat, '#ffffff', k('#D9A83C')), mixHex(flat, '#ffffff', k('#EEC862'))];
   }

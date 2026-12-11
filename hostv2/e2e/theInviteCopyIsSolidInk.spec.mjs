@@ -141,13 +141,14 @@ for (const [label, style, wears] of STOCK_CASES) for (const size of SIZES) {
       // A solid color fallback either way: the one flat foil ink, opaque.
       expect(t.color).toMatch(/^rgb\(\d+, \d+, \d+\)$/);
       expect(t.blend).toBe('normal');
-      expect(t.filter).toBe('none');
       expect(t.animation, 'static: no shimmer').toBe('none');
       if (wears) {
+        expect(t.filter, 'the gradient title carries no filter').toBe('none');
         expect(t.clip).toBe('text');
         expect(t.image).toMatch(/^linear-gradient\(/);
         expect(t.fill).toBe('rgba(0, 0, 0, 0)');
       } else {
+        // Debossed keeps its pressed-letter filter on ONE solid ink (as it always did); it is never combined with the gradient.
         expect(t.clip).not.toBe('text');
         expect(t.image).toBe('none');
       }
