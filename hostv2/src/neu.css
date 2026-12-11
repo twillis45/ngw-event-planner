@@ -566,3 +566,11 @@
 @media (min-width:768px){ .neu-off-clock{ font-size:168px; } .neu-off-what{ font-size:34px; } .neu-off{ padding:64px 72px; } }
 @media (prefers-reduced-motion:reduce){ .neu-off{ animation:none; } }
 .neu-off-key{ margin:12px auto 0; display:flex; }
+
+/* THE EMPTY BOARD'S STEP LIST IS NOT A GREEN BOX (owner's phone 12/11 6:29, "Is this an old interface?": the
+   steps before the day sat in the legacy green .empty tint). Under the depth look the container is the page
+   itself and each step is a raised key, as Then, in order. Tokens only. */
+[data-neu][data-neu] .empty:has([data-steps-before-day]){ background:transparent; padding:0; }
+[data-neu][data-neu] [data-steps-before-day] ul{ margin-top:var(--sp-3) !important; gap:12px !important; }
+[data-neu][data-neu] [data-steps-before-day] .later-row{ border-radius:18px; padding:14px 16px !important; background:var(--bg) !important; box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] [data-steps-before-day] .later-row:active{ box-shadow:var(--neu-press); }
