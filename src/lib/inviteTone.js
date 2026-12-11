@@ -309,6 +309,65 @@ export const INVITE_GOLD = [
 // They are papers to every reader (parse, tone, page, picture): registered here.
 [...INVITE_DEEP, ...INVITE_WINES, ...INVITE_GOLD].forEach((p) => { PAPER_BY_KEY[p.key] = p; });
 const isDeepKey = (key) => !!(PAPER_BY_KEY[key] && PAPER_BY_KEY[key].group);
+// ─── THE STOCKS (owner-approved texture study, 12/8–12/10/2026) ──────────────
+// A stock is a PAPER with a textured ground: it rides the papers' whole
+// mechanism (one stored value, '<key>' foil on or '<key>:flat' off, ':silver',
+// ':rose', ':debossed'; the same parse, label, tone, deck, foil menu, flat
+// email picture and print), and adds only a pre-rendered tile the page draws
+// under the copy (styles.css THE STOCKS; hostv2/src/assets/stocks, docs/STOCKS.md).
+//   linen   Rough Linen (Poly Haven rough_linen, CC0): brown, navy, cream
+//   pebble  Pebble leather (ambientCG Leather037, CC0): oxblood, navy
+//   heavy   Heavy ivory paper (ambientCG Paper001, CC0)
+// `paper` is the stock's ground color: the tile's mean, the page's fallback color
+// and the flat picture's ground. Every value below is the study's measured flat
+// output (finish12/14/16 contrast tables, flat_ink on the Gold ramp), and
+// theInviteStocks.test.js measures each pair again. `foil` is the ONE flat foil
+// ink (the title, the labels and, wherever foil cannot be drawn, the foil);
+// `foilGradient` is the rules' foil where the page can draw it. A stock's flat
+// picture is the ground, the ink and that one ink: no gradient, no texture.
+// `deboss`: the stock offers Debossed (pressed letters with a stamped zone,
+// drawn in CSS). Embossed has NO relief on the letters (owner, 12/10/2026): it
+// is the stock as it is, so it is not a second finish; on a stock the default is
+// the one unpressed look.
+const goldRules = (ink, dark) => {
+  const at = ['0%', '22%', '40%', '55%', '78%', '100%'];
+  const stops = dark ? [ink, '#D9A83C', '#EEC862', '#D9A83C', ink, '#E4B84F']
+    : [0, 0.3, 0.1, 0.25, 0.35, 0.05].map((t) => mixHex(ink, '#4F3510', t));
+  return `linear-gradient(115deg,${stops.map((s, i) => `${s} ${at[i]}`).join(',')})`;
+};
+const STOCK_DARK_INK = { ink: '#F2DBBB', sub: '#D9C4A8' };
+const STOCK_LIGHT_INK = { ink: '#2A1D14', sub: '#5E4B3C' };
+const makeStock = (key, name, family, paper, foil, tone, deboss) => ({
+  key, name, finish: family, stock: family, paper, ...tone, foil, foilGradient: goldRules(foil, tone === STOCK_DARK_INK), deboss,
+});
+export const INVITE_STOCKS = [
+  makeStock('linen-brown', 'Brown linen', 'linen', '#402B22', '#C0912E', STOCK_DARK_INK, true),
+  makeStock('linen-navy', 'Navy linen', 'linen', '#1E2C52', '#BD8E2C', STOCK_DARK_INK, true),
+  makeStock('linen-cream', 'Cream linen', 'linen', '#D1CABA', '#6F4E19', STOCK_LIGHT_INK, false),
+  makeStock('pebble-oxblood', 'Oxblood leather', 'pebble', '#401C1D', '#B98A2A', STOCK_DARK_INK, true),
+  makeStock('pebble-navy', 'Navy leather', 'pebble', '#1E2C52', '#BD8E2C', STOCK_DARK_INK, true),
+  makeStock('heavy-ivory', 'Heavy ivory paper', 'heavy', '#F0E5CF', '#855F1F', STOCK_LIGHT_INK, false),
+];
+/** The stocks as the picker names them: a stock, then its grounds. */
+export const INVITE_STOCK_FAMILIES = [
+  { key: 'linen', name: 'Rough linen' }, { key: 'pebble', name: 'Pebble leather' }, { key: 'heavy', name: 'Heavy ivory paper' },
+].map((f) => ({ ...f, stocks: INVITE_STOCKS.filter((s) => s.stock === f.key) }));
+// Each stock's silver and rose gold: the papers' own metals (plum's on the dark
+// stocks, ivory's on the light), each color eased until it clears the same gates
+// on THIS ground (label 4.5, edges 3.3, rules 3.3 dark / 3.0 light).
+const clearing = (c, paper, gate) => {
+  if (contrastRatio(c, paper) >= gate) return c.toUpperCase();
+  const to = isDarkHex(paper) ? '#ffffff' : '#000000';
+  for (let t = 0.02; t <= 1.0001; t += 0.02) { const m = mixHex(c, to, t); if (contrastRatio(m, paper) >= gate) return m.toUpperCase(); }
+  return to;
+};
+const stocksMetal = (p) => {
+  const dark = isDarkHex(p.paper), src = METALS[dark ? 'plum-suede' : 'ivory-paper'], rules = dark ? 3.3 : 3.0;
+  const fit = (m) => ({ ...m, label: clearing(m.label, p.paper, GATE.text), outline: clearing(m.outline, p.paper, 3.3), field: clearing(m.field, p.paper, 3.3),
+    gradient: m.gradient.replace(/#[0-9a-fA-F]{6}/g, (h) => clearing(h, p.paper, rules).toLowerCase()) });
+  return { gold: dark ? 'Gold' : 'Antique gold', silver: fit(src.silver), rose: fit(src.rose) };
+};
+INVITE_STOCKS.forEach((p) => { PAPER_BY_KEY[p.key] = p; METALS[p.key] = stocksMetal(p); });
 
 // ── A DARK PAPER IS A REAL COLOR (owner, 12/1/2026: "Darker color papers
 // don't have enough saturation, too washed") ─────────────────────────────────
@@ -414,8 +473,13 @@ export function parseInviteStyle(value) {
   const pm = /^([a-z-]+)(?::(flat|silver|rose))?(?::(debossed|unpressed))?$/.exec(v);
   // A deep and bright paper is flat: it has no foil or finish to suffix, so a suffixed value is unknown.
   if (pm && PAPER_BY_KEY[pm[1]] && !(isDeepKey(pm[1]) && (pm[2] || pm[3]))) {
+  if (pm && PAPER_BY_KEY[pm[1]]) {
+    const press = pm[3] === 'debossed' ? 'debossed' : pm[3] === 'unpressed' ? 'flat' : 'embossed';
+    // A stock's letters have no relief of their own (owner, 12/10/2026): only Debossed, and only
+    // where the stock offers it, presses them; any other value reads as the stock as it is.
+    const st = PAPER_BY_KEY[pm[1]];
     return { kind: 'paper', key: pm[1], foil: pm[2] !== 'flat', metal: pm[2] === 'silver' || pm[2] === 'rose' ? pm[2] : 'gold',
-      press: pm[3] === 'debossed' ? 'debossed' : pm[3] === 'unpressed' ? 'flat' : 'embossed' };
+      press: st.stock ? (press === 'debossed' && st.deboss ? 'debossed' : 'embossed') : press };
   }
   const m = /^([a-z-]+)(?::(\d+))?$/.exec(v);
   if (m && PALETTE_BY_KEY[m[1]]) return { kind: 'palette', key: m[1], arrangement: m[2] ? Number(m[2]) : 0 };
@@ -476,6 +540,8 @@ export function paperPalette(key, foil = true, metal = 'gold', press = 'embossed
   const base = { key, name: p.name, index: 0, paper: p.paper, ink: p.ink, sub: p.sub, dark: isDarkHex(p.paper), finish: p.finish,
     foil: !!foil, press };
   const m = foil && METALS[key] && (metal === 'silver' || metal === 'rose') ? METALS[key][metal] : null;
+    foil: !!foil, press, ...(p.stock ? { stock: p.stock } : {}) };
+  const m = foil && (metal === 'silver' || metal === 'rose') ? METALS[key][metal] : null;
   if (m) {
     return { ...base, metal, hue: m.label, accent: m.yes, onAccent: m.onYes, line: m.label, outline: m.outline, field: m.field,
       foilInk: m.label, foilGradient: m.gradient };
