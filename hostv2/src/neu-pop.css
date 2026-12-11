@@ -1,0 +1,65 @@
+/* THE POP-UP CARD (owner 12/11 02:59, a reference "Pop Up" card marked "Better for my pop ups").
+   One look for every partial-height pop-up in the depth look: a raised card that floats clear of the
+   screen edges with all four corners rounded, a bold title, muted body, a round × close at the top
+   right, and the primary action as a filled accent pill. Full-screen section sheets (.sheet) stay
+   full-screen (host 2026-08-03 "should take the whole viewport"); this is for the pop-ups only.
+   Only tokens and theme vars here; no colour literals. Selectors repeat [data-neu] to win over the
+   per-surface rules regardless of import order. */
+[data-neu]{
+  --neu-pop-r: 28px;
+  --neu-pop-inset: 10px;
+  --neu-pop-x: 40px;
+}
+
+/* 1 — The card: floats, every corner rounded, raised on both sides like the rest of the depth look. */
+@media (max-width:699px){
+  [data-neu][data-neu] .neu-more-sheet,
+  [data-neu][data-neu] .neu-vc-sheet{
+    left:var(--neu-pop-inset); right:var(--neu-pop-inset);
+    bottom:calc(var(--neu-pop-inset) + env(safe-area-inset-bottom, 0px));
+    border-radius:var(--neu-pop-r);
+    box-shadow:var(--neu-raise);
+  }
+}
+[data-neu][data-neu] .palette{ border-radius:var(--neu-pop-r); box-shadow:var(--neu-raise); }
+
+/* 2 — Bold title, muted body. */
+[data-neu][data-neu] .neu-more-title,
+[data-neu][data-neu] .neu-vc-sheet-title{ font-weight:800; letter-spacing:-.015em; color:var(--neu-c-ink); }
+[data-neu][data-neu] .neu-more-count{ color:var(--neu-c-muted); }
+
+/* 3 — The close is a round raised × (the word stays as its accessible name). */
+[data-neu][data-neu] .neu-more-close,
+[data-neu][data-neu] .neu-vc-sheet-done,
+[data-neu][data-neu] .palette-scrim .palette-done{
+  flex:none; position:relative; box-sizing:border-box;
+  width:var(--neu-pop-x); height:var(--neu-pop-x); min-width:var(--neu-pop-x); min-height:var(--neu-pop-x);
+  padding:0; border:0; border-radius:50%;
+  font-size:0; line-height:0; color:var(--neu-c-ink2);
+  background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); cursor:pointer;
+}
+/* the 40px circle keeps a 44px tap target */
+[data-neu][data-neu] .neu-more-close::after,
+[data-neu][data-neu] .neu-vc-sheet-done::after,
+[data-neu][data-neu] .palette-scrim .palette-done::after{ content:''; position:absolute; inset:-2px; border-radius:50%; }
+[data-neu][data-neu] .neu-more-close::before,
+[data-neu][data-neu] .neu-vc-sheet-done::before,
+[data-neu][data-neu] .palette-scrim .palette-done::before{
+  content:'\00D7'; position:absolute; inset:0; display:grid; place-items:center;
+  font-size:22px; line-height:1; font-weight:400; color:var(--neu-c-ink2);
+}
+[data-neu][data-neu] .neu-more-close:active,
+[data-neu][data-neu] .neu-vc-sheet-done:active,
+[data-neu][data-neu] .palette-scrim .palette-done:active{ box-shadow:var(--neu-press); }
+[data-neu][data-neu] .neu-more-close:focus-visible,
+[data-neu][data-neu] .neu-vc-sheet-done:focus-visible,
+[data-neu][data-neu] .palette-scrim .palette-done:focus-visible{ outline:2px solid var(--neu-c-accent); outline-offset:3px; }
+
+/* 4 — The primary action in a pop-up is a filled accent pill with a soft glow of its own colour. */
+[data-neu][data-neu] .neu-more-sheet .cta:not(:disabled),
+[data-neu][data-neu] .neu-vc-sheet .cta:not(:disabled){
+  border-radius:999px; background:var(--neu-c-accent); color:var(--on-steel);
+  box-shadow:0 8px 18px -8px var(--neu-c-accent-70), inset 0 1px 0 var(--neu-c-accent-30);
+}
+[data-neu][data-neu] .neu-more-sheet .cta:not(:disabled):active,
+[data-neu][data-neu] .neu-vc-sheet .cta:not(:disabled):active{ box-shadow:0 3px 8px -4px var(--neu-c-accent-70); transform:translateY(1px); }
