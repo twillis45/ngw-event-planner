@@ -210,6 +210,8 @@ function MoneyWell({ mf, rows, owed, a }) {
   const total = bands.reduce((n, b) => n + b.est, 0);
   const scale = Math.max(mf.planned, mf.expected, total) || 1;
   const pct = (x) => Math.round((x / scale) * WELL_FILL * 1000) / 10;
+  // Biggest at the bottom: the deepest grey carries the most money.
+  const sorted = [...bands].sort((x, y) => y.est - x.est);
   // More step between bands (owner 12/10 6:26 AM: "slightly more variation between colors"): 88% to 14% of the muted ink.
   const tone = (i) => 88 - (bands.length > 1 ? (i * 74) / (bands.length - 1) : 0);
   const owedSub = owed > 0 ? formatMoney(owed) + ' · deposits and balances' : mf.committed > 0 ? 'Nothing owed' : 'Nothing booked yet';
@@ -239,40 +241,43 @@ function MoneyWell({ mf, rows, owed, a }) {
   }
   return (<div className="neu-moneywell" data-money-well data-view="well" data-picked={picked ? '' : undefined}>
     {tray}
-    <div className="neu-well-stage">
-      <div className="neu-well" role="img" aria-label={'Your budget ' + moneyText(mf, 'planned') + '; ' + moneyText(mf, 'expected') + ' expected; ' + moneyText(mf, 'spent') + ' spent'}>
-        <div className="neu-well-in">
-          <div className="neu-well-stack">
-            {bands.map((b, i) => <span key={b.label} className={'neu-band' + (picked ? (picked === b ? ' is-picked' : ' is-dim') : '')} style={{ height: pct(b.est) + '%', '--tone': tone(i) + '%' }} onClick={() => toggle(b.label)} />)}
-          </div>
-          <span className="neu-well-line" style={{ bottom: pct(mf.planned) + '%' }} />
-          {mf.spent > 0 && <span className="neu-well-spent" style={{ bottom: pct(mf.spent) + '%' }} />}
-        </div>
+    {/* THE WELL, OPTION Q (owner 12/10 9:41 PM): as wide as the card, the fill meets the walls and sits inside,
+        greys deep at the bottom (the biggest line) and lighter as they rise, each layer named inside itself. */}
+    <div className="neu-wq" role="img" aria-label={'Your budget ' + moneyText(mf, 'planned') + '; ' + moneyText(mf, 'expected') + ' expected; ' + moneyText(mf, 'spent') + ' spent'} data-money-wq>
+      <div className="neu-wq-in">
+        {sorted.map((b, i) => {
+          const h = pct(b.est);
+          return (
+            <button key={b.label} type="button" className={'neu-wq-band' + (picked ? (picked === b ? ' is-picked' : ' is-dim') : '')}
+              style={{ height: h + '%', '--k': sorted.length > 1 ? i / (sorted.length - 1) : 0 }} aria-pressed={picked === b} onClick={() => toggle(b.label)}>
+              {h >= 7 ? <><span>{b.label}</span><b>{formatMoney(b.est)}</b></> : null}
+            </button>
+          );
+        })}
       </div>
-      <div className="neu-well-key">
-        <div className="neu-well-budget">
-          <span className="neu-wk-lbl">The line · your budget</span>
-          <b className="neu-wk-fig">{moneyText(mf, 'planned')}</b>
-          <span className="neu-wk-lbl">The well fills to what it should cost: {moneyText(mf, 'expected')}</span>
-        </div>
-        <ul className="neu-well-legend" data-money-legend>
-          {bands.map((b, i) => ({ b, i })).reverse().map(({ b, i }) => (
-            <li key={b.label} className={picked ? (picked === b ? 'is-picked' : 'is-dim') : undefined}>
-              <button type="button" aria-pressed={picked === b} onClick={() => toggle(b.label)}><i style={{ '--tone': tone(i) + '%' }} /><span>{b.label}</span><b>{formatMoney(b.est)}</b></button>
-            </li>
-          ))}
-        </ul>
-        {picked && (
-          <div className="neu-well-pick" data-money-pick>
-            <span className="neu-wk-lbl">{picked.label} · {formatMoney(picked.est)} of {moneyText(mf, 'expected')}</span>
-            {picked.go
-              ? <button type="button" className="neu-key" onClick={picked.go}>Open {picked.label.toLowerCase()}</button>
-              : <span className="neu-wk-lbl">{picked.members.map((m) => cap(m.label)).join(', ')}</span>}
-          </div>
-        )}
-        <span className="neu-well-spentnote" data-money-spent>{mf.spent > 0 ? <><i aria-hidden="true" />Spent so far · {moneyText(mf, 'spent')}</> : 'Nothing spent yet'}</span>
-      </div>
+      <span className="neu-wq-line" style={{ bottom: pct(mf.planned) + '%' }}><em>budget {moneyText(mf, 'planned')}</em></span>
+      {mf.spent > 0 && <span className="neu-wq-spent" style={{ bottom: pct(mf.spent) + '%' }} />}
+      <span className="neu-wq-shade" aria-hidden="true" />
     </div>
+    <div className="neu-wq-key">
+      <span>Should cost <b>{moneyText(mf, 'expected')}</b></span>
+      <span className="neu-wq-sp">{mf.spent > 0 ? <><i aria-hidden="true" />Spent <b>{moneyText(mf, 'spent')}</b></> : 'Nothing spent yet'}</span>
+    </div>
+    {sorted.some((b) => pct(b.est) < 7) && (
+      <ul className="neu-wq-small" data-money-legend>
+        {sorted.filter((b) => pct(b.est) < 7).map((b) => (
+          <li key={b.label}><button type="button" aria-pressed={picked === b} onClick={() => toggle(b.label)}><span>{b.label}</span><b>{formatMoney(b.est)}</b></button></li>
+        ))}
+      </ul>
+    )}
+    {picked && (
+      <div className="neu-well-pick" data-money-pick>
+        <span className="neu-wk-lbl">{picked.label} · {formatMoney(picked.est)} of {moneyText(mf, 'expected')}</span>
+        {picked.go
+          ? <button type="button" className="neu-key" onClick={picked.go}>Open {picked.label.toLowerCase()}</button>
+          : <span className="neu-wk-lbl">{picked.members.map((m) => cap(m.label)).join(', ')}</span>}
+      </div>
+    )}
     <div className="neu-wellrows" data-money-rows>
       <button className="neu-wellrow" data-row="pay" onClick={a.pay}><i className="neu-wr-dot" aria-hidden="true" /><span className="neu-wr-t">Log a payment<small>What’s spent — a receipt, a deposit</small></span>{chevron}</button>
       <button className={'neu-wellrow' + (owed > 0 ? ' is-owed' : '')} data-row="owed" onClick={a.vendors}><i className="neu-wr-dot" aria-hidden="true" /><span className="neu-wr-t">Owed to vendors<small>{owedSub}</small></span>{chevron}</button>

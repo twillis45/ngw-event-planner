@@ -176,3 +176,27 @@
 [data-neu][data-neu][data-neu] .neu-well-line{ left:0; right:0; height:2px; border-radius:1px; box-shadow:0 1px 0 color-mix(in srgb, var(--neu-c-edge-hi) 70%, transparent); }
 [data-neu][data-neu][data-neu] .neu-well-legend li i{ box-shadow:inset 0 1px 0 var(--neu-c-edge-hi), inset 1px 1px 2px var(--neu-c-sh-dark); }
 [data-neu][data-neu][data-neu][data-neu] .neu-well-line{ height:3px; border-radius:2px; }
+
+/* THE WELL, OPTION Q (owner 12/10 9:41 PM, from the colour study: "Q"). As wide as the card. The fill meets the
+   walls and sits inside: the well's own shadow is drawn OVER the fill (.neu-wq-shade), soft and even, a touch
+   more from the top left; no shine, no glow at the bottom in light. Each layer is the ink mixed into the page,
+   deepest at the bottom (neuTokens.well inkFrom → inkTo), separated by a carved seam, named inside itself. */
+[data-neu] .neu-wq{ position:relative; height:var(--neu-well-h, 320px); margin-top:var(--sp-4); padding:4px; border-radius:38px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-wq-in{ position:absolute; inset:4px; border-radius:34px; overflow:hidden; background:var(--neu-c-well); display:flex; flex-direction:column-reverse; }
+[data-neu] .neu-wq-band{ flex:none; width:100%; display:flex; align-items:center; justify-content:space-between; padding:0 18px; border:0; margin:0; font:inherit; font-size:14px; font-weight:600; cursor:pointer;
+  background:color-mix(in srgb, var(--neu-c-ink) calc(var(--neu-well-ink-from) + (var(--neu-well-ink-to) - var(--neu-well-ink-from)) * var(--k)), var(--neu-c-page));
+  color:var(--neu-c-ink); transition:opacity 200ms ease; }
+[data-neu] .neu-wq-band:first-child{ color:var(--neu-c-page); }
+[data-neu] .neu-wq-band + .neu-wq-band{ box-shadow:inset 0 -1px 0 color-mix(in srgb, var(--neu-c-sh-deep) 90%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--neu-c-edge-hi) 45%, transparent); }
+[data-neu] .neu-wq-band.is-dim{ opacity:.4; }
+[data-neu] .neu-wq-band:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:-4px; }
+[data-neu] .neu-wq-shade{ position:absolute; inset:4px; border-radius:34px; pointer-events:none; z-index:3;
+  box-shadow:inset 4px 5px 9px color-mix(in srgb, var(--neu-c-sh-deep) 85%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--neu-c-edge-hi) 25%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--neu-c-sh-deep) 55%, transparent); }
+[data-neu] .neu-wq-line{ position:absolute; left:4px; right:4px; height:3px; z-index:4; background:var(--neu-c-ink); transform:translateY(50%); pointer-events:none; }
+[data-neu] .neu-wq-line em{ position:absolute; right:14px; bottom:7px; font-style:normal; font-size:12px; font-weight:700; padding:2px 8px; border-radius:8px; background:var(--neu-c-ink); color:var(--neu-c-page); white-space:nowrap; }
+[data-neu] .neu-wq-spent{ position:absolute; left:4px; right:4px; z-index:4; border-top:3px dashed var(--neu-status-done); pointer-events:none; }
+[data-neu] .neu-wq-key{ display:flex; justify-content:space-between; gap:12px; margin-top:var(--sp-3); font-size:14px; color:var(--neu-c-muted); }
+[data-neu] .neu-wq-key b{ color:var(--neu-c-ink); }
+[data-neu] .neu-wq-sp i{ display:inline-block; width:18px; margin-right:6px; vertical-align:middle; border-top:3px dashed var(--neu-status-done); }
+[data-neu] .neu-wq-small{ list-style:none; margin:var(--sp-3) 0 0; padding:0; display:grid; gap:4px; }
+[data-neu] .neu-wq-small button{ width:100%; min-height:44px; display:flex; justify-content:space-between; align-items:center; padding:0 4px; border:0; background:none; font:inherit; color:var(--neu-c-ink); cursor:pointer; }
