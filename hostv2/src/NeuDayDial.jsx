@@ -71,11 +71,26 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
     if (d && d.moved) { go(d.last); setTurn(null); }
   };
   const ringDeg = turn != null ? turn : -at[active];
+  // THE PHASE BANDS (owner 12/11 2:34, "muddy"): colour lives on the track, one calm arc per run of a phase, and
+  // the moments on it are neutral pips. Seventeen tinted dots read as mud; four arcs read as the shape of the day.
+  const bands = [];
+  at.forEach((a, i) => {
+    const ph = clock.phases[i] || 'program'; const last = bands[bands.length - 1];
+    if (last && last.ph === ph) last.b = a; else bands.push({ ph, a, b: a });
+  });
+  const arc = (a, b) => {
+    const s0 = pos(a - 5); const s1 = pos(b + 5); const big = (b - a + 10) > 180 ? 1 : 0;
+    return 'M' + s0.x + ' ' + s0.y + ' A42 42 0 ' + big + ' 1 ' + s1.x + ' ' + s1.y;
+  };
   return (
     <div className="neu-dial-wrap" data-neu-dial>
       <div className="neu-dial" role="group" aria-label="The day, moment by moment" ref={dial}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <div className={'neu-dial-ring' + (turn != null ? ' is-turning' : '')} style={{ transform: 'rotate(' + ringDeg + 'deg)' }}>
+        <svg className="neu-dial-track" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="42" className="neu-dial-track-base" />
+          {bands.map((bd, k) => <path key={k} d={arc(bd.a, bd.b)} className={'neu-dial-band is-p-' + bd.ph} />)}
+        </svg>
         {clock.ticks.map((t) => (
           <span key={'t' + t.min} className={'neu-dial-tick' + (t.label ? ' is-major' : '')} style={{ transform: 'rotate(' + t.deg + 'deg)' }} aria-hidden="true">
             {t.label && <b style={{ transform: 'rotate(' + (-(t.deg + ringDeg)) + 'deg)' }}>{t.label}</b>}
