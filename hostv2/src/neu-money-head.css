@@ -32,3 +32,40 @@
 [data-neu] .neu-mh-what{ align-self:flex-start; margin-top:8px; min-height:var(--tap-min, 44px); padding:0 2px; border:0; background:none; font:inherit; font-size:13px; font-weight:600; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--neu-c-line); cursor:pointer; }
 [data-neu] .neu-mh-note{ margin:0 2px 4px; font-size:13px; line-height:1.45; color:var(--neu-c-ink2); }
 [data-neu] .neu-mh-what:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; border-radius:6px; }
+
+/* ─── YOUR MONEY, THE LIST (owner 12/11 "for money update the old style too") ───
+   The costs sit in one carved tray, each a raised key you press to open; the bar is a carved groove,
+   the cost's share of the budget in a mid grey, what's spent in the deep grey. Log a payment is the
+   tray's own key underneath, where the costs it records against are. */
+[data-neu] .neu-ml-head{ margin:var(--sp-3) 2px var(--sp-2); }
+[data-neu] .neu-ml-head h3{ margin:0; font-size:17px; font-weight:700; color:var(--neu-c-ink); }
+[data-neu] .neu-ml-head p{ margin:4px 0 0; font-size:13px; line-height:1.45; color:var(--neu-c-ink2); }
+[data-neu] .neu-ml{ display:flex; flex-direction:column; gap:10px; padding:10px; border-radius:26px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu] .neu-ml-item{ display:flex; flex-direction:column; }
+[data-neu] .neu-ml-row{ display:block; width:100%; padding:14px 16px 12px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font:inherit; color:var(--neu-c-ink); text-align:left; cursor:pointer; transition:box-shadow .16s ease, transform .16s ease; }
+[data-neu] .neu-ml-row:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
+[data-neu] .neu-ml-row:focus-visible{ outline:2px solid var(--neu-now); outline-offset:3px; }
+[data-neu] .neu-ml-row .line{ padding:0 0 10px !important; font-weight:650; }
+[data-neu] .neu-ml-row .amt{ font-variant-numeric:tabular-nums; text-align:right; }
+[data-neu] .neu-ml-row .of{ display:block; font-size:12px; font-weight:500; color:var(--neu-c-muted); }
+[data-neu] .neu-ml-row .bline{ height:12px; padding:3px; border-radius:6px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-ml-row .bline i{ display:block; height:100%; border-radius:4px; overflow:hidden; background:color-mix(in srgb, var(--neu-c-muted) 45%, var(--neu-c-well)); }
+[data-neu] .neu-ml-row .bline b{ display:block; height:100%; background:color-mix(in srgb, var(--neu-c-ink) 70%, var(--neu-c-well)); }
+[data-neu] .neu-ml-item > .v-meta{ padding:8px 6px 2px !important; font-size:12.5px; line-height:1.45; color:var(--neu-c-ink2); }
+[data-neu] .neu-ml-item > .later-row{ margin:8px 2px 2px !important; border-radius:16px !important; background:var(--neu-c-page) !important; box-shadow:var(--neu-carve); }
+[data-neu] .neu-ml-item > .later-row .t{ color:var(--neu-c-ink) !important; }
+[data-neu] .neu-ml-pay{ display:flex; align-items:center; gap:14px; width:100%; margin:14px 0 4px; padding:14px 16px; min-height:64px; border:0; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise); font:inherit; color:var(--neu-c-ink); text-align:left; cursor:pointer; transition:box-shadow .16s ease, transform .16s ease; }
+[data-neu] .neu-ml-pay:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
+[data-neu] .neu-ml-pay:focus-visible{ outline:2px solid var(--neu-now); outline-offset:3px; }
+[data-neu] .neu-ml-pay-plus{ display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-carve); font-size:22px; font-weight:600; color:var(--neu-c-ink2); }
+[data-neu] .neu-ml-pay-t{ display:flex; flex-direction:column; gap:2px; }
+[data-neu] .neu-ml-pay-t b{ font-size:16px; }
+[data-neu] .neu-ml-pay-t small{ font-size:12.5px; color:var(--neu-c-ink2); }
+/* the extras the total leaves out sit carved (not counted, so not a key); the budget itself is a key you press to change */
+[data-neu] [data-money-nice]{ margin-top:16px !important; padding:14px 16px !important; border:0 !important; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu] [data-money-nice] .line{ font-weight:650; }
+[data-neu] [data-money-nice] .grounding{ font-size:13px; color:var(--neu-c-ink2); }
+[data-neu] .fold-btn[data-budget-fold]{ display:flex; align-items:center; justify-content:space-between; width:100%; min-height:56px; margin-top:18px !important; padding:0 18px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font-weight:650; color:var(--neu-c-ink); }
+[data-neu] .fold-btn[data-budget-fold]:active{ box-shadow:var(--neu-press); }
+/* the payment form opens in a raised card where its key was */
+[data-neu] .neu-ml ~ .paid-entry{ margin:14px 0 4px; padding:16px 16px 12px; border-radius:24px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }

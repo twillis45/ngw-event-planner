@@ -29141,6 +29141,57 @@ export default function HostShellV2() {
               // by its kind, and the parts below add up to what it is measured on.
               const mf = moneyFigures(money);
               const left = mf.headroom;
+              // One opener for the payment form; the depth look sets it under the cost list (owner 12/11 "update the old style too").
+              const startPay = () => { const planCat = hostRows.find(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label)); setPaymentEntry({ eventId: event.id, rowId: manualRows[0] ? manualRows[0].id : planCat ? 'est:' + planCat.label : 'new', category: '', amount: '', error: '' }); };
+              const payForm = payment ? (
+                    <div className="paid-entry" data-paid-entry>
+                    {paidEntryLines()}
+                    <h3 className="pe-h">Something else</h3>
+                    {/* className payform: each label over its field, one left edge, the
+                        buttons on their own row (owner, 1194, 12/2/2026: "Payment /
+                        amount" split and the fields misaligned). */}
+                    <form className={'payform' + (neuMode ? ' neu-payform' : '')} onSubmit={e => {
+                      e.preventDefault();
+                      // ASKED ONCE, NEVER REFUSED: a payment larger than the whole
+                      // plan is confirmed before it is recorded (gold run, 11/5/2026).
+                      const high = paymentAboveWholePlan(payment.amount, money);
+                      if (high && payment.confirmed !== payment.amount) {
+                        setPaymentEntry({ ...payment, confirmed: payment.amount, error: fmt(Number(payment.amount)) + ' is more than ' + (high.basis === 'plan' ? 'your whole plan (' + fmt(high.ref) + ')' : fmt(high.ref)) + '. Check the amount, or tap Record payment again to keep it.' });
+                        return;
+                      }
+                      try {
+                        const fromPlan = String(payment.rowId).startsWith('est:');
+                        const edit = budgetPaymentPatch(event, payment.rowId === 'new' || fromPlan ? 'budget-' + Date.now().toString(36) : payment.rowId, payment.amount, payment.rowId === 'new' ? payment.category : fromPlan ? String(payment.rowId).slice(4) : null);
+                        const result = patchEvent(edit, 'Payment recorded on your budget entry.');
+                        if (result && result.ok === false) { setPaymentEntry({ ...payment, error: 'This payment did not save. Try again before leaving.' }); return; }
+                        setPaymentEntry(null);
+                      } catch (err) { setPaymentEntry({ ...payment, error: err.message }); }
+                    }}>
+                      {neuMode && <div className="neu-pay-head"><strong>Log a payment</strong><button className="neu-pay-cancel" type="button" onClick={() => setPaymentEntry(null)}>Cancel</button></div>}
+                      <p className="grounding neu-pay-note">Record an amount you paid. Choose a budget entry or add a category. This is your record, not a bank connection. Contracted vendor payments are tracked under the vendor.</p>
+                      {neuMode && <div className="neu-pay-read"><span className="neu-pay-cur" aria-hidden="true">$</span><input className="field neu-pay-in" aria-label="Payment amount" type="text" inputMode="none" autoComplete="off" placeholder="0.00" required value={payment.amount} onChange={e => { const v = e.target.value; if (/^\d{0,7}(\.\d{0,2})?$/.test(v)) setPaymentEntry({ ...payment, amount: v, error: '' }); }} /></div>}
+                      {neuMode && <PayCats value={payment.rowId} onPick={v => setPaymentEntry({ ...payment, rowId: v, error: '' })}
+                        options={[...manualRows.map(r => ({ value: r.id, label: r.category })), ...hostRows.filter(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label)).map(c => ({ value: 'est:' + c.label, label: c.label })), { value: 'new', label: 'Something else' }]} />}
+                      <label className={neuMode ? 'neu-pay-off' : undefined}>Budget entry<select className="field" style={{ minHeight: 'var(--tap-min)', height: 'var(--tap-min)' }} aria-label="Budget entry" value={payment.rowId} onChange={e => setPaymentEntry({ ...payment, rowId: e.target.value, error: '' })}>
+                        {manualRows.map(r => <option key={r.id} value={r.id}>{r.category}</option>)}
+                        {/* The plan's own categories, so a grocery payment can be spent against the
+                            food estimate instead of becoming a second food line (issue #100, D-9). */}
+                        {hostRows.filter(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label)).map(c => <option key={'est:' + c.label} value={'est:' + c.label}>{c.label} (from your plan)</option>)}
+                        <option value="new">New budget entry</option>
+                      </select></label>
+                      {payment.rowId === 'new' && <label>Category<PickOrNew className="field" style={{ minHeight: 'var(--tap-min)', height: 'var(--tap-min)' }} label="Payment category" newLabel="New category…" noneLabel="Choose a category"
+                        options={[...manualRows.map(r => r.category), ...hostRows.filter(c => !['Lodging', 'Crab order'].includes(c.label)).map(c => c.label)]}
+                        value={payment.category} onPick={v => setPaymentEntry({ ...payment, category: v, error: '' })} /></label>}
+                      {neuMode && <PayKeypad value={payment.amount} onChange={v => setPaymentEntry({ ...payment, amount: v, error: '' })} />}
+                      {!neuMode && <label>Payment amount<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment amount" type="number" min="0.01" step="0.01" required value={payment.amount} onChange={e => setPaymentEntry({ ...payment, amount: e.target.value, error: '' })} /></label>}
+                      {payment.error && <p role="alert" className="grounding">{payment.error}</p>}
+                      <div className="payform-acts">
+                        <button className={neuMode ? 'mini neu-pay-go' : 'mini'} style={{ minHeight: 'var(--tap-min)' }} type="submit" disabled={neuMode && !(Number(payment.amount) > 0)}>Record payment</button>
+                        <button className={neuMode ? 'mini neu-pay-off' : 'mini'} style={{ minHeight: 'var(--tap-min)' }} type="button" onClick={() => setPaymentEntry(null)}>Cancel</button>
+                      </div>
+                    </form>
+                    </div>
+              ) : null;
               return (
                 <>
                   {/* PRINCIPLES REDESIGN (host directive): summary before detail —
@@ -29248,56 +29299,8 @@ export default function HostShellV2() {
                       <button className="mini" style={{ minHeight: 'var(--tap-min)' }} onClick={() => setSheet({ kind: 'vendors' })}>Review vendor payments</button>
                     </div>
                   )}
-                  {!payment && <button className="mini" style={{ minHeight: 'var(--tap-min)' }} onClick={() => { const planCat = hostRows.find(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label)); setPaymentEntry({ eventId: event.id, rowId: manualRows[0] ? manualRows[0].id : planCat ? 'est:' + planCat.label : 'new', category: '', amount: '', error: '' }); }}>Log a payment</button>}
-                  {payment && (
-                    <div className="paid-entry" data-paid-entry>
-                    {paidEntryLines()}
-                    <h3 className="pe-h">Something else</h3>
-                    {/* className payform: each label over its field, one left edge, the
-                        buttons on their own row (owner, 1194, 12/2/2026: "Payment /
-                        amount" split and the fields misaligned). */}
-                    <form className={'payform' + (neuMode ? ' neu-payform' : '')} onSubmit={e => {
-                      e.preventDefault();
-                      // ASKED ONCE, NEVER REFUSED: a payment larger than the whole
-                      // plan is confirmed before it is recorded (gold run, 11/5/2026).
-                      const high = paymentAboveWholePlan(payment.amount, money);
-                      if (high && payment.confirmed !== payment.amount) {
-                        setPaymentEntry({ ...payment, confirmed: payment.amount, error: fmt(Number(payment.amount)) + ' is more than ' + (high.basis === 'plan' ? 'your whole plan (' + fmt(high.ref) + ')' : fmt(high.ref)) + '. Check the amount, or tap Record payment again to keep it.' });
-                        return;
-                      }
-                      try {
-                        const fromPlan = String(payment.rowId).startsWith('est:');
-                        const edit = budgetPaymentPatch(event, payment.rowId === 'new' || fromPlan ? 'budget-' + Date.now().toString(36) : payment.rowId, payment.amount, payment.rowId === 'new' ? payment.category : fromPlan ? String(payment.rowId).slice(4) : null);
-                        const result = patchEvent(edit, 'Payment recorded on your budget entry.');
-                        if (result && result.ok === false) { setPaymentEntry({ ...payment, error: 'This payment did not save. Try again before leaving.' }); return; }
-                        setPaymentEntry(null);
-                      } catch (err) { setPaymentEntry({ ...payment, error: err.message }); }
-                    }}>
-                      {neuMode && <div className="neu-pay-head"><strong>Log a payment</strong><button className="neu-pay-cancel" type="button" onClick={() => setPaymentEntry(null)}>Cancel</button></div>}
-                      <p className="grounding neu-pay-note">Record an amount you paid. Choose a budget entry or add a category. This is your record, not a bank connection. Contracted vendor payments are tracked under the vendor.</p>
-                      {neuMode && <div className="neu-pay-read"><span className="neu-pay-cur" aria-hidden="true">$</span><input className="field neu-pay-in" aria-label="Payment amount" type="text" inputMode="none" autoComplete="off" placeholder="0.00" required value={payment.amount} onChange={e => { const v = e.target.value; if (/^\d{0,7}(\.\d{0,2})?$/.test(v)) setPaymentEntry({ ...payment, amount: v, error: '' }); }} /></div>}
-                      {neuMode && <PayCats value={payment.rowId} onPick={v => setPaymentEntry({ ...payment, rowId: v, error: '' })}
-                        options={[...manualRows.map(r => ({ value: r.id, label: r.category })), ...hostRows.filter(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label)).map(c => ({ value: 'est:' + c.label, label: c.label })), { value: 'new', label: 'Something else' }]} />}
-                      <label className={neuMode ? 'neu-pay-off' : undefined}>Budget entry<select className="field" style={{ minHeight: 'var(--tap-min)', height: 'var(--tap-min)' }} aria-label="Budget entry" value={payment.rowId} onChange={e => setPaymentEntry({ ...payment, rowId: e.target.value, error: '' })}>
-                        {manualRows.map(r => <option key={r.id} value={r.id}>{r.category}</option>)}
-                        {/* The plan's own categories, so a grocery payment can be spent against the
-                            food estimate instead of becoming a second food line (issue #100, D-9). */}
-                        {hostRows.filter(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label)).map(c => <option key={'est:' + c.label} value={'est:' + c.label}>{c.label} (from your plan)</option>)}
-                        <option value="new">New budget entry</option>
-                      </select></label>
-                      {payment.rowId === 'new' && <label>Category<PickOrNew className="field" style={{ minHeight: 'var(--tap-min)', height: 'var(--tap-min)' }} label="Payment category" newLabel="New category…" noneLabel="Choose a category"
-                        options={[...manualRows.map(r => r.category), ...hostRows.filter(c => !['Lodging', 'Crab order'].includes(c.label)).map(c => c.label)]}
-                        value={payment.category} onPick={v => setPaymentEntry({ ...payment, category: v, error: '' })} /></label>}
-                      {neuMode && <PayKeypad value={payment.amount} onChange={v => setPaymentEntry({ ...payment, amount: v, error: '' })} />}
-                      {!neuMode && <label>Payment amount<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment amount" type="number" min="0.01" step="0.01" required value={payment.amount} onChange={e => setPaymentEntry({ ...payment, amount: e.target.value, error: '' })} /></label>}
-                      {payment.error && <p role="alert" className="grounding">{payment.error}</p>}
-                      <div className="payform-acts">
-                        <button className={neuMode ? 'mini neu-pay-go' : 'mini'} style={{ minHeight: 'var(--tap-min)' }} type="submit" disabled={neuMode && !(Number(payment.amount) > 0)}>Record payment</button>
-                        <button className={neuMode ? 'mini neu-pay-off' : 'mini'} style={{ minHeight: 'var(--tap-min)' }} type="button" onClick={() => setPaymentEntry(null)}>Cancel</button>
-                      </div>
-                    </form>
-                    </div>
-                  )}
+                  {!payment && (!neuMode || !hostRows.length) && <button className="mini" style={{ minHeight: 'var(--tap-min)' }} onClick={startPay}>Log a payment</button>}
+                  {(!neuMode || !hostRows.length) && payForm}
                   </Panel>
                   {foodReceiptsOf(event).length ? <Panel on={panels}>{receiptCards()}</Panel> : null}
                   {/* MONEY COMING IN · SPONSORS (owner pick B, 11/21/2026). Pledged
@@ -29372,14 +29375,20 @@ export default function HostShellV2() {
                           budget" ask right above when no ceiling exists yet. This
                           row total is real (the plan's own cost estimate), just not
                           a budget, so the label says so instead of implying one. */}
-                      <div className="shelf-label" style={{ margin: '10px 0 6px' }}>{'Expected costs — what’s booked, plus estimates for the rest'}</div>
+                      {neuMode ? (
+                        <div className="neu-ml-head" data-neu-money-list-head>
+                          <h3>Expected costs</h3>
+                          <p>What’s booked, plus estimates for the rest. Each groove is that cost’s share of your budget; the darker part is spent.</p>
+                        </div>
+                      ) : <div className="shelf-label" style={{ margin: '10px 0 6px' }}>{'Expected costs — what’s booked, plus estimates for the rest'}</div>}
+                      <div className={neuMode ? 'neu-ml' : undefined} data-neu-money-list={neuMode ? '' : undefined}>
                       {hostRows.map((r, i) => {
                         const alloc = money.planned ? Math.min(100, Math.round((r.est / money.planned) * 100)) : 0;
                         const got = r.est ? Math.min(100, Math.round((r.got / r.est) * 100)) : 0;
                         return (
-                          <div key={r.label}>
-                            <button className="brow"
-                              style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', borderTop: '1px solid var(--line-soft)', font: 'inherit', color: 'inherit', cursor: 'pointer', animation: rowEnter(i, 40) }}
+                          <div key={r.label} className={neuMode ? 'neu-ml-item' : undefined}>
+                            <button className={neuMode ? 'brow neu-ml-row' : 'brow'}
+                              style={neuMode ? { animation: rowEnter(i, 40) } : { display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', borderTop: '1px solid var(--line-soft)', font: 'inherit', color: 'inherit', cursor: 'pointer', animation: rowEnter(i, 40) }}
                               onClick={r.go} aria-label={'Open ' + r.label}>
                               <div className="line" style={{ padding: '0 0 5px' }}>
                                 <span>{r.label} <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span></span>
@@ -29476,6 +29485,14 @@ export default function HostShellV2() {
                           </div>
                         );
                       })}
+                      </div>
+                      {neuMode && !payment && (
+                        <button type="button" className="neu-ml-pay" data-neu-log-pay onClick={startPay}>
+                          <span className="neu-ml-pay-plus" aria-hidden="true">+</span>
+                          <span className="neu-ml-pay-t"><b>Log a payment</b><small>Record what you paid. Your record, not a bank link.</small></span>
+                        </button>
+                      )}
+                      {neuMode && payForm}
                       {/* ── THE FOOD ROW THAT IS MISSING ON PURPOSE ──────────────
                           With no kitchen, hostSpending withdraws the grocery food
                           and supplies estimates (they priced a shop the app has
@@ -29515,7 +29532,7 @@ export default function HostShellV2() {
                           this, and telling a host they have committed to favors
                           they may never buy is the invention this refuses. */}
                       {spend.optionalLines > 0 && spend.optionalHigh > 0 ? (
-                        <div style={{ borderTop: '1px solid var(--line-soft)', paddingTop: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
+                        <div data-money-nice style={{ borderTop: '1px solid var(--line-soft)', paddingTop: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
                           <div className="line" style={{ padding: 0 }}>
                             <span>Nice-to-haves, if you buy them</span>
                             <span className="amt">~{fmt(spend.optionalLow)}–{fmt(spend.optionalHigh)}</span>
@@ -29587,7 +29604,7 @@ export default function HostShellV2() {
                         {budgetEditorBlock(true)}
                       </div>
                     ) : (
-                      <button className="fold-btn" style={{ marginTop: 14 }} onClick={() => setBudgetFoldOpen(true)}>
+                      <button className="fold-btn" data-budget-fold style={{ marginTop: 14 }} onClick={() => setBudgetFoldOpen(true)}>
                         Your budget — {fmt(Number(budgetFor(event).total))}<span className="chev" aria-hidden="true">›</span>
                       </button>
                     )
