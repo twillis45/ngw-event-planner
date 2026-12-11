@@ -25,6 +25,7 @@ import { exampleSentenceFor } from '@app/lib/acquisition';
 import { likelyAttendancePhrase } from '@app/lib/attendanceModel';
 import { landingStage } from '@app/lib/landingStage';
 import { heardRows } from './createRows.js';
+import { Glyph } from './glyphs';
 
 // A row's editor opens in place, and on a short phone that is behind the pinned
 // "Put my plan together" bar (owner review 12/10/2026: 360x640, editor at 451 to
@@ -286,7 +287,7 @@ export default function CreatePage({ c }) {
         )}
         <p className="grounding create-flush">Rough is fine — everything can change later.</p>
         <button className="cta create-build" disabled={!canBuild} onClick={build}>Build my plan</button>
-        <button className="create-more" onClick={() => setIntakeOpen(false)}>‹ Back to just telling me</button>
+        <button className="create-more" onClick={() => setIntakeOpen(false)}><Glyph name="chevron" back size={12} /> Back to just telling me</button>
       </div>
     );
   };

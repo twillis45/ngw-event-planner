@@ -7,3 +7,5 @@ Slice 1 (this branch): sites outside HostShellV2 (its chevrons collide with othe
 Still typed (next slices): ~45 other `›`, the ✓ ticks (done-ck, req-tick, sl-tick, rk-ck), × and ✕ closes, ▾ carets (tt-caret), ‹ › photo and month navs, → and ↗. "A leading glyph on each" row is not started: the owner's list does not say which rows.
 
 Compiles (local build). Not driven on a device: check one chevron's size and alignment on a row, a sheet and the menu.
+
+Slice 2 (same branch): ticks, closes and back/next navs outside HostShellV2 become registry glyphs: MustHaves (tick), PhotoViewer and PhotoStrip (chevron both ways, close), LodgingCockpit and CreatePage (back chevron), ShellMenuSheet and PlanSwitcherSheet (tick). Left alone: `InviteV2.jsx` (another session owns it), `NeuDatePage` month nav and `DayPage` (not in this pass), every typed mark in HostShellV2 (next, after the branches that edit it merge). Compiles; not driven on a device.

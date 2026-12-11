@@ -17,6 +17,7 @@
 // Extracted rather than copied. CLAUDE.md forbids duplicate surfaces, and the
 // req-* classes live in styles.css, which main.jsx loads for both trees — so
 // one component renders identically in both places.
+import { Glyph } from './glyphs';
 import {
   LODGING_MUST_HAVES, mustHaveBasis, mustHavesFor, suggestedMustHaves,
 } from '@app/lib/lodgingIntel';
@@ -72,7 +73,7 @@ export default function MustHaves({ event, onChange, style }) {
             <button type="button" className="req-row" aria-pressed="true"
               onClick={() => toggle(m.id)}
               aria-label={`${m.label} — asked for${m.search ? ', and it filters the search' : ''}. Tap to drop it.`}>
-              <span className="req-tick" aria-hidden="true">✓</span>
+              <Glyph name="tick" size={12} className="req-tick" />
               <span className="req-body">
                 <span className="req-label">
                   {m.label}
