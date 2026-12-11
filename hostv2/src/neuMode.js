@@ -213,3 +213,70 @@ export function planDial(d) {
   const m = Math.round(d / 30);
   return { n: String(m), u: 'months' };
 }
+
+
+// ─── THE DIAL AS A CLOCK (owner 12/11/2026: "add a dial and degree"; a frosted inlay coloured by the step's type) ───
+// Each moment sits at its TIME around the rim, not at an even notch: the day's first to last time spans 330°, hour
+// ticks mark the clock between them, and a moment without a time sits between its neighbours. Moments at the same
+// time are nudged apart (6° at least) so every one stays tappable. The phase is lib/dayPhases' own rule — before the
+// doors is Setup, the doors' quarter hour is Doors, after them a prep row is Send-off and the rest is The event —
+// never a type the plan does not carry.
+export const DIAL_PHASE_LABEL = { setup: 'Setup', doors: 'Doors', program: 'The event', wrap: 'Send-off' };
+const DIAL_SPAN = 330;
+const DIAL_GAP = 6;
+export function dialClock(moments, { minsOf = () => null } = {}) {
+  const list = Array.isArray(moments) ? moments : [];
+  const n = list.length;
+  const t = list.map((m) => { const v = m && m.time ? minsOf(m.time) : null; return Number.isFinite(v) ? v : null; });
+  // Anchor (the doors): the first timed row that is not prep, else the first timed row.
+  let anchor = null;
+  for (let i = 0; i < n; i++) if (t[i] != null && !(list[i] && list[i].type === 'prep')) { anchor = t[i]; break; }
+  if (anchor == null) anchor = t.find((v) => v != null) ?? null;
+  const phases = list.map((m, i) => {
+    if (t[i] == null || anchor == null) return m && m.type === 'prep' && i < n / 2 ? 'setup' : (m && m.type === 'prep' ? 'wrap' : 'program');
+    const rel = t[i] - anchor;
+    if (rel < -15) return 'setup';
+    if (rel <= 15) return 'doors';
+    return m && m.type === 'prep' ? 'wrap' : 'program';
+  });
+  const timed = t.filter((v) => v != null);
+  const first = timed.length ? Math.min(...timed) : null;
+  const last = timed.length ? Math.max(...timed) : null;
+  const byTime = timed.length >= 2 && last > first;
+  // Raw angles: by time, or evenly when the day has no clock to read.
+  let deg = list.map((_, i) => (byTime ? (t[i] == null ? null : (DIAL_SPAN * (t[i] - first)) / (last - first)) : (360 * i) / Math.max(n, 1)));
+  if (byTime) {
+    // A moment without a time: between the nearest timed neighbours, by its place in the list.
+    for (let i = 0; i < n; i++) {
+      if (deg[i] != null) continue;
+      let a = i - 1; while (a >= 0 && deg[a] == null) a--;
+      let b = i + 1; while (b < n && deg[b] == null) b++;
+      const da = a >= 0 ? deg[a] : 0; const db = b < n ? deg[b] : DIAL_SPAN;
+      const ia = a >= 0 ? a : -1; const ib = b < n ? b : n;
+      deg[i] = da + ((db - da) * (i - ia)) / (ib - ia);
+    }
+    // Keep the list's order around the rim, at least DIAL_GAP apart; squeeze back inside the span if that overflows.
+    for (let i = 1; i < n; i++) if (deg[i] < deg[i - 1] + DIAL_GAP) deg[i] = deg[i - 1] + DIAL_GAP;
+    const over = deg[n - 1];
+    if (over > 352) deg = deg.map((d) => (d * 352) / over);
+  }
+  // Hour ticks on the same piecewise mapping as the moments (time → angle through each timed moment).
+  const ticks = [];
+  if (byTime) {
+    const pts = list.map((_, i) => [t[i], deg[i]]).filter(([v]) => v != null).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const at = (min) => {
+      for (let k = 1; k < pts.length; k++) {
+        const [t0, d0] = pts[k - 1]; const [t1, d1] = pts[k];
+        if (min <= t1) return t1 === t0 ? d0 : d0 + ((d1 - d0) * (min - t0)) / (t1 - t0);
+      }
+      return pts[pts.length - 1][1];
+    };
+    const hours = Math.floor(last / 60) - Math.ceil(first / 60) + 1;
+    const every = hours > 10 ? 2 : 1;
+    for (let h = Math.ceil(first / 60); h * 60 <= last; h++) {
+      const h12 = ((h % 24) + 24) % 24;
+      ticks.push({ min: h * 60, deg: at(h * 60), label: (h - Math.ceil(first / 60)) % every === 0 ? String(h12 % 12 || 12) + (h12 < 12 ? 'a' : 'p') : '' });
+    }
+  }
+  return { byTime, phases, deg, ticks };
+}

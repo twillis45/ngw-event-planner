@@ -1,0 +1,45 @@
+/* THE DAY DIAL AS A CLOCK (owner 12/11/2026: "add a dial and degree"; "frosted inlay with message on top, inlay coloured
+   by the type of step"). Hour ticks on the rim, moments at their time, their phase shown by shape in neutral ink; the
+   middle is a frosted inlay tinted faintly by the lit moment's phase, the words on top. Colours: --neu-phase-* (theme.js). */
+[data-neu] .neu-dial-well{ --dial-phase:var(--neu-phase-program); }
+[data-neu] .neu-dial-well.is-p-setup{ --dial-phase:var(--neu-phase-setup); }
+[data-neu] .neu-dial-well.is-p-doors{ --dial-phase:var(--neu-phase-doors); }
+[data-neu] .neu-dial-well.is-p-wrap{ --dial-phase:var(--neu-phase-wrap); }
+[data-neu][data-neu] .neu-dial-well{
+  background:
+    radial-gradient(120% 90% at 30% 20%, color-mix(in srgb, var(--neu-c-spec) 10%, transparent), transparent 60%),
+    color-mix(in srgb, var(--dial-phase) 14%, var(--neu-c-well));
+  box-shadow:var(--neu-carve), inset 0 0 0 1px color-mix(in srgb, var(--dial-phase) 22%, transparent);
+  transition:background 240ms ease, box-shadow 240ms ease;
+  padding:0 14%; gap:4px; }
+@media (prefers-reduced-motion:reduce){ [data-neu] .neu-dial-well{ transition:none; } }
+/* The phase word: a small lit tag at the top of the inlay, the hue as a dot, the word in ink. */
+[data-neu] .neu-dial-phase{ display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--neu-c-ink2); }
+[data-neu] .neu-dial-phase::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--dial-phase);
+  box-shadow:0 0 6px 1px color-mix(in srgb, var(--dial-phase) 55%, transparent); }
+[data-neu] .neu-dial-sub{ white-space:nowrap; }
+/* The owner line never collides with its initials: one line, the circle fixed, the name cut short if it must be. */
+[data-neu][data-neu] .neu-dial-who{ flex-wrap:nowrap; white-space:nowrap; max-width:100%; min-width:0; }
+[data-neu][data-neu] .neu-dial-who > .neu-dial-av{ flex:none; }
+[data-neu][data-neu] .neu-dial-who{ overflow:hidden; text-overflow:ellipsis; }
+
+/* The hour ticks: a hairline at the rim, the hour's number outside the dial, upright whatever the ring's turn. */
+[data-neu] .neu-dial-tick{ position:absolute; left:50%; top:0; width:0; height:50%; transform-origin:50% 100%; pointer-events:none; }
+[data-neu] .neu-dial-tick::before{ content:''; position:absolute; left:-.5px; top:3px; width:1px; height:6px; border-radius:1px;
+  background:var(--neu-c-faint); opacity:.7; }
+[data-neu] .neu-dial-tick.is-major::before{ height:10px; width:1.5px; left:-.75px; opacity:1; }
+[data-neu] .neu-dial-tick > b{ position:absolute; left:-14px; top:-22px; width:28px; text-align:center; font-size:10.5px; font-weight:600;
+  color:var(--neu-c-muted); font-variant-numeric:tabular-nums; transition:transform 240ms cubic-bezier(.2,.8,.2,1); }
+[data-neu] .neu-dial-ring.is-turning .neu-dial-tick > b{ transition:none; }
+[data-neu] .neu-dial-wrap{ padding-top:18px; }
+
+/* The moment's phase by shape, so colour is never the only sign: setup a rounded square, doors a diamond, the event a
+   circle, send-off a short bar. State (lit, done, behind, penciled) keeps its own colour on top. */
+[data-neu][data-neu] .neu-dial-dot.is-p-setup{ border-radius:3px; }
+[data-neu][data-neu] .neu-dial-dot.is-p-doors{ border-radius:2px; rotate:45deg; }
+[data-neu][data-neu] .neu-dial-dot.is-p-wrap{ border-radius:3px; width:16px; height:7px; margin:-3.5px 0 0 -8px; }
+[data-neu][data-neu] .neu-dial-dot.is-p-wrap.is-active{ width:20px; height:9px; margin:-4.5px 0 0 -10px; }
+
+/* The count moved out of the inlay ("1 of 17" wrapped there): it leads the turn line, bold. */
+[data-neu] .neu-dial-hint > b{ color:var(--neu-c-ink2); font-weight:700; font-variant-numeric:tabular-nums; }

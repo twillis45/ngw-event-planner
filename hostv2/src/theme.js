@@ -514,6 +514,15 @@ export function applyStudioMatte(override) {
   // One source (owner 12/9 9:09 AM, "tokenizing as we build"): neuTokens.json, which the design canvas reads too.
   const NEU = NEU_TOKENS.color[isLight ? 'light' : 'dark'];
   const NEU_DARK = NEU_TOKENS.color.dark;
+  // THE DAY'S PHASES, AS TINTS (owner 12/11: the dial's inlay is coloured by the kind of step). One hue per phase
+  // lib/dayPhases derives (Setup, Doors, The event, Send-off); the inlay mixes it faintly into the well.
+  const PHASE = isLight
+    ? { setup: '#B06400', doors: '#087FFF', program: '#7A4FD0', wrap: '#5D636C' }
+    : { setup: '#E3A54A', doors: '#4DA3FF', program: '#B48CF0', wrap: '#8E949C' };
+  set('--neu-phase-setup', PHASE.setup);
+  set('--neu-phase-doors', PHASE.doors);
+  set('--neu-phase-program', PHASE.program);
+  set('--neu-phase-wrap', PHASE.wrap);
   set('--neu-c-page', NEU.page);
   set('--neu-c-well', NEU.well);
   set('--neu-c-sh-dark', NEU.shDark);
