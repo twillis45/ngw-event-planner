@@ -47,6 +47,8 @@ export function townFieldsToPersist(typedCity, parsed) {
   const typed = String(typedCity || '').trim();
   if (typed) return typedFields(typed);
   const p = parsed || {};
+  // A place abroad she named ("Cancun, Mexico") is kept as she said it, with its country; there is no state to ask for.
+  if (p.venueCountry && p.venueCity) return { venueCity: p.venueCity, venueCountry: p.venueCountry };
   const text = typed || (p.venueCity ? (p.venueState ? p.venueCity + ', ' + p.venueState : p.venueCity) : '');
   const loc = text ? parseVenueLocation(text) : null;
   // The ZIP she gave is kept in venueZip (owner ruling 11/24/2026). A bare ZIP
