@@ -105,8 +105,10 @@ export function EngineBlock({ engine }) {
  * @param {Array} p.more         the ⋯ sheet's groups of rows: [[row, …], …]
  * @param {boolean} p.hideEmptyPath  no fold when no step applies yet (opt-in; After's preview)
  * @param {boolean} p.actionOff  a docked card holds the step's action, so the page shows none
+ * @param {*} p.kicker       a line between the Back link and the large title (the depth look's lights)
+ * @param {boolean} p.hidePath  no Start to finish fold: the page's own lights carry it (the depth look's Date & time)
  */
-export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, moreTitle, more, pathAside = false, pathInline = false, hideEmptyPath = false, actionOff = false }) {
+export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, moreTitle, more, pathAside = false, pathInline = false, hideEmptyPath = false, actionOff = false, kicker = null, hidePath = false }) {
   const [sheet, setSheet] = useState(false);
   const [pathOpen, setPathOpenState] = useState(() => openPaths.has(part));
   const setPathOpen = (fn) => setPathOpenState((o) => { const n = fn(o); if (n) openPaths.add(part); else openPaths.delete(part); return n; });
@@ -147,7 +149,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
   const close = (r) => (r.go ? { ...r, go: () => { setSheet(false); r.go(); } } : r);
   const body = (<>
     <main className="view" data-view={part}>
-      {nav(acts)}
+      {nav(acts, kicker)}
       <section className={'partpage' + (pathAside && !question ? ' with-aside' : '')} data-part={part}>
         {/* THE HYBRID PAGE (owner, 11/30/2026: "go with the hybrid for all
             five pages"; the old sheets read less busy). One strong headline and
@@ -177,7 +179,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
               12/1/2026) shows Start to finish open in place: one list. */}
           {/* A page with no step that applies yet (After before the day; opt-in)
               shows no "0 of 0 done" fold. */}
-          {hideEmptyPath && !path.steps.length ? null : pathInline ? (<>
+          {hidePath || (hideEmptyPath && !path.steps.length) ? null : pathInline ? (<>
             <h2 className="psh">Start to finish</h2>
             <div className="grp path" data-path aria-label={heading}>{path.steps.map(stepRow)}</div>
           </>) : pathAside ? (

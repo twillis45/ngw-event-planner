@@ -458,8 +458,9 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
       {status.msg}{status.action && <> <button className="link" onClick={status.onAction}>{status.action}</button></>}{status.dismiss && <> <button className="link" onClick={status.dismiss}>Got it</button></>}
     </p>
   ) : null;
-  const nav = (acts) => (<>
+  const nav = (acts, kicker) => (<>
     <div className="navbar"><button className="backbtn" data-part-back onClick={inner ? inner.go : onBack} aria-label={'Back to ' + (inner ? inner.label : backTo)}>{back}{inner ? inner.label : backTo}</button></div>
+    {kicker || null}
     <div className="ltrow"><h1 className="lt">{PART_TITLE[page]}</h1>{acts}</div>
   </>);
   // From 1440 a one-column page (Food, Venue, Money, and group B's Date & time,
