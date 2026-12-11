@@ -22218,7 +22218,7 @@ export default function HostShellV2() {
                         <div className="neu-ak-acts">
                           {askResult.route && (
                             <button type="button" className="neu-key is-lit is-big" onClick={() => goAnswer(askResult.route)}>
-                              <span className="neu-led" aria-hidden="true" />{ctaLabelFor(null, askResult.route, event)}
+                              <span className="neu-led" aria-hidden="true" />{(askResult.route === 'budget' ? 'Open your money' : ctaLabelFor(null, askResult.route, event))}
                             </button>
                           )}
                         </div>
@@ -22235,7 +22235,7 @@ export default function HostShellV2() {
                               "Take me there" — a trip, not the work — and the CTA gate missed it
                               because /^take me to/ doesn't match "take me there". The answer
                               already carries its own route, so say where it goes. */}
-                          {askResult.route && <button className="mini" onClick={() => goAnswer(askResult.route)}>{ctaLabelFor(null, askResult.route, event)}</button>}
+                          {askResult.route && <button className="mini" onClick={() => goAnswer(askResult.route)}>{(askResult.route === 'budget' ? 'Open your money' : ctaLabelFor(null, askResult.route, event))}</button>}
                           <button className="mini" onClick={newQuestion}>New question</button>
                         </div>
                         {replyField}
