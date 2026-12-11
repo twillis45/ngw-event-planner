@@ -13602,7 +13602,7 @@ export default function HostShellV2() {
                                   <span className="rv-shalo" aria-hidden="true" />
                                   <span className="rv-sdot" aria-hidden="true" />
                                   <div className="rv-scontent">
-                                    <div className="rv-slabel">{st.title}</div>
+                                    <div className="rv-slabel"><span className="rv-stitle">{st.title}</span>{st.status ? <span className="rv-sstate" title={prov}>{String(st.status).split(' · ').pop()}</span> : null}</div>
                                     <div className="rv-sval">{st.what}{st.why ? <span className="rv-swhy"> {st.why}</span> : null}</div>
                                     {prov ? <div className="rv-sprov">{prov}</div> : null}
                                   </div>
