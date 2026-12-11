@@ -528,6 +528,8 @@ export function applyStudioMatte(override) {
     set('--neu-c-rim-raise', rim(R.raise)); set('--neu-c-rim-carve', rim(R.carve)); }
   set('--neu-c-line', NEU.line);
   set('--neu-c-ink', NEU.ink);
+  // THE LIT KEY'S FACE (owner 12/11, Light-NV1): a 145deg keyTop→keyBottom gradient, so the one next thing reads as a lifted key, not a flat panel.
+  set('--neu-c-key-face', `linear-gradient(145deg, ${NEU.keyTop}, ${NEU.keyBottom})`);
   set('--neu-c-ink2', NEU.ink2);
   set('--neu-c-muted', NEU.muted);
   set('--neu-c-faint', NEU.faint);

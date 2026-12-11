@@ -15,7 +15,7 @@
   position:relative; overflow:hidden; width:100%; min-height:58px; border:0; border-radius:20px;
   display:flex; align-items:center; justify-content:center; gap:12px; padding:0 22px;
   font:inherit; font-size:var(--t-cta-big, 17px); font-weight:700; letter-spacing:-.01em; color:var(--ink);
-  background:var(--card);
+  background:var(--neu-c-key-face, var(--card));
   /* raised: light from the top left, the edge on the shadow side */
   box-shadow:
     var(--neu-lit, 8px 8px 16px var(--neu-c-sh-deep));
@@ -197,7 +197,7 @@
 [data-neu] .card{ border-color:transparent; box-shadow:var(--neu-raise); }
 [data-neu] .cta{ box-shadow:var(--neu-raise-sm); }
 [data-neu] .cta:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
-[data-neu] .cta.big{ box-shadow:var(--neu-lit); }
+[data-neu] .cta.big{ background:var(--neu-c-key-face); box-shadow:var(--neu-lit); }
 [data-neu] input:not([type=checkbox]):not([type=radio]):not([type=range]),
 [data-neu] textarea, [data-neu] select{ border-color:transparent; box-shadow:var(--neu-carve); }
 @media (prefers-reduced-motion:reduce){ .neu-key{ transition:none; } }
@@ -213,7 +213,7 @@
 }
 /* Its button is the one lit key. */
 [data-neu] .hero.elegant .card.hero-card .cta,
-[data-neu] .shell-cta .cta{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-lit); border-radius:20px; position:relative; z-index:0; }
+[data-neu] .shell-cta .cta{ background:var(--neu-c-key-face); color:var(--neu-c-ink); box-shadow:var(--neu-lit); border-radius:20px; position:relative; z-index:0; }
 [data-neu] .hero.elegant .card.hero-card .cta:active,
 [data-neu] .shell-cta .cta:active{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
 /* Then, in order: each row a raised key, pressed while it is pressed. */
@@ -222,9 +222,16 @@
   background:var(--bg); box-shadow:var(--neu-raise-sm);
 }
 [data-neu] .hero.elegant .ef-row:active, [data-neu] .hero.elegant .ef-row.is-picked{ box-shadow:var(--neu-press); }
-/* The phone's four tabs: a raised tray; where you are is pressed in. */
-[data-neu] .shell-tabs{ background:var(--bg); box-shadow:0 -6px 14px var(--neu-dark); border-top-color:transparent; }
-[data-neu] .shell-tab.on{ border-radius:16px; margin:6px 4px; box-shadow:var(--neu-press); }
+/* THE DOCK (owner 12/11 04:57, light to the canvas, Light-NV1): the phone's
+   four tabs are one raised key floating off the page edge, not a full-width
+   bar. Where you are: a small pressed well around the icon, and the label in
+   ink at 600, never the accent. The rest sit back: icon at .62, label muted. */
+[data-neu] .shell-tabs{ background:var(--neu-c-page); box-shadow:var(--neu-raise); border-top:0;
+  height:72px; margin:4px 20px calc(12px + env(safe-area-inset-bottom,0px)); padding:0 8px; border-radius:26px; align-items:center; }
+[data-neu] .shell-tab{ gap:3px; color:var(--neu-c-muted); font-size:11px; font-weight:400; min-height:56px; }
+[data-neu] .shell-tab svg{ box-sizing:border-box; width:46px; height:34px; padding:6px 12px; border-radius:12px; stroke-width:1.6; color:var(--neu-c-ink); opacity:.62; }
+[data-neu] .shell-tab.on{ color:var(--neu-c-ink); font-weight:600; }
+[data-neu] .shell-tab.on svg{ opacity:1; box-shadow:var(--neu-press); }
 /* The iPad's sidebar: rows are keys; the place you are is pressed in; Search is carved. */
 [data-neu] .srail-row{ border-radius:14px; }
 [data-neu] .srail-row:hover{ background:var(--bg); box-shadow:var(--neu-raise-sm); }
@@ -304,7 +311,7 @@
 /* Choices are keys, not outlined rows: raised plates on the plate, the suggested one lit (the canvas's lip and glow),
    never a beige linen border. Doubled attribute and class: the light theme's own .decopt rules are (0,4,0). */
 [data-neu][data-neu] .decopt.decopt:not(.pick){ border:0; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
-[data-neu][data-neu] .decopt.decopt.pick{ border:0; background:var(--neu-c-page); box-shadow:var(--neu-lit); }
+[data-neu][data-neu] .decopt.decopt.pick{ border:0; background:var(--neu-c-key-face); box-shadow:var(--neu-lit); }
 [data-neu][data-neu] .decopt.decopt:active{ box-shadow:var(--neu-press); }
 /* Every hairline takes the canvas's line, not the linen one. */
 [data-neu]{ --line: var(--neu-c-line); --line-soft: var(--neu-c-line); --line-strong: var(--neu-c-line); }
@@ -332,7 +339,7 @@
 .neu-handoff-t{ margin:0; font-size:26px; font-weight:800; letter-spacing:-.02em; color:var(--neu-c-ink); }
 .neu-handoff-people{ list-style:none; margin:0; padding:12px 16px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-press); display:flex; flex-direction:column; gap:8px; color:var(--neu-c-ink); }
 .neu-handoff-next{ margin:4px 0 0; color:var(--neu-c-ink); line-height:1.45; }
-.neu-handoff-go{ min-height:52px; border-radius:20px; border:0; background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; font-weight:600; box-shadow:var(--neu-lit); cursor:pointer; }
+.neu-handoff-go{ min-height:52px; border-radius:20px; border:0; background:var(--neu-c-key-face); color:var(--neu-c-ink); font:inherit; font-weight:600; box-shadow:var(--neu-lit); cursor:pointer; }
 .neu-handoff-go:active{ box-shadow:var(--neu-press); }
 @media (prefers-reduced-motion:reduce){ .neu-handoff-dot{ animation:none; } }
 
@@ -371,7 +378,7 @@
 [data-neu] .gk.gk-v2 .gk-card{ background:var(--neu-c-page); border-radius:26px; box-shadow:var(--neu-raise); }
 [data-neu] .gk.gk-v2 .stepper .btns button{ background:var(--neu-c-page); border-radius:14px; box-shadow:var(--neu-raise-sm); }
 [data-neu] .gk.gk-v2 .stepper .btns button:active{ transform:none; box-shadow:var(--neu-press); }
-[data-neu][data-neu][data-neu] .gk.gk-v2 .primary{ background:var(--neu-c-page); color:var(--neu-c-ink); border-radius:20px; box-shadow:var(--neu-lit); }
+[data-neu][data-neu][data-neu] .gk.gk-v2 .primary{ background:var(--neu-c-key-face); color:var(--neu-c-ink); border-radius:20px; box-shadow:var(--neu-lit); }
 [data-neu][data-neu][data-neu] .gk.gk-v2 .primary:active{ transform:none; box-shadow:var(--neu-press), var(--neu-lit-ring); }
 [data-neu] .gk.gk-v2 .step, [data-neu] .gk.gk-v2 .row.choice, [data-neu] .gk.gk-v2 .row.gk-go{ transition:box-shadow 180ms cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion:reduce){ [data-neu] .gk.gk-v2 .step, [data-neu] .gk.gk-v2 .row.choice, [data-neu] .gk.gk-v2 .row.gk-go{ transition:none; } }
@@ -538,7 +545,7 @@
 .neu-calm-date{ margin:0; font-size:14px; color:var(--neu-c-muted); }
 .neu-calm-ask{ margin:18px 0 0; font-size:16px; color:var(--neu-c-ink2); line-height:1.45; }
 .neu-calm-foot{ width:100%; max-width:420px; display:flex; flex-direction:column; align-items:center; gap:14px; }
-.neu-calm-go{ position:relative; width:100%; min-height:58px; border:0; border-radius:20px; background:var(--neu-c-page); color:var(--neu-c-ink);
+.neu-calm-go{ position:relative; width:100%; min-height:58px; border:0; border-radius:20px; background:var(--neu-c-key-face); color:var(--neu-c-ink);
   font:inherit; font-size:16px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:12px; cursor:pointer; box-shadow:var(--neu-lit); }
 .neu-calm-go:active{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
 .neu-calm-go:focus-visible{ outline:2px solid var(--neu-c-accent); outline-offset:3px; }
