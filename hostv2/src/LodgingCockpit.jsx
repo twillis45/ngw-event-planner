@@ -1610,7 +1610,7 @@ function Looking({ event, patch }) {
           {links.map((l) => (
             <a key={l.id} href={l.href} target="_blank" rel="noreferrer" className="cta soft lc-door"
               aria-label={`${l.label} — opens in a new tab`} title={l.label}
-              onClick={() => setWentLooking(true)}>{shortDoor(l)} <span aria-hidden="true">↗</span></a>
+              onClick={() => setWentLooking(true)}>{shortDoor(l)} <Glyph name="external" size={12} /></a>
           ))}
         </div>
         {/* THIS LINE NEVER GOT THE 2026-08-05 CORRECTION the live sheet got, so
@@ -2276,7 +2276,7 @@ function Choices({ opts, event, intel, scores, recPick, basis, onPick, onGone, o
                       <button className="cta" aria-label={`Pick ${o.label}`} onClick={() => onPick(o.id)}>Pick this place</button>
                       {String(o.url || '').trim() && (
                         <a className="cta soft" href={o.url} target="_blank" rel="noopener noreferrer"
-                          style={{ textDecoration: 'none' }}>Open the listing ↗</a>
+                          style={{ textDecoration: 'none' }}>Open the listing <Glyph name="external" size={12} /></a>
                       )}
                       <button className="cta soft" aria-label={`${o.label} is gone`} onClick={() => onGone(o.id)}>It’s gone</button>
                       {/* ── WHERE THE HOST ACTUALLY IS (2026-10-04) ────────
@@ -2854,7 +2854,7 @@ function Weighing({ event, intel, patch }) {
                     This is also the route to the picture the row is asking for. */}
                 {String(o.url || '').trim() && (
                   <a className="cta soft" href={o.url} target="_blank" rel="noopener noreferrer"
-                    style={{ textDecoration: 'none' }} aria-label={`Open ${o.label}`}>Open it ↗</a>
+                    style={{ textDecoration: 'none' }} aria-label={`Open ${o.label}`}>Open it <Glyph name="external" size={12} /></a>
                 )}
                 <button className="cta soft" onClick={() => {
                   const url = window.prompt('Paste the photo link for ' + o.label);
@@ -2917,7 +2917,7 @@ function Weighing({ event, intel, patch }) {
                   <span className="lc-opt-acts">
                     {String(o.url || '').trim() && (
                       <a className="cta soft" href={o.url} target="_blank" rel="noopener noreferrer"
-                        style={{ textDecoration: 'none' }} aria-label={`Open ${o.label}`}>Open it ↗</a>
+                        style={{ textDecoration: 'none' }} aria-label={`Open ${o.label}`}>Open it <Glyph name="external" size={12} /></a>
                     )}
                     {noPhoto && (
                       <button className="cta soft" onClick={() => {
@@ -3010,7 +3010,7 @@ function Picked({ event, intel, patch, focus }) {
         <a className="cta" href={chosen.url} target="_blank" rel="noopener noreferrer"
           style={{ textDecoration: 'none' }}
           aria-label={`Open ${String(chosen.label || '').trim() || 'your pick'} to book it`}>
-          Open it to book ↗
+          Open it to book <Glyph name="external" size={12} />
         </a>
       )}
       {/* No link — offer the call instead of a dead instruction. Uses the number
@@ -3026,7 +3026,7 @@ function Picked({ event, intel, patch, focus }) {
         return (
           <a className="cta soft" target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}
             href={`https://www.google.com/search?q=${encodeURIComponent(`${town} ${place} group sales room block`.trim())}`}>
-            Find their number ↗
+            Find their number <Glyph name="external" size={12} />
           </a>
         );
       })()}
@@ -3197,7 +3197,7 @@ function StayContact({ event, patch }) {
         // not. Same shape cvbIntel already uses for the bureau.
         <a className="cta soft" target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}
           href={`https://www.google.com/search?q=${encodeURIComponent(`${town} ${hotel} group sales room block`.trim())}`}>
-          Find their group sales desk ↗
+          Find their group sales desk <Glyph name="external" size={12} />
         </a>
       )}
     </Panel>

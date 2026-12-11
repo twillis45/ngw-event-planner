@@ -125,6 +125,7 @@ const SECTION = {
   // nodes), Co-hosts (two people side by side, equal).
   calendar:  <><rect x="1.8" y="3" width="12.4" height="10.6" rx="1.3" /><path d="M1.8 6.2h12.4" /><path d="M4.6 1.6v2.6" /><path d="M11.4 1.6v2.6" /><path d="M4.8 9h.01M8 9h.01M11.2 9h.01M4.8 11.4h.01M8 11.4h.01" /></>,
   split:     <><path d="M3.2 1.8h9.6v12.4l-1.6-1-1.6 1-1.6-1-1.6 1-1.6-1-1.6 1z" /><path d="M8 4.2v6.6" /></>,
+  external:  <><path d="M6.4 3H3.8a1.3 1.3 0 0 0-1.3 1.3v7.9a1.3 1.3 0 0 0 1.3 1.3h7.9a1.3 1.3 0 0 0 1.3-1.3V9.6" /><path d="M9 2.5h4.5V7" /><path d="M13.5 2.5L7.6 8.4" /></>,
   family:    <><circle cx="4" cy="8" r="1.8" /><circle cx="12" cy="3.8" r="1.8" /><circle cx="12" cy="12.2" r="1.8" /><path d="M5.6 7.1l4.8-2.4" /><path d="M5.6 8.9l4.8 2.4" /></>,
   cohosts:   <><circle cx="5" cy="5.4" r="2.2" /><circle cx="11" cy="5.4" r="2.2" /><path d="M1.4 13.6c0-2.2 1.6-3.6 3.6-3.6s3.6 1.4 3.6 3.6" /><path d="M7.4 13.6c0-2.2 1.6-3.6 3.6-3.6s3.6 1.4 3.6 3.6" /></>,
   // The tall iPad bar's "All sections" (11/22/2026): the index, as a grid.
