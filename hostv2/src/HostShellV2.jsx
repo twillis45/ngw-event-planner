@@ -6054,6 +6054,9 @@ export default function HostShellV2() {
   // The event too, so the checklist's own dates count (batch 11, C P1-2).
   const planHorizon = nextPlanAttentionDate(plan, ledgerExpiry, undefined, event);
   const planHorizonShort = planHorizon ? new Date(planHorizon.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null;
+  // The next dated work IS the event day (a day-of step is the only thing left before it).
+  const horizonIsTheDay = !!(planHorizon && event && event.date && planHorizon.date === event.date && planHorizon.days > 0);
+  const eventWeekday = (event && event.date) ? new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' }) : null;
   // The dated-work phrase the hairline prints, shared with the tall ribbon's foot.
   // When the dated work is due now, the phrase NAMES the open steps ("Shopping
   // and Budget need you"), never "dated work needs you now", which named none
@@ -14083,7 +14086,9 @@ export default function HostShellV2() {
                         ? 'Everything’s ready — nothing needs you today.'
                         : (worries.length
                           ? 'All quiet — only the heads-ups below.'
-                          : 'All quiet — you’re genuinely set for now.')}</p>;
+                          : (horizonIsTheDay
+                            ? 'Everything before ' + (eventWeekday || 'the day') + ' is handled.'
+                            : 'All quiet — you’re genuinely set for now.'))}</p>;
                     } else {
                       statusNode = <p className="verdict">{solemn ? 'You’re ready — take it gently.' : 'On track — nothing is slipping.'}</p>;
                       statusOnTrack = true;
@@ -14186,8 +14191,11 @@ export default function HostShellV2() {
                         claim is a claim with a fuse. The honest loud line is the date the
                         quiet ends. Falls back to a today-scoped claim when the ledger has
                         no pending change — never a standing one. */}
+                    {/* SAID IN WORDS (owner's phone 12/11/2026 3:44, "Next dated work: Dec 12."
+                        the day before his cookout). The expiry stays; the form label goes. When
+                        the next dated thing is the day itself, that is what the host is told. */}
                     <h2 className="cp-head">{planHorizonShort
-                      ? `Next dated work: ${planHorizonShort}.`
+                      ? (horizonIsTheDay ? 'Nothing more until the day.' : `Quiet until ${planHorizonShort}.`)
                       : 'Nothing needs you today.'}</h2>
                     {/* statusNode is the SOLE author of this line. The `||` fallback that
                         used to sit here was unreachable — statusNode's guard is identical
@@ -14792,7 +14800,8 @@ export default function HostShellV2() {
                   return (
                     <article className={'card' + (spot === key ? ' spot' : '') + (askMode && i === 0 ? ' hero-card bundle-hero' : '')} id={'card-' + key} key={key} {...queueCardData(a)}
                       style={spot === key ? undefined : { animation: rowEnter(i, 45, 6) }}>
-                      {!(askMode && i === 0) && <span className="idx">{i + 1}</span>}
+                      {/* No rank numeral in the depth look: a lone "1" read as a count (owner 12/11 3:44). */}
+                      {!(askMode && i === 0) && !neuMode && <span className="idx">{i + 1}</span>}
                       <div className="card-head">
                         <div className="card-top">
                           <span className={'tag-lens ' + (DOMAIN_LENS[a.domain] || 'Plan').toLowerCase()}>{DOMAIN_LENS[a.domain] || 'Plan'}</span>
@@ -14989,7 +14998,7 @@ export default function HostShellV2() {
                     data-confidence={(isHero && heroEvidence && heroEvidence.confidence) || undefined}
                     data-why={(isHero && heroWhy.length) ? heroWhy.join(' · ') : undefined}
                     style={spot === key ? undefined : { animation: isHero ? 'askin 240ms var(--ease-out) 60ms both' : rowEnter(i, 45, 6) }}>
-                    {!isHero && <span className="idx">{i + 1}</span>}
+                    {!isHero && !neuMode && <span className="idx">{i + 1}</span>}
                     <div className="card-head">
                       <div className="card-top">
                         {!isHero && <span className={'tag-lens ' + (DOMAIN_LENS[a.domain] || 'Plan').toLowerCase()}>{DOMAIN_LENS[a.domain] || 'Plan'}</span>}

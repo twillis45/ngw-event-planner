@@ -380,6 +380,8 @@ export function deriveCommandCenterData(event, foodPP = null) {
         color: timing.overdue ? P.red : P.amber,
         dateLabel: timing.badge || (taskIsOverdue(t, event) ? 'OVD' : 'SOON'),
         dateNum: timing.num || (t.week === 'Week Of' ? '7d' : t.week === '2 Weeks Out' ? '14d' : (t.week || '').replace(/[^0-9]/g, '') + 'm'),
+        // The step's own day, counted back from the event (0 = on the day itself).
+        daysBefore: _taskDaysBefore(t),
       };
     });
 
@@ -3862,7 +3864,12 @@ export function _selectEventNextActionInner(event, prices = null) {
   }
 
   // Tier 7: nearest upcoming milestone
-  const nextUp = (d.nextUp || [])[0];
+  // A STEP YOU DO ON THE DAY IS NOT WORK TO GET AHEAD ON (owner's phone 12/11/2026
+  // 3:44, "what does this mean?" over 'Prep for "Light the chimney about 30 minutes
+  // before you want to cook…"' · Get ahead, the day before a cookout). Day-of steps
+  // belong to The Day's run; before the day, the milestone tier passes over them,
+  // and with nothing else dated the board says so instead of inventing prep.
+  const nextUp = (d.nextUp || []).find((n) => !(days != null && days > 0 && n && n.daysBefore === 0));
   if (nextUp) {
     return {
       level: 'neutral',
