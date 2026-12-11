@@ -186,3 +186,9 @@
 [data-neu][data-neu] .shell-update > span:nth-child(2){ flex:1; font-weight:600; white-space:nowrap; }
 [data-neu][data-neu] .neu-upd-light{ grid-row:auto; }
 [data-neu][data-neu][data-neu] .neu-upd-go{ width:auto; min-height:36px; margin:0; padding:0 16px; border-radius:999px; }
+/* Owner 12/11 ("weirdly shaped"): the base row wraps, which dropped Update now onto a second line inside a pill.
+   One line always: the words give way (ellipsis), the light and the key never do. */
+[data-neu][data-neu] .shell-update{ flex-wrap:nowrap; min-height:52px; box-sizing:border-box; }
+[data-neu][data-neu] .shell-update > span:nth-child(2){ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+[data-neu][data-neu] .shell-update > .neu-upd-light,
+[data-neu][data-neu][data-neu] .shell-update > .neu-upd-go{ flex:none; }
