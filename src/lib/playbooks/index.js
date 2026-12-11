@@ -8,6 +8,8 @@
 //
 // ESM-only (per the prod-bundle lesson — no CJS module.exports in src/).
 
+import { seasonShown } from '../season';
+export { seasonShown };
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed } from '../guestCountFor';
 import { plusOneCount } from '../plusOneCount';
@@ -1307,6 +1309,7 @@ export function choiceShown(event, whenChoice) {
   // guests (Friendsgiving's drinks: "friends own the drinks" on one decision,
   // "friends bring drinks and dessert" on another) needs either gate to pass.
   if (whenChoice && Array.isArray(whenChoice.any)) return whenChoice.any.some((g) => choiceShown(event, g));
+  if (whenChoice.season) return seasonShown(event, whenChoice.season);
   if (!whenChoice.id) return true;
   const v = choicePickFor(event, whenChoice.id);
   if (v == null) return true;
