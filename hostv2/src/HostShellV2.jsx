@@ -6036,6 +6036,8 @@ export default function HostShellV2() {
     moneyWorry: (worries || []).find(w => w && String(w.category) === 'money') || null,
     overdueCount: overdueShown,
     openCalls: openCallsN,
+    stepsBeforeDay: runway && runway.days <= 7 ? runway.soon : 0,
+    daysToGo: runway ? runway.days : null,
   });
   const mayBeCalm = mayExhale(listIsCalm, calmVeto);
 
@@ -14075,6 +14077,10 @@ export default function HostShellV2() {
                       statusNode = <p className={'verdict' + (elegantMode ? '' : ' slipping')}>
                         {calmVeto.label.charAt(0).toUpperCase() + calmVeto.label.slice(1)} — still worth doing, or tick {calmVeto.count === 1 ? 'it' : 'them'} off below.
                       </p>;
+                    } else if (listIsCalm && calmVeto && calmVeto.kind === 'steps-before-day') {
+                      statusNode = <p className="verdict">
+                        {calmVeto.label.charAt(0).toUpperCase() + calmVeto.label.slice(1)} — tick {calmVeto.count === 1 ? 'it' : 'them'} off below.
+                      </p>;
                     } else if (listIsCalm && calmVeto && calmVeto.kind === 'open-calls') {
                       // A QUIET QUEUE IS NOT A QUIET PLAN WHILE A CALL IS OPEN (audit 2 P1-3).
                       statusNode = <p className="verdict">
@@ -14486,6 +14492,27 @@ export default function HostShellV2() {
                         onClick={() => setSheet({ kind: 'tasks', focus: null })}>
                         {overdueRows.length > 5 ? `See all ${overdueRows.length} in your checklist` : 'Open your checklist'}
                       </button>
+                    </div>
+                  )
+                  : (calmVeto && calmVeto.kind === 'steps-before-day')
+                  /* THE STEPS THE HEADER COUNTS ARE NAMED HERE (owner 12/11/2026 6:19), each
+                     opening its step in the checklist, as the past-due rows do. */
+                  ? (
+                    <div data-steps-before-day>
+                      <div>{calmVeto.label.charAt(0).toUpperCase() + calmVeto.label.slice(1)}:</div>
+                      <ul style={{ listStyle: 'none', margin: 'var(--sp-2) 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)' }}>
+                        {((runway && runway.marks) || []).filter((m) => m.state === 'soon').slice(0, 5).map((m) => (
+                          <li key={m.id}>
+                            <button className="later-row" data-runway-step={m.id}
+                              style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: 'var(--sp-1) 0' }}
+                              onClick={() => setSheet({ kind: 'tasks', focus: m.id })}>
+                              <span className="t" style={{ fontWeight: 550 }}>{m.label}</span>
+                              <span className="chev" aria-hidden="true">›</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                      <button className="mini" style={{ marginTop: 'var(--sp-2)' }} onClick={() => setSheet({ kind: 'tasks', focus: null })}>Open your checklist</button>
                     </div>
                   )
                   : (calmVeto && calmVeto.kind === 'open-calls')

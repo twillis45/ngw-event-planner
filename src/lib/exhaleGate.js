@@ -96,7 +96,7 @@ export function mayExhale(checklistDone, nextAction) {
 // queue had gone quiet while the Calls board, one tap away, had not. `openCalls`
 // is the count the Calls sheet prints as "N to settle" (the decision board's
 // open rows), read once by the shell and passed here.
-export function calmVetoFor({ moneyWorry = null, overdueCount = 0, openCalls = 0 } = {}) {
+export function calmVetoFor({ moneyWorry = null, overdueCount = 0, openCalls = 0, stepsBeforeDay = 0, daysToGo = null } = {}) {
   if (moneyWorry) return { kind: 'money', count: 1, label: 'money' };
   const n = Number(overdueCount) || 0;
   if (n > 0) {
@@ -110,6 +110,15 @@ export function calmVetoFor({ moneyWorry = null, overdueCount = 0, openCalls = 0
   }
   const c = Number(openCalls) || 0;
   if (c > 0) return { kind: 'open-calls', count: c, label: c === 1 ? '1 call still to make' : `${c} calls still to make` };
+  // OPEN STEPS BEFORE THE DAY ARE NOT QUIET (owner's phone 12/11/2026 6:19, a watch party a day
+  // out: "3 steps before tomorrow" in the header over "Nothing more until the day."). The
+  // checklist's own steps due before the day (planRunway's `soon`) break the calm like late ones,
+  // in the header's own words.
+  const s = Number(stepsBeforeDay) || 0;
+  if (s > 0) {
+    const when = daysToGo === 0 ? 'left today' : daysToGo === 1 ? 'before tomorrow' : 'before the day';
+    return { kind: 'steps-before-day', count: s, label: `${s} step${s === 1 ? '' : 's'} ${when}` };
+  }
   return null;
 }
 
