@@ -115,3 +115,23 @@
 [data-neu][data-neu] .neu-dial-dot::after{ content:''; position:absolute; inset:-14px; border-radius:50%; }
 [data-neu][data-neu] .neu-dial-tick::before{ opacity:.55; }
 [data-neu][data-neu] .neu-dial-tick > b{ font-weight:500; letter-spacing:.02em; }
+/* ONE ACCENT ON A FINE LINE (owner 12/11 3:24 "not minimalist enough nor expensive"): no rainbow. The day is one
+   hairline in quiet ink; the phase you're in is the only colour, one unbroken arc; the moments are pinpricks and
+   only the current one is a jewel. */
+[data-neu][data-neu] .neu-dial-track-base{ stroke:color-mix(in oklab, var(--neu-c-ink) 18%, transparent); stroke-width:.4; }
+[data-neu] .neu-dial-lit{ fill:none; stroke-width:.9; stroke-linecap:round; stroke:var(--dial-lit, var(--neu-c-ink)); }
+[data-neu] .neu-dial-lit.is-p-setup{ --dial-lit:var(--neu-phase-setup); }
+[data-neu] .neu-dial-lit.is-p-doors{ --dial-lit:var(--neu-phase-doors); }
+[data-neu] .neu-dial-lit.is-p-program{ --dial-lit:var(--neu-phase-program); }
+[data-neu] .neu-dial-lit.is-p-wrap{ --dial-lit:var(--neu-phase-wrap); }
+[data-neu][data-neu][data-neu][data-neu] .neu-dial-dot{ width:4px; height:4px; margin:-2px 0 0 -2px;
+  background:color-mix(in oklab, var(--neu-c-ink) 55%, transparent); box-shadow:none; }
+[data-neu][data-neu][data-neu][data-neu] .neu-dial-dot.is-penciled{ background:transparent;
+  box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--neu-c-ink) 40%, transparent); }
+[data-neu][data-neu][data-neu][data-neu] .neu-dial-dot.is-done{ background:color-mix(in oklab, var(--neu-c-ink) 25%, transparent); }
+[data-neu][data-neu][data-neu][data-neu] .neu-dial-dot.is-behind{ width:6px; height:6px; margin:-3px 0 0 -3px; background:var(--neu-status-needs); box-shadow:none; }
+[data-neu][data-neu][data-neu][data-neu][data-neu] .neu-dial-dot.is-active{ width:10px; height:10px; margin:-5px 0 0 -5px;
+  background:var(--neu-c-ink); box-shadow:0 0 0 3px var(--neu-c-page), 0 0 0 4px var(--dial-dot), 0 0 14px 2px color-mix(in oklab, var(--dial-dot) 45%, transparent); }
+[data-neu][data-neu] .neu-dial-tick::before{ opacity:.35; }
+[data-neu][data-neu] .neu-dial-tick.is-major::before{ opacity:.6; }
+[data-neu][data-neu] .neu-dial-tick > b{ font-weight:400; opacity:.7; letter-spacing:.04em; }
