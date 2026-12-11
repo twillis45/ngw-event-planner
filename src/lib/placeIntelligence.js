@@ -230,6 +230,18 @@ export function derivePlaceIntelligence(event = {}) {
       'Ask the venue about end time, decor limits, and outside-vendor rules.', 'Add venue rules');
   }
 
+  // A TRIP IS NOT A PARTY AT A VENUE. Parking, a rain backup, load-in, a day-of
+  // contact and house rules are hosting questions; a stay is booked, not run.
+  // The place itself (the stay) is still asked above; these seven are not.
+  const tripPlace = /trip/i.test(String(event.type || ''));
+  if (tripPlace) {
+    sections.forEach((x) => {
+      if (['arrival', 'parking', 'rain', 'loadIn', 'contact', 'rules'].includes(x.key)) {
+        x.state = PLACE_STATES.NA; x.detail = 'Not needed on a trip.'; x.action = null;
+      }
+    });
+  }
+
   const open = sections.filter((x) => x.state === PLACE_STATES.NEEDS || x.state === PLACE_STATES.RISK);
   const missingItems = open.map((x) => x.label);
   // Each open item's key, in the same order, so a row can land on its own editor.
@@ -260,7 +272,7 @@ export function derivePlaceIntelligence(event = {}) {
     headline = `${lead} Confirm ${list.join(', ')}${missingItems.length > 3 ? ', and more' : ''}.`;
   } else {
     status = 'handled';
-    headline = atHome ? 'Home logistics look handled.' : 'Venue details look handled.';
+    headline = tripPlace ? 'The stay is set.' : (atHome ? 'Home logistics look handled.' : 'Venue details look handled.');
   }
 
   return {
