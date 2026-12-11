@@ -9,24 +9,33 @@
 // row and every step opens the old sheet on that vendor ("one tap down",
 // `legacy`), whose Back returns here. test/partFeatureMap.json maps each of the
 // sheet's features to where the page reaches it.
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { VENDORS_PART, vendorsPathState } from '@app/lib/partPaths';
 import { vendorDepositOwed } from '@app/lib/workstreams';
 import { vendorsEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { raiseCounts } from '@app/lib/surfaceRegistry';
 import { engineGo } from './partsEngine.js';
-import { partPathFor } from './partPathFor.js';
+import { partPathFor, pathStatus } from './partPathFor.js';
+import DoneCard, { neuIsOn } from './DoneCard.jsx';
+import { hiringDoneCopy } from './partDone.js';
+import { HiringStrip, HiringRoles, HiringFocus, HiringSuggest, orWords } from './NeuHiring.jsx';
 
 export const VENDORS_TITLE = 'People you’re hiring';
 // "A, B and C" — the roles as the playbook names them.
 const listed = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
 
-export default function VendorsPartPage({ event, engine, a, common, auto = false }) {
+export default function VendorsPartPage({ event, engine, a, common, auto = false, onBack = null }) {
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
   const { s, path } = partPathFor('vendors', { event, engine });
   // Everyone she needs: her list plus the key roles with no one on it yet.
   const need = s.total + s.toBook.length;
+  // THE DEPTH LOOK'S THREE VIEWS (owner 12/10, HR workflow; canvas HR1 roles, HR2–HR4 the one vendor the lit step is about,
+  // HR11 the suggestions). The page opens on the focus card when the lit step is about a vendor, else on the roles.
+  const neu = neuIsOn();
+  const litStep = (path.steps.find((st) => st.state === 'now') || {}).k;
+  const litAct = litStep && litStep !== 'who' ? VENDORS_PART.action(s, litStep) : null;
+  const [neuView, setNeuView] = useState(() => (litAct && litAct.id ? 'focus' : 'roles'));
   // THE ENGINE'S ACT, IN THIS PAGE'S WORDS (live check of #381: "Open vendors →
   // Fired Up BBQ"): the button names the vendor, worded in partPathFor.
   // Each step's own target: the vendor that step is about, on their card.
@@ -60,6 +69,9 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
     // Amber is for what needs her (UX_12): a deposit owed, not the status.
     val: v.isInformal ? 'Helping out' : vendorDepositOwed(v) ? 'Deposit owed' : said(v.status),
     warn: !v.isInformal && vendorDepositOwed(v),
+    // ITS LIGHT (owner 12/10 5:54 AM: "sweep for where dots and status indicators [are missing]"): locked in or
+    // the deposit paid is done (green); agreed is moving (blue); a price or still deciding is open (no light).
+    tone: v.isInformal ? '' : ['Confirmed', 'Booked', 'Paid', 'Deposit Paid'].includes(v.status) ? 'ok' : v.status === 'Contracted' ? 'next' : '',
     go: () => a.openVendor(v.id, null),
   });
   // CONFLICTS BETWEEN VENDORS (coordinator ruling, 12/2/2026): one row, only
@@ -72,15 +84,65 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
     {conflicts > 0 && <PartRows data="conflicts" rows={[{ key: 'conflicts', label: 'Between your vendors', val: conflicts + (conflicts === 1 ? ' conflict' : ' conflicts'), warn: true, go: a.vendors }]} />}
     {hired.length > 0 && <PartRows data="vendors" rows={hired.map(row)} />}
     {helping.length > 0 && <><h2 className="psh">Helping, not hired</h2><PartRows data="helping" rows={helping.map(row)} /></>}
-    <PartRows data="suggest" rows={[{ key: 'suggest', label: 'People this kind of event usually needs', go: a.vendors }]} />
+    <PartRows data="suggest" rows={[{ key: 'suggest', label: 'People this kind of event usually needs', go: a.vendorsSuggest || a.vendors }]} />
   </>);
+  // HIRING HANDS OVER (?neu=1; canvas HO3; partDone.hiringDoneCopy): every step
+  // done, the page names who is locked in and hands over to the plan's next step.
+  const hDone = neuIsOn() && hired.length > 0 && pathStatus(path) === 'done'
+    ? hiringDoneCopy({ hired, said, owed: s.owed.length, lead: engine && (engine.lead || engine.planNext) }) : null;
+  // ── THE DEPTH LOOK'S BODY (canvas HR1–HR4, HR11) ──
+  const neuBody = (() => {
+    if (!neu) return null;
+    const plan = a.vendorPlan && a.vendorPlan.relevant ? a.vendorPlan.categories : [];
+    const diy = a.vendorDiy || {};
+    const typeWord = String(event.type || 'event').toLowerCase();
+    const byId = (id) => all.find((v) => v && v.id === id);
+    const roleRows = plan.map((c) => {
+      const v = c.vendorId ? byId(c.vendorId) : null;
+      const isDiy = !v && !!diy[c.category];
+      const alt = orWords(c.altToDIY);
+      return {
+        category: c.category, booked: !!v, vendorId: v ? v.id : null, diy: isDiy,
+        // A booked role names its vendor and where it stands; a DIY role says the alternative it chose.
+        sub: v ? [String(v.name || '').trim(), said(v.status)].filter(Boolean).join(' · ')
+          : isDiy ? (c.altToDIY ? c.altToDIY : 'You’re doing it yourself')
+          : alt ? 'or ' + alt : (c.estimateCopy || ''),
+        tone: v ? (['Confirmed', 'Booked', 'Paid', 'Deposit Paid'].includes(v.status) ? 'ok' : v.status === 'Contracted' ? 'next' : '') : isDiy ? 'ok' : '',
+      };
+    });
+    const onRole = new Set(plan.map((c) => c.vendorId).filter(Boolean));
+    const extras = hired.filter((v) => !onRole.has(v.id)).map((v) => { const r = row(v); return { id: v.id, label: r.label, sub: [r.sub, r.val].filter(Boolean).join(' · '), tone: r.tone }; });
+    const suggestRows = plan.map((c) => {
+      const v = c.vendorId ? byId(c.vendorId) : null;
+      return { category: c.category, line: v ? (String(v.name || '').trim() || c.category) + ' is on it' : diy[c.category] ? 'You’re doing it yourself' : c.altToDIY ? 'Or ' + orWords(c.altToDIY) : (c.estimateCopy || '') };
+    });
+    // The card the lit step is about; a details send in progress keeps its vendor up after the step turns done.
+    let target = null;
+    const pinned = a.briefVendorId ? byId(a.briefVendorId) : null;
+    if (pinned && !pinned.isInformal) target = { v: pinned, step: 'details' };
+    else if (litAct && litAct.id && byId(litAct.id)) target = { v: byId(litAct.id), step: litStep };
+    // The engine's own ask about a vendor, when the step has no vendor of its own (the balance, under Deposits paid).
+    else if (litStep && litStep !== 'who' && engine && engine.lead && byId(engine.lead.vendorId) && !byId(engine.lead.vendorId).isInformal) target = { v: byId(engine.lead.vendorId), step: litStep };
+    else if (!litStep && hired.length) target = { v: hired[0], step: 'done' };
+    const view = neuView === 'focus' && !target ? 'roles' : neuView;
+    const toRoles = () => setNeuView('roles');
+    const strip = <HiringStrip path={path} onOpen={view === 'roles' && target ? () => setNeuView('focus') : null} />;
+    const rowFor = target ? plan.find((c) => c.vendorId === target.v.id) : null;
+    if (view === 'suggest') return { view, strip: null, hero: null, after: <HiringSuggest rows={suggestRows} type={typeWord} a={a} onBack={toRoles} /> };
+    if (view === 'focus') return { view, strip: null, hero: null, after: <HiringFocus strip={strip} owed={vendorDepositOwed(target.v)} v={target.v} step={target.step} row={rowFor} a={a} said={said} onBack={toRoles} /> };
+    return {
+      view, strip,
+      hero: { label: VENDORS_TITLE, figure: hired.length ? hired.length + ' hired' : vendorsEmptyHeadline().figure },
+      after: <HiringRoles rows={roleRows} extras={extras} helping={helping.map((v) => ({ id: v.id, name: v.name, category: v.category }))} said={said} a={a} conflicts={conflicts} onSuggest={() => setNeuView('suggest')} />,
+    };
+  })();
   return (
     <PartPage {...common} part="vendors" sub="Bookings, deposits, day-of arrival" question={null}
       // The old sheet's own guide sentence (HostShellV2, the vendors hero), one per state.
       // The key roles the engine says are still open come first, named, so the
       // sentence never says "all booked" over its "not booked yet" (one source:
       // vendorsPathState's toBook, from the engine's own vendor-unbooked list).
-      guide={s.toBook.length ? 'Still to book: ' + listed(s.toBook) + '.'
+      guide={hDone ? <DoneCard copy={hDone} part="vendors" onBack={onBack} /> : s.toBook.length ? 'Still to book: ' + listed(s.toBook) + '.'
         : s.booked < s.total ? (s.total - s.booked) + ' not booked yet — their rows below say which.'
         : s.booked - s.confirmed > 0 ? 'All booked — ' + (s.booked - s.confirmed) + ' still to confirm before the day.'
         : s.owed.length ? 'All locked in — ' + (s.owed.length === 1 ? 'one deposit' : s.owed.length + ' deposits') + ' still to pay.'
@@ -94,10 +156,18 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
       hero={need ? { label: 'Booked so far', figure: s.booked + ' of ' + need } : { figure: vendorsEmptyHeadline().figure }}
       heading="Who you’re hiring, start to finish" path={path}
       tap={tap} go={go} after={after} moreTitle={VENDORS_TITLE}
+      // THE DEPTH LOOK (owner 12/10, HR workflow; canvas HR1–HR4, HR11): the strip, the page's own view in place of the
+      // headline and rows, no folded path and no bottom button (the card holds the step's action). Spread last so it wins;
+      // the classic look is every prop above, unchanged. The shell's saved line (with its Undo) stays above the strip.
+      {...(neu && neuBody ? {
+        sub: null, status: <>{common && common.status}{neuBody.strip}</>, hideEmptyPath: true, actionOff: true,
+        guide: neuBody.view === 'roles' && hDone ? <DoneCard copy={hDone} part="vendors" onBack={onBack} /> : null,
+        hero: neuBody.hero, after: neuBody.after, path: { steps: [], current: null, action: null },
+      } : {})}
       more={[[
         { key: 'everyone', label: 'Everyone, card by card', sub: 'Status, contact, the day, money and paperwork', go: a.vendors },
         { key: 'market', label: 'Which market you’re in', sub: 'Sets the price ranges', go: a.vendors },
-        { key: 'suggest', label: 'People this kind of event usually needs', go: a.vendors },
+        { key: 'suggest', label: 'People this kind of event usually needs', go: a.vendorsSuggest || a.vendors },
         { key: 'csv', label: 'Download the vendor list as a spreadsheet', go: a.exportCsv },
       ]]} />
   );

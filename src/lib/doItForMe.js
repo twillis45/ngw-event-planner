@@ -24,7 +24,8 @@ import { vendorDisplayName } from './vendorDisplayName';
 import { hashtagLine } from './eventHashtag';
 import { hostNameFor } from './hostNameFor';
 import { inviteMessage, suggestedInviteLine } from './inviteDeck';
-import { spanEnd } from './dates';
+import { spanEnd, daysUntil } from './dates';
+import { AIR_BOOKING } from './knowledge/travelLeadTime';
 
 // A gathering that must carry a somber, respectful tone — never the festive template.
 const SOMBRE_RE = /funeral|memorial|shiva|celebration of life|life celebration|wake|remembrance|in memoriam|mourn|repast/i;
@@ -288,6 +289,34 @@ export function inviteVoicesFor(event) {
   return inviteVoice(event).sombre ? INVITE_VOICES.filter((x) => x !== 'playful') : INVITE_VOICES;
 }
 
+// ─── THE INVITE CARRIES THE TRIP (owner 12/9/2026 11:11 PM: "Missing invite with destination info. Look in code for
+// previous build") ──────────────────────────────────────────────────────────────────────────────────────────────
+// The guest's RSVP page has carried the Trip Brief since e142adda9 (Stay, Fly into), and the booking window since
+// 102eb734f, but the words that go OUT (this draft) carried none of it: a guest flying to Cancún read a date and a
+// town. A destination invite now says, from host data only: where everyone stays (only once it is really held:
+// lodgingIsHeld, the same gate as the page), the airports she listed, and when to book flights (AIR_BOOKING, cited:
+// CheapAir 2024 and Frommers). Nothing here is shown for a local event.
+export function tripLines(event) {
+  const ev = event || {};
+  if (ev.isDestination !== true) return [];
+  const out = [];
+  const lo = (ev.lodging && typeof ev.lodging === 'object' && !Array.isArray(ev.lodging)) ? ev.lodging : null;
+  const stay = lo ? String(lo.hotelName || '').trim() : '';
+  let held = false; try { held = !!stay && lodgingIsHeld(ev); } catch { held = false; }
+  if (held) out.push('Staying at ' + stay + (lo.code ? ' · code ' + String(lo.code).trim() : ''));
+  const airports = (Array.isArray(ev.airportOptions) ? ev.airportOptions : [])
+    .filter((a) => a && (String(a.code || '').trim() || String(a.name || '').trim())).slice(0, 3)
+    .map((a) => { const c = String(a.code || '').trim(); const n = String(a.name || '').trim(); return c && n ? `${n} (${c})` : (n || c); });
+  if (airports.length) out.push('Fly into ' + airports.join(' or '));
+  let days = null; try { days = ev.date ? daysUntil(ev.date) : null; } catch { days = null; }
+  if (Number.isFinite(days) && days > 0) {
+    out.push(days > AIR_BOOKING.primeClosesDays
+      ? `Book flights soon: fares are lowest ${AIR_BOOKING.primeOpensDays}–${AIR_BOOKING.primeClosesDays} days out and climb inside ${AIR_BOOKING.primeClosesDays}.`
+      : `Book flights now: fares climb inside ${AIR_BOOKING.primeClosesDays} days of travel.`);
+  }
+  return out;
+}
+
 export function draftInvite(event, profile, opts = {}) {
   if (!event) return { subject: '', body: '' };
   const voice = (opts && opts.voice) || 'as-written';
@@ -315,6 +344,8 @@ export function draftInvite(event, profile, opts = {}) {
   if (place) lines.push(place);
   if (dress) lines.push(dress);
   if (when || place || dress) lines.push('');
+  const trip = tripLines(event);
+  if (trip.length) { lines.push(...trip); lines.push(''); }
   // Closer follows the TONE. Somber gatherings never get "hope you can make it!"; and
   // when there's a real RSVP page, we point them to it (one place, headcount comes back).
   lines.push(v.sombre
@@ -349,7 +380,7 @@ function inviteInVoice(event, profile, opts, voice) {
   const url = (opts && opts.rsvpUrl) ? String(opts.rsvpUrl).trim() : '';
   const thing = subjectThing(event);
   const when = [date, time].filter(Boolean).join(' · ');
-  const facts = [when, place, dressLine(event)].filter(Boolean);
+  const facts = [when, place, dressLine(event), ...tripLines(event)].filter(Boolean);
   const honoree = (event.honoree || '').trim();
   const join = (parts) => parts.filter((p) => p != null).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   if (v.sombre) {
@@ -518,6 +549,18 @@ export function draftVendorOutreach(event, vendor, profile) {
 // the two things it truly can: search the event's own town on Google Maps, and
 // write the inquiry the host sends to the places she finds — from facts she
 // already gave, through the same outward headcount gate as every vendor note.
+
+/** "Find local help near you" (ported from the frozen CRA host, 12/10/2026): a
+ *  Google Maps search for a kind of vendor near the event's place. HONEST: it
+ *  opens real search results, never a name, address or distance we made up.
+ *  The anchor is eventGeoQuery's, the one place the list and weather read.
+ *  null with no place to search near. */
+export function vendorSearchUrl(category, anchor) {
+  const what = String(category || '').replace(/\s*\(.*?\)\s*/g, ' ').split('/')[0].trim();
+  const near = String(anchor || '').trim();
+  if (!what || !near) return null;
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(what + ' near ' + near);
+}
 
 /** Google Maps search for event venues in the event's town; null with no town. */
 export function venueSearchUrl(event) {

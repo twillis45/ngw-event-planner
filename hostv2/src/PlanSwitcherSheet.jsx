@@ -14,6 +14,7 @@ import EventNameField from './EventNameField.jsx';
 import { whenLabel } from './shellLists.js';
 import { planStatus } from '@app/lib/planStatus';
 import './shellLists.css';
+import { planDial, neuOn } from './neuMode.js';
 
 export default function PlanSwitcherSheet({
   eventId, realEvents, hydratedEvents, customs, roster, crabSample, appCrab,
@@ -56,6 +57,8 @@ export default function PlanSwitcherSheet({
       <div key={e.id} className={'sl-item' + (isActive ? ' is-cur' : '')}>
         <button type="button" className="frow sl-row" style={{ animation: rowEnter(i, 30) }} aria-current={isActive ? 'true' : undefined}
           onClick={() => onSwitch(e.id)}>
+          {/* THE DIAL (canvas HX6, ?neu=1 only; kit css hides it): the runway in one number. */}
+          {(() => { const dl = planDial(d); return <span className="neu-plan-dial" aria-hidden="true"><b>{dl.n}</b><small>{dl.u}</small></span>; })()}
           <span className="f-main">
             <span className="f-name">{e.name}</span>
             {meta && <span className="v-meta">{meta}</span>}
@@ -67,7 +70,7 @@ export default function PlanSwitcherSheet({
               </span>
             )}
           </span>
-          <span className="sl-when">{isActive ? '✓ Open now' : whenLabel(d)}</span>
+          <span className="sl-when">{isActive ? <><span className="sl-tick">✓ </span>Open now</> : whenLabel(d)}</span>
           {!isActive && <span className="chev" aria-hidden="true">›</span>}
         </button>
         {hasActs && (
@@ -114,24 +117,35 @@ export default function PlanSwitcherSheet({
       <div key={e.id} className={'sl-item' + (isActive ? ' is-cur' : '')}>
         <button type="button" className="frow sl-row" style={{ animation: rowEnter(i, 30) }} aria-current={isActive ? 'true' : undefined}
           onClick={() => onSwitch(e.id)}>
+          {(() => { const dl = planDial(d); return <span className="neu-plan-dial" aria-hidden="true"><b>{dl.n}</b><small>{dl.u}</small></span>; })()}
           <span className="f-main">
             <span className="f-name">{label}{isSample ? <span className="eb-sample">Sample</span> : null}</span>
             {meta && <span className="v-meta">{meta}</span>}
           </span>
-          <span className="sl-when">{isActive ? '✓ Open now' : whenLabel(d)}</span>
+          <span className="sl-when">{isActive ? <><span className="sl-tick">✓ </span>Open now</> : whenLabel(d)}</span>
           {!isActive && <span className="chev" aria-hidden="true">›</span>}
         </button>
       </div>
     );
   };
 
+  // THE OPEN PLAN FLOATS TO THE TOP (owner screenshot 12/10 6:08 AM, ?neu=1): it leads the sheet, in its own card,
+  // and leaves the list it came from, so she never scrolls to find where she is.
+  const floatOn = (() => { try { return neuOn(window.location.search); } catch { return false; } })();
+  const curOwn = floatOn ? own.find((e) => e.id === eventId) : null;
+  const curSample = floatOn && !curOwn ? roster.find((e) => e && e.id === eventId) : null;
+  const ownList = curOwn ? own.filter((e) => e.id !== eventId) : own;
+  const sampleList = curSample ? roster.filter((e) => e !== curSample) : roster;
   return (
     <div className="sl" data-plan-switcher>
+      {(curOwn || curSample) && (
+        <div className="sl-panel" data-plans="open-now">{curOwn ? ownItem(curOwn, 0) : sampleItem(curSample, 0)}</div>
+      )}
       {own.length > 0 && (
         <>
           <h3 className="sl-gt">Yours</h3>
           <p className="sl-cap">{synced ? 'Synced to your account' : 'On this device'}</p>
-          <div className="sl-panel" data-plans="yours">{own.map(ownItem)}</div>
+          <div className="sl-panel" data-plans="yours">{ownList.map(ownItem)}</div>
           {/* CREATE IS AN ACTION, NOT A PLACE (?shell=new; owner 11/29/2026):
               right under her plans, not below the samples (owner, 12/1/2026). */}
           {shellOn && (
@@ -144,7 +158,7 @@ export default function PlanSwitcherSheet({
           <h3 className="sl-gt">Samples</h3>
         </>
       )}
-      <div className="sl-panel" data-plans="samples">{roster.map(sampleItem)}</div>
+      <div className="sl-panel" data-plans="samples">{sampleList.map(sampleItem)}</div>
       {canReset && (
         <div className="actions-row" style={{ marginTop: 'var(--sp-3)' }}>
           <button type="button" className="mini" onClick={onReset}>Reset changes to this event</button>

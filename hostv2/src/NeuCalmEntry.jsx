@@ -6,14 +6,16 @@
 // number just sits.
 import { useEffect, useRef } from 'react';
 import './neu.css';
+import { Glyph } from './glyphs';
 
 export const CALM_SEEN_KEY = 'ngw-neu-calm-seen';
 
-export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen }) {
+export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, lead = null, then = [] }) {
   const num = useRef(null);
   const key = useRef(null);
   useEffect(() => {
-    try { key.current && key.current.focus({ preventScroll: true }); } catch { /* fine */ }
+    // Ready for Enter, without a keyboard ring on a tap screen (owner 12/10, "is this right?").
+    try { key.current && key.current.focus({ preventScroll: true, focusVisible: false }); } catch { /* fine */ }
     const el = num.current;
     if (!el || !(days > 0)) return undefined;
     try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined; } catch { /* fine */ }
@@ -31,6 +33,7 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen }) {
   const ringWord = days === 0 ? 'today' : days === 1 ? 'day' : 'days';
   return (
     <div className="neu-calm" data-neu-calm role="dialog" aria-modal="true" aria-label={`${name}. ${ask ? 'One thing first: ' + ask : ''}`}>
+      <div className="neu-calm-main">
       <div className="neu-calm-mid">
         {days != null && days >= 0 && (
           <div className="neu-calm-ring" role="img" aria-label={days === 0 ? 'It’s today' : `${days} ${ringWord} to go`}>
@@ -48,6 +51,31 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen }) {
         <button type="button" className="neu-calm-go" ref={key} data-neu-calm-go onClick={onOpen}><i className="neu-led" aria-hidden="true" />Open the plan</button>
         <p className="neu-calm-wait">Everything else can wait.</p>
       </div>
+      </div>
+      {/* WHEN YOU'RE READY (canvas QE-IL / QE-D, big screens only; neu.css hides it below 1024): the engine's lead and
+          the next three in its order, as the plan has them. Each is one tap from the plan; the lit key opens it. */}
+      {(lead || (then && then.length > 0)) && (
+        <aside className="neu-calm-side" data-neu-calm-side aria-label="When you’re ready">
+          {lead && (<>
+            <p className="neu-calm-sl">When you’re ready</p>
+            <button type="button" className="neu-calm-lead" onClick={onOpen}>
+              <span className="neu-calm-lt">{lead.title}</span>{lead.sub && <small>{lead.sub}</small>}
+            </button>
+          </>)}
+          {then && then.length > 0 && (<>
+            <p className="neu-calm-sl">Then, in order</p>
+            <div className="neu-calm-then">
+              {then.slice(0, 3).map((t, i) => (
+                <button key={i} type="button" className={'neu-calm-row' + (t.late ? ' is-late' : '')} onClick={onOpen}>
+                  <span className="neu-calm-rt">{t.title}{t.sub && <small>{t.sub}</small>}</span>
+                  <span className="chev" aria-hidden="true"><Glyph name="chevron" /></span>
+                </button>
+              ))}
+            </div>
+            <p className="neu-calm-note">Each is one tap from the plan. The lit key opens it.</p>
+          </>)}
+        </aside>
+      )}
     </div>
   );
 }

@@ -1,0 +1,226 @@
+// ─── PEOPLE YOU'RE HIRING, IN THE DEPTH LOOK (owner 12/10/2026, "the whole HR workflow from canvas"; boards HR0–HR4, HR11) ───
+// Behind ?neu=1 only (VendorsPartPage decides). Three views of one part page, none of them a new surface:
+//   roles    HR1   Who you need: a step-dots strip, one sunken row per playbook role with Hire | DIY, "Helping, not hired",
+//                  and the row into the suggestions.
+//   focus    HR2–4 the ONE card for the vendor the lit step is about: the deposit owed (hold to mark paid), the details
+//                  to send (hold to text), or confirmed. Call | Text | Email, and "Paste their email or text".
+//   suggest  HR11  People this kind of event usually needs, for this type.
+// Nothing here is new data. Roles are the shell's own buildVendorPlan (`a.vendorPlan`); steps are VENDORS_PART via
+// partPathFor; money is the vendor's own fields. The DIY choice is `event.vendorDiy`, written by the shell (`a.setDiy`).
+import HoldToConfirm from './HoldToConfirm.jsx';
+import { contactHref } from './ContactLink.jsx';
+
+const money = (n) => '$' + Math.round(Math.abs(Number(n) || 0)).toLocaleString('en-US');
+const initials = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const chev = <svg className="neu-hr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+// "or <alt>": the playbook's own words, first letter down unless it is an acronym ("DJ").
+export const orWords = (alt) => { const t = String(alt || '').trim(); if (!t) return ''; return /^(?:[A-Z][a-z]|[AI]\s)/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
+const clock = (t) => {
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); if (!m) return String(t || '').trim();
+  const h = Number(m[1]); return (h % 12 === 0 ? 12 : h % 12) + ':' + m[2] + ' ' + (h >= 12 ? 'PM' : 'AM');
+};
+const dayWords = (iso) => { try { return new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''); } catch { return ''; } };
+
+/** HR1–HR4's strip: one light per step (done green, the lit one blue, the rest carved), the lit step's name, "N of M". */
+export function HiringStrip({ path, onOpen }) {
+  const steps = (path && path.steps) || [];
+  if (!steps.length) return null;
+  const done = steps.filter((st) => st.state === 'done').length;
+  const lit = steps.find((st) => st.state === 'now');
+  const label = lit ? lit.label : 'All done';
+  const inner = (<>
+    <span className="neu-hr-dots" aria-hidden="true">{steps.map((st) => <span key={st.k} className={'neu-hr-dot is-' + st.state} />)}</span>
+    <span className="neu-hr-step">{label}</span>
+    <span className="neu-hr-n">{done} of {steps.length}</span>
+  </>);
+  return onOpen
+    ? <button type="button" className="neu-hr-strip" data-hr-strip data-hr-open onClick={onOpen} aria-label={label + ', ' + done + ' of ' + steps.length + '. Open it'}>{inner}</button>
+    : <div className="neu-hr-strip" data-hr-strip role="status" aria-label={label + ', ' + done + ' of ' + steps.length}>{inner}</div>;
+}
+
+const Back = ({ onClick, children }) => (
+  <button type="button" className="neu-hr-back" data-hr-back onClick={onClick}>{back}{children}</button>
+);
+
+/** HR1: one sunken row per role, with the Hire | DIY switch. */
+export function HiringRoles({ rows, extras, helping, said, a, onSuggest, conflicts }) {
+  const firstOpen = rows.find((r) => !r.booked && !r.diy);
+  return (<>
+    {rows.length > 0 && (
+      <div className="neu-hr-roles" data-hr-roles>
+        {rows.map((r) => {
+          const lit = r === firstOpen;
+          return (
+            <div key={r.category} className={'neu-hr-role' + (lit ? ' is-lit' : '') + (r.booked ? ' is-booked' : '') + (r.diy ? ' is-diy' : '')} data-hr-role={r.category}>
+              <span className={'neu-hr-light' + (r.tone ? ' is-' + r.tone : lit ? ' is-now' : '')} aria-hidden="true" />
+              <span className="neu-hr-rolename">
+                {r.booked
+                  ? <button type="button" className="neu-hr-rolelink" data-hr-card={r.vendorId} onClick={() => a.openVendor(r.vendorId, null)}>{r.category}{chev}</button>
+                  : <span className="neu-hr-t">{r.category}</span>}
+                <small>{r.sub}</small>
+              </span>
+              <div className="neu-hr-switch" role="group" aria-label={r.category + ': hire someone or do it yourself'}>
+                <button type="button" className="neu-hr-key" data-hr-hire aria-pressed={r.booked}
+                  onClick={() => { if (!r.booked) a.hireRole(r.category); else a.openVendor(r.vendorId, null); }}>Hire</button>
+                <button type="button" className="neu-hr-key" data-hr-diy aria-pressed={r.diy} disabled={r.booked}
+                  aria-disabled={r.booked || undefined} onClick={() => a.setDiy(r.category, !r.diy)}>DIY</button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    )}
+    {extras.length > 0 && (<>
+      <h2 className="neu-hr-h">Also on your list</h2>
+      <div className="neu-hr-roles" data-hr-extras>
+        {extras.map((v) => (
+          <button key={v.id} type="button" className="neu-hr-role neu-hr-extra" data-hr-card={v.id} onClick={() => a.openVendor(v.id, null)}>
+            <span className={'neu-hr-light' + (v.tone ? ' is-' + v.tone : '')} aria-hidden="true" />
+            <span className="neu-hr-rolename"><span className="neu-hr-t">{v.label}</span><small>{v.sub}</small></span>
+            {chev}
+          </button>
+        ))}
+      </div>
+    </>)}
+    {conflicts > 0 && (
+      <button type="button" className="neu-hr-role neu-hr-extra" data-hr-conflicts onClick={a.vendors}>
+        <span className="neu-hr-light is-needs" aria-hidden="true" />
+        <span className="neu-hr-rolename"><span className="neu-hr-t">Between your vendors</span><small>{conflicts + (conflicts === 1 ? ' conflict' : ' conflicts')}</small></span>
+        {chev}
+      </button>
+    )}
+    {helping.length > 0 && (<>
+      <h2 className="neu-hr-h">Helping, not hired</h2>
+      <div className="neu-hr-helpers" data-hr-helping>
+        {helping.map((v) => {
+          const nm = String(v.name || v.category || 'Helper').trim();
+          const label = v.name && v.category ? nm + ' · ' + String(v.category).trim() : nm;
+          return (
+            <button key={v.id} type="button" className="neu-hr-helper" aria-label={label} data-hr-card={v.id} onClick={() => a.openVendor(v.id, null)}>
+              <span className="neu-hr-avatar" aria-hidden="true">{initials(nm)}</span>
+              <span className="neu-hr-helpername">{label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </>)}
+    <button type="button" className="neu-hr-more" data-hr-suggest onClick={onSuggest}>People this kind of event usually needs{chev}</button>
+  </>);
+}
+
+// Call | Text | Email: the phone's own apps, only for what the card really holds. Nothing sends from here.
+function Reach({ v }) {
+  const reach = v.dayOfPhone || v.phone;
+  const keys = [['Call', contactHref('call', reach)], ['Text', contactHref('text', reach)], ['Email', contactHref('email', v.email)]];
+  return (
+    <div className="neu-hr-reach" data-hr-reach>
+      {keys.map(([k, href]) => (href
+        ? <a key={k} className="neu-hr-reachkey" href={href} data-hr-reach-key={k.toLowerCase()}>{k}</a>
+        : <span key={k} className="neu-hr-reachkey is-off" aria-disabled="true" data-hr-reach-key={k.toLowerCase()}>{k}</span>))}
+    </div>
+  );
+}
+
+/** HR2–HR4: the one card for the vendor the lit step is about. `step` is the step key, or 'done'. */
+export function HiringFocus({ v, step, row, a, said, onBack, strip, owed }) {
+  const name = String(v.name || v.category || 'This vendor').trim();
+  const cost = Number(v.cost) || 0;
+  const dep = Number(v.depositAmt) || 0;
+  const arrives = v.arrivalTime ? 'arrives ' + clock(v.arrivalTime) : '';
+  const head = (
+    <div className="neu-hr-head">
+      <span className="neu-hr-tile" aria-hidden="true">{initials(name)}</span>
+      <span className="neu-hr-headtxt"><span className="neu-hr-name">{name}</span><small>{[v.category && v.name ? v.category : '', arrives].filter(Boolean).join(' · ')}</small></span>
+    </div>
+  );
+  const open = (section) => () => a.openVendor(v.id, section || null);
+  let card = null;
+  if (step === 'paid' && owed) {
+    // HR2: the deposit owed, the agreed price and what is left, the playbook's range; the hold marks it paid.
+    const left = Math.max(0, cost - dep);
+    const range = row && Number.isFinite(row.estimateLow) && Number.isFinite(row.estimateHigh) ? 'The playbook’s range is ' + money(row.estimateLow) + (row.estimateHigh !== row.estimateLow ? '–' + money(row.estimateHigh).slice(1) : '') + '.' : '';
+    const due = v.payDueDate ? ' due ' + dayWords(v.payDueDate) : '';
+    const line = [cost > 0 ? 'Agreed ' + money(cost) + (left > 0 ? ' · balance ' + money(left) + due : '') + '.' : '', range].filter(Boolean).join(' ');
+    card = (
+      <div className="neu-hr-card" data-hr-card-kind="deposit">
+        <span className="neu-hr-lbl">Deposit owed</span>
+        <span className="neu-hr-fig">{money(dep)}</span>
+        {line && <span className="neu-hr-fine">{line}</span>}
+        <HoldToConfirm label="Hold to mark the deposit paid" hint="Let go to cancel" onConfirm={() => a.markDepositPaid(v.id)} />
+      </div>
+    );
+  } else if (step === 'details') {
+    // HR3: the words, then the hold. The hold makes the link; the phone's own Messages sends it.
+    const d = (a.detailsFor && a.detailsFor(v.id)) || {};
+    const who = d.who || 'them';
+    card = (
+      <div className="neu-hr-card" data-hr-card-kind="details">
+        <span className="neu-hr-title">Send {d.who || name} the details</span>
+        {d.preview && <div className="neu-hr-well" data-hr-details-body><span>{d.preview}</span></div>}
+        {d.minting ? <span className="neu-hr-fine" role="status">Making their link…</span>
+          : d.signIn ? (<><span className="neu-hr-fine">Their answer comes back to your account, so sign in first. Nothing was sent.</span>
+            <button type="button" className="neu-hr-lit" onClick={open(null)}>Open {name}’s card to sign in</button></>)
+          : d.error ? (<><span className="neu-hr-fine">Couldn’t make their link. Nothing was shared.</span>
+            <button type="button" className="neu-hr-lit" onClick={() => a.sendDetails(v.id)}>Try again</button></>)
+          : d.sms || d.mail ? (<>
+            <a className="neu-hr-lit" data-hr-send-link href={d.sms || d.mail} onClick={() => a.logContact(v.id, 'host-logged')}>{d.sms ? 'Text ' + who : 'Email ' + who}</a>
+            <span className="neu-hr-fine">Their link goes at the end of it. It opens your phone’s own app; you read it first, then send it.</span></>)
+          : d.body ? <span className="neu-hr-fine">Add {who === 'them' ? 'their' : who + '’s'} phone or email on their card to send it in one tap.</span>
+          : <HoldToConfirm label="Hold to text them" hint="Makes their link, then opens your phone’s Messages · let go to cancel" onConfirm={() => a.sendDetails(v.id)} />}
+      </div>
+    );
+  } else if (step === 'done') {
+    // HR4: confirmed. The balance is only said when the vendor's own numbers leave one.
+    const left = Math.max(0, cost - (v.balancePaid ? cost : (v.depositPaid ? dep : 0)));
+    card = (
+      <div className="neu-hr-card is-done" data-hr-card-kind="confirmed">
+        <span className="neu-hr-donemark" aria-hidden="true" />
+        <span className="neu-hr-donetxt"><span className="neu-hr-title">Confirmed for the day.</span>
+          {left > 0 && <span className="neu-hr-fine">Balance {money(left)} still to pay.</span>}</span>
+      </div>
+    );
+  } else {
+    // Booked, insurance, confirm: the step's own page is the vendor's card, at the right place.
+    // A 'paid' step with no deposit owed is the engine's own ask about the balance: said from the vendor's own numbers, at the money.
+    const bal = Math.max(0, cost - (v.balancePaid ? cost : (v.depositPaid ? dep : 0)));
+    const words = step === 'paid' ? ['Pay ' + name + '’s balance', 'Open ' + name + '’s card', 'payment'] : step === 'paperwork' ? ['Get ' + name + '’s insurance', 'Open their paperwork', 'coi']
+      : step === 'confirmed' ? ['Waiting for ' + name + ' to confirm', 'Open ' + name + '’s card', null]
+      : [name + ' isn’t booked yet', 'Open ' + name + '’s card', null];
+    card = (
+      <div className="neu-hr-card" data-hr-card-kind={step}>
+        <span className="neu-hr-title">{words[0]}</span>
+        {step === 'booked' && <span className="neu-hr-fine">Where it stands now: {said(v.status)}.</span>}
+        {step === 'paid' && bal > 0 && <span className="neu-hr-fine">{money(bal)} is still to pay.</span>}
+        <button type="button" className="neu-hr-lit" onClick={open(words[2])}>{words[1]}</button>
+      </div>
+    );
+  }
+  return (<div className="neu-hr-focus" data-hr-focus={v.id} data-hr-focus-step={step}>
+    <Back onClick={onBack}>People you’re hiring</Back>
+    {strip}
+    {head}
+    <Reach v={v} />
+    {card}
+    {step === 'done'
+      ? (v.arrivalTime ? <button type="button" className="neu-hr-link" data-hr-day onClick={a.openDay}>On the day: they show up on your dial</button> : null)
+      : <button type="button" className="neu-hr-link" data-hr-paste onClick={() => a.pasteReply(v.id)}>Paste their email or text</button>}
+  </div>);
+}
+
+/** HR11: the roles this kind of event usually needs. A role already covered says who is on it. */
+export function HiringSuggest({ rows, type, a, onBack }) {
+  return (<>
+    <Back onClick={onBack}>People you’re hiring</Back>
+    <div className="parthero" data-part-hero><p className="lbl">People this kind of event usually needs</p><p className="fig" role="heading" aria-level={2}>For a {type}</p></div>
+    <div className="neu-hr-sugg" data-hr-suggest-list>
+      {rows.map((r) => (
+        <div key={r.category} className="neu-hr-sugrow" data-hr-sugg={r.category}>
+          <span className="neu-hr-rolename"><span className="neu-hr-t">{r.category}</span><small>{r.line}</small></span>
+          <button type="button" className="neu-hr-add" data-hr-add onClick={() => a.hireRole(r.category)}>Add</button>
+        </div>
+      ))}
+    </div>
+    <p className="neu-hr-foot">From the {type} playbook. Prices follow your market — ⋯ Which market you’re in.</p>
+  </>);
+}

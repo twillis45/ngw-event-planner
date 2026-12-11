@@ -1,0 +1,5 @@
+## 12/10/2026 — neu-shopping: the shopping list in the depth look (?neu=1; canvas SH1)
+- Shop tab list: each line is a raised plate, a bought line is pressed in, the tick is a carved well holding one status light (bought = green done light; not bought with the event 3 or fewer days out or past = ringed amber needs-you light; day-of lines wait for the day). Pinned "n of m bought / paid vs estimated" bar is the carved summary well. Light logic: `hostv2/src/shoppingLight.js`; row gets `data-light`.
+- Left out: SH2-SH11 sheets (prices, opened item, add, trim, share, swaps, source, send-a-run) and the canvas's store-name header with "3 of 5" (the app's bar already says "n of m bought"; no new header element).
+- Test: `hostv2/test/theDepthLookShopping.test.mjs`. Built on #590 (neu-status-tokens).
+- Owner 12/10/2026: the needs-you light uses each line's own buy-by from the playbook (`buyAt`: T-3d, T-1d, T-14d, T0), not one fixed number. 3 days applies only to a line with no lead (`buyLead` in shoppingLight.js).

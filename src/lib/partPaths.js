@@ -179,7 +179,7 @@ export function venuePathState(ev) {
     vf,
     parked: venueParked(ev),
     booked: venueBooked(ev),
-    place: { status: pi.status, missing: (pi.missingItems || []).length, items: pi.missingItems || [] },
+    place: { status: pi.status, missing: (pi.missingItems || []).length, items: pi.missingItems || [], keys: pi.missingKeys || [] },
   };
 }
 

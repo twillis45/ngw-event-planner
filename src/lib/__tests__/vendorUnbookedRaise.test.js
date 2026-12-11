@@ -100,6 +100,16 @@ describe('and refuses every case where the claim would be false', () => {
     expect(unbooked(EV({ date: isoIn(-2) }))).toEqual([]);
   });
 
+  test('a role the host chose to do herself (event.vendorDiy) is not raised as unbooked (owner 12/10, HR workflow, HR1)', () => {
+    const base = EV({ vendors: [] });
+    expect(unbooked(base).some((r) => /caterer/i.test(r.title))).toBe(true);
+    const cat = unbooked(base).find((r) => /caterer/i.test(r.title)).key.replace(/^vendor-unbooked:/, '');
+    const diy = unbooked(EV({ vendors: [], vendorDiy: { [cat]: true } }));
+    expect(diy.some((r) => r.key === 'vendor-unbooked:' + cat)).toBe(false);
+    // only that role: the others are still asked
+    expect(diy.length).toBe(unbooked(base).length - 1);
+  });
+
   test('junk input is answered, not thrown at', () => {
     expect(() => raiseAll({ id: 'x', type: 'Wedding', date: isoIn(20), vendors: null })).not.toThrow();
     expect(() => raiseAll({ id: 'x', type: 'Wedding', date: isoIn(20), vendors: [null, {}] })).not.toThrow();

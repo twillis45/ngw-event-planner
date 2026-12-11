@@ -10,6 +10,16 @@
     ]
   },
   {
+    "date": "2026-12-10",
+    "through": "next",
+    "headline": "A calmer shopping list, and each item opens as its own sheet (preview)",
+    "bullets": [
+      "In the new look preview (?neu=1), the list is quieter: one prices button above the title, one tray to pick the store you are at, and “3 of 5” by the title as the only count. The list is flat rows with bought items last. The group cards, progress bars, “Check off all” and the walk-in sentence are gone, and each row shows just the name, the amount and the price.",
+      "Tap an item and it opens as a sheet over the list instead of growing inside it. It shows the amount as one line you tap to change, one “Where this number came from” link, a store tray with what each store would cost where we have real figures, Low end and High end, what you paid, a Find it on Instacart search, Skip and Got it.",
+      "Print the list grouped by store, or send one store’s list to a helper as a text. Ticking items off from their phone is not live yet, so mark them bought here."
+    ]
+  },
+  {
     "date": "2026-12-09",
     "through": "next",
     "headline": "“Match my event” fits more occasions, and a bridal shower has its own line",

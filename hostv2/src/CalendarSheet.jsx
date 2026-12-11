@@ -96,6 +96,10 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
   const all = calendarToday(event);
   // "Yours only" (gap 15): hide the steps a helper has.
   const [mine, setMine] = useState(false);
+  // LATE FOLDS (owner 12/10, "clunky layout"): under the depth look the late list shows its
+  // three oldest, then one key for the rest. Thirty-nine rows ahead of Today buried Today.
+  const neuT = neuOn(typeof window !== 'undefined' ? window.location.search : '');
+  const [lateAll, setLateAll] = useState(false);
   const anyHelper = [...all.late, ...all.today, ...all.week].some((x) => x.who);
   const keep = (xs) => (mine ? xs.filter((x) => !x.who) : xs);
   const t = { ...all, late: keep(all.late), today: keep(all.today), week: keep(all.week) };
@@ -115,7 +119,7 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
     <section className="cal-group" data-today-group={key}>
       <h3 className="cal-group-label">{title}</h3>
       <ul className="cal-rows">
-        {list.map((it) => (
+        {(key === 'late' && neuT && !lateAll ? list.slice(0, 3) : list).map((it) => (
           <li key={key + it.id + it.date} className={'cal-item cal-trow cal-' + it.kind} data-kind={it.kind}>
             {key === 'run' ? <span className="cal-trow-time">{clock12(it.time)}</span> : null}
             {step && step.of(it) >= 0 ? <>
@@ -133,6 +137,11 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
           </li>
         ))}
       </ul>
+      {key === 'late' && neuT && list.length > 3 && (
+        <button type="button" className="neu-late-more" data-cal-late-more aria-expanded={lateAll} onClick={() => setLateAll((v) => !v)}>
+          {lateAll ? 'Show fewer' : `Show all ${list.length}`}
+        </button>
+      )}
     </section>
   );
   const quiet = !t.late.length && !t.today.length && !t.week.length && !t.run.length;
@@ -158,8 +167,9 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
       {eventDay && wx ? <p className="cal-today-wx" data-cal-wx>{weatherGlyph(wx.kind)}{wx.line}</p> : null}
       {group('run', 'The run', t.run)}
       {eventDay && <Program program={program} eventDate={event.date} date={t.date} />}
-      {group('late', `Late · ${t.late.length}`, t.late)}
+      {!neuT && group('late', `Late · ${t.late.length}`, t.late)}
       {group('today', 'Today', t.today)}
+      {neuT && group('late', `Late · ${t.late.length}`, t.late)}
       {group('week', 'Rest of this week', t.week)}
       {quiet && <p className="cal-empty" data-today-empty>Nothing due this week.</p>}
       {/* Set aside (gap 14): steps she extended wait here, folded, with the day they come back. */}
@@ -399,6 +409,8 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   // A calendar step is a checklist row: its index in the plan's timeline.
   const [opened, setOpened] = useState(null);
   const [adding, setAdding] = useState(false);
+  // The month grid is optional in the depth look (owner 12/10 9:00): the rail leads; a key shows the month.
+  const [monthGrid, setMonthGrid] = useState(false);
   // Past due folds in the depth look (owner screenshot 12/9 13:09: "collapse"): the count and a key, the list on tap.
   const [lateOpen, setLateOpen] = useState(false);
   const neuCal = neuOn(typeof window !== 'undefined' ? window.location.search : '');
@@ -423,7 +435,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   const late = useMemo(() => items.filter((it) => it.overdue && !it.done).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)), [items]);
 
   return (
-    <div data-calendar>
+    <div data-calendar data-month-grid={neuCal && monthGrid ? '' : undefined}>
       {/* THE STRONG HEADLINE (owner, 11/29/2026; UX_12 §4): late, else due today,
           else this week, from calendarToday (the Today view's own groups). */}
       {(() => { const h = calendarHeadline(event); return (
@@ -437,7 +449,10 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
           rail, distance is time; a bead opens its day in the Month view. */}
       {neuOn(typeof window !== 'undefined' ? window.location.search : '') && (
         <NeuCalendarRail items={items} today={today} eventDate={event.date || null} dayName={dayName}
-          onOpen={(d) => { setAnchor(d); setPicked(d); pick('month'); }} />
+          startLabel={(() => { const m = /^(\d{1,2}):(\d{2})/.exec(String(event.startTime || '')); if (!m) return null; const h = +m[1]; return (h % 12 || 12) + (m[2] !== '00' ? ':' + m[2] : '') + (h < 12 ? ' AM' : ' PM'); })()}
+          onOpen={(d) => { setAnchor(d); setPicked(d); pick('month');
+            // On a phone the day's steps sit below the fold: bring them up once the list has the day.
+            setTimeout(() => { try { const el = document.querySelector('[data-calendar] [data-cal-picked]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch { /* the list is still there */ } }, 120); }} />
       )}
       <div className="cal-bar">
         <div className="cal-toggle" role="group" aria-label="Calendar view">
@@ -446,7 +461,8 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
           ))}
         </div>
         {view !== 'today' && anchor !== today && <button className="mini" data-cal-back onClick={() => { setAnchor(today); setPicked(today); }}>This {view}</button>}
-        {onSave && <button className="mini" data-cal-add onClick={() => setAdding(true)}>+ Add a date</button>}
+        {neuCal && <button type="button" className="mini neu-cal-grid" data-cal-grid aria-pressed={monthGrid} onClick={() => { setMonthGrid((v) => !v); pick('month'); }}>{monthGrid ? 'Hide the month' : 'Show the month'}</button>}
+        {onSave && <button className={'mini' + (neuCal ? ' neu-cal-add' : '')} data-cal-add aria-label={neuCal ? 'Add a date' : undefined} onClick={() => setAdding(true)}>{neuCal ? '+' : '+ Add a date'}</button>}
       </div>
       {/* NO DATE YET (gaps 8 and 11): the steps are named, in order, with their
           lead, and each opens its step. With no event date, she is asked for
@@ -522,7 +538,10 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
               </li>
             ))}
           </ul>}
-          {onOpenChecklist && <button className="mini" style={{ marginTop: 'var(--sp-2)' }} onClick={onOpenChecklist}>Catch up in the checklist</button>}
+          {onOpenChecklist && (neuCal
+            // One row (owner 12/10, "clunky layout"): the count and its way out sit together.
+            ? <button type="button" className="neu-late-go" data-cal-late-go onClick={onOpenChecklist}>Catch up<Glyph name="chevron" size={GLYPH_SIZES.dot} /></button>
+            : <button className="mini" style={{ marginTop: 'var(--sp-2)' }} onClick={onOpenChecklist}>Catch up in the checklist</button>)}
         </div>
       )}
 
@@ -593,6 +612,20 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       )}
       </>}
 
+      {/* THE DEPTH LOOK'S FOOT (owner 12/10, "how can we improve workflow"):
+          one way out, the one that stays true. Subscribing keeps her calendar
+          app in step as the plan moves; the one-time file is a quiet second. */}
+      {neuCal ? (
+      <div className="cal-foot neu-cal-foot" data-neu-cal-foot>
+        {onSave && <Subscribe event={event} signedIn={signedIn} onSave={onSave} onLine={onLine} onSignIn={onSignIn} />}
+        {items.length > 0 && (
+          (onSave && isCalendarFeedConfigured())
+            ? <button type="button" className="neu-cal-once" data-cal-ics onClick={() => addToCalendar(event)}>Or download a one-time copy</button>
+            : <button type="button" className="mini" data-cal-ics onClick={() => addToCalendar(event)}>Add to my calendar</button>
+        )}
+        <p className="grounding neu-cal-source" style={{ margin: 0 }}>Every date here comes from your checklist and your vendors. Change it there and it moves here.</p>
+      </div>
+      ) : (
       <div className="cal-foot">
         <p className="grounding" style={{ margin: 0 }}>
           From your checklist and your vendors — change a step there and it moves here.
@@ -609,6 +642,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
         {onSave && <Subscribe event={event} signedIn={signedIn} onSave={onSave} onLine={onLine} onSignIn={onSignIn} />}
         {onOpenChecklist && <button className="mini" onClick={onOpenChecklist}>Open the checklist</button>}
       </div>
+      )}
       {opened && step && opened.kind !== 'own' && (
         <StepSheet key={opened.id} it={opened} eventDate={event.date} today={today} step={step} onOpenChecklist={onOpenChecklist} onClose={() => setOpened(null)} />
       )}

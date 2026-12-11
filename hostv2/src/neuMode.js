@@ -18,6 +18,9 @@ export function neuOn(search) {
 /** How long a hold takes to confirm, in ms (P1: 1.2 s). */
 export const HOLD_MS = 1200;
 
+/** How long the invite's Send key holds, in ms (SD2: a send is a hold, lighter than money's 1.2 s). */
+export const SEND_HOLD_MS = 600;
+
 /** How far a hold has filled, 0..1, after `elapsed` ms. */
 export function holdProgress(elapsed, ms = HOLD_MS) {
   const e = Number(elapsed);
@@ -133,7 +136,8 @@ export function railBeads(items, today, eventDate) {
   if (doneBefore) beads.push({ kind: 'done', date: null, t: 0, count: doneBefore });
   beads.push({ kind: 'today', date: today, t: doneBefore ? 0.1 : 0, count: dueToday.length, late, first: dueToday[0] ? dueToday[0].label : null });
   for (const [date, its] of [...byDay.entries()].sort()) beads.push({ kind: 'open', date, t: at(daysFrom(date)), count: its.length, first: its[0].label });
-  if (end != null && end > 0) beads.push({ kind: 'day', date: eventDate, t: 1, count: 0 });
+  const onTheDay = eventDate ? tasks.filter((i) => !i.done && i.date === eventDate).length : 0;
+  if (end != null && end > 0) beads.push({ kind: 'day', date: eventDate, t: 1, count: onTheDay });
   // keep beads from overlapping: at least 7% apart, in order
   for (let k = 1; k < beads.length; k++) beads[k].t = Math.max(beads[k].t, beads[k - 1].t + 0.07);
   const top = beads[beads.length - 1].t;
@@ -159,4 +163,53 @@ export function nextMoment(ros, minsOf, nowMins) {
   const k = timed.findIndex((x) => x.m >= nowMins);
   if (k < 0) return { next: null, prevMins: null, nextMins: null };
   return { next: timed[k].r, nextMins: timed[k].m, prevMins: k > 0 ? timed[k - 1].m : null };
+}
+
+// PINCH TO MONTHS (canvas CA3): the rail folded to weeks under their months. A deeper well means more is due.
+/** [{ month, weeks: [{ from, to, count, done, first, isDay, isNow }] }] from the calendar's items, in date order. */
+export function railMonths(items, today, eventDate) {
+  const list = (Array.isArray(items) ? items : []).filter((i) => i && i.date && i.kind !== 'event');
+  const monday = (iso) => { const d = new Date(iso + 'T12:00:00'); const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return d.toISOString().slice(0, 10); };
+  const weeks = new Map();
+  // The day stands alone (CA3: "Sat, Dec 12 · The day"), apart from its week.
+  const keyOf = (iso) => (eventDate && iso === eventDate ? eventDate + '~day' : monday(iso));
+  for (const i of list) { const w = keyOf(i.date); if (!weeks.has(w)) weeks.set(w, []); weeks.get(w).push(i); }
+  if (eventDate && !weeks.has(eventDate + '~day')) weeks.set(eventDate + '~day', []);
+  const out = [];
+  for (const [w, its] of [...weeks.entries()].sort()) {
+    const dates = its.map((i) => i.date).sort();
+    const isDay = w.endsWith('~day');
+    const from = isDay && !dates.length ? eventDate : dates[0];
+    const to = isDay && !dates.length ? eventDate : dates[dates.length - 1];
+    const month = new Date(w.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'long' });
+    const wk = { from, to, count: its.length, done: its.length > 0 && its.every((i) => i.done), first: its[0] ? its[0].label : null,
+      isDay, isNow: !isDay && !!today && monday(today) === w };
+    if (!out.length || out[out.length - 1].month !== month) out.push({ month, weeks: [] });
+    out[out.length - 1].weeks.push(wk);
+  }
+  return out;
+}
+/** A section's one-word key label (canvas YP1: "Food", "Hiring", "Seats"). The full label stays the key's name for
+ *  screen readers; this is only what fits on a square key. Unknown labels keep their first part.
+ *  "Space & helpers", not "Space" (owner 12/10: "user doesn't know where helpers section is"). */
+const KEY_WORDS = {
+  'Food, drinks & supplies': 'Food', 'Guests & invite': 'Guests', 'People you’re hiring': 'Hiring',
+  'Space, seats & helpers': 'Space & helpers', 'Who sits where': 'Seats', 'Your checklist': 'Checklist', 'Your money': 'Money',
+  'Calls to make': 'Calls', 'What could go wrong': 'Risks', 'Split the costs': 'Split', 'Share with family': 'Family',
+  'You & settings': 'Settings', 'Who pays for what': 'Who pays', 'Your days': 'Days', 'The crab order': 'Crab order',
+  'The One-Event Pass': 'Pass', 'Feeling stuck?': 'Stuck?', 'Date & time': 'Date',
+};
+export function keyWord(label) {
+  const l = String(label || '').trim();
+  if (KEY_WORDS[l]) return KEY_WORDS[l];
+  return l.split(/,| & /)[0].trim() || l;
+}
+/** A plan's dial (canvas HX6 "Your plans"): the runway in one number and its unit, from days until the day. */
+export function planDial(d) {
+  if (d === null || d === undefined || !Number.isFinite(d)) return { n: '—', u: 'no date' };
+  if (d < 0) return { n: '—', u: 'past' };
+  if (d === 0) return { n: '0', u: 'today' };
+  if (d < 60) return { n: String(d), u: d === 1 ? 'day' : 'days' };
+  const m = Math.round(d / 30);
+  return { n: String(m), u: 'months' };
 }

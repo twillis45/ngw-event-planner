@@ -58,6 +58,7 @@ const GROUPS = [['yes', 'Coming'], ['maybe', 'Maybe'], ['pending', 'No reply yet
 const chevDown = <svg className="gk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 /** The headcount at a glance: each reply against the plan's number. */
+const SEAT_CAP = 12;
 function Headcount({ counts, of }) {
   const named = counts.yes + counts.maybe + counts.pending + counts.no;
   const open = Math.max(0, (of || 0) - named);
@@ -71,6 +72,17 @@ function Headcount({ counts, of }) {
     <div className="hbar" data-headcount role="img" aria-label={said}>
       {[['yes', counts.yes], ['maybe', counts.maybe], ['pending', counts.pending], ['no', counts.no], ['open', open]].filter(([, n]) => n > 0).map(([k, n]) => <i key={k} className={k} style={{ flex: n }} />)}
     </div>
+    {/* THE ROOM OF SEATS (canvas GI2; ?neu=1 only): one seat per person planned for (or named, if more), a filled seat is a yes, an empty one is still open. Twelve at most, then +N; the line under it keeps the true numbers. */}
+    {(() => {
+      const total = Math.max(of || 0, named); const shown = Math.min(total, SEAT_CAP);
+      return total > 0 ? (
+        <div className="seats" data-seats aria-hidden="true">
+          {Array.from({ length: shown }, (_, k) => <i key={k} className={'seat ' + (k < counts.yes ? 'on' : 'off')} />)}
+          {total > shown && <span className="seat-more">+{total - shown}</span>}
+          <span className="seat-line">{counts.yes} of {total} seats filled</span>
+        </div>
+      ) : null;
+    })()}
     {rest.length > 0 && <p className="legend" aria-hidden="true">{rest.map(([n, w], k) => <Fragment key={w}>{k ? ' · ' : ''}<b>{n}</b> {w}</Fragment>)}</p>}
   </>);
 }
@@ -269,6 +281,9 @@ function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, s
       </div>
       <button ref={ref} className="row guest" data-guest={g.id} aria-selected={selected || undefined} onClick={tap} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { st.current = null; set(rest, true); }}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}>
+        {/* A GUEST IS A TOKEN (canvas GI3/GI8, ?neu=1 only; kit.css keeps it hidden off the flag): her initials on a
+            raised round key (drawn from data-ini, so the row's text is still only her name); the reply's own state lights it (coming, maybe) or leaves it dark (no reply). */}
+        <i className={'tok r-' + (r || 'none')} data-tok aria-hidden="true" data-ini={String(g.name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()} />
         <span className="nm"><span>{g.name}</span>{tags && tags.length > 0 && <small data-tags>{tags.join(' · ')}</small>}{g.repliedAs && <small data-replied-as>{repliedAsLine(g.repliedAs)}</small>}{reach && <small data-reach className={'reach ' + reach.kind}>{reach.text}</small>}</span>{replies && <span className={'val' + (r === 'yes' ? ' ok' : '')}>{REPLY[r]}</span>}
       </button>
     </div>
@@ -472,7 +487,7 @@ function GuestSheet({ ev, g, i, save, onDone, onNudge }) {
   );
 }
 
-export default function GuestsPage({ ev, save, sample, nav, status, onInvite, onUpdates, layout = 'phone', openSheet = null }) {
+export default function GuestsPage({ ev, save, sample, nav, status, onInvite, onUpdates, layout = 'phone', openSheet = null, handoff = null }) {
   const host = useKitHost();
   const qs = guestQuestions(ev);
   const [count, setCount] = useState(() => Number(ev.guestEstimate) || Number(guestCountFor(ev).count) || 20);
@@ -722,6 +737,9 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
         <p className="gk-head-fig">{head.figure}</p>
         {head.sub && <p className="gk-head-sub">{head.sub}</p>}
       </div>}
+      {/* A PART HANDS OVER (hostv2 ?neu=1 only; canvas HO2): once the count is
+          locked, the host passes the done card in; nothing here otherwise. */}
+      {locked > 0 && !qs.length && handoff}
       {waitLine && tablet && <p className="fine" data-nudge-wait>{waitLine}</p>}
       {!trackReplies && named > 0 && !qs.length && <p className="sub" data-on-list>{'Planning around ' + planned + ' · ' + named + ' on the list'}{sample ? ' · Sample' : ''}</p>}
       {planned && !(byName && named > 0 && !qs.length) && <p className="sub">{locked ? 'Locked at ' + locked : 'Planning for ' + planned}{byName && !qs.length ? ' · ' + named + ' named · ' + coming + ' coming' : ''}{sample ? ' · Sample' : ''}</p>}
@@ -785,7 +803,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
                   return h ? h.map((x) => (
                     <Fragment key={'h-' + x.group}>
                       <p className="hh" data-household={x.group || 'none'}>{x.group || 'Everyone else'} · {x.guests.length}</p>
-                      {x.guests.map(row)}
+                      {/* A HOUSEHOLD IS A TRAY (canvas GI, GI3; ?neu=1 only: kit.css keeps the wrapper out of the layout off the flag). The group is the guest's own `group` (Family, Friends), as read by lib/guestRows households(). */}
+                      <div className="hh-tray" data-tray={x.group || 'none'}>{x.guests.map(row)}</div>
                     </Fragment>
                   )) : shown.map(row);
                 })()}</div>}
