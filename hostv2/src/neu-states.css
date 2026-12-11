@@ -476,3 +476,13 @@
 /* Disabled keys read as resting, not broken: they keep the raised plate with quiet ink (owner 12/10, Venue Save). */
 [data-neu][data-neu][data-neu] button.cta:disabled, [data-neu][data-neu][data-neu] .neu-key:disabled{ box-shadow:var(--neu-key-raised); opacity:1; color:var(--neu-c-muted); cursor:default; }
 [data-neu][data-neu][data-neu] button.cta:disabled::before, [data-neu][data-neu][data-neu] .neu-key:disabled::before{ display:none; }
+/* START TO FINISH SITS UNDER THE ASK (owner 12/10 "Are start to finish in the right place"; canvas Part, CK3, RK5):
+   headline, the one sentence or ask card, then the Start to finish row, then the page's own content.
+   One rule for every part page, by order only; the markup and the lit key are unchanged. */
+[data-neu][data-neu] .partpage:not(.with-aside){ display:flex; flex-direction:column; }
+[data-neu][data-neu] .partpage:not(.with-aside) > *{ order:4; }
+[data-neu][data-neu] .partpage:not(.with-aside) > .sub,
+[data-neu][data-neu] .partpage:not(.with-aside) > [data-part-hero]{ order:0; }
+[data-neu][data-neu] .partpage:not(.with-aside) > [data-part-guide]{ order:1; }
+[data-neu][data-neu] .partpage:not(.with-aside) > [data-path-fold]{ order:2; margin-top:var(--sp-4, 16px); }
+[data-neu][data-neu] .partpage:not(.with-aside) > [data-path]{ order:3; }
