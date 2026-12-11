@@ -63,7 +63,12 @@ export function planRunway(event, now) {
 export function planRunwayLine(r, { withOrder = true } = {}) {
   if (!r) return '';
   const parts = [];
-  if (r.soon) parts.push(`${r.soon} this week`);
+  // THE DAY IS THIS WEEK (owner screenshot 12/11 05:16, a watch party a day out: "What is this asking?"): "4 this
+  // week" between Today and Tomorrow named nothing. When the day itself is inside the week, every open step is
+  // before the day, so the line counts steps and says so, naming today or tomorrow.
+  if (r.soon) parts.push(typeof r.days === 'number' && r.days <= WEEK
+    ? `${r.soon} step${r.soon === 1 ? '' : 's'} ${r.days === 0 ? 'left today' : r.days === 1 ? 'before tomorrow' : 'before the day'}`
+    : `${r.soon} this week`);
   if (r.later) parts.push(`${r.later} later`);
   const rest = parts.join(' · ');
   if (!r.late) return rest;

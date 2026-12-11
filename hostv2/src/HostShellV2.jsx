@@ -6658,7 +6658,7 @@ export default function HostShellV2() {
     return (<>{strip}<button type="button" className="pulse-calm" data-calmer-open onClick={() => setSheet({ kind: 'calmer' })}>Here’s a calmer order</button></>);
   };
   const runwayStripBody = (r, withOrder) => (r && r.marks.length ? (
-    <button type="button" className="pulse-rw" data-plan-runway
+    <button type="button" className="pulse-rw" data-plan-runway data-runway-near={r.days <= 1 ? 'true' : undefined}
       aria-label={'Your steps by when they’re due: ' + planRunwayLine(r, { withOrder }) + '. Open your checklist.'}
       onClick={() => setSheet({ kind: 'tasks', focus: (r.marks[0] || {}).id || null })}>
       <i className="pulse-track" aria-hidden="true">
