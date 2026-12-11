@@ -363,6 +363,8 @@ describe('draftDayBeforeDetails', () => {
   test('includes a host-provided bring note, never an invented one', () => {
     expect(draftDayBeforeDetails(maya, profile).body).not.toMatch(/🎁/);
     expect(draftDayBeforeDetails({ ...maya, whatToBring: 'a side dish to share' }, profile).body).toContain('a side dish to share');
+    // Owner, 12/11/2026: the street rides along, never a bare "Our place".
+    expect(draftDayBeforeDetails({ ...maya, venue: 'Our place', venueAddress: '6211 Dimrill Court', venueCity: 'Fort Washington', venueState: 'MD', venueZip: '20744' }, profile).body).toMatch(/Our place, 6211 Dimrill Court/);
   });
   test('somber events stay respectful', () => {
     const { body } = draftDayBeforeDetails({ type: 'Memorial', name: 'Remembering Joe', date: '2026-07-07' }, profile);
