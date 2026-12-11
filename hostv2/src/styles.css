@@ -8688,6 +8688,10 @@ button.vc-pill::after{
 /* Month marks (owner, 11/29/2026): one per thing due, up to three, then +N. A normal day is a dot;
    late is the amber ring (.cal-mlate, a 12px glyph), so late reads by shape too (glyph audit W1). */
 .cal-dots{ display:flex; align-items:center; gap:4px; height:12px; line-height:1; }
+/* Three dots and "+N" are ~40px; a day cell has ~36px inside its padding at 390. The row spilled ~2px past its cell, and on a Saturday cell
+   that is past the calendar's right edge: "calendar scrolls sideways" (theMonthListsThePickedDay) failed on Thursdays only, when the seeded
+   four-item day lands two days out on a Saturday (CI went red 12/10, a Thursday, with no code change). The row takes the cell's full inner width. */
+.cal-dots{ margin-inline:-4px; justify-content:center; }
 .cal-mdot{ width:6px; height:6px; border-radius:50%; background:var(--muted); }
 .cal-more{ font-size:var(--t-caption-min); font-weight:700; color:var(--muted); }
 /* iPad: dots only, as on a phone (owner, 12/6/2026, option C); the cells are a
