@@ -13,7 +13,6 @@ import { contactHref } from './ContactLink.jsx';
 const money = (n) => '$' + Math.round(Math.abs(Number(n) || 0)).toLocaleString('en-US');
 const initials = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const chev = <svg className="neu-hr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 // "or <alt>": the playbook's own words, first letter down unless it is an acronym ("DJ").
 export const orWords = (alt) => { const t = String(alt || '').trim(); if (!t) return ''; return /^(?:[A-Z][a-z]|[AI]\s)/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
 const clock = (t) => {
@@ -23,7 +22,7 @@ const clock = (t) => {
 const dayWords = (iso) => { try { return new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''); } catch { return ''; } };
 
 /** HR1–HR4's strip: one light per step (done green, the lit one blue, the rest carved), the lit step's name, "N of M". */
-export function HiringStrip({ path, onOpen }) {
+export function HiringStrip({ path, onOpen, note = '' }) {
   const steps = (path && path.steps) || [];
   if (!steps.length) return null;
   const done = steps.filter((st) => st.state === 'done').length;
@@ -32,16 +31,12 @@ export function HiringStrip({ path, onOpen }) {
   const inner = (<>
     <span className="neu-hr-dots" aria-hidden="true">{steps.map((st) => <span key={st.k} className={'neu-hr-dot is-' + st.state} />)}</span>
     <span className="neu-hr-step">{label}</span>
-    <span className="neu-hr-n">{done} of {steps.length}</span>
+    <span className="neu-hr-n">{done} of {steps.length}{note && <small className="neu-hr-note" data-hr-diy-note>{note}</small>}</span>
   </>);
   return onOpen
-    ? <button type="button" className="neu-hr-strip" data-hr-strip data-hr-open onClick={onOpen} aria-label={label + ', ' + done + ' of ' + steps.length + '. Open it'}>{inner}</button>
-    : <div className="neu-hr-strip" data-hr-strip role="status" aria-label={label + ', ' + done + ' of ' + steps.length}>{inner}</div>;
+    ? <button type="button" className="neu-hr-strip" data-hr-strip data-hr-open onClick={onOpen} aria-label={label + ', ' + done + ' of ' + steps.length + (note ? ', ' + note : '') + '. Open it'}>{inner}</button>
+    : <div className="neu-hr-strip" data-hr-strip role="status" aria-label={label + ', ' + done + ' of ' + steps.length + (note ? ', ' + note : '')}>{inner}</div>;
 }
-
-const Back = ({ onClick, children }) => (
-  <button type="button" className="neu-hr-back" data-hr-back onClick={onClick}>{back}{children}</button>
-);
 
 /** HR1: one sunken row per role, with the Hire | DIY switch. */
 export function HiringRoles({ rows, extras, helping, said, a, onSuggest, conflicts }) {
@@ -197,7 +192,6 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed }) {
     );
   }
   return (<div className="neu-hr-focus" data-hr-focus={v.id} data-hr-focus-step={step}>
-    <Back onClick={onBack}>People you’re hiring</Back>
     {strip}
     {head}
     <Reach v={v} />
@@ -211,7 +205,6 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed }) {
 /** HR11: the roles this kind of event usually needs. A role already covered says who is on it. */
 export function HiringSuggest({ rows, type, a, onBack }) {
   return (<>
-    <Back onClick={onBack}>People you’re hiring</Back>
     <div className="parthero" data-part-hero><p className="lbl">People this kind of event usually needs</p><p className="fig" role="heading" aria-level={2}>For a {type}</p></div>
     <div className="neu-hr-sugg" data-hr-suggest-list>
       {rows.map((r) => (
