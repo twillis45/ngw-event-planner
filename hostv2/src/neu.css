@@ -566,3 +566,10 @@
 @media (min-width:768px){ .neu-off-clock{ font-size:168px; } .neu-off-what{ font-size:34px; } .neu-off{ padding:64px 72px; } }
 @media (prefers-reduced-motion:reduce){ .neu-off{ animation:none; } }
 .neu-off-key{ margin:12px auto 0; display:flex; }
+
+/* GLYPH WEIGHT, one token (canvas Glyphs board: 16 grid, 1.3 stroke; neuTokens.json glyph.stroke via theme.js).
+   The registry draws at 1.5; under the preview every glyph takes the canvas weight, the checks and chevrons their own. */
+[data-neu] .gl{ stroke-width:var(--neu-gl-stroke,1.3); }
+[data-neu] .gl[data-glyph="tick"]{ stroke-width:1.8; }
+[data-neu] .gl[data-glyph="chevron"]{ stroke-width:1.6; }
+[data-neu] .gl[data-glyph="caret"]{ stroke-width:1.6; }
