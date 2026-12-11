@@ -54,3 +54,8 @@
 [data-neu] .neu-over-part-v{ font-weight:700; font-variant-numeric:tabular-nums; }
 [data-neu] .neu-over-part:focus-visible{ outline:2px solid var(--neu-c-focus-ring, currentColor); outline-offset:-2px; }
 [data-neu] .neu-over-left{ margin:0; font-size:13px; line-height:1.4; color:var(--neu-c-ink2); }
+
+/* The canvas's bar (MN4): a sunk well; the budget in steel, the part past it in amber, one scale. */
+[data-neu] .neu-over-bar{ display:flex; gap:3px; height:18px; padding:3px; border-radius:9px; box-shadow:var(--neu-carve); }
+[data-neu] .neu-over-bar-in{ border-radius:6px; background:var(--neu-c-ink2); opacity:.7; }
+[data-neu] .neu-over-bar-past{ border-radius:6px; background:var(--neu-c-warn); }
