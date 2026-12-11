@@ -1,0 +1,88 @@
+/* ─── THE REVEAL, IN THE DEPTH LOOK (?neu=1 only; owner 12/11/2026: "Reveal will need to be redone in neumorphism for
+   light and dark") ───────────────────────────────────────────────────────────────────────────────────────────────
+   Canvas RV1 (dark) and RV2 (light) are the reference. The reveal was a fixed carbon stage with a vignette, a grain
+   and a glowing spine; on the phone its lit key painted pale words on a pale key. It is now one plate with one raised
+   card: the name and what it is, the four things the plan heard as rows with a carved light each (amber needs you,
+   green is ready, unlit is still being worked), then the lit key and two raised keys. It follows the theme. Every
+   colour is a token; nothing here is read outside [data-neu]. */
+
+/* 1. It follows the theme. A rule above pins the stage's tokens to the dark canvas (the "carbon stage is dark in both
+      themes", 12/9); the theme's own values are mirrored under --neu-t-* (theme.js) and read back here, with the
+      recipes that are built from them. */
+[data-neu] .reveal-stage.reveal-stage{
+  --neu-c-page: var(--neu-t-page); --neu-c-well: var(--neu-t-well); --neu-c-night: var(--neu-t-night);
+  --neu-c-sh-dark: var(--neu-t-sh-dark); --neu-c-sh-light: var(--neu-t-sh-light); --neu-c-sh-deep: var(--neu-t-sh-deep);
+  --neu-c-sh-light2: var(--neu-t-sh-light2); --neu-c-edge: var(--neu-t-edge); --neu-c-edge-hi: var(--neu-t-edge-hi);
+  --neu-c-line: var(--neu-t-line); --neu-c-ink: var(--neu-t-ink); --neu-c-ink2: var(--neu-t-ink2);
+  --neu-c-muted: var(--neu-t-muted); --neu-c-faint: var(--neu-t-faint); --neu-c-dim: var(--neu-t-dim);
+  --neu-c-hint: var(--neu-t-hint); --neu-c-accent: var(--neu-t-accent); --neu-c-accent-ink: var(--neu-t-accent-ink);
+  --neu-c-accent-40: var(--neu-t-accent-40); --neu-c-accent-80: var(--neu-t-accent-80);
+  --neu-c-accent-30: var(--neu-t-accent-30); --neu-c-accent-70: var(--neu-t-accent-70);
+  --neu-raise: 7px 7px 14px var(--neu-c-sh-dark), -7px -7px 14px var(--neu-c-sh-light), var(--neu-c-rim-raise);
+  --neu-raise-sm: 4px 4px 9px var(--neu-c-sh-dark), -4px -4px 9px var(--neu-c-sh-light), var(--neu-c-rim-raise);
+  --neu-press: inset 4px 4px 9px var(--neu-c-sh-dark), inset -4px -4px 9px var(--neu-c-sh-light), var(--neu-c-rim-carve);
+  --neu-carve: inset 4px 4px 9px var(--neu-c-sh-dark), inset -4px -4px 9px var(--neu-c-sh-light), var(--neu-c-rim-carve);
+  --neu-lit: 8px 8px 16px var(--neu-c-sh-deep), -8px -8px 16px var(--neu-c-sh-light2), var(--neu-c-rim-raise), inset 0 -2px 0 var(--neu-c-accent-40), 0 8px 12px -10px var(--neu-c-accent-30);
+  --neu-lit-ring: inset 0 -2px 0 var(--neu-c-accent-40), 0 8px 12px -10px var(--neu-c-accent-30);
+  --bg: var(--neu-c-page); --card: var(--neu-c-page); --ink: var(--neu-c-ink); --muted: var(--neu-c-muted);
+  --faint: var(--neu-c-faint); --ink-soft: var(--neu-c-ink2);
+  background-color: var(--neu-c-page); background-image: none; color: var(--neu-c-ink);
+}
+/* no vignette, no grain: a plate has neither */
+[data-neu] .reveal-stage::before, [data-neu] .reveal-stage::after{ display:none; }
+
+/* 2. The name. */
+[data-neu] .reveal-stage .rv-seyebrow{ color: var(--neu-c-muted); }
+[data-neu] .reveal-stage .rv-sname{ color: var(--neu-c-ink); }
+[data-neu] .reveal-stage .reveal-dot{ background: var(--neu-c-accent); }
+[data-neu] .reveal-stage .rv-ssub{ color: var(--neu-c-ink2); }
+
+/* 3. What it heard: one raised card, a row to a thing, a hairline between. */
+[data-neu] .reveal-stage .rv-spine-col{
+  margin: 18px 0 12px; padding: 4px 18px; border-radius: 24px;
+  background: var(--neu-c-page); box-shadow: var(--neu-raise);
+}
+[data-neu] .reveal-stage .rv-spine-col::before{ display:none; }
+[data-neu] .reveal-stage .rv-snode{ padding: 14px 0 14px 30px; border-top: 1px solid var(--neu-c-line); }
+[data-neu] .reveal-stage .rv-snode:first-child{ border-top: 0; }
+/* the light: a carved socket, and in it the state, never a blue (blue is the one lit key) */
+[data-neu] .reveal-stage .rv-spinewrap .rv-snode .rv-sdot{
+  left: 0; top: 17px; width: 16px; height: 16px; margin: 0; opacity: 1; border-radius: 50%;
+  background: var(--neu-c-well); box-shadow: inset 2px 2px 4px var(--neu-c-sh-dark), inset -2px -2px 4px var(--neu-c-sh-light);
+}
+[data-neu] .reveal-stage .rv-spinewrap .rv-snode .rv-sdot::after{ content:""; position:absolute; inset:4px; border-radius:50%; background:transparent; }
+[data-neu] .reveal-stage .rv-snode[data-state="needs"] .rv-sdot::after{
+  background: var(--neu-status-needs, var(--warn));
+  box-shadow: 0 0 7px 1px color-mix(in srgb, var(--neu-status-needs, var(--warn)) 55%, transparent);
+}
+[data-neu] .reveal-stage .rv-snode[data-state="ready"] .rv-sdot::after{
+  background: var(--neu-status-done, var(--ok));
+  box-shadow: 0 0 7px 1px color-mix(in srgb, var(--neu-status-done, var(--ok)) 55%, transparent);
+}
+[data-neu] .reveal-stage .rv-shalo, [data-neu] .reveal-stage .rv-spinewrap .rv-snode .rv-shalo{ display:none; }
+
+/* the words: ink, muted, faint; the walk-through only dims what has not been read yet */
+[data-neu] .reveal-stage .rv-slabel{ color: var(--neu-c-ink); font-size: 14.5px; font-weight: 650; }
+[data-neu] .reveal-stage .rv-sval{ color: var(--neu-c-muted); font-size: 12px; }
+[data-neu] .reveal-stage .rv-sprov{ color: var(--neu-c-faint); font-size: 10.5px; }
+[data-neu] .reveal-stage .rv-snode.lit .rv-slabel{ color: var(--neu-c-ink); opacity: .9; }
+[data-neu] .reveal-stage .rv-snode.lit .rv-sval{ color: var(--neu-c-muted); opacity: .85; }
+[data-neu] .reveal-stage .rv-snode.focus .rv-slabel{ color: var(--neu-c-ink); opacity: 1; transform: scale(1.04); }
+[data-neu] .reveal-stage .rv-snode.focus .rv-sval{ color: var(--neu-c-ink2); opacity: 1; }
+[data-neu] .reveal-stage .rv-spinewrap.resolved .rv-snode .rv-slabel{ color: var(--neu-c-ink); opacity: 1; transform: none; }
+[data-neu] .reveal-stage .rv-spinewrap.resolved .rv-snode .rv-sval{ color: var(--neu-c-muted); opacity: 1; }
+[data-neu] .reveal-stage .rv-spinewrap.resolved .rv-snode .rv-sprov{ color: var(--neu-c-faint); opacity: 1; }
+[data-neu] .reveal-stage .grounding{ color: var(--neu-c-faint); }
+[data-neu] .reveal-stage .grounding summary{ color: var(--neu-c-muted); }
+
+/* 4. The keys: the lit one full width, the other two raised, side by side. */
+[data-neu] .reveal-stage .actions-row{ display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: var(--sp-3, 12px); }
+[data-neu] .reveal-stage .actions-row .cta.big{ grid-column: 1 / -1; }
+[data-neu] .reveal-stage .cta{ color: var(--neu-c-ink); }
+[data-neu] .reveal-stage .cta.ghost{
+  color: var(--neu-c-ink2); background: var(--neu-c-page); border: 0; min-height: 50px; border-radius: 18px;
+  box-shadow: var(--neu-raise-sm);
+}
+[data-neu] .reveal-stage .cta.ghost:hover{ background: var(--neu-c-page); }
+[data-neu] .reveal-stage .cta.ghost:active{ box-shadow: var(--neu-press); transform: translateY(1px); }
+[data-neu] .reveal-stage .mini{ color: var(--neu-c-ink2); background: var(--neu-c-page); box-shadow: var(--neu-raise-sm); }

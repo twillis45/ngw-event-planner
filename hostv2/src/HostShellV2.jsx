@@ -13944,7 +13944,7 @@ export default function HostShellV2() {
                               // shouts itself at the host.
                               const prov = [st.confidenceLabel, st.status].filter(Boolean).join(' · ');
                               return (
-                                <div key={st.key || i} className={'rv-snode' + cls} style={{ '--n': i }}>
+                                <div key={st.key || i} className={'rv-snode' + cls} data-state={/need|await/i.test(prov) ? 'needs' : /ready|handled|done/i.test(prov) ? 'ready' : undefined} style={{ '--n': i }}>
                                   <span className="rv-shalo" aria-hidden="true" />
                                   <span className="rv-sdot" aria-hidden="true" />
                                   <div className="rv-scontent">
