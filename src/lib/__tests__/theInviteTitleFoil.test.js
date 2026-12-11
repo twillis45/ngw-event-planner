@@ -26,7 +26,7 @@ const worst = (hex, key, dark) => { const g = TITLE_GROUND[key], y = Y(hex); ret
 const meanOf = (stops) => { const m = [0, 0, 0]; for (let i = 1; i < stops.length; i++) { const w = (stops[i][1] - stops[i - 1][1]) / 100, a = chan(stops[i - 1][0]), b = chan(stops[i][0]); for (let k = 0; k < 3; k++) m[k] += w * (a[k] + b[k]) / 2; } return '#' + m.map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''); };
 
 describe('the title foil: every stock and metal is measured, and the gate holds on what is drawn', () => {
-  it('eighty-eight combinations (22 stocks x gold, silver, rose gold, copper; Cream linen's three omitted metals read as its gold); each passes, is adjusted, or falls back to solid ink', () => {
+  it('eighty-eight combinations (22 stocks x gold, silver, rose gold, copper; Cream linen: three omitted metals read as its gold); each passes, is adjusted, or falls back to solid ink', () => {
     expect(ALL).toHaveLength(88);
     const c = { pass: 0, adjusted: 0, solid: 0 };
     ALL.forEach(([k, m]) => { c[titleFoil(k, m).status] += 1; });
