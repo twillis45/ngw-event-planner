@@ -5834,6 +5834,19 @@ export default function HostShellV2() {
   // nothing being typed: never mid-tap, never under their hands. Until then
   // only a one-line row says it is waiting, with its own Open.
   const updSheetRef = useRef(null);
+  // While the host is typing a title or an entry, the waiting row steps aside too
+  // (owner 12/11: not shown while info is being entered). A field with the cursor hides it.
+  const [updTyping, setUpdTyping] = useState(false);
+  useEffect(() => {
+    if (!neuMode || !updateWaiting) return undefined;
+    const isField = (el) => !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
+    const sync = () => setUpdTyping(isField(document.activeElement));
+    const later = () => setTimeout(sync, 0);
+    sync();
+    document.addEventListener('focusin', sync);
+    document.addEventListener('focusout', later);
+    return () => { document.removeEventListener('focusin', sync); document.removeEventListener('focusout', later); };
+  }, [neuMode, updateWaiting]);
   useEffect(() => {
     if (!neuMode || !updateWaiting) return undefined;
     const onVis = () => {
@@ -13690,13 +13703,13 @@ export default function HostShellV2() {
               screen is correct. It is an instruction, and the only one a host
               can act on — there is no "update now" button because taking over
               mid-session would swap the code under a host's hands. */}
-          {updateWaiting && !isOffline && (
+          {updateWaiting && !isOffline && !(neuMode && updTyping) && (
             <div className="shell-update" role="status">
               {neuMode && <span className="neu-light is-now neu-upd-light" aria-hidden="true" />}
-              <span>{neuMode ? 'New version ready' : 'An update is ready.'}</span>
+              <span>{neuMode ? 'App update ready' : 'An update is ready.'}</span>
               {!neuMode && <span className="shell-update-r">Close the app and open it again.</span>}
               {/* The host's own tap, never a takeover: nothing reloads until they choose it, and the plan is already saved. */}
-              {neuMode && <button type="button" className="neu-key neu-upd-go" onClick={() => { try { window.location.reload(); } catch {} }}>Open</button>}
+              {neuMode && <button type="button" className="neu-key neu-upd-go" onClick={() => { try { window.location.reload(); } catch {} }}>Update now</button>}
             </div>
           )}
           {/* THE FIRST-OPEN PRIVACY NOTE, IN THE PAGE (?shell=new; owner
