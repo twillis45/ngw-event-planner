@@ -547,8 +547,14 @@ export function applyStudioMatte(override) {
   // THE LOWER RIM (owner 12/10 5:34 AM, canvas C1 light: "more dimension on edge"): in light a raised key has a dark
   // 1px rim on its lower right as well as the white one on its upper left; dark has only the upper one.
   set('--neu-c-rim-lo', isLight ? NEU.edge : 'transparent');
+  // THE RIMS (neuTokens.json rim): which side of a plate or a well carries the 1px line, per theme.
+  { const R = NEU_TOKENS.rim[isLight ? 'light' : 'dark'];
+    const rim = (list) => list.map(([d, c]) => `inset ${d}px ${d}px 0 ${NEU[c]}`).join(', ');
+    set('--neu-c-rim-raise', rim(R.raise)); set('--neu-c-rim-carve', rim(R.carve)); }
   set('--neu-c-line', NEU.line);
   set('--neu-c-ink', NEU.ink);
+  // THE LIT KEY'S FACE (owner 12/11, Light-NV1): a 145deg keyTop→keyBottom gradient, so the one next thing reads as a lifted key, not a flat panel.
+  set('--neu-c-key-face', `linear-gradient(145deg, ${NEU.keyTop}, ${NEU.keyBottom})`);
   set('--neu-c-ink2', NEU.ink2);
   set('--neu-c-muted', NEU.muted);
   set('--neu-c-faint', NEU.faint);
