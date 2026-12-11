@@ -22,7 +22,8 @@ const clock = (t) => {
 const dayWords = (iso) => { try { return new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''); } catch { return ''; } };
 
 /** HR1–HR4's strip: one light per step (done green, the lit one blue, the rest carved), the lit step's name, "N of M". */
-export function HiringStrip({ path, onOpen, note = '' }) {
+export function HiringStrip({ path, onOpen, cover = null }) {
+  const note = cover ? 'covered' : '';
   const steps = (path && path.steps) || [];
   if (!steps.length) return null;
   const done = steps.filter((st) => st.state === 'done').length;
@@ -31,11 +32,11 @@ export function HiringStrip({ path, onOpen, note = '' }) {
   const inner = (<>
     <span className="neu-hr-dots" aria-hidden="true">{steps.map((st) => <span key={st.k} className={'neu-hr-dot is-' + st.state} />)}</span>
     <span className="neu-hr-step">{label}</span>
-    <span className="neu-hr-n">{done} of {steps.length}{note && <small className="neu-hr-note" data-hr-diy-note>{note}</small>}</span>
+    <span className="neu-hr-n">{cover ? cover.covered + ' of ' + cover.roles : done + ' of ' + steps.length}{note && <small className="neu-hr-note" data-hr-diy-note>{note}</small>}</span>
   </>);
   return onOpen
-    ? <button type="button" className="neu-hr-strip" data-hr-strip data-hr-open onClick={onOpen} aria-label={label + ', ' + done + ' of ' + steps.length + (note ? ', ' + note : '') + '. Open it'}>{inner}</button>
-    : <div className="neu-hr-strip" data-hr-strip role="status" aria-label={label + ', ' + done + ' of ' + steps.length + (note ? ', ' + note : '')}>{inner}</div>;
+    ? <button type="button" className="neu-hr-strip" data-hr-strip data-hr-open onClick={onOpen} aria-label={label + ', ' + (cover ? cover.covered + ' of ' + cover.roles + ' roles covered' : done + ' of ' + steps.length) + '. Open it'}>{inner}</button>
+    : <div className="neu-hr-strip" data-hr-strip role="status" aria-label={label + ', ' + (cover ? cover.covered + ' of ' + cover.roles + ' roles covered' : done + ' of ' + steps.length)}>{inner}</div>;
 }
 
 /** HR1: one sunken row per role, with the Hire | DIY switch. */
@@ -208,9 +209,10 @@ export function HiringSuggest({ rows, type, a, onBack }) {
     <div className="parthero" data-part-hero><p className="lbl">People this kind of event usually needs</p><p className="fig" role="heading" aria-level={2}>For a {type}</p></div>
     <div className="neu-hr-sugg" data-hr-suggest-list>
       {rows.map((r) => (
-        <div key={r.category} className="neu-hr-sugrow" data-hr-sugg={r.category}>
+        <div key={r.category} className={'neu-hr-sugrow' + (r.filled ? ' is-filled' : '')} data-hr-sugg={r.category}>
+          {r.filled && <span className="neu-hr-light is-ok" aria-hidden="true" />}
           <span className="neu-hr-rolename"><span className="neu-hr-t">{r.category}</span><small>{r.line}</small></span>
-          <button type="button" className="neu-hr-add" data-hr-add onClick={() => a.hireRole(r.category)}>Add</button>
+          {!r.filled && <button type="button" className="neu-hr-add" data-hr-add onClick={() => a.hireRole(r.category)}>Add</button>}
         </div>
       ))}
     </div>

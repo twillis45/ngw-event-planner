@@ -306,15 +306,20 @@ export function vendorsPathState(ev) {
   // A DIY role is COVERED: it has no one on it and asks nothing (surfaceRegistry's 'vendor-unbooked' skips it, so `toBook`
   // above already leaves it out); it is counted here so the strip and the hero can say it in plain words. A role that
   // has a vendor on it is that vendor's, whatever the flag says.
-  const diyRoles = safe(() => {
+  // ONE COUNT (coordinator 12/10): roles covered of roles needed, hired + DIY, read by the hero AND the strip.
+  const cover = safe(() => {
     const flags = (ev && ev.vendorDiy) || {};
     const plan = buildVendorPlan(ev);
-    return (plan && plan.relevant ? plan.categories : []).filter((r) => r && flags[r.category] && !r.vendorId).map((r) => r.category);
-  }, []);
+    const rows = plan && plan.relevant ? plan.categories.filter(Boolean) : [];
+    const diy = rows.filter((r) => flags[r.category] && !r.vendorId).map((r) => r.category);
+    return { roles: rows.length, hired: rows.filter((r) => r.vendorId).length, diy };
+  }, { roles: 0, hired: 0, diy: [] });
+  const diyRoles = cover.diy;
   return {
     qs: [],
     toBook,
     diyRoles,
+    roleCover: { roles: cover.roles, hired: cover.hired, diy: cover.diy.length, covered: cover.hired + cover.diy.length },
     total: c.total,
     booked: c.booked,
     confirmed: c.confirmed,
