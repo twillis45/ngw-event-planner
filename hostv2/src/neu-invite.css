@@ -1,0 +1,169 @@
+/* ─── THE INVITE CARD IS THE EDITOR (?neu=1 only; canvas IV0–IV7, owner 12/10/2026) ─────────────────
+   Imported by neu.css. Every selector starts with [data-neu] or .neu-, and every colour is a token
+   (--neu-c-*, --neu-status-*, the recipes in neu-states.css). The one exception is the card itself:
+   its paper, words and accent are the look's own (lib/inviteLooks lookColors), handed in as
+   --neu-iv-paper / --neu-iv-ink by the component, never written here.
+   State is a light: blue is the look in view and the lit key, green is the look on her invite,
+   amber is a fact a guest needs (a light, never the colour of words), pressed in is picked.
+   Words stay ink. Tap targets are 44px and up; the 390px phone is the first screen. */
+
+/* ── the page ── */
+[data-neu] .gk.gk-v2 .neu-iv{ display:flex; flex-direction:column; gap:12px; padding:0 24px 24px; min-height:0; }
+[data-neu] .gk.gk-v2 .neu-iv .navbar{ padding-left:0; }
+[data-neu] .neu-iv-head{ display:flex; flex-direction:column; gap:2px; flex:0 0 auto; }
+[data-neu] .neu-iv-eyebrow{ font-size:13px; line-height:1.3; color:var(--neu-c-ink2); }
+[data-neu] .neu-iv-title{ margin:0; font-size:26px; font-weight:800; letter-spacing:-.02em; line-height:1.15; color:var(--neu-c-ink); }
+
+/* ── the card ── */
+[data-neu] .neu-iv-stage{ position:relative; flex:1 1 0; min-height:300px; display:flex; align-items:center; justify-content:center; perspective:900px; }
+[data-neu] .neu-iv-stage.is-words{ flex:1 1 0; min-height:180px; }
+[data-neu] .neu-iv-card{
+  position:relative; display:flex; flex-direction:column; align-items:stretch; max-width:100%;
+  border-radius:14px; overflow:hidden; box-shadow:var(--neu-lift);
+  touch-action:pan-y; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
+  transition:transform .22s ease;
+}
+[data-neu] .neu-iv-card[data-flip]{ animation:neu-iv-turn .28s ease-out; }
+[data-neu] .neu-iv-backface[data-flip]{ animation:neu-iv-turn .28s ease-out; transform-origin:center top; }
+@keyframes neu-iv-turn{ from{ transform:rotateY(-78deg); opacity:.15; } to{ transform:none; opacity:1; } }
+[data-neu] .neu-iv-face{ position:relative; }
+[data-neu] .neu-iv-pic{ position:relative; overflow:hidden; background:transparent; }
+[data-neu] .neu-iv-pic iframe{ display:block; border:0; background:transparent; }
+[data-neu] .neu-iv-hit{ position:absolute; inset:0; z-index:2; cursor:pointer; border-radius:inherit; }
+[data-neu] .neu-iv-hit:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:-3px; }
+/* the cards either side, their papers showing at the edge (IV3) */
+[data-neu] .neu-iv-peek{ position:absolute; top:50%; width:40px; border-radius:12px; transform:translateY(-50%); opacity:.62; box-shadow:var(--neu-raise-sm); pointer-events:none; }
+[data-neu] .neu-iv-peek.is-r{ opacity:.72; }
+
+/* the hold's progress: a light filling along the card's lower edge */
+[data-neu] .neu-iv-holdbar{ position:absolute; left:0; right:0; bottom:0; height:6px; z-index:3; pointer-events:none; background:color-mix(in srgb, var(--neu-iv-ink) 14%, transparent); }
+[data-neu] .neu-iv-holdbar i{ display:block; height:100%; transform-origin:left center; background:var(--neu-hold-grad); box-shadow:0 0 8px color-mix(in srgb, var(--neu-status-now) 60%, transparent); }
+
+/* ── the sockets: what the card still lacks, drawn on it (IV1). They live in the card's own page
+   (InviteV2 in the editor's frame, inviteSockets), so they take its paper and ink and scale with it. ── */
+.neu-inv-socks{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px 6px; padding:14px 14px 0; }
+.neu-inv-sock{
+  display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border-radius:999px; font-size:13px; line-height:1.2; white-space:nowrap; color:inherit;
+  border:1.5px dashed color-mix(in srgb, currentColor 55%, transparent); background:color-mix(in srgb, currentColor 6%, transparent);
+  box-shadow:inset 1px 1px 3px color-mix(in srgb, currentColor 24%, transparent);
+}
+.neu-inv-sock.is-lit{ border-style:solid; box-shadow:inset 1px 1px 3px color-mix(in srgb, currentColor 24%, transparent), 0 0 0 1.5px color-mix(in srgb, var(--neu-status-now) 65%, transparent); }
+.neu-inv-led{ width:7px; height:7px; border-radius:50%; flex:0 0 auto; background:var(--neu-status-now); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-now) 75%, transparent); }
+.neu-inv-sock.is-need .neu-inv-led{ background:var(--neu-status-needs); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 70%, transparent); }
+[data-neu] .neu-iv-led{ width:7px; height:7px; border-radius:50%; flex:0 0 auto; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu] .neu-iv-led.is-off{ background:var(--neu-c-well); box-shadow:inset 1px 1px 2px var(--neu-c-sh-dark), inset -1px -1px 1px var(--neu-c-sh-light); }
+
+/* ── under the card ── */
+[data-neu] .neu-iv-dotsrow{ display:flex; align-items:center; justify-content:center; gap:4px; flex:0 0 auto; }
+[data-neu] .neu-iv-step{ width:44px; height:44px; border:0; background:none; color:var(--neu-c-ink2); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; border-radius:50%; }
+[data-neu] .neu-iv-step:disabled{ opacity:.3; cursor:default; }
+[data-neu] .neu-iv-step:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:-2px; }
+[data-neu] .neu-iv-dots{ display:inline-flex; align-items:center; gap:6px; padding:6px 8px; border-radius:999px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu] .neu-iv-dot{ width:7px; height:7px; border-radius:999px; background:var(--neu-c-faint); flex:0 0 auto; transition:width .2s ease; }
+[data-neu] .neu-iv-dot.is-on{ width:22px; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu] .neu-iv-hint{ margin:0; text-align:center; font-size:11.5px; color:var(--neu-c-ink2); white-space:nowrap; flex:0 0 auto; }
+[data-neu] .neu-iv-alt{ display:flex; justify-content:space-between; gap:0; flex:0 0 auto; margin-top:-6px; }
+[data-neu] .neu-iv-quiet{ min-height:44px; padding:0 6px; border:0; background:none; font:inherit; font-size:12px; white-space:nowrap; color:var(--neu-c-ink); text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--neu-c-faint); cursor:pointer; }
+[data-neu] .neu-iv-quiet:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:-2px; border-radius:10px; }
+[data-neu][data-neu] .gk.gk-v2 .neu-iv-key{ flex:0 0 auto; margin-top:2px; min-height:58px; border-radius:20px; font-size:15px; letter-spacing:.005em; }
+
+/* ── a paper's foil and finish (IV5), and the back's panel (IV4): one raised plate ── */
+[data-neu] .neu-iv-panel{ display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise); flex:0 0 auto; }
+[data-neu] .neu-iv-panel.is-back{ gap:14px; }
+[data-neu] .neu-iv-lbl{ font-size:11.5px; color:var(--neu-c-ink2); }
+[data-neu] .neu-iv-seg{ display:flex; gap:8px; }
+[data-neu] .neu-iv-segkey{
+  position:relative; flex:1 1 0; min-width:0; min-height:44px; padding:0 4px; border:0; border-radius:14px; font:inherit; font-size:12px; color:var(--neu-c-ink); cursor:pointer;
+  background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); display:flex; align-items:center; justify-content:center; gap:6px; -webkit-tap-highlight-color:transparent;
+}
+[data-neu] .neu-iv-segkey[aria-pressed="true"], [data-neu] .neu-iv-lay[aria-pressed="true"], [data-neu] .neu-iv-swkey[aria-pressed="true"]{ box-shadow:var(--neu-press); font-weight:600; }
+[data-neu] .neu-iv-segkey[aria-pressed="true"]::before{ content:""; width:6px; height:6px; border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); flex:0 0 auto; }
+[data-neu] .neu-iv-segkey:focus-visible, [data-neu] .neu-iv-lay:focus-visible, [data-neu] .neu-iv-swkey:focus-visible, [data-neu] .neu-iv-row:focus-visible, [data-neu] .neu-iv-tile:focus-visible, [data-neu] .neu-iv-turn:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:3px; }
+
+/* ── the back of the card ── */
+[data-neu] .neu-iv-backface{ display:flex; flex-direction:column; gap:12px; }
+[data-neu] .neu-iv-layouts{ display:flex; gap:10px; }
+[data-neu] .neu-iv-lay{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:8px; padding:10px; border:0; border-radius:16px; font:inherit; color:var(--neu-c-ink); cursor:pointer; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); text-align:center; }
+[data-neu] .neu-iv-thumb{ display:block; width:100%; height:auto; border-radius:7px; }
+[data-neu] .neu-iv-layname{ font-size:12.5px; }
+[data-neu] .neu-iv-arr{ display:flex; flex-wrap:wrap; gap:10px; }
+[data-neu] .neu-iv-swkey{ width:62px; min-height:44px; height:44px; border:0; border-radius:14px; display:inline-flex; align-items:center; justify-content:center; gap:4px; cursor:pointer; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-iv-sw{ width:9px; height:9px; border-radius:50%; flex:0 0 auto; box-shadow:0 0 0 1px color-mix(in srgb, var(--neu-c-ink) 22%, transparent); }
+[data-neu] .neu-iv-sw.is-paper{ width:14px; height:14px; }
+[data-neu] .neu-iv-rule{ height:1px; background:var(--neu-c-line); opacity:.6; }
+[data-neu] .neu-iv-row{ display:flex; align-items:center; gap:12px; min-height:54px; padding:4px 8px; border:0; border-radius:16px; background:none; font:inherit; color:var(--neu-c-ink); text-align:left; cursor:pointer; width:100%; }
+[data-neu] .neu-iv-row:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-iv-rowt{ flex:1; display:flex; flex-direction:column; gap:2px; font-size:14px; line-height:1.3; min-width:0; }
+[data-neu] .neu-iv-rowt small{ font-size:11.5px; color:var(--neu-c-ink2); line-height:1.35; }
+[data-neu] .neu-iv-rowa{ font-size:12px; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; }
+[data-neu] .neu-iv-turn{
+  position:relative; overflow:hidden; min-height:48px; border:0; border-radius:16px; padding:0 16px; font:inherit; font-size:12.5px; color:var(--neu-c-ink2); cursor:pointer;
+  background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); display:flex; align-items:center; justify-content:center;
+  touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
+}
+[data-neu] .neu-iv-turnfill{ position:absolute; inset:0; transform-origin:left center; transform:scaleX(var(--neu-hold, 0)); background:var(--neu-hold-grad); pointer-events:none; }
+[data-neu] .neu-iv-turnl{ position:relative; }
+
+/* ── the words (IV2) ── */
+[data-neu] .neu-iv-words{ display:flex; flex-direction:column; gap:10px; }
+[data-neu] .neu-iv-wordsrow{ display:flex; align-items:center; gap:10px; }
+[data-neu] .neu-iv-count{ font-size:12px; color:var(--neu-c-ink2); white-space:nowrap; }
+[data-neu] .neu-iv-signed{ flex:1; font-size:12px; line-height:1.35; color:var(--neu-c-ink2); }
+[data-neu] .neu-iv-start{ min-height:44px; padding:0 14px; border:0; border-radius:16px; font:inherit; font-size:11.5px; color:var(--neu-c-ink); cursor:pointer; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-iv-field{ width:100%; box-sizing:border-box; padding:12px 14px; border:0; border-radius:16px; resize:none; font:inherit; font-size:16px; line-height:1.4; color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu] .neu-iv-field:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
+[data-neu] .neu-iv-fine{ margin:0; font-size:11.5px; color:var(--neu-c-ink2); }
+
+/* ── all the looks (pinch, or "See all 16") ── */
+[data-neu] .neu-iv-grid{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; padding:10px 2px 18px; }
+[data-neu] .neu-iv-tile{ position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; min-height:44px; padding:8px; border:0; border-radius:14px; font:inherit; color:var(--neu-c-ink); cursor:pointer; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-iv-tile[aria-pressed="true"]{ box-shadow:var(--neu-press); }
+[data-neu] .neu-iv-tile-sw{ display:block; width:100%; height:auto; }
+[data-neu] .neu-iv-tname{ font-size:11.5px; line-height:1.25; text-align:center; }
+/* the look on her invite wears the green light */
+[data-neu] .neu-iv-here{ position:absolute; top:7px; right:7px; width:7px; height:7px; border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+
+/* ── Who it's from (IV6): the kit's sheet, its fields carved ── */
+[data-neu] .neu-iv-who{ display:flex; flex-direction:column; gap:10px; }
+[data-neu] .neu-iv-who .lbl{ font-size:11.5px; color:var(--neu-c-ink2); }
+
+/* ── the plan's Next step, with the card as its picture (IV1, IV7) ── */
+[data-neu] .neu-ivstep{ display:flex; flex-direction:column; gap:14px; width:100%; }
+[data-neu] .neu-ivstep-card{
+  display:flex; gap:14px; align-items:center; padding:16px; border-radius:26px; background:var(--neu-c-page); box-shadow:var(--neu-raise), var(--neu-ring-pick);
+}
+[data-neu] .neu-ivstep-pic{ flex:0 0 96px; height:128px; border-radius:8px; overflow:hidden; background:var(--neu-c-well); box-shadow:var(--neu-raise-sm); pointer-events:none; }
+[data-neu] .neu-ivstep-words{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+[data-neu] .neu-ivstep-eyebrow{ font-size:11.5px; color:var(--neu-c-ink2); }
+[data-neu] .neu-ivstep-head{ font-size:17px; font-weight:700; line-height:1.25; color:var(--neu-c-ink); }
+[data-neu] .neu-ivstep-sub{ font-size:12px; color:var(--neu-c-ink2); line-height:1.4; }
+[data-neu] .neu-ivstep-send, [data-neu] .neu-ivstep-look{
+  position:relative; overflow:hidden; width:100%; min-height:58px; border:0; border-radius:22px; display:flex; align-items:center; justify-content:center; gap:10px;
+  font:inherit; font-size:14.5px; font-weight:600; color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-key-raised); cursor:pointer;
+}
+[data-neu] .neu-ivstep-send .neu-sendhold-fill{ background:var(--neu-hold-grad); }
+[data-neu] .neu-ivstep-send .neu-sendhold-label{ display:flex; align-items:center; gap:10px; }
+[data-neu] .neu-ivstep-change{ display:flex; align-items:center; gap:12px; min-height:54px; width:100%; padding:4px 8px; border:0; border-radius:16px; background:none; font:inherit; color:var(--neu-c-ink); text-align:left; cursor:pointer; }
+[data-neu] .neu-ivstep-change:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-ivstep-change .neu-iv-rowt{ font-size:14px; }
+
+@media (prefers-reduced-motion:reduce){
+  [data-neu] .neu-iv-card, [data-neu] .neu-iv-card[data-flip], [data-neu] .neu-iv-backface[data-flip], [data-neu] .neu-iv-dot{ animation:none; transition:none; }
+  [data-neu] .neu-iv-turnfill, [data-neu] .neu-iv-holdbar i{ transition:none; }
+}
+
+/* FULL SIZE (owner 12/10 13:57). The small card is a key that opens the page at a guest's width over the
+   whole screen; the design page has a quiet "Full size" beside "Turn it over". */
+[data-neu][data-neu] .neu-ivstep-pic{ position:relative; padding:0; border:0; pointer-events:auto; cursor:zoom-in; font:inherit; }
+[data-neu][data-neu] .neu-ivstep-pic .neu-iv-pic{ pointer-events:none; }
+[data-neu] .neu-ivstep-zoom{ position:absolute; left:4px; right:4px; bottom:4px; padding:3px 0; border-radius:8px; background:var(--neu-c-page); color:var(--neu-c-ink); font-size:11px; font-weight:600; text-align:center; box-shadow:var(--neu-raise-sm); }
+[data-neu].neu-ivfull{ position:fixed; inset:0; z-index:2147483000; display:flex; flex-direction:column; background:var(--neu-c-page); color:var(--neu-c-ink); padding-top:env(safe-area-inset-top); }
+[data-neu] .neu-ivfull-head{ flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 16px; }
+[data-neu] .neu-ivfull-t{ font-size:15px; font-weight:700; }
+[data-neu] .neu-ivfull-done{ min-height:44px; min-width:72px; padding:0 18px; border:0; border-radius:var(--neu-r-pill, 999px); background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; font-weight:700; box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); cursor:pointer; }
+[data-neu] .neu-ivfull-page{ flex:1; width:100%; border:0; background:var(--neu-c-page); }
+[data-neu] .neu-ivfull-hint{ flex:none; margin:0; padding:8px 16px calc(8px + env(safe-area-inset-bottom)); font-size:12px; color:var(--neu-c-ink2); text-align:center; }
+/* the enlarge key: round, raised, at the head's right, on every view of the card */
+[data-neu] .neu-iv-head{ position:relative; padding-right:56px; }
+[data-neu] .neu-iv-enlarge{ position:absolute; right:0; bottom:2px; width:44px; height:44px; display:flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:50%; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); cursor:zoom-in; }
+[data-neu] .neu-iv-enlarge:active{ box-shadow:var(--neu-press); }

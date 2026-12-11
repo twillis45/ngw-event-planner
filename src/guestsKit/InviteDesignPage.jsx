@@ -22,7 +22,15 @@ import { readProfile } from './sendKit.jsx';
 import { useKitHost } from './kitHost.js';
 import { useLayout } from './layout.js';
 
-export default function InviteDesignPage({ ev, save, nav, status }) {
+// THE DEPTH LOOK (hostv2 ?neu=1; canvas IV0-IV7): the host hands the kit the card-as-editor
+// (hostv2/src/NeuInviteDesign.jsx) and this page steps aside for it. Without it, the page below is unchanged.
+export default function InviteDesignPage(props) {
+  const host = useKitHost();
+  const Neu = host && host.neuInvite;
+  return Neu ? <Neu {...props} /> : <PlainInviteDesignPage {...props} />;
+}
+
+function PlainInviteDesignPage({ ev, save, nav, status }) {
   const kitHost = useKitHost();
   const suggestion = useMemo(() => suggestedInviteLine(ev), [ev]);
   const profile = useMemo(readProfile, []);

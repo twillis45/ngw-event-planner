@@ -233,6 +233,7 @@ import { packsToCover } from '@app/lib/knowledge/storeUnitMap';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance, vendorPaid } from '@app/lib/vendorMoney';
 import { itemKind } from '@app/lib/itemKind';
+import { packsToCover, storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { bringRowFor } from '@app/lib/bringRows';
@@ -325,7 +326,6 @@ import { eventGeoQuery } from '@app/lib/eventGeoQuery';
 // in a shell scheduled for deletion. The engine is unchanged and shared; only
 // the button is new here.
 import { instacartCart, instacartConfigured, INSTACART_FALLBACK, instacartSearchUrl } from '@app/lib/instacart';
-import { storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 // The Instacart search for one shopping line: the curated store term when the
 // line has one ("frozen whole turkey"), else null and the caller falls back to
 // the line's own name. It was CALLED from 9/25 and never DEFINED, so every tap
@@ -542,6 +542,7 @@ import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights, keyWord } from './neuMode.js';
 import { neuOn, planLights } from './neuMode.js';
+import NeuInviteStep from './NeuInviteStep.jsx';
 import NeuBudgetDial from './NeuBudgetDial.jsx';
 import HoldToConfirm, { PlanLights } from './HoldToConfirm.jsx';
 import NeuItemSheet from './NeuItemSheet.jsx';
@@ -15328,7 +15329,14 @@ export default function HostShellV2() {
                           // The same write as the tap (onCta → writeVendor balancePaid + receipt).
                           // One settle call for the tap and the hold (ctaNamesTheAct counts the call sites).
                           const settleHere = () => onCta(a, key, { canSettle: true });
-                          const heroBtn = (neuMode && isHero && isBalanceDueAction(a, event))
+                          // THE DEPTH LOOK (?neu=1, IV1/IV7): when the step is the invite, the card is its picture,
+                          // and "looks right" turns the key into a hold to send (the same send door, so the pre-send check runs).
+                          const inviteRoute = (neuMode && isHero) ? (() => { try { const r = resolveRoute(a.route); return !!(r && r.kind === 'guests' && r.focus === 'invites'); } catch { return false; } })() : false;
+                          const heroBtn = inviteRoute
+                            ? <NeuInviteStep ev={event} plan={event} previewSrc={(id) => './?invite-preview=' + encodeURIComponent(id)}
+                                onOpenCard={() => setSheet((s) => ({ kind: 'guests-kit', page: 'invite-design', from: s && s.kind !== 'guests-kit' ? s : (s && s.from) || null }))}
+                                onSend={() => setSheet((s) => ({ kind: 'guests-kit', page: 'invite', open: 'send', from: s && s.kind !== 'guests-kit' ? s : (s && s.from) || null }))} />
+                            : (neuMode && isHero && isBalanceDueAction(a, event))
                             ? <HoldToConfirm label="Mark as paid" hint="Hold to mark paid · let go to cancel" onConfirm={settleHere} />
                             : <button className={isHero ? 'cta' : 'cta soft'} onClick={settleHere}>{
                           isVendorConfirmAction(a) ? 'Mark as locked in'
@@ -17410,7 +17418,7 @@ export default function HostShellV2() {
           a sheet of kind 'guests-kit' whose `from` is the page before it, so Back
           (the kit's own, Escape, the phone's) walks back through closeSheet. ── */}
       {guestsKitPage && (
-        <GuestsKitV2 event={event} page={guestsKitPage} sample={!eventIsTheHostsOwn}
+        <GuestsKitV2 event={event} page={guestsKitPage} sample={!eventIsTheHostsOwn} neu={neuMode}
           backTo={(() => { const f = sheet.from; return f ? (f.kind === 'guests-kit' ? GUESTS_KIT_TITLE[f.page] : f.kind === 'guests' ? GUESTS_KIT_TITLE.guests : f.kind === 'sections' ? 'All sections' : PART_TITLE[f.kind === 'parts-kit' ? f.page : PART_OF_KIND[f.kind]] || 'Back') : 'Your plan'; })()}
           onBack={closeSheet}
           // GUESTS HAND OVER (?neu=1; canvas HO2; partDone.guestsDoneCopy): once the
