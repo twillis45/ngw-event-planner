@@ -355,6 +355,7 @@ import { isStorePricesConfigured, nearbyStores, parsePlace, storePrices, STORE_F
 import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost } from '@app/lib/vendorAccountability/derive';
 import { deriveVendorPromiseConflicts } from '@app/lib/vendorAccountability/conflicts';
 import { conflictsToActionItems, deriveResolution } from '@app/lib/vendorAccountability/actionItems';
+import { normalizeCategory } from '@app/lib/vendorAccountability/playbooks';
 import { isStorageConfigured, uploadFile, validateFile, inferCategory } from '@app/lib/storage';
 import { contractUrlFor } from '@app/lib/contractLink';
 import { refundLine } from '@app/lib/refundRule';
