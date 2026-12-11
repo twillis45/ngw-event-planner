@@ -143,131 +143,6 @@
 [data-neu][data-neu][data-neu] .row.step[data-late] .mark{ flex:none; box-sizing:border-box; padding:0 !important; min-width:0 !important; width:var(--neu-led-size) !important; height:var(--neu-led-size) !important; border-radius:50% !important; border:0 !important; margin-inline:6px; background:var(--neu-status-needs) !important; box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent) !important; }
 [data-neu][data-neu][data-neu] .row.step[data-late] .mark::before, [data-neu][data-neu][data-neu] .row.step[data-late] .mark::after{ content:none !important; }
 [data-neu][data-neu][data-neu] .row.step[data-late] .val{ color:var(--neu-c-ink) !important; font-weight:650; }
-/* ── a figure that is done says so with the green light, in ink (owner screenshot 12/10 5:39 AM: the food total
-   printed in green words). [data-neu-done] marks it (BigValue's valueProps). ── */
-[data-neu][data-neu] [data-neu-done]{ color:var(--neu-c-ink) !important; }
-[data-neu][data-neu] [data-neu-done]::after{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-left:12px; vertical-align:middle; border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }
-
-/* ── how it's sourced (Food): each way to buy is a raised key; the current one is pressed in with the blue light
-   before its name; its "current" / "switch" words are ink, never green or blue ── */
-[data-neu][data-neu] .srctier{ border:0; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
-[data-neu][data-neu] .srctier.on{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
-[data-neu][data-neu] .srctier-badge, [data-neu][data-neu] .srctier.on .srctier-badge{ color:var(--neu-c-ink2); }
-[data-neu][data-neu] .srctier.on .srctier-name::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:10px; vertical-align:middle; border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
-/* the shelf heading's rule and the provenance rule sit on the plate's line */
-[data-neu][data-neu] .shelf-label{ border-color:var(--neu-c-line); }
-
-/* ── a sheet's pick-one rows (role=radio in a .sl-panel, e.g. Prices: Typical / A store near you; owner screenshot
-   12/10 5:41 AM, canvas SH2): each is a raised row with its light before the name, a dark well until picked; the
-   picked one is pressed in and its light is blue. The ✓ glyph-in-text steps aside under the flag; the light says it. ── */
-[data-neu][data-neu] .sl-panel[role="radiogroup"]{ background:none; box-shadow:none; padding:0; display:flex; flex-direction:column; gap:12px; }
-[data-neu][data-neu][data-neu] .sl-row[role="radio"]{ min-height:64px; border:0; border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
-[data-neu][data-neu][data-neu] .sl-row[role="radio"][aria-checked="true"]{ box-shadow:var(--neu-press); }
-[data-neu][data-neu] .sl-row[role="radio"] .nr-l::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:12px; vertical-align:middle; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
-[data-neu][data-neu] .sl-row[role="radio"][aria-checked="true"] .nr-l::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
-[data-neu][data-neu] .sl-row[role="radio"][aria-checked="true"] .nr-l{ font-weight:650; }
-[data-neu][data-neu] .sl-row[role="radio"] .nr-r{ color:var(--neu-c-ink2); }
-/* the typical-prices pick says it with its light; the ✓ glyph-in-text steps aside (a store pick keeps its name) */
-[data-neu][data-neu] .sl-row[data-price-opt="typical"][aria-checked="true"] .nr-r{ display:none; }
-
-/* ── working is the blue light, pulsing (owner 12/10 5:49 AM: "should this be green pulse?"). Green is only for
-   done; while the app is still looking (finding stores, checking prices) the dot is the now light and it pulses.
-   Reduced motion: steady (styles.css). ── */
-[data-neu][data-neu] .store-busy-dot, [data-neu][data-neu] .busy-dot{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
-/* ── YOUR PLANS (canvas HX6; owner screenshot 12/10 5:47 AM "parity"): each plan is a raised card with its dial, a
-   carved ring holding the runway (days, months, "no date"); the open plan is lifted with the blue light along its
-   bottom edge and a blue light before "Open now"; flat dividers go. Run it again / Delete stay inside the card. ── */
-[data-neu][data-neu] [data-plan-switcher] .sl-panel{ background:none; box-shadow:none; padding:0; }
-[data-neu][data-neu][data-neu] [data-plan-switcher] .sl-item{ margin:0 0 12px; border:0; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); overflow:hidden; }
-[data-neu][data-neu][data-neu] [data-plan-switcher] .sl-item.is-cur{ box-shadow:var(--neu-raise), var(--neu-lip-now); }
-[data-neu][data-neu][data-neu] [data-plan-switcher] .sl-row{ border:0; background:none; align-items:center; }
-[data-neu][data-neu] [data-plan-switcher] .neu-plan-dial{ display:flex; flex-direction:column; align-items:center; justify-content:center; flex:none; width:56px; height:56px; margin-right:12px; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
-[data-neu][data-neu] [data-plan-switcher] .neu-plan-dial b{ font-size:20px; line-height:1; font-weight:800; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; }
-[data-neu][data-neu] [data-plan-switcher] .neu-plan-dial small{ margin-top:2px; font-size:10px; color:var(--neu-c-muted); }
-[data-neu][data-neu] [data-plan-switcher] .sl-tick{ display:none; }
-[data-neu][data-neu] [data-plan-switcher] .sl-item.is-cur .sl-when::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:8px; vertical-align:middle; border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
-[data-neu][data-neu] [data-plan-switcher] .sl-well{ background:var(--neu-c-well); box-shadow:var(--neu-carve); }
-[data-neu][data-neu] [data-plan-switcher] .sl-well > b{ background:var(--neu-done); }
-[data-neu][data-neu] [data-plan-switcher] .sl-acts{ border:0; }
-/* "+ New plan" is a raised key, centred, like the canvas's */
-[data-neu][data-neu][data-neu] [data-plan-switcher] .yp-newplan{ justify-content:center; min-height:56px; border:0; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
-[data-neu][data-neu] [data-plan-switcher] .yp-newplan .f-main{ flex:none; text-align:center; }
-[data-neu][data-neu][data-neu] [data-plan-switcher] .yp-newplan:active{ box-shadow:var(--neu-press); }
-/* ── every status word on a row carries its light (owner 12/10 5:54 AM sweep): a kit row's value is ink words with
-   the light before them: done green, moving blue, needs-you amber (ringed in light). Measured: vendors' statuses,
-   "Still need 1", invite gaps, replies. ── */
-[data-neu][data-neu] .gk .val.ok, [data-neu][data-neu] .gk .val.next, [data-neu][data-neu] .gk .val.warn, [data-neu][data-neu] .gk .val.warnv{ color:var(--neu-c-ink2); display:inline-flex; align-items:center; gap:8px; }
-[data-neu][data-neu] .gk .val.ok::before, [data-neu][data-neu] .gk .val.next::before, [data-neu][data-neu] .gk .val.warn::before, [data-neu][data-neu] .gk .val.warnv::before{ content:''; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; }
-[data-neu][data-neu] .gk .val.ok::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
-[data-neu][data-neu] .gk .val.next::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
-[data-neu][data-neu] .gk .step .val.next::before{ display:none; }   /* a step's own mark already carries the now light */
-[data-neu][data-neu] .gk .val.warn::before, [data-neu][data-neu] .gk .val.warnv::before{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 var(--neu-led-glow-blur) 1px color-mix(in srgb, var(--neu-status-needs) var(--neu-led-glow-mix), transparent); }
-/* a risk pill's "Needs you — N pending" note: the amber light, ink words */
-[data-neu][data-neu] .pill-note{ color:var(--neu-c-ink2); }
-[data-neu][data-neu] .p-risk .pill-note::before, [data-neu][data-neu] .p-warn .pill-note::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:6px; vertical-align:middle; border-radius:50%; background:var(--neu-status-needs); }
-/* ── THE RUNWAY READS (owner screenshot 12/10 6:04 AM, Priya's 40th: "does this make sense to the host?" — it did
-   not: three unlabelled dots on a groove). The groove runs from Today (left) to the day (right) and both ends say
-   so; each open step is a mark where it is due; a step past its window is the amber light, behind today; one due
-   this week is ink; later is quiet; the day is the blue light. The count line under it leads with the amber light
-   when anything is past its window. ── */
-[data-neu][data-neu][data-neu] .pulse-rw{ display:flex; flex-direction:column; align-items:stretch; gap:8px; }
-[data-neu][data-neu][data-neu] .pulse-rw > .pulse-ends{ display:flex; justify-content:space-between; font-size:12px; color:var(--neu-c-ink2); }
-[data-neu][data-neu][data-neu] .pulse-rw > .pulse-ends > span:first-child, [data-neu][data-neu][data-neu] .pulse-rw > .pulse-ends > span:last-child{ display:inline; }
-[data-neu][data-neu] .pulse-track{ margin-right:20px; }
-[data-neu][data-neu] .pulse-day{ right:-18px; background:var(--neu-now); box-shadow:var(--neu-glow-now); }   /* clear of a last-due mark */
-[data-neu][data-neu] .pulse-mk.is-late{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 var(--neu-led-glow-blur) 1px color-mix(in srgb, var(--neu-status-needs) var(--neu-led-glow-mix), transparent); }
-[data-neu][data-neu] .pulse-mk.is-soon{ background:var(--neu-c-ink2); }
-[data-neu][data-neu] .pulse-mk.is-later{ background:var(--neu-c-muted); }
-[data-neu][data-neu] .pulse-rw:has(.pulse-mk.is-late) > .pulse-line::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:8px; vertical-align:middle; border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent); }
-/* A SHEET ROW'S STATUS VALUE (RowValue, one reader): words are ink, the state
-   is a light before them. Late is amber, settled is green; open stays faint. */
-[data-neu][data-neu] .fstat-v[data-status="overdue"],
-[data-neu][data-neu] .fstat-v[data-status="settled"]{ color:var(--neu-c-ink); }
-[data-neu][data-neu] .fstat-v[data-status="overdue"]::before,
-[data-neu][data-neu] .fstat-v[data-status="settled"]::before{ content:''; display:inline-block; flex:none; align-self:center; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; }
-[data-neu][data-neu] .fstat-v[data-status="overdue"]::before{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
-[data-neu][data-neu] .fstat-v[data-status="settled"]::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
-/* THE DAY-BEFORE PLAN (Next step, T-2d..T0): sits on the page, not a warm
-   panel. Each section is a raised row with one light: amber waits on you,
-   green is in hand, the schedule row has none. Words stay ink. */
-[data-neu][data-neu] .day-node[data-day-before]{ background:var(--neu-c-page); color:var(--neu-c-ink); }
-[data-neu][data-neu] .day-node[data-day-before] .eyebrow,
-[data-neu][data-neu] .day-node[data-day-before] p{ color:var(--neu-c-muted); }
-[data-neu][data-neu] .day-node[data-day-before] .db-rows{ display:flex; flex-direction:column; gap:12px; margin-top:var(--sp-4); }
-[data-neu][data-neu] .day-node[data-day-before] .db-row{ border:none; border-radius:var(--neu-r-row); padding:14px 16px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
-[data-neu][data-neu] .day-node[data-day-before] .db-row::before{ content:''; display:inline-block; flex:none; align-self:flex-start; margin-top:6px; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:transparent; }
-[data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="needs"]::before{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
-[data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="done"]{ box-shadow:var(--neu-press); }
-[data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="done"]::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
-[data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="info"]{ box-shadow:var(--neu-carve); }
-[data-neu][data-neu] .day-node[data-day-before] .db-lead{ color:var(--neu-c-ink); }
-[data-neu][data-neu] .day-node[data-day-before] .db-sub,
-[data-neu][data-neu] .day-node[data-day-before] .db-row .chev,
-[data-neu][data-neu] .day-node[data-day-before] .db-row.calm .db-lead{ color:var(--neu-c-muted); }
-
-/* THE DAY-BEFORE PLAN, ONLY WHAT'S LEFT (owner 12/10, "unorganized under
-   plan"): Your plan's keys already show what's done, and the weather and how
-   the day starts live on The Day. So under the headline and the moment, only
-   the rows still waiting on you stay; done rows, the weather card and the
-   schedule row step aside. All done, it's the headline and the moment. */
-[data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="done"],
-[data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="info"],
-[data-neu][data-neu] .day-node[data-day-before] .db-rows > :not(.db-row){ display:none; }
-[data-neu][data-neu] .day-node[data-day-before] .db-rows:not(:has(.db-row[data-db="needs"])){ display:none; }
-/* a settled line is ink with the green light, not green words */
-[data-neu][data-neu] [data-sweep-done]{ color:var(--neu-c-ink) !important; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-[data-neu][data-neu] [data-sweep-done]::before{ content:''; display:inline-block; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }
-/* THE NEXT-STEP DOCK, EMPTY: in the depth look the keys stay under their step,
-   so the dock above the tabs holds nothing and takes no room. */
-[data-neu][data-neu] .shell-cta:empty{ display:none; }
-/* WHICH SECTIONS COUNT (owner 12/10, "which 12?"): every key in "N of M
-   sections done" wears a mark in its corner. Done is the green light; still
-   open is an empty carved well. A key with no mark isn't counted. */
-[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-open)::after{ content:''; position:absolute; top:10px; right:10px; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-c-well, var(--neu-c-page)); box-shadow:inset 1px 1px 2px var(--neu-c-sh-dark), inset -1px -1px 1px var(--neu-c-sh-light); }
-/* WHICH ONES THIS PLAN NEEDS (owner 12/10 8:32, "how do we know which will be
-   used or needed?"): in each group the counted sections come first, in plan
-   order; a key with no mark is a tool, there when she wants it, and sits after. */
-[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:not(:has(.yp-st)){ order:1; }
 
 /* ── THE KEYS, WEIGHTED (owner 12/10: "needs more realism" on the lit Money key; "more weight and
    depth" on Guests and Space). A Your plan key is a thick physical key, not a flat card:
@@ -597,20 +472,6 @@
   --neu-led-real-done: 0 0 7px 2px color-mix(in srgb, var(--neu-done, var(--neu-status-done)) 60%, transparent);
   --neu-led-real-now: 0 0 7px 2px color-mix(in srgb, var(--neu-status-now) 65%, transparent);
 }
-
-/* Disabled keys read as resting, not broken: they keep the raised plate with quiet ink (owner 12/10, Venue Save). */
-[data-neu][data-neu][data-neu] button.cta:disabled, [data-neu][data-neu][data-neu] .neu-key:disabled{ box-shadow:var(--neu-key-raised); opacity:1; color:var(--neu-c-muted); cursor:default; }
-[data-neu][data-neu][data-neu] button.cta:disabled::before, [data-neu][data-neu][data-neu] .neu-key:disabled::before{ display:none; }
-/* START TO FINISH SITS UNDER THE ASK (owner 12/10 "Are start to finish in the right place"; canvas Part, CK3, RK5):
-   headline, the one sentence or ask card, then the Start to finish row, then the page's own content.
-   One rule for every part page, by order only; the markup and the lit key are unchanged. */
-[data-neu][data-neu] .partpage:not(.with-aside){ display:flex; flex-direction:column; }
-[data-neu][data-neu] .partpage:not(.with-aside) > *{ order:4; }
-[data-neu][data-neu] .partpage:not(.with-aside) > .sub,
-[data-neu][data-neu] .partpage:not(.with-aside) > [data-part-hero]{ order:0; }
-[data-neu][data-neu] .partpage:not(.with-aside) > [data-part-guide]{ order:1; }
-[data-neu][data-neu] .partpage:not(.with-aside) > [data-path-fold]{ order:2; margin-top:var(--sp-4, 16px); }
-[data-neu][data-neu] .partpage:not(.with-aside) > [data-path]{ order:3; }
 /* ── a figure that is done says so with the green light, in ink (owner screenshot 12/10 5:39 AM: the food total
    printed in green words). [data-neu-done] marks it (BigValue's valueProps). ── */
 [data-neu][data-neu] [data-neu-done]{ color:var(--neu-c-ink) !important; }
@@ -736,3 +597,44 @@
    used or needed?"): in each group the counted sections come first, in plan
    order; a key with no mark is a tool, there when she wants it, and sits after. */
 [data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:not(:has(.yp-st)){ order:1; }
+
+/* THE NEUTRAL LIP, CUT LIKE THE LIT ONE (owner 12/10 15:44, "make non lit crispy like amber lit", circled
+   the amber Money key beside the grey-lipped Checklist). The amber lip is crisp because it is drawn INSIDE
+   the key: one solid inset band along the bottom that follows the corners. The neutral lip was drawn
+   outside, two stacked shadows, so it read doubled and soft. Now every raised surface has the same inset
+   band, in the key's own shade (the steel rim in light, the deep shadow in dark), same width as the lit
+   lip, plus one hairline of contact under it. */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu]{
+  --neu-edge-lo:
+    inset 0 calc(-1 * var(--neu-lip-w, 3px)) 0 color-mix(in srgb, var(--neu-c-rim-lo) 38%, var(--neu-c-sh-deep, var(--neu-c-sh-dark))),
+    inset -1px 0 0 color-mix(in srgb, var(--neu-c-sh-dark) 70%, transparent),
+    0 1px 0 color-mix(in srgb, var(--neu-c-sh-deep, var(--neu-c-sh-dark)) 80%, transparent);
+}
+
+/* FULL COLOUR UNDER THE GLASS (owner 12/10 10:16 PM, "statuses feel desaturated"). The dome's broad white wash and
+   its grey rim were mixing the colour toward grey. Now: one small hard highlight up and left (the glass), no rim
+   shading at all, and the halo a touch stronger (neuTokens status.led.glowMix). Green, amber and blue keep their full saturation in the body of the light. */
+[data-neu][data-neu][data-neu]{
+  --neu-led-dome:
+    radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--neu-c-spec) 90%, transparent) 0, color-mix(in srgb, var(--neu-c-spec) 0%, transparent) 22%);
+}
+[data-neu][data-neu][data-neu][data-neu]{
+  /* no white lens and no grey ring over the colour: the halo only (same owner note) */
+  --neu-led-real-needs: 0 0 7px 2px color-mix(in srgb, var(--neu-status-needs) 70%, transparent);
+  --neu-led-real-done: 0 0 7px 2px color-mix(in srgb, var(--neu-done, var(--neu-status-done)) 60%, transparent);
+  --neu-led-real-now: 0 0 7px 2px color-mix(in srgb, var(--neu-status-now) 65%, transparent);
+}
+
+/* Disabled keys read as resting, not broken: they keep the raised plate with quiet ink (owner 12/10, Venue Save). */
+[data-neu][data-neu][data-neu] button.cta:disabled, [data-neu][data-neu][data-neu] .neu-key:disabled{ box-shadow:var(--neu-key-raised); opacity:1; color:var(--neu-c-muted); cursor:default; }
+[data-neu][data-neu][data-neu] button.cta:disabled::before, [data-neu][data-neu][data-neu] .neu-key:disabled::before{ display:none; }
+/* START TO FINISH SITS UNDER THE ASK (owner 12/10 "Are start to finish in the right place"; canvas Part, CK3, RK5):
+   headline, the one sentence or ask card, then the Start to finish row, then the page's own content.
+   One rule for every part page, by order only; the markup and the lit key are unchanged. */
+[data-neu][data-neu] .partpage:not(.with-aside){ display:flex; flex-direction:column; }
+[data-neu][data-neu] .partpage:not(.with-aside) > *{ order:4; }
+[data-neu][data-neu] .partpage:not(.with-aside) > .sub,
+[data-neu][data-neu] .partpage:not(.with-aside) > [data-part-hero]{ order:0; }
+[data-neu][data-neu] .partpage:not(.with-aside) > [data-part-guide]{ order:1; }
+[data-neu][data-neu] .partpage:not(.with-aside) > [data-path-fold]{ order:2; margin-top:var(--sp-4, 16px); }
+[data-neu][data-neu] .partpage:not(.with-aside) > [data-path]{ order:3; }

@@ -13,7 +13,8 @@
 // motion: it jumps, nothing glides.
 import { useRef, useState } from 'react';
 import './neu.css';
-import { dialDots } from './neuMode.js';
+import { dialDots, dialClock, DIAL_PHASE_LABEL } from './neuMode.js';
+import './neu-dial.css';
 import { Glyph } from './glyphs';
 
 const initials = (who) => String(who || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -35,16 +36,21 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
   const when = cur.time ? fmt12h(cur.time) : 'Penciled';
   const go = (i) => setDayIdx(Math.max(0, Math.min(list.length - 1, i)));
   const n = list.length;
-  const step = 360 / n;
+  // THE CLOCK (owner 12/11): each moment at its time, hour ticks between, the phase tints the inlay.
+  const clock = dialClock(list, { minsOf: typeof minsOf === 'function' ? minsOf : () => null });
+  const at = clock.deg;
+  const phase = clock.phases[active] || 'program';
+  const pos = (deg) => { const r = (deg * Math.PI) / 180; return { x: 50 + 42 * Math.sin(r), y: 50 - 42 * Math.cos(r) }; };
   const angleAt = (e) => {
     const r = dial.current.getBoundingClientRect();
     return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
   };
-  const notchOf = (deg) => Math.max(0, Math.min(n - 1, Math.round(-deg / step)));
+  // The moment nearest the top when the ring sits at `deg`.
+  const notchOf = (deg) => { let k = 0; let best = Infinity; at.forEach((a, i) => { const d = Math.abs(a + deg); if (d < best) { best = d; k = i; } }); return k; };
   const onDown = (e) => {
     if (still) return;
     if (e.target.closest && e.target.closest('.neu-dial-well')) return;
-    drag.current = { a0: angleAt(e), base: -active * step, last: active, moved: false };
+    drag.current = { a0: angleAt(e), base: -at[active], last: active, moved: false };
   };
   const onMove = (e) => {
     const d = drag.current; if (!d) return;
@@ -52,7 +58,7 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
     if (delta > 180) delta -= 360; if (delta < -180) delta += 360;
     if (!d.moved && Math.abs(delta) < 6) return;
     if (!d.moved) { d.moved = true; try { dial.current.setPointerCapture(e.pointerId); } catch { /* fine */ } }
-    const deg = Math.max(-(n - 1) * step, Math.min(0, d.base + delta));
+    const deg = Math.max(-at[n - 1], Math.min(-at[0], d.base + delta));
     const k = notchOf(deg);
     if (k !== d.last) { d.last = k; try { if (navigator.vibrate) navigator.vibrate(5); } catch { /* no haptics here */ } }
     setTurn(deg);
@@ -61,29 +67,35 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
     const d = drag.current; drag.current = null;
     if (d && d.moved) { go(d.last); setTurn(null); }
   };
-  const ringDeg = turn != null ? turn : -active * step;
+  const ringDeg = turn != null ? turn : -at[active];
   return (
     <div className="neu-dial-wrap" data-neu-dial>
       <div className="neu-dial" role="group" aria-label="The day, moment by moment" ref={dial}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <div className={'neu-dial-ring' + (turn != null ? ' is-turning' : '')} style={{ transform: 'rotate(' + ringDeg + 'deg)' }}>
-        {dots.map((d) => (
-          <button key={d.id} type="button" className={'neu-dial-dot is-' + d.state}
-            style={{ left: d.x + '%', top: d.y + '%' }}
+        {clock.ticks.map((t) => (
+          <span key={'t' + t.min} className={'neu-dial-tick' + (t.label ? ' is-major' : '')} style={{ transform: 'rotate(' + t.deg + 'deg)' }} aria-hidden="true">
+            {t.label && <b style={{ transform: 'rotate(' + (-(t.deg + ringDeg)) + 'deg)' }}>{t.label}</b>}
+          </span>
+        ))}
+        {dots.map((d) => { const p = pos(at[d.i]); return (
+          <button key={d.id} type="button" className={'neu-dial-dot is-' + d.state + ' is-p-' + (clock.phases[d.i] || 'program')}
+            style={{ left: p.x + '%', top: p.y + '%' }}
             aria-label={(list[d.i].time ? fmt12h(list[d.i].time) + ' · ' : '') + String(list[d.i].segment || 'Moment ' + (d.i + 1))}
             aria-current={d.state === 'active' ? 'step' : undefined}
             onClick={still ? undefined : () => go(d.i)} tabIndex={still ? -1 : undefined} />
-        ))}
+        ); })}
         </div>
-        <div className="neu-dial-well">
-          <span className="neu-dial-sub">{when} · {active + 1} of {list.length}</span>
+        <div className={'neu-dial-well is-p-' + phase} data-dial-phase={phase}>
+          <span className="neu-dial-phase">{DIAL_PHASE_LABEL[phase]}</span>
+          <span className="neu-dial-sub">{when}</span>
           <span className="neu-dial-t">{name}</span>
-          <span className="neu-dial-who"><i className="neu-dial-av" aria-hidden="true">{initials(owner)}</i>{owner === 'You' ? 'You run this' : owner + ' runs this'}</span>
+          <span className="neu-dial-who"><i className="neu-dial-av" aria-hidden="true">{initials(owner)}</i><span className="neu-dial-who-t" title={owner === 'You' ? undefined : owner}>{owner === 'You' ? 'You run this' : String(owner).trim().split(/\s+/)[0] + ' runs this'}</span></span>
         </div>
       </div>
       {!still && <div className="neu-dial-turn">
         <button type="button" className="neu-key" aria-label="Earlier" disabled={active === 0} onClick={() => go(active - 1)}><Glyph name="chevron" back /></button>
-        <span className="neu-dial-hint">Turn to walk the day</span>
+        <span className="neu-dial-hint"><b>{active + 1} of {list.length}</b> · turn to walk the day</span>
         <button type="button" className="neu-key" aria-label="Later" disabled={active === list.length - 1} onClick={() => go(active + 1)}><Glyph name="chevron" /></button>
       </div>}
     </div>

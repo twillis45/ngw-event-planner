@@ -225,18 +225,6 @@
 /* canvas MN1 has no card around the question: the page is the plate, the keys stand on it */
 [data-neu][data-neu][data-neu] .gk-card:has(> [data-budget-ask]){ background:none; box-shadow:none; border:0; padding:0; border-radius:0; }
 
-/* THE WELL, ONE COLUMN AGAIN (owner 12/10 13:36, "looks a little awkward"). The depth pass made each band
-   its own blurred, rounded tile with a gap under it, so the well read as a stack of buttons. Back to the
-   canvas (MN7): the bands touch, only the bottom one takes the well's curve, each layer is marked by one
-   lit hairline on top, and the column's depth comes from the well itself. The budget line stays inside
-   the tube. */
-[data-neu][data-neu][data-neu] .neu-band{ border-radius:0; margin:0 !important; box-shadow:inset 0 1px 0 var(--neu-c-edge-hi); }
-[data-neu][data-neu][data-neu] .neu-well-stack > .neu-band:first-child{ border-radius:0 0 22px 22px; }
-[data-neu][data-neu][data-neu] .neu-well-in{ border-radius:0 0 22px 22px; }
-[data-neu][data-neu][data-neu] .neu-well-line{ left:0; right:0; height:2px; border-radius:1px; box-shadow:0 1px 0 color-mix(in srgb, var(--neu-c-edge-hi) 70%, transparent); }
-[data-neu][data-neu][data-neu] .neu-well-legend li i{ box-shadow:inset 0 1px 0 var(--neu-c-edge-hi), inset 1px 1px 2px var(--neu-c-sh-dark); }
-[data-neu][data-neu][data-neu][data-neu] .neu-well-line{ height:3px; border-radius:2px; }
-
 /* THE WELL, OPTION Q (owner 12/10 9:41 PM, from the colour study: "Q"). As wide as the card. The fill meets the
    walls and sits inside: the well's own shadow is drawn OVER the fill (.neu-wq-shade), soft and even, a touch
    more from the top left; no shine, no glow at the bottom in light. Each layer is the ink mixed into the page,
