@@ -1,0 +1,75 @@
+/* ─── STATE IS A LIGHT, SHAPE IS DEPTH (owner 12/10/2026 4:57–5:01 AM: "spaces have been missed for raised and
+   styling. Be thorough and tokenize"; "make sure showing dots or the ring on done and selections"; "rings look
+   blue not for done"; "blue dots missing vs canvas").
+   One set of tokens says what each state looks like, and the rules below apply them by STATE (aria-checked,
+   aria-pressed, aria-selected, .on / .pick / .is-done / .s-now), not screen by screen, so a new screen gets it free:
+     done      a green light (--neu-done), or a green ring on a key
+     now/next  a blue light (--neu-now)
+     picked    a blue light in the pick's well, the row pressed in; a picked key wears the blue ring
+   Words stay ink: blue is only ever a light, never the colour of words (links are ink, underlined). The rail's
+   rounding is tokens too (--neu-r-*). Loaded last (neu.css @import), doubled [data-neu] so it wins. ── */
+[data-neu][data-neu]{
+  --neu-done: var(--neu-status-done);
+  --neu-now: var(--neu-status-now);
+  --neu-glow-done: 0 0 var(--neu-led-glow-blur) 1px color-mix(in srgb, var(--neu-status-done) var(--neu-led-glow-mix), transparent);
+  --neu-glow-now: 0 0 var(--neu-led-glow-blur) 2px color-mix(in srgb, var(--neu-status-now) var(--neu-led-glow-mix), transparent);
+  --neu-ring-done: 0 0 0 2px var(--neu-status-done);
+  --neu-ring-pick: 0 0 0 2px var(--neu-status-now);
+  /* the raised recipes again, with the lower rim (light only: --neu-c-rim-lo is transparent in dark), canvas C1 */
+  --neu-raise: 7px 7px 14px var(--neu-c-sh-dark), -7px -7px 14px var(--neu-c-sh-light), inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi);
+  --neu-raise-sm: 4px 4px 9px var(--neu-c-sh-dark), -4px -4px 9px var(--neu-c-sh-light), inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi);
+  /* a key whose part waits on you is lifted, with the status light along its bottom edge (canvas C1 "Money, needs you") */
+  --neu-lift: 12px 12px 22px var(--neu-c-sh-deep), -9px -9px 18px var(--neu-c-sh-light2), inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi);
+  --neu-lip-needs: inset 0 calc(-1 * var(--neu-lip-w)) 0 color-mix(in srgb, var(--neu-status-needs) var(--neu-lip-mix), transparent), 0 var(--neu-lip-glow-y) var(--neu-lip-glow-blur) -10px color-mix(in srgb, var(--neu-status-needs) var(--neu-lip-glow-mix), transparent);
+  --neu-lip-now: inset 0 calc(-1 * var(--neu-lip-w)) 0 color-mix(in srgb, var(--neu-status-now) var(--neu-lip-mix), transparent), 0 var(--neu-lip-glow-y) var(--neu-lip-glow-blur) -10px color-mix(in srgb, var(--neu-status-now) var(--neu-lip-glow-mix), transparent);
+  --neu-lip-done: inset 0 calc(-1 * var(--neu-lip-w)) 0 color-mix(in srgb, var(--neu-status-done) var(--neu-lip-mix), transparent);
+  --neu-r-key: 18px; --neu-r-card: 24px; --neu-r-row: 16px; --neu-r-field: 12px; --neu-r-pill: 999px;
+  /* the app's own tokens, re-pointed: link words are ink; a selection's mark is the blue light */
+  --steel-soft: var(--neu-c-ink);
+  --sel-line: var(--neu-status-now);
+}
+
+/* ── words: links are ink, underlined on the line; back keys are ink ── */
+[data-neu][data-neu] .link, [data-neu][data-neu] .backbtn, [data-neu][data-neu] .sheet-back, [data-neu][data-neu] .pp-wc, [data-neu][data-neu] .lc-link{ color:var(--neu-c-ink); }
+[data-neu][data-neu] .link, [data-neu][data-neu] .lc-link{ text-decoration:underline; text-decoration-color:var(--neu-c-line); text-decoration-thickness:1px; text-underline-offset:3px; }
+[data-neu][data-neu] .neu-pfrom .npf-src a{ color:var(--neu-c-ink); }
+
+/* ── picked: a choice row is pressed in and its well holds the blue light ── */
+[data-neu][data-neu] .gk.gk-v2 [aria-checked="true"] > .radio::after, [data-neu][data-neu] .gk.gk-v2 [data-picked] > .radio::after{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu] .gk [role="radio"][aria-checked="true"]{ box-shadow:var(--neu-press); }
+[data-neu][data-neu] .optdot{ border:0; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .optrow.on{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
+[data-neu][data-neu] .optrow.on .optdot{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu] .optrow.on .optlabel{ color:var(--neu-c-ink); }
+/* an on/off key that is on: pressed in, with the blue light beside its word */
+[data-neu][data-neu][data-neu] .mini[aria-pressed="true"]{ box-shadow:var(--neu-press); }
+[data-neu][data-neu][data-neu] .mini[aria-pressed="true"]::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:6px; vertical-align:middle; border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+/* the place you are (bottom tabs, segments): pressed in, ink words, its blue light */
+[data-neu][data-neu] .shell-tab.on{ color:var(--neu-c-ink); font-weight:700; }
+[data-neu][data-neu] .shell-tab.on svg{ color:var(--neu-now); }
+[data-neu][data-neu] [role="tab"][aria-selected="true"]{ color:var(--neu-c-ink); box-shadow:var(--neu-press); }
+/* a picked key (a square key, a seat, a token) wears the blue ring */
+[data-neu][data-neu] .neu-key[aria-pressed="true"], [data-neu][data-neu] .lc-room-name.is-on{ box-shadow:var(--neu-press), var(--neu-ring-pick); }
+
+/* ── now: the step you are on is the blue light; a part that needs you is the amber one ── */
+[data-neu][data-neu] .gk.gk-v2 .step .mark.s-now::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu] .yp-st.is-now::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:6px; vertical-align:middle; border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }   /* "Needs you" is the amber light */
+
+/* ── done: green, never blue. A done key (Your plan) is pressed in with its green light in the corner; a done
+   step's mark is green; the day's rail bead only wears the blue ring while it is still ahead ── */
+[data-neu][data-neu] .gk .step .mark.s-done, [data-neu][data-neu] .mark.s-done{ color:var(--neu-done); }
+[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done)::after{ content:''; position:absolute; top:10px; right:10px; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+[data-neu][data-neu] .neu-rail-b.is-done .neu-rail-dot::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+/* the section that needs you (Your plan, "Needs you") is lifted with the amber light along its bottom edge, as on
+   canvas C1, instead of a corner dot */
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now){ transform:translateY(var(--neu-lift-y)); box-shadow:var(--neu-lift), var(--neu-lip-needs); }
+/* a coming day on the calendar rail is a dark dot you can see on the carved track (it was well-on-well) */
+[data-neu][data-neu] .neu-rail-b.is-open .neu-rail-dot::before{ width:10px; height:10px; background:var(--neu-c-muted); box-shadow:none; }
+/* a part's money bar: paid is the done light, booked is the now light (both read --steel, now ink) */
+[data-neu][data-neu] .gk.gk-v2 .partbar .spent{ background:var(--neu-done); }
+[data-neu][data-neu] .gk.gk-v2 .partbar .booked{ background:var(--neu-now); }
+/* …and it sits ABOVE the carved track. The track is stacked over the rows so a finger can ride it, and the dots
+   were drawn underneath it. Each row now starts after the track and stands above it; its dot hangs back over the
+   track and takes no touches, so the track under it still takes the drag and the words still take a tap. */
+[data-neu][data-neu] .neu-rail-b{ z-index:2; left:58px; }
+[data-neu][data-neu] .neu-rail-dot{ position:absolute; left:-58px; top:50%; height:0; transform:translateY(0); align-items:center; pointer-events:none; }
