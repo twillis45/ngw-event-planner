@@ -22952,25 +22952,19 @@ export default function HostShellV2() {
                     </button>
                   </div>
                   {neuMode && (<>
-                  <div className="later-row" style={{ flexWrap: 'wrap' }} data-set-row="keyclicks">
-                    <span className="t">Key clicks</span>
+                  <div className="later-row" data-set-row="keyclicks">
+                    <span className="t">Key clicks<small className="of">{muted ? 'Sound is off, so keys are quiet too' : 'A soft click each time you press a key'}</small></span>
                     <button className="mini set-toggle" aria-pressed={keyClicks && !muted} disabled={muted}
                       onClick={() => { const on = !keyClicks; setPressPref('keys', on); setKeyClicks(on); if (on) keyClick(); }}>
                       {keyClicks && !muted ? 'On' : 'Off'}
                     </button>
-                    <span className="v-meta" style={{ flexBasis: '100%', margin: '4px 0 0' }}>
-                      {muted ? 'Sound is off, so keys are quiet too.' : 'A soft click each time you press a key.'}
-                    </span>
                   </div>
-                  <div className="later-row" style={{ flexWrap: 'wrap' }} data-set-row="haptics">
-                    <span className="t">Haptics</span>
+                  <div className="later-row" data-set-row="haptics">
+                    <span className="t">Haptics<small className="of">{hapticsOn ? 'A light tap on each press. Off stops all vibration' : 'Nothing in the app vibrates'}</small></span>
                     <button className="mini set-toggle" aria-pressed={hapticsOn}
                       onClick={() => { const on = !hapticsOn; setPressPref('haptics', on); setHapticsOn(on); if (on) buzz(); }}>
                       {hapticsOn ? 'On' : 'Off'}
                     </button>
-                    <span className="v-meta" style={{ flexBasis: '100%', margin: '4px 0 0' }}>
-                      {hapticsOn ? 'A light tap you feel on each press, on phones that can. Off turns off every vibration in the app.' : 'Off. Nothing in the app vibrates.'}
-                    </span>
                   </div>
                   {reduceMotion() && (
                     <p className="v-meta" style={{ margin: '8px 0 0' }} data-set-calm>Your phone is set to reduce motion, so clicks and taps stay off.</p>
