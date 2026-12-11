@@ -13448,8 +13448,11 @@ export default function HostShellV2() {
               mid-session would swap the code under a host's hands. */}
           {updateWaiting && !isOffline && (
             <div className="shell-update" role="status">
+              {neuMode && <span className="neu-light is-now neu-upd-light" aria-hidden="true" />}
               <span>An update is ready.</span>
-              <span className="shell-update-r">Close the app and open it again.</span>
+              <span className="shell-update-r">{neuMode ? 'Your plan is saved. Open the new version when you’re ready.' : 'Close the app and open it again.'}</span>
+              {/* The host's own tap, never a takeover: nothing reloads until they choose it, and the plan is already saved. */}
+              {neuMode && <button type="button" className="neu-key neu-upd-go" onClick={() => { try { window.location.reload(); } catch {} }}>Open the new version</button>}
             </div>
           )}
           {/* THE FIRST-OPEN PRIVACY NOTE, IN THE PAGE (?shell=new; owner

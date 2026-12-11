@@ -1,0 +1,7 @@
+/* The update note stands apart from the plan: a lit light, its own row clear of the search key, and one key the host chooses (owner 12/10 'Is update message noticeable?'). */
+[data-neu][data-neu] .shell-update{ display:grid; grid-template-columns:auto 1fr; column-gap:12px; row-gap:2px; padding:16px 18px; margin-top:64px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu][data-neu] .shell-update > span:not(.neu-light){ grid-column:2; }
+[data-neu] .shell-update > span:nth-child(2){ font-weight:700; }
+[data-neu] .neu-upd-light{ grid-row:1 / span 2; align-self:center; }
+[data-neu][data-neu] .neu-upd-go{ grid-column:1 / -1; margin-top:12px; min-height:44px; width:100%; border:0; border-radius:var(--neu-r-row, 16px); background:var(--neu-c-page); box-shadow:var(--neu-key-raised); color:var(--neu-c-ink); font:inherit; font-weight:600; }
+[data-neu][data-neu] .neu-upd-go:active{ box-shadow:var(--neu-press); }
