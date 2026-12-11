@@ -100,3 +100,10 @@
    Same pattern as [data-sweep-done] in neu-states.css: a green light before it, never green words. */
 [data-neu][data-neu] p.done[data-done]{ color:var(--neu-c-ink) !important; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 [data-neu][data-neu] p.done[data-done]::before{ content:''; display:inline-block; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }
+/* ✨ Polish + the link spot on the details card (owner, 12/11/2026). */
+[data-neu][data-neu] .neu-hr-linkspot{ color:var(--neu-c-ink2); }
+[data-neu][data-neu] .neu-hr-linkspot em{ font-style:normal; font-weight:600; padding:1px 8px; border-radius:999px; box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .neu-hr-polish{ display:flex; align-items:center; gap:10px; }
+[data-neu][data-neu] .neu-hr-chip{ flex:none; min-height:36px; padding:0 14px; border:0; border-radius:999px; background:var(--neu-c-page); box-shadow:var(--neu-raise); color:var(--neu-c-ink); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+[data-neu][data-neu] .neu-hr-chip:disabled{ opacity:.6; cursor:default; }
+[data-neu][data-neu] .neu-hr-chip:focus-visible{ outline:2px solid var(--neu-c-focus-ring, currentColor); outline-offset:2px; }

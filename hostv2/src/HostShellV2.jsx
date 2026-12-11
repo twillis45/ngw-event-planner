@@ -75,7 +75,7 @@ import { buildVendorPlan, vendorFitsRole } from '@app/lib/vendorPlan';
 // src/lib/priceVintage.js for the measurement and for the judgment calls.
 import { priceVintage } from '@app/lib/priceVintage';
 import { METRO_MARKETS, METRO_TIER_LABEL, getMetroFactor, getRushFactor } from '@app/lib/vendorEstimator';
-import { parseVendorReply, isAiProxyConfigured, extractDocumentAI } from '@app/lib/aiProxy';
+import { parseVendorReply, isAiProxyConfigured, extractDocumentAI, callAiFeature } from '@app/lib/aiProxy';
 import { buildReplyDiff, buildPatch, replyLogEntry } from '@app/lib/vendorReplyParse';
 import { positiveAttention } from '@app/lib/positiveAttention';
 import { isSolemnEvent } from '@app/lib/solemn';
@@ -354,6 +354,7 @@ import { isStorePricesConfigured, nearbyStores, parsePlace, storePrices, STORE_F
 import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost } from '@app/lib/vendorAccountability/derive';
 import { deriveVendorPromiseConflicts } from '@app/lib/vendorAccountability/conflicts';
 import { conflictsToActionItems, deriveResolution } from '@app/lib/vendorAccountability/actionItems';
+import { normalizeCategory } from '@app/lib/vendorAccountability/playbooks';
 import { isStorageConfigured, uploadFile, validateFile, inferCategory } from '@app/lib/storage';
 import { contractUrlFor } from '@app/lib/contractLink';
 import { refundLine } from '@app/lib/refundRule';
@@ -397,7 +398,8 @@ import { loadEvents as cloudLoadEvents, saveEvent as cloudSaveEvent, deleteEvent
 import { recordSaveResult, flushPendingEvents as flushSync, installOnlineFlush, getEventSyncStatus, SYNC_STATUS, SYNC_STATUS_LABEL, getLastSyncTime, markEventSynced, markEventConflict, eventsToUploadOnSignIn, splitAccountCopies, forgetSyncState, retryShownFor, markEventSyncAttemptFailed, NOT_IN_ACCOUNT_MARKER } from '@app/lib/api/syncState';
 import { signInCode } from '@app/lib/signInCode';
 import { buildVendorBriefPayload } from '@app/lib/vendorBrief';
-import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref } from '@app/lib/vendorDetailsMessage';
+import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref, detailsLinkSentence, hostSignName } from '@app/lib/vendorDetailsMessage';
+import { polishMessage } from '@app/lib/polishMessage';
 import { summarizeWhoIsConfirmed, whoIsConfirmedLines, whoIsConfirmedGroups } from '@app/lib/whoIsConfirmed';
 import { mintVendorBriefLinkResult, mintStatusClass, isVendorBriefApiConfigured, fetchVendorConfirmations } from '@app/lib/api/vendorBrief';
 import { isSendGated } from '@app/lib/sendGated';
@@ -5495,6 +5497,9 @@ export default function HostShellV2() {
   // resulting ?vendor=TOKEN link on THIS origin is routed by main.jsx to the
   // public brief page (VendorBriefV2.jsx, its own chunk) — never this shell.
   const [vendorBrief, setVendorBrief] = useState(null); // { vendorId, url, qrDataUrl, minting, copied }
+  // ✨ Polish of a vendor's details (owner, 12/11/2026): { [vendorId]: { text, busy, note } }.
+  // `text` is the polished WORDS only — the link sentence is appended at send, never polished.
+  const [detailsPolish, setDetailsPolish] = useState({});
   // BRING THE ANSWER TO THE HOST (owner's demo, 11/16/2026). Tapping "Send Dana
   // the details" scrolled the page UP to the card's empty phone and email
   // fields, and the result — the message, or the reason no link was made —
@@ -17751,19 +17756,37 @@ export default function HostShellV2() {
                 if (!v) return null;
                 let body = '';
                 try { body = buildVendorDetailsMessage({ vendor: v, event, profile }).body; } catch { body = ''; }
-                const out = { who: vendorGreetingName(v) || '', preview: body, signIn: briefSignIn === id };
+                const pol = detailsPolish[id] || {};
+                const words = pol.text || body;
+                // What is on screen is what is sent: the (polished) words, then the link sentence.
+                const out = { who: vendorGreetingName(v) || '', preview: words, polished: !!pol.text, polishing: !!pol.busy, polishNote: pol.note || null,
+                  canPolish: !!(session && isAiProxyConfigured()) && !!body, linkLine: detailsLinkSentence('').replace(/:\s*$/, ':'), signIn: briefSignIn === id };
                 if (vendorBrief && vendorBrief.vendorId === id) {
                   if (vendorBrief.minting) out.minting = true;
                   else if (vendorBrief.error) out.error = vendorBrief.error;
                   else if (vendorBrief.url) {
                     const msg = buildVendorDetailsMessage({ vendor: v, event, profile, link: vendorBrief.url });
-                    out.body = msg.body;
-                    out.sms = detailsSmsHref(v.phone || v.dayOfPhone, msg.body);
-                    out.mail = out.sms ? null : detailsMailtoHref(v.email, msg.subject, msg.body);
+                    const sent = pol.text ? pol.text + ' ' + detailsLinkSentence(vendorBrief.url) : msg.body;
+                    out.body = sent;
+                    out.sms = detailsSmsHref(v.phone || v.dayOfPhone, sent);
+                    out.mail = out.sms ? null : detailsMailtoHref(v.email, msg.subject, sent);
                   }
                 }
                 return out;
               },
+              // ✨ Polish: the server's `message` feature, signed-in hosts only, daily-capped there.
+              // polishMessage keeps the result only if every number and name survived.
+              polishDetails: async (id) => {
+                const v = (event.vendors || []).find((x) => x && x.id === id);
+                if (!v) return;
+                let body = '';
+                try { body = buildVendorDetailsMessage({ vendor: v, event, profile }).body; } catch { return; }
+                setDetailsPolish((m) => ({ ...m, [id]: { ...(m[id] || {}), busy: true, note: null } }));
+                const keep = [vendorGreetingName(v), (() => { try { return hostSignName(event, profile); } catch { return ''; } })(), event.name];
+                const r = await polishMessage(body, { keep, audience: 'vendor', call: callAiFeature });
+                setDetailsPolish((m) => ({ ...m, [id]: r.ok ? { text: r.text } : { ...(m[id] || {}), busy: false, note: r.reason } }));
+              },
+              undoPolish: (id) => setDetailsPolish((m) => { const n = { ...m }; delete n[id]; return n; }),
               // The vendor whose details are mid-send (a link is made, or sign-in is asked), so the page keeps that card up.
               briefVendorId: (vendorBrief && vendorBrief.url ? vendorBrief.vendorId : null) || briefSignIn || null,
               logContact: (id, source) => logVendorContact(id, source),
