@@ -21,6 +21,7 @@
       "accent": "#4DA3FF",
       "focusRing": "#4DA3FF",
       "accentRgb": "77,163,255",
+      "onAccent": "#071C33",
       "ok": "#5DBE8A",
       "warn": "#E3A54A",
       "warnLight": "#E3A54A",

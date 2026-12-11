@@ -58,7 +58,7 @@
 /* 4 — The primary action in a pop-up is a filled accent pill with a soft glow of its own colour. */
 [data-neu][data-neu] .neu-more-sheet .cta:not(:disabled),
 [data-neu][data-neu] .neu-vc-sheet .cta:not(:disabled){
-  border-radius:999px; background:var(--neu-c-accent); color:var(--on-steel);
+  border-radius:999px; background:var(--neu-c-accent); color:var(--neu-c-on-accent); font-weight:700;
   box-shadow:0 8px 18px -8px var(--neu-c-accent-70), inset 0 1px 0 var(--neu-c-accent-30);
 }
 [data-neu][data-neu] .neu-more-sheet .cta:not(:disabled):active,
