@@ -1772,6 +1772,20 @@ export function destinationDecisionsFor(event, pb) {
 // a roster's per-guest kids counts (attendanceBand sums them for everyone who
 // hasn't said no) in roster mode, the manual event.kidsCount in headcount mode.
 // Never inferred from event type; missing data reads as no kids, never a guess.
+// A trip abroad: the host named a place with a country (lib/intlDestination, "Cancun, Mexico"), kept on the event as
+// `venueCountry`. Never inferred from a city's name and never from a lack of a state: the app holds no gazetteer, so an
+// event with no country said is simply not asked the abroad steps. The United States is not "abroad" for a US host.
+export function eventIsAbroad(event) {
+  const c = String((event && event.venueCountry) || '').trim().toLowerCase();
+  return !!c && !['united states', 'united states of america', 'usa', 'us', 'u.s.', 'u.s.a.'].includes(c);
+}
+// `whenCountry` pins a step to named countries ('Mexico'), compared case-insensitively against the event's venueCountry.
+export function countryShown(event, whenCountry) {
+  if (!Array.isArray(whenCountry) || !whenCountry.length) return true;
+  const c = String((event && event.venueCountry) || '').trim().toLowerCase();
+  return whenCountry.some((w) => String(w).toLowerCase() === c);
+}
+
 export function eventHasKids(event) {
   if (!event) return false;
   const rosterMode = Array.isArray(event.guests) && event.guests.length > 0 && event.guestMode !== 'count';
@@ -1854,6 +1868,25 @@ export const DESTINATION_TASKS = [
   // coming (whenKids → eventHasKids), never on event type.
   { id: 'dest_t_kidsjob', target: 'none', facts: [], label: 'Give the kids a real job in the event — welcome-bag duty, the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', when: 'T-14d', whenKids: true },
   { id: 'dest_t_welcome', target: 'none', facts: [], label: 'Drop welcome bags at the hotel for out-of-town guests', when: 'T-1d' },
+  // ── ABROAD (owner, 12/11/2026: "make sure playbook include whatever we need for international travel") ──────────
+  // Every step below is gated `whenIntl` (the event names a country, lib/intlDestination) and is a thing the HOST CONFIRMS,
+  // never a rule the app asserts: where a rule differs by country the step sends the host to the government page that holds
+  // it. Sources fetched 12/11/2026: U.S. State Dept international travel checklist and country pages (travel.state.gov);
+  // CDC Travelers' Health, "Before You Travel"; State Dept STEP; CBP "Know Before You Go"; Mexico's consulate on entry
+  // documents (consulmex.sre.gob.mx). Not here, for lack of a source: visa fees, per-country passport months, a currency
+  // rate, a tipping norm, a time-zone claim. The budget line asks the host for numbers; it states none.
+  { id: 'intl_t_entry', whenIntl: true, target: 'travel', facts: [], label: 'Look up the country’s entry rules on travel.state.gov (search the destination) — passport validity, whether you need a visa or an entry form, and local laws worth knowing', when: 'T-120d' },
+  { id: 'intl_t_passport', whenIntl: true, target: 'guests', facts: [], label: 'Check every traveler’s passport — the expiry date against the country’s rule, and that the name matches the ticket. A renewal takes time, so do it first', when: 'T-120d' },
+  { id: 'intl_t_budget', whenIntl: true, target: 'money', facts: [], label: 'Add the trip’s big lines to Your money — flights, the stay, airport rides, insurance, food, activities, and a cushion for what you did not see coming. You enter the numbers', when: 'T-120d' },
+  { id: 'intl_t_insurance', whenIntl: true, target: 'money', facts: [], label: 'Ask your health insurer whether it covers care abroad; if not, price travel insurance (cancellation, medical, and getting you home) before you pay non-refundable deposits', when: 'T-90d' },
+  { id: 'intl_t_health', whenIntl: true, target: 'none', facts: [], label: 'Book a travel-health visit 4–6 weeks before you leave: routine vaccines, anything the destination calls for, and refills of any prescriptions', when: 'T-60d' },
+  { id: 'intl_t_ground', whenIntl: true, whenMode: { not: ['drive'] }, target: 'rides', facts: [], label: 'Arrange the ride from the airport to where you are staying before you land — who meets you, what it costs, and how you pay', when: 'T-30d' },
+  { id: 'intl_t_cards', whenIntl: true, target: 'money', facts: [], label: 'Tell your bank and card companies you are traveling, check each card’s fee on foreign purchases, and decide how much local cash to carry', when: 'T-30d' },
+  { id: 'intl_t_phone', whenIntl: true, target: 'none', facts: [], label: 'Sort your phone for abroad: your carrier’s roaming plan, an eSIM, or a local SIM, so you can reach each other and your ride', when: 'T-30d' },
+  { id: 'intl_t_step', whenIntl: true, target: 'none', facts: [], label: 'Enroll the trip in STEP (free State Department alerts from the nearest U.S. embassy) and save the embassy’s phone number in your phone', when: 'T-30d' },
+  { id: 'intl_t_mexico', whenIntl: true, whenCountry: ['Mexico'], target: 'stay', facts: [], label: 'Keep your hotel booking and return ticket where you can show them — Mexican immigration can ask for both — and check how you will complete the entry form (the FMM)', when: 'T-14d' },
+  { id: 'intl_t_copies', whenIntl: true, target: 'none', facts: [], label: 'Keep copies of passports, bookings and insurance where you can reach them without your phone — one on paper, one in the cloud', when: 'T-14d' },
+  { id: 'intl_t_customs', whenIntl: true, target: 'none', facts: [], label: 'Before you shop, read CBP’s “Know Before You Go” — what you may bring home duty-free and what you must declare', when: 'T-14d' },
 ];
 
 // ── DESTINATION-5 — the multi-day pacing template ─────────────────────────────
@@ -2007,6 +2040,8 @@ export function playbookChecklist(event, asOf) {
     // dependent task would survive the very gate that removed its question.
     if (!modeShown(event, t.whenMode)) continue;
     // Kids gate — a task tagged whenKids appears only when kids are actually coming.
+    // Abroad gate — a step tagged whenIntl appears only on a trip whose place names a country; whenCountry narrows it further.
+    if (t.whenIntl && (!eventIsAbroad(event) || !countryShown(event, t.whenCountry))) continue;
     if (t.whenKids && !kidsComing) continue;
     // Rental gate — a task tagged whenRented (returning the rentals) appears only
     // once something is rented (batch 11; audit 2 lane C P1-9).
