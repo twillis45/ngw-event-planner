@@ -9,3 +9,7 @@ Still typed (next slices): ~45 other `›`, the ✓ ticks (done-ck, req-tick, sl
 Compiles (local build). Not driven on a device: check one chevron's size and alignment on a row, a sheet and the menu.
 
 Slice 2 (same branch): ticks, closes and back/next navs outside HostShellV2 become registry glyphs: MustHaves (tick), PhotoViewer and PhotoStrip (chevron both ways, close), LodgingCockpit and CreatePage (back chevron), ShellMenuSheet and PlanSwitcherSheet (tick). Left alone: `InviteV2.jsx` (another session owns it), `NeuDatePage` month nav and `DayPage` (not in this pass), every typed mark in HostShellV2 (next, after the branches that edit it merge). Compiles; not driven on a device.
+
+Slice 3: new registry glyph `external` (square with an arrow leaving the top right, 16 grid, 1.3 on the canvas). Drawn on the canvas Glyphs board first (the board has it, labelled "Opens outside the app"), then added to `glyphs.jsx`. Used for the seven "↗" links in `LodgingCockpit.jsx`. `HostShellV2.jsx` (about 8 more "↗") and `InviteV2.jsx` (other session) are left for their passes.
+
+NOTE: the owner's 12/7 glyph audit already exists as `hostv2/test/glyphGate.test.mjs` + `glyphGate.baseline.json` (a ratchet: counts may fall, never rise; the waves lower the baseline in the same commit). This work only lowers counts, so the gate passes, but the baseline was NOT lowered: vitest is not installed in this workspace, so run `UPDATE_GLYPH_BASELINE=1 npx vitest run test/glyphGate.test.mjs` where it is.
