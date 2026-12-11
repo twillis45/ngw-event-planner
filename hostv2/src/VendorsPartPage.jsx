@@ -25,7 +25,7 @@ export const VENDORS_TITLE = 'People you’re hiring';
 // "A, B and C" — the roles as the playbook names them.
 const listed = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
 
-export default function VendorsPartPage({ event, engine, a, common, auto = false, onBack = null }) {
+export default function VendorsPartPage({ event, engine, a, common, auto = false, onBack = null, setInnerBack = null }) {
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
   const { s, path } = partPathFor('vendors', { event, engine });
   // Everyone she needs: her list plus the key roles with no one on it yet.
@@ -126,16 +126,27 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
     else if (!litStep && hired.length) target = { v: hired[0], step: 'done' };
     const view = neuView === 'focus' && !target ? 'roles' : neuView;
     const toRoles = () => setNeuView('roles');
-    const strip = <HiringStrip path={path} onOpen={view === 'roles' && target ? () => setNeuView('focus') : null} />;
+    // A DIY role is covered, and the strip says so in plain words (owner 12/10, HR workflow; HR1). s.diyRoles is partPaths' own list.
+    const diyN = (s.diyRoles || []).length;
+    const diyWords = diyN ? diyN + ' you’re doing' : '';
+    const strip = <HiringStrip path={path} note={diyWords} onOpen={view === 'roles' && target ? () => setNeuView('focus') : null} />;
     const rowFor = target ? plan.find((c) => c.vendorId === target.v.id) : null;
     if (view === 'suggest') return { view, strip: null, hero: null, after: <HiringSuggest rows={suggestRows} type={typeWord} a={a} onBack={toRoles} /> };
     if (view === 'focus') return { view, strip: null, hero: null, after: <HiringFocus strip={strip} owed={vendorDepositOwed(target.v)} v={target.v} step={target.step} row={rowFor} a={a} said={said} onBack={toRoles} /> };
     return {
       view, strip,
-      hero: { label: VENDORS_TITLE, figure: hired.length ? hired.length + ' hired' : vendorsEmptyHeadline().figure },
+      hero: { label: diyWords ? VENDORS_TITLE + ' · ' + diyWords : VENDORS_TITLE, figure: hired.length ? hired.length + ' hired' : vendorsEmptyHeadline().figure },
       after: <HiringRoles rows={roleRows} extras={extras} helping={helping.map((v) => ({ id: v.id, name: v.name, category: v.category }))} said={said} a={a} conflicts={conflicts} onSuggest={() => setNeuView('suggest')} />,
     };
   })();
+  // ONE BACK LINK (owner 12/10, HR workflow): inside the suggestions or one vendor's card, the shell's own navbar Back
+  // (PartsKitV2) reads "People you’re hiring" and returns to the roles; on the roles it is the shell's own "Your plan".
+  const innerView = neu && neuBody ? neuBody.view : 'roles';
+  useEffect(() => {
+    if (!setInnerBack) return undefined;
+    setInnerBack(innerView === 'roles' ? null : { label: VENDORS_TITLE, go: () => setNeuView('roles') });
+    return () => setInnerBack(null);
+  }, [innerView]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <PartPage {...common} part="vendors" sub="Bookings, deposits, day-of arrival" question={null}
       // The old sheet's own guide sentence (HostShellV2, the vendors hero), one per state.
@@ -167,7 +178,7 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
       more={[[
         { key: 'everyone', label: 'Everyone, card by card', sub: 'Status, contact, the day, money and paperwork', go: a.vendors },
         { key: 'market', label: 'Which market you’re in', sub: 'Sets the price ranges', go: a.vendors },
-        { key: 'suggest', label: 'People this kind of event usually needs', go: a.vendorsSuggest || a.vendors },
+        { key: 'suggest', label: 'People this kind of event usually needs', go: neu ? () => setNeuView('suggest') : (a.vendorsSuggest || a.vendors) },
         { key: 'csv', label: 'Download the vendor list as a spreadsheet', go: a.exportCsv },
       ]]} />
   );

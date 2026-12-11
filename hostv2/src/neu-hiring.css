@@ -21,7 +21,9 @@
 [data-neu][data-neu] .neu-hr-dot.is-done{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
 [data-neu][data-neu] .neu-hr-dot.is-now{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
 [data-neu][data-neu] .neu-hr-step{ margin-left:6px; color:var(--neu-c-ink2); }
-[data-neu][data-neu] .neu-hr-n{ margin-left:auto; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }
+[data-neu][data-neu] .neu-hr-n{ margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }
+/* owner 12/10, HR workflow (HR1): a DIY role is covered; the strip says how many, in words. */
+[data-neu][data-neu] .neu-hr-note{ font-size:12px; font-weight:500; color:var(--neu-c-ink2); }
 
 /* the roles (HR1): a sunken row each; the one to decide stands up and is lit */
 [data-neu][data-neu] .neu-hr-roles{ display:flex; flex-direction:column; gap:8px; }

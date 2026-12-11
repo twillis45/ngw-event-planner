@@ -179,7 +179,7 @@ import { rowsOn } from '@app/lib/spanEdit';
 import { proposeStartTime, defaultStartTime, startTimeIsConfirmed } from '@app/lib/startTime';
 import { startTimeReading } from '@app/lib/startTimeFieldsToPersist';
 import { arrivalAsk } from '@app/lib/vendorAsks';
-import { normalizeCategory } from '@app/lib/vendorAccountability/playbooks';
+import { vendorFitsRole } from '@app/lib/vendorPlan';
 import { canSnooze, proposedSnoozeUntil, clampSnoozeUntil, snoozedUntil } from '@app/lib/snooze';
 import { vendorPricingHint } from '@app/lib/knowledge/vendorPricing';
 import { incidentPlanFor } from '@app/lib/knowledge/incidentContext';
@@ -28026,13 +28026,8 @@ export default function HostShellV2() {
                                   // Keyword-normalized (same matcher vendorPlan uses): 'Catering'
                                   // must find the row authored 'Caterer / BBQ pitmaster', or the
                                   // estimate silently hides for every legacy-seeded vendor.
-                                  .find(c => {
-                                    if (!c) return false;
-                                    const a = String(c.category || '').toLowerCase(), b = String(v.category || '').toLowerCase();
-                                    if (a === b) return true;
-                                    const na = normalizeCategory(a), nb = normalizeCategory(b);
-                                    return na === nb && na !== 'other';
-                                  });
+                                  // ONE role mapping (owner 12/10, HR workflow): vendorFitsRole, shared with buildVendorPlan.
+                                  .find(c => !!c && vendorFitsRole(v.category, c.category));
                                 const copy = row && row.estimateCopy;
                                 if (!copy || /from your quote/i.test(copy)) return null;
                                 return (

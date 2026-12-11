@@ -19,6 +19,7 @@ import { derivePlaceIntelligence } from './placeIntelligence';
 import { isVendorBooked, isVendorConfirmed, hiredVendors, vendorCounts, vendorDepositOwed } from './workstreams';
 import { coiNextAction } from './vendorIntelligence';
 import { SURFACES } from './surfaceRegistry';
+import { buildVendorPlan } from './vendorPlan';
 import { budgetFor } from './budgetFor';
 import { formatCurrency, formatMoney } from './currency';
 import { partQuestions, partPath } from './partPath';
@@ -263,8 +264,8 @@ export const VENDORS_PART = {
     // Who she needs is her list AND the key roles the engine says are still
     // open with no one on it (s.toBook, surfaceRegistry 'vendor-unbooked'), so
     // the page never reads "all booked" over the engine's "not booked yet".
-    { k: 'who', label: 'Who you need', done: (s) => s.total > 0 && !(s.toBook || []).length,
-      value: (s) => (s.total ? s.total + ' on your list' : 'No one yet'),
+    { k: 'who', label: 'Who you need', done: (s) => (s.total > 0 || (s.diyRoles || []).length > 0) && !(s.toBook || []).length,
+      value: (s) => (s.total ? s.total + ' on your list' : (s.diyRoles || []).length ? 'You’re doing it yourself' : 'No one yet') + (s.total && (s.diyRoles || []).length ? ' · ' + s.diyRoles.length + ' you’re doing' : ''),
       sub: (s) => [(s.toBook || []).length ? (s.toBook.length === 1 ? '1 key role to fill' : s.toBook.length + ' key roles to fill') : '',
         s.helping ? s.helping + ' helping, not hired' : ''].filter(Boolean).join(' · ') },
     { k: 'booked', label: 'Booked', when: (s) => s.total > 0, done: (s) => s.booked === s.total + (s.toBook || []).length,
@@ -301,9 +302,19 @@ export function vendorsPathState(ev) {
   // list (a shortlisted vendor is already on it, so it is not counted twice).
   const toBook = safe(() => (SURFACES.find((x) => x.id === 'vendor-unbooked').raise(ev) || [])
     .filter((r) => r && !(r.route && r.route.vendorId)).map((r) => String(r.key || '').replace(/^vendor-unbooked:/, '')).filter(Boolean), []);
+  // THE ROLES THE HOST SAID SHE'LL DO HERSELF (owner 12/10, HR workflow, HR1: Hire | DIY). `event.vendorDiy = { [category]: true }`.
+  // A DIY role is COVERED: it has no one on it and asks nothing (surfaceRegistry's 'vendor-unbooked' skips it, so `toBook`
+  // above already leaves it out); it is counted here so the strip and the hero can say it in plain words. A role that
+  // has a vendor on it is that vendor's, whatever the flag says.
+  const diyRoles = safe(() => {
+    const flags = (ev && ev.vendorDiy) || {};
+    const plan = buildVendorPlan(ev);
+    return (plan && plan.relevant ? plan.categories : []).filter((r) => r && flags[r.category] && !r.vendorId).map((r) => r.category);
+  }, []);
   return {
     qs: [],
     toBook,
+    diyRoles,
     total: c.total,
     booked: c.booked,
     confirmed: c.confirmed,
