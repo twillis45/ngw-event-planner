@@ -382,7 +382,7 @@ function useSentMail(ev, g) {
 // the ones hostv2's guest editor saves: reply, meal and needs, their +1 (when
 // plus-ones are welcome), children (when kids are welcome), how to reach them,
 // "I told them myself" (a record only), remove.
-export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge }) {
+export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge, neu = false }) {
   const r = rsvpState(g);
   const name = String(g.name || '').trim();
   const first = name.split(/\s+/)[0] || 'them';
@@ -406,7 +406,73 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge }) {
   const field = (fields) => save(guestFieldEdit(ev, i, fields, null));
   const [list, setList] = useState(null); // 'diets' | 'allergens' while its checklist is open
   const toggle = (f) => (x) => save(listToggleEdit(ev, i, f, x, name));
+  const [panel, setPanel] = useState(null); // the depth look's one open row: 'meal' | 'plus' | 'kids'
   if (list) return <Checklist label={list === 'diets' ? 'Diet' : 'Allergies'} items={list === 'diets' ? DIET_RULES : ALLERGENS} on={g[list]} onTap={toggle(list)} onDone={() => setList(null)} back={first} />;
+  // ONE GUEST, IN THE DEPTH LOOK (canvas GA1; hostv2 ?neu=1, the phone sheet only): her reply first as three keys, then
+  // rows that open in place (meal and needs, her +1, children), how to reach her, her group, and the quiet acts. The
+  // same fields and the same edits as below; only the order and the surfaces change.
+  if (neu) {
+    const mealBits = [g.meal, ...(Array.isArray(g.diets) ? g.diets : []), ...(Array.isArray(g.allergens) ? g.allergens : []), String(g.needs || '').trim()].filter(Boolean);
+    const plusName = String(g.plusOne || '').trim();
+    const row = (k, label, val, body) => (<>
+      <button type="button" className="neu-g-row" data-neu-row={k} aria-expanded={panel === k} onClick={() => setPanel(panel === k ? null : k)}>
+        <span className="neu-g-rowl">{label}</span><span className="neu-g-rowv">{val}</span>{panel === k ? chevDown : chev}
+      </button>
+      {panel === k && <div className="neu-g-panel" data-neu-panel={k}>{body}</div>}
+    </>);
+    return (<div className="neu-g-guest" data-neu-guest>
+      <div className="neu-g-seg" role="group" aria-label="Reply">
+        {['yes', 'maybe', 'no'].map((k) => <button key={k} type="button" aria-pressed={r === k} onClick={() => save(rsvpEdit(ev, i, r === k ? '' : RSVP_VALUE[k]))}>{REPLY[k]}</button>)}
+      </div>
+      <p className="neu-g-fine">{r === 'pending' ? 'No reply yet. Tap one to mark it for them.' : 'Tap the lit one again for no reply.'}</p>
+      {row('meal', 'Meal and needs', mealBits.length ? mealBits.slice(0, 2).join(' · ') + (mealBits.length > 2 ? ' +' + (mealBits.length - 2) : '') : 'None yet', (<>
+        <MealPick label={'Meal for ' + name} value={g.meal} onPick={(m) => save(mealEdit(ev, i, 'meal', m, name))} />
+        <div className="grp lists">
+          <ListRow label="Diet" on={g.diets} onOpen={() => setList('diets')} onRemove={toggle('diets')} />
+          <ListRow label="Allergies" on={g.allergens} onOpen={() => setList('allergens')} onRemove={toggle('allergens')} />
+        </div>
+        <Field label="Other needs" placeholder="Anything else, if any" value={g.needs} onSave={(v) => field({ needs: v })} />
+      </>))}
+      {plusOk && row('plus', 'Their +1', plusName || 'Name not given', (<>
+        <Field label="Plus one name" placeholder="Their +1’s name, if any" value={g.plusOne} onSave={(v) => field({ plusOne: v })} />
+        {plusName && (<>
+          <MealPick label={'Meal for ' + g.plusOne} value={g.plusOneMeal} onPick={(m) => save(mealEdit(ev, i, 'plusOneMeal', m, plusName))} />
+          <Field label={'Dietary needs for ' + g.plusOne} placeholder="Dietary needs, if any" value={g.plusOneNeeds} onSave={(v) => field({ plusOneNeeds: v })} />
+        </>)}
+      </>))}
+      {kidsOk && row('kids', 'Children', kids ? String(kids) : 'None', (<>
+        <div className="stepper">
+          <span className="num" data-kids>{kids}</span>
+          <span className="btns">
+            <button aria-label={'Remove a child from ' + name + '’s party'} onClick={() => field({ kids: Math.max(0, kids - 1) })}>−</button>
+            <button aria-label={'Add a child to ' + name + '’s party'} onClick={() => save(guestFieldEdit(ev, i, { kids: kids + 1 }, kidsAddedLine(kids + 1, name)))}>+</button>
+          </span>
+        </div>
+        <p className="fine">Children count in the food plan at a lighter portion.</p>
+      </>))}
+      <div className="neu-g-two">
+        <label className="neu-g-lab">Phone<ContactField kind="phone" label="Phone" value={g.phone} onSave={(v) => field({ phone: v })} /></label>
+        <label className="neu-g-lab">Email<ContactField kind="email" label="Email" value={g.email} onSave={(v) => field({ email: v })} /></label>
+      </div>
+      {(contactHref('call', g.phone) || contactHref('email', g.email)) && (
+        <div className="seg reach" role="group" aria-label={'Reach ' + first}>
+          <ContactLink kind="call" value={g.phone} name={first} />
+          <ContactLink kind="text" value={g.phone} name={first} />
+          <ContactLink kind="email" value={g.email} name={first} />
+        </div>
+      )}
+      <label className="neu-g-lab">Group<PickOrNew className="gk-field" label="Group" noneLabel="No group" newLabel="New group…" options={guestGroupOptions(ev.guests, g.group)} value={g.group} onPick={(v) => { if (v !== String(g.group || '')) field({ group: v }); }} /></label>
+      <label className="neu-g-lab">Name<input key={g.id + '|' + name} className="gk-field" aria-label="Name" defaultValue={name} autoComplete="off"
+        onBlur={(e) => rename(e.currentTarget)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} /></label>
+      {roles.length > 0 && <p className="neu-g-fine" data-helping>Helping with: {roles.map((x) => x.label).join(', ')}</p>}
+      <div className="neu-g-quiet">
+        <button type="button" className="neu-g-plain" data-told aria-pressed={told} onClick={() => save(toldEdit(ev, g.id, name, 'other', new Date().toISOString()))}>I told {first} myself{told ? ' ✓' : ''}</button>
+        {canNudge && <button type="button" className="neu-g-plain" data-nudge-one onClick={() => onNudge(g.id)}>Nudge {first}{nudgeLine ? <small>{nudgeLine}</small> : null}</button>}
+        <button type="button" className="neu-g-plain is-danger" onClick={() => { onDone(); save(removeGuestEdit(ev, i)); }}>Remove {name || 'this guest'}</button>
+      </div>
+      <p className="neu-g-fine">Every change saves as you make it, with Undo.</p>
+    </div>);
+  }
   return (<>
         <input key={g.id + '|' + name} className="gk-field" aria-label="Name" defaultValue={name} autoComplete="off"
           onBlur={(e) => rename(e.currentTarget)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} />
@@ -478,11 +544,12 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge }) {
 // or a pushed page in portrait (UX_13). The same detail in each.
 function GuestSheet({ ev, g, i, save, onDone, onNudge }) {
   const name = String(g.name || '').trim();
+  const host = useKitHost();
   return (
     <Sheet label={name} onDone={onDone}>
       <div className="grabber" aria-hidden="true" />
       <div className="sheethead"><h2>{name}</h2><button className="link" onClick={onDone}>Done</button></div>
-      <GuestDetail ev={ev} g={g} i={i} save={save} onDone={onDone} onNudge={onNudge} />
+      <GuestDetail ev={ev} g={g} i={i} save={save} onDone={onDone} onNudge={onNudge} neu={!!(host && host.neuGuests)} />
     </Sheet>
   );
 }
@@ -589,6 +656,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const shown = finding ? findGuests(guests, find) : openGroup ? guests.filter((g) => rsvpState(g) === openGroup) : guests;
   const opened = open != null ? guests.find((g) => g.id === open) : null;
   const tablet = layout !== 'phone';
+  // THE DEPTH LOOK'S BODY (hostv2 ?neu=1, phone; canvas GI/GA): the shell hands it in through the kit host, so off the flag this is null and nothing below changes.
+  const NeuBody = host && host.neuGuests && !tablet ? host.neuGuests : null;
   // SPLIT (UX_13): the detail pane always shows someone once there are names.
   const shownGuest = layout === 'split' && !qs.length && byName ? (opened || shown[0] || null) : null;
   const selectedId = layout === 'split' ? (shownGuest && shownGuest.id) : open;
@@ -724,6 +793,12 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       <button className="ic" aria-label="More" onClick={() => setSheet('more')}>⋯</button>
     </span>
   );
+  const neuBundle = NeuBody ? {
+    ev, save, ps, steps: path.steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest,
+    text, setText, add: () => { const ed = addNamesEdit(ev, addLines, { splitCouples: true }); if (!ed) return; const split = addLines.some((l) => detectCoupleNames(guestLine(l).name)); if (save(ed)) { setText(''); setContact(''); setCouple(split ? { lines: addLines, before: guests } : null); } },
+    couple, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, onInvite, inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
+    canAdd: byName && !locked,
+  } : null;
   const listPane = (<>
     <main className="view" data-view="guests">
     {typeof nav === 'function' ? nav(acts) : <>{nav}{acts}</>}
@@ -733,7 +808,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
           question leads instead (lib/sectionHeadlines). */}
       {/* No eyebrow above the headline (owner, 11/25/2026, UX_12: "no eyebrows"):
           the figure leads, its line under it. */}
-      {head && <div className="gk-head" data-section-headline>
+      {!NeuBody && head && <div className="gk-head" data-section-headline>
         <p className="gk-head-fig">{head.figure}</p>
         {head.sub && <p className="gk-head-sub">{head.sub}</p>}
       </div>}
@@ -741,14 +816,15 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
           locked, the host passes the done card in; nothing here otherwise. */}
       {locked > 0 && !qs.length && handoff}
       {waitLine && tablet && <p className="fine" data-nudge-wait>{waitLine}</p>}
-      {!trackReplies && named > 0 && !qs.length && <p className="sub" data-on-list>{'Planning around ' + planned + ' · ' + named + ' on the list'}{sample ? ' · Sample' : ''}</p>}
-      {planned && !(byName && named > 0 && !qs.length) && <p className="sub">{locked ? 'Locked at ' + locked : 'Planning for ' + planned}{byName && !qs.length ? ' · ' + named + ' named · ' + coming + ' coming' : ''}{sample ? ' · Sample' : ''}</p>}
+      {!NeuBody && !trackReplies && named > 0 && !qs.length && <p className="sub" data-on-list>{'Planning around ' + planned + ' · ' + named + ' on the list'}{sample ? ' · Sample' : ''}</p>}
+      {!NeuBody && planned && !(byName && named > 0 && !qs.length) && <p className="sub">{locked ? 'Locked at ' + locked : 'Planning for ' + planned}{byName && !qs.length ? ' · ' + named + ' named · ' + coming + ' coming' : ''}{sample ? ' · Sample' : ''}</p>}
       {status}
-      {qs.length > 0 && <div className="gk-card" data-question={qs[0]}><QuestionCard k={qs[0]} ev={ev} count={count} setCount={setCount} save={save} /></div>}
+      {NeuBody && <NeuBody p={neuBundle} />}
+      {!NeuBody && qs.length > 0 && <div className="gk-card" data-question={qs[0]}><QuestionCard k={qs[0]} ev={ev} count={count} setCount={setCount} save={save} /></div>}
 
       {answers && <AnswersSheet ev={ev} save={save} onDone={() => setAnswers(false)} />}
-      {named > 0 && byName && !qs.length && trackReplies && <Headcount counts={counts} of={locked || planned} />}
-      {named > 0 && byName && !qs.length && (() => {
+      {!NeuBody && named > 0 && byName && !qs.length && trackReplies && <Headcount counts={counts} of={locked || planned} />}
+      {!NeuBody && named > 0 && byName && !qs.length && (() => {
         const t = partyTotals(guests);
         const bits = [t.plusOnes ? '+' + t.plusOnes + (t.plusOnes === 1 ? ' plus-one' : ' plus-ones') : '', t.kids ? t.kids + (t.kids === 1 ? ' kid' : ' kids') : ''].filter(Boolean);
         return bits.length ? <p className="fine" data-party>{bits.join(' · ')}{t.kids ? '. Food sizes kids lighter.' : '.'}</p> : null;
@@ -776,15 +852,15 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       ))}
       {!qs.length && byName && untold && <p className="fine warn" data-untold>{untold.line}</p>}
       {/* A question screen stays one question (UX_12: 40 words or fewer); the path returns once it's answered. */}
-      {!qs.length && <><h3 className="sh">Your guests, start to finish</h3>{pathEl}</>}
+      {!NeuBody && !qs.length && <><h3 className="sh">Your guests, start to finish</h3>{pathEl}</>}
 
-      {!qs.length && !byName && (<>
+      {!NeuBody && !qs.length && !byName && (<>
         <h3 className="sh">Headcount</h3>
         <div className="grp"><div className="row">Planning around<span className="val">{planned}</span></div>
           <button className="row gk-go" onClick={() => save(modeEdit('list'))}>Switch to a list of names{chev}</button></div>
       </>)}
 
-      {!qs.length && byName && named > 0 && (<>
+      {!NeuBody && !qs.length && byName && named > 0 && (<>
         {named >= FIND_FROM && <input className="gk-field" id="findguest" type="search" placeholder="Find someone on the list" aria-label="Find someone on the list" value={find} onChange={(e) => setFind(e.target.value)} />}
         {finding ? (
           shown.length ? <div className="grp" data-names>{shown.map(row)}</div> : <p className="fine">No one here matches.</p>
@@ -821,7 +897,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
         </div>
       )}
 
-      {!qs.length && byName && !named && (<>
+      {!NeuBody && !qs.length && byName && !named && (<>
         <p className="fine">Add who’s coming. Email or phone is how the invite reaches them.</p>
         {addBox}
       </>)}
