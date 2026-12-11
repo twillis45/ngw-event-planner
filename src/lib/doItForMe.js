@@ -979,14 +979,16 @@ export function draftDayBeforeDetails(event, profile, opts = {}) {
   const name = subjectThing(event);
   const date = fmtLongDate(event.date);
   const time = inviteTime(event);
-  const place = placePhrase(event);
+  // The street rides along (owner, 12/11/2026: "Our place" alone costs a guest
+  // the way there) — placeLine, the same line the invite prints.
+  const place = placeLine(event);
   const host = hostName(profile);
   const when = [date, time].filter(Boolean).join(' · ');
   // Only a real, host-provided "bring" note — never invented.
   const bring = String((event.guestBring || event.whatToBring || event.bringNote || '')).trim();
   const lines = [v.sombre ? `A few details for ${name}` : `See you soon! A few details for ${name}:`, ''];
   if (when)  lines.push(when);
-  if (place) lines.push(place === 'our place' ? 'Our place' : place);
+  if (place) lines.push(place.charAt(0).toUpperCase() + place.slice(1));
   if (bring) lines.push(`Bring: ${bring}`);
   lines.push('');
   lines.push(v.sombre ? 'Thank you for being with us.' : 'Can’t wait to see you!');
