@@ -1239,7 +1239,7 @@ function RowValue({ status = 'open', note = false, chev = false, style, children
   return (
     <span className={'fstat-v' + (note ? ' fstat-note' : '')} data-status={status} style={style}>
       {children}
-      {chev ? <Glyph name="chevron" size={12} className="fstat-chev" /> : null}
+      {chev ? <span className="fstat-chev" aria-hidden="true">›</span> : null}
     </span>
   );
 }
@@ -9604,7 +9604,7 @@ export default function HostShellV2() {
               <button type="button" className="bop-part" data-bop-part={pt.label} onClick={() => goMoneyPart(pt)}>
                 <span className="bop-pl">{pt.label}{pt.onList ? <small> · on the shopping list</small> : null}</span>
                 <span className="bop-pa">{fmt(pt.amount)}</span>
-                <Glyph name="chevron" size={12} className="chev" />
+                <span className="chev" aria-hidden="true">›</span>
               </button>
             </li>
           ))}
@@ -13729,7 +13729,7 @@ export default function HostShellV2() {
                                 {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
                                 <span className="yp-name">{areaLabelFor(p.id)}</span>
                                 {st(shellLooseState(p))}
-                                <Glyph name="chevron" size={12} className="chev" />
+                                <span className="chev" aria-hidden="true">›</span>
                               </button>
                             ))}
                             {rows.map((r) => {
@@ -13739,7 +13739,7 @@ export default function HostShellV2() {
                                   {sectionIcon(r.k)}
                                   <span className="yp-name">{r.label}<small>{r.sub}</small></span>
                                   {st(s0)}
-                                  <Glyph name="chevron" size={12} className="chev" />
+                                  <span className="chev" aria-hidden="true">›</span>
                                 </button>
                               );
                             })}
@@ -13753,7 +13753,7 @@ export default function HostShellV2() {
                           <button type="button" className="yp-row" data-yp-section="pass" onClick={() => goToSection('pass')}>
                             {sectionIcon('pass')}
                             <span className="yp-name">{groups.flatMap((g) => g.rows).find((r) => r.k === 'pass').label}<small>{passNote()}</small></span>
-                            <Glyph name="chevron" size={12} className="chev" />
+                            <span className="chev" aria-hidden="true">›</span>
                           </button>
                         </div>
                       </section>
@@ -14369,7 +14369,7 @@ export default function HostShellV2() {
                 <button className="later-row" style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', borderTop: 'none', cursor: returnLine.route ? 'pointer' : 'default', padding: '2px 0 0', font: 'inherit', display: 'block' }}
                   onClick={() => { if (returnLine.route) routeSheet(returnLine.route); setReturnLine(null); }}>
                   <span className="t" style={{ display: 'block', color: 'var(--steel-soft)', fontWeight: 550, fontSize: 'var(--t-row-sub)' }}>{returnLine.line}
-                    {returnLine.route ? <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /> : null}
+                    {returnLine.route ? <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span> : null}
                   </span>
                   {returnLine.readyNow && returnLine.readyDelta > 0 && (
                     <span className="t" style={{ display: 'block', marginTop: 2, color: 'var(--ink-soft)', fontWeight: 600, fontSize: 'var(--t-row-sub)' }}>
@@ -14475,7 +14475,7 @@ export default function HostShellV2() {
                               style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: 'var(--sp-1) 0' }}
                               onClick={() => setSheet({ kind: 'tasks', focus: t.id })}>
                               <span className="t" style={{ fontWeight: 550 }}>{t.task}</span>
-                              <Glyph name="chevron" size={12} className="chev" />
+                              <span className="chev" aria-hidden="true">›</span>
                             </button>
                           </li>
                         ))}
@@ -15594,7 +15594,7 @@ export default function HostShellV2() {
                         <span className="db-lead">{lead}</span>
                         <span className="db-sub">{sub}</span>
                       </span>
-                      <Glyph name="chevron" size={12} className="chev" />
+                      <span className="chev" aria-hidden="true">›</span>
                     </button>
                     );
                   })}
@@ -15665,7 +15665,7 @@ export default function HostShellV2() {
                   }}>
                     <span className="then">then</span>
                     <span className="t">the rest of your list · {hidden.length} more{when ? ` · ${when}` : ''}</span>
-                    <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} />
+                    <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span>
                   </button>
                 );
               })()}
@@ -16037,7 +16037,7 @@ export default function HostShellV2() {
                     <button type="button" className="ws-late" data-ws-late
                       onClick={(e) => { e.stopPropagation(); goShellTab('next'); }}>
                       <span className="ws-late-t"><small>Past its date</small>{orient.blocker.title}</span>
-                      <Glyph name="chevron" size={12} className="chev" />
+                      <span className="chev" aria-hidden="true">›</span>
                     </button>
                   )}
                 </div>
@@ -16334,7 +16334,7 @@ export default function HostShellV2() {
                                 <button key={r.id} type="button" className="tt-row" data-who-row onClick={() => setSheet({ kind: 'vendors', focus: r.id })}>
                                   <span className="tt-row-t">{r.label}</span>
                                   {r.note && <span className="tt-row-w">{r.note}</span>}
-                                  <Glyph name="chevron" size={12} className="chev" />
+                                  <span className="chev" aria-hidden="true">›</span>
                                 </button>
                               ))}
                               {moreRow('vendors', g.vendors.rows)}
@@ -16351,7 +16351,7 @@ export default function HostShellV2() {
                                   {/* A helper who can't wears the warning's honey here: the row is
                                       where that note lives now (#40). */}
                                   <span className={'tt-row-w' + (r.note ? ' warn-note' : '')}>{r.note ? `${r.name} ${r.note}` : r.name}</span>
-                                  <Glyph name="chevron" size={12} className="chev" />
+                                  <span className="chev" aria-hidden="true">›</span>
                                 </button>
                               ))}
                               {moreRow('helpers', g.helpers.rows)}
@@ -16488,7 +16488,7 @@ export default function HostShellV2() {
                               the house rule is a glyph only when the handler
                               routes, and this one is conditional on `c.route`. */}
                           <span className="f-main"><span className="f-name" style={{ fontSize: 'var(--t-body)' }}>{c.cueLabel || areaLabelFor(c.id)}</span></span>
-                          {partCanOpen(c) ? <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /> : null}
+                          {partCanOpen(c) ? <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span> : null}
                         </button>
                       ))}
                     </>
@@ -17112,7 +17112,7 @@ export default function HostShellV2() {
                         {/* The ledger's own count — a badge that counts something real
                             (raiseCounts) and clears the moment the work clears. */}
                         {(r.n || 0) > 0 ? <span className="qidx-n">{r.n}</span> : null}
-                        <Glyph name="chevron" size={12} className="chev" />
+                        <span className="chev" aria-hidden="true">›</span>
                       </button>
                     ))}
                   </div>
@@ -18101,7 +18101,7 @@ export default function HostShellV2() {
                   <button className="later-row" style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', borderTop: 'none', cursor: 'pointer', padding: '9px 0' }}
                     onClick={() => setCallsOpen(true)}>
                     <span className="t" style={{ color: 'var(--muted)', fontWeight: 550 }}>+ {callsOrdered.length - callsFocus} more — show the rest</span>
-                    <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} />
+                    <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span>
                   </button>
                 )}
                 </>);
@@ -18199,7 +18199,7 @@ export default function HostShellV2() {
                                   <span style={{ fontSize: 'var(--t-row)', fontWeight: 650 }}>{canChange && ((event.foodChoices || {})[r.id] != null) ? 'Chosen already: ' + r.because : r.because}</span>
                                   <span style={{ fontSize: 'var(--t-row-sub)', color: 'var(--muted)', lineHeight: 1.36 }}>{r.label}</span>
                                 </span>
-                                <Glyph name="chevron" size={12} className="fstat-chev" style={{ transform: 'rotate(90deg)' }} />
+                                <span className="fstat-chev" aria-hidden="true" style={{ transform: 'rotate(90deg)' }}>›</span>
                               </button>
                               {canChange && (
                                 <div className="chips-compact" style={{ display: 'flex', flexWrap: 'wrap', gap: 7, margin: '10px 0 0' }}>
@@ -18414,7 +18414,7 @@ export default function HostShellV2() {
                         <button key={s.key} className="line place-line" style={{ width: '100%', alignItems: 'flex-start', background: 'none', border: 'none', font: 'inherit', textAlign: 'left', cursor: 'pointer', padding: '7px 0' }}
                           onClick={() => setSheet({ kind: 'rain' })} aria-label={'Open ' + s.label}>
                           <span style={{ fontSize: 'var(--t-body-s)' }}>
-                            <strong style={{ color: rowColor }}>{s.label} <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /></strong>
+                            <strong style={{ color: rowColor }}>{s.label} <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span></strong>
                             {s.detail ? ' — ' + s.detail : ''}
                           </span>
                         </button>
@@ -21406,7 +21406,7 @@ export default function HostShellV2() {
                           <span className="of" style={{ fontWeight: 700, color: t.count ? 'var(--ink-soft)' : 'var(--faint)' }}>
                             {t.count ? t.count + ' seated' : 'empty'}
                           </span>
-                          <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)', transform: isOpen ? 'rotate(90deg)' : 'none' }} />
+                          <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)', transform: isOpen ? 'rotate(90deg)' : 'none' }}>›</span>
                         </button>
                         {isOpen && (
                           <div style={{ padding: '2px 0 var(--sp-2) 14px' }}>
@@ -21959,7 +21959,7 @@ export default function HostShellV2() {
                         <button key={i} className="later-row" style={{ width: '100%', textAlign: 'left', cursor: 'pointer' }}
                           onClick={() => { if (!routeSheet(f.route)) { setStage('plan'); setSheet(null); } }}>
                           <span className="t" style={{ fontWeight: 550 }}>{f.label}</span>
-                          <Glyph name="chevron" size={12} className="chev" />
+                          <span className="chev" aria-hidden="true">›</span>
                         </button>
                       ))}
                     </>
@@ -22181,7 +22181,7 @@ export default function HostShellV2() {
                   ].map(([label, sub, fn]) => (
                     <button key={label} type="button" className="navrow sl-row" data-share-act={label} disabled={label === 'Opening…'} onClick={fn}>
                       <span className="nr-l">{label}</span>
-                      <span className="nr-r">{sub}<Glyph name="chevron" size={12} className="chev" /></span>
+                      <span className="nr-r">{sub}<span className="chev" aria-hidden="true">›</span></span>
                     </button>
                   ))}
                 </div>
@@ -23072,7 +23072,7 @@ export default function HostShellV2() {
                   <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 6px' }}>Your plan</div>
                   <button className="later-row" style={{ width: '100%', textAlign: 'left', cursor: 'pointer', borderTop: 'none' }} onClick={() => setSheet({ kind: 'pass' })}>
                     <span className="t" style={{ fontWeight: 550 }}>The One-Event Pass<span className="of" style={{ marginLeft: 6 }}>{passPriceLabel() ? passPriceLabel() + ' · one event, no subscription' : 'One event, no subscription'}</span></span>
-                    <Glyph name="chevron" size={12} className="chev" />
+                    <span className="chev" aria-hidden="true">›</span>
                   </button>
 
                   {/* HELP (owner decision, 11/11/2026): the app had no way to reach a
@@ -24445,7 +24445,7 @@ export default function HostShellV2() {
                               rule anywhere, which silently did nothing). */}
                           <span className="v-meta" style={{ fontWeight: 400, whiteSpace: 'normal' }}>{o.why}</span>
                         </span>
-                        <Glyph name="chevron" size={12} className="chev" />
+                        <span className="chev" aria-hidden="true">›</span>
                       </button>
                     ))}
                   </div>
@@ -25318,7 +25318,7 @@ export default function HostShellV2() {
                         </>
                       ) : (
                         <button className="fold-btn" data-yours-door onClick={() => setFoodGroupsOpen((m) => ({ ...m, __yours: true }))}>
-                          Hand one of yours to someone<Glyph name="chevron" size={12} className="chev" />
+                          Hand one of yours to someone<span className="chev" aria-hidden="true">›</span>
                         </button>
                       )) : null}
                       <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>
@@ -26505,7 +26505,7 @@ export default function HostShellV2() {
                     </div>
                   ) : (
                     <button className="fold-btn" style={{ marginTop: 'var(--sp-3)' }} onClick={() => setFoodAddOpen(true)}>
-                      + Add an item you’re bringing or buying<Glyph name="chevron" size={12} className="chev" />
+                      + Add an item you’re bringing or buying<span className="chev" aria-hidden="true">›</span>
                     </button>
                   )}
                 </div>
@@ -28086,7 +28086,7 @@ export default function HostShellV2() {
                               style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', borderTop: '1px solid var(--line-soft)', font: 'inherit', color: 'inherit', cursor: 'pointer', animation: rowEnter(i, 40) }}
                               onClick={r.go} aria-label={'Open ' + r.label}>
                               <div className="line" style={{ padding: '0 0 5px' }}>
-                                <span>{r.label} <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /></span>
+                                <span>{r.label} <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span></span>
                                 <span className="amt">{formatMoney(r.est, { estimate: r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) })}{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? ' est.' : ''} <span className="of">{r.source === 'vendor' ? 'Booked price' : r.source === 'budget' ? 'Added by you' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : ''}</span></span>
                               </div>
                               {/* The 4% floor keeps a small-but-real category findable. It must
@@ -28289,7 +28289,7 @@ export default function HostShellV2() {
                       </div>
                     ) : (
                       <button className="fold-btn" style={{ marginTop: 14 }} onClick={() => setBudgetFoldOpen(true)}>
-                        Your budget — {fmt(Number(budgetFor(event).total))}<Glyph name="chevron" size={12} className="chev" />
+                        Your budget — {fmt(Number(budgetFor(event).total))}<span className="chev" aria-hidden="true">›</span>
                       </button>
                     )
                   ) : (
@@ -28403,7 +28403,7 @@ export default function HostShellV2() {
               const csvBlock = !csvOpen ? (
                 <button className="fold-btn" id="guests-import-anchor" onClick={() => setCsvOpen(true)}>
                   Import a guest list (CSV)
-                  <Glyph name="chevron" size={12} className="chev" />
+                  <span className="chev" aria-hidden="true">›</span>
                 </button>
               ) : (
                 <div className="brow" id="guests-import-anchor" style={{ marginTop: 14, borderRadius: 'var(--r-md)', padding: '10px var(--sp-2)', scrollMarginTop: 12 }}>
@@ -28435,7 +28435,7 @@ export default function HostShellV2() {
               const pastImports = importBatches.length === 0 ? null : !importsOpen ? (
                 <button className="fold-btn" style={{ marginTop: 0 }} onClick={() => setImportsOpen(true)}>
                   Past imports · {importBatches.length}
-                  <Glyph name="chevron" size={12} className="chev" />
+                  <span className="chev" aria-hidden="true">›</span>
                 </button>
               ) : (
                 <div className="brow" style={{ marginTop: 14, borderRadius: 'var(--r-md)', padding: '10px var(--sp-2)' }}>
