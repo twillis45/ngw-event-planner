@@ -141,3 +141,16 @@ describe('over / under budget with no amount', () => {
     expect(answerPlanQuestion('is the food over budget?', OVER).matched).toBe(false);
   });
 });
+
+describe('a weather question with no forecast is answered from the plan (owner 12/11)', () => {
+  test('says why there is no forecast instead of handing off', () => {
+    const r = answerPlanQuestion('Will it rain?', { wx: null, wxMissing: 'Forecasts reach about 14 days out; your day is 30 days away. Ask again closer in.' });
+    expect(r && r.matched).toBe(true);
+    expect(r.route).toBe('rain');
+    expect(r.basis[0]).toMatch(/14 days/);
+  });
+  test('a loaded forecast still wins', () => {
+    const r = answerPlanQuestion('will it rain', { wx: { pop: 10 }, wxMissing: 'x' });
+    expect(r.answer).toMatch(/unlikely/);
+  });
+});

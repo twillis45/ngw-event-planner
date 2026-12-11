@@ -22353,7 +22353,20 @@ export default function HostShellV2() {
                 } : null,
                 guests: guests || null,
                 guestBand: expect ? `likely ${expect.low}–${expect.high} on the day${expect.note ? ` (${expect.note})` : ''}` : null,
-                wx,
+                // THE DAY'S FORECAST, INDOORS OR OUT (owner 12/11: "Will it rain?" fell to the broader
+                // look, which said it can't see weather). wx is the outdoor alert's forecast; dayWx is the
+                // same live day forecast for any place. Either answers the question.
+                wx: wx || dayWx || null,
+                // When there is no forecast to read, the plan says why instead of handing off.
+                wxMissing: (wx || dayWx) ? null : (() => {
+                  const d = (() => { try { return daysUntil(event.date); } catch { return null; } })();
+                  if (!event.date || d == null) return 'Set the date and the app pulls the forecast for that day.';
+                  if (d < 0) return 'Your day has passed, so there is no forecast to read.';
+                  if (d > 14) return `Forecasts reach about 14 days out; your day is ${d} days away. Ask again closer in.`;
+                  if (!(vf && (vf.city || vf.zip || vf.name))) return 'Add where it happens and the app pulls the forecast for that place.';
+                  if (dayWxLoading) return 'Still pulling the forecast — ask again in a moment.';
+                  return 'The forecast didn’t come through just now — ask again in a minute.';
+                })(),
                 readiness: planTotal ? { done: planDone, total: planTotal, nextLabel: phaseCues.nextCue && phaseCues.nextCue.label } : null,
                 eventName: event.name,
               };
