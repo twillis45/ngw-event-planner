@@ -536,7 +536,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn, planLights, keyWord } from './neuMode.js';
+import { neuOn, planLights, keyWord, wxShort } from './neuMode.js';
 import NeuInviteStep from './NeuInviteStep.jsx';
 import NeuBudgetDial from './NeuBudgetDial.jsx';
 import HoldToConfirm, { PlanLights } from './HoldToConfirm.jsx';
@@ -13164,7 +13164,7 @@ export default function HostShellV2() {
         <div className="neu-day-wx" data-day-weather={w.arrival ? w.arrival.kind : 'clear'}>
           <div className="neu-day-wx-row">
             <span className="wx-glyph" aria-hidden="true">{weatherGlyph(w.glyph, { mono: true })}</span>
-            <p className="neu-day-wx-line" data-day-weather-line>{title ? <b>{title}</b> : null}{w.line}</p>
+            <p className="neu-day-wx-line" data-day-weather-line title={w.line}>{title ? <b>{title}</b> : null}{wxShort(w.line)}</p>
             {outdoor && <button type="button" className="neu-day-wx-rain" data-day-rain onClick={() => setSheet({ kind: 'rain' })}>If it rains ›</button>}
           </div>
           {w.arrival && (
@@ -15724,7 +15724,9 @@ export default function HostShellV2() {
                   The lane label carries the ask once, so each row reads as the
                   risk itself, in the registry's own words. */}
               {/* Day-before plan — lib/dayBefore, appears only inside the real 0–2 day window */}
-              {dayBefore && dayBefore.applicable && (
+              {/* ONE PLACE FOR THE EVE (owner 12/11 04:38 on Your plan: "How do we present in the right place? Where does it go?"):
+                  in the depth look the run-through is what to do now, so it lives on Next step; Your plan stays the parts. */}
+              {dayBefore && dayBefore.applicable && (!neuMode || planView === 'next') && (
                 <div className="day-node" data-day-before="" style={{ marginTop: 26 }}>
                   {/* A "day-BEFORE plan" dated TODAY is a contradiction the
                       host reads on the most important day of the event. The
@@ -16503,7 +16505,7 @@ export default function HostShellV2() {
               {/* ── T-72h reconfirm sweep — a live-moment banner that exists only
                   inside the window, and folds to one green line once every
                   vendor has answered. ── */}
-              {sweepWindow && reconfirmedN < reconfirmables.length && (
+              {sweepWindow && (!neuMode || planView === 'next') && reconfirmedN < reconfirmables.length && (
                 <div className="sweepcard" role="region" aria-label="Reconfirm your vendors">
                   <div className="sc-eyebrow">{days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : days + ' days out'} · the reconfirm window</div>
                   <h3>Reconfirm your vendors</h3>
@@ -16514,7 +16516,7 @@ export default function HostShellV2() {
                   <button className="mini" onClick={() => { setSheet({ kind: 'sweep' }); runSweepDrafts(); }}>Draft a reconfirm for each</button>
                 </div>
               )}
-              {sweepWindow && reconfirmedN === reconfirmables.length && (
+              {sweepWindow && (!neuMode || planView === 'next') && reconfirmedN === reconfirmables.length && (
                 <div className="later-row" data-sweep-done="" style={{ marginTop: 14, color: 'var(--ok)' }}>
                   {reconfirmables.length === 1 ? 'Your vendor answered — they’re coming.' : `All ${reconfirmables.length} vendors answered — everyone’s coming.`}
                   <button className="mini" style={{ marginLeft: 'var(--sp-2)' }} onClick={() => setSheet({ kind: 'sweep' })}>See the sweep</button>

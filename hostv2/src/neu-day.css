@@ -171,3 +171,23 @@
 [data-neu][data-neu] [data-neu-day-preview] > .tt-r1 .tt-chip{ padding:2px 10px; font-size:12px; }
 [data-neu][data-neu] [data-neu-day-preview] > .picker{ margin:0; }
 [data-neu][data-neu] .neu-day-time .actions-row .mini, [data-neu][data-neu] .neu-day-time .neu-day-another{ width:100%; justify-content:center; }
+
+/* THE STEP'S TIME SAYS WHAT IT IS (owner 12/11 04:38 "Does host know what this is?"): a quiet word before the clock,
+   one line, centred, so the field reads as "this step starts at", not a stray dropdown. */
+[data-neu] [data-neu-day-preview] .meta{ justify-content:center; }
+[data-neu][data-neu] .neu-day-time-lbl{ font-size:14px; color:var(--neu-c-ink2); white-space:nowrap; }
+/* A finished list folds back (owner 12/11 04:38): a small raised key at the end of its title line, a caret up. */
+[data-neu] .neu-day-lh{ align-items:center; }
+[data-neu][data-neu] .neu-day-fold{ flex:none; display:inline-grid; place-items:center; width:36px; height:36px; margin-left:-4px; border:0; border-radius:12px;
+  background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink2); cursor:pointer; }
+[data-neu][data-neu] .neu-day-fold:active{ box-shadow:var(--neu-press); }
+/* The screen (owner 12/11 04:38, "Need more of screen off options"): three raised keys; a choice that is on is pressed. */
+[data-neu] .neu-day-screen{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; margin-top:18px; }
+[data-neu] .neu-day-screen-h{ grid-column:1 / -1; margin:0; font-size:13px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--neu-c-ink2); }
+[data-neu][data-neu] .neu-day-scr{ display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-height:64px; padding:12px; border:0; border-radius:14px;
+  background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); text-align:left; cursor:pointer; }
+[data-neu][data-neu] .neu-day-scr[aria-pressed="true"]{ box-shadow:var(--neu-press); }
+[data-neu][data-neu] .neu-day-scr:disabled{ box-shadow:none; opacity:.6; cursor:default; }
+[data-neu] .neu-day-scr .t{ font-size:14px; font-weight:600; line-height:1.2; }
+[data-neu] .neu-day-scr .s{ font-size:12px; line-height:1.3; color:var(--neu-c-ink2); }
+@media (max-width:360px){ [data-neu] .neu-day-screen{ grid-template-columns:1fr; } }

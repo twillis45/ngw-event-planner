@@ -283,3 +283,18 @@ export function dialClock(moments, { minsOf = () => null, startMin = null } = {}
   }
   return { byTime, phases, deg, ticks };
 }
+
+/**
+ * wxShort — the forecast line in the depth look, short enough for one line on a phone (owner 12/11 04:38, "Should
+ * this wrap? Is it understandable quickly?"). It reads weather.js forecastLine and only trims its words: "36°–50°F"
+ * becomes "36–50°", "0% chance of rain or snow" becomes "Dry", any other chance "40% rain". Nothing is invented: a
+ * part the line does not carry stays out.
+ */
+export function wxShort(line) {
+  return String(line || '')
+    .replace(/(-?\d+)°–(-?\d+)°F/, '$1–$2°')
+    .replace(/(-?\d+)°F/, '$1°')
+    .replace(/\b0% chance of rain or snow/, 'Dry')
+    .replace(/(\d+)% chance of rain or snow/, '$1% rain')
+    .trim();
+}

@@ -103,7 +103,7 @@
   {
    "id": "plans-new",
    "surface": "plans",
-   "where": "+ New plan, right under her plans (?shell=new)",
+   "where": "+ New plan, right under her plans (?shell=new); in the depth look, at the top under the open plan",
    "reach": {
     "file": "src/PlanSwitcherSheet.jsx",
     "contains": "data-new-plan"

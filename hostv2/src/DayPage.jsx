@@ -10,6 +10,7 @@
 import NeuDayDial from './NeuDayDial.jsx';
 import NeuScreenOff from './NeuScreenOff.jsx';
 import { neuOn } from './neuMode.js';
+import { Glyph } from './glyphs';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ContactLink from './ContactLink.jsx';
 import { ASK_COMPACT, CtaRow, Eyebrow, Grounding } from './parity/askKit';
@@ -73,15 +74,32 @@ export default function DayPage(props) {
   // ALL CLEAR (canvas TD7): the dial full, the thank-you, Walk it again and On to After.
   const neuClear = neuDay && !!liveDay && !!dayAllDone && Array.isArray(ros) && ros.length > 1;
   const wake = useCallback(() => setScreenOff(false), []);
+  // THE SCREEN, HER CHOICE (owner 12/11 04:38 on the lone "Screen off" key: "Need more of screen off options"): three
+  // keys, each one something the phone really does. Clock now (the screen-off face), Clock when idle (the two-minute
+  // switch below, on unless she turns it off) and Keep screen on (Screen Wake Lock while The Day is open, where the
+  // browser allows it; where it doesn't, the key says so and stays off). Both choices stay on this phone.
+  const readPref = (k, d) => { try { const v = window.localStorage.getItem(k); return v == null ? d : v === '1'; } catch { return d; } };
+  const [autoClock, setAutoClock] = useState(() => readPref('ngw.day.autoClock', true));
+  const [keepAwake, setKeepAwake] = useState(() => readPref('ngw.day.keepAwake', false));
+  const canWake = typeof navigator !== 'undefined' && !!navigator.wakeLock;
+  const savePref = (k, v) => { try { window.localStorage.setItem(k, v ? '1' : '0'); } catch { /* this phone only */ } };
   useEffect(() => {
-    if (!neuDay || !liveDay || screenOff) return undefined;
+    if (!neuDay || !keepAwake || !canWake || screenOff) return undefined;
+    let lock = null; let gone = false;
+    const take = async () => { try { if (document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); if (gone && lock) lock.release(); } catch { /* not here */ } };
+    take();
+    document.addEventListener('visibilitychange', take);
+    return () => { gone = true; document.removeEventListener('visibilitychange', take); try { lock && lock.release(); } catch { /* fine */ } };
+  }, [neuDay, keepAwake, canWake, screenOff]);
+  useEffect(() => {
+    if (!neuDay || !liveDay || screenOff || !autoClock) return undefined;
     let t = 0;
     const arm = () => { clearTimeout(t); t = setTimeout(() => setScreenOff(true), 120000); };
     const evs = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
     evs.forEach((e) => window.addEventListener(e, arm, { passive: true, capture: true }));
     arm();
     return () => { clearTimeout(t); evs.forEach((e) => window.removeEventListener(e, arm, { capture: true })); };
-  }, [neuDay, liveDay, screenOff]);
+  }, [neuDay, liveDay, screenOff, autoClock]);
   // THE DAY'S TOP ROW (owner-approved renders 12/4/2026; UX_12 §4): on the
   // phone's new shell The Day opens with its large title, like every section,
   // below the round Search button's own row (HostShellV2, data-phone-search),
@@ -237,6 +255,13 @@ export default function DayPage(props) {
                       <div className="neu-day-lh">
                         <h3 className="neu-day-lt">{partsNew ? DAY_OF_LIST_LABEL : eyebrow}</h3>
                         <span className="neu-day-lc">{done} of {rc.items.length}</span>
+                        {/* Opened from its one-line "All 9 confirmed", a finished list folds back the same way (owner
+                            12/11 04:38, "Can this minimize?"). */}
+                        {partsNew && done === rc.items.length && dayofSettledOpen && (
+                          <button type="button" className="neu-day-fold" data-neu-day-fold aria-label={'Fold ' + DAY_OF_LIST_LABEL} onClick={() => setDayofSettledOpen(false)}>
+                            <Glyph name="caret" open />
+                          </button>
+                        )}
                       </div>
                       {rc.isDefault && <p className="neu-day-note">The safety basics every event shares; we have none written for {String(event.type || 'this type').toLowerCase()} yet.</p>}
                       <div className="neu-day-well">
@@ -1248,6 +1273,9 @@ export default function DayPage(props) {
                         <p className="meta" style={{ margin: 'var(--sp-4) 0 0', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                           <span aria-hidden="true" className="meta-dot" style={{ width: 6, height: 6, borderRadius: '50%', background: timeSet ? 'var(--warn)' : 'var(--steel-soft)', display: 'inline-block', flexShrink: 0 }} />
                           <span className="neu-day-owner">{ownerPhrase}</span>
+                          {/* The bare clock read as nothing (owner 12/11 04:38: "Does host know what this is?"): it
+                              says what it is, the time this step starts, and that tapping it moves the step. */}
+                          {neuDay && !isPast && cur.id && (timeSet || editing) && <label htmlFor="ros-cue-time" className="neu-day-time-lbl">This step starts</label>}
                           {!isPast && cur.id ? ((timeSet || editing) ? (
                             <input id="ros-cue-time" className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
                               value={cur.time || ''} autoFocus={!cur.time}
@@ -1445,8 +1473,23 @@ export default function DayPage(props) {
                     {!neuDay && <span className="of">{ros.filter(r => r && r.done).length} of {ros.length} done</span>}
                     <button className="mini" onClick={() => window.print()}>Print the day sheet</button>
                     {(vf.name || vf.city) && <button className="mini" onClick={() => { try { openDraft('Parking instructions', draftParkingInstructions(event)); } catch { toast('Couldn’t draft it.'); } }}>Parking note</button>}
-                    {neuDay && <button type="button" className="mini" data-neu-screen-off-key onClick={() => setScreenOff(true)}>Screen off</button>}
                   </div>
+                  {neuDay && (
+                    <div className="neu-day-screen" data-neu-screen-keys role="group" aria-label="The screen">
+                      <p className="neu-day-screen-h">The screen</p>
+                      <button type="button" className="neu-day-scr" data-neu-screen-off-key onClick={() => setScreenOff(true)}>
+                        <span className="t">Clock now</span><span className="s">Tap anywhere to wake</span>
+                      </button>
+                      <button type="button" className="neu-day-scr" data-neu-auto-clock aria-pressed={autoClock}
+                        onClick={() => { const v = !autoClock; setAutoClock(v); savePref('ngw.day.autoClock', v); }}>
+                        <span className="t">Clock when idle</span><span className="s">{autoClock ? 'On · after 2 minutes on the day' : 'Off'}</span>
+                      </button>
+                      <button type="button" className="neu-day-scr" data-neu-keep-awake aria-pressed={canWake && keepAwake} disabled={!canWake}
+                        onClick={() => { const v = !keepAwake; setKeepAwake(v); savePref('ngw.day.keepAwake', v); }}>
+                        <span className="t">Keep screen on</span><span className="s">{!canWake ? 'This browser can’t' : keepAwake ? 'On while The Day is open' : 'Off'}</span>
+                      </button>
+                    </div>
+                  )}
                 </>
               )}
               {neuDay && !neuPast && (
