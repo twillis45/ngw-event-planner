@@ -14,6 +14,7 @@ import EventNameField from './EventNameField.jsx';
 import { whenLabel } from './shellLists.js';
 import { planStatus } from '@app/lib/planStatus';
 import './shellLists.css';
+import { Glyph } from './glyphs';
 import { planDial, neuOn } from './neuMode.js';
 
 export default function PlanSwitcherSheet({
@@ -70,6 +71,8 @@ export default function PlanSwitcherSheet({
               </span>
             )}
           </span>
+          <span className="sl-when">{isActive ? '✓ Open now' : whenLabel(d)}</span>
+          {!isActive && <Glyph name="chevron" size={12} className="chev" />}
           <span className="sl-when">{isActive ? <><span className="sl-tick">✓ </span>Open now</> : whenLabel(d)}</span>
           {!isActive && <span className="chev" aria-hidden="true">›</span>}
         </button>
@@ -122,6 +125,8 @@ export default function PlanSwitcherSheet({
             <span className="f-name">{label}{isSample ? <span className="eb-sample">Sample</span> : null}</span>
             {meta && <span className="v-meta">{meta}</span>}
           </span>
+          <span className="sl-when">{isActive ? '✓ Open now' : whenLabel(d)}</span>
+          {!isActive && <Glyph name="chevron" size={12} className="chev" />}
           <span className="sl-when">{isActive ? <><span className="sl-tick">✓ </span>Open now</> : whenLabel(d)}</span>
           {!isActive && <span className="chev" aria-hidden="true">›</span>}
         </button>

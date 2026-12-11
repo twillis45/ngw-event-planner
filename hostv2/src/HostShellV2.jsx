@@ -14836,7 +14836,7 @@ export default function HostShellV2() {
                      opening its step in the checklist, as the past-due rows do. */
                   ? (
                     <div data-steps-before-day>
-                      <div>{calmVeto.label.charAt(0).toUpperCase() + calmVeto.label.slice(1)}:</div>
+                      {/* No label line: the verdict above already says it (owner 12/11 7:17, "repeats"). */}
                       <ul style={{ listStyle: 'none', margin: 'var(--sp-2) 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)' }}>
                         {((runway && runway.marks) || []).filter((m) => m.state === 'soon').slice(0, 5).map((m) => (
                           <li key={m.id}>

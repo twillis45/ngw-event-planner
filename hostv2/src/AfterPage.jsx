@@ -19,6 +19,7 @@ import { partPath } from '@app/lib/partPath';
 import { AFTER_PART, afterPathState, afterStepFor } from '@app/lib/afterPart';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
+import { Glyph } from './glyphs';
 
 // A money row is an estimate when the plan priced it (not a vendor, her own
 // line, a priced crab order or a chosen stay).
@@ -91,7 +92,7 @@ function blocks(p, ui) {
               // touch floor is a class (styles.css, audit 2 lane F P1-5).
               <button key={r.label} className="line line-go" style={{ width: '100%', background: 'none', border: 'none', font: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'pointer', padding: 0 }}
                 onClick={r.go} aria-label={'Open ' + r.label}>
-                <span>{r.label} <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span></span>
+                <span>{r.label} <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /></span>
                 {/* One mark, after the figure, from the row's source (budget audit
                     class F, 12/5/2026): a booked vendor's price is not a guess. */}
                 <span className="amt">{fmt(r.got)} <span className="of">of {formatMoney(r.est, { estimate: rowIsEst(r) })}{rowIsEst(r) ? ' est.' : ''}</span></span>
