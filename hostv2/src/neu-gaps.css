@@ -9,3 +9,11 @@
 /* 2. --neu-key-raised is read by neu-states (a waiting key), neu-date and neu-guests, and was defined nowhere, so a waiting key
    ("Save it" at $0) resolved to no shadow at all: a hairline box. One token, defined once, fixes every consumer. */
 [data-neu]{ --neu-key-raised: var(--neu-raise-sm); }
+/* 3. neu.css:541 makes a waiting key flat with opacity .6 !important, which beats neu-states' raised waiting key, so "Save it" at $0
+   read as a hairline box. A key that cannot be pressed yet is a CARVED slot: sunk, unlit, full opacity, muted word. One rule, every
+   waiting key. (!important only because it has to beat that one.) */
+[data-neu][data-neu] .cta:disabled, [data-neu][data-neu] button.cta[aria-disabled="true"]{
+  background: var(--neu-c-page) !important; color: var(--neu-c-faint); border-color: transparent; box-shadow: var(--neu-carve) !important; opacity: 1; cursor: default;
+}
+/* 4. The search key in the phone bar had a shadow and a 0 radius: a sharp square among 18-20px keys. */
+[data-neu] .phone-search{ border-radius: 16px; border: 0; }
