@@ -131,7 +131,7 @@ The bars are ink 4.5 and foil 3.0. Flat ratios (the email's picture, print): wor
 Two grounds sit close to an approved one, by CIEDE2000: Merlot & Cashmere is 7.3 from Oxblood leather, and Navy &
 Marigold is 9.7 from Navy linen and Navy leather (the study's own bar for "distinct" was 6.7).
 The Looks deck is unchanged (the six stocks only); a palette stock she already wears rides as her own first card.
-The picker's Stock group is grouped Linen, Leather, Paper (nineteen entries and Plain paper after the 12/11 additions below).
+The picker's Stock group is grouped Linen, Leather, Paper (twenty-two entries and Plain paper after the 12/11 additions below).
 
 ## Stock colors, second round: Graphite & Neon Pink, Cherry & Blush, Champagne & Mocha (owner, 12/11/2026)
 
@@ -172,3 +172,39 @@ Tiles: the same method. Linen and leather as before (`gen8.py` logic, linen `sc 
 on the ground color, quality 82), same code, ground `(216, 194, 168)`, shown at 390 CSS px. Wrap-edge ratio: linen 1.13/1.18 and
 1.12/1.18, pebble 1.05/1.09 and 1.06/1.10, paper 1.13/0.94. The Looks deck is unchanged (the six approved stocks only); a palette
 stock she already wears rides as her own first card.
+
+## Stock colors, third round: Noir & Caramel and Clay & Blush (owner, 12/11/2026)
+
+Owner approved the study's option-sheet recommendations: Noir & Caramel on linen and leather (two entries) and Clay & Blush on
+heavy paper only (one entry), through the same `STOCK_COLORS` rule (a row may now also name its own quiet words, `sub`). Dusty rose,
+the black lifts L* 9 and L* 15, and Clay on linen or leather are parked, not built. Keys: `linen-wine-noir-caramel`,
+`pebble-wine-noir-caramel`, `heavy-clay-blush`. The black is named "Noir & Caramel" ("Eclipse" dropped; the key keeps the
+palette's own `wine-noir-caramel`).
+
+**The black's ground is a lifted value, not the palette's.** The palette's `#151311` (L* 6.0) is too dark for the weave to show
+(grain 1.07 on linen, 1.92 on leather, both under the band). The ground is `#231F1B` (L* 12.07), found by the study's options sheet
+(`stock-colors/options`, `black_L12`) with a hue-preserving search of 8-bit sRGB (Lab hue 73 degrees held, L* within 0.12 of 12;
+chroma rises from 1.5 to 3.6 as it lifts). Ink `#F8F1E4`, quiet `#CBC5BA` and foil `#A9855F` are the palette's own literals.
+
+**Clay & Blush foil is ADJUSTED.** The palette's hue `#B8674A` is 3.44:1 on `#F7E7E1`, under the 4.5 flat bar. Before `#B8674A`
+(3.44:1), after `#9B573E` (4.57:1), by easing it toward black in 2% steps (the app's `clearing`). Ink `#1F1C1B` and quiet `#5E5352`
+are the base palette's literals (14.09:1 and 6.16:1).
+
+| key | ground | foil (flat) | tile | tile mean on the JPEG | ink p5 | foil p5 | quiet p5 | grain | flat ink / foil / quiet | dE2000 | status |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `linen-wine-noir-caramel` | `#231F1B` | `#A9855F` | 640 px, 62,315 B | (35.2, 30.6, 26.4) | 14.71 | 4.02 | 7.92 | 2.00 | 14.57 / 4.84 / 9.53 | 6.2 from Graphite & Neon Pink leather | Shipped (two flags below) |
+| `pebble-wine-noir-caramel` | `#231F1B` | `#A9855F` | 1400 px, 232,928 B | (35.4, 30.9, 26.6) | 13.95 | 4.14 | 8.39 | 3.53 | 14.57 / 4.84 / 9.53 | 6.2 from Graphite & Neon Pink leather | Shipped (one flag below) |
+| `heavy-clay-blush` | `#F7E7E1` | `#9B573E` (ADJUSTED from `#B8674A`) | 1024 x 600 px, 58,339 B | (245.8, 230.8, 223.8) | 13.06 | 4.23 | 5.78 | 0.51 | 14.09 / 4.57 / 6.16 | 8.5 from Heavy ivory paper | Adjusted |
+
+Omitted: none. Total of the three tiles: 353,582 B (all sixteen palette tiles 2,516,457 B; a guest loads one). p5 and grain are
+the study's measures (rendered at 1024 x 1536, not on the exported tiles).
+
+Honest flags, both on the black:
+- **Distinctness:** dE2000 6.2 from Graphite & Neon Pink, under our 6.7 bar (the closest pair already approved is 6.7). Shipped
+  as approved.
+- **Linen grain is at the floor:** 2.00 against a band floor of 1.99, so linen is borderline; leather (3.53 in a 3.04 to 6.43 band) is a clear pass.
+- Clay's tile mean is 1.2 levels under its ground in red and blue (245.8 vs 247, 223.8 vs 225): on a ground this pale the JPEG's
+  YCbCr round trip clips the highlights (q95 4:4:4 still reads 246.0), so it is a hair over the one-level target, not a method change.
+
+Tiles: the same method as the second round (linen and `PEBBLE_G` with the approved parameters; paper is the Heavy ivory code on the
+ground `(247, 231, 225)`, q82). Wrap-edge ratio: linen 1.12/1.18, pebble 1.08/1.11, paper 1.13/0.93.

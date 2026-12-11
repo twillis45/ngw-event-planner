@@ -10776,6 +10776,10 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .inv2 .inv2-sheet[data-paper="pebble-deep-graphite-pink"]::before{ background-image:url("./assets/stocks/pebble-deep-graphite-pink__ambientcg-Leather037_cc0__mag1p5_ks0p22_kd0p06_blur2p5_clip1p0__1400px_q80.jpg"); background-size:1170px auto; }
 .inv2 .inv2-sheet[data-paper="pebble-wine-cherry-blush"]::before{ background-image:url("./assets/stocks/pebble-wine-cherry-blush__ambientcg-Leather037_cc0__mag1p5_ks0p22_kd0p06_blur2p5_clip1p0__1400px_q80.jpg"); background-size:1170px auto; }
 .inv2 .inv2-sheet[data-paper="heavy-wine-champagne-mocha"]::before{ background-image:url("./assets/stocks/heavy-wine-champagne-mocha__ambientcg-Paper001_cc0__paper-medium_on-216-194-168__1024x600px_q82.jpg"); background-size:390px auto; }
+/* Third round (12/11/2026): Noir & Caramel (lifted ground #231F1B) on linen and leather; Clay & Blush on heavy paper. */
+.inv2 .inv2-sheet[data-paper="linen-wine-noir-caramel"]::before{ background-image:url("./assets/stocks/linen-wine-noir-caramel__polyhaven-rough_linen_cc0__sc0p4_ks0p35_kc0p15_kd0p1__640px_q80.jpg"); background-size:312px auto; }
+.inv2 .inv2-sheet[data-paper="pebble-wine-noir-caramel"]::before{ background-image:url("./assets/stocks/pebble-wine-noir-caramel__ambientcg-Leather037_cc0__mag1p5_ks0p22_kd0p06_blur2p5_clip1p0__1400px_q80.jpg"); background-size:1170px auto; }
+.inv2 .inv2-sheet[data-paper="heavy-clay-blush"]::before{ background-image:url("./assets/stocks/heavy-clay-blush__ambientcg-Paper001_cc0__paper-medium_on-247-231-225__1024x600px_q82.jpg"); background-size:390px auto; }
 /* Debossed, dark stocks: light from the top left, so the top-left wall is in shade and the lip at the bottom right is lit. */
 .inv2 .inv2-sheet[data-stock][data-press="debossed"] .inv2-name{
   filter:drop-shadow(-0.7px -0.8px 0 rgba(0,0,0,.6)) drop-shadow(0.8px 0.9px 0 rgba(255,236,200,.28)) drop-shadow(0 0 5px rgba(0,0,0,.55)); }

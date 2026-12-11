@@ -156,7 +156,7 @@ test('the classic Invite page sheet: a Stock group beside the colors; Plain pape
   await expect(partTitle(page)).toHaveText('Invite page', { timeout: 10_000 });
   await sheetSettled(page);
   const group = page.getByRole('radiogroup', { name: 'Stock' });
-  await expect(group.getByRole('radio')).toHaveCount(20);   // Plain paper, the six approved stocks and the thirteen palette stocks
+  await expect(group.getByRole('radio')).toHaveCount(23);   // Plain paper, the six approved stocks and the sixteen palette stocks
   await expect(group.getByRole('radio', { name: 'Plain paper' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('radiogroup', { name: 'Foil' })).toHaveCount(0);
   await group.getByRole('radio', { name: /Navy linen/ }).click();
@@ -190,16 +190,18 @@ const PAL = [
   ['wine-merlot-cashmere', 'Merlot & Cashmere', '#51121A', '#A4B9CE'],
   ['deep-graphite-pink', 'Graphite & Neon Pink', '#303030', '#F860A3'],
   ['wine-cherry-blush', 'Cherry & Blush', '#670626', '#E8B7C2'],
+  ['wine-noir-caramel', 'Noir & Caramel', '#231F1B', '#A9855F'],
 ];
 const COMBOS = [
   ...['linen', 'pebble'].flatMap((t) => PAL.map(([pk, name, ground, foil]) => [`${t}-${pk}`, `${name} ${t === 'linen' ? 'linen' : 'leather'}`, ground, foil, t, true])),
   ['heavy-wine-champagne-mocha', 'Champagne & Mocha paper', '#D8C2A8', '#5A4A3E', 'heavy', false],
+  ['heavy-clay-blush', 'Clay & Blush paper', '#F7E7E1', '#9B573E', 'heavy', false],
 ];
-const NEW_FIVE = ['linen-deep-graphite-pink', 'linen-wine-cherry-blush', 'pebble-deep-graphite-pink', 'pebble-wine-cherry-blush', 'heavy-wine-champagne-mocha'];
+const NEW_FIVE = ['linen-deep-graphite-pink', 'linen-wine-cherry-blush', 'pebble-deep-graphite-pink', 'pebble-wine-cherry-blush', 'heavy-wine-champagne-mocha', 'linen-wine-noir-caramel', 'pebble-wine-noir-caramel', 'heavy-clay-blush'];
 for (const scheme of ['light', 'dark']) {
   test.describe(`stock colors, ${scheme}, 390 at 2x`, () => {
     test.use({ colorScheme: scheme, deviceScaleFactor: 2 });
-    COMBOS.filter(([key], i) => scheme === 'light' || (i < 8 && i % 2 === 0) || /graphite|cherry/.test(key)).forEach(([key, name, ground, foil, family, dark]) => {
+    COMBOS.filter(([key]) => scheme === 'light' || /^linen-deep-(forest|plum|navy)|^linen-wine-merlot|graphite|cherry|noir/.test(key)).forEach(([key, name, ground, foil, family, dark]) => {
       test(`${name}: its own tile over the palette's ground, one flat foil ink${dark ? ', a thin impression' : ', no impression'}`, async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await guestSheet(page, key);
@@ -216,7 +218,7 @@ for (const scheme of ['light', 'dark']) {
     });
   });
 }
-test('the five new entries are in the table above', () => { NEW_FIVE.forEach((k) => expect(COMBOS.map((c) => c[0])).toContain(k)); });
+test('the eight newest entries are in the table above', () => { NEW_FIVE.forEach((k) => expect(COMBOS.map((c) => c[0])).toContain(k)); });
 
 for (const scheme of ['light', 'dark']) test.describe(`picker, ${scheme}`, () => { test.use({ colorScheme: scheme, deviceScaleFactor: 2 });
 test('the classic sheet groups its stocks Linen, Leather, Paper; a palette stock is picked, keeps its foil, and saves', async ({ page }) => {

@@ -18,12 +18,12 @@ const SIX = ['linen-brown', 'linen-navy', 'linen-cream', 'pebble-oxblood', 'pebb
 
 const TEX = { linen: ['linen', 'linen'], leather: ['pebble', 'leather'], paper: ['heavy', 'paper'] };
 const KEYS = STOCK_COLORS.flatMap((row) => stockTextures(row).map((t) => `${TEX[t][0]}-${row[0]}`));
-const LIGHT = ['heavy-wine-champagne-mocha'];
+const LIGHT = ['heavy-wine-champagne-mocha', 'heavy-clay-blush'];
 
 describe('every palette in the table resolves on every texture it names', () => {
-  it('seven palettes: six on linen and leather, one on paper = thirteen stocks, none left out', () => {
-    expect(STOCK_COLORS).toHaveLength(7);
-    expect(KEYS).toHaveLength(13);
+  it('nine palettes: seven on linen and leather, two on paper = sixteen stocks, none left out', () => {
+    expect(STOCK_COLORS).toHaveLength(9);
+    expect(KEYS).toHaveLength(16);
     expect(NEW.map((s) => s.key).sort()).toEqual([...KEYS].sort());
     STOCK_COLORS.forEach((row) => stockTextures(row).forEach((t) => {
       const [pk, name, ground, foil] = row, [prefix, noun] = TEX[t];
@@ -40,16 +40,21 @@ describe('every palette in the table resolves on every texture it names', () => 
     expect(stockTextures(STOCK_COLORS.find((r) => r[0] === 'wine-champagne-mocha'))).toEqual(['paper']);
     ['linen', 'pebble'].forEach((p) => expect(INVITE_STOCKS.some((s) => s.key === `${p}-wine-champagne-mocha`)).toBe(false));
     ['linen', 'pebble', 'heavy'].forEach((p) => ['deep-graphite-pink', 'wine-cherry-blush'].forEach((pk) => expect(INVITE_STOCKS.some((s) => s.key === `${p}-${pk}`)).toBe(p !== 'heavy')));
-    expect(INVITE_STOCKS.filter((s) => s.palette && s.stock === 'heavy').map((s) => s.key)).toEqual(['heavy-wine-champagne-mocha']);
+    expect(INVITE_STOCKS.filter((s) => s.palette && s.stock === 'heavy').map((s) => s.key)).toEqual(['heavy-wine-champagne-mocha', 'heavy-clay-blush']);
+    ['linen', 'pebble'].forEach((p) => expect(INVITE_STOCKS.some((s) => s.key === `${p}-clay-blush`)).toBe(false));
+    ['linen', 'pebble'].forEach((p) => expect(INVITE_STOCKS.some((s) => s.key === `${p}-wine-noir-caramel`)).toBe(true));
+    expect(INVITE_STOCKS.some((s) => s.key === 'heavy-wine-noir-caramel')).toBe(false);
   });
   it('the picker puts each under its own heading: Champagne & Mocha under Paper, beside Heavy ivory', () => {
     const f = Object.fromEntries(INVITE_STOCK_FAMILIES.map((x) => [x.short, x.stocks.map((s) => s.name)]));
-    expect(f.Paper).toEqual(['Heavy ivory paper', 'Champagne & Mocha paper']);
+    expect(f.Paper).toEqual(['Heavy ivory paper', 'Champagne & Mocha paper', 'Clay & Blush paper']);
+    expect(f.Linen).toContain('Noir & Caramel linen');
+    expect(f.Leather).toContain('Noir & Caramel leather');
     expect(f.Linen).toContain('Graphite & Neon Pink linen');
     expect(f.Linen).toContain('Cherry & Blush linen');
     expect(f.Leather).toContain('Cherry & Blush leather');
-    expect(f.Linen).toHaveLength(9);
-    expect(f.Leather).toHaveLength(8);
+    expect(f.Linen).toHaveLength(10);
+    expect(f.Leather).toHaveLength(9);
   });
   it('keys are unique and none collides with a paper, a palette or one of the six', () => {
     const keys = INVITE_STOCKS.map((s) => s.key);
@@ -65,6 +70,12 @@ describe('every palette in the table resolves on every texture it names', () => 
   it('a dark palette stock is dark, so its tone, its impression and its foil rules follow the dark stocks; Champagne is light and takes dark ink', () => {
     NEW.forEach((s) => expect(inviteTone(ev(s.key))).toBe(LIGHT.includes(s.key) ? 'light' : 'dark'));
     expect(INVITE_STOCKS.find((s) => s.key === 'heavy-wine-champagne-mocha')).toMatchObject({ ink: '#2A1D14', sub: '#4d3e32', paper: '#D8C2A8', foil: '#5A4A3E' });
+    // Clay & Blush: the palette's literal quiet words, and its foil ADJUSTED from hue #B8674A (3.44:1) to #9B573E (4.57:1).
+    expect(INVITE_STOCKS.find((s) => s.key === 'heavy-clay-blush')).toMatchObject({ ink: '#1F1C1B', sub: '#5E5352', paper: '#F7E7E1', foil: '#9B573E', name: 'Clay & Blush paper' });
+    expect(contrastRatio('#B8674A', '#F7E7E1')).toBeLessThan(4.5);
+    expect(contrastRatio('#9B573E', '#F7E7E1')).toBeGreaterThanOrEqual(4.5);
+    // Noir & Caramel: the LIFTED ground (L* 12, hue held), the palette's own cream, quiet and caramel foil.
+    ['linen', 'pebble'].forEach((p) => expect(INVITE_STOCKS.find((s) => s.key === `${p}-wine-noir-caramel`)).toMatchObject({ paper: '#231F1B', ink: '#F8F1E4', sub: '#CBC5BA', foil: '#A9855F' }));
   });
 });
 

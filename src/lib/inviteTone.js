@@ -229,7 +229,7 @@ export const INVITE_STOCKS = [
 // A palette on a stock: the palette supplies the ground (the tile's color), its words and
 // its foil ink; the stock supplies the texture. ONE table, ONE rule: each row below makes
 // one stock per texture it is offered on, key `<texture>-<palette key>`, named "<palette> <noun>".
-// A row may name its own textures (default linen and leather) and its own ink (default the
+// A row may name its own textures (default linen and leather), its own ink and its own quiet words `sub` (default the
 // palettes' cream): ['paper'] is Heavy paper (the Heavy ivory tile method, key `heavy-<palette key>`).
 //   texture   key prefix   noun      family
 //   linen     linen        linen     Rough linen
@@ -254,13 +254,21 @@ export const STOCK_COLORS = [
   ['deep-graphite-pink', 'Graphite & Neon Pink', '#303030', '#F860A3'],
   ['wine-cherry-blush', 'Cherry & Blush', '#670626', '#E8B7C2'],
   ['wine-champagne-mocha', 'Champagne & Mocha', '#D8C2A8', '#5A4A3E', { textures: ['paper'], ink: '#2A1D14' }],
+  // Noir & Caramel (palette wine-noir-caramel, "Eclipse Noir & Caramel"): the GROUND IS NOT the palette's #151311 (L* 6.0: the weave
+  // has no room to show, grain 1.07 on linen). It is the LIFTED ground #231F1B (L* 12), found by the study's options sheet
+  // (stock-colors/options, black_L12) with a hue-preserving search of 8-bit sRGB (Lab hue 73 deg held). Ink, quiet words and the
+  // caramel foil are the palette's own literals (#F8F1E4, #CBC5BA, #A9855F). dE2000 6.2 from Graphite & Neon Pink leather (bar 6.7).
+  ['wine-noir-caramel', 'Noir & Caramel', '#231F1B', '#A9855F', { sub: '#CBC5BA' }],
+  // Clay & Blush (palette clay-blush, base palettes): paper #F7E7E1, ink #1F1C1B, quiet #5E5352; the palette's hue #B8674A is only
+  // 3.44:1 on its ground, so the foil is ADJUSTED to #9B573E (4.57:1) by easing it toward black in 2% steps (the app's `clearing`).
+  ['clay-blush', 'Clay & Blush', '#F7E7E1', '#9B573E', { textures: ['paper'], ink: '#1F1C1B', sub: '#5E5352' }],
 ];
 /** The textures a table row is offered on (default linen and leather). */
 export const stockTextures = (row) => (row[4] && row[4].textures) || ['linen', 'leather'];
 ['linen', 'leather', 'paper'].forEach((t) => STOCK_COLORS.filter((row) => stockTextures(row).includes(t)).forEach(([pk, name, ground, foil, opt = {}]) => {
   const [prefix, noun] = STOCK_COLOR_TEXTURES[t], ink = opt.ink || STOCK_COLOR_INK;
   INVITE_STOCKS.push({ ...makeStock(`${prefix}-${pk}`, `${name} ${noun}`, prefix, ground, foil,
-    { ink, sub: mixHex(ink, ground, 0.2) }, false), palette: pk });
+    { ink, sub: opt.sub || mixHex(ink, ground, 0.2) }, false), palette: pk });
 }));
 /** The stocks as the picker names them: a stock, then its grounds. `short` heads the picker's group. */
 export const INVITE_STOCK_FAMILIES = [
