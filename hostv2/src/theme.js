@@ -568,6 +568,14 @@ export function applyStudioMatte(override) {
   set('--neu-c-led-ok', NEU.ok);
   set('--neu-c-led-warn', NEU.warnLight);
   set('--neu-c-led-danger', NEU.danger);
+  // STATUS, FROM ONE PLACE (neuTokens.status): done, needs you and now, each one token; the tints are the same hue
+  // washed (status.tintPct) for fills behind ink words.
+  const ST = NEU_TOKENS.status;
+  set('--neu-status-done', NEU[ST.done]);
+  set('--neu-status-needs', NEU[ST.needs]);
+  set('--neu-status-now', NEU[ST.now]);
+  set('--neu-status-done-tint', `color-mix(in srgb, ${NEU[ST.done]} ${ST.tintPct}%, transparent)`);
+  set('--neu-status-needs-tint', `color-mix(in srgb, ${NEU[ST.needs]} ${ST.tintPct}%, transparent)`);
   // The fixed carbon stage the welcome, the creation reveal and the error
   // screen sit on, and the reveal's two quiet text tiers on it (the tier the
   // color audit T1 kept as a locked brand surface: named, not changed).
