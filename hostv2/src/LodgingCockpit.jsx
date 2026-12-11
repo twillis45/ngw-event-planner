@@ -2950,7 +2950,21 @@ function StayDetails({ event, patch }) {
   const badLink = !!link.trim() && !(c && c.siteHref);
   const empty = !num(total) && !num(rate) && !code.trim() && !link.trim() && !name.trim() && !phone.trim() && !email.trim();
   const hotel = String(stay.hotelName || '').trim() || 'the stay';
+  // THE STAY IS A LINE IN MONEY (owner 12/11/2026: "how are we handling the trip
+  // budget"). What the host typed as the stay's total becomes the budget row
+  // 'trip-stay', the same row shape every budget line has; an overall budget she
+  // set is left alone. Typed by her, never estimated: no number, no row.
+  const STAY_ROW = 'trip-stay';
+  const withStayRow = () => {
+    const rows = Array.isArray(event.budget) ? event.budget : [];
+    if (num(total) == null) return null;
+    const row = rows.find((r) => r && r.id === STAY_ROW);
+    return { budget: row
+      ? rows.map((r) => (r && r.id === STAY_ROW ? { ...r, budgeted: num(total) } : r))
+      : [...rows, { id: STAY_ROW, category: 'The stay', budgeted: num(total), actual: 0 }] };
+  };
   const save = () => patch({
+    ...withStayRow(),
     lodging: {
       ...stay,
       ...(num(total) != null ? { totalCost: num(total) } : null),
