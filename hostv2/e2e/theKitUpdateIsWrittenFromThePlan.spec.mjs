@@ -1,8 +1,8 @@
 // ─── UPDATES AND QUESTIONS IN THE KIT (G2c-2b step 5a; owner, 11/28/2026:
 // "Approved, go with your recommendations"; UX_12 §8a, render screen 5) ──────
 // The update starts written from the plan (the old sheet's "Update everyone"
-// draft), with Post, Copy and Text it. A blank the plan couldn't fill keeps all
-// three off and says which. "Everything that went out" lists what the app sent
+// draft); the page asks only for the news (owner 12/11), with Post, Copy and
+// Text it. A blank left in the whole text keeps Post off and says which. "Everything that went out" lists what the app sent
 // to guests (the old Messages view's guest rows), read only.
 // The API is mocked at the e2e bundle's fake host; nothing real is contacted.
 // Made-up names only.
@@ -49,29 +49,42 @@ const boot = async (page, w = 390, h = 844) => {
   return { view, posts };
 };
 
+// THE NEWS, NOT THE TEMPLATE (owner 12/11, "redesign"): the plan's greeting and sign-off sit quiet around one
+// field for the news; Post waits for the news and says so; Copy and Text it come in once there is a message.
 for (const [w, h] of [[390, 844], [1194, 834]])
-test(`the update starts from the plan; its blank keeps Post, Copy and Text off — ${w}x${h}`, async ({ page }) => {
+test(`the update asks only for the news; the plan writes the rest — ${w}x${h}`, async ({ page }) => {
   const { view } = await boot(page, w, h);
-  const box = view.getByRole('textbox', { name: 'Your update to every guest' });
-  await expect(box).toHaveValue(/a quick event update for Thanksgiving at ours/);
-  await expect(box).toHaveValue(/— Vida Ramos$/);
-  await expect(view.locator('[data-update-from-plan]')).toHaveText('Written from your plan. Edit it.');
-  await expect(view.locator('[data-update-blank]')).toHaveText('Fill in [Add the update here] first, or take it out.');
+  await expect(view.locator('[data-update-lead]')).toContainText('a quick event update for Thanksgiving at ours');
+  await expect(view.locator('[data-update-tail]')).toContainText('— Vida Ramos');
+  await expect(view.locator('[data-update-from-plan]')).toHaveText('The rest is written from your plan.');
+  await expect(view.getByRole('textbox', { name: 'The news for every guest' })).toHaveValue('');
   await expect(view.locator('[data-update-post]')).toBeDisabled();
-  await expect(view.locator('[data-update-copy]')).toBeDisabled();
-  await expect(view.locator('[data-update-text]')).toBeDisabled();
+  await expect(view.locator('[data-update-post]')).toHaveText('Write the news to post it');
+  await expect(view.locator('[data-update-copy]')).toHaveCount(0);
+  await expect(view.locator('[data-update-text]')).toHaveCount(0);
+  await expect(view).not.toContainText('[Add the update here]');
 });
 
-test('filled in, it posts her words, and Text it carries them with no recipient', async ({ page }) => {
+test('the news posts inside the plan’s words, and Text it carries the whole message with no recipient', async ({ page }) => {
   const { view, posts } = await boot(page);
-  const box = view.getByRole('textbox', { name: 'Your update to every guest' });
-  const filled = (await box.inputValue()).replace('[Add the update here]', 'Parking is on Elm St after 2.');
-  await box.fill(filled);
-  await expect(view.locator('[data-update-from-plan]')).toHaveCount(0);
-  await expect(view.locator('[data-update-blank]')).toHaveCount(0);
-  await expect(view.locator('[data-update-text]')).toHaveAttribute('href', 'sms:?&body=' + encodeURIComponent(filled));
+  await view.getByRole('textbox', { name: 'The news for every guest' }).fill('Parking is on Elm St after 2.');
+  await expect(view.locator('[data-update-post]')).toHaveText('Post to every invite');
+  const href = await view.locator('[data-update-text]').getAttribute('href');
+  const whole = decodeURIComponent(href.replace('sms:?&body=', ''));
+  expect(whole).toMatch(/a quick event update for Thanksgiving at ours[\s\S]*\n\nParking is on Elm St after 2\.\n\n[\s\S]*— Vida Ramos$/);
   await view.locator('[data-update-post]').click();
-  await expect.poll(() => posts).toEqual([filled]);
+  await expect.poll(() => posts).toEqual([whole]);
+});
+
+test('Edit all the words opens the whole message, and a blank left in it keeps Post off and says which', async ({ page }) => {
+  const { view } = await boot(page);
+  await view.locator('[data-update-edit-all]').click();
+  const box = view.getByRole('textbox', { name: 'Your update to every guest' });
+  await expect(box).toHaveValue(/\[Add the update here\]/);
+  await expect(view.locator('[data-update-blank]')).toHaveText('Replace [Add the update here] with your news, or take it out.');
+  await expect(view.locator('[data-update-post]')).toBeDisabled();
+  await box.fill((await box.inputValue()).replace('[Add the update here]', 'Doors at 4.'));
+  await expect(view.locator('[data-update-post]')).toBeEnabled();
 });
 
 test('everything that went out lists what the app sent to guests, with its status', async ({ page }) => {
@@ -84,8 +97,7 @@ test('everything that went out lists what the app sent to guests, with its statu
 test('copying the update is recorded for her guests, like the old sheet, and listed as went out', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const { view } = await boot(page);
-  const box = view.getByRole('textbox', { name: 'Your update to every guest' });
-  await box.fill((await box.inputValue()).replace('[Add the update here]', 'Parking is on Elm St after 2.'));
+  await view.getByRole('textbox', { name: 'The news for every guest' }).fill('Parking is on Elm St after 2.');
   await view.locator('[data-update-copy]').click();
   await expect(view.locator('[data-update-copied]')).toHaveText('Copied. Nothing was sent.');
   const row = view.locator('[data-went="ledger-Update to everyone"]');

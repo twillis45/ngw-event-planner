@@ -822,6 +822,14 @@
 [data-neu] .neu-more-row.is-needs .neu-more-led{ opacity:1; background:var(--neu-status-needs); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
 [data-neu] .neu-more-at{ flex:none; width:64px; font-size:12px; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
 [data-neu] .neu-more-what{ flex:1; min-width:0; font-size:15px; line-height:1.35; }
+/* The update composer in depth (owner 12/11, "redesign"): a raised card, the news field carved into it, Post the
+   one lit key, Copy and Text small raised keys. */
+[data-neu] .gk.gk-v2 .gk-upd{ background:var(--neu-c-page); border:0; border-radius:26px; padding:18px; box-shadow:var(--neu-raise); }
+[data-neu] .gk.gk-v2 .gk-upd-to, [data-neu] .gk.gk-v2 .gk-upd-meta, [data-neu] .gk.gk-v2 .gk-upd-or, [data-neu] .gk.gk-v2 .gk-upd-left{ color:var(--neu-c-muted); }
+[data-neu] .gk.gk-v2 .gk-upd-plan{ color:var(--neu-c-ink2); }
+[data-neu] .gk.gk-v2 .gk-upd-key{ border:0; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .gk-upd-key:active{ box-shadow:var(--neu-press); }
+[data-neu][data-neu][data-neu] .gk.gk-v2 .gk-upd-post:disabled{ opacity:1; color:var(--neu-c-muted); box-shadow:var(--neu-carve); }
 /* ── WHO IS WAITING (WM5 "names before numbers"): a payments hero names the vendors and what each is still owed.
    Words stay ink; the plain word "owed" stays because it moves someone to act. ── */
 [data-neu] .owed-list{ display:block; list-style:none; margin:var(--sp-3) 0 var(--sp-2); padding:0; }

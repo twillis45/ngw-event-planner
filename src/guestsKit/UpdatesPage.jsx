@@ -40,16 +40,30 @@ import Sheet from './Sheet.jsx';
 const when = (iso) => { try { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
 const chev = <svg className="gk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
+// THE NEWS, NOT THE TEMPLATE (owner 12/11, markup "redesign" on the compose box): the plan writes the
+// greeting and sign-off; the one thing it can't know is the news. So the page asks for the news in one field,
+// shows the plan's words around it, quietly, and puts the whole message together. "Edit all the words" opens
+// the full text. Post is the one lit key; Copy and Text it wait until there is something to send.
+const splitAtBlank = (text, blank) => {
+  const i = blank ? text.indexOf(blank) : -1;
+  if (i < 0) return null;
+  const tidy = (t) => t.replace(/^\s+|\s+$/g, '');
+  return { lead: tidy(text.slice(0, i)), tail: tidy(text.slice(i + blank.length)), blank };
+};
+const joinNews = (parts, news) => [parts.lead, news.trim(), parts.tail].filter(Boolean).join('\n\n');
+
 function Updates({ ev, save }) {
   const u = useGuestUpdates(ev.id);
-  // WRITTEN FROM THE PLAN (render screen 5): the box starts with the plan's own
-  // update (the old sheet's "Update everyone" draft); she edits it. A blank the
-  // plan couldn't fill ("[add it here]") keeps Post, Copy and Text off.
+  // WRITTEN FROM THE PLAN (render screen 5): the plan's own update (the old sheet's "Update everyone" draft).
   const [fromPlan] = useState(() => updateFromPlan(ev, readProfile()));
+  const [parts] = useState(() => splitAtBlank(fromPlan, unfilledBlanks(fromPlan)[0]));
+  const [whole, setWhole] = useState(!parts);
+  const [news, setNews] = useState('');
   const [draft, setDraft] = useState(fromPlan);
   const [copied, setCopied] = useState('');
-  const blanks = unfilledBlanks(draft);
-  const ready = !!draft.trim() && !blanks.length;
+  const text = whole ? draft : (news.trim() ? joinNews(parts, news) : '');
+  const blanks = whole ? unfilledBlanks(draft) : [];
+  const ready = !!text.trim() && !blanks.length;
   // A hand-off she makes herself is recorded on the plan, as the old draft sheet
   // did (lib/sendLedger), so "Everything that went out" lists it: "copied to
   // send" or "by text", never "sent". For guests, so it files under them.
@@ -57,37 +71,49 @@ function Updates({ ev, save }) {
   const copy = () => {
     const ok = () => { setCopied('Copied. Nothing was sent.'); handedOff('copy'); };
     const no = () => setCopied('Couldn’t copy here. Select the words and copy them.');
-    try { navigator.clipboard.writeText(draft).then(ok, no); } catch { no(); }
+    try { navigator.clipboard.writeText(text).then(ok, no); } catch { no(); }
   };
+  const openWhole = () => { setDraft(news.trim() ? joinNews(parts, news) : fromPlan); setWhole(true); u.setConfirm(false); };
   if (!isAnnouncementsApiConfigured()) return <p className="fine">Updates to everyone aren’t switched on yet.</p>;
   if (u.st === undefined) return <p className="fine" role="status">Loading updates…</p>;
   if (u.st.failed) return <p className="fine" data-updates-failed>{updatesFailedLine(u.st)}</p>;
   const { limits, announcements } = u.st;
   const { dayLeft, eventLeft, canPost } = updatesRoom(limits);
   const live = announcements.filter((a) => !a.removed);
-  const post = async () => { if (await u.post(draft)) { setDraft(''); setCopied(''); } };
+  const post = async () => { if (await u.post(text)) { setNews(''); setDraft(parts ? fromPlan : ''); setWhole(!parts); setCopied(''); } };
   return (<>
-    <p className="fine" data-updates-reach>{updatesReachLine(u.emailN)}</p>
-    {canPost ? (<>
-      <textarea className="gk-field" rows={5} maxLength={1000} value={draft} onChange={(e) => { setDraft(e.target.value); u.setConfirm(false); setCopied(''); }}
-        aria-label="Your update to every guest" placeholder={UPDATE_PLACEHOLDER} />
-      {draft && draft === fromPlan && <p className="fine" data-update-from-plan>Written from your plan. Edit it.</p>}
-      {blanks.length > 0 && <p className="fine warn" data-update-blank>Fill in {blanks[0]} first, or take it out.</p>}
-      <div className="addrow">
-        <button className="link" data-update-post disabled={!ready || u.busy === 'post'} onClick={post}>
-          {u.busy === 'post' ? 'Posting…' : u.confirm ? postAndEmailLabel(u.emailN) : 'Post the update'}
+    <div className="gk-upd" data-update-compose data-ready={ready ? 'true' : 'false'}>
+      <p className="gk-upd-to" data-updates-reach>{updatesReachLine(u.emailN)}</p>
+      {canPost ? (<>
+        {!whole ? (<>
+          {parts.lead && <p className="gk-upd-plan" data-update-lead>{parts.lead}</p>}
+          <textarea className="gk-field gk-upd-news" rows={3} maxLength={1000} value={news}
+            onChange={(e) => { setNews(e.target.value); u.setConfirm(false); setCopied(''); }}
+            aria-label="The news for every guest" placeholder={UPDATE_PLACEHOLDER} data-update-news />
+          {parts.tail && <p className="gk-upd-plan" data-update-tail>{parts.tail}</p>}
+          <p className="gk-upd-meta"><span data-update-from-plan>The rest is written from your plan.</span>{' '}
+            <button className="link" data-update-edit-all onClick={openWhole}>Edit all the words</button></p>
+        </>) : (<>
+          <textarea className="gk-field" rows={6} maxLength={1000} value={draft} onChange={(e) => { setDraft(e.target.value); u.setConfirm(false); setCopied(''); }}
+            aria-label="Your update to every guest" placeholder={UPDATE_PLACEHOLDER} />
+          {blanks.length > 0 && <p className="fine warn" data-update-blank>Replace {blanks[0]} with your news, or take it out.</p>}
+        </>)}
+        <button className="primary gk-upd-post" data-update-post disabled={!ready || u.busy === 'post'} onClick={post}>
+          {u.busy === 'post' ? 'Posting…' : u.confirm ? postAndEmailLabel(u.emailN) : ready ? 'Post to every invite' : (whole ? 'Post to every invite' : 'Write the news to post it')}
         </button>
-        {u.confirm && <button className="link" onClick={() => u.setConfirm(false)}>Not yet</button>}
-        {!u.confirm && <button className="link" data-update-copy disabled={!ready} onClick={copy}>Copy</button>}
-        {!u.confirm && (ready
-          ? <a className="link" data-update-text href={textItHref(draft)} onClick={() => handedOff('sms')}>Text it</a>
-          : <button className="link" data-update-text disabled>Text it</button>)}
-      </div>
-      {copied && <p className="done" role="status" data-update-copied>{copied}</p>}
-      {u.confirm && <p className="fine warn">An email can’t be taken back once it’s sent.</p>}
-      {u.busy === 'post' && <p className="fine" role="status">{postingLine(u.emailN)}</p>}
-    </>) : <p className="fine" data-updates-limit>{updatesLimitLine(limits, eventLeft)}</p>}
-    <p className="fine" data-updates-left>{dayLeft} of {limits.per_day} left today · {eventLeft} of {limits.per_event} left for this event</p>
+        {u.confirm && <p className="fine warn">An email can’t be taken back once it’s sent. <button className="link" onClick={() => u.setConfirm(false)}>Not yet</button></p>}
+        {ready && !u.confirm && (
+          <div className="gk-upd-also" data-update-also>
+            <span className="gk-upd-or">Or send it yourself</span>
+            <button className="gk-upd-key" data-update-copy onClick={copy}>Copy</button>
+            <a className="gk-upd-key" data-update-text href={textItHref(text)} onClick={() => handedOff('sms')}>Text it</a>
+          </div>
+        )}
+        {copied && <p className="done" role="status" data-update-copied>{copied}</p>}
+        {u.busy === 'post' && <p className="fine" role="status">{postingLine(u.emailN)}</p>}
+      </>) : <p className="fine" data-updates-limit>{updatesLimitLine(limits, eventLeft)}</p>}
+      <p className="gk-upd-left" data-updates-left>{dayLeft} of {limits.per_day} left today · {eventLeft} of {limits.per_event} left for this event</p>
+    </div>
     {u.err && <p className="fine warn" role="alert">{u.err}</p>}
     {u.line && <p className="done" role="status" data-update-status>{u.line}</p>}
     {live.length > 0 && (
