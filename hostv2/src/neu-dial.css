@@ -46,12 +46,13 @@
 [data-neu] .neu-dial-dot.is-p-doors{ --dial-dot:var(--neu-phase-doors); }
 [data-neu] .neu-dial-dot.is-p-program{ --dial-dot:var(--neu-phase-program); }
 [data-neu] .neu-dial-dot.is-p-wrap{ --dial-dot:var(--neu-phase-wrap); }
-[data-neu][data-neu] .neu-dial-dot{ width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%;
-  background:color-mix(in srgb, var(--dial-dot, var(--neu-c-muted)) 40%, var(--neu-c-page));
-  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--dial-dot, var(--neu-c-muted)) 55%, transparent); outline:0; }
-[data-neu][data-neu] .neu-dial-dot.is-penciled{ background:color-mix(in srgb, var(--dial-dot, var(--neu-c-muted)) 24%, var(--neu-c-page));
-  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--dial-dot, var(--neu-c-muted)) 45%, transparent); }
-[data-neu][data-neu] .neu-dial-dot.is-done{ background:var(--neu-c-muted); box-shadow:none; transform:scale(.8); }
+/* NEUTRAL PIPS ON PHASE BANDS (owner 12/11 2:34, "muddy"): the hue left the pips for the track. A pip is a crisp
+   light dot on its band; penciled is the same dot hollow; the phase is named in the inlay and drawn as the band. */
+[data-neu][data-neu] .neu-dial-dot{ width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%;
+  background:var(--neu-c-ink2); box-shadow:0 0 0 2px var(--neu-c-page); outline:0; }
+[data-neu][data-neu] .neu-dial-dot.is-penciled{ background:var(--neu-c-page);
+  box-shadow:inset 0 0 0 1.5px var(--neu-c-muted), 0 0 0 2px var(--neu-c-page); }
+[data-neu][data-neu] .neu-dial-dot.is-done{ background:var(--neu-c-faint); box-shadow:0 0 0 2px var(--neu-c-page); transform:scale(.8); }
 [data-neu][data-neu][data-neu] .neu-dial-dot.is-behind{ background:var(--neu-status-needs); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 60%, transparent); }
 [data-neu][data-neu][data-neu] .neu-dial-dot.is-active{ width:16px; height:16px; margin:-8px 0 0 -8px; background:var(--steel);
   box-shadow:0 0 10px 2px color-mix(in srgb, var(--steel) 70%, transparent); }
@@ -61,3 +62,16 @@
 [data-neu] .neu-dial-who-t{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 [data-neu][data-neu] .neu-dial-well .neu-dial-who{ font-size:14px; gap:6px; }
 [data-neu][data-neu] .neu-dial-well .neu-dial-av{ box-shadow:2px 2px 5px var(--neu-dial-sh), -2px -2px 5px var(--neu-dial-hi); }
+
+/* The track: a carved hairline circle under the pips, and each phase's run as a soft band in its hue. */
+[data-neu] .neu-dial-track{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+[data-neu] .neu-dial-track-base{ fill:none; stroke:color-mix(in srgb, var(--neu-c-muted) 22%, transparent); stroke-width:.5; }
+[data-neu] .neu-dial-band{ fill:none; stroke:var(--dial-band); stroke-width:2.2; stroke-linecap:round; opacity:.55; }
+[data-neu] .neu-dial-band.is-p-setup{ --dial-band:var(--neu-phase-setup); }
+[data-neu] .neu-dial-band.is-p-doors{ --dial-band:var(--neu-phase-doors); }
+[data-neu] .neu-dial-band.is-p-program{ --dial-band:var(--neu-phase-program); }
+[data-neu] .neu-dial-band.is-p-wrap{ --dial-band:var(--neu-phase-wrap); }
+/* The inlay stays the one light base, untinted: the phase tint turned it beige on the dark page. The phase is its tag. */
+[data-neu][data-neu][data-neu] .neu-dial-well{
+  background:radial-gradient(120% 90% at 30% 20%, color-mix(in srgb, var(--neu-dial-spec) 30%, transparent), transparent 60%), var(--neu-dial-base);
+  box-shadow:inset 4px 4px 10px var(--neu-dial-sh), inset -4px -4px 10px var(--neu-dial-hi); }
