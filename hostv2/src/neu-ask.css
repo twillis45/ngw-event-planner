@@ -35,3 +35,7 @@
 .neu-ak-head.is-long{ font-size:var(--t-body-lg, 19px); font-weight:650; line-height:1.3; }
 .neu-ak-try{ margin-top:var(--sp-4, 16px); }
 .neu-ak-card + .neu-ak-try, .neu-ak-card ~ .neu-ak-try{ margin-top:var(--sp-5, 24px); }
+
+/* The answer's basis is a carved well, not the Money page's 118x360 budget tube:
+   .neu-well carries that tube's fixed size, so the basis takes the card's width back. */
+[data-neu] .neu-well.neu-ak-basis{ width:auto; height:auto; flex:initial; }
