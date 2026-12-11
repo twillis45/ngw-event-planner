@@ -17,6 +17,39 @@ import { COHOST_ROLES } from '@app/lib/cohostRoles';
 import BusyLine from './BusyLine.jsx';
 import { cohostsHeadline } from '@app/lib/sectionHeadlines';
 import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
+import { neuIsOn } from './DoneCard.jsx';
+
+// THE DEPTH LOOK (?neu=1; canvas CO1): what co-hosts are, how one is added, and the one thing that stands in the way.
+// It stands in when there is nothing to list or invite yet, instead of a blank sheet: signed out (a co-host joins the
+// SAVED plan, so signing in is the requirement), or a build with no co-host service switched on (then nothing is
+// offered that would not work). No co-host is shown that the list did not return.
+function NeuCohostsIntro({ signedIn, configured, onSignIn }) {
+  return (
+    <div data-cohosts data-role="host" data-neu-cohosts-intro>
+      <p className="neu-co-lead">Plan this event with someone. They can see and change this plan — not your other events, and they can’t delete it or invite others.</p>
+      <div className="neu-co-how" data-neu-cohosts-how>
+        <p className="neu-co-h">How it works</p>
+        <ol>
+          <li>You add their email.</li>
+          <li>They sign in with that email.</li>
+          <li>The plan opens for them, and you choose what they can change.</li>
+        </ol>
+      </div>
+      {!signedIn ? (
+        <div className="neu-co-need" data-cohosts-signed-out>
+          <i className={'neu-light ' + (onSignIn ? 'is-needs' : 'is-open')} aria-hidden="true" />
+          <p>{onSignIn ? 'Co-hosts join the saved plan, so you sign in first.' : 'Co-hosts join a saved plan, and accounts aren’t switched on in this version, so none can be added yet. Nothing has been sent to anyone.'}</p>
+        </div>
+      ) : !configured ? (
+        <div className="neu-co-need" data-cohosts-unavailable>
+          <i className="neu-light is-open" aria-hidden="true" />
+          <p>Adding a co-host isn’t switched on in this version yet. Nothing has been sent to anyone.</p>
+        </div>
+      ) : null}
+      {!signedIn && onSignIn ? <button type="button" className="neu-key is-lit neu-co-key" data-signin-from-sheet onClick={onSignIn}><i className="neu-light is-now" aria-hidden="true" />Sign in</button> : null}
+    </div>
+  );
+}
 
 // The strong headline (owner, 11/29/2026; UX_12 §4): the people planning with
 // her, from the list this sheet loads, or the invite question.
@@ -73,7 +106,8 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
     myCohostRoles(event.id).then((r) => { if (r && r.ok && r.roles) setMyRoles(r.roles); });
   }, [event.id, isCohost]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!isCohostApiConfigured()) return null;
+  if (!isCohostApiConfigured()) return neuIsOn() && !isCohost ? <NeuCohostsIntro signedIn={signedIn} configured={false} onSignIn={onSignIn} /> : null;
+  if (neuIsOn() && !signedIn && !isCohost) return <NeuCohostsIntro signedIn={false} configured onSignIn={onSignIn} />;
 
   if (isCohost) {
     return (
