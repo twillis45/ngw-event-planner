@@ -10783,6 +10783,22 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 /* Debossed, dark stocks: light from the top left, so the top-left wall is in shade and the lip at the bottom right is lit. */
 .inv2 .inv2-sheet[data-stock][data-press="debossed"] .inv2-name{
   filter:drop-shadow(-0.7px -0.8px 0 rgba(0,0,0,.6)) drop-shadow(0.8px 0.9px 0 rgba(255,236,200,.28)) drop-shadow(0 0 5px rgba(0,0,0,.55)); }
+/* THE TITLE'S FOIL (prototype, owner 12/11/2026, "Yes title"): a stock with foil on draws the TITLE, and only the
+   title, as the metal's gradient clipped to the letters (a mirror on a dark stock, a restrained leaf on a light one;
+   lib/inviteTone titleFoil, gated at 3:1 on the stock's own ground). The solid `color` stays the fallback (a
+   browser without background-clip:text, forced colors, print) and is the flat card's one ink. No blend mode, no filter
+   on the title, no animation: it is static. Foil off, Debossed (it carries a filter) and a metal that did not pass
+   its gate are solid ink, as before. Every other line of copy stays one solid ink. */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .inv2 .inv2-sheet[data-stock][data-title-foil="on"] .inv2-name{
+    background-image:var(--title-foil); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+}
+@media (forced-colors:active){
+  .inv2 .inv2-sheet[data-stock][data-title-foil="on"] .inv2-name{ background-image:none; -webkit-text-fill-color:currentColor; }
+}
+@media print{
+  .inv2 .inv2-sheet[data-stock][data-title-foil="on"] .inv2-name{ background-image:none; -webkit-text-fill-color:currentColor; }
+}
 /* Small copy on a dark stock: a thin stamped impression (hair of moat, lit lip). Outranks the papers' "no letterpress". */
 .inv2.inv2.inv2-dark .inv2-sheet[data-stock][data-pal] .lp{
   text-shadow:0 0 2px rgba(0,0,0,.45), 0.5px 0.6px 0 rgba(255,236,200,.16); }

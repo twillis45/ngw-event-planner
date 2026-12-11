@@ -48,6 +48,7 @@ const guestSheet = async (page, style) => {
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.inv2 .rv')].every((el) => getComputedStyle(el).opacity === '1')), { timeout: 10_000 }).toBe(true);
 };
 const look = (page) => page.evaluate(() => {
+  const clip = (el) => { const cs = getComputedStyle(el); return /text/.test(cs.backgroundClip || '') || /text/.test(cs.webkitBackgroundClip || ''); };
   const s = document.querySelector('.inv2-sheet');
   const b = getComputedStyle(s, '::before');
   return { paper: s.getAttribute('data-paper'), stock: s.getAttribute('data-stock'), press: s.getAttribute('data-press'),
@@ -56,7 +57,9 @@ const look = (page) => page.evaluate(() => {
     lpShadow: getComputedStyle(document.querySelector('.inv2-label.lp')).textShadow,
     // The owner's 12/1 rules, held on a texture too: no copy filled with a gradient, no blend mode in the sheet,
     // the texture under the copy (z -1, an isolated sheet).
-    clipped: [...s.querySelectorAll('*')].filter((el) => { const cs = getComputedStyle(el); return /text/.test(cs.backgroundClip || '') || /text/.test(cs.webkitBackgroundClip || ''); }).length,
+    // The title alone may be gradient-clipped (its metal, 12/11/2026 "Yes title"; theInviteCopyIsSolidInk.spec.mjs): every OTHER element must not be.
+    clipped: [...s.querySelectorAll('*')].filter((el) => !el.classList.contains('inv2-name') && clip(el)).length,
+    titleClipped: clip(document.querySelector('.inv2-name')),
     blend: [b.mixBlendMode, getComputedStyle(s, '::after').mixBlendMode], z: b.zIndex, isolation: getComputedStyle(s).isolation };
 });
 
@@ -72,7 +75,10 @@ for (const scheme of ['light', 'dark']) {
         expect(l.tile, 'the stock’s own tile, under the copy').toContain(`/assets/${key}__`);
         expect(l.repeat).toBe('repeat');
         expect(l).toMatchObject({ clipped: 0, blend: ['normal', 'normal'], z: '-1', isolation: 'isolate' });
-        expect(l.name, 'the title is one flat foil ink').toBe(rgb(foil));
+        // The title's `color` stays the one flat foil ink (the fallback, and the card's); with foil on it is also filled with
+        // the metal's gradient, except where the stock's ground cannot hold it at 3:1 (Cream linen: solid ink).
+        expect(l.name, 'the title’s fallback color is the one flat foil ink').toBe(rgb(foil));
+        expect(l.titleClipped, 'the title wears its metal where it clears the gate').toBe(key !== 'linen-cream');
         expect(l.nameFilter, 'embossed has no relief on the letters').toBe('none');
         // Small copy keeps a thin impression on the DARK stocks only.
         if (dark) expect(l.lpShadow).not.toBe('none'); else expect(l.lpShadow).toBe('none');
@@ -122,6 +128,7 @@ test('Debossed presses the title with a moat; it is drawn only where it reads (t
   const l = await look(page);
   expect(l.press).toBe('debossed');
   expect(l.nameFilter).toMatch(/drop-shadow/);
+  expect(l.titleClipped, 'a pressed title carries a filter, so it stays one solid ink').toBe(false);
 });
 
 test('the Looks deck: a stock is a card with Foil and Finish; Debossed is saved with Use; a light stock has no Finish menu', async ({ page }) => {
@@ -210,7 +217,8 @@ for (const scheme of ['light', 'dark']) {
         expect(l.tile, 'the stock’s own tile, under the copy').toContain(`/assets/${key}__`);
         expect(l.repeat).toBe('repeat');
         expect(l).toMatchObject({ clipped: 0, blend: ['normal', 'normal'], z: '-1', isolation: 'isolate' });
-        expect(l.name, 'the title is one flat foil ink').toBe(rgb(foil));
+        expect(l.name, 'the title’s fallback color is the one flat foil ink').toBe(rgb(foil));
+        expect(l.titleClipped, 'the title wears its metal').toBe(true);
         expect(l.nameFilter).toBe('none');
         if (dark) expect(l.lpShadow, 'dark grounds keep the thin impression').not.toBe('none'); else expect(l.lpShadow, 'a light ground has no impression').toBe('none');
         await shot(page, `${key}-${scheme}-guest`);

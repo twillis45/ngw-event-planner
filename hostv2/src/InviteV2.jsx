@@ -1011,8 +1011,12 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
             // presses the foil only, so foil off presses nothing; a stock presses its title either way (Debossed).
             data-metal={colors && colors.finish ? colors.metal : undefined}
             data-press={colors && colors.finish && (colors.foil || colors.stock) ? colors.press : undefined}
+            // The title's own metal gradient (prototype, owner 12/11/2026): a stock with foil on whose metal passed its gate;
+            // the one element a gradient may fill. Foil off or Debossed: solid ink, as before.
+            data-title-foil={colors && colors.titleFoil ? 'on' : undefined}
             style={{ ...(colors ? inviteSheetVars(colors) : {}),
               ...(colors && colors.finish && colors.foil && colors.foilGradient ? { '--foil': colors.foilGradient } : {}),
+              ...(colors && colors.titleFoil ? { '--title-foil': colors.titleFoil } : {}),
               // A metal's text parts that read --hue-deep (labels, links) take
               // the label ink; the Yes button's own fill moves to --yes.
               ...(colors && colors.outline ? { '--outline': colors.outline, '--field': colors.field } : {}),

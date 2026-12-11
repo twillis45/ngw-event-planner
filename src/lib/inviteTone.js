@@ -12,6 +12,8 @@
 // the EVT_IDENT quiet-mark check — is injectable via opts.isQuiet(event); the
 // built-in default recognises the somber types by name.
 
+import { TITLE_GROUND } from './inviteTitleGround.js';
+
 const SOMBER_DEFAULT = (event) =>
   /memorial|remembrance|funeral|repast|celebration of life/i
     .test(String((event && event.type) || '') + ' ' + String((event && event.name) || ''));
@@ -463,20 +465,106 @@ const edgeOn = (ink, paper, gate = 3.5) => {
   return mixHex(ink, paper, t).toUpperCase();
 };
 
+
+// ─── THE TITLE'S FOIL: a metal gradient on the title only (PROTOTYPE, owner 12/11/2026, "Yes title") ──────
+// The owner's 12/1 to 12/2 ruling ("Don't want copy to have gradient on top") stands for every other line of
+// copy. For the TITLE of a stock (and no other element) a foil-on invite may draw the metal as a gradient
+// clipped to the letters: on a DARK stock a mirror (bright highlight bands over darker bands), on a LIGHT stock
+// a restrained leaf/satin (the same shape at half the swing). It is derived from the stock's own metal for the
+// chosen metal: the metal's gradient stops (Gold = the stock's gold ramp, Silver and Rose gold = METALS) plus
+// the one flat foil ink, which stays the `color` fallback and the email picture's, print's and the flat card's
+// one ink. Static: no animation.
+// The gate (measured, not by eye): every stop of the drawn gradient holds TITLE_BAR (3:1, the large-text bar)
+// against the stock's textured ground under the title at the worst 5% of it (TITLE_GROUND, measured by
+// hostv2/scripts/measureTitleGround.py on the rendered tile), and the gradient's mean holds the flat foil
+// ink's own ratio on the flat ground. A stop that misses is eased toward the flat ink until it clears
+// (ADJUSTED); if the metal would then read as flat (swing under TITLE_MIN_SWING) or the flat ink itself cannot
+// clear the bar, the title stays one solid ink (SOLID FALLBACK). Matte is solid: that is what foil Off draws.
+export const TITLE_BAR = 3.0;
+const TITLE_MIN_SWING = 1.25;       // highlight against shadow, WCAG ratio; under it the band reads as one flat ink
+const TITLE_LIGHT_SWING = 0.5;      // a light stock's leaf: the metal's own swing, halved
+const MIRROR = [['lo', 0], ['mid', 12], ['hi', 26], ['lo', 38], ['mid', 56], ['hi', 72], ['mid', 82], ['lo', 100]];
+const LEAF = [['lo', 0], ['mid', 34], ['hi', 52], ['mid', 70], ['lo', 100]];
+const hexList = (g) => (String(g || '').match(/#[0-9a-fA-F]{6}/g) || []).map((h) => h.toUpperCase());
+const GOLD_HUE = hslOf('#D9A83C')[0];
+const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
+// A WCAG ratio of a stop against the title's worst textured ground (a dark stock: the brightest 5% of it).
+export const titleWorst = (stop, key, dark) => {
+  const g = TITLE_GROUND[key], y = lumOf(stop);
+  return dark ? (y + 0.05) / (g.p95 + 0.05) : (g.p5 + 0.05) / (y + 0.05);
+};
+const gradientMean = (stops) => {            // the exact mean of the drawn stops along the gradient (sRGB-interpolated, as the page draws it)
+  const sum = [0, 0, 0];
+  for (let i = 1; i < stops.length; i++) {
+    const w = (stops[i][1] - stops[i - 1][1]) / 100, a = rgbOf(stops[i - 1][0]), b = rgbOf(stops[i][0]);
+    for (let k = 0; k < 3; k++) sum[k] += w * (a[k] + b[k]) / 2;
+  }
+  return hexOf(sum);
+};
+const titleCache = {};
+/** The title's foil for a stock and metal: { status: 'pass'|'adjusted'|'solid', eased ('gate' and/or 'mean': what moved a tone), gradient, tones, worst, mean, meanRatio, flatRatio, swing, flatWorst }. */
+export function titleFoil(key, metal = 'gold') {
+  const ck = key + '|' + metal;
+  if (titleCache[ck]) return titleCache[ck];
+  const p = PAPER_BY_KEY[key];
+  if (!p || !p.stock || !TITLE_GROUND[key]) return null;
+  const dark = isDarkHex(p.paper), m = metal === 'silver' || metal === 'rose' ? METALS[key][metal] : null;
+  const flat = (m ? m.label : p.foil).toUpperCase(), src = m ? m.gradient : p.foilGradient;
+  // The metal's own stops. A palette's gold is its own foil hue, and the gold ramp's literal highlights suit a gold ink only.
+  let stops = hexList(src);
+  if (!m && dark && hueGap(hslOf(flat)[0], GOLD_HUE) > 30) {
+    const ref = '#BD8E2C', k = (to) => { let lo = 0, hi = 1; for (let i = 0; i < 20; i++) { const t = (lo + hi) / 2; if (lumOf(mixHex(ref, '#ffffff', t)) < lumOf(to)) lo = t; else hi = t; } return hi; };
+    stops = [flat, mixHex(flat, '#ffffff', k('#D9A83C')), mixHex(flat, '#ffffff', k('#EEC862'))];
+  }
+  // Tones: the highlight and the shadow. The shadow toward the opposite pole of the highlight (a dark stock's shadow
+  // is the metal eased toward the ground, a light stock's toward black) by 0.35, the most the gold ramp's own light
+  // shades mix (goldRules), and a light stock's whole swing is halved (TITLE_LIGHT_SWING).
+  const part = dark ? 1 : TITLE_LIGHT_SWING;
+  const ease = (c) => (part === 1 ? c : mixHex(flat, c, part));
+  const shade = mixHex(flat, dark ? p.paper : '#000000', 0.35 * part), tint = mixHex(flat, dark ? '#ffffff' : p.paper, 0.35 * part);
+  const pool = [...stops.map(ease), flat];
+  const byLum = (a, b) => lumOf(a) - lumOf(b);
+  let t = { lo: [...pool, shade].sort(byLum)[0], mid: flat, hi: [...pool, ...(dark ? [] : [tint])].sort(byLum).slice(-1)[0] };
+  if (!dark) t.hi = [...pool, tint].sort(byLum).slice(-1)[0];
+  const eased = [];
+  const clear = (c) => { if (titleWorst(c, key, dark) >= TITLE_BAR) return c; if (!eased.includes('gate')) eased.push('gate');
+    for (let e = 0.02; e <= 1.0001; e += 0.02) { const x = mixHex(c, flat, e); if (titleWorst(x, key, dark) >= TITLE_BAR) return x; } return flat; };
+  t = { lo: clear(t.lo), mid: t.mid, hi: clear(t.hi) };
+  const flatRatio = contrastRatio(flat, p.paper), pat = dark ? MIRROR : LEAF;
+  const build = (tt) => pat.map(([n, at]) => [tt[n].toLowerCase(), at]);
+  let drawn = build(t), meanHex = gradientMean(drawn);
+  // The mean holds the flat ink's ratio: ease the tone that works against it (a dark stock's shadow, a light stock's
+  // highlight) toward the flat ink until it does.
+  const against = dark ? 'lo' : 'hi', base = t[against];
+  for (let e = 0.05; contrastRatio(meanHex, p.paper) < flatRatio - 1e-6 && e <= 1.0001; e += 0.05) {
+    if (!eased.includes('mean')) eased.push('mean'); t = { ...t, [against]: mixHex(base, flat, e) }; drawn = build(t); meanHex = gradientMean(drawn);
+  }
+  const worst = Math.min(...Object.values(t).map((c) => titleWorst(c, key, dark)));
+  const swing = contrastRatio(t.hi, t.lo), meanRatio = contrastRatio(meanHex, p.paper), flatWorst = titleWorst(flat, key, dark);
+  const ok = flatWorst >= TITLE_BAR && worst >= TITLE_BAR && meanRatio >= flatRatio - 1e-6 && swing >= TITLE_MIN_SWING;
+  return (titleCache[ck] = { status: !ok ? 'solid' : eased.length ? 'adjusted' : 'pass', eased,
+    gradient: ok ? `linear-gradient(115deg,${drawn.map(([c, a]) => `${c} ${a}%`).join(',')})` : null,
+    tones: t, worst, mean: meanHex, meanRatio, flatRatio, swing, flatWorst });
+}
+
 export function paperPalette(key, foil = true, metal = 'gold', press = 'embossed') {
   const p = PAPER_BY_KEY[key];
   if (!p) return null;
   const base = { key, name: p.name, index: 0, paper: p.paper, ink: p.ink, sub: p.sub, dark: isDarkHex(p.paper), finish: p.finish,
     foil: !!foil, press, ...(p.stock ? { stock: p.stock } : {}) };
   const m = foil && (metal === 'silver' || metal === 'rose') ? METALS[key][metal] : null;
+  // The title's own metal gradient (a stock with foil on, not Debossed, and a metal that passed its gate): the page's
+  // title only. Everything else, the flat card included, reads foilInk, the one flat ink.
+  const tf = foil && p.stock && press !== 'debossed' ? titleFoil(key, metal) : null;
+  const title = tf && tf.gradient ? { titleFoil: tf.gradient, titleFoilStatus: tf.status } : {};
   if (m) {
-    return { ...base, metal, hue: m.label, accent: m.yes, onAccent: m.onYes, line: m.label, outline: m.outline, field: m.field,
+    return { ...base, ...title, metal, hue: m.label, accent: m.yes, onAccent: m.onYes, line: m.label, outline: m.outline, field: m.field,
       foilInk: m.label, foilGradient: m.gradient };
   }
   // Gold (and foil off): the outlines are the foil ink, as before; the field
   // edge, a translucent cream at 1.43–1.83:1 until 12/4/2026 (WCAG 1.4.11),
   // is the foil ink eased toward the paper, held at 3.5:1 or better.
-  return { ...base, metal: 'gold', hue: p.foil, accent: p.foil, onAccent: p.paper, line: p.foil, outline: p.foil,
+  return { ...base, ...title, metal: 'gold', hue: p.foil, accent: p.foil, onAccent: p.paper, line: p.foil, outline: p.foil,
     field: edgeOn(p.foil, p.paper), foilInk: p.foil, foilGradient: p.foilGradient };
 }
 
