@@ -7,6 +7,29 @@ export const CHILDCARE_SOURCES = {
     fetched: '2026-07-16',
     claim: 'Adult-to-child supervision ratios rise with age: roughly 1 adult per 4 children under age 3, ~1:10 for ages 3-5, ~1:20 for ages 5-9. Always have at least TWO adults supervising a group of children, and check your state\'s specific requirements — young children need near-constant attention for their safety.',
   },
+  // --- Added 2026-12-10: birthday age-band and Couples Trip sources (re-read page by page; step 1, no playbook edits) ---
+  'cpsc-water-watcher-2017': {
+    org: 'U.S. Consumer Product Safety Commission, Pool Safely — Never leave a child unattended in or near the water (January 17, 2017)',
+    url: 'https://poolsafely.gov/simple-safety-steps-series-never-leave-a-child-unattended-in-or-near-the-water',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: 'Designate an adult Water Watcher: "Assigned to watch children in the water, never leaving them unattended", who "Avoids talking on the phone or engaging in distracting, poolside conversations" and will call 911 and administer CPR. If a group of adults is present they "can take turns being Water Watchers, rotating shifts every 15 minutes." "Unfortunately, too many drownings occur at pool parties with many adults present - everyone thinks someone else is watching, when, in reality, no one is watching." Free Water Watcher cards with lanyards identify who is on duty.',
+  },
+  'aap-teen-parties-2024': {
+    org: 'American Academy of Pediatrics — A Parent\'s Guide to Teen Parties, HealthyChildren.org (last updated 3/28/2024)',
+    url: 'https://www.healthychildren.org/English/ages-stages/teen/Pages/A-Parents-Guide-to-Teen-Parties.aspx',
+    fetched: '2026-12-10',
+    sourceClass: 'independent',
+    claim: 'Hosting a teen party: "Keep parties small. There should be 10 to 15 teens for each adult. Make sure at least one adult is present at all times." "Set a guest list. The party should be for invited guests only. No \'crashers\' allowed." "Set a start and end time for the party. Check local curfew laws." Discuss rules with the teen before the party: no tobacco, alcohol or other drugs; no one can leave and then return; lights always left on; certain rooms off-limits. Have plenty of food and non-alcoholic beverages, and lock up your alcohol and any prescription or over-the-counter medicines. "Parents are legally responsible for anything that happens to a minor who has been served alcohol or other drugs in their home"; laws vary by state.',
+  },
+  'monstermg-kids-party-2025': {
+    org: 'Monster Mini Golf (party venue) — host the perfect kids birthday party (March 14, 2025)',
+    url: 'https://monsterminigolf.com/host-the-perfect-kids-birthday-party',
+    fetched: '2026-12-10',
+    sourceClass: 'commercial_practitioner',
+    limitations: ['commercial_interest_disclosed'],
+    claim: 'Kids\' party tips from a venue: "ask parents to list their children\'s allergies" with the invitation, and have "trusted adults available to escort children to the bathrooms" because younger children can wander.',
+  },
 };
 const CHILDCARE_CATEGORIES = [{
   category: 'childcare',

@@ -93,7 +93,7 @@ export const STANDARD_LEAD_SOURCES = {
     url: 'https://www.paperlesspost.com/blog/when-to-send-party-invitations/',
     fetched: '2026-07-15',
     claim: 'Casual/dinner party invitations go out 2–4 weeks ahead; formal 8+ weeks; '
-      + 'milestone birthdays 4–5 weeks; save-the-dates 6–9 months; RSVP 1–4 weeks before.',
+      + 'a bigger birthday party or one at a venue that requires a headcount 4–5 weeks (RSVP 2 weeks before); for a surprise party remove a few weeks from these windows; save-the-dates 6–9 months; RSVP 1–4 weeks before.',
   },
   // 11/19/2026 (G61): the Group Trip runway. Same ids, URLs and dates as their
   // TIMING_SOURCES entries (the paperlesspost-invites precedent above).
@@ -121,7 +121,8 @@ export const STANDARD_LEAD_PROVENANCE = {
   Quinceañera:        { tier: 'researched', sources: ['theknot-vendors'], verificationStatus: 'researched', claim: 'Formal milestone on a wedding-scale runway (venue + caterer + attire); 12 months.' },
   'Vow Renewal':      { tier: 'researched', sources: ['theknot-vendors'], verificationStatus: 'researched', claim: 'Wedding-adjacent formal event; ~6 months, below a first wedding.' },
   Birthday:           { tier: 'researched', sources: ['partyguides-2026', 'paperlesspost-invites'], verificationStatus: 'researched', claim: 'Large birthday (100+ guests) = 10–12 weeks; 91d = 13 weeks covers the top band.' },
-  'Retirement Party': { tier: 'researched', sources: ['paperlesspost-invites', 'partyguides-2026'], verificationStatus: 'researched', claim: 'Milestone party with out-of-town guests = 8–10 weeks; 61d ≈ 9 weeks.' },
+  // 12/10/2026: this row cited `paperlesspost-invites` for a milestone party with out-of-town guests. That page no longer says it (the claim was corrected), so it is not cited here. What remains is `partyguides-2026`'s size band: 50–100 guests = 8–10 weeks. The source sizes the runway by guests, not by occasion, so the retirement-specific part (out-of-town guests) is ours, not sourced.
+  'Retirement Party': { tier: 'researched', sources: ['partyguides-2026'], verificationStatus: 'researched', claim: 'A party of 50–100 guests = 8–10 weeks of runway (a party-planning guide); 61d ≈ 9 weeks. The source sizes the runway by guest count, not by occasion.' },
   'Sweet 16':         { tier: 'researched', sources: ['partyguides-2026'], verificationStatus: 'researched', claim: 'Large milestone party; 50–100 guests = 8–10 weeks, budgeted to 13 for decor sourcing.' },
   'Engagement Party': { tier: 'researched', sources: ['partyguides-2026'], verificationStatus: 'researched', claim: 'Medium–large party, 8–12 weeks; 91d.' },
   'Crab Feast':       { tier: 'researched', sources: ['partyguides-2026'], verificationStatus: 'researched', claim: 'Casual backyard gathering (20–50 guests) = 4–6 weeks; 42d = 6 weeks (the crab order itself is a T-5/T-7d call).' },

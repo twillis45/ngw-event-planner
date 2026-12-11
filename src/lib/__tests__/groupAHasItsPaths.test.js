@@ -122,7 +122,7 @@ describe('calls to make', () => {
     expect(p.current).toBe('now');
     expect(states(p)).toEqual({ now: 'now', soon: 'later', settled: 'later' });
     expect(vals(p)).toEqual({ now: '2 to settle', soon: '1', settled: '1 of 4' });
-    expect(p.action).toEqual({ step: 'now', kind: 'call', label: 'Go with hire a DJ' });
+    expect(p.action).toEqual({ step: 'now', kind: 'call', label: 'Hire a DJ' });
   });
   test('no pick for the call: the button says to make it', () => {
     const p = partPath(CALLS_PART, callsPathState({ open: [row('music', 'Music')], deferred: [], locked: [] }, {}));

@@ -82,6 +82,7 @@ import fundraiserGala from './data/fundraiserGala';
 import thanksgivingHosting from './data/thanksgivingHosting';
 import friendsgiving from './data/friendsgiving';
 import groupTrip from './data/groupTrip';
+import couplesTrip from './data/couplesTrip';
 import halloweenParty from './data/halloweenParty';
 import newYearsEveParty from './data/newYearsEveParty';
 import ptaBoosterFundraiser from './data/ptaBoosterFundraiser';
@@ -320,7 +321,7 @@ export function injectedDecisionsFor(event, pb) {
 // playbooks. backyardBbq is registered under the canonical 'Get-Together' type
 // (BBQ / cookout / backyard all resolve there via the taxonomy).
 const norm = (s) => String(s || '').trim().toLowerCase();
-export const ALL_PLAYBOOKS = [dinnerParty, birthday, babyShower, backyardBbq, graduation, watchParty, gameNight, housewarming, bridalShower, genderReveal, engagementParty, anniversary, holidayParty, sweet16, retirementParty, reunion, bacheloretteParty, bachelorParty, vowRenewal, theCookout, fishFry, cardParty, sundayDinner, dayParty, juneteenthCookout, crabFeast, crawfishBoil, lowCountryBoil, pupusaGathering, ethiopianCoffeeCeremony, wedding, elopement, quinceanera, surpriseProposal, repast, kwanzaaGathering, boardMeeting, conference, teamRetreat, clientDinner, fundraiserGala, thanksgivingHosting, friendsgiving, halloweenParty, newYearsEveParty, ptaBoosterFundraiser, groupTrip];
+export const ALL_PLAYBOOKS = [dinnerParty, birthday, babyShower, backyardBbq, graduation, watchParty, gameNight, housewarming, bridalShower, genderReveal, engagementParty, anniversary, holidayParty, sweet16, retirementParty, reunion, bacheloretteParty, bachelorParty, vowRenewal, theCookout, fishFry, cardParty, sundayDinner, dayParty, juneteenthCookout, crabFeast, crawfishBoil, lowCountryBoil, pupusaGathering, ethiopianCoffeeCeremony, wedding, elopement, quinceanera, surpriseProposal, repast, kwanzaaGathering, boardMeeting, conference, teamRetreat, clientDinner, fundraiserGala, thanksgivingHosting, friendsgiving, halloweenParty, newYearsEveParty, ptaBoosterFundraiser, groupTrip, couplesTrip];
 const REGISTRY = {};
 for (const pb of ALL_PLAYBOOKS) REGISTRY[norm(pb.type)] = pb;
 
@@ -1456,7 +1457,18 @@ export function resolveAnsweredCopy(base, copyByAnswer, event) {
     if (!d) return null;
     try { const st = decisionSettledByData(event, d); return (st && st.pick) || null; } catch (_e) { return null; }
   };
+  // A CALL THE HOST IS NOT ASKED HAS NO ANSWER TO READ (12/10/2026). A decision
+  // that carries its own `whenChoice` (Birthday's surprise call, asked only for a
+  // grown-up guest of honor) keeps what the host answered when she changed the
+  // band, so she can change back, but its copy must not speak while the call is
+  // hidden: a child's invitation said "make it plain that it is a secret". The
+  // rule is the decision's own gate, so no type is named here.
+  const asked = (decisionId) => {
+    const d = pb && Array.isArray(pb.decisions) ? pb.decisions.find((x) => x && x.id === decisionId) : null;
+    return !(d && d.whenChoice && !choiceShown(event, d.whenChoice));
+  };
   for (const decisionId of Object.keys(copyByAnswer)) {
+    if (!asked(decisionId)) continue;
     const answered = picks[decisionId] || settledPick(decisionId);
     if (answered && copyByAnswer[decisionId][answered] != null) return copyByAnswer[decisionId][answered];
   }
@@ -1673,6 +1685,12 @@ function taskPhaseLabel(offset) {
 // from here put the whole corpus on the guest's critical path.
 export { DEST_LODGING_OPTIONS } from '../destLodgingOptions';
 
+// `forGroup: true` on a decision marks a call whose words are about a GROUP (room
+// blocks, "guests", a shuttle for many, a kids' program). Same tag, same reason as
+// DESTINATION_TASKS below: a playbook for two people declares `meta.audience:
+// 'pair'` and does not get them (destinationDecisionsFor), and a step gated on one
+// of them loses that gate for the pair plan (playbookChecklist). Every other
+// playbook declares nothing and gets every row. No event type is named here.
 const DESTINATION_DECISIONS = [
   // ── weight ADDED 2026-08-06 (board ruling D) ─────────────────────────────
   // This row was the one destination decision the priority-axis authoring pass
@@ -1692,10 +1710,10 @@ const DESTINATION_DECISIONS = [
   // answer decides whether there is a kitchen — which decides the whole food
   // path. `dest_transport` already carries 'high' and is strictly less
   // consequential. No engine changed, no `when` changed, no special case.
-  { id: 'dest_lodging', label: 'How are guests staying?', options: DEST_LODGING_OPTIONS, default: 'Guests book on their own', when: 'T-210d', blocks: ['vendors', 'food'], weight: 'high', optionGates: { 'A room block I guarantee fills': { minGuests: 10 } }, why: 'The no-commitment block is safer — the hotel just holds rooms and releases what doesn’t sell. Guaranteeing a block can get a firmer rate, but you’re on the hook to pay for any rooms that don’t fill.' },
-  { id: 'dest_travelmix', label: 'How many guests are traveling in?', options: ['Most guests are local', 'A mix of local and traveling', 'Most guests are traveling'], default: 'A mix of local and traveling', when: 'T-210d', why: 'This is what decides whether lodging, flights, and ground transport need real planning or just a heads-up.' },
-  { id: 'dest_transport', label: 'Are you providing group transport?', options: ['Yes, a shuttle or van', 'No, guests self-manage', 'Not sure yet'], default: 'Not sure yet', when: 'T-60d', blocks: ['vendors'], weight: 'high', optionGates: { 'Yes, a shuttle or van': { minGuests: 10 } }, why: 'The late-night ride back from the venue is the single riskiest gap in a destination event — worth deciding early, not day-of.' },
-  { id: 'dest_childcare', whenKids: true, label: 'Childcare during the event?', options: ['Hiring childcare', 'A family member is watching kids', 'Kids are part of the event', 'No kids attending'], default: 'Kids are part of the event', when: 'T-90d', why: 'A rotating kids’ program is what actually lets parents be present for toasts and dinner.' },
+  { id: 'dest_lodging', forGroup: true, label: 'How are guests staying?', options: DEST_LODGING_OPTIONS, default: 'Guests book on their own', when: 'T-210d', blocks: ['vendors', 'food'], weight: 'high', optionGates: { 'A room block I guarantee fills': { minGuests: 10 } }, why: 'The no-commitment block is safer — the hotel just holds rooms and releases what doesn’t sell. Guaranteeing a block can get a firmer rate, but you’re on the hook to pay for any rooms that don’t fill.' },
+  { id: 'dest_travelmix', forGroup: true, label: 'How many guests are traveling in?', options: ['Most guests are local', 'A mix of local and traveling', 'Most guests are traveling'], default: 'A mix of local and traveling', when: 'T-210d', why: 'This is what decides whether lodging, flights, and ground transport need real planning or just a heads-up.' },
+  { id: 'dest_transport', forGroup: true, label: 'Are you providing group transport?', options: ['Yes, a shuttle or van', 'No, guests self-manage', 'Not sure yet'], default: 'Not sure yet', when: 'T-60d', blocks: ['vendors'], weight: 'high', optionGates: { 'Yes, a shuttle or van': { minGuests: 10 } }, why: 'The late-night ride back from the venue is the single riskiest gap in a destination event — worth deciding early, not day-of.' },
+  { id: 'dest_childcare', forGroup: true, whenKids: true, label: 'Childcare during the event?', options: ['Hiring childcare', 'A family member is watching kids', 'Kids are part of the event', 'No kids attending'], default: 'Kids are part of the event', when: 'T-90d', why: 'A rotating kids’ program is what actually lets parents be present for toasts and dinner.' },
   // DESTINATION-4: deliberately asks about HEALTH, not age — the research this
   // came from (a meta-analysis on altitude sickness) found no age link at all;
   // heart and lung health is what actually predicts who struggles. The yes-path
@@ -1709,7 +1727,7 @@ const DESTINATION_DECISIONS = [
   // app's to do, and `default: 'Not sure'` still stands the moment they change
   // it. The guard on the other side is in the parse, not here: age and a
   // mobility aid never set the fact this reads.
-  { id: 'dest_health', label: 'Any guests with heart or lung conditions?', options: ['Yes', 'No', 'Not sure'], default: 'Not sure', when: 'T-90d', why: 'It’s heart and lung health that struggles with altitude and long, active days — not age by itself. Knowing early lets you pace the schedule instead of scrambling once you’re there.',
+  { id: 'dest_health', forGroup: true, label: 'Any guests with heart or lung conditions?', options: ['Yes', 'No', 'Not sure'], default: 'Not sure', when: 'T-90d', why: 'It’s heart and lung health that struggles with altitude and long, active days — not age by itself. Knowing early lets you pace the schedule instead of scrambling once you’re there.',
     recommendedWhen: [
       { when: { hostNotedHealth: { eq: true } }, pick: 'Yes',
         because: 'You said “{hostWords}”, which is what this question is for — so the plan paces the days instead of asking you again.' },
@@ -1717,6 +1735,12 @@ const DESTINATION_DECISIONS = [
 ];
 
 const DESTINATION_DECISION_IDS = new Set(DESTINATION_DECISIONS.map((d) => d.id));
+const GROUP_DECISION_IDS = new Set(DESTINATION_DECISIONS.filter((d) => d.forGroup).map((d) => d.id));
+// ONE place "is this a plan for two?" is read, for the decisions and the steps.
+const isPairPlan = (pb) => !!(pb && pb.meta && pb.meta.audience === 'pair');
+// The same read for callers that hold an EVENT (the section doors, the stay words,
+// the shared risks): the plan's own declaration, never a type name.
+export const isPairEvent = (event) => isPairPlan(event && event.type ? getPlaybook(event.type) : null);
 
 // F10 (audit 2026-07-27): a travel-native playbook's OWN lodging decision
 // governs — appending the generic twin asked "how are guests staying?" twice
@@ -1754,7 +1778,10 @@ export function destinationDecisionsFor(event, pb) {
   const mode = event.travelMode || null;
 
   const baseIds = new Set(((pb && Array.isArray(pb.decisions)) ? pb.decisions : []).map((d) => d && d.id));
+  const pairOnly = isPairPlan(pb);
   return DESTINATION_DECISIONS.filter((d) => {
+    // A plan for two is never asked a call written for a group.
+    if (pairOnly && d.forGroup) return false;
     // F10 (audit 2026-07-27): a travel-native playbook's OWN lodging decision
     // governs — appending the generic twin asked "how are guests staying?" twice
     // (Team Retreat 'lodging', Conference 'room_block').
@@ -1805,6 +1832,12 @@ export const DERIVED_STEP_TARGETS = Object.freeze({ 'fa-caterer': 'vendors', 'fa
 // lib/stepFacts). Derived once from the retired text rules, committed.
 export const DERIVED_STEP_FACTS = Object.freeze({ 'fa-caterer': ['or:catering-moot', 'and:caterer-booked', 'guest-count'], 'fa-bringers': [], 'tm-out': [] });
 
+// `forGroup: true` marks a destination step whose words are about a GROUP: room
+// blocks, a planning kit, welcome bags, an arrivals grid for many, "send guests".
+// A playbook for two people declares `meta.audience: 'pair'` and does not get
+// them (playbookChecklist below); every other playbook declares nothing and gets
+// every step, exactly as before. One tag on the step, one declaration on the
+// playbook: no event type is named here.
 export const DESTINATION_TASKS = [
   // DESTINATION-4: kidsLine rides the same hotel call as the room block — the
   // crib/connecting-room ask is one phone call, not a second task. Appended by
@@ -1818,16 +1851,16 @@ export const DESTINATION_TASKS = [
   // unverified cities; completion = the host's own "contacted", never an
   // app-asserted outcome. A courtesy block a CVB sources is the ZERO-risk
   // lodging model — this task deliberately precedes the room-block one.
-  { id: 'dest_t_cvb', target: 'cvb', facts: [], label: 'Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program', when: 'T-240d' },
-  { id: 'dest_t_lodging', target: 'stay', facts: [], label: 'Confirm the room block or share group hotel options with guests', when: 'T-210d', kidsLine: 'traveling with little kids? Ask about cribs and connecting rooms in the same call (one ask, not two)' },
+  { id: 'dest_t_cvb', forGroup: true, target: 'cvb', facts: [], label: 'Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program', when: 'T-240d' },
+  { id: 'dest_t_lodging', forGroup: true, target: 'stay', facts: [], label: 'Confirm the room block or share group hotel options with guests', when: 'T-210d', kidsLine: 'traveling with little kids? Ask about cribs and connecting rooms in the same call (one ask, not two)' },
   // DESTINATION-4: an accessibility WALK, not a checkbox — venues answer "are you
   // accessible?" about the room; the trip fails on everything between the car
   // and the chair. Grounded in accessibility-consultant guidance.
-  { id: 'dest_t_access', target: 'place-notes', facts: [], label: 'Walk the whole guest path, not just the room — door widths, the ground between rooms and the event space, and the distance from parking', when: 'T-90d' },
+  { id: 'dest_t_access', forGroup: true, target: 'place-notes', facts: [], label: 'Walk the whole guest path, not just the room — door widths, the ground between rooms and the event space, and the distance from parking', when: 'T-90d' },
   // The grid matters on ANY trip — the base label is arrival-neutral so a road
   // trip is not told to track flights it does not have. modeLabel restores the
   // specific wording once the host says how people are getting there.
-  { id: 'dest_t_grid', target: 'arrivals', facts: ['then:arrivals-grid'], label: 'Build the arrivals/departures grid — who gets in when', when: 'T-60d',
+  { id: 'dest_t_grid', forGroup: true, target: 'arrivals', facts: ['then:arrivals-grid'], label: 'Build the arrivals/departures grid — who gets in when', when: 'T-60d',
     modeLabel: {
       fly: 'Build the arrivals/departures grid — who’s flying in when',
       drive: 'Build the arrivals/departures grid — who’s driving in when, and roughly how long they’re on the road',
@@ -1837,13 +1870,13 @@ export const DESTINATION_TASKS = [
   // ANSWERED yes (whenChoice; the 'Not sure' default keeps it hidden, so an
   // unanswered question never claims a health need). No medical advice beyond
   // "worth a call to their doctor."
-  { id: 'dest_t_health', target: 'guests', facts: [], label: 'Pace the schedule for the guests who need it — build in real rest, and if the destination is high-altitude or strenuous, a quick call to their doctor is worth it', when: 'T-60d', whenChoice: { id: 'dest_health', in: ['Yes'] } },
+  { id: 'dest_t_health', forGroup: true, target: 'guests', facts: [], label: 'Pace the schedule for the guests who need it — build in real rest, and if the destination is high-altitude or strenuous, a quick call to their doctor is worth it', when: 'T-60d', whenChoice: { id: 'dest_health', in: ['Yes'] } },
   // whenMode as well as whenChoice: the dest_transport DECISION is dropped for a
   // driving trip, and choiceShown treats an absent pick as "unanswered -> show".
   // Without this gate the board correctly hid the question while the checklist
   // still asked the host to confirm a shuttle plan for a group that is driving.
   { id: 'dest_t_transport', target: 'rides', facts: [], label: 'Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage', when: 'T-45d', whenMode: { not: ['drive'] }, whenChoice: { id: 'dest_transport', in: ['Yes, a shuttle or van', 'Not sure yet'] } },
-  { id: 'dest_t_info', target: 'travel', facts: [], label: 'Send guests the getting-here info — how to get there, hotel, transport, cutoff dates', when: 'T-30d',
+  { id: 'dest_t_info', forGroup: true, target: 'travel', facts: [], label: 'Send guests the getting-here info — how to get there, hotel, transport, cutoff dates', when: 'T-30d',
     modeLabel: {
       fly: 'Send guests the getting-here info — airport, hotel, transport, cutoff dates',
       drive: 'Send guests the getting-here info — directions and parking, hotel, cutoff dates',
@@ -1852,8 +1885,8 @@ export const DESTINATION_TASKS = [
   // DESTINATION-4: kids get a real role in the adult event — not the center of
   // it, not parked away from it (Priya Parker's framing). Gated on kids actually
   // coming (whenKids → eventHasKids), never on event type.
-  { id: 'dest_t_kidsjob', target: 'none', facts: [], label: 'Give the kids a real job in the event — welcome-bag duty, the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', when: 'T-14d', whenKids: true },
-  { id: 'dest_t_welcome', target: 'none', facts: [], label: 'Drop welcome bags at the hotel for out-of-town guests', when: 'T-1d' },
+  { id: 'dest_t_kidsjob', forGroup: true, target: 'none', facts: [], label: 'Give the kids a real job in the event — welcome-bag duty, the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', when: 'T-14d', whenKids: true },
+  { id: 'dest_t_welcome', forGroup: true, target: 'none', facts: [], label: 'Drop welcome bags at the hotel for out-of-town guests', when: 'T-1d' },
 ];
 
 // ── DESTINATION-5 — the multi-day pacing template ─────────────────────────────
@@ -1898,7 +1931,10 @@ const DESTINATION_PACING = [
 export function playbookPacing(event) {
   if (!event || !event.isDestination) return null;
   const kidsComing = eventHasKids(event);
-  const healthYes = choiceShown(event, { id: 'dest_health', in: ['Yes'] });
+  // …and only when the call is ASKED of this plan: a dropped call has no authored
+  // default, and choiceShown reads "no pick" as "unanswered, show it".
+  const healthAsked = injectedDecisionsFor(event, getPlaybook(event.type)).some((d) => d.id === 'dest_health');
+  const healthYes = healthAsked && choiceShown(event, { id: 'dest_health', in: ['Yes'] });
   const days = DESTINATION_PACING.map((d) => ({
     id: d.id,
     label: d.label,
@@ -1979,7 +2015,13 @@ export function playbookChecklist(event, asOf) {
   // DESTINATION_TASKS already are — they are not authored into the 14 playbooks
   // that use them, so the copy lives once (playbooks/cookLever.js).
   const base = [...playbook.tasks, ...cookTasksFor(playbook)];
-  const taskList = event.isDestination ? [...base, ...DESTINATION_TASKS] : base;
+  const pairOnly = isPairPlan(playbook);
+  // A step gated on a call the pair plan never asks (the ground-transport step on
+  // the shuttle call) loses that gate: nothing can answer it, and a stale answer
+  // must not hide the step.
+  const pairTasks = DESTINATION_TASKS.filter((t) => !t.forGroup)
+    .map((t) => (t.whenChoice && GROUP_DECISION_IDS.has(t.whenChoice.id) ? { ...t, whenChoice: undefined } : t));
+  const taskList = event.isDestination ? [...base, ...(pairOnly ? pairTasks : DESTINATION_TASKS)] : base;
   // THE DINNER'S STEPS ARE ONE GROUP (queued from #222). On a trip with a
   // celebration dinner, the playbook's food-phase steps are the dinner's food
   // (the Spread is sized for the dinner), so they carry the dinner's group.
@@ -3512,7 +3554,13 @@ export function playbookInfraPrompts(event) {
   const grill = has(/charcoal|propane/);                 // a real grill (fuel purchased)
   const minors = has(/minor/);                           // authored alcohol-for-minors risk
   const alcohol = has(/alcohol|cocktail|\bbar\b|byob/);
-  const kids = grill || event.type === 'Birthday';       // kid party or backyard grill/pool
+  // Who the party is for, when the playbook asks and the host ANSWERED an adult
+  // band (`adultAnswers` on its call): the watcher for the grill, pool and outlets
+  // is for children, so it goes (owner 12/10/2026). Unanswered, or any other
+  // answer, reads as before.
+  const _ageCall = (playbook.decisions || []).find((d) => d && Array.isArray(d.adultAnswers));
+  const _adultAnswered = !!(_ageCall && (_ageCall.adultAnswers || []).includes(((event.foodChoices || {})[_ageCall.id])));
+  const kids = !_adultAnswered && (grill || event.type === 'Birthday');       // kid party or backyard grill/pool
 
   const prompts = [];
   if (has(/weather|\brain\b|canopy|\bshade\b|\btent\b/))   // \brain\b so "grain" never triggers it
@@ -3577,7 +3625,10 @@ export function playbookRisks(event, domain) {
   // copy per recurring problem, unless a shown risk carries its `topic`; a
   // dismissal of the playbook row it replaced still holds.
   const status = (event.riskStatus && typeof event.riskStatus === 'object') ? event.riskStatus : {};
-  const commonRisks = sharedCommonRisksFor(commonFactsFor(event, facts), shown.map((r) => r.topic).filter(Boolean),
+  // A plan for two has a count of two: nothing to lock, so the shared headcount
+  // risk is treated as already covered (isPairPlan; the same declaration as above).
+  const coveredTopics = [...shown.map((r) => r.topic).filter(Boolean), ...(isPairPlan(pb) ? ['headcount'] : [])];
+  const commonRisks = sharedCommonRisksFor(commonFactsFor(event, facts), coveredTopics,
     pb.headcountLockDays, (id) => !!status[id]);
   const dre = domain ? RISK_DOMAIN_RE[domain] : null;
   const items = [...authoredRisks, ...sharedRisks, ...commonRisks]
@@ -3740,7 +3791,9 @@ export function servesAlcohol(event) {
   if (!pb) return false;
   try {
     const call = (pb.decisions || []).find((d) => d && d.drinksCall === true);
-    const pick = call ? String(choicePickFor(event, call.id) || '') : '';
+    // A drinks call the host is not asked (Birthday's, for a minor) has no pick to
+    // read: an answer left from an earlier band ("BYOB") is not this party's.
+    const pick = call && choiceShown(event, call.whenChoice) ? String(choicePickFor(event, call.id) || '') : '';
     if (pick && GUESTS_BRING_DRINKS_RE.test(pick)) return true;
     const fp = playbookFoodPlan(event);
     return !!(fp && Array.isArray(fp.list) && fp.list.some((l) => l && isAlcoholLine(l)));
@@ -5820,7 +5873,9 @@ export function playbookFoodPlan(event, opts = {}) {
   // Dry and Cash bar picks moved no dollar. Each playbook now tags its one drinks
   // decision `drinksCall: true` (playbookContract holds the tag to one per type).
   const _bevDecision = (playbook.decisions || []).find((d) => d && d.drinksCall === true) || null;
-  const _bevPickRaw = _bevDecision ? (pickFor(_bevDecision.id) || '') : '';
+  // A drinks call the host is not asked (Birthday's, for a minor) reads as no pick:
+  // an answer left from an earlier band must not empty or dry this party's drinks.
+  const _bevPickRaw = _bevDecision && choiceShown(event, _bevDecision.whenChoice) ? (pickFor(_bevDecision.id) || '') : '';
   const _bevPick = String(_bevPickRaw).toLowerCase();
   // "Beer only / BYOB" (Bachelor) names the beer the host buys, so it is not a
   // BYOB pick here; its spirits lines leave by their own whenChoice.

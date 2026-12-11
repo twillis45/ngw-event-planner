@@ -26,6 +26,30 @@
     "bullets": [
       "The line under your event’s name now fits more celebrations: Sweet 16, quinceañera, gender reveal, engagement party, vow renewal, reunion, housewarming, Friendsgiving, Halloween, New Year’s Eve, Kwanzaa, Juneteenth, game night, brunch and more. Before, only a few kinds had their own line and the rest read “It wouldn’t be the same without you.” Your own words still replace it.",
       "Milestone birthdays and anniversaries now name the milestone: 18th, 21st, 30th, 40th, 50th, 60th, 70th, 75th, 80th, 90th and 100th birthdays, and 10th, 25th, 30th, 40th, 50th and 60th anniversaries. The line only uses the number your event’s name states."
+    "headline": "A plan for two stops saying “everyone”",
+    "bullets": [
+      "A Couples Trip no longer shows Who sits where or Space, seats & helpers, and the stay reads “where you are staying” instead of “everyone.” The headcount warning is gone too, since there are only two of you.",
+      "Typing “couples trip for 8” now names the trip a Group Trip, to match its plan. A name you type yourself is never changed.",
+      "The button under a call reads as a sentence (“Decide the budget together first”), and on What I heard the date, town and travel editors open above the Put my plan together button on a small phone, not behind it."
+    ]
+  },
+  {
+    "date": "2026-12-10",
+    "through": "next",
+    "headline": "A trip for two has its own plan",
+    "bullets": [
+      "You can now plan a Couples Trip: a getaway, an anniversary trip, a babymoon or a couples cruise. It asks only what two people need to settle, such as the budget, whether you are flying and whether you are leaving the country, and shows the steps that fit your answers.",
+      "Where sources disagree, the step shows both. For flights, for example, three sources give three different windows, and you see all of them. Group Trip is unchanged."
+    ]
+  },
+  {
+    "date": "2026-12-10",
+    "through": "next",
+    "headline": "A birthday plan now asks who the party is for",
+    "bullets": [
+      "Birthday now asks who the party is for: a first birthday, a child, a teen, a 21st, an adult milestone or someone 70 or older. Say “Mom’s 80th birthday” and it is already answered.",
+      "The plan follows the answer. A first birthday is one to two hours with choking and balloon cautions, a child’s party has an allergy ask with the RSVP, a teen’s party has house rules and enough adults, and a party for someone 70 or older plans around their day.",
+      "Drinks are only planned when the guest of honor is 21 or older, so a party for a child or teen shows no drinks question or bar. Each added step names its source, and where two sources disagree both are shown."
     ]
   },
   {

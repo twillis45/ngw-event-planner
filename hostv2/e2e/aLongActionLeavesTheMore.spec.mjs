@@ -30,8 +30,15 @@ test('the Calls page’s ⋯ takes its own tap beside a long action', async ({ p
   await expect(kit).toBeVisible({ timeout: 8000 });
   await settled(page);
   const action = kit.locator('[data-part-action]').first();
-  const label = (await action.count()) ? (await action.innerText()).trim() : '';
-  // The precondition: the action is the long one this was measured on.
+  await expect(action).toBeVisible();
+  // 12/10/2026: the action label is now a short sentence ("Go with potluck"), so
+  // the long label this was measured on no longer occurs naturally. Put it back
+  // by hand: the rule under test is that the ⋯ takes its tap however long the
+  // action is, not that today's copy happens to be long.
+  await action.evaluate((b) => {
+    b.textContent = 'Go with potluck — host makes the main, friends each bring an assigned dish';
+  });
+  const label = (await action.innerText()).trim();
   expect(label.length).toBeGreaterThan(40);
   const more = kit.getByRole('button', { name: 'More', exact: true }).first();
   await expect(more).toBeVisible();

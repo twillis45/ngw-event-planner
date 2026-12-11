@@ -103,6 +103,7 @@ expected_tables (source, tbl, policies, alt_policies) as (values
   ('supabase/migrations', 'research_evidence',      array[]::text[], null),
   ('supabase/migrations', 'research_findings',      array[]::text[], null),
   ('supabase/migrations', 'research_queue_jobs',    array[]::text[], null),
+  ('supabase/migrations', 'knowledge_sources',     array[]::text[], null),
   ('supabase/migrations', 'vendor_brief_links',         array[]::text[], null),
   ('supabase/migrations', 'vendor_brief_confirmations', array[]::text[], null),
   ('supabase/migrations', 'helper_links',               array[]::text[], null),
@@ -479,7 +480,14 @@ migration_objects (migration, object, present) as (values
                   and not has_table_privilege('authenticated', 'public.push_subscriptions', 'references')
                   and not has_table_privilege('authenticated', 'public.push_subscriptions', 'trigger')
                  from role_present r
-                where r.authenticated and to_regclass('public.push_subscriptions') is not null), false))
+                where r.authenticated and to_regclass('public.push_subscriptions') is not null), false)),
+  -- 045 (12/10/2026): knowledge_sources is server-only. RLS on with no policy (the pairing row above),
+  -- and the browser roles hold no privilege on it at all.
+  ('045', 'the browser cannot read or write knowledge_sources',
+     coalesce((select not bool_or(has_table_privilege(r.rolname, 'public.knowledge_sources', p))
+                 from pg_roles r, unnest(array['select','insert','update','delete']) p
+                where r.rolname in ('anon','authenticated')
+                  and to_regclass('public.knowledge_sources') is not null), false))
 ),
 
 -- supabase_migrations.schema_migrations may not exist; read it only through

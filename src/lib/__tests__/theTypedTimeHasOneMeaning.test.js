@@ -19,7 +19,7 @@ const created = (pb, startTime = '3:00 PM') => {
 const rowAt = (ros, min) => (ros.rows || ros || []).find((r) => r && r.time && parseStartMinutes(r.time) === min);
 
 describe('every playbook declares what the time she types means', () => {
-  test('a declared meaning on each of the 47, and a serve cue in its own run of show for each meal', () => {
+  test('a declared meaning on each of the 48, and a serve cue in its own run of show for each meal', () => {
     const bad = [];
     for (const pb of pbm.ALL_PLAYBOOKS) {
       const a = pb.timeAnchor;
@@ -30,7 +30,7 @@ describe('every playbook declares what the time she types means', () => {
       }
     }
     expect(bad).toEqual([]);
-    expect(pbm.ALL_PLAYBOOKS.length).toBe(47);
+    expect(pbm.ALL_PLAYBOOKS.length).toBe(48);
   });
 
   test('run of show, invite and drafts agree with the meaning, on every playbook', () => {

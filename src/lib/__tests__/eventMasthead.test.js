@@ -93,15 +93,15 @@ describe('the type line only when it adds', () => {
     expect(typeLineFor('Saturday', '')).toBe('');
   });
 
-  test('all 47 playbook types: a name that does not say the type keeps the line', () => {
-    expect(ALL_PLAYBOOKS.length).toBe(47);
+  test('all 48 playbook types: a name that does not say the type keeps the line', () => {
+    expect(ALL_PLAYBOOKS.length).toBe(48);
     for (const pb of ALL_PLAYBOOKS) {
       expect(typeLineFor('Saturday with everyone', pb.type)).toBe(pb.type);
       expect(typeLineFor('Grandma’s 80th', pb.type)).toBe(pb.type);
     }
   });
 
-  test('all 47 playbook types: a name that already says the type drops the line', () => {
+  test('all 48 playbook types: a name that already says the type drops the line', () => {
     const HOSTING_WORDS = /\b(hosting|gathering|party|celebration|event)\b/gi;
     for (const pb of ALL_PLAYBOOKS) {
       // The type as its own name.
