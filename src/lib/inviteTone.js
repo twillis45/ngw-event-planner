@@ -13,6 +13,7 @@
 // built-in default recognises the somber types by name.
 
 import { TITLE_GROUND } from './inviteTitleGround.js';
+import { occasionHit } from './inviteOccasions';
 
 const SOMBER_DEFAULT = (event) =>
   /memorial|remembrance|funeral|repast|celebration of life/i
@@ -556,17 +557,8 @@ export function inviteStyleLabel(value) {
 export const formatInviteStyle = (key, arrangement) => (arrangement ? `${key}:${arrangement}` : key);
 
 // "Match my event" (owner's mapping, 11/24/2026). PURE. Returns 'muted',
-// 'dark' or a palette key.
-const BY_TYPE = [
-  [/thanksgiving|friendsgiving/i, 'cloud-clay'],
-  [/25th\s*anniversary|silver\s*anniversary|hanukkah|chanukah/i, 'dusty-silver'],
-  [/christmas|holiday/i, 'forest-oxblood'],
-  [/new\s*year|\bnye\b|anniversary/i, 'midnight-gold'],
-  [/baby\s*shower|christening|baptism|graduat/i, 'ecru-sky'],
-  [/bridal\s*shower|\btea\b|garden\s*party/i, 'sage-mauve'],
-  [/engagement|bachelorette/i, 'clay-blush'],
-  [/kid|sweet\s*16|sweet\s*sixteen|brunch|first\s*birthday|1st\s*birthday/i, 'butter-berry'],
-];
+// 'dark' or a palette key. The occasion -> palette rows live in
+// lib/inviteOccasions, the one table the suggested line reads too.
 export function monthPalette(dateIso) {
   const m = /^\d{4}-(\d{2})/.exec(String(dateIso || ''));
   if (!m) return 'cloud-clay';
@@ -583,8 +575,8 @@ export function autoInvitePalette(event, opts = {}) {
   if (isQuiet(ev)) return 'muted';
   if (FORMAL.test(String(ev.type || '').toLowerCase())) return 'dark';
   const text = String(ev.type || '') + ' ' + String(ev.name || '');
-  const hit = BY_TYPE.find(([re]) => re.test(text));
-  return hit ? hit[1] : monthPalette(ev.date);
+  const hit = occasionHit(text, 'palette');
+  return hit ? hit.palette : monthPalette(ev.date);
 }
 
 // Today's cream, with the contrast-passing rust (11/24/2026).
