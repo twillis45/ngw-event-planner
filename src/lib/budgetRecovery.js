@@ -21,7 +21,7 @@
 // playbookCapacity + guestCountResolved — not a new engine.
 
 import { hostSpending } from './hostSpending';
-import { vendorIsCommitted } from './vendorMoney';
+import { vendorIsCommitted, vendorBalance, vendorPaid } from './vendorMoney';
 import { playbookFoodPlan, playbookCapacity, guestCountResolved } from './playbooks';
 import { buildCrabPlan, UNIT_LABEL, SIZE_LABEL } from './crabPlan';
 import { guestCountIsConfirmed, guestCountFor } from './guestCountFor';
@@ -261,6 +261,51 @@ export function buildBudgetRecoveryPlan(event, priceFactor) {
     });
   });
 
+  // ── booked vendors with money still to pay (owner 12/10: $552 over, almost all of it the DJ's
+  //    balance, and the only way back offered was $10 of buns). Two honest ways out per vendor:
+  //    · talk  — ask them about the price. No figure: nothing is saved until they agree.
+  //    · diy   — do it yourself instead. The figure is only what is NOT yet paid (vendorBalance),
+  //              an upper bound: money already paid is never assumed to come back, and the
+  //              agreement may charge a fee for a change.
+  const vendorDiy = [];
+  const vendorTalk = [];
+  vendors.filter(v => COMMITTED_VENDOR(v) && !v.balancePaid && vendorBalance(v) > 0).forEach(v => {
+    const bal = vendorBalance(v);
+    const paid = vendorPaid(v);
+    const role = String(v.category || '').trim();
+    const what = /^[A-Z0-9]{2,}$/.test(role) ? role : role.toLowerCase();
+    const paidLine = paid > 0 ? `the ${money(paid)} already paid is likely gone` : 'nothing is paid yet';
+    // A deposit marked paid with no amount on file: what is left is unknown, so no DIY figure.
+    const depositUnknown = v.depositPaid === true && !(num(v.depositAmt) > 0);
+    if (!depositUnknown) vendorDiy.push({
+      id: `vendor-diy-${v.id}`,
+      class: 'tradeoff',
+      label: role ? `Do the ${what} yourself instead of ${v.name}` : `Do it yourself instead of ${v.name}`,
+      why: `Up to ${money(bal)} not paid yet. ${paidLine.charAt(0).toUpperCase() + paidLine.slice(1)}, and your agreement may charge a fee if you change it — check it first.`,
+      estimatedSavings: bal,
+      savingsConfidence: 'upper_bound',
+      source: 'vendor balance still to pay',
+      actionLabel: 'Open the vendor',
+      route: { tab: 'Vendors', vendorId: v.id },
+      risk: 'commitment',
+    });
+    vendorTalk.push({
+      id: `vendor-talk-${v.id}`,
+      class: 'ask',
+      label: `Ask ${v.name} about the price`,
+      why: depositUnknown
+        ? `Their price is ${money(num(v.cost))}. A smaller package may cost less — nothing is saved until they agree.`
+        : `Their price is ${money(num(v.cost))}, ${money(bal)} still to pay. A smaller package may cost less — nothing is saved until they agree.`,
+      estimatedSavings: null,
+      savingsConfidence: 'none',
+      source: 'vendor agreed price',
+      actionLabel: 'Open the vendor',
+      route: { tab: 'Vendors', vendorId: v.id },
+      risk: 'commitment',
+    });
+  });
+  vendorDiy.sort((a, b) => b.estimatedSavings - a.estimatedSavings);
+
   // ── do_not_cut · protected spend, named so the host knows what NOT to touch.
   vendors.filter(v => COMMITTED_VENDOR(v) && (num(v.cost) > 0 || num(v.depositAmt) > 0)).forEach(v => {
     protectedItems.push({
@@ -292,7 +337,16 @@ export function buildBudgetRecoveryPlan(event, priceFactor) {
     overBudgetAmount: over,
     headline,
     summary,
-    suggestions: suggestions.slice(0, 5),
+    // The biggest way back leads: a vendor balance that beats every other figure goes first; the
+    // "ask them" rows close the list so they always show. Five at most.
+    suggestions: (() => {
+      const top = Math.max(0, ...suggestions.map(x => Number(x.estimatedSavings) || 0));
+      const lead = vendorDiy.filter(x => x.estimatedSavings >= top).slice(0, 2);
+      const rest = vendorDiy.filter(x => !lead.includes(x));
+      const talk = vendorTalk.slice(0, 1);
+      const middle = [...suggestions, ...rest].slice(0, Math.max(0, 5 - lead.length - talk.length));
+      return [...lead, ...middle, ...talk];
+    })(),
     protectedItems,
     missingData,
   };
