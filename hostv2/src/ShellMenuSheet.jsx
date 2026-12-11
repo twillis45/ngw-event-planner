@@ -7,6 +7,7 @@
 // (owner, 12/1/2026). Approved renders:
 // https://claude.ai/artifact/JzxnFWZS9CzmmTnh1VdAZS.
 import './shellLists.css';
+import { Glyph } from './glyphs';
 
 const STAGES = [['create', 'Create'], ['plan', 'Plan'], ['day', 'The Day'], ['after', 'After']];
 
@@ -18,7 +19,7 @@ export default function ShellMenuSheet({
   const row = (label, right, onClick, extra = '') => (
     <button type="button" className={'navrow sl-row' + extra} onClick={onClick}>
       <span className="nr-l">{label}</span>
-      <span className="nr-r">{right}<span className="chev" aria-hidden="true">›</span></span>
+      <span className="nr-r">{right}<Glyph name="chevron" size={12} className="chev" /></span>
     </button>
   );
   return (
@@ -30,7 +31,7 @@ export default function ShellMenuSheet({
             {STAGES.map(([s, label]) => (
               <button key={s} type="button" className={'navseg-b' + (stage === s ? ' on' : '') + ' sl-row'} aria-pressed={stage === s} onClick={() => goPhase(s)}>
                 {label}
-                {stage === s ? <span className="sl-when">✓ You’re here</span> : <span className="chev" aria-hidden="true">›</span>}
+                {stage === s ? <span className="sl-when">✓ You’re here</span> : <Glyph name="chevron" size={12} className="chev" />}
               </button>
             ))}
           </div>

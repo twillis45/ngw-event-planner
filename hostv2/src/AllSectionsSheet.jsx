@@ -13,6 +13,7 @@ import { useRef, useState } from 'react';
 import { sectionIcon } from './sectionIcons';
 import { initialsOf, handOffText } from '@app/lib/partOwners';
 import './shellLists.css';
+import { Glyph } from './glyphs';
 
 // WHOSE PARTS (concepts C10 and C11, owner 12/8/2026). A part belongs to whoever
 // owns its open checklist steps (lib/partOwners). The doors carry that person's
@@ -124,7 +125,7 @@ export default function AllSectionsSheet({ groups, index, go, onSearch, passNote
         {passRow && (
           <button type="button" className="tt-index-pass" data-door="pass" onClick={() => go('pass')}>
             {sectionIcon('pass')}<span className="tt-ip-l">{passRow.label}</span>
-            <span className="tt-ip-r">{passNote()}<span className="chev" aria-hidden="true">›</span></span>
+            <span className="tt-ip-r">{passNote()}<Glyph name="chevron" size={12} className="chev" /></span>
           </button>
         )}
       </div>
@@ -154,7 +155,7 @@ export default function AllSectionsSheet({ groups, index, go, onSearch, passNote
                   <span className="v-meta">{r.sub}</span>
                 </span>
                 {badge(r.k)}
-                <span className="chev" aria-hidden="true">›</span>
+                <Glyph name="chevron" size={12} className="chev" />
               </button>
             ))}
           </div>

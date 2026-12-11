@@ -14,6 +14,7 @@ import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import { sectionIcon } from './sectionIcons';
 import { searchResults, stepIndex } from './shellLists.js';
 import './shellLists.css';
+import { Glyph } from './glyphs';
 
 export default function SearchPalette({ plans, places, q, setQ, inputRef, onClose }) {
   const { all, places: shownPlaces, plans: shownPlans } = searchResults({ plans, places, q });
@@ -55,7 +56,7 @@ export default function SearchPalette({ plans, places, q, setQ, inputRef, onClos
           <span className="palette-label">{it.label}</span>
           {it.sub ? <span className="palette-sub">{it.sub}</span> : null}
         </span>
-        <span className="chev" aria-hidden="true">›</span>
+        <Glyph name="chevron" size={12} className="chev" />
       </button>
     );
   };
