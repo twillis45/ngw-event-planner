@@ -11694,6 +11694,79 @@ export default function HostShellV2() {
     );
   };
 
+  // THE ONE DATE WRITE (extracted 12/10 so the depth look's day picker writes through the same door as the From / To
+  // editor's confirm): the guard, the stranded-rows note, patchEvent's Undo. Returns true when it wrote.
+  const commitEventDates = (v, endV) => {
+        // DATE-GUARDRAIL: a malformed value (stray keystrokes, a corrupted paste, a broken
+        // segment in the native picker) can otherwise write straight through to event.date
+        // and render as "739158d ago". eventDateStatus is the one shared verdict.
+        const check = eventDateStatus(v);
+        if (check.blocking) { toast(check.reason || "That date doesn't look right — check it."); return false; }
+        // ONE host confirmation, wired to the decision engine: committing event.date re-derives
+        // every countdown, deadline and shopping window (the board/phaseProgress read it), and it
+        // SETTLES the "Date & time" domino so its cue + alerts clear. If a start time is already
+        // set, mark it host-confirmed in the same tap so BOTH halves of "when" clear together
+        // (datetime is handled only when date AND start time are confirmed — phaseProgress.js).
+        // One setter (lib/eventDates): it also drops a named month answered by a
+        // real day, and closes an open "which days?" question.
+        const patch = eventDatesPatch(event, { date: v, endDate: endV });
+        if (!patch) return false;
+        // Shrinking a span can strand planned rows on a day that stops existing
+        // (what Space's "Drop the last day" used to ask). Say what before writing.
+        const oldEnd = spanEnd(event);
+        const newEnd = patch.endDate || patch.date;
+        let strandedNote = null;
+        if (oldEnd && newEnd < oldEnd) {
+          const stranded = [];
+          for (let d = new Date(newEnd + 'T12:00:00'); ; ) {
+            d.setDate(d.getDate() + 1);
+            const iso = localISO(d);
+            if (iso > oldEnd) break;
+            stranded.push(...rowsOn(event, iso));
+          }
+          // NO CONFIRM, AN UNDO (cohesion G #53, owner 11/24/2026; UX_11 rule
+          // 18): nothing is deleted, so the change lands and its toast says what
+          // now falls after the last day, with Undo (patchEvent's).
+          if (stranded.length) strandedNote = `Dates changed. ${stranded.length} thing${stranded.length === 1 ? '' : 's'} now fall${stranded.length === 1 ? 's' : ''} after the last day — they’re kept.`;
+        }
+        // THE DATE TAP DOES NOT CONFIRM THE HOUR (audit finding, 2026-09-18).
+        // This line used to read:
+        //
+        //   if (startTime && !startTimeIsConfirmed(event)) patch.startTimeSource = 'host';
+        //
+        // with the intent stated above — "mark it host-confirmed in the same tap
+        // so BOTH halves of 'when' clear together". That intent is wrong, and
+        // this same file says so fifty lines down.
+        //
+        // The hour on a new event is OURS: every event is created with
+        // defaultStartTime (`startTimeSource: 'derived'`), which on the tier-3
+        // path traces to nothing better than "most events of this kind"
+        // (startTime.js, grounded:false). And `startTimeSource: 'host'` is the
+        // OUTWARD GATE — eventWhen.js:67 releases the hour to the guest invite
+        // on it, vendorBrief.js:79 nulls every run-of-show clock time without
+        // it. Stamping it here printed an hour WE invented to her guests and her
+        // caterer, attributed to her, on a tap that asked about the DATE.
+        //
+        // The hour has its own confirmation one row below: a "that's right"
+        // button beside the time, under copy that promises her in writing —
+        // "We set this one, not you… your invite and your vendor briefs won't
+        // name an hour until you say it's right." This line broke that written
+        // promise from a different button.
+        //
+        // Worse, and why this is a deletion rather than a narrowing: the time
+        // block only renders once `event.date` is set, so on a dateless event
+        // the stamp fired on the very tap that first revealed the time UI. The
+        // disclosure and the "that's right" button never rendered at all. It did
+        // not skip her confirmation — it removed the chance to give one.
+        //
+        // The datetime domino now stays open until she confirms the hour, which
+        // is what an unconfirmed hour should look like.
+        patchEvent(patch, strandedNote || (patch.endDate
+          ? 'Dates set: ' + eventSpanLabel({ ...event, ...patch }) + '. Countdowns, deadlines, and shopping windows count from them.'
+          : 'Date confirmed. Countdowns, deadlines, and shopping windows now count from it.'));
+    return true;
+  };
+
   const renderEditor = (a) => {
     const kind = wiredKind(a);
     if (kind === 'venue') {
@@ -11906,79 +11979,9 @@ export default function HostShellV2() {
         // not. A lone "To" is the one day. Said, never a silent return.
         const says = dateEditorSays({ dateShown, endShown, datesToConfirm: event.datesToConfirm, dirty: true });
         if (says.guard) { toast(says.guard); return; }
-        const v = says.date, endV = says.endDate;
-        // DATE-GUARDRAIL: a malformed value (stray keystrokes, a corrupted paste, a broken
-        // segment in the native picker) can otherwise write straight through to event.date
-        // and render as "739158d ago". eventDateStatus is the one shared verdict.
-        const check = eventDateStatus(v);
-        if (check.blocking) { toast(check.reason || "That date doesn't look right — check it."); return; }
-        // ONE host confirmation, wired to the decision engine: committing event.date re-derives
-        // every countdown, deadline and shopping window (the board/phaseProgress read it), and it
-        // SETTLES the "Date & time" domino so its cue + alerts clear. If a start time is already
-        // set, mark it host-confirmed in the same tap so BOTH halves of "when" clear together
-        // (datetime is handled only when date AND start time are confirmed — phaseProgress.js).
-        // One setter (lib/eventDates): it also drops a named month answered by a
-        // real day, and closes an open "which days?" question.
-        const patch = eventDatesPatch(event, { date: v, endDate: endV });
-        if (!patch) return;
-        // Shrinking a span can strand planned rows on a day that stops existing
-        // (what Space's "Drop the last day" used to ask). Say what before writing.
-        const oldEnd = spanEnd(event);
-        const newEnd = patch.endDate || patch.date;
-        let strandedNote = null;
-        if (oldEnd && newEnd < oldEnd) {
-          const stranded = [];
-          for (let d = new Date(newEnd + 'T12:00:00'); ; ) {
-            d.setDate(d.getDate() + 1);
-            const iso = localISO(d);
-            if (iso > oldEnd) break;
-            stranded.push(...rowsOn(event, iso));
-          }
-          // NO CONFIRM, AN UNDO (cohesion G #53, owner 11/24/2026; UX_11 rule
-          // 18): nothing is deleted, so the change lands and its toast says what
-          // now falls after the last day, with Undo (patchEvent's).
-          if (stranded.length) strandedNote = `Dates changed. ${stranded.length} thing${stranded.length === 1 ? '' : 's'} now fall${stranded.length === 1 ? 's' : ''} after the last day — they’re kept.`;
-        }
-        // THE DATE TAP DOES NOT CONFIRM THE HOUR (audit finding, 2026-09-18).
-        // This line used to read:
-        //
-        //   if (startTime && !startTimeIsConfirmed(event)) patch.startTimeSource = 'host';
-        //
-        // with the intent stated above — "mark it host-confirmed in the same tap
-        // so BOTH halves of 'when' clear together". That intent is wrong, and
-        // this same file says so fifty lines down.
-        //
-        // The hour on a new event is OURS: every event is created with
-        // defaultStartTime (`startTimeSource: 'derived'`), which on the tier-3
-        // path traces to nothing better than "most events of this kind"
-        // (startTime.js, grounded:false). And `startTimeSource: 'host'` is the
-        // OUTWARD GATE — eventWhen.js:67 releases the hour to the guest invite
-        // on it, vendorBrief.js:79 nulls every run-of-show clock time without
-        // it. Stamping it here printed an hour WE invented to her guests and her
-        // caterer, attributed to her, on a tap that asked about the DATE.
-        //
-        // The hour has its own confirmation one row below: a "that's right"
-        // button beside the time, under copy that promises her in writing —
-        // "We set this one, not you… your invite and your vendor briefs won't
-        // name an hour until you say it's right." This line broke that written
-        // promise from a different button.
-        //
-        // Worse, and why this is a deletion rather than a narrowing: the time
-        // block only renders once `event.date` is set, so on a dateless event
-        // the stamp fired on the very tap that first revealed the time UI. The
-        // disclosure and the "that's right" button never rendered at all. It did
-        // not skip her confirmation — it removed the chance to give one.
-        //
-        // The datetime domino now stays open until she confirms the hour, which
-        // is what an unconfirmed hour should look like.
-        patchEvent(patch, strandedNote || (patch.endDate
-          ? 'Dates set: ' + eventSpanLabel({ ...event, ...patch }) + '. Countdowns, deadlines, and shopping windows count from them.'
-          : 'Date confirmed. Countdowns, deadlines, and shopping windows now count from it.'));
-        setDateDraft(null);
-        setEndDraft(null);
+        if (commitEventDates(says.date, says.endDate)) { setDateDraft(null); setEndDraft(null); }
       };
-      return (
-      <div className="hc-row" style={{ flexWrap: 'wrap' }}>
+      return (      <div className="hc-row" style={{ flexWrap: 'wrap' }}>
         {/* The host already named a MONTH. Opening a blank picker on it asked them
             to answer twice — so offer that month's real Saturdays, the same
             OPTIONS-not-guesses affordance intake uses. Still never invents a day:
@@ -17745,6 +17748,17 @@ export default function HostShellV2() {
               // Date & time: the sheet's own editor and poll, held by the page.
               dateEditor: (only) => renderEditor({ domain: 'date', only }),
               datePoll: renderDatePoll(),
+              // The depth look's Date & time page (NeuDatePage): the same date write, the month's Saturdays and the
+              // poll's own data and writes, so it holds no copy of any of them.
+              commitDates: (from, to) => commitEventDates(from, to),
+              saturdays: (!event.date && targetMonthLabel(event) && event.targetMonth) ? saturdaysOfMonth(event.targetMonth.year, event.targetMonth.month) : [],
+              monthLabel: targetMonthLabel(event) || null,
+              poll: (() => {
+                const raw = Array.isArray(event.dateOptions) ? event.dateOptions : [];
+                const live = !!session && isRsvpApiConfigured();
+                const offline = (() => { try { return navigator.onLine === false; } catch { return false; } })();
+                return { raw, live, offline, tally: datePollTally(event), write: (list, msg) => patchEvent({ dateOptions: list }, msg), nextId: () => nextDateOptionId(raw), max: MAX_DATE_OPTIONS };
+              })(),
               forecast: (dayWx && forecastLine(dayWx)) || null,
               proposal: (() => { try { return proposeStartTime(event, wx); } catch { return null; } })(),
               useTime: (hhmm) => writeStartTime({ startTime: hhmm }, 'Start time set — the day now runs on a real clock.'),
