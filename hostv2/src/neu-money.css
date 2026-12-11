@@ -115,3 +115,16 @@
 [data-neu][data-neu] [data-budget-plan]{ align-self:stretch; width:100%; min-height:58px; border-radius:var(--neu-r-card); }
 /* canvas MN1 has no card around the question: the page is the plate, the keys stand on it */
 [data-neu][data-neu][data-neu] .gk-card:has(> [data-budget-ask]){ background:none; box-shadow:none; border:0; padding:0; border-radius:0; }
+
+/* THE DIAL SAYS THE CONDITION (owner 12/11, "should dial change w/ different conditions"): the ring's light, its knob
+   and a short line under the amount follow Under / On target / Over. Under is amber (short of what the plan costs),
+   on target is green, over keeps the blue light (room to spare). A notch on the track marks what it should cost. */
+[data-neu] .neu-bd{ --bd-light:var(--neu-now); --bd-glow:var(--neu-glow-now); }
+[data-neu] .neu-bd[data-lean="under"]{ --bd-light:var(--neu-status-needs); --bd-glow:0 0 var(--neu-led-glow-blur) 2px color-mix(in srgb, var(--neu-status-needs) var(--neu-led-glow-mix), transparent); }
+[data-neu] .neu-bd[data-lean="on"]{ --bd-light:var(--neu-done); --bd-glow:var(--neu-glow-done); }
+[data-neu][data-neu] .neu-bd .neu-bd-lit{ stroke:var(--bd-light); filter:drop-shadow(0 0 4px color-mix(in srgb, var(--bd-light) 60%, transparent)); transition:stroke 200ms ease; }
+[data-neu][data-neu] .neu-bd .neu-bd-knob{ background:var(--bd-light); box-shadow:var(--bd-glow); }
+[data-neu] .neu-bd-mark{ position:absolute; width:2px; height:12px; border-radius:1px; background:var(--neu-c-ink2); pointer-events:none; }
+[data-neu] .neu-bd-state{ margin-top:4px; font-size:13px; font-weight:600; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-bd-state::before{ content:''; display:inline-block; width:7px; height:7px; margin-right:6px; border-radius:50%; vertical-align:1px; background:var(--bd-light); }
+@media (prefers-reduced-motion:reduce){ [data-neu][data-neu] .neu-bd .neu-bd-lit{ transition:none; } }
