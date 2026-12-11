@@ -16,6 +16,7 @@ import { seatingEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { engineGo } from './partsEngine.js';
 import { partPathFor, pathStatus } from './partPathFor.js';
 import DoneCard, { neuIsOn } from './DoneCard.jsx';
+import NeuSeats from './NeuSeats.jsx';
 import { seatingDoneCopy } from './partDone.js';
 import { serviceStyle } from '@app/lib/serviceStyle';
 import { guestCountFor } from '@app/lib/guestCountFor';
@@ -53,6 +54,7 @@ export default function SeatingPartPage({ event, engine, a, common, onBack = nul
     {buffetFor && <p className="fine" data-seat-check data-service-style="buffet">Buffet — a seat for each of {buffetFor} guests, not all at a table: chairs, the couch, a folding table. The food goes on the buffet.</p>}
     {sp.dietChips && sp.dietChips.length > 0 && <p className="fine" data-seat-diets>{sp.dietChips.join(' · ')}</p>}
     {sp.accessibleSeats && sp.accessibleSeats.length > 0 && <p className="fine" data-seat-access>Seat with easy access: {sp.accessibleSeats.join(', ')} — asked for a step-free spot.</p>}
+    {neuIsOn() ? <NeuSeats sp={sp} n={n} a={a} countWhy={countWhy} basis={basis} confirmed={s.confirmed} /> : (<>
     <h2 className="psh">Tables</h2>
     <div className="grp" data-seat-tables><div className="stepper">
       <span className="num" aria-live="polite" data-table-count>{n}</span>
@@ -71,6 +73,7 @@ export default function SeatingPartPage({ event, engine, a, common, onBack = nul
         val: tableVal(tb), warn: !!tb.over, go: a.seating,
       }))} />
     </>}
+    </>)}
     {!s.confirmed && <p className="fine" data-seat-empty>{empty.sub}</p>}
   </>);
   // SEATING HANDS OVER (?neu=1; canvas HO5; partDone.seatingDoneCopy): only when

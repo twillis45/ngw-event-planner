@@ -21,9 +21,9 @@ import { questionsWaitingLine } from '@app/lib/guestInbox';
 const SEATS_SHOWN = 12;
 const shortDay = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return ''; } };
 const dayWords = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; } };
-const firstOf = (n) => String(n || '').trim().split(/\s+/)[0] || '';
-const tokLabel = (n) => { const t = String(n || '').trim(); return t.length <= 9 ? t : firstOf(t); };
-const initials = (n) => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+export const firstOf = (n) => String(n || '').trim().split(/\s+/)[0] || '';
+export const tokLabel = (n) => { const t = String(n || '').trim(); return t.length <= 9 ? t : firstOf(t); };
+export const initials = (n) => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const chev = <svg className="neu-g-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 /** Five round lights, one per step of the part (done, now, open), the step's name and how many are done. */
@@ -164,7 +164,7 @@ export function GuestSentence({ ev, qs, count, setCount, save }) {
 }
 
 // One round token: her initials on a raised key, her first name under it. `state` is her reply once replies matter.
-function Token({ g, label, ini, state, onOpen, plus }) {
+export function Token({ g, label, ini, state, onOpen, plus }) {
   return (
     <button type="button" className={'neu-g-tok' + (plus ? ' is-plus' : '')} data-tok={g.id} data-state={state || undefined} onClick={onOpen} aria-label={(plus ? 'Plus one of ' : '') + (g.name || 'Guest') + (state ? ', ' + ({ yes: 'coming', maybe: 'maybe', no: 'can’t make it', pending: 'no reply' }[state] || '') : '')}>
       <span className={'neu-g-disc' + (state ? ' r-' + state : '')} aria-hidden="true">{ini}</span>
