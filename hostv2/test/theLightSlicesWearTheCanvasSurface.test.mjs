@@ -39,3 +39,12 @@ describe('the Day dial and the Money well wear the rims too (owner 12/11 05:36)'
     }
   });
 });
+
+// THE QUIET HEADER ON NEXT STEP (canvas NV1): on the phone the event name is a small muted line, so the step is the title.
+describe('Next step wears the canvas quiet header', () => {
+  it('shrinks the event name to 13px on the next view only', () => {
+    const at = NEU.indexOf('[data-shell-view="next"] .tt-title-row:not(.tt-renaming) .tt-name{');
+    expect(at > 0).toBe(true);
+    expect(/font-size:13px !important/.test(NEU.slice(at, at + 300))).toBe(true);
+  });
+});
