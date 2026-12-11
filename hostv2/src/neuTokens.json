@@ -286,8 +286,6 @@
       "glowMix": 75,
       "glowBlur": 7,
       "$sat": "glowMix 75 (owner 12/10 10:16 PM, \"statuses feel desaturated\")."
-      "glowMix": 55,
-      "glowBlur": 7
     }
   },
   "lit": {
