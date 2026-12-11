@@ -1665,6 +1665,8 @@ export default function HostShellV2() {
   let neuMode = false;
   // The shopping line opened as a sheet (SH3, ?neu=1): the list's render fills it, the sheet below reads it.
   let neuItem = null;
+  // The list's lines in the order drawn, so the opened item can swipe to the next one (owner 12/10).
+  const neuOrder = [];
   // THE GUESTS KIT IS THE DEFAULT (G2c-2c; owner, 11/28/2026, UX_12 §8a): the
   // plain Guests door opens the shared kit's screens (GuestsKitV2). The old
   // sheet stays reachable with ?guests=old for one release after the switch,
@@ -25979,7 +25981,12 @@ export default function HostShellV2() {
                   })();
                   const groupRows = groups.map(g => {
                     const gItems = g === TRIM_G ? trimOrder(items, shopStoreTotals)
-                      : g === NEU_FLAT ? [...items].sort((a, b) => (((event.foodGot || {})[a.id] ? 1 : 0) - ((event.foodGot || {})[b.id] ? 1 : 0))) // unbought first, bought last
+                      // unbought first, bought next, skipped last and folded small (owner 12/10 9:08:
+                      // "skips should minimize and get added to bottom of list")
+                      : g === NEU_FLAT ? [...items].sort((a, b) => {
+                        const rank = (x) => (x.skipped ? 2 : (event.foodGot || {})[x.id] ? 1 : 0);
+                        return rank(a) - rank(b);
+                      })
                       : items.filter(it => (it.group || 'Other') === g);
                     if (!gItems.length) return null;
                     const gActive = gItems.filter(it => !it.skipped);
@@ -26094,6 +26101,7 @@ export default function HostShellV2() {
                         // before); the rest of the row opens the item in place.
                         // `foodTune` is now the opened item; there is no "tune".
                         const opened = foodTune === it.id;
+                        if (!it.skipped) neuOrder.push(it.id);
                         const name = it.short || it.item;
                         // "you paid" only when the host TYPED the number
                         // (event.foodReal) — a low/high-end pick is still an estimate.
@@ -26831,6 +26839,53 @@ export default function HostShellV2() {
                               {endsEl}
                               {conflictEl}
                               {paidEl}
+                              {/* A STORE'S OWN PRICE, LOOKED UP BY HER (owner 12/10, "can we pull prices from Total
+                                  Wine?" — no public feed, and scraping is off the table). One link opens the store's own
+                                  search for this item; the price she sees there, per unit, is typed back and the list
+                                  counts it (foodLocked, not paid: she has not bought it yet). Only stores with a real
+                                  search page are linked; nothing is fetched or guessed. */}
+                              {(() => {
+                                // Stores with a real public search page. A line's own "Buy it at" stores come first
+                                // (Costco / Sam's reads as Costco); Walmart and Amazon are offered on every line as the
+                                // two everyone can check (owner 12/10). Nothing is fetched or guessed.
+                                const STORE_SEARCH = {
+                                  'Total Wine': (q) => 'https://www.totalwine.com/search/all?text=' + encodeURIComponent(q),
+                                  Costco: (q) => 'https://www.costco.com/CatalogSearch?dept=All&keyword=' + encodeURIComponent(q),
+                                  Target: (q) => 'https://www.target.com/s?searchTerm=' + encodeURIComponent(q),
+                                  Walmart: (q) => 'https://www.walmart.com/search?q=' + encodeURIComponent(q),
+                                  Amazon: (q) => 'https://www.amazon.com/s?k=' + encodeURIComponent(q),
+                                };
+                                const asStore = (w) => (/^costco/i.test(String(w)) ? 'Costco' : String(w));
+                                if (real || it.skipped || it.broughtByCommunity || (event.foodGot || {})[it.id]) return null;
+                                if (where.length && where.every((w) => /caterer|home|florist|print shop/i.test(String(w)))) return null;
+                                const stores = [...new Set([...where.map(asStore), 'Walmart', 'Amazon'])].filter((w) => STORE_SEARCH[w]);
+                                if (!stores.length) return null;
+                                const q = icSearchTerm(it) || it.short || it.item || name;
+                                const unit = it.unit ? String(it.unit).replace(/s$/, '') : 'one';
+                                const qty = Number(it.qty) || 1;
+                                return (
+                                  <form className="ni-found" data-store-found onSubmit={(e) => {
+                                    e.preventDefault();
+                                    const v = String(e.currentTarget.elements.found.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
+                                    const per = parseFloat(v);
+                                    if (!(per >= 0)) return;
+                                    const n = Math.max(0, Math.round(per * qty));
+                                    patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false }, foodPaidFrom: paidFromTyped(event, it.id) },
+                                      name + ' — counted at ' + fmt(n) + ', the price you found.');
+                                    e.currentTarget.reset();
+                                  }}>
+                                    <span className="ni-cap">Check a price · opens their site</span>
+                                    <span className="ni-found-stores" data-store-search>
+                                      {stores.map((w) => <a key={w} className="mini" href={STORE_SEARCH[w](q)} target="_blank" rel="noopener noreferrer">{w}</a>)}
+                                    </span>
+                                    <label className="fo-cap" htmlFor={'found-' + it.id}>Price you found, per {unit}{qty > 1 ? ' · we count it × ' + qty : ''}</label>
+                                    <span style={{ display: 'flex', gap: 8 }}>
+                                      <input id={'found-' + it.id} name="found" className="field" inputMode="decimal" placeholder="$ a price" style={{ flex: 1 }} />
+                                      <button type="submit" className="mini">Use it</button>
+                                    </span>
+                                  </form>
+                                );
+                              })()}
                               <div className="ni-rows">
                                 {/* The share sheet's "Search on Instacart · one search per item" runs on lines that are still
                                     to buy (not skipped, not bought, not brought by someone) with the same term and builder. */}
@@ -30574,7 +30629,16 @@ export default function HostShellV2() {
             )}
           </div>
           {/* ── THE OPENED SHOPPING LINE (SH3, ?neu=1) ── over the list, in the same sheet shell. */}
-          {neuItem ? <NeuItemSheet title={neuItem.title} onClose={neuItem.onClose} foot={neuItem.foot}>{neuItem.body}</NeuItemSheet> : null}
+          {neuItem ? (() => {
+            // SWIPE TO THE NEXT ITEM (owner 12/10 9:07): left for the next line, right for the one
+            // before, in the list's own order; the ‹ › keys do the same. What she typed is kept
+            // first (the item's own close commits it), then the next line opens in its place.
+            const k = neuOrder.indexOf(neuItem.id);
+            const go = (id) => (id ? () => { neuItem.onClose(); setFoodTune(id); } : null);
+            return <NeuItemSheet key={neuItem.id} title={neuItem.title} onClose={neuItem.onClose} foot={neuItem.foot}
+              onPrev={k > 0 ? go(neuOrder[k - 1]) : null} onNext={k >= 0 && k < neuOrder.length - 1 ? go(neuOrder[k + 1]) : null}
+              pos={k >= 0 ? (k + 1) + ' of ' + neuOrder.length : null}>{neuItem.body}</NeuItemSheet>;
+          })() : null}
         </>
       )}
 
