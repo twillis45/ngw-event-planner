@@ -74,7 +74,7 @@ export default function PlanSwitcherSheet({
           <span className="sl-when">{isActive ? <><Glyph name="tick" size={12} /> Open now</> : whenLabel(d)}</span>
           {!isActive && <Glyph name="chevron" size={12} className="chev" />}
           <span className="sl-when">{isActive ? <><span className="sl-tick">✓ </span>Open now</> : whenLabel(d)}</span>
-          {!isActive && <span className="chev" aria-hidden="true">›</span>}
+          {!isActive && <Glyph name="chevron" size={12} className="chev" />}
         </button>
         {hasActs && (
           <div className="sl-acts">
@@ -128,7 +128,7 @@ export default function PlanSwitcherSheet({
           <span className="sl-when">{isActive ? <><Glyph name="tick" size={12} /> Open now</> : whenLabel(d)}</span>
           {!isActive && <Glyph name="chevron" size={12} className="chev" />}
           <span className="sl-when">{isActive ? <><span className="sl-tick">✓ </span>Open now</> : whenLabel(d)}</span>
-          {!isActive && <span className="chev" aria-hidden="true">›</span>}
+          {!isActive && <Glyph name="chevron" size={12} className="chev" />}
         </button>
       </div>
     );

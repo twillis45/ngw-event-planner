@@ -204,7 +204,7 @@ export default function DayPage(props) {
   const dayRemindersRow = () => (hasDayReminders(event) ? (
     <button type="button" className="frow remind-row" data-open-remind onClick={() => setSheet({ kind: 'remind' })}>
       <span className="frow-l"><span className="frow-t">Reminders in your calendar</span><span className="frow-s">Each step and arrival, with an alert on your phone</span></span>
-      <span aria-hidden="true">›</span>
+      <Glyph name="chevron" size={12} />
     </button>
   ) : null);
   // The day-of list, read once (lib/dayOfEdits): the card and the path share it.
@@ -232,7 +232,7 @@ export default function DayPage(props) {
                     <button type="button" className="frow got" data-dayof-collapsed onClick={() => setDayofSettledOpen(true)}>
                       <span className="fcheck" aria-hidden="true" />
                       <span className="f-main"><span className="f-name">{DAY_OF_LIST_LABEL}</span><span className="f-sub">All {rc.items.length} confirmed{hasMoment ? ' · 1 suggestion' : ''}</span></span>
-                      <span aria-hidden="true">›</span>
+                      <Glyph name="chevron" size={12} />
                     </button>
                   </div>
                 );
