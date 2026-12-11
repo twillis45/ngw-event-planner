@@ -22,7 +22,7 @@
 [data-neu] .neu-s-table{ display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; }
 [data-neu] .neu-s-ring{ position:relative; width:100%; max-width:176px; aspect-ratio:1; container-type:inline-size; }
 [data-neu] .neu-s-plate{ position:absolute; left:50%; top:50%; width:50%; height:50%; transform:translate(-50%, -50%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; padding:0; border:0; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); font:inherit; color:var(--neu-c-ink); cursor:default; }
-[data-neu] .neu-s-plate.is-ready{ cursor:pointer; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-c-ink2); }
+[data-neu] .neu-s-plate.is-ready{ cursor:pointer; }
 [data-neu] .neu-s-plate:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:3px; }
 [data-neu] .neu-s-n{ font-size:30px; line-height:1.05; font-weight:800; font-variant-numeric:tabular-nums; }
 [data-neu] .neu-s-of{ font-size:12px; color:var(--neu-c-ink2); }
@@ -47,3 +47,7 @@
 [data-neu] .neu-s-slot.is-picked .neu-g-disc{ box-shadow:var(--neu-raise-sm), 0 0 0 2px var(--neu-status-now); }
 [data-neu] .neu-s-more{ cursor:pointer; }
 [data-neu] .neu-s-hint{ text-align:center; padding:0 4px; }
+
+/* the one-line reason above the page ("2 confirmed guests still need seats") sits in its card, wrapping inside it */
+[data-neu] .partpage[data-part="seating"] .gk-card.enginepick{ padding:12px 16px; }
+[data-neu] .partpage[data-part="seating"] .gk-card.enginepick .fine{ margin:0; }
