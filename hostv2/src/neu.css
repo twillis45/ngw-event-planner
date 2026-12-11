@@ -608,3 +608,8 @@
 [data-neu][data-neu][data-neu-light] .sheet-foot,
 [data-neu][data-neu][data-neu-light] .neu-more-sheet,
 [data-neu][data-neu][data-neu-light] .neu-vc-sheet{ box-shadow:var(--neu-sheet-top); }
+/* The same rims on the surfaces that draw their own shadows (owner 12/11 05:36, "Yes": Day dial and Money).
+   The dial's ring is a carved well and its avatar a small key; Money's well is carved. Light only. */
+[data-neu][data-neu][data-neu][data-neu-light] .neu-dial-well{ box-shadow:inset 4px 4px 9px var(--neu-c-sh-dark), inset -4px -4px 9px var(--neu-c-sh-light), var(--neu-c-rim-carve), inset 0 0 0 1px color-mix(in srgb, var(--dial-phase, transparent) 22%, transparent); }
+[data-neu][data-neu][data-neu][data-neu-light] .neu-dial-well .neu-dial-av{ box-shadow:3px 3px 6px var(--neu-c-sh-dark), -3px -3px 6px var(--neu-c-sh-light), var(--neu-c-rim-raise); }
+[data-neu][data-neu][data-neu][data-neu-light] .neu-well{ box-shadow:inset 8px 8px 16px var(--neu-c-sh-dark), inset -6px -6px 14px var(--neu-c-sh-light), inset 2px 2px 4px var(--neu-c-sh-dark), var(--neu-c-rim-carve); }
