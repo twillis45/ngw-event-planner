@@ -185,3 +185,18 @@
 [data-neu] .ni-capline > span:first-child{ flex:none; white-space:nowrap; }
 [data-neu] .ni-capline{ display:flex; justify-content:space-between; gap:12px; margin:var(--sp-3) 0 var(--sp-1); font-size:13px; color:var(--neu-c-muted); }
 [data-neu] .ni-capline .ni-capsrc{ text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* A store's own price, looked up by her (owner 12/10). */
+[data-neu] .ni-found{ display:flex; flex-direction:column; gap:var(--sp-2); margin:var(--sp-3) 0; }
+[data-neu] .ni-found a.ni-row{ text-decoration:none; color:var(--neu-c-ink); }
+[data-neu] .ni-found-stores{ display:flex; flex-wrap:wrap; gap:8px; }
+[data-neu] .ni-found-stores a{ text-decoration:none; }
+/* The opened item steps to its neighbours (owner 12/10): ‹ n of m › beside Done; a sideways swipe does the same. */
+[data-neu] .ni-step{ display:inline-flex; align-items:center; gap:4px; margin-left:auto; margin-right:8px; }
+[data-neu] .ni-step-k{ width:44px; height:44px; display:inline-grid; place-items:center; border:0; border-radius:50%; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); cursor:pointer; }
+[data-neu] .ni-step-k:active{ box-shadow:var(--neu-press); }
+[data-neu] .ni-step-k:disabled{ box-shadow:none; color:var(--neu-c-muted); cursor:default; }
+[data-neu] .ni-step-pos{ font-size:12px; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; min-width:44px; text-align:center; }
+/* A skipped line is folded small at the foot of the list (owner 12/10): its name, struck,
+   and "tap to restore" as one quiet line; the amount and its note step aside. */
+[data-neu] .frow.food-row.skipped{ min-height:0; padding-top:8px; padding-bottom:8px; box-shadow:none; background:transparent; opacity:.7; }
+[data-neu] .frow.food-row.skipped .f-amt, [data-neu] .frow.food-row.skipped .f-amt2, [data-neu] .frow.food-row.skipped .f-store, [data-neu] .frow.food-row.skipped .f-price, [data-neu] .frow.food-row.skipped .r-sub, [data-neu] .frow.food-row.skipped .r-prod{ display:none; }
