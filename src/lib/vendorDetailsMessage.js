@@ -77,11 +77,29 @@ export function dietPhrase(dietCounts) {
     .join(', ');
 }
 
-// "Catering" → "catering"; "DJ" stays "DJ".
+// "Catering" → "catering"; "DJ" stays "DJ"; "Pitmaster / BBQ caterer" →
+// "pitmaster / BBQ caterer": each word keeps its capitals when it is an
+// acronym (all capitals), so "BBQ" never reads "bbq" (owner, 12/11/2026).
 function categoryWord(cat) {
   const c = clean(cat);
   if (!c) return '';
-  return c === c.toUpperCase() ? c : c.toLowerCase();
+  if (c === c.toUpperCase()) return c;
+  return c.split(/(\s+|\/)/).map((w) => (w.length > 1 && w === w.toUpperCase() && /[A-Z]/.test(w) ? w : w.toLowerCase())).join('');
+}
+
+// A category that names a PERSON ("caterer", "photographer", "pitmaster") is
+// who they are, not a thing they do: "You’re booked as our pitmaster / BBQ
+// caterer.", not "You’re doing the pitmaster / bbq caterer." (owner, 12/11/2026).
+const PERSON_WORD = /(?:er|or|ist|master)$/i;
+function roleSentence(word) {
+  if (!word) return '';
+  const last = word.split(/[\s/]+/).filter(Boolean).pop() || '';
+  return PERSON_WORD.test(last) ? `You’re booked as our ${word}.` : `You’re doing the ${word}.`;
+}
+
+/** The closing sentence that carries their link — the one part a polish never touches. */
+export function detailsLinkSentence(url) {
+  return `Here’s everything in one place — please tap to confirm, or tell me if anything’s off: ${clean(url)}`;
 }
 
 // Who the text greets: the vendor's contact person's first name, else the business.
@@ -138,10 +156,10 @@ export function buildVendorDetailsMessage({ vendor, event, profile, link } = {})
   else if (guests) sentences.push(`It’s ${guests}.`);
 
   const word = categoryWord(cat);
-  if (word) sentences.push(`You’re doing the ${word}.`);
+  if (word) sentences.push(roleSentence(word));
 
   const url = clean(link);
-  if (url) sentences.push(`Here’s everything in one place — please tap to confirm, or tell me if anything’s off: ${url}`);
+  if (url) sentences.push(detailsLinkSentence(url));
 
   const subject = eventName
     ? `${eventName} — the details${word ? ' for the ' + word : ''}`

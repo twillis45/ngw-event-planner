@@ -6,7 +6,7 @@
 // "undefined", no "TBD", no number the app made up; and the channel links are
 // the existing sms:/mailto: rails, nothing more.
 import {
-  buildVendorDetailsMessage, dietPhrase, vendorGreetingName, hostSignName,
+  buildVendorDetailsMessage, detailsLinkSentence, dietPhrase, vendorGreetingName, hostSignName,
   detailsSmsHref, detailsMailtoHref, textDigits,
 } from '../vendorDetailsMessage';
 
@@ -156,3 +156,15 @@ describe('a drafted message\'s "Text it" goes to the vendor when it can', () => 
     expect(draftSmsHref({ phone: '' }, 'Hi')).toBe('sms:?&body=Hi');
   });
 });
+
+describe('the role line reads right (owner, 12/11/2026)', () => {
+  test('a person category keeps its acronym and reads as who they are', () => {
+    const { body } = buildVendorDetailsMessage({ vendor: { name: 'Smokey Toes', category: 'Pitmaster / BBQ caterer' }, event: FULL });
+    expect(body).toContain('You’re booked as our pitmaster / BBQ caterer.');
+  });
+  test('the link sentence is the one the send appends', () => {
+    const { body } = buildVendorDetailsMessage({ vendor: CATERER, event: FULL, link: LINK });
+    expect(body.endsWith(detailsLinkSentence(LINK))).toBe(true);
+  });
+});
+

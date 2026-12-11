@@ -153,7 +153,20 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed }) {
     card = (
       <div className="neu-hr-card" data-hr-card-kind="details">
         <span className="neu-hr-title">Send {d.who || name} the details</span>
-        {d.preview && <div className="neu-hr-well" data-hr-details-body><span>{d.preview}</span></div>}
+        {d.preview && (
+          <div className="neu-hr-well" data-hr-details-body>
+            <span>{d.preview}</span>
+            {!d.body && d.linkLine && <span className="neu-hr-linkspot" data-hr-link-spot>{d.linkLine} <em>their link</em></span>}
+          </div>
+        )}
+        {(d.canPolish || d.polished) && !d.sms && !d.mail && (
+          <div className="neu-hr-polish" data-hr-polish>
+            {d.polished
+              ? <button type="button" className="neu-hr-chip" onClick={() => a.undoPolish(v.id)}>↺ Undo polish</button>
+              : <button type="button" className="neu-hr-chip" disabled={d.polishing} aria-busy={d.polishing || undefined} onClick={() => a.polishDetails(v.id)}>{d.polishing ? 'Polishing…' : '✨ Polish'}</button>}
+            <span className="neu-hr-fine" role="status">{d.polished ? 'Polished — every detail kept. Read it over.' : (d.polishNote || 'Warmer words, same facts.')}</span>
+          </div>
+        )}
         {d.minting ? <span className="neu-hr-fine" role="status">Making their link…</span>
           : d.signIn ? (<><span className="neu-hr-fine">Their answer comes back to your account, so sign in first. Nothing was sent.</span>
             <button type="button" className="neu-hr-lit" onClick={open(null)}>Open {name}’s card to sign in</button></>)
