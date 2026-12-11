@@ -22424,7 +22424,7 @@ export default function HostShellV2() {
                     </div>
                   ))}
                   {held.held ? (
-                    <div className="brow" style={{ borderTop: 'none', background: 'var(--ok-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginTop: 'var(--sp-3)' }}>
+                    <div className="brow neu-pass-panel" data-pass-panel style={neuMode ? undefined : { borderTop: 'none', background: 'var(--ok-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginTop: 'var(--sp-3)' }}>
                       <p className="f-name" style={{ margin: '0 0 2px', color: 'var(--ok)' }}>This event has the pass</p>
                       {/* True whichever source answered: if the pass is held, the
                           gates are open. Deliberately does NOT say "confirmed
@@ -22433,7 +22433,7 @@ export default function HostShellV2() {
                       <p className="grounding" style={{ margin: 0 }}>{sheetCopy.heldLine}</p>
                     </div>
                   ) : salesPaused ? (
-                    <div className="brow" style={{ borderTop: 'none', background: 'var(--steel-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginTop: 'var(--sp-3)' }}>
+                    <div className="brow neu-pass-panel" data-pass-panel style={neuMode ? undefined : { borderTop: 'none', background: 'var(--steel-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginTop: 'var(--sp-3)' }}>
                       <p className="f-name" style={{ margin: '0 0 2px' }}>Pass sales are paused right now</p>
                       <p className="grounding" style={{ margin: 0 }}>Nothing can be charged at the moment. Questions: {BRAND.support}</p>
                       <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}><ContactLink kind="email" value={BRAND.support} /></div>
@@ -22443,7 +22443,7 @@ export default function HostShellV2() {
                     // account deletion the app landed on a sample, offered $39 for
                     // it, and the server refused (403) as "Checkout isn't
                     // available". UX_07: no buy button that cannot be honored.
-                    <div className="brow" style={{ borderTop: 'none', background: 'var(--steel-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginTop: 'var(--sp-3)' }}>
+                    <div className="brow neu-pass-panel" data-pass-panel style={neuMode ? undefined : { borderTop: 'none', background: 'var(--steel-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginTop: 'var(--sp-3)' }}>
                       <p className="f-name" style={{ margin: '0 0 2px' }}>This is a sample event</p>
                       <p className="grounding" style={{ margin: 0 }}>The pass is for an event of your own. Start yours, and you can get the pass there.</p>
                       <button className="cta" style={{ marginTop: 'var(--sp-3)', width: '100%' }} onClick={startNewEvent}>Start your own event</button>
@@ -22462,7 +22462,7 @@ export default function HostShellV2() {
                       <PolicyLinks style={{ margin: '4px 0 0', textAlign: 'center' }} />
                     </>
                   ) : (
-                    <div className="brow" style={{ borderTop: 'none', background: 'var(--ok-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginTop: 'var(--sp-3)' }}>
+                    <div className="brow neu-pass-panel" data-pass-panel style={neuMode ? undefined : { borderTop: 'none', background: 'var(--ok-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginTop: 'var(--sp-3)' }}>
                       <p className="f-name" style={{ margin: '0 0 2px', color: 'var(--ok)' }}>Free while {BRAND.full} is in preview</p>
                       <p className="grounding" style={{ margin: 0 }}>This event is fully unlocked right now — nothing to pay. When we launch, planning stays free, and the one-time {passPriceLabel() ? passPriceLabel() + ' ' : ''}pass is for sharing with more than one vendor or for a destination or multi-day event. We’ll tell you before anything changes.</p>
                     </div>

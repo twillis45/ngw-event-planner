@@ -1,0 +1,9 @@
+/* THE ONE-EVENT PASS, in the depth look (canvas PS1–PS5, 12/11/2026).
+   The state panels (has the pass / sample event / paused / free in preview) are
+   carved wells, not tinted blocks; "has the pass" keeps its green title via the
+   inline colour. Tokens only. */
+[data-neu] .neu-pass-panel{
+  border-top:0; border-radius:18px; padding:var(--sp-3) 14px; margin-top:var(--sp-3);
+  background:var(--bg); box-shadow:var(--neu-carve);
+}
+[data-neu] [data-pass-price]{ font-variant-numeric:tabular-nums; }
