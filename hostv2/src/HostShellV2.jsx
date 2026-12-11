@@ -80,6 +80,7 @@ import { buildReplyDiff, buildPatch, replyLogEntry } from '@app/lib/vendorReplyP
 import { positiveAttention } from '@app/lib/positiveAttention';
 import { isSolemnEvent } from '@app/lib/solemn';
 import { heroStatusLine } from '@app/lib/heroStatusLine';
+import { heroLateSubject, heroOwedRows } from '@app/lib/nextStepWords';
 import { heroAskFor, heroRecord, foodCallsAsk, asksForTheVenue } from '@app/lib/heroAsk'; // the ASK vocabulary — see src/lib/heroAsk.js
 // ONE selected decision across the hero, the panel and the CTA — see src/lib/selectedAction.js
 import { resolveSelection, decisionIdentityFor } from '@app/lib/selectedAction';
@@ -14088,7 +14089,7 @@ export default function HostShellV2() {
                       heroIsLateStep, heroSpeaksThisOverdue,
                       heroIsBudget: !!(q0 && (q0.askKind === 'budget-over' || q0.askKind === 'budget')),
                       assurance: heroSpeaksThisOverdue && heroDecisionRow ? heroDecisionRow.assurance : null,
-                      overdueDecisions: od, compressed: !!(compression && compression.headline),
+                      overdueDecisions: od, heroLate: heroLateSubject(q0), compressed: !!(compression && compression.headline),
                       overBy: (room != null && room < 0) ? -room : 0, solemn, fmt,
                     });
                     if (line) {
@@ -14832,6 +14833,21 @@ export default function HostShellV2() {
                           {dueChip(a)}
                         </div>
                         <h3>{String(a.title || '').replace(/\s*—\s*they'?re past their easy window$/i, '')}</h3>
+                        {(() => {
+                          // WHO, BEFORE HOW MANY (WM5): a hero that groups vendor payments
+                          // names the vendors and what each is still owed (largest first).
+                          let owed = null;
+                          try { owed = heroOwedRows(a, event); } catch { owed = null; }
+                          if (!owed) return null;
+                          return (
+                            <ul className="owed-list" data-owed-list aria-label="Who is waiting on a payment">
+                              {owed.rows.map((r) => (
+                                <li key={r.id} data-owed-row><span className="ow-name">{r.name}</span><span className="ow-amt">{fmt(r.owed)} owed</span></li>
+                              ))}
+                              {owed.more > 0 ? <li className="ow-more" data-owed-more>{'and ' + owed.more + ' more'}</li> : null}
+                            </ul>
+                          );
+                        })()}
                         {a.consequence && <p className="because">{isHero ? (String(a.consequence).replace(/\s*—\s*\d+ of \d+ are already handled\./, '.').match(/^[^.!?]{10,}?[.!?]/) || [String(a.consequence)])[0] : a.consequence}</p>}
                         <div className="actions-row" style={{ alignItems: 'center' }}>
                           {/* ONE LIT BUTTON (ruling 31, 11/21/2026): only the hero card's
