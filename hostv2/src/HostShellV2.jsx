@@ -538,6 +538,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights, keyWord } from './neuMode.js';
+import NeuMoneyHead from './NeuMoneyHead.jsx';
 import NeuInviteStep from './NeuInviteStep.jsx';
 import NeuBudgetDial from './NeuBudgetDial.jsx';
 import HoldToConfirm, { PlanLights } from './HoldToConfirm.jsx';
@@ -29145,6 +29146,10 @@ export default function HostShellV2() {
                       : hcState === 'near' ? [heroCopy.title, heroCopy.caveat].filter(Boolean).join(' ')
                       : hcState === 'waiting' ? [heroCopy.title, heroCopy.line, heroCopy.caveat].filter(Boolean).join(' ')
                       : heroCopy.caveat || null;
+                    // THE DEPTH LOOK (owner 12/11 markup "redesign"): one raised card, the bar and
+                    // its meanings inside it (NeuMoneyHead). Same figures, same engine sentence.
+                    if (neuMode) return <NeuMoneyHead mf={mf} estimated={money.expectedEstimated > 0} lean={over ? 'over' : hcState === 'near' ? 'near' : 'ok'}
+                      say={[warmSub, guestPhrase ? 'Sized for ' + guestPhrase + '.' : null].filter(Boolean).join(' ') || null} />;
                     return (
                     <SheetHero
                       eyebrow={headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : '')}
@@ -29177,7 +29182,7 @@ export default function HostShellV2() {
                       said". Every segment carries its number in the key below. Over-budget
                       does not clip: the track turns and the overspend is stated, because a
                       bar pinned at 100% would hide exactly the fact that matters most. */}
-                  {money.planned > 0 && (() => {
+                  {!neuMode && money.planned > 0 && (() => {
                     // THE ONE BAR MODEL (budget audit class A, owner-approved
                     // 12/5/2026): spent, booked and still estimated, on the
                     // budget's scale, and what is left is budget − expected, the
@@ -29208,7 +29213,7 @@ export default function HostShellV2() {
                     );
                   })()}
                   {/* The note says what the bar's words mean (class B): no "spoken for". */}
-                  {money.planned > 0 ? <p className="grounding" data-money-note>{MONEY_BAR_NOTE}</p>
+                  {neuMode && money.planned > 0 ? null : money.planned > 0 ? <p className="grounding" data-money-note>{MONEY_BAR_NOTE}</p>
                     : <p className="grounding"><b>{moneyText(mf, 'expected')}</b> expected in total, including estimates for things not bought or booked yet.</p>}
                   {spend.priceSources ? <p className="grounding" data-testid="price-sources">{spend.priceSources.text}</p> : null}
                   {(spend.moneyDiscrepancies || []).length > 0 && (
