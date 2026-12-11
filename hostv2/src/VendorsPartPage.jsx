@@ -133,7 +133,7 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
     const cover = s.roleCover && s.roleCover.roles > 0 ? s.roleCover : null;
     const strip = <HiringStrip path={path} cover={cover} onOpen={view === 'roles' && target ? () => setNeuView('focus') : null} />;
     if (view === 'suggest') return { view, strip: null, hero: null, after: <HiringSuggest rows={suggestRows} type={typeWord} a={a} onBack={toRoles} /> };
-    if (view === 'focus') return { view, strip: null, hero: null, after: <HiringFocus strip={strip} owed={vendorDepositOwed(target.v)} v={target.v} step={target.step} row={rowFor} a={a} said={said} onBack={toRoles} /> };
+    if (view === 'focus') return { view, strip: null, hero: null, after: <HiringFocus strip={strip} owed={vendorDepositOwed(target.v)} v={target.v} step={target.step} row={row} a={a} said={said} onBack={toRoles} /> };
     return {
       view, strip,
       hero: cover
