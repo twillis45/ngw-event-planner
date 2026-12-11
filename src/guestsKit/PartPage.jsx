@@ -8,7 +8,7 @@
 // The lit step and the button come from one source (the path's `action`).
 // What the page shows around the path (a line above it, rows below it, the ⋯
 // sheet's rows) is the part's own and is passed in; the page owns the layout.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Sheet from './Sheet.jsx';
 
 // Which parts' paths are open, for this visit: a card opened from the list
@@ -124,9 +124,18 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
   // does not repeat it (`actionOff`, PartsKitV2).
   const action = actionOff ? null : question ? (questionAction || null)
     : path.action && go[path.action.kind] ? { label: path.action.label, go: go[path.action.kind], kind: path.action.kind } : null;
+  // THE TICK DRAWS ITSELF (canvas FL1, motion.dur.tickDraw 280; haptic.tick [8,40,8]): only a step that turned
+  // done while this page was open, never the ticks already there when it opened (one move, at the change).
+  const seen = useRef(null);
+  const nowStates = Object.fromEntries(((path && path.steps) || []).map((st) => [st.k, st.state]));
+  const justDone = seen.current ? Object.keys(nowStates).filter((k) => nowStates[k] === 'done' && seen.current[k] && seen.current[k] !== 'done') : [];
+  useEffect(() => {
+    if (justDone.length) { try { if (navigator.vibrate) navigator.vibrate([8, 40, 8]); } catch { /* no haptics here */ } }
+    seen.current = nowStates;
+  });   // eslint-disable-line react-hooks/exhaustive-deps
   const stepRow = (st) => {
     const inner = (<>
-      <span className={'mark s-' + st.state} aria-hidden="true">{st.state === 'done' ? '✓' : ''}</span>
+      <span className={'mark s-' + st.state + (justDone.includes(st.k) ? ' just-done' : '')} aria-hidden="true">{st.state === 'done' ? '✓' : ''}</span>
       <span className="nm">{st.label}{st.sub && <small>{st.sub}</small>}</span>
       {st.val && <span className={'val' + (st.state === 'now' ? ' next' : '')}>{st.val}</span>}
     </>);
