@@ -1,0 +1,4 @@
+## Next step card in a friend's words (WM5 / WM2) — neu-next-words
+- The line under the headline now describes the hero's own subject ("Three payments slid past their due dates, and the date is close."), from the item's own kind (`src/lib/nextStepWords.js`); the old "A few decisions are late" count is only the fallback when no hero subject is passed.
+- A payments hero names the vendors and what each is owed, largest first, "and N more" (vendorMoney.vendorBalance); hidden off-flag. The runway count line says "Five things slid. Here's a calmer order." (the order is the checklist's, opened at the step due first; said only for 2+).
+- Tests: `src/lib/__tests__/nextStepWords.test.js`, `hostv2/test/nextStepWords.test.mjs`; pinned strings updated in theHeroSaysOneThingPlainly, heroComposition, solemnBlameLanguage; e2e oneBoardOneCountOfOpenSteps reads the new runway words.

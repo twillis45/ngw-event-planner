@@ -52,7 +52,12 @@ test('the day-of board prints one past-their-window number everywhere', async ({
   expect(text).not.toMatch(/\d+ plan steps? still open/);
   expect(text).not.toMatch(/\b\d+ overdue\b/);
   // …and every "past their window" on the board names one number.
-  const nums = [...text.matchAll(/(\d+)(?: steps?)? past (?:its|their) window/g)].map((m) => Number(m[1]));
+  // (The runway's count line now says it like a friend, 12/10/2026 WM5: "Five things slid." — the same number, in words.)
+  const WORD = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  const nums = [
+    ...[...text.matchAll(/(\d+)(?: steps?)? past (?:its|their) window/g)].map((m) => Number(m[1])),
+    ...[...text.matchAll(/\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+) things? slid\b/gi)].map((m) => WORD[m[1].toLowerCase()] || Number(m[1])),
+  ];
   expect(nums.length).toBeGreaterThanOrEqual(2);
   expect(new Set(nums).size).toBe(1);
   // The run-through says how many are left in all, and the part is not larger than it.
