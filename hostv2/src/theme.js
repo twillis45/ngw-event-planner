@@ -522,6 +522,10 @@ export function applyStudioMatte(override) {
   set('--neu-c-sh-light2', NEU.shLight2);
   set('--neu-c-edge', NEU.edge);
   set('--neu-c-edge-hi', NEU.edgeHi);
+  // THE RIMS (neuTokens.json rim): which side of a plate or a well carries the 1px line, per theme.
+  { const R = NEU_TOKENS.rim[isLight ? 'light' : 'dark'];
+    const rim = (list) => list.map(([d, c]) => `inset ${d}px ${d}px 0 ${NEU[c]}`).join(', ');
+    set('--neu-c-rim-raise', rim(R.raise)); set('--neu-c-rim-carve', rim(R.carve)); }
   set('--neu-c-line', NEU.line);
   set('--neu-c-ink', NEU.ink);
   set('--neu-c-ink2', NEU.ink2);
