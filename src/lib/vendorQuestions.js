@@ -28,6 +28,7 @@
 // which omitted 'Paid'. MEASURED, uncategorised vendor: 'Paid' → scope 'unknown'
 // ("Not tracked yet") while 'Booked' → 'answered', for two statuses the engine
 // treats as identical.
+import { isOrderVendor, orderWay } from './orderVendor';
 import { isVendorConfirmed } from './workstreams';
 // COVERS, NOT ROWS. These five lines each counted `rsvp === 'Yes'` rows and
 // called it confirmedGuests; a row is not a person and vendor-readiness copy
@@ -594,7 +595,25 @@ const TEMPLATES = {
 };
 
 // ── Public API ──────────────────────────────────────────────────────────────
+// AN ORDER ASKS ORDER QUESTIONS (owner 12/11/2026 6:15): a Pizza Hut or Chipotle order is
+// not asked about kitchen access, staff counts, power or final payment. Four things: is it
+// placed, for how many, when it is picked up or delivered, and how to reach the store.
+function orderQuestions(vendor, event) {
+  const way = orderWay(vendor);
+  const when = way === 'delivery' ? 'Delivery time' : way === 'pickup' ? 'Pickup time' : 'Pickup or delivery time';
+  const t = vendor.arrivalTime || vendor.arrival_time;
+  const reach = vendor.phone || vendor.dayOfPhone || vendor.website;
+  const covers = confirmedCoversOrZero(event);
+  return [
+    { key: 'orderPlaced', question: 'Order placed?', status: isVendorConfirmed(vendor) ? 'answered' : 'missing', value: isVendorConfirmed(vendor) ? 'Placed' : 'Not yet' },
+    { key: 'orderCount', question: 'Ordered for how many?', status: covers ? 'answered' : 'unknown', value: covers ? covers + ' confirmed' : 'No confirmed count yet' },
+    { key: 'orderTime', question: when + ' set?', status: t ? 'answered' : 'missing', value: t || 'Not set', ctaCopy: t ? undefined : 'Set the time' },
+    { key: 'storeContact', question: 'Store phone or ordering link?', status: reach ? 'answered' : 'missing', value: reach || 'Not added' },
+  ];
+}
+
 export function getVendorRequiredQuestions(vendor, event) {
+  if (isOrderVendor(vendor)) return orderQuestions(vendor, event);
   const key = categoryKey(vendor);
   if (!key || !TEMPLATES[key]) {
     // Generic fallback for uncategorized vendors

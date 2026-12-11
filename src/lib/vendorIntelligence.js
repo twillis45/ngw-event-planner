@@ -27,6 +27,7 @@
 //   - NO day-of contact field, NO check-in field, NO post-event closeout fields,
 //     NO vendor→document FK. We represent these as 'not_tracked' honestly.
 
+import { isOrderVendor, orderWay } from './orderVendor';
 import { getVendorRequiredQuestions } from './vendorQuestions';
 import { daysUntil } from './dates';
 // SSOT: the ONE vendor-status vocabulary lives in workstreams.js.
@@ -130,6 +131,13 @@ export function vendorCoiRequirement(vendor, event) {
   if (venueRequires) {
     return { level: 'required', reason: 'Your venue notes mention an insurance requirement.', source: 'venue',
       hostCopy: 'Ask for a COI — your venue notes say insurance is required.' };
+  }
+
+  // An order (a restaurant, a chain, takeout) never works on the property (owner 12/11/2026). After
+  // the explicit status and the venue's own words, which outrank it.
+  if (isOrderVendor(vendor)) {
+    return { level: 'not_needed', reason: 'A food order — the store never works on site.', source: 'service_mode',
+      hostCopy: 'No insurance needed for an order.' };
   }
 
   // 3 · Pickup / delivery / drop-off: the vendor never works on the property.
@@ -487,6 +495,28 @@ export function getVendorChallengeSummary(vendor, event) {
     else closeout = { level: 'critical', note: 'Final payment not recorded after event.' };
   } else closeout = { level: 'not_tracked', note: 'Nothing to settle until the event is over.' };
 
+  // AN ORDER IS NOT A BOOKING (owner 12/11/2026 6:15). A restaurant or chain order has no
+  // contract, deposit, insurance or follow-up chase: it is placed, picked up or delivered, and
+  // paid when ordered. Its axes say only that (src/lib/orderVendor.js holds the rule).
+  if (isOrderVendor(vendor)) {
+    const way = orderWay(vendor);
+    const when = way === 'delivery' ? 'Delivery time' : way === 'pickup' ? 'Pickup time' : 'Pickup or delivery time';
+    const reach = !!(vendor.phone || vendor.dayOfPhone || vendor.website);
+    booking = isConfirmed ? { level: 'safe', note: 'Order placed.' }
+      : isCommitted ? { level: 'attention', note: 'Order not placed yet.' }
+      : { level: 'not_started', note: 'Not ordered yet.' };
+    communication = reach ? { level: 'safe', note: 'You have the store’s number or link.' }
+      : { level: 'not_tracked', note: 'Add the store’s phone or ordering link.' };
+    logistics = arrivalSet ? { level: 'safe', note: when + ' set.' }
+      : eventClose && isCommitted ? { level: 'attention', note: when + ' not set yet.' }
+      : { level: 'not_tracked', note: 'No ' + when.toLowerCase() + ' yet.' };
+    financial = balancePaid ? { level: 'safe', note: 'Paid.' }
+      : cost > 0 ? { level: 'not_tracked', note: 'Paid when you order.' }
+      : { level: 'not_tracked', note: 'No cost set yet.' };
+    documents = { level: 'safe', note: 'No paperwork for an order.' };
+    dayOf = eventClose ? (arrivalSet ? { level: 'safe', note: when + ' set.' } : dayOf) : dayOf;
+  }
+
   return { booking, communication, logistics, scope, timeline, financial, documents, dayOf, closeout };
 }
 
@@ -714,6 +744,24 @@ export function getVendorNextAction(vendor, event) {
       ctaCopy: 'Record payment',
       sourceCategory: 'financial',
     };
+  }
+
+  // An order: place it, set the pickup or delivery time, keep the store's number (owner 12/11/2026).
+  if (isOrderVendor(vendor) && !eventPast) {
+    const way = orderWay(vendor);
+    if (!isConfirmed) {
+      return { title: `Place the order with ${vname}.`, consequence: 'Call the store or use its ordering link, and give the count.',
+        ctaCopy: 'Mark order placed', sourceCategory: 'booking' };
+    }
+    if (!arrivalSet) {
+      return { title: way === 'delivery' ? `Set the delivery time with ${vname}.` : way === 'pickup' ? `Set the pickup time at ${vname}.` : `Set a pickup or delivery time with ${vname}.`,
+        consequence: 'So the food lands when the guests do.', ctaCopy: 'Set the time', sourceCategory: 'logistics' };
+    }
+    if (!(vendor.phone || vendor.dayOfPhone || vendor.website)) {
+      return { title: `Add ${vname}’s phone or ordering link.`, consequence: 'So you can reach the store if the order runs late.',
+        ctaCopy: 'Add contact', sourceCategory: 'communication' };
+    }
+    return null;
   }
 
   // Confirmed but no contract
@@ -1044,6 +1092,19 @@ export function getVendorPlanningState(vendor, event) {
   const balancePaid = vendor.balancePaid === true;
   const arrivalTime = fieldEither(vendor, 'arrivalTime', 'arrival_time');
   const coi = getVendorCOIState(vendor, event);
+
+  // An order's plan is the order itself (owner 12/11/2026): placed, timed, reachable, paid.
+  if (isOrderVendor(vendor)) {
+    const way = orderWay(vendor);
+    const when = way === 'delivery' ? 'Delivery time' : way === 'pickup' ? 'Pickup time' : 'Pickup or delivery time';
+    const reach = vendor.phone || vendor.dayOfPhone || vendor.website;
+    return [
+      { key: 'selected', label: 'Order placed', status: isConfirmed ? 'done' : 'missing', value: isConfirmed ? 'Placed' : 'Not yet' },
+      { key: 'arrival', label: when, status: arrivalTime ? 'done' : 'missing', value: arrivalTime || 'Not set' },
+      { key: 'contact', label: 'Store phone or ordering link', status: reach ? 'done' : 'missing', value: reach || 'Not added' },
+      { key: 'balance', label: 'Paid', status: balancePaid ? 'done' : 'pending', value: balancePaid ? 'Paid' : 'Paid when you order' },
+    ];
+  }
 
   return [
     {
