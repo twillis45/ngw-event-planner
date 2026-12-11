@@ -15543,7 +15543,7 @@ export default function HostShellV2() {
                   risk itself, in the registry's own words. */}
               {/* Day-before plan — lib/dayBefore, appears only inside the real 0–2 day window */}
               {dayBefore && dayBefore.applicable && (
-                <div className="day-node" style={{ marginTop: 26 }}>
+                <div className="day-node" data-day-before="" style={{ marginTop: 26 }}>
                   {/* A "day-BEFORE plan" dated TODAY is a contradiction the
                       host reads on the most important day of the event. The
                       module is the last run-through either way; only its name
@@ -15639,6 +15639,7 @@ export default function HostShellV2() {
                     })();
                     return (
                     <button className={'db-row' + (n === 0 ? ' calm' : '')} key={sec.key}
+                      data-db={sec.key === 'cues' ? 'info' : n === 0 ? 'done' : 'needs'}
                       onClick={() => {
                         // The ENGINE authored each row's landing (route carries the
                         // first-unbought foodFocus, the vendorId, the taskId) — use
@@ -16332,8 +16333,8 @@ export default function HostShellV2() {
                 </div>
               )}
               {sweepWindow && reconfirmedN === reconfirmables.length && (
-                <div className="later-row" style={{ marginTop: 14, color: 'var(--ok)' }}>
-                  All {reconfirmables.length} vendors answered — everyone’s coming.
+                <div className="later-row" data-sweep-done="" style={{ marginTop: 14, color: 'var(--ok)' }}>
+                  {reconfirmables.length === 1 ? 'Your vendor answered — they’re coming.' : `All ${reconfirmables.length} vendors answered — everyone’s coming.`}
                   <button className="mini" style={{ marginLeft: 'var(--sp-2)' }} onClick={() => setSheet({ kind: 'sweep' })}>See the sweep</button>
                 </div>
               )}
