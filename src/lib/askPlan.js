@@ -209,7 +209,7 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     const basis = [`Counts the planning essentials your plan tracks — set to ready only when the checklist agrees.`];
     const answer = (done >= total && total > 0)
       ? `You're set — all ${total} parts of your plan are handled.`
-      : `${done} of ${total} parts of your plan handled${nextLabel ? `. Next up: ${nextLabel}.` : '.'}`;
+      : `${done} of ${total} parts of your plan handled${nextLabel ? `. Next up: ${String(nextLabel).replace(/[^.?!]$/, (c) => c + '.')}` : '.'}`;
     return { answer, basis, matched: true, route: 'plan' };
   }
 

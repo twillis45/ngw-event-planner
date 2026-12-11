@@ -830,6 +830,9 @@
 [data-neu] .gk.gk-v2 .gk-upd-key{ border:0; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); }
 [data-neu] .gk.gk-v2 .gk-upd-key:active{ box-shadow:var(--neu-press); }
 [data-neu][data-neu][data-neu] .gk.gk-v2 .gk-upd-post:disabled{ opacity:1; color:var(--neu-c-muted); box-shadow:var(--neu-carve); }
+/* the news field is a carved well; focus is the blue light, not a bright outline (owner 12/11 review) */
+[data-neu][data-neu] .gk.gk-v2 .gk-upd-news{ border:0; border-radius:var(--neu-r-field, 12px); background:var(--neu-c-well); box-shadow:var(--neu-carve); outline:0; }
+[data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus, [data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus-visible{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px color-mix(in srgb, var(--neu-status-now) 70%, transparent); }
 /* ── WHO IS WAITING (WM5 "names before numbers"): a payments hero names the vendors and what each is still owed.
    Words stay ink; the plain word "owed" stays because it moves someone to act. ── */
 [data-neu] .owed-list{ display:block; list-style:none; margin:var(--sp-3) 0 var(--sp-2); padding:0; }
