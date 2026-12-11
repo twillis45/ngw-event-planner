@@ -13,7 +13,7 @@ import { inviteCardModel } from '../inviteCard';
 import { draftInvite } from '../doItForMe';
 
 const EV = {
-  name: 'Mom Linda’s Thanksgiving', type: 'Thanksgiving', date: '2099-11-26', startTime: '18:00', startTimeSource: 'host',
+  name: 'Mom Linda’s Dinner', type: 'Dinner Party', date: '2099-11-26', startTime: '18:00', startTimeSource: 'host',
   venueAddress: '42 Elm Ct', venueCity: 'Springfield', venueState: 'VA', venueZip: '22150', hostName: 'Dana Reyes',
 };
 const MINE = 'It wouldn’t be the same without you. Come hungry, and bring a story from your year.';

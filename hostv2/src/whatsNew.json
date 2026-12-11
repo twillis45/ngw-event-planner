@@ -11,6 +11,25 @@
   },
   {
     "date": "2026-12-09",
+    "through": "next",
+    "headline": "“Match my event” fits more occasions, and a bridal shower has its own line",
+    "bullets": [
+      "A new invite set to “Match my event” now picks a fitting color for a wedding, rehearsal dinner, retirement, milestone birthday, quinceañera, bar or bat mitzvah, communion, confirmation, housewarming and reunion. Before, these took the color of the month.",
+      "A bridal shower no longer says “Something wonderful is coming”, which is the baby shower line. It now reads “Celebrating the bride to be”, and a holiday bridal shower is a bridal shower first.",
+      "Invites you already made keep their colors. Only ones set to “Match my event” can change."
+    ]
+  },
+  {
+    "date": "2026-12-09",
+    "through": "next",
+    "headline": "Your invite’s line fits the occasion",
+    "bullets": [
+      "The line under your event’s name now fits more celebrations: Sweet 16, quinceañera, gender reveal, engagement party, vow renewal, reunion, housewarming, Friendsgiving, Halloween, New Year’s Eve, Kwanzaa, Juneteenth, game night, brunch and more. Before, only a few kinds had their own line and the rest read “It wouldn’t be the same without you.” Your own words still replace it.",
+      "Milestone birthdays and anniversaries now name the milestone: 18th, 21st, 30th, 40th, 50th, 60th, 70th, 75th, 80th, 90th and 100th birthdays, and 10th, 25th, 30th, 40th, 50th and 60th anniversaries. The line only uses the number your event’s name states."
+    ]
+  },
+  {
+    "date": "2026-12-09",
     "through": "v2026.12.09.3",
     "headline": "Call, text, email, website and directions look the same everywhere",
     "bullets": [
