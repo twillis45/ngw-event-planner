@@ -17,7 +17,7 @@ describe('the calm entry', () => {
     expect(SHELL).toContain("sessionStorage.setItem(CALM_SEEN_KEY, '1')");
   });
   it('says the same one thing the Next step hero leads with, and nothing invented', () => {
-    expect(SHELL).toContain('ask={heroAskText || null} onOpen={closeCalm} />');
+    expect(SHELL).toContain('ask={heroAskText || null} onOpen={closeCalm}');
     expect(CALM).toContain('One thing first:');
     expect(CALM).toContain('Everything else can wait.');
     expect(CALM).toContain('Open the plan');
