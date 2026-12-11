@@ -13,7 +13,7 @@ import { INVITE_STOCKS, paperPalette, invitePaletteFor, parseInviteStyle, titleF
 import { TITLE_GROUND } from '../inviteTitleGround';
 import { inviteCardModel } from '../inviteCard';
 
-const METALS = ['gold', 'silver', 'rose'];
+const METALS = ['gold', 'silver', 'rose', 'copper'];
 const ev = (inviteStyle) => ({ id: 'e1', name: 'Sample Dinner', type: 'Dinner', date: '2027-03-06', inviteStyle, venue: 'Example Hall', hostName: 'Dana Example' });
 const style = (key, metal) => (metal === 'gold' ? key : `${key}:${metal}`);
 const ALL = INVITE_STOCKS.flatMap((s) => METALS.map((m) => [s.key, m]));
@@ -26,16 +26,16 @@ const worst = (hex, key, dark) => { const g = TITLE_GROUND[key], y = Y(hex); ret
 const meanOf = (stops) => { const m = [0, 0, 0]; for (let i = 1; i < stops.length; i++) { const w = (stops[i][1] - stops[i - 1][1]) / 100, a = chan(stops[i - 1][0]), b = chan(stops[i][0]); for (let k = 0; k < 3; k++) m[k] += w * (a[k] + b[k]) / 2; } return '#' + m.map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''); };
 
 describe('the title foil: every stock and metal is measured, and the gate holds on what is drawn', () => {
-  it('sixty-six combinations (22 stocks x gold, silver, rose gold); each passes, is adjusted, or falls back to solid ink', () => {
-    expect(ALL).toHaveLength(66);
+  it('eighty-eight combinations (22 stocks x gold, silver, rose gold, copper; Cream linen's three omitted metals read as its gold); each passes, is adjusted, or falls back to solid ink', () => {
+    expect(ALL).toHaveLength(88);
     const c = { pass: 0, adjusted: 0, solid: 0 };
     ALL.forEach(([k, m]) => { c[titleFoil(k, m).status] += 1; });
-    expect(c.pass + c.adjusted + c.solid).toBe(66);
+    expect(c.pass + c.adjusted + c.solid).toBe(88);
     // Pinned (docs/STOCKS.md, "The title's foil"): a change to a stop, a gate or a tile moves these and must be read.
-    expect(c).toEqual({ pass: 7, adjusted: 56, solid: 3 });
+    expect(c).toEqual({ pass: 10, adjusted: 74, solid: 4 });
     // Cream linen: its flat foil ink is itself under 3:1 at the worst 5% of that ground (about 2.3), so no gradient of it can clear the bar.
     METALS.forEach((m) => expect(titleFoil('linen-cream', m)).toMatchObject({ status: 'solid', gradient: null }));
-    expect(c.solid).toBe(3);
+    expect(c.solid).toBe(4);
   });
   it.each(ALL)('%s, %s: every drawn stop holds 3:1 at the ground’s worst 5%, and the mean holds the flat foil ratio', (key, metal) => {
     const pal = paperPalette(key, true, metal);
@@ -68,7 +68,7 @@ describe('only a foil-on stock title wears it; every other value is as it was', 
       expect(paperPalette(s.key, false, 'gold').titleFoil).toBeUndefined();
       expect(paperPalette(s.key, true, 'gold', 'debossed').titleFoil).toBeUndefined();
     });
-    ['ivory-paper', 'plum-suede', 'taupe-suede'].forEach((k) => METALS.forEach((m) => expect(paperPalette(k, true, m).titleFoil).toBeUndefined()));
+    ['ivory-paper', 'plum-suede', 'taupe-suede'].forEach((k) => ['gold', 'silver', 'rose'].forEach((m) => expect(paperPalette(k, true, m).titleFoil).toBeUndefined()));
     expect(invitePaletteFor(ev('linen-navy:flat')).titleFoil).toBeUndefined();
     expect(invitePaletteFor(ev('linen-navy')).titleFoil).toMatch(/^linear-gradient\(115deg,/);
   });

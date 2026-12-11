@@ -131,9 +131,9 @@ describe('the picker', () => {
     expect(looks[lookIndexFor(looks, 'pebble-navy:rose:debossed')].value).toBe('pebble-navy:rose:debossed');
     expect(looks.filter((l) => l.name === 'Navy leather')).toHaveLength(1);
   });
-  it('a stock has Gold, Silver, Rose gold, Off (the light stocks: Antique gold, Pewter, Rose gold, Off)', () => {
-    expect(lookFoils('linen-brown').map((f) => f.name)).toEqual(['Gold', 'Silver', 'Rose gold', 'Off']);
-    expect(lookFoils('heavy-ivory').map((f) => f.name)).toEqual(['Antique gold', 'Pewter', 'Rose gold', 'Off']);
+  it('a stock has Gold, Silver, Rose gold, Copper, Off (the light stocks: Antique gold, Pewter, Rose gold, Copper, Off; Cream linen keeps Antique gold and Off)', () => {
+    expect(lookFoils('linen-brown').map((f) => f.name)).toEqual(['Gold', 'Silver', 'Rose gold', 'Copper', 'Off']);
+    expect(lookFoils('heavy-ivory').map((f) => f.name)).toEqual(['Antique gold', 'Pewter', 'Rose gold', 'Copper', 'Off']);
   });
   it('the finish: Embossed (foil letters, no relief) and Debossed with foil; Flat and Debossed without; none where it is not offered', () => {
     expect(lookFinishes('linen-brown')).toEqual([{ value: 'linen-brown', name: 'Embossed' }, { value: 'linen-brown:debossed', name: 'Debossed' }]);
