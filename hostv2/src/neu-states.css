@@ -22,8 +22,10 @@
   /* the raised recipes again, with the lower rim (light only: --neu-c-rim-lo is transparent in dark), canvas C1 */
   --neu-raise: 7px 7px 14px var(--neu-c-sh-dark), -7px -7px 14px var(--neu-c-sh-light), inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi);
   --neu-raise-sm: 4px 4px 9px var(--neu-c-sh-dark), -4px -4px 9px var(--neu-c-sh-light), inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi);
-  /* a key whose part waits on you is lifted, with the status light along its bottom edge (canvas C1 "Money, needs you") */
-  --neu-lift: 12px 12px 22px var(--neu-c-sh-deep), -9px -9px 18px var(--neu-c-sh-light2), inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi);
+  /* a key whose part waits on you is lifted, with the status light along its bottom edge (canvas C1 "Money, needs you").
+     TIGHTER (owner 12/11, "a little too much spread"): was 12/22 and -9/18, a halo wider than the gap between keys.
+     Now 8/14 and -6/12: still a step above a resting key (7/14), held inside its own gutter. */
+  --neu-lift: 8px 8px 14px var(--neu-c-sh-deep), -6px -6px 12px var(--neu-c-sh-light2), inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi);
   /* THE FOURTH GRADIENT (owner ruling 12/10/2026, "on hold should be gradient"): the hold's fill, a blue light
      that deepens toward where the finger is going. A named token, like the other three. */
   --neu-hold-grad: linear-gradient(90deg, color-mix(in srgb, var(--neu-status-now) 6%, transparent), color-mix(in srgb, var(--neu-status-now) 42%, transparent));
