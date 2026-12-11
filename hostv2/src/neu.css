@@ -954,6 +954,16 @@
 /* NV6: the plan answers are keys, 64 tall; the picked one is pressed in with the blue light */
 [data-neu] .neu-set-sec .optrow{ min-height:64px; margin:0 0 var(--sp-2); padding:0 16px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 [data-neu] .neu-set-sec .later-row{ padding:0 16px; }
+/* Helper loop (owner markup 12/11/2026): the message to read and edit sits in a
+   carved well, its Text key raised; what the helper said reads as a carved note. */
+[data-neu] .helper-draft{ padding:14px; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu] .helper-draft-k{ color:var(--neu-c-ink2); font-size:13px; }
+[data-neu] .helper-draft-t{ border:0; border-radius:14px; padding:12px; background:var(--neu-c-well); color:var(--neu-c-ink); box-shadow:var(--neu-press); }
+[data-neu] .helper-draft-send{ border:0; border-radius:999px; padding:10px 18px; background:var(--neu-c-page); color:var(--neu-c-ink); font-weight:600; box-shadow:var(--neu-raise-sm); }
+[data-neu] .helper-draft-send:active{ box-shadow:var(--neu-press); }
+[data-neu] .helper-draft-fine{ color:var(--neu-c-muted); font-size:12px; }
+[data-neu] .helper-answer[data-answer="confirmed"]{ margin-top:8px; padding:10px 12px; border-radius:14px; background:var(--neu-c-page); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
+[data-neu] .helper-said-when{ color:var(--neu-c-muted); opacity:1; }
 /* The update composer in depth (owner 12/11, "redesign"): a raised card, the news field carved into it, Post the
    one lit key, Copy and Text small raised keys. */
 [data-neu] .gk.gk-v2 .gk-upd{ background:var(--neu-c-page); border:0; border-radius:26px; padding:18px; box-shadow:var(--neu-raise); }

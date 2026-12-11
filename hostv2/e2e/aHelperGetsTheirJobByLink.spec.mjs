@@ -97,6 +97,15 @@ test.describe('the host sends it', () => {
     expect(body).not.toContain('Riley');
     // a chair job is not food: no allergy note
     expect(body).not.toMatch(/allergic/);
+
+    // THE HOST READS IT FIRST (owner markup 12/11/2026): the words wait here,
+    // editable, and the Text link carries what the host kept.
+    expect(page.url()).not.toMatch(/^sms:/);
+    const draft = handoff.getByRole('textbox');
+    await expect(draft).toHaveValue(body);
+    await draft.fill('Hi Jordan — chairs by 3? ' + body.split('\n').pop());
+    const edited = decodeURIComponent((await handoff.getByRole('link', { name: 'Text Jordan' }).getAttribute('href')).split('&body=')[1]);
+    expect(edited.startsWith('Hi Jordan — chairs by 3?')).toBe(true);
   });
 });
 
@@ -179,6 +188,31 @@ test.describe('the helper answers', () => {
     // ...and so does "Send Jordan their job": Jordan already has it and said yes
     // (owner, 11/16/2026: "make sure CTAs on your checklist are justified").
     await expect(page.getByRole('button', { name: 'Send Jordan their job', exact: true })).toHaveCount(0);
+  });
+
+  test('after a yes she can ask a question; it rides on the yes and the host sees it, with when', async ({ page }) => {
+    // Owner markup 12/11/2026: "allow helper to ask question" / "are we logging what Wanda said?"
+    const calls = await mockHelper(page);
+    await openHelper(page);
+    await page.getByRole('button', { name: 'I’ve got it', exact: true }).click();
+    await page.getByRole('button', { name: 'Ask Casey a question', exact: true }).click();
+    await page.getByLabel('Your question').fill('Do you need extension cords too?');
+    await page.getByRole('button', { name: 'Send my question', exact: true }).click();
+    await expect(page.getByRole('status')).toContainText('Do you need extension cords too?');
+    expect(calls.answer[1]).toMatchObject({ state: 'confirmed', note: 'Do you need extension cords too?' });
+
+    await boot(page);
+    await mockHost(page, [{ helper_key: 'g-jordan', state: 'confirmed', note: 'Do you need extension cords too?', submitted_at: new Date().toISOString(), updated_at: new Date().toISOString() }]);
+    await page.addInitScript(() => {
+      const evs = JSON.parse(localStorage.getItem('ngw-events'));
+      evs[0].helperLinkIds = ['g-jordan'];
+      localStorage.setItem('ngw-events', JSON.stringify(evs));
+    });
+    await openChecklist(page);
+    const said = page.locator('[data-helper-said]');
+    await expect(said).toContainText('Jordan said yes and asked');
+    await expect(said).toContainText('Do you need extension cords too?');
+    await expect(said).toContainText('Answered');
   });
 
   test('"I can’t" with a note posts it, and the host sees it with the note', async ({ page }) => {
