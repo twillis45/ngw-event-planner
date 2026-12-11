@@ -165,12 +165,12 @@ test('the classic Invite page sheet: a Stock group beside the colors; Plain pape
   const group = page.getByRole('radiogroup', { name: 'Stock' });
   await expect(group.getByRole('radio')).toHaveCount(23);   // Plain paper, the six approved stocks and the sixteen palette stocks
   await expect(group.getByRole('radio', { name: 'Plain paper' })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByRole('radiogroup', { name: 'Foil' })).toHaveCount(0);
+  await expect(page.getByRole('radiogroup', { name: 'Foil', exact: true })).toHaveCount(0);
   await group.getByRole('radio', { name: /Navy linen/ }).click();
   const sheet = page.locator('[data-invite-preview] .inv2-sheet');
   await expect(sheet).toHaveAttribute('data-paper', 'linen-navy');
-  await expect(page.getByRole('radiogroup', { name: 'Foil' }).getByRole('radio')).toHaveCount(5);
-  await page.getByRole('radiogroup', { name: 'Foil' }).getByRole('radio', { name: 'Silver' }).click();
+  await expect(page.getByRole('radiogroup', { name: 'Foil', exact: true }).getByRole('radio')).toHaveCount(5);
+  await page.getByRole('radiogroup', { name: 'Foil', exact: true }).getByRole('radio', { name: 'Silver' }).click();
   await expect(sheet).toHaveAttribute('data-metal', 'silver');
   await page.getByRole('radiogroup', { name: 'Finish' }).getByRole('radio', { name: 'Debossed' }).click();
   await expect(sheet).toHaveAttribute('data-press', 'debossed');
@@ -245,7 +245,7 @@ test('the classic sheet groups its stocks Linen, Leather, Paper; a palette stock
   await group.scrollIntoViewIfNeeded(); await page.waitForTimeout(600); await shot(page, `picker-${scheme}-stock-group`);
   await group.getByRole('radio', { name: 'Plum & Marigold linen' }).click();
   await expect(sheet).toHaveAttribute('data-paper', 'linen-deep-plum-marigold');
-  await page.getByRole('radiogroup', { name: 'Foil' }).getByRole('radio', { name: 'Silver' }).click();
+  await page.getByRole('radiogroup', { name: 'Foil', exact: true }).getByRole('radio', { name: 'Silver' }).click();
   await expect(page.getByRole('radiogroup', { name: 'Finish' })).toHaveCount(0);   // Debossed is not offered on a palette stock
   await group.getByRole('radio', { name: 'Plum & Marigold leather' }).click();
   await expect(sheet).toHaveAttribute('data-paper', 'pebble-deep-plum-marigold');
