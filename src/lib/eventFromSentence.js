@@ -64,7 +64,7 @@ export function effectiveAnswers(parsed, said = {}) {
   // A real "in Santa Fe, New Mexico" match pre-fills the town field the same
   // way a typical guest count pre-fills — visible, editable, never silently
   // final until "Put my plan together."
-  const effCityText = String(fCity || '').trim() || (parsed.venueCity ? (parsed.venueState ? parsed.venueCity + ', ' + parsed.venueState : parsed.venueCity) : '');
+  const effCityText = String(fCity || '').trim() || (parsed.venueCity ? (parsed.venueState ? parsed.venueCity + ', ' + parsed.venueState : parsed.venueCountry ? parsed.venueCity + ', ' + parsed.venueCountry : parsed.venueCity) : '');
   const effBudget = fBudget ?? parsed.budget ?? null;
   // ── A GUESS IS NOT AN ANSWER (2026-09-17) ────────────────────────────────
   // With no home city on the profile, smartParseEvent fires isDestination for

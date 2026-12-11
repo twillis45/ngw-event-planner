@@ -75,13 +75,18 @@
 [data-neu] .reveal-stage .grounding{ color: var(--neu-c-faint); }
 [data-neu] .reveal-stage .grounding summary{ color: var(--neu-c-muted); }
 
-/* 4. The keys: the lit one full width, the other two raised, side by side. */
+/* The wrap centred a column taller than the phone, which pushed the name and the eyebrow above the top edge where no
+   scroll reaches them (5 rows on a 390 screen, 12/11). It starts at the top and scrolls. */
+[data-neu] .reveal-stage .rv-spinewrap{ justify-content: flex-start; min-height: 0; padding-top: 12px; }
+
+/* 4. The keys: the lit one full width, the other two raised, side by side, pinned so the next move never scrolls away. */
 [data-neu] .reveal-stage .actions-row{ display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: var(--sp-3, 12px); }
-[data-neu] .reveal-stage .actions-row .cta.big{ grid-column: 1 / -1; }
+[data-neu] .reveal-stage .actions-row{ position: sticky; bottom: 0; z-index: 3; padding: 14px 0 calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--neu-c-page); }
+[data-neu] .reveal-stage .actions-row .cta.big{ grid-column: 1 / -1; min-height: 58px; border-radius: 20px; font-size: 15px; font-weight: 700; }
 [data-neu] .reveal-stage .cta{ color: var(--neu-c-ink); }
 [data-neu] .reveal-stage .cta.ghost{
   color: var(--neu-c-ink2); background: var(--neu-c-page); border: 0; min-height: 50px; border-radius: 18px;
-  box-shadow: var(--neu-raise-sm);
+  box-shadow: var(--neu-raise-sm); white-space: nowrap; font-size: 12.5px; padding: 0 6px;
 }
 [data-neu] .reveal-stage .cta.ghost:hover{ background: var(--neu-c-page); }
 [data-neu] .reveal-stage .cta.ghost:active{ box-shadow: var(--neu-press); transform: translateY(1px); }

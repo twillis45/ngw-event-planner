@@ -10,6 +10,7 @@
 // the host to pick a real day from (see HostShellV2.jsx's date editor) rather
 // than guessing a specific day and silently committing it.
 
+import { readIntlDestination } from './intlDestination';
 import { ALL_PLAYBOOKS } from './playbooks';
 import { matchVacationArea } from './vacationAreas';
 import { matchLandmark } from './knowledge/landmarkGazetteer';
@@ -1341,7 +1342,10 @@ export function parseSmartEventText(text, opts = {}) {
     '\\bgetaway\\b', '\\bretreat\\b',
     '\\bdriv(?:e|ing)\\s+(?:up|down|out|in)\\b',
   ].join('|'), 'i');
-  const travelSaid = TRAVEL_STRONG.test(t) || !!area || !!landmark;
+  // A place abroad she named ("Cancun, Mexico"): the town reader knows US towns only, so this reads the place she said
+  // (lib/intlDestination) when no US place was found. Only ever what she wrote.
+  const intl = (!loc && !area && !landmark) ? readIntlDestination(t) : null;
+  const travelSaid = TRAVEL_STRONG.test(t) || !!area || !!landmark || !!intl;
 
   // A bare place name after travel phrasing — "weekend trip to Asheville".
   // parseVenueLocation deliberately refuses a city with no state (a guessed
@@ -2172,7 +2176,8 @@ export function parseSmartEventText(text, opts = {}) {
     // still carries state null, unchanged; `spokenCity.state` is simply null in
     // that case, so this reads it rather than hard-coding the old null.
     venueCity: loc ? (loc.zip || loc.city)
-      : (area ? area.hubTown : (landmark ? landmark.city : (spokenCity ? spokenCity.city : null))),
+      : (area ? area.hubTown : (landmark ? landmark.city : (spokenCity ? spokenCity.city : (intl ? intl.city : null)))),
+    venueCountry: intl ? intl.country : null,
     venueState: loc ? (loc.state || null)
       : (area ? area.state : (landmark ? landmark.state : (spokenCity ? (spokenCity.state || null) : stateOnly))),
     vacationArea: area ? area.id : null,
