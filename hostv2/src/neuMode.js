@@ -221,16 +221,19 @@ export function planDial(d) {
 // time are nudged apart (6° at least) so every one stays tappable. The phase is lib/dayPhases' own rule — before the
 // doors is Setup, the doors' quarter hour is Doors, after them a prep row is Send-off and the rest is The event —
 // never a type the plan does not carry.
-export const DIAL_PHASE_LABEL = { setup: 'Setup', doors: 'Doors', program: 'The event', wrap: 'Send-off' };
+// "Doors" read as jargon on a home cookout (owner 12/11, "what does doors mean here"): the dial says it plainly.
+export const DIAL_PHASE_LABEL = { setup: 'Getting ready', doors: 'Guests arrive', program: 'The event', wrap: 'Send-off' };
 const DIAL_SPAN = 330;
 const DIAL_GAP = 6;
-export function dialClock(moments, { minsOf = () => null } = {}) {
+export function dialClock(moments, { minsOf = () => null, startMin = null } = {}) {
   const list = Array.isArray(moments) ? moments : [];
   const n = list.length;
   const t = list.map((m) => { const v = m && m.time ? minsOf(m.time) : null; return Number.isFinite(v) ? v : null; });
   // Anchor (the doors): the first timed row that is not prep, else the first timed row.
-  let anchor = null;
-  for (let i = 0; i < n; i++) if (t[i] != null && !(list[i] && list[i].type === 'prep')) { anchor = t[i]; break; }
+  // The event's own start time is when guests arrive (owner 12/11: a 9:45 AM cook step was called "Doors" because it
+  // was the first non-prep row). Only without a start time does the first non-prep row stand in.
+  let anchor = Number.isFinite(startMin) ? startMin : null;
+  if (anchor == null) for (let i = 0; i < n; i++) if (t[i] != null && !(list[i] && list[i].type === 'prep')) { anchor = t[i]; break; }
   if (anchor == null) anchor = t.find((v) => v != null) ?? null;
   const phases = list.map((m, i) => {
     if (t[i] == null || anchor == null) return m && m.type === 'prep' && i < n / 2 ? 'setup' : (m && m.type === 'prep' ? 'wrap' : 'program');

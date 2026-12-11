@@ -442,7 +442,7 @@ export default function DayPage(props) {
         <p className="neu-live-count" data-neu-live-count>{doneN} of {ids.length} done
           {behindN > 0 && <span className="neu-live-behind" data-neu-live-behind>{behindN} behind</span>}</p>
         <NeuDayDial ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
-          nowMin={nowMin} minsOf={cueMins} live fmt12h={fmt12h} />
+          nowMin={nowMin} minsOf={cueMins} startMin={parseStartMinutes(event.startTime)} live fmt12h={fmt12h} />
         {shown !== nowIdx && <button type="button" className="neu-key neu-live-back" data-neu-live-back onClick={() => setLiveIdx(null)}>Back to now</button>}
         <button type="button" className="cta neu-live-done" data-neu-live-done onClick={() => {
           if (nowCue.id) {
@@ -528,7 +528,7 @@ export default function DayPage(props) {
       <div className="neu-live neu-clear" data-neu-all-clear>
         <p className="neu-live-count" data-neu-live-count>{n} of {n} done</p>
         <NeuDayDial ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
-          nowMin={nowMin} minsOf={cueMins} live fmt12h={fmt12h} />
+          nowMin={nowMin} minsOf={cueMins} startMin={parseStartMinutes(event.startTime)} live fmt12h={fmt12h} />
         <p className="neu-clear-t" data-neu-clear-words>{solemn ? 'That’s all of it. Thank you for carrying today.' : DAY_COMPLETE_COPY.headline}</p>
         <div className="neu-clear-keys">
           <button type="button" className="neu-key" data-neu-walk-again onClick={() => setLiveIdx(0)}>Walk it again</button>
@@ -1198,7 +1198,7 @@ export default function DayPage(props) {
                       own moments and index around a ring. Off the flag, nothing here. */}
                   {neuOn(typeof window !== 'undefined' ? window.location.search : '') && (
                     <NeuDayDial ros={ros} dayIdx={dayIdx} setDayIdx={setDayIdx} done={event.rosDone || {}}
-                      nowMin={nowMin} minsOf={cueMins} live={!!liveDay} fmt12h={fmt12h} />
+                      nowMin={nowMin} minsOf={cueMins} startMin={parseStartMinutes(event.startTime)} live={!!liveDay} fmt12h={fmt12h} />
                   )}
                   {neuDay && neuStartQEl}
                   {neuDay && screenOff && <NeuScreenOff ros={ros} minsOf={cueMins} fmt12h={fmt12h} onWake={wake} live={!!liveDay} />}
