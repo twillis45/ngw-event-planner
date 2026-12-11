@@ -954,8 +954,8 @@
 [data-neu] .neu-set-sec .later-row{ padding:0 16px; }
 /* ONE BLUE IN BOTH THEMES (owner 12/11, markup on the Ask sheet: "light theme blue same as dark").
    The light theme's lights, LEDs, lit lips and glows now take dark's accent (neuTokens.json), and every
-   focus ring in the depth look draws in that same accent instead of the darker text blue. Link and
+   focus ring draws in --neu-c-focus-ring: dark's #4DA3FF, and in light the same hue deepened to #087FFF, the
+   lightest that clears 3:1 on the plate (3.1) and the keys (3.5); #4DA3FF there read 2.2. Link and
    label TEXT keeps --neu-c-accent-ink: the bright blue as text reads 2.2:1 on the light plate. */
-[data-neu]{ --neu-c-focus-ring: var(--neu-c-accent); }
 [data-neu][data-neu] :focus-visible,
-[data-neu][data-neu] :focus-within{ outline-color: var(--neu-c-focus-ring); }
+[data-neu][data-neu] :focus-within{ outline-color: var(--neu-c-focus-ring, var(--neu-c-accent)); }

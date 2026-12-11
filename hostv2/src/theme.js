@@ -533,6 +533,8 @@ export function applyStudioMatte(override) {
   set('--neu-c-muted', NEU.muted);
   set('--neu-c-faint', NEU.faint);
   set('--neu-c-accent', NEU.accent);
+  // Focus rings: dark's blue, deepened in light only as far as the 3:1 floor needs (owner 12/11).
+  set('--neu-c-focus-ring', NEU.focusRing || NEU.accent);
   set('--neu-c-accent-40', `rgba(${NEU.accentRgb},.4)`);
   set('--neu-c-accent-80', `rgba(${NEU.accentRgb},.8)`);
   set('--neu-c-accent-30', `rgba(${NEU.accentRgb},.3)`);

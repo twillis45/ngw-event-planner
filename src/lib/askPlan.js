@@ -76,7 +76,7 @@ function unanswered(eventName) {
 export function answerPlanQuestion(questionRaw, ctx = {}) {
   const q = String(questionRaw || '').toLowerCase().trim();
   if (!q) return null;
-  const { money, foodPlan, guests, guestBand, wx, readiness, eventName } = ctx;
+  const { money, foodPlan, guests, guestBand, wx, wxMissing, readiness, eventName } = ctx;
   const amount = parseAmount(q);
   const has = (re) => re.test(q);
 
@@ -185,6 +185,12 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
         ? `A chance of rain — about ${pop}% in the day window. Keep an eye on it.`
         : `Rain looks unlikely — about ${pop}% in the day window.`;
     return { answer, basis, matched: true, route: 'rain' };
+  }
+
+  // A weather question with no forecast loaded is still answered from the plan: it says
+  // plainly why there is no forecast, rather than handing off to the broader look.
+  if (has(/\brain\b|\bweather\b|\bforecast\b|\bstorm\b|will it (rain|pour)/) && wxMissing) {
+    return { answer: 'No forecast to read for your day yet.', basis: [String(wxMissing)], matched: true, route: 'rain' };
   }
 
   // ── Readiness / what's next: "am I ready?", "what's left?", "what's next?"
