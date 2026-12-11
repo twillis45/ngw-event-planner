@@ -43,3 +43,4 @@
 
 /* The count moved out of the inlay ("1 of 17" wrapped there): it leads the turn line, bold. */
 [data-neu] .neu-dial-hint > b{ color:var(--neu-c-ink2); font-weight:700; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-dial-who-t{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

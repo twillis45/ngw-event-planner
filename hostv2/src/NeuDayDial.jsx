@@ -90,7 +90,7 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
           <span className="neu-dial-phase">{DIAL_PHASE_LABEL[phase]}</span>
           <span className="neu-dial-sub">{when}</span>
           <span className="neu-dial-t">{name}</span>
-          <span className="neu-dial-who"><i className="neu-dial-av" aria-hidden="true">{initials(owner)}</i>{owner === 'You' ? 'You run this' : owner + ' runs this'}</span>
+          <span className="neu-dial-who"><i className="neu-dial-av" aria-hidden="true">{initials(owner)}</i><span className="neu-dial-who-t" title={owner === 'You' ? undefined : owner}>{owner === 'You' ? 'You run this' : String(owner).trim().split(/\s+/)[0] + ' runs this'}</span></span>
         </div>
       </div>
       {!still && <div className="neu-dial-turn">
