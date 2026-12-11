@@ -119,7 +119,7 @@ describe('nothing saved before changes', () => {
     expect(parseInviteStyle('pebble-wine-merlot-cashmere:flat')).toMatchObject({ foil: false });
     expect(parseInviteStyle('linen-deep-navy-marigold:debossed').press).toBe('embossed');
     expect(lookFinishes('linen-deep-navy-marigold')).toEqual([]);
-    expect(lookFoils('pebble-deep-forest-marigold').map((f) => f.name)).toEqual(['Gold', 'Silver', 'Rose gold', 'Off']);
+    expect(lookFoils('pebble-deep-forest-marigold').map((f) => f.name)).toEqual(['Marigold', 'Silver', 'Rose gold', 'Copper', 'Off']);
     expect(inviteStyleLabel('pebble-wine-merlot-cashmere')).toBe('Merlot & Cashmere leather');
   });
 });

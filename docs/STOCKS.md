@@ -208,3 +208,55 @@ Honest flags, both on the black:
 
 Tiles: the same method as the second round (linen and `PEBBLE_G` with the approved parameters; paper is the Heavy ivory code on the
 ground `(247, 231, 225)`, q82). Wrap-edge ratio: linen 1.12/1.18, pebble 1.08/1.11, paper 1.13/0.93.
+
+## Foils and metals: audit of every stock's Foil menu (owner, 12/11/2026)
+
+Owner: "Make sure metallic and foil options are correct and added." Every stock (6 approved, 8 + 5 + 3 palette stocks = 22) was audited for every foil it can offer: its own foil, Silver (Pewter on a light stock), Rose gold and the new Copper, plus Off.
+
+**Two measures per cell.** *Flat*: the label ink (the title, the labels, the links) against the flat ground, 4.5:1 or better (text), and the Yes button's words, the outline, the field edge and every stop of the rules' gradient 3:1 or better (`theStockMetals.test.js`, one test per stock and metal). *Textured*: the study tools (`stock-colors/tools/metals_audit.py`, the study's regions and measure unchanged) render each stock's textured ground at the card size and take the worst 5% (p5) of the WCAG ratio of the label ink against the ground within 2 px of the copy; the bar is 3.0 (the approved stocks measured by the same code reproduce the study's 3.33, 3.19, 1.54, 3.88, 3.53 and 4.30). Easing, where needed, is toward white (dark ground) or black (light ground) in 2% steps and is capped at 45% from the metal's own ink, because past that it is no longer that metal; a metal that cannot pass within the cap is left out of that stock's menu.
+
+**Result.** 88 cells (22 stocks x gold, silver, rose, copper). Flat gates: all 88 pass. Textured p5 >= 3.0: 84 pass; 4 fail, all on Cream linen. ADJUSTED: none (nothing else needed easing). OMITTED: Silver, Rose gold and Copper on Cream linen (each needs 54 to 55% easing, to near-black `#24272C`, `#3A201A` and `#3F200F`, to reach p5 3.0). Cream linen keeps its own Antique gold, which is the approved stock and measures p5 **1.54 on the same bar (a known study calibration, not changed here)**, and Off.
+
+| Metal | pass (flat and textured) | adjusted | omitted | fails and kept |
+|---|---|---|---|---|
+| own foil (gold slot) | 21 | 0 | 0 | 1 (Cream linen, 1.54, approved) |
+| Silver / Pewter | 21 | 0 | 1 (Cream linen) | 0 |
+| Rose gold | 21 | 0 | 1 (Cream linen) | 0 |
+| Copper | 21 | 0 | 1 (Cream linen) | 0 |
+
+Per cell: flat label ratio / textured p5 of the label ink. A stock's own foil is the palette's flat foil (the approved stocks' and palettes' values, unchanged).
+
+| stock | own foil | Silver or Pewter | Rose gold | Copper |
+|---|---|---|---|---|
+| `linen-brown` | #C0912E 4.62 / 3.33 | #D0D5DD 8.98 / 6.48 | #ECCEC7 8.96 / 6.47 | #E8A878 6.49 / 4.69 |
+| `linen-navy` | #BD8E2C 4.60 / 3.19 | #D0D5DD 9.27 / 6.43 | #ECCEC7 9.25 / 6.42 | #E8A878 6.70 / 4.65 |
+| `linen-cream` | #6F4E19 4.63 / 1.54 FAIL | #4E555F 4.61 / 1.54 OMITTED | #7D4638 4.59 / 1.53 OMITTED | #84431F 4.59 / 1.53 OMITTED |
+| `pebble-oxblood` | #B98A2A 4.80 / 3.88 | #D0D5DD 10.16 / 8.21 | #ECCEC7 10.14 / 8.19 | #E8A878 7.35 / 5.94 |
+| `pebble-navy` | #BD8E2C 4.60 / 3.53 | #D0D5DD 9.27 / 7.12 | #ECCEC7 9.25 / 7.11 | #E8A878 6.70 / 5.15 |
+| `heavy-ivory` | #855F1F 4.60 / 4.30 | #505761 5.84 / 5.46 | #804739 5.84 / 5.46 | #8A4620 5.65 / 5.28 |
+| `linen-deep-forest-marigold` | #E09E25 6.84 / 5.55 | #D0D5DD 10.73 / 8.70 | #ECCEC7 10.71 / 8.69 | #E8A878 7.76 / 6.30 |
+| `linen-deep-plum-marigold` | #E09E25 6.60 / 5.09 | #D0D5DD 10.34 / 7.98 | #ECCEC7 10.33 / 7.96 | #E8A878 7.48 / 5.77 |
+| `linen-deep-navy-marigold` | #E09E25 6.18 / 4.66 | #D0D5DD 9.69 / 7.30 | #ECCEC7 9.67 / 7.29 | #E8A878 7.01 / 5.28 |
+| `linen-wine-merlot-cashmere` | #A4B9CE 7.17 / 5.39 | #D0D5DD 9.81 / 7.37 | #ECCEC7 9.80 / 7.36 | #E8A878 7.10 / 5.33 |
+| `linen-deep-graphite-pink` | #F860A3 4.52 / 3.28 | #D0D5DD 8.95 / 6.50 | #ECCEC7 8.94 / 6.49 | #E8A878 6.48 / 4.70 |
+| `linen-wine-cherry-blush` | #E8B7C2 7.35 / 5.05 | #D0D5DD 8.73 / 6.00 | #ECCEC7 8.72 / 5.99 | #E8A878 6.32 / 4.34 |
+| `linen-wine-noir-caramel` | #A9855F 4.84 / 4.02 | #D0D5DD 11.10 / 9.22 | #ECCEC7 11.08 / 9.20 | #E8A878 8.03 / 6.67 |
+| `pebble-deep-forest-marigold` | #E09E25 6.84 / 5.77 | #D0D5DD 10.73 / 9.04 | #ECCEC7 10.71 / 9.02 | #E8A878 7.76 / 6.54 |
+| `pebble-deep-plum-marigold` | #E09E25 6.60 / 5.35 | #D0D5DD 10.34 / 8.38 | #ECCEC7 10.33 / 8.37 | #E8A878 7.48 / 6.06 |
+| `pebble-deep-navy-marigold` | #E09E25 6.18 / 4.87 | #D0D5DD 9.69 / 7.64 | #ECCEC7 9.67 / 7.62 | #E8A878 7.01 / 5.52 |
+| `pebble-wine-merlot-cashmere` | #A4B9CE 7.17 / 5.66 | #D0D5DD 9.81 / 7.74 | #ECCEC7 9.80 / 7.73 | #E8A878 7.10 / 5.60 |
+| `pebble-deep-graphite-pink` | #F860A3 4.52 / 3.44 | #D0D5DD 8.95 / 6.82 | #ECCEC7 8.94 / 6.81 | #E8A878 6.48 / 4.93 |
+| `pebble-wine-cherry-blush` | #E8B7C2 7.35 / 5.41 | #D0D5DD 8.73 / 6.43 | #ECCEC7 8.72 / 6.41 | #E8A878 6.32 / 4.65 |
+| `pebble-wine-noir-caramel` | #A9855F 4.84 / 4.14 | #D0D5DD 11.10 / 9.51 | #ECCEC7 11.08 / 9.49 | #E8A878 8.03 / 6.88 |
+| `heavy-wine-champagne-mocha` | #5A4A3E 4.91 / 4.57 | #4B525B 4.59 / 4.27 | #784336 4.60 / 4.27 | #7F401D 4.60 / 4.27 |
+| `heavy-clay-blush` | #9B573E 4.57 / 4.23 | #505761 6.07 / 5.63 | #804739 6.07 / 5.63 | #8A4620 5.87 / 5.44 |
+
+**Names.** The first foil of a stock is named for what it is. The six approved stocks keep Gold (brown, navy, oxblood) and Antique gold (cream, ivory): their inks are golds. A palette stock names its foil by the palette's own color word: Marigold (Deep Forest, Plum and Navy & Marigold), Cashmere (Merlot & Cashmere), Neon pink (Graphite & Neon Pink), Blush (Cherry & Blush), Caramel (Noir & Caramel), Mocha (Champagne & Mocha) and Clay (Clay & Blush). None is labeled Gold or Antique gold now, and a pink foil is never Gold. The others keep their names: Silver (Pewter on a light stock), Rose gold, Copper, Off. Every name is 12 characters or fewer (`Antique gold` is the longest) and is held to one line by the picker's chips and menu rows.
+
+**Copper** is new (the study's finish12 metal, as a flat ink: the page cannot draw its mirror). Saved as `<key>:copper`, parsed like `:silver` and `:rose`. Dark stocks wear a lit copper `#E8A878`, light stocks a deep copper (`#8A4620`, `#7F401D` on Champagne's ground); the Yes button, outlines, field edge and rules gradient come from the same generic fit as the other metals. Copper clears every gate on 21 of the 22 stocks (textured p5 4.34 to 6.88 on dark grounds, 4.27 to 5.44 on light; the lowest, 4.34, is Cherry & Blush linen). It is not offered on Cream linen. It is not offered on the three papers (Plum suede, Taupe suede, Ivory paper), whose menus are unchanged, and `plum-suede:copper` still reads as the unknown value it was.
+
+**A saved value that a stock no longer offers never breaks.** `linen-cream:silver`, `:rose` and `:copper` parse to Cream linen with its own Antique gold (foil still on) and render, label and email-picture exactly as `linen-cream` does; `formatPaper` never writes a metal a stock does not offer, so switching stocks in the picker carries a metal only where the new stock has it. The golden parse table is unchanged and passes.
+
+**Email and print.** Each offered metal draws one flat foil ink in the email's picture and in print (no gradient), the same ink the title wears on the page, at 4.5:1 or better on the ground. A test per stock and metal holds this (`theStockMetals.test.js`).
+
+**Not built, and why: the study's finishes.** finish12 to finish17 rendered the foil as lit metal in four ways: mirror (a per-pixel specular ramp, gold and copper), matte, leaf (cream stocks) and a raised or stamped zone around the letters. None is in the app. The page's foil is one flat ink on the title and labels and a CSS gradient on the thin rules; the page does not draw per-pixel lit metal (see "Left out" above). Owner rulings stand: mirror gold dark stocks only, leaf gold cream stocks only, Embossed means no relief on the letters. Adding a mirror or leaf finish would take, per metal: a pre-rendered foil texture per ground (or a canvas or SVG layer the size of the title), clipped to the letters with `background-clip:text` (which the owner's 12/1 rule forbids on copy) or drawn as an image of the title, a Finish menu entry per stock, a flat fallback for the email and print, and a per-stock contrast measure on the lit highlights and shadows. That is a design and engineering round of its own, so it is not part of this audit.
