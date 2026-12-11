@@ -22,8 +22,10 @@
   /* the raised recipes again, with the lower rim (light only: --neu-c-rim-lo is transparent in dark), canvas C1 */
   --neu-raise: 7px 7px 14px var(--neu-c-sh-dark), -7px -7px 14px var(--neu-c-sh-light), inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi);
   --neu-raise-sm: 4px 4px 9px var(--neu-c-sh-dark), -4px -4px 9px var(--neu-c-sh-light), inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi);
-  /* a key whose part waits on you is lifted, with the status light along its bottom edge (canvas C1 "Money, needs you") */
-  --neu-lift: 12px 12px 22px var(--neu-c-sh-deep), -9px -9px 18px var(--neu-c-sh-light2), inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi);
+  /* a key whose part waits on you is lifted, with the status light along its bottom edge (canvas C1 "Money, needs you").
+     TIGHTER (owner 12/11, "a little too much spread"): was 12/22 and -9/18, a halo wider than the gap between keys.
+     Now 8/14 and -6/12: still a step above a resting key (7/14), held inside its own gutter. */
+  --neu-lift: 8px 8px 14px var(--neu-c-sh-deep), -6px -6px 12px var(--neu-c-sh-light2), inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi);
   /* THE FOURTH GRADIENT (owner ruling 12/10/2026, "on hold should be gradient"): the hold's fill, a blue light
      that deepens toward where the finger is going. A named token, like the other three. */
   --neu-hold-grad: linear-gradient(90deg, color-mix(in srgb, var(--neu-status-now) 6%, transparent), color-mix(in srgb, var(--neu-status-now) 42%, transparent));
@@ -472,6 +474,20 @@
   --neu-led-real-done: 0 0 7px 2px color-mix(in srgb, var(--neu-done, var(--neu-status-done)) 60%, transparent);
   --neu-led-real-now: 0 0 7px 2px color-mix(in srgb, var(--neu-status-now) 65%, transparent);
 }
+
+/* Disabled keys read as resting, not broken: they keep the raised plate with quiet ink (owner 12/10, Venue Save). */
+[data-neu][data-neu][data-neu] button.cta:disabled, [data-neu][data-neu][data-neu] .neu-key:disabled{ box-shadow:var(--neu-key-raised); opacity:1; color:var(--neu-c-muted); cursor:default; }
+[data-neu][data-neu][data-neu] button.cta:disabled::before, [data-neu][data-neu][data-neu] .neu-key:disabled::before{ display:none; }
+/* START TO FINISH SITS UNDER THE ASK (owner 12/10 "Are start to finish in the right place"; canvas Part, CK3, RK5):
+   headline, the one sentence or ask card, then the Start to finish row, then the page's own content.
+   One rule for every part page, by order only; the markup and the lit key are unchanged. */
+[data-neu][data-neu] .partpage:not(.with-aside){ display:flex; flex-direction:column; }
+[data-neu][data-neu] .partpage:not(.with-aside) > *{ order:4; }
+[data-neu][data-neu] .partpage:not(.with-aside) > .sub,
+[data-neu][data-neu] .partpage:not(.with-aside) > [data-part-hero]{ order:0; }
+[data-neu][data-neu] .partpage:not(.with-aside) > [data-part-guide]{ order:1; }
+[data-neu][data-neu] .partpage:not(.with-aside) > [data-path-fold]{ order:2; margin-top:var(--sp-4, 16px); }
+[data-neu][data-neu] .partpage:not(.with-aside) > [data-path]{ order:3; }
 /* ── a figure that is done says so with the green light, in ink (owner screenshot 12/10 5:39 AM: the food total
    printed in green words). [data-neu-done] marks it (BigValue's valueProps). ── */
 [data-neu][data-neu] [data-neu-done]{ color:var(--neu-c-ink) !important; }
@@ -597,44 +613,3 @@
    used or needed?"): in each group the counted sections come first, in plan
    order; a key with no mark is a tool, there when she wants it, and sits after. */
 [data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:not(:has(.yp-st)){ order:1; }
-
-/* THE NEUTRAL LIP, CUT LIKE THE LIT ONE (owner 12/10 15:44, "make non lit crispy like amber lit", circled
-   the amber Money key beside the grey-lipped Checklist). The amber lip is crisp because it is drawn INSIDE
-   the key: one solid inset band along the bottom that follows the corners. The neutral lip was drawn
-   outside, two stacked shadows, so it read doubled and soft. Now every raised surface has the same inset
-   band, in the key's own shade (the steel rim in light, the deep shadow in dark), same width as the lit
-   lip, plus one hairline of contact under it. */
-[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu]{
-  --neu-edge-lo:
-    inset 0 calc(-1 * var(--neu-lip-w, 3px)) 0 color-mix(in srgb, var(--neu-c-rim-lo) 38%, var(--neu-c-sh-deep, var(--neu-c-sh-dark))),
-    inset -1px 0 0 color-mix(in srgb, var(--neu-c-sh-dark) 70%, transparent),
-    0 1px 0 color-mix(in srgb, var(--neu-c-sh-deep, var(--neu-c-sh-dark)) 80%, transparent);
-}
-
-/* FULL COLOUR UNDER THE GLASS (owner 12/10 10:16 PM, "statuses feel desaturated"). The dome's broad white wash and
-   its grey rim were mixing the colour toward grey. Now: one small hard highlight up and left (the glass), no rim
-   shading at all, and the halo a touch stronger (neuTokens status.led.glowMix). Green, amber and blue keep their full saturation in the body of the light. */
-[data-neu][data-neu][data-neu]{
-  --neu-led-dome:
-    radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--neu-c-spec) 90%, transparent) 0, color-mix(in srgb, var(--neu-c-spec) 0%, transparent) 22%);
-}
-[data-neu][data-neu][data-neu][data-neu]{
-  /* no white lens and no grey ring over the colour: the halo only (same owner note) */
-  --neu-led-real-needs: 0 0 7px 2px color-mix(in srgb, var(--neu-status-needs) 70%, transparent);
-  --neu-led-real-done: 0 0 7px 2px color-mix(in srgb, var(--neu-done, var(--neu-status-done)) 60%, transparent);
-  --neu-led-real-now: 0 0 7px 2px color-mix(in srgb, var(--neu-status-now) 65%, transparent);
-}
-
-/* Disabled keys read as resting, not broken: they keep the raised plate with quiet ink (owner 12/10, Venue Save). */
-[data-neu][data-neu][data-neu] button.cta:disabled, [data-neu][data-neu][data-neu] .neu-key:disabled{ box-shadow:var(--neu-key-raised); opacity:1; color:var(--neu-c-muted); cursor:default; }
-[data-neu][data-neu][data-neu] button.cta:disabled::before, [data-neu][data-neu][data-neu] .neu-key:disabled::before{ display:none; }
-/* START TO FINISH SITS UNDER THE ASK (owner 12/10 "Are start to finish in the right place"; canvas Part, CK3, RK5):
-   headline, the one sentence or ask card, then the Start to finish row, then the page's own content.
-   One rule for every part page, by order only; the markup and the lit key are unchanged. */
-[data-neu][data-neu] .partpage:not(.with-aside){ display:flex; flex-direction:column; }
-[data-neu][data-neu] .partpage:not(.with-aside) > *{ order:4; }
-[data-neu][data-neu] .partpage:not(.with-aside) > .sub,
-[data-neu][data-neu] .partpage:not(.with-aside) > [data-part-hero]{ order:0; }
-[data-neu][data-neu] .partpage:not(.with-aside) > [data-part-guide]{ order:1; }
-[data-neu][data-neu] .partpage:not(.with-aside) > [data-path-fold]{ order:2; margin-top:var(--sp-4, 16px); }
-[data-neu][data-neu] .partpage:not(.with-aside) > [data-path]{ order:3; }

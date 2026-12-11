@@ -2,6 +2,7 @@
 @import './neu-over.css';
 @import './neu-sections.css';
 @import './neu-lodging.css';
+@import './neu-states.css';
 @import './neu-money-sheets.css';
 @import './neu-states.css';
 @import './neu-vendorcard.css';
@@ -822,17 +823,6 @@
 [data-neu] .neu-more-row.is-needs .neu-more-led{ opacity:1; background:var(--neu-status-needs); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
 [data-neu] .neu-more-at{ flex:none; width:64px; font-size:12px; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
 [data-neu] .neu-more-what{ flex:1; min-width:0; font-size:15px; line-height:1.35; }
-/* The update composer in depth (owner 12/11, "redesign"): a raised card, the news field carved into it, Post the
-   one lit key, Copy and Text small raised keys. */
-[data-neu] .gk.gk-v2 .gk-upd{ background:var(--neu-c-page); border:0; border-radius:26px; padding:18px; box-shadow:var(--neu-raise); }
-[data-neu] .gk.gk-v2 .gk-upd-to, [data-neu] .gk.gk-v2 .gk-upd-meta, [data-neu] .gk.gk-v2 .gk-upd-or, [data-neu] .gk.gk-v2 .gk-upd-left{ color:var(--neu-c-muted); }
-[data-neu] .gk.gk-v2 .gk-upd-plan{ color:var(--neu-c-ink2); }
-[data-neu] .gk.gk-v2 .gk-upd-key{ border:0; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); }
-[data-neu] .gk.gk-v2 .gk-upd-key:active{ box-shadow:var(--neu-press); }
-[data-neu][data-neu][data-neu] .gk.gk-v2 .gk-upd-post:disabled{ opacity:1; color:var(--neu-c-muted); box-shadow:var(--neu-carve); }
-/* the news field is a carved well; focus is the blue light, not a bright outline (owner 12/11 review) */
-[data-neu][data-neu] .gk.gk-v2 .gk-upd-news{ border:0; border-radius:var(--neu-r-field, 12px); background:var(--neu-c-well); box-shadow:var(--neu-carve); outline:0; }
-[data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus, [data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus-visible{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px color-mix(in srgb, var(--neu-status-now) 70%, transparent); }
 /* ── WHO IS WAITING (WM5 "names before numbers"): a payments hero names the vendors and what each is still owed.
    Words stay ink; the plain word "owed" stays because it moves someone to act. ── */
 [data-neu] .owed-list{ display:block; list-style:none; margin:var(--sp-3) 0 var(--sp-2); padding:0; }
@@ -957,12 +947,24 @@
 [data-neu] .neu-set-sec .later-row{ margin:0 0 var(--sp-2); min-height:56px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
 [data-neu] .neu-set-sec .later-row:active{ box-shadow:var(--neu-press); }
 [data-neu] .neu-set-go{ width:100%; border:0; font:inherit; text-align:left; cursor:pointer; }
-[data-neu] .neu-set-go .of{ display:block; margin-top:2px; font-size:12px; color:var(--neu-c-ink2); }
+[data-neu] .neu-set-go .of, [data-neu] .later-row[data-set-row] .t .of{ display:block; margin-top:2px; font-size:12px; font-weight:400; color:var(--neu-c-ink2); }
+[data-neu] .later-row[data-set-row] .t{ flex:1; min-width:0; padding-right:12px; }
 [data-neu] .neu-set-go .chev{ color:var(--neu-c-ink2); }
 [data-neu] .neu-set-sec .grounding, [data-neu] .neu-set-sec .v-meta{ color:var(--neu-c-ink2); }
 /* NV6: the plan answers are keys, 64 tall; the picked one is pressed in with the blue light */
 [data-neu] .neu-set-sec .optrow{ min-height:64px; margin:0 0 var(--sp-2); padding:0 16px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 [data-neu] .neu-set-sec .later-row{ padding:0 16px; }
+/* The update composer in depth (owner 12/11, "redesign"): a raised card, the news field carved into it, Post the
+   one lit key, Copy and Text small raised keys. */
+[data-neu] .gk.gk-v2 .gk-upd{ background:var(--neu-c-page); border:0; border-radius:26px; padding:18px; box-shadow:var(--neu-raise); }
+[data-neu] .gk.gk-v2 .gk-upd-to, [data-neu] .gk.gk-v2 .gk-upd-meta, [data-neu] .gk.gk-v2 .gk-upd-or, [data-neu] .gk.gk-v2 .gk-upd-left{ color:var(--neu-c-muted); }
+[data-neu] .gk.gk-v2 .gk-upd-plan{ color:var(--neu-c-ink2); }
+[data-neu] .gk.gk-v2 .gk-upd-key{ border:0; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .gk-upd-key:active{ box-shadow:var(--neu-press); }
+[data-neu][data-neu][data-neu] .gk.gk-v2 .gk-upd-post:disabled{ opacity:1; color:var(--neu-c-muted); box-shadow:var(--neu-carve); }
+/* the news field is a carved well; focus is the blue light, not a bright outline (owner 12/11 review) */
+[data-neu][data-neu] .gk.gk-v2 .gk-upd-news{ border:0; border-radius:var(--neu-r-field, 12px); background:var(--neu-c-well); box-shadow:var(--neu-carve); outline:0; }
+[data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus, [data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus-visible{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px color-mix(in srgb, var(--neu-status-now) 70%, transparent); }
 /* ONE BLUE IN BOTH THEMES (owner 12/11, markup on the Ask sheet: "light theme blue same as dark").
    The light theme's lights, LEDs, lit lips and glows now take dark's accent (neuTokens.json), and every
    focus ring draws in --neu-c-focus-ring: dark's #4DA3FF, and in light the same hue deepened to #087FFF, the

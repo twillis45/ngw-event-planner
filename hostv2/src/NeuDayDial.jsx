@@ -16,6 +16,9 @@ import './neu.css';
 import { dialDots, dialClock, DIAL_PHASE_LABEL } from './neuMode.js';
 import './neu-dial.css';
 import { Glyph } from './glyphs';
+// Haptics follow the one switch in Look & sound, at a strength you can feel (owner 12/11/2026).
+import { buzz } from './neuPress.js';
+import { VIBE_BANDS } from '@app/lib/feedback';
 
 const initials = (who) => String(who || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
@@ -60,7 +63,7 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
     if (!d.moved) { d.moved = true; try { dial.current.setPointerCapture(e.pointerId); } catch { /* fine */ } }
     const deg = Math.max(-at[n - 1], Math.min(-at[0], d.base + delta));
     const k = notchOf(deg);
-    if (k !== d.last) { d.last = k; try { if (navigator.vibrate) navigator.vibrate(5); } catch { /* no haptics here */ } }
+    if (k !== d.last) { d.last = k; buzz(VIBE_BANDS.select); }
     setTurn(deg);
   };
   const onUp = () => {
