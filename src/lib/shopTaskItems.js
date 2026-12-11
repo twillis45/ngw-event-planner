@@ -35,3 +35,34 @@ export function itemsBoughtByTask(task, list) {
   if (GENERAL.test(lead)) return { scope: 'all', ids: items.map((it) => it.id) };
   return { scope: 'none', ids: [] };
 }
+
+// ─── WHAT A SHOP STEP COVERS, STILL UNBOUGHT, AND ABOUT WHAT IT COSTS (12/10/2026) ───
+// For the "Today, just one thing" card (canvas WM2: "Ribs, chicken and patties · about $60"). It reads the
+// SAME two things the list does: which lines the step buys (itemsBoughtByTask, what ticking it marks) and each
+// line's figure (shoppingSpent.shoppingLineCost, the "est." the list prints). Nothing is recomputed here.
+// Only a step that declares itself a shop run (target 'list' + shopClock) gets one; otherwise null.
+import { shoppingLineCost } from './shoppingSpent';
+import { declaredStepFor } from './stepTarget';
+
+/**
+ * shopRunFor(event, task, plan, { max }) → null, or { names: [..first few], more, estimate | null }
+ *   `plan` is the same food plan the shopping list renders (plan.list). Lines already ticked are left out.
+ */
+export function shopRunFor(event, task, plan, { max = 3 } = {}) {
+  if (!task || !plan || !Array.isArray(plan.list)) return null;
+  let st = null;
+  try { st = declaredStepFor(event, task); } catch { st = null; }
+  const isShop = (task.target === 'list' && task.shopClock === true) || (st && st.target === 'list' && st.shopClock === true);
+  if (!isShop) return null;
+  const got = (event && event.foodGot && typeof event.foodGot === 'object') ? event.foodGot : {};
+  const covers = itemsBoughtByTask(task.task || task.label, plan.list);
+  if (covers.scope === 'none') return null;
+  const byId = new Map(plan.list.map((it) => [it && it.id, it]));
+  const lines = covers.ids.map((id) => byId.get(id)).filter((it) => it && !got[it.id]);
+  if (!lines.length) return null;
+  const nameOf = (it) => String(it.short || it.item || '').split('(')[0].trim();
+  const names = lines.map(nameOf).filter(Boolean);
+  if (!names.length) return null;
+  const total = lines.reduce((t, it) => t + shoppingLineCost(it), 0);
+  return { names: names.slice(0, max), more: Math.max(0, names.length - max), estimate: total > 0 ? Math.round(total) : null };
+}
