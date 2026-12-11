@@ -4343,7 +4343,9 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    still applies: opacity cross-fades in, the shadow itself never
    interpolates) so this stays exactly as compositor-cheap as before. */
 .sp-carv{position:relative; font-weight:800; letter-spacing:-.045em; line-height:.94;
-  color:var(--ink);
+  /* --carbon-ink, not --ink (owner 12/10: "when theme is light splash looks weird and unreadable"):
+     the splash field is carbon in BOTH themes, and --ink goes dark in light (dark letters on carbon). */
+  color:var(--carbon-ink);
   text-shadow:0 0 24px rgba(var(--spl-glow-core),.35), 0 0 48px rgba(var(--spl-glow-halo),.2);
   opacity:0;
 }
