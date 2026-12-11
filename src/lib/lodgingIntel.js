@@ -27,7 +27,7 @@
 //      notes, status: 'option'|'chosen' }]
 // The chosen option feeds the existing trip-brief `event.lodging` surface.
 
-import { spanNights, spanEnd } from './dates';
+import { spanNights, spanEnd, localISO } from './dates';
 import { BOOKING_RISK_SOURCES } from './knowledge/bookingRiskContext';
 import { venueFor } from './venueFor';
 import { guestCountFor } from './guestCountFor';
@@ -43,7 +43,6 @@ import { stayWords } from './stayWords';
 // LOCAL calendar date, from the canonical formatter in ./dates. `toISOString()`
 // is UTC and slides a day whenever the two calendars disagree — measured at
 // TZ=Pacific/Kiritimati (UTC+14) on 2026-09-26.
-import { localISO } from './dates';
 
 // ─── A PHOTO VIEWER IS NOT A DIFFERENT HOUSE ────────────────────────────────
 // Opening a listing's gallery keeps the listing URL and swaps the title, so a

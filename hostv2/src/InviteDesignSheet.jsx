@@ -21,7 +21,8 @@ import { hostNameFor } from '@app/lib/hostNameFor';
 import { storedInviteMessage, inviteDesignEdit } from '@app/lib/inviteDesign';
 import ContactInput from './ContactInput.jsx';
 import { contactForStore } from '@app/lib/contactFormat';
-import { INVITE_PALETTES, INVITE_DEEP, INVITE_WINES, INVITE_GOLD, parseInviteStyle, formatInviteStyle, inviteStyleLabel, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey } from '@app/lib/inviteTone';
+import { INVITE_PALETTES, INVITE_DEEP, INVITE_WINES, INVITE_GOLD, parseInviteStyle, formatInviteStyle, inviteStyleLabel, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey, INVITE_STOCK_FAMILIES, formatPaper, paperByKey } from '@app/lib/inviteTone';
+import { lookFoils, lookFinishes } from '@app/lib/inviteLooks';
 
 const InviteV2 = lazy(() => import('./InviteV2.jsx'));
 
@@ -86,6 +87,7 @@ export default function InviteDesignSheet({
   const ordered = [...fits.map(paletteByKey), ...INVITE_PALETTES.filter((p) => !fits.includes(p.key))]
     .filter((p, i, all) => all.indexOf(p) === i);
   const arrangements = style.kind === 'palette' ? arrangementsFor(style.key) : [];
+  const stock = style.kind === 'paper' && paperByKey(style.key) && paperByKey(style.key).stock ? style.key : '';
   const replyBy = String(event.rsvpDeadline || '').trim();
   const replyLabel = replyBy ? new Date(replyBy + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : 'Not set';
 
@@ -145,6 +147,7 @@ export default function InviteDesignSheet({
             {style.kind === 'legacy' ? `Now: ${LEGACY_LABEL[style.value] || 'Today’s cream'}, the invite’s original paper.`
               : style.kind === 'auto' ? 'Picked for your occasion and its month. Change the date or the type and it follows.'
               : style.kind === 'paper' ? `${inviteStyleLabel(paper)}. One ground, one set of words and one accent.`
+              : style.kind === 'paper' ? `${paperByKey(style.key).name}, with its own foil and finish below.`
               : `${paletteByKey(style.key).name}. Swap which color is the paper, the words and the accent below.`}
           </p>
           {arrangements.length > 1 && (
@@ -160,6 +163,34 @@ export default function InviteDesignSheet({
                   </button>
                 ))}
               </div>
+            </>
+          )}
+          {/* THE STOCK (owner-approved texture study, 12/10/2026): a textured ground for the paper,
+              chosen beside the colors. It rides the paper's one stored value (lib/inviteTone),
+              so foil and finish are its own two rows; a pick of "Plain paper" goes back to the colors. */}
+          <div className="ivd-lab ivd-gap">Stock</div>
+          <div className="ivd-colors" role="radiogroup" aria-label="Stock" data-invite-stocks>
+            <button type="button" role="radio" aria-checked={!stock} className={'ivd-col' + (!stock ? ' on' : '')} data-stock-pick="plain"
+              onClick={() => { if (stock) setPaper('auto'); }}>
+              <span className="ivd-col-name">Plain paper</span>
+            </button>
+            {INVITE_STOCK_FAMILIES.flatMap((f) => f.stocks).map((s) => (
+              <button key={s.key} type="button" role="radio" aria-checked={stock === s.key} className={'ivd-col' + (stock === s.key ? ' on' : '')} data-stock-pick={s.key}
+                onClick={() => setPaper(stock ? formatPaper(s.key, style.foil, style.metal, s.deboss ? style.press : 'embossed') : s.key)}>
+                <Swatch paper={s.paper} ink={s.ink} accent={s.foil} line={s.foil} /><span className="ivd-col-name">{s.name}</span>
+              </button>
+            ))}
+          </div>
+          {stock && (
+            <>
+              <div className="ivd-lab ivd-gap">Foil</div>
+              <OptionList ariaLabel="Foil" options={lookFoils(paper).map((o) => ({ value: o.value, label: o.name }))} value={paper} onPick={setPaper} />
+              {lookFinishes(paper).length > 0 && (
+                <>
+                  <div className="ivd-lab ivd-gap">Finish</div>
+                  <OptionList ariaLabel="Finish" options={lookFinishes(paper).map((o) => ({ value: o.value, label: o.name }))} value={paper} onPick={setPaper} />
+                </>
+              )}
             </>
           )}
           <div className="ivd-cap ivd-gap">Layout</div>

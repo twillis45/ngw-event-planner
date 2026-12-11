@@ -69,7 +69,8 @@ describe('one parser, one formatter', () => {
     expect(inviteStyleLabel('taupe-suede:rose:debossed')).toBe('Taupe suede · Rose gold');
   });
   it('the deck still has one card per paper (foil and finish ride on it)', () => {
-    expect(inviteLooks().filter((l) => /suede|ivory/.test(l.value)).length).toBe(3);
+    // MIGRATED (stocks, 12/10/2026): the heavy ivory stock is not the Ivory paper.
+    expect(inviteLooks().filter((l) => /suede|ivory-paper/.test(l.value)).length).toBe(3);
   });
 });
 

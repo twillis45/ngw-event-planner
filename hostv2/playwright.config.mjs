@@ -11,6 +11,8 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewport, 390x844 (the store header and the cart line, ?neu=1, SH1 12/10/2026).
   '**/theStoreHeaderAndTheCart.spec.mjs',
+  // Its own viewport, 390x844 at 2x, light and dark (a stock is drawn from its own tile, owner-approved study 12/10/2026).
+  '**/aStockIsDrawnFromItsTile.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, light (the budget follows the planned count, owner 12/6/2026).
   '**/theBudgetFollowsThePlannedCount.spec.mjs',
   // Its own viewports, 390x844, 834x1194 and 1194x834, dark and light (status reads in solid chips, owner option B, 12/5/2026).

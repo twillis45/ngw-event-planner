@@ -4,9 +4,8 @@ import {
   TIMING_SOURCES, resolveTimingProvenance, isGroundedTiming,
   detectTimingCategory, effectiveTimingProvenance, timingConflict, timingDisagreementNote,
 } from './timingProvenance';
-import { playbookDecisionBoard } from '../playbooks';
+import { playbookDecisionBoard, ALL_PLAYBOOKS } from '../playbooks';
 import { detectGapsInPlaybook } from './playbookSchema';
-import { ALL_PLAYBOOKS } from '../playbooks';
 
 describe('timing category resolver', () => {
   test('grounds the clear cross-event logistics categories', () => {

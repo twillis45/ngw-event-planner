@@ -148,7 +148,8 @@ test('on Design your invite, a look tried on recolors the card, Use saves it, an
   // (MIGRATED, round 2b 12/4/2026) the three paper cards.
   await page.locator('[data-see-all]').click();
   const grid = page.locator('[data-looks-grid]');
-  await expect(grid.locator('[data-look-tile]')).toHaveCount(16);
+  // MIGRATED (invite stocks, 12/10/2026): and the six stocks, 22.
+  await expect(grid.locator('[data-look-tile]')).toHaveCount(22);
   await grid.getByRole('button', { name: 'Forest & Oxblood' }).click();
   await expect(grid).toHaveCount(0);
   await expect(page.locator('[data-look-name]')).toHaveText('Forest & Oxblood');
