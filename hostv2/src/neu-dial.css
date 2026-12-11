@@ -11,8 +11,10 @@
     color-mix(in srgb, var(--dial-phase) 14%, var(--neu-dial-base));
   /* one light base in both themes (owner 12/11), so the words on it take the light ink */
   --neu-c-ink:var(--neu-dial-ink); --neu-c-ink2:var(--neu-dial-ink2); --neu-c-muted:var(--neu-dial-muted);
+  --ink:var(--neu-dial-ink); --muted:var(--neu-dial-muted); --bg:var(--neu-dial-base);
   color:var(--neu-dial-ink);
-  box-shadow:var(--neu-carve), inset 0 0 0 1px color-mix(in srgb, var(--dial-phase) 22%, transparent);
+  box-shadow:inset 4px 4px 10px var(--neu-dial-sh), inset -4px -4px 10px var(--neu-dial-hi),
+    inset 0 0 0 1px color-mix(in srgb, var(--dial-phase) 22%, transparent);
   transition:background 240ms ease, box-shadow 240ms ease;
   padding:0 10%; gap:4px; }
 @media (prefers-reduced-motion:reduce){ [data-neu] .neu-dial-well{ transition:none; } }
@@ -48,3 +50,4 @@
 [data-neu] .neu-dial-hint > b{ color:var(--neu-c-ink2); font-weight:700; font-variant-numeric:tabular-nums; }
 [data-neu] .neu-dial-who-t{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 [data-neu][data-neu] .neu-dial-well .neu-dial-who{ font-size:14px; gap:6px; }
+[data-neu][data-neu] .neu-dial-well .neu-dial-av{ box-shadow:2px 2px 5px var(--neu-dial-sh), -2px -2px 5px var(--neu-dial-hi); }

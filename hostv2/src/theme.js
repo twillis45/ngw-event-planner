@@ -525,6 +525,8 @@ export function applyStudioMatte(override) {
   set('--neu-dial-ink2', DIAL_BASE.ink2);
   set('--neu-dial-muted', DIAL_BASE.muted);
   set('--neu-dial-spec', DIAL_BASE.spec);
+  set('--neu-dial-sh', DIAL_BASE.shDark);
+  set('--neu-dial-hi', DIAL_BASE.shLight);
   set('--neu-phase-setup', PHASE.setup);
   set('--neu-phase-doors', PHASE.doors);
   set('--neu-phase-program', PHASE.program);
