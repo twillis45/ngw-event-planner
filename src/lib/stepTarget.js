@@ -62,7 +62,7 @@ export const STEP_TARGETS = Object.freeze({
   // call ("who's cooking?"), so neither gets that editor (P1-2).
   spread: { label: 'Plan the menu', route: FOOD },
   list: { label: 'Open the list', route: FOOD },
-  bringing: { label: 'Name who brings each dish', route: { tab: 'Planning', focusField: 'bringing' } },
+  bringing: { label: 'Name who’s bringing what', route: { tab: 'Planning', focusField: 'bringing' } },
   diet: { label: 'Open the allergy counts', route: { tab: 'Planning', focusField: 'fp-diet' }, editor: 'diet' },
   vendors: { label: 'Line them up', route: firstUndoneVendorRoute },
   'vendor-docs': { label: 'Open the paperwork', route: (e) => ({ ...firstUndoneVendorRoute(e), vendorSection: 'documents' }) },

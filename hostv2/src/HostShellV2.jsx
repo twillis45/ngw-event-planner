@@ -25255,14 +25255,23 @@ export default function HostShellV2() {
                   const rows = bringingRows(foodPlan);
                   const who = (rows[0] && rows[0].broughtByLabel) || 'The community';
                   const taken = (foodPlan.list || []).filter((i) => i && i.hostTakes && !i.skipped);
+                  // A STEP THAT SENDS HER HERE LANDS ON SOMETHING (owner, 12/11/2026 04:59,
+                  // "doesn't take the user to the step"): "Ask who's bringing the
+                  // drinks" opened this page through `sheet.kind === 'bringing'`,
+                  // but with no dish marked guest-brought this section returned
+                  // null and she landed on the top of Food. Opened from a step, it
+                  // shows her own lines to hand off, drinks included (the steps
+                  // ask about drinks), open, so naming who brings one is one tap.
+                  const fromStep = sheet.kind === 'bringing';
                   const yours = (foodPlan.list || []).filter((i) => i && !i.broughtByCommunity && !i.skipped
-                    && !i.hostTakes && i.group !== 'Supplies' && i.group !== 'Drinks');
-                  if (!rows.length && !taken.length) return null;
+                    && !i.hostTakes && i.group !== 'Supplies' && (fromStep || i.group !== 'Drinks'))
+                    .sort((a, b) => (fromStep ? (b.group === 'Drinks') - (a.group === 'Drinks') : 0));
+                  if (!rows.length && !taken.length && !(fromStep && yours.length)) return null;
                   const enteredCost = rows.reduce((t, r) => t + (Number(r.low) || 0), 0);
                   const allNamed = bringingTally.total > 0 && bringingTally.named === bringingTally.total;
                   const folded = !reopened.isOpen('bring', allNamed) && allNamed
                     && !rows.some((r) => r.id === bringFocus || (bringerEdit && bringerEdit.id === r.id));
-                  const yoursOpen = !!foodGroupsOpen.__yours || yours.some((r) => r.id === bringFocus || (bringerEdit && bringerEdit.id === r.id));
+                  const yoursOpen = !!foodGroupsOpen.__yours || (fromStep && !rows.length) || yours.some((r) => r.id === bringFocus || (bringerEdit && bringerEdit.id === r.id));
                   return (
                     <Panel on={panels}>
                     <div data-food-section="bringing">
@@ -25311,7 +25320,7 @@ export default function HostShellV2() {
                           quiet door, so the section stays the dishes others bring. */}
                       {yours.length ? (yoursOpen ? (
                         <>
-                          <div className="shelf-label" style={{ margin: 'var(--sp-3) 0 var(--sp-1)' }}>Yours to make · someone could bring one</div>
+                          <div className="shelf-label" style={{ margin: 'var(--sp-3) 0 var(--sp-1)' }}>{rows.length ? 'Yours to make · someone could bring one' : 'Who’s bringing what · name someone for any of these'}</div>
                           <div className="fstat-list">
                             {yours.map((r) => bringerRow(r))}
                           </div>
