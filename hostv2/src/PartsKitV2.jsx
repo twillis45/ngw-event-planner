@@ -253,8 +253,12 @@ function MoneyWell({ mf, rows, owed, a }) {
       <div className="neu-wq-in">
         {sorted.map((b, i) => {
           const h = pct(b.est);
+          // Where the budget line crosses this layer, its name sits on the far side of the line.
+          const from = sorted.slice(0, i).reduce((n, x) => n + x.est, 0);
+          const at = mf.planned > from && mf.planned < from + b.est ? (mf.planned - from) / b.est : null;
+          const low = at !== null && at > 0.45;
           return (
-            <button key={b.label} type="button" className={'neu-wq-band' + ((sorted.length > 1 ? i / (sorted.length - 1) : 0) < 0.5 ? ' is-deep' : '') + (picked ? (picked === b ? ' is-picked' : ' is-dim') : '')}
+            <button key={b.label} type="button" className={'neu-wq-band' + (low ? ' is-low' : '') + ((sorted.length > 1 ? i / (sorted.length - 1) : 0) < 0.5 ? ' is-deep' : '') + (picked ? (picked === b ? ' is-picked' : ' is-dim') : '')}
               style={{ height: h + '%', '--k': sorted.length > 1 ? i / (sorted.length - 1) : 0 }} aria-pressed={picked === b} onClick={() => toggle(b.label)}>
               {h >= 12 ? <><span>{b.label}</span><b>{formatMoney(b.est)}</b></> : null}
             </button>

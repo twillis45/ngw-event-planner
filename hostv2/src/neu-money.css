@@ -222,3 +222,4 @@
 [data-neu] .neu-wq-bl i{ display:inline-block; width:18px; height:3px; margin-right:6px; vertical-align:middle; border-radius:2px; background:var(--neu-c-ink); }
 /* Each name sits at the top of its layer, so the budget line (inside a layer) passes under it, never through it. */
 [data-neu][data-neu] .neu-wq-band{ align-items:flex-start; padding-top:5px; line-height:1.2; }
+[data-neu][data-neu] .neu-wq-band.is-low{ align-items:flex-end; padding-top:0; padding-bottom:9px; }
