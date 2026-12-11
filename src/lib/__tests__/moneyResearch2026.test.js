@@ -93,7 +93,7 @@ describe('the census — before 1 of 17 records cited anything, and none was gro
     // be is that a research pass must not inflate the registry — so what it
     // asserts is that the pass's own numbers did not move, which is stricter
     // than a raw count and survives an honest addition.
-    expect(Object.keys(MONEY_PROVENANCE).length).toBe(18);
+    expect(Object.keys(MONEY_PROVENANCE).length).toBe(19);
     expect(groundedKeys()).toEqual(['factors.serviceCharge']);
     // 9 -> 10 on 12/5/2026: sourcing.tiers gained citations (no new entry; the
     // registry still holds 18 records and one grounded).

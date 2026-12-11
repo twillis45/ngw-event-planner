@@ -126,6 +126,28 @@ export const MONEY_SOURCES = {
     ],
   },
 
+  // ── TRAVEL INSURANCE COST (retrieved 2026-12-11) ─────────────────────────
+  //
+  // Squaremouth is an insurance MARKETPLACE: it earns on the policies it
+  // sells, so it is registered as commercial_practitioner and grounds only
+  // the ONE claim it measures from its own sales data: a premium as a share
+  // of the prepaid, non-refundable trip cost.
+  'squaremouth-insurance-cost-2026': {
+    org: 'Squaremouth, "How Much Does Travel Insurance Cost in 2026?" (squaremouth.com/travel-advice/cost-for-travel-insurance)',
+    url: 'https://www.squaremouth.com/travel-advice/cost-for-travel-insurance',
+    corroboratingUrl: 'https://www.insuremytrip.com/travel-insurance-faqs/how-much-should-travel-insurance-cost/',
+    fetched: '2026-12-11',
+    sourceClass: 'commercial_practitioner',
+    claimType: 'measured_finding',
+    limitations: [
+      'commercial_interest_disclosed',
+      'share_of_prepaid_nonrefundable_cost_not_of_the_whole_trip',
+      'age_destination_and_coverage_move_the_premium',
+      'cancel_for_any_reason_adds_about_53_percent',
+    ],
+    claim: 'Comprehensive travel insurance typically costs 4% to 10% of the prepaid, non-refundable trip cost; the 2026 average is roughly 6% (InsureMyTrip, an independent marketplace, reports 5.4% to 5.9% on international trips).',
+  },
+
   // ── THE KNOT REAL WEDDINGS STUDY (retrieved 2026-09-18) ──────────────────
   //
   // READ THE sourceClass BEFORE THE NUMBERS. The Knot Worldwide sells
@@ -547,6 +569,17 @@ export const MONEY_PROVENANCE = {
         + 'guides that exist measure a different thing. `travel_led` remains the worst of the five — '
         + 'it is unsourced AND it is the band the destination blend raises other types toward.',
     sufficientWhen: 'Each family band is reconciled against dated per-head figures for at least two representative types inside that family. Four of the five families still have zero.',
+  },
+  'budget.tripInsurancePct': {
+    tier: 'estimate',
+    confidence: 'low',
+    verificationStatus: 'partially-corroborated',
+    sources: ['squaremouth-insurance-cost-2026'],
+    count: 1,
+    appliesTo: 'budgetEstimator/tripInsurance.js#TRIP_INSURANCE_SHARE',
+    claim: 'Travel insurance is 4% to 10% of the prepaid, non-refundable trip cost.',
+    note: 'Applied only to amounts the HOST entered (the stay, flights). It never prices a trip the host has not priced. Stays an estimate: two commercial marketplaces agree on the range, neither is independent of the policies it sells.',
+    sufficientWhen: 'A non-marketplace source (a regulator or an insurer filing) states the same share.',
   },
   'budget.perHeadFallback': {
     tier: 'estimate',
@@ -1071,6 +1104,7 @@ export const BUDGET_TOTAL_FACTOR_KEYS = [
   'budget.playbookPerGuestCost',
   'budget.perHeadByFamily',
   'budget.perHeadFallback',
+  'budget.tripInsurancePct',
   'budget.categoryShares',
   'factors.timeOfDay',
   'factors.usHolidays',
