@@ -834,6 +834,13 @@
 [data-neu] .neu-more-row.is-needs .neu-more-led{ opacity:1; background:var(--neu-status-needs); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
 [data-neu] .neu-more-at{ flex:none; width:64px; font-size:12px; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
 [data-neu] .neu-more-what{ flex:1; min-width:0; font-size:15px; line-height:1.35; }
+/* THE EMPTY BOARD'S STEP LIST IS NOT A GREEN BOX (owner's phone 12/11 6:29, "Is this an old interface?": the
+   steps before the day sat in the legacy green .empty tint). Under the depth look the container is the page
+   itself and each step is a raised key, as Then, in order. Tokens only. */
+[data-neu][data-neu] .empty:has([data-steps-before-day]){ background:transparent; padding:0; }
+[data-neu][data-neu] [data-steps-before-day] ul{ margin-top:var(--sp-3) !important; gap:12px !important; }
+[data-neu][data-neu] [data-steps-before-day] .later-row{ border-radius:18px; padding:14px 16px !important; background:var(--bg) !important; box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] [data-steps-before-day] .later-row:active{ box-shadow:var(--neu-press); }
 /* ── WHO IS WAITING (WM5 "names before numbers"): a payments hero names the vendors and what each is still owed.
    Words stay ink; the plain word "owed" stays because it moves someone to act. ── */
 [data-neu] .owed-list{ display:block; list-style:none; margin:var(--sp-3) 0 var(--sp-2); padding:0; }
