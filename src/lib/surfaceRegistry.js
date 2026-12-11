@@ -424,6 +424,9 @@ export const SURFACES = [
       const out = [];
       for (const row of plan.categories) {
         if (!row || !row.required) continue;              // optional roles are never nagged
+        // A ROLE THE HOST SAID SHE'LL DO HERSELF IS NOT UNBOOKED (owner 12/10, HR workflow, canvas HR1: Hire | DIY per role;
+        // `event.vendorDiy = { [category]: true }`). One line: the role stays on the playbook, it just stops being asked.
+        if (event && event.vendorDiy && event.vendorDiy[row.category]) continue;
         // THE VENUE IS EVIDENCED BY THE EVENT, NOT ONLY BY A VENDOR ROW. Caught
         // before shipping: this raised "No venue booked yet" on an event whose
         // venue reads "The Hall". The playbook lists Venue as a required VENDOR
