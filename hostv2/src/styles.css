@@ -10816,3 +10816,5 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .pulse-calm, .calm-order{ display:none; }
 /* On / Off keys line up (owner 12/10): one width, the word centred, whichever word it is. */
 .later-row .set-toggle{ min-width:76px; justify-content:center; text-align:center; margin-left:auto; }
+.vd-balance{ width:100%; display:flex; align-items:baseline; gap:var(--sp-2); flex-wrap:wrap; margin:var(--sp-2) 0 0; }
+.vd-balance strong{ font-size:var(--t-body, 16px); color:var(--ink); }
