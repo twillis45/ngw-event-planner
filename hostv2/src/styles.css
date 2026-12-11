@@ -3878,6 +3878,17 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
 .helper-answer, .helper-handoff, .helper-send-error{ flex:0 0 100%; display:block; white-space:normal; }
 .helper-answer[data-answer="declined"], .helper-send-error{ color:var(--warn); }
 .helper-handoff .mini{ margin-left:var(--sp-2); }
+/* The host reads the helper's message before it goes (owner markup 12/11/2026). */
+.helper-draft{ margin-top:var(--sp-2); }
+.helper-draft-k{ display:block; font-size:var(--t-body-s); color:var(--muted); margin-bottom:var(--sp-1); }
+.helper-draft-t{ width:100%; max-width:none; resize:vertical; font-size:15px; line-height:1.45; }
+.helper-draft-go{ display:flex; align-items:center; gap:var(--sp-2); margin-top:var(--sp-2); }
+.helper-draft .helper-draft-go .mini{ margin-left:0; }
+.helper-draft-send{ text-decoration:none; text-align:center; flex:0 1 auto; }
+.helper-draft-fine{ display:block; margin-top:var(--sp-1); }
+.helper-answer[data-answer="confirmed"]{ color:inherit; }
+.helper-said-q{ font-style:italic; }
+.helper-said-when{ display:block; margin-top:2px; font-size:12px; opacity:.75; }
 /* The app sends these two (owner, 11/20/2026): the wait shows on the button, the
    answer on its own line under the row. */
 .helper-email:disabled, .nudge-email:disabled{ opacity:.6; cursor:progress; }
@@ -8491,6 +8502,12 @@ button.vc-pill::after{
 .vb2-confirm .actions-row{ justify-content:center; }
 .vb2-confirm[role="status"] .mini{ margin-top:var(--sp-2); }
 .vb2-choices .cta{ flex:1 1 auto; }
+/* Her question rides on the yes (owner markup 12/11/2026): a small label over the quote, the label ink. */
+.vb2-note-k{ display:block; margin-bottom:2px; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--hue-deep, currentColor); }
+.vb2-fine{ margin:var(--sp-1) 0 0; font-size:var(--t-body-s); text-align:center; }
+.vb2-confirm[role="status"] .vb2-choices{ flex-wrap:wrap; gap:var(--sp-2); }
+/* On a chosen paper her secondary keys wear the invite's reply-chip outline, not the app's dark key. */
+.inv2 .inv2-sheet[data-paper] .vb2-confirm .mini{ background:transparent; border:1.5px solid var(--outline); color:var(--stock-ink); box-shadow:none; }
 .vb2-error{ color:var(--danger); text-align:center; }
 .vb2-tools{ justify-content:center; margin-top:var(--sp-5); }
 .vb2-foot{ margin-top:var(--sp-4); }

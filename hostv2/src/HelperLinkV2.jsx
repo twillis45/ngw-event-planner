@@ -10,9 +10,9 @@
 //
 // Same paper as the vendor brief (VendorBriefV2): light stationery, 390px
 // first, no host chrome, and the brief's own classes rather than new ones.
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BRAND } from '@app/lib/brand';
-import { invitePalette } from '@app/lib/inviteTone';
+import { invitePalette, inviteTone, invitePaletteFor, inviteSheetVars } from '@app/lib/inviteTone';
 import { fetchPublicHelperLink, isHelperLinkApiConfigured, submitHelperAnswer, helperIdempotencyKey } from '@app/lib/api/helperLink';
 import { fmtLongSpan } from '@app/lib/doItForMe';
 import { formatVenueAddress } from '@app/lib/venueFor';
@@ -68,11 +68,32 @@ function HelperPage({ h, code }) {
   const when = [fmtLongSpan(ev), eventTimeLine({ startTime: h.startTime, startTimeMeans: h.startTimeMeans, arrivalLeadMin: h.arrivalLeadMin })].filter(Boolean).join(' · ');
   const where = formatVenueAddress(ev);
   const jobs = h.jobs || [];
+  // MATCH NOTE TO INVITE (owner markup 12/11/2026): her page wears the paper
+  // the guests' invite wears — the same readers InviteV2 uses (lib/inviteTone),
+  // fed the host's style and occasion from the payload. An older server that
+  // sends neither gets today's stock, exactly as before.
+  const look = { name: h.eventName, date: h.eventDate, type: h.type, inviteStyle: h.inviteStyle };
+  const tone = (() => { try { return inviteTone(look); } catch { return 'light'; } })();
+  const pal = invitePalette(tone);
+  const toneVars = useMemo(() => toneVarsFor(pal), [tone]); // eslint-disable-line react-hooks/exhaustive-deps
+  const colors = useMemo(() => { try { return invitePaletteFor(look); } catch { return null; } }, [h.inviteStyle, h.type, h.eventName, h.eventDate]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toneClass = pal.dark ? ' inv2-dark' : tone === 'muted' ? ' inv2-muted' : '';
+  const paper = colors && colors.finish;
   return (
     <div className="stagewrap vb2-stage">
-      <div className="app" style={TONE}><div className="content vb2-content">
-        <section className="inv2 vb2" data-surface="helper-link-v2">
-          <div className="inv2-sheet">
+      <div className="app" style={toneVars}><div className="content vb2-content">
+        <section className={'inv2 vb2' + toneClass} data-surface="helper-link-v2">
+          <div className="inv2-sheet"
+            data-pal={colors ? colors.key + (colors.index ? ':' + colors.index : '') : undefined}
+            data-paper={paper ? colors.key : undefined}
+            data-finish={paper ? colors.finish : undefined}
+            data-stock={colors && colors.stock ? colors.stock : undefined}
+            data-foil={paper ? (colors.foil && colors.foilGradient ? 'on' : 'off') : undefined}
+            data-metal={paper ? colors.metal : undefined}
+            style={{ ...(colors ? inviteSheetVars(colors) : {}),
+              ...(paper && colors.foil && colors.foilGradient ? { '--foil': colors.foilGradient } : {}),
+              ...(colors && colors.outline ? { '--outline': colors.outline, '--field': colors.field } : {}),
+              ...(paper && colors.metal !== 'gold' ? { '--hue-deep': colors.hue, '--yes': colors.accent } : {}) }}>
             <div className="inv2-mast lp"><span>{jobs.length === 1 ? 'Your job' : 'Your jobs'}</span><span className="mr" aria-hidden /><span className="vb2-from">{host ? `From ${host}` : 'From the host'}</span></div>
             <h1 className="inv2-name lp-display">{h.eventName || 'The party'}</h1>
             {when && <p className="inv2-fine vb2-when">{when}</p>}
@@ -108,10 +129,13 @@ const startsDeclined = () => {
 // The answer. Idempotent per code, so a retry or a changed mind updates one
 // row. A failed send says so and keeps what was typed — never a fake "done".
 function AnswerBlock({ code, to, prior, startDeclined }) {
-  const [mode, setMode] = useState(startDeclined ? 'note' : prior ? 'done' : 'choose');   // choose | note | sending | done | error
+  const [mode, setMode] = useState(startDeclined ? 'note' : prior ? 'done' : 'choose');   // choose | note | ask | sending | done | error
   const [answer, setAnswer] = useState(prior);                     // { state, note }
   const [note, setNote] = useState((prior && prior.note) || '');
   const [pending, setPending] = useState(startDeclined ? 'declined' : null);   // the state being sent
+  // Which form is open while it sends or fails: the "can't" note, or a question
+  // under a yes (owner 12/11/2026 markup: "allow helper to ask question").
+  const [form, setForm] = useState(startDeclined ? 'note' : null);
 
   const send = async (state, n) => {
     setPending(state);
@@ -120,6 +144,7 @@ function AnswerBlock({ code, to, prior, startDeclined }) {
       await submitHelperAnswer(code, { idempotency_key: helperIdempotencyKey(code), state, note: n || null });
       setAnswer({ state, note: n || null });
       setMode('done');
+      setForm(null);
       // Yes or no, after the server took it; never the note. Through track(),
       // so the same opt-out as the guest invite page's invite_viewed applies.
       trackHelperAnswered(state);
@@ -133,13 +158,16 @@ function AnswerBlock({ code, to, prior, startDeclined }) {
     return (
       <div className="vb2-confirm" data-answer={yes ? 'confirmed' : 'declined'} role="status">
         <div className="inv2-val">{yes ? `You’re on it — ${to} will see that in the plan.` : `${to} will see that you can’t make it.`}</div>
-        {!yes && answer.note && <p className="vb2-note">“{answer.note}”</p>}
-        <button className="mini" onClick={() => setMode('choose')}>Change my answer</button>
+        {answer.note && <p className="vb2-note" data-helper-said>{yes ? <span className="vb2-note-k">Your question</span> : null}“{answer.note}”</p>}
+        <div className="actions-row vb2-choices">
+          {yes && <button className="mini" data-helper-ask onClick={() => { setNote(answer.note || ''); setForm('ask'); setMode('ask'); }}>{answer.note ? 'Change my question' : `Ask ${to} a question`}</button>}
+          <button className="mini" onClick={() => { setForm(null); setMode('choose'); }}>Change my answer</button>
+        </div>
       </div>
     );
   }
 
-  if (mode === 'choose' || (mode === 'sending' && pending === 'confirmed') || (mode === 'error' && pending === 'confirmed')) {
+  if (!form && (mode === 'choose' || mode === 'sending' || mode === 'error')) {
     return (
       <div className="vb2-confirm">
         <div className="inv2-label">Can you do it?</div>
@@ -147,24 +175,29 @@ function AnswerBlock({ code, to, prior, startDeclined }) {
           <button className="cta" disabled={mode === 'sending'} onClick={() => send('confirmed', '')}>
             {mode === 'sending' ? 'Sending…' : 'I’ve got it'}
           </button>
-          <button className="mini" disabled={mode === 'sending'} onClick={() => { setPending('declined'); setMode('note'); }}>I can’t</button>
+          <button className="mini" disabled={mode === 'sending'} onClick={() => { setPending('declined'); setNote(''); setForm('note'); setMode('note'); }}>I can’t</button>
         </div>
         {mode === 'error' && <p className="grounding vb2-error" role="alert">That didn’t go through. Check your connection and try again.</p>}
       </div>
     );
   }
 
+  // A question rides on the yes: the answer stays "I've got it" and the words go
+  // to the host's plan beside it. One note per helper, so a new question replaces the last.
+  const asking = form === 'ask';
   return (
     <div className="vb2-confirm">
-      <div className="inv2-label">Tell {to} you can’t</div>
-      <textarea className="field" rows={3} aria-label="Note" placeholder={`Anything ${to} should know (optional)`}
+      <div className="inv2-label">{asking ? `Ask ${to}` : `Tell ${to} you can’t`}</div>
+      <textarea className="field" rows={3} aria-label={asking ? 'Your question' : 'Note'} maxLength={500}
+        placeholder={asking ? `What do you want to ask ${to}?` : `Anything ${to} should know (optional)`}
         value={note} onChange={(e) => setNote(e.target.value)} />
+      {asking && <p className="grounding vb2-fine">{to} sees it in the plan, beside your yes. Nothing else changes.</p>}
       {mode === 'error' && <p className="grounding vb2-error" role="alert">That didn’t go through. Check your connection and try again.</p>}
       <div className="actions-row">
-        <button className="cta" disabled={mode === 'sending'} onClick={() => send('declined', note.trim())}>
-          {mode === 'sending' ? 'Sending…' : `Send to ${to}`}
+        <button className="cta" disabled={mode === 'sending' || (asking && !note.trim())} onClick={() => send(asking ? 'confirmed' : 'declined', note.trim())}>
+          {mode === 'sending' ? 'Sending…' : asking ? 'Send my question' : `Send to ${to}`}
         </button>
-        <button className="mini" onClick={() => setMode(answer ? 'done' : 'choose')}>Cancel</button>
+        <button className="mini" onClick={() => { setForm(null); setMode(answer ? 'done' : 'choose'); }}>Cancel</button>
       </div>
     </div>
   );

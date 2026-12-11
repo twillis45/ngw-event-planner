@@ -255,6 +255,12 @@ def build_helper_payload(data: dict, helper_key: str):
         **{k: data.get(k) for k in _VENUE_PARTS if isinstance(data.get(k), (str, bool)) and data.get(k) not in ("", None)},
         "venue": data.get("venue") or "",
         "venueAddress": data.get("venueAddress") or "",
+        # THE INVITE'S PAPER (owner markup 12/11/2026, "match note to invite"):
+        # the host's chosen style and the occasion it reads, so the helper's
+        # page wears the paper the guests' invite wears (lib/inviteTone). A
+        # style key and an event type; no PII.
+        **{k: data.get(k) for k in ("inviteStyle", "type")
+           if isinstance(data.get(k), str) and data.get(k)},
         "jobs": slot["jobs"],
     }
 

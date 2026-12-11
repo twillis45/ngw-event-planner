@@ -11097,6 +11097,14 @@ export default function HostShellV2() {
     return () => { dead = true; window.removeEventListener('focus', onFocus); };
   }, [event.id, ownsEvent, helperLinked]); // eslint-disable-line react-hooks/exhaustive-deps
   // Latest answer per helper (server returns newest first, so first wins).
+  // When a helper answered, in the host's words ("Answered Dec 11, 2:24 PM").
+  // From the server's own timestamps; nothing when it has none.
+  const helperSaidWhen = (a) => {
+    const raw = a && (a.updated_at || a.submitted_at);
+    const d = raw ? new Date(raw) : null;
+    if (!d || isNaN(d.getTime())) return '';
+    try { return 'Answered ' + d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch { return ''; }
+  };
   const helperAnswerByKey = useMemo(() => {
     const m = {};
     for (const a of helperAnswers) { const k = String(a && a.helper_key); if (k && !m[k]) m[k] = a; }
@@ -11163,19 +11171,33 @@ export default function HostShellV2() {
     // or not the host goes on to send — a link exists either way.
     let linkPatch = {};
     try { linkPatch = helperLinkPatch(event, resp.helperId); } catch { /* best-effort; the link itself already exists */ }
-    if (href) {
-      try { patchEvent({ ...linkPatch, ...(resp.helperId ? handoff('sms') : {}) }); } catch { /* the record is best-effort */ }
-      try { window.location.href = href; } catch { /* the visible link below still works */ }
-      return;
-    }
+    // THE HOST READS IT FIRST (owner markup 12/11/2026: "allow host to view
+    // message and edit it before sending"). The message opens here, editable;
+    // nothing leaves until the host taps Text or Share, and the handoff is
+    // recorded at THAT tap (handHelperOff), with the words the host kept.
     if (Object.keys(linkPatch).length) { try { patchEvent(linkPatch); } catch { /* best-effort */ } }
+    setHelperSend({ taskId, href, smsTo: href ? String(href).split('?')[0] : null, first, body, hasEmail, channel: m.channel });
+  };
+  const editHelperDraft = (taskId, text) => setHelperSend((s) => (s && s.taskId === taskId ? { ...s, body: text } : s));
+  // The tap that hands the edited words to the host's own phone. Text opens
+  // Messages through the link itself (a real <a href>, so iOS honours it);
+  // Share opens the share sheet, and Copy is the last resort. A cancelled
+  // share records nothing; "Sent" is never claimed.
+  const handHelperOff = async (taskId, via) => {
+    const resp = helperForTask(taskId);
+    const cur = helperSend && helperSend.taskId === taskId ? helperSend : null;
+    if (!resp || !cur) return;
+    const body = String(cur.body || '').trim();
+    const rec = (channel) => { if (resp.helperId) { try { patchEvent(helperHandoffPatch(event, resp, channel)); } catch { /* best-effort */ } } };
+    if (via === 'sms') { rec('sms'); setHelperSend((s) => (s && s.taskId === taskId ? { ...s, handed: 'sms' } : s)); return; }
     try {
-      if (navigator.share) { await navigator.share({ text: body }); if (resp.helperId) patchEvent(handoff('share')); return; }
+      if (navigator.share) { await navigator.share({ text: body }); rec('share'); setHelperSend((s) => (s && s.taskId === taskId ? { ...s, handed: 'share' } : s)); return; }
     } catch { /* cancelled or unsupported — fall through to copy */ }
     try {
       await navigator.clipboard.writeText(body);
-      if (resp.helperId) patchEvent(handoff('copy'));
-      toast(`Copied. Send it to ${first} your usual way; nothing was sent from here.`);
+      rec('copy');
+      setHelperSend((s) => (s && s.taskId === taskId ? { ...s, handed: 'copy' } : s));
+      toast(`Copied. Send it to ${cur.first} your usual way; nothing was sent from here.`);
     }
     catch { /* the message is on screen to copy by hand */ }
   };
@@ -24185,20 +24207,47 @@ export default function HostShellV2() {
                         {owner && !t.done && tAnswer && tAnswer.state !== 'confirmed' && (
                           <span className="v-meta helper-answer" data-answer="declined">
                             {`${tFirst} can’t do it${tAnswer.note ? ` — “${tAnswer.note}”` : '.'} It’s back on you to cover.`}
+                            {helperSaidWhen(tAnswer) && <small className="helper-said-when">{helperSaidWhen(tAnswer)}</small>}
+                          </span>
+                        )}
+                        {owner && !t.done && tAnswer && tAnswer.state === 'confirmed' && (
+                          // WHAT SHE SAID IS LOGGED (owner markup 12/11/2026: "are
+                          // we logging what Wanda said?"): her yes, when, and any
+                          // question she asked with it — her words, from the
+                          // server's record (helper_confirmations), never ours.
+                          <span className="v-meta helper-answer" data-answer="confirmed" data-helper-said>
+                            {tAnswer.note
+                              ? <>{tFirst} said yes and asked: <q className="helper-said-q">{tAnswer.note}</q></>
+                              : `${tFirst} said yes on the job page.`}
+                            {helperSaidWhen(tAnswer) && <small className="helper-said-when">{helperSaidWhen(tAnswer)}</small>}
                           </span>
                         )}
                         {tSend && tSend.error && (
                           <span className="v-meta helper-send-error" role="alert">{tSend.error}</span>
                         )}
-                        {tSend && !tSend.busy && !tSend.error && (
-                          // UX_07 deep handoff: the phone's own app opens with
-                          // the message in it. The link stays here in case it
-                          // did not, and the line says who sends it: the host.
-                          <span className="v-meta helper-handoff">
-                            {tSend.href
-                              ? <>{tSend.first}’s job is written — send it from your Messages app. Nothing is sent from here. <a className="mini" style={{ textDecoration: 'none' }} href={tSend.href}>{`Text ${tSend.first}`}</a></>
-                              : <>{tSend.hasEmail ? 'No number' : 'No number or email'} for {tSend.first} — share or paste it yourself. Nothing is sent from here.</>}
-                          </span>
+                        {tSend && !tSend.busy && !tSend.error && tSend.body != null && (
+                          // UX_07 deep handoff, read first (owner markup 12/11/2026):
+                          // the words open here to read and change; the host's own
+                          // phone sends them. The line says who sends it: the host.
+                          <div className="helper-handoff helper-draft" data-helper-draft onClick={(e) => e.stopPropagation()}>
+                            <label className="helper-draft-k" htmlFor={'hd-' + t.id}>
+                              {tSend.handed ? `Handed to your ${tSend.handed === 'sms' ? 'Messages app' : tSend.handed === 'share' ? 'share sheet' : 'clipboard'} — edit and send again if you need to.` : `What ${tSend.first} will get — change anything before you send.`}
+                            </label>
+                            <textarea id={'hd-' + t.id} className="field helper-draft-t" rows={6} value={tSend.body}
+                              onChange={(e) => editHelperDraft(t.id, e.target.value)} />
+                            <div className="helper-draft-go">
+                              {tSend.smsTo
+                                ? <a className="cta helper-draft-send" data-helper-text href={tSend.smsTo + '?&body=' + encodeURIComponent(String(tSend.body || '').trim())}
+                                    onClick={() => handHelperOff(t.id, 'sms')}>{`Text ${tSend.first}`}</a>
+                                : <button type="button" className="cta helper-draft-send" onClick={() => handHelperOff(t.id, 'share')}>{`Share with ${tSend.first}`}</button>}
+                              <button type="button" className="mini rowlink" onClick={() => setHelperSend(null)}>Close</button>
+                            </div>
+                            <span className="v-meta helper-draft-fine">
+                              {tSend.smsTo
+                                ? 'Opens your Messages app with these words. Nothing is sent from here.'
+                                : `${tSend.hasEmail ? 'No number' : 'No number or email'} for ${tSend.first} — share or paste it yourself. Nothing is sent from here.`}
+                            </span>
+                          </div>
                         )}
                         {owner && !hostHolds && !t.done && !tAnswer && (
                           // RECORD-ONLY (UX_07 level 4): it stores the host's word
