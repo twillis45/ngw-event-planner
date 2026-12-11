@@ -1,0 +1,49 @@
+/* ─── WHO SITS WHERE, IN THE DEPTH LOOK (?neu=1 only; canvas SE1-SE2, SE6; NeuSeats.jsx) ──
+   Round tables are carved circles; each seat is a token of the Guests room
+   (.neu-g-tok / .neu-g-disc, neu-guests.css) set around it, an open seat a pressed ring.
+   The guests still without a seat are a tray of the same tokens. State is depth and the
+   one round light; words are ink. The page's own bottom key is the one lit key. */
+
+[data-neu] .neu-s{ display:flex; flex-direction:column; gap:14px; margin-top:4px; color:var(--neu-c-ink); }
+
+[data-neu] .neu-s-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+[data-neu] .neu-s-headl{ flex:1; min-width:0; }
+[data-neu] .neu-s-h{ margin:0; font-size:17px; font-weight:700; color:var(--neu-c-ink); }
+[data-neu] .neu-s-fine{ margin:2px 0 0; font-size:12.5px; line-height:1.45; color:var(--neu-c-ink2); }
+[data-neu] .neu-s-count{ display:flex; align-items:center; gap:10px; }
+[data-neu] .neu-s-nkey{ width:48px; height:48px; border:0; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font:inherit; font-size:24px; color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] .neu-s-nkey:active:not(:disabled){ box-shadow:var(--neu-press); }
+[data-neu] .neu-s-nkey:disabled{ color:var(--neu-c-muted); cursor:default; }
+[data-neu] .neu-s-nkey:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:3px; }
+[data-neu] .neu-s-cn{ min-width:28px; text-align:center; font-size:26px; font-weight:800; font-variant-numeric:tabular-nums; }
+
+/* the room: two tables across, as many down as there are tables */
+[data-neu] .neu-s-room{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px 8px; }
+[data-neu] .neu-s-table{ display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; }
+[data-neu] .neu-s-ring{ position:relative; width:100%; max-width:176px; aspect-ratio:1; container-type:inline-size; }
+[data-neu] .neu-s-plate{ position:absolute; left:50%; top:50%; width:50%; height:50%; transform:translate(-50%, -50%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; padding:0; border:0; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); font:inherit; color:var(--neu-c-ink); cursor:default; }
+[data-neu] .neu-s-plate.is-ready{ cursor:pointer; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-c-ink2); }
+[data-neu] .neu-s-plate:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:3px; }
+[data-neu] .neu-s-n{ font-size:30px; line-height:1.05; font-weight:800; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-s-of{ font-size:12px; color:var(--neu-c-ink2); }
+[data-neu] .neu-s-table.is-over .neu-s-of{ color:var(--neu-c-ink); font-weight:700; }
+[data-neu] .neu-s-name{ margin:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--neu-c-ink2); }
+
+/* a seat: a slot at its angle around the circle; a token inside it, or a pressed ring */
+[data-neu] .neu-s-slot{ position:absolute; left:50%; top:50%; width:34px; height:34px; margin:-17px 0 0 -17px;
+  transform:rotate(calc(var(--i) / var(--n) * 360deg - 90deg)) translateX(39cqw) rotate(calc(var(--i) / var(--n) * -360deg + 90deg)); }
+[data-neu] .neu-s-slot .neu-g-tok{ width:34px; height:34px; position:relative; }
+[data-neu] .neu-s-slot .neu-g-tok::before{ content:''; position:absolute; inset:-5px; }
+[data-neu] .neu-s-slot .neu-g-disc{ width:34px; height:34px; font-size:11.5px; font-weight:700; }
+[data-neu] .neu-s-slot .neu-g-toklab{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+[data-neu] .neu-s-open{ display:block; width:30px; height:30px; margin:2px; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-press); }
+
+/* the tray of guests still without a seat: the room's tokens on a carved plate */
+[data-neu] .neu-s-tray{ display:flex; flex-direction:column; gap:10px; }
+[data-neu] .neu-s-traylab{ margin:0 0 0 4px; font-size:14px; color:var(--neu-c-ink2); }
+[data-neu] .neu-s-toks{ display:flex; flex-wrap:wrap; gap:14px 10px; padding:2px 2px 0; }
+[data-neu] .neu-s-pick{ display:inline-flex; border-radius:50%; }
+[data-neu] .neu-s-pick.is-picked .neu-g-disc{ box-shadow:var(--neu-raise-sm), 0 0 0 2px var(--neu-status-now); }
+[data-neu] .neu-s-slot.is-picked .neu-g-disc{ box-shadow:var(--neu-raise-sm), 0 0 0 2px var(--neu-status-now); }
+[data-neu] .neu-s-more{ cursor:pointer; }
+[data-neu] .neu-s-hint{ text-align:center; padding:0 4px; }

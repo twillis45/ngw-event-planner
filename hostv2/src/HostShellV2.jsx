@@ -17777,6 +17777,9 @@ export default function HostShellV2() {
               stepTables: (d) => stepTableCount(d),
               keepTables: () => keepTableCount(),
               spread: autoSeatByGroup,
+              // The depth look's tables (NeuSeats): the sheet's own seat / unseat writes, by guest id and table number.
+              seatGuest: (id, num) => { const g = (event.guests || []).find((x) => x && x.id === id); const t = seating.tables.find((x) => x.number === num); if (g && t) seatGuestAt(g, t); },
+              unseatGuest: (id) => { const g = (event.guests || []).find((x) => x && x.id === id); if (g) unseatGuest(g); },
               seating: legacy('seating'),
               floorPlan: () => { setSeatView('plan'); legacy('seating')(); },
               // Your checklist: a step on the old sheet; the whole sheet; check

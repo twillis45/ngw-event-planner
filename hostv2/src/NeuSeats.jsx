@@ -1,0 +1,112 @@
+// ─── WHO SITS WHERE, IN THE DEPTH LOOK (?neu=1 only; canvas family SE) ────────
+// Round tables drawn as carved circles with a seat token around each (a guest's
+// initials, the same token the Guests room draws), an empty ring for each open
+// seat, the guests still without one as a tray of tokens, and the table count as
+// − / + keys. Tap a name, then a table, to seat them; tap a seated name, then a
+// table, to move them.
+//
+// Nothing is invented. Tables are a COUNT (event.tables) and only rsvp === 'Yes'
+// guests seat (lib/seatingPlan). A table's seat count is drawn only where the app
+// has one (a declared table type, the host's own number, or the room's seats per
+// table: seatsForTable); a table with none shows the people on it and no rings.
+// The writes are the shell's own (a.stepTables, a.keepTables, a.seatGuest,
+// a.unseatGuest), the ones the sheet uses.
+import { useState } from 'react';
+import { plusOneCount } from '@app/lib/plusOneCount';
+import { Token, initials, tokLabel, firstOf } from './NeuGuests.jsx';
+
+const TRAY_SHOWN = 4;
+const RING_MAX = 14;
+// Layout only, not a capacity: tokens of a table with no seat count sit an eighth of the ring apart.
+const SPACING = 8;
+const plural = (n, one, many) => (n === 1 ? one : many);
+
+// A guest's tokens at a table: the guest, then one "+1" for each person riding their row.
+const seatTokens = (g) => [{ key: String(g.id), g, ini: initials(g.name), label: firstOf(g.name) || 'Guest', plus: false }]
+  .concat(Array.from({ length: Math.min(plusOneCount(g), 5) }, (_, k) => ({ key: g.id + '+' + k, g, ini: '+1', label: 'Plus one of ' + (g.name || 'a guest'), plus: true })));
+
+function TableFigure({ tb, pick, onTap, onSeat }) {
+  const toks = tb.guests.flatMap(seatTokens);
+  const seats = tb.seats != null ? Math.min(tb.seats, RING_MAX) : 0;
+  const slots = Math.max(toks.length, seats);
+  const word = pick ? 'Seat ' + (pick.name || 'them') + ' at ' + tb.label : tb.label + ', ' + tb.count + (tb.seats != null ? ' of ' + tb.seats : '') + ' seated';
+  return (
+    <div className={'neu-s-table' + (tb.over ? ' is-over' : '')} data-seat-table={tb.number}>
+      <div className="neu-s-ring" style={{ '--n': tb.seats != null ? Math.max(slots, 1) : Math.max(slots, SPACING) }}>
+        {Array.from({ length: slots }, (_, i) => {
+          const t = toks[i];
+          return (
+            <span key={t ? t.key : 'open' + i} className={'neu-s-slot' + (t && pick && pick.id === t.g.id ? ' is-picked' : '')} style={{ '--i': i }}>
+              {t ? <Token g={t.g} plus={t.plus} ini={t.ini} label={t.label} state={null} onOpen={() => onTap(t.g)} />
+                : <i className="neu-s-open" data-seat-open aria-hidden="true" />}
+            </span>
+          );
+        })}
+        <button type="button" className={'neu-s-plate' + (pick ? ' is-ready' : '')} aria-label={word} aria-disabled={!pick || undefined} onClick={() => { if (pick) onSeat(tb); }}>
+          <span className="neu-s-n">{tb.count}</span>
+          <span className="neu-s-of">{tb.seats != null ? 'of ' + tb.seats : plural(tb.count, 'seated', 'seated')}</span>
+        </button>
+      </div>
+      <p className="neu-s-name">{tb.label}</p>
+    </div>
+  );
+}
+
+export default function NeuSeats({ sp, n, a, countWhy, basis, confirmed }) {
+  const [pickId, setPickId] = useState(null);
+  const guests = sp.confirmed || [];
+  const pick = pickId != null ? guests.find((g) => g.id === pickId) || null : null;
+  const tables = sp.tables || [];
+  const tray = sp.unassigned || [];
+  const onTap = (g) => setPickId(pickId === g.id ? null : g.id);
+  const onSeat = (tb) => {
+    if (!pick) return;
+    if (pick.table === tb.number) { setPickId(null); return; }
+    a.seatGuest(pick.id, tb.number);
+    setPickId(null);
+  };
+  const open = (sp.totals && sp.totals.unassigned) || 0;
+  const hint = pick
+    ? (pick.name || 'They') + ' is chosen. Tap a table to ' + (pick.table ? 'move them there.' : 'seat them there.')
+    : 'Tap a name, then a table.';
+  return (
+    <div className="neu-s" data-neu-seats>
+      <div className="neu-s-head" data-seat-tables>
+        <div className="neu-s-headl">
+          <h2 className="neu-s-h">Tables</h2>
+          <p className="neu-s-fine" data-table-basis>{countWhy}{basis !== 'host' && <> <button type="button" className="neu-g-link" data-use-tables onClick={a.keepTables}>Use {n}</button></>}</p>
+        </div>
+        <div className="neu-s-count" role="group" aria-label="Number of tables">
+          <button type="button" className="neu-s-nkey" aria-label="One table fewer" disabled={n <= 1} onClick={() => a.stepTables(-1)}>−</button>
+          <span className="neu-s-cn" aria-live="polite" data-table-count>{n}</span>
+          <button type="button" className="neu-s-nkey" aria-label="One table more" onClick={() => a.stepTables(+1)}>+</button>
+        </div>
+      </div>
+      {confirmed > 0 && (<>
+        <div className="neu-s-room" data-seat-room>
+          {tables.map((tb) => <TableFigure key={tb.number} tb={tb} pick={pick} onTap={onTap} onSeat={onSeat} />)}
+        </div>
+        {open > 0 && (
+          <div className="neu-s-tray" data-seat-tray>
+            <p className="neu-s-traylab">Still need a seat · {open}</p>
+            <div className="neu-s-toks">
+              {tray.slice(0, TRAY_SHOWN).map((g) => (
+                <span key={g.id} className={'neu-s-pick' + (pickId === g.id ? ' is-picked' : '')}>
+                  <Token g={g} ini={initials(g.name)} label={tokLabel(g.name)} state={null} onOpen={() => onTap(g)} />
+                </span>
+              ))}
+              {tray.length > TRAY_SHOWN && (
+                <button type="button" className="neu-g-tok is-plus neu-s-more" data-seat-more aria-label={'And ' + (tray.length - TRAY_SHOWN) + ' more, open the list'} onClick={a.seating}>
+                  <span className="neu-g-disc" aria-hidden="true">+{tray.length - TRAY_SHOWN}</span>
+                  <span className="neu-g-toklab">more</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+        <p className="neu-s-fine neu-s-hint" data-seat-hint aria-live="polite">{hint}</p>
+        {pick && pick.table ? <button type="button" className="neu-g-wide" data-seat-unseat onClick={() => { a.unseatGuest(pick.id); setPickId(null); }}>Put {firstOf(pick.name) || 'them'} back in the tray</button> : null}
+      </>)}
+    </div>
+  );
+}
