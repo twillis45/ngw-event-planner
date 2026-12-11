@@ -126,7 +126,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     const go = st.k === 'booked' ? (vf.isHome ? a.venue : a.vendors) : st.k === 'space' ? () => a.space() : a.venue;
     return { key: st.k, st: lightOf(st.state), t: st.label, sub, go };
   });
-  const stayRow = a.stay ? { key: 'stay', st: a.stayName ? 'done' : 'open', t: a.stayLocked ? 'Where everyone stays — with the Pass' : 'Where everyone stays', sub: a.stayLocked ? undefined : a.stayName || a.stayDoor || undefined, go: a.stay } : null;
+  const stayRow = a.stay ? { key: 'stay', st: a.stayName ? 'done' : 'open', t: a.stayLocked ? (trip ? 'Where you are staying — with the Pass' : 'Where everyone stays — with the Pass') : (trip ? 'Where you are staying' : 'Where everyone stays'), sub: a.stayLocked ? undefined : a.stayName || a.stayDoor || undefined, go: a.stay } : null;
   const after = (<>
     {body}
     {ask}
