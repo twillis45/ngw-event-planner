@@ -993,3 +993,9 @@
    label TEXT keeps --neu-c-accent-ink: the bright blue as text reads 2.2:1 on the light plate. */
 [data-neu][data-neu] :focus-visible,
 [data-neu][data-neu] :focus-within{ outline-color: var(--neu-c-focus-ring, var(--neu-c-accent)); }
+/* THE RUNWAY A DAY OUT (owner screenshot 12/11 05:16, "What is this asking?"): with the day today or tomorrow every
+   mark sits on one end or the other, so the groove says nothing. Behind the flag it steps aside and the line reads
+   alone ("4 steps before tomorrow"). A chevron says the strip is a door: it opens your checklist. */
+[data-neu][data-neu][data-neu][data-neu] .pulse-rw[data-runway-near] > .pulse-track,
+[data-neu][data-neu][data-neu][data-neu] .pulse-rw[data-runway-near] > .pulse-ends{ display:none; }
+[data-neu][data-neu] .pulse-rw > .pulse-line::after{ content:''; display:inline-block; width:6px; height:6px; margin-left:10px; vertical-align:middle; border:solid currentColor; border-width:1.5px 1.5px 0 0; transform:translateY(-1px) rotate(45deg); }
