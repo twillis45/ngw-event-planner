@@ -2936,13 +2936,17 @@ function Picked({ event, intel, patch, focus }) {
   // booked" or "Guests stay at the party hotel too" (owner, 11/16/2026). Shown as
   // what it is, with the one next step: say when the rooms are held.
   const stayRec = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
+  // A plan for two (the type says couples, or two guests) books a room, not a block of rooms.
+  const twoOfYou = /couple/i.test(String(event.type || '')) || Number(event.guestCount) === 2;
   if (!chosen && String(stayRec.hotelName || '').trim() && stayRec.from === STAY_FROM_PLAN) {
     return (
       <Panel label="THE PLAN">
-        <p className="lc-body" data-stay-planned>Everyone stays at <b>{stayRec.hotelName}</b> — the plan, not booked yet.</p>
-        <p className="lc-note">Ask them to hold a block of rooms for your dates; a hold costs nothing and can be released.</p>
+        <p className="lc-body" data-stay-planned>{twoOfYou ? 'You’re staying at' : 'Everyone stays at'} <b>{stayRec.hotelName}</b> — the plan, not booked yet.</p>
+        <p className="lc-note">{twoOfYou
+          ? 'Book it with them, then keep the confirmation number here so the dates are watched. Ask what is added to the rate (taxes, resort fees) before you pay.'
+          : 'Ask them to hold a block of rooms for your dates; a hold costs nothing and can be released.'}</p>
         <div className="lc-ctas">
-          <button className="cta" onClick={() => patch({ lodging: { ...stayRec, from: STAY_FROM_CONFIRMATION } })}>The rooms are held</button>
+          <button className="cta" onClick={() => patch({ lodging: { ...stayRec, from: STAY_FROM_CONFIRMATION } })}>{twoOfYou ? 'It’s booked' : 'The rooms are held'}</button>
         </div>
       </Panel>
     );
