@@ -21985,6 +21985,10 @@ export default function HostShellV2() {
                     return b ? { perHeadLow: perHead(foodPlan.foodLow, b.heads), perHeadHigh: perHead(foodPlan.foodHigh, b.heads), perHeadGuests: b.label } : {};
                   })(),
                   guests: foodPlan.guests || guests,
+                  // ONE LINE OF THE LIST, BY NAME (owner screenshot 12/11 02:54, "Do I have enough chicken"
+                  // fell to the generic help): the Ask reads the named line's amount and whether it's bought.
+                  list: (foodPlan.list || []).map((x) => ({ id: x.id, item: x.item, short: x.short, qty: x.qty, unit: x.unit, basis: x.basis, skipped: !!x.skipped })),
+                  got: event.foodGot || {},
                 } : null,
                 guests: guests || null,
                 guestBand: expect ? `likely ${expect.low}–${expect.high} on the day${expect.note ? ` (${expect.note})` : ''}` : null,
