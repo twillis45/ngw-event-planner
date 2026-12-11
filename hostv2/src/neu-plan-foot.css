@@ -1,0 +1,26 @@
+/* ─── YOUR PLAN, BELOW THE KEYS (owner screenshot 12/11/2026, "the bottom is messy") ───
+   The keys are done; what follows them was still the flat page: Guests and Budget
+   tiles with a gap between the number and its line, "Who's confirmed" boxed around a
+   single chip, the trip's day strip wrapping under its own title. Same rule as neu.css:
+   every selector starts [data-neu]; tokens only; no change to what any line says. */
+[data-neu] .board[data-shell-view="plan"] .tile-b,
+[data-neu] .board[data-shell-view="plan"] .tile-c{ min-height:0; justify-content:flex-start; gap:2px; }
+[data-neu] .board[data-shell-view="plan"] .tile-b .t-num,
+[data-neu] .board[data-shell-view="plan"] .tile-c .t-num{ margin:0 0 2px; }
+[data-neu] .board[data-shell-view="plan"] .tile-b .t-sub,
+[data-neu] .board[data-shell-view="plan"] .tile-c .t-sub{ margin:0; }
+
+/* Who's confirmed: a shelf label and its chips, not a box around one chip */
+[data-neu] .who-confirmed{ margin-top:var(--sp-4); padding:0; border:0; border-radius:0; background:none; }
+
+/* Inside the trip: one raised plate, the title and its state on one line, the days in one row beneath */
+[data-neu] .trip-days-row{
+  display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; row-gap:10px;
+  padding:14px 16px; border:0; border-radius:18px; background:var(--bg); box-shadow:var(--neu-raise-sm);
+}
+[data-neu] .trip-days-row:active{ box-shadow:var(--neu-press); }
+[data-neu] .trip-days-l{ display:contents; }
+[data-neu] .trip-days-t{ grid-column:1; grid-row:1; }
+[data-neu] .trip-days-v{ grid-column:2; grid-row:1; }
+[data-neu] .trip-days-strip{ grid-column:1 / -1; grid-row:2; flex-wrap:nowrap; gap:6px; overflow:hidden; }
+[data-neu] .trip-day{ flex:0 0 auto; padding:2px 8px; font-size:11px; border:0; box-shadow:var(--neu-carve); }
