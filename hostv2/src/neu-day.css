@@ -9,7 +9,7 @@
 /* THE UPDATE ROW IS ONE LINE (owner, 12/11/2026). The new version opens itself
    when the host comes back to the app; until then a slim row, not a card,
    says it is waiting, with its own small Open. */
-[data-neu][data-neu] .shell-update{ display:flex; align-items:center; gap:10px; padding:8px 8px 8px 16px; margin:14px 76px var(--sp-4, 16px) 0; border-radius:999px; background:var(--neu-c-page); box-shadow:var(--neu-raise); font-size:14px; }
-[data-neu][data-neu] .shell-update > span:nth-child(2){ flex:1; font-weight:600; }
+[data-neu][data-neu] .shell-update{ display:flex; flex-direction:row; align-items:center; text-align:left; gap:10px; padding:8px 8px 8px 16px; margin:14px 76px var(--sp-4, 16px) 0; border-radius:999px; background:var(--neu-c-page); box-shadow:var(--neu-raise); font-size:14px; }
+[data-neu][data-neu] .shell-update > span:nth-child(2){ flex:1; font-weight:600; white-space:nowrap; }
 [data-neu][data-neu] .neu-upd-light{ grid-row:auto; }
 [data-neu][data-neu][data-neu] .neu-upd-go{ width:auto; min-height:36px; margin:0; padding:0 16px; border-radius:999px; }
