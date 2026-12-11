@@ -80,7 +80,7 @@ import { buildReplyDiff, buildPatch, replyLogEntry } from '@app/lib/vendorReplyP
 import { positiveAttention } from '@app/lib/positiveAttention';
 import { isSolemnEvent } from '@app/lib/solemn';
 import { heroStatusLine } from '@app/lib/heroStatusLine';
-import { heroLateSubject, heroOwedRows } from '@app/lib/nextStepWords';
+import { heroLateSubject, heroOwedRows, numberWord, capFirst } from '@app/lib/nextStepWords';
 import { heroAskFor, heroRecord, foodCallsAsk, asksForTheVenue } from '@app/lib/heroAsk'; // the ASK vocabulary — see src/lib/heroAsk.js
 // ONE selected decision across the hero, the panel and the CTA — see src/lib/selectedAction.js
 import { resolveSelection, decisionIdentityFor } from '@app/lib/selectedAction';
@@ -149,7 +149,7 @@ import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
 import DoneCard from './DoneCard.jsx';
 import { guestsDoneCopy } from './partDone.js';
-import { guestPathState } from '@app/lib/guestPath';
+import { guestPathState, inviteSentLabel } from '@app/lib/guestPath';
 import NeuCalmEntry, { CALM_SEEN_KEY } from './NeuCalmEntry.jsx';
 import NeuRoundTwo, { NeuRoundTwoNote } from './NeuRoundTwo.jsx'; // round 2: the first view of a Run it again copy (canvas WM4)
 import { roundTwoFacts, comesWithYou, roundTwoLine, roundTwoTitle, roundTwoOf, roundTwoWelcomeOpen, roundTwoNoteOpen } from '@app/lib/roundTwo';
@@ -157,7 +157,7 @@ import { partPathFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
-import { daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor , taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
+import { daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
 import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
 import { dayState } from '@app/lib/dayState';
 import { todaysRos, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
@@ -168,7 +168,7 @@ import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay, taskWasReachable } from '@app/lib/taskLead';
 // playbookDayOfChecklist was a finished engine with ZERO hostv2 imports — the
 // frozen CRA rendered it and the shipping shell never did (audit 2026-08-21).
-import { playbookDayOfChecklist } from '@app/lib/playbooks';
+import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing } from '@app/lib/playbooks';
 import { settleChoicePatch, choiceStateFor, choiceAttribution } from '@app/lib/choiceProvenance';
 import { reconcileChecklist, reconcileSummary } from '@app/lib/checklistReconcile';
 import { measureRows, playReorder } from '@app/lib/flipReorder';
@@ -209,7 +209,7 @@ import PickOrNew from '@app/components/PickOrNew';
 import { guestGroupOptions } from '@app/lib/guestGroups';
 import { militaryRetirementContext, officialCeremonyAnswer } from '@app/lib/knowledge/militaryRetirement';
 import { isPastEvent } from '@app/lib/closeoutIntel';
-import { setLesson, getLesson } from '@app/lib/eventMemory';
+import { setLesson, getLesson, vendorMemoryFor, summarizeVendorMemory } from '@app/lib/eventMemory';
 import { purgeStaleOutbox, readEventRsvps, isRsvpApiConfigured, checkRsvpCapability } from '@app/lib/api/rsvp';
 import { deleteAccount, isAccountDeletionAvailable } from '@app/lib/api/account';
 import { effectiveDone, invitesOut, timelineStepResolved, checklistProgress, TRIP_DETAILS_DRAFT } from '@app/lib/taskEngine';
@@ -219,7 +219,7 @@ import { PLATFORMS, toCSV, COLUMNS, exportFileSlug } from '@app/lib/csvParsers';
 import { GUEST_IMPORT_BATCHES_KEY, loadImportBatches, persistImportBatches, MAX_PERSISTED_BATCHES, fmtBatchTs } from '@app/lib/importHistory';
 import { downloadCSV } from '@app/lib/download';
 import { deriveEventPhaseProgress, nextPlanAttentionDate } from '@app/lib/phaseProgress';
-import { deriveEventCompressionSummary } from '@app/lib/workflowCompression';
+import { deriveEventCompressionSummary, taskUrgencyChip } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
@@ -231,6 +231,8 @@ import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalan
 import { itemKind } from '@app/lib/itemKind';
 import { packsToCover } from '@app/lib/knowledge/storeUnitMap';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
+import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance, vendorPaid } from '@app/lib/vendorMoney';
+import { itemKind } from '@app/lib/itemKind';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { bringRowFor } from '@app/lib/bringRows';
@@ -262,18 +264,16 @@ import { venueParked, parkVenuePatch, unparkVenuePatch } from '@app/lib/venuePar
 import { venueLeadsStay } from '@app/lib/venueLeadsStay'; // owner ruling 11/20/2026: the venue leads the stay
 import { dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine, notedDietaryPatch } from '@app/lib/dietRows';
 import { rosBasisNote } from '@app/lib/rosBasis';
-import { parseStartMinutes } from '@app/lib/eventWhen';
+import { parseStartMinutes, startTimeFieldWords } from '@app/lib/eventWhen';
 import { BRAND } from '@app/lib/brand';
 import BringerPicker from './BringerPicker';
 import { dietTagText } from './dietTags';
 import InviteRules from './InviteRules';
 import { rowStatus, sourcingSettled } from '@app/lib/rowStatus';
 import { migrateBringing, bringingRows, bringingTally as bringingTallyOf } from '@app/lib/foodBringing';
-import { foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, menuChoicesTally, menuBoardRowSub } from '@app/lib/playbooks';
 import InviteToTheList from './InviteToTheList';
 import ShareInviteCard from './ShareInviteCard';
 import InviteSentRecord from './InviteSentRecord';
-import { inviteSentLabel } from '@app/lib/guestPath';
 import { MEANING_ASK, MEANING_SAVED } from './MeaningPartPage.jsx';
 import MessagePreview from './MessagePreview';
 import InviteDesignSheet from './InviteDesignSheet.jsx';
@@ -298,10 +298,9 @@ import { confirmedCovers, coversWithWord } from '@app/lib/confirmedCovers';
 import { shoppingHint } from '@app/lib/shoppableUnit';
 import { itemHostVoice, priceLayerPhrase, priceBasisPhrase } from '@app/lib/itemHostVoice';
 import { markSignal, lastSignalNote } from './offline/lastSignal';
-import { ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing } from '@app/lib/playbooks';
 import { buildReturnSnapshot, readReturnSnapshot, writeReturnSnapshot, deriveReturnNarration, narrationDuplicatesTelling } from '@app/lib/returnNarration';
 import { makeRecord, appendDecision, latestRationaleForSubject } from '@app/lib/decisionMemory';
-import { computeDayAlerts } from '@app/lib/dayAlerts';
+import { computeDayAlerts, parseMin } from '@app/lib/dayAlerts';
 import { raiseCounts } from '@app/lib/surfaceRegistry';
 import { riskSeverityLabel, riskSeverityTone, normalizeRiskSeverity } from '@app/lib/riskSeverity';
 // Vendor cockpit port, slice 1 (owner rulings 2026-09-23: the frozen shell is
@@ -378,8 +377,6 @@ import { suggestableMoments } from '@app/lib/momentLibrary';
 import { deliverNotification, deliveryExcuse, notificationApiPresent, DELIVERY } from '@app/lib/notifyDelivery';
 import { signOutThisDevice } from '@app/lib/devicePush';
 import { lodgingBasisFor } from '@app/lib/knowledge/lodgingBasisLadder';
-import { vendorMemoryFor, summarizeVendorMemory } from '@app/lib/eventMemory';
-import { taskUrgencyChip } from '@app/lib/workflowCompression';
 import { buildPayLink, getSuggestedPayMethod } from '@app/lib/payLinks';
 // `createCheckoutSession` is deliberately NOT imported here any more: it takes
 // an amount from the caller, which is right for a planner's own fee (App.js
@@ -454,15 +451,12 @@ import { planPartsProgress, planPartsLine, planPartsCount } from '@app/lib/planP
 import { planRunway, planRunwayLine } from '@app/lib/planRunway';
 import { calmerOrder, applyOrder, onTrackLine, tightLine } from '@app/lib/calmerOrder';
 import { shopRunFor } from '@app/lib/shopTaskItems';
-import { numberWord, capFirst } from '@app/lib/nextStepWords';
 import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, estNote } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
 import { effectiveAnswers, eventFromSentence } from '@app/lib/eventFromSentence';
-import { startTimeFieldWords } from '@app/lib/eventWhen';
 import { vendorObligations } from '@app/lib/vendorObligations';
 import { heartPlaceholders, heartFieldsFor } from '@app/lib/heartPrompts';
-import { parseMin } from '@app/lib/dayAlerts';
 // The viewport system, ported 2026-08-07. hostv2 had NO breakpoint machinery at
 // all — 0 uses of useBreakpoint/innerWidth against 117 in the donor shell — so
 // tablet, desktop and widescreen were the phone layout stretched. The bp lands
@@ -1423,6 +1417,15 @@ function reserveToastLine(el) {
 }
 
 const kindOf = itemKind;
+
+// THE VENDOR CARD'S FOUR TABS (owner 12/10, HR workflow; boards HR5-HR8, depth look only).
+// Status | The day | Money | Paperwork. Each of the card's groups (data-vgroup) belongs to exactly one tab, so
+// nothing is dropped and nothing is invented: it is the same card, shown one tab at a time.
+const VENDOR_TABS = [['status', 'Status'], ['day', 'The day'], ['money', 'Money'], ['papers', 'Paperwork']];
+// where a "go to the control" anchor lives (goToVendorControl) ...
+const VENDOR_ANCHOR_TAB = { booking: 'status', contact: 'status', arrival: 'day', money: 'money', coi: 'papers', contract: 'papers' };
+// ... and which tab the vendor's next action points at (getVendorNextAction's sourceCategory), the tab the card opens on.
+const VENDOR_SOURCE_TAB = { booking: 'status', communication: 'status', logistics: 'day', financial: 'money', closeout: 'money', coi: 'papers', documents: 'papers' };
 
 export default function HostShellV2() {
   const [bootDraft] = useState(readCreateDraft);
@@ -5303,6 +5306,8 @@ export default function HostShellV2() {
   // which on a plan with nine vendors is somebody else's row.
   const goToVendorControl = (vendorId, anchor) => {
     if (anchor === 'booking') setStatusPickFor(vendorId);
+    // HR5-HR8 (owner 12/10, HR workflow): in the depth look the control may sit on another tab, so land its tab first.
+    if (neuMode && VENDOR_ANCHOR_TAB[anchor]) setVendorTab(m => ({ ...m, [vendorId]: VENDOR_ANCHOR_TAB[anchor] }));
     // One frame, so a just-revealed control exists before we look for it.
     setTimeout(() => {
       try {
@@ -5381,6 +5386,11 @@ export default function HostShellV2() {
   // the whole ladder; the pill toggles it, a chip sets the status directly.
   const [statusPickFor, setStatusPickFor] = useState(null); // vendor id whose picker is open
   const [vendorReplyOpen, setVendorReplyOpen] = useState(null); // vendor id whose paste-their-reply box is open
+  // THE VENDOR CARD'S FOUR TABS (owner 12/10, HR workflow, boards HR5-HR8; depth look only): the tab the host chose
+  // per vendor ({[vendorId]: 'status'|'day'|'money'|'papers'}). Until they choose, the card opens on the tab the vendor's
+  // next action points at (vendorTabFor). The ⋯ sheet (HR12) holds the vendor id it is open for.
+  const [vendorTab, setVendorTab] = useState({});
+  const [vendorMoreFor, setVendorMoreFor] = useState(null);
   // (rsvpPickFor retired 2026-08-07: the reply picker lives in the guest's own
   // disclosure now, so `guestOpen` is the only open/closed state for that row.)
   const setVendorStatus = (v, status) => {
@@ -17747,6 +17757,7 @@ export default function HostShellV2() {
               <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
               <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : (peopleMode ? 'People' : 'Guest list')}</strong>
               <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : (peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -26323,6 +26334,7 @@ export default function HostShellV2() {
                             <Fragment key={it.id}>
                             <div data-light={shoppingLight(it, got, (() => { try { return daysUntil(event.date); } catch { return null; } })())} className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '') + (swipeHere ? ' swiping' : '') + (inPane ? ' selected' : '')}
                             <div className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '') + (neuMode && got && i > 0 && !(event.foodGot || {})[gItems[i - 1].id] ? ' first-got' : '') + (swipeHere ? ' swiping' : '') + (inPane ? ' selected' : '')}
+                            <div data-light={shoppingLight(it, got, (() => { try { return daysUntil(event.date); } catch { return null; } })())} className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '') + (neuMode && got && i > 0 && !(event.foodGot || {})[gItems[i - 1].id] ? ' first-got' : '') + (swipeHere ? ' swiping' : '') + (inPane ? ' selected' : '')}
                               aria-current={inPane ? 'true' : undefined}
                               data-food-row={it.id} data-swipe={swipeHere ? swipeHere.dir : undefined}
                               style={{ animation: rowEnter(i), ...(swipeHere ? { '--sx': swipeHere.dx + 'px' } : null) }}
@@ -27313,9 +27325,11 @@ export default function HostShellV2() {
                       count: "Bought so far", "Seated so far". The green only lands when
                       CONFIRMED === total (below), so the colour was already honest —
                       it was the label that overreached. */}
-                  <Eyebrow>Booked so far</Eyebrow>
+                  {/* HR1 (owner 12/10, "redo this"): under the depth look the figure is the board's —
+                      "People you're hiring / N hired" — and the rows under it are the cards. */}
+                  <Eyebrow>{neuMode ? 'People you’re hiring' : 'Booked so far'}</Eyebrow>
                   <BigValue style={{ fontVariantNumeric: 'tabular-nums', ...((rc.total > 0 && (rc.confirmed || 0) >= rc.total && !(event.vendors || []).some(vendorDepositOwed)) ? { color: 'var(--ok)' } : null) }}>
-                    {rc.ready} of {rc.total}
+                    {neuMode ? rc.ready + ' hired' : rc.ready + ' of ' + rc.total}
                   </BigValue>
                   <GuideLine>
                     {/* RECON (2026-07-11): the star is the ROLLUP's booked bar — the
@@ -27361,7 +27375,9 @@ export default function HostShellV2() {
 
                   Tapping opens that vendor's card, where the six axes and the
                   next action already live. No new surface; a way in. */}
-              {!besideVendor && (() => {
+              {!besideVendor && !neuMode && (() => {
+                // Not in the depth look (owner 12/10, "redo this"): each card below already
+                // wears its own light and next step, so a second line naming one was a repeat.
                 const paid = hiredVendors(event);
                 if (paid.length < 2) return null;
                 let top = null;
@@ -27624,6 +27640,11 @@ export default function HostShellV2() {
                       } catch { rd = null; }
                     }
                     const axisWarn = (k) => !!axesBy[k] && (axesBy[k].level === 'critical' || axesBy[k].level === 'attention');
+                    // THE FOUR TABS (owner 12/10, HR workflow, HR5-HR8; depth look only). A friend helping out has no money or
+                    // paperwork (standing rule 2026-08-07), so theirs is two tabs. Until the host picks one, the card opens on
+                    // the tab the vendor's own next action points at (the same sourceCategory the "Next:" line reads).
+                    const vTabKeys = v.isInformal ? ['status', 'day'] : ['status', 'day', 'money', 'papers'];
+                    const vTabNow = (() => { const t = vendorTab[v.id] || VENDOR_SOURCE_TAB[na && na.sourceCategory] || 'status'; return vTabKeys.includes(t) ? t : 'status'; })();
 
                     return (
                       <div key={v.id} data-vid={v.id} className={'vcard' + (isOpen ? ' open' : '')}
@@ -27682,6 +27703,13 @@ export default function HostShellV2() {
                           )}
                             </div>
                           </div>
+                          {/* THE ⋯ KEY (owner 12/10, HR workflow, HR12): opens the sheet that holds "Hold to remove". */}
+                          {neuMode && isOpen && (
+                            <button type="button" className="neu-vc-more-key" data-vendor-more aria-label={'More for ' + (v.name || v.category || 'this vendor')} aria-haspopup="dialog"
+                              onClick={ev => { ev.stopPropagation(); setVendorMoreFor(v.id); }}>
+                              <span aria-hidden="true">⋯</span>
+                            </button>
+                          )}
                         </div>
                         {/* ── ONE CHIP, RANKED BY TIME-TO-CONSEQUENCE ──────────────
                             Board ruling 2026-08-21 clause 3. Four chips could stack
@@ -27725,14 +27753,25 @@ export default function HostShellV2() {
                             </div>
                           );
                         })()}
-                        <div className="vc-more" onClick={ev => ev.stopPropagation()}>
+                        <div className="vc-more" data-vtab-on={neuMode && isOpen ? vTabNow : undefined} onClick={ev => ev.stopPropagation()}>
+                          {/* THE TABS (owner 12/10, HR workflow, HR5-HR8): a pressed segmented control at the top of the card.
+                              The chosen tab is remembered per vendor; the groups below each carry the tab they belong to. */}
+                          {neuMode && isOpen && (
+                            <div className="neu-vc-tabs" role="tablist" aria-label={'About ' + (v.name || 'this vendor')} data-vendor-tabs>
+                              {VENDOR_TABS.filter(([k]) => vTabKeys.includes(k)).map(([k, lbl]) => (
+                                <button key={k} type="button" role="tab" className="neu-vc-tab" data-vtabkey={k}
+                                  aria-selected={vTabNow === k} tabIndex={vTabNow === k ? 0 : -1}
+                                  onClick={ev => { ev.stopPropagation(); setVendorTab(m => ({ ...m, [v.id]: k })); }}>{lbl}</button>
+                              ))}
+                            </div>
+                          )}
                           {/* ── THE OPENED VENDOR, IN LABELED GROUPS (cohesion batch B) ──────
                               Owner-approved renders, 11/24/2026 (renders/cohesion-b). The
                               audit (#8) measured ~30 unlabeled controls here. Each group's
                               label carries its axis's sentence on the right (the six host
                               axes, never a seventh); a friend helping out gets no status,
                               money or paperwork groups (standing rule 2026-08-07). */}
-                          <div className="vd-group" data-vgroup="who">
+                          <div className="vd-group" data-vgroup="who" data-vtab="status">
                             <div className="shelf-label vd-group-label"><span>Who they are</span></div>
                             {(() => { const u = !v.isInformal ? vendorSearchUrl(v.category, (() => { try { return eventGeoQuery(event, profile); } catch { return ''; } })()) : null; return u ? <a className="link" data-vendor-find-other href={u} target="_blank" rel="noreferrer" style={{ display: 'inline-block', margin: '0 0 var(--sp-2)' }}>Find another {String(v.category || 'vendor').split('/')[0].trim().toLowerCase()} near you · opens maps</a> : null; })()}
                             <label className="vd-field" htmlFor={'v-name-' + v.id}><span className="of vd-label">Name</span>
@@ -27753,7 +27792,7 @@ export default function HostShellV2() {
                           </button>
                           </div>
                           {!v.isInformal && (<>
-                          <div className="vd-group" data-vgroup="stands">
+                          <div className="vd-group" data-vgroup="stands" data-vtab="status">
                             <div className="shelf-label vd-group-label"><span>Where it stands</span>{rd ? <span className={'vd-group-state' + (rd.level === 'critical' || rd.level === 'attention' ? ' warn' : '')}>{rd.label}</span> : null}</div>
                         {!v.isInformal && (
                           <div className="vc-statuspick" role="group" aria-label="Set booking status"
@@ -27811,7 +27850,7 @@ export default function HostShellV2() {
 
                           </div>
                           </>)}
-                          <div className="vd-group" data-vgroup="reach">
+                          <div className="vd-group" data-vgroup="reach" data-vtab="status">
                             <div className="shelf-label vd-group-label"><span>Reach them</span>{axesBy.communication ? <span className={'vd-group-state' + (axisWarn('communication') ? ' warn' : '')}>{axesBy.communication.note}</span> : null}</div>
                             <label className="vd-field" htmlFor={'v-phone-' + v.id}><span className="of vd-label">Phone</span>
                               <ContactInput kind="phone" label="Phone" id={'v-phone-' + v.id} className="field vd-input" value={v.phone} onWrite={(x) => writeVendor(v.id, { phone: x }, null)} problemClassName="grounding warn-note" /></label>
@@ -27869,7 +27908,7 @@ export default function HostShellV2() {
                           const vSend = sendStateFor(event.sendLedger, 'Note to ' + (v.name || 'your vendor'));
                           const vSendLine = sendStateLine(vSend, Date.now());
                           return (
-                            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline',
+                            <div data-vcontactlog style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline',
                               gap: 8, margin: '2px 0 10px' }}>
                               <button data-vaction="contact" className="vc-pill"
                                 onClick={ev => { ev.stopPropagation(); logVendorContact(v.id); }}
@@ -27932,7 +27971,7 @@ export default function HostShellV2() {
                             </div>
                           )}
                           </div>
-                          <div className="vd-group" data-vgroup="day">
+                          <div className="vd-group" data-vgroup="day" data-vtab="day">
                             <div className="shelf-label vd-group-label"><span>The day</span>{axesBy.logistics ? <span className={'vd-group-state' + (axisWarn('logistics') ? ' warn' : '')}>{axesBy.logistics.note}</span> : null}</div>
                           {/* WAVE-B write paths (b) + (c): arrival time (the day-of
                               roster, NOW card, and print sheet all read v.arrivalTime;
@@ -27990,6 +28029,21 @@ export default function HostShellV2() {
                                   </p>
                                 );
                               })()}
+                              {/* THE ASK, WHERE IT CAN BE READ (owner 12/10, HR workflow, HR6; depth look only): the app's own arrival-time draft
+                                  (draftVendorReconfirm), tapped to open the same draft sheet "Write the ask →" opens. */}
+                              {neuMode && (() => {
+                                const ask = (() => { try { return arrivalAsk(v, event); } catch (_e) { return null; } })();
+                                if (!ask) return null;
+                                let draft = null; try { draft = draftVendorReconfirm(event, v, profile); } catch (_e) { draft = null; }
+                                if (!draft || !draft.body) return null;
+                                return (
+                                  <button type="button" className="neu-vc-draft" data-vendor-draft="ask"
+                                    onClick={ev => { ev.stopPropagation(); openDraft('Ask ' + v.name + ' for their arrival time', draft, null, { vendorId: v.id }); }}>
+                                    <span className="neu-vc-draft-l">Write the ask · the app’s own draft</span>
+                                    <span className="neu-vc-draft-b">{draft.body}</span>
+                                  </button>
+                                );
+                              })()}
                             <label className="vd-field" htmlFor={'v-note-' + v.id}><span className="of vd-label">A note for them, sent with the details</span>
                               <textarea id={'v-note-' + v.id} className="field vd-input" rows={2} style={{ resize: 'vertical' }}
                                 placeholder="Parking, the load-in door, anything they should know before they arrive"
@@ -28006,9 +28060,25 @@ export default function HostShellV2() {
                           </button>
                           </div>
                           {!v.isInformal && (<>
-                          <div className="vd-group" data-vgroup="money">
+                          <div className="vd-group" data-vgroup="money" data-vtab="money">
                             <div className="shelf-label vd-group-label"><span>Money</span>{axesBy.financial ? <span className={'vd-group-state' + (axisWarn('financial') ? ' warn' : '')}>{axesBy.financial.note}</span> : null}</div>
-                          <div className="actions-row" style={{ margin: '0 0 10px', flexDirection: 'column', alignItems: 'flex-start' }}>
+                          {/* WHAT HAS GONE OUT, AT A GLANCE (owner 12/10, HR workflow, HR7; depth look only). Both figures are the vendor's own
+                              (vendorPaid / vendorBalance read depositAmt, depositPaid, balancePaid, cost); nothing is estimated. */}
+                          {neuMode && Number(v.cost) > 0 && (() => {
+                            const cost = Number(v.cost), paid = vendorPaid(v), bal = vendorBalance(v);
+                            const money = (n) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+                            const pct = Math.max(0, Math.min(100, Math.round((paid / cost) * 100)));
+                            return (
+                              <div className="neu-vc-moneybar" data-vendor-moneybar>
+                                <div className="neu-vc-bar" role="img" aria-label={money(paid) + ' of ' + money(cost) + ' paid'}><span style={{ width: pct + '%' }} /></div>
+                                <div className="neu-vc-bar-l">
+                                  <span>{v.balancePaid ? 'Paid in full · ' + money(paid) : paid > 0 ? 'Deposit paid · ' + money(paid) : 'Nothing paid yet'}</span>
+                                  <span>{v.balancePaid ? 'Nothing owed' : 'Balance ' + money(bal) + (v.payDueDate ? ' · due ' + usShortDate(v.payDueDate) : '')}</span>
+                                </div>
+                              </div>
+                            );
+                          })()}
+                          <div className="actions-row" data-vmoney-fields style={{ margin: '0 0 10px', flexDirection: 'column', alignItems: 'flex-start' }}>
 
                               <label className="of vd-label" htmlFor={'v-cost-' + v.id}>Agreed to pay ($)</label>
                               <input id={'v-cost-' + v.id} className="field" type="text" inputMode="decimal" placeholder="0"
@@ -28046,6 +28116,24 @@ export default function HostShellV2() {
                                   guess indistinguishable from a negotiated price — money
                                   invention, the worst class. The estimate stays an estimate,
                                   and says so. */}
+                              {/* THE RANGE BESIDE THE PRICE YOU AGREED (owner 12/10, HR workflow, HR7; depth look only): the same playbook range the
+                                  suggestion row shows, so a price can be read against it. It is the estimate and says so; it is never written into `cost`. */}
+                              {neuMode && Number(v.cost) > 0 && (() => {
+                                const row = ((vendorPlan && vendorPlan.categories) || []).find(c => {
+                                  if (!c) return false;
+                                  const a = String(c.category || '').toLowerCase(), b = String(v.category || '').toLowerCase();
+                                  if (a === b) return true;
+                                  const na = normalizeCategory(a), nb = normalizeCategory(b);
+                                  return na === nb && na !== 'other';
+                                });
+                                if (!row || row.estimateLow == null || row.estimateHigh == null) return null;
+                                const f = (n) => '$' + Number(n).toLocaleString('en-US');
+                                // A per-guest line (caterer, cake) is the authored per-guest band; the rest is the worked-out total.
+                                const perGuest = row.costUnit === 'per guest' && Array.isArray(row.baseRange) && row.baseRange.length === 2;
+                                const txt = perGuest ? f(row.baseRange[0]) + '–' + f(row.baseRange[1]) + ' a guest'
+                                  : (row.estimateLow === row.estimateHigh ? f(row.estimateLow) : f(row.estimateLow) + '–' + f(row.estimateHigh));
+                                return <p className="grounding neu-vc-range" data-vendor-range style={{ width: '100%', margin: 'var(--sp-1) 0 0' }}>The playbook’s range is {txt}</p>;
+                              })()}
                               {!v.cost && (() => {
                                 const row = ((vendorPlan && vendorPlan.categories) || [])
                                   // Keyword-normalized (same matcher vendorPlan uses): 'Catering'
@@ -28145,9 +28233,23 @@ export default function HostShellV2() {
                                   aria-label="When the final balance is due" />
                               </>)}
                           </div>
-                            <div className="actions-row" style={{ flexWrap: 'wrap' }}>
+                            {/* THE DRAFT, WHERE IT CAN BE READ (owner 12/10, HR workflow, HR7; depth look only): the app's own payment-reminder
+                                draft, as the words it will hand the host. Tapping opens the same draft sheet the "Payment reminder" key opens. */}
+                            {neuMode && Number(v.cost) > 0 && !v.balancePaid && (() => {
+                              let draft = null; try { draft = draftVendorPaymentReminder(event, v, profile); } catch { draft = null; }
+                              const body = draft && draft.body;
+                              if (!body) return null;
+                              return (
+                                <button type="button" className="neu-vc-draft" data-vendor-draft="payment"
+                                  onClick={() => { try { openDraft('Payment reminder', draft, null, { vendorId: v.id }); } catch { toast('Couldn’t build that draft.'); } }}>
+                                  <span className="neu-vc-draft-l">Payment reminder · the app’s own draft</span>
+                                  <span className="neu-vc-draft-b">{body}</span>
+                                </button>
+                              );
+                            })()}
+                            <div className="actions-row" data-vmoney-more style={{ flexWrap: 'wrap' }}>
                             {Number(v.cost) > 0 && !v.balancePaid && (
-                              <button className="mini" onClick={() => { try { openDraft('Payment reminder', draftVendorPaymentReminder(event, v, profile), null, { vendorId: v.id }); } catch { toast('Couldn’t draft it.'); } }}>{neuMode ? (Number(v.depositAmt) > 0 && !v.depositPaid ? 'Write them about the deposit' : 'Write them about the balance') : 'Payment note'}</button>
+                              <button className="mini" data-vremind onClick={() => { try { openDraft('Payment reminder', draftVendorPaymentReminder(event, v, profile), null, { vendorId: v.id }); } catch { toast('Couldn’t draft it.'); } }}>{neuMode ? (Number(v.depositAmt) > 0 && !v.depositPaid ? 'Write them about the deposit' : 'Write them about the balance') : 'Payment note'}</button>
                             )}
                             {(() => { try {
                               const m = getSuggestedPayMethod(v); if (!m) return null;
@@ -28157,7 +28259,7 @@ export default function HostShellV2() {
                             </div>
                             {axesBy.closeout && axesBy.closeout.level !== 'not_tracked' && <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>{axesBy.closeout.note}</p>}
                           </div>
-                          <div className="vd-group" data-vgroup="papers">
+                          <div className="vd-group" data-vgroup="papers" data-vtab="papers">
                             <div className="shelf-label vd-group-label"><span>Paperwork</span>{axesBy.documents ? <span className={'vd-group-state' + (axisWarn('documents') ? ' warn' : '')}>{axesBy.documents.note}</span> : null}</div>
                           {/* ── THE COI ROW (host: "create the COI piece", 2026-07-29) ──────
                               Found by clicking: "Collect all vendor COIs for M-NCPPC" landed
@@ -28417,18 +28519,25 @@ export default function HostShellV2() {
                           })()}
                           </div>
                           </>)}
-                          <div className="vd-group" data-vgroup="said">
+                          <div className="vd-group" data-vgroup="said" data-vtab="status">
                             <div className="shelf-label vd-group-label"><span>What they said</span></div>
                             {vendorReplyOpen === v.id
                               ? <VendorReplyParserV2 vendor={v} event={event} writeVendor={writeVendor} signedIn={!!session} onSignIn={() => setSheet({ kind: 'settings' })} />
-                              : <button className="mini" onClick={() => setVendorReplyOpen(v.id)}>Paste their email or text</button>}
+                              : (neuMode
+                                // HR5 (owner 12/10, HR workflow): a row, the words on it and what it does under them.
+                                ? <button className="mini neu-vc-row" data-vaction="paste" onClick={() => setVendorReplyOpen(v.id)}>
+                                    <span className="neu-vc-row-t">Paste their email or text</span>
+                                    <span className="neu-vc-row-s">What they said goes on the card</span>
+                                    <span className="neu-vc-row-go" aria-hidden="true">›</span>
+                                  </button>
+                                : <button className="mini" onClick={() => setVendorReplyOpen(v.id)}>Paste their email or text</button>)}
                             {memLine && <p className="vc-detail">{memLine}</p>}
                           </div>
                           {/* ONE LIT ACTION (rule 1; approved renders 11/24/2026): sending the
                               details. Drafting a note is the quiet alternative beside it. */}
                           {/* Only on the OPEN card: a closed card's fold is still in the DOM at
                               opacity 0, and its lit button would count as a second one. */}
-                          {isOpen && <div className="vd-send">
+                          {isOpen && <div className="vd-send" data-vtab="day">
                             <button className="cta vd-send-cta" data-vaction="send-details" onClick={() => shareVendorBrief(v)}>
                               {vendorGreetingName(v) ? `Send ${vendorGreetingName(v)} the details` : 'Send the details'}
                             </button>
@@ -28438,7 +28547,7 @@ export default function HostShellV2() {
                             </p>
                           </div>}
                           {briefSignIn === v.id && (
-                            <div data-send-signin={v.id} ref={scrollIntoViewOnOpen(true)} role="group" aria-label={`Sign in to send ${vendorGreetingName(v) || 'them'} the details`}
+                            <div data-send-signin={v.id} data-vtab="day" ref={scrollIntoViewOnOpen(true)} role="group" aria-label={`Sign in to send ${vendorGreetingName(v) || 'them'} the details`}
                               style={{ marginTop: 'var(--sp-2)', padding: 'var(--field-pad)', border: '1px solid var(--line)', borderRadius: 'var(--r-md)' }}>
                               <p className="vc-detail" style={{ margin: '0 0 var(--sp-1)', color: 'var(--ink)', fontWeight: 600 }}>Sign in to send {vendorGreetingName(v) || 'them'} the details</p>
                               <p className="vc-detail" style={{ margin: '0 0 var(--sp-2)' }}>Their answer comes back to your account. Nothing was sent yet — once you’re in, it goes on its own.</p>
@@ -28451,7 +28560,7 @@ export default function HostShellV2() {
                           {/* The minted link: a plain URL the host copies and sends
                               themselves — nothing here auto-sends anything. */}
                           {vendorBrief && vendorBrief.vendorId === v.id && (
-                            <div data-vbrief-panel={v.id} style={{ marginTop: 'var(--sp-2)', padding: 'var(--field-pad)', border: '1px solid var(--line)', borderRadius: 'var(--r-md)', scrollMarginBottom: 96 }}>
+                            <div data-vbrief-panel={v.id} data-vtab="day" style={{ marginTop: 'var(--sp-2)', padding: 'var(--field-pad)', border: '1px solid var(--line)', borderRadius: 'var(--r-md)', scrollMarginBottom: 96 }}>
                               {vendorBrief.minting ? (
                                 <p className="vc-detail" style={{ margin: 0 }}>Putting the details together…</p>
                               ) : vendorBrief.error ? (
@@ -28545,7 +28654,7 @@ export default function HostShellV2() {
                           )}
                           {/* DESTRUCTIVE ALONE, AT THE BOTTOM (rule 3; audit #7). It names who
                               goes, and patchEvent's toast carries Undo (rule 18). */}
-                          <div className="vd-remove">
+                          {!neuMode && <div className="vd-remove">
                             <button className="mini vd-remove-btn"
                               onClick={e => {
                                 e.stopPropagation();
@@ -28553,8 +28662,41 @@ export default function HostShellV2() {
                                 setSheet(s => ({ ...s, focus: null }));
                               }}>Remove {v.name || v.category || 'this vendor'} from this event</button>
                             <p className="grounding" style={{ margin: 'var(--sp-1) 0 0', textAlign: 'center' }}>Their status, money and notes go with them. Undo for a few seconds after.</p>
-                          </div>
+                          </div>}
                         </div>
+                        {/* THE ⋯ SHEET (owner 12/10, HR workflow, HR12; depth look only). Removing takes the card, its notes and its
+                            payments out of the event, so in the depth look it is a HOLD (the same HoldToConfirm as money that moves),
+                            and the sentence says why. Red is kept for exactly this (neu-danger). The write is the one the tap made:
+                            patchEvent drops the vendor, and its toast carries Undo. */}
+                        {neuMode && isOpen && vendorMoreFor === v.id && (
+                          <div className="neu-vc-sheet-wrap" data-vendor-more-sheet onClick={ev => ev.stopPropagation()}>
+                            <div className="neu-vc-scrim" onClick={() => setVendorMoreFor(null)} aria-hidden="true" />
+                            <div className="neu-vc-sheet" role="dialog" aria-modal="true" aria-label={'More for ' + (v.name || v.category || 'this vendor')}>
+                              <span className="neu-vc-grab" aria-hidden="true" />
+                              <div className="neu-vc-sheet-head">
+                                <h2 className="neu-vc-sheet-title">People you’re hiring</h2>
+                                <button type="button" className="neu-vc-sheet-done" onClick={() => setVendorMoreFor(null)}>Done</button>
+                              </div>
+                              <div className="neu-vc-sheet-keys">
+                                <button type="button" className="neu-vc-skey" data-vendor-more-export onClick={() => { exportVendorsCsv(); setVendorMoreFor(null); }}>
+                                  <span className="neu-vc-skey-t">Download the vendor list</span><span className="neu-vc-skey-s">as a spreadsheet</span>
+                                </button>
+                                <button type="button" className="neu-vc-skey" data-vendor-more-all onClick={() => { setVendorMoreFor(null); setSheet(sh => ({ ...sh, focus: null })); }}>
+                                  <span className="neu-vc-skey-t">Everyone, card by card</span><span className="neu-vc-skey-s">back to the list</span>
+                                </button>
+                              </div>
+                              <div className="neu-vc-remove neu-danger" data-vendor-remove>
+                                <HoldToConfirm label={'Hold to remove ' + (v.name || v.category || 'this vendor')} hint="Let go to cancel"
+                                  onConfirm={() => {
+                                    patchEvent({ vendors: (event.vendors || []).filter(x => x?.id !== v.id) }, (v.name || v.category || 'Vendor') + ' removed from this event.');
+                                    setVendorMoreFor(null);
+                                    setSheet(sh => ({ ...sh, focus: null }));
+                                  }} />
+                              </div>
+                              <p className="neu-vc-sheet-note">Removing comes with Undo for a moment, but their card, notes and payments leave this event — so it’s a hold.</p>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     );
                     })}
