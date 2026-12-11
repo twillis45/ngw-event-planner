@@ -42,7 +42,7 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen }) {
         )}
         <h1 className="neu-calm-name">{name}</h1>
         {dateLabel && <p className="neu-calm-date">{dateLabel}</p>}
-        {ask && <p className="neu-calm-ask">One thing first: {ask.replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase())}.</p>}
+        {ask && <p className="neu-calm-ask">One thing first: {ask.replace(/^./, (c) => c.toLowerCase()).replace(/[^.?!]$/, (c) => c + '.')}</p>}
       </div>
       <div className="neu-calm-foot">
         <button type="button" className="neu-calm-go" ref={key} data-neu-calm-go onClick={onOpen}><i className="neu-led" aria-hidden="true" />Open the plan</button>
