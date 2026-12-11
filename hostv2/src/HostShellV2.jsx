@@ -234,6 +234,7 @@ import { serviceStyle } from '@app/lib/serviceStyle';
 import { marketFor } from '@app/lib/marketFor';
 import { metroForPlace } from '@app/lib/metroForPlace';
 import CostSplitSheet, { splitRowSub } from './CostSplitSheet.jsx';
+import { PayKeypad, PayCats, CutRows } from './NeuMoneySheets.jsx';
 import ReceiptSheet from './ReceiptSheet.jsx';
 import FamilyLinkSheet from './FamilyLinkSheet.jsx';
 import CalendarSheet from './CalendarSheet.jsx';
@@ -3906,6 +3907,8 @@ export default function HostShellV2() {
     // the state in, which is the exact moment this is for.
   }, [event.id, vf.city, vf.state, blsRegion]); // eslint-disable-line react-hooks/exhaustive-deps
   const [paymentEntry, setPaymentEntry] = useState(null);
+  // The cuts picked on Your money, in the depth look (canvas MN4/MN11): only a tally, never saved.
+  const [cutPicks, setCutPicks] = useState([]);
   const [receiptDraft, setReceiptDraft] = useState(''); // the list's one receipt total, while it is typed
   const [receiptRefused, setReceiptRefused] = useState(''); // why that total can't be shared, in plain words
   // The receipt sheet's draft (owner designs R1–R4, 12/5/2026): { open, key, from, receiptId, store, lineIds,
@@ -18909,7 +18912,7 @@ export default function HostShellV2() {
                 onSave={(patch, msg) => patchEvent(patch, msg)} onLine={(l) => toast(l)} onSignIn={signInFromSheet} />
             )}
             {sheet.kind === 'split' && (
-              <CostSplitSheet event={event} plan={foodPlan} onSave={(patch, msg) => patchEvent(patch, msg)} onLine={(l) => toast(l)} />
+              <CostSplitSheet neu={neuMode} event={event} plan={foodPlan} onSave={(patch, msg) => patchEvent(patch, msg)} onLine={(l) => toast(l)} />
             )}
             {sheet.kind === 'days' && (() => {
               // ── YOUR DAYS, ITS OWN SHEET (owner, 11/21/2026: "Its own sheet") ──
@@ -28048,7 +28051,7 @@ export default function HostShellV2() {
                     {/* className payform: each label over its field, one left edge, the
                         buttons on their own row (owner, 1194, 12/2/2026: "Payment /
                         amount" split and the fields misaligned). */}
-                    <form className="payform" onSubmit={e => {
+                    <form className={'payform' + (neuMode ? ' neu-payform' : '')} onSubmit={e => {
                       e.preventDefault();
                       // ASKED ONCE, NEVER REFUSED: a payment larger than the whole
                       // plan is confirmed before it is recorded (gold run, 11/5/2026).
@@ -28065,8 +28068,12 @@ export default function HostShellV2() {
                         setPaymentEntry(null);
                       } catch (err) { setPaymentEntry({ ...payment, error: err.message }); }
                     }}>
-                      <p className="grounding">Record an amount you paid. Choose a budget entry or add a category. This is your record, not a bank connection. Contracted vendor payments are tracked under the vendor.</p>
-                      <label>Budget entry<select className="field" style={{ minHeight: 'var(--tap-min)', height: 'var(--tap-min)' }} aria-label="Budget entry" value={payment.rowId} onChange={e => setPaymentEntry({ ...payment, rowId: e.target.value, error: '' })}>
+                      {neuMode && <div className="neu-pay-head"><strong>Log a payment</strong><button className="neu-pay-cancel" type="button" onClick={() => setPaymentEntry(null)}>Cancel</button></div>}
+                      <p className="grounding neu-pay-note">Record an amount you paid. Choose a budget entry or add a category. This is your record, not a bank connection. Contracted vendor payments are tracked under the vendor.</p>
+                      {neuMode && <div className="neu-pay-read"><span className="neu-pay-cur" aria-hidden="true">$</span><input className="field neu-pay-in" aria-label="Payment amount" type="text" inputMode="none" autoComplete="off" placeholder="0.00" required value={payment.amount} onChange={e => { const v = e.target.value; if (/^\d{0,7}(\.\d{0,2})?$/.test(v)) setPaymentEntry({ ...payment, amount: v, error: '' }); }} /></div>}
+                      {neuMode && <PayCats value={payment.rowId} onPick={v => setPaymentEntry({ ...payment, rowId: v, error: '' })}
+                        options={[...manualRows.map(r => ({ value: r.id, label: r.category })), ...hostRows.filter(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label)).map(c => ({ value: 'est:' + c.label, label: c.label })), { value: 'new', label: 'Something else' }]} />}
+                      <label className={neuMode ? 'neu-pay-off' : undefined}>Budget entry<select className="field" style={{ minHeight: 'var(--tap-min)', height: 'var(--tap-min)' }} aria-label="Budget entry" value={payment.rowId} onChange={e => setPaymentEntry({ ...payment, rowId: e.target.value, error: '' })}>
                         {manualRows.map(r => <option key={r.id} value={r.id}>{r.category}</option>)}
                         {/* The plan's own categories, so a grocery payment can be spent against the
                             food estimate instead of becoming a second food line (issue #100, D-9). */}
@@ -28076,11 +28083,12 @@ export default function HostShellV2() {
                       {payment.rowId === 'new' && <label>Category<PickOrNew className="field" style={{ minHeight: 'var(--tap-min)', height: 'var(--tap-min)' }} label="Payment category" newLabel="New category…" noneLabel="Choose a category"
                         options={[...manualRows.map(r => r.category), ...hostRows.filter(c => !['Lodging', 'Crab order'].includes(c.label)).map(c => c.label)]}
                         value={payment.category} onPick={v => setPaymentEntry({ ...payment, category: v, error: '' })} /></label>}
-                      <label>Payment amount<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment amount" type="number" min="0.01" step="0.01" required value={payment.amount} onChange={e => setPaymentEntry({ ...payment, amount: e.target.value, error: '' })} /></label>
+                      {neuMode && <PayKeypad value={payment.amount} onChange={v => setPaymentEntry({ ...payment, amount: v, error: '' })} />}
+                      {!neuMode && <label>Payment amount<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment amount" type="number" min="0.01" step="0.01" required value={payment.amount} onChange={e => setPaymentEntry({ ...payment, amount: e.target.value, error: '' })} /></label>}
                       {payment.error && <p role="alert" className="grounding">{payment.error}</p>}
                       <div className="payform-acts">
-                        <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="submit">Record payment</button>
-                        <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="button" onClick={() => setPaymentEntry(null)}>Cancel</button>
+                        <button className={neuMode ? 'mini neu-pay-go' : 'mini'} style={{ minHeight: 'var(--tap-min)' }} type="submit" disabled={neuMode && !(Number(payment.amount) > 0)}>Record payment</button>
+                        <button className={neuMode ? 'mini neu-pay-off' : 'mini'} style={{ minHeight: 'var(--tap-min)' }} type="button" onClick={() => setPaymentEntry(null)}>Cancel</button>
                       </div>
                     </form>
                     </div>
@@ -28320,9 +28328,12 @@ export default function HostShellV2() {
                   <Panel on={panels}>
                   {recovery && recovery.status === 'recovery_available' && (
                     <div style={{ marginTop: 'var(--sp-3)' }}>
-                      <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)', color: 'var(--warn)' }}>A way back under</div>
+                      <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)', color: 'var(--warn)' }}>{neuMode ? 'Find a way back under' : 'A way back under'}</div>
                       {recovery.headline && <p className="grounding" style={{ margin: '0 0 6px' }}>{recovery.headline}</p>}
-                      {(recovery.suggestions || []).slice(0, 4).map((s, i) => (
+                      {neuMode && <CutRows suggestions={(recovery.suggestions || []).slice(0, 4).map((s, i) => ({ ...s, id: s.id || 'cut-' + i }))} over={Number(recovery.overBudgetAmount) || 0}
+                        picks={cutPicks} onPick={(id) => setCutPicks((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))}
+                        renderGo={(s) => (s.route ? <button type="button" className="mini neu-cut-go" onClick={() => { if (!routeSheet(s.route)) toast('In the app this opens: ' + (describeRoute(s.route, event) || 'the right spot')); }}>{ctaLabelFor(s.actionLabel, s.route, event)}</button> : null)} />}
+                      {!neuMode && (recovery.suggestions || []).slice(0, 4).map((s, i) => (
                         <div key={s.id || i} className="line" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: 6 }}>
                           <span style={{ fontSize: 'var(--t-body-s)', flex: '1 1 auto' }}>
                             {s.copy || s.label || s.title}
