@@ -73,6 +73,25 @@ function unanswered(eventName) {
   };
 }
 
+// The list line a question names. Each line scores the words of its name that
+// the question uses ("burger buns" is the buns line, not the patties); a tie goes
+// to the line listed first. A first word too loose to name a line alone ("is it
+// dry?" is not dry rub) never counts by itself.
+const LOOSE = new Set(['and', 'for', 'the', 'with', 'dry', 'red', 'hot', 'sliced', 'shredded', 'disposable', 'plastic', 'baked', 'elbow', 'grown-folks', 'brown', 'bottled', 'serving', 'trash', 'to-go', 'zip', 'sugar', 'ingredients', 'section', 'drink', 'drinks', 'kit', 'bags']);
+const wordIn = (q, w) => { const stem = w.replace(/(es|s)$/, ''); return stem.length >= 3 && new RegExp('\\b' + stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(e?s)?\\b', 'i').test(q); };
+function matchListLine(q, list) {
+  if (!Array.isArray(list) || !list.length) return null;
+  let best = null; let bestScore = 0;
+  for (const it of list) {
+    if (!it || !it.item) continue;
+    const words = String(it.item).replace(/\s*\(.*\)\s*/g, ' ').toLowerCase().split(/[^a-z-]+/).filter((w) => w.length >= 3);
+    const hits = words.filter((w) => wordIn(q, w));
+    if (!hits.some((w) => !LOOSE.has(w))) continue;
+    if (hits.length > bestScore) { best = it; bestScore = hits.length; }
+  }
+  return best;
+}
+
 export function answerPlanQuestion(questionRaw, ctx = {}) {
   const q = String(questionRaw || '').toLowerCase().trim();
   if (!q) return null;
@@ -154,6 +173,29 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
       ? `About ${money$(left)} of your ${money$(money.planned)} budget isn't spoken for yet.`
       : `Your plan is about ${money$(-left)} over the ${money$(money.planned)} budget you set.`;
     return { answer, basis, matched: true, route: 'budget' };
+  }
+
+  // ── One line of the list, named: "do I have enough chicken?", "how much ice?"
+  // (owner screenshot 12/11 02:54). The plan can't see the host's fridge, so the
+  // answer is what the plan calls for and whether that line is marked bought —
+  // never a yes it can't know.
+  const line = matchListLine(q, foodPlan && foodPlan.list);
+  if (line && !budgetShaped) {
+    const name = String(line.short || line.item).replace(/\s*\(.*\)\s*$/, '');
+    const forN = foodPlan.guests || guests;
+    if (line.skipped) return { answer: `${name} is off your list right now — you took it off.`, basis: ['From your shopping list.'], matched: true, route: 'food' };
+    const u = String(line.unit || '').toLowerCase();
+    const n = Number(line.qty) > 0 ? line.qty : null;
+    const lower = name.toLowerCase();
+    const amount = !n || /^(kit|supply|supplies)$/.test(u)
+      ? `${name} is on your list`
+      : /^(lbs?|oz|gal|gallons?|quarts?|qt)$/.test(u)
+        ? `Your plan calls for ${n} ${u} of ${lower}`
+        : `For ${lower}, your plan calls for ${n} ${u}`.trim();
+    const bought = !!(foodPlan.got || {})[line.id];
+    const answer = `${amount}${forN ? ` — sized for ${forN} guests` : ''}${line.basis ? `, ${line.basis}` : ''}. ${bought ? 'You’ve marked it bought.' : 'It isn’t marked bought yet.'}`;
+    const basis = [`From the ${String(line.item)} line on your shopping list — the amount scales with the head count. I can’t see what you already have at home.`];
+    return { answer, basis, matched: true, route: 'food', focus: line.id };
   }
 
   // ── Food amount / cost: "how much food?", "what's the food cost?", "per person?"
