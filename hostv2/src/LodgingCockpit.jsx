@@ -43,7 +43,7 @@ import { roomPlanPeople, roomPlanOf, startRoomPlan, setRoomCount, renameRoom, as
 import MustHaves from './MustHaves';
 import CityField from './CityField.jsx';
 import { normalizeCvbContact } from '@app/lib/cvbIntel';
-import { phoneForStore } from '@app/lib/contactFormat';
+import { phoneForStore, cleanEmail } from '@app/lib/contactFormat';
 import ContactInput from './ContactInput.jsx';
 import ContactLink, { contactHref } from './ContactLink.jsx';
 import { draftLodgingNote } from '@app/lib/doItForMe';
@@ -2927,6 +2927,70 @@ function Weighing({ event, intel, patch }) {
   );
 }
 
+
+// ── THE STAY'S OWN DETAILS (owner 12/11/2026: "pull in the information for the
+// stay, cost and any links or contact information") ─────────────────────────
+// A planned or booked stay had no place for what the host actually holds: what it
+// costs, the confirmation number, the page it was booked on, who to call. All of
+// it is the HOST'S OWN entry, saved on the stay record the guest note and the
+// travel plan already read (rate, code, contact). Nothing is looked up or guessed;
+// an empty field stays empty, and a link is opened only as typed.
+function StayDetails({ event, patch }) {
+  const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
+  const c0 = (stay.contact && typeof stay.contact === 'object') ? stay.contact : {};
+  const [total, setTotal] = useState(stay.totalCost ? String(stay.totalCost) : '');
+  const [rate, setRate] = useState(stay.rate ? String(stay.rate) : '');
+  const [code, setCode] = useState(stay.code || stay.bookingCode || '');
+  const [link, setLink] = useState(c0.url || '');
+  const [name, setName] = useState(c0.name || '');
+  const [phone, setPhone] = useState(c0.phone || '');
+  const [email, setEmail] = useState(c0.email || '');
+  const num = (v) => { const n = Number(String(v || '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
+  const c = normalizeCvbContact({ name, phone, url: link, email });
+  const badLink = !!link.trim() && !(c && c.siteHref);
+  const empty = !num(total) && !num(rate) && !code.trim() && !link.trim() && !name.trim() && !phone.trim() && !email.trim();
+  const hotel = String(stay.hotelName || '').trim() || 'the stay';
+  const save = () => patch({
+    lodging: {
+      ...stay,
+      ...(num(total) != null ? { totalCost: num(total) } : null),
+      ...(num(rate) != null ? { rate: num(rate) } : null),
+      ...(code.trim() ? { code: code.trim(), bookingCode: code.trim() } : null),
+      contact: { ...c0, name: name.trim(), phone: phoneForStore(phone), email: cleanEmail(email), url: link.trim() },
+    },
+  });
+  return (
+    <Panel label="THE STAY’S DETAILS">
+      <p className="lc-note">Keep what you were quoted or charged, the confirmation, and who to reach for {hotel}. It stays on this plan; nothing here is sent anywhere.</p>
+      <div className="lc-row-form">
+        <label className="lc-field-label" htmlFor="lc-stay-total">Total for the stay</label>
+        <input className="lc-field" id="lc-stay-total" inputMode="decimal" placeholder="Amount in dollars" value={total}
+          onChange={(e) => setTotal(e.target.value)} aria-label="Total cost of the stay" />
+        <label className="lc-field-label" htmlFor="lc-stay-rate">Per night</label>
+        <input className="lc-field" id="lc-stay-rate" inputMode="decimal" placeholder="Amount in dollars" value={rate}
+          onChange={(e) => setRate(e.target.value)} aria-label="Nightly rate" />
+        <input className="lc-field" placeholder="Confirmation number" value={code}
+          onChange={(e) => setCode(e.target.value)} aria-label="Confirmation number" />
+        <input className="lc-field" placeholder="Booking or resort web address" value={link} inputMode="url" autoCapitalize="none"
+          onChange={(e) => setLink(e.target.value)} aria-label="Booking or resort web address" />
+        {badLink && <p className="grounding warn-note" role="status">That does not look like a web address yet. It is saved as typed.</p>}
+        <input className="lc-field" placeholder="Contact name" value={name}
+          onChange={(e) => setName(e.target.value)} aria-label="Contact name" />
+        <ContactInput kind="phone" label="Contact phone" className="lc-field" value={phone} onWrite={setPhone}
+          placeholder="Phone" problemClassName="grounding warn-note" />
+        <ContactInput kind="email" label="Contact email" className="lc-field" value={email} onWrite={setEmail}
+          placeholder="Email" problemClassName="grounding warn-note" />
+        <button className="cta" disabled={empty} onClick={save}>Save the stay details</button>
+      </div>
+      <div className="lc-ctas">
+        {c && c.siteHref && <a className="cta soft" href={c.siteHref} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>Open the web page ↗</a>}
+        {c && c.mailHref && <a className="cta soft" href={c.mailHref} style={{ textDecoration: 'none' }}>Email them</a>}
+      </div>
+      {c && contactHref('call', c.phone) && <ContactLink kind="call" value={c.phone} detail={`${c.name || hotel} · ${c.phone}`} />}
+    </Panel>
+  );
+}
+
 function Picked({ event, intel, patch, focus }) {
   const chosen = (intel && intel.chosen) || null;
   const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
@@ -2942,6 +3006,7 @@ function Picked({ event, intel, patch, focus }) {
   const twoOfYou = /couple/i.test(String(event.type || '')) || Number(event.guestCount) === 2;
   if (!chosen && String(stayRec.hotelName || '').trim() && stayRec.from === STAY_FROM_PLAN) {
     return (
+      <>
       <Panel label="THE PLAN">
         <p className="lc-body" data-stay-planned>{twoOfYou ? 'You’re staying at' : 'Everyone stays at'} <b>{stayRec.hotelName}</b> — the plan, not booked yet.</p>
         <p className="lc-note">{twoOfYou
@@ -2951,6 +3016,8 @@ function Picked({ event, intel, patch, focus }) {
           <button className="cta" onClick={() => patch({ lodging: { ...stayRec, from: STAY_FROM_CONFIRMATION } })}>{twoOfYou ? 'It’s booked' : 'The rooms are held'}</button>
         </div>
       </Panel>
+      <StayDetails event={event} patch={patch} />
+      </>
     );
   }
   if (!chosen) return <Panel label="THE PICK"><p className="lc-note">Nothing picked yet — this is what it will show once one is.</p></Panel>;
@@ -3064,6 +3131,7 @@ function Booked({ event, patch, focus }) {
             ? `Booking code ${String(stay.code || stay.bookingCode).trim()}`
             : 'No booking code on file'} />
       </Panel>
+      <StayDetails event={event} patch={patch} />
       <Panel label="THE MONEY-SAFE DATES">
         <p className="lc-note">Copy these off the booking confirmation — they are the ones with a deadline.</p>
         {[['refundDeadline', 'Refund window closes'], ['installmentDue', 'Next payment due'],
