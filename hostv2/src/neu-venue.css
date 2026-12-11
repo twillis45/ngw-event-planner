@@ -1,0 +1,64 @@
+/* ═══ VENUE IN THE DEPTH LOOK (owner 12/10; canvas VN1-VN7, HO1; NeuVenuePage.jsx). Two keys for where, one ask card for the
+   step the path is on, one plate of keys with lights. State is a light; words are ink; one lit key per screen. ── */
+
+/* HEAD: the lights over a small "Venue", the headline under it (kicker styles are neu-date.css's .neu-dt-kick). */
+[data-neu][data-neu] .gk.gk-v2 .view[data-view="venue"] .ltrow .lt{ font-size:15px !important; font-weight:500 !important; letter-spacing:0 !important; color:var(--neu-c-ink2); }
+[data-neu] .view[data-view="venue"] .partpage{ display:flex; flex-direction:column; }
+[data-neu] .view[data-view="venue"] .partpage .parthero{ margin:2px 2px 12px; }
+[data-neu] .view[data-view="venue"] .partpage .parthero .fig{ font-size:30px; font-weight:800; line-height:1.1; letter-spacing:-.03em; color:var(--neu-c-ink); text-wrap:balance; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+[data-neu] .view[data-view="venue"] .partpage .guide{ margin:0 2px 16px; font-size:14.5px; line-height:1.45; color:var(--neu-c-ink2); }
+[data-neu] .view[data-view="venue"] .partpage .guide .neu-handoff{ margin-top:6px; }
+[data-neu] .view[data-view="venue"] .neu-vn-psh{ margin:22px 2px 10px; font-size:13px; font-weight:500; color:var(--neu-c-ink2); text-transform:none; letter-spacing:0; }
+[data-neu] .view[data-view="venue"] .neu-dt-rows + .neu-dt-rows, [data-neu] .view[data-view="venue"] .neu-vn-ask + .neu-dt-rows{ margin-top:16px; }
+
+/* WHERE IS IT (VN1, VN6): two keys; the one answered sits in, with its blue light. */
+[data-neu] .neu-vn-where{ display:flex; flex-direction:column; gap:var(--sp-4); }
+[data-neu] .neu-vn-keys{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+[data-neu][data-neu] .neu-vn-key{ flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:14px; min-height:76px; padding:14px 16px; border-radius:22px; font-size:16px; font-weight:500; text-align:left; line-height:1.2; }
+[data-neu][data-neu] .neu-vn-key[aria-pressed="true"]{ font-weight:700; }
+[data-neu] .neu-vn-key .neu-light{ flex:none; }
+[data-neu] .neu-vn-note{ margin:0 2px; font-size:13px; line-height:1.45; color:var(--neu-c-ink2); }
+[data-neu] .neu-vn-note b{ color:var(--neu-c-ink); font-weight:600; }
+
+/* THE SHELL'S OWN FIELD, in the page's skin: a carved well, the label small, Save as the lit key. A home has no venue to find. */
+[data-neu] .neu-vn-cap .field-label{ display:block; margin:0 2px 6px; font-size:13px; font-weight:500; color:var(--neu-c-ink2); }
+[data-neu][data-neu] .neu-vn-cap .field{ width:100%; min-height:52px; padding:0 16px; border:0; border-radius:18px; background:var(--neu-c-well, var(--neu-c-page)); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font:inherit; font-size:16px; }
+[data-neu] .neu-vn-cap .field::placeholder{ color:var(--neu-c-muted); }
+[data-neu] .neu-vn-cap .field:focus-visible{ outline:2px solid var(--steel); outline-offset:2px; }
+[data-neu][data-neu] .neu-vn-cap > div:first-child{ flex-direction:column !important; align-items:stretch !important; gap:var(--sp-3) !important; margin-top:0 !important; }
+[data-neu][data-neu] .neu-vn-cap > div:first-child > button.cta{ width:100%; min-height:56px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-lit-hi); color:var(--neu-c-ink); font:inherit; font-size:var(--t-cta-big, 17px); font-weight:700; cursor:pointer; }
+[data-neu][data-neu] .neu-vn-cap > div:first-child > button.cta:disabled{ box-shadow:var(--neu-key-raised); opacity:.55; cursor:default; }
+[data-neu] .neu-vn-cap > div:first-child > button.cta:not(:disabled)::before{
+  content:''; display:inline-block; vertical-align:middle; margin-right:12px; width:var(--neu-led-size, 8px); height:var(--neu-led-size, 8px); border-radius:50%;
+  background:var(--neu-c-accent); box-shadow:0 0 8px 2px color-mix(in srgb, var(--neu-c-accent) 70%, transparent);
+  animation:neu-led-fade var(--neu-lit-breath, 2400ms) ease-in-out infinite;
+}
+@media (prefers-reduced-motion:reduce){ [data-neu] .neu-vn-cap > div:first-child > button.cta:not(:disabled)::before{ animation:none; } }
+[data-neu] .neu-vn-where[data-kind="home"] [data-venue-search], [data-neu] .neu-vn-where[data-kind="home"] [data-venue-inquiry]{ display:none; }
+[data-neu][data-neu] .neu-vn-cap [data-venue-help]{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:var(--sp-3); }
+[data-neu][data-neu] .neu-vn-cap [data-venue-help] > .mini, [data-neu][data-neu] .neu-vn-cap [data-venue-help] > a.mini{ display:flex; align-items:center; justify-content:center; min-height:56px; padding:8px 12px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); color:var(--neu-c-ink); font:inherit; font-size:14.5px; font-weight:600; line-height:1.25; text-align:center; text-decoration:none; cursor:pointer; }
+[data-neu][data-neu] .neu-vn-cap [data-venue-help] > button.mini:last-child{ grid-column:1 / -1; font-weight:500; }
+[data-neu][data-neu] .neu-vn-cap [data-venue-help] > .mini:active{ box-shadow:var(--neu-key-pressed, var(--neu-press)); }
+[data-neu][data-neu] .neu-vn-cap > div:not(:first-child) > .mini{ min-height:56px; width:100%; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-key-raised); color:var(--neu-c-ink); font:inherit; font-weight:500; }
+[data-neu] .neu-vn-cap .grounding{ font-size:13px; line-height:1.45; color:var(--neu-c-ink2); }
+
+/* THE ASK (VN2, VN3): the step the path is on, one lit key. The card's own field is the shell's capture. */
+[data-neu] .neu-vn-ask{ margin:0 0 var(--sp-4); }
+[data-neu] .neu-vn-ask .neu-key.is-lit:not(:disabled)::before{
+  content:''; flex:none; width:var(--neu-led-size, 8px); height:var(--neu-led-size, 8px); border-radius:50%;
+  background:var(--neu-c-accent); box-shadow:0 0 8px 2px color-mix(in srgb, var(--neu-c-accent) 70%, transparent);
+  animation:neu-led-fade var(--neu-lit-breath, 2400ms) ease-in-out infinite;
+}
+@media (prefers-reduced-motion:reduce){ [data-neu] .neu-vn-ask .neu-key.is-lit:not(:disabled)::before{ animation:none; } }
+
+/* PARKED (VN5): the card sits in, the bottom key (the kit's own) puts it back. */
+[data-neu] .neu-vn-parked{ padding:var(--sp-4) var(--sp-5); border-radius:24px; background:var(--neu-c-page); box-shadow:var(--neu-press); }
+[data-neu] .neu-vn-parked h2{ margin:0 0 6px; font-size:17px; font-weight:700; color:var(--neu-c-ink); }
+[data-neu] .neu-vn-parked p{ margin:0; font-size:14.5px; line-height:1.45; color:var(--neu-c-ink2); }
+[data-neu][data-neu] .neu-vn-cap [data-venue-help] > .mini:first-child:nth-last-child(2){ grid-column:1 / -1; }
+/* The place she named, as a carved row under the two keys (VN1's "Our place"). */
+[data-neu] .neu-vn-name{ margin:0; min-height:52px; display:flex; align-items:center; padding:0 16px; border-radius:18px; background:var(--neu-c-well, var(--neu-c-page)); box-shadow:var(--neu-carve); font-size:16px; color:var(--neu-c-ink); overflow-wrap:anywhere; }
+
+/* THE HAND-OVER (HO1): "Next in your plan" on its own line, the step in ink, its reason under it. */
+[data-neu] .view[data-view="venue"] .neu-handoff-next{ display:flex; flex-direction:column; gap:2px; margin:12px 0 4px; font-size:16px; line-height:1.35; color:var(--neu-c-ink); }
+[data-neu] .view[data-view="venue"] .neu-handoff-next .fine{ display:block; margin:0; padding:0; font-size:13px; color:var(--neu-c-ink2); }

@@ -1,0 +1,139 @@
+// ─── VENUE IN THE DEPTH LOOK (?neu=1; canvas VN1-VN7, HO1) ────────────────────────────────────────────────────
+// Where is it? as two keys (A private home / A venue), then the one ask the path is on (the town, the space, booking),
+// then the steps as one plate of keys with their lights. Nothing here owns a write or a fact: the two keys write
+// confirmVenue (lib/venueFor), the name and address go through the shell's own capture (a.capture), the space opens
+// the space sheet (a.space), booking opens Hiring (a.vendors), parking and un-parking are the shell's own writes.
+import PartPage from '@app/guestsKit/PartPage.jsx';
+import { confirmVenue } from '@app/lib/venueFor';
+import DoneCard from './DoneCard.jsx';
+import { NeuDateRows } from './NeuDatePage.jsx';
+import { engineGo } from './partsEngine.js';
+
+const light = (st) => <i className={'neu-light ' + (st === 'done' ? 'is-done' : st === 'needs' ? 'is-needs' : st === 'now' ? 'is-now' : 'is-open')} aria-hidden="true" />;
+const lightOf = (st) => (st === 'done' ? 'done' : st === 'now' ? 'now' : 'open');
+
+/** The lights under the Back link: one per step of the venue path, the step it is on, and how many are done. */
+export function NeuVenueKick({ steps, label }) {
+  const list = (steps || []).filter(Boolean);
+  const done = list.filter((x) => x.state === 'done').length;
+  const now = list.find((x) => x.state === 'now');
+  return (
+    <p className="neu-dt-kick neu-vn-kick" data-vn-kick>
+      <span className="neu-dt-lights" aria-hidden="true">{list.map((x) => <span key={x.k}>{light(lightOf(x.state))}</span>)}</span>
+      <span className="neu-dt-kick-t">{label || (now ? now.label : done === list.length ? 'All set' : 'Where')}</span>
+      <span className="neu-dt-kick-n">{done} of {list.length}</span>
+    </p>
+  );
+}
+
+/** Where is it? Two keys. `on` is the kind the host has answered ('home' | 'venue' | null); a tap is the host's own
+ *  answer (confirmVenue), so it writes at once and says so. */
+export function NeuVenueKeys({ on, onPick }) {
+  const keys = [{ k: 'home', t: 'A private home' }, { k: 'venue', t: 'A venue' }];
+  return (
+    <div className="neu-vn-keys" role="group" aria-label="Where is it?" data-vn-keys>
+      {keys.map((x) => (
+        <button key={x.k} type="button" className="neu-key neu-vn-key" aria-pressed={on === x.k} data-vn-key={x.k} onClick={() => onPick(x.k)}>
+          {light(on === x.k ? 'now' : 'open')}<span>{x.t}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The question card for the step the path is on: a light and its name, the question, why, and one lit key (or the
+ *  shell's own field as children). */
+export function NeuVenueAsk({ kicker, q, why, keyLabel, onKey, children }) {
+  return (
+    <div className="neu-day-ask neu-vn-ask" data-vn-ask>
+      <p className="neu-day-ask-e">{light('now')}{kicker}</p>
+      <h2 className="neu-day-ask-q">{q}</h2>
+      {why ? <p className="neu-day-ask-w">{why}</p> : null}
+      {children}
+      {keyLabel ? <button type="button" className="neu-key is-lit is-big" data-vn-ask-key onClick={onKey}>{keyLabel}</button> : null}
+    </div>
+  );
+}
+
+/** The place checks, one row each, with a light (open until the host handles it). */
+export function NeuVenueChecks({ items, keys, go }) {
+  const list = (items || []).filter(Boolean);
+  if (!list.length) return null;
+  return (
+    <>
+      <h2 className="psh neu-vn-psh">The space</h2>
+      <NeuDateRows rows={list.map((x, i) => ({ key: 'space-' + x, st: 'open', t: x, sub: 'To check', go: () => go((keys || [])[i]) }))} />
+    </>
+  );
+}
+
+const KIND_DONE = (vf) => (vf.isHome ? 'A private home' : 'A venue');
+
+export default function NeuVenuePage({ event, save, engine, a, common, s, path, onBack, unpark, vDone, more }) {
+  const vf = s.vf;
+  const q = s.qs[0] || null;
+  const cur = path.current;
+  const steps = path.steps || [];
+  const pickKind = (k) => save({ patch: confirmVenue(event, { kind: k }), msg: k === 'home' ? 'Confirmed: the party is at a private home.' : 'Confirmed: the party is at a venue.' });
+  const answered = vf.confirmed ? (vf.isHome ? 'home' : 'venue') : null;
+  const name = vf.name || vf.display || '';
+  const parkedView = s.parked && !vf.display && !q;
+  let hero = null; let guide = null; let ask = null; let body = null; let kickLabel = null; let rows = true;
+  if (q === 'where' || q === 'kind') {
+    hero = { figure: 'Where is it?' };
+    kickLabel = 'Where';
+    rows = false;
+    body = (
+      <div className="neu-vn-where" data-kind={answered || undefined} data-vn-where>
+        <NeuVenueKeys on={answered} onPick={pickKind} />
+        {q === 'where'
+          ? <div className="partcapture neu-vn-cap" data-venue-capture>{a.capture}</div>
+          : <><p className="neu-vn-name" data-vn-name>{name}</p><p className="neu-vn-note" data-vn-note>A private home has nothing to book. A venue you may book and pay a deposit.</p></>}
+        {q === 'where' ? <p className="neu-vn-note">A name or a street address. Invites, maps and the weather read from it.</p> : null}
+      </div>
+    );
+  } else if (s.parked && !vf.display) {
+    hero = { figure: 'Parked' };
+    kickLabel = 'Parked';
+    rows = false;
+    body = (
+      <div className="neu-vn-parked" data-vn-parked role="status">
+        <h2>The venue steps are waiting.</h2>
+        <p>You said you’d sort this one. Nothing here lights up or nags until you put it back.</p>
+      </div>
+    );
+  } else {
+    hero = { figure: name || vf.display || 'Venue' };
+    guide = vDone ? <DoneCard copy={vDone} part="venue" onBack={onBack} /> : vf.display ? (vf.address && vf.address !== name ? vf.address : vf.townLine) || null : null;
+    if (!vDone && cur === 'address') {
+      ask = (
+        <NeuVenueAsk kicker="The address" q={vf.needsCityForWeather ? 'Which town?' : 'What’s the address?'} why="Prices, weather and the rain plan read from it.">
+          <div className="partcapture neu-vn-cap" data-venue-capture>{a.capture}</div>
+        </NeuVenueAsk>
+      );
+    } else if (!vDone && cur === 'space') {
+      ask = <NeuVenueAsk kicker="The space and access" q="Check the space." why={s.place.items.length ? s.place.items.join(', ') + '.' : null} keyLabel="Check the space" onKey={() => a.space()} />;
+    } else if (!vDone && cur === 'booked' && !vf.isHome) {
+      ask = <NeuVenueAsk kicker="Booked" q="Is it booked?" why="A venue may want a booking and a deposit. Booking is in the people you’re hiring." keyLabel="Book the venue" onKey={a.vendors} />;
+    }
+  }
+  const stepRows = steps.map((st) => {
+    const sub = st.k === 'where' ? [vf.display ? KIND_DONE(vf) : null, st.val].filter(Boolean).join(' · ') : [st.val, st.sub].filter(Boolean).join(' · ');
+    const go = st.k === 'booked' ? (vf.isHome ? a.venue : a.vendors) : st.k === 'space' ? () => a.space() : a.venue;
+    return { key: st.k, st: lightOf(st.state), t: st.label, sub, go };
+  });
+  const stayRow = a.stay ? { key: 'stay', st: a.stayName ? 'done' : 'open', t: a.stayLocked ? 'Where everyone stays — with the Pass' : 'Where everyone stays', sub: a.stayLocked ? undefined : a.stayName || a.stayDoor || undefined, go: a.stay } : null;
+  const after = (<>
+    {body}
+    {ask}
+    {rows && !ask && <NeuDateRows rows={[...stepRows, stayRow]} />}
+    {rows && s.place.items.length > 0 && vf.display && (ask || !vDone) && cur !== 'address' ? <NeuVenueChecks items={s.place.items} keys={s.place.keys} go={a.space} /> : null}
+    {rows && ask && cur === 'booked' ? <NeuDateRows rows={[...stepRows, stayRow]} /> : rows && ask && stayRow ? <NeuDateRows rows={[stayRow]} /> : null}
+  </>);
+  return (
+    <PartPage {...common} part="venue" sub="" question={null} kicker={<NeuVenueKick steps={steps} label={kickLabel} />} hero={hero} guide={guide}
+      actionOff={!!ask || !!q} pathAside={false} hidePath heading="Your venue, start to finish" path={parkedView ? { ...path, action: { step: null, kind: 'unpark', label: 'Put it back' } } : path}
+      tap={{}} go={{ unpark, kind: () => pickKind('home'), where: a.venue, address: a.venue, space: a.space, book: a.vendors, ...engineGo(engine) }}
+      after={after} moreTitle="Venue" more={more} />
+  );
+}
