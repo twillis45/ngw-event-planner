@@ -516,9 +516,15 @@ export function applyStudioMatte(override) {
   const NEU_DARK = NEU_TOKENS.color.dark;
   // THE DAY'S PHASES, AS TINTS (owner 12/11: the dial's inlay is coloured by the kind of step). One hue per phase
   // lib/dayPhases derives (Setup, Doors, The event, Send-off); the inlay mixes it faintly into the well.
-  const PHASE = isLight
-    ? { setup: '#B06400', doors: '#087FFF', program: '#7A4FD0', wrap: '#5D636C' }
-    : { setup: '#E3A54A', doors: '#4DA3FF', program: '#B48CF0', wrap: '#8E949C' };
+  // Owner 12/11: the same hues on the same LIGHT base in both themes, so a phase reads as one colour in light and
+  // dark. The inlay is a lit disc set into the dial; its words use the light ink so they still read on it in dark.
+  const PHASE = { setup: '#B06400', doors: '#087FFF', program: '#7A4FD0', wrap: '#5D636C' };
+  const DIAL_BASE = NEU_TOKENS.color.light;
+  set('--neu-dial-base', DIAL_BASE.well);
+  set('--neu-dial-ink', DIAL_BASE.ink);
+  set('--neu-dial-ink2', DIAL_BASE.ink2);
+  set('--neu-dial-muted', DIAL_BASE.muted);
+  set('--neu-dial-spec', DIAL_BASE.spec);
   set('--neu-phase-setup', PHASE.setup);
   set('--neu-phase-doors', PHASE.doors);
   set('--neu-phase-program', PHASE.program);
