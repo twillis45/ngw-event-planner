@@ -52,6 +52,9 @@ import { venueFor, formatVenueAddress } from '@app/lib/venueFor';
 import { proposeTownFromHeard } from '@app/lib/cityText';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
 import { spanNights } from '@app/lib/dates';
+import { tripInsuranceRange } from '@app/lib/budgetEstimator';
+import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
+import { formatCurrency } from '@app/lib/currency';
 import { LS_CUSTOMS, LS_LAST_EVENT, loadCustomEvents } from './eventPool.js';
 import { destinationLocked, isBillingLive, isUserCreatedEvent } from '@app/lib/passGate';
 import { withPassPrice } from '@app/lib/passPrice';
@@ -2973,6 +2976,9 @@ function StayDetails({ event, patch }) {
       contact: { ...c0, name: name.trim(), phone: phoneForStore(phone), email: cleanEmail(email), url: link.trim() },
     },
   });
+  const tripish = /trip|couple/i.test(String((event && event.type) || '')) || !!String((event && event.venueCountry) || '').trim();
+  const insure = tripish ? tripInsuranceRange(num(total)) : null;
+  const insureMark = insure ? (moneyDisclosure(insure.provenanceKeys).marker || 'est.') : '';
   return (
     <Panel label="THE STAY’S DETAILS">
       <p className="lc-note">Keep what you were quoted or charged, the confirmation, and who to reach for {hotel}. It stays on this plan; nothing here is sent anywhere.</p>
@@ -2980,6 +2986,7 @@ function StayDetails({ event, patch }) {
         <label className="lc-field-label" htmlFor="lc-stay-total">Total for the stay</label>
         <input className="lc-field" id="lc-stay-total" inputMode="decimal" placeholder="Amount in dollars" value={total}
           onChange={(e) => setTotal(e.target.value)} aria-label="Total cost of the stay" />
+        {insure && <p className="lc-note" role="note">Travel insurance, if you want it, usually runs 4–10% of what is prepaid: {formatCurrency(insure.low)}–{formatCurrency(insure.high)} ({insureMark}). Source: Squaremouth, 2026.</p>}
         <label className="lc-field-label" htmlFor="lc-stay-rate">Per night</label>
         <input className="lc-field" id="lc-stay-rate" inputMode="decimal" placeholder="Amount in dollars" value={rate}
           onChange={(e) => setRate(e.target.value)} aria-label="Nightly rate" />
