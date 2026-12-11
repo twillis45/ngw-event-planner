@@ -42,3 +42,7 @@
 /* A key that says why packs tighter so the line fits inside the square at 390 (owner 12/10). */
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.neu-yp-why){ gap:3px; padding-block:6px; }
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ margin-top:0; font-size:11px; }
+
+/* ONE KEY, ONE COLOUR (owner 12/11, "Did plan lit regress"): when the next key also wears the amber "before the
+   day" light in its corner, its bottom light is amber too, so the lit key never shows blue beside its own amber. */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-next][data-before-day]{ box-shadow:var(--neu-lift, var(--neu-raise)), var(--neu-lip-needs, 0 0 0 0 transparent); }
