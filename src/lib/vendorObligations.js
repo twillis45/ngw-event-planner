@@ -29,6 +29,7 @@
 // 3. SILENCE IS AN ANSWER. A vendor with nothing outstanding emits nothing. A
 //    derived list that always has rows in it is a nag, and a host learns to stop
 //    reading a list that is never empty.
+import { isOrderVendor, orderWay } from './orderVendor';
 import { isVendorBooked, hiredVendors } from './workstreams';
 import { getVendorCOIState } from './vendorIntelligence';
 
@@ -58,6 +59,22 @@ export function vendorObligations(event) {
   for (const v of engagedVendors(event)) {
     const who = vendorLabel(v);
     const base = { phase: 'vendor', derived: true, vendorId: v.id || null };
+
+    // AN ORDER IS NOT A BOOKING (owner 12/11/2026): a restaurant or chain order owes no
+    // certificate, deposit or contract. Its one prep act is a pickup or delivery time.
+    if (isOrderVendor(v)) {
+      if (!v.arrivalTime) {
+        const way = orderWay(v);
+        out.push({
+          ...base,
+          id: `d_arr_${v.id || who}`,
+          label: way === 'delivery' ? `Set the delivery time with ${who}` : way === 'pickup' ? `Set the pickup time at ${who}` : `Set a pickup or delivery time with ${who}`,
+          when: 'T-2d',
+          why: 'So the food lands when the guests do.',
+        });
+      }
+      continue;
+    }
 
     // ── COI ───────────────────────────────────────────────────────────────
     // The one obligation with a hard gate behind it: a venue can refuse a

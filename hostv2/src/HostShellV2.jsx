@@ -85,7 +85,8 @@ import { heroAskFor, heroRecord, foodCallsAsk, asksForTheVenue } from '@app/lib/
 // ONE selected decision across the hero, the panel and the CTA — see src/lib/selectedAction.js
 import { resolveSelection, decisionIdentityFor } from '@app/lib/selectedAction';
 import { explainEvidence } from '@app/lib/decisionEvidence'; // "why this?" — see src/lib/decisionEvidence.js
-import { moneyRange } from '@app/lib/moneyRange'; // a range whose ends match is one figure — see src/lib/moneyRange.js
+import { moneyRange } from '@app/lib/moneyRange';
+import { isOrderVendor, orderWay } from '@app/lib/orderVendor'; // a range whose ends match is one figure — see src/lib/moneyRange.js
 import { boardDecisionND, foodDecisionND, blockerDecisionND, foodPanelQuestion, FOOD_SOURCING_OPTIONS } from '@app/lib/decisionND';
 import { questionFrom, normalizeAsk } from '@app/lib/askVoice'; // the final ask boundary — one terminal mark, never '??'
 import { showsReplyTracking } from '@app/lib/guestMode';
@@ -28294,14 +28295,32 @@ export default function HostShellV2() {
                           </div>
                           </>)}
                           <div className="vd-group" data-vgroup="reach" data-vtab="status">
+                            <div className="shelf-label vd-group-label"><span>{isOrderVendor(v) ? 'How to order' : 'Reach them'}</span>{axesBy.communication ? <span className={'vd-group-state' + (axisWarn('communication') ? ' warn' : '')}>{axesBy.communication.note}</span> : null}</div>
                             <div className="shelf-label vd-group-label"><span>Reach them</span>{axesBy.communication ? <span className={'vd-group-state' + (axisWarn('communication') ? ' warn' : '')}>{axesBy.communication.note}</span> : null}</div>
                             <label className="vd-field" htmlFor={'v-phone-' + v.id}><span className="of vd-label">Phone</span>
                               <ContactInput kind="phone" label="Phone" id={'v-phone-' + v.id} className="field vd-input" value={v.phone} onWrite={(x) => writeVendor(v.id, { phone: x }, null)} problemClassName="grounding warn-note" /></label>
                             <label className="vd-field" htmlFor={'v-email-' + v.id}><span className="of vd-label">Email</span>
                               <ContactInput kind="email" label="Email" id={'v-email-' + v.id} className="field vd-input" value={v.email} onWrite={(x) => writeVendor(v.id, { email: x }, null)} problemClassName="grounding warn-note" /></label>
-                            {/* contactName rides the details' whitelist: the page opens "Hi <name>," (VB2). */}
+                            {/* AN ORDER IS NOT A BOOKING (owner 12/11/2026 6:15): a restaurant or chain
+                                order shows how to order (the store's phone, its ordering link) and
+                                whether it is picked up or delivered, never a contact person to chase. */}
+                            {isOrderVendor(v) ? (<>
+                              <label className="vd-field" htmlFor={'v-web-' + v.id}><span className="of vd-label">Ordering link</span>
+                                <input id={'v-web-' + v.id} className="field vd-input" type="url" inputMode="url" placeholder="The store's order page" value={v.website || ''} onChange={e => writeVendor(v.id, { website: e.target.value }, null)} /></label>
+                              <div className="vd-field" data-order-way>
+                                <span className="of vd-label">Pickup or delivery</span>
+                                <div className="actions-row" style={{ flexWrap: 'wrap' }}>
+                                  {['pickup', 'delivery'].map((w) => (
+                                    <button key={w} type="button" className="chip" aria-pressed={orderWay(v) === w}
+                                      onClick={() => writeVendor(v.id, { serviceMode: w }, null)}>{w === 'pickup' ? 'Pickup' : 'Delivery'}</button>
+                                  ))}
+                                </div>
+                              </div>
+                            </>) : (
+                            /* contactName rides the details' whitelist: the page opens "Hi <name>," (VB2). */
                             <label className="vd-field" htmlFor={'v-contact-' + v.id}><span className="of vd-label">Your contact there</span>
                               <input id={'v-contact-' + v.id} className="field vd-input" value={v.contactName || ''} onChange={e => writeVendor(v.id, { contactName: e.target.value }, null)} /></label>
+                            )}
                             {/* CONTACT OPENS THE PHONE'S OWN APPS (approved renders, 11/24/2026):
                                 tel:, sms: and mailto: links. Nothing is sent from here. */}
                             {(() => {
@@ -28778,7 +28797,7 @@ export default function HostShellV2() {
                               on the card to send them to. Now it renders for any PAID vendor
                               (cost > 0), which keeps it off helpers — they have no contract to
                               file, per the 2026-08-07 standing rule. */}
-                          {(v.contractSigned === true || v.contract_signed === true || v.contractUrl || v.contractFileName || v.contractStoragePath || (!v.isInformal && Number(v.cost) > 0)) && (
+                          {(v.contractSigned === true || v.contract_signed === true || v.contractUrl || v.contractFileName || v.contractStoragePath || (!v.isInformal && !isOrderVendor(v) && Number(v.cost) > 0)) && (
                             <div data-vaction="contract" id={'v-contract-' + v.id} className="line" style={{ alignItems: 'center', padding: 'var(--sp-1) 0', flexWrap: 'wrap', gap: 6 }}>
                               <span className="of" style={{ flexShrink: 0 }}>signed contract</span>
                               {(v.contractStoragePath || v.contractFileName || v.contractUrl) ? (
