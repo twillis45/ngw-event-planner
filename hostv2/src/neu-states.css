@@ -492,11 +492,11 @@
 /* DARK RIMS, SHARP (owner 12/11 06:06 "bring the canvas rims to dark", then 06:40 on the Calendar tile: "need the
    sharper edge"). The softer spread drew every raised plate's lit rim at 70% of the edge-high token, so cards,
    the tab tray, the dial and keys had a rim too faint to see. Dark only (light keeps its own rim): the rim is
-   the owner's in-between edge (12/10 11:56), lifted a little toward the canvas edge so it cuts against the
+   the canvas edge (12/11 06:46, "Brighter": the in-between grey of 12/10 was not enough) so it cuts against the
    page, drawn as a crisp top and left line, with a hairline of the plate's own dark just outside it. Tokens
    only; the soft shadow spread is unchanged. */
 [data-neu][data-neu][data-neu][data-neu][data-neu]:not([data-neu-light]){
-  --neu-rim-hi: color-mix(in srgb, var(--neu-c-edge-hi) 55%, var(--neu-c-edge));
+  --neu-rim-hi: var(--neu-c-edge);
   --neu-rim-lit: inset 1px 1px 0 var(--neu-rim-hi), inset 0 1px 0 var(--neu-rim-hi), 0 0 0 1px color-mix(in srgb, var(--neu-c-sh-dark) 60%, transparent);
   --neu-raise: 4px 5px 10px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -3px -3px 6px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), var(--neu-rim-lit), var(--neu-edge-lo);
   --neu-raise-sm: 2px 3px 6px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -2px -2px 4px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), var(--neu-rim-lit), var(--neu-edge-lo);
