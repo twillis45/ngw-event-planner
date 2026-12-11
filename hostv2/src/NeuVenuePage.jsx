@@ -28,10 +28,13 @@ export function NeuVenueKick({ steps, label }) {
 
 /** Where is it? Two keys. `on` is the kind the host has answered ('home' | 'venue' | null); a tap is the host's own
  *  answer (confirmVenue), so it writes at once and says so. */
-export function NeuVenueKeys({ on, onPick }) {
-  const keys = [{ k: 'home', t: 'A private home' }, { k: 'venue', t: 'A venue' }];
+// A trip is asked where it is STAYING, not whether "the party" is at a home. Same two answers underneath (confirmVenue kinds
+// 'home' | 'venue'), said the way a trip says them. Read off the event's own type and country, never guessed.
+export const isTripEvent = (event) => !!event && (/trip/i.test(String(event.type || '')) || !!String(event.venueCountry || '').trim());
+export function NeuVenueKeys({ on, onPick, trip }) {
+  const keys = trip ? [{ k: 'home', t: 'Staying with people' }, { k: 'venue', t: 'A hotel or rental' }] : [{ k: 'home', t: 'A private home' }, { k: 'venue', t: 'A venue' }];
   return (
-    <div className="neu-vn-keys" role="group" aria-label="Where is it?" data-vn-keys>
+    <div className="neu-vn-keys" role="group" aria-label={trip ? 'Where are you staying?' : 'Where is it?'} data-vn-keys>
       {keys.map((x) => (
         <button key={x.k} type="button" className="neu-key neu-vn-key" aria-pressed={on === x.k} data-vn-key={x.k} onClick={() => onPick(x.k)}>
           {light(on === x.k ? 'now' : 'open')}<span>{x.t}</span>
@@ -67,28 +70,29 @@ export function NeuVenueChecks({ items, keys, go }) {
   );
 }
 
-const KIND_DONE = (vf) => (vf.isHome ? 'A private home' : 'A venue');
+const KIND_DONE = (vf, trip) => (trip ? (vf.isHome ? 'Staying with people' : 'A hotel or rental') : (vf.isHome ? 'A private home' : 'A venue'));
 
 export default function NeuVenuePage({ event, save, engine, a, common, s, path, onBack, unpark, vDone, more }) {
   const vf = s.vf;
+  const trip = isTripEvent(event);
   const q = s.qs[0] || null;
   const cur = path.current;
   const steps = path.steps || [];
-  const pickKind = (k) => save({ patch: confirmVenue(event, { kind: k }), msg: k === 'home' ? 'Confirmed: the party is at a private home.' : 'Confirmed: the party is at a venue.' });
+  const pickKind = (k) => save({ patch: confirmVenue(event, { kind: k }), msg: trip ? (k === 'home' ? 'Confirmed: you are staying with people.' : 'Confirmed: you are staying at a hotel or rental.') : (k === 'home' ? 'Confirmed: the party is at a private home.' : 'Confirmed: the party is at a venue.') });
   const answered = vf.confirmed ? (vf.isHome ? 'home' : 'venue') : null;
   const name = vf.name || vf.display || '';
   const parkedView = s.parked && !vf.display && !q;
   let hero = null; let guide = null; let ask = null; let body = null; let kickLabel = null; let rows = true;
   if (q === 'where' || q === 'kind') {
-    hero = { figure: 'Where is it?' };
+    hero = { figure: trip ? 'Where are you staying?' : 'Where is it?' };
     kickLabel = 'Where';
     rows = false;
     body = (
       <div className="neu-vn-where" data-kind={answered || undefined} data-vn-where>
-        <NeuVenueKeys on={answered} onPick={pickKind} />
+        <NeuVenueKeys on={answered} onPick={pickKind} trip={trip} />
         {q === 'where'
           ? <div className="partcapture neu-vn-cap" data-venue-capture>{a.capture}</div>
-          : <><p className="neu-vn-name" data-vn-name>{name}</p><p className="neu-vn-note" data-vn-note>A private home has nothing to book. A venue you may book and pay a deposit.</p></>}
+          : <><p className="neu-vn-name" data-vn-name>{name}</p><p className="neu-vn-note" data-vn-note>{trip ? 'Staying with people has nothing to book. A hotel or rental you may book and pay a deposit.' : 'A private home has nothing to book. A venue you may book and pay a deposit.'}</p></>}
         {q === 'where' ? <p className="neu-vn-note">A name or a street address. Invites, maps and the weather read from it.</p> : null}
       </div>
     );
@@ -114,11 +118,11 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     } else if (!vDone && cur === 'space') {
       ask = <NeuVenueAsk kicker="The space and access" q="Check the space." why={s.place.items.length ? s.place.items.join(', ') + '.' : null} keyLabel="Check the space" onKey={() => a.space()} />;
     } else if (!vDone && cur === 'booked' && !vf.isHome) {
-      ask = <NeuVenueAsk kicker="Booked" q="Is it booked?" why="A venue may want a booking and a deposit. Booking is in the people you’re hiring." keyLabel="Book the venue" onKey={a.vendors} />;
+      ask = <NeuVenueAsk kicker="Booked" q="Is it booked?" why={trip ? 'A hotel or rental may want a deposit. Keep the confirmation where you can find it.' : 'A venue may want a booking and a deposit. Booking is in the people you’re hiring.'} keyLabel={trip ? 'Book the stay' : 'Book the venue'} onKey={a.vendors} />;
     }
   }
   const stepRows = steps.map((st) => {
-    const sub = st.k === 'where' ? [vf.display ? KIND_DONE(vf) : null, st.val].filter(Boolean).join(' · ') : [st.val, st.sub].filter(Boolean).join(' · ');
+    const sub = st.k === 'where' ? [vf.display ? KIND_DONE(vf, trip) : null, st.val].filter(Boolean).join(' · ') : [st.val, st.sub].filter(Boolean).join(' · ');
     const go = st.k === 'booked' ? (vf.isHome ? a.venue : a.vendors) : st.k === 'space' ? () => a.space() : a.venue;
     return { key: st.k, st: lightOf(st.state), t: st.label, sub, go };
   });

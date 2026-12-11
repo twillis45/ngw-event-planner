@@ -179,51 +179,6 @@
 [data-neu][data-neu][data-neu] .neu-well-line{ left:0; right:0; height:2px; border-radius:1px; box-shadow:0 1px 0 color-mix(in srgb, var(--neu-c-edge-hi) 70%, transparent); }
 [data-neu][data-neu][data-neu] .neu-well-legend li i{ box-shadow:inset 0 1px 0 var(--neu-c-edge-hi), inset 1px 1px 2px var(--neu-c-sh-dark); }
 [data-neu][data-neu][data-neu][data-neu] .neu-well-line{ height:3px; border-radius:2px; }
-/* ─── SET YOUR BUDGET AS A DIAL (canvas "Your money · Set your budget") ───
-   A carved ring, the blue light on it, a raised centre. Colour and depth are the state tokens (neu-states.css):
-   the arc and its knob are the now light, the picked segment is raised, words stay ink. */
-.neu-bd{ display:flex; flex-direction:column; gap:var(--sp-5); }
-.neu-bd-h{ margin:0; font-size:28px; font-weight:800; letter-spacing:-.02em; line-height:1.15; color:var(--neu-c-ink); }
-.neu-bd-ring{ position:relative; width:240px; height:240px; align-self:center; border-radius:50%; touch-action:none; background:var(--neu-c-well); box-shadow:var(--neu-carve); cursor:grab; }
-.neu-bd-svg{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-.neu-bd-track, .neu-bd-lit{ fill:none; stroke-width:6; stroke-linecap:round; }
-.neu-bd-track{ stroke:var(--neu-c-line); }
-.neu-bd-lit{ stroke:var(--neu-now); filter:drop-shadow(0 0 4px color-mix(in srgb, var(--neu-now) 60%, transparent)); }
-.neu-bd-knob{ position:absolute; width:var(--neu-led-size); height:var(--neu-led-size); margin:calc(var(--neu-led-size) / -2) 0 0 calc(var(--neu-led-size) / -2); border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); pointer-events:none; }
-.neu-bd-grip{ position:absolute; inset:0; border-radius:50%; }
-.neu-bd-grip:focus-visible{ outline:2px solid var(--neu-now); outline-offset:3px; }
-.neu-bd-disc{ position:absolute; inset:12.5%; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-raise); display:flex; align-items:center; justify-content:center; }
-.neu-bd-mid{ display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; padding:0; border:0; background:none; color:var(--neu-c-ink); font:inherit; cursor:text; }
-.neu-bd-amt{ font-size:38px; font-weight:800; letter-spacing:-.025em; line-height:1.1; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
-.neu-bd-sub{ font-size:var(--t-note, 12px); color:var(--neu-c-ink2); }
-.neu-bd-in{ width:70%; box-sizing:border-box; padding:var(--sp-2); border:0; border-radius:var(--neu-r-field); background:var(--neu-c-well); box-shadow:var(--neu-carve); text-align:center; font:inherit; font-size:var(--sp-6); font-weight:800; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
-.neu-bd-in:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
-.neu-bd-seg{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--sp-1); padding:var(--sp-1); border-radius:var(--neu-r-key); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
-.neu-bd-segb{ height:40px; border:0; border-radius:var(--neu-r-field); background:none; font:inherit; font-size:13px; color:var(--neu-c-ink2); cursor:pointer; }
-.neu-bd-segb:disabled{ cursor:default; opacity:.5; }
-.neu-bd-segb[aria-current="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-weight:600; }
-.neu-bd-segb:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
-.neu-bd-line{ display:flex; justify-content:space-between; gap:var(--sp-3); font-size:14px; color:var(--neu-c-ink2); }
-.neu-bd-fig{ color:var(--neu-c-ink); font-variant-numeric:tabular-nums; text-align:right; }
-.neu-bd-save{ align-self:stretch; }
-
-/* ─── HOW MUCH DO YOU WANT TO SPEND? (canvas MN1) ───
-   The first-time budget question: four raised keys, each with its amount and per-head. The recommended one is
-   lifted with the blue lip and its light is on; the rest are raised with a dark, dull dot. Words stay ink. */
-[data-neu][data-neu] .optlist[aria-label="Budget"]{ background:none; box-shadow:none; padding:0; gap:var(--sp-2); }
-[data-neu][data-neu] .optlist[aria-label="Budget"] .optrow{ min-height:56px; padding:var(--sp-3) var(--sp-4); border-top:0; border-radius:var(--neu-r-key); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
-[data-neu][data-neu][data-neu] .optlist[aria-label="Budget"] .optrow.on{ background:var(--neu-c-page); box-shadow:var(--neu-lift), var(--neu-lip-now); }
-[data-neu][data-neu][data-neu] .optlist[aria-label="Budget"] .optdot{ width:var(--neu-led-size); height:var(--neu-led-size); border:0; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
-[data-neu][data-neu][data-neu] .optlist[aria-label="Budget"] .optrow.on .optdot{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
-[data-neu][data-neu] .optlist[aria-label="Budget"] .optrow.on .optdot::after{ display:none; }
-[data-neu][data-neu] .optlist[aria-label="Budget"] .optlabel, [data-neu][data-neu] .optlist[aria-label="Budget"] .optsub{ color:var(--neu-c-ink); }
-[data-neu][data-neu] .optlist[aria-label="Budget"] .optlabel{ font-size:15px; }
-[data-neu][data-neu] .optlist[aria-label="Budget"] .optrow.on .optlabel{ font-weight:600; }
-[data-neu][data-neu] .optlist[aria-label="Budget"] .optsub{ font-size:17px; font-variant-numeric:tabular-nums; }
-[data-neu][data-neu] .optlist[aria-label="Budget"] .optnote, [data-neu][data-neu] .optlist[aria-label="Budget"] .optper{ color:var(--neu-c-ink2); font-weight:500; }
-[data-neu][data-neu] [data-budget-plan]{ align-self:stretch; width:100%; min-height:58px; border-radius:var(--neu-r-card); }
-/* canvas MN1 has no card around the question: the page is the plate, the keys stand on it */
-[data-neu][data-neu][data-neu] .gk-card:has(> [data-budget-ask]){ background:none; box-shadow:none; border:0; padding:0; border-radius:0; }
 
 /* THE WELL, OPTION Q (owner 12/10 9:41 PM, from the colour study: "Q"). As wide as the card. The fill meets the
    walls and sits inside: the well's own shadow is drawn OVER the fill (.neu-wq-shade), soft and even, a touch
@@ -290,18 +245,6 @@
 [data-neu] .neu-wq-open{ display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 10px; border:0; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font:inherit; font-size:14px; font-weight:700; color:var(--neu-c-ink); cursor:pointer; }
 [data-neu] .neu-wq-card .neu-wq-small{ margin-top:8px; }
 [data-neu][data-neu] .neu-wq-ways{ margin-top:var(--sp-5, 24px); }
-/* THE DIAL SAYS THE CONDITION (owner 12/11, "should dial change w/ different conditions"): the ring's light, its knob
-   and a short line under the amount follow Under / On target / Over. Under is amber (short of what the plan costs),
-   on target is green, over keeps the blue light (room to spare). A notch on the track marks what it should cost. */
-[data-neu] .neu-bd{ --bd-light:var(--neu-now); --bd-glow:var(--neu-glow-now); }
-[data-neu] .neu-bd[data-lean="under"]{ --bd-light:var(--neu-status-needs); --bd-glow:0 0 var(--neu-led-glow-blur) 2px color-mix(in srgb, var(--neu-status-needs) var(--neu-led-glow-mix), transparent); }
-[data-neu] .neu-bd[data-lean="on"]{ --bd-light:var(--neu-done); --bd-glow:var(--neu-glow-done); }
-[data-neu][data-neu] .neu-bd .neu-bd-lit{ stroke:var(--bd-light); filter:drop-shadow(0 0 4px color-mix(in srgb, var(--bd-light) 60%, transparent)); transition:stroke 200ms ease; }
-[data-neu][data-neu] .neu-bd .neu-bd-knob{ background:var(--bd-light); box-shadow:var(--bd-glow); }
-[data-neu] .neu-bd-mark{ position:absolute; width:2px; height:12px; border-radius:1px; background:var(--neu-c-ink2); pointer-events:none; }
-[data-neu] .neu-bd-state{ margin-top:4px; font-size:13px; font-weight:600; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }
-[data-neu] .neu-bd-state::before{ content:''; display:inline-block; width:7px; height:7px; margin-right:6px; border-radius:50%; vertical-align:1px; background:var(--bd-light); }
-@media (prefers-reduced-motion:reduce){ [data-neu][data-neu] .neu-bd .neu-bd-lit{ transition:none; } }
 /* ─── SET YOUR BUDGET AS A DIAL (canvas "Your money · Set your budget") ───
    A carved ring, the blue light on it, a raised centre. Colour and depth are the state tokens (neu-states.css):
    the arc and its knob are the now light, the picked segment is raised, words stay ink. */
@@ -347,3 +290,16 @@
 [data-neu][data-neu] [data-budget-plan]{ align-self:stretch; width:100%; min-height:58px; border-radius:var(--neu-r-card); }
 /* canvas MN1 has no card around the question: the page is the plate, the keys stand on it */
 [data-neu][data-neu][data-neu] .gk-card:has(> [data-budget-ask]){ background:none; box-shadow:none; border:0; padding:0; border-radius:0; }
+
+/* THE DIAL SAYS THE CONDITION (owner 12/11, "should dial change w/ different conditions"): the ring's light, its knob
+   and a short line under the amount follow Under / On target / Over. Under is amber (short of what the plan costs),
+   on target is green, over keeps the blue light (room to spare). A notch on the track marks what it should cost. */
+[data-neu] .neu-bd{ --bd-light:var(--neu-now); --bd-glow:var(--neu-glow-now); }
+[data-neu] .neu-bd[data-lean="under"]{ --bd-light:var(--neu-status-needs); --bd-glow:0 0 var(--neu-led-glow-blur) 2px color-mix(in srgb, var(--neu-status-needs) var(--neu-led-glow-mix), transparent); }
+[data-neu] .neu-bd[data-lean="on"]{ --bd-light:var(--neu-done); --bd-glow:var(--neu-glow-done); }
+[data-neu][data-neu] .neu-bd .neu-bd-lit{ stroke:var(--bd-light); filter:drop-shadow(0 0 4px color-mix(in srgb, var(--bd-light) 60%, transparent)); transition:stroke 200ms ease; }
+[data-neu][data-neu] .neu-bd .neu-bd-knob{ background:var(--bd-light); box-shadow:var(--bd-glow); }
+[data-neu] .neu-bd-mark{ position:absolute; width:2px; height:12px; border-radius:1px; background:var(--neu-c-ink2); pointer-events:none; }
+[data-neu] .neu-bd-state{ margin-top:4px; font-size:13px; font-weight:600; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-bd-state::before{ content:''; display:inline-block; width:7px; height:7px; margin-right:6px; border-radius:50%; vertical-align:1px; background:var(--bd-light); }
+@media (prefers-reduced-motion:reduce){ [data-neu][data-neu] .neu-bd .neu-bd-lit{ transition:none; } }
