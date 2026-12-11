@@ -26805,7 +26805,7 @@ export default function HostShellV2() {
                           : r.toConfirm > 0 ? `${r.toConfirm} to confirm`
                           : null;
                         return (
-                          <button key={w.id} className={'wchip' + (done ? ' done' : attn ? ' attn' : '')}
+                          <button key={w.id} className={'wchip' + (done ? ' done' : attn ? ' attn' : '')} data-wstate={why ? 'needs' : done ? 'done' : 'open'}
                             aria-label={`${w.label} — ${r.booked != null ? `${r.booked} of ${r.total} booked` : 'none booked'}${why ? ', ' + why : done ? ', all confirmed' : ''}`}
                             onClick={() => { if (!(w.deepLink && routeSheet(w.deepLink))) setSheet({ kind: 'vendors' }); }}>
                             <span className="wl">{w.label}</span>
@@ -27007,6 +27007,7 @@ export default function HostShellV2() {
                                (below) instead of silently cycling — the host sees
                                every state and taps the real one. */
                             <button data-vaction="booking" className={'vc-pill' + (good ? ' good' : v.status ? ' mid' : '')}
+                              data-vstate={vendorDepositOwed(v) ? 'needs' : (good || v.status === 'Deposit Paid') ? 'done' : v.status === 'Contracted' ? 'now' : 'open'}
                               onClick={ev => { ev.stopPropagation(); setStatusPickFor(v.id); setSheet(s => ({ ...s, focus: v.id })); }}
                               aria-expanded={statusPickFor === v.id} aria-haspopup="true"
                               title={v.status ? (VENDOR_STATUS_MEANING[vendorStatusIsCurrent(v, 'Confirmed') ? 'Confirmed' : v.status] || vendorStatusLabel(v.status)) : 'Tap to set where this vendor stands'}
