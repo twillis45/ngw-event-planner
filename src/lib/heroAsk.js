@@ -133,7 +133,10 @@ export function heroAskFor(a, event) {
     // ── A BUY LINE IS NOT A DECISION (PR #70, driven 2026-07-31) ──────────────
     // The foodFocus route points at an unbought LINE in the spread: an
     // execution item is answered as execution.
-    if (a && a.route && a.route.foodFocus) {
+    // A buy step's route rides as `primaryRoute` (CommandCenter, playbook buys);
+    // read it the same way vendorNoun does, or every buy falls to the title ladder.
+    const buyRoute = a && (a.route || a.primaryRoute);
+    if (buyRoute && buyRoute.foodFocus) {
       // The playbook's purchase category rides the buy task as `phase`: food and
       // beverage are the food; anything else on the list is a supply.
       const ph = String(a.phase || '').toLowerCase();

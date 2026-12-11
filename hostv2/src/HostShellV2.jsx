@@ -8434,6 +8434,12 @@ export default function HostShellV2() {
     if (r.vendorSection !== undefined) s.vendorSection = r.vendorSection || null;
     if (r.kind === 'messages') s.entry = 'route';   // messages_view_opened's door
     setSheet(s);
+    // A ROUTE THAT NAMES A LIST LINE OPENS IT (owner screenshot 12/11/2026,
+    // "Doesn't open to the action"). "Open the list" on a buy step carried the
+    // line's id and only highlighted it; the host still had to find and tap it.
+    // Every door that names a line (Next step, Day-before, search, money parts)
+    // now lands with that line open, exactly as the row's own tap opens it.
+    if (r.kind === 'food' && r.focus != null) openListLine(r.focus);
     return true;
   };
 
@@ -9535,6 +9541,16 @@ export default function HostShellV2() {
   // returns to the Food page. Without them it is the food sheet's list section.
   // (One function since the merge of budget-panel #467 and the shopping package:
   // each had written its own.)
+  // The one way to open a shopping-list line in place: the row tap's own two
+  // steps. A route or a caller that names a line goes through here.
+  const openListLine = (id) => {
+    const it = (((foodPlan && foodPlan.list) || [])).find((x) => x && String(x.id) === String(id));
+    if (!it || it.skipped) return false;
+    const real = it.locked != null && (event.foodReal || {})[it.id] === true;
+    setTuneCost(real ? paidText(it.locked) : '');
+    setFoodTune(it.id);
+    return true;
+  };
   const openShopping = ({ trim = false } = {}) => {
     setShopTrim(!!trim);
     setShopStore(null);

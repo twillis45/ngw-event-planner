@@ -3849,6 +3849,12 @@ export function _selectEventNextActionInner(event, prices = null) {
       // #12: use the task's OWN route — it carries foodFocus (the line id) so
       // "Take me to it" lands on the exact item, not just the Planning tab.
       primaryRoute: opTask.primaryRoute || { tab: 'Planning' },
+      // WHAT IS BEING BOUGHT (owner screenshot 12/11/2026, "dominoes aren't food"):
+      // the purchase category rides as `phase`, and heroAskFor reads it to say
+      // "Get the food." or "Get the supplies.". It was dropped here, so every buy
+      // was asked as food: "Get the food." over cards + dominoes.
+      phase: opTask.phase,
+      item: opTask.item,
       // WAVE-5 RANKING (2026-07-15): the buy's authored lead — the playbook's
       // buyAt token ('T-3d'), or recovered exactly as dueInDays − daysToEvent
       // (dueInDays = dte + offset by construction). No lead → null, honestly.

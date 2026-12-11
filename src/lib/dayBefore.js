@@ -16,7 +16,7 @@ import { playbookFoodPlan, playbookCapacity, effectiveRos, guestCountResolved } 
 import { linesLeftToBuy } from './itemCounts';
 import { rainPlanStatus, RAIN_PLAN_TARGET, dayWeather, guestTravelMessage } from './weather';
 import { deriveHelperResponsibilities } from './helperResponsibility';
-import { isVendorConfirmed, hiredVendors } from './workstreams';
+import { isVendorConfirmed, hiredVendors, isReconfirmable } from './workstreams';
 import { openSteps } from './openSteps';
 import { mayBeOutdoors } from './placeIntelligence';
 import { daysUntil } from './dates';
@@ -110,7 +110,15 @@ export function buildDayBeforePlan(event, now = new Date(), forecast = null) {
     !isVendorConfirmed(v)
     || (Number(v.depositAmt) > 0 && v.depositPaid !== true)
     || v.coiStatus === 'required'
-    || !String(v.arrivalTime || '').trim());
+    || !String(v.arrivalTime || '').trim()
+    // THE RECONFIRM IS PART OF READY (owner screenshot 12/11/2026, "Does this
+    // match real status"): the day before sits inside the 72-hour reconfirm
+    // window, and the board showed "Reconfirm your vendors · 1 of 2 already
+    // answered" under "You’re ready. Nothing left that matters". A booked vendor
+    // who hasn't answered the reconfirm is still open, by the same field
+    // (reconfirmed72) the sweep card counts.
+    || (isReconfirmable(v) && v.reconfirmed72 !== true));
+  const unreconfirmed = vendors.filter(v => isReconfirmable(v) && v.reconfirmed72 !== true);
   const firstGapVendor = vendorGaps[0] || null;
 
   // 4 · Rain readiness — the one shared rain source.
@@ -202,7 +210,9 @@ export function buildDayBeforePlan(event, now = new Date(), forecast = null) {
     ...(vendors.length ? [{
       key: 'vendors', label: 'People you’re counting on', open: vendorGaps.length,
       detail: vendorGaps.length
-        ? `${vendorGaps.length} of ${vendors.length} still ${vendorGaps.length === 1 ? 'needs' : 'need'} a confirm, arrival time, or paperwork.`
+        ? (unreconfirmed.length === vendorGaps.length
+          ? `${unreconfirmed.length} of ${vendors.length} booked but not reconfirmed for tomorrow.`
+          : `${vendorGaps.length} of ${vendors.length} still ${vendorGaps.length === 1 ? 'needs' : 'need'} a confirm, reconfirm, arrival time, or paperwork.`)
         : `All ${vendors.length} locked in.`,
       route: vendorGaps.length ? { tab: 'Vendors', vendorId: firstGapVendor.id } : null,
       cta: vendorGaps.length ? 'Follow up' : null,

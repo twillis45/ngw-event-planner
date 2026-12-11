@@ -2,3 +2,23 @@
    Guests & invite, Food, the trip. Its own file so phases 3 and 4 are built
    side by side without colliding. Same rule as neu.css: every selector starts
    with .neu- or [data-neu]. */
+
+/* ── ALL SECTIONS IN THE DEPTH LOOK (owner screenshot 12/11/2026, "Didn't get updated") ──
+   The sheet still drew the flat index: bare icon + label rows on the page. Every door is a
+   raised plate now, pressed when tapped, the search a carved well, the pass row a plate. Tokens
+   only; the shapes are .neu-key's. */
+[data-neu] .sl-index .tt-tiles{ gap:14px; }
+[data-neu] .sl-index .tt-tile{
+  min-height:72px; padding:14px 16px; border:0; border-radius:18px;
+  background:var(--bg); box-shadow:var(--neu-raise-sm); font-weight:600;
+  transition:box-shadow .15s ease, transform .15s ease;
+}
+[data-neu] .sl-index .tt-tile:hover{ background:var(--bg); }
+[data-neu] .sl-index .tt-tile:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
+[data-neu] .sl-index .tt-tile:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
+[data-neu] .sl-index .tt-tile[data-dim]{ box-shadow:none; opacity:.5; }
+[data-neu] .sl-index .tt-tile .srail-i{ color:var(--steel); }
+[data-neu] .sl-index .tt-index-search{ border:0; border-radius:999px; background:var(--bg); box-shadow:var(--neu-carve); }
+[data-neu] .sl-index .tt-index-pass{ border:0; border-radius:18px; background:var(--bg); box-shadow:var(--neu-raise-sm); }
+[data-neu] .sl-index .tt-index-pass:active{ box-shadow:var(--neu-press); }
+[data-neu] .sl-index .shelf-label{ margin-top:8px; }
