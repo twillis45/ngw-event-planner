@@ -952,3 +952,10 @@
 /* NV6: the plan answers are keys, 64 tall; the picked one is pressed in with the blue light */
 [data-neu] .neu-set-sec .optrow{ min-height:64px; margin:0 0 var(--sp-2); padding:0 16px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 [data-neu] .neu-set-sec .later-row{ padding:0 16px; }
+/* ONE BLUE IN BOTH THEMES (owner 12/11, markup on the Ask sheet: "light theme blue same as dark").
+   The light theme's lights, LEDs, lit lips and glows now take dark's accent (neuTokens.json), and every
+   focus ring in the depth look draws in that same accent instead of the darker text blue. Link and
+   label TEXT keeps --neu-c-accent-ink: the bright blue as text reads 2.2:1 on the light plate. */
+[data-neu]{ --neu-c-focus-ring: var(--neu-c-accent); }
+[data-neu][data-neu] :focus-visible,
+[data-neu][data-neu] :focus-within{ outline-color: var(--neu-c-focus-ring); }
