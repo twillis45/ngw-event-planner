@@ -87,8 +87,15 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
     for (let k = 1; k < anchors.length; k += 1) {
       const A = anchors[k - 1]; const B = anchors[k];
       if (deg <= B.a) {
-        const t = Math.round(((deg - A.a) / Math.max(1, B.a - A.a)) * 100);
-        return 'color-mix(in oklab, var(--neu-phase-' + B.ph + ') ' + t + '%, var(--neu-phase-' + A.ph + '))';
+        const f = (deg - A.a) / Math.max(1, B.a - A.a);
+        // Morning gold into daylight blue passes through the day's light (the dial's base),
+        // not the grey a straight blend of the two makes: gold → bright noon → blue.
+        if (A.ph === 'setup' && B.ph === 'doors') {
+          return f < 0.5
+            ? 'color-mix(in oklab, var(--neu-dial-base) ' + Math.round(f * 160) + '%, var(--neu-phase-setup))'
+            : 'color-mix(in oklab, var(--neu-phase-doors) ' + Math.round((f - 0.5) * 200) + '%, color-mix(in oklab, var(--neu-dial-base) 80%, var(--neu-phase-setup)))';
+        }
+        return 'color-mix(in oklab, var(--neu-phase-' + B.ph + ') ' + Math.round(f * 100) + '%, var(--neu-phase-' + A.ph + '))';
       }
     }
     return 'var(--neu-phase-' + anchors[anchors.length - 1].ph + ')';
