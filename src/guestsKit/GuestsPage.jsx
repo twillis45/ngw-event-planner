@@ -487,7 +487,7 @@ function GuestSheet({ ev, g, i, save, onDone, onNudge }) {
   );
 }
 
-export default function GuestsPage({ ev, save, sample, nav, status, onInvite, onUpdates, layout = 'phone', openSheet = null }) {
+export default function GuestsPage({ ev, save, sample, nav, status, onInvite, onUpdates, layout = 'phone', openSheet = null, handoff = null }) {
   const host = useKitHost();
   const qs = guestQuestions(ev);
   const [count, setCount] = useState(() => Number(ev.guestEstimate) || Number(guestCountFor(ev).count) || 20);
@@ -737,6 +737,9 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
         <p className="gk-head-fig">{head.figure}</p>
         {head.sub && <p className="gk-head-sub">{head.sub}</p>}
       </div>}
+      {/* A PART HANDS OVER (hostv2 ?neu=1 only; canvas HO2): once the count is
+          locked, the host passes the done card in; nothing here otherwise. */}
+      {locked > 0 && !qs.length && handoff}
       {waitLine && tablet && <p className="fine" data-nudge-wait>{waitLine}</p>}
       {!trackReplies && named > 0 && !qs.length && <p className="sub" data-on-list>{'Planning around ' + planned + ' · ' + named + ' on the list'}{sample ? ' · Sample' : ''}</p>}
       {planned && !(byName && named > 0 && !qs.length) && <p className="sub">{locked ? 'Locked at ' + locked : 'Planning for ' + planned}{byName && !qs.length ? ' · ' + named + ' named · ' + coming + ' coming' : ''}{sample ? ' · Sample' : ''}</p>}
