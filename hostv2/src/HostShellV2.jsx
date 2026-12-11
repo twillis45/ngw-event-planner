@@ -13142,6 +13142,8 @@ export default function HostShellV2() {
   // THE DAY (stage day) renders from DayPage.jsx; these are what it reads.
   const dayPageProps = {
     partsNew, shellTabs,
+    // All clear's "On to After" (canvas TD7, ?neu=1): the same move as the After tab.
+    goAfter: () => { setStage('after'); setSheet(null); },
     SheetHero, cueMins, cuesAfterNow, dayAlerts, dayAllDone, dayHelpers, dayIdx, dayStarted, dayView,
     dayWeatherCard, dayofDoneOpen, dayofHidden, days, doorsOpen, elegantMode, event, eventIsTheHostsOwn,
     feedback, fmt12h, foodPlan, guests, isPast, liveDay, money, moveRosRow, nowActive, nowCue, nowMin,
