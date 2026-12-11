@@ -139,7 +139,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
     // honoree or her own name when she gave one, else the occasion phrase
     // her sentence opens with — never "My <Type>". A bare occasion is a
     // placeholder that lib/outwardReady asks her to replace before a send.
-    name: eventNameFrom({ sentence: smartText, honoree: effName, hostName: parsed.hostName, milestoneName }).name,
+    name: eventNameFrom({ sentence: smartText, honoree: effName, hostName: parsed.hostName, milestoneName, phraseIsStale: !!parsed.typeRoutedFrom && effType !== parsed.typeRoutedFrom }).name,
     honoree: effName || '',
     // …and when she did not name herself, the invitation is from the name
     // her profile already holds (hostNameFor), not a blank she is asked to fill.

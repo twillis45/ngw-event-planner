@@ -459,7 +459,7 @@ import { heartPlaceholders, heartFieldsFor } from '@app/lib/heartPrompts';
 // on the root as a data attribute rather than forking JSX at every call site:
 // layout is the stylesheet's job, and one attribute lets it do that job.
 import { useBreakpoint, useWideScreen, usePortrait } from '@app/lib/viewport';
-import { sectionGroups, nextOpenSection, ASK_LABEL, LODGING_LABEL } from '@app/lib/sectionDirectory';
+import { sectionGroups, nextOpenSection, ASK_LABEL, lodgingLabelFor } from '@app/lib/sectionDirectory';
 import { sectionIcon } from './sectionIcons';
 import { Glyph } from './glyphs';
 import PlanSwitcherSheet from './PlanSwitcherSheet.jsx';

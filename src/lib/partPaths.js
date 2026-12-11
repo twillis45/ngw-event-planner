@@ -443,16 +443,61 @@ export function engineStepFor(part, a, ev, plan) {
   return null;
 }
 
-/** "Go with <the pick>" (cohesion F1, owner 11/24/2026): the option's head, as the board's lit pick says it. */
+// ─── THE CALL BUTTON READS AS A SENTENCE FOR EVERY OPTION (owner review, 12/10/2026) ─
+// The button was "Go with " + the option, which is only grammatical when the
+// option is a noun phrase ("Go with potluck"). A Couples Trip's pinned button read
+// "Go with decide the budget together first". The options a playbook writes are
+// of three shapes, and the ONE builder below (every caller reads it) names each
+// the way it reads:
+//   • a verb phrase is the act itself:        "Decide the budget together first", "Hire a DJ"
+//   • a statement is the answer, quoted:      Go with “No, guests self-manage”
+//   • a noun phrase keeps the old form:       "Go with potluck", "Go with Super Bowl"
+// and one that would not fit a phone line (CALL_LABEL_MAX) is "Go with our pick",
+// never a cut sentence: a cut can say something the option does not. No capitals
+// are added; a name keeps its own.
+export const CALL_LABEL_MAX = 38;
+// Opens a verb phrase. Words that are also nouns (open, host, mix, split, drop, set,
+// rent, cook) count only before a determiner: "Open a new relationship", not "Open bar".
+const CALL_VERBS = new Set(['add', 'ask', 'assign', 'bake', 'bid', 'book', 'borrow', 'bring', 'buy', 'call', 'choose', 'come', 'create', 'decide', 'designate', 'email', 'get', 'have', 'hire', 'hold', 'invite', 'keep', 'let', 'make', 'order', 'pick', 'plan', 'propose', 'read', 'reserve', 'save', 'send', 'share', 'skip', 'source', 'tell', 'text', 'thank', 'try', 'use', 'weave', 'write']);
+const CALL_MAYBE_VERBS = new Set(['cook', 'drop', 'host', 'mix', 'open', 'rent', 'set', 'split']);
+const CALL_DETERMINER = /^(?:a|an|the|it|one|another|some|all|any|each|your|our|from)$/i;
+// Opens a statement (an answer with its own subject): "No, …", "We …", "Everyone …".
+const CALL_STATEMENT = /^(?:yes|no|not|we|i|they|everyone|each|guests|host|nobody|whoever)$/i;
+
+/** "Go with <the pick>" (cohesion F1, owner 11/24/2026), grammatical for every option; see above. */
 export function goWithLabel(label) {
-  // The words before a slash, and never half a bracket (design pass, 12/8/2026:
-  // the cookout's "Designated grill master (uncle / family pitmaster)" read
-  // "Go with designated grill master (uncle"): a bracket the cut leaves open goes.
-  const t = String(label || '').replace(/\s*\/.*$/, '').replace(/\s*\([^)]*$/, '').trim();
-  // A name keeps its capitals (owner OK 12/3/2026, Guests audit F-25): "Go with
-  // Super Bowl", not "Go with super Bowl". A title-cased pick (a later word is
-  // Capitalized, or a number: "Daytona 500") is a name; a plain phrase still
-  // reads lower case ("living-room TV": an acronym is not a title word).
-  const isName = /\s(?:[A-Z][a-z]|\d)/.test(t);
-  return 'Go with ' + (/^[A-Z][a-z]/.test(t) && !isName ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+  const lead = (x) => String(x).split(/[\s/]+/)[0].replace(/[,.;:—-]+$/, '').toLowerCase();
+  const isVerb = (x) => { const w = String(x).split(/\s+/); return CALL_VERBS.has(lead(x)) || (CALL_MAYBE_VERBS.has(lead(x)) && !!w[1] && CALL_DETERMINER.test(w[1])); };
+  // The words before a spaced slash, and never half a bracket (design pass,
+  // 12/8/2026: the cookout's "Designated grill master (uncle / family pitmaster)"
+  // read "Go with designated grill master (uncle"): a bracket the cut leaves open
+  // goes. A slash inside a word ("beer/wine") is not a cut. A cut that would leave
+  // a lone verb or a lone Yes/No/Host ("Skip / candids only") is not made.
+  const whole = String(label || '').trim();
+  let t = whole.replace(/\s+\/\s+.*$/, '').replace(/\s*\([^)]*$/, '').trim();
+  if (!t || (!/\s/.test(t) && (CALL_VERBS.has(lead(t)) || CALL_STATEMENT.test(lead(t))))) t = whole.replace(/\s*\([^)]*$/, '').trim();
+  if (!t) return 'Go with our pick';
+  const say = (x) => {
+    const w = x.split(/\s+/);
+    if (isVerb(x)) return x.charAt(0).toUpperCase() + x.slice(1);
+    if (CALL_STATEMENT.test(lead(x)) && !/^(?:s|’s|'s)$/.test(w[1] || '')) return 'Go with “' + x.charAt(0).toUpperCase() + x.slice(1) + '”';
+    // A name keeps its capitals (owner OK 12/3/2026, Guests audit F-25): "Go with
+    // Super Bowl", not "Go with super Bowl". A title-cased pick (a later word is
+    // Capitalized, or a number: "Daytona 500") is a name; a plain phrase still
+    // reads lower case ("living-room TV": an acronym is not a title word).
+    const art = /^(?:A|An|The)\s/.test(x);
+    const isName = /\s(?:[A-Z][a-z]|\d)/.test(art ? x.replace(/^\S+\s+/, ' ') : x);
+    return 'Go with ' + ((/^[A-Z][a-z]/.test(x) || art) && (art || !isName) ? x.charAt(0).toLowerCase() + x.slice(1) : x);
+  };
+  let out = say(t);
+  // Too long for a phone line: drop a closed gloss (a bracket, or what follows a
+  // dash or colon), which only qualifies the pick. A Yes/No answer or a one-word
+  // head keeps its words, and nothing is cut mid-phrase: what still does not fit
+  // is "our pick" (the answer is on the page above the button).
+  for (const gloss of [/\s*\([^)]*\)\s*$/, /\s+[—–]\s+.*$/, /:\s+.*$/]) {
+    if (out.length <= CALL_LABEL_MAX) break;
+    const head = t.replace(gloss, '').replace(/\s*\([^)]*$/, '').trim();
+    if (head !== t && !/^(?:yes|no)\b/i.test(head) && (/\s/.test(head) || !(CALL_VERBS.has(lead(head)) || CALL_STATEMENT.test(lead(head))))) { t = head; out = say(t); }
+  }
+  return out.length <= CALL_LABEL_MAX ? out : 'Go with our pick';
 }

@@ -1737,6 +1737,9 @@ const DESTINATION_DECISION_IDS = new Set(DESTINATION_DECISIONS.map((d) => d.id))
 const GROUP_DECISION_IDS = new Set(DESTINATION_DECISIONS.filter((d) => d.forGroup).map((d) => d.id));
 // ONE place "is this a plan for two?" is read, for the decisions and the steps.
 const isPairPlan = (pb) => !!(pb && pb.meta && pb.meta.audience === 'pair');
+// The same read for callers that hold an EVENT (the section doors, the stay words,
+// the shared risks): the plan's own declaration, never a type name.
+export const isPairEvent = (event) => isPairPlan(event && event.type ? getPlaybook(event.type) : null);
 
 // F10 (audit 2026-07-27): a travel-native playbook's OWN lodging decision
 // governs — appending the generic twin asked "how are guests staying?" twice
@@ -3621,7 +3624,10 @@ export function playbookRisks(event, domain) {
   // copy per recurring problem, unless a shown risk carries its `topic`; a
   // dismissal of the playbook row it replaced still holds.
   const status = (event.riskStatus && typeof event.riskStatus === 'object') ? event.riskStatus : {};
-  const commonRisks = sharedCommonRisksFor(commonFactsFor(event, facts), shown.map((r) => r.topic).filter(Boolean),
+  // A plan for two has a count of two: nothing to lock, so the shared headcount
+  // risk is treated as already covered (isPairPlan; the same declaration as above).
+  const coveredTopics = [...shown.map((r) => r.topic).filter(Boolean), ...(isPairPlan(pb) ? ['headcount'] : [])];
+  const commonRisks = sharedCommonRisksFor(commonFactsFor(event, facts), coveredTopics,
     pb.headcountLockDays, (id) => !!status[id]);
   const dre = domain ? RISK_DOMAIN_RE[domain] : null;
   const items = [...authoredRisks, ...sharedRisks, ...commonRisks]

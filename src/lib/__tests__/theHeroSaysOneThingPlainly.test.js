@@ -117,7 +117,8 @@ describe('"Go with" keeps a name’s capitals', () => {
   test.each([
     ['Super Bowl', 'Go with Super Bowl'], ['March Madness', 'Go with March Madness'],
     ['NFL Playoffs', 'Go with NFL Playoffs'], ['Living-room TV', 'Go with living-room TV'],
-    ['Host feeds, guests bring drinks', 'Go with host feeds, guests bring drinks'],
+    // a statement too long for one phone line is "our pick", never a cut sentence (12/10/2026)
+    ['Host feeds, guests bring drinks', 'Go with our pick'],
   ])('%s', (pick, said) => expect(goWithLabel(pick)).toBe(said));
 });
 

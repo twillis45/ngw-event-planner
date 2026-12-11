@@ -603,6 +603,9 @@ export function applyStudioMatte(override) {
   // in dark the ring is the light itself, so nothing changes there.
   set('--neu-c-led-warn-ring', NEU.warnRing);
   set('--neu-c-led-danger', NEU.danger);
+  // THE MONEY WELL'S GREYS (neuTokens.well; owner 12/10 9:41 PM, option Q): each layer is the ink mixed into the
+  // page, from inkFrom at the bottom to inkTo at the top, so light and dark each read deep at the bottom.
+  { const W = NEU_TOKENS.well[isLight ? 'light' : 'dark']; set('--neu-well-ink-from', W.inkFrom + '%'); set('--neu-well-ink-to', W.inkTo + '%'); set('--neu-well-h', NEU_TOKENS.well.height + 'px'); set('--neu-well-deep-label', NEU[W.deepLabel]); set('--neu-well-light-label', NEU.ink); }
   // STATUS, FROM ONE PLACE (neuTokens.status): done, needs you and now, each one token; the tints are the same hue
   // washed (status.tintPct) for fills behind ink words.
   const ST = NEU_TOKENS.status;

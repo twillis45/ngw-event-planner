@@ -61,6 +61,9 @@ export function corpusNow() {
 // a typo'd field name in an `expect` block — an expectation on a field that
 // does not exist would otherwise pass forever by comparing undefined.
 export const PARSER_FIELDS = [
+  // `typeRoutedFrom` added 2026-12-10: the type the sentence named before a plan
+  // declared for two moved it ("couples trip for 8" -> Group Trip), null otherwise;
+  // the default event name reads it so the name follows the plan.
   // `typeBasis` added 2026-09-23: 'named' when something in the sentence named
   // the event type, 'generic' when only the "party" catch-all held it up. It
   // exists because deleting ONE character from the type word lands 35 of 45
@@ -81,7 +84,7 @@ export const PARSER_FIELDS = [
   // that.
   // `hostName` added 2026-11-05: "<Name> is hosting …" names the host (issue #100, D-2).
   'hostName',
-  'type', 'typeBasis', 'typeHeard', 'secondaryType', 'theme', 'themeBasis', 'guests', 'guestPairs', 'budget', 'date', 'impossibleDate', 'endDate', 'monthYear', 'healthNoted',
+  'type', 'typeRoutedFrom', 'typeBasis', 'typeHeard', 'secondaryType', 'theme', 'themeBasis', 'guests', 'guestPairs', 'budget', 'date', 'impossibleDate', 'endDate', 'monthYear', 'healthNoted',
   // `datesToConfirm` added 2026-11-21 (owner report "Multi day trip not being
   // picked up at creation"): the sentence means more than one day and did not
   // say which ("a long weekend", "July 4th weekend", a trip with only a
