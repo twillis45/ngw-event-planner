@@ -9,7 +9,7 @@ import { captureError } from '@app/lib/sentry';
 export default class ErrorBoundary extends Component {
   constructor(props) {
     super(props);
-    this.state = { error: null };
+    this.state = { error: null, where: '' };
   }
 
   static getDerivedStateFromError(error) {
@@ -23,6 +23,8 @@ export default class ErrorBoundary extends Component {
     // is looking at the fallback right now. Until 2026-08-07 this was console
     // only, so nobody ever learned it happened. captureError never throws.
     captureError(error, { where: 'ErrorBoundary', componentStack: info && info.componentStack });
+    // The first named component in the stack, for the "What broke" fold.
+    try { const names = [...String((info && info.componentStack) || '').matchAll(/at (\w+)/g)].map((x) => x[1]).slice(0, 3); this.setState({ where: names.join(' < ') }); } catch (_e) { /* fine */ }
   }
 
   render() {
@@ -73,6 +75,18 @@ export default class ErrorBoundary extends Component {
                 into her plan, and that is what the button does. */}
             Reopen my plan
           </button>
+          {/* WHAT BROKE, FOLDED (owner 12/10, preview crashes on his own plan that the samples
+              don't reproduce). The error's own words, closed by default, so a screenshot of the
+              opened fold tells the builder where to look. No plan data is shown: only the
+              error message and the component it happened in. */}
+          <details data-crash-detail style={{ marginTop: 8, maxWidth: 340, fontSize: 12, color: 'var(--carbon-ink-quiet)' }}>
+            <summary style={{ cursor: 'pointer' }}>What broke</summary>
+            <div style={{ marginTop: 6, textAlign: 'left', wordBreak: 'break-word', fontFamily: 'ui-monospace, Menlo, monospace' }}>
+              {String((this.state.error && (this.state.error.message || this.state.error)) || '').slice(0, 300)}
+              {this.state.where ? ' · in ' + this.state.where : ''}
+              {typeof window !== 'undefined' && window.__ngwAt ? ' · on ' + String(window.__ngwAt).slice(0, 80) : ''}
+            </div>
+          </details>
         </div>
       );
     }
