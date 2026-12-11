@@ -121,3 +121,23 @@ describe('the open steps, named (replaces "dated work needs you now")', () => {
   test('three open steps', () => expect(openStepsNeedYou(['Food', 'Shopping', 'Budget'])).toBe('Food, Shopping and Budget need you'));
   test('none', () => expect(openStepsNeedYou([])).toBeNull());
 });
+
+describe('the plain sentence and the estimated parts (owner 12/11: "unclear — $ not shown")', () => {
+  const MIXED = {
+    expected: 952, expectedEstimated: 160, spent: 0, spentEstimated: 0,
+    categories: [
+      { label: 'Pitmaster / BBQ caterer', source: 'vendor', expected: 792, spent: 0 },
+      cat('Catering', 160),
+    ],
+  };
+  const p = budgetOverPanel({ planned: 400, spend: MIXED });
+  test('says how much of the total is an estimate, in words', () => {
+    expect(p.plain).toBe('Your plan adds up to $952 — $160 of that is estimated. Your budget is $400.');
+  });
+  test('all estimate says so', () => {
+    expect(budgetOverPanel({ planned: 200, spend: LIVE }).plain).toBe('Your plan adds up to $224, all of it estimated. Your budget is $200.');
+  });
+  test('each part says whether its figure is estimated', () => {
+    expect(p.parts.map((x) => [x.label, x.amount, x.estimated])).toEqual([['Pitmaster / BBQ caterer', 792, false], ['Food', 160, true]]);
+  });
+});

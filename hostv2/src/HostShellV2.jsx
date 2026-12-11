@@ -12247,8 +12247,21 @@ export default function HostShellV2() {
           <AskColumn>
             <div className="neu-over" data-neu-over>
               <p className="neu-over-lbl">{fmt(Number(bf.total))} budget</p>
-              <p className="neu-over-fig" role="heading" aria-level={2}>{fmt(Math.round(rec.overBudgetAmount))} over</p>
-              <Grounding><span data-bop-sentence="">{overPanel.sentence}</span></Grounding>
+              <p className="neu-over-fig" role="heading" aria-level={2}>{fmt(Math.round(overPanel.over))} over</p>
+              <Grounding><span data-bop-sentence="">{overPanel.plain || overPanel.sentence}</span></Grounding>
+              {/* WHERE THE MONEY IS (owner 12/11: "unclear — $ not shown"): the expected total by part,
+                  biggest first, each opening its own page. The figures are hostSpending's, nothing new. */}
+              {overPanel.parts.length > 0 && (<>
+                <h3 className="neu-over-h">Where the {fmt(overPanel.expected)} is</h3>
+                <ul className="neu-over-parts" data-neu-over-parts>
+                  {overPanel.parts.map((pt) => (
+                    <li key={pt.key}><button type="button" className="neu-over-part" data-bop-part={pt.label} onClick={() => goMoneyPart(pt)}>
+                      <span className="neu-over-part-nm">{pt.label}{pt.estimated && <small> · estimated</small>}</span>
+                      <span className="neu-over-part-v">{fmt(pt.amount)}</span>
+                    </button></li>
+                  ))}
+                </ul>
+              </>)}
               <h3 className="neu-over-h">Find a way back under</h3>
               <ul className="neu-over-cuts" data-neu-cuts>
                 {cuts.map((c) => (
@@ -12264,6 +12277,14 @@ export default function HostShellV2() {
                   </li>
                 ))}
               </ul>
+              {(() => {
+                // What the cuts add up to, against the gap: a $10 cut under "$552 over" must not read as the way back.
+                const found = Math.round(cuts.reduce((n, c) => n + (Number(c.estimatedSavings) > 0 ? Number(c.estimatedSavings) : 0), 0));
+                const gap = Math.round(overPanel.over);
+                return found > 0 && found < gap
+                  ? <p className="neu-over-left" data-neu-over-left>{`These find ${fmt(found)} of the ${fmt(gap)}. The rest is in the parts above — open one to change it, or change the budget.`}</p>
+                  : null;
+              })()}
             </div>
             {roomsNote}
             {(inPage || !shellCtaAtFoot) ? <><CtaRow>{lit(openList)}</CtaRow><CtaRow>{quiet}</CtaRow></> : toShellCta(openList, quiet)}

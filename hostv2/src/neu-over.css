@@ -46,3 +46,11 @@
 [data-neu] .neu-cut.is-go:active{ box-shadow:var(--neu-carve-in), inset 0 0 0 2px color-mix(in srgb, var(--neu-c-sh-dark) 25%, transparent); }
 /* Room between the last way back and the lit key. */
 [data-neu][data-neu] [data-neu-over] + *{ margin-top:var(--sp-4); }
+/* Where the money is (owner 12/11): one carved list, a row per part, opening its page. */
+[data-neu] .neu-over-parts{ list-style:none; margin:0; padding:4px; display:flex; flex-direction:column; border-radius:18px; box-shadow:var(--neu-carve); }
+[data-neu] .neu-over-part{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:44px; padding:0 12px; border:0; border-radius:14px; background:none; font:inherit; font-size:15px; color:var(--neu-c-ink); text-align:left; cursor:pointer; }
+[data-neu] .neu-over-parts > li + li .neu-over-part{ border-top:1px solid var(--neu-c-line); border-radius:0; }
+[data-neu] .neu-over-part-nm small{ color:var(--neu-c-ink2); font-size:12.5px; }
+[data-neu] .neu-over-part-v{ font-weight:700; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-over-part:focus-visible{ outline:2px solid var(--neu-c-focus-ring, currentColor); outline-offset:-2px; }
+[data-neu] .neu-over-left{ margin:0; font-size:13px; line-height:1.4; color:var(--neu-c-ink2); }

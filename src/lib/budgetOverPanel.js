@@ -84,6 +84,8 @@ export function budgetOverPanel({ planned, spend } = {}) {
     .map((c) => ({
       key: String(c.label), label: moneyPartLabel(c), amount: roundCurrency(num(c.expected)),
       onList: moneyPartOnList(c), kind: moneyPartKind(c),
+      // The part's figure is the app's estimate, not a price she entered (hostSpending's own rule).
+      estimated: c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label),
       vendorIds: Array.isArray(c.vendorIds) ? c.vendorIds : [],
       budgetRowIds: Array.isArray(c.budgetRowIds) ? c.budgetRowIds : [],
     }))
@@ -91,6 +93,8 @@ export function budgetOverPanel({ planned, spend } = {}) {
   return {
     over: -left, expected, budget, spent,
     sentence: `The plan is expected to cost ${fmt(expected)}${estMark(expected, spend.expectedEstimated)}. Your budget is ${fmt(budget)}.`,
+    // Plain words for the "($160 est.)" mark (owner 12/11: "unclear — $ not shown").
+    plain: `Your plan adds up to ${fmt(expected)}${(() => { const e = num(spend.expectedEstimated); return e > 0 ? (e >= expected ? ', all of it estimated' : ` — ${fmt(e)} of that is estimated`) : ''; })()}. Your budget is ${fmt(budget)}.`,
     head: `${fmt(-left)} over, expected`,
     figures: `Expected ${fmt(expected)} / Budget ${fmt(budget)}`,
     legend: `${fmt(spent)} bought so far${estMark(spent, spend.spentEstimated)}`,
