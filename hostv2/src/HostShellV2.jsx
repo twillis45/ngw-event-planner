@@ -1271,7 +1271,7 @@ function DoneFold({ text, sub, onOpen, all = false, showLabel = 'Show the list' 
     <button type="button" className="done-fold" data-done-fold aria-expanded="false" onClick={onOpen}>
       <span className="done-ck" aria-hidden="true">✓</span>
       <span className="done-tx">{text}{sub ? <span className="done-sub">{sub}</span> : null}</span>
-      <Glyph name="chevron" size={12} className="fg-chev" />
+      <span className="fg-chev" aria-hidden="true">›</span>
     </button>
   );
 }
@@ -25632,7 +25632,7 @@ export default function HostShellV2() {
                           </div>
                           <div className={'fg-track' + (gDone ? ' done' : '')}><i style={{ '--fill': gActive.length ? gBought / gActive.length : 1 }} /></div>
                         </div>
-                        <Glyph name="chevron" size={12} className="fg-chev" />
+                        <span className="fg-chev" aria-hidden="true">›</span>
                       </button>
                       {/* ── ALL OF THIS SHELF, IN ONE TAP (host, 2026-09-22) ──
                           Standing in a store checking off fourteen lines one at
