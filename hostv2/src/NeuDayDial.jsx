@@ -75,10 +75,30 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
     const ph = clock.phases[i] || 'program'; const last = bands[bands.length - 1];
     if (last && last.ph === ph) last.b = a; else bands.push({ ph, a, b: a });
   });
-  const arc = (a, b) => {
-    const s0 = pos(a - 5); const s1 = pos(b + 5); const big = (b - a + 10) > 180 ? 1 : 0;
-    return 'M' + s0.x + ' ' + s0.y + ' A42 42 0 ' + big + ' 1 ' + s1.x + ' ' + s1.y;
+  // ONE GRADIENT IN THE DIRECTION OF THE DAY (owner screenshot 12/11 02:51): the four hard bands become one track that
+  // shades from each phase's hue into the next as the day moves. Each phase anchors its hue at the middle of its run;
+  // the ring between is drawn in 3° steps, each step mixed between its two anchors (color-mix over the phase tokens).
+  const anchors = bands.map((bd) => ({ a: (bd.a + bd.b) / 2, ph: bd.ph }));
+  const hueAt = (deg) => {
+    if (deg <= anchors[0].a) return 'var(--neu-phase-' + anchors[0].ph + ')';
+    for (let k = 1; k < anchors.length; k += 1) {
+      const A = anchors[k - 1]; const B = anchors[k];
+      if (deg <= B.a) {
+        const t = Math.round(((deg - A.a) / Math.max(1, B.a - A.a)) * 100);
+        return 'color-mix(in oklab, var(--neu-phase-' + B.ph + ') ' + t + '%, var(--neu-phase-' + A.ph + '))';
+      }
+    }
+    return 'var(--neu-phase-' + anchors[anchors.length - 1].ph + ')';
   };
+  const segs = [];
+  if (at.length) {
+    const from = at[0] - 5; const to = at[n - 1] + 5; const STEP = 3;
+    for (let d = from; d < to; d += STEP) {
+      const e = Math.min(to, d + STEP + 0.4);   // a hair of overlap so the steps never show a seam
+      const s0 = pos(d); const s1 = pos(e);
+      segs.push({ d: 'M' + s0.x + ' ' + s0.y + ' A42 42 0 0 1 ' + s1.x + ' ' + s1.y, c: hueAt(d + STEP / 2) });
+    }
+  }
   return (
     <div className="neu-dial-wrap" data-neu-dial>
       <div className="neu-dial" role="group" aria-label="The day, moment by moment" ref={dial}
@@ -86,7 +106,7 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
         <div className={'neu-dial-ring' + (turn != null ? ' is-turning' : '')} style={{ transform: 'rotate(' + ringDeg + 'deg)' }}>
         <svg className="neu-dial-track" viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r="42" className="neu-dial-track-base" />
-          {bands.map((bd, k) => <path key={k} d={arc(bd.a, bd.b)} className={'neu-dial-band is-p-' + bd.ph} />)}
+          {segs.map((sg, k) => <path key={k} d={sg.d} className="neu-dial-band" style={{ stroke: sg.c }} />)}
         </svg>
         {clock.ticks.map((t) => (
           <span key={'t' + t.min} className={'neu-dial-tick' + (t.label ? ' is-major' : '')} style={{ transform: 'rotate(' + t.deg + 'deg)' }} aria-hidden="true">
