@@ -283,8 +283,9 @@
     "led": {
       "$why": "A status dot and its glow, everywhere a state shows as a light.",
       "size": 7,
-      "glowMix": 55,
-      "glowBlur": 7
+      "glowMix": 75,
+      "glowBlur": 7,
+      "$sat": "glowMix 75 (owner 12/10 10:16 PM, \"statuses feel desaturated\")."
     }
   },
   "lit": {

@@ -235,36 +235,55 @@ function MoneyWell({ mf, rows, owed, a }) {
     </div>);
   }
   return (<div className="neu-moneywell" data-money-well data-view="well" data-picked={picked ? '' : undefined}>
-    {tray}
-    {/* THE WELL, OPTION Q (owner 12/10 9:41 PM): as wide as the card, the fill meets the walls and sits inside,
-        greys deep at the bottom (the biggest line) and lighter as they rise, each layer named inside itself. */}
-    <div className="neu-wq" role="img" aria-label={'Your budget ' + moneyText(mf, 'planned') + '; ' + moneyText(mf, 'expected') + ' expected; ' + moneyText(mf, 'spent') + ' spent'} data-money-wq>
-      <div className="neu-wq-in">
-        {sorted.map((b, i) => {
-          const h = pct(b.est);
-          // Where the budget line crosses this layer, its name sits on the far side of the line.
-          const from = sorted.slice(0, i).reduce((n, x) => n + x.est, 0);
-          const at = mf.planned > from && mf.planned < from + b.est ? (mf.planned - from) / b.est : null;
-          const low = at !== null && at > 0.45;
-          return (
-            <button key={b.label} type="button" className={'neu-wq-band' + (low ? ' is-low' : '') + ((sorted.length > 1 ? i / (sorted.length - 1) : 0) < 0.5 ? ' is-deep' : '') + (picked ? (picked === b ? ' is-picked' : ' is-dim') : '')}
-              style={{ height: h + '%', '--k': sorted.length > 1 ? i / (sorted.length - 1) : 0 }} aria-pressed={picked === b} onClick={() => toggle(b.label)}>
-              {h >= 12 ? <><span>{b.label}</span><b>{formatMoney(b.est)}</b></> : null}
-            </button>
-          );
-        })}
+    {/* ONE CARD FOR THE PICTURE (owner 12/10 10:15 PM, "layout is not strong"): the switch, the well and the
+        three figures live in one raised card; the ways back under and the payment rows follow, each its own block. */}
+    <section className="neu-wq-card" data-money-card>
+      {tray}
+      {/* THE WELL, OPTION Q (owner 12/10 9:41 PM): as wide as the card, the fill meets the walls and sits inside,
+          greys deep at the bottom (the biggest line) and lighter as they rise, each layer named inside itself. */}
+      <div className="neu-wq" role="img" aria-label={'Your budget ' + moneyText(mf, 'planned') + '; ' + moneyText(mf, 'expected') + ' expected; ' + moneyText(mf, 'spent') + ' spent'} data-money-wq>
+        <div className="neu-wq-in">
+          {sorted.map((b, i) => {
+            const h = pct(b.est);
+            // Where the budget line crosses this layer, its name sits on the far side of the line.
+            const from = sorted.slice(0, i).reduce((n, x) => n + x.est, 0);
+            const at = mf.planned > from && mf.planned < from + b.est ? (mf.planned - from) / b.est : null;
+            const low = at !== null && at > 0.45;
+            return (
+              <button key={b.label} type="button" className={'neu-wq-band' + (low ? ' is-low' : '') + ((sorted.length > 1 ? i / (sorted.length - 1) : 0) < 0.5 ? ' is-deep' : '') + (picked ? (picked === b ? ' is-picked' : ' is-dim') : '')}
+                style={{ height: h + '%', '--k': sorted.length > 1 ? i / (sorted.length - 1) : 0 }} aria-pressed={picked === b} onClick={() => toggle(b.label)}>
+                {h >= 12 ? <><span>{b.label}</span><b>{formatMoney(b.est)}</b></> : null}
+              </button>
+            );
+          })}
+        </div>
+        <span className="neu-wq-line" style={{ bottom: pct(mf.planned) + '%' }} />
+        {mf.spent > 0 && <span className="neu-wq-spent" style={{ bottom: pct(mf.spent) + '%' }} />}
+        <span className="neu-wq-shade" aria-hidden="true" />
       </div>
-      <span className="neu-wq-line" style={{ bottom: pct(mf.planned) + '%' }} />
-      {mf.spent > 0 && <span className="neu-wq-spent" style={{ bottom: pct(mf.spent) + '%' }} />}
-      <span className="neu-wq-shade" aria-hidden="true" />
-    </div>
-    <div className="neu-wq-key">
-      {/* The line's own name sits here, not on the well, so it never covers a layer's name. */}
-      <span className="neu-wq-bl"><i aria-hidden="true" />Budget <b>{moneyText(mf, 'planned')}</b></span>
-      <span className="neu-wq-sp">{mf.spent > 0 ? <><i aria-hidden="true" />Spent <b>{moneyText(mf, 'spent')}</b></> : 'Nothing spent yet'}</span>
-      {/* What is left to pay, said, not worked out (owner 12/10: is this best for the host's workflow). */}
-      <span>{mf.expected > mf.spent ? <>Still to pay <b>{formatMoney(mf.expected - mf.spent)}</b></> : <>Should cost <b>{moneyText(mf, 'expected')}</b></>}</span>
-    </div>
+      {picked ? (
+        <div className="neu-wq-stats is-pick" data-money-pick>
+          <span className="neu-wq-cell"><small>{picked.label}</small><b>{formatMoney(picked.est)}</b></span>
+          <span className="neu-wq-cell"><small>of what it should cost</small><b>{Math.round((picked.est / (mf.expected || total || 1)) * 100)}%</b></span>
+          {picked.go
+            ? <button type="button" className="neu-wq-open" onClick={picked.go}>Open {picked.label.toLowerCase()}{chevron}</button>
+            : <span className="neu-wq-cell"><small>{picked.members.map((m) => cap(m.label)).join(', ')}</small></span>}
+        </div>
+      ) : (
+        <div className="neu-wq-stats" data-money-stats>
+          <span className="neu-wq-cell"><small><i className="neu-wq-k-line" aria-hidden="true" />Budget</small><b>{moneyText(mf, 'planned')}</b></span>
+          <span className="neu-wq-cell"><small><i className="neu-wq-k-spent" aria-hidden="true" />Spent</small><b>{mf.spent > 0 ? moneyText(mf, 'spent') : formatMoney(0)}</b></span>
+          <span className="neu-wq-cell"><small>Still to pay</small><b>{formatMoney(Math.max(0, mf.expected - mf.spent))}</b></span>
+        </div>
+      )}
+      {sorted.some((b) => pct(b.est) < 12) && (
+        <ul className="neu-wq-small" data-money-legend aria-label="Also in the well">
+          {sorted.filter((b) => pct(b.est) < 12).map((b) => (
+            <li key={b.label}><button type="button" aria-pressed={picked === b} onClick={() => toggle(b.label)}><span>{b.label}</span><b>{formatMoney(b.est)}</b></button></li>
+          ))}
+        </ul>
+      )}
+    </section>
     {ways.length > 0 && (
       <div className="neu-wq-ways" data-money-ways>
         <span className="neu-wq-wh">Find a way back under</span>
@@ -278,21 +297,6 @@ function MoneyWell({ mf, rows, owed, a }) {
             </li>
           ))}
         </ul>
-      </div>
-    )}
-    {sorted.some((b) => pct(b.est) < 12) && (
-      <ul className="neu-wq-small" data-money-legend aria-label="Also in the well">
-        {sorted.filter((b) => pct(b.est) < 12).map((b) => (
-          <li key={b.label}><button type="button" aria-pressed={picked === b} onClick={() => toggle(b.label)}><span>{b.label}</span><b>{formatMoney(b.est)}</b></button></li>
-        ))}
-      </ul>
-    )}
-    {picked && (
-      <div className="neu-well-pick" data-money-pick>
-        <span className="neu-wk-lbl">{picked.label} · {formatMoney(picked.est)} of {moneyText(mf, 'expected')}</span>
-        {picked.go
-          ? <button type="button" className="neu-key" onClick={picked.go}>Open {picked.label.toLowerCase()}</button>
-          : <span className="neu-wk-lbl">{picked.members.map((m) => cap(m.label)).join(', ')}</span>}
       </div>
     )}
     <div className="neu-wellrows" data-money-rows>

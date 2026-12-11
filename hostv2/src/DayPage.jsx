@@ -1031,7 +1031,7 @@ export default function DayPage(props) {
                     const derived = String(event.startTimeSource || '') === 'derived' && String(event.startTime || '').trim();
                     const reading = derived ? startTimeReading(event) : null;
                     return (
-                      <div className="later-row" style={{ margin: '0 0 var(--sp-3)', background: 'var(--card)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px' }}>
+                      <div className={neuDay ? 'later-row neu-day-ask neu-day-time' : 'later-row'} data-day-time-card={neuDay ? '' : undefined} style={neuDay ? undefined : { margin: '0 0 var(--sp-3)', background: 'var(--card)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px' }}>
                         <p className="grounding" style={{ margin: 0 }}>
                           {/* "We pencilled it — not you" is true of a time the app
                               built from a bucket, and FALSE of one the host typed
@@ -1049,7 +1049,7 @@ export default function DayPage(props) {
                         </p>
                         <div className="actions-row" style={{ marginTop: 'var(--sp-2)', alignItems: 'center' }}>
                           <span className="of">{startTimeFieldWords(event).label}</span>
-                          <input className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
+                          <input className="field neu-day-time-in" type="time" style={neuDay ? undefined : { maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
                             value={event.startTime || ''}
                             onChange={e => writeStartTime({ startTime: e.target.value }, 'Start time set — the whole day reads from it now.')}
                             aria-label={startTimeFieldWords(event).aria} />
@@ -1063,6 +1063,9 @@ export default function DayPage(props) {
                               'Start time set — the whole day reads from it now.')}>
                               use {prop.label}
                             </button>
+                          )}
+                          {neuDay && (derived || prop) && (
+                            <button type="button" className="neu-key neu-day-another" data-day-another-time onClick={(e) => { const i = e.currentTarget.closest('[data-day-time-card]'); const f = i && i.querySelector('input[type="time"]'); if (f) { f.focus(); try { f.showPicker && f.showPicker(); } catch { /* the field is focused */ } } }}>Another time</button>
                           )}
                         </div>
                         {derived && event.startTimeWhy

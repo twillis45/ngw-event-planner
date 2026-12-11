@@ -226,6 +226,25 @@
 /* Each name sits at the top of its layer, so the budget line (inside a layer) passes under it, never through it. */
 [data-neu][data-neu] .neu-wq-band{ align-items:flex-start; padding-top:5px; line-height:1.2; }
 [data-neu][data-neu] .neu-wq-band.is-low{ align-items:flex-end; padding-top:0; padding-bottom:9px; }
+
+/* ONE CARD FOR THE PICTURE (owner 12/10 10:15 PM, "money still feels like the layout is not strong"). The switch,
+   the well and the figures are one raised card; three equal figures under the well, the same baseline; picking a
+   layer turns that row into the layer's own figures and its door, in place (it used to open far down the page). */
+[data-neu] .neu-wq-card{ margin-top:var(--sp-4); padding:14px; border-radius:30px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu] .neu-wq-card .neu-well-views{ margin:0 0 12px; }
+[data-neu][data-neu] .neu-wq-card .neu-wq{ margin-top:0; box-shadow:none; padding:0; border-radius:34px; }
+[data-neu][data-neu] .neu-wq-card .neu-wq-in, [data-neu][data-neu] .neu-wq-card .neu-wq-shade{ inset:0; }
+[data-neu][data-neu] .neu-wq-card .neu-wq-line, [data-neu][data-neu] .neu-wq-card .neu-wq-spent{ left:0; right:0; }
+[data-neu] .neu-wq-stats{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:12px; }
+[data-neu] .neu-wq-cell{ display:flex; flex-direction:column; gap:2px; padding:10px 12px; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-carve); min-width:0; }
+[data-neu] .neu-wq-cell small{ font-size:12px; color:var(--neu-c-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+[data-neu] .neu-wq-cell b{ font-size:17px; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
+[data-neu] .neu-wq-k-line, [data-neu] .neu-wq-k-spent{ display:inline-block; width:12px; margin-right:5px; vertical-align:middle; }
+[data-neu] .neu-wq-k-line{ height:3px; border-radius:2px; background:var(--neu-c-ink); }
+[data-neu] .neu-wq-k-spent{ border-top:2px dashed var(--neu-status-done); }
+[data-neu] .neu-wq-open{ display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 10px; border:0; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font:inherit; font-size:14px; font-weight:700; color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] .neu-wq-card .neu-wq-small{ margin-top:8px; }
+[data-neu][data-neu] .neu-wq-ways{ margin-top:var(--sp-5, 24px); }
 /* ─── SET YOUR BUDGET AS A DIAL (canvas "Your money · Set your budget") ───
    A carved ring, the blue light on it, a raised centre. Colour and depth are the state tokens (neu-states.css):
    the arc and its knob are the now light, the picked segment is raised, words stay ink. */
