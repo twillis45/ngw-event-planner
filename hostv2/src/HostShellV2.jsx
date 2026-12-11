@@ -904,6 +904,15 @@ function publishPinnedHeight(el) {
 // sheet opens with: eyebrow, 38px star, warm honest mega-sub, optional grounding.
 // Markup matches the food/vendors/guests heroes exactly; figures always come
 // from the caller's real engine reads — this renders, it never derives.
+// The broader look writes **bold** for the figure it means. Rendered as <strong>,
+// never as raw asterisks and never through innerHTML: split on ** pairs; a lone
+// unpaired ** (a stream caught mid-word) is dropped rather than shown.
+function askInline(text) {
+  const parts = String(text == null ? '' : text).split('**');
+  if (parts.length % 2 === 0) parts.splice(parts.length - 2, 2, parts[parts.length - 2] + parts[parts.length - 1]);
+  return parts.map((t, i) => (i % 2 === 1 ? <strong key={i}>{t}</strong> : t));
+}
+
 function SheetHero({ eyebrow, star, tone, sub, grounding }) {
   const color = tone === 'ok' ? 'var(--ok)' : tone === 'warn' ? 'var(--warn)' : tone === 'danger' ? 'var(--danger)' : 'var(--ink)';
   // Composes the parity kit (Eyebrow → BigValue → Newsreader GuideLine) so every
@@ -7218,6 +7227,10 @@ export default function HostShellV2() {
   // null | {loading:true} | {answer, grounded} | {unavailable:true}. Only ever
   // set when the deterministic path misses AND a backend is configured.
   const [askLLM, setAskLLM] = useState(null);
+  // Follow-up (this sheet session, in state only): the earlier exchanges
+  // [{ q, a, basis }] and the Reply field's text. "New question" clears both.
+  const [askThread, setAskThread] = useState([]);
+  const [askReply, setAskReply] = useState('');
   // Ask history is kept on the event (owner, 11/12/2026; lib/askHistory). The
   // exchange the broader look belongs to, and which event was current when it
   // was asked — the answer can land after the host has switched events.
@@ -7875,7 +7888,7 @@ export default function HostShellV2() {
   // kind of thing a second hand-written copy forgets.
   const goToSection = (kind) => {
     if (kind === 'lodging') { goToLodgingCockpit(); return; }
-    if (kind === 'ask') { setAskQ(''); setAskResult(null); setAskLLM(null); }
+    if (kind === 'ask') { setAskQ(''); setAskResult(null); setAskLLM(null); setAskThread([]); setAskReply(''); }
     // 'days' is the span-gated "Your days" door (sectionDirectory) — a second
     // honest door onto the space sheet's programme block, not a new surface.
     if (kind === 'days') { setSheet({ kind: 'days' }); return; }
@@ -21966,7 +21979,7 @@ export default function HostShellV2() {
                   )}
                   {/* "Have a specific question?" is the headline above; its button stays here. */}
                   <button className="cta" style={{ background: 'var(--bg-band)', color: 'var(--ink)' }}
-                    onClick={() => { setAskQ(''); setAskResult(null); setAskLLM(null); setSheet({ kind: 'ask' }); }}>
+                    onClick={() => { setAskQ(''); setAskResult(null); setAskLLM(null); setAskThread([]); setAskReply(''); setSheet({ kind: 'ask' }); }}>
                     {ASK_LABEL} — answered from your own numbers
                   </button>
                 </>
@@ -21992,9 +22005,11 @@ export default function HostShellV2() {
                 readiness: planTotal ? { done: planDone, total: planTotal, nextLabel: phaseCues.nextCue && phaseCues.nextCue.label } : null,
                 eventName: event.name,
               };
-              const ask = (text) => {
+              const ask = (text, opts) => {
                 const t = String(text || '').trim(); if (!t) return;
                 const result = answerPlanQuestion(t, askCtx);
+                // A question typed at the top (or an example) starts fresh; only a Reply keeps the thread.
+                if (!(opts && opts.thread)) { setAskThread([]); setAskReply(''); }
                 setAskQ(t); setAskLLM(null); setAskResult(result);
                 // Kept on the event through the one event write path, so it
                 // follows the event to the account (no toast, no undo).
@@ -22004,14 +22019,32 @@ export default function HostShellV2() {
                   patchEvent({ askHistory: appendAskExchange(event.askHistory, entry) });
                 }
               };
+              // The earlier exchanges as model turns (oldest first) — the broader
+              // look reads them so "yes" means "yes to that".
+              const threadTurns = (rows) => rows.flatMap((x) => ([
+                { role: 'user', content: x.q },
+                { role: 'assistant', content: [x.a, ...(x.basis || [])].join(' ') },
+              ]));
+              // The exchange now on screen, if it finished with an answer.
+              const curExchange = () => {
+                if (askLLM && askLLM.answer) return { q: askQ, a: askLLM.answer, basis: [] };
+                if (askResult && askResult.matched) return { q: askQ, a: askResult.answer, basis: askResult.basis || [] };
+                return null;
+              };
               // B3 escalation: when the deterministic engine can't answer, and a
               // backend is configured, hand the question to the grounded orchestrator
               // (engines run locally as tools; every number still traces to one).
               // Any failure — no key (503), offline, the model never settling —
               // degrades to an honest "assistant isn't reachable" and the plain
               // deterministic answer stays put. Never a fabricated reply.
-              const askAssistant = async () => {
-                if (!session) { setAskLLM({ needsSignin: true }); return; }
+              // `followUp` is a Reply: the question is the reply, the earlier turns
+              // ride along as history, and it is not a new entry in "Asked before".
+              const askAssistant = async ({ question, history, followUp } = {}) => {
+                const q = String(question == null ? askQ : question);
+                if (!session) {
+                  if (followUp) { toast('Sign in first — a follow-up runs on your account.'); return; }
+                  setAskLLM({ needsSignin: true }); return;
+                }
                 setAskLLM({ loading: true });
                 try {
                   // B3 streaming: the prose lands as it's written instead of after a
@@ -22024,56 +22057,131 @@ export default function HostShellV2() {
                   const transport = orchestratorStreamTransport({
                     onDelta: (chunk) => setAskLLM((s) => (s && s.loading ? { ...s, partial: (s.partial || '') + chunk } : s)),
                   });
-                  const out = await runOrchestration({ question: askQ, ctx: { event }, transport });
+                  const out = await runOrchestration({ question: q, ctx: { event }, transport, history: history || [] });
                   setAskLLM(out.answer ? { answer: out.answer, grounded: out.grounded } : { unavailable: true });
+                  if (!out.answer && followUp) setAskReply(q);
                   const kept = askEntryRef.current;
-                  if (out.answer && kept && kept.eventId === askEventIdRef.current) {
+                  if (!followUp && out.answer && kept && kept.eventId === askEventIdRef.current) {
                     patchEvent({ askHistory: attachBroaderLook(event.askHistory, kept.id, out) });
                   }
                 } catch {
                   setAskLLM({ unavailable: true });
+                  if (followUp) setAskReply(q);
                 }
               };
+              // REPLY. After an answer the host can answer back. With the broader look
+              // configured the reply goes there as a fresh question, the earlier turns
+              // as history; without it the reply is asked of the matcher again. The
+              // field only shows where one of those two is true.
+              const sendReply = () => {
+                const t = askReply.trim(); if (!t) return;
+                const prior = curExchange();
+                const thread = prior ? [...askThread, prior] : askThread;
+                if (isOrchestratorApiConfigured()) {
+                  if (!session) { toast('Sign in first — a follow-up runs on your account.'); return; }
+                  setAskThread(thread); setAskReply(''); setAskQ(t); setAskResult(null);
+                  askAssistant({ question: t, history: threadTurns(thread), followUp: true });
+                } else {
+                  setAskThread(thread); setAskReply('');
+                  ask(t, { thread: true });
+                }
+              };
+              const newQuestion = () => { setAskQ(''); setAskResult(null); setAskLLM(null); setAskThread([]); setAskReply(''); };
+              const canReply = !!curExchange() || !!(askLLM && askLLM.unavailable && askThread.length > 0);
+              const replyField = canReply ? (neuMode ? (
+                <div className="neu-ak-reply" data-ask-reply>
+                  <span className="neu-ak-label">Reply</span>
+                  <div className="neu-ak-q">
+                    <input className="neu-ak-in" aria-label="Reply" placeholder="Ask a follow-up, or say yes"
+                      value={askReply} onChange={e => setAskReply(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') sendReply(); }} data-esc-closes />
+                    <button type="button" className="neu-key neu-ak-send" aria-label="Send reply" onClick={sendReply} disabled={!askReply.trim()}>›</button>
+                  </div>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'flex-end', marginTop: 'var(--sp-3)' }} data-ask-reply>
+                  <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>
+                    <span className="field-label">Reply</span>
+                    <input className="field" style={{ maxWidth: 'none', width: '100%', fontSize: 'var(--t-input)' }} placeholder="Ask a follow-up, or say yes"
+                      value={askReply} onChange={e => setAskReply(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') sendReply(); }} data-esc-closes />
+                  </label>
+                  <button className="cta" onClick={sendReply} disabled={!askReply.trim()}>Send</button>
+                </div>
+              )) : null;
               const goAnswer = (route) => {
                 if (route === 'plan') { setStage('plan'); setSheet(null); return; }
                 if (route === 'food') { openSpread(); return; }
                 if (['budget', 'guests', 'rain'].includes(route)) setSheet({ kind: route });
               };
               const examples = ['Will $2,000 cover it?', 'How much food do I need?', 'Am I ready?', 'Will it rain?'];
-              return (
-                <>
-                  {/* HERO PARITY (host, 2026-08-21): this sheet opened on a bare
-                      grounding paragraph — the only door on the rail with no
-                      hero at all. The star is the honest promise of the surface,
-                      not a metric, because there is no number here to state. */}
-                  <SheetHero
-                    eyebrow="Answered from your plan"
-                    star="Ask me anything"
-                    sub="Money, food, guests, weather, or what’s next — with the assumptions shown, and nothing made up."
-                  />
-                  <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'flex-end' }}>
-                    <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>
-                      <span className="field-label">Your question</span>
-                      <input className="field ex-ph" style={{ maxWidth: 'none', width: '100%', fontSize: 'var(--t-input)' }} placeholder="For example: will $2,000 cover it?"
-                        value={askQ} onChange={e => setAskQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') ask(askQ); }} autoFocus data-esc-closes />
-                    </label>
-                    <button className="cta" onClick={() => ask(askQ)} disabled={!askQ.trim()}>Ask</button>
-                  </div>
-                  {!askResult && (
-                    <div style={{ marginTop: 'var(--sp-3)' }}>
-                      <div className="of" style={{ marginBottom: 2 }}>Try one of these</div>
-                      {examples.map(ex => (
+              const answered = !!(askResult || askLLM);
+              const broaderOn = !!(askLLM || (askResult && !askResult.matched && isOrchestratorApiConfigured()));
+              const quietQ = (q) => <p className="grounding" style={{ margin: '0 0 4px', color: 'var(--faint)' }} data-ask-q>You asked: {q}</p>;
+              const examplesBlock = (neuMode || !answered) ? (
+                  
+                    <div style={{ marginTop: 'var(--sp-3)' }} className={neuMode ? 'neu-ak-try' : undefined} data-ask-examples>
+                      <div className={neuMode ? 'neu-ak-label' : 'of'} style={neuMode ? undefined : { marginBottom: 2 }}>Try one of these</div>
+                      {neuMode ? (
+                        <div className="neu-ak-keys">
+                          {examples.map(ex => <button key={ex} type="button" className="neu-key neu-ak-ex" onClick={() => ask(ex)}>{ex}</button>)}
+                        </div>
+                      ) : examples.map(ex => (
                         <button key={ex} className="later-row" style={{ width: '100%', textAlign: 'left', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10 }} onClick={() => ask(ex)}>
                           <span style={{ flex: 1 }}>{ex}</span>
                           <span aria-hidden="true" style={{ color: 'var(--muted)' }}>›</span>
                         </button>
                       ))}
                     </div>
+              ) : null;
+              return (
+                <>
+                  {/* HERO PARITY (host, 2026-08-21): this sheet opened on a bare
+                      grounding paragraph — the only door on the rail with no
+                      hero at all. The star is the honest promise of the surface,
+                      not a metric, because there is no number here to state. */}
+                  {neuMode ? (
+                    <p className="neu-ak-sub">Money, food, guests, weather, or what’s next — with the assumptions shown, and nothing made up.</p>
+                  ) : (
+                    <SheetHero
+                      eyebrow="Answered from your plan"
+                      star="Ask me anything"
+                      sub="Money, food, guests, weather, or what’s next — with the assumptions shown, and nothing made up."
+                    />
                   )}
+                  {neuMode ? (
+                    /* THE QUESTION WELL (canvas AK1): the send key sits inside it. */
+                    <div className="neu-ak-q" data-ask-well>
+                      <input className="neu-ak-in" aria-label="Your question" placeholder="For example: will $2,000 cover it?"
+                        value={askQ} onChange={e => setAskQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') ask(askQ); }} autoFocus data-esc-closes />
+                      <button type="button" className="neu-key neu-ak-send" aria-label="Ask" onClick={() => ask(askQ)} disabled={!askQ.trim()}>›</button>
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'flex-end' }}>
+                      <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>
+                        <span className="field-label">Your question</span>
+                        <input className="field ex-ph" style={{ maxWidth: 'none', width: '100%', fontSize: 'var(--t-input)' }} placeholder="For example: will $2,000 cover it?"
+                          value={askQ} onChange={e => setAskQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') ask(askQ); }} autoFocus data-esc-closes />
+                      </label>
+                      <button className="cta" onClick={() => ask(askQ)} disabled={!askQ.trim()}>Ask</button>
+                    </div>
+                  )}
+                  {/* The earlier turns of this conversation, oldest first: the
+                      question quiet, then the answer. */}
+                  {askThread.length > 0 && (
+                    <div style={{ marginTop: 'var(--sp-3)' }} data-ask-thread>
+                      {askThread.map((x, i) => (
+                        <div key={i} style={{ marginBottom: 'var(--sp-3)' }}>
+                          {quietQ(x.q)}
+                          <p style={{ margin: 0, color: 'var(--ink-soft)' }}>{askInline(x.a)}</p>
+                          {x.basis.map((b, j) => <p key={j} className="grounding" style={{ margin: '2px 0 0', color: 'var(--faint)' }}>{askInline(b)}</p>)}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {!neuMode && examplesBlock}
                   {/* ASKED BEFORE (owner, 11/12/2026): kept on the event, newest
                       first. Each answer is dated and said to be as of then —
                       the plan may have moved since, and asking again is one tap. */}
-                  {!askResult && Array.isArray(event.askHistory) && event.askHistory.length > 0 && (() => {
+                  {!answered && Array.isArray(event.askHistory) && event.askHistory.length > 0 && (() => {
                     const past = [...event.askHistory].reverse();
                     const shown = askShowAll ? past : past.slice(0, 5);
                     return (
@@ -22083,9 +22191,9 @@ export default function HostShellV2() {
                         {shown.map(x => (
                           <div key={x.id || x.at} className="later-row" style={{ display: 'block' }}>
                             <button className="mini" style={{ marginBottom: 4 }} onClick={() => ask(x.q)}>{x.q}</button>
-                            <p className="grounding" style={{ margin: 0 }}>{x.answer}</p>
+                            <p className="grounding" style={{ margin: 0 }}>{askInline(x.answer)}</p>
                             {x.broader && x.broader.answer && (
-                              <p className="grounding" style={{ margin: '4px 0 0' }}>A broader look: {x.broader.answer}{x.broader.flagged ? ' (One figure here wasn’t from your numbers.)' : ''}</p>
+                              <p className="grounding" style={{ margin: '4px 0 0' }}>A broader look: {askInline(x.broader.answer)}{x.broader.flagged ? ' (One figure here wasn’t from your numbers.)' : ''}</p>
                             )}
                             <p className="grounding" style={{ margin: '2px 0 0', color: 'var(--faint)' }}>Asked {new Date(x.at).toLocaleDateString('en-US')}</p>
                           </div>
@@ -22096,32 +22204,59 @@ export default function HostShellV2() {
                       </div>
                     );
                   })()}
-                  {askResult && (
-                    <div className="brow" style={{ marginTop: 'var(--sp-4)' }}>
-                      <p className="f-name" style={{ marginBottom: askResult.basis.length ? 6 : 0 }}>{askResult.answer}</p>
-                      {askResult.basis.map((b, i) => <p key={i} className="grounding" style={{ margin: '2px 0 0', color: 'var(--faint)' }}>{b}</p>)}
-                      {askResult.matched && askResult.route && (
+                  {askResult && askResult.matched && (
+                    neuMode ? (
+                      <div className="neu-ak-card" data-ask-card style={{ marginTop: 'var(--sp-4)' }}>
+                        <div className="neu-ak-eyebrow"><span className="neu-led" aria-hidden="true" />Answered from your plan</div>
+                        {askThread.length > 0 && quietQ(askQ)}
+                        <p className={'neu-ak-head' + (askResult.answer.length > 70 ? ' is-long' : '')}>{askInline(askResult.answer)}</p>
+                        {askResult.basis.length > 0 && (
+                          <div className="neu-well neu-ak-basis">
+                            {askResult.basis.map((b, i) => <p key={i}>{askInline(b)}</p>)}
+                          </div>
+                        )}
+                        <div className="neu-ak-acts">
+                          {askResult.route && (
+                            <button type="button" className="neu-key is-lit is-big" onClick={() => goAnswer(askResult.route)}>
+                              <span className="neu-led" aria-hidden="true" />{ctaLabelFor(null, askResult.route, event)}
+                            </button>
+                          )}
+                        </div>
+                        {replyField}
+                        <button type="button" className="neu-ak-new" onClick={newQuestion}>New question</button>
+                      </div>
+                    ) : (
+                      <div className="brow" style={{ marginTop: 'var(--sp-4)' }}>
+                        {askThread.length > 0 && quietQ(askQ)}
+                        <p className="f-name" style={{ display: 'block', marginBottom: askResult.basis.length ? 6 : 0 }}>{askInline(askResult.answer)}</p>
+                        {askResult.basis.map((b, i) => <p key={i} className="grounding" style={{ margin: '2px 0 0', color: 'var(--faint)' }}>{askInline(b)}</p>)}
                         <div className="actions-row" style={{ marginTop: 8 }}>
                           {/* NAMES THE DESTINATION (click-through audit 2026-07-28): this read
                               "Take me there" — a trip, not the work — and the CTA gate missed it
                               because /^take me to/ doesn't match "take me there". The answer
                               already carries its own route, so say where it goes. */}
-                          <button className="mini" onClick={() => goAnswer(askResult.route)}>{ctaLabelFor(null, askResult.route, event)}</button>
-                          <button className="mini" onClick={() => { setAskQ(''); setAskResult(null); setAskLLM(null); }}>Ask another</button>
+                          {askResult.route && <button className="mini" onClick={() => goAnswer(askResult.route)}>{ctaLabelFor(null, askResult.route, event)}</button>}
+                          <button className="mini" onClick={newQuestion}>New question</button>
                         </div>
-                      )}
-                    </div>
+                        {replyField}
+                      </div>
+                    )
+                  )}
+                  {/* A MISS IS NOT AN ANSWER: the "I can answer questions about…"
+                      line is a quiet grounding note, never the bold of an answer. */}
+                  {askResult && !askResult.matched && (
+                    <p className="grounding" style={{ margin: 'var(--sp-3) 0 0', color: 'var(--faint)' }} data-ask-miss>{askResult.answer}</p>
                   )}
                   {/* B3 — escalate a deterministic MISS to the grounded assistant, only
                       when a backend is configured (demo build has none → no dead button).
                       Every state here is honest: loading, a grounded AI answer, or an
                       unavailable notice that leaves the plain answer standing. */}
-                  {askResult && !askResult.matched && isOrchestratorApiConfigured() && (
-                    <div className="brow" style={{ marginTop: 'var(--sp-3)' }}>
+                  {broaderOn && (
+                    <div className={neuMode && askLLM && askLLM.answer ? 'neu-ak-card' : 'brow'} style={{ marginTop: 'var(--sp-3)' }} {...(askLLM && askLLM.answer ? { 'data-ask-card': '' } : {})}>
                       {!askLLM && (
                         <>
                           <p className="grounding" style={{ margin: '0 0 8px', color: 'var(--faint)' }}>That’s outside what your numbers can answer — but I can take a broader look, still grounded in your plan.</p>
-                          <button className="mini" onClick={askAssistant}>Take a broader look</button>
+                          <button className={neuMode ? 'neu-key is-lit' : 'mini'} onClick={() => askAssistant({ question: askQ, history: threadTurns(askThread) })}>Take a broader look</button>
                         </>
                       )}
                       {askLLM && askLLM.loading && !askLLM.partial && (
@@ -22132,17 +22267,20 @@ export default function HostShellV2() {
                           reads as in-progress until the grounded verdict lands and
                           replaces it below. */}
                       {askLLM && askLLM.loading && askLLM.partial && (
-                        <p className="f-name" style={{ marginBottom: 4, color: 'var(--ink-soft)' }}>{askLLM.partial}<span aria-hidden="true" style={{ opacity: .5 }}>▍</span></p>
+                        <p className="f-name" style={{ display: 'block', marginBottom: 4, color: 'var(--ink-soft)', fontWeight: 400 }}>{askInline(askLLM.partial)}<span aria-hidden="true" style={{ opacity: .5 }}>▍</span></p>
                       )}
                       {askLLM && askLLM.answer && (
                         <>
-                          <p className="f-name" style={{ marginBottom: 4 }}>{askLLM.answer}</p>
+                          {neuMode && <div className="neu-ak-eyebrow"><span className="neu-led" aria-hidden="true" />A broader look, grounded in your plan</div>}
+                          {askThread.length > 0 && quietQ(askQ)}
+                          <p className={neuMode ? 'neu-ak-head' + (askLLM.answer.length > 70 ? ' is-long' : '') : 'f-name'} style={neuMode ? undefined : { display: 'block', marginBottom: 4 }}>{askInline(askLLM.answer)}</p>
                           <p className="grounding" style={{ margin: '2px 0 0', color: 'var(--faint)' }}>
-                            A broader look, grounded in your plan.{askLLM.grounded && !askLLM.grounded.ok ? ' One figure here isn’t from your numbers — worth a double-check.' : ''}
+                            {neuMode ? '' : 'A broader look, grounded in your plan.'}{askLLM.grounded && !askLLM.grounded.ok ? ' One figure here isn’t from your numbers — worth a double-check.' : ''}
                           </p>
-                          <div className="actions-row" style={{ marginTop: 8 }}>
-                            <button className="mini" onClick={() => { setAskQ(''); setAskResult(null); setAskLLM(null); }}>Ask another</button>
-                          </div>
+                          {replyField}
+                          {neuMode
+                            ? <button type="button" className="neu-ak-new" onClick={newQuestion}>New question</button>
+                            : <div className="actions-row" style={{ marginTop: 8 }}><button className="mini" onClick={newQuestion}>New question</button></div>}
                         </>
                       )}
                       {askLLM && askLLM.needsSignin && (
@@ -22152,10 +22290,14 @@ export default function HostShellV2() {
                         </>
                       )}
                       {askLLM && askLLM.unavailable && (
-                        <p className="grounding" style={{ margin: 0, color: 'var(--faint)' }}>I can’t take a broader look right now — the answer above is what your plan tells you directly.</p>
+                        <>
+                          <p className="grounding" style={{ margin: 0, color: 'var(--faint)' }}>{askThread.length > 0 ? 'I can’t take a broader look right now — what’s above still stands.' : 'I can’t take a broader look right now — the answer above is what your plan tells you directly.'}</p>
+                          {replyField}
+                        </>
                       )}
                     </div>
                   )}
+                  {neuMode && examplesBlock}
                 </>
               );
             })()}
@@ -22437,7 +22579,7 @@ export default function HostShellV2() {
                 onPlans={() => setSheet({ kind: 'events' })}
                 onSections={() => setSheet({ kind: 'sections' })}
                 onSearch={() => { setSheet(null); setPaletteOpen(true); }}
-                onAsk={() => { setAskQ(''); setAskResult(null); setAskLLM(null); setSheet({ kind: 'ask' }); }}
+                onAsk={() => { setAskQ(''); setAskResult(null); setAskLLM(null); setAskThread([]); setAskReply(''); setSheet({ kind: 'ask' }); }}
                 onHelp={() => setSheet({ kind: 'help' })}
                 onSettings={() => setSheet({ kind: 'settings' })}
                 billingLive={isBillingLive()} passNote={passNote} onPass={() => setSheet({ kind: 'pass' })} />
@@ -30144,7 +30286,7 @@ export default function HostShellV2() {
           run: () => { switchEvent(e.id); setPaletteOpen(false); },
         }));
         const dRaw = [
-          { label: ASK_LABEL, sub: 'a question, answered from your plan', go: () => { setAskQ(''); setAskResult(null); setAskLLM(null); setSheet({ kind: 'ask' }); } },
+          { label: ASK_LABEL, sub: 'a question, answered from your plan', go: () => { setAskQ(''); setAskResult(null); setAskLLM(null); setAskThread([]); setAskReply(''); setSheet({ kind: 'ask' }); } },
           { label: 'Plan', sub: 'the command board', go: () => setStage('plan') },
           { label: 'The Day', sub: THE_SCHEDULE, go: () => setStage('day') },
           { label: 'After', sub: 'wrap-up & thank-yous', go: () => setStage('after') },

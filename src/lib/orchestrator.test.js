@@ -77,4 +77,28 @@ describe('orchestrator loop (B2)', () => {
     await expect(runOrchestration({ question: 'hi', ctx: { event: EVENT } })).rejects.toThrow(/transport/);
     await expect(runOrchestration({ question: '  ', ctx: { event: EVENT }, transport: async () => ({}) })).rejects.toThrow(/empty/);
   });
+
+  test('history turns are sent before the new question, in order; grounding unchanged', async () => {
+    const transport = mockTransport([
+      { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Yes — 99 would be needed.' }] },
+    ]);
+    const history = [
+      { role: 'user', content: 'How much am I over budget' },
+      { role: 'assistant', content: "You're $392 over budget. Want the safe cuts?" },
+      { role: 'tool', content: 'ignored' },
+    ];
+    const out = await runOrchestration({ question: 'yes', ctx: { event: EVENT }, transport, history });
+    const sent = transport.seen[0].messages;
+    expect(sent.map((m) => m.role)).toEqual(['user', 'assistant', 'user']);
+    expect(sent[0].content).toBe('How much am I over budget');
+    expect(sent[2].content).toBe('yes');
+    // 99 is in no tool result and not in the question: still flagged.
+    expect(out.grounded.ok).toBe(false);
+    expect(out.grounded.ungrounded).toEqual(['99']);
+  });
+  test('no history behaves as before', async () => {
+    const transport = mockTransport([{ stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }] }]);
+    await runOrchestration({ question: 'hi', ctx: { event: EVENT }, transport });
+    expect(transport.seen[0].messages).toEqual([{ role: 'user', content: 'hi' }]);
+  });
 });

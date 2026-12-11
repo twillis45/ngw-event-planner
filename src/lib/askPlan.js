@@ -118,6 +118,26 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     return { answer, basis, matched: true, route: 'budget' };
   }
 
+  // ── Over / under budget, no amount: "how much am I over budget?", "am I over
+  // budget?", "how far over?", "under budget?". Same figures as the fit answer
+  // above (the expected total, else committed) against the budget the host set.
+  // Missing either figure stays unmatched — never a guess. Scoped to one part
+  // ("is the food over budget?") it is a different question, so it is declined.
+  if (amount == null && money && has(/\b(over|under|within)\s+(?:my\s+|the\s+|our\s+)?budget\b|\bhow far (over|under)\b|\bover\s+by\s+how\s+much\b|\bam i\s+(over|under)\b/)) {
+    const planned = Number(money.planned) || 0;
+    const committed = Number(money.expected) > 0 ? Number(money.expected) : (Number(money.committed) || 0);
+    if (partScoped || !(planned > 0) || !(committed > 0)) return unanswered(eventName);
+    const diff = Math.round(planned) - Math.round(committed);
+    const basis = [`Your budget is ${money$(planned)}; your plan comes to about ${money$(committed)} so far — food, supplies, space, and anything you've priced, like vendors.`];
+    if (Number(money.spentEstimated) > 0) basis.push(`${money$(money.spentEstimated)} of that is still an estimate, not a firm price — the real total can move.`);
+    const answer = diff < 0
+      ? `You're about ${money$(-diff)} over your ${money$(planned)} budget.`
+      : diff === 0
+        ? `You're right at your ${money$(planned)} budget.`
+        : `You're not over — about ${money$(diff)} under your ${money$(planned)} budget.`;
+    return { answer, basis, matched: true, route: 'budget' };
+  }
+
   // ── Spend so far: "how much have I spent?"
   if (has(/\bspent\b|how much.*(paid|out the door)|money.*(gone|spent)/) && money) {
     const spent = Number(money.spent) || 0;

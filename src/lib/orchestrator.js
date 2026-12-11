@@ -39,11 +39,16 @@ export function groundingCheck(answer, toolResults, question = '') {
 // Run one grounded conversation turn-set. Returns
 //   { answer, toolsUsed, grounded, turns }  on a final answer, or
 //   { answer:null, error:'max_turns_exceeded', ... }  if the model never settles.
-export async function runOrchestration({ question, ctx, transport, maxTurns = 6 }) {
+export async function runOrchestration({ question, ctx, transport, maxTurns = 6, history = [] }) {
   if (typeof transport !== 'function') throw new Error('orchestrator: a transport function is required');
   if (!question || !String(question).trim()) throw new Error('orchestrator: empty question');
   const tools = toolSchemas();
-  const messages = [{ role: 'user', content: String(question) }];
+  // Earlier turns of this same conversation (follow-ups), oldest first. Only
+  // plain {role, content:string} user/assistant turns are kept; the new question
+  // always goes last. The grounding check below is unchanged.
+  const prior = (Array.isArray(history) ? history : []).filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .map((m) => ({ role: m.role, content: m.content }));
+  const messages = [...prior, { role: 'user', content: String(question) }];
   const toolResults = [];
   const toolsUsed = [];
 
