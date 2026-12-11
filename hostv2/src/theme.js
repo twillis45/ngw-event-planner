@@ -87,6 +87,9 @@ export function applyStudioMatte(override) {
       return;
     }
     r.setProperty(k, v);
+    // The theme's own depth-look value, under a name nothing re-points: a stage that must follow the theme (the
+    // reveal, 12/11) re-reads it after a rule that pins --neu-c-* to the dark canvas.
+    if (k.indexOf('--neu-c-') === 0) r.setProperty('--neu-t-' + k.slice(8), v);
   };
 
   // ── Host surfaces: the de-blued NEUTRAL CARBON ramp (the carbon gray the
