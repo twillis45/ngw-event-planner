@@ -488,3 +488,13 @@
 [data-neu][data-neu] .partpage:not(.with-aside) > [data-part-guide]{ order:1; }
 [data-neu][data-neu] .partpage:not(.with-aside) > [data-path-fold]{ order:2; margin-top:var(--sp-4, 16px); }
 [data-neu][data-neu] .partpage:not(.with-aside) > [data-path]{ order:3; }
+
+/* DARK RIMS AT FULL STRENGTH (owner 12/11 06:06, "Yes after the beer fix": bring the canvas rims to dark
+   across the screens). The softer spread drew every raised plate's lit rim at 70% of the edge-high token, and
+   in dark that left cards, the tab tray, the dial and chips with a rim too faint to see, while keys and rows
+   kept the full one. Dark only (light keeps its own rim); the colour stays the owner's in-between edge-high
+   (12/10 11:56), at full strength, on the same two tokens every plate already reads. Tokens only. */
+[data-neu][data-neu][data-neu][data-neu][data-neu]:not([data-neu-light]){
+  --neu-raise: 4px 5px 10px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -3px -3px 6px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), inset 1px 1px 0 var(--neu-c-edge-hi), var(--neu-edge-lo);
+  --neu-raise-sm: 2px 3px 6px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -2px -2px 4px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), inset 1px 1px 0 var(--neu-c-edge-hi), var(--neu-edge-lo);
+}
