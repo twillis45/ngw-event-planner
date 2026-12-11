@@ -13,10 +13,12 @@
 [data-neu] .view[data-view="risks"] .partpage .parthero .fig{ font-size:38px; font-weight:800; letter-spacing:-.03em; color:var(--neu-c-ink); }
 /* the rows: height is the tier. Safety stands highest, worth planning now stands up, the quiet two sit low and flat */
 [data-neu] .neu-rk-list{ display:flex; flex-direction:column; gap:12px; margin-top:var(--sp-3); }
-[data-neu][data-neu] .neu-rk-row{ display:flex; align-items:center; justify-content:flex-start; gap:14px; width:100%; min-height:52px; padding:8px 16px; border:0; border-radius:var(--neu-r-row); background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
+[data-neu][data-neu] .neu-rk-row{ display:grid; grid-template-columns:auto 1fr; align-items:center; column-gap:14px; row-gap:2px; width:100%; min-height:52px; padding:8px 16px; border:0; border-radius:var(--neu-r-row); background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
 [data-neu] .neu-rk-row .neu-light{ flex:none; }
-[data-neu] .neu-rk-t{ flex:1; min-width:0; font-size:15px; line-height:1.3; font-weight:500; overflow-wrap:anywhere; }
-[data-neu] .neu-rk-tier{ flex:none; max-width:38%; font-size:12.5px; line-height:1.25; text-align:right; color:var(--neu-c-muted); }
+[data-neu] .neu-rk-t{ grid-column:2; min-width:0; font-size:15px; line-height:1.3; font-weight:500; overflow-wrap:anywhere; }
+/* the tier is a quiet line under the title, so long titles keep the full width (owner 12/10) */
+[data-neu] .neu-rk-tier{ grid-column:2; font-size:12.5px; line-height:1.25; text-align:left; color:var(--neu-c-muted); }
+[data-neu] .neu-rk-row .neu-light{ grid-row:1 / span 2; }
 [data-neu][data-neu][data-neu] .neu-rk-row.is-critical{ box-shadow:var(--neu-raise); min-height:60px; }
 [data-neu][data-neu][data-neu] .neu-rk-row.is-high{ box-shadow:var(--neu-raise-sm); }
 [data-neu][data-neu][data-neu] .neu-rk-row.is-medium{ box-shadow:var(--neu-raise-sm); }
