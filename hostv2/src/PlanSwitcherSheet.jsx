@@ -14,6 +14,7 @@ import EventNameField from './EventNameField.jsx';
 import { whenLabel } from './shellLists.js';
 import { planStatus } from '@app/lib/planStatus';
 import './shellLists.css';
+import { Glyph } from './glyphs';
 
 export default function PlanSwitcherSheet({
   eventId, realEvents, hydratedEvents, customs, roster, crabSample, appCrab,
@@ -68,7 +69,7 @@ export default function PlanSwitcherSheet({
             )}
           </span>
           <span className="sl-when">{isActive ? '✓ Open now' : whenLabel(d)}</span>
-          {!isActive && <span className="chev" aria-hidden="true">›</span>}
+          {!isActive && <Glyph name="chevron" size={12} className="chev" />}
         </button>
         {hasActs && (
           <div className="sl-acts">
@@ -119,7 +120,7 @@ export default function PlanSwitcherSheet({
             {meta && <span className="v-meta">{meta}</span>}
           </span>
           <span className="sl-when">{isActive ? '✓ Open now' : whenLabel(d)}</span>
-          {!isActive && <span className="chev" aria-hidden="true">›</span>}
+          {!isActive && <Glyph name="chevron" size={12} className="chev" />}
         </button>
       </div>
     );

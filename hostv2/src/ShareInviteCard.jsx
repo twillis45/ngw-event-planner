@@ -14,6 +14,7 @@
 // quiet. Every number here comes from the shell's readers (inviteRecipients,
 // nudgeRecipients, wasInvited, rsvpHasResponded); this file only lays them out.
 import { useState } from 'react';
+import { Glyph } from './glyphs';
 
 const ic = (d) => (
   <svg className="si-ic" viewBox="0 0 24 24" aria-hidden="true">{d}</svg>
@@ -37,7 +38,7 @@ const Row = ({ kind, icon, title, sub, subOk, action, onOpen }) => (
       <span className="settled-card-title">{title}</span>
       <span className={'settled-card-sub' + (subOk ? ' si-ok' : '')}>{sub}</span>
     </span>
-    <span className="settled-card-end"><span className="settled-card-action">{action}</span><span className="fstat-chev" aria-hidden="true">›</span></span>
+    <span className="settled-card-end"><span className="settled-card-action">{action}</span><Glyph name="chevron" size={12} className="fstat-chev" /></span>
   </button>
 );
 
