@@ -13456,6 +13456,7 @@ export default function HostShellV2() {
       data-shellmenu={shellPane ? (shellMenu ? '1' : '0') : undefined}
       data-plain={elegantMode ? undefined : '1'}
       data-neu={neuMode ? '1' : undefined}
+      data-neu-light={neuMode && theme === 'light' ? '1' : undefined}
       data-parts-beside={partsBeside || undefined}>
       {/* ── THE PERSISTENT SECTION RAIL (VIEWPORT_PORT_RULING step 3) ─────────
           Six of six leaders (Motion, Height, Wrike, Bonsai, Asana, Plane) put
