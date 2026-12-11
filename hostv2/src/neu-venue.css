@@ -27,7 +27,7 @@
 [data-neu] .neu-vn-cap .field:focus-visible{ outline:2px solid var(--steel); outline-offset:2px; }
 [data-neu][data-neu] .neu-vn-cap > div:first-child{ flex-direction:column !important; align-items:stretch !important; gap:var(--sp-3) !important; margin-top:0 !important; }
 [data-neu][data-neu] .neu-vn-cap > div:first-child > button.cta{ width:100%; min-height:56px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-lit-hi); color:var(--neu-c-ink); font:inherit; font-size:var(--t-cta-big, 17px); font-weight:700; cursor:pointer; }
-[data-neu][data-neu] .neu-vn-cap > div:first-child > button.cta:disabled{ box-shadow:var(--neu-key-raised); opacity:.55; cursor:default; }
+/* disabled Save uses the shared resting-key rule in neu-states.css */
 [data-neu] .neu-vn-cap > div:first-child > button.cta:not(:disabled)::before{
   content:''; display:inline-block; vertical-align:middle; margin-right:12px; width:var(--neu-led-size, 8px); height:var(--neu-led-size, 8px); border-radius:50%;
   background:var(--neu-c-accent); box-shadow:0 0 8px 2px color-mix(in srgb, var(--neu-c-accent) 70%, transparent);

@@ -1032,15 +1032,18 @@ export async function lookupAddresses(query, { state } = {}) {
     if (window.google && window.google.maps && window.google.maps.places) {
       return await new Promise(res => {
         const svc = new window.google.maps.places.AutocompleteService();
-        svc.getPlacePredictions({ input: q, componentRestrictions: { country: 'us' } }, preds => {
+        svc.getPlacePredictions({ input: q }, preds => {
           res({ sugs: (preds || []).slice(0, 5).map(p => ({ label: p.description, city: '' })), failed: false });
         });
       });
     }
-    const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=us&q=' + encodeURIComponent(q));
-    // Each result is read whole — street, town, state, ZIP, coordinates — and
-    // the host's state leads (lib/addressLookup). Anything but an answer throws.
-    return { sugs: await nominatimSuggestions(r, state), failed: false };
+    const base = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&q=' + encodeURIComponent(q);
+    // Each result is read whole (street, town, state, ZIP, coordinates) and the host's state leads
+    // (lib/addressLookup). Anything but an answer throws. US first; when the US has nothing, the
+    // world (owner 12/10: "Nizuc", a resort in Mexico, found nothing and the field went quiet).
+    const us = await nominatimSuggestions(await fetch(base + '&countrycodes=us'), state);
+    if (us.length) return { sugs: us, failed: false };
+    return { sugs: await nominatimSuggestions(await fetch(base), state), failed: false };
   } catch { return { sugs: [], failed: true }; }
 }
 export async function fetchAddressSuggestions(query, opts) { return (await lookupAddresses(query, opts)).sugs; }
@@ -2002,6 +2005,7 @@ export default function HostShellV2() {
   const [cityDraft, setCityDraft] = useState('');
   const [addrSugs, setAddrSugs] = useState([]);
   const [addrFailed, setAddrFailed] = useState(false);
+  const [addrEmpty, setAddrEmpty] = useState(false);   // the lookup answered and found nothing
   const addrLatest = useRef(latestOnly());
   const [pendingCity, setPendingCity] = useState('');
   // The suggestion the host picked, held until Save writes its parts.
@@ -2022,7 +2026,7 @@ export default function HostShellV2() {
   const fetchAddrSugs = (q) => {
     clearTimeout(addrTimer.current);
     const query = String(q || '').trim();
-    setAddrFailed(false);
+    setAddrFailed(false); setAddrEmpty(false);
     if (query.length < 3) { addrLatest.current.next(); setAddrSugs([]); return; }
     // ONE fetcher (it was a second hand copy of fetchAddressSuggestions), and
     // it now knows the state this event is in. Only the latest answer lands.
@@ -2030,7 +2034,7 @@ export default function HostShellV2() {
       const id = addrLatest.current.next();
       const r = await lookupAddresses(query, { state: knownStateCode(event) });
       if (!addrLatest.current.isLatest(id)) return;
-      setAddrSugs(r.sugs); setAddrFailed(r.failed);
+      setAddrSugs(r.sugs); setAddrFailed(r.failed); setAddrEmpty(!r.failed && r.sugs.length === 0);
     }, 380);
   };
   const pickAddr = (sug) => {
@@ -2106,6 +2110,7 @@ export default function HostShellV2() {
         <button className={ctaClass} onClick={saveVenue} disabled={!String(venueDraft || '').trim()}>Save</button>
       </div>
       {addrFailed && addrSugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
+      {!addrFailed && addrEmpty && addrSugs.length === 0 && <p className="grounding" data-lookup-empty style={{ margin: 'var(--sp-1) 0 0' }}>No match on the map yet. Add the town, or Save keeps it as you typed it.</p>}
       {addrSugs.length > 0 && (
         <div style={{ marginTop: 6 }}>
           {addrSugs.map((sg, si) => (
@@ -13648,8 +13653,11 @@ export default function HostShellV2() {
               mid-session would swap the code under a host's hands. */}
           {updateWaiting && !isOffline && (
             <div className="shell-update" role="status">
+              {neuMode && <span className="neu-light is-now neu-upd-light" aria-hidden="true" />}
               <span>An update is ready.</span>
-              <span className="shell-update-r">Close the app and open it again.</span>
+              <span className="shell-update-r">{neuMode ? 'Your plan is saved. Open the new version when you’re ready.' : 'Close the app and open it again.'}</span>
+              {/* The host's own tap, never a takeover: nothing reloads until they choose it, and the plan is already saved. */}
+              {neuMode && <button type="button" className="neu-key neu-upd-go" onClick={() => { try { window.location.reload(); } catch {} }}>Open the new version</button>}
             </div>
           )}
           {/* THE FIRST-OPEN PRIVACY NOTE, IN THE PAGE (?shell=new; owner
