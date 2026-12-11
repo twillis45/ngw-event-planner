@@ -2366,9 +2366,21 @@ export function playbookTasks(event, asOf) {
   const _tfa = foodApproach(event);
   const _tFoodOffPlate = _tfa.usesCaterer === true || _tfa.communityBrings === true;
   const tasks = [];
+  // A BUY IS A LINE THE LIST SHOWS (owner's phone 12/11/2026 3:31: "Cards +
+  // dominoes — 2 sets today · 2 days late", and "Open the list" opened a list
+  // with no cards on it — optional supplies are priced but left off until the
+  // host asks for them). The preview below already obeys the dead-CTA doctrine
+  // (2026-07-07); the buy steps now do too: no line on the rendered list, no
+  // step, no "late". If the list can't be read, nothing is filtered.
+  let renderedIds = null;
+  try {
+    const fp = playbookFoodPlan(event);
+    if (fp && Array.isArray(fp.list)) renderedIds = new Set(fp.list.filter(x => x && !x.skipped).map(x => x.id));
+  } catch { renderedIds = null; }
 
   for (const p of playbook.purchases) {
     if (got[p.id] || skip[p.id]) continue; // done / swapped out → advance past it
+    if (renderedIds && !renderedIds.has(p.id)) continue; // not on the list → not a buy step
     // W1.3 (2026-08-21): the SAME choice gate the spread uses — a purchase tagged
     // whenChoice (Reunion's p_shirts) must not become a buy-task for a host whose
     // pick keeps it off the plan. Untagged purchases are untouched (choiceShown
