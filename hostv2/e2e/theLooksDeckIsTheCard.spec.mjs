@@ -163,7 +163,8 @@ test('the page dots stop at 7, and the current one is always among them', async 
   await open(page);
   const dots = page.locator('[data-look-dots] .lk-dot');
   // MIGRATED (round 2b, 12/4/2026): 15 looks now (the three papers), so 14 steps.
-  for (let i = 0; i < 14; i++) {
+  // MIGRATED (invite stocks, 12/10/2026): 21 looks now (the six stocks), so 20 steps.
+  for (let i = 0; i < 20; i++) {
     await expect(dots).toHaveCount(7);
     await expect(page.locator('[data-look-dots] .lk-dot.on')).toHaveCount(1);
     await page.getByRole('button', { name: 'Next look' }).click();
@@ -179,7 +180,8 @@ test('"See them all" is a grid of three columns with her look marked and nothing
   const cols = await sheet.locator('[data-looks-grid]').evaluate((g) => getComputedStyle(g).gridTemplateColumns.split(' ').length);
   expect(cols).toBe(3);
   // MIGRATED (round 2b, 12/4/2026): "Match my event", 11 palettes, 3 papers.
-  await expect(sheet.locator('[data-look-tile]')).toHaveCount(15);
+  // MIGRATED (invite stocks, 12/10/2026): and the six stocks, 21.
+  await expect(sheet.locator('[data-look-tile]')).toHaveCount(21);
   await expect(sheet.locator('[aria-current="true"]')).toHaveAccessibleName('Sage & Mauve, on your invite');
   await expect(sheet.locator('.primary:visible')).toHaveCount(0);
   await sheet.getByRole('button', { name: 'Teal & Burnt Orange' }).click();

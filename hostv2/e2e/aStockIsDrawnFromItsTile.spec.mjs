@@ -1,0 +1,179 @@
+// ─── A STOCK IS DRAWN FROM ITS OWN TILE (owner-approved texture study, 12/10/2026) ─
+// Rough linen (brown, navy, cream), Pebble leather (oxblood, navy) and Heavy
+// ivory paper are papers with a textured ground: the guest's sheet carries
+// data-stock, its ground is a pre-rendered tile under the copy (::before) with
+// the stock's flat color beneath it, the title is one flat foil ink, and print
+// draws the ground flat. Picked in the Looks deck (Foil and Finish menus ride the
+// card) and in the classic Invite page sheet's Stock group.
+// Made-up names only; nothing leaves the browser (every non-GET is aborted).
+// Screenshots (390 x 844 at 2x, light and dark) go to STOCK_SHOTS when it is set.
+import fs from 'node:fs';
+import path from 'node:path';
+import { test, expect, settled, dateIn, openInviteDesign, partTitle, withPartsOld, sheetSettled } from './fixtures.mjs';
+
+const CODE = 'stock-tile-code-000000001';
+const EVENT = (over = {}) => ({
+  id: 'cust-stock-tile', rsvpCode: CODE, name: 'Sample Spring Dinner', type: 'Dinner',
+  date: dateIn(20), startTime: '18:00', startTimeSource: 'host', venue: 'Example Hall', venueCity: 'Springfield', venueState: 'VA',
+  hostName: 'Dana Example', guestEstimate: 12, guestMode: 'count', guests: [], vendors: [], budget: [], timeline: [],
+  inviteStyle: 'auto', ...over,
+});
+const STOCKS = [
+  ['linen-brown', 'Brown linen', '#402B22', '#C0912E', 'linen', true],
+  ['linen-navy', 'Navy linen', '#1E2C52', '#BD8E2C', 'linen', true],
+  ['linen-cream', 'Cream linen', '#D1CABA', '#6F4E19', 'linen', false],
+  ['pebble-oxblood', 'Oxblood leather', '#401C1D', '#B98A2A', 'pebble', true],
+  ['pebble-navy', 'Navy leather', '#1E2C52', '#BD8E2C', 'pebble', true],
+  ['heavy-ivory', 'Heavy ivory paper', '#F0E5CF', '#855F1F', 'heavy', false],
+];
+const rgb = (h) => { const x = h.replace('#', ''); return `rgb(${[0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16)).join(', ')})`; };
+const SHOTS = process.env.STOCK_SHOTS || '';
+const shot = async (page, name) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
+
+const seed = async (page, over) => {
+  await page.route('**/*', (r) => (r.request().method() === 'GET' ? r.fallback() : r.abort()));
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-analytics-notice-seen', '1');
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, EVENT(over));
+};
+const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
+const guestSheet = async (page, style) => {
+  await seed(page, { inviteStyle: style });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('?rsvp=' + CODE);
+  await expect(page.locator('.inv2-name')).toBeVisible({ timeout: 20_000 });
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.inv2 .rv')].every((el) => getComputedStyle(el).opacity === '1')), { timeout: 10_000 }).toBe(true);
+};
+const look = (page) => page.evaluate(() => {
+  const s = document.querySelector('.inv2-sheet');
+  const b = getComputedStyle(s, '::before');
+  return { paper: s.getAttribute('data-paper'), stock: s.getAttribute('data-stock'), press: s.getAttribute('data-press'),
+    bg: getComputedStyle(s).backgroundColor, tile: b.backgroundImage, size: b.backgroundSize, repeat: b.backgroundRepeat, opacity: b.opacity,
+    name: getComputedStyle(document.querySelector('.inv2-name')).color, nameFilter: getComputedStyle(document.querySelector('.inv2-name')).filter,
+    lpShadow: getComputedStyle(document.querySelector('.inv2-label.lp')).textShadow,
+    // The owner's 12/1 rules, held on a texture too: no copy filled with a gradient, no blend mode in the sheet,
+    // the texture under the copy (z -1, an isolated sheet).
+    clipped: [...s.querySelectorAll('*')].filter((el) => { const cs = getComputedStyle(el); return /text/.test(cs.backgroundClip || '') || /text/.test(cs.webkitBackgroundClip || ''); }).length,
+    blend: [b.mixBlendMode, getComputedStyle(s, '::after').mixBlendMode], z: b.zIndex, isolation: getComputedStyle(s).isolation };
+});
+
+for (const scheme of ['light', 'dark']) {
+  test.describe(`${scheme}, 390 at 2x`, () => {
+    test.use({ colorScheme: scheme, deviceScaleFactor: 2 });
+    for (const [key, name, ground, foil, family, dark] of STOCKS) {
+      test(`${name}: the guest's sheet is its tile over its flat color, the title one flat foil ink`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await guestSheet(page, key);
+        const l = await look(page);
+        expect(l).toMatchObject({ paper: key, stock: family, bg: rgb(ground), opacity: '1' });
+        expect(l.tile, 'the stock’s own tile, under the copy').toContain(`/assets/${key}__`);
+        expect(l.repeat).toBe('repeat');
+        expect(l).toMatchObject({ clipped: 0, blend: ['normal', 'normal'], z: '-1', isolation: 'isolate' });
+        expect(l.name, 'the title is one flat foil ink').toBe(rgb(foil));
+        expect(l.nameFilter, 'embossed has no relief on the letters').toBe('none');
+        // Small copy keeps a thin impression on the DARK stocks only.
+        if (dark) expect(l.lpShadow).not.toBe('none'); else expect(l.lpShadow).toBe('none');
+        await shot(page, `${key}-${scheme}-guest`);
+      });
+      test(`${name}: on the Looks deck and in the classic sheet's Stock group`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await seed(page, {});
+        await page.goto('?open=invite');
+        await settled(page);
+        await openInviteDesign(page);
+        const frame = page.frameLocator('[data-looks-deck] [data-invite-preview]');
+        await expect(frame.locator('.inv2-sheet')).toBeVisible({ timeout: 10_000 });
+        await page.locator('[data-see-all]').click();
+        await page.locator(`[data-look-tile="${key}"]`).click();
+        await expect(page.locator('[data-look-name]')).toHaveText(name);
+        await expect(frame.locator('.inv2-sheet')).toHaveAttribute('data-stock', family, { timeout: 10_000 });
+        await expect(frame.locator('.inv2-name')).toBeVisible();
+        await page.waitForTimeout(1200);
+        await shot(page, `${key}-${scheme}-invite-page`);
+        // The classic sheet (kept behind ?parts=old): the same stock from its Stock group.
+        await page.goto(withPartsOld('?open=invite'));
+        await expect(partTitle(page)).toHaveText('Invite page', { timeout: 10_000 });
+        await sheetSettled(page);
+        const group = page.getByRole('radiogroup', { name: 'Stock' });
+        await group.getByRole('radio', { name }).click();
+        await expect(page.locator('[data-invite-preview] .inv2-sheet')).toHaveAttribute('data-paper', key);
+        await group.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(800);
+        await shot(page, `${key}-${scheme}-picker`);
+      });
+      test(`${name}: print draws the ground flat, no texture`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await guestSheet(page, key);
+        await page.emulateMedia({ media: 'print' });
+        const p = await page.evaluate(() => { const s = document.querySelector('.inv2-sheet'); return { before: getComputedStyle(s, '::before').display, bg: getComputedStyle(s).backgroundColor, bgImage: getComputedStyle(s).backgroundImage }; });
+        expect(p).toMatchObject({ before: 'none', bg: rgb(ground), bgImage: 'none' });
+      });
+    }
+  });
+}
+
+test('Debossed presses the title with a moat; it is drawn only where it reads (the dark stocks)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await guestSheet(page, 'linen-brown:debossed');
+  const l = await look(page);
+  expect(l.press).toBe('debossed');
+  expect(l.nameFilter).toMatch(/drop-shadow/);
+});
+
+test('the Looks deck: a stock is a card with Foil and Finish; Debossed is saved with Use; a light stock has no Finish menu', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(page, {});
+  await page.goto('?open=invite');
+  await settled(page);
+  await openInviteDesign(page);
+  await expect(page.locator('[data-looks-deck] [data-invite-preview]')).toBeVisible({ timeout: 10_000 });
+  const sheet = page.frameLocator('[data-looks-deck] [data-invite-preview]').locator('.inv2-sheet');
+  const pick = async (value) => { await page.locator('[data-see-all]').click(); await page.locator(`[data-look-tile="${value}"]`).click(); };
+  await pick('pebble-oxblood');
+  await expect(page.locator('[data-look-name]')).toHaveText('Oxblood leather');
+  await expect(sheet).toHaveAttribute('data-stock', 'pebble', { timeout: 10_000 });
+  await expect(page.locator('[data-foil-menu]')).toHaveText(/Foil: Gold/);
+  await page.locator('[data-finish-menu]').click();
+  await expect(page.getByRole('menuitemradio', { name: /^Embossed/ })).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('menuitemradio', { name: /^Debossed/ }).click();
+  await expect(sheet).toHaveAttribute('data-press', 'debossed', { timeout: 10_000 });
+  await page.locator('[data-use-look]').click();
+  await expect.poll(async () => (await stored(page)).inviteStyle).toBe('pebble-oxblood:debossed');
+  await pick('heavy-ivory');
+  await expect(sheet).toHaveAttribute('data-stock', 'heavy', { timeout: 10_000 });
+  await expect(page.locator('[data-foil-menu]')).toHaveText(/Foil: Antique gold/);
+  await expect(page.locator('[data-finish-menu]')).toHaveCount(0);
+});
+
+test('the classic Invite page sheet: a Stock group beside the colors; Plain paper goes back to the colors', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(page, {});
+  await page.goto(withPartsOld('?open=invite'));
+  await expect(partTitle(page)).toHaveText('Invite page', { timeout: 10_000 });
+  await sheetSettled(page);
+  const group = page.getByRole('radiogroup', { name: 'Stock' });
+  await expect(group.getByRole('radio')).toHaveCount(7);
+  await expect(group.getByRole('radio', { name: 'Plain paper' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('radiogroup', { name: 'Foil' })).toHaveCount(0);
+  await group.getByRole('radio', { name: /Navy linen/ }).click();
+  const sheet = page.locator('[data-invite-preview] .inv2-sheet');
+  await expect(sheet).toHaveAttribute('data-paper', 'linen-navy');
+  await expect(page.getByRole('radiogroup', { name: 'Foil' }).getByRole('radio')).toHaveCount(4);
+  await page.getByRole('radiogroup', { name: 'Foil' }).getByRole('radio', { name: 'Silver' }).click();
+  await expect(sheet).toHaveAttribute('data-metal', 'silver');
+  await page.getByRole('radiogroup', { name: 'Finish' }).getByRole('radio', { name: 'Debossed' }).click();
+  await expect(sheet).toHaveAttribute('data-press', 'debossed');
+  await group.getByRole('radio', { name: /Cream linen/ }).click();      // the foil and the metal come along; Debossed is not offered on cream
+  await expect(sheet).toHaveAttribute('data-paper', 'linen-cream');
+  await expect(sheet).toHaveAttribute('data-metal', 'silver');
+  await expect(page.getByRole('radiogroup', { name: 'Finish' })).toHaveCount(0);
+  await group.getByRole('radio', { name: 'Plain paper' }).click();
+  await expect(sheet).not.toHaveAttribute('data-paper', /./);
+  await group.getByRole('radio', { name: /Oxblood leather/ }).click();
+  await page.getByRole('button', { name: 'Save your invite page' }).click();
+  await expect.poll(async () => (await stored(page)).inviteStyle).toBe('pebble-oxblood');
+});
