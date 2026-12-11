@@ -14120,7 +14120,7 @@ export default function HostShellV2() {
                         <div className="yp-panel">
                           <button type="button" className="yp-row" data-yp-section="pass" onClick={() => goToSection('pass')}>
                             {sectionIcon('pass')}
-                            <span className="yp-name">{groups.flatMap((g) => g.rows).find((r) => r.k === 'pass').label}<small>{passNote()}</small></span>
+                            <span className="yp-name">{groups.flatMap((g) => g.rows).find((r) => r.k === 'pass').label}<small>{passNote()}</small></span><span className="neu-yp-key" aria-hidden="true">Pass</span>
                             <Glyph name="chevron" size={12} className="chev" />
                           </button>
                         </div>
