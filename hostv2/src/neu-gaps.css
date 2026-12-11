@@ -1,0 +1,12 @@
+/* Found walking the Cancun trip (owner 12/11: "look for what hasn't been redesigned"). Both take the shared recipes, no colour here.
+   1. The pass pill was a flat grey capsule with a hairline: it is a key, so it is raised.
+   2. A key that cannot be pressed yet ("Save it" at $0) is a carved slot, not a hairline box: unlit, and honest that it is waiting. */
+[data-neu] .pass-status{
+  border: 0; background: var(--neu-c-page); color: var(--neu-c-ink2);
+  box-shadow: var(--neu-raise-sm);
+}
+[data-neu] .pass-status:active{ box-shadow: var(--neu-press); }
+[data-neu] .cta:disabled, [data-neu] .cta[aria-disabled="true"]{
+  border: 0; background: var(--neu-c-page); color: var(--neu-c-faint);
+  box-shadow: var(--neu-carve); cursor: default; opacity: 1;
+}
