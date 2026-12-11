@@ -103,10 +103,10 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
     // CA1's words (owner 12/9 1:10 PM "does this match the canvas"): a quiet today names when the next thing is; the
     // day says how many steps fall on it and when it starts, only from what the plan holds.
     if (b.kind === 'today') return ['Today · ' + dayName(b.date, { weekday: 'short', month: 'short', day: 'numeric' }),
-      b.count ? b.first + (b.count > 1 ? ` + ${b.count - 1} more` : '') : (b.late ? '' : nothingToday())];
+      b.count ? b.first : (b.late ? '' : nothingToday()), b.count > 1 ? `+ ${b.count - 1} more` : ''];
     if (b.kind === 'day') return [dayName(b.date, { weekday: 'short', month: 'short', day: 'numeric' }), 'The day',
       [b.count ? `${b.count} step${b.count === 1 ? '' : 's'} on the day` : '', startLabel ? 'starts ' + startLabel : ''].filter(Boolean).join(' · ')];
-    return [dayName(b.date, { weekday: 'short', month: 'short', day: 'numeric' }), b.first + (b.count > 1 ? ` + ${b.count - 1} more` : '')];
+    return [dayName(b.date, { weekday: 'short', month: 'short', day: 'numeric' }), b.first, b.count > 1 ? `+ ${b.count - 1} more` : ''];
   };
   const monthsEl = !months ? null : (() => {
     const groups = railMonths(items, today, eventDate);

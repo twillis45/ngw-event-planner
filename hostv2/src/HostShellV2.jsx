@@ -22398,11 +22398,13 @@ export default function HostShellV2() {
                       grounding paragraph — the only door on the rail with no
                       hero at all. The star is the honest promise of the surface,
                       not a metric, because there is no number here to state. */}
+                  <div className={neuMode ? 'neu-ak-hero' : undefined}>
                   <SheetHero
                     eyebrow="Answered from your plan"
                     star="Ask me anything"
                     sub="Money, food, guests, weather, or what’s next — with the assumptions shown, and nothing made up."
                   />
+                  </div>
                   <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'flex-end' }}>
                     <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>
                       <span className="field-label">Your question</span>
@@ -22414,7 +22416,12 @@ export default function HostShellV2() {
                   {!askResult && (
                     <div style={{ marginTop: 'var(--sp-3)' }}>
                       <div className="of" style={{ marginBottom: 2 }}>Try one of these</div>
-                      {examples.map(ex => (
+                      {neuMode ? (
+                        // THE DEPTH LOOK (canvas AK1): the suggestions are a 2 x 2 plate of keys, not chevron rows.
+                        <div className="neu-ak-keys" data-neu-ask-keys>
+                          {examples.map(ex => (<button key={ex} type="button" className="neu-key neu-ak-key" onClick={() => ask(ex)}>{ex}</button>))}
+                        </div>
+                      ) : examples.map(ex => (
                         <button key={ex} className="later-row" style={{ width: '100%', textAlign: 'left', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10 }} onClick={() => ask(ex)}>
                           <span style={{ flex: 1 }}>{ex}</span>
                           <span aria-hidden="true" style={{ color: 'var(--muted)' }}>›</span>
