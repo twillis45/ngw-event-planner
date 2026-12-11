@@ -536,3 +536,17 @@
 .gk .tq-sent { flex: 0 0 auto; color: var(--ok); font-weight: 600; }
 .gk .tq-pick { display: flex; gap: 20px; padding: 0 14px 6px; background: var(--raised); }
 .gk .swipe.tq[data-mark] .tq-name > span:first-child { color: var(--ink-2); }
+/* THE UPDATE COMPOSER (owner 12/11, "redesign"): one card. The plan's words sit quiet around the one field for
+   the news; Post is the one full-width key; Copy and Text it come in only when there is something to send. */
+.gk .gk-upd { background: var(--raised); border: 1px solid var(--hair); border-radius: 16px; padding: 16px; margin: 0 0 14px; }
+.gk .gk-upd-to { font-size: .8125rem; line-height: 1.4; color: var(--ink-3); margin: 0 0 12px; }
+.gk .gk-upd-plan { font-size: .9375rem; line-height: 1.45; color: var(--ink-3); margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gk .gk-upd-news { font-size: 1.0625rem; line-height: 1.4; min-height: 84px; }
+.gk .gk-upd-meta { font-size: .8125rem; color: var(--ink-3); margin: 2px 0 14px; }
+.gk .gk-upd-meta .link { min-height: 32px; margin: -8px 0; font-size: .8125rem; }
+.gk .gk-upd-post { margin: 0 0 4px; }
+.gk .gk-upd-post:disabled { opacity: .5; cursor: default; }
+.gk .gk-upd-also { display: flex; align-items: center; gap: 8px; margin: 12px 0 2px; flex-wrap: wrap; }
+.gk .gk-upd-or { font-size: .8125rem; color: var(--ink-3); margin-right: auto; }
+.gk .gk-upd-key { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--hair); background: none; color: var(--ink); font: 600 .9375rem var(--sans); text-decoration: none; cursor: pointer; }
+.gk .gk-upd-left { font-size: .75rem; color: var(--ink-3); margin: 12px 0 0; font-variant-numeric: tabular-nums; }

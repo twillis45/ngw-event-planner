@@ -566,3 +566,11 @@
 @media (min-width:768px){ .neu-off-clock{ font-size:168px; } .neu-off-what{ font-size:34px; } .neu-off{ padding:64px 72px; } }
 @media (prefers-reduced-motion:reduce){ .neu-off{ animation:none; } }
 .neu-off-key{ margin:12px auto 0; display:flex; }
+/* The update composer in depth (owner 12/11, "redesign"): a raised card, the news field carved into it, Post the
+   one lit key, Copy and Text small raised keys. */
+[data-neu] .gk.gk-v2 .gk-upd{ background:var(--neu-c-page); border:0; border-radius:26px; padding:18px; box-shadow:var(--neu-raise); }
+[data-neu] .gk.gk-v2 .gk-upd-to, [data-neu] .gk.gk-v2 .gk-upd-meta, [data-neu] .gk.gk-v2 .gk-upd-or, [data-neu] .gk.gk-v2 .gk-upd-left{ color:var(--neu-c-muted); }
+[data-neu] .gk.gk-v2 .gk-upd-plan{ color:var(--neu-c-ink2); }
+[data-neu] .gk.gk-v2 .gk-upd-key{ border:0; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk.gk-v2 .gk-upd-key:active{ box-shadow:var(--neu-press); }
+[data-neu][data-neu][data-neu] .gk.gk-v2 .gk-upd-post:disabled{ opacity:1; color:var(--neu-c-muted); box-shadow:var(--neu-carve); }
