@@ -2378,8 +2378,18 @@ export function playbookTasks(event, asOf) {
     if (fp && Array.isArray(fp.list)) renderedIds = new Set(fp.list.filter(x => x && !x.skipped).map(x => x.id));
   } catch { renderedIds = null; }
 
+  // A LINE SOMEONE ELSE BRINGS IS NOT A BUY (owner's phone 12/11/2026 5:58: "Does the plan say
+  // that beer is missing because it was assigned to a helper"). A brought line stays on the list
+  // ($0, the bringer's name), so "on the list" alone kept asking the host to buy it. Only lines
+  // she buys herself (hostBuysLine, the same rule the left-to-buy count reads) become buy steps.
+  let broughtIds = null;
+  try {
+    const bp = playbookFoodPlan(event);
+    if (bp && Array.isArray(bp.list)) broughtIds = new Set(bp.list.filter(x => x && !hostBuysLine(x)).map(x => x.id));
+  } catch { broughtIds = null; }
   for (const p of playbook.purchases) {
     if (got[p.id] || skip[p.id]) continue; // done / swapped out → advance past it
+    if (broughtIds && broughtIds.has(p.id)) continue; // someone else brings it → not her buy
     if (renderedIds && !renderedIds.has(p.id)) continue; // not on the list → not a buy step
     // W1.3 (2026-08-21): the SAME choice gate the spread uses — a purchase tagged
     // whenChoice (Reunion's p_shirts) must not become a buy-task for a host whose
@@ -2488,7 +2498,7 @@ export function nextUpcomingTask(event, asOf) {
   let renderedIds = null;
   try {
     const fp = playbookFoodPlan(event);
-    if (fp && Array.isArray(fp.list)) renderedIds = new Set(fp.list.filter(x => x && !x.skipped).map(x => x.id));
+    if (fp && Array.isArray(fp.list)) renderedIds = new Set(fp.list.filter(x => x && !x.skipped && hostBuysLine(x)).map(x => x.id));
   } catch { renderedIds = null; }
   let best = null;
   for (const p of playbook.purchases) {
