@@ -217,3 +217,6 @@
 [data-neu] .neu-wq-wt{ flex:1; min-width:0; font-weight:600; font-size:14px; }
 [data-neu] .neu-wq-wt small{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-weight:400; font-size:12px; color:var(--neu-c-muted); margin-top:2px; }
 [data-neu] .neu-wq-way b{ flex:none; font-size:15px; font-variant-numeric:tabular-nums; }
+[data-neu][data-neu] .neu-wq-key{ flex-wrap:wrap; column-gap:16px; row-gap:6px; justify-content:flex-start; }
+[data-neu][data-neu] .neu-wq-key > span:last-child{ margin-left:auto; }
+[data-neu] .neu-wq-bl i{ display:inline-block; width:18px; height:3px; margin-right:6px; vertical-align:middle; border-radius:2px; background:var(--neu-c-ink); }

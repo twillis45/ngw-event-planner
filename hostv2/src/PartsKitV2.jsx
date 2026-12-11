@@ -261,11 +261,13 @@ function MoneyWell({ mf, rows, owed, a }) {
           );
         })}
       </div>
-      <span className="neu-wq-line" style={{ bottom: pct(mf.planned) + '%' }}><em>budget {moneyText(mf, 'planned')}</em></span>
+      <span className="neu-wq-line" style={{ bottom: pct(mf.planned) + '%' }} />
       {mf.spent > 0 && <span className="neu-wq-spent" style={{ bottom: pct(mf.spent) + '%' }} />}
       <span className="neu-wq-shade" aria-hidden="true" />
     </div>
     <div className="neu-wq-key">
+      {/* The line's own name sits here, not on the well, so it never covers a layer's name. */}
+      <span className="neu-wq-bl"><i aria-hidden="true" />Budget <b>{moneyText(mf, 'planned')}</b></span>
       <span className="neu-wq-sp">{mf.spent > 0 ? <><i aria-hidden="true" />Spent <b>{moneyText(mf, 'spent')}</b></> : 'Nothing spent yet'}</span>
       {/* What is left to pay, said, not worked out (owner 12/10: is this best for the host's workflow). */}
       <span>{mf.expected > mf.spent ? <>Still to pay <b>{formatMoney(mf.expected - mf.spent)}</b></> : <>Should cost <b>{moneyText(mf, 'expected')}</b></>}</span>
