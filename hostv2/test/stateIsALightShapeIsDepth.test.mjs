@@ -41,6 +41,18 @@ describe('one set of state tokens, applied by state', () => {
   it('rings and glows drawn with --steel-soft stay the blue light; the first-tap cue steps aside (12/10 6:06)', () => {
     expect(CSS).toContain('[data-neu][data-neu] [data-cue]{ outline:none; animation:none; }');
     expect(CSS).toContain(':focus-visible, [data-neu][data-neu] .field:focus{ outline-color:var(--neu-now); }');
+  it('Food: one number when the range is one; done figures are ink with the green light; the current source is pressed with the blue light', () => {
+    const SHELL = read('HostShellV2.jsx');
+    expect(SHELL).toContain("return fmt(at.low) === fmt(at.high) ? fmt(at.low) : fmt(at.low) + '–' + fmt(at.high);");
+    expect(SHELL).toContain("valueProps={done ? { 'data-neu-done': '' } : undefined}");
+    expect(CSS).toContain('[data-neu][data-neu] [data-neu-done]{ color:var(--neu-c-ink) !important; }');
+    expect(CSS).toContain('.srctier.on .srctier-name::before{');
+  });
+  it('a sheet\'s pick-one rows: raised, a dark well until picked, then pressed with the blue light (SH2 Prices)', () => {
+    expect(CSS).toContain('.sl-row[role="radio"][aria-checked="true"] .nr-l::before{ background:var(--neu-now);');
+  });
+  it('working is the blue light, pulsing; green only when done', () => {
+    expect(CSS).toContain('.store-busy-dot, [data-neu][data-neu] .busy-dot{ background:var(--neu-now);');
   });
   it('the calendar rail shows a dot for every coming day, above the track', () => {
     expect(CSS).toContain('.neu-rail-b.is-open .neu-rail-dot::before{ width:10px; height:10px; background:var(--neu-c-muted);');
