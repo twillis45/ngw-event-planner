@@ -20964,13 +20964,13 @@ export default function HostShellV2() {
                   <div className="lodge-form">
                     {(f.airports || []).flatMap((ap, ai) => [
                       <label key={'an' + ai} className="lodge-f"><span className="of">{ai === 0 ? 'Airport' : 'Another airport'}</span>
-                        <CityField inputStyle={fld} placeholder={ai === 0 ? 'Baltimore/Washington Intl' : 'One more option'} value={ap.name}
+                        <CityField inputStyle={fld} placeholder={ai === 0 ? 'The airport’s name' : 'One more option'} value={ap.name}
                           suggest={q => airportPicks(q, 'name')}
                           onChange={v => { const hit = airportByCodeOrName(v); setAirForm(d => ({ ...d, airports: (d.airports || []).map((x, j) => j === ai ? { ...x, name: v, code: hit ? hit.code : x.code } : x) })); }}
                           onPick={(v, a) => setAirForm(d => ({ ...d, airports: (d.airports || []).map((x, j) => j === ai ? { ...x, name: v, code: a ? a.code : x.code } : x) }))}
                           ariaLabel={'Airport name ' + (ai + 1)} /></label>,
                       <label key={'ac' + ai} className="lodge-f"><span className="of">Code</span>
-                        <CityField inputStyle={fld} placeholder="BWI" value={ap.code}
+                        <CityField inputStyle={fld} placeholder="Three letters" value={ap.code}
                           suggest={q => airportPicks(q, 'code')}
                           onChange={v => { const hit = airportByCodeOrName(v); setAirForm(d => ({ ...d, airports: (d.airports || []).map((x, j) => j === ai ? { ...x, code: v, name: hit && !String(x.name || '').trim() ? hit.name : x.name } : x) })); }}
                           onPick={(v, a) => setAirForm(d => ({ ...d, airports: (d.airports || []).map((x, j) => j === ai ? { ...x, code: v, name: a ? a.name : x.name } : x) }))}
