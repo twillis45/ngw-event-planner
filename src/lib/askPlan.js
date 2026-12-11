@@ -176,21 +176,31 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
   }
 
   // ── Weather / rain: "will it rain?", "what's the forecast?"
-  if (has(/\brain\b|\bweather\b|\bforecast\b|\bstorm\b|will it (rain|pour)/) && wx && Number.isFinite(Number(wx.pop))) {
-    const pop = Math.round(Number(wx.pop));
-    const basis = [`From the forecast the app pulled for your day and place${wx._sample ? ' (a sample forecast — live weather turns on with the API key)' : ''}.`];
-    const answer = pop >= 40
-      ? `Rain looks real — about ${pop}% in the day window${wx.rainWindow && wx.rainWindow.label ? `, most likely ${wx.rainWindow.label}` : ''}. Worth a backup plan.`
+  // Two forecast shapes reach here: the outdoor risk (`pop`) and the day's plain
+  // forecast (weather.js: `precipitation`, `temp`, `conditions`). Read either;
+  // reading only `pop` sent "Will it rain?" to the broader look (owner, 12/11/2026).
+  const WXQ = /\brain\b|\bweather\b|\bforecast\b|\bstorm\b|\btemperature\b|will it (rain|pour|snow)/;
+  const wxPop = wx ? Number(wx.pop != null ? wx.pop : wx.precipitation) : NaN;
+  if (has(WXQ) && wx && Number.isFinite(wxPop)) {
+    const pop = Math.round(wxPop);
+    const t = wx.temp && Number.isFinite(Number(wx.temp.min)) && Number.isFinite(Number(wx.temp.max))
+      ? `${Math.round(wx.temp.min)}°–${Math.round(wx.temp.max)}°F` : '';
+    const sky = String(wx.conditions || '').trim();
+    const looks = [t, sky ? sky.charAt(0).toLowerCase() + sky.slice(1) : ''].filter(Boolean).join(', ');
+    const rain = pop >= 40
+      ? `Rain looks real — about ${pop}%${wx.rainWindow && wx.rainWindow.label ? `, most likely ${wx.rainWindow.label}` : ''}. Worth a backup plan.`
       : pop >= 20
-        ? `A chance of rain — about ${pop}% in the day window. Keep an eye on it.`
-        : `Rain looks unlikely — about ${pop}% in the day window.`;
+        ? `A chance of rain — about ${pop}%. Keep an eye on it.`
+        : `Rain looks unlikely — about ${pop}%.`;
+    const answer = looks ? `${rain} ${looks.charAt(0).toUpperCase() + looks.slice(1)}.` : rain;
+    const basis = [`From the forecast the app pulled for your day and place${wx._sample ? ' (a sample forecast — live weather turns on with the API key)' : ''}.`];
     return { answer, basis, matched: true, route: 'rain' };
   }
 
-  // A weather question with no forecast loaded is still answered from the plan: it says
-  // plainly why there is no forecast, rather than handing off to the broader look.
-  if (has(/\brain\b|\bweather\b|\bforecast\b|\bstorm\b|will it (rain|pour)/) && wxMissing) {
-    return { answer: 'No forecast to read for your day yet.', basis: [String(wxMissing)], matched: true, route: 'rain' };
+  // A weather question with no forecast to read is still answered from the plan: it says
+  // plainly why, rather than handing off to the broader look.
+  if (has(WXQ) && (wxMissing || wx)) {
+    return { answer: 'No forecast to read for your day yet.', basis: [String(wxMissing || 'The forecast didn’t come through just now — ask again in a minute.')], matched: true, route: 'rain' };
   }
 
   // ── Readiness / what's next: "am I ready?", "what's left?", "what's next?"

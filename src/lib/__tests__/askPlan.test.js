@@ -154,3 +154,22 @@ describe('a weather question with no forecast is answered from the plan (owner 1
     expect(r.answer).toMatch(/unlikely/);
   });
 });
+
+describe('the day forecast shape is read too (owner 12/11: "we should be able to see the weather")', () => {
+  test('precipitation, temps and sky answer "Will it rain?"', () => {
+    const r = answerPlanQuestion('Will it rain?', { wx: { precipitation: 15, temp: { min: 31.6, max: 44.2 }, conditions: 'Clear sky' } });
+    expect(r.matched).toBe(true);
+    expect(r.route).toBe('rain');
+    expect(r.answer).toBe('Rain looks unlikely — about 15%. 32°–44°F, clear sky.');
+  });
+  test('a forecast with no rain figure still answers from the plan', () => {
+    const r = answerPlanQuestion("what's the weather?", { wx: { conditions: 'Snow' } });
+    expect(r.matched).toBe(true);
+    expect(r.answer).toMatch(/No forecast/);
+  });
+  test('a hot dog question is not a weather question', () => {
+    const r = answerPlanQuestion('how many hot dogs?', { wx: { precipitation: 15 } });
+    expect(r && r.route).not.toBe('rain');
+  });
+});
+

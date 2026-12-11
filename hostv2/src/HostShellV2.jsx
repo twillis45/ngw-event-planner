@@ -5821,6 +5821,26 @@ export default function HostShellV2() {
     window.addEventListener('ngw-shell-update-waiting', on);
     return () => window.removeEventListener('ngw-shell-update-waiting', on);
   }, []);
+  // THE UPDATE TAKES ITSELF, AT A QUIET MOMENT (owner, 12/11/2026: "Can this
+  // be seen? Is it the right place, right behavior?"). In the depth look the
+  // plan is already saved, so a full card above the day's answer asked the
+  // host to do the app's housekeeping. The new version now opens when the host
+  // comes BACK to the app (it was in the background) with no sheet open and
+  // nothing being typed: never mid-tap, never under their hands. Until then
+  // only a one-line row says it is waiting, with its own Open.
+  const updSheetRef = useRef(null);
+  useEffect(() => {
+    if (!neuMode || !updateWaiting) return undefined;
+    const onVis = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (updSheetRef.current) return;
+      const el = document.activeElement;
+      if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
+      try { window.location.reload(); } catch { /* the row stays */ }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [neuMode, updateWaiting]);
   const [signalTick, setSignalTick] = useState(0);
   useEffect(() => {
     if (!isOffline) return undefined;
@@ -6563,6 +6583,7 @@ export default function HostShellV2() {
   const [sheet, setSheet] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
     : OPEN_ON_LOAD === 'trim' ? { kind: 'food', legacy: true }
     : OPEN_ON_LOAD ? { kind: OPEN_ON_LOAD } : null));   // deep-link landing: {kind, focus}
+  updSheetRef.current = sheet || null;   // the quiet update waits while a sheet is open
   // The receipt sheet (R2) closes with the sheet under it; its draft stays.
   useEffect(() => { setRcpt((cur) => (cur && cur.open ? { ...cur, open: false } : cur)); }, [sheet && sheet.kind]); // eslint-disable-line react-hooks/exhaustive-deps
   // (Here, after `sheet`: an effect reading state declared later crashes the shell at boot.)
@@ -13667,10 +13688,10 @@ export default function HostShellV2() {
           {updateWaiting && !isOffline && (
             <div className="shell-update" role="status">
               {neuMode && <span className="neu-light is-now neu-upd-light" aria-hidden="true" />}
-              <span>An update is ready.</span>
-              <span className="shell-update-r">{neuMode ? 'Your plan is saved. Open the new version when you’re ready.' : 'Close the app and open it again.'}</span>
+              <span>{neuMode ? 'New version ready' : 'An update is ready.'}</span>
+              {!neuMode && <span className="shell-update-r">Close the app and open it again.</span>}
               {/* The host's own tap, never a takeover: nothing reloads until they choose it, and the plan is already saved. */}
-              {neuMode && <button type="button" className="neu-key neu-upd-go" onClick={() => { try { window.location.reload(); } catch {} }}>Open the new version</button>}
+              {neuMode && <button type="button" className="neu-key neu-upd-go" onClick={() => { try { window.location.reload(); } catch {} }}>Open</button>}
             </div>
           )}
           {/* THE FIRST-OPEN PRIVACY NOTE, IN THE PAGE (?shell=new; owner
