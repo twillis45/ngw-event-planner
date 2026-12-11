@@ -156,7 +156,7 @@ test('the classic Invite page sheet: a Stock group beside the colors; Plain pape
   await expect(partTitle(page)).toHaveText('Invite page', { timeout: 10_000 });
   await sheetSettled(page);
   const group = page.getByRole('radiogroup', { name: 'Stock' });
-  await expect(group.getByRole('radio')).toHaveCount(7);
+  await expect(group.getByRole('radio')).toHaveCount(15);   // Plain paper, the six approved stocks and the eight palette stocks
   await expect(group.getByRole('radio', { name: 'Plain paper' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('radiogroup', { name: 'Foil' })).toHaveCount(0);
   await group.getByRole('radio', { name: /Navy linen/ }).click();
@@ -177,3 +177,59 @@ test('the classic Invite page sheet: a Stock group beside the colors; Plain pape
   await page.getByRole('button', { name: 'Save your invite page' }).click();
   await expect.poll(async () => (await stored(page)).inviteStyle).toBe('pebble-oxblood');
 });
+
+// ─── STOCK COLORS (owner, 12/11/2026): four palettes on linen and leather ───────
+// Each is a stock: the guest's sheet is ITS OWN tile over the palette's ground, the title is the palette's one flat
+// foil ink, no blend, one ink, the thin impression on the dark grounds. All eight at 390 light; four at 390 dark.
+const PAL = [
+  ['deep-forest-marigold', 'Deep Forest & Marigold', '#172619', '#E09E25'],
+  ['deep-plum-marigold', 'Plum & Marigold', '#490839', '#E09E25'],
+  ['deep-navy-marigold', 'Navy & Marigold', '#1B2C3B', '#E09E25'],
+  ['wine-merlot-cashmere', 'Merlot & Cashmere', '#51121A', '#A4B9CE'],
+];
+const COMBOS = ['linen', 'pebble'].flatMap((t) => PAL.map(([pk, name, ground, foil]) => [`${t}-${pk}`, `${name} ${t === 'linen' ? 'linen' : 'leather'}`, ground, foil, t]));
+for (const scheme of ['light', 'dark']) {
+  test.describe(`stock colors, ${scheme}, 390 at 2x`, () => {
+    test.use({ colorScheme: scheme, deviceScaleFactor: 2 });
+    COMBOS.filter((_, i) => scheme === 'light' || i % 2 === 0).forEach(([key, name, ground, foil, family]) => {
+      test(`${name}: its own tile over the palette's ground, one flat foil ink, a thin impression`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await guestSheet(page, key);
+        const l = await look(page);
+        expect(l).toMatchObject({ paper: key, stock: family, bg: rgb(ground), opacity: '1' });
+        expect(l.tile, 'the stock’s own tile, under the copy').toContain(`/assets/${key}__`);
+        expect(l.repeat).toBe('repeat');
+        expect(l).toMatchObject({ clipped: 0, blend: ['normal', 'normal'], z: '-1', isolation: 'isolate' });
+        expect(l.name, 'the title is one flat foil ink').toBe(rgb(foil));
+        expect(l.nameFilter).toBe('none');
+        expect(l.lpShadow, 'dark grounds keep the thin impression').not.toBe('none');
+        await shot(page, `${key}-${scheme}-guest`);
+      });
+    });
+  });
+}
+
+for (const scheme of ['light', 'dark']) test.describe(`picker, ${scheme}`, () => { test.use({ colorScheme: scheme, deviceScaleFactor: 2 });
+test('the classic sheet groups its stocks Linen, Leather, Paper; a palette stock is picked, keeps its foil, and saves', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(page, {});
+  await page.goto(withPartsOld('?open=invite'));
+  await expect(partTitle(page)).toHaveText('Invite page', { timeout: 10_000 });
+  await sheetSettled(page);
+  const group = page.getByRole('radiogroup', { name: 'Stock' });
+  await expect(group.locator('.ivd-stock-h')).toHaveText(['Linen', 'Leather', 'Paper']);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no horizontal scroll at 390').toBe(true);
+  const names = await group.getByRole('radio').evaluateAll((els) => els.map((e) => ({ n: e.textContent.trim(), h: Math.round(e.getBoundingClientRect().height) })));
+  names.forEach((x) => expect(x.h, x.n).toBeGreaterThanOrEqual(44));
+  const sheet = page.locator('[data-invite-preview] .inv2-sheet');
+  await group.scrollIntoViewIfNeeded(); await page.waitForTimeout(600); await shot(page, `picker-${scheme}-stock-group`);
+  await group.getByRole('radio', { name: 'Plum & Marigold linen' }).click();
+  await expect(sheet).toHaveAttribute('data-paper', 'linen-deep-plum-marigold');
+  await page.getByRole('radiogroup', { name: 'Foil' }).getByRole('radio', { name: 'Silver' }).click();
+  await expect(page.getByRole('radiogroup', { name: 'Finish' })).toHaveCount(0);   // Debossed is not offered on a palette stock
+  await group.getByRole('radio', { name: 'Plum & Marigold leather' }).click();
+  await expect(sheet).toHaveAttribute('data-paper', 'pebble-deep-plum-marigold');
+  await expect(sheet).toHaveAttribute('data-metal', 'silver');
+  await page.getByRole('button', { name: 'Save your invite page' }).click();
+  await expect.poll(async () => (await stored(page)).inviteStyle).toBe('pebble-deep-plum-marigold:silver');
+}); });

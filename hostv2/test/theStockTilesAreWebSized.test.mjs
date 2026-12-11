@@ -1,5 +1,5 @@
 // ─── THE STOCK TILES ARE WEB-SIZED, NAMED FOR THEIR SOURCE, AND USED ─────────
-// Six pre-rendered JPEG tiles (hostv2/src/assets/stocks; docs/STOCKS.md) are the
+// Fourteen pre-rendered (six approved, eight palette stocks) JPEG tiles (hostv2/src/assets/stocks; docs/STOCKS.md) are the
 // stocks' textured grounds. Each stays well under 400 KB (a guest's phone loads
 // the ONE tile its invite wears, never the others), carries its source, license
 // and generation params in its name, and is drawn by styles.css under the paper's
@@ -16,14 +16,22 @@ const css = fs.readFileSync(path.join(here, '../src/styles.css'), 'utf8');
 const files = fs.readdirSync(dir).filter((f) => /\.jpg$/.test(f));
 
 describe('the stock tiles', () => {
-  it('one JPEG per stock', () => {
+  it('one JPEG per stock (six approved and eight palette stocks)', () => {
     expect(files.map((f) => f.split('__')[0]).sort()).toEqual(INVITE_STOCKS.map((s) => s.key).sort());
   });
   it('each is well under 400 KB, named for its source, license and params', () => {
     files.forEach((f) => {
-      expect(fs.statSync(path.join(dir, f)).size).toBeLessThan(400 * 1024);
+      expect(fs.statSync(path.join(dir, f)).size).toBeLessThan(400 * 1024);   // the palette stocks are held to the six's own ceiling below
       expect(f).toMatch(/^[a-z-]+__(polyhaven|ambientcg)-[A-Za-z0-9_]+_cc0__.+__\d+(x\d+)?px_q\d+\.jpg$/);
     });
+  });
+  it('every palette stock tile stays under 320 KB and the eight total about 1.4 MB (a guest loads one)', () => {
+    const mine = files.filter((f) => INVITE_STOCKS.some((s) => s.palette && f.startsWith(s.key + '__')));
+    expect(mine).toHaveLength(8);
+    mine.forEach((f) => expect(fs.statSync(path.join(dir, f)).size).toBeLessThan(320 * 1024));
+    const total = mine.reduce((n, f) => n + fs.statSync(path.join(dir, f)).size, 0);
+    console.log('palette stock tile bytes:', total);
+    expect(total).toBeLessThan(1.6 * 1024 * 1024);
   });
   it('the stylesheet draws each stock from its own tile', () => {
     files.forEach((f) => expect(css).toContain(`./assets/stocks/${f}`));

@@ -13,7 +13,7 @@
 // Order (owner, 12/2/2026, renders approved): the preview, then Paper's colors and
 // Arrange, then the layout, the message, who it's from and the rest; from 1024
 // wide the preview is pinned in its own column beside them.
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { Fragment, lazy, Suspense, useMemo, useState } from 'react';
 import { SettledRow, OptionList } from './parity/askKit';
 import HostPhotoRow, { useMyHostPhoto } from './HostPhotoRow.jsx';
 import { suggestedInviteLine, INVITE_MESSAGE_MAX } from '@app/lib/inviteDeck';
@@ -157,11 +157,17 @@ export default function InviteDesignSheet({
               onClick={() => { if (stock) setPaper('auto'); }}>
               <span className="ivd-col-name">Plain paper</span>
             </button>
-            {INVITE_STOCK_FAMILIES.flatMap((f) => f.stocks).map((s) => (
-              <button key={s.key} type="button" role="radio" aria-checked={stock === s.key} className={'ivd-col' + (stock === s.key ? ' on' : '')} data-stock-pick={s.key}
-                onClick={() => setPaper(stock ? formatPaper(s.key, style.foil, style.metal, s.deboss ? style.press : 'embossed') : s.key)}>
-                <Swatch paper={s.paper} ink={s.ink} accent={s.foil} line={s.foil} /><span className="ivd-col-name">{s.name}</span>
-              </button>
+            {INVITE_STOCK_FAMILIES.map((f) => (
+              <Fragment key={f.key}>
+                {/* The textures, each with its grounds (12/11/2026): Linen, Leather, Paper. */}
+                <div className="ivd-stock-h" aria-hidden="true">{f.short}</div>
+                {f.stocks.map((s) => (
+                  <button key={s.key} type="button" role="radio" aria-checked={stock === s.key} className={'ivd-col' + (stock === s.key ? ' on' : '')} data-stock-pick={s.key}
+                    onClick={() => setPaper(stock ? formatPaper(s.key, style.foil, style.metal, s.deboss ? style.press : 'embossed') : s.key)}>
+                    <Swatch paper={s.paper} ink={s.ink} accent={s.foil} line={s.foil} /><span className="ivd-col-name">{s.name}</span>
+                  </button>
+                ))}
+              </Fragment>
             ))}
           </div>
           {stock && (

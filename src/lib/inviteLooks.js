@@ -33,8 +33,12 @@ export function inviteLooks(event) {
   // The stocks (12/10/2026) are papers with a textured ground: the same value, foil and finish, after the papers.
   const paperOf = (p) => (stored.kind === 'paper' && stored.key === p.key ? formatPaper(p.key, stored.foil, stored.metal, stored.press) : p.key);
   const named = (k) => ({ value: valueOf(k), name: paletteByKey(k).name });
-  return [...own, { value: 'auto', name: 'Match my event' }, ...keys.slice(0, nFits).map(named),
-    ...[...INVITE_PAPERS, ...INVITE_STOCKS].map((p) => ({ value: paperOf(p), name: p.name })), ...keys.slice(nFits).map(named)];
+  // A palette on a stock (12/11/2026) is picked in the classic sheet's Stock group, not dealt in the deck; one she
+  // already wears rides as her own first card, as an older plan's look does, so the deck opens on what guests see.
+  const wornStock = stored.kind === 'paper' && (paperByKey(stored.key) || {}).palette
+    ? [{ value: paperOf(paperByKey(stored.key)), name: paperByKey(stored.key).name }] : [];
+  return [...own, ...wornStock, { value: 'auto', name: 'Match my event' }, ...keys.slice(0, nFits).map(named),
+    ...[...INVITE_PAPERS, ...INVITE_STOCKS.filter((p) => !p.palette)].map((p) => ({ value: paperOf(p), name: p.name })), ...keys.slice(nFits).map(named)];
 }
 
 /** The card for a saved value: its palette's card, whatever the arrangement; else the first. */

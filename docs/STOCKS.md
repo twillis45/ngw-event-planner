@@ -95,3 +95,40 @@ ink, the Yes button's words on its fill), and 3:1 for the foil's display stops a
   coordinator's rule was to leave it out unless they do.
 - The study's blind-emboss fallback ("title in body ink") is not used: the flat version prints the title in the
   one flat foil ink, which clears 4.5:1 on every ground.
+
+## Stock colors: four palettes on linen and leather (owner, 12/11/2026)
+
+Owner ruling 12/11/2026: build four of the approved palettes on the two textures, eight new stocks; the other 33
+palettes are parked (no tiles, not shipped). One table, `STOCK_COLORS` in `src/lib/inviteTone.js`; each row makes a
+linen and a leather stock, key `<texture>-<palette key>`, name "<palette> linen" / "<palette> leather". The palette
+supplies the ground (the tile's color), its cream words (`#F8F1E4`; quiet words that cream eased 20% toward the
+ground) and its foil ink; the stock supplies the texture, the foil menu (Gold, Silver, Rose gold, Off) and the
+thin small-copy impression on dark grounds. Debossed is not offered on these (never shown on these grounds). The
+palettes' values are copied from `origin/invite-deep-palettes` (INVITE_DEEP, INVITE_WINES), which is not merged.
+To add a parked palette: one row in `STOCK_COLORS`, its two tiles (the same method, below) and their two lines in
+`styles.css`; `theStockColors.test.js` fails until all three exist.
+
+Tiles: the same method, scale and JPEG settings as the six (linen 640 px, pebble 1400 px, quality 80,
+progressive, 4:2:0; linen params `sc 0.4, ks 0.35, kc 0.15, kd 0.10, kspec 0.05`, pebble `PEBBLE_G`), only the
+ground color differs. Wrap-edge difference over neighbor-pixel difference: linen 1.12 and 1.18, pebble 1.06 to
+1.11. Tile means are the ground to within 0.6 of a level in every channel.
+
+| key | ground | foil (flat) | tile | ink p5 | foil p5 | quiet p5 | status |
+|---|---|---|---|---|---|---|---|
+| `linen-deep-forest-marigold` | `#172619` | `#E09E25` | 640 px, 62,842 B | 14.24 | 5.55 | 7.65 | Shipped |
+| `linen-deep-plum-marigold` | `#490839` | `#E09E25` | 640 px, 66,734 B | 13.74 | 5.09 | 6.86 | Shipped |
+| `linen-deep-navy-marigold` | `#1B2C3B` | `#E09E25` | 640 px, 76,023 B | 12.90 | 4.66 | 6.55 | Shipped |
+| `linen-wine-merlot-cashmere` | `#51121A` | `#A4B9CE` | 640 px, 74,024 B | 13.06 | 5.39 | 6.43 | Shipped |
+| `pebble-deep-forest-marigold` | `#172619` | `#E09E25` | 1400 px, 238,923 B | 13.40 | 5.77 | 8.16 | Shipped |
+| `pebble-deep-plum-marigold` | `#490839` | `#E09E25` | 1400 px, 280,576 B | 12.77 | 5.35 | 7.48 | Shipped |
+| `pebble-deep-navy-marigold` | `#1B2C3B` | `#E09E25` | 1400 px, 280,321 B | 11.88 | 4.87 | 7.15 | Shipped |
+| `pebble-wine-merlot-cashmere` | `#51121A` | `#A4B9CE` | 1400 px, 288,265 B | 12.02 | 5.66 | 7.03 | Shipped |
+
+Adjusted: none. Omitted: none. Total of the eight tiles: 1,367,708 B; a guest loads one. `p5` is the worst 5% of
+the textured ground within 2 px of the copy (after the impression), WCAG ratio of the flat ink against each pixel
+(the study's measure, `scratchpad/stock-colors`, rendered at the card's 1024 x 1536, not on the exported tiles).
+The bars are ink 4.5 and foil 3.0. Flat ratios (the email's picture, print): words 12.7 to 14.1, foil 6.2 to 7.2.
+Two grounds sit close to an approved one, by CIEDE2000: Merlot & Cashmere is 7.3 from Oxblood leather, and Navy &
+Marigold is 9.7 from Navy linen and Navy leather (the study's own bar for "distinct" was 6.7).
+The Looks deck is unchanged (the six stocks only); a palette stock she already wears rides as her own first card.
+The picker's Stock group is grouped Linen, Leather, Paper (fourteen entries and Plain paper).

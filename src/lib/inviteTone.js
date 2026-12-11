@@ -215,7 +215,7 @@ const goldRules = (ink, dark) => {
 const STOCK_DARK_INK = { ink: '#F2DBBB', sub: '#D9C4A8' };
 const STOCK_LIGHT_INK = { ink: '#2A1D14', sub: '#5E4B3C' };
 const makeStock = (key, name, family, paper, foil, tone, deboss) => ({
-  key, name, finish: family, stock: family, paper, ...tone, foil, foilGradient: goldRules(foil, tone === STOCK_DARK_INK), deboss,
+  key, name, finish: family, stock: family, paper, ...tone, foil, foilGradient: goldRules(foil, isDarkHex(paper)), deboss,
 });
 export const INVITE_STOCKS = [
   makeStock('linen-brown', 'Brown linen', 'linen', '#402B22', '#C0912E', STOCK_DARK_INK, true),
@@ -225,9 +225,31 @@ export const INVITE_STOCKS = [
   makeStock('pebble-navy', 'Navy leather', 'pebble', '#1E2C52', '#BD8E2C', STOCK_DARK_INK, true),
   makeStock('heavy-ivory', 'Heavy ivory paper', 'heavy', '#F0E5CF', '#855F1F', STOCK_LIGHT_INK, false),
 ];
-/** The stocks as the picker names them: a stock, then its grounds. */
+// ─── STOCK COLORS (owner, 12/11/2026): approved palettes on the two textures ─────
+// A palette on a stock: the palette supplies the ground (the tile's color), its words and
+// its foil ink; the stock supplies the texture. ONE table, ONE rule: each row below makes
+// a linen entry and a leather entry, key `<texture>-<palette key>`, named "<palette> <texture>".
+// To add a palette later: list its row here, add its two tiles (docs/STOCKS.md, "Stock
+// colors") and their two styles.css lines; theStockColors.test.js fails until all three exist.
+// The words are the palette's cream (#F8F1E4) and its quiet words that cream eased 20% toward
+// the ground (the palettes' own rule). Values are copied from the palettes' table on
+// origin/invite-deep-palettes (INVITE_DEEP, INVITE_WINES), which is not merged here; the other
+// 33 palettes of that table are parked. Debossed is not offered (never shown on these grounds).
+// Measured on the rendered textured ground (docs/STOCKS.md): all eight clear ink p5 4.5 and foil p5 3.0.
+const STOCK_COLOR_INK = '#F8F1E4';
+export const STOCK_COLORS = [
+  ['deep-forest-marigold', 'Deep Forest & Marigold', '#172619', '#E09E25'],
+  ['deep-plum-marigold', 'Plum & Marigold', '#490839', '#E09E25'],
+  ['deep-navy-marigold', 'Navy & Marigold', '#1B2C3B', '#E09E25'],
+  ['wine-merlot-cashmere', 'Merlot & Cashmere', '#51121A', '#A4B9CE'],
+];
+[['linen', 'linen'], ['pebble', 'leather']].forEach(([texture, noun]) => STOCK_COLORS.forEach(([pk, name, ground, foil]) => {
+  INVITE_STOCKS.push({ ...makeStock(`${texture}-${pk}`, `${name} ${noun}`, texture, ground, foil,
+    { ink: STOCK_COLOR_INK, sub: mixHex(STOCK_COLOR_INK, ground, 0.2) }, false), palette: pk });
+}));
+/** The stocks as the picker names them: a stock, then its grounds. `short` heads the picker's group. */
 export const INVITE_STOCK_FAMILIES = [
-  { key: 'linen', name: 'Rough linen' }, { key: 'pebble', name: 'Pebble leather' }, { key: 'heavy', name: 'Heavy ivory paper' },
+  { key: 'linen', name: 'Rough linen', short: 'Linen' }, { key: 'pebble', name: 'Pebble leather', short: 'Leather' }, { key: 'heavy', name: 'Heavy ivory paper', short: 'Paper' },
 ].map((f) => ({ ...f, stocks: INVITE_STOCKS.filter((s) => s.stock === f.key) }));
 // Each stock's silver and rose gold: the papers' own metals (plum's on the dark
 // stocks, ivory's on the light), each color eased until it clears the same gates

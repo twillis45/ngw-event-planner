@@ -19,11 +19,12 @@ const FOIL = { 'linen-brown': '#C0912E', 'linen-navy': '#BD8E2C', 'linen-cream':
 
 describe('the six stocks, as the study measured them', () => {
   it('Rough linen, Pebble leather, Heavy ivory paper, each ground by name and in order', () => {
-    expect(INVITE_STOCKS.map((s) => [s.key, s.name])).toEqual([
+    expect(INVITE_STOCKS.filter((s) => !s.palette).map((s) => [s.key, s.name])).toEqual([
       ['linen-brown', 'Brown linen'], ['linen-navy', 'Navy linen'], ['linen-cream', 'Cream linen'],
       ['pebble-oxblood', 'Oxblood leather'], ['pebble-navy', 'Navy leather'], ['heavy-ivory', 'Heavy ivory paper'],
     ]);
-    expect(INVITE_STOCK_FAMILIES.map((f) => [f.name, f.stocks.map((s) => s.key)])).toEqual([
+    // The six approved stocks head each family, in their order; the palette stocks (theStockColors.test.js) follow them.
+    expect(INVITE_STOCK_FAMILIES.map((f) => [f.name, f.stocks.filter((s) => !s.palette).map((s) => s.key)])).toEqual([
       ['Rough linen', ['linen-brown', 'linen-navy', 'linen-cream']], ['Pebble leather', ['pebble-oxblood', 'pebble-navy']], ['Heavy ivory paper', ['heavy-ivory']],
     ]);
   });
