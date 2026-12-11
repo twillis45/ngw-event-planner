@@ -26,9 +26,9 @@ test('one Back link: the shell navbar Back is the only one, and it is handed the
 test('a DIY role is covered, and the strip and hero say so in words', () => {
   assert.ok(PATHS.includes('diyRoles'));
   assert.ok(/done: \(s\) => \(s\.total > 0 \|\| \(s\.diyRoles \|\| \[\]\)\.length > 0\)/.test(PATHS));
-  assert.ok(PAGE.includes("diyN + ' you’re doing'"));
-  assert.ok(PAGE.includes('<HiringStrip path={path} note={diyWords}'));
-  assert.ok(PAGE.includes('VENDORS_TITLE + \' · \' + diyWords'));
+  assert.ok(PAGE.includes('roleCover'));
+  assert.ok(PAGE.includes('<HiringStrip path={path} cover={cover}'));
+  assert.ok(PAGE.includes("' covered'"));
   assert.ok(VIEWS.includes('data-hr-diy-note'));
   // the engine's own skip stays (partPaths' toBook reads it through the raiser)
   assert.ok(read('src/lib/surfaceRegistry.js').includes('event.vendorDiy[row.category]'));
@@ -43,4 +43,13 @@ test('one role mapping: buildVendorPlan and the sheet both read vendorFitsRole',
   assert.ok(PLAN.includes('vendorFitsRole(v && v.category, cat.category)'));
   assert.ok(SHELL.includes('vendorFitsRole(v.category, c.category)'));
   assert.ok(!SHELL.includes('na === nb && na !== \'other\''), 'no second copy of the matcher in the shell');
+});
+
+test('hero and strip read one count; filled suggestion roles have no Add; the saved line is ink with a light', () => {
+  assert.ok(PATHS.includes('roleCover'));
+  assert.ok(PAGE.includes("' of ' + cover.roles + ' covered'"));
+  assert.ok(VIEWS.includes('{!r.filled && <button'));
+  assert.ok(PAGE.includes('(x.filled - y.filled)'));
+  const css = read('hostv2/src/neu-hiring.css');
+  assert.ok(css.includes('p.done[data-done]{ color:var(--neu-c-ink)'));
 });

@@ -95,3 +95,8 @@
 [data-neu][data-neu] .neu-hr-add{ flex:none; height:36px; padding:0 14px; border:0; border-radius:var(--neu-r-field); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; }
 [data-neu][data-neu] .neu-hr-add:active{ box-shadow:var(--neu-press); }
 [data-neu][data-neu] .neu-hr-foot{ margin:12px 0 0; padding:0 4px; color:var(--neu-c-ink2); font-size:11px; line-height:1.4; }
+
+/* THE SAVED LINE ("Bar / Bartender — you're doing it yourself. Undo"): words are ink, state is a light (owner 12/10, coordinator note).
+   Same pattern as [data-sweep-done] in neu-states.css: a green light before it, never green words. */
+[data-neu][data-neu] p.done[data-done]{ color:var(--neu-c-ink) !important; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+[data-neu][data-neu] p.done[data-done]::before{ content:''; display:inline-block; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }

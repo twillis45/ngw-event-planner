@@ -112,10 +112,12 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
     });
     const onRole = new Set(plan.map((c) => c.vendorId).filter(Boolean));
     const extras = hired.filter((v) => !onRole.has(v.id)).map((v) => { const r = row(v); return { id: v.id, label: r.label, sub: [r.sub, r.val].filter(Boolean).join(' · '), tone: r.tone }; });
+    // HR11: a filled role (someone on it, or DIY) has no Add: a green light and the plain line; open roles come first.
     const suggestRows = plan.map((c) => {
       const v = c.vendorId ? byId(c.vendorId) : null;
-      return { category: c.category, line: v ? (String(v.name || '').trim() || c.category) + ' is on it' : diy[c.category] ? 'You’re doing it yourself' : c.altToDIY ? 'Or ' + orWords(c.altToDIY) : (c.estimateCopy || '') };
-    });
+      const filled = !!v || !!diy[c.category];
+      return { category: c.category, filled, line: v ? (String(v.name || '').trim() || c.category) + ' is on it' : diy[c.category] ? 'You’re doing it yourself' : c.altToDIY ? 'Or ' + orWords(c.altToDIY) : (c.estimateCopy || '') };
+    }).map((r, i) => ({ ...r, i })).sort((x, y) => (x.filled - y.filled) || (x.i - y.i));
     // The card the lit step is about; a details send in progress keeps its vendor up after the step turns done.
     let target = null;
     const pinned = a.briefVendorId ? byId(a.briefVendorId) : null;
@@ -127,15 +129,16 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
     const view = neuView === 'focus' && !target ? 'roles' : neuView;
     const toRoles = () => setNeuView('roles');
     // A DIY role is covered, and the strip says so in plain words (owner 12/10, HR workflow; HR1). s.diyRoles is partPaths' own list.
-    const diyN = (s.diyRoles || []).length;
-    const diyWords = diyN ? diyN + ' you’re doing' : '';
-    const strip = <HiringStrip path={path} note={diyWords} onOpen={view === 'roles' && target ? () => setNeuView('focus') : null} />;
-    const rowFor = target ? plan.find((c) => c.vendorId === target.v.id) : null;
+    // ONE COUNT (coordinator 12/10): roles covered of roles needed, hired + DIY, from partPaths' roleCover; the hero and the strip both read it.
+    const cover = s.roleCover && s.roleCover.roles > 0 ? s.roleCover : null;
+    const strip = <HiringStrip path={path} cover={cover} onOpen={view === 'roles' && target ? () => setNeuView('focus') : null} />;
     if (view === 'suggest') return { view, strip: null, hero: null, after: <HiringSuggest rows={suggestRows} type={typeWord} a={a} onBack={toRoles} /> };
     if (view === 'focus') return { view, strip: null, hero: null, after: <HiringFocus strip={strip} owed={vendorDepositOwed(target.v)} v={target.v} step={target.step} row={rowFor} a={a} said={said} onBack={toRoles} /> };
     return {
       view, strip,
-      hero: { label: diyWords ? VENDORS_TITLE + ' · ' + diyWords : VENDORS_TITLE, figure: hired.length ? hired.length + ' hired' : vendorsEmptyHeadline().figure },
+      hero: cover
+        ? { label: [cover.hired ? cover.hired + ' hired' : '', cover.diy ? cover.diy + ' you’re doing' : ''].filter(Boolean).join(' · ') || VENDORS_TITLE, figure: cover.covered + ' of ' + cover.roles + ' covered' }
+        : { label: VENDORS_TITLE, figure: hired.length ? hired.length + ' hired' : vendorsEmptyHeadline().figure },
       after: <HiringRoles rows={roleRows} extras={extras} helping={helping.map((v) => ({ id: v.id, name: v.name, category: v.category }))} said={said} a={a} conflicts={conflicts} onSuggest={() => setNeuView('suggest')} />,
     };
   })();
