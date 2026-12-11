@@ -94,3 +94,8 @@
 [data-neu][data-neu][data-neu] .neu-dial-well .neu-dial-phase::before{ box-shadow:0 0 0 1.5px var(--neu-dial-base), 0 0 8px 1px var(--dial-phase); }
 [data-neu][data-neu][data-neu] .neu-dial-well .neu-dial-av{ background:color-mix(in oklab, var(--neu-dial-base) 22%, transparent); color:var(--neu-dial-base);
   box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--neu-dial-base) 45%, transparent); text-shadow:none; }
+/* The face is the advance button: a press sinks it a hair, like pushing a thermostat. */
+[data-neu][data-neu] .neu-dial-well[role=button]{ cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform 120ms ease, background 240ms ease, box-shadow 240ms ease; }
+[data-neu][data-neu] .neu-dial-well[role=button]:active{ transform:scale(.985); }
+[data-neu][data-neu] .neu-dial-well[role=button]:focus-visible{ outline:2px solid var(--neu-c-accent); outline-offset:4px; }
+@media (prefers-reduced-motion:reduce){ [data-neu][data-neu] .neu-dial-well[role=button]:active{ transform:none; } }

@@ -128,7 +128,11 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
             onClick={still ? undefined : () => go(d.i)} tabIndex={still ? -1 : undefined} />
         ); })}
         </div>
-        <div className={'neu-dial-well is-p-' + phase} data-dial-phase={phase}>
+        {/* Tap the face to move on (owner 12/11 3:07 "touch or click dial advances"); the last step goes back to the first. */}
+        <div className={'neu-dial-well is-p-' + phase} data-dial-phase={phase} role="button" tabIndex={0}
+          aria-label={'Next: ' + (list.length > 1 ? 'step ' + ((active + 1) % list.length + 1) + ' of ' + list.length : 'only step')}
+          onClick={() => { if (list.length > 1) go((active + 1) % list.length); }}
+          onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && list.length > 1) { e.preventDefault(); go((active + 1) % list.length); } }}>
           <span className="neu-dial-phase">{DIAL_PHASE_LABEL[phase]}</span>
           <span className="neu-dial-sub">{when}</span>
           <span className="neu-dial-t">{name}</span>
