@@ -71,14 +71,26 @@
 [data-neu] .neu-dial-band.is-p-doors{ --dial-band:var(--neu-phase-doors); }
 [data-neu] .neu-dial-band.is-p-program{ --dial-band:var(--neu-phase-program); }
 [data-neu] .neu-dial-band.is-p-wrap{ --dial-band:var(--neu-phase-wrap); }
-/* THE INLAY CARRIES ITS PHASE (owner screenshot 12/11 02:51, "inlay color is gone"): the lit moment's hue washes the
-   disc from the top left and fades to the base, so it reads as that phase's light, not a flat beige. Same disc, same
-   ink in both themes; the hue is the colour the ring shows at that moment. */
+/* THE INLAY IS A NEST FACE (owner 12/11 03:02, "a nest style for the day of dial for the inlay"): a glass face in
+   the lit phase's own colour, deep at the top left and lighter where the light falls at the lower right, a thin
+   metal bezel, one soft gloss sweep and a cast shadow; the words on it are the light base, the way a thermostat
+   face reads white on bronze. Every colour is a mix of the dial tokens. */
 [data-neu][data-neu][data-neu] .neu-dial-well{
+  --neu-c-ink:var(--neu-dial-base); --ink:var(--neu-dial-base); color:var(--neu-dial-base);
+  --neu-c-ink2:color-mix(in oklab, var(--neu-dial-base) 86%, transparent);
+  --neu-c-muted:color-mix(in oklab, var(--neu-dial-base) 78%, transparent); --muted:var(--neu-c-muted);
   background:
-    radial-gradient(120% 90% at 30% 20%, color-mix(in srgb, var(--neu-dial-spec) 26%, transparent), transparent 60%),
-    linear-gradient(150deg, color-mix(in oklab, var(--dial-phase) 34%, var(--neu-dial-base)) 0%,
-      color-mix(in oklab, var(--dial-phase) 12%, var(--neu-dial-base)) 70%);
-  box-shadow:inset 4px 4px 10px var(--neu-dial-sh), inset -4px -4px 10px var(--neu-dial-hi),
-    inset 0 0 0 1.5px color-mix(in oklab, var(--dial-phase) 45%, transparent),
-    0 0 22px -6px color-mix(in oklab, var(--dial-phase) 55%, transparent); }
+    linear-gradient(135deg, color-mix(in oklab, var(--neu-dial-spec) 30%, transparent) 0%, transparent 34%),
+    radial-gradient(120% 120% at 78% 86%, color-mix(in oklab, var(--dial-phase) 74%, var(--neu-dial-ink)) 0%, transparent 70%),
+    linear-gradient(150deg, color-mix(in oklab, var(--dial-phase) 46%, var(--neu-dial-ink)) 0%,
+      color-mix(in oklab, var(--dial-phase) 66%, var(--neu-dial-ink)) 100%);
+  box-shadow:
+    0 0 0 1.5px color-mix(in oklab, var(--neu-dial-spec) 35%, var(--dial-phase)),
+    0 0 0 2.5px color-mix(in oklab, var(--dial-phase) 30%, var(--neu-dial-ink)),
+    inset 6px 8px 14px color-mix(in oklab, var(--neu-dial-ink) 28%, transparent),
+    inset -2px -3px 6px color-mix(in oklab, var(--neu-dial-spec) 22%, transparent),
+    14px 18px 28px -6px var(--neu-c-sh-deep);
+  text-shadow:0 1px 2px color-mix(in oklab, var(--neu-dial-ink) 35%, transparent); }
+[data-neu][data-neu][data-neu] .neu-dial-well .neu-dial-phase::before{ box-shadow:0 0 0 1.5px var(--neu-dial-base), 0 0 8px 1px var(--dial-phase); }
+[data-neu][data-neu][data-neu] .neu-dial-well .neu-dial-av{ background:color-mix(in oklab, var(--neu-dial-base) 22%, transparent); color:var(--neu-dial-base);
+  box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--neu-dial-base) 45%, transparent); text-shadow:none; }
