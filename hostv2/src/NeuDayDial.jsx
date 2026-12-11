@@ -21,7 +21,7 @@ const initials = (who) => String(who || '').trim().split(/\s+/).filter(Boolean).
 
 // `still` (the live day, canvas TD5): the dial sits on the moment that is on; it does not turn, and the Earlier /
 // Later row is not drawn. Done under it is what moves the day.
-export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsOf, live, fmt12h, still = false }) {
+export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsOf, live, fmt12h, still = false, startMin = null }) {
   const list = (Array.isArray(ros) ? ros : []).filter(Boolean);
   const dial = useRef(null);
   const drag = useRef(null);
@@ -37,7 +37,7 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
   const go = (i) => setDayIdx(Math.max(0, Math.min(list.length - 1, i)));
   const n = list.length;
   // THE CLOCK (owner 12/11): each moment at its time, hour ticks between, the phase tints the inlay.
-  const clock = dialClock(list, { minsOf: typeof minsOf === 'function' ? minsOf : () => null });
+  const clock = dialClock(list, { minsOf: typeof minsOf === 'function' ? minsOf : () => null, startMin });
   const at = clock.deg;
   const phase = clock.phases[active] || 'program';
   const pos = (deg) => { const r = (deg * Math.PI) / 180; return { x: 50 + 42 * Math.sin(r), y: 50 - 42 * Math.cos(r) }; };

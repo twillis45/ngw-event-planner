@@ -43,3 +43,10 @@ describe('polishMessage', () => {
     expect(r.reason).toMatch(/without changing a detail/);
   });
 });
+
+describe('a service failure is said plainly (owner 12/11)', () => {
+  it('turns "AI service error" into a plain line that says the words are unchanged', async () => {
+    const r = await polishMessage('Hi Sam, see you at 3 PM.', { call: async () => { throw new Error('AI service error — please try again.'); } });
+    expect(r).toEqual({ ok: false, reason: 'Polish isn’t working right now. Your words are unchanged.' });
+  });
+});

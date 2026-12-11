@@ -31,3 +31,8 @@ test('no clock to read: even notches, no ticks', () => {
   expect(c.deg).toEqual([0, 120, 240]);
   expect(c.ticks).toEqual([]);
 });
+
+test('the event start time is when guests arrive, not the first cooking step (owner 12/11, "what does doors mean here")', () => {
+  const c = dialClock([{ time: '09:45', type: 'food' }, { time: '13:30' }, { time: '14:00' }, { time: '17:00' }], { minsOf, startMin: 14 * 60 });
+  expect(c.phases).toEqual(['setup', 'setup', 'doors', 'program']);
+});

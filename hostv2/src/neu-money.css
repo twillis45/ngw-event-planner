@@ -290,6 +290,18 @@
 [data-neu] .neu-wq-open{ display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 10px; border:0; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font:inherit; font-size:14px; font-weight:700; color:var(--neu-c-ink); cursor:pointer; }
 [data-neu] .neu-wq-card .neu-wq-small{ margin-top:8px; }
 [data-neu][data-neu] .neu-wq-ways{ margin-top:var(--sp-5, 24px); }
+/* THE DIAL SAYS THE CONDITION (owner 12/11, "should dial change w/ different conditions"): the ring's light, its knob
+   and a short line under the amount follow Under / On target / Over. Under is amber (short of what the plan costs),
+   on target is green, over keeps the blue light (room to spare). A notch on the track marks what it should cost. */
+[data-neu] .neu-bd{ --bd-light:var(--neu-now); --bd-glow:var(--neu-glow-now); }
+[data-neu] .neu-bd[data-lean="under"]{ --bd-light:var(--neu-status-needs); --bd-glow:0 0 var(--neu-led-glow-blur) 2px color-mix(in srgb, var(--neu-status-needs) var(--neu-led-glow-mix), transparent); }
+[data-neu] .neu-bd[data-lean="on"]{ --bd-light:var(--neu-done); --bd-glow:var(--neu-glow-done); }
+[data-neu][data-neu] .neu-bd .neu-bd-lit{ stroke:var(--bd-light); filter:drop-shadow(0 0 4px color-mix(in srgb, var(--bd-light) 60%, transparent)); transition:stroke 200ms ease; }
+[data-neu][data-neu] .neu-bd .neu-bd-knob{ background:var(--bd-light); box-shadow:var(--bd-glow); }
+[data-neu] .neu-bd-mark{ position:absolute; width:2px; height:12px; border-radius:1px; background:var(--neu-c-ink2); pointer-events:none; }
+[data-neu] .neu-bd-state{ margin-top:4px; font-size:13px; font-weight:600; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-bd-state::before{ content:''; display:inline-block; width:7px; height:7px; margin-right:6px; border-radius:50%; vertical-align:1px; background:var(--bd-light); }
+@media (prefers-reduced-motion:reduce){ [data-neu][data-neu] .neu-bd .neu-bd-lit{ transition:none; } }
 /* ─── SET YOUR BUDGET AS A DIAL (canvas "Your money · Set your budget") ───
    A carved ring, the blue light on it, a raised centre. Colour and depth are the state tokens (neu-states.css):
    the arc and its knob are the now light, the picked segment is raised, words stay ink. */

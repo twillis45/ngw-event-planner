@@ -79,8 +79,12 @@ export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave }) {
   const a = (START + frac * SWEEP) * Math.PI / 180;
   const kx = 120 + R * Math.cos(a); const ky = 120 + R * Math.sin(a);
   const diff = amount - t;
+  // THE TARGET MARK (owner 12/11, "should dial change w/ different conditions"): a notch on the track at what the
+  // plan should cost, so the gap between the light's end and the mark is the shortfall (or the room to spare).
+  const tf = t > 0 && max > 0 ? Math.min(1, t / max) : null;
+  const ta = tf == null ? 0 : (START + tf * SWEEP) * Math.PI / 180;
   return (
-    <div className="neu-bd" data-neu-budget-dial ref={root}>
+    <div className="neu-bd" data-neu-budget-dial data-lean={lean || undefined} ref={root}>
       <h2 className="neu-bd-h">Set your budget</h2>
       <div className="neu-bd-ring" ref={ring}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
@@ -90,6 +94,8 @@ export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave }) {
             <circle className="neu-bd-lit" cx="120" cy="120" r={R} strokeDasharray={(CIRC * SWEEP / 360 * frac) + ' ' + CIRC} />
           </g>
         </svg>
+        {tf != null && <span className="neu-bd-mark" data-bd-mark aria-hidden="true"
+          style={{ left: ((120 + (R + 14) * Math.cos(ta)) / 240 * 100) + '%', top: ((120 + (R + 14) * Math.sin(ta)) / 240 * 100) + '%', transform: 'translate(-50%, -50%) rotate(' + ((START + tf * SWEEP) + 90) + 'deg)' }} />}
         <span className="neu-bd-knob" aria-hidden="true" style={{ left: (kx / 240 * 100) + '%', top: (ky / 240 * 100) + '%' }} />
         <div className="neu-bd-grip" role="slider" tabIndex={0} aria-label="Your budget"
           aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(max, amount)} aria-valuetext={fmt(amount)}
@@ -100,6 +106,7 @@ export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave }) {
               onClick={() => setTyping(String(amount))}>
               <span className="neu-bd-amt">{fmt(amount)}</span>
               <span className="neu-bd-sub">your budget</span>
+              {lean && <span className="neu-bd-state" data-bd-state>{lean === 'under' ? fmt(-diff) + ' short' : lean === 'over' ? fmt(diff) + ' to spare' : 'on target'}</span>}
             </button>
           ) : (
             <span className="neu-bd-mid">
@@ -121,7 +128,7 @@ export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave }) {
       )}
       {t > 0 && (
         <div className="neu-bd-line"><span>What it should cost</span>
-          <span className="neu-bd-fig">{fmt(t)} · {diff >= 0 ? fmt(diff) + ' left' : fmt(-diff) + ' short'}</span></div>
+          <span className="neu-bd-fig">{fmt(t)}</span></div>
       )}
       <button type="button" className="cta big neu-bd-save" disabled={!(amount > 0)} onClick={() => onSave(amount)}>Save it</button>
     </div>

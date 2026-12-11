@@ -43,7 +43,9 @@ export async function polishMessage(text, { keep = [], audience = 'vendor', call
     const r = await call('message', prompt, null);
     out = String((r && r.text) || '').trim().replace(/^["“]|["”]$/g, '').trim();
   } catch (e) {
-    return { ok: false, reason: (e && e.message) || 'Couldn’t polish just now — your words are unchanged.' };
+    // Sign-in and slow-down are things she can act on; anything else is the service's failure, said plainly.
+    const m = String((e && e.message) || '');
+    return { ok: false, reason: /sign in|going a bit fast/i.test(m) ? m : 'Polish isn’t working right now. Your words are unchanged.' };
   }
   if (!polishKeptFacts(src, out, keep)) return { ok: false, reason: 'Couldn’t polish it without changing a detail — your words are unchanged.' };
   if (out === src) return { ok: false, reason: 'It already reads well — nothing to change.' };
