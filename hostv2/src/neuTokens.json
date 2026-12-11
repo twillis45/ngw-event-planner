@@ -10,7 +10,8 @@
       "shDeep": "#0F1012",
       "shLight2": "#2C2F35",
       "edge": "#686D75",
-      "edgeHi": "#686D75",
+      "edgeHi": "#3A3E45",
+      "spec": "#FFFFFF",
       "line": "#25282D",
       "ink": "#E8EAED",
       "ink2": "#C9CDD2",
@@ -52,6 +53,7 @@
       "shLight2": "#FFFFFF",
       "edge": "#787E87",
       "edgeHi": "#FFFFFF",
+      "spec": "#FFFFFF",
       "line": "#D3D7DD",
       "ink": "#16181C",
       "ink2": "#2E3238",
@@ -115,6 +117,8 @@
   },
   "$contrast": "Every text token (ink, ink2, muted, faint, dim, hint, accentInk, ok, warn, danger) clears 4.6:1 on page AND well, both themes (owner 12/9 9:21 AM, 'copy contrast good for both light and dark'). accent and warnLight are LIGHTS, never text. Checked by theDepthLookCopyReads.test.mjs.",
   "$light": "AMBER READS AMBER IN LIGHT (owner 12/9 8:29 PM, picked B and C). Light is never brown, so amber is never the colour of WORDS in light: warn text stays ink2 (#2E3238), because any amber dark enough for 4.5:1 on the plate (#9E4F00, #8A4F06, #AD3F00) reads brown. Amber comes back two ways. (B) A light beside ink words: full warnLight #F0A12E, ringed in warnRing #B06400 so it holds on the pale plate. (C) A fill under ink words (chips, bars): warnLight as the surface, ink on top, about 9:1. Every warm linen token the app sets in light is still re-pointed at the canvas under [data-neu] (neu.css).",
+  "$edgeHi": "THE RIM IN DARK SITS BETWEEN (owner 12/10 11:41 \"the dark line vs white\", then 11:56 \"we may need something in between\"): a raised card or key in the dark theme takes a hairline midway between the plate and the old grey-white rim (#3A3E45, between #1E2024 and #686D75); light keeps its white rim. One token, every raised surface.",
+  "$light": "LIGHT IS NEVER BROWN (owner 12/9 9:44 AM; again 12:49–13:35 for every amber word, and 13:37 \"check all colors of light theme\"). In light there are no amber WORDS: warn text is ink2 (#2E3238), and amber lives only in lights (warnLight #F0A12E, the LED beside a word that needs you). #8A4F06 and #AD3F00 both read brown on the plate. Every warm linen token the app sets in light (cream panels, honey and mint chips, warm lines, brown scrims) is re-pointed at the canvas under [data-neu] (neu.css). No light token sits in the brown range (warm hue, low lightness, low chroma).",
   "glyph": {
     "$comment": "Glyph weights and sizes (owner 12/9 10:31: keep glyph weight, color, fonts tracked with the standards). 16-unit grid, round caps and joins, one stroke colour (ink on keys, accentInk only when lit text needs it).",
     "grid": 16,
@@ -262,7 +266,24 @@
     "done": "ok",
     "needs": "warnLight",
     "now": "accent",
-    "tintPct": 16
+    "tintPct": 30,
+    "$tint": "30 (owner 12/10 5:37 AM, \"1 day late\": is this the correct colour?): at 16 the amber fill under ink read beige; 30 reads amber and ink still reads on it.",
+    "lip": {
+      "$why": "The status light along a key's bottom edge (canvas C1 \"Money, needs you\"; owner 12/10 5:35 AM: saturate it a bit more, tokenize everything).",
+      "width": 3,
+      "mix": 90,
+      "glowMix": 70,
+      "glowY": 10,
+      "glowBlur": 16,
+      "lift": 3
+    },
+    "led": {
+      "$why": "A status dot and its glow, everywhere a state shows as a light.",
+      "size": 7,
+      "glowMix": 75,
+      "glowBlur": 7,
+      "$sat": "glowMix 75 (owner 12/10 10:16 PM, \"statuses feel desaturated\")."
+    }
   },
   "lit": {
     "$comment": "THE ONE LIT KEY (owner 12/9 7:51–7:59 PM: \"not bright enough · no pulse\"; \"needs tokenized changes\"). Read by theme.js into --neu-lit-*/--neu-led-* and by neu.css; the canvas reads the same values.",
