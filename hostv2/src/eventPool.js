@@ -105,6 +105,13 @@ export function loadCustomEvents() {
   // old Space "Last day" field, or a night count kept beside real dates, is
   // cleaned on read. Idempotent, and a clean event is returned untouched.
   list = list.map(normalizeEventDates);
+  // A HOST'S OWN EVENT IS A HOST EVENT (owner, 12/11/2026: the cookout's Venue
+  // read Open on his own street address). venueFor makes an unnamed place a
+  // home only on a host_event record, and nothing here ever stamped one, so a
+  // bare street address read as a hired hall: venue contact, venue rules,
+  // "Book the venue". Every event in this store is a host's own; an explicit
+  // recordKind, and an explicit venueKind, still win.
+  list = list.map((e) => (e.recordKind ? e : { ...e, recordKind: 'host_event' }));
   try {
     if (!list.some(e => e.id === LEGACY_CUSTOM_ID)) {
       let legacy = null;
