@@ -1,13 +1,13 @@
-// ─── STOCK COLORS (owner, 12/11/2026): four approved palettes on linen and leather ─
+// ─── STOCK COLORS (owner, 12/11/2026): approved palettes on linen, leather and paper ─
 // STOCK_COLORS (lib/inviteTone) is the one table: each row is a linen and a leather
-// stock. Every one must resolve, wear the palette's ground, words and foil, keep its
+// stock, unless it names its textures (Champagne & Mocha: Heavy paper only). Every one must resolve, wear the palette's ground, words and foil, keep its
 // flat fallback (the email's picture, print) at 4.5:1 text and 3:1 foil, and leave every
 // earlier saved value as it was. Texture legibility (ink p5 4.5, foil p5 3.0 on the
 // rendered ground) is measured by the study's tools and recorded in docs/STOCKS.md.
 import fs from 'fs';
 import path from 'path';
 import {
-  INVITE_STOCKS, STOCK_COLORS, parseInviteStyle, inviteStyleLabel, invitePaletteFor, inviteTone, paperFlat, contrastRatio, GATE,
+  INVITE_STOCKS, INVITE_STOCK_FAMILIES, STOCK_COLORS, stockTextures, parseInviteStyle, inviteStyleLabel, invitePaletteFor, inviteTone, paperFlat, contrastRatio, GATE,
 } from '../inviteTone';
 import { inviteLooks, lookFoils, lookFinishes } from '../inviteLooks';
 import { inviteCardModel } from '../inviteCard';
@@ -16,26 +16,55 @@ const ev = (inviteStyle, over = {}) => ({ id: 'e1', name: 'Sample Dinner', type:
 const NEW = INVITE_STOCKS.filter((s) => s.palette);
 const SIX = ['linen-brown', 'linen-navy', 'linen-cream', 'pebble-oxblood', 'pebble-navy', 'heavy-ivory'];
 
-describe('every palette in the table resolves on both textures', () => {
-  it('four palettes x linen and leather = eight stocks, none left out', () => {
-    expect(STOCK_COLORS).toHaveLength(4);
-    expect(NEW).toHaveLength(8);
-    STOCK_COLORS.forEach(([pk, name, ground, foil]) => ['linen', 'pebble'].forEach((t) => {
-      const key = `${t}-${pk}`;
+const TEX = { linen: ['linen', 'linen'], leather: ['pebble', 'leather'], paper: ['heavy', 'paper'] };
+const KEYS = STOCK_COLORS.flatMap((row) => stockTextures(row).map((t) => `${TEX[t][0]}-${row[0]}`));
+const LIGHT = ['heavy-wine-champagne-mocha'];
+
+describe('every palette in the table resolves on every texture it names', () => {
+  it('seven palettes: six on linen and leather, one on paper = thirteen stocks, none left out', () => {
+    expect(STOCK_COLORS).toHaveLength(7);
+    expect(KEYS).toHaveLength(13);
+    expect(NEW.map((s) => s.key).sort()).toEqual([...KEYS].sort());
+    STOCK_COLORS.forEach((row) => stockTextures(row).forEach((t) => {
+      const [pk, name, ground, foil] = row, [prefix, noun] = TEX[t];
+      const key = `${prefix}-${pk}`;
       const s = INVITE_STOCKS.find((x) => x.key === key);
       expect(s).toBeTruthy();
-      expect(s).toMatchObject({ stock: t, paper: ground, foil, palette: pk, deboss: false });
-      expect(s.name).toBe(`${name} ${t === 'linen' ? 'linen' : 'leather'}`);
-      expect(invitePaletteFor(ev(key))).toMatchObject({ key, paper: ground, hue: foil, stock: t, dark: true });
+      expect(s).toMatchObject({ stock: prefix, paper: ground, foil, palette: pk, deboss: false });
+      expect(s.name).toBe(`${name} ${noun}`);
+      expect(invitePaletteFor(ev(key))).toMatchObject({ key, paper: ground, hue: foil, stock: prefix, dark: !LIGHT.includes(key) });
     }));
+  });
+  it('the textures filter: a row offers only the textures it names; the default is linen and leather', () => {
+    expect(stockTextures(STOCK_COLORS[0])).toEqual(['linen', 'leather']);
+    expect(stockTextures(STOCK_COLORS.find((r) => r[0] === 'wine-champagne-mocha'))).toEqual(['paper']);
+    ['linen', 'pebble'].forEach((p) => expect(INVITE_STOCKS.some((s) => s.key === `${p}-wine-champagne-mocha`)).toBe(false));
+    ['linen', 'pebble', 'heavy'].forEach((p) => ['deep-graphite-pink', 'wine-cherry-blush'].forEach((pk) => expect(INVITE_STOCKS.some((s) => s.key === `${p}-${pk}`)).toBe(p !== 'heavy')));
+    expect(INVITE_STOCKS.filter((s) => s.palette && s.stock === 'heavy').map((s) => s.key)).toEqual(['heavy-wine-champagne-mocha']);
+  });
+  it('the picker puts each under its own heading: Champagne & Mocha under Paper, beside Heavy ivory', () => {
+    const f = Object.fromEntries(INVITE_STOCK_FAMILIES.map((x) => [x.short, x.stocks.map((s) => s.name)]));
+    expect(f.Paper).toEqual(['Heavy ivory paper', 'Champagne & Mocha paper']);
+    expect(f.Linen).toContain('Graphite & Neon Pink linen');
+    expect(f.Linen).toContain('Cherry & Blush linen');
+    expect(f.Leather).toContain('Cherry & Blush leather');
+    expect(f.Linen).toHaveLength(9);
+    expect(f.Leather).toHaveLength(8);
   });
   it('keys are unique and none collides with a paper, a palette or one of the six', () => {
     const keys = INVITE_STOCKS.map((s) => s.key);
     expect(new Set(keys).size).toBe(keys.length);
     expect(keys.slice(0, 6)).toEqual(['linen-brown', 'linen-navy', 'linen-cream', 'pebble-oxblood', 'pebble-navy', 'heavy-ivory']);
   });
-  it('a palette stock is dark, so its tone, its impression and its foil rules follow the dark stocks', () => {
-    NEW.forEach((s) => expect(inviteTone(ev(s.key))).toBe('dark'));
+  it('the eight earlier palette stocks keep their keys, grounds and foils exactly', () => {
+    const was = { 'linen-deep-forest-marigold': ['#172619', '#E09E25'], 'linen-deep-plum-marigold': ['#490839', '#E09E25'], 'linen-deep-navy-marigold': ['#1B2C3B', '#E09E25'],
+      'linen-wine-merlot-cashmere': ['#51121A', '#A4B9CE'], 'pebble-deep-forest-marigold': ['#172619', '#E09E25'], 'pebble-deep-plum-marigold': ['#490839', '#E09E25'],
+      'pebble-deep-navy-marigold': ['#1B2C3B', '#E09E25'], 'pebble-wine-merlot-cashmere': ['#51121A', '#A4B9CE'] };
+    Object.entries(was).forEach(([k, [ground, foil]]) => expect(INVITE_STOCKS.find((s) => s.key === k)).toMatchObject({ paper: ground, foil, ink: '#F8F1E4' }));
+  });
+  it('a dark palette stock is dark, so its tone, its impression and its foil rules follow the dark stocks; Champagne is light and takes dark ink', () => {
+    NEW.forEach((s) => expect(inviteTone(ev(s.key))).toBe(LIGHT.includes(s.key) ? 'light' : 'dark'));
+    expect(INVITE_STOCKS.find((s) => s.key === 'heavy-wine-champagne-mocha')).toMatchObject({ ink: '#2A1D14', sub: '#4d3e32', paper: '#D8C2A8', foil: '#5A4A3E' });
   });
 });
 
@@ -86,7 +115,7 @@ describe('nothing saved before changes', () => {
 
 describe('the Looks deck stays as it was; a worn palette stock rides as her own card', () => {
   const base = inviteLooks(ev('')).map((l) => l.value);
-  it('no palette stock is dealt in the deck: a new plan keeps its 22 looks', () => {
+  it('no palette stock is dealt in the deck: a new plan keeps its 22 looks (the six stocks, no more)', () => {
     NEW.forEach((s) => expect(base).not.toContain(s.key));
     expect(base).toHaveLength(22);
     expect(base.slice(base.indexOf('linen-brown'), base.indexOf('linen-brown') + 6)).toEqual(SIX);
@@ -102,12 +131,12 @@ describe('the Looks deck stays as it was; a worn palette stock rides as her own 
 describe('the tiles are on disk and drawn', () => {
   const dir = path.join(__dirname, '../../../hostv2/src/assets/stocks');
   const css = fs.readFileSync(path.join(__dirname, '../../../hostv2/src/styles.css'), 'utf8');
-  it('each palette stock has one tile under 320 KB, and a styles.css rule that draws it', () => {
+  it('each palette stock has one tile under 320 KB (a paper one under 80 KB), and a styles.css rule that draws it', () => {
     const files = fs.readdirSync(dir);
     NEW.forEach((s) => {
       const f = files.filter((x) => x.startsWith(s.key + '__'));
       expect(f).toHaveLength(1);
-      expect(fs.statSync(path.join(dir, f[0])).size).toBeLessThan(320 * 1024);
+      expect(fs.statSync(path.join(dir, f[0])).size).toBeLessThan(s.stock === 'heavy' ? 80 * 1024 : 320 * 1024);
       expect(css).toContain(`[data-paper="${s.key}"]::before{ background-image:url("./assets/stocks/${f[0]}")`);
     });
   });

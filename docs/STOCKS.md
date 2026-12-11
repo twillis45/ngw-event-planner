@@ -131,4 +131,44 @@ The bars are ink 4.5 and foil 3.0. Flat ratios (the email's picture, print): wor
 Two grounds sit close to an approved one, by CIEDE2000: Merlot & Cashmere is 7.3 from Oxblood leather, and Navy &
 Marigold is 9.7 from Navy linen and Navy leather (the study's own bar for "distinct" was 6.7).
 The Looks deck is unchanged (the six stocks only); a palette stock she already wears rides as her own first card.
-The picker's Stock group is grouped Linen, Leather, Paper (fourteen entries and Plain paper).
+The picker's Stock group is grouped Linen, Leather, Paper (nineteen entries and Plain paper after the 12/11 additions below).
+
+## Stock colors, second round: Graphite & Neon Pink, Cherry & Blush, Champagne & Mocha (owner, 12/11/2026)
+
+Owner approved three more palettes from the study (`stock-colors`, 12/11/2026): five new entries. The one table,
+`STOCK_COLORS`, now lets a row name which textures it is offered on (`{ textures: ['paper'] }`; the default is linen and
+leather). A paper entry is key `heavy-<palette key>`, named "<palette> paper", family `heavy`, so the picker puts it under the
+existing Paper heading beside Heavy ivory. A row may also name its own ink (default the palettes' cream `#F8F1E4`); Champagne
+takes the dark brown `#2A1D14` and its quiet words are that ink eased 20% toward the ground, as for the other rows. Palette values
+are copied as literals from `origin/invite-deep-palettes` (`deepPaper('deep-graphite-pink', ...)`, `winePaper('wine-cherry-blush', ...)`,
+`winePaper('wine-champagne-mocha', ..., DEEP_BROWN_INK)`), which is not merged. The 8 earlier palette stocks, the six approved
+stocks and every saved key are unchanged (`theStockColors.test.js` pins the eight; the golden parse test in `theInviteStocks.test.js`
+passes).
+
+Light grounds follow the cream and ivory rules: no small-copy impression (the impression CSS is gated on the dark sheet), no
+Debossed, ink and foil from the palette. Champagne's palette foil `#5A4A3E` clears 4.91:1 flat on its ground (3:1 needed), so it is
+**not adjusted**; no solver was run.
+
+| key | ground | foil (flat) | tile | tile mean on the JPEG | ink p5 | foil p5 | quiet p5 | grain | flat ink / foil / quiet | status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `linen-deep-graphite-pink` | `#303030` | `#F860A3` | 640 px, 86,043 B | (47.6, 47.6, 47.6) | 11.94 | 3.28 | 5.79 | 2.84 | 11.75 / 4.52 / 8.10 | Shipped |
+| `pebble-deep-graphite-pink` | `#303030` | `#F860A3` | 1400 px, 282,411 B | (47.8, 47.8, 47.8) | 10.84 | 3.44 | 6.46 | 5.12 | 11.75 / 4.52 / 8.10 | Shipped |
+| `linen-wine-cherry-blush` | `#670626` | `#E8B7C2` | 640 px, 77,252 B | (102.6, 6.8, 38.3) | 11.67 | 5.05 | 5.18 | 3.20 | 11.46 / 7.35 / 7.65 | Shipped |
+| `pebble-wine-cherry-blush` | `#670626` | `#E8B7C2` | 1400 px, 300,053 B | (102.9, 6.1, 38.5) | 10.46 | 5.41 | 5.86 | 5.75 | 11.46 / 7.35 / 7.65 | Shipped |
+| `heavy-wine-champagne-mocha` | `#D8C2A8` | `#5A4A3E` | 1024 x 600 px, 49,408 B | (215.3, 194.3, 167.4) | 8.83 | 4.57 | 5.57 | 0.46 | 9.50 / 4.91 / 5.95 | Shipped (see below) |
+
+Adjusted: none. Omitted: none. Total of the five tiles: 795,167 B (all thirteen palette tiles 2,162,875 B; a guest loads one).
+Tile means are the ground to within 0.8 of a level in every channel. `p5` is the study's measure (worst 5% of the textured ground
+within 2 px of the copy, rendered at 1024 x 1536, not on the exported tiles); the flat column is the email's picture and print,
+measured per entry in `theStockColors.test.js`. Graphite's foil is the tightest: flat 4.52 (bar 4.5) and p5 3.28 on linen (bar 3.0).
+
+**Champagne & Mocha is dE 6.6 from Cream linen**, just under our own 6.7 bar for "distinct" (the closest pair already approved:
+Cream linen and Heavy ivory). The owner approved it knowing that; it is shipped on paper only, where contrast and grain pass
+(grain 0.46 in the paper band 0.35 to 0.65). On linen it fails (ink p5 2.97, foil p5 1.51) and on leather it is far too noisy
+(grain 14.88), so the table row offers it on paper alone. Graphite is 9.5 from Brown linen; Cherry & Blush 11.4 from Oxblood leather.
+
+Tiles: the same method. Linen and leather as before (`gen8.py` logic, linen `sc 0.4, ks 0.35, kc 0.15, kd 0.10, kspec 0.05`,
+`PEBBLE_G`, quality 80). The paper tile is the Heavy ivory tile method (Paper001 `paper-medium-1024.jpg`, used as a luminance ratio
+on the ground color, quality 82), same code, ground `(216, 194, 168)`, shown at 390 CSS px. Wrap-edge ratio: linen 1.13/1.18 and
+1.12/1.18, pebble 1.05/1.09 and 1.06/1.10, paper 1.13/0.94. The Looks deck is unchanged (the six approved stocks only); a palette
+stock she already wears rides as her own first card.

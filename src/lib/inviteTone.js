@@ -225,27 +225,42 @@ export const INVITE_STOCKS = [
   makeStock('pebble-navy', 'Navy leather', 'pebble', '#1E2C52', '#BD8E2C', STOCK_DARK_INK, true),
   makeStock('heavy-ivory', 'Heavy ivory paper', 'heavy', '#F0E5CF', '#855F1F', STOCK_LIGHT_INK, false),
 ];
-// ─── STOCK COLORS (owner, 12/11/2026): approved palettes on the two textures ─────
+// ─── STOCK COLORS (owner, 12/11/2026): approved palettes on the textures ─────────
 // A palette on a stock: the palette supplies the ground (the tile's color), its words and
 // its foil ink; the stock supplies the texture. ONE table, ONE rule: each row below makes
-// a linen entry and a leather entry, key `<texture>-<palette key>`, named "<palette> <texture>".
-// To add a palette later: list its row here, add its two tiles (docs/STOCKS.md, "Stock
-// colors") and their two styles.css lines; theStockColors.test.js fails until all three exist.
+// one stock per texture it is offered on, key `<texture>-<palette key>`, named "<palette> <noun>".
+// A row may name its own textures (default linen and leather) and its own ink (default the
+// palettes' cream): ['paper'] is Heavy paper (the Heavy ivory tile method, key `heavy-<palette key>`).
+//   texture   key prefix   noun      family
+//   linen     linen        linen     Rough linen
+//   leather   pebble       leather   Pebble leather
+//   paper     heavy        paper     Heavy ivory paper (the picker's Paper group)
+// To add a palette later: list its row here, add its tiles (docs/STOCKS.md, "Stock colors")
+// and their styles.css lines; theStockColors.test.js fails until all three exist.
 // The words are the palette's cream (#F8F1E4) and its quiet words that cream eased 20% toward
-// the ground (the palettes' own rule). Values are copied from the palettes' table on
-// origin/invite-deep-palettes (INVITE_DEEP, INVITE_WINES), which is not merged here; the other
-// 33 palettes of that table are parked. Debossed is not offered (never shown on these grounds).
-// Measured on the rendered textured ground (docs/STOCKS.md): all eight clear ink p5 4.5 and foil p5 3.0.
+// the ground (the palettes' own rule); a light ground names its dark ink (#2A1D14), eased the same way.
+// Values are copied from the palettes' table on origin/invite-deep-palettes (INVITE_DEEP, INVITE_WINES),
+// which is not merged here: deep-graphite-pink and wine-cherry-blush (deepPaper / winePaper rows),
+// wine-champagne-mocha (winePaper with DEEP_BROWN_INK). The other palettes of that table are parked.
+// Debossed is not offered (never shown on these grounds), and a light ground has no small-copy impression.
+// Measured on the rendered textured ground (docs/STOCKS.md): every entry clears ink p5 4.5 and foil p5 3.0.
 const STOCK_COLOR_INK = '#F8F1E4';
+const STOCK_COLOR_TEXTURES = { linen: ['linen', 'linen'], leather: ['pebble', 'leather'], paper: ['heavy', 'paper'] };
 export const STOCK_COLORS = [
   ['deep-forest-marigold', 'Deep Forest & Marigold', '#172619', '#E09E25'],
   ['deep-plum-marigold', 'Plum & Marigold', '#490839', '#E09E25'],
   ['deep-navy-marigold', 'Navy & Marigold', '#1B2C3B', '#E09E25'],
   ['wine-merlot-cashmere', 'Merlot & Cashmere', '#51121A', '#A4B9CE'],
+  ['deep-graphite-pink', 'Graphite & Neon Pink', '#303030', '#F860A3'],
+  ['wine-cherry-blush', 'Cherry & Blush', '#670626', '#E8B7C2'],
+  ['wine-champagne-mocha', 'Champagne & Mocha', '#D8C2A8', '#5A4A3E', { textures: ['paper'], ink: '#2A1D14' }],
 ];
-[['linen', 'linen'], ['pebble', 'leather']].forEach(([texture, noun]) => STOCK_COLORS.forEach(([pk, name, ground, foil]) => {
-  INVITE_STOCKS.push({ ...makeStock(`${texture}-${pk}`, `${name} ${noun}`, texture, ground, foil,
-    { ink: STOCK_COLOR_INK, sub: mixHex(STOCK_COLOR_INK, ground, 0.2) }, false), palette: pk });
+/** The textures a table row is offered on (default linen and leather). */
+export const stockTextures = (row) => (row[4] && row[4].textures) || ['linen', 'leather'];
+['linen', 'leather', 'paper'].forEach((t) => STOCK_COLORS.filter((row) => stockTextures(row).includes(t)).forEach(([pk, name, ground, foil, opt = {}]) => {
+  const [prefix, noun] = STOCK_COLOR_TEXTURES[t], ink = opt.ink || STOCK_COLOR_INK;
+  INVITE_STOCKS.push({ ...makeStock(`${prefix}-${pk}`, `${name} ${noun}`, prefix, ground, foil,
+    { ink, sub: mixHex(ink, ground, 0.2) }, false), palette: pk });
 }));
 /** The stocks as the picker names them: a stock, then its grounds. `short` heads the picker's group. */
 export const INVITE_STOCK_FAMILIES = [

@@ -156,7 +156,7 @@ test('the classic Invite page sheet: a Stock group beside the colors; Plain pape
   await expect(partTitle(page)).toHaveText('Invite page', { timeout: 10_000 });
   await sheetSettled(page);
   const group = page.getByRole('radiogroup', { name: 'Stock' });
-  await expect(group.getByRole('radio')).toHaveCount(15);   // Plain paper, the six approved stocks and the eight palette stocks
+  await expect(group.getByRole('radio')).toHaveCount(20);   // Plain paper, the six approved stocks and the thirteen palette stocks
   await expect(group.getByRole('radio', { name: 'Plain paper' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('radiogroup', { name: 'Foil' })).toHaveCount(0);
   await group.getByRole('radio', { name: /Navy linen/ }).click();
@@ -178,21 +178,29 @@ test('the classic Invite page sheet: a Stock group beside the colors; Plain pape
   await expect.poll(async () => (await stored(page)).inviteStyle).toBe('pebble-oxblood');
 });
 
-// ─── STOCK COLORS (owner, 12/11/2026): four palettes on linen and leather ───────
+// ─── STOCK COLORS (owner, 12/11/2026): approved palettes on linen, leather and paper ──
 // Each is a stock: the guest's sheet is ITS OWN tile over the palette's ground, the title is the palette's one flat
-// foil ink, no blend, one ink, the thin impression on the dark grounds. All eight at 390 light; four at 390 dark.
+// foil ink, no blend, one ink, the thin impression on the dark grounds and none on a light one. Every entry at 390 light;
+// the dark ones that carry a new palette (Graphite, Cherry) and the first four's linen at 390 dark.
+// [key, name, ground, foil, family, dark?, colorful: also checked at 390 dark]
 const PAL = [
   ['deep-forest-marigold', 'Deep Forest & Marigold', '#172619', '#E09E25'],
   ['deep-plum-marigold', 'Plum & Marigold', '#490839', '#E09E25'],
   ['deep-navy-marigold', 'Navy & Marigold', '#1B2C3B', '#E09E25'],
   ['wine-merlot-cashmere', 'Merlot & Cashmere', '#51121A', '#A4B9CE'],
+  ['deep-graphite-pink', 'Graphite & Neon Pink', '#303030', '#F860A3'],
+  ['wine-cherry-blush', 'Cherry & Blush', '#670626', '#E8B7C2'],
 ];
-const COMBOS = ['linen', 'pebble'].flatMap((t) => PAL.map(([pk, name, ground, foil]) => [`${t}-${pk}`, `${name} ${t === 'linen' ? 'linen' : 'leather'}`, ground, foil, t]));
+const COMBOS = [
+  ...['linen', 'pebble'].flatMap((t) => PAL.map(([pk, name, ground, foil]) => [`${t}-${pk}`, `${name} ${t === 'linen' ? 'linen' : 'leather'}`, ground, foil, t, true])),
+  ['heavy-wine-champagne-mocha', 'Champagne & Mocha paper', '#D8C2A8', '#5A4A3E', 'heavy', false],
+];
+const NEW_FIVE = ['linen-deep-graphite-pink', 'linen-wine-cherry-blush', 'pebble-deep-graphite-pink', 'pebble-wine-cherry-blush', 'heavy-wine-champagne-mocha'];
 for (const scheme of ['light', 'dark']) {
   test.describe(`stock colors, ${scheme}, 390 at 2x`, () => {
     test.use({ colorScheme: scheme, deviceScaleFactor: 2 });
-    COMBOS.filter((_, i) => scheme === 'light' || i % 2 === 0).forEach(([key, name, ground, foil, family]) => {
-      test(`${name}: its own tile over the palette's ground, one flat foil ink, a thin impression`, async ({ page }) => {
+    COMBOS.filter(([key], i) => scheme === 'light' || (i < 8 && i % 2 === 0) || /graphite|cherry/.test(key)).forEach(([key, name, ground, foil, family, dark]) => {
+      test(`${name}: its own tile over the palette's ground, one flat foil ink${dark ? ', a thin impression' : ', no impression'}`, async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await guestSheet(page, key);
         const l = await look(page);
@@ -202,12 +210,13 @@ for (const scheme of ['light', 'dark']) {
         expect(l).toMatchObject({ clipped: 0, blend: ['normal', 'normal'], z: '-1', isolation: 'isolate' });
         expect(l.name, 'the title is one flat foil ink').toBe(rgb(foil));
         expect(l.nameFilter).toBe('none');
-        expect(l.lpShadow, 'dark grounds keep the thin impression').not.toBe('none');
+        if (dark) expect(l.lpShadow, 'dark grounds keep the thin impression').not.toBe('none'); else expect(l.lpShadow, 'a light ground has no impression').toBe('none');
         await shot(page, `${key}-${scheme}-guest`);
       });
     });
   });
 }
+test('the five new entries are in the table above', () => { NEW_FIVE.forEach((k) => expect(COMBOS.map((c) => c[0])).toContain(k)); });
 
 for (const scheme of ['light', 'dark']) test.describe(`picker, ${scheme}`, () => { test.use({ colorScheme: scheme, deviceScaleFactor: 2 });
 test('the classic sheet groups its stocks Linen, Leather, Paper; a palette stock is picked, keeps its foil, and saves', async ({ page }) => {
@@ -218,6 +227,7 @@ test('the classic sheet groups its stocks Linen, Leather, Paper; a palette stock
   await sheetSettled(page);
   const group = page.getByRole('radiogroup', { name: 'Stock' });
   await expect(group.locator('.ivd-stock-h')).toHaveText(['Linen', 'Leather', 'Paper']);
+  await expect(group.getByRole('radio', { name: 'Champagne & Mocha paper' })).toBeVisible();   // under Paper, beside Heavy ivory
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no horizontal scroll at 390').toBe(true);
   const names = await group.getByRole('radio').evaluateAll((els) => els.map((e) => ({ n: e.textContent.trim(), h: Math.round(e.getBoundingClientRect().height) })));
   names.forEach((x) => expect(x.h, x.n).toBeGreaterThanOrEqual(44));
