@@ -68,7 +68,7 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
   // board can't disagree. It opens the cards, where each conflict is spelled out.
   const conflicts = (() => { try { return raiseCounts(event)['vendor-conflicts'] || 0; } catch { return 0; } })();
   const after = (<>
-    <EngineBlock engine={engine} />
+    <EngineBlock engine={engine} path={path} />
     {conflicts > 0 && <PartRows data="conflicts" rows={[{ key: 'conflicts', label: 'Between your vendors', val: conflicts + (conflicts === 1 ? ' conflict' : ' conflicts'), warn: true, go: a.vendors }]} />}
     {hired.length > 0 && <PartRows data="vendors" rows={hired.map(row)} />}
     {helping.length > 0 && <><h2 className="psh">Helping, not hired</h2><PartRows data="helping" rows={helping.map(row)} /></>}

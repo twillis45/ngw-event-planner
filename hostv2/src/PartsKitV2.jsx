@@ -111,7 +111,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   const handoff = doneCopy ? <DoneCard copy={doneCopy} part="food" onBack={onBack} /> : null;
   const tier = (fp.sourcingTiers || []).length ? (() => { try { return sourcingTier(event.sourcing); } catch { return null; } })() : null;
   const after = (<>
-    <EngineBlock engine={engine} />
+    <EngineBlock engine={engine} path={path} />
     {tier && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />}
     {noKitchen && <p className="fine" data-no-kitchen>No shopping list here: no kitchen on this trip, so meals are eaten out.</p>}
     {groupRows.some(Boolean) && <><h2 className="psh">The list</h2><PartRows rows={groupRows} data="groups" /></>}
@@ -158,7 +158,7 @@ function VenuePage({ event, save, engine, a, common, onBack = null }) {
   ) : null;
   const unpark = () => save({ patch: unparkVenuePatch(event), msg: 'The venue is back on your list.' });
   const after = (<>
-    <EngineBlock engine={engine} />
+    <EngineBlock engine={engine} path={path} />
     {s.place.items.length > 0 && vf.display && <><h2 className="psh">The space</h2>
       <PartRows data="space" rows={s.place.items.map((x) => ({ key: 'space-' + x, label: x, val: 'To check', go: a.space }))} /></>}
     {/* G63 (owner ruling 11/19/2026): the row says what its tap opens. Locked,
@@ -215,7 +215,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   const disagree = ((spend && spend.moneyDiscrepancies) || []).length > 0;
   const sponsors = (() => { try { return sponsorsOf(event).length > 0 || SPONSOR_TYPES.includes(event.type); } catch { return false; } })();
   const after = (<>
-    <EngineBlock engine={engine} />
+    <EngineBlock engine={engine} path={path} />
     {disagree && <p className="fine warn" data-money-disagree>Your payment records disagree. <button className="link" onClick={a.vendors}>Review vendor payments</button></p>}
     {(costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
       <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: r.fromList ? 'From your shopping list' : SOURCE[r.source] || '', val: formatMoney(r.est, { estimate: r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) }) + (r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? ' est.' : ''), go: r.go || a.budget }))} /></>}

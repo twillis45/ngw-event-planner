@@ -48,7 +48,13 @@ export function partPath(part, s, ctx) {
   const byKey = Object.fromEntries(steps.map((st) => [st.k, st]));
   const order = (part.order || keys).filter((k) => byKey[k]);
   const isNow = (st) => (st.now ? !!st.now(s) : !(st.done && st.done(s)));
-  const engine = ctx && typeof ctx === 'object' && ctx.engine && byKey[ctx.engine.step] ? ctx.engine : null;
+  // A STEP THAT IS DONE STAYS DONE (owner's phone 12/11/2026 6:09, Food: "Start to finish 4 of 5
+  // done" over "Bought · 10 of 10 bought", with "Buy beer · 2 days late" under it). A board action
+  // pointing at a step can light it only while that step is still open by its own count; once its
+  // own done() holds, the action is stale and the path keeps its own order and its own button.
+  // Every part reads this one function, so the rule holds for all of them.
+  const engStep = ctx && typeof ctx === 'object' && ctx.engine ? byKey[ctx.engine.step] : null;
+  const engine = engStep && !(engStep.done && engStep.done(s)) ? ctx.engine : null;
   const current = engine ? engine.step : order.find((k) => isNow(byKey[k])) || null;
   const at = current ? keys.indexOf(current) : keys.length;
   const out = steps.map((st, i) => {

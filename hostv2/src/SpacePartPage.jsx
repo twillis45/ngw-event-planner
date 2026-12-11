@@ -13,6 +13,7 @@
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { SPACE_PART } from '@app/lib/partPathsB';
 import { formatCurrency } from '@app/lib/currency';
+import { moneyRange } from '@app/lib/moneyRange';
 import { engineGo } from './partsEngine.js';
 import { partPathFor } from './partPathFor.js';
 
@@ -25,11 +26,11 @@ export default function SpacePartPage({ event, capacity, engine, a, common }) {
   // Each row of What to bring as the sheet's folded row says it: covered, who
   // brings it, our price range (labelled an estimate), or how many are left.
   const bringVal = (r) => (r.remaining === 0 ? (r.helper ? r.helper + ' brings ' + r.need : 'Covered')
-    : (r.costLow || r.costHigh) ? usd(r.costLow) + '–' + usd(r.costHigh) + ' est.' : 'Still need ' + r.remaining);
+    : (r.costLow || r.costHigh) ? moneyRange(r.costLow, r.costHigh, usd) + ' est.' : 'Still need ' + r.remaining);
   const priced = s.bring.rows.some((r) => r.remaining > 0 && (r.costLow || r.costHigh));
   const helperVal = (h) => (h.status === 'handled' ? 'Brought it' : h.status === 'confirmed' ? 'Covered' : 'Not confirmed');
   const after = (<>
-    <EngineBlock engine={engine} />
+    <EngineBlock engine={engine} path={path} />
     {s.bring.total > 0 && <><h2 className="psh">What to bring</h2>
       <PartRows data="bring" rows={s.bring.rows.map((r) => ({
         key: 'bring-' + r.key, label: (r.verb ? r.verb + ' ' : '') + r.label, sub: 'Need ' + r.need + (r.have ? ' · you have ' + r.have : ''),

@@ -57,7 +57,7 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
   const engineRest = engine && leadRow && engineCall ? { ...engine, lead: null } : engine;
   const after = (<>
     {card}
-    <EngineBlock engine={engineRest} />
+    <EngineBlock engine={engineRest} path={path} />
     {rest.length > 0 && <><h2 className="psh">Also open</h2>
       <PartRows data="open" rows={rest.map((r) => ({ key: 'call-' + r.id, label: r.label, sub: r.because || '', go: openCall(r.id) }))} /></>}
     <PartRows data="later" rows={[

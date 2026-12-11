@@ -84,6 +84,7 @@ import { heroAskFor, heroRecord, foodCallsAsk, asksForTheVenue } from '@app/lib/
 // ONE selected decision across the hero, the panel and the CTA — see src/lib/selectedAction.js
 import { resolveSelection, decisionIdentityFor } from '@app/lib/selectedAction';
 import { explainEvidence } from '@app/lib/decisionEvidence'; // "why this?" — see src/lib/decisionEvidence.js
+import { moneyRange } from '@app/lib/moneyRange'; // a range whose ends match is one figure — see src/lib/moneyRange.js
 import { boardDecisionND, foodDecisionND, blockerDecisionND, foodPanelQuestion, FOOD_SOURCING_OPTIONS } from '@app/lib/decisionND';
 import { questionFrom, normalizeAsk } from '@app/lib/askVoice'; // the final ask boundary — one terminal mark, never '??'
 import { showsReplyTracking } from '@app/lib/guestMode';
@@ -17340,7 +17341,7 @@ export default function HostShellV2() {
             // out" with no kitchen), Money's room left or over.
             heroes={{
               food: noKitchen ? { label: 'Food for the trip', figure: 'Eaten out' }
-                : (foodPlan && foodPlan.hasRealCount) ? (() => { try { const t = allInTotal(foodPlan, capacity); return { figure: fmt(t.low) + '–' + fmt(t.high) }; } catch { return null; } })()
+                : (foodPlan && foodPlan.hasRealCount) ? (() => { try { const t = allInTotal(foodPlan, capacity); return { figure: moneyRange(t.low, t.high, fmt) }; } catch { return null; } })()
                 : null,
               money: (() => {
                 // The one money model, printed by its kind (budget audit class E;
@@ -26101,7 +26102,7 @@ export default function HostShellV2() {
                                   </div>
                                   <div className="v">
                                     {it.added ? (it.low > 0 ? fmt(it.low) : (it.owner ? 'bringing it' : 'no cost yet'))
-                                      : (foodPlan.hasRealCount ? fmt(it.low) + '–' + fmt(it.high) : '—')}
+                                      : (foodPlan.hasRealCount ? moneyRange(it.low, it.high, fmt) : '—')}
                                     {!it.added && foodPlan.hasRealCount ? <small>est.</small> : null}
                                   </div>
                                 </div>

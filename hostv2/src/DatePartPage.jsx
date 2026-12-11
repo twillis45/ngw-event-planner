@@ -60,7 +60,7 @@ export default function DatePartPage({ event, engine, a, common }) {
     ? { label: countdown(event.date), figure: s.nights > 0 ? s.span : longDate(event.date) }
     : null;
   const after = (<>
-    <EngineBlock engine={engine} />
+    <EngineBlock engine={engine} path={path} />
     <h2 className="psh">The day and the time</h2>
     <div className="partcapture" data-date-editor="all">{a.dateEditor(null)}</div>
     {a.datePoll}
