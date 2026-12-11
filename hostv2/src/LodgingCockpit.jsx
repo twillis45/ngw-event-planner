@@ -488,6 +488,8 @@ export default function LodgingCockpit() {
           {(() => {
             let vf = {}; try { vf = venueFor(event) || {}; } catch { vf = {}; }
             if (!vf.isSet) return null;
+            // A trip names where it is STAYING (type or a country said), so the line and key say so; same write underneath.
+            const tripSaid = /trip/i.test(String(event.type || '')) || !!String(event.venueCountry || '').trim();
             const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
             const partyHotel = !vf.isHome && !String(stay.hotelName || '').trim()
               && /\b(hotel|inn|suites|resort|marriott|hilton|hyatt|sheraton|westin|lodge|motel|courtyard|hampton)\b/i.test(String(vf.display || ''));
@@ -496,14 +498,14 @@ export default function LodgingCockpit() {
                 <p className="lc-note" data-stay-party>
                   {/* The one place line (formatVenueAddress): a picked address already
                       carries its town, so the town is not said twice. */}
-                  The party: <b>{vf.isHome ? 'your place' : formatVenueAddress(event)}</b>{vf.isHome && vf.townLine ? ` · ${vf.townLine}` : ''}
-                  {' · '}<button type="button" className="lc-link tap-44" onClick={goAddVenue}>Change the venue</button>
+                  {tripSaid ? 'Your stay' : 'The party'}: <b>{vf.isHome ? (tripSaid ? 'with people' : 'your place') : formatVenueAddress(event)}</b>{vf.isHome && vf.townLine ? ` · ${vf.townLine}` : ''}
+                  {' · '}<button type="button" className="lc-link tap-44" onClick={goAddVenue}>{tripSaid ? 'Change it' : 'Change the venue'}</button>
                 </p>
                 {partyHotel && (
                   <div className="lc-ctas">
-                    <button className="cta soft" data-stay-party-hotel
+                    <button className={tripSaid ? 'cta' : 'cta soft'} data-stay-party-hotel
                       onClick={() => patch({ lodging: { ...stay, hotelName: vf.display, from: STAY_FROM_PLAN } })}>
-                      Guests stay at {vf.display} too
+                      {tripSaid ? `We’re staying at ${vf.display}` : `Guests stay at ${vf.display} too`}
                     </button>
                   </div>
                 )}
@@ -2968,13 +2970,17 @@ function Picked({ event, intel, patch, focus }) {
   // booked" or "Guests stay at the party hotel too" (owner, 11/16/2026). Shown as
   // what it is, with the one next step: say when the rooms are held.
   const stayRec = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
+  // A plan for two (the type says couples, or two guests) books a room, not a block of rooms.
+  const twoOfYou = /couple/i.test(String(event.type || '')) || Number(event.guestCount) === 2;
   if (!chosen && String(stayRec.hotelName || '').trim() && stayRec.from === STAY_FROM_PLAN) {
     return (
       <Panel label="THE PLAN">
-        <p className="lc-body" data-stay-planned>Everyone stays at <b>{stayRec.hotelName}</b> — the plan, not booked yet.</p>
-        <p className="lc-note">Ask them to hold a block of rooms for your dates; a hold costs nothing and can be released.</p>
+        <p className="lc-body" data-stay-planned>{twoOfYou ? 'You’re staying at' : 'Everyone stays at'} <b>{stayRec.hotelName}</b> — the plan, not booked yet.</p>
+        <p className="lc-note">{twoOfYou
+          ? 'Book it with them, then keep the confirmation number here so the dates are watched. Ask what is added to the rate (taxes, resort fees) before you pay.'
+          : 'Ask them to hold a block of rooms for your dates; a hold costs nothing and can be released.'}</p>
         <div className="lc-ctas">
-          <button className="cta" onClick={() => patch({ lodging: { ...stayRec, from: STAY_FROM_CONFIRMATION } })}>The rooms are held</button>
+          <button className="cta" onClick={() => patch({ lodging: { ...stayRec, from: STAY_FROM_CONFIRMATION } })}>{twoOfYou ? 'It’s booked' : 'The rooms are held'}</button>
         </div>
       </Panel>
     );
