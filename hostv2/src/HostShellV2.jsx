@@ -21063,7 +21063,7 @@ export default function HostShellV2() {
                                     <div style={{ padding: '0 var(--sp-2) 10px' }}>
                                       <div className="lodge-form">
                                         <label className="lodge-f full"><span className="of">Flying into</span>
-                                          <CityField inputStyle={fld} placeholder="BWI" value={flightEdit.airportCode} suggest={q => airportPicks(q, 'code')}
+                                          <CityField inputStyle={fld} placeholder="Three letters" value={flightEdit.airportCode} suggest={q => airportPicks(q, 'code')}
                                             onChange={v => setFlightEdit({ ...flightEdit, airportCode: v })} ariaLabel={'Airport ' + r.name + ' flies into'} /></label>
                                         <label className="lodge-f"><span className="of">Lands on</span>
                                           <input className="field" style={fld} type="date" value={flightEdit.arriveDate} onChange={e => setFlightEdit({ ...flightEdit, arriveDate: e.target.value })} aria-label={'Day ' + r.name + ' lands'} /></label>
