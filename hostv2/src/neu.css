@@ -414,7 +414,7 @@
 [data-neu] .sheet .vrow + .vrow{ margin-top:4px; }
 [data-neu] .sheet .vrow.focus{ background:var(--neu-c-page); border:0; box-shadow:var(--neu-press); }
 [data-neu] .sheet-foot{ background:var(--neu-c-page); border-top:0; box-shadow:0 -8px 16px var(--neu-dark); }
-[data-neu] .gk .gk-sheet{ background:var(--neu-c-page); border-radius:28px 28px 0 0; box-shadow:0 -10px 24px var(--neu-dark); }
+[data-neu] .gk .gk-sheet{ background:var(--neu-c-page); border-radius:28px 28px 0 0; box-shadow:var(--neu-sheet-top, 0 -10px 24px var(--neu-dark)); }
 [data-neu] .gk .gk-sheet .grp{ background:var(--neu-c-page); border-radius:22px; padding:8px; box-shadow:var(--neu-carve); overflow:visible; }
 [data-neu] .gk .gk-sheet .row + .row::before{ display:none; }
 [data-neu] .gk .gk-sheet .grp .row{ border-radius:16px; }
@@ -581,3 +581,30 @@
    label TEXT keeps --neu-c-accent-ink: the bright blue as text reads 2.2:1 on the light plate. */
 [data-neu][data-neu] :focus-visible,
 [data-neu][data-neu] :focus-within{ outline-color: var(--neu-c-focus-ring, var(--neu-c-accent)); }
+
+/* THE CANVAS SURFACE IN EVERY LIGHT SLICE (owner 12/11 05:25: "The surface should show in other slices").
+   The light boards draw one family everywhere: a raised plate (.rz) with a shade line bottom-right and a
+   white line top-left, a carved well (.in) with its shade line top-left, the one lit key with its blue lip
+   and glow, and a sheet that rises with a lit top edge. Later depth-look rules re-tuned the key and plate
+   shadows for dark and dropped those rims, so light lost them on Food, Money, Venue, Hiring, Date, Space and
+   Guests. Light only (data-neu-light, set by the shell); dark keeps its own recipes. Colours are tokens. */
+[data-neu][data-neu][data-neu][data-neu][data-neu-light]{
+  --neu-raise: 7px 7px 14px var(--neu-c-sh-dark), -7px -7px 14px var(--neu-c-sh-light), var(--neu-c-rim-raise);
+  --neu-raise-sm: 4px 4px 9px var(--neu-c-sh-dark), -4px -4px 9px var(--neu-c-sh-light), var(--neu-c-rim-raise);
+  --neu-press: inset 4px 4px 9px var(--neu-c-sh-dark), inset -4px -4px 9px var(--neu-c-sh-light), var(--neu-c-rim-carve);
+  --neu-carve: inset 4px 4px 9px var(--neu-c-sh-dark), inset -4px -4px 9px var(--neu-c-sh-light), var(--neu-c-rim-carve);
+  --neu-key-raised: var(--neu-raise);
+  --neu-key-pressed: var(--neu-press);
+  --neu-key-lit-now: 8px 8px 16px var(--neu-c-sh-deep), -8px -8px 16px var(--neu-c-sh-light2), var(--neu-c-rim-raise),
+    inset 0 -2px 0 color-mix(in srgb, var(--neu-status-now, var(--neu-c-accent)) 42%, transparent),
+    0 11px 22px -12px color-mix(in srgb, var(--neu-status-now, var(--neu-c-accent)) 30%, transparent);
+  --neu-key-lit-needs: 8px 8px 16px var(--neu-c-sh-deep), -8px -8px 16px var(--neu-c-sh-light2), var(--neu-c-rim-raise),
+    inset 0 -2px 0 color-mix(in srgb, var(--neu-status-needs, var(--neu-c-accent)) 42%, transparent),
+    0 11px 22px -12px color-mix(in srgb, var(--neu-status-needs, var(--neu-c-accent)) 30%, transparent);
+  --neu-lit: 8px 8px 16px var(--neu-c-sh-deep), -8px -8px 16px var(--neu-c-sh-light2), var(--neu-c-rim-raise), inset 0 -2px 0 var(--neu-c-accent-40), 0 11px 22px -12px var(--neu-c-accent-30);
+  --neu-sheet-top: 0 -10px 24px var(--neu-c-sh-deep), inset 0 1px 0 var(--neu-c-edge-hi);
+}
+/* Sheets drawn by other slices take the same lit top edge in light. */
+[data-neu][data-neu][data-neu-light] .sheet-foot,
+[data-neu][data-neu][data-neu-light] .neu-more-sheet,
+[data-neu][data-neu][data-neu-light] .neu-vc-sheet{ box-shadow:var(--neu-sheet-top); }
