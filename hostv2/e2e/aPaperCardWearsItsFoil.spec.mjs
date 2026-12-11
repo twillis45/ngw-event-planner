@@ -59,6 +59,8 @@ const look = (page) => page.evaluate(() => {
   };
 });
 
+// The title's first foil stop, as computed: Ivory d3 #AF890D, Plum #C8A05A.
+const TITLE_STOP = { 'ivory-paper': 'rgb(175, 137, 13)', 'plum-suede': 'rgb(200, 160, 90)' };
 const PAPERS = [
   ['plum-suede', '#4A2A40', '#F5EEE8', '#E8D3A0', true],
   ['taupe-suede', '#4D423A', '#F6F0E9', '#EBD6A6', false],
@@ -66,7 +68,7 @@ const PAPERS = [
 ];
 
 for (const [key, paper, , foil, gradient] of PAPERS) {
-  test(`${key}, foil on: ${gradient ? 'the rules are foil, the name one flat foil ink' : 'no gradient yet, the foil is its flat ink'}; sentence case`, async ({ page }) => {
+  test(`${key}, foil on: ${gradient ? 'the rules and the name are foil (the plan)' : 'no gradient yet, the foil is its flat ink'}; sentence case`, async ({ page }) => {
     await open(page, key);
     const l = await look(page);
     expect(l.paperKey).toBe(key);
@@ -76,13 +78,20 @@ for (const [key, paper, , foil, gradient] of PAPERS) {
       expect(l.foil).toBe('on');
       expect(l.ruleImage).toMatch(/linear-gradient/);
     }
-    // MIGRATED (coordinator 12/4/2026: the owner's 12/2 rule wins): the name
-    // was the foil gradient clipped to the letters; it is now one flat foil
-    // ink on every paper, foil on or off.
-    expect(l.nameImage).toBe('none');
-    expect(l.nameClip).not.toBe('text');
-    expect(l.nameFill).toBe(hex(foil));
-    expect(l.ratios.name).toBeGreaterThanOrEqual(4.5);
+    // THE PLAN (approved "Invite Foil Renders", round 3; Ivory d3 the owner's
+    // pick 12/4; restored 12/6/2026): with a gradient, the name is the foil
+    // clipped to its letters (its 3:1 large-text gate is measured in pixels by
+    // theFoilCatchesTheLight); Taupe, with none, keeps the one flat foil ink.
+    if (gradient) {
+      expect(l.nameImage).toContain(TITLE_STOP[key]);
+      expect(l.nameClip).toBe('text');
+      expect(l.nameFill).toBe('rgba(0, 0, 0, 0)');
+    } else {
+      expect(l.nameImage).toBe('none');
+      expect(l.nameClip).not.toBe('text');
+      expect(l.nameFill).toBe(hex(foil));
+      expect(l.ratios.name).toBeGreaterThanOrEqual(4.5);
+    }
     // No letterpress on a paper: a white shadow under clipped foil paints the
     // letters white (seen on Ivory, 12/4/2026).
     expect(l.nameShadow).toBe('none');
