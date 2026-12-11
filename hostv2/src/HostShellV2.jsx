@@ -2343,7 +2343,9 @@ export default function HostShellV2() {
   // stands; this adds a 7th because the host asking for it today, live, is a
   // stronger signal than the old headcount. Game Night stays one tap away —
   // asked about specifically for Watch Party, not both.
-  const QUICK_TYPES = ['Birthday', 'Wedding', 'Anniversary', 'Graduation', 'Reunion', 'Get-Together', 'Watch Party']
+  // 12/11/2026: the two trips join the shortlist — a trip was only reachable through
+  // "See every occasion" or by typing, so a host with no keyboard handy had no way to pick one.
+  const QUICK_TYPES = ['Birthday', 'Wedding', 'Anniversary', 'Graduation', 'Reunion', 'Get-Together', 'Watch Party', 'Group Trip', 'Couples Trip']
     .filter((t) => HOST_TYPES.includes(t));
 
   // Type-ahead over the catalog, backed by the REAL alias resolver — "bbq",
