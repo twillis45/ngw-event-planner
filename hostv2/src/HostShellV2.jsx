@@ -20701,6 +20701,8 @@ export default function HostShellV2() {
               const fld = { maxWidth: 'none', fontSize: 'var(--t-input)', padding: '9px var(--sp-3)' };
               const hasNoteMaterial = !!(gr.lastReturnNote || gr.pickupPoints.length || gr.transportProvided != null);
               const firstNeeds = gr.roster.findIndex(x => x.status === 'needs_ride');
+              // A trip moves between an airport and a stay, not between a venue and a party.
+              const tripG = /trip/i.test(String(event.type || '')) || !!String(event.venueCountry || '').trim();
               const spoken = travel.rosterMode && gr.roster.some(x => x.status !== 'not_set');
               return (
                 <>
@@ -20751,19 +20753,19 @@ export default function HostShellV2() {
                   {(() => {
                     const hasNote = !!(gr.lastReturnNote || (gr.pickupPoints || []).length);
                     if (hasNote && !settledOpen.groundNote) {
-                      return <SettledCard title="Worth telling everyone"
+                      return <SettledCard title={tripG ? 'Airport to the stay' : 'Worth telling everyone'}
                         sub={[gr.lastReturnNote ? 'a note on getting back' : null, (gr.pickupPoints || []).length ? (gr.pickupPoints.length + ' pickup spot' + (gr.pickupPoints.length === 1 ? '' : 's')) : null].filter(Boolean).join(' · ') || 'Tap to edit'}
                         onOpen={() => setSettledOpen(m => ({ ...m, groundNote: true }))} />;
                     }
                     return (
                     <>
-                  <div className="shelf-label">Worth telling everyone</div>
+                  <div className="shelf-label">{tripG ? 'Airport to the stay' : 'Worth telling everyone'}</div>
                   <div className="lodge-form">
-                    <label className="lodge-f full"><span className="of">Getting back at night</span>
-                      <input className="field" style={fld} placeholder="e.g. no rideshare after 9pm — last shuttle 11:30" value={f.lastReturnNote} onChange={setF('lastReturnNote')} aria-label="The honest note about getting back at night" /></label>
+                    <label className="lodge-f full"><span className="of">{tripG ? 'How you get from the airport' : 'Getting back at night'}</span>
+                      <input className="field" style={fld} placeholder={tripG ? 'e.g. shuttle booked with the stay, taxi, rental car' : 'e.g. no rideshare after 9pm — last shuttle 11:30'} value={f.lastReturnNote} onChange={setF('lastReturnNote')} aria-label="The honest note about getting back at night" /></label>
                     {(f.pickups || []).flatMap((pk, pi) => [
                       <label key={'pn' + pi} className="lodge-f"><span className="of">{pi === 0 ? 'Pickup spot' : 'Another spot'}</span>
-                        <input className="field" style={fld} placeholder={pi === 0 ? 'Hotel lobby, venue gate…' : 'One more if needed'} value={pk.name}
+                        <input className="field" style={fld} placeholder={pi === 0 ? (tripG ? 'Airport arrivals, the stay’s front desk…' : 'Hotel lobby, venue gate…') : 'One more if needed'} value={pk.name}
                           onChange={e => setGroundForm(d => ({ ...d, pickups: (d.pickups || []).map((x, j) => j === pi ? { ...x, name: e.target.value } : x) }))}
                           aria-label={'Pickup spot ' + (pi + 1)} /></label>,
                       <label key={'pt' + pi} className="lodge-f"><span className="of">Worth knowing</span>
