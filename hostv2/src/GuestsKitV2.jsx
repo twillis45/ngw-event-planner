@@ -20,9 +20,10 @@ import { useLayout } from '@app/guestsKit/layout.js';
 import { KitHostContext } from '@app/guestsKit/kitHost.js';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
+import { Glyph } from './glyphs';
 
 const TITLE = { guests: 'Guests', invite: 'Your invite', 'invite-design': 'Design your invite', 'invite-message': 'Message', 'invite-rules': 'Rules', updates: 'Updates and questions' };
-const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const back = <Glyph name="chevron" back size={20} />;
 
 /** Where the kit's layer sits: beside the rail, inside the frame (shared by the part pages). */
 export function useKitBox() {
