@@ -62,6 +62,7 @@ import { isSupabaseConfigured, supabase } from '@app/lib/supabaseClient';
 import { saveEvent as cloudSaveEvent } from '@app/lib/api/events';
 import { recordSaveResult, getEventSyncStatus, SYNC_STATUS_LABEL } from '@app/lib/api/syncState';
 import { randomId } from '@app/lib/eventIds';
+import { Glyph } from './glyphs';
 
 // ─── THE WORKED EXAMPLE (2026-08-04) ───────────────────────────────────────
 // A fresh device has an empty store (localStorage is per origin), so a phone on
@@ -403,7 +404,7 @@ export default function LodgingCockpit() {
               for, and it NAMES where it goes — "Back" alone would be the
               browser's job described twice. */}
           <button className="lc-back" onClick={goBackToPlan}>
-            <span aria-hidden="true">‹</span> The rest of the plan
+            <Glyph name="chevron" back size={12} /> The rest of the plan
           </button>
           <p className="lc-eyebrow">
             Where everyone stays

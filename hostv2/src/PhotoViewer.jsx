@@ -11,6 +11,7 @@
 // `actions(photo)` renders the controls under the photo (Share, Delete, …), so
 // the grid itself stays a quiet wall of pictures.
 import { useEffect, useRef, useState } from 'react';
+import { Glyph } from './glyphs';
 
 export default function PhotoViewer({ photos, index, onIndex, onClose, label = (i, n) => `Photo ${i + 1} of ${n}`, actions, onExpired }) {
   const n = photos.length;
@@ -72,8 +73,8 @@ export default function PhotoViewer({ photos, index, onIndex, onClose, label = (
       </div>
       {n > 1 && (
         <>
-          <button className="pv-btn pv-nav pv-prev" aria-label="Previous photo" onClick={() => go(-1)}>‹</button>
-          <button className="pv-btn pv-nav pv-next" aria-label="Next photo" onClick={() => go(1)}>›</button>
+          <button className="pv-btn pv-nav pv-prev" aria-label="Previous photo" onClick={() => go(-1)}><Glyph name="chevron" back size={20} /></button>
+          <button className="pv-btn pv-nav pv-next" aria-label="Next photo" onClick={() => go(1)}><Glyph name="chevron" size={20} /></button>
         </>
       )}
       {actions && <div className="pv-acts">{actions(p, index)}</div>}

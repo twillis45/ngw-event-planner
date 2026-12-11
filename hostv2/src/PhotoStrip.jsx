@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { Glyph } from './glyphs';
 
 // ─── PhotoStrip — the house, flipped through in place ────────────────────────
 //
@@ -73,9 +74,9 @@ export default function PhotoStrip({ photos, alt, size = 132, radius = '0' }) {
         {n > 1 && (
           <>
             <button type="button" aria-label="Previous photo" style={{ ...arrow, left: 2 }}
-              onClick={(e) => { stop(e); step(-1); }}>‹</button>
+              onClick={(e) => { stop(e); step(-1); }}><Glyph name="chevron" back size={12} /></button>
             <button type="button" aria-label="Next photo" style={{ ...arrow, right: 2 }}
-              onClick={(e) => { stop(e); step(1); }}>›</button>
+              onClick={(e) => { stop(e); step(1); }}><Glyph name="chevron" size={12} /></button>
             <span aria-hidden="true" style={{
               position: 'absolute', bottom: 2, left: 0, right: 0, textAlign: 'center',
               fontSize: 11, fontWeight: 700, color: '#fff', textShadow: '0 1px 2px rgba(0,0,0,.8)',
@@ -98,10 +99,10 @@ export default function PhotoStrip({ photos, alt, size = 132, radius = '0' }) {
             <>
               <button type="button" aria-label="Previous photo"
                 onClick={(e) => { stop(e); step(-1); }}
-                style={{ ...arrow, left: 12, width: 40, height: 40, fontSize: 22 }}>‹</button>
+                style={{ ...arrow, left: 12, width: 40, height: 40, fontSize: 22 }}><Glyph name="chevron" back size={20} /></button>
               <button type="button" aria-label="Next photo"
                 onClick={(e) => { stop(e); step(1); }}
-                style={{ ...arrow, right: 12, width: 40, height: 40, fontSize: 22 }}>›</button>
+                style={{ ...arrow, right: 12, width: 40, height: 40, fontSize: 22 }}><Glyph name="chevron" size={20} /></button>
             </>
           )}
           <button type="button" aria-label="Close photo"
@@ -109,7 +110,8 @@ export default function PhotoStrip({ photos, alt, size = 132, radius = '0' }) {
             style={{
               position: 'fixed', top: 14, right: 14, width: 36, height: 36, borderRadius: '50%',
               border: 'none', background: 'rgba(0,0,0,.6)', color: '#fff', fontSize: 18, cursor: 'pointer',
-            }}>×</button>
+              display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0,
+            }}><Glyph name="close" size={16} /></button>
           {n > 1 && (
             <span aria-hidden="true" style={{
               position: 'fixed', bottom: 18, left: 0, right: 0, textAlign: 'center',

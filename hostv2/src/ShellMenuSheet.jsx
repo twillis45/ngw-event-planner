@@ -31,7 +31,7 @@ export default function ShellMenuSheet({
             {STAGES.map(([s, label]) => (
               <button key={s} type="button" className={'navseg-b' + (stage === s ? ' on' : '') + ' sl-row'} aria-pressed={stage === s} onClick={() => goPhase(s)}>
                 {label}
-                {stage === s ? <span className="sl-when">✓ You’re here</span> : <Glyph name="chevron" size={12} className="chev" />}
+                {stage === s ? <span className="sl-when"><Glyph name="tick" size={12} /> You’re here</span> : <Glyph name="chevron" size={12} className="chev" />}
               </button>
             ))}
           </div>

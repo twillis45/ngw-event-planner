@@ -25,6 +25,7 @@ import { exampleSentenceFor } from '@app/lib/acquisition';
 import { likelyAttendancePhrase } from '@app/lib/attendanceModel';
 import { landingStage } from '@app/lib/landingStage';
 import { heardRows } from './createRows.js';
+import { Glyph } from './glyphs';
 
 export default function CreatePage({ c }) {
   const {
@@ -272,7 +273,7 @@ export default function CreatePage({ c }) {
         )}
         <p className="grounding create-flush">Rough is fine — everything can change later.</p>
         <button className="cta create-build" disabled={!canBuild} onClick={build}>Build my plan</button>
-        <button className="create-more" onClick={() => setIntakeOpen(false)}>‹ Back to just telling me</button>
+        <button className="create-more" onClick={() => setIntakeOpen(false)}><Glyph name="chevron" back size={12} /> Back to just telling me</button>
       </div>
     );
   };
