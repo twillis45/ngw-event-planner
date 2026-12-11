@@ -212,6 +212,12 @@ function MoneyWell({ mf, rows, owed, a }) {
   const pct = (x) => Math.round((x / scale) * WELL_FILL * 1000) / 10;
   // Biggest at the bottom: the deepest grey carries the most money.
   const sorted = [...bands].sort((x, y) => y.est - x.est);
+  // The ways back under: the recovery engine's own (real savings, or a talk with no figure), three at most,
+  // only while the plan is expected over its budget.
+  const rec = a.recovery;
+  const ways = mf.planned > 0 && mf.expected > mf.planned && rec && rec.status === 'recovery_available' && Array.isArray(rec.suggestions)
+    ? rec.suggestions.filter((c) => c && (c.estimatedSavings > 0 || String(c.id || '').startsWith('vendor-talk-'))).slice(0, 3) : [];
+  const wayGo = (c) => { const r = c.route || {}; if (r.vendorId && a.openVendor) return a.openVendor(r.vendorId); if (a.trim) return a.trim(); return a.budget && a.budget(); };
   // More step between bands (owner 12/10 6:26 AM: "slightly more variation between colors"): 88% to 14% of the muted ink.
   const tone = (i) => 88 - (bands.length > 1 ? (i * 74) / (bands.length - 1) : 0);
   const owedSub = owed > 0 ? formatMoney(owed) + ' · deposits and balances' : mf.committed > 0 ? 'Nothing owed' : 'Nothing booked yet';
@@ -250,7 +256,7 @@ function MoneyWell({ mf, rows, owed, a }) {
           return (
             <button key={b.label} type="button" className={'neu-wq-band' + ((sorted.length > 1 ? i / (sorted.length - 1) : 0) < 0.5 ? ' is-deep' : '') + (picked ? (picked === b ? ' is-picked' : ' is-dim') : '')}
               style={{ height: h + '%', '--k': sorted.length > 1 ? i / (sorted.length - 1) : 0 }} aria-pressed={picked === b} onClick={() => toggle(b.label)}>
-              {h >= 7 ? <><span>{b.label}</span><b>{formatMoney(b.est)}</b></> : null}
+              {h >= 12 ? <><span>{b.label}</span><b>{formatMoney(b.est)}</b></> : null}
             </button>
           );
         })}
@@ -260,12 +266,28 @@ function MoneyWell({ mf, rows, owed, a }) {
       <span className="neu-wq-shade" aria-hidden="true" />
     </div>
     <div className="neu-wq-key">
-      <span>Should cost <b>{moneyText(mf, 'expected')}</b></span>
       <span className="neu-wq-sp">{mf.spent > 0 ? <><i aria-hidden="true" />Spent <b>{moneyText(mf, 'spent')}</b></> : 'Nothing spent yet'}</span>
+      {/* What is left to pay, said, not worked out (owner 12/10: is this best for the host's workflow). */}
+      <span>{mf.expected > mf.spent ? <>Still to pay <b>{formatMoney(mf.expected - mf.spent)}</b></> : <>Should cost <b>{moneyText(mf, 'expected')}</b></>}</span>
     </div>
-    {sorted.some((b) => pct(b.est) < 7) && (
-      <ul className="neu-wq-small" data-money-legend>
-        {sorted.filter((b) => pct(b.est) < 7).map((b) => (
+    {ways.length > 0 && (
+      <div className="neu-wq-ways" data-money-ways>
+        <span className="neu-wq-wh">Find a way back under</span>
+        <ul>
+          {ways.map((c) => (
+            <li key={c.id}>
+              <button type="button" className="neu-wq-way" onClick={() => wayGo(c)} data-way={c.id}>
+                <span className="neu-wq-wt">{c.label}<small>{c.why}</small></span>
+                <b>{c.estimatedSavings > 0 ? '−' + formatMoney(Math.round(c.estimatedSavings)) : ''}</b>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+    {sorted.some((b) => pct(b.est) < 12) && (
+      <ul className="neu-wq-small" data-money-legend aria-label="Also in the well">
+        {sorted.filter((b) => pct(b.est) < 12).map((b) => (
           <li key={b.label}><button type="button" aria-pressed={picked === b} onClick={() => toggle(b.label)}><span>{b.label}</span><b>{formatMoney(b.est)}</b></button></li>
         ))}
       </ul>
