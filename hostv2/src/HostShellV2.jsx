@@ -22236,12 +22236,12 @@ export default function HostShellV2() {
                     {stores.map((x) => (
                       <button key={x.store} type="button" className="navrow sl-row" role="radio" aria-checked={store === x.store} data-run-pick={x.store}
                         onClick={() => setShopRun((r) => ({ ...r, store: x.store }))}>
-                        <span className="nr-l">{x.store}</span><span className="nr-r">{x.left} left{store === x.store ? ' ✓' : ''}</span>
+                        <span className="nr-l">{x.store}</span><span className="nr-r">{x.left} left{store === x.store ? <Glyph name="tick" /> : null}</span>
                       </button>
                     ))}
                     <button type="button" className="navrow sl-row" role="radio" aria-checked={store === null} data-run-pick="whole"
                       onClick={() => setShopRun((r) => ({ ...r, store: null }))}>
-                      <span className="nr-l">Whole list</span><span className="nr-r">{runLines(lines, event, null).length} left{store === null ? ' ✓' : ''}</span>
+                      <span className="nr-l">Whole list</span><span className="nr-r">{runLines(lines, event, null).length} left{store === null ? <Glyph name="tick" /> : null}</span>
                     </button>
                   </div>
                   <div className="nr-cap">Who it goes to</div>
@@ -22249,12 +22249,12 @@ export default function HostShellV2() {
                     {people.map((h) => (
                       <button key={h.id} type="button" className="navrow sl-row" role="radio" aria-checked={shopRun.helper === h.id} data-run-helper={h.id}
                         onClick={() => setShopRun((r) => ({ ...r, helper: h.id }))}>
-                        <span className="nr-l">{h.name}</span><span className="nr-r">{shopRun.helper === h.id ? '✓' : (h.role || '')}</span>
+                        <span className="nr-l">{h.name}</span><span className="nr-r">{shopRun.helper === h.id ? <Glyph name="tick" /> : (h.role || '')}</span>
                       </button>
                     ))}
                     <button type="button" className="navrow sl-row" role="radio" aria-checked={!who} data-run-helper="anyone"
                       onClick={() => setShopRun((r) => ({ ...r, helper: null }))}>
-                      <span className="nr-l">{people.length ? 'Someone else' : 'Anyone you choose'}</span><span className="nr-r">{!who ? '✓' : 'you pick in Messages'}</span>
+                      <span className="nr-l">{people.length ? 'Someone else' : 'Anyone you choose'}</span><span className="nr-r">{!who ? <Glyph name="tick" /> : 'you pick in Messages'}</span>
                     </button>
                   </div>
                   <p className="grounding" data-run-summary>
@@ -22264,13 +22264,13 @@ export default function HostShellV2() {
                   </p>
                   <div className="navrows sl-panel">
                     <button type="button" className="navrow sl-row" data-run-act="text" disabled={!todo.length} onClick={doText}>
-                      <span className="nr-l">{first ? 'Text it to ' + first : 'Text it'}</span><span className="nr-r">opens a new message<span className="chev" aria-hidden="true">›</span></span>
+                      <span className="nr-l">{first ? 'Text it to ' + first : 'Text it'}</span><span className="nr-r">opens a new message<Glyph name="chevron" className="chev" /></span>
                     </button>
                     <button type="button" className="navrow sl-row" data-run-act="mail" disabled={!todo.length} onClick={doMail}>
-                      <span className="nr-l">Mail</span><span className="nr-r">opens your mail app<span className="chev" aria-hidden="true">›</span></span>
+                      <span className="nr-l">Mail</span><span className="nr-r">opens your mail app<Glyph name="chevron" className="chev" /></span>
                     </button>
                     <button type="button" className="navrow sl-row" data-run-act="copy" disabled={!todo.length} onClick={doCopy}>
-                      <span className="nr-l">Copy</span><span className="nr-r">the list as text<span className="chev" aria-hidden="true">›</span></span>
+                      <span className="nr-l">Copy</span><span className="nr-r">the list as text<Glyph name="chevron" className="chev" /></span>
                     </button>
                   </div>
                   <p className="grounding" data-run-note>Your helper gets the list as a text. Ticking items off from their phone isn’t live yet, so mark them bought here.</p>
@@ -25449,7 +25449,7 @@ export default function HostShellV2() {
                     ? (
                       <button type="button" className="mini neu-prices" data-price-change aria-haspopup="dialog"
                         onClick={() => setSheet((prev) => ({ kind: 'shop-prices', from: prev }))}>
-                        {priceStore ? priceStore.name : 'Typical prices'}<span className="neu-caret" aria-hidden="true">⌄</span>
+                        {priceStore ? priceStore.name : 'Typical prices'}<Glyph name="caret" className="neu-caret" />
                       </button>
                     )
                     : neuMode ? null : <span>The list</span>}
@@ -26514,7 +26514,7 @@ export default function HostShellV2() {
                                       const r = ranges.find((x) => x.where === w);
                                       return (
                                         <button key={w} type="button" className="ni-seg" aria-pressed={buyingAt === w} onClick={() => pickStore(w)}>
-                                          <span className="ni-seg-l">{storeLabel(w)}</span>
+                                          <span>{storeLabel(w)}</span>
                                           {r ? <span className="ni-seg-v" data-channel-range>{fmt(r.low)}–{fmt(r.high)}</span> : null}
                                         </button>
                                       );
@@ -26536,15 +26536,15 @@ export default function HostShellV2() {
                                     to buy (not skipped, not bought, not brought by someone) with the same term and builder. */}
                                 {(it.item && !it.skipped && !it.broughtByCommunity && !(event.foodGot || {})[it.id]) ? (
                                   <button type="button" className="ni-row" data-ni-instacart onClick={() => openInstacart(instacartSearchUrl(icSearchTerm(it) || it.short || it.item))}>
-                                    <span className="ni-row-l">Find it on Instacart</span>
-                                    <span className="ni-row-r">opens a search<span className="chev" aria-hidden="true">›</span></span>
+                                    <span>Find it on Instacart</span>
+                                    <span className="ni-row-r">opens a search<Glyph name="chevron" className="chev" /></span>
                                   </button>
                                 ) : null}
                                 {(alts.length > 0 || it.swappedFrom) ? (
                                   <details className="ni-swaps" data-swaps>
                                     <summary className="ni-row">
-                                      <span className="ni-row-l">Or buy instead</span>
-                                      <span className="ni-row-r">{swapCount}<span className="chev" aria-hidden="true">›</span></span>
+                                      <span>Or buy instead</span>
+                                      <span className="ni-row-r">{swapCount}<Glyph name="chevron" className="chev" /></span>
                                     </summary>
                                     {swapChips}
                                     {/* SH9: the reason each swap is offered, in the line's own words, and what the
@@ -26630,11 +26630,11 @@ export default function HostShellV2() {
                         if (neuMode) {
                           const trayOpts = [...(priceStore ? [[PRICED_RUN, priceStore.name]] : []), ...stores.map((x) => [x, x]), [null, 'All']];
                           return (
-                            <div className="ni-tray ni-stores" role="radiogroup" aria-label="Where you’re shopping" data-store-pick>
+                            <div className="ni-tray" role="radiogroup" aria-label="Where you’re shopping" data-store-pick>
                               {trayOpts.map(([key, label]) => (
                                 <button key={String(key)} type="button" role="radio" aria-checked={shopStore === key || (!shopStore && key == null)}
                                   className="ni-seg" data-count={countFor(key)} onClick={() => setShopStore(key)}>
-                                  <span className="ni-seg-l sm-l">{label}</span>
+                                  <span className="sm-l">{label}</span>
                                 </button>
                               ))}
                             </div>

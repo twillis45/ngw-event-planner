@@ -58,7 +58,8 @@ const CSS = path.join(HOSTV2, 'styles.css');
 // list's Share and Prices sheets reuse.
 // The depth look's own sheets (?neu=1, 12/8/2026): neu.css and neu-money.css hold the rules for the class names the
 // shell writes only behind the flag (meta-dot on The Day's walk, 12/9). Their rules count here too.
-const EXTRA_CSS = ['shoppingList.css', 'shellLists.css', 'neu.css', 'neu-money.css'].map((f) => path.join(HOSTV2, f));
+// neu-shop.css holds the depth look's shopping rules (the ni-/nsh-/ns- classes behind ?neu=1).
+const EXTRA_CSS = ['shoppingList.css', 'shellLists.css', 'neu.css', 'neu-money.css', 'neu-shop.css'].map((f) => path.join(HOSTV2, f));
 
 // ── Classes that are styled somewhere this test cannot see, or are not style
 //    hooks at all. Grown ONLY with a reason — an entry here is a promise that
