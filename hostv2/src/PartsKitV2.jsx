@@ -94,7 +94,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   const handoff = doneCopy ? <DoneCard copy={doneCopy} part="food" onBack={onBack} /> : null;
   const tier = (fp.sourcingTiers || []).length ? (() => { try { return sourcingTier(event.sourcing); } catch { return null; } })() : null;
   const after = (<>
-    <EngineBlock engine={engine} />
+    <EngineBlock engine={engine} path={path} />
     {tier && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />}
     {noKitchen && <p className="fine" data-no-kitchen>No shopping list here: no kitchen on this trip, so meals are eaten out.</p>}
     {groupRows.some(Boolean) && <><h2 className="psh">The list</h2><PartRows rows={groupRows} data="groups" /></>}
@@ -149,6 +149,9 @@ function VenuePage({ event, save, engine, a, common, onBack = null }) {
   // THE DEPTH LOOK (?neu=1, canvas VN1-VN7, HO1): its own page; the path, the writes and the sheets are this page's.
   if (neuIsOn()) return <NeuVenuePage event={event} save={save} engine={engine} a={a} common={common} s={s} path={path} onBack={onBack} unpark={unpark} vDone={vDone} more={venueMore} />;
   const after = (<>
+    <EngineBlock engine={engine} path={path} />
+    {s.place.items.length > 0 && vf.display && <><h2 className="psh">The space</h2>
+      <PartRows data="space" rows={s.place.items.map((x) => ({ key: 'space-' + x, label: x, val: 'To check', go: a.space }))} /></>}
     <EngineBlock engine={engine} />
     {s.place.items.length > 0 && vf.display && (neuIsOn()
       // THE SPACE FOLDS (owner 12/10, "what about collapsible like with neumorphism?"): one raised
@@ -351,7 +354,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   const disagree = ((spend && spend.moneyDiscrepancies) || []).length > 0;
   const sponsors = (() => { try { return sponsorsOf(event).length > 0 || SPONSOR_TYPES.includes(event.type); } catch { return false; } })();
   const after = (<>
-    <EngineBlock engine={engine} />
+    <EngineBlock engine={engine} path={path} />
     {disagree && <p className="fine warn" data-money-disagree>Your payment records disagree. <button className="link" onClick={a.vendors}>Review vendor payments</button></p>}
     {neu && (costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
       <div className="neu-costcard" data-part-rows="costs">

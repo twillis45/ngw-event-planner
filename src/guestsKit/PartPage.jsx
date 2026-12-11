@@ -63,9 +63,14 @@ export function ChoiceQuestion({ q, options, why, fine }) {
  * note with a filled dot, not a radio: aria-checked is not allowed on a note
  * (axe aria-allowed-attr, critical, live audit W7 12/3/2026); data-picked draws the dot.
  */
-export function EngineBlock({ engine }) {
+export function EngineBlock({ engine, path = null }) {
   if (!engine) return null;
-  const { lead, then = [], risks = [] } = engine;
+  const { then = [], risks = [] } = engine;
+  // A DONE STEP HAS NO ASK (owner's phone 12/11/2026 6:09: "Buy beer · 2 days late" under a list
+  // reading 10 of 10 bought). The board's lead is dropped when the page's own path says its step
+  // is done, by the same rule partPath keeps: a step's own count outranks a stale board row.
+  const leadStep = engine.lead && path && Array.isArray(path.steps) ? path.steps.find((x) => x && x.k === engine.lead.step) : null;
+  const lead = leadStep && leadStep.state === 'done' ? null : engine.lead;
   return (<>
     {lead && (lead.pick || lead.reason) && (
       <div className="gk-card enginepick" data-engine-pick data-engine-step={lead.step}>

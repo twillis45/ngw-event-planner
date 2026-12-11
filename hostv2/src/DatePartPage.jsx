@@ -71,7 +71,7 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
   const twelve = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); if (!m) return null; const h = +m[1]; return (h % 12 || 12) + (m[2] !== '00' ? ':' + m[2] : '') + (h < 12 ? ' AM' : ' PM'); };
   const dDone = neuIsOn() && pathStatus(path) === 'done' ? dateDoneCopy({ dateWords: s.nights > 0 ? s.span : longDate(event.date), timeWords: twelve(event.startTime) ? words.label.replace(/:?\s*$/, '') + ' ' + twelve(event.startTime) : null, lead: engine && (engine.lead || engine.planNext) }) : null;
   const after = (<>
-    <EngineBlock engine={engine} />
+    <EngineBlock engine={engine} path={path} />
     <h2 className="psh">The day and the time</h2>
     <div className="partcapture" data-date-editor="all">{a.dateEditor(null)}</div>
     {a.datePoll}
