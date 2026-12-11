@@ -24,7 +24,7 @@ import { playbookFoodPlan, playbookCapacity, guestCountResolved, effectiveRos, o
 import { stayWords } from './stayWords';
 import { rainPlanStatus } from './weather';
 import { placeIsOutdoors, OUTDOOR_TYPE } from './placeIntelligence';
-import { spanNights } from './dates';
+import { spanNights, daysUntil, spanEnd, getToday, localISO } from './dates';
 import { allergyAsk } from './knownFacts';
 import { eventLocationStatus } from './locationAssist';
 import { venueFor } from './venueFor';
@@ -37,7 +37,6 @@ import { chosenCatererUnbooked } from './vendorPlan';
 import { vendorIsCommitted, vendorBalance } from './vendorMoney';
 import { hostSpending } from './hostSpending';
 import { expectedHeadroom } from './budgetCopy';
-import { daysUntil, spanEnd, getToday, localISO } from './dates';
 import { taskLeadDays, taskDueInDays } from './taskLead';
 import { timelineStepResolved } from './taskEngine';
 import { declaredStepFor } from './stepTarget';

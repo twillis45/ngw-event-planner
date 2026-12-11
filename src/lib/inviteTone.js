@@ -473,7 +473,6 @@ export function parseInviteStyle(value) {
   const pm = /^([a-z-]+)(?::(flat|silver|rose))?(?::(debossed|unpressed))?$/.exec(v);
   // A deep and bright paper is flat: it has no foil or finish to suffix, so a suffixed value is unknown.
   if (pm && PAPER_BY_KEY[pm[1]] && !(isDeepKey(pm[1]) && (pm[2] || pm[3]))) {
-  if (pm && PAPER_BY_KEY[pm[1]]) {
     const press = pm[3] === 'debossed' ? 'debossed' : pm[3] === 'unpressed' ? 'flat' : 'embossed';
     // A stock's letters have no relief of their own (owner, 12/10/2026): only Debossed, and only
     // where the stock offers it, presses them; any other value reads as the stock as it is.
@@ -538,10 +537,8 @@ export function paperPalette(key, foil = true, metal = 'gold', press = 'embossed
   const p = PAPER_BY_KEY[key];
   if (!p) return null;
   const base = { key, name: p.name, index: 0, paper: p.paper, ink: p.ink, sub: p.sub, dark: isDarkHex(p.paper), finish: p.finish,
-    foil: !!foil, press };
-  const m = foil && METALS[key] && (metal === 'silver' || metal === 'rose') ? METALS[key][metal] : null;
     foil: !!foil, press, ...(p.stock ? { stock: p.stock } : {}) };
-  const m = foil && (metal === 'silver' || metal === 'rose') ? METALS[key][metal] : null;
+  const m = foil && METALS[key] && (metal === 'silver' || metal === 'rose') ? METALS[key][metal] : null;
   if (m) {
     return { ...base, metal, hue: m.label, accent: m.yes, onAccent: m.onYes, line: m.label, outline: m.outline, field: m.field,
       foilInk: m.label, foilGradient: m.gradient };

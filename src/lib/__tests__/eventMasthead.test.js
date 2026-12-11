@@ -4,7 +4,7 @@
 //
 // The fix drops a RESTATEMENT, never a fact — so these tests are mostly about
 // the cases where the type must SURVIVE.
-import { typeIsRestatedByName } from '../eventMasthead';
+import { typeIsRestatedByName, typeLineFor } from '../eventMasthead';
 import { ALL_PLAYBOOKS } from '../playbooks';
 
 describe('the masthead says each thing once', () => {
@@ -71,7 +71,6 @@ describe('the masthead says each thing once', () => {
 // act of hosting ("Hosting", "Gathering") rather than the kind of event says
 // nothing the title has not: "Thanksgiving Dinner" over "Thanksgiving Hosting"
 // is the same fact twice. "Grandma's 80th" over "Birthday Party" is not.
-import { typeLineFor } from '../eventMasthead';
 
 describe('the type line only when it adds', () => {
   test('the owner’s two examples', () => {

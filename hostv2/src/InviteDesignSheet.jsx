@@ -21,8 +21,7 @@ import { hostNameFor } from '@app/lib/hostNameFor';
 import { storedInviteMessage, inviteDesignEdit } from '@app/lib/inviteDesign';
 import ContactInput from './ContactInput.jsx';
 import { contactForStore } from '@app/lib/contactFormat';
-import { INVITE_PALETTES, INVITE_DEEP, INVITE_WINES, INVITE_GOLD, parseInviteStyle, formatInviteStyle, inviteStyleLabel, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey } from '@app/lib/inviteTone';
-import { INVITE_PALETTES, INVITE_STOCK_FAMILIES, parseInviteStyle, formatInviteStyle, formatPaper, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey, paperByKey } from '@app/lib/inviteTone';
+import { INVITE_PALETTES, INVITE_DEEP, INVITE_WINES, INVITE_GOLD, parseInviteStyle, formatInviteStyle, inviteStyleLabel, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey, INVITE_STOCK_FAMILIES, formatPaper, paperByKey } from '@app/lib/inviteTone';
 import { lookFoils, lookFinishes } from '@app/lib/inviteLooks';
 
 const InviteV2 = lazy(() => import('./InviteV2.jsx'));
