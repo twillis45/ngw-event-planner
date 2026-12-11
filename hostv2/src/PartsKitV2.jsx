@@ -38,6 +38,7 @@ import DoneCard, { neuIsOn } from './DoneCard.jsx';
 import { neuOn } from './neuMode.js';
 import { Glyph } from './glyphs.jsx';
 import { foodDoneCopy, venueDoneCopy, moneyDoneCopy } from './partDone.js';
+import NeuVenuePage from './NeuVenuePage.jsx';
 import { bringingRows } from '@app/lib/foodBringing';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
@@ -139,6 +140,14 @@ function VenuePage({ event, save, engine, a, common, onBack = null }) {
       ]} />
   ) : null;
   const unpark = () => save({ patch: unparkVenuePatch(event), msg: 'The venue is back on your list.' });
+  const venueMore = [[
+    { key: 'change', label: vf.display ? 'Change the place' : 'Add the place', go: a.venue },
+    // a plan for two has no space door (lib/sectionDirectory)
+    ...(isPairEvent(event) ? [] : [{ key: 'space-sheet', label: 'Space, seats & helpers', go: a.space }]),
+    { key: 'everything', label: 'Everything on one page', go: a.venue },
+  ]];
+  // THE DEPTH LOOK (?neu=1, canvas VN1-VN7, HO1): its own page; the path, the writes and the sheets are this page's.
+  if (neuIsOn()) return <NeuVenuePage event={event} save={save} engine={engine} a={a} common={common} s={s} path={path} onBack={onBack} unpark={unpark} vDone={vDone} more={venueMore} />;
   const after = (<>
     <EngineBlock engine={engine} />
     {s.place.items.length > 0 && vf.display && (neuIsOn()
