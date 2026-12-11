@@ -104,3 +104,40 @@ describe('one figure for what the plan costs, in words true to any event', () =>
     expect(answerPlanQuestion('how much have I spent?', GAME).basis.join(' ')).not.toMatch(/crab/i);
   });
 });
+
+// Owner phone screenshot (12/10/2026): "How much am I over budget" missed the
+// matcher and fell to the broader look. Over/under with no amount is a money
+// question the plan can answer directly.
+describe('over / under budget with no amount', () => {
+  const OVER = { money: { planned: 3000, committed: 3392, spent: 0, spentEstimated: 400 }, eventName: 'Pool Party' };
+  test('"how much am I over budget" answers the overage, routed to budget', () => {
+    const r = answerPlanQuestion('How much am I over budget', OVER);
+    expect(r.matched).toBe(true);
+    expect(r.route).toBe('budget');
+    expect(r.answer).toMatch(/\$392 over your \$3,000 budget/);
+    expect(r.basis.join(' ')).toMatch(/\$3,000/);
+    expect(r.basis.join(' ')).toMatch(/\$3,392/);
+  });
+  test('"am I over budget?" and "how far over" match too', () => {
+    expect(answerPlanQuestion('am I over budget?', OVER).matched).toBe(true);
+    expect(answerPlanQuestion('how far over?', OVER).matched).toBe(true);
+  });
+  test('under budget says so plainly', () => {
+    const r = answerPlanQuestion('under budget?', CTX);
+    expect(r.matched).toBe(true);
+    expect(r.answer).toMatch(/not over/i);
+    expect(r.answer).toMatch(/\$1,750 under/);
+  });
+  test('uses the expected total when the plan has one, like the fit answer', () => {
+    const r = answerPlanQuestion('am I over budget?', { money: { planned: 270, expected: 285, committed: 255 } });
+    expect(r.answer).toMatch(/\$15 over/);
+  });
+  test('no budget or no committed total stays unmatched', () => {
+    expect(answerPlanQuestion('am I over budget?', { money: { planned: 0, committed: 300 } }).matched).toBe(false);
+    expect(answerPlanQuestion('am I over budget?', { money: { planned: 3000, committed: 0 } }).matched).toBe(false);
+    expect(answerPlanQuestion('am I over budget?', {}).matched).toBe(false);
+  });
+  test('a question about one part of the plan is declined', () => {
+    expect(answerPlanQuestion('is the food over budget?', OVER).matched).toBe(false);
+  });
+});
