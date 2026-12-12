@@ -6,7 +6,7 @@ import { test, expect, settled, openSectionByName, quietDateIn } from './fixture
 const PLAN = { id: 'food-parity', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
   guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707' };
 
-const boot = async (page, query = '&neu=1', plan = PLAN) => {
+const boot = async (page, query = '&neu=1', plan = PLAN, openList = true) => {
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
@@ -15,6 +15,7 @@ const boot = async (page, query = '&neu=1', plan = PLAN) => {
   await page.goto('?elegant=1&parts=new&shell=new' + query);
   await settled(page);
   await openSectionByName(page, /The spread|Food/, { settle: 700 });
+  if (!openList) return null;
   await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
   return page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])');
 };
@@ -57,4 +58,31 @@ test('W15: an opened line draws the portion meter, a notch at the aim and a fill
   expect(g.bar).toBeGreaterThan(100);
   expect(g.fill).toBeGreaterThan(0);
   expect(g.fillIn && g.notchIn).toBe(true);
+});
+
+// W3 · The menu calls: with how-it-is-cooked answered, two or three open menu calls sit on one plate (our pick lit in each,
+// its reason under it) and one key takes them all. Phone only here; the wide boards (FD-D, FD-IL) keep the step card.
+test('W3: the open menu calls show together, our pick lit in each, and "Go with both" settles them all', async ({ page }) => {
+  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 board W3)');
+  const plan = { ...PLAN, id: 'menu-calls', name: 'Cookout', type: 'The Cookout', foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything' }, guestEstimate: 12 };
+  await boot(page, '&neu=1', plan, false);
+  const q = page.locator('[data-parts-kit="food"] [data-menu-calls]');
+  await expect(q).toBeVisible();
+  const n = await q.locator('[role="radiogroup"]').count();
+  expect(n).toBeGreaterThanOrEqual(2);
+  for (let i = 0; i < n; i += 1) {
+    const grp = q.locator('[role="radiogroup"]').nth(i);
+    await expect(grp.locator('[data-our-pick]')).toHaveCount(1);
+  }
+  await expect(q.locator('[data-engine-why]').first()).toContainText(/^Our pick is lit: /);
+  const key = page.locator('[data-parts-kit="food"] [data-part-action="menu-all"]');
+  await expect(key).toHaveText(n === 2 ? 'Go with both' : 'Go with all ' + ['', '', 'two', 'three'][n]);
+  // nothing else on the page is lost: the path and its menu step stay
+  const fold = page.locator('[data-parts-kit="food"] [data-path-fold] button');
+  if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  await expect(page.locator('[data-parts-kit="food"] [data-step="menu"]')).toBeVisible();
+  await key.click();
+  await expect(q).toHaveCount(0);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
+  expect(Object.keys(saved.foodChoices).length).toBeGreaterThanOrEqual(1 + n);
 });
