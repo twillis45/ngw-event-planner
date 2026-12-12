@@ -1,0 +1,229 @@
+/* ─── THE DAY AND THE CALENDAR ON AN IPAD OR A DESKTOP (canvas TD5-D / TD5-IL / TD5-IP, BG1-BG4, CL-D / CL-IL; owner 12/12/2026) ──
+   "Parity is not name only": the geometry of each board at its own viewport, and better than the phone's column stretched wide.
+     TD5-D / TD5-IL  the dial and its one lit key on one side, THE WHOLE DAY on the other (a column of 44px moments; tap one and
+                     the dial turns to it: no Earlier / Later). The head is one line: date, Stand it up, the clock.
+     TD5-IP          the dial and key centred, then the whole day in two columns (what is done folds to one row).
+     BG1 / BG2       Stand it up: the day on the counter (NeuBoard).
+     BG3 / BG4       Screen off on a tablet: the clock at 168px, what is next, the day on one line (BG3, white by theme in BG3W);
+                     before the day, the counter view: days to go, the one thing first, the week as beads (BG4).
+     CL-D / CL-IL    the month and the rail side by side, no "Show the month" key to find.
+   ONE SOURCE: every size is a --neu-r-* / --neu-ty-* / --neu-sp-* / --neu-sz-* token from neuTokens.json, every colour a --neu-c-*
+   token; only the 1px and 2px of an edge are literal. Under [data-neu] only: nothing renders without ?neu=1. The phone (under
+   768px) keeps its own layout: every rule below that changes it is inside a width query. */
+
+/* ── The stage: the phone sees only the head, the dial and the key. ── */
+[data-neu] .neu-vp-stand, [data-neu] .neu-vp-enter, [data-neu] .neu-vp-day{ display:none; }
+[data-neu] .neu-vp-stage{ min-width:0; }
+
+@media (min-width:768px){
+  /* THE HEAD IS ONE LINE: the date, Stand it up, the clock (it was a 76px clock under the date). */
+  [data-neu] .neu-vp-top{ display:flex; align-items:center; gap:var(--neu-sp-gap); }
+  [data-neu] .neu-vp-top .eyebrow{ flex:1 1 0; min-width:0; margin:0; font-size:var(--neu-ty-sub); font-weight:400; color:var(--neu-c-muted); }
+  [data-neu] .neu-vp-top .clock{ margin:0; font-size:var(--neu-ty-readout); font-weight:600; letter-spacing:0; line-height:1.15; white-space:nowrap; color:var(--neu-c-ink); }
+  [data-neu][data-neu] .neu-vp-stand{ display:inline-flex; flex:none; min-height:var(--neu-sz-keyRow); padding:0 var(--neu-sp-gap); border-radius:var(--neu-r-row); font-size:var(--neu-ty-sub); font-weight:500; }
+  /* The dial, the one lit key and a note: centred under the head, at the board's sizes. */
+  [data-neu] .neu-vp-main .neu-live{ align-items:center; margin:var(--neu-sp-gap) 0 var(--neu-sp-gap); }
+  [data-neu] .neu-vp-stage{ margin-bottom:var(--neu-sp-gapWide); }
+  /* the hour numbers stand outside the ring: room for them under it, so the key never covers the 10p */
+  [data-neu] .neu-vp-main .neu-dial-wrap{ align-self:stretch; width:100%; padding-bottom:var(--neu-sp-pad); }
+  [data-neu] .neu-vp-main .neu-dial{ width:min(var(--neu-sz-dialUp), 100%); }
+  [data-neu][data-neu][data-neu] .neu-vp-main .neu-live-done{ width:min(var(--neu-sz-ctaWide), 100%); min-height:var(--neu-sz-cta); }
+  /* The list is the way round the day now, so what it already says is not said twice. */
+  [data-neu] .neu-vp-main .neu-live-count, [data-neu] .neu-vp-main .neu-dial-turn, [data-neu] .neu-vp-main .neu-live-row{ display:none; }
+  /* THE WHOLE DAY */
+  [data-neu] .neu-vp-day{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); min-width:0; margin-top:var(--neu-sp-gapWide); }
+  [data-neu] .neu-vp-day-h{ margin:0; padding:0 var(--neu-sp-gapRow); font-size:var(--neu-ty-label); color:var(--neu-c-muted); }
+  [data-neu] .neu-vp-day-scroll{ box-sizing:border-box; margin:calc(-1 * var(--neu-sp-gap)); padding:var(--neu-sp-gap); }
+  [data-neu] .neu-vp-day-list{ list-style:none; margin:0; padding:0; column-count:2; column-gap:var(--neu-sp-gap); }
+  [data-neu] .neu-vp-item{ break-inside:avoid; margin:0 0 var(--neu-sp-gapTight); }
+  [data-neu] .neu-vp-item.is-done{ display:none; }
+  [data-neu] .neu-vp-sum-li{ break-inside:avoid; margin:0 0 var(--neu-sp-gapTight); }
+}
+/* A tall iPad: the key under the dial centres on the dial's own width. */
+@media (min-width:768px) and (max-width:1023.98px){
+  [data-neu] .neu-vp-main .neu-live-done{ align-self:center; }
+}
+
+/* ── A laptop or a landscape iPad: the day beside the dial. ── */
+@media (min-width:1024px){
+  [data-neu] .neu-vp-stage{ display:grid; grid-template-columns:minmax(0, 1fr) var(--neu-sz-aside); column-gap:var(--neu-sp-stage); align-items:start; }
+  [data-neu] .neu-vp-main{ min-width:0; display:flex; flex-direction:column; }
+  [data-neu] .neu-vp-main .neu-dial{ width:min(var(--neu-sz-dialMid), 100%); }
+  [data-neu] .neu-vp-main .neu-live{ margin-top:var(--neu-sp-gapWide); }
+  [data-neu] .neu-vp-enter{ display:flex; align-items:center; justify-content:center; gap:var(--neu-sp-gapTight); margin:0; font-size:var(--neu-ty-small); color:var(--neu-c-faint); }
+  [data-neu] .neu-vp-enter kbd{ display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; min-width:var(--neu-sz-tokenSm); height:var(--neu-sz-tokenBadge); border-radius:var(--neu-r-field); font:inherit; color:var(--neu-c-ink2); box-shadow:inset 0 0 0 1px var(--neu-c-line); }
+  /* The column holds the day, 44px a moment, and scrolls inside itself so the dial never leaves the screen. */
+  [data-neu] .neu-vp-day{ position:sticky; top:0; margin-top:0; max-height:calc(100dvh - var(--neu-sp-padWide) - var(--neu-sp-pad)); }
+  [data-neu] .neu-vp-day-scroll{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+  [data-neu] .neu-vp-day-list{ column-count:auto; display:flex; flex-direction:column; }
+  [data-neu] .neu-vp-item.is-done{ display:block; }
+  [data-neu] .neu-vp-sum-li{ display:none; }
+}
+@media (min-width:1280px){
+  [data-neu] .neu-vp-main .neu-dial{ width:min(var(--neu-sz-dial), 100%); }
+}
+
+/* A moment of the day: raised and tappable; done carved, with its tick; the one the dial is on bold. */
+[data-neu][data-neu] .neu-vp-row{
+  display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; box-sizing:border-box; min-height:var(--neu-sz-keyRow); padding:0 var(--neu-sp-gap);
+  border:0; border-radius:var(--neu-r-row); font:inherit; font-size:var(--neu-ty-sub); line-height:1.3; text-align:left; cursor:pointer;
+  color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm);
+}
+[data-neu][data-neu] .neu-vp-row:active{ box-shadow:var(--neu-press); }
+[data-neu][data-neu] .neu-vp-row:focus-visible{ outline:2px solid var(--neu-c-focus-ring); outline-offset:2px; }
+[data-neu][data-neu] .neu-vp-row.is-done{ background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-faint); }
+[data-neu][data-neu] .neu-vp-row.is-here{ font-weight:700; }
+[data-neu] .neu-vp-row .gl{ flex:none; }
+[data-neu] .neu-vp-row .neu-light{ flex:none; }
+[data-neu] .neu-vp-row-at{ flex:none; width:calc(var(--neu-sz-avatar) + var(--neu-sp-gapTight) * 2); font-size:var(--neu-ty-small); color:var(--neu-c-muted); font-variant-numeric:tabular-nums; font-weight:400; }
+[data-neu] .neu-vp-row.is-here .neu-vp-row-at{ color:var(--neu-c-ink2); }
+[data-neu] .neu-vp-row-t{ flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+[data-neu] .neu-vp-sum .neu-vp-row-t{ color:var(--neu-c-ink2); }
+
+/* ═══ STAND IT UP: the board (BG1 on time, BG2 running behind) ═══════════════════════════════════════════════════════════ */
+[data-neu] .neu-bo{
+  position:fixed; inset:0; z-index:95; box-sizing:border-box; display:flex; flex-direction:column; gap:var(--neu-sp-boardGap); overflow:auto;
+  padding:var(--neu-sp-stage) var(--neu-sp-boardPad); background:var(--neu-c-page); color:var(--neu-c-ink);
+}
+[data-neu] .neu-bo-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:var(--neu-sp-gap); }
+[data-neu] .neu-bo-when{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); min-width:0; }
+[data-neu] .neu-bo-date{ margin:0; font-size:var(--neu-ty-sub); color:var(--neu-c-muted); }
+[data-neu] .neu-bo-clock{ margin:0; font-size:var(--neu-ty-board); font-weight:600; letter-spacing:-.02em; line-height:1; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-bo-tools{ display:flex; align-items:center; gap:var(--neu-sp-gap); flex-wrap:wrap; justify-content:flex-end; }
+[data-neu] .neu-bo-pill{ display:inline-flex; align-items:center; gap:var(--neu-sp-gapTight); min-height:var(--neu-sz-keyRow); padding:0 var(--neu-sp-pad) 0 var(--neu-sp-gap); border-radius:var(--neu-r-row); font-size:var(--neu-ty-label); color:var(--neu-c-ink2); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .neu-bo-tools .neu-key{ min-height:var(--neu-sz-keyRow); padding:0 var(--neu-sp-pad); border-radius:var(--neu-r-row); font-size:var(--neu-ty-sub); font-weight:500; }
+[data-neu] .neu-bo-cols{ flex:1 1 auto; display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr); gap:var(--neu-sp-plate); align-items:stretch; }
+[data-neu] .neu-bo-hero{
+  display:flex; flex-direction:column; gap:var(--neu-sp-gapLane); min-width:0; padding:var(--neu-sp-cardPadY) var(--neu-sp-cardPadX);
+  border-radius:var(--neu-r-board); background:var(--neu-c-page); box-shadow:var(--neu-raise);
+}
+[data-neu] .neu-bo-hero-k{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); margin:0; font-size:var(--neu-ty-body); color:var(--neu-c-muted); }
+[data-neu] .neu-bo-hero-t{ margin:0; font-size:var(--neu-ty-heroBoard); font-weight:800; letter-spacing:-.025em; line-height:1.08; }
+[data-neu] .neu-bo-hero-who{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); margin:0; font-size:var(--neu-ty-lead); color:var(--neu-c-ink2); }
+[data-neu] .neu-bo-hero-then{ margin:auto 0 0; font-size:var(--neu-ty-body); color:var(--neu-c-faint); }
+[data-neu][data-neu][data-neu][data-neu] .neu-bo-done{ width:var(--neu-sz-ctaWide); max-width:100%; min-height:var(--neu-sz-cta); }
+[data-neu] .neu-bo-av{
+  flex:none; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:var(--neu-sz-avatar); height:var(--neu-sz-avatar); border-radius:50%;
+  font-size:var(--neu-ty-label); font-weight:700; letter-spacing:.02em; color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm);
+}
+[data-neu] .neu-bo-lanes{ display:flex; flex-direction:column; gap:var(--neu-sp-gapLane); min-width:0; }
+[data-neu] .neu-bo-lane{
+  flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:var(--neu-sp-gap); padding:var(--neu-sp-lanePadY) var(--neu-sp-lanePadX);
+  border-radius:var(--neu-r-lane); background:var(--neu-c-page); box-shadow:var(--neu-raise);
+}
+[data-neu] .neu-bo-lane:first-child{ background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-bo-lane.is-behind{ box-shadow:var(--neu-raise), inset 0 -2px 0 color-mix(in srgb, var(--neu-status-needs) 60%, transparent); }
+[data-neu] .neu-bo-lane.is-behind .neu-bo-av{ box-shadow:var(--neu-raise-sm), inset 0 0 0 2px color-mix(in srgb, var(--neu-status-needs) 70%, transparent); }
+[data-neu] .neu-bo-lane-top{ display:flex; align-items:center; gap:var(--neu-sp-gap); }
+[data-neu] .neu-bo-lane-who{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; }
+[data-neu] .neu-bo-lane-who b{ font-size:var(--neu-ty-lead); font-weight:600; }
+[data-neu] .neu-bo-lane-who small{ font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
+[data-neu] .neu-bo-lane-n{ font-size:var(--neu-ty-count); font-weight:600; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-bo-lane-st{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); margin:0; font-size:var(--neu-ty-note); font-weight:600; color:var(--neu-c-ink2); }
+[data-neu] .neu-bo-lane-t{ margin:0; font-size:var(--neu-ty-body); line-height:1.35; color:var(--neu-c-ink2); }
+[data-neu][data-neu] .neu-bo-lane-done{ flex:none; min-height:var(--neu-sz-keyRow); padding:0 var(--neu-sp-pad); border-radius:var(--neu-r-row); font-size:var(--neu-ty-sub); }
+[data-neu] .neu-bo-warn{ display:flex; align-items:center; gap:var(--neu-sp-gapLane); padding:var(--neu-sp-gap) var(--neu-sp-lanePadX); border-radius:var(--neu-r-group); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-bo-warn-t{ flex:1 1 0; min-width:0; margin:0; font-size:var(--neu-ty-body); color:var(--neu-c-ink2); }
+[data-neu][data-neu] .neu-bo-warn .neu-key{ min-height:var(--neu-sz-keyRow); padding:0 var(--neu-sp-pad); border-radius:var(--neu-r-row); font-size:var(--neu-ty-sub); font-weight:600; }
+[data-neu][data-neu] .neu-bo-leaveit{ min-height:var(--neu-sz-keyRow); padding:0 var(--neu-sp-gap); border:0; background:none; font:inherit; font-size:var(--neu-ty-sub); color:var(--neu-c-muted); cursor:pointer; }
+[data-neu] .neu-bo-foot{ display:flex; flex-direction:column; gap:var(--neu-sp-pad); }
+[data-neu] .neu-bo-foot-h{ margin:0; padding:0 var(--neu-sp-gapTight); font-size:var(--neu-ty-note); color:var(--neu-c-muted); }
+
+/* THE DAY ON ONE LINE: a carved rail, a bead per moment at its time, the hours under it, now drawn through it. */
+[data-neu] .neu-bo-line{ position:relative; margin:0 var(--neu-sp-gapTight); }
+[data-neu] .neu-bo-line.is-dim{ opacity:.55; }
+[data-neu] .neu-bo-track{ position:relative; height:var(--neu-sz-scrub); }
+[data-neu] .neu-bo-rail{ position:absolute; left:0; right:0; top:50%; height:var(--neu-sz-track); margin-top:calc(var(--neu-sz-track) / -2); border-radius:calc(var(--neu-sz-track) / 2); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-bo-bead{ position:absolute; top:50%; width:var(--neu-sz-bead); height:var(--neu-sz-bead); margin:calc(var(--neu-sz-bead) / -2) 0 0 calc(var(--neu-sz-bead) / -2); border-radius:50%; background:var(--neu-c-ink2); box-shadow:none; }
+[data-neu] .neu-bo-bead.is-done{ background:var(--neu-c-faint); opacity:.7; }
+[data-neu] .neu-bo-bead.is-behind{ background:var(--neu-status-needs); box-shadow:0 0 var(--neu-led-glow-min) 2px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu] .neu-bo-bead.is-next{ width:var(--neu-sz-beadNow); height:var(--neu-sz-beadNow); margin:calc(var(--neu-sz-beadNow) / -2) 0 0 calc(var(--neu-sz-beadNow) / -2); background:var(--neu-c-accent); box-shadow:0 0 var(--neu-led-glow-max) 2px var(--neu-c-accent-70); }
+[data-neu] .neu-bo-now{ position:absolute; top:calc(-1 * var(--neu-sp-gap)); bottom:calc(-1 * var(--neu-sp-gap)); width:2px; margin-left:-1px; border-radius:1px; background:var(--neu-c-ink); pointer-events:none; }
+[data-neu] .neu-bo-now-l{ position:absolute; top:calc(-1 * var(--neu-sp-gap)); transform:translate(-50%, -100%); padding-bottom:var(--neu-sp-gapRow); font-size:var(--neu-ty-small); font-weight:600; white-space:nowrap; color:var(--neu-c-ink); }
+[data-neu] .neu-bo-hours{ position:relative; height:var(--neu-sp-pad); }
+[data-neu] .neu-bo-hours span{ position:absolute; top:0; transform:translateX(-50%); font-size:var(--neu-ty-small); color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+@media (max-width:1023.98px){
+  [data-neu] .neu-bo{ padding:var(--neu-sp-pad); }
+  [data-neu] .neu-bo-cols{ grid-template-columns:minmax(0, 1fr); }
+  [data-neu] .neu-bo-hero-t{ font-size:var(--neu-ty-title); }
+}
+
+/* ═══ SCREEN OFF ON A TABLET (BG3 the day, BG3W on white; BG4 and BG4W before the day) ═══════════════════════════════════
+   From 768px up the face takes the theme's own page-off colour (--neu-c-night: black in the dark theme, white in the light),
+   the clock at 168px, what is next in words, and the day on one line, quiet. The phone keeps its black face. */
+[data-neu] .neu-off-wide{ display:none; }
+@media (min-width:768px){
+  [data-neu] .neu-off-narrow{ display:none; }
+  [data-neu] span.neu-off-wide{ display:inline; }
+  [data-neu] .neu-off-daywrap.neu-off-wide{ display:block; }
+  [data-neu][data-neu] .neu-off{
+    justify-content:flex-start; gap:var(--neu-sp-heroPadTop); padding:var(--neu-sp-offPadY) var(--neu-sp-offPad);
+    background:var(--neu-c-night); color:var(--neu-c-ink);
+  }
+  [data-neu] .neu-off-top{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
+  [data-neu][data-neu] .neu-off-date{ font-size:var(--neu-ty-offDay); color:var(--neu-c-faint); }
+  [data-neu][data-neu] .neu-off-clock{ margin:0; font-size:var(--neu-ty-clockOff); font-weight:300; letter-spacing:-.04em; line-height:.95; color:var(--neu-c-ink2); }
+  [data-neu] .neu-off-foot{ display:contents; }
+  [data-neu] .neu-off-lead{ display:flex; align-items:center; gap:var(--neu-sp-gap); margin:var(--neu-sp-gapTight) 0 0; font-size:var(--neu-ty-offLabel); color:var(--neu-c-accent-ink); }
+  [data-neu][data-neu] .neu-off-what{ margin:0; max-width:calc(var(--neu-sz-aside) * 2.6); font-size:var(--neu-ty-offHero); font-weight:700; letter-spacing:-.025em; line-height:1.08; color:var(--neu-c-ink); }
+  [data-neu] .neu-off-sub{ margin:0; font-size:var(--neu-ty-offLabel); color:var(--neu-c-faint); }
+  [data-neu] .neu-off-daywrap{ margin-top:auto; }
+  [data-neu] .neu-off-daywrap .neu-bo-line{ margin-bottom:0; }
+  [data-neu][data-neu] .neu-off-hint{ margin:var(--neu-sp-gap) 0 0; text-align:center; font-size:var(--neu-ty-sub); color:var(--neu-c-hint); }
+  /* before the day: how many days are left, the one thing first, the week as beads */
+  [data-neu] .neu-off-count{ display:flex; align-items:baseline; gap:var(--neu-sp-pad); }
+  [data-neu] .neu-off-count small{ font-size:var(--neu-ty-offUnit); font-weight:400; letter-spacing:0; color:var(--neu-c-faint); }
+  [data-neu][data-neu] .neu-off.is-plan .neu-off-what{ font-size:var(--neu-ty-offHeroPlan); line-height:1.05; }
+  [data-neu] .neu-off-week{ margin:auto 0 0; padding:0 var(--neu-sp-boardPad); list-style:none; display:flex; align-items:flex-end; justify-content:space-between; }
+  [data-neu] .neu-off-wk{ display:flex; flex-direction:column; align-items:center; gap:var(--neu-sp-gapTight); font-size:var(--neu-ty-sub); color:var(--neu-c-faint); }
+  [data-neu] .neu-off-wk b{ font-size:var(--neu-ty-offCount); font-weight:600; font-variant-numeric:tabular-nums; }
+  [data-neu] .neu-off-wk.is-today b{ color:var(--neu-c-ink); }
+  [data-neu] .neu-off-wk.is-late b{ color:var(--neu-c-warn); }
+  [data-neu] .neu-off-bead{ width:var(--neu-sz-offBead); height:var(--neu-sz-offBead); border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+  [data-neu] .neu-off-bead.is-today{ width:var(--neu-sz-offBeadNow); height:var(--neu-sz-offBeadNow); background:var(--neu-c-accent); box-shadow:0 0 var(--neu-led-glow-max) 2px var(--neu-c-accent-70); }
+  [data-neu] .neu-off-bead.is-late{ background:var(--neu-c-warn-light); box-shadow:0 0 var(--neu-led-glow-max) 1px color-mix(in srgb, var(--neu-c-warn-light) 55%, transparent); }
+}
+
+/* ═══ THE CALENDAR ON A LAPTOP OR A LANDSCAPE IPAD (CL-D, CL-IL): the month and the rail on two plates ═════════════════════
+   The month is always there (no "Show the month" key, no Today / Week / Month switch; the rail's own Months key and the
+   pinch still fold the rail). The month plate leads on the left, the rail plate is a fixed 440px column on the right (never
+   more than half the width); each plate is one raised surface, the grid a carved well with 56px days. */
+@media (min-width:1024px){
+  /* a desktop sheet caps what it holds at an 820px reading measure (styles.css); two plates side by side are not prose */
+  [data-neu][data-neu][data-neu][data-neu][data-neu] .sheet-body > *:has([data-neu-cal-cols]):has([data-neu-cal-month-plate]){ max-width:none; }
+  [data-neu] .neu-cal-cols{ display:flex; align-items:stretch; gap:var(--neu-sp-plate); }
+  [data-neu] .neu-cal-plate{ box-sizing:border-box; min-width:0; display:flex; flex-direction:column; gap:var(--neu-sp-gapLane); padding:var(--neu-sp-pad); border-radius:var(--neu-r-plate); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+  [data-neu] .neu-cal-plate.is-month{ order:0; flex:1 1 0; }
+  [data-neu] .neu-cal-plate.is-rail{ order:1; flex:0 0 min(var(--neu-sz-rail), 44%); position:relative; }
+  [data-neu] .neu-cal-h{ margin:0; font-size:var(--neu-ty-title); font-weight:800; letter-spacing:-.02em; line-height:1.1; color:var(--neu-c-ink); }
+  [data-neu] .neu-cal-s{ margin:0; font-size:var(--neu-ty-sub); color:var(--neu-c-muted); }
+  [data-neu] .neu-cal-ph{ display:flex; align-items:flex-start; justify-content:space-between; gap:var(--neu-sp-gap); padding-right:var(--neu-sz-tap); }
+  [data-neu] .neu-cal-pt{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); min-width:0; }
+  /* the rail plate keeps one key of its own: add a date, top right; the switches the month made redundant are gone */
+  [data-neu] .neu-cal-plate.is-rail .cal-bar{ position:absolute; top:var(--neu-sp-pad); right:var(--neu-sp-pad); width:auto; margin:0; }
+  [data-neu] .neu-cal-plate.is-rail .cal-bar > :not(.neu-cal-add){ display:none; }
+  /* the month plate, top to bottom: the month and its arrows, today, the grid, what the marks mean, the picked day, the rest */
+  [data-neu] .neu-cal-plate.is-month > *{ order:9; }
+  [data-neu] .neu-cal-plate.is-month > .cal-nav{ order:1; margin:0; justify-content:space-between; }
+  [data-neu] .neu-cal-plate.is-month > .neu-cal-today{ order:2; margin-top:calc(-1 * var(--neu-sp-gapTight)); }
+  [data-neu] .neu-cal-plate.is-month > .cal-month{ order:3; }
+  [data-neu] .neu-cal-plate.is-month > .neu-cal-legend{ order:4; }
+  [data-neu] .neu-cal-plate.is-month > .cal-picked{ order:5; }
+  [data-neu] .neu-cal-plate.is-month > .cal-late{ order:6; }
+  [data-neu] .neu-cal-plate.is-month .cal-range{ flex:1 1 0; text-align:left; font-size:var(--neu-ty-title); font-weight:800; letter-spacing:-.02em; }
+  [data-neu] .neu-cal-plate.is-month .cal-nav .mini{ flex:none; }
+  [data-neu] .neu-cal-plate.is-month .cal-nav{ order:1; flex-wrap:wrap; }
+  [data-neu] .neu-cal-legend{ margin:0; font-size:var(--neu-ty-sub); line-height:1.4; color:var(--neu-c-muted); }
+  [data-neu] .neu-cal-plate .cal-month{ padding:var(--neu-sp-heroPad) var(--neu-sp-gap); border-radius:var(--neu-r-lane); background:var(--neu-c-well); box-shadow:var(--neu-carve); row-gap:var(--neu-sp-gapRow); }
+  /* seven day-sized columns 6px apart, centered in the well: where the plate is narrower they shrink together, never apart */
+  [data-neu] .neu-cal-plate .cal-row{ grid-template-columns:repeat(7, minmax(0, var(--neu-sz-dayCell))); justify-content:center; gap:var(--neu-sp-gapRow); }
+  [data-neu][data-neu] .neu-cal-plate .cal-cell{
+    width:100%; height:var(--neu-sz-dayCell); padding:0; border:0; border-radius:var(--neu-r-key); background:transparent; box-shadow:none;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--neu-sp-gapRow); color:var(--neu-c-ink); font:inherit; cursor:pointer;
+  }
+  [data-neu][data-neu] .neu-cal-plate .cal-cell.is-out{ color:var(--neu-c-faint); }
+  [data-neu][data-neu] .neu-cal-plate .cal-cell.is-today{ box-shadow:var(--neu-raise-sm); font-weight:700; }
+  [data-neu][data-neu] .neu-cal-plate .cal-cell.is-picked{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
+  [data-neu][data-neu] .neu-cal-plate .cal-cell.has-event{ border-radius:var(--neu-r-pill); box-shadow:inset 0 0 0 2px var(--neu-c-ink2); font-weight:700; }
+  [data-neu] .neu-cal-plate .cal-num{ font-size:var(--neu-ty-lead); }
+}

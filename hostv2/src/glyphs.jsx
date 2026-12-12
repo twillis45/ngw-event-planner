@@ -172,6 +172,9 @@ const MARKS = {
   close:     <path d="M4 4l8 8M12 4l-8 8" />,
   pencil:    <path d="M10.6 2.6l2.8 2.8-7.8 7.8-3.5.7.7-3.5z" />,
   more:      <path d="M3.5 8h.01M8 8h.01M12.5 8h.01" />,
+  // The Day on a big screen (canvas TD5-D): the Return key's hint, and the key that stands the day up as a board.
+  enter:     <><path d="M13 3.2v5.2H3.4" /><path d="M6.2 5.6L3.4 8.4l2.8 2.8" /></>,
+  board:     <><rect x="1.8" y="2.4" width="12.4" height="8.6" rx="1.3" /><path d="M8 11v2.6M5 13.6h6" /></>,
   // The rail's "Icons only" toggle: a panel with its side column. It was drawn
   // inline in HostShellV2 on this same grid; here so it is one of the family.
   railToggle: <><rect x="1.8" y="2.6" width="12.4" height="10.8" rx="1.4" /><path d="M6.2 2.6v10.8" /></>,
