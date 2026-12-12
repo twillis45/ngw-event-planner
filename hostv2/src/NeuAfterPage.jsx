@@ -21,6 +21,7 @@ import { useHandoff } from './NeuHandoff.js';
 import { announce } from './neuAnnounce.js';
 import { getEventSyncStatus, SYNC_STATUS } from '@app/lib/api/syncState';
 import { useBx, BxPair, BxPane } from './NeuBx.jsx';
+import { useIpadP } from './NeuIpadP.jsx';
 import TOK from './neuTokens.json';
 
 const ORDER = ['turnout', 'thanks', 'recap', 'lesson'];
@@ -472,7 +473,10 @@ export default function NeuAfterPage(p) {
     try { t.focus({ preventScroll: true }); } catch { /* fine */ }
   }, [cur]);
   const label = cur === 'done' ? 'All done' : cur === 'none' ? '' : (steps.find((st) => st.k === cur) || {}).label;
-  const wide = useBx();
+  // The upright iPad (768 to 1023) takes the same two plates, stacked by neu-ip.css: the phone's column there was a 520px card
+  // beside a dead column (round-4 review, 12/12/2026). It has no sidebar, so it keeps the page's own head (the plan's name, its door).
+  const bx = useBx(), ipadP = useIpadP();
+  const wide = bx || ipadP;
   const idLine = (() => {
     const nm = String(event.name || '').trim();
     let d = '';
@@ -494,9 +498,10 @@ export default function NeuAfterPage(p) {
       <section className="neu-af" role="main" data-after-page data-after-neu data-after-wide data-after-step={cur} data-after-shown={shown} data-after-all={!open ? '' : undefined} onClickCapture={guardTap} onFocusCapture={holdFocus}>
         {/* ONE HEAD (canvas BX-after-D): the sidebar already carries the plan's name and the menu, so the page does not stack a menu, a date and a
             name over its title; the plan and its date are the one quiet line that opens the left plate, as the board draws it. */}
+        {!bx && elegantMode ? titleHead(null) : null}
         <BxPair>
           <BxPane label="Your steps" data-after-steps>
-            {idLine ? <p className="neu-am-id" data-am-id>{idLine}</p> : null}
+            {bx && idLine ? <p className="neu-am-id" data-am-id>{idLine}</p> : null}
             <h1 className="neu-af-title">{isPast ? 'How it landed.' : 'How it’ll land.'}</h1>
             {marks.length > 0 ? <NeuVenueKick steps={marks} label={label} /> : null}
             {!open ? <DonePlate s={s} /> : null}

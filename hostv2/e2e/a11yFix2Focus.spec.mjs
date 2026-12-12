@@ -177,7 +177,8 @@ for (const vp of [phone, { width: 820, height: 1180 }]) {
     // the host comes back to the page: nothing is focused, and the walk starts at the top of the document
     await page.reload(); await page.waitForTimeout(2500);
     const seq = [];
-    for (let i = 0; i < 10; i++) {
+    // (30, not 10: on the upright iPad After carries its steps plate above the step, so the page has more keys before the dock)
+    for (let i = 0; i < 30; i++) {
       await page.keyboard.press('Tab');
       seq.push(await page.evaluate(() => { const a = document.activeElement; return a === document.body ? 'BODY' : a.getAttribute('data-shell-tab') ? 'DOCK' : a.hasAttribute('data-phone-search') ? 'SEARCH' : a.classList.contains('tt-title') ? 'TITLE' : 'PAGE'; }));
     }
