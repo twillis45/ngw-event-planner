@@ -40,7 +40,7 @@ import { useBx } from './NeuBx.jsx';
 import { Glyph } from './glyphs.jsx';
 import { foodDoneCopy, venueDoneCopy, moneyDoneCopy } from './partDone.js';
 import NeuVenuePage from './NeuVenuePage.jsx';
-import { NeuStepCard, NeuStartToFinish, NeuListWell, NeuBringing, NeuWellLegend } from './NeuVpParts.jsx';
+import { NeuStepCard, NeuQuestionPlate, NeuStartToFinish, NeuListWell, NeuBringing, NeuWellLegend } from './NeuVpParts.jsx';
 import { bringingRows } from '@app/lib/foodBringing';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
@@ -67,10 +67,9 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   // The engine's pick for the call, lit, with its reason beside it (boardDecisionND).
   const choice = call ? engineChoice(event, call.id) : null;
   const proposed = choice && choice.proposed ? choice.proposed.value : null;
-  const questionEl = s.qs[0] === 'approach' && call ? (
-    <ChoiceQuestion q="How is the food happening?" fine="You can change this later." why={choice && choice.proposed ? choice.proposed.why : null}
-      options={((choice && choice.options) || call.options || []).map((o) => ({ label: shortPick(o), sub: shortPick(o) !== o ? o : '', on: o === proposed, pick: o === proposed, onPick: () => pick(o) }))} />
-  ) : null;
+  const qOptions = s.qs[0] === 'approach' && call ? ((choice && choice.options) || call.options || []).map((o) => ({ label: shortPick(o), sub: shortPick(o) !== o ? o : '', on: o === proposed, pick: o === proposed, onPick: () => pick(o) })) : null;
+  const qWhy = choice && choice.proposed ? choice.proposed.why : null;
+  const questionEl = qOptions ? <ChoiceQuestion q="How is the food happening?" fine="You can change this later." why={qWhy} options={qOptions} /> : null;
   const questionAction = s.qs[0] === 'approach' && proposed ? { label: goWithLabel(shortPick(proposed)), go: () => pick(proposed) } : null;
   // The list, by group (the sheet's own count: what she buys, skipped lines aside).
   const items = (fp.list || []).filter((it) => it && !(it.broughtByCommunity && !it.skipped));
@@ -101,7 +100,9 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   const goMap = { menu: a.choices, diet: a.diet, bring: a.bring, add: a.add, shop: a.list, ...engineGo(engine) };
   // PAST 600PX (canvas FD-D, FD-IL, FD-IP): the next step as one lit key with the path under it; the list and who is bringing what beside it.
   const stepGo = path.action ? goMap[path.action.kind] : null;
-  const wide = neuIsOn() && layout !== 'phone' && !s.qs.length && !doneCopy && !noKitchen && !!stepGo;
+  // The question, past 600px (FD-D, FD-IL), is the same composition: the question on the step plate with its answers and the one lit key inside it.
+  const wideQ = neuIsOn() && layout !== 'phone' && !!qOptions && !noKitchen;
+  const wide = wideQ || (neuIsOn() && layout !== 'phone' && !s.qs.length && !doneCopy && !noKitchen && !!stepGo);
   const wideAfter = wide ? (() => {
     const now = path.steps.find((x) => x.state === 'now');
     const eLead = engine && engine.lead && (!engine.lead.step || engine.lead.step === path.current) ? engine.lead : null;
@@ -115,7 +116,9 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
     return (
       <div className="neu-vp-cols" data-vp="food">
         <div className="neu-vp-col neu-vp-a">
-          <NeuStepCard kicker={PART_TITLE.food + (now ? ' · ' + now.label : '')} title={path.action.label} why={why} keyLabel={path.action.label} onKey={stepGo} />
+          {wideQ
+            ? <NeuQuestionPlate kicker={PART_TITLE.food + (now ? ' · ' + now.label : '')} q="How is the food happening?" options={qOptions} why={qWhy} fine="You can change this later." keyLabel={questionAction ? questionAction.label : null} onKey={questionAction ? questionAction.go : null} />
+            : <NeuStepCard kicker={PART_TITLE.food + (now ? ' · ' + now.label : '')} title={path.action.label} why={why} keyLabel={path.action.label} onKey={stepGo} />}
           <NeuStartToFinish steps={path.steps} tap={tapMap} heading="Your food, start to finish" />
         </div>
         <div className="neu-vp-col neu-vp-b">
@@ -139,7 +142,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
     {a.trip && <PartRows data="trip" rows={[{ key: 'trip', label: 'Food across the trip', go: a.trip }]} />}
   </>);
   return (
-    <PartPage {...common} pathAside={wide ? false : common.pathAside} actionOff={wide || common.actionOff} hidePath={wide} part="food" sub={wide ? '' : 'Menu, shopping list and who brings what'} question={s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={wide ? null : hero}
+    <PartPage {...common} pathAside={wide ? false : common.pathAside} actionOff={wide || common.actionOff} hidePath={wide} part="food" sub={wide ? '' : 'Menu, shopping list and who brings what'} question={wideQ ? null : s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={wide ? null : hero}
       lead={wide ? null : handoff || lead} heading="Your food, start to finish" path={path}
       tap={tapMap}
       go={goMap}

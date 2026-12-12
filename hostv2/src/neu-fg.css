@@ -1,0 +1,17 @@
+/* ─── FOOD'S QUESTION AND GUESTS' ONE LIT KEY ON A WIDE SCREEN (canvas FD-D, FD-IL, BX-guests-D, BX-guests-IL; owner 12/12/2026) ────────
+   Food asking "How is the food happening?" is the board's composition, not a phone column: the question is the headline of the step plate,
+   each answer a raised key inside it (the answer size), and the engine's pick is the one lit key, inside the plate too. Past 600px only
+   (NeuQuestionPlate draws only from the page's wide branch); the phone keeps the kit's own question card.
+   ONE SOURCE: every radius, size, gap and type size is a --neu-r-* / --neu-sz-* / --neu-sp-* / --neu-ty-* token set by theme.js from
+   neuTokens.json; every colour is a --neu-c-* token. The only literal sizes are the 1px and 2px of an edge. */
+[data-neu] .neu-fg-answers{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-fg-answer{
+  display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; box-sizing:border-box; min-height:var(--neu-sz-answer); padding:var(--neu-sp-gap);
+  border:0; border-radius:var(--neu-r-key); background:var(--neu-c-page); color:var(--neu-c-ink2); font:inherit; text-align:left; cursor:pointer;
+  box-shadow:var(--neu-raise-sm), var(--neu-c-rim-raise);
+}
+[data-neu] .neu-fg-answer:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-fg-answer:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
+[data-neu] .neu-fg-answer.is-on{ box-shadow:var(--neu-press), var(--neu-c-rim-carve); }
+[data-neu] .neu-fg-answer.is-on .neu-vp-rn{ font-weight:600; color:var(--neu-c-ink); }
+[data-neu] .neu-fg-pick{ flex:none; font-size:var(--neu-ty-small); font-weight:700; color:var(--neu-c-ink); }
