@@ -137,8 +137,11 @@ function structuralArcProvenance(ev, days, rows) {
   const openDays = [];
   for (let i = 1; i <= days; i += 1) if (!covered.has(i)) openDays.push(i);
 
-  const base = 'The shape of a multi-day event, not a recommendation about this one: '
-    + 'guests arrive, the main day anchors the trip, everyone leaves.';
+  const couple = /couple/i.test(String((ev && ev.type) || ''));
+  const base = couple
+    ? 'The shape of any trip, not a recommendation about this one: you arrive, you head home.'
+    : 'The shape of a multi-day event, not a recommendation about this one: '
+      + 'guests arrive, the main day anchors the trip, everyone leaves.';
 
   let gap = '';
   if (openDays.length) {
@@ -149,7 +152,7 @@ function structuralArcProvenance(ev, days, rows) {
     gap = ` ${named} ${openDays.length === 1 ? 'has' : 'have'} nothing on `
       + `${openDays.length === 1 ? 'it' : 'them'} yet — `
       + `${openDays.length === 1 ? 'a whole day' : `${openDays.length} whole days`} `
-      + 'your guests are here for.';
+      + (couple ? 'you are there for.' : 'your guests are here for.');
   }
 
   const tail = ' We hold no researched activity content for this destination yet,'
