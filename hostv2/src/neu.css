@@ -27,6 +27,7 @@
 @import './neu-wrapped.css';
 @import './neu-toast.css';
 @import './neu-ax.css';   /* accessibility fixes (live region, calm-entry reach, ...) */
+@import './neu-a2.css';   /* round two: zoom reflow, focus ring, ink, dial reach (reviewer 12/12/2026) */
 /* THE SHELL AT IPAD AND DESKTOP WIDTHS (canvas NV1 / YP1; owner 12/12/2026): sidebar card, Calendar rail column, master and detail, the dock held upright. An @import after any rule is dropped by the build, so it sits with the others. */
 @import './neu-vp-shell.css';
 /* money and food on a tablet and a laptop (canvas MN-D, MN-IL, FD-D, FD-IL, FD-IP; branch neu-vp-money). Last of the import block: an @import after a rule is ignored. */

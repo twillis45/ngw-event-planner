@@ -8540,6 +8540,7 @@ export default function HostShellV2() {
   // BUDGET PROPOSE-DON'T-ASK: the editor leads with ONE grounded number (Typical) + agree/change;
   // "Change" opens the tiers+custom drawer. This flag = the host asked to change the number.
   const [budgetChanging, setBudgetChanging] = useState(false);
+  const budgetGrip = useRef(false);   // "A different amount" was picked: the dial it opens takes the keyboard (focus never drops to the body)
   const [budgetPick, setBudgetPick] = useState(null); // the budget question's picked choice (null: the lit one)
 
   // Row-level landings inside the prototype — a route with a real destination
@@ -12654,7 +12655,7 @@ export default function HostShellV2() {
           {short ? <Grounding>{short}</Grounding> : null}
           {roomsNote}
           <OptionList ariaLabel="Budget" value={picked}
-            onPick={(v) => { if (v === 'other') setBudgetChanging(true); else setBudgetPick(v); }}
+            onPick={(v) => { if (v === 'other') { budgetGrip.current = true; setBudgetChanging(true); } else setBudgetPick(v); }}
             options={[
               ...choices.map((c) => ({
                 value: c.amount,
@@ -12700,7 +12701,7 @@ export default function HostShellV2() {
         {/* THE DIAL IS THE SCREEN (?neu=1, canvas "Set your budget"): first in the view, and the view scrolls to it.
             "What it should cost" is the money page's own expected total (moneyFigures), the figure beside "expected
             against your budget"; the estimator's typical only stands in when the plan has no expected cost yet. */}
-        {neuMode && <NeuBudgetDial cost={(() => { try { const e = moneyFigures(money).expected; return e > 0 ? e : typical; } catch (_e) { return typical; } })()} tiers={_bc ? _bc.tiers : []} current={isSet ? bf.total : 0} fmt={fmt} onSave={setB} />}
+        {neuMode && <NeuBudgetDial cost={(() => { try { const e = moneyFigures(money).expected; return e > 0 ? e : typical; } catch (_e) { return typical; } })()} tiers={_bc ? _bc.tiers : []} current={isSet ? bf.total : 0} fmt={fmt} onSave={setB} takeFocus={budgetGrip} />}
         {!neuMode && <Eyebrow>Change your budget</Eyebrow>}
         {/* Guide voice (Newsreader italic). Honest: the engine sizes food/vendors/shopping off
             the number but does NOT re-split into named categories — so no "I'll re-split the

@@ -6,7 +6,9 @@ import { expect, settled, dateIn } from './fixtures.mjs';
 
 export { PNG };
 export const SHOTS = new URL('../review-shots/a11y-fix/', import.meta.url).pathname;
+export const SHOTS2 = new URL('../review-shots/a11y-fix2/', import.meta.url).pathname;
 fs.mkdirSync(SHOTS, { recursive: true });
+fs.mkdirSync(SHOTS2, { recursive: true });
 
 export const guestsOf = (n) => Array.from({ length: n }, (_, i) => ({ id: 'g' + i, name: 'Guest Number' + i, rsvp: 'Yes', email: 'g' + i + '@example.com' }));
 export const planOf = (over = {}) => ({

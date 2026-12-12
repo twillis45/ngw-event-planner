@@ -115,8 +115,8 @@
   background:var(--neu-c-ink); box-shadow:0 0 0 2.5px var(--neu-c-page), 0 0 0 3.5px var(--steel), 0 0 12px 2px color-mix(in oklab, var(--steel) 55%, transparent); }
 /* the bead is small; its tap target is not: a tap-token band (two tokens wide, cut to one at most) turned to lie along the dial's radius, cut to its own wedge of the
    ring (NeuDayDial sets --ax-rot and --ax-hit), so crowded moments share the room instead of covering each other (reviewer 12/12: 37px, two at 5px). */
-[data-neu][data-neu] .neu-dial-dot::after{ content:''; position:absolute; inset:auto; left:50%; top:50%; width:calc(var(--neu-sz-tap) * 2); height:var(--neu-sz-tap);
-  margin:calc(var(--neu-sz-tap) / -2) 0 0 calc(var(--neu-sz-tap) * -1); border-radius:0; transform:rotate(var(--ax-rot, 0deg)); clip-path:var(--ax-hit, none); }
+[data-neu][data-neu] .neu-dial-dot::after{ content:''; position:absolute; inset:auto; left:50%; top:50%; width:calc(var(--neu-sz-tap) * 2); height:calc(var(--neu-sz-tap) * 2);
+  margin:calc(var(--neu-sz-tap) * -1) 0 0 calc(var(--neu-sz-tap) * -1); border-radius:0; transform:rotate(var(--ax-rot, 0deg)); clip-path:var(--ax-hit, none); }
 /* a dot reached by keyboard wears the focus token's ring (it had outline:0, so the dial's one tab stop was invisible). The ring sits on a
    page-coloured halo, so it is measured against the page and not against the lit dot's own glow or the phase arc it crosses. */
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .neu-dial-dot:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:6px;

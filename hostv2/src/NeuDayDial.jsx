@@ -34,9 +34,10 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
   const [turn, setTurn] = useState(null);   // degrees while a finger is turning the ring, else null
   const [foc, setFoc] = useState(null);     // the dot that has the keyboard (the dial's one tab stop follows it), else null
   const [width, setWidth] = useState(0);    // the dial's own width, so a dot's touch area can be cut to the room its neighbours leave it
+  const [wellR, setWellR] = useState(0);    // the face's radius: a dot's touch area never runs in under it (the face is above the ring), it slides outward instead
   useEffect(() => {
     const el = dial.current; if (!el) return undefined;
-    const read = () => setWidth(el.getBoundingClientRect().width);
+    const read = () => { setWidth(el.getBoundingClientRect().width); const w = el.querySelector('.neu-dial-well'); setWellR(w ? w.getBoundingClientRect().width / 2 : 0); };
     read();
     if (typeof ResizeObserver === 'undefined') return undefined;
     const ro = new ResizeObserver(read); ro.observe(el);
@@ -92,6 +93,7 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
   const hit = (i) => {
     if (!(R > HALF)) return {};
     const gapTo = (j) => { const g = j < 0 || j >= n ? at[0] + 360 - at[n - 1] : Math.abs(at[i] - at[j]); return g > 0 ? g : 360; };
+    const sh = Math.max(0, wellR + TOK.space.gapTight - (R - HALF));   // how far the area slides outward so its inner edge stays off the face
     const tl = Math.tan(Math.min(80, gapTo(i - 1) / 2) * Math.PI / 180), tr = Math.tan(Math.min(80, gapTo(i + 1) / 2) * Math.PI / 180);
     // along the ring the area is at most one tap token wide; a moment whose neighbour is close gives the other side what it leaves
     const T = TOK.size.tap, wl = R * tl, wr = R * tr;
@@ -99,8 +101,8 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
     const lcap = free ? 1e3 : wl < T / 2 ? wl : wr < T / 2 ? T - wr : T / 2;
     const rcap = free ? 1e3 : wl < T / 2 ? T - wl : wr < T / 2 ? wr : T / 2;
     const c = (v) => Math.max(-lcap, Math.min(rcap, v));
-    const pt = (x, y) => (T + x).toFixed(1) + 'px ' + (HALF + y).toFixed(1) + 'px';
-    return { '--ax-rot': at[i] + 'deg', '--ax-hit': 'polygon(' + [pt(c(-(R + HALF) * tl), -HALF), pt(c((R + HALF) * tr), -HALF), pt(c((R - HALF) * tr), HALF), pt(c(-(R - HALF) * tl), HALF)].join(', ') + ')' };
+    const pt = (x, y) => (T + x).toFixed(1) + 'px ' + (T + y - sh).toFixed(1) + 'px';
+    return { '--ax-rot': at[i] + 'deg', '--ax-hit': 'polygon(' + [pt(c(-(R + HALF + sh) * tl), -HALF), pt(c((R + HALF + sh) * tr), -HALF), pt(c((R - HALF + sh) * tr), HALF), pt(c(-(R - HALF + sh) * tl), HALF)].join(', ') + ')' };
   };
   // ONE TAB STOP (roving): the dial's dots are one place to Tab to, the dot that has the keyboard, else the moment that is on;
   // the arrows move along the ring, Enter and Space mark the moment as a tap does.

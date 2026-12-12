@@ -32,6 +32,13 @@ const initials = (n) => String(n || '').trim().split(/\s+/).slice(0, 2).map((w) 
 const SWIPE = TOK.size.swipe;
 const SLOP = TOK.size.swipeSlop;
 const first = (n) => String(n || '').trim().split(/\s+/)[0] || '';
+// A REPEAT TAP DOES NOT FALL THROUGH TO THE NEXT STEP'S LIT KEY (reviewer 12/12: the second tap of a quick double-tap on "Mark all"
+// landed on the recap's Publish key and put the recap on the guest invite link). While the next step is still arriving (the
+// handoff's own times: the card blooms for bloom/2, then the step rises over settle), a pointer tap on a lit key within one tap
+// size of the tap that moved the page on is that same finger again and is ignored. A tap elsewhere, a later tap, and the keyboard
+// (a click with no pointer, detail 0) go through.
+const SETTLE = TOK.motion.dur.bloom / 2 + TOK.motion.dur.settle;
+const TAP_R = TOK.size.tap;
 
 // A FAILED SAVE TO THE ACCOUNT IS SAID, QUIETLY (reviewer 12/12: offline, "Marked 5 thanked" reached the toast and the failed sync said nothing).
 // This reads the one sync record (lib/api/syncState) and writes nothing. It speaks only when the record says a write to the account
@@ -77,20 +84,27 @@ function Hero({ title, sub, children }) {
 function TurnoutStep({ s, planned, record }) {
   const [v, setV] = useState('');
   const [editing, setEditing] = useState(false);
+  // focus follows the control that goes: "Change the count" opens the field, and recording again brings the button back
+  const inputRef = useRef(null);
+  const changeRef = useRef(null);
+  const back = useRef(false);
+  useEffect(() => { if (editing && inputRef.current) inputRef.current.focus({ preventScroll: true }); }, [editing]);
+  // a frame later: Enter is still being pressed, and a key that lands on a button as it takes focus would press it (it reopened the field)
+  useEffect(() => { if (back.current && changeRef.current) { back.current = false; requestAnimationFrame(() => { if (changeRef.current) changeRef.current.focus({ preventScroll: true }); }); } });
   if (s.reconciled && !editing) {
     return (
       <Hero title={s.actual != null ? s.actual + ' came.' : 'Turnout recorded.'} sub="Turnout recorded — the next plan sizes smarter for it.">
-        <button type="button" className="neu-af-key" data-turnout-change onClick={() => { setV(s.actual != null ? String(s.actual) : ''); setEditing(true); }}>Change the count</button>
+        <button type="button" className="neu-af-key" data-turnout-change ref={changeRef} onClick={() => { setV(s.actual != null ? String(s.actual) : ''); setEditing(true); }}>Change the count</button>
       </Hero>
     );
   }
-  const go = (n) => { record(n); setEditing(false); };
+  const go = (n) => { back.current = editing; record(n); setEditing(false); };
   const step = (d) => setV((cur) => String(Math.min(9999, Math.max(0, (cur === '' ? planned : Number(cur)) + d))));
   return (
     <Hero title="How many came?">
       <div className="neu-af-stepper">
         <button type="button" className="neu-af-key is-round" aria-label="One fewer" onClick={() => step(-1)}>–</button>
-        <input className="neu-af-count" inputMode="numeric" pattern="[0-9]*" autoComplete="off" aria-label="Number who came"
+        <input className="neu-af-count" ref={inputRef} inputMode="numeric" pattern="[0-9]*" autoComplete="off" aria-label="Number who came"
           placeholder={String(planned)} value={v}
           onChange={(e) => setV(e.target.value.replace(/\D/g, '').slice(0, 4))}
           onKeyDown={(e) => { if (e.key === 'Enter' && v !== '') go(Number(v)); }} />
@@ -419,9 +433,36 @@ export default function NeuAfterPage(p) {
   // leaves with the step. When the keyboard was on something that went, it goes to the new step's heading (or the step itself), where
   // the toast's Undo is one Tab away (HostShellV2); it never drops to the body.
   const lastCur = useRef(cur);
+  const tap = useRef({ last: null, origin: null, until: 0 });
+  // The control the keyboard was on can go (the step moves on) or stop answering (a published recap has nothing more to publish):
+  // wherever that leaves focus on the body, it goes to the step's heading, never to the top of the page (reviewer 12/12).
+  const held = useRef(null);
+  const holdFocus = (e) => { held.current = e.target; };
+  useEffect(() => {
+    const h = held.current;
+    if (!h) return;
+    const a = document.activeElement;
+    if (!(h.isConnected === false || h.disabled) || (a && a !== document.body && a !== h)) return;
+    held.current = null;
+    const root = bodyRef.current;
+    const t = root && (root.querySelector('h2') || root);
+    if (!t) return;
+    t.setAttribute('tabindex', '-1'); t.setAttribute('data-neu-ax-focus', '');
+    try { t.focus({ preventScroll: true }); } catch { /* fine */ }
+  });
+  const guardTap = (e) => {
+    if (!e.detail) return;                                                    // the keyboard (and a screen reader) is never held back
+    const t = tap.current, now = performance.now();
+    const lit = e.target && e.target.closest && e.target.closest('.neu-af-cta');
+    if (lit && now < t.until && t.origin && Math.hypot(e.clientX - t.origin.x, e.clientY - t.origin.y) < TAP_R) { e.preventDefault(); e.stopPropagation(); return; }
+    t.last = { x: e.clientX, y: e.clientY, at: now };
+  };
   useEffect(() => {
     if (lastCur.current === cur) return;
     lastCur.current = cur;
+    const hold = tap.current, now = performance.now();
+    hold.origin = hold.last && now - hold.last.at < SETTLE ? hold.last : null;
+    hold.until = now + SETTLE;
     const a = document.activeElement;
     if (a && a !== document.body) return;
     const root = bodyRef.current;
@@ -450,7 +491,7 @@ export default function NeuAfterPage(p) {
   </>);
   if (wide && cur !== 'none') {
     return (
-      <section className="neu-af" role="main" data-after-page data-after-neu data-after-wide data-after-step={cur} data-after-shown={shown} data-after-all={!open ? '' : undefined}>
+      <section className="neu-af" role="main" data-after-page data-after-neu data-after-wide data-after-step={cur} data-after-shown={shown} data-after-all={!open ? '' : undefined} onClickCapture={guardTap} onFocusCapture={holdFocus}>
         {/* ONE HEAD (canvas BX-after-D): the sidebar already carries the plan's name and the menu, so the page does not stack a menu, a date and a
             name over its title; the plan and its date are the one quiet line that opens the left plate, as the board draws it. */}
         <BxPair>
@@ -475,7 +516,7 @@ export default function NeuAfterPage(p) {
     );
   }
   return (
-    <section className="neu-af" role="main" data-after-page data-after-neu data-after-step={cur}>
+    <section className="neu-af" role="main" data-after-page data-after-neu data-after-step={cur} onClickCapture={guardTap} onFocusCapture={holdFocus}>
       {elegantMode && (!headerMenu ? titleHead(null) : titleHead(
         <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
           <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>

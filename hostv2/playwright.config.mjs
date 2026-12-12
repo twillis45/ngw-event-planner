@@ -48,6 +48,13 @@ const SELF_PINNED = [
   '**/theDepthLookIsAccessible.spec.mjs',
   '**/theDepthLookReadsAloud.spec.mjs',
   '**/theDepthLookFitsSmallScreens.spec.mjs',
+  // Their own viewports, 188x333 to 1440x900, light and dark (round two: double-tap settle, 200% zoom reflow, focus that never drops, rings, small-text ink, dial touch reach; ?neu=1, reviewer 12/12/2026).
+  '**/a11yFix2Taps.spec.mjs',
+  '**/a11yFix2Zoom.spec.mjs',
+  '**/a11yFix2Focus.spec.mjs',
+  '**/a11yFix2Ring.spec.mjs',
+  '**/a11yFix2Ink.spec.mjs',
+  '**/a11yFix2Reach.spec.mjs',
   // Their own viewports, 1440x900 and 1180x820 (two-pane flows A, ?neu=1, canvas BX-after / BX-calls / BX-checklist / BX-guests, owner 12/12/2026).
   '**/bxaAfter.spec.mjs',
   '**/bxaCallsChecklist.spec.mjs',
