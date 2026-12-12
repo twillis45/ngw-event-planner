@@ -1,0 +1,27 @@
+/* ─── TWO-PANE FLOWS A: AFTER, CALLS, CHECKLIST, GUESTS, on a wide screen (canvas BX-after / -calls / -checklist / -guests,
+   desktop 1440x900 and iPad landscape 1180x820; owner 12/12/2026: "parity is not name only, the new screens are not copies of
+   the current layout, they need to be improved and redesigned") ──────────────────────────────────────────────────────
+   Each flow puts its two screens side by side, each on its own plate (NeuBx.jsx), so one tap on the left changes the right and
+   nothing opens over anything. The phone is untouched: nothing here applies until a flow renders a .neu-bx, and a flow
+   renders one only from the token size.bxMin up.
+   ONE SOURCE: every radius, size, gap and type size is a --neu-r-* / --neu-sz-* / --neu-sp-* / --neu-ty-* token set by theme.js
+   from neuTokens.json; every colour is a --neu-c-* token. The only literal sizes are the 1px and 2px of an edge. Every selector
+   starts [data-neu]; nothing renders without the flag. */
+
+/* the two plates */
+[data-neu] .neu-bx{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--neu-sp-gapWide); align-items:stretch; width:100%; box-sizing:border-box; }
+[data-neu] .neu-bxp{
+  display:flex; flex-direction:column; gap:var(--neu-sp-paneGap); min-width:0; box-sizing:border-box;
+  padding:var(--neu-sp-panePad); border-radius:var(--neu-r-pane); background:var(--neu-c-page); color:var(--neu-c-ink);
+  box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
+}
+[data-neu] .neu-bxp-head{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
+[data-neu] .neu-bxp-eyebrow{ font-size:var(--neu-ty-sub); color:var(--neu-c-muted); }
+[data-neu] .neu-bxp-figure{ font-size:var(--neu-ty-heroPhone); font-weight:800; letter-spacing:-.025em; line-height:1; font-variant-numeric:tabular-nums; }
+
+/* After: the steps are the left plate, the step you are on is the right one */
+[data-neu] .neu-af .neu-bxp .neu-af-body{ max-width:none; }
+[data-neu] .neu-af .neu-bxp .neu-af-run{ max-width:none; }
+[data-neu] .neu-bxp .neu-af-row[aria-current="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm), var(--neu-c-rim-raise); }
+[data-neu] .neu-bxp .neu-af-row[aria-current="true"] > span:not(.neu-af-rowv){ font-weight:600; color:var(--neu-c-ink); }
+[data-neu] .neu-bxp .neu-dt-kick{ margin:0; }

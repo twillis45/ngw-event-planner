@@ -144,7 +144,8 @@
     "tray": 30,
     "group": 24,
     "mark": 22,
-    "pill": 999
+    "pill": 999,
+    "pane": 32
   },
   "type": {
     "clockOff": 168,
@@ -159,7 +160,9 @@
     "label": 12.5,
     "small": 11,
     "keypad": 18,
-    "readout": 22
+    "readout": 22,
+    "ask": 24,
+    "stat": 17
   },
   "space": {
     "gap": 12,
@@ -173,7 +176,9 @@
     "boardEnd": 28,
     "heroPadTop": 20,
     "heroPad": 18,
-    "overlap": 10
+    "overlap": 10,
+    "panePad": 22,
+    "paneGap": 14
   },
   "size": {
     "$comment": "Control sizes of the depth look, one source (owner 12/12 01:33, 'always systematic, one source, tokenize'). Read by theme.js into --neu-sz-*; neu-select.css and neu-after.css use nothing else for a height, width or inset. Canvas: AF1 keypad 46, lit CTA 58, token 50 / 34, select 46.",
@@ -196,7 +201,17 @@
     "rowSm": 42,
     "measure": 520,
     "dockH": 56,
-    "dockMax": 360
+    "dockMax": 360,
+    "bxMin": 1024,
+    "ring": 250,
+    "ringInset": 14,
+    "ringStroke": 18,
+    "ringCore": 44,
+    "stat": 58,
+    "answer": 58,
+    "phase": 56,
+    "rowBig": 46,
+    "paneEnd": 40
   },
   "glass": {
     "$why": "THE DOCK AS FROSTED GLASS (owner 12/12 02:11: the phone's floating nav dominates and covers; 'glassify? glassmorphism?'). The plate is the page colour at alpha % over a blur, so the board reads softly through it as it scrolls beneath; 70 keeps the labels over 4.5:1 on the darkest and the lightest content. Read by theme.js into --neu-glass-*; neu-dock.css is the only place that uses them.",

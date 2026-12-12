@@ -16,6 +16,7 @@ import { afterPathState, AFTER_PART } from '@app/lib/afterPart';
 import { giftCashTotal, isAbsentGiver } from '@app/lib/giftLog';
 import { draftRecap } from '@app/lib/doItForMe';
 import { getLesson } from '@app/lib/eventMemory';
+import { useBx, BxPair, BxPane } from './NeuBx.jsx';
 import TOK from './neuTokens.json';
 
 const ORDER = ['turnout', 'thanks', 'recap', 'lesson'];
@@ -225,32 +226,49 @@ function LessonStep({ event, lessonDraft, setLessonDraft, saveLesson }) {
   );
 }
 
-// AF6 · all four done; every step is a well that opens its own screen again.
+// AF6 · every step is a well that opens its own screen: a light for where it stands, its name, what it came to. On the phone it
+// is the all-done screen; on a wide screen it is the left plate and the step on the right follows the row you tap (no navigation).
+function DonePlate({ s }) {
+  return (
+    <div className="neu-af-done">
+      <span className="neu-af-donemark" aria-hidden="true"><Glyph name="tick" tone="ok" size={MARK} /></span>
+      <p>
+        <b>That’s everyone.</b>
+        <span>{'Every yes has a thank-you.' + (s.actual != null ? ' ' + s.actual + ' came.' : '') + (s.recapLive ? ' The recap is on your invite link.' : '')}</span>
+      </p>
+    </div>
+  );
+}
+
+function StepRows({ s, steps, open, here, setView }) {
+  return (
+    <div className="neu-af-rows">
+      {steps.map((st) => (
+        <button key={st.k} type="button" className="neu-af-row" data-step-row={st.k} aria-current={here === st.k ? 'true' : undefined} onClick={() => setView(st.k)}>
+          <i className={'neu-light ' + (st.done(s) ? 'is-done' : st === open ? 'is-now' : 'is-open')} aria-hidden="true" />
+          <span>{st.label}</span>
+          <span className="neu-af-rowv">{st.value(s)}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function TakeDown({ s, patchEvent, setRecapDraft, setAlbumDraft }) {
+  return s.recapLive ? (
+    <button type="button" className="neu-af-plain" data-recap-takedown
+      onClick={() => { patchEvent({ recapNote: '', albumUrl: '' }, 'Recap taken down.'); setRecapDraft(''); setAlbumDraft(''); }}>
+      Take the recap down
+    </button>
+  ) : null;
+}
+
 function DoneStep({ s, steps, setView, patchEvent, setRecapDraft, setAlbumDraft }) {
   return (
     <div className="neu-af-block">
-      <div className="neu-af-done">
-        <span className="neu-af-donemark" aria-hidden="true"><Glyph name="tick" tone="ok" size={MARK} /></span>
-        <p>
-          <b>That’s everyone.</b>
-          <span>{'Every yes has a thank-you.' + (s.actual != null ? ' ' + s.actual + ' came.' : '') + (s.recapLive ? ' The recap is on your invite link.' : '')}</span>
-        </p>
-      </div>
-      <div className="neu-af-rows">
-        {steps.map((st) => (
-          <button key={st.k} type="button" className="neu-af-row" onClick={() => setView(st.k)}>
-            <i className="neu-light is-done" aria-hidden="true" />
-            <span>{st.label}</span>
-            <span className="neu-af-rowv">{st.value(s)}</span>
-          </button>
-        ))}
-      </div>
-      {s.recapLive ? (
-        <button type="button" className="neu-af-plain" data-recap-takedown
-          onClick={() => { patchEvent({ recapNote: '', albumUrl: '' }, 'Recap taken down.'); setRecapDraft(''); setAlbumDraft(''); }}>
-          Take the recap down
-        </button>
-      ) : null}
+      <DonePlate s={s} />
+      <StepRows s={s} steps={steps} open={null} here={null} setView={setView} />
+      <TakeDown s={s} patchEvent={patchEvent} setRecapDraft={setRecapDraft} setAlbumDraft={setAlbumDraft} />
     </div>
   );
 }
@@ -288,6 +306,44 @@ export default function NeuAfterPage(p) {
   const [view, setView] = useState(routed);
   const cur = view && steps.some((st) => st.k === view) ? view : (open ? open.k : (steps.length ? 'done' : 'none'));
   const label = cur === 'done' ? 'All done' : cur === 'none' ? '' : (steps.find((st) => st.k === cur) || {}).label;
+  const wide = useBx();
+  // TWO PANES (canvas BX-after, 1440 and 1180): the steps on the left, the one you are on on the right. All done shows the
+  // last step on the right (the lesson, canvas AF5) beside the all-done plate (AF6); a tap on a row changes the right plate.
+  const shown = cur === 'done' ? (steps[steps.length - 1] || {}).k : cur;
+  const stepEl = (k) => (<>
+    {k === 'turnout' && <TurnoutStep s={s} planned={guests || 0} record={recordTurnout} />}
+    {k === 'thanks' && <ThanksStep event={event} fmt={fmt} writeGuest={writeGuest} writeGuests={writeGuests} setSheet={setSheet} />}
+    {k === 'recap' && <RecapStep event={event} profile={profile} isPast={isPast} patchEvent={patchEvent}
+      recapDraft={recapDraft} setRecapDraft={setRecapDraft} albumDraft={albumDraft} setAlbumDraft={setAlbumDraft} recapPreview={recapPreview} setRecapPreview={setRecapPreview} />}
+    {k === 'lesson' && <LessonStep event={event} lessonDraft={lessonDraft} setLessonDraft={setLessonDraft} saveLesson={saveLesson} />}
+  </>);
+  if (wide && cur !== 'none') {
+    return (
+      <section className="neu-af" role="main" data-after-page data-after-neu data-after-step={cur} data-after-shown={shown} data-after-all={!open ? '' : undefined}>
+        {elegantMode && (!headerMenu ? titleHead(null) : titleHead(
+          <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
+            <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
+          </button>
+        ))}
+        <BxPair>
+          <BxPane label="Your steps" data-after-steps>
+            <h1 className="neu-af-title">{isPast ? 'How it landed.' : 'How it’ll land.'}</h1>
+            {marks.length > 0 ? <NeuVenueKick steps={marks} label={label} /> : null}
+            {!open ? <DonePlate s={s} /> : null}
+            <StepRows s={s} steps={steps} open={open} here={shown} setView={setView} />
+            <TakeDown s={s} patchEvent={patchEvent} setRecapDraft={setRecapDraft} setAlbumDraft={setAlbumDraft} />
+          </BxPane>
+          <BxPane label={(steps.find((st) => st.k === shown) || {}).label} data-after-detail>
+            <div className="neu-af-body">
+              {stepEl(shown)}
+              {isPast ? <AfterGuestLines guestPhotoList={guestPhotoList} guestQuestionsWaiting={guestQuestionsWaiting} setSheet={setSheet} /> : null}
+              <MoneyRow rows={moneyRows || []} headroom={headroom} />
+            </div>
+          </BxPane>
+        </BxPair>
+      </section>
+    );
+  }
   return (
     <section className="neu-af" role="main" data-after-page data-after-neu data-after-step={cur}>
       {elegantMode && (!headerMenu ? titleHead(null) : titleHead(
