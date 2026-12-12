@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sectionGroups, rowVoice } from '../sectionDirectory';
+import { sectionGroups, rowVoice } from '../../src/lib/sectionDirectory.js';
 
 const rows = (type) => Object.fromEntries(sectionGroups({ event: { type, date: '2027-01-15', endDate: '2027-01-20' } })[0].rows.map((r) => [r.k, r.label]));
 

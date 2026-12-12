@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { flightSearchLink } from '../flightSearch';
+import { flightSearchLink } from '../../src/lib/flightSearch.js';
 
 describe('flightSearchLink', () => {
   it('carries the route and both dates, and says only that', () => {

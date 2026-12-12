@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { guestItinerary } from '../itinerary';
+import { guestItinerary } from '../../src/lib/itinerary.js';
 
 const trip = (type) => guestItinerary({ type, date: '2027-01-15', endDate: '2027-01-20', isDestination: true }, () => null);
 
