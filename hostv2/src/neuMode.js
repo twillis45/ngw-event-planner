@@ -223,6 +223,8 @@ export function planDial(d) {
 // never a type the plan does not carry.
 // "Doors" read as jargon on a home cookout (owner 12/11, "what does doors mean here"): the dial says it plainly.
 export const DIAL_PHASE_LABEL = { setup: 'Getting ready', doors: 'Guests arrive', program: 'The event', wrap: 'Send-off' };
+// A trip has no doors and no guests to let in (owner 12/12/2026: names follow the workflow).
+export const TRIP_PHASE_LABEL = { setup: 'Getting ready', doors: 'You arrive', program: 'Your day', wrap: 'Heading home' };
 const DIAL_SPAN = 330;
 const DIAL_GAP = 6;
 export function dialClock(moments, { minsOf = () => null, startMin = null } = {}) {

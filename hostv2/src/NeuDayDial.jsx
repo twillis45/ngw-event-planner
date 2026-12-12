@@ -13,7 +13,7 @@
 // motion: it jumps, nothing glides.
 import { useRef, useState } from 'react';
 import './neu.css';
-import { dialDots, dialClock, DIAL_PHASE_LABEL } from './neuMode.js';
+import { dialDots, dialClock, DIAL_PHASE_LABEL, TRIP_PHASE_LABEL } from './neuMode.js';
 import './neu-dial.css';
 import { Glyph } from './glyphs';
 // Haptics follow the one switch in Look & sound, at a strength you can feel (owner 12/11/2026).
@@ -24,7 +24,7 @@ const initials = (who) => String(who || '').trim().split(/\s+/).filter(Boolean).
 
 // `still` (the live day, canvas TD5): the dial sits on the moment that is on; it does not turn, and the Earlier /
 // Later row is not drawn. Done under it is what moves the day.
-export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsOf, live, fmt12h, still = false, startMin = null }) {
+export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsOf, live, fmt12h, still = false, startMin = null, trip = false }) {
   const list = (Array.isArray(ros) ? ros : []).filter(Boolean);
   const dial = useRef(null);
   const drag = useRef(null);
@@ -117,7 +117,7 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
           aria-label={'Next: ' + (list.length > 1 ? 'step ' + ((active + 1) % list.length + 1) + ' of ' + list.length : 'only step')}
           onClick={() => { if (list.length > 1) go((active + 1) % list.length); }}
           onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && list.length > 1) { e.preventDefault(); go((active + 1) % list.length); } }}>
-          <span className="neu-dial-phase">{DIAL_PHASE_LABEL[phase]}</span>
+          <span className="neu-dial-phase">{(trip ? TRIP_PHASE_LABEL : DIAL_PHASE_LABEL)[phase]}</span>
           <span className="neu-dial-sub">{when}</span>
           <span className="neu-dial-t">{name}</span>
           <span className="neu-dial-who"><i className="neu-dial-av" aria-hidden="true">{initials(owner)}</i><span className="neu-dial-who-t" title={owner === 'You' ? undefined : owner}>{owner === 'You' ? 'You run this' : String(owner).trim().split(/\s+/)[0] + ' runs this'}</span></span>
