@@ -112,6 +112,7 @@ for (const vp of [A, B]) {
       const loose = await ask.evaluate((el, plate) => [...document.querySelectorAll('.gk button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 1 && r.top >= plate.y && r.bottom <= plate.bottom && (r.left < plate.x + 10 || r.right > plate.right - 10); })
         .map((b) => b.textContent.trim().slice(0, 24)), pl);
       expect(loose, 'answers closer than 10px to the plate\'s edge').toEqual([]);
+      if (q.name !== 'Food') expect((await neuAudit(page, '.gk [data-question]')).filter((v) => !v.startsWith('R2')), 'the standards on the question\'s plate').toEqual([]);
       expect(await noSideScroll(page)).toBe(true);
     });
   }
@@ -184,6 +185,7 @@ for (const vp of [A, B]) {
     const dock = page.locator('[data-shell-tabs]');
     if (await dock.isVisible()) { const d = await rect(dock); expect(pl.bottom, 'the plate ends clear of the dock').toBeLessThanOrEqual(d.y); }
     expect(await small(page, '.sheet:has(> .sheet-body [data-calendar])'), 'controls under 44px').toEqual([]);
+    expect((await neuAudit(page, '.sheet:has(> .sheet-body [data-calendar]) > .sheet-body')).filter((v) => !v.startsWith('R2')), 'the standards on the Calendar\'s plate').toEqual([]);
     expect(await noSideScroll(page)).toBe(true);
     await page.locator('.sheet-done').first().click();
     await expect(sheet, 'Done takes her back').toHaveCount(0);
