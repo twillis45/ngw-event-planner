@@ -62,7 +62,10 @@ const shot = async (page, vp, name) => {
   return page.screenshot({ path: dir + name + '.png' });
 };
 // Every control a thumb can hit is at least 44px each way (the repo's floor is --tap-min 46; 44 is Apple's).
+// …and a step is measured at rest: the handoff (the finished card flying into its light, the next step rising) has finished.
+const atRest = (page) => page.waitForFunction(() => !document.querySelector('[data-handoff-ghost]') && !(document.querySelector('.neu-af-body') && document.querySelector('.neu-af-body').getAnimations().length), null, { timeout: 5000 });
 const reachable = async (page, scope) => {
+  await atRest(page);
   const small = await page.locator(scope).first().evaluate((root) => [...root.querySelectorAll('button, a[href], input, textarea, select')]
     .filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
     .map((el) => { const r = el.getBoundingClientRect(); return { who: (el.getAttribute('aria-label') || el.textContent || el.id || el.tagName).trim().slice(0, 30), w: Math.round(r.width), h: Math.round(r.height) }; })
@@ -88,7 +91,7 @@ for (const vp of VIEWPORTS) test('After, in the depth look, at ' + vp.name + ': 
     expect(await css(page, '.neu-af-count', 'minHeight')).toBe(px(TOK.size.display));
     expect(await css(page, '.neu-af-key.is-round', 'width')).toBe(px(TOK.size.tap));
     // minimal: the whole plate is one number and one key (it was ~500px as a keypad)
-    expect(await page.locator('.neu-af-hero').evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(280);
+    expect(await page.locator('.neu-af-hero').evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(vp.width >= TOK.size.bxMin ? 320 : 280);   // two panes: the same card in a narrower plate wraps its fine print once more
     expect(await page.locator('.neu-af-hero').evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(TOK.size.measure);
     await noSideScroll(page);
     await reachable(page, '[data-after-neu]');

@@ -65,8 +65,9 @@ export async function neuAudit(page, scope, { minGap = 6, minInside = 10, rhythm
       if (cs.display === 'inline' || r.width < 80 || r.height < 56) continue;           // a key's label is not a plate's contents
       if (kids.length === 1 && el.tagName === 'BUTTON') continue;
       const inset = kids.every((k) => surface(k) || k.tagName === 'BUTTON') ? Math.min(o.minInside, 6) : o.minInside;     // keys in a well (a segmented control) sit at the canvas's 6
-      const inner = Math.min(...kids.map((k) => { const kr = k.getBoundingClientRect(); return Math.min(kr.left - r.left, r.right - kr.right, kr.top - r.top, r.bottom - kr.bottom); }));
-      if (inner < inset) out.push('R3 inside ' + Math.round(inner) + 'px < ' + inset + ': ' + name(el));
+      let worst = null;
+      const inner = Math.min(...kids.map((k) => { const kr = k.getBoundingClientRect(); const m = Math.min(kr.left - r.left, r.right - kr.right, kr.top - r.top, r.bottom - kr.bottom); if (!worst || m < worst.m) worst = { m, k }; return m; }));
+      if (inner < inset) out.push('R3 inside ' + Math.round(inner) + 'px < ' + inset + ': ' + name(el) + ' (child: ' + name(worst.k) + ' ' + worst.k.className.toString().slice(0, 40) + '; plate ' + [r.left, r.top, r.right, r.bottom].map(Math.round) + ', child ' + (([a]) => [a.left, a.top, a.right, a.bottom].map(Math.round))([worst.k.getBoundingClientRect()]) + ')');
     }
     // R4: one light, top left
     for (const el of els) {
