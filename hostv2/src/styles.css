@@ -10188,7 +10188,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .stagewrap[data-shell="side"][data-rail="1"]:not([data-parts-beside]) .sheet-scrim,
 .stagewrap[data-shell="side"][data-rail="1"]:not([data-parts-beside]) .sheet{ left:var(--rail-w); }
 .stagewrap[data-shell="side"] .content:has(> .board[data-shell-view="next"]){ max-width:none; margin:0; padding:0; }
-.stagewrap[data-shell="side"] .board[data-shell-view="next"] > :not(.hero):not(.keep-ask):not(.engine-error):not(#whats-counted):not(.shell-pane):not(.shell-panebar):not(.shell-wc):not(.shell-pane-empty):not(.shell-pane-run),
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > :not(.hero):not(.keep-ask):not(.engine-error):not(#whats-counted):not(.shell-pane):not(.shell-panebar):not(.shell-wc):not(.shell-pane-empty):not(.shell-pane-run):not(.neu-dn-prog):not(.neu-dn-tiles),
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > :not(.escreen):not(.then-fold){ display:none !important; }
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane{ align-self:stretch; }
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-list{ grid-column:1 !important; grid-row:1 / -1 !important; border-right:1px solid var(--line-soft); }

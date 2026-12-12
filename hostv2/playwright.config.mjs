@@ -13,6 +13,8 @@ const SELF_PINNED = [
   '**/theShellAtIpadAndDesktopWidths.spec.mjs',
   // Its own viewports, 1440x900, 1180x820 and the phone for contrast (Your plan as master and detail: the keys and the open section's plate, ?neu=1, canvas YP1-D / YP1-IL, owner 12/12/2026).
   '**/yourPlanIsMasterAndDetail.spec.mjs',
+  // Its own viewports, 1440x900, 1180x820 and the phone for contrast (Next step and the sidebar as canvas NV1-D / NV1-IL: the parts bar, one plate, the waiting tile, "Then, in order"; ?neu=1, owner 12/12/2026).
+  '**/theDesktopNextStep.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and the phone (money and food on a tablet and a laptop, ?neu=1, canvas MN-D, MN-IL, FD-D, FD-IL, FD-IP, owner 12/12/2026).
   '**/moneyAndFoodOnABigScreen.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and the phone for contrast (The Day on an iPad or a desktop in the depth look, ?neu=1, owner 12/12/2026).

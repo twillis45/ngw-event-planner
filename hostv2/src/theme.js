@@ -543,6 +543,11 @@ export function applyStudioMatte(override) {
   set('--neu-c-sh-light', NEU.shLight);
   set('--neu-c-sh-deep', NEU.shDeep);
   set('--neu-c-sh-light2', NEU.shLight2);
+  // The parts bar and the plate of Next step on a desktop (canvas NV1-D): done and open segments, the plate's shadow, the brightest ink.
+  set('--neu-c-seg-open', NEU.segOpen);
+  set('--neu-c-seg-done', NEU.segDone);
+  set('--neu-c-sh-hero', NEU.shHero);
+  set('--neu-c-ink-hi', NEU.inkHi);
   set('--neu-c-edge', NEU.edge);
   set('--neu-c-edge-hi', NEU.edgeHi);
   // The specular point on a light's lens (owner 12/10, "still not real"): white in both themes.

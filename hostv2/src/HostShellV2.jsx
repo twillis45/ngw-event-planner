@@ -163,7 +163,7 @@ import { partPathFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
-import { daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
+import { getToday, daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
 import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
 import { dayState } from '@app/lib/dayState';
 import { todaysRos, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
@@ -548,6 +548,8 @@ import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights, keyWord, wxShort } from './neuMode.js';
 import NeuShellRail from './NeuShellRail.jsx';
+import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
+import { calendarItems } from '@app/lib/planCalendar';
 import { useBxWide } from './NeuBxB.jsx';
 import NeuInviteStep from './NeuInviteStep.jsx';
 import NeuBudgetDial from './NeuBudgetDial.jsx';
@@ -6948,6 +6950,12 @@ export default function HostShellV2() {
     const n = typeof days === 'number' ? days : null;
     const far = n === null || n < 0 ? '' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`;
     return [d, far].filter(Boolean).join(' · ');
+  })();
+  // THE DEPTH LOOK'S SIDEBAR (canvas NV1-D): the plan's name and date are one quiet caption, "Todd's Winter Cookout · Wed, Dec 16".
+  const deskSide = neuMode && shellSide;
+  const shellSideShort = (() => {
+    if (!event.date) return '';
+    try { return new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; }
   })();
   // THE SIDEBAR'S KEYS (UX_13 §4): ↑ and ↓ move between its rows; Enter and
   // Space open the one she is on (the row is a button); Escape closes the
@@ -13559,11 +13567,11 @@ export default function HostShellV2() {
                 onClick={() => { setShellMenu(false); setSheet({ kind: 'events' }); }}>
                 {sectionIcon('events')}
                 <span className="srail-l"><b><span id="side-plan-name">{String(event.name || '').trim()}</span> <Glyph name="caret" size={12} className="srail-car" /></b>
-                  {shellSideWhen && <small id="side-plan-when">{shellSideWhen}</small>}</span>
+                  {shellSideWhen && <small id="side-plan-when">{deskSide ? shellSideShort : shellSideWhen}</small>}</span>
                 <span className="sr-only" id="side-plan-ctx">, your plans</span>
                 <span className="sr-only" id="side-comma" aria-hidden="true">, </span>
               </button>
-              <button type="button" className="srail-row srail-find" data-shell-search data-shell-row aria-labelledby="side-find-l" title="Search"
+              <button type="button" className="srail-row srail-find" data-shell-search data-shell-row aria-labelledby="side-find-l" title={deskSide ? 'Search ⌘K' : 'Search'}
                 onClick={() => { setShellMenu(false); setSheet(null); setPaletteOpen(true); }}>
                 {sectionIcon('search')}
                 <span className="srail-l" id="side-find-l">Search</span>
@@ -13613,8 +13621,9 @@ export default function HostShellV2() {
                   one progress line, which opens What's counted (UX_13 §1). */}
               {shellOn && gi === 0 && shellRibbon && !dayHero && !isPast ? (
                 <button type="button" className="srail-t srail-prog" data-side-prog aria-expanded={handledOpen} aria-controls="whats-counted"
+                  aria-label={deskSide ? 'Your plan · ' + shellHandledLine() : undefined}
                   onClick={() => { setShellMenu(false); if (shellView !== 'next' && shellView !== 'plan') goShellTab('next'); setHandledOpen((o) => !o); }}>
-                  {'Your plan · ' + shellHandledLine()}
+                  {deskSide ? 'Your plan' : 'Your plan · ' + shellHandledLine()}
                 </button>
               ) : <div className="shelf-label srail-t">{g.title}</div>}
               {shellOn && gi === 0 && shellLooseParts().map((p) => (
@@ -14017,6 +14026,28 @@ export default function HostShellV2() {
               {/* THE CALENDAR BESIDE THE QUESTION (canvas NV1-D / NV1-IL / NV1-IP): on an iPad or a desktop, the third column (below the
                   hero on an iPad held upright) is the Calendar's own rail, so what is due and when costs no click. ?neu=1 only. */}
               {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={() => setSheet({ kind: 'calendar' })} />}
+              {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
+                  what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
+              {neuMode && shellSide && planView === 'next' && !dayHero && !isPast && (
+                <NeuDnProgress ribbon={shellRibbon} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
+              )}
+              {neuMode && shellSide && planView === 'next' && !dayHero && !isPast && (
+                <NeuDnTiles session={(() => {
+                  // steps due today: the Calendar rail's own reader (planCalendar), dated today and not done; the event's own day is not a step
+                  try {
+                    const today = localISO(getToday());
+                    return { n: calendarItems(event).items.filter((i) => i.date === today && i.kind !== 'event' && !i.done && !i.setAside).length };
+                  } catch { return null; }
+                })()} waiting={(() => {
+                  // replies still out (the guest count's own reader), vendors and helpers not yet confirmed (whoIsConfirmed's own groups)
+                  try {
+                    const gcr = guestCountResolved(event);
+                    const grp = whoIsConfirmedGroups(event, confirmationByVendor, helperAnswerByKey) || {};
+                    const parts = [['replies', gcr && gcr.reason === 'pending-rsvps' ? Number(gcr.pending) || 0 : 0], ['helpers', grp.helpers ? grp.helpers.count : 0], ['vendors', grp.vendors ? grp.vendors.count : 0]].filter(([, n]) => n > 0);
+                    return { n: parts.reduce((a, [, n]) => a + n, 0), words: parts.map(([w]) => w).join(', ') };
+                  } catch { return null; }
+                })()} />
+              )}
               {shellSide && planView === 'next' && (<>
                 <div className="shell-pane shell-pane-list" data-shell-pane="list" aria-hidden="true" />
                 <div className="shell-pane shell-pane-detail" data-shell-pane="detail" aria-hidden="true" />
@@ -14351,6 +14382,10 @@ export default function HostShellV2() {
                   progress, robustly at ANY content length (flex:1 + justify-center). Invisible
                   (display:contents) outside elegant so the normal board is untouched. */}
               <div className="ecenter">
+              {neuMode && shellSide && planView === 'next' && !dayHero && !isPast && askMode && (() => {
+                const now = shellRibbon && (shellRibbon.parts || []).find((p) => p.now);
+                return now ? <NeuDnKicker label={areaLabelFor(now.id, event)} why={now.why} /> : null;
+              })()}
               {/* THE PASS IN THE FIRST SCREEN (owner decisions, 11/9/2026). Placed
                   first above Where you stand, it sat below the whole to-do list on
                   a phone; the owner moved it here. One quiet line, never a card, so
@@ -15764,6 +15799,19 @@ export default function HostShellV2() {
                   on a busy board it sits right after the cards and you scroll. askMode only —
                   the .mega (day-of / past / calm-nonask) branches are a later slice. */}
               </div>{/* /eanswer */}
+              {neuMode && shellSide && planView === 'next' && !dayHero && !isPast && askMode && (
+                <NeuDnKeys active={!sheet && !paletteOpen && !guestsKitPage && !calmOpen && !shellMenu} later={(() => {
+                  // "L later": the phone's own Set aside for the step the plate is about (queue[0]), the same proposed day and the same
+                  // clamp; absent for a critical step, which cannot be set aside
+                  const a = queue[0];
+                  if (!a || !canSnooze(a)) return null;
+                  let iso = null;
+                  try { iso = proposedSnoozeUntil(event, { leadDays: a.leadDays }); } catch (_e) { iso = null; }
+                  if (!iso) return null;
+                  const back = new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                  return () => patchEvent({ snoozed: { ...(event.snoozed || {}), [a.id]: iso } }, 'Set aside — it’ll come back ' + back + ', with time to spare.');
+                })()} />
+              )}
               </div>{/* /ecenter — the centered ask+action region */}
               {/* Progress hairline — pinned to the FOOT of the first screen (F13), after the
                   one action, above the fold. Real engine numbers. */}
