@@ -17,6 +17,8 @@ const SELF_PINNED = [
   '**/theDesktopNextStep.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and the phone (money and food on a tablet and a laptop, ?neu=1, canvas MN-D, MN-IL, FD-D, FD-IL, FD-IP, owner 12/12/2026).
   '**/moneyAndFoodOnABigScreen.spec.mjs',
+  // Its own viewports, 1440x900 and 1180x820 (Food asking its question, Food past it, and Guests before the invites go, as their canvas boards FD-D / FD-IL / BX-guests-D / BX-guests-IL; ?neu=1, owner 12/12/2026).
+  '**/foodAndGuestsAsTheirBoards.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and the phone for contrast (The Day on an iPad or a desktop in the depth look, ?neu=1, owner 12/12/2026).
   '**/theDayAtIpadAndDesktop.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 and the phone for contrast (the Calendar's month and rail on two plates, ?neu=1, owner 12/12/2026).

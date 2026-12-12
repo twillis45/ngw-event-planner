@@ -19,7 +19,28 @@ export function NeuStepCard({ kicker, title, why, keyLabel, onKey }) {
   );
 }
 
-const markOf = (state) => (state === 'done'
+/** The question the page is asking, on the same plate the step takes: the question as the headline, each answer a key of its own, the engine's pick lit once, inside the plate. */
+export function NeuQuestionPlate({ kicker, q, options, why, fine, keyLabel, onKey }) {
+  return (
+    <section className="neu-vp-step" aria-label="The question" data-vp-step data-fg-question>
+      <p className="neu-vp-kick">{kicker}</p>
+      <h2 className="neu-vp-title">{q}</h2>
+      <div className="neu-fg-answers" role="radiogroup" aria-label={q} data-fg-answers>
+        {options.map((o) => (
+          <button key={o.label} type="button" className={'neu-fg-answer' + (o.on ? ' is-on' : '')} role="radio" aria-checked={!!o.on} data-choice={o.label} data-our-pick={o.pick || undefined} onClick={o.onPick}>
+            <span className="neu-vp-rt"><span className="neu-vp-rn">{o.label}</span>{o.sub ? <small>{o.sub}</small> : null}</span>
+            {o.pick ? <span className="neu-fg-pick">Our pick</span> : null}
+          </button>
+        ))}
+      </div>
+      {why ? <p className="neu-vp-why" data-engine-why>{why}</p> : null}
+      {fine ? <p className="neu-vp-kick">{fine}</p> : null}
+      {keyLabel ? <button type="button" className="neu-af-cta" data-vp-key onClick={onKey}><i className="neu-light is-now" aria-hidden="true" />{keyLabel}</button> : null}
+    </section>
+  );
+}
+
+const markOf =(state) => (state === 'done'
   ? <span className="neu-vp-mark is-done"><Glyph name="tick" size={12} /></span>
   : state === 'now' ? <span className="neu-vp-mark"><i className="neu-light is-now" aria-hidden="true" /></span>
     : <span className="neu-vp-mark" />);

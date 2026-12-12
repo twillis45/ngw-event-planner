@@ -41,7 +41,7 @@ function Readout({ n, label, light }) {
   );
 }
 
-function Summary({ counts, of, onNudge, nudgeLabel, pendingNames, openRoom }) {
+function Summary({ counts, of, onNudge, nudgeLabel, keyAction, pendingNames, openRoom }) {
   const open = Math.max(0, (of || 0) - (counts.yes + counts.maybe + counts.pending + counts.no));
   const names = pendingNames.length && pendingNames.length <= 3 ? pendingNames.join(pendingNames.length === 2 ? ' and ' : ', ') : '';
   return (
@@ -61,6 +61,7 @@ function Summary({ counts, of, onNudge, nudgeLabel, pendingNames, openRoom }) {
         {open > 0 ? <Readout n={open} label="Open" light="is-open" /> : null}
       </div>
       {nudgeLabel ? <button type="button" className="neu-af-cta" data-gp-nudge onClick={onNudge}>{led}{nudgeLabel + (names ? ' · ' + names : '')}</button> : null}
+      {!nudgeLabel && keyAction ? <button type="button" className="neu-af-cta" data-gp-key onClick={keyAction.go}>{led}{keyAction.label}</button> : null}
       <button type="button" className="neu-af-plain" data-gp-room onClick={openRoom}>Open the room<Glyph name="chevron" size={12} /></button>
       <p className="neu-af-fine">One ring, the whole list: each arc is a reply, the gap is seats not filled. The lit key is the one that needs you.</p>
     </>
@@ -68,7 +69,7 @@ function Summary({ counts, of, onNudge, nudgeLabel, pendingNames, openRoom }) {
 }
 
 export default function NeuGuestsPair({ p }) {
-  const { ev, save, counts, of, toNudge, listEl, detailEl, onNudge, nudgeLabel, pendingNames, chrome, status } = p;
+  const { ev, save, counts, of, toNudge, listEl, detailEl, onNudge, nudgeLabel, keyAction, pendingNames, chrome, status } = p;
   const [room, setRoom] = useState(false);
   return (
     <main className="view" data-view="guests">
@@ -83,7 +84,7 @@ export default function NeuGuestsPair({ p }) {
               <div className="neu-gp-room">{listEl}</div>
             </>
           ) : (
-            <Summary counts={counts} of={of} onNudge={() => { setRoom(true); onNudge(); }} nudgeLabel={toNudge ? nudgeLabel : null} pendingNames={pendingNames} openRoom={() => setRoom(true)} />
+            <Summary counts={counts} of={of} onNudge={() => { setRoom(true); onNudge(); }} nudgeLabel={toNudge ? nudgeLabel : null} keyAction={keyAction} pendingNames={pendingNames} openRoom={() => setRoom(true)} />
           )}
         </BxPane>
         <BxPane label="Updates and questions" data-gp-pane="updates">

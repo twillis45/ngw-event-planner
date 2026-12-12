@@ -796,7 +796,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   // TWO PLATES (hostv2 ?neu=1, from 1024; canvas BX-guests): once replies matter, the reply ring and its one lit key on the left plate,
   // Updates and questions on the right. The shell hands the pair in through the kit host (off the flag it is null and nothing below
   // changes). The page's own Back, title and Add/More keys stay above the plates; the room (every guest) opens in the left plate.
-  const pairShows = !!(host && host.neuGuestsPair) && layout === 'split' && !qs.length && byName && named > 0 && trackReplies && (ps.sent || guests.some((g) => rsvpState(g) !== 'pending'));
+  const pairShows = !!(host && host.neuGuestsPair) && layout === 'split' && !qs.length && byName && named > 0 && trackReplies;
   const navInList = pairShows ? null : nav;
   if (pairShows) NeuBody = host.neuGuests;   // the room in the left plate is the depth look's own (tokens, households), as on a phone
   const neuBundle = NeuBody ? {
@@ -954,6 +954,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
         ev, save, counts, of: locked || planned, named, toNudge, noReach, sample, status,
         chrome: typeof nav === 'function' ? nav(acts) : <>{nav}{acts}</>,
         listEl: listPane, onNudge: () => setSheet('nudge'), nudgeLabel: path.action && path.action.kind === 'nudge' ? path.action.label : null,
+        // The step the list is on, when it is one a key can do from here (send the invite, lock the count): the one lit key before there is anyone to nudge.
+        keyAction: action && ['invite', 'lock'].includes(path.action.kind) && action.go ? { label: action.label, go: action.go } : null,
         pendingNames: sat, opened: opened ? { id: opened.id, name: opened.name } : null,
         detailEl: opened ? <><h2 className="dhead">{opened.name}</h2><GuestDetail key={opened.id} ev={ev} g={opened} i={indexOf(opened)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} /></> : null,
         closeGuest: () => setOpen(null),
