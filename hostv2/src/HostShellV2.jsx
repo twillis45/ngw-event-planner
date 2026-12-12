@@ -157,6 +157,7 @@ import DoneCard from './DoneCard.jsx';
 import { guestsDoneCopy } from './partDone.js';
 import { guestPathState, inviteSentLabel } from '@app/lib/guestPath';
 import NeuCalmEntry, { CALM_SEEN_KEY } from './NeuCalmEntry.jsx';
+import { announce, ensureLiveRegion } from './neuAnnounce.js';
 import NeuRoundTwo, { NeuRoundTwoNote } from './NeuRoundTwo.jsx'; // round 2: the first view of a Run it again copy (canvas WM4)
 import { roundTwoFacts, comesWithYou, roundTwoLine, roundTwoTitle, roundTwoOf, roundTwoWelcomeOpen, roundTwoNoteOpen } from '@app/lib/roundTwo';
 import { partPathFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
@@ -5084,6 +5085,7 @@ export default function HostShellV2() {
 
   // The toast line with nothing new to say: the waiting notice, if any, else nothing.
   const toastIdle = () => {
+    try { const a = document.activeElement; if (a && a.closest && a.closest('.toast')) giveFocusBack(); } catch { /* no document */ }
     const r = replyNoticeRef.current;
     if (r) { setToastMsg(r.msg); setToastAction(r.action); setToastTone(null); setToastMeta({ dismiss: true }); return; }
     setToastMsg(null); setToastAction(null); setToastTone(null);
@@ -5129,6 +5131,7 @@ export default function HostShellV2() {
     // ...and it is the only Undo on screen: the older edit's receipt retires.
     if (undoToastRef.current) { try { setHeroReceipt(null); } catch { /* not mounted yet */ } }
     setToastMsg(msg);
+    announce(msg);   // the persistent live region says it; the toast below is the picture (neuAnnounce.js)
     setToastAction(busy ? null : (action || ((opts && opts.sticky) ? { label: 'Got it', fn: dismissToast } : null)));
     setToastTone(tone || null);   // 'ok' ⇒ green confirmation; else neutral
     setToastMeta({ title: (opts && opts.title) || null, spotlight: !!(opts && opts.spotlight), busy, dismiss: !!(opts && opts.dismiss) });
@@ -5147,7 +5150,31 @@ export default function HostShellV2() {
     if (toastAction && toastAction.notice) replyNoticeRef.current = null;
     clearTimeout(toastTimer.current); toastIdle();
     if (fn) fn();
+    giveFocusBack();
   };
+  // THE UNDO IS ONE TAB AWAY (reviewer 12/12): the toast sits after the dock in the page, so from a control the host just used it was
+  // a dozen stops off. While a toast with an action is up, Tab from the control that had the keyboard when it arrived goes to the
+  // action; and when the toast's action is used (or it leaves under focus) the keyboard goes back to that control, not to the page's top.
+  const toastOriginRef = useRef(null);
+  const giveFocusBack = () => {
+    const o = toastOriginRef.current;
+    if (o && o.isConnected) requestAnimationFrame(() => { try { o.focus({ preventScroll: true }); } catch { /* gone */ } });
+  };
+  useEffect(() => { ensureLiveRegion(); }, []);
+  useEffect(() => {
+    if (!toastMsg || !toastAction) return undefined;
+    const from = document.activeElement;
+    if (!from || from === document.body || (from.closest && from.closest('.toast'))) return undefined;
+    toastOriginRef.current = from;
+    const onKey = (e) => {
+      if (e.key !== 'Tab' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+      const u = document.querySelector('.toast.on .toast-undo');
+      if (!u) return;
+      e.preventDefault(); u.focus();
+    };
+    from.addEventListener('keydown', onKey);
+    return () => from.removeEventListener('keydown', onKey);
+  }, [toastMsg, toastAction]);
   const endBusyToast = () => {
     if (!busyToastRef.current) return;
     busyToastRef.current = false;
@@ -6844,6 +6871,12 @@ export default function HostShellV2() {
   // THE FOUR TABS (?shell=new, phone): places, never actions. Next step and
   // Your plan are the Plan stage's two views; The Day and After are stages.
   const shellView = stage === 'plan' ? planView : stage;
+  // EACH PLACE NAMES ITSELF IN THE TAB TITLE (reviewer 12/12: Your plan kept the ask's title, "How much do you want to spend?", and After and
+  // The Day wore the bare brand). Declared after the ask's title effect above so it wins for the three places that are not the ask.
+  const shellPlaceName = shellTabs ? (SHELL_TABS.find((t) => t[0] === shellView) || [])[1] : null;
+  useEffect(() => {
+    try { if (!welcome && shellPlaceName && shellView !== 'next') document.title = shellPlaceName + ' — ' + BRAND.full; } catch { /* title is cosmetic */ }
+  }, [shellView, shellPlaceName, welcome, heroAskText, mayBeCalm, askMode]);
   // NOTHING RESTS UNDER THE BOTTOM BAR (live check of v2026.12.04.12): the
   // phone's bar took the lit button and left its partners ("Change the
   // budget", "Mark done") at the page's foot, which IS the bar's top edge, so
@@ -17731,6 +17764,8 @@ export default function HostShellV2() {
           {smallTitle && phoneSearchBtn}
         </div>
       )}
+      {/* ONE h1 PER PLACE (reviewer 12/12): Next step, Your plan and The Day had none; After draws its own ("How it'll land."). Quiet, for a screen reader's headings list. */}
+      {shellTabs && !welcome && shellView !== 'after' && shellPlaceName && <h1 className="neu-ax-h1" data-neu-ax-h1>{shellPlaceName}</h1>}
       {shellTabs && (
         <nav className={'shell-tabs' + (dockHidden ? ' is-away' : '')} data-shell-tabs aria-label="Places in your plan">
           {SHELL_TABS.map(([id, label, glyph]) => (
@@ -31869,7 +31904,7 @@ export default function HostShellV2() {
           (.shell-line), so it never covers a control (UX_12 §1.3). */}
       {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && sheet && sheetLineSlot ? createPortal(el, sheetLineSlot)
         : shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
-        <div ref={(el) => { if (el && !toastLineReservedRef.current) { toastLineReservedRef.current = true; reserveToastLine(el); } }} className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite"
+        <div ref={(el) => { if (el && !toastLineReservedRef.current) { toastLineReservedRef.current = true; reserveToastLine(el); } }} className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="off"
           onMouseEnter={pauseToast} onFocus={pauseToast} onMouseLeave={resumeToast} onBlur={resumeToast}>
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}

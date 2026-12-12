@@ -8,6 +8,7 @@
 // the weather card the day-before plan shares).
 
 import NeuDayDial from './NeuDayDial.jsx';
+import { announce } from './neuAnnounce.js';
 import NeuScreenOff from './NeuScreenOff.jsx';
 import { NeuBoard, NeuDayList, useMatch } from './NeuVpDay.jsx';
 import { neuOn, railBeads } from './neuMode.js';
@@ -81,6 +82,7 @@ export default function DayPage(props) {
     if (!neuLive || board) return undefined;
     const key = (e) => {
       if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+      if (e.repeat) return;   // a held Return is one press: it marked a step per repeat, so holding it ran through the day (reviewer 12/12)
       if (typeof window === 'undefined' || window.innerWidth < 1024) return;
       const t = e.target;
       if (t && t.closest && t.closest('button, a, input, textarea, select, summary, [role="button"], [role="dialog"], [contenteditable]')) return;
@@ -501,6 +503,7 @@ export default function DayPage(props) {
   const markNowDone = () => {
     if (nowCue && nowCue.id) {
       patchEvent({ rosDone: { ...(event.rosDone || {}), [nowCue.id]: true } }, null);
+      announce('Marked done: ' + (nowCue.segment || 'this step') + '.');
       if (!solemn && openCues.length === 1) feedback('magic');
     }
   };
@@ -509,6 +512,7 @@ export default function DayPage(props) {
   const markDone = (cue) => {
     if (!cue || !cue.id) return;
     patchEvent({ rosDone: { ...(event.rosDone || {}), [cue.id]: true } }, null);
+    announce('Marked done: ' + (cue.segment || 'this step') + '.');
     if (!solemn && openCues.length === 1) feedback('magic');
   };
   // Push the rest of the day: every open, timed moment moves later by the same minutes, a plain edit of the run of show.

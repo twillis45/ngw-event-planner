@@ -3,7 +3,7 @@
 //  1 the recap is ONE tap (the drafted note is on the step, editable; one lit key puts it on the invite link; Undo)
 //    [reverses owner ruling E2 "preview, then publish" of 11/24/2026; the owner reversed it 12/12/2026]
 //  2 a guest token swipes: right thanks, left skips (a distance from neuTokens.json, never fighting vertical scroll);
-//    ArrowRight / ArrowLeft do the same from the keyboard, and a tap still thanks
+//    Shift+ArrowRight / Shift+ArrowLeft do the same from the keyboard, and a tap still thanks
 //  3 "Sent it?" when the host returns from Text / Mail / Copy: Yes marks thanked; nothing is ever marked without that tap
 //  4 a count recorded wrong can be changed after the Undo notice has gone (one tap reopens the picker, prefilled)
 //  5 gift mode talks about gifts with one lit key; the "That's everyone" tick is centered; focus never drops to the body
@@ -105,9 +105,9 @@ for (const vp of VIEWPORTS) {
       const ana = await guest(page, 'g7');
       expect(ana.thankYouSent || ana.thankYouSkipped || false).toBe(false);
       await tok('Ana Ruiz').focus();                                                                // the keyboard path
-      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('Shift+ArrowLeft');
       await expect.poll(async () => (await guest(page, 'g7')).thankYouSkipped).toBe(true);
-      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('Shift+ArrowRight');
       await expect.poll(async () => (await guest(page, 'g7')).thankYouSent).toBe(true);
       await tok('Dee Park').click();                                                                // the tap path is unchanged
       await expect.poll(async () => (await guest(page, 'g2')).thankYouSent).toBe(true);

@@ -51,7 +51,8 @@
 [data-neu] .neu-af-field::placeholder{ color:var(--neu-c-faint); }
 [data-neu] textarea.neu-af-field{ min-height:var(--neu-sz-textarea); }
 [data-neu] input.neu-af-field{ min-height:var(--neu-sz-tap); }
-[data-neu] .neu-af-field:focus{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-c-focus, var(--neu-now)); }
+/* three [data-neu]: the depth look's carved-input rule (neu.css, input:not(..):not(..):not(..)) out-ranks one, and the ring was never drawn on a field or the count (reviewer 12/12). */
+[data-neu][data-neu][data-neu] .neu-af-field:focus{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-c-focus, var(--neu-now)); }
 [data-neu] .neu-af-label{ font-size:var(--neu-ty-note); color:var(--neu-c-muted); padding:0 var(--neu-sp-gapRow); }
 
 /* AF1 · the count: a carved number between two round keys (the phone's own keyboard types it) */
@@ -63,7 +64,7 @@
   color:var(--neu-c-ink); background:var(--neu-c-well); box-shadow:var(--neu-carve);
 }
 [data-neu] .neu-af-count::placeholder{ color:var(--neu-c-faint); }
-[data-neu] .neu-af-count:focus{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-c-focus, var(--neu-now)); }
+[data-neu][data-neu][data-neu] .neu-af-count:focus{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-c-focus, var(--neu-now)); }
 
 /* AF2 · guests as tokens; a token carries a light (thanked) and a gift */
 [data-neu] .neu-af-tray{

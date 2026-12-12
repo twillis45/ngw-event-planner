@@ -32,6 +32,10 @@ const SELF_PINNED = [
   '**/afterInTheDepthLook.spec.mjs',
   // Its own viewports, 390x844 and 1440x900 (After: one-tap recap, swipe, Sent it?, a count that can be corrected, gift copy, ?neu=1, owner 12/12/2026).
   '**/afterClicks.spec.mjs',
+  // Their own viewports, 188x333 to 1440x900, light and dark (focus rings, the Day dial, the live region, Mark all, 200 guests, the calm entry, the dock, titles; ?neu=1, reviewer 12/12/2026).
+  '**/theDepthLookIsAccessible.spec.mjs',
+  '**/theDepthLookReadsAloud.spec.mjs',
+  '**/theDepthLookFitsSmallScreens.spec.mjs',
   // Their own viewports, 1440x900 and 1180x820 (two-pane flows A, ?neu=1, canvas BX-after / BX-calls / BX-checklist / BX-guests, owner 12/12/2026).
   '**/bxaAfter.spec.mjs',
   '**/bxaCallsChecklist.spec.mjs',

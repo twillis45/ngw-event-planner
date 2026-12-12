@@ -11,7 +11,7 @@
 // and a drag around the dial turns it with your finger, a light tick per notch
 // (haptic.notch), settling on the nearest moment when you let go. Reduced
 // motion: it jumps, nothing glides.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './neu.css';
 import { dialDots, dialClock, DIAL_PHASE_LABEL, TRIP_PHASE_LABEL } from './neuMode.js';
 import './neu-dial.css';
@@ -19,6 +19,9 @@ import { Glyph } from './glyphs';
 // Haptics follow the one switch in Look & sound, at a strength you can feel (owner 12/11/2026).
 import { buzz } from './neuPress.js';
 import { VIBE_BANDS } from '@app/lib/feedback';
+import TOK from './neuTokens.json';
+
+const HALF = TOK.size.tap / 2;
 
 const initials = (who) => String(who || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
@@ -29,6 +32,16 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
   const dial = useRef(null);
   const drag = useRef(null);
   const [turn, setTurn] = useState(null);   // degrees while a finger is turning the ring, else null
+  const [foc, setFoc] = useState(null);     // the dot that has the keyboard (the dial's one tab stop follows it), else null
+  const [width, setWidth] = useState(0);    // the dial's own width, so a dot's touch area can be cut to the room its neighbours leave it
+  useEffect(() => {
+    const el = dial.current; if (!el) return undefined;
+    const read = () => setWidth(el.getBoundingClientRect().width);
+    read();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(read); ro.observe(el);
+    return () => ro.disconnect();
+  }, [list.length < 2]);
   if (list.length < 2) return null;
   const active = Math.max(0, Math.min(list.length - 1, dayIdx || 0));
   const dots = dialDots(list, { active, done: done || {}, nowMin, minsOf, live });
@@ -71,6 +84,35 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
     if (d && d.moved) { go(d.last); setTurn(null); }
   };
   const ringDeg = turn != null ? turn : -at[active];
+  // THE DOTS' TOUCH AREAS (reviewer 12/12: 37px, two at 5px, 17 tab stops). Each dot answers a touch in a box the size of the tap token,
+  // turned to lie along the dial's radius, and cut to the wedge of the ring that is nearest it: the wedge's edges run through the
+  // dial's centre halfway between this moment and each neighbour, so crowded moments share the room and never overlap. A moment with
+  // room (the ring has 352 degrees for the whole day) gets the whole box.
+  const R = width * 0.42;
+  const hit = (i) => {
+    if (!(R > HALF)) return {};
+    const gapTo = (j) => { const g = j < 0 || j >= n ? at[0] + 360 - at[n - 1] : Math.abs(at[i] - at[j]); return g > 0 ? g : 360; };
+    const tl = Math.tan(Math.min(80, gapTo(i - 1) / 2) * Math.PI / 180), tr = Math.tan(Math.min(80, gapTo(i + 1) / 2) * Math.PI / 180);
+    // along the ring the area is at most one tap token wide; a moment whose neighbour is close gives the other side what it leaves
+    const T = TOK.size.tap, wl = R * tl, wr = R * tr;
+    const free = wl + wr <= T;   // the wedge itself is narrower than a token: its edges (shared with the neighbours') are the limit
+    const lcap = free ? 1e3 : wl < T / 2 ? wl : wr < T / 2 ? T - wr : T / 2;
+    const rcap = free ? 1e3 : wl < T / 2 ? T - wl : wr < T / 2 ? wr : T / 2;
+    const c = (v) => Math.max(-lcap, Math.min(rcap, v));
+    const pt = (x, y) => (T + x).toFixed(1) + 'px ' + (HALF + y).toFixed(1) + 'px';
+    return { '--ax-rot': at[i] + 'deg', '--ax-hit': 'polygon(' + [pt(c(-(R + HALF) * tl), -HALF), pt(c((R + HALF) * tr), -HALF), pt(c((R - HALF) * tr), HALF), pt(c(-(R - HALF) * tl), HALF)].join(', ') + ')' };
+  };
+  // ONE TAB STOP (roving): the dial's dots are one place to Tab to, the dot that has the keyboard, else the moment that is on;
+  // the arrows move along the ring, Enter and Space mark the moment as a tap does.
+  const stop = foc != null ? foc : active;
+  const onDotKey = (e, i) => {
+    const to = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : null;
+    if (to == null) return;
+    e.preventDefault();
+    const k = Math.max(0, Math.min(n - 1, to));
+    const el = dial.current && dial.current.querySelectorAll('.neu-dial-dot')[k];
+    if (el) el.focus();
+  };
   // THE PHASE BANDS (owner 12/11 2:34, "muddy"): colour lives on the track, one calm arc per run of a phase, and
   // the moments on it are neutral pips. Seventeen tinted dots read as mud; four arcs read as the shape of the day.
   const bands = [];
@@ -94,7 +136,8 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
     <div className="neu-dial-wrap" data-neu-dial>
       <div className="neu-dial" role="group" aria-label="The day, moment by moment" ref={dial}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-        <div className={'neu-dial-ring' + (turn != null ? ' is-turning' : '')} style={{ transform: 'rotate(' + ringDeg + 'deg)' }}>
+        <div className={'neu-dial-ring' + (turn != null ? ' is-turning' : '')} style={{ transform: 'rotate(' + ringDeg + 'deg)' }}
+          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFoc(null); }}>
         <svg className="neu-dial-track" viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r="42" className="neu-dial-track-base" />
           {lit && <path d={lit.d} className={'neu-dial-lit is-p-' + lit.ph} />}
@@ -106,10 +149,11 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
         ))}
         {dots.map((d) => { const p = pos(at[d.i]); return (
           <button key={d.id} type="button" className={'neu-dial-dot is-' + d.state + ' is-p-' + (clock.phases[d.i] || 'program')}
-            style={{ left: p.x + '%', top: p.y + '%' }}
+            style={{ left: p.x + '%', top: p.y + '%', ...hit(d.i) }}
             aria-label={(list[d.i].time ? fmt12h(list[d.i].time) + ' · ' : '') + String(list[d.i].segment || 'Moment ' + (d.i + 1))}
             aria-current={d.state === 'active' ? 'step' : undefined}
-            onClick={still ? undefined : () => go(d.i)} tabIndex={still ? -1 : undefined} />
+            onClick={still ? undefined : () => go(d.i)} tabIndex={still || d.i !== stop ? -1 : 0}
+            onFocus={() => setFoc(d.i)} onKeyDown={(e) => onDotKey(e, d.i)} />
         ); })}
         </div>
         {/* Tap the face to move on (owner 12/11 3:07 "touch or click dial advances"); the last step goes back to the first. */}
