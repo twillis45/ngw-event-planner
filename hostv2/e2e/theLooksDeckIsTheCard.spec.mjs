@@ -14,16 +14,24 @@
 //   - "See them all" is a 3-column grid, her look marked, no lit button; a tap
 //     moves the deck there and closes it.
 // Made-up names only; nothing leaves the browser (every non-GET is aborted).
-import { test, expect, settled, dateIn, contrastOf, openInviteDesign, layoutSettled } from './fixtures.mjs';
+import { test, expect, settled, dateIn, pinToday, contrastOf, openInviteDesign, layoutSettled } from './fixtures.mjs';
 
+// The month's palette is part of this spec's premise ("A December Thanksgiving"),
+// and the event's month moved with the real clock: on 12/12/2026 dateIn(20) was
+// Jan 1, whose palette is dusty-silver, so the looks order went red with no code
+// change. quietDateIn does not help (it moves the date, not the month). So the
+// browser's clock is pinned (pinToday) and the event is counted from that same
+// day: a December date on every real day.
+const PINNED_TODAY = '2026-12-10';
 const EVENT = (over = {}) => ({
   id: 'cust-looks-deck', rsvpCode: 'looks-deck-code-000000001', name: 'Mom Linda’s Thanksgiving', type: 'Thanksgiving',
-  date: dateIn(20), startTime: '18:00', startTimeSource: 'host', venue: 'Example Hall', venueCity: 'Springfield', venueState: 'VA',
+  date: dateIn(20, PINNED_TODAY), startTime: '18:00', startTimeSource: 'host', venue: 'Example Hall', venueCity: 'Springfield', venueState: 'VA',
   hostName: 'Dana Example', guestEstimate: 12, guestMode: 'count', guests: [], vendors: [], budget: [], timeline: [],
   inviteStyle: 'auto', ...over,
 });
 
 const open = async (page, over, theme = 'dark') => {
+  await pinToday(page, PINNED_TODAY);
   await page.route('**/*', (r) => (r.request().method() === 'GET' ? r.fallback() : r.abort()));
   await page.addInitScript(([e, th]) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');

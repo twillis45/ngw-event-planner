@@ -231,6 +231,7 @@ import { marketFor } from '@app/lib/marketFor';
 import { metroForPlace } from '@app/lib/metroForPlace';
 import CostSplitSheet, { splitRowSub } from './CostSplitSheet.jsx';
 import ReceiptSheet from './ReceiptSheet.jsx';
+import { removeReceiptPhoto } from '@app/lib/receiptPhotoKeep';
 import FamilyLinkSheet from './FamilyLinkSheet.jsx';
 import CalendarSheet from './CalendarSheet.jsx';
 import RemindersSheet, { hasDayReminders } from './RemindersSheet.jsx';
@@ -7635,6 +7636,8 @@ export default function HostShellV2() {
       // question, focused on open): there Escape closes the sheet (12/1/2026).
       const isField = (n) => n && !n.hasAttribute('data-esc-closes') && ((n.tagName === 'INPUT' && !NOT_TEXT.includes(String(n.type).toLowerCase())) || n.tagName === 'TEXTAREA' || n.isContentEditable);
       if (isField(e.target) || isField(document.activeElement)) return;
+      // The photo viewer is modal over a sheet and closes itself on Escape; the sheet stays.
+      if (document.querySelector('[data-photo-viewer]')) return;
       if (closeKitSheet()) return;
       closeSheet();
     };
@@ -9671,8 +9674,8 @@ export default function HostShellV2() {
   // herself included. The save toast and its Receipts card both say this, so
   // they can't count differently (owner 12/5/2026).
   const receiptCovers = (rec) => itemsWord(rec.lineIds.length);
-  const writeReceipt = ({ id, store, total, notForParty, lineIds }) => {
-    const r = receiptSave(event, foodPlan, { id: id || 'rc-' + randomId(8), store: store || null, at: new Date().toISOString(), total, notForParty: notForParty || 0, lineIds });
+  const writeReceipt = ({ id, store, total, notForParty, lineIds, photo }) => {
+    const r = receiptSave(event, foodPlan, { id: id || 'rc-' + randomId(8), store: store || null, at: new Date().toISOString(), total, notForParty: notForParty || 0, lineIds, photo });
     if (r.ok) patchEvent(r.patch, 'Receipt ' + fmt(r.forParty) + ' saved · ' + receiptCovers(r.record));
     return r;
   };
@@ -9680,11 +9683,14 @@ export default function HostShellV2() {
     if (from === 'run') setFoodTune(null);
     setRcpt((cur) => (cur && cur.key === key && !rec ? { ...cur, open: true }
       : { open: true, key, from, store, lineIds, receiptId: rec ? rec.id : null,
+        photo: (rec && rec.photo) || null, photoSaved: (rec && rec.photo) || null, // the kept photo's path (photo receipts, 12/8/2026)
         total: rec ? paidText(rec.total) : '', notOn: !!(rec && rec.notForParty > 0), not: rec && rec.notForParty > 0 ? paidText(rec.notForParty) : '' }));
   };
   const saveReceiptDraft = () => {
     if (!rcpt) return;
-    const r = writeReceipt({ id: rcpt.receiptId, store: rcpt.store, total: rcpt.total, notForParty: rcpt.notOn ? rcpt.not : 0, lineIds: rcpt.lineIds });
+    const r = writeReceipt({ id: rcpt.receiptId, store: rcpt.store, total: rcpt.total, notForParty: rcpt.notOn ? rcpt.not : 0, lineIds: rcpt.lineIds, photo: rcpt.photo });
+    // The file is NOT deleted here, even when she removed the photo from a saved receipt: the save can be
+    // undone, and Undo must bring the photo back. An unreferenced file is left to the nightly sweep.
     if (r.ok) setRcpt(null);
   };
   const deleteReceipt = (rec) => {
@@ -29935,11 +29941,15 @@ export default function HostShellV2() {
             {/* THE RECEIPT (R2): over the list or Your money on a phone; the detail
                 pane beside the list on an iPad's three panes (UX_13). */}
             {rcpt && rcpt.open && foodPlan && (rcpt.from === 'money' ? sheet.kind === 'budget' : sheet.kind !== 'budget') && !(rcpt.from === 'run' && shopPanes && foodTune) && (
-              <ReceiptSheet event={event} plan={foodPlan} draft={rcpt} pane={rcpt.from === 'run' && shopPanes}
+              <ReceiptSheet event={event} plan={foodPlan} draft={rcpt} pane={rcpt.from === 'run' && shopPanes} eventId={event.id}
                 onChange={(p) => setRcpt((cur) => (cur ? { ...cur, ...p } : cur))}
                 onSave={saveReceiptDraft}
                 onDone={() => setRcpt((cur) => (cur ? { ...cur, open: false } : cur))}
-                onCancel={() => setRcpt(null)} />
+                onCancel={() => {
+                  // A photo added to this draft and never saved is not kept.
+                  if (rcpt.photo && rcpt.photo !== rcpt.photoSaved) removeReceiptPhoto(event.id, rcpt.photo);
+                  setRcpt(null);
+                }} />
             )}
           </div>
         </>

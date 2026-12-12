@@ -27,17 +27,24 @@ While OPENAI_API_KEY is unset, routes return 503 so the frontend
 falls back to BYOK gracefully.
 """
 
+import base64
+import binascii
+import datetime
 import json
 import logging
+import math
 import os
+import re
 import time
 import httpx
 from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ValidationError
 from typing import Optional
 
 from ..auth import require_planner
+from ..body_cap import read_capped
 from ..db import get_pool
 from ..rate_counter import bump
 from ..error_log import record_error
@@ -217,6 +224,9 @@ async def ai_status():
         # a deployed change from a stale one. A model this app pays for and makes
         # honesty claims about should be visible without reading the source.
         "parse_model": ORCHESTRATOR_MODEL if is_orchestrator_configured() else None,
+        # POST /parse-receipt (a model reads a receipt photo): same key as the
+        # orchestrator, reported on its own so the UI can say why it is missing.
+        "receipt_parse": is_orchestrator_configured(),
     }
 
 
@@ -815,3 +825,267 @@ async def parse_vendor_reply(
     except Exception as e:
         log.error("parse_vendor_reply error: %s", e)
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# ── Photo receipts: a model reads one receipt photo ──────────────────────────
+# POST /api/ai/parse-receipt. The host photographs a store receipt; a vision
+# model reads it; the host CHECKS what it read before anything saves. Every
+# figure returned is a draft: this route writes nothing and the client only ever
+# saves the total FIELD the host sees and can edit (06_AI_GROUNDING review-first).
+#
+# Transport is base64 inside JSON, not multipart: the client helpers (apiAuth
+# authHeaders, aiProxy) already speak JSON, and multipart would add a
+# python-multipart dependency for one route. The client shrinks the photo to
+# ~1600px JPEG first, so the body is a few hundred KB.
+#
+# PRIVACY: the photo is neither stored nor logged. It goes to Anthropic once, in
+# memory, and is dropped. Only metadata (user, size, outcome) reaches the log;
+# neither the model's text nor Anthropic's error body is ever logged, because a
+# receipt can carry a card's last digits, a loyalty number or a name.
+RECEIPT_MAX_IMAGE_BYTES = 4_000_000          # decoded; Anthropic's own limit is 5 MB
+RECEIPT_MAX_BODY_BYTES  = RECEIPT_MAX_IMAGE_BYTES * 4 // 3 + 4096   # base64 + JSON wrapper
+RECEIPT_MAX_LINES       = 60
+RECEIPT_MAX_TOKENS      = int(os.environ.get("RECEIPT_MAX_TOKENS", "2048"))
+RECEIPT_MAX_MONEY       = 1_000_000          # a figure above this is a misread, not a receipt
+RECEIPT_DAILY_PER_USER  = int(os.environ.get("RECEIPT_DAILY_PER_USER", "30"))   # own key: a photo costs far more than a text call
+RECEIPT_CHECK_TOLERANCE = 0.05               # dollars; rounding on printed lines
+RECEIPT_MEDIA_TYPES     = ("image/jpeg", "image/png", "image/webp")
+
+RECEIPT_SYSTEM = (
+    "You read ONE photo of a store receipt for an event host. Report only what is printed on it. "
+    "Never infer, estimate, add up or fill in anything from general knowledge. "
+    "If a figure is not clearly legible, its value MUST be null. "
+    "If the photo is not a receipt or you cannot read it, return legible false with every other value null and lines []. "
+    "Return ONLY valid JSON in exactly this shape, with no prose and no code fences:\n"
+    '{"legible": true, "currency": "USD", "store": null, "date": null, "subtotal": null, "tax": null, "total": null, '
+    '"lines": [{"name": "", "qty": null, "amount": 0}]}\n'
+    "currency is USD only when the receipt prints a dollar sign or USD; otherwise the currency code or symbol printed, or null if none is printed. Never assume dollars. "
+    "store is the store name as printed. date is the purchase date as YYYY-MM-DD. "
+    "subtotal, tax and total are plain numbers in dollars (no symbols). total is the final amount charged, exactly the figure printed on the TOTAL line. "
+    "A tip or gratuity is NOT part of the total unless the printed total line includes it; never add a tip to the total yourself, and never list a tip as a line. "
+    "Each line is one purchased item: name as printed, qty a number or null, amount the printed price for that line in dollars. "
+    "Do not list tax, subtotal, total, payment or change as lines."
+)
+
+_RECEIPT_REFUSED_UNREADABLE = "We couldn't read that photo as a receipt. Try again in better light with the whole receipt in view, or type the total."
+_RECEIPT_REFUSED_NO_TOTAL = "We couldn't find a clear total on that photo. Try again with the total line in view, or type the total."
+_RECEIPT_REFUSED_CURRENCY = "That receipt doesn't look like it's in dollars, and we only read dollar receipts. Type the total instead."
+_RECEIPT_REFUSED_BAD = "The reading didn't come out clean, so nothing was filled in. Try another photo, or type the total."
+
+
+class ReceiptPhotoRequest(BaseModel):
+    image_base64: str
+    media_type: str
+
+
+def _receipt_refusal(status: int, reason: str, headers: Optional[dict] = None):
+    """A plain {"reason": ...} body the host can be shown as written."""
+    return JSONResponse(status_code=status, content={"reason": reason}, headers=headers)
+
+
+def _image_kind(data: bytes) -> Optional[str]:
+    """What the bytes really are, never what the caller says they are."""
+    if data[:3] == b"\xff\xd8\xff":
+        return "image/jpeg"
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "image/png"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+class _ReceiptInvalid(Exception):
+    def __init__(self, reason: str):
+        super().__init__(reason)
+        self.reason = reason
+
+
+def _money(v, *, required: bool = False):
+    """A finite, non-negative dollar figure rounded to cents, or None when absent.
+    Anything else (string, bool, NaN, infinity, negative, absurd) is invalid."""
+    if v is None:
+        if required:
+            raise _ReceiptInvalid(_RECEIPT_REFUSED_NO_TOTAL)
+        return None
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise _ReceiptInvalid(_RECEIPT_REFUSED_BAD)
+    if not math.isfinite(v) or v < 0 or v > RECEIPT_MAX_MONEY:
+        raise _ReceiptInvalid(_RECEIPT_REFUSED_BAD)
+    return round(float(v), 2)
+
+
+def validate_receipt_reading(parsed) -> dict:
+    """The model's output is a claim, not a fact. Returns the clean draft or raises
+    _ReceiptInvalid with a reason the host can read. Nothing here is guessed."""
+    if not isinstance(parsed, dict):
+        raise _ReceiptInvalid(_RECEIPT_REFUSED_BAD)
+    if parsed.get("legible") is not True:
+        raise _ReceiptInvalid(_RECEIPT_REFUSED_UNREADABLE)
+    cur = parsed.get("currency")
+    if not (isinstance(cur, str) and cur.strip().upper() in ("USD", "US$")):
+        raise _ReceiptInvalid(_RECEIPT_REFUSED_CURRENCY)
+    total = _money(parsed.get("total"), required=True)
+    if total <= 0:
+        raise _ReceiptInvalid(_RECEIPT_REFUSED_NO_TOTAL)
+    subtotal = _money(parsed.get("subtotal"))
+    tax = _money(parsed.get("tax"))
+
+    store = parsed.get("store")
+    store = store.strip()[:60] if isinstance(store, str) and store.strip() else None
+
+    date = parsed.get("date")
+    if isinstance(date, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        try:
+            datetime.date.fromisoformat(date)
+        except ValueError:
+            date = None
+    else:
+        date = None
+
+    raw_lines = parsed.get("lines")
+    if raw_lines is None:
+        raw_lines = []
+    if not isinstance(raw_lines, list):
+        raise _ReceiptInvalid(_RECEIPT_REFUSED_BAD)
+    lines = []
+    for ln in raw_lines[:RECEIPT_MAX_LINES]:
+        if not isinstance(ln, dict):
+            raise _ReceiptInvalid(_RECEIPT_REFUSED_BAD)
+        name = ln.get("name")
+        if not isinstance(name, str) or not name.strip():
+            raise _ReceiptInvalid(_RECEIPT_REFUSED_BAD)
+        amount = _money(ln.get("amount"), required=False)
+        if amount is None:
+            raise _ReceiptInvalid(_RECEIPT_REFUSED_BAD)
+        qty = ln.get("qty")
+        if qty is not None:
+            if isinstance(qty, bool) or not isinstance(qty, (int, float)) or not math.isfinite(qty) or qty <= 0 or qty > 10_000:
+                raise _ReceiptInvalid(_RECEIPT_REFUSED_BAD)
+            qty = float(qty)
+        lines.append({"name": name.strip()[:80], "qty": qty, "amount": amount})
+    truncated = len(raw_lines) > RECEIPT_MAX_LINES
+    return {"store": store, "date": date, "subtotal": subtotal, "tax": tax, "total": total,
+            "lines": lines, "lines_truncated": truncated,
+            "checks_out": receipt_checks_out(lines, truncated, subtotal, tax, total)}
+
+
+def receipt_checks_out(lines, truncated, subtotal, tax, total):
+    """Does the printed arithmetic hold? True when every check that can be made passes,
+    False when any fails, None when none can be made. Computed here from the figures,
+    never by the model. A tip printed below the subtotal makes subtotal + tax differ
+    from the total, which reads as False on purpose: the host should look."""
+    results = []
+    if lines and not truncated and subtotal is not None:
+        results.append(abs(sum(l["amount"] for l in lines) - subtotal) <= RECEIPT_CHECK_TOLERANCE)
+    if subtotal is not None and tax is not None:
+        results.append(abs(subtotal + tax - total) <= RECEIPT_CHECK_TOLERANCE)
+    if not results:
+        return None
+    return all(results)
+
+
+async def _receipt_budget(user_id: str) -> bool:
+    """Today's own, lower ceiling for photo reads (its own counter key, not ai:user:).
+    No database: the per-minute limit still holds, so allow and say so in the log."""
+    try:
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            return await bump(conn, f"receipt:user:{user_id}", RECEIPT_DAILY_PER_USER)
+    except Exception as e:  # noqa: BLE001
+        log.warning("receipt daily budget unavailable, allowing: %s", type(e).__name__)
+        return True
+
+
+@router.post("/parse-receipt")
+async def parse_receipt(
+    request: Request,
+    authorization: Optional[str] = Header(default=None),
+    x_planner_token: Optional[str] = Header(default=None),
+):
+    """A model reads one receipt photo. Returns a DRAFT the host checks; writes nothing.
+
+    Errors are {"reason": "<plain words>"}: 413 too big, 415 not a JPEG/PNG/WebP,
+    422 unreadable or invalid reading, 429 slow down, 502 the reader was
+    unreachable, 503 no key set. 401 comes from require_planner.
+    """
+    principal = await require_planner(authorization, x_planner_token)
+    user_id = principal.get("id") or "unknown"
+
+    if not is_orchestrator_configured():
+        log.info("parse_receipt user=%s outcome=not_configured", user_id)
+        return _receipt_refusal(503, "Reading a receipt from a photo isn't turned on yet. Type the total instead.")
+
+    # Size first: the body is never held past the cap, whatever Content-Length says.
+    raw = await read_capped(request, RECEIPT_MAX_BODY_BYTES)
+    if raw is None:
+        log.info("parse_receipt user=%s outcome=too_big", user_id)
+        return _receipt_refusal(413, "That photo is too large. Try a smaller one, or type the total.")
+    try:
+        body = ReceiptPhotoRequest(**json.loads(raw))
+    except (ValueError, TypeError, ValidationError):
+        return _receipt_refusal(422, "That photo didn't reach us in a form we can read. Try again.")
+
+    if body.media_type not in RECEIPT_MEDIA_TYPES:
+        log.info("parse_receipt user=%s outcome=wrong_type", user_id)
+        return _receipt_refusal(415, "Use a JPEG, PNG or WebP photo.")
+    try:
+        image = base64.b64decode(body.image_base64, validate=True)
+    except (binascii.Error, ValueError):
+        return _receipt_refusal(422, "That photo didn't reach us in a form we can read. Try again.")
+    if len(image) > RECEIPT_MAX_IMAGE_BYTES:
+        log.info("parse_receipt user=%s outcome=too_big bytes=%d", user_id, len(image))
+        return _receipt_refusal(413, "That photo is too large. Try a smaller one, or type the total.")
+    if _image_kind(image) != body.media_type:
+        log.info("parse_receipt user=%s outcome=wrong_type bytes=%d", user_id, len(image))
+        return _receipt_refusal(415, "Use a JPEG, PNG or WebP photo.")
+
+    allowed, retry_after = _rate_check(user_id)
+    if allowed and not await _receipt_budget(user_id):
+        return _receipt_refusal(429, "You've read as many receipts from photos as we allow today. It resets tomorrow. Type the total instead.")
+    if not allowed:
+        log.warning("ai.parse_receipt RATE_LIMIT user=%s", user_id)
+        return _receipt_refusal(429, "You're going a bit fast. Wait a moment and try again.",
+                                headers={"Retry-After": str(retry_after)})
+
+    payload = {
+        "model":      ORCHESTRATOR_MODEL,
+        "max_tokens": RECEIPT_MAX_TOKENS,
+        "system":     RECEIPT_SYSTEM,
+        "messages": [{"role": "user", "content": [
+            {"type": "image", "source": {"type": "base64", "media_type": body.media_type, "data": body.image_base64}},
+            {"type": "text", "text": "Read this receipt. Return only the JSON."},
+        ]}],
+    }
+    try:
+        async with httpx.AsyncClient(timeout=60) as client:
+            resp = await client.post(ANTHROPIC_URL, headers=anthropic_headers(), json=payload)
+            resp.raise_for_status()
+            data = resp.json()
+    except httpx.HTTPStatusError as e:
+        log.error("parse_receipt user=%s outcome=upstream_status status=%s", user_id, e.response.status_code)
+        return _receipt_refusal(502, "The reader isn't answering right now. Try again, or type the total.")
+    except Exception as e:  # noqa: BLE001 — type only: the message could carry request content
+        log.error("parse_receipt user=%s outcome=upstream_error type=%s", user_id, type(e).__name__)
+        return _receipt_refusal(502, "The reader isn't answering right now. Try again, or type the total.")
+
+    try:
+        text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
+        try:
+            parsed = json.loads(text)
+        except ValueError:
+            m = re.search(r"\{[\s\S]+\}", text)
+            parsed = json.loads(m.group()) if m else None
+        receipt = validate_receipt_reading(parsed)
+    except _ReceiptInvalid as e:
+        log.info("parse_receipt user=%s outcome=refused bytes=%d", user_id, len(image))
+        return _receipt_refusal(422, e.reason)
+    except (ValueError, TypeError, AttributeError):
+        log.info("parse_receipt user=%s outcome=not_json bytes=%d", user_id, len(image))
+        return _receipt_refusal(422, _RECEIPT_REFUSED_BAD)
+
+    log.info("parse_receipt user=%s outcome=ok bytes=%d lines=%d", user_id, len(image), len(receipt["lines"]))
+    return {
+        "ok": True,
+        "receipt": receipt,
+        "disclaimer": "Read from your photo by a model. Check every figure against the receipt before you save.",
+    }

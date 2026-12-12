@@ -129,3 +129,61 @@ export async function extractDocumentAI({ documentUrl, vendorName, eventName, do
   if (!data?.ok) throw new Error('AI returned no result.');
   return data;
 }
+
+// parseReceiptPhoto({ base64, mediaType, signal }) → the server's { ok, receipt, disclaimer } | throws.
+// A model reads a receipt photo (POST /api/ai/parse-receipt, which validates what it
+// read). The result is a DRAFT: the caller fills fields the host can edit and never
+// saves from it (lib/receiptPhoto.js). Every failure is one plain sentence that ends
+// with the way out, the typed total; the server's own `reason` is used when it sent one.
+// Transport is base64 in JSON, like every other route here (authHeaders is JSON).
+// A cancelled read throws the browser's AbortError so the caller can stay quiet.
+export async function parseReceiptPhoto({ base64, mediaType = 'image/jpeg', signal } = {}) {
+  const typed = 'You can still type the total.';
+  if (!BASE) throw new Error('Reading a photo isn’t available here. ' + typed);
+  let res;
+  try {
+    res = await fetch(`${BASE}/api/ai/parse-receipt`, {
+      method: 'POST',
+      headers: await authHeaders(),
+      body: JSON.stringify({ image_base64: base64, media_type: mediaType }),
+      signal,
+    });
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw e;
+    throw new Error('We couldn’t reach the reader. Check your connection, or type the total.');
+  }
+  if (res.status === 401) throw new Error('Sign in to read a photo. ' + typed);
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    const said = body && (typeof body.reason === 'string' ? body.reason : typeof body.detail === 'string' ? body.detail : '');
+    if (said) throw new Error(said);
+    if (res.status === 429) throw new Error('You’re going a bit fast. Wait a moment and try again.');
+    throw new Error('We couldn’t read that photo. ' + typed);
+  }
+  let data;
+  try { data = await res.json(); } catch { data = null; }
+  if (!data || data.ok !== true) throw new Error('We couldn’t read that photo. ' + typed);
+  return data;
+}
+
+// receiptReadAvailable() → true only when the server says it can read a receipt photo.
+// One request per session: an answer from the server (yes or no) is cached, so the sheet
+// can hide "Read from a photo" instead of offering a button that can only refuse. A request
+// that never got an answer (offline, 5xx) is not cached, so the next open asks again.
+let receiptReadPromise = null;
+export function receiptReadAvailable() {
+  if (!receiptReadPromise) {
+    const ask = (async () => {
+      if (!BASE) return false;
+      try {
+        const res = await fetch(`${BASE}/api/ai/status`);
+        if (!res.ok) { receiptReadPromise = null; return false; }
+        const data = await res.json();
+        return !!data && data.receipt_parse === true;
+      } catch { receiptReadPromise = null; return false; }
+    })();
+    receiptReadPromise = ask;
+  }
+  return receiptReadPromise;
+}
+export function _resetReceiptReadAvailableForTests() { receiptReadPromise = null; }
