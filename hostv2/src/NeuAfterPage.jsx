@@ -1,7 +1,8 @@
 // ─── AFTER IN THE DEPTH LOOK (?neu=1; canvas AF0–AF6, owner 12/12/2026) ──────────────────────────────────────
 // How it landed, one question per screen, drawn the way the canvas draws it and not as the old page re-skinned:
 //   AF1 the count on a keypad          AF2 the guests as tokens that carry a gift   AF3 the thank-you run (ThanksSheet's deck)
-//   AF4 the recap, previewed, then on the invite link          AF5 one lesson          AF6 every step done, each a well
+//   AF4 the recap, drafted on the step, ONE tap puts it on the invite link (owner 12/12/2026 reversed ruling E2, preview-then-publish)
+//   AF5 one lesson          AF6 every step done, each a well
 // Nothing here owns a fact or a write. The steps and their done rules are lib/afterPart's (afterPathState, AFTER_PART);
 // the count and the lesson go through AfterPage's own writers (passed in), guests through the shell's writeGuest, the
 // recap through patchEvent, the money rows are AfterPage's. The canvas shows the count first; the app's own path puts it
@@ -25,6 +26,10 @@ const MARK = TOK.glyph.size.mark;
 const led = <i className="neu-led" aria-hidden="true" />;
 const named = (g) => !!(g && String(g.name || '').trim());
 const initials = (n) => String(n || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase();
+// After a write that raises an Undo, the keyboard's place goes to that Undo (the control that was pressed may be gone: the step moves on).
+const focusUndo = () => { let n = 0; const go = () => { const b = document.querySelector('.toast .toast-undo'); if (b) b.focus(); else if (++n < 30) requestAnimationFrame(go); }; requestAnimationFrame(go); };
+const SWIPE = TOK.size.swipe;
+const SLOP = TOK.size.swipeSlop;
 const first = (n) => String(n || '').trim().split(/\s+/)[0] || '';
 
 function Hero({ title, sub, children }) {
@@ -40,11 +45,19 @@ function Hero({ title, sub, children }) {
 // AF1 · one number, once: a carved number between two round keys. The phone's own numeric keyboard types it (tap the
 // number); the keys step it. It starts EMPTY with the planned count dim; the lit key says "All N came" until the number is
 // touched (the host's own claim in one tap, named), then "Record it". Recording is applyReconciliation, once per event.
+// A recorded count can be wrong after the Undo notice has gone: "Change the count" reopens the picker, prefilled, and recording
+// again replaces the same event's observation in place (applyReconciliation is idempotent by event), with its own Undo.
 function TurnoutStep({ s, planned, record }) {
   const [v, setV] = useState('');
-  if (s.reconciled) {
-    return <Hero title={s.actual != null ? s.actual + ' came.' : 'Turnout recorded.'} sub="Turnout recorded — the next plan sizes smarter for it." />;
+  const [editing, setEditing] = useState(false);
+  if (s.reconciled && !editing) {
+    return (
+      <Hero title={s.actual != null ? s.actual + ' came.' : 'Turnout recorded.'} sub="Turnout recorded — the next plan sizes smarter for it.">
+        <button type="button" className="neu-af-key" data-turnout-change onClick={() => { setV(s.actual != null ? String(s.actual) : ''); setEditing(true); }}>Change the count</button>
+      </Hero>
+    );
   }
+  const go = (n) => { record(n); setEditing(false); };
   const step = (d) => setV((cur) => String(Math.min(9999, Math.max(0, (cur === '' ? planned : Number(cur)) + d))));
   return (
     <Hero title="How many came?">
@@ -53,23 +66,58 @@ function TurnoutStep({ s, planned, record }) {
         <input className="neu-af-count" inputMode="numeric" pattern="[0-9]*" autoComplete="off" aria-label="Number who came"
           placeholder={String(planned)} value={v}
           onChange={(e) => setV(e.target.value.replace(/\D/g, '').slice(0, 4))}
-          onKeyDown={(e) => { if (e.key === 'Enter' && v !== '') record(Number(v)); }} />
+          onKeyDown={(e) => { if (e.key === 'Enter' && v !== '') go(Number(v)); }} />
         <button type="button" className="neu-af-key is-round" aria-label="One more" onClick={() => step(1)}>+</button>
       </div>
       {/* Untouched, the lit key SAYS the claim ("All 6 came") and records it: the host's own statement in one tap, never the plan's
           guess taken silently. Once the number moves it reads "Record it". */}
-      <button type="button" className="neu-af-cta" data-turnout-record onClick={() => record(v === '' ? planned : Number(v))}>{led}{v === '' ? 'All ' + planned + ' came' : 'Record it'}</button>
+      <button type="button" className="neu-af-cta" data-turnout-record onClick={() => go(v === '' ? planned : Number(v))}>{led}{editing ? 'Update it' : v === '' ? 'All ' + planned + ' came' : 'Record it'}</button>
+      {editing ? <button type="button" className="neu-af-plain" onClick={() => setEditing(false)}>Keep it as is</button> : null}
       <p className="neu-af-fine">{planned + ' planned' + (s.yes ? ' · ' + s.yes + ' said yes' : '') + '. One number, once: your next plan sizes the food and chairs from it.'}</p>
     </Hero>
   );
 }
 
-// A guest as a token: initials, a light (thanked), and a gift badge when a gift is logged.
-function Token({ x, pressed, onPick }) {
+// A guest as a token: initials, a light (thanked), and a gift badge when a gift is logged. In Thanked mode it also swipes
+// (owner 12/12/2026): right thanks, left skips, past a distance from neuTokens (size.swipe). The drag picks its axis after a small
+// slop (size.swipeSlop) and a vertical one is left to the page, so it never fights a scroll (touch-action: pan-y). A swipe is never
+// the only way: a tap thanks (aria-pressed), ArrowRight thanks, ArrowLeft skips.
+function Token({ x, pressed, onPick, onSwipe }) {
   const { g } = x;
   const thanked = g.thankYouSent === true;
+  const skipped = !thanked && g.thankYouSkipped === true;
+  const drag = useRef(null);
+  const dragged = useRef(false);
+  const reset = (el) => { drag.current = null; if (el) el.style.removeProperty('--neu-swipe'); };
+  const down = (e) => {
+    dragged.current = false;
+    if (!onSwipe || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, axis: null };
+  };
+  const move = (e) => {
+    const d = drag.current;
+    if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.axis) {
+      if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
+      d.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      dragged.current = true;                       // past the slop it is a drag, not a tap
+      if (d.axis === 'x') { try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* the drag still reads */ } }
+    }
+    if (d.axis !== 'x') return;
+    e.currentTarget.style.setProperty('--neu-swipe', Math.max(-SWIPE, Math.min(SWIPE, dx)) + 'px');
+  };
+  const up = (e) => {
+    const d = drag.current;
+    reset(e.currentTarget);
+    if (d && d.axis === 'x' && Math.abs(e.clientX - d.x) >= SWIPE) onSwipe(e.clientX > d.x ? 'thank' : 'skip', x);
+  };
   return (
-    <button type="button" className="neu-af-token" aria-pressed={pressed} aria-label={g.name} onClick={() => onPick(x.i)}>
+    <button type="button" className="neu-af-token" data-skipped={skipped ? '' : undefined} aria-pressed={pressed}
+      aria-label={g.name + (skipped ? ' (skipped)' : '')} aria-keyshortcuts={onSwipe ? 'ArrowRight ArrowLeft' : undefined}
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={(e) => reset(e.currentTarget)}
+      onClick={() => { if (dragged.current) { dragged.current = false; return; } onPick(x.i); }}
+      onKeyDown={onSwipe ? (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); onSwipe(e.key === 'ArrowRight' ? 'thank' : 'skip', x); } } : undefined}>
       <span className="neu-af-disc">
         {initials(g.name)}
         {thanked ? <span className="neu-af-tick" aria-hidden="true"><Glyph name="tick" tone="ok" size={14} /></span> : <i className="neu-light is-open" aria-hidden="true" />}
@@ -128,6 +176,12 @@ function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet }) {
     if (mode === 'thanks') writeGuest(i, { thankYouSent: !g.thankYouSent }, g.thankYouSent ? who + ' is not marked thanked.' : 'Marked ' + who + ' thanked.');
     else { writeGuest(i, { giftReceived: !g.giftReceived }, g.giftReceived ? 'Gift from ' + who + ' removed.' : 'Noted a gift from ' + who + '.'); setLast(g.giftReceived ? null : i); }
   };
+  const swipe = (dir, { g, i }) => {
+    const who = g.name || 'Guest';
+    if (dir === 'thank') { if (g.thankYouSent !== true) writeGuest(i, { thankYouSent: true, thankYouSkipped: false }, 'Marked ' + who + ' thanked.'); }
+    else writeGuest(i, { thankYouSent: false, thankYouSkipped: true }, 'Skipped ' + who + ' — left unthanked.');
+  };
+  const tokens = (list) => list.map((x) => <Token key={x.i} x={x} pressed={mode === 'thanks' ? x.g.thankYouSent === true : !!x.g.giftReceived} onPick={() => tap(x)} onSwipe={mode === 'thanks' ? swipe : undefined} />);
   const lastGuest = mode === 'gift' && last != null ? all.find((x) => x.i === last) : null;
   return (
     <div className="neu-af-block" id="after-gifts" data-gift-log>
@@ -135,20 +189,20 @@ function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet }) {
         <button type="button" aria-pressed={mode === 'thanks'} onClick={() => setMode('thanks')}>Thanked</button>
         <button type="button" aria-pressed={mode === 'gift'} onClick={() => setMode('gift')}>Gift</button>
       </div>
-      <p className="neu-af-sub">{mode === 'thanks' ? thanked + ' of ' + yes.length + ' thanked. Tap a guest to mark them thanked.' : giftCount + (giftCount === 1 ? ' gift' : ' gifts') + ' noted. Tap who sent one.'}</p>
+      <p className="neu-af-sub">{mode === 'thanks' ? thanked + ' of ' + yes.length + ' thanked. Tap a guest to thank; swipe left to skip.' : giftCount + (giftCount === 1 ? ' gift' : ' gifts') + ' noted. Tap who sent one.'}</p>
       <div className="neu-af-tray">
-        {yes.map((x) => <Token key={x.i} x={x} pressed={mode === 'thanks' ? x.g.thankYouSent === true : !!x.g.giftReceived} onPick={() => tap(x)} />)}
+        {tokens(yes)}
       </div>
       {mode === 'thanks' && unthanked.length >= 2 ? (
         <button type="button" className="neu-af-key" data-thanks-all
-          onClick={() => writeGuests(unthanked.map((x) => x.i), { thankYouSent: true }, 'Marked ' + unthanked.length + ' thanked.')}>
+          onClick={() => { writeGuests(unthanked.map((x) => x.i), { thankYouSent: true }, 'Marked ' + unthanked.length + ' thanked.'); focusUndo(); }}>
           Mark all {unthanked.length} thanked
         </button>
       ) : null}
       {away.length > 0 ? (
         <>
           <span className="neu-af-label">Couldn’t come{mode === 'gift' ? '' : ', sent a gift'}</span>
-          <div className="neu-af-tray">{away.map((x) => <Token key={x.i} x={x} pressed={mode === 'thanks' ? x.g.thankYouSent === true : !!x.g.giftReceived} onPick={() => tap(x)} />)}</div>
+          <div className="neu-af-tray">{tokens(away)}</div>
         </>
       ) : null}
       {mode === 'gift' && couldAdd.length > MANY_ABSENT ? (
@@ -165,16 +219,23 @@ function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet }) {
         <span>Cash and gift cards</span>
         <span className="neu-af-rowv">{fmt(cash.total)}{cash.from ? ' from ' + cash.from : ''}</span>
       </div>
-      <p className="neu-af-fine">Your record, not a bank. Marking thanked only checks them off here; it sends nothing.</p>
-      <button type="button" className="neu-af-cta" data-thanks-open onClick={() => setSheet({ kind: 'thanks' })}>{led}Write the thank-yous</button>
+      {mode === 'gift'
+        ? <p className="neu-af-fine">Your record, not a bank. Noting a gift only records it here; nothing is charged or sent.</p>
+        : <p className="neu-af-fine">Your record, not a bank. Marking thanked only checks them off here; it sends nothing.</p>}
+      {/* ONE lit key, and in Gift mode it is about gifts: with gifts noted it opens the thank-yous (each note names its gift); with
+          none it says the gifts are done and goes back to Thanked. */}
+      {mode === 'gift' && giftCount === 0
+        ? <button type="button" className="neu-af-cta" data-gifts-done onClick={() => setMode('thanks')}>{led}Done with gifts</button>
+        : <button type="button" className="neu-af-cta" data-thanks-open onClick={() => setSheet({ kind: 'thanks' })}>{led}{mode === 'gift' ? 'Thank them for the gifts' : 'Write the thank-yous'}</button>}
     </div>
   );
 }
 
-// AF4 · what guests will see on the invite link. Drafted, previewed, then put there; nothing reaches it in one tap.
-function RecapStep({ event, profile, isPast, patchEvent, recapDraft, setRecapDraft, albumDraft, setAlbumDraft, recapPreview, setRecapPreview }) {
-  // The note arrives DRAFTED (the app's own draft, editable) so the host reviews instead of facing a blank page; nothing is
-  // published until she has previewed it and put it on the invite link. Only when there is no note yet, and only once.
+// AF4 · what guests will see on the invite link. The note arrives drafted and editable right on the step; ONE tap puts it there and
+// the toast keeps its Undo (owner 12/12/2026 reversed ruling E2, "preview, then publish", of 11/24/2026: the draft IS the preview).
+function RecapStep({ event, profile, isPast, patchEvent, recapDraft, setRecapDraft, albumDraft, setAlbumDraft }) {
+  // The note arrives DRAFTED (the app's own draft, editable) so the host reviews instead of facing a blank page. Only when there
+  // is no note yet, and only once.
   useEffect(() => {
     if (recapDraft.trim() || String(event.recapNote || '').trim()) return;
     try { const body = String((draftRecap(event, profile) || {}).body || ''); if (body) setRecapDraft(body); } catch { /* a blank note is still a note */ }
@@ -184,34 +245,19 @@ function RecapStep({ event, profile, isPast, patchEvent, recapDraft, setRecapDra
   const albumOk = !clean || /^https?:\/\//i.test(clean);
   const dirty = note !== String(event.recapNote || '').trim() || clean !== String(event.albumUrl || '').trim();
   const live = !!(event.recapNote || event.albumUrl);
-  if (recapPreview) {
-    const any = !!(note || clean);
-    return (
-      <Hero title="Preview" sub="Preview · nothing is published yet">
-        <div className="neu-af-preview" data-recap-preview>
-          {note ? <p>{note}</p> : <p className="neu-af-fine">{clean ? 'No note.' : 'Guests see the invitation again.'}</p>}
-          {clean ? <span className="neu-af-link" aria-hidden="true">See the photos</span> : null}
-        </div>
-        <p className="neu-af-fine">
-          {isPast ? 'Anyone who opens your invite link sees this, in place of the invitation.' : 'Anyone who opens your invite link sees this once the party’s over.'} You can change it or take it down any time.
-        </p>
-        <button type="button" className="neu-af-cta" data-recap-publish
-          onClick={() => { patchEvent({ recapNote: note, albumUrl: clean }, any ? 'It’s on your invite link now.' : 'Recap taken down.'); setRecapPreview(false); }}>
-          {led}{any ? 'Put it on the invite link' : 'Take it down'}
-        </button>
-        <button type="button" className="neu-af-plain" onClick={() => setRecapPreview(false)}>Keep editing</button>
-      </Hero>
-    );
-  }
+  const any = !!(note || clean);
   return (
     <Hero title="Say thank you to everyone."
-      sub={live && !dirty ? 'This is on your invite link now.' : (isPast ? 'Drafted for you; change anything. ' : 'On your invite link, guests see it once the party’s over. ') + 'Nothing goes on the invite link until you’ve seen the preview.'}>
+      sub={live && !dirty ? 'This is on your invite link now.' : (isPast ? 'Drafted for you; change anything. ' : 'On your invite link, guests see it once the party’s over. ') + 'One tap puts it on your invite link, and Undo takes it back.'}>
       <label className="neu-af-label" htmlFor="v2-recap-note">A note to everyone</label>
       <textarea id="v2-recap-note" className="neu-af-field" placeholder="For example: “What a day. Thank you all for coming.”" value={recapDraft} onChange={(e) => setRecapDraft(e.target.value)} />
       <label className="neu-af-label" htmlFor="v2-recap-album">Photo album link</label>
       <input id="v2-recap-album" className="neu-af-field" type="url" inputMode="url" placeholder="Google Photos, iCloud, a shared drive…" value={albumDraft} onChange={(e) => setAlbumDraft(e.target.value)} />
       {clean && !albumOk ? <p className="neu-af-fine" role="alert">Add the full link (starts with https://) so it opens for guests.</p> : null}
-      <button type="button" className="neu-af-cta" data-recap-preview-open disabled={!dirty || !albumOk} onClick={() => setRecapPreview(true)}>{led}Preview what guests see</button>
+      <button type="button" className="neu-af-cta" data-recap-publish disabled={!dirty || !albumOk}
+        onClick={() => patchEvent({ recapNote: note, albumUrl: clean }, any ? 'It’s on your invite link now.' : 'Recap taken down.')}>
+        {led}{any ? 'Put it on the invite link' : 'Take it down'}
+      </button>
     </Hero>
   );
 }
@@ -297,7 +343,7 @@ function MoneyRow({ rows, headroom }) {
 
 export default function NeuAfterPage(p) {
   const { event, profile, isPast, guests, fmt, elegantMode, titleHead, setSheet, headerMenu, giftsAsked, albumAsked,
-    recapDraft, setRecapDraft, albumDraft, setAlbumDraft, recapPreview, setRecapPreview, lessonDraft, setLessonDraft,
+    recapDraft, setRecapDraft, albumDraft, setAlbumDraft, lessonDraft, setLessonDraft,
     patchEvent, writeGuest, writeGuests, toast, guestPhotoList, guestQuestionsWaiting, moneyRows, headroom, recordTurnout, saveLesson } = p;
   const s = afterPathState(event, { isPast, profile, planned: guests, giftsAsked, albumAsked, recapDraft, albumDraft });
   const steps = ORDER.map((k) => AFTER_PART.steps.find((st) => st.k === k)).filter((st) => st && (!st.when || st.when(s)));
@@ -319,7 +365,7 @@ export default function NeuAfterPage(p) {
     {k === 'turnout' && <TurnoutStep s={s} planned={guests || 0} record={recordTurnout} />}
     {k === 'thanks' && <ThanksStep event={event} fmt={fmt} writeGuest={writeGuest} writeGuests={writeGuests} setSheet={setSheet} />}
     {k === 'recap' && <RecapStep event={event} profile={profile} isPast={isPast} patchEvent={patchEvent}
-      recapDraft={recapDraft} setRecapDraft={setRecapDraft} albumDraft={albumDraft} setAlbumDraft={setAlbumDraft} recapPreview={recapPreview} setRecapPreview={setRecapPreview} />}
+      recapDraft={recapDraft} setRecapDraft={setRecapDraft} albumDraft={albumDraft} setAlbumDraft={setAlbumDraft} />}
     {k === 'lesson' && <LessonStep event={event} lessonDraft={lessonDraft} setLessonDraft={setLessonDraft} saveLesson={saveLesson} />}
   </>);
   if (wide && cur !== 'none') {
@@ -362,7 +408,7 @@ export default function NeuAfterPage(p) {
       {cur === 'turnout' && <TurnoutStep s={s} planned={guests || 0} record={recordTurnout} />}
       {cur === 'thanks' && <ThanksStep event={event} fmt={fmt} writeGuest={writeGuest} writeGuests={writeGuests} setSheet={setSheet} />}
       {cur === 'recap' && <RecapStep event={event} profile={profile} isPast={isPast} patchEvent={patchEvent}
-        recapDraft={recapDraft} setRecapDraft={setRecapDraft} albumDraft={albumDraft} setAlbumDraft={setAlbumDraft} recapPreview={recapPreview} setRecapPreview={setRecapPreview} />}
+        recapDraft={recapDraft} setRecapDraft={setRecapDraft} albumDraft={albumDraft} setAlbumDraft={setAlbumDraft} />}
       {cur === 'lesson' && <LessonStep event={event} lessonDraft={lessonDraft} setLessonDraft={setLessonDraft} saveLesson={saveLesson} />}
       {cur === 'done' && <DoneStep s={s} steps={steps} setView={setView} patchEvent={patchEvent} setRecapDraft={setRecapDraft} setAlbumDraft={setAlbumDraft} />}
       {cur === 'none' && <p className="neu-af-sub">After the day: how many came, the thank-yous and gifts, a recap for guests, and one lesson for next time.</p>}

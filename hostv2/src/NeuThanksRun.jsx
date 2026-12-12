@@ -2,14 +2,32 @@
 // One note at a time, drawn as a deck: the next note on top, the others stacked behind it. Text and Email open the phone's
 // own Messages and Mail (ContactLink, the one source; shown only when the contact is real), Copy copies the note, "Mark thanked"
 // is a RECORD that sends nothing, and Skip is not thanked. ThanksSheet owns every fact and every write; this draws them.
+import { useEffect, useRef, useState } from 'react';
 import { Glyph } from './glyphs';
 import ContactLink from './ContactLink.jsx';
 
 const initials = (n) => String(n || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase();
+const first = (n) => String(n || '').trim().split(/\s+/)[0] || '';
 const led = <i className="neu-led" aria-hidden="true" />;
 
+// "SENT IT?" (owner 12/12/2026). Tapping Text, Email or Copy for a guest ARMS a question; when the host comes back to the page
+// after leaving it (visibility or focus), one quiet prompt asks. This cannot know whether the message was sent, so it never marks
+// anything: only a tap on Yes records "thanked", and Not yet just closes it.
 export default function NeuThanksRun({ yes, sent, skipped, queue, noteFor, onGroupNote, markThanked, markAll, skip, toast }) {
+  const [armed, setArmed] = useState(null);
+  const [ask, setAsk] = useState(null);
+  const left = useRef(false);
+  useEffect(() => {
+    if (armed == null) return undefined;
+    left.current = false;
+    const gone = () => { left.current = true; };
+    const back = () => { if (left.current && document.visibilityState !== 'hidden') { left.current = false; setAsk(armed); setArmed(null); } };
+    const vis = () => (document.visibilityState === 'hidden' ? gone() : back());
+    document.addEventListener('visibilitychange', vis); window.addEventListener('blur', gone); window.addEventListener('focus', back);
+    return () => { document.removeEventListener('visibilitychange', vis); window.removeEventListener('blur', gone); window.removeEventListener('focus', back); };
+  }, [armed]);
   const cur = queue[0] || null;
+  const asked = ask != null ? queue.find((x) => x.i === ask) : null;
   const next = queue.slice(1, 4);
   return (
     <div className="neu-af neu-af-run" data-neu data-thanks-run>
@@ -37,12 +55,22 @@ export default function NeuThanksRun({ yes, sent, skipped, queue, noteFor, onGro
               </article>
             </div>
             <div className="neu-af-trio">
-              <ContactLink kind="text" value={String(g.phone || '').trim()} body={body} className="neu-af-key" />
-              <ContactLink kind="email" value={g.email} subject="Thank you" body={body} className="neu-af-key" />
-              <button type="button" className="neu-af-key" onClick={() => { try { navigator.clipboard.writeText(body); toast('Copied.'); } catch { /* nothing */ } }}>Copy</button>
+              <ContactLink kind="text" value={String(g.phone || '').trim()} body={body} className="neu-af-key" onClick={() => setArmed(i)} />
+              <ContactLink kind="email" value={g.email} subject="Thank you" body={body} className="neu-af-key" onClick={() => setArmed(i)} />
+              <button type="button" className="neu-af-key" onClick={() => { try { navigator.clipboard.writeText(body); toast('Copied.'); setArmed(i); } catch { /* nothing */ } }}>Copy</button>
             </div>
+            {asked ? (
+              <div className="neu-af-ask" data-sent-it role="group" aria-label="Sent it?">
+                <p><b>Sent it?</b><span>{'To ' + first(asked.g.name) + '. This can’t tell if it went out; Yes only records it here.'}</span></p>
+                <div className="neu-af-pairrow">
+                  <button type="button" className="neu-af-cta" data-sent-yes onClick={() => { setAsk(null); markThanked(asked.g, asked.i); }}>{led}Yes</button>
+                  <button type="button" className="neu-af-key" onClick={() => setAsk(null)}>Not yet</button>
+                </div>
+              </div>
+            ) : null}
             <div className="neu-af-pairrow">
-              <button type="button" className="neu-af-cta" data-thanks-mark onClick={() => markThanked(g, i)}>{led}Mark thanked</button>
+              {/* with the question up, Yes is the one lit key; this one steps back to a plain key until it is answered */}
+              <button type="button" className={asked ? 'neu-af-key' : 'neu-af-cta'} data-thanks-mark onClick={() => markThanked(g, i)}>{asked ? null : led}Mark thanked</button>
               <button type="button" className="neu-af-key" data-thanks-skip onClick={() => skip(i)}>Skip</button>
             </div>
             <p className="neu-af-fine">Marking thanked records it here; it sends nothing.</p>

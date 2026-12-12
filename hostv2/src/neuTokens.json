@@ -321,7 +321,10 @@
     "railKnob": 20,
     "floor": 380,
     "puck": 84,
-    "rowTall": 56
+    "rowTall": 56,
+    "$swipe": "A guest token swipes to thank (right) or skip (left): the distance that commits, and the slop before the drag picks its axis, so a vertical scroll is never taken for a swipe (owner 12/12/2026).",
+    "swipe": 56,
+    "swipeSlop": 10
   },
   "glass": {
     "$why": "THE DOCK AS FROSTED GLASS (owner 12/12 02:11: the phone's floating nav dominates and covers; 'glassify? glassmorphism?'). The plate is the page colour at alpha % over a blur, so the board reads softly through it as it scrolls beneath; 88 (not 70: at 70 the muted labels measured 2.3 to 3.0:1 over the extremes, and the lit key showed through) keeps the labels readable over the darkest and the lightest content; the dock labels are ink2, and neu-dock spec measures them. Read by theme.js into --neu-glass-*; neu-dock.css is the only place that uses them.",
