@@ -1,0 +1,238 @@
+/* ─── THE SHELL AT IPAD AND DESKTOP WIDTHS, IN THE DEPTH LOOK (canvas NV1-D / NV1-IL / NV1-IP, YP1-D / YP1-IL / YP1-IP;
+   owner 12/12/2026: "parity is not name only, the new screens are not copies of the current layout, they need to be improved
+   and redesigned"). Behind ?neu=1 only (every selector starts with [data-neu]); every size, space and radius is a token from
+   neuTokens.json read through var(--neu-*), every colour a --neu-c-* token.
+
+   WHAT CHANGED, NOT RE-SKINNED
+   - The window is gone. The old shell drew the plan inside a bordered, rounded frame 1392px wide, on a darker field. The canvas
+     has no frame: the page IS the stage, and the sidebar is one raised card floating on it (the one light).
+   - The sidebar is a card of places and keys. "Icons only" goes (the card has one width), the plan's name is the caption, the
+     four places are 46px rows (the open one carved in), and the plan's parts are a three-across board of keys with a light each
+     (done pressed in with a green light, the one that needs you lifted with the amber light, open raised). That is Your plan's
+     board in miniature, so a part is ONE tap from anywhere. On Your plan itself the keys are the master list, so the sidebar
+     does not say them twice.
+   - Next step is three columns: the sidebar, the question, and the Calendar's own rail (so what is due, and when, costs no
+     click). Beneath the question, "Then, in order". Held upright (820) the glass dock stays, as on the phone, and the Calendar
+     sits beside "Then" under the question.
+   - Your plan is master and detail: the keys (four across; three at 1180) and Where you stand beside them, not beneath. */
+
+/* ── THE STAGE ─────────────────────────────────────────────────────────────── */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"]{
+  --rail-w:calc(var(--neu-sp-stageX) + var(--neu-sz-sideD) + var(--neu-sp-stageGap));
+  width:100%; max-width:var(--neu-sz-stageMax); height:100dvh; margin:0 auto; box-sizing:border-box;
+  padding:var(--neu-sp-stageY) var(--neu-sp-stageX); gap:0 var(--neu-sp-stageGap);
+  grid-template-columns:var(--neu-sz-sideD) minmax(0, 1fr);
+  border:0; border-radius:0; background:var(--neu-c-page); overflow:hidden;
+}
+@media (max-width:1279px){
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"]{
+    --rail-w:calc(var(--neu-sp-stageXIL) + var(--neu-sz-sideIL) + var(--neu-sp-stageGapIL));
+    padding:var(--neu-sp-stageXIL); gap:0 var(--neu-sp-stageGapIL); grid-template-columns:var(--neu-sz-sideIL) minmax(0, 1fr);
+  }
+}
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .app{ background:none; background-image:none; border-radius:0; height:100%; min-height:0; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .content:has(> .board){ max-width:none; margin:0; padding:0; }
+
+/* ── THE SIDEBAR: ONE RAISED CARD ──────────────────────────────────────────── */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail{
+  display:flex; flex-direction:column; gap:var(--neu-sp-sideGap); box-sizing:border-box; min-height:0; align-self:stretch;
+  padding:var(--neu-sp-sideInY) var(--neu-sp-sideInX); border:0; border-radius:var(--neu-r-tray);
+  background:var(--neu-c-page); box-shadow:var(--neu-raise); color:var(--neu-c-ink2); z-index:60;
+}
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g{ margin:0; display:flex; flex-direction:column; gap:var(--neu-sp-sideGap); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-min{ display:none; }
+/* the plan's name and date: a caption that opens her plans */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-head{ gap:var(--neu-sp-sideGap); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-plan{ min-height:var(--neu-sz-tap); padding:0 var(--neu-sp-gapRow); border-radius:var(--neu-r-row); background:none; box-shadow:none; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-plan > svg{ display:none; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-plan b{ font-size:var(--neu-ty-body); font-weight:650; color:var(--neu-c-ink); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-plan small{ font-size:var(--neu-ty-note); font-weight:400; color:var(--neu-c-muted); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-find{ min-height:var(--neu-sz-tap); border-radius:var(--neu-r-row); background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-muted); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-kbd{ border-color:var(--neu-c-line); color:var(--neu-c-muted); }
+/* the four places: 46px rows, the open one carved in */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-place{ min-height:var(--neu-sz-tap); border-radius:var(--neu-r-row); background:none; box-shadow:none; color:var(--neu-c-muted); font-size:var(--neu-ty-body); font-weight:400; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-place .srail-i{ width:var(--neu-sz-tokenBadge); height:var(--neu-sz-tokenBadge); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-place.on{ background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font-weight:650; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-place:focus-visible, [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-row:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
+/* the plan's parts: a label, then a three-across board of keys (the first group only; the rest live on Your plan) */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:not(.srail-head):not([aria-label="Places"]):not(:has(.srail-prog)):not(:last-child){ display:none; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog){ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--neu-sp-gapTight); margin-top:var(--neu-sp-gapRow); padding-top:var(--neu-sp-gap); border-top:1px solid var(--neu-c-line); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-prog{ grid-column:1 / -1; min-height:var(--neu-sz-tap); padding:0 var(--neu-sp-gapRow); border-radius:var(--neu-r-row); background:none; color:var(--neu-c-ink2); font-size:var(--neu-ty-note); font-weight:500; text-align:left; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-row{
+  position:relative; flex-direction:column; justify-content:center; gap:var(--neu-sp-gapRow); height:var(--neu-sz-keyTile); min-height:var(--neu-sz-keyTile); padding:var(--neu-sp-gapRow) var(--neu-sp-gap); box-sizing:border-box;
+  border-radius:var(--neu-r-keyBig); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); text-align:center;
+}
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-row:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-row .srail-i{ width:var(--neu-sz-tokenBadge); height:var(--neu-sz-tokenBadge); flex:none; margin:0; }
+/* a key says ONE word (the plan's own short word for it, keyWord); the full name stays its accessible name */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-row .srail-l{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-row .neu-yp-key{ display:block; max-width:100%; font-size:var(--neu-ty-small); line-height:1.15; color:var(--neu-c-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* state: a done key is pressed in, the one that needs you is lifted; the words stay for a screen reader, the light says it */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-row .yp-st{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-done){ box-shadow:var(--neu-press); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-now){ transform:translateY(var(--neu-lift-y)); box-shadow:var(--neu-raise-sm), var(--neu-lip-needs, 0 0 0 0 transparent); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-now) .neu-yp-key,
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-row.on .neu-yp-key{ color:var(--neu-c-ink); font-weight:650; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-now) .srail-l::before,
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-now) .srail-l::after{ display:none; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st)::after{
+  content:''; position:absolute; top:var(--neu-sp-gapRow); right:var(--neu-sp-gapTight); width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%;
+  background:var(--neu-led-open-fill); box-shadow:var(--neu-led-real-open);
+}
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-done)::after{ background:var(--neu-status-done); box-shadow:var(--neu-led-real-done); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-now)::after{ background:var(--neu-status-needs); box-shadow:var(--neu-led-real-needs); }
+/* on Your plan the keys are the master list: the sidebar keeps its places and does not say them twice */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"]:has(.board[data-shell-view="plan"]) > .srail .srail-g:has(.srail-prog){ display:none; }
+/* the one door left under the keys is small and quiet */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:last-child{ margin-top:auto; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:last-child .srail-t{ display:none; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:last-child .srail-row{ min-height:var(--neu-sz-tap); border-radius:var(--neu-r-row); background:none; box-shadow:none; color:var(--neu-c-muted); font-size:var(--neu-ty-note); }
+
+/* ── NEXT STEP, THREE COLUMNS: the question, then the Calendar's own rail ──── */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"]{
+  display:grid; grid-template-columns:minmax(0, 1fr) var(--neu-sz-railD); grid-template-rows:auto auto auto auto auto 1fr; align-items:start;
+  column-gap:var(--neu-sp-stageGap); row-gap:0; max-width:none; margin:0; padding:0; min-height:0;
+}
+@media (max-width:1279px){ [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"]{ grid-template-columns:minmax(0, 1fr) var(--neu-sz-railIL); column-gap:var(--neu-sp-stageGapIL); } }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] > .shell-pane,
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] > .shell-panebar-list,
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] > .shell-panebar-detail .shell-pane-t{ display:none !important; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] > .shell-panebar-detail{ grid-column:1 !important; grid-row:4 !important; position:static; min-height:0; padding:var(--neu-sp-gap) 0 0; background:none; max-width:var(--neu-sz-mainMax); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] > .keep-ask{ grid-column:1 !important; grid-row:1 !important; margin:0; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] > .shell-wc,
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] > #whats-counted{ grid-column:1 !important; grid-row:2 !important; margin:0; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] > .hero > .escreen{ grid-column:1 !important; grid-row:3 !important; max-width:var(--neu-sz-mainMax); padding:0 !important; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] > .hero > .then-fold,
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] > .shell-pane-run,
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] > .shell-pane-empty{ grid-column:1 !important; grid-row:5 !important; max-width:var(--neu-sz-mainMax); margin:var(--neu-sp-gapWide) 0 0; padding:0 !important; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] > .hero > .then-fold .panel-prog{ display:none; }
+/* an id, because the old rule that hides every other child of the board names #whats-counted and an id outweighs any number of classes */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] > #neu-vp-rail{ display:block !important; grid-column:2; grid-row:1 / -1; }
+/* the plan's name and date are the sidebar's caption already; the board starts at the question */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] .escreen > .tt-head,
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] .escreen > .ev-eyebrow{ display:none !important; }
+
+/* ── THE CALENDAR RAIL COLUMN (NeuShellRail.jsx) ───────────────────────────── */
+[data-neu] .neu-vp-rail{ min-width:0; align-self:start; }
+[data-neu] .neu-vp-rail-head{ display:flex; align-items:center; justify-content:space-between; min-height:var(--neu-sz-tap); margin-bottom:var(--neu-sp-gap); }
+[data-neu] .neu-vp-rail-t{ margin:0; font-size:var(--neu-ty-body); font-weight:650; color:var(--neu-c-ink); }
+[data-neu] .neu-vp-rail-add{
+  width:var(--neu-sz-tap); height:var(--neu-sz-tap); flex:none; display:inline-flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:var(--neu-r-pill);
+  background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); cursor:pointer;
+}
+[data-neu] .neu-vp-rail-add:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
+[data-neu] .neu-vp-rail-add:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
+
+/* the Days / Months switch rides under the rail, not over the first bead */
+[data-neu] .neu-vp-rail .neu-rail-zoom{ order:5; align-self:flex-start; }
+[data-neu] .neu-vp-rail .neu-rail-hint{ order:6; }
+
+/* ── YOUR PLAN: MASTER AND DETAIL (the keys; Where you stand beside them) ──── */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-g{ display:block !important; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-row{ aspect-ratio:auto; height:var(--neu-sz-keyMaster); min-height:var(--neu-sz-keyMaster); border-radius:var(--neu-r-keyBig); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"]{
+  display:grid; grid-template-columns:var(--neu-sz-masterD) minmax(0, 1fr); align-items:start; column-gap:var(--neu-sp-stageGap); row-gap:0; max-width:none; margin:0; padding:0;
+}
+@media (max-width:1279px){ [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"]{ grid-template-columns:var(--neu-sz-masterIL) minmax(0, 1fr); column-gap:var(--neu-sp-stageGapIL); } }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-head,
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-g{ grid-column:1; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] > .hero > .bento{
+  grid-column:2; grid-row:1 / span 6; box-sizing:border-box; padding:var(--neu-sp-pad); border:0; border-radius:var(--neu-r-tray); background:var(--neu-c-page); box-shadow:var(--neu-raise);
+}
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] > .who-confirmed{ display:none; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-panel{ grid-template-columns:repeat(4, minmax(0, 1fr)); }
+@media (max-width:1279px){ [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-panel{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+
+/* ── HELD UPRIGHT (768 to 1023): THE GLASS DOCK STAYS, AS ON THE PHONE ─────── */
+@media (min-width:768px){
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="new"]{ --neu-dock-reserve:calc(var(--neu-sz-dockHWide) + var(--neu-sp-dockBottomWide) + env(safe-area-inset-bottom, 0px) + var(--neu-sp-gap)); }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="new"] > .shell-tabs{
+    height:var(--neu-sz-dockHWide); max-width:var(--neu-sz-dockMaxWide); bottom:calc(var(--neu-sp-dockBottomWide) + env(safe-area-inset-bottom, 0px));
+    left:var(--neu-sp-dockSide); right:var(--neu-sp-dockSide); border-radius:var(--neu-r-card);
+  }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="new"] > .shell-tabs.is-away{ transform:translateY(calc(100% + var(--neu-sp-dockBottomWide) + var(--neu-sp-gap))); }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="new"] .content:has(> .board){ padding-inline:var(--neu-sp-stageX); }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="new"] .board[data-shell-view="next"]{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:var(--neu-sp-stageGap); align-items:start; }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="new"] .board[data-shell-view="next"] > .hero{ display:contents !important; }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="new"] .board[data-shell-view="next"] > .hero > .escreen{ grid-column:1 / -1; grid-row:1; }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="new"] .board[data-shell-view="next"] > .hero > .then-fold{ display:block !important; grid-column:1; grid-row:2; margin:var(--neu-sp-gapWide) 0 0; padding:0; }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="new"] .board[data-shell-view="next"] > .hero > .then-fold .panel-prog{ display:none; }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="new"] .board[data-shell-view="next"] > #neu-vp-rail{ display:block !important; grid-column:2; grid-row:2; margin-top:var(--neu-sp-gapWide); }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="new"] .board[data-shell-view="plan"] .yp-row{ aspect-ratio:auto; height:var(--neu-sz-keyMaster); min-height:var(--neu-sz-keyMaster); border-radius:var(--neu-r-keyBig); }
+}
+
+/* ─── THE CALM ENTRY AT EVERY WIDTH (canvas QE-IP 820, QE-IL 1180, QE-D 1440, QE-W 1920; code: NeuCalmEntry.jsx) ────────────────
+   The calm entry was already two panes on a big screen, but its one lit key was pinned to the foot of the screen, far from what it
+   opens, and nothing said where the plan stands. Now the stack is centred as one thing (ring, name and date, the beads, the one
+   thing first, the lit key, "Everything else can wait.") with the canvas's own sizes at each width, the beads and their line
+   are the ribbon's count in words, and the keyboard's way in is said where there is a keyboard. */
+[data-neu] .neu-calm-parts{ display:flex; flex-direction:column; align-items:center; gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-calm-dots{ display:flex; gap:var(--neu-sp-gap); }
+[data-neu] .neu-calm-dot{ width:var(--neu-sz-calmDotD); height:var(--neu-sz-calmDotD); border-radius:50%; background:var(--neu-c-well); box-shadow:inset 1px 1px 0 var(--neu-c-sh-dark), inset -1px -1px 0 var(--neu-c-sh-light); }
+[data-neu] .neu-calm-dot.is-done{ background:var(--neu-c-muted); box-shadow:none; }
+[data-neu] .neu-calm-dot.is-now{ background:var(--neu-c-accent); box-shadow:0 0 0 2px var(--neu-c-accent-30); }
+[data-neu] .neu-calm-line{ margin:0; font-size:var(--neu-ty-note); color:var(--neu-c-muted); }
+[data-neu] .neu-calm-enter{ display:none; margin:0; align-items:center; justify-content:center; gap:var(--neu-sp-gapTight); font-size:var(--neu-ty-small); color:var(--neu-c-faint); }
+[data-neu] .neu-calm-kbd{ min-width:calc(var(--neu-sz-tokenBadge) * 1.3); height:var(--neu-sz-tokenBadge); display:inline-flex; align-items:center; justify-content:center; border-radius:var(--neu-r-field); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink2); }
+[data-neu] .neu-calm-kbd .glyph, [data-neu] .neu-calm-kbd svg{ width:var(--neu-sz-caretEdge); height:var(--neu-sz-caretEdge); }
+@media (min-width:768px) and (max-width:1023px){
+  [data-neu] .neu-calm-main{ display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; gap:var(--neu-sp-calmGapIP); }
+  [data-neu] .neu-calm-mid{ flex:none; gap:var(--neu-sp-calmGapIP); max-width:none; }
+  [data-neu] .neu-calm-ring{ width:var(--neu-sz-calmRingIP); height:var(--neu-sz-calmRingIP); margin:0; }
+  [data-neu] .neu-calm-well{ width:var(--neu-sz-calmWellIP); height:var(--neu-sz-calmWellIP); }
+  [data-neu] .neu-calm-n{ font-size:var(--neu-ty-calmNumIP); font-weight:800; }
+  [data-neu] .neu-calm-w{ font-size:var(--neu-ty-body); }
+  [data-neu] .neu-calm-name{ font-size:var(--neu-ty-calmNameIP); font-weight:600; letter-spacing:-.015em; }
+  [data-neu] .neu-calm-date{ margin-top:calc(var(--neu-sp-gap) - var(--neu-sp-calmGapIP)); font-size:var(--neu-ty-calmDateIP); }
+  [data-neu] .neu-calm-dot{ width:var(--neu-sz-calmDotIP); height:var(--neu-sz-calmDotIP); }
+  [data-neu] .neu-calm-line{ font-size:var(--neu-ty-body); }
+  [data-neu] .neu-calm-ask{ margin:0; font-size:var(--neu-ty-calmAskIP); }
+  [data-neu] .neu-calm-foot{ max-width:var(--neu-sz-calmKeyIP); gap:var(--neu-sp-gap); }
+  [data-neu] .neu-calm-wait{ margin-top:calc(var(--neu-sp-calmGapIP) - var(--neu-sp-gap)); font-size:var(--neu-ty-body); }
+}
+@media (min-width:1024px) and (max-width:1279px){
+  [data-neu] .neu-calm-main{ display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; gap:var(--neu-sp-calmGapIL); }
+  [data-neu] .neu-calm-mid{ flex:none; gap:var(--neu-sp-calmGapIL); max-width:none; }
+  [data-neu] .neu-calm-ring{ width:var(--neu-sz-calmRingIL); height:var(--neu-sz-calmRingIL); margin:0; }
+  [data-neu] .neu-calm-well{ width:var(--neu-sz-calmWellIL); height:var(--neu-sz-calmWellIL); }
+  [data-neu] .neu-calm-n{ font-size:var(--neu-ty-calmNumIL); font-weight:800; }
+  [data-neu] .neu-calm-w{ font-size:var(--neu-ty-body); }
+  [data-neu] .neu-calm-name{ font-size:var(--neu-ty-calmNameIL); font-weight:600; letter-spacing:-.015em; }
+  [data-neu] .neu-calm-date{ margin-top:calc(var(--neu-sp-gap) - var(--neu-sp-calmGapIL)); font-size:var(--neu-ty-calmDateIL); }
+  [data-neu] .neu-calm-dot{ width:var(--neu-sz-calmDotIL); height:var(--neu-sz-calmDotIL); }
+  [data-neu] .neu-calm-line{ font-size:var(--neu-ty-note); }
+  [data-neu] .neu-calm-ask{ margin:0; font-size:var(--neu-ty-calmAskIL); }
+  [data-neu] .neu-calm-foot{ max-width:var(--neu-sz-calmKeyIL); gap:var(--neu-sp-gap); }
+  [data-neu] .neu-calm-wait{ margin-top:calc(var(--neu-sp-calmGapIL) - var(--neu-sp-gap)); font-size:var(--neu-ty-body); }
+}
+@media (min-width:1280px) and (max-width:1599px){
+  [data-neu] .neu-calm-main{ display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; gap:var(--neu-sp-calmGapD); }
+  [data-neu] .neu-calm-mid{ flex:none; gap:var(--neu-sp-calmGapD); max-width:none; }
+  [data-neu] .neu-calm-ring{ width:var(--neu-sz-calmRingD); height:var(--neu-sz-calmRingD); margin:0; }
+  [data-neu] .neu-calm-well{ width:var(--neu-sz-calmWellD); height:var(--neu-sz-calmWellD); }
+  [data-neu] .neu-calm-n{ font-size:var(--neu-ty-calmNumD); font-weight:800; }
+  [data-neu] .neu-calm-w{ font-size:var(--neu-ty-body); }
+  [data-neu] .neu-calm-name{ font-size:var(--neu-ty-calmNameD); font-weight:600; letter-spacing:-.015em; }
+  [data-neu] .neu-calm-date{ margin-top:calc(var(--neu-sp-gap) - var(--neu-sp-calmGapD)); font-size:var(--neu-ty-calmDateD); }
+  [data-neu] .neu-calm-dot{ width:var(--neu-sz-calmDotD); height:var(--neu-sz-calmDotD); }
+  [data-neu] .neu-calm-line{ font-size:var(--neu-ty-note); }
+  [data-neu] .neu-calm-ask{ margin:0; font-size:var(--neu-ty-calmAskD); }
+  [data-neu] .neu-calm-foot{ max-width:var(--neu-sz-calmKeyD); gap:var(--neu-sp-gap); }
+  [data-neu] .neu-calm-wait{ margin-top:calc(var(--neu-sp-calmGapD) - var(--neu-sp-gap)); font-size:var(--neu-ty-body); }
+}
+@media (min-width:1600px){
+  [data-neu] .neu-calm-main{ display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; gap:var(--neu-sp-calmGapW); }
+  [data-neu] .neu-calm-mid{ flex:none; gap:var(--neu-sp-calmGapW); max-width:none; }
+  [data-neu] .neu-calm-ring{ width:var(--neu-sz-calmRingW); height:var(--neu-sz-calmRingW); margin:0; }
+  [data-neu] .neu-calm-well{ width:var(--neu-sz-calmWellW); height:var(--neu-sz-calmWellW); }
+  [data-neu] .neu-calm-n{ font-size:var(--neu-ty-calmNumW); font-weight:800; }
+  [data-neu] .neu-calm-w{ font-size:var(--neu-ty-readout); }
+  [data-neu] .neu-calm-name{ font-size:var(--neu-ty-calmNameW); font-weight:600; letter-spacing:-.015em; }
+  [data-neu] .neu-calm-date{ margin-top:calc(var(--neu-sp-gap) - var(--neu-sp-calmGapW)); font-size:var(--neu-ty-calmDateW); }
+  [data-neu] .neu-calm-dot{ width:var(--neu-sz-calmDotW); height:var(--neu-sz-calmDotW); }
+  [data-neu] .neu-calm-line{ font-size:var(--neu-ty-keypad); }
+  [data-neu] .neu-calm-ask{ margin:0; font-size:var(--neu-ty-calmAskW); }
+  [data-neu] .neu-calm-foot{ max-width:var(--neu-sz-calmKeyW); gap:var(--neu-sp-gap); }
+  [data-neu] .neu-calm-wait{ margin-top:calc(var(--neu-sp-calmGapW) - var(--neu-sp-gap)); font-size:var(--neu-ty-body); }
+}
+@media (min-width:1024px){ [data-neu] .neu-calm-enter{ display:flex; } }

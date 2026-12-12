@@ -25,6 +25,8 @@
 @import './neu-after.css';
 @import './neu-dock.css';
 @import './neu-wrapped.css';
+/* THE SHELL AT IPAD AND DESKTOP WIDTHS (canvas NV1 / YP1; owner 12/12/2026): sidebar card, Calendar rail column, master and detail, the dock held upright. An @import after any rule is dropped by the build, so it sits with the others. */
+@import './neu-vp-shell.css';
 /* ─── THE DEPTH LOOK (?neu=1 only; owner 12/8/2026) ────────────────────────────
    Every rule here is scoped to a neu-* class that only renders behind the flag,
    so the app without ?neu=1 is untouched. Depth is built from the theme's own

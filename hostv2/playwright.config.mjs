@@ -9,6 +9,8 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 820x1180, 1180x820, 1440x900 and 1920x1080 (the shell, Next step, Your plan and the calm entry at iPad and desktop widths, ?neu=1, owner 12/12/2026).
+  '**/theShellAtIpadAndDesktopWidths.spec.mjs',
   // Its own viewports, 390x844 to 1440x900 (Next step once the plan is done, in the depth look, ?neu=1, owner 12/12/2026).
   '**/theWrappedNextStep.spec.mjs',
   // Its own viewports, 390x844, 375x667 and 430x932 (the dock as frosted glass over a full-height board, ?neu=1, owner 12/12/2026).

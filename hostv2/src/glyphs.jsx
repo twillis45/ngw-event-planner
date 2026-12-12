@@ -170,6 +170,9 @@ const MARKS = {
   // Opens or folds in place. Points down; `open` turns it up.
   caret:     <path d="M3.6 6l4.4 4.4L12.4 6" />,
   close:     <path d="M4 4l8 8M12 4l-8 8" />,
+  plus:      <path d="M8 3.2v9.6M3.2 8h9.6" />,
+  // The Return key, on the calm entry's "opens it" hint.
+  enter:     <path d="M12.6 3.4v4.2a1.4 1.4 0 0 1-1.4 1.4H3.6M6 6.4L3.2 9 6 11.6" />,
   pencil:    <path d="M10.6 2.6l2.8 2.8-7.8 7.8-3.5.7.7-3.5z" />,
   more:      <path d="M3.5 8h.01M8 8h.01M12.5 8h.01" />,
   // The rail's "Icons only" toggle: a panel with its side column. It was drawn
