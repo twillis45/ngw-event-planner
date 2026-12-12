@@ -156,3 +156,22 @@ test('W6: at the bring step the phone page shows each dish as a token (raised if
   await rows.first().click();
   await expect(page.locator('.sheet[role="dialog"]').last()).toBeVisible();
 });
+
+// F8 · No kitchen: an inset card says why there is no list and offers the two things the day needs, who brings what and a caterer.
+test('F8: with no kitchen the page says why there is no list and offers Who brings what and Hire a caterer, each a door', async ({ page }) => {
+  const plan = { ...PLAN, id: 'no-kitchen', name: 'Mom’s 80th', type: 'Birthday', date: '2027-06-17', endDate: '2027-06-21', isDestination: true, venueCity: 'Santa Fe', state: 'NM',
+    guestCount: 10, totalBudget: 4000, foodChoices: { food_style: 'Drop-off catering', alcohol: 'Beer + wine', dest_lodging: 'A room block I guarantee fills' } };
+  await boot(page, '&neu=1', plan, false);
+  const card = page.locator('[data-parts-kit="food"] [data-no-kitchen]');
+  await expect(card).toBeVisible();
+  await expect(card.getByRole('heading', { level: 2 })).toHaveText('No shopping list here');
+  await expect(card).toContainText('There is no kitchen to cook in. What the day needs is a caterer, or food people bring ready to eat.');
+  await expect(card.locator('[data-nk-door]')).toHaveCount(2);
+  await expect(card.locator('[data-nk-door="bring"]')).toContainText('Who brings what');
+  await expect(card.locator('[data-nk-door="bring"]')).toContainText('Ready-to-eat dishes from guests');
+  await expect(card.locator('[data-nk-door="caterer"]')).toContainText('Hire a caterer');
+  await expect(card.locator('[data-nk-door="caterer"]')).toContainText('People you’re hiring');
+  await expect(page.locator('[data-parts-kit="food"] [data-part-rows="groups"]')).toHaveCount(0);
+  await card.locator('[data-nk-door="caterer"]').click();
+  await expect(page.locator('.sheet[role="dialog"], [data-parts-kit="vendors"]').last()).toBeVisible();
+});

@@ -17,6 +17,7 @@ import { partPath } from '@app/lib/partPath';
 import { shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
 import NeuBringTokens from './NeuBringTokens.jsx';
 import { foodStepWhy } from '@app/lib/foodStepWhy';
+import NeuNoKitchen from './NeuNoKitchen.jsx';
 import NeuDietReopen from './NeuDietReopen.jsx';
 import { dietReopen } from '@app/lib/dietReopen';
 import NeuMenuCalls, { menuCallsOf, menuCallsKeyLabel, settleAllPatch } from './NeuMenuCalls.jsx';
@@ -151,7 +152,9 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   const after = (<>
     <EngineBlock engine={engine} path={path} />
     {tier && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />}
-    {noKitchen && <p className="fine" data-no-kitchen>No shopping list here: no kitchen on this trip, so meals are eaten out.</p>}
+    {noKitchen && (neuIsOn()
+      ? <NeuNoKitchen onBring={a.bring} onCaterer={a.vendors} />
+      : <p className="fine" data-no-kitchen>No shopping list here: no kitchen on this trip, so meals are eaten out.</p>)}
     {groupRows.some(Boolean) && <><h2 className="psh">The list</h2><PartRows rows={groupRows} data="groups" /></>}
     {a.trip && <PartRows data="trip" rows={[{ key: 'trip', label: 'Food across the trip', go: a.trip }]} />}
   </>);

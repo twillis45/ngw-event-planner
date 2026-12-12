@@ -273,3 +273,13 @@
 [data-neu] .nb-tok.is-open{ background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-muted); }
 [data-neu] .nb-name{ flex:1; display:flex; flex-direction:column; gap:2px; font-size:15px; }
 [data-neu] .nb-name small{ font-size:12px; color:var(--neu-c-muted); }
+
+/* F8 · no kitchen: an inset card says why there is no list; two raised doors offer what the day needs. */
+[data-neu] .neu-nokitchen{ display:flex; flex-direction:column; gap:12px; padding:18px; border-radius:24px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .nk-title{ margin:0; font-size:20px; font-weight:700; letter-spacing:-.02em; color:var(--neu-c-ink); }
+[data-neu] .nk-line{ margin:0; font-size:14px; line-height:1.45; color:var(--neu-c-ink2); }
+[data-neu] .nk-doors{ display:flex; flex-direction:column; gap:8px; }
+[data-neu] .nk-door{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px; padding:8px 14px; border:0; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
+[data-neu] .nk-door:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
+[data-neu] .nk-dt{ display:flex; flex-direction:column; gap:2px; font-size:15px; }
+[data-neu] .nk-dt small{ font-size:12px; color:var(--neu-c-ink2); }
