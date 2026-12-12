@@ -244,6 +244,7 @@
       "inOut": "cubic-bezier(.65,0,.35,1)",
       "press": "ease"
     },
+    "travel": { "rise": 24, "shrink": 0.1 },
     "dur": {
       "press": 120,
       "release": 160,

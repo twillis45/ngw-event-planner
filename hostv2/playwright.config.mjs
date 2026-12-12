@@ -13,6 +13,7 @@ const SELF_PINNED = [
   '**/theWrappedNextStep.spec.mjs',
   // Its own viewports, 390x844, 375x667 and 430x932 (the dock as frosted glass over a full-height board, ?neu=1, owner 12/12/2026).
   '**/theDockIsGlass.spec.mjs',
+  '**/aFinishedStepFliesIntoThePlan.spec.mjs',
   // Its own viewport, 390x844 (After in the depth look, canvas AF0-AF6, ?neu=1, owner 12/12/2026).
   '**/afterInTheDepthLook.spec.mjs',
   // Its own viewport, 390x844 at 2x, light and dark (a stock is drawn from its own tile, owner-approved study 12/10/2026).

@@ -8,7 +8,7 @@
 // third (owner ruling Q4, lib/afterPart): this page SHOWS the canvas order and keeps the app's done rules.
 // Every step is a module-level component (not one made inside a render): an input's focus must survive the page
 // re-rendering on a save (#417, the gift amount that was never stored).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Glyph } from './glyphs';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import { NeuVenueKick } from './NeuVenuePage.jsx';
@@ -16,6 +16,7 @@ import { afterPathState, AFTER_PART } from '@app/lib/afterPart';
 import { giftCashTotal, isAbsentGiver } from '@app/lib/giftLog';
 import { draftRecap } from '@app/lib/doItForMe';
 import { getLesson } from '@app/lib/eventMemory';
+import { useHandoff } from './NeuHandoff.js';
 import TOK from './neuTokens.json';
 
 const ORDER = ['turnout', 'thanks', 'recap', 'lesson'];
@@ -288,6 +289,9 @@ export default function NeuAfterPage(p) {
   const routed = giftsAsked !== albumAsked ? (giftsAsked ? 'thanks' : 'recap') : null;
   const [view, setView] = useState(routed);
   const cur = view && steps.some((st) => st.k === view) ? view : (open ? open.k : (steps.length ? 'done' : 'none'));
+  const bodyRef = useRef(null);
+  // a finished step flies into its light and the next one rises (canvas P1); the page still owns every fact
+  useHandoff(cur, steps.map((st) => st.k), (k) => { const st = steps.find((x) => x.k === k); return !!st && st.done(s); }, bodyRef);
   const label = cur === 'done' ? 'All done' : cur === 'none' ? '' : (steps.find((st) => st.k === cur) || {}).label;
   return (
     <section className="neu-af" role="main" data-after-page data-after-neu data-after-step={cur}>
@@ -298,7 +302,7 @@ export default function NeuAfterPage(p) {
       ))}
       <h1 className="neu-af-title">{isPast ? 'How it landed.' : 'How it’ll land.'}</h1>
       {marks.length > 0 ? <NeuVenueKick steps={marks} label={label} /> : null}
-      <div className="neu-af-body">
+      <div className="neu-af-body" ref={bodyRef}>
       {cur === 'turnout' && <TurnoutStep s={s} planned={guests || 0} record={recordTurnout} />}
       {cur === 'thanks' && <ThanksStep event={event} fmt={fmt} writeGuest={writeGuest} writeGuests={writeGuests} setSheet={setSheet} />}
       {cur === 'recap' && <RecapStep event={event} profile={profile} isPast={isPast} patchEvent={patchEvent}

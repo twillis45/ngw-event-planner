@@ -5,7 +5,7 @@
 [data-neu] .toast.on, [data-neu][data-shell] > .shell-line .toast.on{
   background:var(--neu-c-well); color:var(--neu-c-ink2); border:0; border-radius:var(--neu-r-row); box-shadow:var(--neu-carve);
   font-size:var(--neu-ty-label); font-weight:500; padding:var(--neu-sp-gapTight) var(--neu-sp-gap);
-  display:flex; align-items:center; justify-content:space-between; gap:var(--neu-sp-gap);   /* the message and its one action share a line */
+  /* layout is styles.css's: the action sits on its own line under the message (owner rule), right-aligned */
 }
 [data-neu] .toast.on.ok, [data-neu][data-shell] > .shell-line .toast.on.ok{ background:var(--neu-c-well); color:var(--neu-c-ink2); border:0; box-shadow:var(--neu-carve); }
 [data-neu] .toast.on .toast-undo, [data-neu][data-shell] > .shell-line .toast.on .toast-undo{
