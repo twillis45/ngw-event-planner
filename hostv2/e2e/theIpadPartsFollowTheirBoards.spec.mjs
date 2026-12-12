@@ -1,0 +1,54 @@
+// ─── THE IPAD'S PART PAGES FOLLOW THEIR BOARDS, NOT A STRETCHED PHONE COLUMN (?neu=1; canvas FD-IP, NV1-IP, QE-IP, TD5-IP, YP1-IP and the
+// desktop BX / MN / CL boards folded to the upright iPad; round-4 review at 36f63adc5, 12/12/2026) ───
+// The round-4 reviewers measured, at 820x1180 and 834x1194: the part pages were the phone's column stretched (the headline outside any
+// plate, narrow cards beside a dead right column), After was a 520px card on the left of an empty screen, the Calendar opened as a modal
+// sheet over the plan, and at 1024x1366 the tall-tablet parts ribbon drew inside Next step's plate under the parts bar, its labels
+// overprinting and its keys 36px wide. Every check here is read in a real browser; every number comes from neuTokens.json.
+// Made-up plan only (@example.com). The phone and the desktop widths are other specs' business.
+import fs from 'node:fs';
+import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { neuAudit } from './neumorphismStandards.mjs';
+
+const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
+const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
+const EV = { id: 'e2e-ipad-parts', name: 'Todd’s Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: dateIn(4), startTime: '15:00', startTimeSource: 'host',
+  venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 12, guestCountSource: 'host',
+  guests: Array.from({ length: 12 }, (_, i) => g(i, i < 7 ? 'Yes' : 'Pending')), vendors: [], budget: [], timeline: [] };
+const A = { name: '820x1180', width: 820, height: 1180 }, B = { name: '834x1194', width: 834, height: 1194 }, PRO = { name: '1024x1366', width: 1024, height: 1366 };
+
+const boot = async (page, vp) => {
+  await page.setViewportSize({ width: vp.width, height: vp.height });
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, EV);
+  await page.goto('?elegant=1&neu=1'); await settled(page);
+  await expect(page.locator('[data-neu-calm-go]')).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(1200);
+  await expect(async () => { if (await page.locator('[data-neu-calm]').count()) await page.locator('[data-neu-calm-go]').click({ timeout: 2000 }); await expect(page.locator('[data-neu-calm]')).toHaveCount(0, { timeout: 2000 }); }).toPass({ timeout: 20_000 });
+  await page.waitForTimeout(400);
+};
+const rect = (loc) => loc.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom }; });
+const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+// every visible control in the scope that is under the 44px floor (either way)
+const small = (page, scope) => page.locator(scope).first().evaluate((root, tap) => [...root.querySelectorAll('button, a[href], [role="button"]')].filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
+  .map((el) => { const r = el.getBoundingClientRect(); return { who: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 24), w: Math.round(r.width), h: Math.round(r.height) }; })
+  .filter((c) => c.w > 1 && c.h > 1 && (c.h < tap - 2 || c.w < tap - 2)), TOK.size.tap);
+// every visible descendant that pokes out of the plate (its edge, not its shadow)
+// (in = how far in from the edge a control must sit: R3's 10px for keys and answers)
+const outOf = (page, sel, inset = -1, what = '*') => page.locator(sel).first().evaluate((plate, [m, q]) => { const p = plate.getBoundingClientRect();
+  return [...plate.querySelectorAll(q)].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(el).visibility !== 'hidden' && (r.left < p.left + m || r.right > p.right - m); })
+    .map((el) => el.className.toString().slice(0, 30) + ' ' + Math.round(el.getBoundingClientRect().left) + '..' + Math.round(el.getBoundingClientRect().right)).slice(0, 6); }, [inset, what]);
+
+// ── 1) THE TALL IPAD (1024x1366, the sidebar layout): the parts are the bar once, never again inside the plate ──
+test('Next step at 1024x1366: the parts show once (the bar), the tall-tablet ribbon is not drawn in the plate, every key 44 wide, nothing out of the plate', async ({ page }) => {
+  await boot(page, PRO);
+  const board = '.board[data-shell-view="next"]';
+  await expect(page.locator(board + ' > .neu-dn-prog'), 'the parts bar').toBeVisible();
+  await expect(page.locator(board + ' .tt-rib'), 'the ribbon of parts inside the plate').toBeHidden();
+  expect(await small(page, board), 'keys under 44px on Next step').toEqual([]);
+  expect(await outOf(page, board + ' > .hero > .escreen'), 'drawn past the plate\'s edge').toEqual([]);
+  expect(await outOf(page, board + ' > .hero > .escreen', 10, 'button'), 'a key or an answer closer than 10px to the plate\'s edge').toEqual([]);
+  expect(await noSideScroll(page)).toBe(true);
+});

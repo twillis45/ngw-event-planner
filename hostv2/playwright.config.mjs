@@ -11,6 +11,8 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewports, 820x1180, 834x1194 and 1024x1366 (the iPad held upright in the depth look: Next step, Your plan, Food, The Day, the Calendar, Money and the flows, canvas NV1-IP, YP1-IP, FD-IP, TD5-IP, QE-IP, ?neu=1, owner 12/12/2026).
   '**/theIpadHeldUpright.spec.mjs',
+  // Its own viewports, 820x1180, 834x1194 and 1024x1366 (the part pages, After and the Calendar on an upright iPad follow their boards, not a stretched phone column; ?neu=1, round-4 review 12/12/2026).
+  '**/theIpadPartsFollowTheirBoards.spec.mjs',
   // Its own viewports, 1440x900, 1180x820 and 390x844 (After, Your money and Your plan on a desktop: one head, plates that fill the fold, one lit signal, the clipped thank-you label; canvas BX-after-D, MN-D, YP1-D, ?neu=1, owner 12/12/2026).
   '**/deskAfterMoneyAndPlan.spec.mjs',
   // Its own phone viewports, 390x844 to 195x422, dark and light (the phone sweep's measured defects: the thank-you keys, tap targets, the toast; ?neu=1, owner 12/12/2026).
