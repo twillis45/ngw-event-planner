@@ -19,7 +19,7 @@
 // ─── food.ice.event_supply ───────────────────────────────────────────────────
 //
 // SEMANTIC AUDIT (all `p_ice` lines, measured not assumed — 29 at the audit,
-// 30 since 2026-09-23, 31 since 2026-11-15; each added line is noted at its entry below):
+// 30 since 2026-09-23, 31 since 2026-11-15, 32 since 12/12/2026; each added line is noted at its entry below):
 //   unit         'lb'      — all of them, no exceptions
 //   category     'beverage'— all of them
 //   essential    true      — all of them
@@ -35,7 +35,7 @@
 // Quinceanera notes the venue MAY supply it — a sourcing caveat on the same claim,
 // not a different claim.
 //
-// So: one family, 31 members, five authored variants preserved — the variants
+// So: one family, 32 members, five authored variants preserved — the variants
 // have NOT changed since the audit; the new line reuses 1.5.
 export const ICE_FAMILY = Object.freeze({
   id: 'food.ice.event_supply',
@@ -86,6 +86,9 @@ export const ICE_MEMBERS = Object.freeze([
   { assetId: 'Bachelorette Party', value: 1.5, condition: 'batch cocktail, chilling bubbly, water station', evidence: 'authored_condition' },
   { assetId: 'Birthday', value: 1.5, condition: 'drinks and coolers', evidence: 'authored_condition' },
   { assetId: 'Bridal Shower', value: 1.5, condition: 'mimosa bar, punch, chilling bubbly', evidence: 'authored_condition' },
+  // ADDED 12/12/2026 — the 32nd member (Brunch, its own type). Its line is the
+  // Bridal Shower's own row, read from it, so it takes that EXISTING variant.
+  { assetId: 'Brunch', value: 1.5, condition: 'juice and sparkling on ice, cold platters kept cold', evidence: 'authored_condition' },
   { assetId: 'Card Party', value: 1.5, condition: '4-hour night, mixed drinks and a punch bowl', evidence: 'authored_condition' },
   { assetId: 'Dinner Party', value: 1.5, condition: 'chilling and drinks', evidence: 'authored_condition' },
   { assetId: 'Engagement Party', value: 1.5, condition: 'cocktail party; author states add 15-20% for melt', evidence: 'authored_rule' },

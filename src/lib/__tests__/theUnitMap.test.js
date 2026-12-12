@@ -196,7 +196,8 @@ describe('how far this reaches, measured rather than hoped', () => {
     // 60 -> 59 on 11/21/2026: Juneteenth's strawberries are bought only for the
     // full red table now (the ×1.3 had double-counted them), so the default
     // plan this counts no longer holds them.
-    expect(multipliable).toBe(59);
+    // 60 on 12/12/2026: Brunch reuses lines the allowlist already prices by their exact text.
+    expect(multipliable).toBe(60);
   });
 });
 
@@ -504,7 +505,7 @@ describe('a term buys a shelf reference, never a total', () => {
     // Batch 4 (owner, 11/24/2026): 87 -> 84. Split mains now read the same in
     // several playbooks ("Beer", "Sweet tea", "Coleslaw"), so 3 exact entries merged
     // into the one their shared text keys; the multiply allowlist is untouched.
-    expect(SEARCH_TERM_LINES).toBe(UNIT_MAPPED_LINES + 84);   // was + 32: +12 Friendsgiving (11/18/2026, friendsgivingFindsTheStore); +9 sides one line per dish (11/18/2026: −p_sides, +10 side entries; traditionalSides.test)
+    expect(SEARCH_TERM_LINES).toBe(UNIT_MAPPED_LINES + 86);   // +2 on 12/12/2026: Brunch's potatoes and bread (search only). Was + 32: +12 Friendsgiving (11/18/2026, friendsgivingFindsTheStore); +9 sides one line per dish (11/18/2026: −p_sides, +10 side entries; traditionalSides.test)
     // …and an allowlisted line still gets its own term from the same accessor.
     expect(storeSearchTerm({ id: 'p_ice', item: 'Ice' })).toBe('ice');
   });

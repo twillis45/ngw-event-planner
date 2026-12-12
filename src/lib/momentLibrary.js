@@ -98,6 +98,8 @@ const BY_TYPE = {
   'gala':              [M.appeal, M.recognition, M.keynote, M.groupPhoto],
   'holiday party':     [M.toast, M.groupPhoto, M.games],
   'dinner party':      [M.toast, M.sharedMeal, M.groupPhoto],
+  // Brunch (12/12/2026): its heartMoments name the toast and the lingering table.
+  'brunch':            [M.toast, M.sharedMeal, M.groupPhoto],
   'housewarming':      [M.toast, M.groupPhoto],
   'get-together':      [M.toast, M.groupPhoto],
   // Every playbook type names its own moments (owner, 11/26/2026). Before this,

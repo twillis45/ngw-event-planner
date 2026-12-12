@@ -116,7 +116,8 @@ describe('food is never priced above the whole event it is part of', () => {
       try { if (Number.isFinite(playbookFoodPlan(EV(pb.type)).perGuestHigh)) paired += 1; } catch (_e) { /* skip */ }
     }
     // 11/15/2026: the Friendsgiving playbook joined the corpus (46 types, 6 decisions); this count moved with it.
-    expect(paired).toBe(46);
+    // 12/12/2026: Brunch (its perGuestCost is derived from its own food plan).
+    expect(paired).toBe(47);
   });
 
   test('THE INVARIANT: no playbook prices food above its own whole-event ceiling', () => {

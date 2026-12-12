@@ -26,7 +26,7 @@ test('each playbook names at most one drinks call, and these are they', () => {
     if (ds.length) tagged[pb.type] = ds[0].id;
   }
   expect(tagged).toEqual({
-    'Dinner Party': 'alcohol', Birthday: 'alcohol', 'Get-Together': 'alcohol', Graduation: 'alcohol',
+    'Dinner Party': 'alcohol', Birthday: 'alcohol', Brunch: 'drinks', 'Get-Together': 'alcohol', Graduation: 'alcohol',
     'Watch Party': 'alcohol', 'Game Night': 'drinks', Housewarming: 'drinks', 'Gender Reveal': 'beverage',
     'Engagement Party': 'bar', Anniversary: 'beverage', 'Holiday Party': 'alcohol_service',
     'Retirement Party': 'bar', 'Thanksgiving Hosting': 'drinks', 'Bachelor Party': 'bar', 'Vow Renewal': 'beverage', 'The Cookout': 'drinks',

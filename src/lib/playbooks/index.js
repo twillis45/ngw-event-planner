@@ -83,6 +83,7 @@ import clientDinner from './data/clientDinner';
 import fundraiserGala from './data/fundraiserGala';
 import thanksgivingHosting from './data/thanksgivingHosting';
 import friendsgiving from './data/friendsgiving';
+import brunch from './data/brunch';
 import groupTrip from './data/groupTrip';
 import couplesTrip from './data/couplesTrip';
 import halloweenParty from './data/halloweenParty';
@@ -322,7 +323,7 @@ export function injectedDecisionsFor(event, pb) {
 // playbooks. backyardBbq is registered under the canonical 'Get-Together' type
 // (BBQ / cookout / backyard all resolve there via the taxonomy).
 const norm = (s) => String(s || '').trim().toLowerCase();
-export const ALL_PLAYBOOKS = [dinnerParty, birthday, babyShower, backyardBbq, graduation, watchParty, gameNight, housewarming, bridalShower, genderReveal, engagementParty, anniversary, holidayParty, sweet16, retirementParty, reunion, bacheloretteParty, bachelorParty, vowRenewal, theCookout, fishFry, cardParty, sundayDinner, dayParty, juneteenthCookout, crabFeast, crawfishBoil, lowCountryBoil, pupusaGathering, ethiopianCoffeeCeremony, wedding, elopement, quinceanera, surpriseProposal, repast, kwanzaaGathering, boardMeeting, conference, teamRetreat, clientDinner, fundraiserGala, thanksgivingHosting, friendsgiving, halloweenParty, newYearsEveParty, ptaBoosterFundraiser, groupTrip, couplesTrip];
+export const ALL_PLAYBOOKS = [dinnerParty, birthday, babyShower, backyardBbq, graduation, watchParty, gameNight, housewarming, bridalShower, genderReveal, engagementParty, anniversary, holidayParty, sweet16, retirementParty, reunion, bacheloretteParty, bachelorParty, vowRenewal, theCookout, fishFry, cardParty, sundayDinner, dayParty, juneteenthCookout, crabFeast, crawfishBoil, lowCountryBoil, pupusaGathering, ethiopianCoffeeCeremony, wedding, elopement, quinceanera, surpriseProposal, repast, kwanzaaGathering, boardMeeting, conference, teamRetreat, clientDinner, fundraiserGala, thanksgivingHosting, friendsgiving, brunch, halloweenParty, newYearsEveParty, ptaBoosterFundraiser, groupTrip, couplesTrip];
 const REGISTRY = {};
 for (const pb of ALL_PLAYBOOKS) REGISTRY[norm(pb.type)] = pb;
 
@@ -6690,13 +6691,16 @@ export function playbookFoodPlan(event, opts = {}) {
   // the Fish Fry playbook's researched fish row, read from that row.
   const fishN = _joiners.fishN || 0;
   if (fishN > 0 && !_foodOffPlate) {
-    const src = FISH_MAIN_SOURCE;
+    // A playbook may author its own fish main (`fishMain`, same row shape and
+    // its own cited band): a brunch plates salmon, not a fish fry fillet.
+    const src = (playbook && playbook.fishMain) || FISH_MAIN_SOURCE;
+    const fishName = (playbook && playbook.fishMain && playbook.fishMain.item) || FISH_MAIN_NAME;
     const fishQty = Math.round(fishN * src.qtyPerGuest * 100) / 100;
     const [ucl, uch] = src.unitCostRange;
     const forN = forGuestsLabel(fishN, ['pescatarian']);
     list.push({
-      id: 'diet-fish', group: 'Food', item: `${FISH_MAIN_NAME} ${forN}`,
-      short: `${FISH_MAIN_NAME} · ${fishN}`, owner: '', qty: fishQty, unit: src.unit, essential: true, where: src.where,
+      id: 'diet-fish', group: 'Food', item: `${fishName} ${forN}`,
+      short: `${fishName} · ${fishN}`, owner: '', qty: fishQty, unit: src.unit, essential: true, where: src.where,
       qtyOverridden: false, baseQty: fishQty, perGuest: src.qtyPerGuest, forGuests: fishN,
       low: Math.round(fishQty * ucl * pf), high: Math.round(fishQty * uch * pf), units: fishQty, unitBase: src.unit,
       perUnitLow: roundCurrency(ucl * pf), perUnitHigh: roundCurrency(uch * pf),

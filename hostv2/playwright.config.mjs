@@ -9,6 +9,8 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Pinned to 390x844 (a brunch typed in one sentence is a Brunch, and its food list is a brunch one; ?neu=1, owner 12/12/2026).
+  '**/aBrunchIsItsOwnPlan.spec.mjs',
   // Its own viewports, 820x1180, 834x1194 and 1024x1366 (the iPad held upright in the depth look: Next step, Your plan, Food, The Day, the Calendar, Money and the flows, canvas NV1-IP, YP1-IP, FD-IP, TD5-IP, QE-IP, ?neu=1, owner 12/12/2026).
   '**/theIpadHeldUpright.spec.mjs',
   // Its own viewports, 1440x900, 1180x820 and 390x844 (After, Your money and Your plan on a desktop: one head, plates that fill the fold, one lit signal, the clipped thank-you label; canvas BX-after-D, MN-D, YP1-D, ?neu=1, owner 12/12/2026).

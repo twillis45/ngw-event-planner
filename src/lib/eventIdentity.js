@@ -67,6 +67,8 @@ const TYPE_ESSENCE = {
   'group trip': 'a trip with friends',
   // 12/10/2026: the Couples Trip playbook joined the corpus.
   'couples trip': 'a trip for two',
+  // 12/12/2026: Brunch became its own type (it was an alias of Dinner Party).
+  brunch: 'a late-morning meal with friends and family',
   // Type families / free-text fallbacks (soft contains-match below).
   graduation: 'a celebration of an achievement',
   retirement: 'recognition of a career and a new chapter',

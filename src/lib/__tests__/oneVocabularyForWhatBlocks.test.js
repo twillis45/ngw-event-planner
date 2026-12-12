@@ -44,8 +44,8 @@ describe('(premise) the mismatch was real and this is its size', () => {
     // 11/15/2026: the Friendsgiving playbook joined the corpus (46 types, 6 decisions); this count moved with it.
     // +2 on 11/18/2026: Friendsgiving and Thanksgiving Hosting gained `service_style` (sit-down or buffet).
     // 11/19/2026 (G61): the Group Trip playbook joined the corpus (47 types, 4 decisions); this count moved with it.
-    expect(all.length).toBe(489); // +3 on 12/10/2026: Couples Trip; +2: Birthday's age_band and surprise block logistics. // +1: Thanksgiving's drinks question (owner, 11/26/2026)
-    expect(raw).toBe(101); // 99 -> 101 on 12/10/2026 (measured after merging Birthday age bands): Birthday's two logistics blocks are keyed; +3 on 12/10/2026: Couples Trip budget blocks are keyed;   // +2 on 11/19/2026: Group Trip's two `budget` blocks are keyed;                       // 19%
+    expect(all.length).toBe(497); // 12/12/2026: Brunch joined (49 types, 5 decisions). // +3 on 12/10/2026: Couples Trip; +2: Birthday's age_band and surprise block logistics. // +1: Thanksgiving's drinks question (owner, 11/26/2026)
+    expect(raw).toBe(102); // +1 on 12/12/2026: Brunch // 99 -> 101 on 12/10/2026 (measured after merging Birthday age bands): Birthday's two logistics blocks are keyed; +3 on 12/10/2026: Couples Trip budget blocks are keyed;   // +2 on 11/19/2026: Group Trip's two `budget` blocks are keyed;                       // 19%
   });
 });
 
