@@ -27435,7 +27435,7 @@ export default function HostShellV2() {
                               ) : null;
                         const swapChips = (
                                     <div className="chips">
-                                      {it.swappedFrom && (
+                                      {it.swappedFrom && !neuMode && (
                                         <button type="button" className="chip" onClick={() => {
                                           const m = { ...(event.foodSwap || {}) }; delete m[it.id];
                                           patchEvent({ foodSwap: m }, 'Back to ' + it.swappedFrom + ' — original pricing restored.');
@@ -27798,11 +27798,13 @@ export default function HostShellV2() {
                                       <span>Or buy instead</span>
                                       <span className="ni-row-r">{swapCount}<Glyph name="chevron" className="chev" /></span>
                                     </summary>
+                                    {/* SH9 (canvas): what the swaps are, in the board's sentence. */}
+                                    <p className="v-meta" data-swap-intro>Swaps the playbook suggests for {it.swappedFrom || name}. Your list counts the swap at the same price until it has its own.</p>
                                     {swapChips}
                                     {/* SH9: the reason each swap is offered, in the line's own words, and what the
                                         list counts it at (a swap with no price of its own counts at this line's price). */}
                                     <ul className="neu-swaps" data-swap-reasons>
-                                      {it.swappedFrom ? <li className="ns-now"><span className="ns-n">On your list now</span><span className="ns-r">{name}</span></li> : null}
+                                      {it.swappedFrom ? <li className="ns-now" data-swap-now><span className="ns-n">On your list now</span><span className="ns-r">{name}{foodPlan.hasRealCount && (Number(it.low) || Number(it.high)) ? ' · ' + moneyRange(it.low, it.high, fmt) : ''}</span></li> : null}
                                       {alts.map((na) => (
                                         <li key={na.name}>
                                           <span className="ns-n">{na.name}</span>
@@ -27811,6 +27813,12 @@ export default function HostShellV2() {
                                         </li>
                                       ))}
                                     </ul>
+                                    {it.swappedFrom ? (
+                                      <button type="button" className="mini" data-swap-back onClick={() => {
+                                        const m = { ...(event.foodSwap || {}) }; delete m[it.id];
+                                        patchEvent({ foodSwap: m }, 'Back to ' + it.swappedFrom + ' — original pricing restored.');
+                                      }}>Back to {it.swappedFrom}</button>
+                                    ) : null}
                                   </details>
                                 ) : null}
                               </div>

@@ -1,0 +1,42 @@
+// ─── FOOD FLOW, CANVAS-TO-CODE PARITY (?neu=1): SH9, ... ─────────────────────
+// Each test names the audit row it closes. Runs at the config's phone, tablet,
+// tall-tablet and desktop projects. Demo data; nothing sent.
+import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
+
+const PLAN = { id: 'food-parity', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
+  guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707' };
+
+const boot = async (page, query = '&neu=1', plan = PLAN) => {
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, plan);
+  await page.goto('?elegant=1&parts=new&shell=new' + query);
+  await settled(page);
+  await openSectionByName(page, /The spread|Food/, { settle: 700 });
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  return page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])');
+};
+const openRow = async (sheet, name) => {
+  await sheet.getByRole('button', { name: new RegExp('^Open ' + name) }).first().click();
+  return sheet.page().locator('[data-shop-item-sheet]');
+};
+
+// SH9 · Swapped: the swaps say what they are, what is on the list now and at what price, and one key goes back.
+test('SH9: the swaps open with the board\'s sentence; a swapped line says what is on the list now, its price, and one key goes back', async ({ page }) => {
+  const sheet = await boot(page);
+  const item = await openRow(sheet, 'Chicken wings');
+  const swaps = item.locator('[data-swaps]');
+  await swaps.locator('summary').click();
+  await expect(swaps.locator('[data-swap-intro]')).toHaveText(/^Swaps the playbook suggests for .+\. Your list counts the swap at the same price until it has its own\.$/);
+  await expect(swaps.locator('[data-swap-back]')).toHaveCount(0);
+  await swaps.locator('.chips .chip').first().click();
+  const sw = item.locator('[data-swaps]');
+  await expect(sw.locator('[data-swap-now]')).toContainText('On your list now');
+  await expect(sw.locator('[data-swap-now]')).toContainText(/\$\d/);
+  await expect(sw.locator('.chips .chip', { hasText: /^back to/i })).toHaveCount(0);
+  await sw.locator('[data-swap-back]').click();
+  await expect(sw.locator('[data-swap-back]')).toHaveCount(0);
+  await expect(sw.locator('[data-swap-now]')).toHaveCount(0);
+});
