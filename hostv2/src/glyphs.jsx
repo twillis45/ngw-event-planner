@@ -183,10 +183,8 @@ const MARKS = {
   text:      <path d="M3.5 2.5h9a1.5 1.5 0 0 1 1.5 1.5v5.5a1.5 1.5 0 0 1-1.5 1.5H7l-3.5 3v-3a1.5 1.5 0 0 1-1.5-1.5V4a1.5 1.5 0 0 1 1.5-1.5z" />,
   email:     <><rect x="2" y="3.5" width="12" height="9" rx="1.5" /><path d="m2.6 5 5.4 4 5.4-4" /></>,
   web:       <><circle cx="8" cy="8" r="6" /><path d="M2 8h12" /><path d="M8 2c1.8 1.7 2.7 3.7 2.7 6S9.8 12.3 8 14c-1.8-1.7-2.7-3.7-2.7-6S6.2 3.7 8 2z" /></>,
-  map:       <><path d="M8 14.5s4.5-3.9 4.5-7.5a4.5 4.5 0 0 0-9 0c0 3.6 4.5 7.5 4.5 7.5z" /><circle cx="8" cy="7" r="1.6" /></>,  // After (canvas AF2, AF1): a gift on a guest's token, and the keypad's delete. The canvas drew a gift as an emoji
-  // and the delete as a character; neither is one of the family, so both are marks here.
+  map:       <><path d="M8 14.5s4.5-3.9 4.5-7.5a4.5 4.5 0 0 0-9 0c0 3.6 4.5 7.5 4.5 7.5z" /><circle cx="8" cy="7" r="1.6" /></>,  // After (canvas AF2): a gift on a guest's token. The canvas drew it as an emoji, which is not one of the family, so it is a mark here.
   gift:      <><rect x="2.2" y="6.2" width="11.6" height="7.4" rx="1.2" /><path d="M1.8 6.2h12.4M8 6.2v7.4" /><path d="M8 6.2C6.6 6.2 5.2 5.5 5.2 4.4S6.3 2.9 8 6.2zM8 6.2c1.4 0 2.8-.7 2.8-1.8S9.7 2.9 8 6.2z" /></>,
-  backspace: <><path d="M5.6 3.4h7.2a1.4 1.4 0 0 1 1.4 1.4v6.4a1.4 1.4 0 0 1-1.4 1.4H5.6L1.8 8z" /><path d="M8.2 6l3 3.6M11.2 6l-3 3.6" /></>,
 };
 
 /** The new marks, for the test that every one of them is drawn. */

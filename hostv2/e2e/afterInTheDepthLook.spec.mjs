@@ -50,19 +50,25 @@ test('After, in the depth look: count, gifts, thank-yous, recap, lesson, done', 
   await boot(page);
   const step = (k) => page.locator('[data-after-neu][data-after-step="' + k + '"]');
 
-  await test.step('AF1 · the count is a keypad; the lit key records the host’s own number', async () => {
+  await test.step('AF1 · the count is a carved number between two keys, short, and starts empty', async () => {
     await expect(step('turnout')).toBeVisible({ timeout: 15_000 });
-    const pad = page.getByRole('group', { name: 'Number who came' }).locator('button');
-    await expect(pad).toHaveCount(11);                                   // 1–9, 0 and delete; the blank is not a key
-    await expect(page.locator('[data-turnout-record]')).toBeDisabled();  // nothing typed, nothing to record
+    const field = page.getByLabel('Number who came');
+    await expect(field).toHaveValue('');
+    await expect(field).toHaveAttribute('placeholder', '6');             // the plan's count shows dim; it is never taken as the answer
+    await expect(page.locator('[data-turnout-record]')).toBeDisabled();  // nothing entered, nothing to record
     expect(await css(page, '.neu-af-hero', 'borderTopLeftRadius')).toBe(px(TOK.radius.hero));
     expect(await css(page, '.neu-af-cta', 'height')).toBe(px(TOK.size.cta));
-    expect(await css(page, '.neu-af-pad .neu-af-key', 'height')).toBe(px(TOK.size.tap));
-    expect(await css(page, '.neu-af-display', 'minHeight')).toBe(px(TOK.size.display));
+    expect(await css(page, '.neu-af-count', 'minHeight')).toBe(px(TOK.size.display));
+    expect(await css(page, '.neu-af-key.is-round', 'width')).toBe(px(TOK.size.tap));
+    // minimal: the whole plate is one number and one key (it was ~500px as a keypad)
+    expect(await page.locator('.neu-af-hero').evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(280);
     await noSideScroll(page);
     await shot(page, 'AF1-count');
-    await pad.filter({ hasText: /^2$/ }).click();
-    await expect(page.locator('.neu-af-num')).toHaveText('2');
+    await page.getByRole('button', { name: 'One fewer' }).click();        // from empty, the keys start at the planned count
+    await expect(field).toHaveValue('5');
+    await page.getByRole('button', { name: 'One more' }).click();
+    await expect(field).toHaveValue('6');
+    await field.fill('2');
     await page.locator('[data-turnout-record]').click();
     await expect.poll(() => reconciled(page)).toBe(true);
     await expect(step('thanks')).toBeVisible();                          // the next step lights by itself

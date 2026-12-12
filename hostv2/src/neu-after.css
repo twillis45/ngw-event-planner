@@ -17,7 +17,6 @@
   border-radius:var(--neu-r-hero); background:var(--neu-c-page);
   box-shadow:var(--neu-raise), var(--neu-c-hero-lift, 0 0 0 0 transparent);
 }
-[data-neu] .neu-af-eyebrow{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); font-size:var(--neu-t-label); color:var(--neu-c-muted); }
 [data-neu] .neu-af-q{ font-size:var(--neu-t-heroTitle); font-weight:700; letter-spacing:-.025em; line-height:1.08; margin:0; }
 [data-neu] .neu-af-sub{ font-size:var(--neu-t-sub); color:var(--neu-c-ink2); line-height:1.45; margin:0; }
 [data-neu] .neu-af-fine{ font-size:var(--neu-t-small); color:var(--neu-c-faint); line-height:1.45; margin:0; }
@@ -55,17 +54,16 @@
 [data-neu] .neu-af-field:focus{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-now); }
 [data-neu] .neu-af-label{ font-size:var(--neu-t-note); color:var(--neu-c-muted); padding:0 var(--neu-sp-gapRow); }
 
-/* AF1 · the count on a keypad */
-[data-neu] .neu-af-display{
-  display:flex; align-items:baseline; justify-content:center; gap:var(--neu-sp-gapTight);
-  min-height:var(--neu-sz-display); align-items:center; border-radius:var(--neu-r-keyBig);
-  background:var(--neu-c-well); box-shadow:var(--neu-carve);
+/* AF1 · the count: a carved number between two round keys (the phone's own keyboard types it) */
+[data-neu] .neu-af-stepper{ display:grid; grid-template-columns:var(--neu-sz-tap) minmax(0, 1fr) var(--neu-sz-tap); gap:var(--neu-sp-gapTight); align-items:center; }
+[data-neu] .neu-af-key.is-round{ width:var(--neu-sz-tap); height:var(--neu-sz-tap); min-height:0; padding:0; border-radius:var(--neu-r-pill); font-size:var(--neu-t-keypad); }
+[data-neu] .neu-af-count{
+  box-sizing:border-box; width:100%; min-height:var(--neu-sz-display); border:0; border-radius:var(--neu-r-keyBig);
+  text-align:center; font:inherit; font-size:var(--neu-t-heroTitle); font-weight:800; letter-spacing:-.025em; font-variant-numeric:tabular-nums;
+  color:var(--neu-c-ink); background:var(--neu-c-well); box-shadow:var(--neu-carve);
 }
-[data-neu] .neu-af-num{ font-size:var(--neu-t-heroPhone); font-weight:800; letter-spacing:-.025em; font-variant-numeric:tabular-nums; }
-[data-neu] .neu-af-num.is-empty{ color:var(--neu-c-faint); }
-[data-neu] .neu-af-unit{ font-size:var(--neu-t-sub); color:var(--neu-c-muted); }
-[data-neu] .neu-af-pad{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--neu-sp-gapTight); }
-[data-neu] .neu-af-pad .neu-af-key{ min-height:var(--neu-sz-tap); border-radius:var(--neu-r-keypad); font-size:var(--neu-t-keypad); }
+[data-neu] .neu-af-count::placeholder{ color:var(--neu-c-faint); }
+[data-neu] .neu-af-count:focus{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-now); }
 
 /* AF2 · guests as tokens; a token carries a light (thanked) and a gift */
 [data-neu] .neu-af-tray{

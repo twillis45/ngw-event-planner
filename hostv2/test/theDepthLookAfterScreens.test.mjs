@@ -33,7 +33,7 @@ describe('After in the depth look', () => {
     expect(PAGE).not.toMatch(/<svg\b/);
     expect(PAGE).not.toMatch(/[✓✔×✕⌫✎›‹▾▸]/u);
     expect(PAGE).not.toMatch(/\p{Extended_Pictographic}/u);
-    for (const name of ['tick', 'backspace', 'gift', 'caret']) expect(PAGE).toContain('name="' + name + '"');
+    for (const name of ['tick', 'gift', 'caret']) expect(PAGE).toContain('name="' + name + '"');
   });
   it('every step is a module-level component, so a save never remounts the field being typed in', () => {
     for (const fn of ['TurnoutStep', 'ThanksStep', 'RecapStep', 'LessonStep', 'DoneStep', 'GiftCard', 'Token', 'MoneyRow', 'Hero']) expect(PAGE).toMatch(new RegExp('^function ' + fn + '\\(', 'm'));

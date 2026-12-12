@@ -25,10 +25,9 @@ const named = (g) => !!(g && String(g.name || '').trim());
 const initials = (n) => String(n || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase();
 const first = (n) => String(n || '').trim().split(/\s+/)[0] || '';
 
-function Hero({ eyebrow, title, sub, children }) {
+function Hero({ title, sub, children }) {
   return (
     <div className="neu-af-hero">
-      <span className="neu-af-eyebrow">{led}{eyebrow}</span>
       <h2 className="neu-af-q">{title}</h2>
       {sub ? <p className="neu-af-sub">{sub}</p> : null}
       {children}
@@ -36,34 +35,27 @@ function Hero({ eyebrow, title, sub, children }) {
   );
 }
 
-// AF1 · one number, once, on a keypad. The count is the host's own (applyReconciliation, once per event).
+// AF1 · one number, once: a carved number between two round keys. The phone's own numeric keyboard types it (tap the
+// number); the keys step it. It starts EMPTY and the planned count shows dim: recording is the host's own count
+// (applyReconciliation, once per event), never the plan's guess taken in one tap.
 function TurnoutStep({ s, planned, record }) {
-  const [digits, setDigits] = useState('');
+  const [v, setV] = useState('');
   if (s.reconciled) {
-    return (
-      <Hero eyebrow="The final number" title={s.actual != null ? s.actual + ' came.' : 'Turnout recorded.'}
-        sub="Turnout recorded — the next plan sizes smarter for it." />
-    );
+    return <Hero title={s.actual != null ? s.actual + ' came.' : 'Turnout recorded.'} sub="Turnout recorded — the next plan sizes smarter for it." />;
   }
-  const press = (d) => setDigits((v) => (v + d).replace(/^0+(?=\d)/, '').slice(0, 4));
+  const step = (d) => setV((cur) => String(Math.min(9999, Math.max(0, (cur === '' ? planned : Number(cur)) + d))));
   return (
-    <Hero eyebrow="The final number" title="How many came?"
-      sub={'One number, once. Your next plan sizes the food and chairs from it.' + (s.yes ? ' ' + s.yes + ' said yes.' : '')}>
-      <div className="neu-af-display" role="status" aria-live="polite">
-        <span className={'neu-af-num' + (digits ? '' : ' is-empty')}>{digits || planned}</span>
-        <span className="neu-af-unit">{digits ? 'came' : 'planned'}</span>
+    <Hero title="How many came?">
+      <div className="neu-af-stepper">
+        <button type="button" className="neu-af-key is-round" aria-label="One fewer" onClick={() => step(-1)}>–</button>
+        <input className="neu-af-count" inputMode="numeric" pattern="[0-9]*" autoComplete="off" aria-label="Number who came"
+          placeholder={String(planned)} value={v}
+          onChange={(e) => setV(e.target.value.replace(/\D/g, '').slice(0, 4))}
+          onKeyDown={(e) => { if (e.key === 'Enter' && v !== '') record(Number(v)); }} />
+        <button type="button" className="neu-af-key is-round" aria-label="One more" onClick={() => step(1)}>+</button>
       </div>
-      <div className="neu-af-pad" role="group" aria-label="Number who came">
-        {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
-          <button key={d} type="button" className="neu-af-key" onClick={() => press(d)}>{d}</button>
-        ))}
-        <span aria-hidden="true" />
-        <button type="button" className="neu-af-key" onClick={() => press('0')}>0</button>
-        <button type="button" className="neu-af-key" aria-label="Delete" disabled={!digits} onClick={() => setDigits((v) => v.slice(0, -1))}>
-          <Glyph name="backspace" size={18} />
-        </button>
-      </div>
-      <button type="button" className="neu-af-cta" data-turnout-record disabled={!digits} onClick={() => record(Number(digits))}>{led}Record it</button>
+      <button type="button" className="neu-af-cta" data-turnout-record disabled={v === ''} onClick={() => record(Number(v))}>{led}Record it</button>
+      <p className="neu-af-fine">{planned + ' planned' + (s.yes ? ' · ' + s.yes + ' said yes' : '') + '. One number, once: your next plan sizes the food and chairs from it.'}</p>
     </Hero>
   );
 }
@@ -120,7 +112,7 @@ function ThanksStep({ event, fmt, writeGuest, setSheet }) {
   const thanked = yes.filter((x) => x.g.thankYouSent === true).length;
   if (!all.length) {
     return (
-      <Hero eyebrow="Thank-yous" title="Write the thank-yous." sub="One note for everyone, written from your plan.">
+      <Hero title="Write the thank-yous." sub="One note for everyone, written from your plan.">
         <button type="button" className="neu-af-cta" data-thanks-open onClick={() => setSheet({ kind: 'thanks' })}>{led}Write the thank-yous</button>
       </Hero>
     );
@@ -176,7 +168,7 @@ function RecapStep({ event, profile, isPast, toast, patchEvent, recapDraft, setR
   if (recapPreview) {
     const any = !!(note || clean);
     return (
-      <Hero eyebrow="The recap for guests" title="Preview" sub="Preview · nothing is published yet">
+      <Hero title="Preview" sub="Preview · nothing is published yet">
         <div className="neu-af-preview" data-recap-preview>
           {note ? <p>{note}</p> : <p className="neu-af-fine">{clean ? 'No note.' : 'Guests see the invitation again.'}</p>}
           {clean ? <span className="neu-af-link" aria-hidden="true">See the photos</span> : null}
@@ -193,7 +185,7 @@ function RecapStep({ event, profile, isPast, toast, patchEvent, recapDraft, setR
     );
   }
   return (
-    <Hero eyebrow="The recap for guests" title="Say thank you to everyone."
+    <Hero title="Say thank you to everyone."
       sub={live && !dirty ? 'This is on your invite link now.' : (isPast ? 'Guests see it on your invite link. ' : 'On your invite link, guests see it once the party’s over. ') + 'Nothing goes there until you’ve seen the preview.'}>
       <label className="neu-af-label" htmlFor="v2-recap-note">A note to everyone</label>
       <textarea id="v2-recap-note" className="neu-af-field" placeholder="For example: “What a day. Thank you all for coming.”" value={recapDraft} onChange={(e) => setRecapDraft(e.target.value)} />
@@ -211,11 +203,9 @@ function LessonStep({ event, lessonDraft, setLessonDraft, saveLesson }) {
   const saved = getLesson(event);
   const type = event.type ? (/^[aeiou]/i.test(String(event.type)) ? 'an ' : 'a ') + String(event.type).toLowerCase() : 'one of these';
   return (
-    <Hero eyebrow="For next time" title="One lesson."
-      sub={saved ? 'Saved — it’ll come back when you plan the next one.' : 'The one thing you’d tell yourself.'}>
+    <Hero title="One lesson." sub={saved ? 'Saved — it’ll come back when you plan the next one.' : 'It comes back the next time you plan ' + type + '.'}>
       <textarea id="v2-lesson" className="neu-af-field" aria-label="Lesson for next time" placeholder="What would you do differently?" value={lessonDraft} onChange={(e) => setLessonDraft(e.target.value)} />
       <button type="button" className="neu-af-cta" data-lesson-save disabled={lessonDraft.trim() === saved} onClick={saveLesson}>{led}{saved ? 'Update it' : 'Save it'}</button>
-      <p className="neu-af-fine">It comes back the next time you plan {type}. Your guest list, vendors and every money line stay saved with this plan.</p>
     </Hero>
   );
 }
