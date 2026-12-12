@@ -61,7 +61,6 @@
   border:0; border-radius:var(--neu-r-tray); background:var(--neu-c-page); box-shadow:var(--neu-raise); color:var(--neu-c-ink);
 }
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="new"] .board[data-shell-view="plan"]:has(.neu-dp-plate) > .hero > .bento{ display:none; }
-[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="new"] .board[data-shell-view="plan"] .yp-row[data-yp-open]{ transform:none; box-shadow:var(--neu-press); color:var(--neu-c-ink); font-weight:700; }
 
 
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="new"] .board[data-shell-view="plan"] .who-confirmed .mini{ min-height:var(--neu-sz-tap); }
