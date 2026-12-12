@@ -24,3 +24,7 @@
   display:-webkit-box; white-space:normal; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; }
 [data-neu][data-neu][data-bp="mobile"] .app.has-phone-search .tt-head:not(:has(.neu-rename)){ padding-right:calc(var(--neu-sz-tap) + var(--neu-sp-gap)); }
 [data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="plan"] .yp-sub::before{ content:''; float:right; width:calc(var(--neu-sz-tap) + var(--neu-sp-gap)); height:var(--neu-sz-tap); }
+
+/* THE PLATE CHROME ON A PHONE SHEET (Split, You & settings, Feeling stuck?, Messages): the part page's one back key at the top left, the
+   kit's .gk .backbtn in the sheet (HostShellV2 neuPlateHead draws it in place of the grabber, ‹ Sections and Done). */
+[data-neu][data-neu] .sheet .navbar .backbtn{ display:flex; align-items:center; gap:2px; min-height:var(--neu-sz-tap); padding:0 var(--neu-sp-gapRow); margin-left:calc(var(--neu-sp-gapRow) * -1); border:0; background:none; color:var(--neu-c-ink); font:inherit; cursor:pointer; }
