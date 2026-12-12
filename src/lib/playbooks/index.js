@@ -1899,11 +1899,6 @@ export const DESTINATION_TASKS = [
       drive: 'Send guests the getting-here info — directions and parking, hotel, cutoff dates',
       mixed: 'Send guests the getting-here info — airport and parking, hotel, transport, cutoff dates',
     } },
-  // DESTINATION-4: kids get a real role in the adult event — not the center of
-  // it, not parked away from it (Priya Parker's framing). Gated on kids actually
-  // coming (whenKids → eventHasKids), never on event type.
-  { id: 'dest_t_kidsjob', target: 'none', facts: [], label: 'Give the kids a real job in the event — welcome-bag duty, the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', when: 'T-14d', whenKids: true },
-  { id: 'dest_t_welcome', target: 'none', facts: [], label: 'Drop welcome bags at the hotel for out-of-town guests', when: 'T-1d' },
   // ── ABROAD (owner, 12/11/2026: "make sure playbook include whatever we need for international travel") ──────────
   // Every step below is gated `whenIntl` (the event names a country, lib/intlDestination) and is a thing the HOST CONFIRMS,
   // never a rule the app asserts: where a rule differs by country the step sends the host to the government page that holds
@@ -1923,6 +1918,9 @@ export const DESTINATION_TASKS = [
   { id: 'intl_t_mexico', whenIntl: true, whenCountry: ['Mexico'], target: 'stay', facts: [], label: 'Keep your hotel booking and return ticket where you can show them — Mexican immigration can ask for both — and check how you will complete the entry form (the FMM)', when: 'T-14d' },
   { id: 'intl_t_copies', whenIntl: true, target: 'none', facts: [], label: 'Keep copies of passports, bookings and insurance where you can reach them without your phone — one on paper, one in the cloud', when: 'T-14d' },
   { id: 'intl_t_customs', whenIntl: true, target: 'none', facts: [], label: 'Before you shop, read CBP’s “Know Before You Go” — what you may bring home duty-free and what you must declare', when: 'T-14d' },
+  // DESTINATION-4: kids get a real role in the adult event — not the center of
+  // it, not parked away from it (Priya Parker's framing). Gated on kids actually
+  // coming (whenKids → eventHasKids), never on event type.
   { id: 'dest_t_kidsjob', forGroup: true, target: 'none', facts: [], label: 'Give the kids a real job in the event — welcome-bag duty, the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', when: 'T-14d', whenKids: true },
   { id: 'dest_t_welcome', forGroup: true, target: 'none', facts: [], label: 'Drop welcome bags at the hotel for out-of-town guests', when: 'T-1d' },
 ];

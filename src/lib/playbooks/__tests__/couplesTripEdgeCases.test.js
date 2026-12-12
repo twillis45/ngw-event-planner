@@ -140,6 +140,12 @@ describe('a destination trip and one that is not', () => {
   const dest = (picks = {}, extra = {}) => ev(picks, { isDestination: true, venueCity: 'Napa, CA', ...extra });
   const destIds = (e) => taskIdsOf(e).filter((id) => /^dest_t_/.test(id));
 
+  // 12/12/2026: an untagged second copy of two group steps came back with the abroad
+  // steps; the pair plan kept the untagged copy. One id, one step.
+  test('every shared destination step id appears once', () => {
+    const ids = DESTINATION_TASKS.map((t) => t.id);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
   test('not a destination: none of the shared destination steps', () => {
     expect(destIds(ev({}))).toEqual([]);
   });
