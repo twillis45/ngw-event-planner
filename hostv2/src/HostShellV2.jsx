@@ -3826,6 +3826,19 @@ export default function HostShellV2() {
   // so anything in it was typed, and a typed number is a real receipt
   // (event.foodReal); the low/high-end buttons write an estimate instead.
   const [tuneCost, setTuneCost] = useState('');
+  // The price box saves a moment after the last key (owner 12/12/2026: "not saving right away"), and
+  // moving to another line puts THAT line's own price in the box, never the one just left.
+  const paidTimer = useRef(null);
+  const paidSwipe = useRef(null);
+  const openLineWithItsPrice = (id) => {
+    clearTimeout(paidTimer.current);
+    const nx = ((foodPlan && foodPlan.list) || []).find((x) => x && x.id === id);
+    const nReal = !!nx && nx.locked != null && (event.foodReal || {})[id] === true;
+    setTuneCost(nReal ? paidText(nx.locked) : '');
+    setFoodTune(id);
+    // The new line's box takes the focus once it has rendered, so the next price can be typed at once.
+    requestAnimationFrame(() => requestAnimationFrame(() => { const b = document.querySelector('[data-food-open="' + String(id).replace(/"/g, '\\"') + '"] .fo-paid, [data-shop-item-sheet] .fo-paid'); if (b) b.focus(); }));
+  };
   // Bulk price-lock — parity with legacy's "Use typical prices for the other
   // N items →" (App.js ~11040-11060). ids just locked by the bulk action, kept
   // local (never persisted to the event) so a one-tap undo can unwind exactly
@@ -26971,7 +26984,21 @@ export default function HostShellV2() {
                         );
                         // The paid box commits on Enter or on leaving it. Only a
                         // typed number is written, and a typed number is a receipt.
+                        const saveTyped = (v) => {
+                          if (v === '' || !(parseFloat(v) >= 0)) return;
+                          const n = Math.max(0, roundCurrency(parseFloat(v) || 0));
+                          if (real && n === Number(it.locked)) return;
+                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id) },
+                            name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
+                        };
+                        // Prev (-1) or next (+1) line in the list's order, keeping what was typed first.
+                        const stepLine = (dir) => {
+                          const id = neuOrder[neuOrder.indexOf(it.id) + dir];
+                          if (!id) return false;
+                          commitPaid(); openLineWithItsPrice(id); return true;
+                        };
                         const commitPaid = () => {
+                          clearTimeout(paidTimer.current);
                           if (tuneCost === '' || !(parseFloat(tuneCost) >= 0)) return;
                           const n = Math.max(0, roundCurrency(parseFloat(tuneCost) || 0));   // cents kept: $42.50, not $43
                           if (real && n === Number(it.locked)) return;   // the box opens holding what she paid
@@ -27298,12 +27325,23 @@ export default function HostShellV2() {
                         const paidEl = (
 <>
 <label className="fo-cap" htmlFor={'paid-' + it.id}>What you paid · optional</label>
-                              <input id={'paid-' + it.id} className="field fo-paid" type="number" min="0" inputMode="decimal" placeholder="$ paid"
+                              <input id={'paid-' + it.id} className="field fo-paid" type="text" inputMode="decimal" enterKeyHint="next" autoComplete="off" placeholder="$ paid"
                                 aria-label={'What you paid for ' + name}
-                                value={tuneCost} onChange={e => setTuneCost(e.target.value)}
+                                value={tuneCost} onChange={e => { const v = e.target.value; setTuneCost(v); clearTimeout(paidTimer.current); paidTimer.current = setTimeout(() => saveTyped(v), 600); }}
                                 onKeyDown={e => {
                                   if (e.key === 'Enter') commitPaid();
+                                  else if (e.key === 'ArrowDown') { e.preventDefault(); stepLine(1); }
+                                  else if (e.key === 'ArrowUp') { e.preventDefault(); stepLine(-1); }
                                   else if (e.key === 'Escape') setTuneCost(real ? paidText(it.locked) : '');
+                                }}
+                                onTouchStart={e => { const t = e.touches && e.touches[0]; paidSwipe.current = t ? { x: t.clientX, y: t.clientY } : null; e.stopPropagation(); }}
+                                onTouchEnd={e => {
+                                  // Left = the next line, right = the one before, as the item sheet's own swipe does.
+                                  const a = paidSwipe.current; paidSwipe.current = null; e.stopPropagation();
+                                  const t = e.changedTouches && e.changedTouches[0]; if (!a || !t) return;
+                                  const dx = t.clientX - a.x, dy = t.clientY - a.y;
+                                  if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+                                  stepLine(dx < 0 ? 1 : -1);
                                 }}
                                 onBlur={commitPaid} />
 </>
@@ -31656,7 +31694,7 @@ export default function HostShellV2() {
             // before, in the list's own order; the ‹ › keys do the same. What she typed is kept
             // first (the item's own close commits it), then the next line opens in its place.
             const k = neuOrder.indexOf(neuItem.id);
-            const go = (id) => (id ? () => { neuItem.onClose(); setFoodTune(id); } : null);
+            const go = (id) => (id ? () => { neuItem.onClose(); openLineWithItsPrice(id); } : null);
             return <NeuItemSheet key={neuItem.id} title={neuItem.title} onClose={neuItem.onClose} foot={neuItem.foot}
               onPrev={k > 0 ? go(neuOrder[k - 1]) : null} onNext={k >= 0 && k < neuOrder.length - 1 ? go(neuOrder[k + 1]) : null}
               pos={k >= 0 ? (k + 1) + ' of ' + neuOrder.length : null}>{neuItem.body}</NeuItemSheet>;

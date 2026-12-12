@@ -374,6 +374,7 @@ const SELF_PINNED = [
   '**/anOpenedItemSpeaksPlainly.spec.mjs',
   '**/whatsSpentHasOneSource.spec.mjs',
   '**/whatYouPaidHasOneEntry.spec.mjs',
+  '**/thePaidPriceSavesAndMovesOn.spec.mjs',
   // Its own viewports, 390 and 1194 (the bundle hero answers its own question, owner 11/30/2026).
   '**/aBundleHeroAnswersItsQuestion.spec.mjs',
   // Its own viewports, 390 and 1194, both shells (Wave 2 group A pages, 11/30/2026).
