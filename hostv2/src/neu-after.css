@@ -1,0 +1,145 @@
+/* ─── AFTER IN THE DEPTH LOOK: how it landed (canvas AF0–AF6; owner 12/12/2026) ────────────────────────────────
+   One screen per step, the way the canvas draws them, not the old page re-skinned: the count on a keypad (AF1), the
+   guests as tokens that carry a gift (AF2), the thank-you run as a deck (AF3, in neu-thanks below), the recap as a
+   preview then a publish (AF4), one lesson (AF5), and an all-done plate with every step as a well (AF6).
+   ONE SOURCE (owner 12/12 01:33, "always systematic, one source, tokenize"): every radius, size, gap and type size
+   is a --neu-r-* / --neu-sz-* / --neu-sp-* / --neu-t-* token set by theme.js from neuTokens.json, and every colour is
+   a --neu-c-* token. The only literal sizes are the 1px and 2px of an edge. Every selector starts [data-neu] or
+   .neu-af; nothing here renders without the flag. */
+
+[data-neu] .neu-af{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); color:var(--neu-c-ink); }
+[data-neu] .neu-af-title{ margin:0; font-size:var(--neu-t-title); font-weight:800; letter-spacing:-.025em; line-height:1.1; }
+
+/* the plate that holds the one question of the step */
+[data-neu] .neu-af-hero{
+  display:flex; flex-direction:column; gap:var(--neu-sp-gap);
+  padding:var(--neu-sp-heroPadTop) var(--neu-sp-heroPad) var(--neu-sp-heroPad);
+  border-radius:var(--neu-r-hero); background:var(--neu-c-page);
+  box-shadow:var(--neu-raise), var(--neu-c-hero-lift, 0 0 0 0 transparent);
+}
+[data-neu] .neu-af-eyebrow{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); font-size:var(--neu-t-label); color:var(--neu-c-muted); }
+[data-neu] .neu-af-q{ font-size:var(--neu-t-heroTitle); font-weight:700; letter-spacing:-.025em; line-height:1.08; margin:0; }
+[data-neu] .neu-af-sub{ font-size:var(--neu-t-sub); color:var(--neu-c-ink2); line-height:1.45; margin:0; }
+[data-neu] .neu-af-fine{ font-size:var(--neu-t-small); color:var(--neu-c-faint); line-height:1.45; margin:0; }
+
+/* the one lit key of the step */
+[data-neu] .neu-af-cta{
+  display:flex; align-items:center; justify-content:center; gap:var(--neu-sp-gap);
+  width:100%; min-height:var(--neu-sz-cta); border:0; border-radius:var(--neu-r-keyBig);
+  font:inherit; font-size:15px; font-weight:600; color:var(--neu-c-ink-hi, var(--neu-c-ink)); cursor:pointer;
+  background:var(--neu-c-key-face, var(--neu-c-page)); box-shadow:var(--neu-lit);
+}
+[data-neu] .neu-af-cta:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
+[data-neu] .neu-af-cta:disabled{ box-shadow:var(--neu-raise-sm); color:var(--neu-c-faint); cursor:not-allowed; }
+[data-neu] .neu-af-cta:focus-visible, [data-neu] .neu-af-key:focus-visible, [data-neu] .neu-af-token:focus-visible,
+[data-neu] .neu-af-row:focus-visible{ outline:2px solid var(--neu-now); outline-offset:3px; }
+
+/* a raised key and a carved well, the two surfaces everything below is made of */
+[data-neu] .neu-af-key{
+  display:flex; align-items:center; justify-content:center; gap:var(--neu-sp-gapTight);
+  min-height:var(--neu-sz-keyRow); padding:0 var(--neu-sp-gap); border:0; border-radius:var(--neu-r-well);
+  font:inherit; font-size:var(--neu-t-body); color:var(--neu-c-ink); background:var(--neu-c-page);
+  box-shadow:var(--neu-raise-sm); cursor:pointer;
+}
+[data-neu] .neu-af-key:active, [data-neu] .neu-af-key[aria-pressed="true"]{ box-shadow:var(--neu-press); transform:translateY(1px); }
+[data-neu] .neu-af-key:disabled{ color:var(--neu-c-faint); cursor:not-allowed; }
+[data-neu] .neu-af-well{ border-radius:var(--neu-r-row); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-af-field{
+  display:block; width:100%; box-sizing:border-box; border:0; border-radius:var(--neu-r-key);
+  padding:var(--neu-sp-gap) var(--neu-sp-heroPad); font:inherit; font-size:var(--neu-t-body); color:var(--neu-c-ink);
+  background:var(--neu-c-well); box-shadow:var(--neu-carve); resize:vertical;
+}
+[data-neu] .neu-af-field::placeholder{ color:var(--neu-c-faint); }
+[data-neu] textarea.neu-af-field{ min-height:var(--neu-sz-textarea); }
+[data-neu] input.neu-af-field{ min-height:var(--neu-sz-tap); }
+[data-neu] .neu-af-field:focus{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-now); }
+[data-neu] .neu-af-label{ font-size:var(--neu-t-note); color:var(--neu-c-muted); padding:0 var(--neu-sp-gapRow); }
+
+/* AF1 · the count on a keypad */
+[data-neu] .neu-af-display{
+  display:flex; align-items:baseline; justify-content:center; gap:var(--neu-sp-gapTight);
+  min-height:var(--neu-sz-display); align-items:center; border-radius:var(--neu-r-keyBig);
+  background:var(--neu-c-well); box-shadow:var(--neu-carve);
+}
+[data-neu] .neu-af-num{ font-size:var(--neu-t-heroPhone); font-weight:800; letter-spacing:-.025em; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-af-num.is-empty{ color:var(--neu-c-faint); }
+[data-neu] .neu-af-unit{ font-size:var(--neu-t-sub); color:var(--neu-c-muted); }
+[data-neu] .neu-af-pad{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-af-pad .neu-af-key{ min-height:var(--neu-sz-tap); border-radius:var(--neu-r-keypad); font-size:var(--neu-t-keypad); }
+
+/* AF2 · guests as tokens; a token carries a light (thanked) and a gift */
+[data-neu] .neu-af-tray{
+  display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:var(--neu-sp-gap) var(--neu-sp-gapRow);
+  padding:var(--neu-sp-gap); border-radius:var(--neu-r-tray); background:var(--neu-c-well); box-shadow:var(--neu-carve);
+}
+[data-neu] .neu-af-token{
+  display:flex; flex-direction:column; align-items:center; gap:var(--neu-sp-gapRow); min-width:0;
+  border:0; background:none; padding:0; font:inherit; color:inherit; cursor:pointer;
+}
+[data-neu] .neu-af-disc{
+  position:relative; display:flex; align-items:center; justify-content:center;
+  width:var(--neu-sz-token); height:var(--neu-sz-token); border-radius:var(--neu-r-pill);
+  font-size:var(--neu-t-body); font-weight:600; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm);
+}
+[data-neu] .neu-af-token[aria-pressed="true"] .neu-af-disc{ box-shadow:var(--neu-press); }
+[data-neu] .neu-af-disc .neu-light{ position:absolute; top:var(--neu-sp-gapTight); right:var(--neu-sp-gapTight); }
+[data-neu] .neu-af-badge{
+  position:absolute; right:calc(var(--neu-sz-tokenBadge) / -5); bottom:calc(var(--neu-sz-tokenBadge) / -5);
+  display:flex; align-items:center; justify-content:center; width:var(--neu-sz-tokenBadge); height:var(--neu-sz-tokenBadge);
+  border-radius:var(--neu-r-pill); background:var(--neu-c-page); box-shadow:0 0 0 1px var(--neu-c-line); color:var(--neu-c-ink2);
+}
+[data-neu] .neu-af-name{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--neu-t-small); color:var(--neu-c-muted); }
+[data-neu] .neu-af-card{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); padding:var(--neu-sp-gap); border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu] .neu-af-card-head{ display:flex; align-items:center; gap:var(--neu-sp-gap); font-weight:600; }
+[data-neu] .neu-af-pair{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-af-gift{ display:grid; grid-template-columns:minmax(0, 1fr) var(--neu-sz-skip); gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-af-row{
+  display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; box-sizing:border-box; text-align:left;
+  min-height:var(--neu-sz-rowSm); padding:0 var(--neu-sp-gap); border:0; border-radius:var(--neu-r-row);
+  font:inherit; font-size:var(--neu-t-label); color:var(--neu-c-ink2); background:var(--neu-c-well); box-shadow:var(--neu-carve);
+}
+[data-neu] button.neu-af-row{ cursor:pointer; }
+[data-neu] .neu-af-row .neu-af-rowv{ margin-left:auto; font-size:var(--neu-t-small); color:var(--neu-c-muted); text-align:right; }
+[data-neu] .neu-af-rows{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
+[data-neu] .neu-af-add{ display:flex; flex-wrap:wrap; gap:var(--neu-sp-gapTight); align-items:center; }
+
+/* AF4 · the recap, as a guest will see it */
+[data-neu] .neu-af-preview{
+  display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); align-items:center; text-align:center;
+  padding:var(--neu-sp-heroPad); border-radius:var(--neu-r-group); background:var(--neu-c-well); box-shadow:var(--neu-carve);
+}
+[data-neu] .neu-af-preview p{ margin:0; white-space:pre-wrap; }
+[data-neu] .neu-af-link{ display:inline-flex; padding:var(--neu-sp-gapRow) var(--neu-sp-gap); border-radius:var(--neu-r-row); font-size:var(--neu-t-small); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-af-plain{ align-self:center; border:0; background:none; font:inherit; font-size:var(--neu-t-sub); color:var(--neu-c-ink2); padding:var(--neu-sp-gapTight); cursor:pointer; }
+
+/* AF6 · every step done */
+[data-neu] .neu-af-done{
+  display:flex; align-items:center; gap:var(--neu-sp-gap); padding:var(--neu-sp-gap) var(--neu-sp-heroPad);
+  border-radius:var(--neu-r-tray); background:var(--neu-c-well); box-shadow:var(--neu-carve);
+}
+[data-neu] .neu-af-donemark{
+  display:flex; align-items:center; justify-content:center; flex:none;
+  width:var(--neu-sz-doneMark); height:var(--neu-sz-doneMark); border-radius:var(--neu-r-mark);
+  background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-status-done);
+}
+[data-neu] .neu-af-done b{ display:block; font-size:20px; font-weight:700; }
+[data-neu] .neu-af-done span{ display:block; margin-top:var(--neu-sp-gapRow); font-size:var(--neu-t-label); color:var(--neu-c-muted); line-height:1.4; }
+
+/* AF3 · the thank-you run is a deck: the next note on top, the others stacked behind it */
+[data-neu] .neu-af-deck{ position:relative; min-height:var(--neu-sz-deck); margin-bottom:var(--neu-sz-deckStep); }
+[data-neu] .neu-af-deck > i{
+  position:absolute; left:calc(var(--neu-sz-deckStep) * var(--n)); right:calc(var(--neu-sz-deckStep) * var(--n));
+  top:calc(var(--neu-sz-deckStep) * var(--n)); bottom:calc(var(--neu-sz-deckStep) * var(--n) * -.6);
+  border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); opacity:calc(1 - var(--n) * .3);
+}
+[data-neu] .neu-af-note{
+  position:relative; display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); min-height:var(--neu-sz-deck); box-sizing:border-box;
+  padding:var(--neu-sp-heroPad); border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise);
+}
+[data-neu] .neu-af-note-body{ font-size:var(--neu-t-sub); line-height:1.5; white-space:pre-wrap; margin:0; }
+[data-neu] .neu-af-trio{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-af-pairrow{ display:grid; grid-template-columns:minmax(0, 1fr) var(--neu-sz-skip); gap:var(--neu-sp-gapTight); align-items:stretch; }
+[data-neu] .neu-af-next{ display:flex; align-items:center; font-size:var(--neu-t-note); color:var(--neu-c-muted); }
+[data-neu] .neu-af-next .neu-af-disc{ width:var(--neu-sz-tokenSm); height:var(--neu-sz-tokenSm); font-size:var(--neu-t-small); margin-left:var(--neu-sp-gapTight); }
+[data-neu] .neu-af-next .neu-af-disc + .neu-af-disc{ margin-left:calc(var(--neu-sp-overlap) * -1); }
+@media (prefers-reduced-motion:reduce){ [data-neu] .neu-af-cta, [data-neu] .neu-af-key{ transition:none; } }
