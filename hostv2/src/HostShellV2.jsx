@@ -5960,8 +5960,8 @@ export default function HostShellV2() {
   // cannot disagree with the hairline it sits beside. `queue` supplies the severe
   // blocker, which outranks any completion count.
   const orient = useMemo(() => {
-    try { return deriveOrientation(phaseCues, queue); } catch (_e) { return null; }
-  }, [phaseCues, queue]);
+    try { return deriveOrientation(phaseCues, queue, { pair: isPairEvent(event) }); } catch (_e) { return null; }
+  }, [phaseCues, queue, event.type]);
 
   // Which progress segment the pointer (or keyboard focus) is on, so the hairline
   // can NAME the part of the plan a strip stands for. The strips already carried a

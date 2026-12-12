@@ -59,11 +59,13 @@ export const DIMENSION_LABELS = Object.freeze({
  * is CATEGORICAL — handled / open — never a percentage of itself, because the engine
  * knows whether an essential is done, not how done it is.
  */
-export function readinessSegments(phaseCues) {
+export function readinessSegments(phaseCues, opts = {}) {
+  // A plan for two stays where you are staying, never where everyone stays (rule r39).
+  const labelOf = (id) => (id === 'lodging' && opts.pair ? 'Where you are staying' : DIMENSION_LABELS[id] || id);
   const items = (phaseCues && Array.isArray(phaseCues.items)) ? phaseCues.items : [];
   return items.map((it) => ({
     id: it.id,
-    label: DIMENSION_LABELS[it.id] || it.id,
+    label: labelOf(it.id),
     handled: !!it.handled,
     // A destination only when the engine actually has one. Rendering a CTA for an
     // item with no route is the dead-navigation defect.
@@ -71,7 +73,7 @@ export function readinessSegments(phaseCues) {
     cueLabel: (!it.handled && it.cueLabel) ? it.cueLabel : null,
     // Weak AND unroutable: say why rather than offering a button.
     explanation: (!it.handled && !it.route)
-      ? `${DIMENSION_LABELS[it.id] || it.id} is still open — it is handled elsewhere in the plan.`
+      ? `${labelOf(it.id)} is still open — it is handled elsewhere in the plan.`
       : null,
   }));
 }
@@ -104,7 +106,7 @@ export function orientation(phaseCues, queue = [], opts = {}) {
   const phase = phaseCues.phase;
   const done = Number(phaseCues.completedCount) || 0;
   const total = Number(phaseCues.totalCount) || 0;
-  const segments = readinessSegments(phaseCues);
+  const segments = readinessSegments(phaseCues, opts);
   const blocker = severeBlocker(queue);
   const openNames = segments.filter((s) => !s.handled).map((s) => s.label.toLowerCase());
 
