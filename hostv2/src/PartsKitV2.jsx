@@ -15,6 +15,7 @@ import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath } from '@app/lib/partPath';
 import { shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
+import { foodStepWhy } from '@app/lib/foodStepWhy';
 import NeuDietReopen from './NeuDietReopen.jsx';
 import { dietReopen } from '@app/lib/dietReopen';
 import NeuMenuCalls, { menuCallsOf, menuCallsKeyLabel, settleAllPatch } from './NeuMenuCalls.jsx';
@@ -90,6 +91,9 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   // C24 (canvas, ?neu=1): a reply that adds a need after Dietary needs was noted says so, at the head of the page.
   const reopen = neuIsOn() && !s.qs.length ? dietReopen(event) : null;
   const menuCalls = neuIsOn() && layout === 'phone' && !noKitchen && !s.qs.length && path.current === 'menu' ? menuCallsOf(event, s.menuOpen, fp) : null;
+  // W4, W9 (canvas, ?neu=1, phone): the next step says what is true now, under the page's lead.
+  const stepWhy = neuIsOn() && layout === 'phone' && !noKitchen && !s.qs.length && !menuCalls
+    ? foodStepWhy(path.current, s, items.map((it) => ({ item: it.item, low: it.low, high: it.high, skipped: it.skipped, got: !!got[it.id] }))) : null;
   const est = fp.hasRealCount ? (() => { try { return allInTotal(fp, capacity); } catch { return null; } })() : null;
   const lead = !s.qs.length && (
     <p className="fine" data-part-lead>
@@ -152,7 +156,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   </>);
   return (
     <PartPage {...common} pathAside={wide ? false : common.pathAside} actionOff={wide || common.actionOff} hidePath={wide} part="food" sub={wide ? '' : 'Menu, shopping list and who brings what'} question={wideQ ? null : s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={wide ? null : hero}
-      lead={wide ? null : menuCalls ? <>{reopen && <NeuDietReopen copy={reopen} />}<NeuMenuCalls event={event} calls={menuCalls} save={save} onOpen={a.choices} />{lead}</> : reopen ? <><NeuDietReopen copy={reopen} />{handoff || lead}</> : handoff || lead} heading="Your food, start to finish"
+      lead={wide ? null : menuCalls ? <>{reopen && <NeuDietReopen copy={reopen} />}<NeuMenuCalls event={event} calls={menuCalls} save={save} onOpen={a.choices} />{lead}</> : reopen ? <><NeuDietReopen copy={reopen} />{handoff || lead}{stepWhy && <p className="fine" data-step-why>{stepWhy}</p>}</> : handoff || (stepWhy ? <>{lead}<p className="fine" data-step-why>{stepWhy}</p></> : lead)} heading="Your food, start to finish"
       path={menuCalls ? { ...path, action: { ...path.action, kind: 'menu-all', label: menuCallsKeyLabel(menuCalls.length) } } : path}
       tap={tapMap}
       go={menuCalls ? { ...goMap, 'menu-all': () => save({ patch: settleAllPatch(event, menuCalls), msg: 'Food: ' + menuCalls.map((c) => shortPick(c.proposed)).join(' and ') + '.' }) } : goMap}
