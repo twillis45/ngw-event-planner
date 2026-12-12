@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8"><title>seed</title>
+<!-- Dev tool for the iOS Simulator (no idb, so nothing can be tapped or typed): copy to dist/ next to index.html, open
+     seed.html?p=ahead|long|sparse|past|wrapped|today&theme=dark|light&calm=0&go=<more query for the app, e.g. &open=settings>, and it writes ONE made-up plan to
+     localStorage and moves on to the app with ?elegant=1&neu=1. Made-up data only (@example.com, 555 numbers). -->
+<script>
+  var q = new URLSearchParams(location.search), p = q.get('p') || 'ahead', theme = q.get('theme') || 'dark';
+  var d = function (n) { var t = new Date(); t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10); };
+  var guests = function (n) { return Array.from({ length: n }, function (_, i) { return { id: 'g' + i, name: 'Guest Number' + i, rsvp: ['Yes', 'No', 'Maybe', 'Yes'][i % 4], email: 'g' + i + '@example.com', phone: '555-01' + String(i).padStart(2, '0') }; }); };
+  var base = { id: 'sim-' + p, name: 'Rosa’s Harvest Dinner', type: 'Dinner Party', createdAt: '2026-10-01', date: d(30), startTime: '18:00', startTimeSource: 'host', venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 12, guestCountSource: 'host', totalBudget: 5000, guests: guests(12),
+    vendors: [{ id: 'v1', name: 'Elm Court Catering', category: 'Catering', budgetCategory: 'Food', status: 'Quoted', cost: 900 }, { id: 'v2', name: 'Night Shift DJ', category: 'DJ', status: 'Confirmed', cost: 600, depositAmt: 200, depositPaid: false }],
+    budget: [{ id: 'food', category: 'Food', budgeted: 2500, actual: 0 }, { id: 'drinks', category: 'Drinks', budgeted: 400, actual: 120 }, { id: 'supplies', category: 'Supplies', budgeted: 200, actual: 0 }], timeline: [] };
+  if (p === 'today') { base.date = d(0); base.name = 'Todd’s Winter Cookout'; }
+  if (p === 'long') base.name = 'Rosa and Marcus’s Twenty-Fifth Anniversary Garden Dinner for Family and Friends';
+  if (p === 'sparse') base = { id: 'sim-sparse', name: 'Our Gathering', type: 'Dinner Party', createdAt: d(-1), guests: [], vendors: [], budget: [], timeline: [] };
+  if (p === 'past') { base.date = d(-2); base.guestEstimate = 6; base.guests = [{ id: 'g1', name: 'Jordan Hale', rsvp: 'Yes', email: 'jordan@example.com', phone: '555-0101' }, { id: 'g2', name: 'Dee Park', rsvp: 'Yes', email: 'dee@example.com', phone: '555-0102' }, { id: 'g7', name: 'Ana Ruiz', rsvp: 'Yes', email: 'ana@example.com', phone: '555-0107' }, { id: 'g3', name: 'Sam Ortiz', rsvp: 'No', email: 'sam@example.com' }, { id: 'g4', name: 'Kim Nash', rsvp: 'No', email: 'kim@example.com' }, { id: 'g5', name: 'Lee Cho', rsvp: 'Maybe', email: 'lee@example.com' }]; base.vendors = []; base.budget = []; }
+  if (p === 'wrapped') { base.name = 'Maya Restrepo’s Graduation Open House'; base.type = 'Graduation Party'; base.honoree = 'Maya Restrepo'; base.date = d(-20); base.startTime = '14:00'; base.guestEstimate = 8; base.guests = [1, 2, 3, 4, 5].map(function (n) { return { id: 'g' + n, name: 'Guest Number' + n, rsvp: 'Yes', email: 'g' + n + '@example.com' }; }); base.vendors = []; base.budget = []; }
+  localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([base])); localStorage.setItem('ngw-hostv2-last-event', base.id);
+  localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); localStorage.setItem('ngw-theme', theme);
+  if (q.get('calm') === '0') sessionStorage.setItem('ngw-neu-calm-seen', '1');
+  if (p === 'today') { }
+  location.replace('./index.html?elegant=1&neu=1&theme=' + theme + (q.get('go') || ''));
+</script>
