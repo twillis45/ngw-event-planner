@@ -10,6 +10,8 @@ import {
   playbookChecklist, playbookRisks, playbookDayOfChecklist, playbookRunOfShow,
   playbookDecisionBoard, playbookFoodPlan, playbookCapacity, playbookDecisionOptions,
 } from '../index';
+import { buildVendorPlan } from '../../vendorPlan';
+import { scrubText, OUTDOOR_RE } from '../placeAdjust';
 
 const OUTDOOR = /canop(?:y|ies)|bug spray|sunscreen|citronella|mosquito|tent rental|forecast|rain (?:plan|call|fallback)|yard games|park shelter|shade \+ seating|weather check/i;
 const GRILL_SETUP = /light the (?:grill|coals|chimney|pit)|fire up the grill|charcoal|propane|scrape the grill/i;
@@ -31,6 +33,7 @@ function surfaces(e) {
     decisions: s(() => { const b = playbookDecisionBoard(e, asOf); return [...b.open, ...b.locked].map((d) => `${d.label} ${d.ask || ''}`); }),
     food: s(() => ((playbookFoodPlan(e) || {}).list || []).map((x) => x.item || x.name)),
     rentals: s(() => { const c = playbookCapacity(e); return ((c && c.items) || []).map((x) => x.item); }),
+    vendors: s(() => ((buildVendorPlan(e) || {}).categories || []).map((c) => c.category || c.name)),
   };
 }
 
@@ -71,4 +74,12 @@ test('indoors, picking the grill outside brings the grill rows back and nothing 
 
 test('silence is not indoors: an unanswered place keeps the outdoor rows', () => {
   expect(Object.values(surfaces(ev('The Cookout', undefined))).join(' ')).toMatch(OUTDOOR);
+});
+
+test('a list keeps what is not outdoors; a row whose subject is outdoors goes', () => {
+  expect(scrubText('Check the forecast; confirm shade/rain plan; loose headcount', OUTDOOR_RE)).toBe('Loose headcount');
+  expect(scrubText('Cool + scrape the grill, pack leftovers, fold chairs/canopy', OUTDOOR_RE)).toBe('Cool + scrape the grill, pack leftovers, fold chairs');
+  expect(scrubText('Set up canopies + seating, coolers + ice', OUTDOOR_RE)).toBe('Set up seating, coolers + ice');
+  expect(scrubText('The hang — yard games, music, let it run itself', OUTDOOR_RE)).toBe('The hang — music, let it run itself');
+  expect(scrubText('Marinate proteins; prep cold sides', OUTDOOR_RE)).toBe('Marinate proteins; prep cold sides');
 });

@@ -16,7 +16,7 @@
 //   - every multiplier applied is named in `factorsApplied` so the UI can
 //     always answer "why is this more/less expensive than the base range"
 
-import { getPlaybook, resolveAnsweredCopy, DESTINATION_VENDOR_CATEGORIES, foodApproach, vendorRateFor, isPairEvent } from './playbooks';
+import { playbookForEvent, resolveAnsweredCopy, DESTINATION_VENDOR_CATEGORIES, foodApproach, vendorRateFor, isPairEvent } from './playbooks';
 import { normalizeCategory } from './vendorAccountability/playbooks';
 import { isVendorBooked } from './workstreams';
 
@@ -62,7 +62,7 @@ export function chosenCatererUnbooked(event) {
 // `rush` is the object returned by lib/vendorEstimator's getRushFactor(event.date).
 export function buildVendorPlan(event, opts = {}) {
   const ev = event || {};
-  const playbook = getPlaybook(ev.type);
+  const playbook = playbookForEvent(ev);
   const base = (playbook && Array.isArray(playbook.vendors)) ? playbook.vendors.filter(Boolean) : [];
   const approach = foodApproach(ev);
   const picks = ev.foodChoices || {};

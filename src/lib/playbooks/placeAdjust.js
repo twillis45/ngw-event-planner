@@ -34,7 +34,7 @@
 export const INDOORS_GRILL_ANSWER = 'Grill or smoker outside';
 
 // Things that exist only because guests are outside.
-const OUTDOOR_RE = /\b(?:canop(?:y|ies)|pop-?up tents?|tents?|bug spray|citronella|mosquito(?:es)?|sunscreen|sun ?block|insect repellent|repellent|park shelter|yard games|lawn games|at the gate|the cover|forecast|rain (?:plan|call|fallback|backup)|weather|heat plan|outdoor comfort|shade|sun)\b/i;
+export const OUTDOOR_RE = /\b(?:canop(?:y|ies)|pop-?up tents?|tents?|bug spray|citronella|mosquito(?:es)?|sunscreen|sun ?block|insect repellent|repellent|park shelter|yard games|lawn games|at the gate|the cover|forecast|rain (?:plan|call|fallback|backup)|weather|heat plan|outdoor comfort|shade|sun)\b/i;
 // Things that exist only because someone is grilling.
 const GRILL_RE = /\b(?:grill(?:s|ed|ing)?|charcoal|propane|coals|chimney(?: starter)?|smoker|the pit|pitmaster|lighter fluid|fire up)\b/i;
 // Wording that names the grill where any cooking would do.

@@ -21,7 +21,7 @@
 // playbooks, the two dietary-collection steps, fa-bringers, dest_t_access).
 // Guard: src/lib/__tests__/everyStepDeclaresItsTarget.test.js.
 
-import { getPlaybook, ALL_PLAYBOOKS, DESTINATION_TASKS, DERIVED_STEP_TARGETS, DERIVED_STEP_FACTS, resolveAnsweredCopy, stepWithoutCaterer } from './playbooks';
+import { playbookForEvent, ALL_PLAYBOOKS, DESTINATION_TASKS, DERIVED_STEP_TARGETS, DERIVED_STEP_FACTS, resolveAnsweredCopy, stepWithoutCaterer } from './playbooks';
 import { cookTasksFor, cookRisksFor } from './playbooks/cookLever';
 import { SHARED_SAFETY_RISKS } from './playbooks/sharedSafety';
 import { SHARED_COMMON_RISKS } from './playbooks/sharedCommon';
@@ -139,7 +139,7 @@ export const RISK_TYPE_TARGETS = Object.freeze({
 function declaredRiskTarget(event, key) {
   if (!key) return null;
   if (RISK_TYPE_TARGETS[key]) return RISK_TYPE_TARGETS[key];
-  const pb = event ? (() => { try { return getPlaybook(event.type); } catch (_e) { return null; } })() : null;
+  const pb = event ? (() => { try { return playbookForEvent(event); } catch (_e) { return null; } })() : null;
   const r = [...(pb ? [...(pb.risks || []), ...cookRisksFor(pb)] : []), ...SHARED_SAFETY_RISKS, ...SHARED_COMMON_RISKS].find((x) => x && x.id === key) || null;
   return (r && r.target) || null;
 }
@@ -171,7 +171,7 @@ function stepIdOf(event, rowId) {
 }
 function declaredStepTarget(event, stepId) {
   if (!stepId) return null;
-  const pb = event ? (() => { try { return getPlaybook(event.type); } catch (_e) { return null; } })() : null;
+  const pb = event ? (() => { try { return playbookForEvent(event); } catch (_e) { return null; } })() : null;
   if (!pb) return null;
   const own = [...(pb.tasks || []), ...cookTasksFor(pb), ...DESTINATION_TASKS].find((t) => t && t.id === stepId);
   if (own) return own.target || null;
@@ -199,7 +199,7 @@ export function stepTargetKey(event, row) {
   // longest step id that ends it.
   const id = String(row.id || row.taskId || '');
   if (!id.startsWith('pbt-') || !event) return null;
-  const pb = (() => { try { return getPlaybook(event.type); } catch (_e) { return null; } })();
+  const pb = (() => { try { return playbookForEvent(event); } catch (_e) { return null; } })();
   const ids = pb ? everyDeclaredStep(pb).map((s) => s.id).filter((sid) => id.endsWith('-' + sid)) : [];
   if (!ids.length) return null;
   return declaredStepTarget(event, ids.sort((a, b) => b.length - a.length)[0]);
@@ -236,7 +236,7 @@ export function targetFor(key, event) {
 // beside `labelWithoutCaterer`). The vocabulary is lib/taskEngine STEP_FACTS.
 function declaredStepOf(event, stepId) {
   if (!stepId) return null;
-  const pb = event ? (() => { try { return getPlaybook(event.type); } catch (_e) { return null; } })() : null;
+  const pb = event ? (() => { try { return playbookForEvent(event); } catch (_e) { return null; } })() : null;
   if (!pb) return null;
   const own = [...(pb.tasks || []), ...cookTasksFor(pb), ...DESTINATION_TASKS].find((t) => t && t.id === stepId);
   if (own) return own;
@@ -252,7 +252,7 @@ export function declaredStepFor(event, row) {
   if (found) return found;
   const id = String(row.id || row.taskId || '');
   if (!id.startsWith('pbt-') || !event) return null;
-  const pb = (() => { try { return getPlaybook(event.type); } catch (_e) { return null; } })();
+  const pb = (() => { try { return playbookForEvent(event); } catch (_e) { return null; } })();
   const ids = pb ? everyDeclaredStep(pb).map((st) => st.id).filter((sid) => id.endsWith('-' + sid)) : [];
   return ids.length ? declaredStepOf(event, ids.sort((a, b) => b.length - a.length)[0]) : null;
 }
