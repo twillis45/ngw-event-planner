@@ -11,6 +11,8 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewports, 820x1180, 1180x820, 1440x900 and 1920x1080 (the shell, Next step, Your plan and the calm entry at iPad and desktop widths, ?neu=1, owner 12/12/2026).
   '**/theShellAtIpadAndDesktopWidths.spec.mjs',
+  // Its own viewports, 1440x900, 1180x820 and the phone for contrast (Your plan as master and detail: the keys and the open section's plate, ?neu=1, canvas YP1-D / YP1-IL, owner 12/12/2026).
+  '**/yourPlanIsMasterAndDetail.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and the phone (money and food on a tablet and a laptop, ?neu=1, canvas MN-D, MN-IL, FD-D, FD-IL, FD-IP, owner 12/12/2026).
   '**/moneyAndFoodOnABigScreen.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and the phone for contrast (The Day on an iPad or a desktop in the depth look, ?neu=1, owner 12/12/2026).

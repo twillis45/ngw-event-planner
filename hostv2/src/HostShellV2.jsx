@@ -151,7 +151,8 @@ import ContactLink, { contactHref } from './ContactLink.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
-import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
+import PartsKitV2, { PART_TITLE, NeuMoneyPlateBody } from './PartsKitV2.jsx';
+import NeuDeskPlate from './NeuDeskPlan.jsx';
 import DoneCard from './DoneCard.jsx';
 import { guestsDoneCopy } from './partDone.js';
 import { guestPathState, inviteSentLabel } from '@app/lib/guestPath';
@@ -1950,6 +1951,8 @@ export default function HostShellV2() {
   // SPOTLIGHT for why it no longer does.) Reset on every toast() call, so a stale title never carries over.
   const [toastMeta, setToastMeta] = useState({});
   const [handledOpen, setHandledOpen] = useState(false);
+  // YOUR PLAN AT 1180 AND 1440 (?neu=1): the key whose detail the right plate shows; null means the lit key (NeuDeskPlan).
+  const [deskOpen, setDeskOpen] = useState(null);
   // ── THE ONLY OPENER WAS HIDDEN ON THE PHONE (2026-09-17) ──────────────────
   // The "what's counted" panel (~:9740) carries the four readiness pillar
   // pills — Calls to make / People / Paperwork / Checklist — and the engine's
@@ -14088,6 +14091,41 @@ export default function HostShellV2() {
                   } catch { return new Map(); }
                 })();
                 const ypNextK = (() => { try { const rows = planRowsInOrder(); return rows.some((r) => r.status === 'now') ? null : nextOpenSection(rows, null); } catch { return null; } })();
+                // MASTER AND DETAIL (canvas YP1-D / YP1-IL, ?neu=1, a sidebar beside the board): a key SHOWS its section on the right plate and
+                // does not leave Your plan; the section opens from the plate's lit key or a second tap on the open key. The open key starts as
+                // the lit one (a section that needs her, else the plan's next open one, else the first). Phone, the dock and 820 are untouched.
+                const desk = neuMode && shellSide && railUp && !shortSide;
+                const deskKeys = desk ? [
+                  ...loose.map((p) => ({ k: 'part:' + p.id, label: areaLabelFor(p.id, event), sub: '', state: shellLooseState(p), page: p.id === 'datetime' || p.id === 'date' ? 'date' : null, open: () => openPart(p) })),
+                  ...groups.flatMap((g) => g.rows).flatMap((r) => (r.k === 'ask' ? [r, { k: 'help', label: 'Feeling stuck?', sub: 'Where you stand, and the next move' }] : [r]))
+                    .map((r) => ({ k: r.k, label: r.label, sub: r.k === 'pass' ? passNote() : r.sub, state: r.k === 'pass' ? null : shellRowState(r.k), page: SECTION_PAGE[r.k] || null, open: () => goToSection(r.k) })),
+                ] : [];
+                const deskLitK = desk ? ((deskKeys.find((x) => x.state === 'now') || deskKeys.find((x) => x.k === ypNextK) || deskKeys[0] || {}).k || null) : null;
+                const deskK = desk ? (deskKeys.some((x) => x.k === deskOpen) ? deskOpen : deskLitK) : null;
+                // one tap selects while the plate is up; on the open key, or anywhere without a plate, it opens the section as it always did
+                const deskTap = (k, open) => () => { if (desk && k !== deskK) setDeskOpen(k); else open(); };
+                const deskPlate = (() => {
+                  const row = desk ? deskKeys.find((x) => x.k === deskK) : null;
+                  if (!row) return null;
+                  const pp = row.page ? shellPagePath(row.page) : null;
+                  const steps = pp && pp.path && Array.isArray(pp.path.steps) ? pp.path.steps : null;
+                  const nextStep = steps && (steps.find((x) => x && x.state === 'now') || steps.find((x) => x && x.state !== 'done'));
+                  const lede = steps && steps.length ? (nextStep ? 'Next: ' + [nextStep.label, nextStep.val].filter(Boolean).join(' · ') : 'Every step is done.') : row.sub;
+                  const payNow = () => {
+                    const rows = hostRowsGo();
+                    const manual = (event.budget || []).filter((r) => rows.some((c) => c.source === 'budget' && c.budgetRowIds.includes(r.id)));
+                    const planCat = rows.find((c) => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label));
+                    setPaymentEntry({ eventId: event.id, rowId: manual[0] ? manual[0].id : planCat ? 'est:' + planCat.label : 'new', category: '', amount: '', error: '' });
+                    setSheet({ kind: 'budget', legacy: true });
+                  };
+                  const body = row.k === 'budget'
+                    ? NeuMoneyPlateBody({ event, spend, costRows: hostRowsGo(), a: { pay: payNow, vendors: () => setSheet({ kind: 'vendors', legacy: true }), budget: () => setSheet({ kind: 'budget', legacy: true }), recovery: null } })
+                    : row.k === 'calendar' ? <NeuShellRail event={event} onOpen={() => setSheet({ kind: 'calendar' })} /> : null;
+                  return (
+                    <NeuDeskPlate key={row.k} openK={row.k} title={row.label} kicker={row.state ? SHELL_STATE[row.state] : null} lede={lede}
+                      steps={steps} keyLabel={'Open ' + row.label} onKey={row.open}>{body}</NeuDeskPlate>
+                  );
+                })();
                 return (
                   <div className="yp" data-your-plan>
                     <div className="yp-head" data-yp-head>
@@ -14116,7 +14154,7 @@ export default function HostShellV2() {
                           <h3 className="yp-gt">{g.title === 'Your plan' ? 'Sections' : g.title}</h3>
                           <div className="yp-panel">
                             {gi === 0 && loose.map((p) => (
-                              <button key={'part-' + p.id} type="button" className="yp-row" data-yp-part={p.id} data-yp-next={ypNextK === 'part:' + p.id ? '' : undefined} onClick={() => openPart(p)}>
+                              <button key={'part-' + p.id} type="button" className="yp-row" data-yp-part={p.id} data-yp-next={ypNextK === 'part:' + p.id ? '' : undefined} data-yp-open={desk && deskK === 'part:' + p.id ? '' : undefined} aria-pressed={desk ? deskK === 'part:' + p.id : undefined} onClick={deskTap('part:' + p.id, () => openPart(p))}>
                                 {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
                                 <span className="yp-name">{areaLabelFor(p.id)}</span><span className="neu-yp-key" aria-hidden="true">{keyWord(areaLabelFor(p.id))}</span>
                                 <span className="yp-name">{areaLabelFor(p.id, event)}</span>
@@ -14127,7 +14165,7 @@ export default function HostShellV2() {
                             {rows.map((r) => {
                               const s0 = shellRowState(r.k);
                               return (
-                                <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} data-yp-next={ypNextK === r.k ? '' : undefined} data-before-day={beforeDayNeeds.has(r.k) ? '' : undefined} onClick={() => goToSection(r.k)}>
+                                <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} data-yp-next={ypNextK === r.k ? '' : undefined} data-before-day={beforeDayNeeds.has(r.k) ? '' : undefined} data-yp-open={desk && deskK === r.k ? '' : undefined} aria-pressed={desk ? deskK === r.k : undefined} onClick={deskTap(r.k, () => goToSection(r.k))}>
                                   {sectionIcon(r.k)}
                                   <span className="yp-name">{r.label}<small>{beforeDayNeeds.get(r.k) ? 'Before the day: ' + beforeDayNeeds.get(r.k) : r.sub}</small></span><span className="neu-yp-key" aria-hidden="true">{keyWord(r.label)}</span>
                                   {beforeDayNeeds.get(r.k) ? <span className="neu-yp-why" aria-hidden="true">{beforeDayNeeds.get(r.k)}</span> : null}
@@ -14143,7 +14181,7 @@ export default function HostShellV2() {
                     {groups.some((g) => g.rows.some((r) => r.k === 'pass')) && (
                       <section className="yp-g" data-yp-group aria-label="The One-Event Pass">
                         <div className="yp-panel">
-                          <button type="button" className="yp-row" data-yp-section="pass" onClick={() => goToSection('pass')}>
+                          <button type="button" className="yp-row" data-yp-section="pass" data-yp-open={desk && deskK === 'pass' ? '' : undefined} aria-pressed={desk ? deskK === 'pass' : undefined} onClick={deskTap('pass', () => goToSection('pass'))}>
                             {sectionIcon('pass')}
                             <span className="yp-name">{groups.flatMap((g) => g.rows).find((r) => r.k === 'pass').label}<small>{passNote()}</small></span><span className="neu-yp-key" aria-hidden="true">Pass</span>
                             <Glyph name="chevron" size={12} className="chev" />
@@ -14151,6 +14189,7 @@ export default function HostShellV2() {
                         </div>
                       </section>
                     )}
+                    {deskPlate}
                   </div>
                 );
               })()}
