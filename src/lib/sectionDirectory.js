@@ -70,7 +70,9 @@ export function sectionGroups(state) {
 
   return [
     { title: 'Your plan', rows: [
-      { k: 'venue', label: 'Venue', sub: 'The place, address, and town' },
+      /couple/i.test(String(ev.type || ''))
+        ? { k: 'venue', label: 'Where you stay', sub: 'The place, address, and town' }
+        : { k: 'venue', label: 'Venue', sub: 'The place, address, and town' },
       // "Guests & invite" (owner, 11/24/2026): the invite lives behind this door,
       // and the menu now says so. Same door, same sheet.
       { k: 'guests', label: 'Guests & invite', sub: 'Who’s coming, and what they need' },
