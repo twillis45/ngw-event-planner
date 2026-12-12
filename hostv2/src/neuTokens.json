@@ -138,6 +138,8 @@
     "card": 26,
     "hero": 34,
     "well": 18,
+    "keypad": 15,
+    "row": 14,
     "pill": 999
   },
   "type": {
@@ -147,13 +149,34 @@
     "heroPhone": 38,
     "title": 28,
     "body": 14,
-    "note": 12
+    "note": 12,
+    "heroTitle": 30,
+    "sub": 13,
+    "label": 12.5,
+    "small": 11,
+    "keypad": 18
   },
   "space": {
     "gap": 12,
     "gapWide": 28,
     "pad": 24,
-    "padWide": 44
+    "padWide": 44,
+    "gapTight": 8,
+    "gapRow": 6
+  },
+  "size": {
+    "$comment": "Control sizes of the depth look, one source (owner 12/12 01:33, 'always systematic, one source, tokenize'). Read by theme.js into --neu-sz-*; neu-select.css and neu-after.css use nothing else for a height, width or inset. Canvas: AF1 keypad 46, lit CTA 58, token 50 / 34, select 46.",
+    "tap": 46,
+    "cta": 58,
+    "token": 50,
+    "tokenSm": 34,
+    "tokenBadge": 20,
+    "caret": 6,
+    "caretEdge": 14,
+    "selectEnd": 36,
+    "selectStart": 14,
+    "textarea": 84,
+    "doneMark": 72
   },
   "$contrast": "Every text token (ink, ink2, muted, faint, dim, hint, accentInk, ok, warn, danger) clears 4.6:1 on page AND well, both themes (owner 12/9 9:21 AM, 'copy contrast good for both light and dark'). accent and warnLight are LIGHTS, never text. Checked by theDepthLookCopyReads.test.mjs.",
   "$light": "AMBER READS AMBER IN LIGHT (owner 12/9 8:29 PM, picked B and C). Light is never brown, so amber is never the colour of WORDS in light: warn text stays ink2 (#2E3238), because any amber dark enough for 4.5:1 on the plate (#9E4F00, #8A4F06, #AD3F00) reads brown. Amber comes back two ways. (B) A light beside ink words: full warnLight #F0A12E, ringed in warnRing #B06400 so it holds on the pale plate. (C) A fill under ink words (chips, bars): warnLight as the surface, ink on top, about 9:1. Every warm linen token the app sets in light is still re-pointed at the canvas under [data-neu] (neu.css).",

@@ -1,0 +1,27 @@
+/* ─── EVERY DROPDOWN IN THE DEPTH LOOK (owner 12/12/2026: "dropdown everywhere where possible") ───────────────
+   One recipe for all 14 native selects (Day, Time of day, Who paid, Airline, Meal, Market, Bringer, …). A carved
+   well with one caret drawn from the muted token, and a lit lip when it has focus. The phone's own picker still
+   opens (the best picker on a phone), so a select keeps its value, its name and its keyboard.
+   ONE SOURCE (owner 12/12 01:33, "always systematic, one source, tokenize"): every radius, size and inset below is
+   a --neu-r-* / --neu-sz-* token that theme.js sets from neuTokens.json; every colour is a --neu-c-* token. The
+   only literal sizes are the 1px and 2px of an edge. The caret is two gradient halves of one triangle, not an
+   image, so it follows the theme. Doubled [data-neu] so it outranks .field and .lc-field wherever they set a border. */
+[data-neu][data-neu] select{
+  -webkit-appearance:none; appearance:none;
+  min-height:var(--neu-sz-tap); border:0; border-radius:var(--neu-r-keypad);
+  padding-block:0; padding-inline:var(--neu-sz-selectStart) var(--neu-sz-selectEnd);
+  background-color:var(--neu-c-well); color:var(--neu-c-ink); font:inherit; cursor:pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--neu-c-muted) 50%),
+    linear-gradient(135deg, var(--neu-c-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - var(--neu-sz-caretEdge) - var(--neu-sz-caret)) 52%,
+    calc(100% - var(--neu-sz-caretEdge)) 52%;
+  background-size:var(--neu-sz-caret) var(--neu-sz-caret), var(--neu-sz-caret) var(--neu-sz-caret); background-repeat:no-repeat;
+  box-shadow:var(--neu-carve);
+}
+[data-neu][data-neu] select:focus, [data-neu][data-neu] select:focus-visible{
+  outline:0; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-now);
+}
+[data-neu][data-neu] select:disabled{ opacity:.55; cursor:not-allowed; }
+[data-neu][data-neu] select option{ background:var(--neu-c-page); color:var(--neu-c-ink); }
