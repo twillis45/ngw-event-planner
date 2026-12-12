@@ -16,6 +16,7 @@
 //   - the papers (round 2b, 12/4/2026: Plum suede, Taupe suede, Ivory paper)
 //     come after "Match my event" and the occasion's best fits, foil on; a
 //     paper's card has "Foil: On ⌄" (On, Off) where a palette has Colors.
+import { NEW_INVITE_TEXTURES } from './inviteNewLooks';
 import { INVITE_PALETTES, INVITE_PAPERS, INVITE_STOCKS, paperByKey, formatPaper, paperFoils, PAPER_PRESSES, paletteByKey, parseInviteStyle, inviteStyleLabel, autoInvitePalette, monthPalette,
   invitePaletteFor, invitePalette, TODAY_CREAM, arrangementsFor, formatInviteStyle } from './inviteTone';
 
@@ -35,10 +36,11 @@ export function inviteLooks(event) {
   const named = (k) => ({ value: valueOf(k), name: paletteByKey(k).name });
   // A palette on a stock (12/11/2026) is picked in the classic sheet's Stock group, not dealt in the deck; one she
   // already wears rides as her own first card, as an older plan's look does, so the deck opens on what guests see.
-  const wornStock = stored.kind === 'paper' && (paperByKey(stored.key) || {}).palette
+  // While the new looks are off (lib/inviteNewLooks) no stock is dealt, so ANY stock she already wears rides first.
+  const wornStock = stored.kind === 'paper' && (paperByKey(stored.key) || {})[NEW_INVITE_TEXTURES ? 'palette' : 'stock']
     ? [{ value: paperOf(paperByKey(stored.key)), name: paperByKey(stored.key).name }] : [];
   return [...own, ...wornStock, { value: 'auto', name: 'Match my event' }, ...keys.slice(0, nFits).map(named),
-    ...[...INVITE_PAPERS, ...INVITE_STOCKS.filter((p) => !p.palette)].map((p) => ({ value: paperOf(p), name: p.name })), ...keys.slice(nFits).map(named)];
+    ...[...INVITE_PAPERS, ...(NEW_INVITE_TEXTURES ? INVITE_STOCKS.filter((p) => !p.palette) : [])].map((p) => ({ value: paperOf(p), name: p.name })), ...keys.slice(nFits).map(named)];
 }
 
 /** The card for a saved value: its palette's card, whatever the arrangement; else the first. */

@@ -11,6 +11,7 @@ import {
 } from '../inviteTone';
 import { inviteLooks, lookFoils, lookFinishes } from '../inviteLooks';
 import { inviteCardModel } from '../inviteCard';
+import { NEW_INVITE_TEXTURES } from '../inviteNewLooks';
 
 const ev = (inviteStyle, over = {}) => ({ id: 'e1', name: 'Sample Dinner', type: 'Dinner', date: '2027-03-06', inviteStyle, ...over });
 const NEW = INVITE_STOCKS.filter((s) => s.palette);
@@ -128,8 +129,9 @@ describe('the Looks deck stays as it was; a worn palette stock rides as her own 
   const base = inviteLooks(ev('')).map((l) => l.value);
   it('no palette stock is dealt in the deck: a new plan keeps its 22 looks (the six stocks, no more)', () => {
     NEW.forEach((s) => expect(base).not.toContain(s.key));
-    expect(base).toHaveLength(22);
-    expect(base.slice(base.indexOf('linen-brown'), base.indexOf('linen-brown') + 6)).toEqual(SIX);
+    // Off since 12/12/2026 (lib/inviteNewLooks): the six stocks are not dealt either, so 16 looks.
+    expect(base).toHaveLength(NEW_INVITE_TEXTURES ? 22 : 16);
+    if (NEW_INVITE_TEXTURES) expect(base.slice(base.indexOf('linen-brown'), base.indexOf('linen-brown') + 6)).toEqual(SIX);
   });
   it('wearing one adds exactly one card, first, and the deck opens on it', () => {
     const looks = inviteLooks(ev('linen-deep-plum-marigold:silver'));
