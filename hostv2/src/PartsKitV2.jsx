@@ -15,6 +15,8 @@ import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath } from '@app/lib/partPath';
 import { shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
+import NeuDietReopen from './NeuDietReopen.jsx';
+import { dietReopen } from '@app/lib/dietReopen';
 import NeuMenuCalls, { menuCallsOf, menuCallsKeyLabel, settleAllPatch } from './NeuMenuCalls.jsx';
 import { moneyFigures, moneyBar, moneyText, headroomLabel } from '@app/lib/moneyFigures';
 import { sourcingTier } from '@app/lib/sourcing';
@@ -85,6 +87,8 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   });
   // W3 (canvas, ?neu=1, phone): two or three open menu calls sit together on the page, and the lit key takes every pick.
   // Nothing else on the page moves: the path, the list and Bringing stay, and the menu step still opens the sheet.
+  // C24 (canvas, ?neu=1): a reply that adds a need after Dietary needs was noted says so, at the head of the page.
+  const reopen = neuIsOn() && !s.qs.length ? dietReopen(event) : null;
   const menuCalls = neuIsOn() && layout === 'phone' && !noKitchen && !s.qs.length && path.current === 'menu' ? menuCallsOf(event, s.menuOpen, fp) : null;
   const est = fp.hasRealCount ? (() => { try { return allInTotal(fp, capacity); } catch { return null; } })() : null;
   const lead = !s.qs.length && (
@@ -126,6 +130,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
           <NeuStartToFinish steps={path.steps} tap={tapMap} heading="Your food, start to finish" />
         </div>
         <div className="neu-vp-col neu-vp-b">
+          {reopen ? <NeuDietReopen copy={reopen} /> : null}
           <div className="neu-vp-est">
             {hero ? <p className="neu-vp-fig" data-part-hero role="heading" aria-level={2}>{hero.figure}</p> : null}
             {lead || null}
@@ -147,7 +152,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   </>);
   return (
     <PartPage {...common} pathAside={wide ? false : common.pathAside} actionOff={wide || common.actionOff} hidePath={wide} part="food" sub={wide ? '' : 'Menu, shopping list and who brings what'} question={wideQ ? null : s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={wide ? null : hero}
-      lead={wide ? null : menuCalls ? <><NeuMenuCalls event={event} calls={menuCalls} save={save} onOpen={a.choices} />{lead}</> : handoff || lead} heading="Your food, start to finish"
+      lead={wide ? null : menuCalls ? <>{reopen && <NeuDietReopen copy={reopen} />}<NeuMenuCalls event={event} calls={menuCalls} save={save} onOpen={a.choices} />{lead}</> : reopen ? <><NeuDietReopen copy={reopen} />{handoff || lead}</> : handoff || lead} heading="Your food, start to finish"
       path={menuCalls ? { ...path, action: { ...path.action, kind: 'menu-all', label: menuCallsKeyLabel(menuCalls.length) } } : path}
       tap={tapMap}
       go={menuCalls ? { ...goMap, 'menu-all': () => save({ patch: settleAllPatch(event, menuCalls), msg: 'Food: ' + menuCalls.map((c) => shortPick(c.proposed)).join(' and ') + '.' }) } : goMap}

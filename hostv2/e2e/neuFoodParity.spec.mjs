@@ -86,3 +86,24 @@ test('W3: the open menu calls show together, our pick lit in each, and "Go with 
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
   expect(Object.keys(saved.foodChoices).length).toBeGreaterThanOrEqual(1 + n);
 });
+
+// C24 · A new allergy reopens it: a reply that adds a need after Dietary needs was noted says who, what, and that it is open again.
+const ALL_CALLS = { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Full bar + punch', game_day: 'No — cookout only', fire_type: 'Charcoal' };
+test('C24: a reply that adds an allergy after Dietary needs was noted says so on the food page, with the new need marked', async ({ page }) => {
+  const plan = { ...PLAN, id: 'diet-reopen', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, dietaryNotedTags: ['Vegetarian'],
+    guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', diets: ['Vegetarian'] }, { id: 'b', name: 'Kim', rsvp: 'yes', needs: 'shellfish allergy' }] };
+  await boot(page, '&neu=1', plan, false);
+  const card = page.locator('[data-parts-kit="food"] [data-diet-reopen]');
+  await expect(card).toBeVisible();
+  await expect(card.getByRole('heading', { level: 2 })).toHaveText('Kim has a shellfish allergy.');
+  await expect(card).toContainText('Dietary needs was done. It’s open again until you note this one.');
+  await expect(card.locator('[data-chip-new]')).toHaveText('Shellfish allergy · new');
+  await expect(card.locator('[data-chip]:not([data-chip-new])')).toHaveText(['Vegetarian']);
+});
+test('C24 control: with every reported need noted there is no reopen card', async ({ page }) => {
+  const plan = { ...PLAN, id: 'diet-noted', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, dietaryNotedTags: ['Vegetarian', 'Shellfish'],
+    guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', diets: ['Vegetarian'] }, { id: 'b', name: 'Kim', rsvp: 'yes', needs: 'shellfish allergy' }] };
+  await boot(page, '&neu=1', plan, false);
+  await expect(page.locator('[data-parts-kit="food"]')).toBeVisible();
+  await expect(page.locator('[data-parts-kit="food"] [data-diet-reopen]')).toHaveCount(0);
+});
