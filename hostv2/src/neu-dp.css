@@ -1,0 +1,42 @@
+/* ─── YOUR PLAN AT 1440 AND 1180: THE DETAIL PLATE (NeuDeskPlan.jsx; canvas YP1-D "master and detail, Money open", YP1-IL; owner 12/12/2026) ───
+   The keys stay the master list; the right plate is the detail of the open key (a tap shows, a second tap opens). It replaces the static
+   Where you stand card on this screen only: every rule below is under a sidebar beside the board, and the plate renders only there
+   ([data-dp-plate]), so the phone, the dock at 820 and a phone held sideways keep what they had.
+   ONE SOURCE: every size, gap, radius and type size is a --neu-* token from neuTokens.json, every colour a --neu-c-* token; the only
+   literal sizes are 1px and 2px edges. The long selector chain is this app's way of out-ranking the phone's key rules (neu-states.css). */
+
+/* the plate is as tall as the stage's inside and stays put while the keys scroll; its height is taken back out of the grid's rows, so it
+   never makes a row of keys taller */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"]{ --dp-h:calc(100dvh - 2 * var(--neu-sp-stageY)); }
+@media (max-width:1279px){ [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"]{ --dp-h:calc(100dvh - 2 * var(--neu-sp-stageXIL)); } }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] > .yp > .neu-dp-plate{
+  grid-column:2; grid-row:1 / span 6; position:sticky; top:0; align-self:start; z-index:1; box-sizing:border-box; min-height:0;
+  height:var(--dp-h); margin-bottom:calc(-1 * var(--dp-h)); padding:var(--neu-sp-pad); overflow:hidden auto;
+  display:flex; flex-direction:column; gap:var(--neu-sp-gap); border:0; border-radius:var(--neu-r-tray);
+  background:var(--neu-c-page); box-shadow:var(--neu-raise); color:var(--neu-c-ink);
+}
+/* Where you stand is not the right pane any more */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"]:has(.neu-dp-plate) > .hero > .bento{ display:none; }
+
+/* the open key is pressed in (the lit key keeps its light); one at a time */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-row[data-yp-open]{ transform:none; box-shadow:var(--neu-press); color:var(--neu-c-ink); font-weight:700; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-row[data-yp-open]:has(.yp-st.is-now), [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-row[data-yp-open][data-yp-next]{ box-shadow:var(--neu-press), var(--neu-lip-needs, 0 0 0 0 transparent); }
+
+/* ── inside the plate ── */
+[data-neu] .neu-dp-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:var(--neu-sp-gap); }
+[data-neu] .neu-dp-id{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); flex:1 1 0; min-width:0; }
+[data-neu] .neu-dp-kick{ margin:0; font-size:var(--neu-ty-sub); color:var(--neu-c-muted); }
+[data-neu] .neu-dp-title{ margin:0; font-size:var(--neu-ty-title); font-weight:800; line-height:1.1; letter-spacing:-.02em; color:var(--neu-c-ink); }
+[data-neu] .neu-dp-lede{ margin:0; font-size:var(--neu-ty-body); line-height:1.45; color:var(--neu-c-ink2); }
+[data-neu] .neu-dp-body{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); min-width:0; }
+[data-neu] .neu-dp-plain{ margin:0; font-size:var(--neu-ty-body); line-height:1.45; color:var(--neu-c-muted); }
+/* the plate's one lit key sits at the head, beside the name it opens, where the canvas's round control sits */
+[data-neu] .neu-dp-plate .neu-dp-key{ flex:none; width:auto; gap:var(--neu-sp-gapTight); padding-inline:var(--neu-sp-pad); }
+/* Money's picture lives in the plate without its own plate, and without the switch (the page has "Line by line") */
+[data-neu] .neu-dp-plate .neu-dp-cols{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); }
+[data-neu] .neu-dp-plate .neu-dp-cols .neu-vp-col{ padding:0; background:none; box-shadow:none; gap:var(--neu-sp-gap); }
+[data-neu] .neu-dp-plate .neu-dp-cols .neu-moneywell{ gap:var(--neu-sp-gap); }
+[data-neu] .neu-dp-plate .neu-well-views{ display:none; }
+/* the Calendar's rail, in the plate: its own heading is the plate's title */
+[data-neu] .neu-dp-plate .neu-vp-rail-head{ display:none; }
+[data-neu] .neu-dp-plate .neu-vp-rail{ align-self:stretch; }

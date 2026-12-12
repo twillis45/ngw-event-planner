@@ -174,7 +174,7 @@ test('Next step at 820x1180: the glass dock stays, no menu button, and the Calen
 
 // ── YOUR PLAN: YP1-D, YP1-IL (master and detail), YP1-IP (keypad and the open part) ───────────────────────────────────────
 for (const vp of [D, IL, IP]) {
-  test('Your plan at ' + vp.name + (vp.k === 'IP' ? ' is the keypad with the open part under it' : ' is the keys and Where you stand, side by side'), async ({ page }) => {
+  test('Your plan at ' + vp.name + (vp.k === 'IP' ? ' is the keypad with the open part under it' : ' is the keys and the open section’s detail, side by side'), async ({ page }) => {
     await boot(page, vp);
     const side = vp.k !== 'IP';
     if (side) await page.locator('[data-shell-place="plan"]').click(); else await page.locator('[data-shell-tab="plan"]').click();
@@ -194,7 +194,8 @@ for (const vp of [D, IL, IP]) {
     if (side) {
       const master = await rect(page.locator('.board[data-shell-view="plan"] .yp-head'));
       expect(Math.round(master.w), 'master width').toBe(TOK.size[vp.k === 'D' ? 'masterD' : 'masterIL']);
-      const detail = page.locator('.board[data-shell-view="plan"] > .hero > .bento');
+      // the detail is the open section's plate (yourPlanIsMasterAndDetail.spec.mjs measures it); it replaced the static Where you stand card
+      const detail = page.locator('[data-dp-plate]');
       await expect(detail).toBeVisible();
       const dr = await rect(detail);
       expect(dr.x, 'the detail is beside the master, not under it').toBeGreaterThan(master.x + master.w);

@@ -15,7 +15,7 @@ import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath } from '@app/lib/partPath';
 import { shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
-import { moneyFigures, moneyBar, moneyText } from '@app/lib/moneyFigures';
+import { moneyFigures, moneyBar, moneyText, headroomLabel } from '@app/lib/moneyFigures';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
 import { allInTotal, perHeadLine } from '@app/lib/planCosts';
@@ -359,6 +359,31 @@ function MoneyWell({ mf, rows, owed, a }) {
       <button className={'neu-wellrow' + (owed > 0 ? ' is-owed' : '')} data-row="owed" onClick={a.vendors}><i className="neu-wr-dot" aria-hidden="true" /><span className="neu-wr-t">Owed to vendors<small>{owedSub}</small></span>{chevron}</button>
     </div>
   </div>);
+}
+
+// ── YOUR MONEY, AS THE DETAIL PLATE ON YOUR PLAN (?neu=1, 1180 and 1440 wide; canvas YP1-D "Money open") ─────────────────────────────────
+// The page's own figures and its own well, drawn small: the room left (or over), the well with its legend, the sizing line and the two
+// payment rows. Null when no cost is priced yet (there is no well to draw), so the plate falls back to the path's steps. Called as a
+// function by the shell (it holds no hooks of its own), so that null reaches the plate as nothing rather than as an empty element.
+export function NeuMoneyPlateBody({ event, spend, costRows, a }) {
+  const { s } = partPathFor('money', { event, spend, engine: null });
+  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent });
+  const mb = moneyBar(mf);
+  if (!(mb && (costRows || []).some((r) => Number(r.est) > 0))) return null;
+  const sized = (() => { try { const r = sizingRange(event); return r && (r.spread || r.plannedOverRoster) ? r.label : null; } catch { return null; } })();
+  const left = mf.headroom;
+  return (
+    <div className="neu-vp-cols neu-dp-cols" data-dp-money>
+      <div className="neu-vp-col">
+        {left == null ? null : (
+          <div className="neu-vp-head"><span className="neu-vp-head-l">{headroomLabel(mf) + (spend && spend.expectedEstimated > 0 ? ' (est.)' : '')}</span>
+            <b className="neu-vp-fig" data-dp-fig role="heading" aria-level={3}>{moneyText(mf, 'headroom')}</b></div>
+        )}
+        <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} />
+        {s.isSet && sized ? <p className="neu-vp-fine" data-money-sized>This budget is sized for {sized} guests.</p> : null}
+      </div>
+    </div>
+  );
 }
 
 // ── YOUR MONEY ───────────────────────────────────────────────────────────────
