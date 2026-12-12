@@ -139,6 +139,7 @@
     "hero": 34,
     "well": 18,
     "keypad": 15,
+    "field": 12,
     "row": 14,
     "tray": 30,
     "group": 24,
@@ -184,11 +185,12 @@
     "textarea": 84,
     "doneMark": 72,
     "display": 56,
-    "deck": 330,
+    "deck": 200,
     "deckStep": 11,
     "skip": 84,
     "keyRow": 44,
-    "rowSm": 42
+    "rowSm": 42,
+    "measure": 520
   },
   "$contrast": "Every text token (ink, ink2, muted, faint, dim, hint, accentInk, ok, warn, danger) clears 4.6:1 on page AND well, both themes (owner 12/9 9:21 AM, 'copy contrast good for both light and dark'). accent and warnLight are LIGHTS, never text. Checked by theDepthLookCopyReads.test.mjs.",
   "$light": "AMBER READS AMBER IN LIGHT (owner 12/9 8:29 PM, picked B and C). Light is never brown, so amber is never the colour of WORDS in light: warn text stays ink2 (#2E3238), because any amber dark enough for 4.5:1 on the plate (#9E4F00, #8A4F06, #AD3F00) reads brown. Amber comes back two ways. (B) A light beside ink words: full warnLight #F0A12E, ringed in warnRing #B06400 so it holds on the pale plate. (C) A fill under ink words (chips, bars): warnLight as the surface, ink on top, about 9:1. Every warm linen token the app sets in light is still re-pointed at the canvas under [data-neu] (neu.css).",

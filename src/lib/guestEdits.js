@@ -286,6 +286,17 @@ export function guestFieldEdit(event, i, fields, msg) {
   return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg };
 }
 
+/**
+ * The same fields on SEVERAL guests in ONE patch ("Mark all thanked", owner 12/12/2026: too many clicks for the whole list).
+ * Calling guestFieldEdit once per guest would each start from the same roster, so the last write would win; this is one pass.
+ * An index not on the roster is ignored. One guest through here is guestFieldEdit exactly.
+ */
+export function guestsFieldEdit(event, indices, fields, msg) {
+  const on = new Set(indices);
+  const gs = ((event && event.guests) || []).map((g, ix) => (on.has(ix) ? { ...g, ...fields } : g));
+  return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg };
+}
+
 /** An email or phone typed for one guest (the send sheet's "Can't reach yet"): null when empty. */
 export function guestContactEdit(event, i, typed) {
   const f = contactFields(typed);

@@ -35,8 +35,8 @@ describe('dropdowns in the depth look', () => {
     const raw = [...body.matchAll(/(?<![\w.-])(\d+(?:\.\d+)?)px/g)].map((m) => m[1]).filter((n) => !['1', '2'].includes(n));
     expect(raw).toEqual([]);
     const TOK = JSON.parse(fs.readFileSync(path.join(SRC, 'neuTokens.json'), 'utf8'));
-    const group = { r: 'radius', t: 'type', sp: 'space', sz: 'size' };
-    for (const [, g, k] of body.matchAll(/--neu-(r|t|sp|sz)-([A-Za-z]+)/g)) expect(TOK[group[g]], g + '-' + k).toHaveProperty(k);
+    const group = { r: 'radius', ty: 'type', sp: 'space', sz: 'size' };
+    for (const [, g, k] of body.matchAll(/--neu-(r|ty|sp|sz)-([A-Za-z]+)/g)) expect(TOK[group[g]], g + '-' + k).toHaveProperty(k);
   });
   it('every <select> in the app has an accessible name', () => {
     const bad = [];

@@ -59,7 +59,7 @@ import { AskColumn, Eyebrow, BigValue, BigValueInput, GuideLine, Grounding, CtaR
 import { PeopleHero, AttendanceDecision, StillUnknown, OneMove, GetResponses, PeopleRail, SectionHead } from './PeopleSurface';
 import { eventPlan, applicableReadinessAxes } from '@app/CommandCenter';
 import { replyLinkUrl, emailInviteTo, invitesReachedEdit, inviteSentFields, emailNudgeTo, nudgedEdit, linkSharedFields, markedSentFields } from '@app/lib/inviteSend';
-import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, reopenCountEdit, guestFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit } from '@app/lib/guestEdits';
+import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, reopenCountEdit, guestFieldEdit, guestsFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit } from '@app/lib/guestEdits';
 import { saveCustomEvents, patchSavedEvent, exportCustomEvents, listBackups, restoreBackup, importCustomEvents, durabilityStatus, readCustomEvents } from '@app/lib/customEventStore';
 import { buildCrabProcurement } from '@app/lib/procurement';
 import { buildAssembleRevealStages, unresolvedBlockerStages } from '@app/lib/assembleRevealEngines';
@@ -10419,6 +10419,11 @@ export default function HostShellV2() {
     const ed = guestFieldEdit(event, i, patch, msg);
     patchEvent(ed.patch, ed.msg);
   };
+  // The same fields on several guests in ONE write ("Mark all thanked"): lib/guestEdits guestsFieldEdit, one patch, one Undo.
+  const writeGuests = (indices, patch, msg) => {
+    const ed = guestsFieldEdit(event, indices, patch, msg);
+    patchEvent(ed.patch, ed.msg);
+  };
   const removeGuest = (i) => {
     const ed = removeGuestEdit(event, i);
     patchEvent(ed.patch, ed.msg);
@@ -13113,7 +13118,7 @@ export default function HostShellV2() {
   // After (stage 'after', AfterPage.jsx) reads the shell's own state and writers.
   const afterProps = {
     event, profile, isPast, money, spend, guests, fmt, elegantMode, ttHead, titleHead, setSheet, hostRowsGo,
-    toast, patchEvent, patchProfile, writeGuest, giftsAsked, albumAsked,
+    toast, patchEvent, patchProfile, writeGuest, writeGuests, giftsAsked, albumAsked,
     recapDraft, setRecapDraft, albumDraft, setAlbumDraft, recapPreview, setRecapPreview, lessonDraft, setLessonDraft,
     guestPhotoList, guestQuestionsWaiting,
     // ?parts=new: After as a path (Wave 3, AfterPage.jsx AfterPartPage).
@@ -24257,7 +24262,7 @@ export default function HostShellV2() {
                 </>
               );
             })()}
-            {sheet.kind === 'thanks' && <ThanksSheet event={event} profile={profile} SheetHero={SheetHero} openDraft={openDraft} writeGuest={writeGuest} toast={toast} />}
+            {sheet.kind === 'thanks' && <ThanksSheet event={event} profile={profile} SheetHero={SheetHero} openDraft={openDraft} writeGuest={writeGuest} writeGuests={writeGuests} toast={toast} />}
             {sheet.kind === 'qr' && (
               <>
                 {sheet.vendorQr ? (

@@ -76,40 +76,36 @@ function Token({ x, pressed, onPick }) {
   );
 }
 
-// The selected guest's own card: a gift in, and a thank-you checked off (a RECORD; it sends nothing).
-function GiftCard({ x, writeGuest }) {
+// What a gift was, and what it came to: optional, typed under the tray for the guest whose gift was just marked. A gift is
+// marked by tapping the token; this never has to be filled in for it to count.
+function GiftFields({ x, writeGuest }) {
   const { g, i } = x;
   return (
     <div className="neu-af-card" data-gift-row={g.id || i}>
       <div className="neu-af-card-head">{g.name}</div>
-      <div className="neu-af-pair">
-        <button type="button" className="neu-af-key" aria-pressed={!!g.giftReceived} onClick={() => writeGuest(i, { giftReceived: !g.giftReceived }, null)}>
-          {g.giftReceived ? <Glyph name="tick" size={14} /> : null}Gift received
-        </button>
-        <button type="button" className="neu-af-key" aria-pressed={!!g.thankYouSent}
-          onClick={() => writeGuest(i, { thankYouSent: !g.thankYouSent }, g.thankYouSent ? (g.name || 'Guest') + ' is not marked thanked.' : 'Marked ' + (g.name || 'Guest') + ' thanked.')}>
-          {g.thankYouSent ? <Glyph name="tick" size={14} /> : null}{g.thankYouSent ? 'Thanked' : 'Mark thanked'}
-        </button>
+      <div className="neu-af-gift" key={g.id || i}>
+        <input className="neu-af-field" maxLength={80} placeholder="What it was (optional)" aria-label={'What ' + g.name + ' gave'} defaultValue={g.giftWhat || ''}
+          onBlur={(e) => { const v = e.target.value.trim(); if (v !== String(g.giftWhat || '')) writeGuest(i, { giftWhat: v }, null); }} />
+        <input className="neu-af-field" type="number" min="0" step="1" inputMode="decimal" placeholder="$" aria-label={'Cash or card amount from ' + g.name}
+          defaultValue={Number(g.giftCash) > 0 ? String(g.giftCash) : ''}
+          onBlur={(e) => { const n = Math.max(0, Number(e.target.value) || 0); if (n !== (Number(g.giftCash) || 0)) writeGuest(i, { giftCash: n }, null); }} />
       </div>
-      {g.giftReceived ? (
-        <div className="neu-af-gift" key={g.id || i}>
-          <input className="neu-af-field" maxLength={80} placeholder="What it was" aria-label={'What ' + g.name + ' gave'} defaultValue={g.giftWhat || ''}
-            onBlur={(e) => { const v = e.target.value.trim(); if (v !== String(g.giftWhat || '')) writeGuest(i, { giftWhat: v }, null); }} />
-          <input className="neu-af-field" type="number" min="0" step="1" inputMode="decimal" placeholder="$" aria-label={'Cash or card amount from ' + g.name}
-            defaultValue={Number(g.giftCash) > 0 ? String(g.giftCash) : ''}
-            onBlur={(e) => { const n = Math.max(0, Number(e.target.value) || 0); if (n !== (Number(g.giftCash) || 0)) writeGuest(i, { giftCash: n }, null); }} />
-        </div>
-      ) : null}
     </div>
   );
 }
 
-// AF2 · who came, as tokens; the gift rides on the token. The door to the run (AF3) is the one lit key.
-function ThanksStep({ event, fmt, writeGuest, setSheet }) {
-  const [sel, setSel] = useState(null);
+// AF2 · who came, as tokens, and the fewest taps to say so (owner 12/12/2026: "always minimize clicks"). A token IS the
+// control: in Thanked mode one tap marks that guest thanked (a RECORD; it sends nothing), in Gift mode one tap marks a gift
+// received. "Mark all N thanked" does the whole list in ONE write, and the toast keeps its Undo. Guests who couldn't come are
+// tokens too in Gift mode (one tap, not a dropdown); a dropdown only takes over past eight, where a grid would be a wall.
+const MANY_ABSENT = 8;
+function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet }) {
+  const [mode, setMode] = useState('thanks');
+  const [last, setLast] = useState(null);
   const all = (event.guests || []).map((g, i) => ({ g, i })).filter((x) => named(x.g));
   const yes = all.filter((x) => x.g.rsvp === 'Yes');
-  const thanked = yes.filter((x) => x.g.thankYouSent === true).length;
+  const unthanked = yes.filter((x) => x.g.thankYouSent !== true);
+  const thanked = yes.length - unthanked.length;
   if (!all.length) {
     return (
       <Hero title="Write the thank-yous." sub="One note for everyone, written from your plan.">
@@ -117,42 +113,54 @@ function ThanksStep({ event, fmt, writeGuest, setSheet }) {
       </Hero>
     );
   }
-  const absent = all.filter((x) => isAbsentGiver(x.g) && x.g.giftReceived);
+  const gifted = all.filter((x) => isAbsentGiver(x.g) && x.g.giftReceived);
   const couldAdd = all.filter((x) => isAbsentGiver(x.g) && !x.g.giftReceived && ['No', 'Maybe'].includes(x.g.rsvp));
+  const asTokens = mode === 'gift' && couldAdd.length <= MANY_ABSENT;
+  const away = (asTokens ? [...gifted, ...couldAdd] : gifted).sort((p, q) => p.i - q.i);
   const cash = giftCashTotal(event);
-  const picked = all.find((x) => x.i === sel) || null;
-  const pick = (i) => setSel((cur) => (cur === i ? null : i));
+  const tap = ({ g, i }) => {
+    const who = g.name || 'Guest';
+    if (mode === 'thanks') writeGuest(i, { thankYouSent: !g.thankYouSent }, g.thankYouSent ? who + ' is not marked thanked.' : 'Marked ' + who + ' thanked.');
+    else { writeGuest(i, { giftReceived: !g.giftReceived }, null); setLast(g.giftReceived ? null : i); }
+  };
+  const lastGuest = mode === 'gift' && last != null ? all.find((x) => x.i === last) : null;
   return (
     <div className="neu-af-block" id="after-gifts" data-gift-log>
-      <p className="neu-af-sub">{thanked + ' of ' + yes.length + ' thanked. Tap a guest to note a gift or mark them thanked. You send each note from your phone.'}</p>
-      <div className="neu-af-tray">
-        {yes.map((x) => <Token key={x.i} x={x} pressed={sel === x.i} onPick={pick} />)}
+      <div className="neu-af-seg" role="group" aria-label="What a tap marks">
+        <button type="button" aria-pressed={mode === 'thanks'} onClick={() => setMode('thanks')}>Thanked</button>
+        <button type="button" aria-pressed={mode === 'gift'} onClick={() => setMode('gift')}>Gift</button>
       </div>
-      {absent.length > 0 ? (
+      <p className="neu-af-sub">{thanked + ' of ' + yes.length + ' thanked. ' + (mode === 'thanks' ? 'Tap a guest to mark them thanked.' : 'Tap who sent a gift.')}</p>
+      <div className="neu-af-tray">
+        {yes.map((x) => <Token key={x.i} x={x} pressed={mode === 'thanks' ? x.g.thankYouSent === true : !!x.g.giftReceived} onPick={() => tap(x)} />)}
+      </div>
+      {mode === 'thanks' && unthanked.length >= 2 ? (
+        <button type="button" className="neu-af-key" data-thanks-all
+          onClick={() => writeGuests(unthanked.map((x) => x.i), { thankYouSent: true }, 'Marked ' + unthanked.length + ' thanked.')}>
+          Mark all {unthanked.length} thanked
+        </button>
+      ) : null}
+      {away.length > 0 ? (
         <>
-          <span className="neu-af-label">Couldn’t come, sent a gift</span>
-          <div className="neu-af-tray">{absent.map((x) => <Token key={x.i} x={x} pressed={sel === x.i} onPick={pick} />)}</div>
+          <span className="neu-af-label">Couldn’t come{mode === 'gift' ? '' : ', sent a gift'}</span>
+          <div className="neu-af-tray">{away.map((x) => <Token key={x.i} x={x} pressed={mode === 'thanks' ? x.g.thankYouSent === true : !!x.g.giftReceived} onPick={() => tap(x)} />)}</div>
         </>
       ) : null}
-      {couldAdd.length > 0 ? (
+      {mode === 'gift' && couldAdd.length > MANY_ABSENT ? (
         <div className="neu-af-add">
-          {couldAdd.length <= 3
-            ? couldAdd.map(({ g, i }) => <button key={i} type="button" className="neu-af-key" onClick={() => { writeGuest(i, { giftReceived: true }, null); setSel(i); }}>+ {g.name}</button>)
-            : (
-              <select defaultValue="" aria-label="Add a gift from someone who couldn’t come"
-                onChange={(e) => { const v = e.target.value; e.target.value = ''; if (v === '') return; const i = Number(v); writeGuest(i, { giftReceived: true }, null); setSel(i); }}>
-                <option value="">A gift from someone who couldn’t come…</option>
-                {couldAdd.map(({ g, i }) => <option key={i} value={i}>{g.name}</option>)}
-              </select>
-            )}
+          <select defaultValue="" aria-label="Add a gift from someone who couldn’t come"
+            onChange={(e) => { const v = e.target.value; e.target.value = ''; if (v === '') return; const i = Number(v); writeGuest(i, { giftReceived: true }, null); setLast(i); }}>
+            <option value="">A gift from someone who couldn’t come…</option>
+            {couldAdd.map(({ g, i }) => <option key={i} value={i}>{g.name}</option>)}
+          </select>
         </div>
       ) : null}
-      {picked ? <GiftCard x={picked} writeGuest={writeGuest} /> : null}
+      {lastGuest && lastGuest.g.giftReceived ? <GiftFields x={lastGuest} writeGuest={writeGuest} /> : null}
       <div className="neu-af-row" data-gift-cash>
         <span>Cash and gift cards</span>
         <span className="neu-af-rowv">{fmt(cash.total)}{cash.from ? ' from ' + cash.from : ''}</span>
       </div>
-      <p className="neu-af-fine">Your record, not a bank. “Mark thanked” only checks them off here; it sends nothing.</p>
+      <p className="neu-af-fine">Your record, not a bank. Marking thanked only checks them off here; it sends nothing.</p>
       <button type="button" className="neu-af-cta" data-thanks-open onClick={() => setSheet({ kind: 'thanks' })}>{led}Write the thank-yous</button>
     </div>
   );
@@ -263,7 +271,7 @@ function MoneyRow({ rows, headroom }) {
 export default function NeuAfterPage(p) {
   const { event, profile, isPast, guests, fmt, elegantMode, titleHead, setSheet, headerMenu, giftsAsked, albumAsked,
     recapDraft, setRecapDraft, albumDraft, setAlbumDraft, recapPreview, setRecapPreview, lessonDraft, setLessonDraft,
-    patchEvent, writeGuest, toast, guestPhotoList, guestQuestionsWaiting, moneyRows, headroom, recordTurnout, saveLesson } = p;
+    patchEvent, writeGuest, writeGuests, toast, guestPhotoList, guestQuestionsWaiting, moneyRows, headroom, recordTurnout, saveLesson } = p;
   const s = afterPathState(event, { isPast, profile, planned: guests, giftsAsked, albumAsked, recapDraft, albumDraft });
   const steps = ORDER.map((k) => AFTER_PART.steps.find((st) => st.k === k)).filter((st) => st && (!st.when || st.when(s)));
   const open = steps.find((st) => !st.done(s));
@@ -282,8 +290,9 @@ export default function NeuAfterPage(p) {
       ))}
       <h1 className="neu-af-title">{isPast ? 'How it landed.' : 'How it’ll land.'}</h1>
       {marks.length > 0 ? <NeuVenueKick steps={marks} label={label} /> : null}
+      <div className="neu-af-body">
       {cur === 'turnout' && <TurnoutStep s={s} planned={guests || 0} record={recordTurnout} />}
-      {cur === 'thanks' && <ThanksStep event={event} fmt={fmt} writeGuest={writeGuest} setSheet={setSheet} />}
+      {cur === 'thanks' && <ThanksStep event={event} fmt={fmt} writeGuest={writeGuest} writeGuests={writeGuests} setSheet={setSheet} />}
       {cur === 'recap' && <RecapStep event={event} profile={profile} isPast={isPast} toast={toast} patchEvent={patchEvent}
         recapDraft={recapDraft} setRecapDraft={setRecapDraft} albumDraft={albumDraft} setAlbumDraft={setAlbumDraft} recapPreview={recapPreview} setRecapPreview={setRecapPreview} />}
       {cur === 'lesson' && <LessonStep event={event} lessonDraft={lessonDraft} setLessonDraft={setLessonDraft} saveLesson={saveLesson} />}
@@ -291,6 +300,7 @@ export default function NeuAfterPage(p) {
       {cur === 'none' && <p className="neu-af-sub">After the day: how many came, the thank-yous and gifts, a recap for guests, and one lesson for next time.</p>}
       {isPast ? <AfterGuestLines guestPhotoList={guestPhotoList} guestQuestionsWaiting={guestQuestionsWaiting} setSheet={setSheet} /> : null}
       <MoneyRow rows={moneyRows || []} headroom={headroom} />
+      </div>
     </section>
   );
 }

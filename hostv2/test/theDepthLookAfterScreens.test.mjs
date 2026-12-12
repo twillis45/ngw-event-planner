@@ -11,6 +11,7 @@ const SRC = path.join(__dirname, '..', 'src');
 const read = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
 const CSS = read('neu-after.css').replace(/\/\*[\s\S]*?\*\//g, '');
 const PAGE = read('NeuAfterPage.jsx');
+const RUN = read('NeuThanksRun.jsx');
 const STAGE = read('AfterPage.jsx');
 const TOK = JSON.parse(read('neuTokens.json'));
 
@@ -26,17 +27,19 @@ describe('After in the depth look', () => {
     const raw = [...CSS.matchAll(/(?<![\w.-])(\d+(?:\.\d+)?)px/g)].map((m) => m[1]).filter((n) => !['1', '2'].includes(n));
     // 15px is the lit CTA's label and 20px the done plate's headline: type sizes the canvas draws once, not shared by another screen.
     expect(raw.filter((n) => !['15', '20'].includes(n))).toEqual([]);
-    const group = { r: 'radius', t: 'type', sp: 'space', sz: 'size' };
-    for (const [, g, k] of CSS.matchAll(/--neu-(r|t|sp|sz)-([A-Za-z]+)/g)) expect(TOK[group[g]], g + '-' + k).toHaveProperty(k);
+    const group = { r: 'radius', ty: 'type', sp: 'space', sz: 'size' };
+    for (const [, g, k] of CSS.matchAll(/--neu-(r|ty|sp|sz)-([A-Za-z]+)/g)) expect(TOK[group[g]], g + '-' + k).toHaveProperty(k);
   });
   it('the page draws no mark of its own: no <svg>, no mark as a text character, no emoji', () => {
-    expect(PAGE).not.toMatch(/<svg\b/);
-    expect(PAGE).not.toMatch(/[✓✔×✕⌫✎›‹▾▸]/u);
-    expect(PAGE).not.toMatch(/\p{Extended_Pictographic}/u);
+    for (const src of [PAGE, RUN]) {
+      expect(src).not.toMatch(/<svg\b/);
+      expect(src).not.toMatch(/[✓✔×✕⌫✎›‹▾▸]/u);
+      expect(src).not.toMatch(/\p{Extended_Pictographic}/u);
+    }
     for (const name of ['tick', 'gift', 'caret']) expect(PAGE).toContain('name="' + name + '"');
   });
   it('every step is a module-level component, so a save never remounts the field being typed in', () => {
-    for (const fn of ['TurnoutStep', 'ThanksStep', 'RecapStep', 'LessonStep', 'DoneStep', 'GiftCard', 'Token', 'MoneyRow', 'Hero']) expect(PAGE).toMatch(new RegExp('^function ' + fn + '\\(', 'm'));
+    for (const fn of ['TurnoutStep', 'ThanksStep', 'RecapStep', 'LessonStep', 'DoneStep', 'GiftFields', 'Token', 'MoneyRow', 'Hero']) expect(PAGE).toMatch(new RegExp('^function ' + fn + '\\(', 'm'));
     const body = PAGE.slice(PAGE.indexOf('export default function NeuAfterPage'));
     expect(body).not.toMatch(/(?:const|let)\s+[A-Z]\w*\s*=\s*\(?[^=]*=>\s*\(?\s*</);
   });

@@ -3,12 +3,12 @@
    guests as tokens that carry a gift (AF2), the thank-you run as a deck (AF3, in neu-thanks below), the recap as a
    preview then a publish (AF4), one lesson (AF5), and an all-done plate with every step as a well (AF6).
    ONE SOURCE (owner 12/12 01:33, "always systematic, one source, tokenize"): every radius, size, gap and type size
-   is a --neu-r-* / --neu-sz-* / --neu-sp-* / --neu-t-* token set by theme.js from neuTokens.json, and every colour is
+   is a --neu-r-* / --neu-sz-* / --neu-sp-* / --neu-ty-* token set by theme.js from neuTokens.json, and every colour is
    a --neu-c-* token. The only literal sizes are the 1px and 2px of an edge. Every selector starts [data-neu] or
    .neu-af; nothing here renders without the flag. */
 
 [data-neu] .neu-af{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); color:var(--neu-c-ink); }
-[data-neu] .neu-af-title{ margin:0; font-size:var(--neu-t-title); font-weight:800; letter-spacing:-.025em; line-height:1.1; }
+[data-neu] .neu-af-title{ margin:0; font-size:var(--neu-ty-title); font-weight:800; letter-spacing:-.025em; line-height:1.1; }
 
 /* the plate that holds the one question of the step */
 [data-neu] .neu-af-hero{
@@ -17,9 +17,9 @@
   border-radius:var(--neu-r-hero); background:var(--neu-c-page);
   box-shadow:var(--neu-raise), var(--neu-c-hero-lift, 0 0 0 0 transparent);
 }
-[data-neu] .neu-af-q{ font-size:var(--neu-t-heroTitle); font-weight:700; letter-spacing:-.025em; line-height:1.08; margin:0; }
-[data-neu] .neu-af-sub{ font-size:var(--neu-t-sub); color:var(--neu-c-ink2); line-height:1.45; margin:0; }
-[data-neu] .neu-af-fine{ font-size:var(--neu-t-small); color:var(--neu-c-faint); line-height:1.45; margin:0; }
+[data-neu] .neu-af-q{ font-size:var(--neu-ty-heroTitle); font-weight:700; letter-spacing:-.025em; line-height:1.08; margin:0; }
+[data-neu] .neu-af-sub{ font-size:var(--neu-ty-sub); color:var(--neu-c-ink2); line-height:1.45; margin:0; }
+[data-neu] .neu-af-fine{ font-size:var(--neu-ty-small); color:var(--neu-c-faint); line-height:1.45; margin:0; }
 
 /* the one lit key of the step */
 [data-neu] .neu-af-cta{
@@ -37,7 +37,7 @@
 [data-neu] .neu-af-key{
   display:flex; align-items:center; justify-content:center; gap:var(--neu-sp-gapTight);
   min-height:var(--neu-sz-keyRow); padding:0 var(--neu-sp-gap); border:0; border-radius:var(--neu-r-well);
-  font:inherit; font-size:var(--neu-t-body); color:var(--neu-c-ink); background:var(--neu-c-page);
+  font:inherit; font-size:var(--neu-ty-body); color:var(--neu-c-ink); background:var(--neu-c-page);
   box-shadow:var(--neu-raise-sm); cursor:pointer;
 }
 [data-neu] .neu-af-key:active, [data-neu] .neu-af-key[aria-pressed="true"]{ box-shadow:var(--neu-press); transform:translateY(1px); }
@@ -45,21 +45,21 @@
 [data-neu] .neu-af-well{ border-radius:var(--neu-r-row); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu] .neu-af-field{
   display:block; width:100%; box-sizing:border-box; border:0; border-radius:var(--neu-r-key);
-  padding:var(--neu-sp-gap) var(--neu-sp-heroPad); font:inherit; font-size:var(--neu-t-body); color:var(--neu-c-ink);
+  padding:var(--neu-sp-gap) var(--neu-sp-heroPad); font:inherit; font-size:var(--neu-ty-body); color:var(--neu-c-ink);
   background:var(--neu-c-well); box-shadow:var(--neu-carve); resize:vertical;
 }
 [data-neu] .neu-af-field::placeholder{ color:var(--neu-c-faint); }
 [data-neu] textarea.neu-af-field{ min-height:var(--neu-sz-textarea); }
 [data-neu] input.neu-af-field{ min-height:var(--neu-sz-tap); }
 [data-neu] .neu-af-field:focus{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-now); }
-[data-neu] .neu-af-label{ font-size:var(--neu-t-note); color:var(--neu-c-muted); padding:0 var(--neu-sp-gapRow); }
+[data-neu] .neu-af-label{ font-size:var(--neu-ty-note); color:var(--neu-c-muted); padding:0 var(--neu-sp-gapRow); }
 
 /* AF1 · the count: a carved number between two round keys (the phone's own keyboard types it) */
 [data-neu] .neu-af-stepper{ display:grid; grid-template-columns:var(--neu-sz-tap) minmax(0, 1fr) var(--neu-sz-tap); gap:var(--neu-sp-gapTight); align-items:center; }
-[data-neu] .neu-af-key.is-round{ width:var(--neu-sz-tap); height:var(--neu-sz-tap); min-height:0; padding:0; border-radius:var(--neu-r-pill); font-size:var(--neu-t-keypad); }
+[data-neu] .neu-af-key.is-round{ width:var(--neu-sz-tap); height:var(--neu-sz-tap); min-height:0; padding:0; border-radius:var(--neu-r-pill); font-size:var(--neu-ty-keypad); }
 [data-neu] .neu-af-count{
   box-sizing:border-box; width:100%; min-height:var(--neu-sz-display); border:0; border-radius:var(--neu-r-keyBig);
-  text-align:center; font:inherit; font-size:var(--neu-t-heroTitle); font-weight:800; letter-spacing:-.025em; font-variant-numeric:tabular-nums;
+  text-align:center; font:inherit; font-size:var(--neu-ty-heroTitle); font-weight:800; letter-spacing:-.025em; font-variant-numeric:tabular-nums;
   color:var(--neu-c-ink); background:var(--neu-c-well); box-shadow:var(--neu-carve);
 }
 [data-neu] .neu-af-count::placeholder{ color:var(--neu-c-faint); }
@@ -77,7 +77,7 @@
 [data-neu] .neu-af-disc{
   position:relative; display:flex; align-items:center; justify-content:center;
   width:var(--neu-sz-token); height:var(--neu-sz-token); border-radius:var(--neu-r-pill);
-  font-size:var(--neu-t-body); font-weight:600; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm);
+  font-size:var(--neu-ty-body); font-weight:600; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm);
 }
 [data-neu] .neu-af-token[aria-pressed="true"] .neu-af-disc{ box-shadow:var(--neu-press); }
 [data-neu] .neu-af-disc .neu-light{ position:absolute; top:var(--neu-sp-gapTight); right:var(--neu-sp-gapTight); }
@@ -86,7 +86,7 @@
   display:flex; align-items:center; justify-content:center; width:var(--neu-sz-tokenBadge); height:var(--neu-sz-tokenBadge);
   border-radius:var(--neu-r-pill); background:var(--neu-c-page); box-shadow:0 0 0 1px var(--neu-c-line); color:var(--neu-c-ink2);
 }
-[data-neu] .neu-af-name{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--neu-t-small); color:var(--neu-c-muted); }
+[data-neu] .neu-af-name{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
 [data-neu] .neu-af-card{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); padding:var(--neu-sp-gap); border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
 [data-neu] .neu-af-card-head{ display:flex; align-items:center; gap:var(--neu-sp-gap); font-weight:600; }
 [data-neu] .neu-af-pair{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--neu-sp-gapTight); }
@@ -94,12 +94,13 @@
 [data-neu] .neu-af-row{
   display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; box-sizing:border-box; text-align:left;
   min-height:var(--neu-sz-rowSm); padding:0 var(--neu-sp-gap); border:0; border-radius:var(--neu-r-row);
-  font:inherit; font-size:var(--neu-t-label); color:var(--neu-c-ink2); background:var(--neu-c-well); box-shadow:var(--neu-carve);
+  font:inherit; font-size:var(--neu-ty-label); color:var(--neu-c-ink2); background:var(--neu-c-well); box-shadow:var(--neu-carve);
 }
-[data-neu] button.neu-af-row{ cursor:pointer; }
+/* a row you can tap is a control: it meets the tap height (the canvas's 42 is for a row that only reads) */
+[data-neu] button.neu-af-row{ min-height:var(--neu-sz-tap); cursor:pointer; }
 /* a row's name never wraps or shrinks; its value takes what is left and may wrap (the money row's headroom line is long) */
 [data-neu] .neu-af-row > span:not(.neu-af-rowv){ flex:none; white-space:nowrap; }
-[data-neu] .neu-af-row .neu-af-rowv{ flex:1 1 0; min-width:0; margin-left:auto; font-size:var(--neu-t-small); color:var(--neu-c-muted); text-align:right; }
+[data-neu] .neu-af-row .neu-af-rowv{ flex:1 1 0; min-width:0; margin-left:auto; font-size:var(--neu-ty-small); color:var(--neu-c-muted); text-align:right; }
 [data-neu] .neu-af-rows{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
 [data-neu] .neu-af-add{ display:flex; flex-wrap:wrap; gap:var(--neu-sp-gapTight); align-items:center; }
 
@@ -109,8 +110,8 @@
   padding:var(--neu-sp-heroPad); border-radius:var(--neu-r-group); background:var(--neu-c-well); box-shadow:var(--neu-carve);
 }
 [data-neu] .neu-af-preview p{ margin:0; white-space:pre-wrap; }
-[data-neu] .neu-af-link{ display:inline-flex; padding:var(--neu-sp-gapRow) var(--neu-sp-gap); border-radius:var(--neu-r-row); font-size:var(--neu-t-small); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
-[data-neu] .neu-af-plain{ align-self:center; border:0; background:none; font:inherit; font-size:var(--neu-t-sub); color:var(--neu-c-ink2); padding:var(--neu-sp-gapTight); cursor:pointer; }
+[data-neu] .neu-af-link{ display:inline-flex; padding:var(--neu-sp-gapRow) var(--neu-sp-gap); border-radius:var(--neu-r-row); font-size:var(--neu-ty-small); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-af-plain{ display:inline-flex; align-items:center; justify-content:center; align-self:center; min-height:var(--neu-sz-tap); border:0; background:none; font:inherit; font-size:var(--neu-ty-sub); color:var(--neu-c-ink2); padding:0 var(--neu-sp-gap); cursor:pointer; }
 
 /* AF6 · every step done */
 [data-neu] .neu-af-done{
@@ -123,7 +124,7 @@
   background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-status-done);
 }
 [data-neu] .neu-af-done b{ display:block; font-size:20px; font-weight:700; }
-[data-neu] .neu-af-done span{ display:block; margin-top:var(--neu-sp-gapRow); font-size:var(--neu-t-label); color:var(--neu-c-muted); line-height:1.4; }
+[data-neu] .neu-af-done span{ display:block; margin-top:var(--neu-sp-gapRow); font-size:var(--neu-ty-label); color:var(--neu-c-muted); line-height:1.4; }
 
 /* AF3 · the thank-you run is a deck: the next note on top, the others stacked behind it */
 [data-neu] .neu-af-deck{ position:relative; min-height:var(--neu-sz-deck); margin-bottom:var(--neu-sz-deckStep); }
@@ -136,10 +137,29 @@
   position:relative; display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); min-height:var(--neu-sz-deck); box-sizing:border-box;
   padding:var(--neu-sp-heroPad); border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise);
 }
-[data-neu] .neu-af-note-body{ font-size:var(--neu-t-sub); line-height:1.5; white-space:pre-wrap; margin:0; }
+[data-neu] .neu-af-note-body{ font-size:var(--neu-ty-sub); line-height:1.5; white-space:pre-wrap; margin:0; }
 [data-neu] .neu-af-trio{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--neu-sp-gapTight); }
 [data-neu] .neu-af-pairrow{ display:grid; grid-template-columns:minmax(0, 1fr) var(--neu-sz-skip); gap:var(--neu-sp-gapTight); align-items:stretch; }
-[data-neu] .neu-af-next{ display:flex; align-items:center; font-size:var(--neu-t-note); color:var(--neu-c-muted); }
-[data-neu] .neu-af-next .neu-af-disc{ width:var(--neu-sz-tokenSm); height:var(--neu-sz-tokenSm); font-size:var(--neu-t-small); margin-left:var(--neu-sp-gapTight); }
+[data-neu] .neu-af-next{ display:flex; align-items:center; font-size:var(--neu-ty-note); color:var(--neu-c-muted); }
+[data-neu] .neu-af-next .neu-af-disc{ width:var(--neu-sz-tokenSm); height:var(--neu-sz-tokenSm); font-size:var(--neu-ty-small); margin-left:var(--neu-sp-gapTight); }
 [data-neu] .neu-af-next .neu-af-disc + .neu-af-disc{ margin-left:calc(var(--neu-sp-overlap) * -1); }
 @media (prefers-reduced-motion:reduce){ [data-neu] .neu-af-cta, [data-neu] .neu-af-key{ transition:none; } }
+
+/* AF3 · the run's own bits: the count, the note's head, the gift line, the small discs */
+[data-neu] .neu-af-runhead{ display:flex; align-items:flex-end; justify-content:space-between; gap:var(--neu-sp-gap); }
+[data-neu] .neu-af-runhead .neu-af-fine{ display:block; }
+[data-neu] .neu-af-bigcount{ display:block; font-size:var(--neu-ty-heroPhone); font-weight:800; letter-spacing:-.025em; line-height:1; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-af-giftnote{ display:inline-flex; align-items:center; gap:var(--neu-sp-gapRow); margin-left:auto; font-size:var(--neu-ty-small); font-weight:400; color:var(--neu-c-muted); }
+[data-neu] .neu-af-disc.is-sm{ width:var(--neu-sz-tokenSm); height:var(--neu-sz-tokenSm); font-size:var(--neu-ty-small); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-af-trio .neu-af-key{ text-decoration:none; }
+[data-neu] .neu-af-pairrow .neu-af-key{ min-height:var(--neu-sz-cta); border-radius:var(--neu-r-keyBig); }
+
+/* a form is read at a measure, not at the width of the room: one number and one key do not stretch across a laptop */
+[data-neu] .neu-af-body, [data-neu] .neu-af-run{ max-width:var(--neu-sz-measure); }
+[data-neu] .neu-af-body{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); }
+
+/* The one switch that decides what a tap on a token marks: a carved well, the chosen side raised */
+[data-neu] .neu-af-seg{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--neu-sp-gapRow); padding:var(--neu-sp-gapRow); border-radius:var(--neu-r-well); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-af-seg button{ min-height:var(--neu-sz-keyRow); border:0; border-radius:var(--neu-r-key); font:inherit; font-size:var(--neu-ty-body); color:var(--neu-c-muted); background:transparent; cursor:pointer; }
+[data-neu] .neu-af-seg button[aria-pressed="true"]{ color:var(--neu-c-ink); font-weight:600; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-af-seg button:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
