@@ -277,12 +277,22 @@ export function reopenCountEdit() {
 // older plans, CSV imports and the seating tally still hold as a meal.
 export const MEAL_CHOICES = ['—', ...MEALS, 'Gluten-Free'];
 
+// Thanked and skipped are one state, never two (reviewer 12/12/2026: Enter on a skipped token left both true): a write that
+// thanks a guest clears skipped, and one that skips clears thanked, unless the write already says both.
+const thanksExclusive = (fields) => {
+  const f = fields || {};
+  if (f.thankYouSent === true && f.thankYouSkipped === undefined) return { ...f, thankYouSkipped: false };
+  if (f.thankYouSkipped === true && f.thankYouSent === undefined) return { ...f, thankYouSent: false };
+  return f;
+};
+
 /**
  * One field (or several) on one guest. The kids count is the engine's portion
  * knob (kids eat lighter), so it follows the roster on every write.
  */
 export function guestFieldEdit(event, i, fields, msg) {
-  const gs = ((event && event.guests) || []).map((g, ix) => (ix === i ? { ...g, ...fields } : g));
+  const f = thanksExclusive(fields);
+  const gs = ((event && event.guests) || []).map((g, ix) => (ix === i ? { ...g, ...f } : g));
   return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg };
 }
 
@@ -293,7 +303,8 @@ export function guestFieldEdit(event, i, fields, msg) {
  */
 export function guestsFieldEdit(event, indices, fields, msg) {
   const on = new Set(indices);
-  const gs = ((event && event.guests) || []).map((g, ix) => (on.has(ix) ? { ...g, ...fields } : g));
+  const f = thanksExclusive(fields);
+  const gs = ((event && event.guests) || []).map((g, ix) => (on.has(ix) ? { ...g, ...f } : g));
   return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg };
 }
 

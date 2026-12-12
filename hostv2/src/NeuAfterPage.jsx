@@ -32,6 +32,13 @@ const initials = (n) => String(n || '').trim().split(/\s+/).slice(0, 2).map((w) 
 const SWIPE = TOK.size.swipe;
 const SLOP = TOK.size.swipeSlop;
 const first = (n) => String(n || '').trim().split(/\s+/)[0] || '';
+// A REPEAT TAP DOES NOT FALL THROUGH TO THE NEXT STEP'S LIT KEY (reviewer 12/12: the second tap of a quick double-tap on "Mark all"
+// landed on the recap's Publish key and put the recap on the guest invite link). While the next step is still arriving (the
+// handoff's own times: the card blooms for bloom/2, then the step rises over settle), a pointer tap on a lit key within one tap
+// size of the tap that moved the page on is that same finger again and is ignored. A tap elsewhere, a later tap, and the keyboard
+// (a click with no pointer, detail 0) go through.
+const SETTLE = TOK.motion.dur.bloom / 2 + TOK.motion.dur.settle;
+const TAP_R = TOK.size.tap;
 
 // A FAILED SAVE TO THE ACCOUNT IS SAID, QUIETLY (reviewer 12/12: offline, "Marked 5 thanked" reached the toast and the failed sync said nothing).
 // This reads the one sync record (lib/api/syncState) and writes nothing. It speaks only when the record says a write to the account
@@ -419,9 +426,20 @@ export default function NeuAfterPage(p) {
   // leaves with the step. When the keyboard was on something that went, it goes to the new step's heading (or the step itself), where
   // the toast's Undo is one Tab away (HostShellV2); it never drops to the body.
   const lastCur = useRef(cur);
+  const tap = useRef({ last: null, origin: null, until: 0 });
+  const guardTap = (e) => {
+    if (!e.detail) return;                                                    // the keyboard (and a screen reader) is never held back
+    const t = tap.current, now = performance.now();
+    const lit = e.target && e.target.closest && e.target.closest('.neu-af-cta');
+    if (lit && now < t.until && t.origin && Math.hypot(e.clientX - t.origin.x, e.clientY - t.origin.y) < TAP_R) { e.preventDefault(); e.stopPropagation(); return; }
+    t.last = { x: e.clientX, y: e.clientY, at: now };
+  };
   useEffect(() => {
     if (lastCur.current === cur) return;
     lastCur.current = cur;
+    const hold = tap.current, now = performance.now();
+    hold.origin = hold.last && now - hold.last.at < SETTLE ? hold.last : null;
+    hold.until = now + SETTLE;
     const a = document.activeElement;
     if (a && a !== document.body) return;
     const root = bodyRef.current;
@@ -444,7 +462,7 @@ export default function NeuAfterPage(p) {
   </>);
   if (wide && cur !== 'none') {
     return (
-      <section className="neu-af" role="main" data-after-page data-after-neu data-after-step={cur} data-after-shown={shown} data-after-all={!open ? '' : undefined}>
+      <section className="neu-af" role="main" data-after-page data-after-neu data-after-step={cur} data-after-shown={shown} data-after-all={!open ? '' : undefined} onClickCapture={guardTap}>
         {elegantMode && (!headerMenu ? titleHead(null) : titleHead(
           <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
             <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
@@ -471,7 +489,7 @@ export default function NeuAfterPage(p) {
     );
   }
   return (
-    <section className="neu-af" role="main" data-after-page data-after-neu data-after-step={cur}>
+    <section className="neu-af" role="main" data-after-page data-after-neu data-after-step={cur} onClickCapture={guardTap}>
       {elegantMode && (!headerMenu ? titleHead(null) : titleHead(
         <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
           <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
