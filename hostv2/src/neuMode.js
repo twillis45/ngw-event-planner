@@ -197,7 +197,7 @@ const KEY_WORDS = {
   'Space, seats & helpers': 'Space & helpers', 'Who sits where': 'Seats', 'Your checklist': 'Checklist', 'Your money': 'Money',
   'Calls to make': 'Calls', 'What could go wrong': 'Risks', 'Split the costs': 'Split', 'Share with family': 'Family',
   'You & settings': 'Settings', 'Who pays for what': 'Who pays', 'Your days': 'Days', 'The crab order': 'Crab order',
-  'The One-Event Pass': 'Pass', 'Feeling stuck?': 'Stuck?', 'Date & time': 'Date',
+  'The One-Event Pass': 'Pass', 'Feeling stuck?': 'Stuck?', 'Date & time': 'Date', 'Where you stay': 'Stay',
 };
 export function keyWord(label) {
   const l = String(label || '').trim();
