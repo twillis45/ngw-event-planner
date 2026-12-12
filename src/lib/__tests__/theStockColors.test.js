@@ -130,7 +130,7 @@ describe('the Looks deck stays as it was; a worn palette stock rides as her own 
   it('no palette stock is dealt in the deck: a new plan keeps its 22 looks (the six stocks, no more)', () => {
     NEW.forEach((s) => expect(base).not.toContain(s.key));
     // Off since 12/12/2026 (lib/inviteNewLooks): the six stocks are not dealt either, so 16 looks.
-    expect(base).toHaveLength(NEW_INVITE_TEXTURES ? 22 : 16);
+    expect(base).toHaveLength(NEW_INVITE_TEXTURES ? 22 : 16 + 16);   // 16 older looks + 16 Deep and bright (lib/inviteNewLooks)
     if (NEW_INVITE_TEXTURES) expect(base.slice(base.indexOf('linen-brown'), base.indexOf('linen-brown') + 6)).toEqual(SIX);
   });
   it('wearing one adds exactly one card, first, and the deck opens on it', () => {
