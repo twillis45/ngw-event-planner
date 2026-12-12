@@ -81,18 +81,42 @@
 [data-neu][data-neu][data-neu] .gk[data-guests-kit] .tablet .view{ padding-left:var(--neu-sp-ipPageX); padding-right:var(--neu-sp-ipPageX); }
 [data-neu][data-neu][data-neu] .gk[data-guests-kit] .tablet .view > *{ max-width:none; }
 [data-neu][data-neu][data-neu] .gk[data-guests-kit] .tablet.compact .view > .navbar{ left:var(--neu-sp-pad); }
-/* ── THE CALENDAR (CL-D / CL-IL folded to one column): the screen, not a floating panel over the plan. The sheet takes the whole screen in the
+/* ── THE CALENDAR (CL-D / CL-IL folded to one column) AND SPLIT THE COSTS: the screen, not a floating panel over the plan. The sheet takes the whole screen in the
    page's colour (nothing of the plan shows past it), and what scrolls (its title, Done, the rail and the week) is ONE raised plate inside the
    page's edges, ending clear of the glass dock. Done stays: with no sidebar, it is the way back. ── */
-[data-neu][data-neu][data-neu] .sheet:has(> .sheet-body > [data-calendar]){
+[data-neu][data-neu][data-neu] .sheet:has(> .sheet-body > :is([data-calendar], [data-cost-split])){
   top:0; right:0; bottom:0; left:0; transform:none; --sheet-at:none; width:auto; max-width:none; max-height:none; box-sizing:border-box;
   padding:var(--neu-sp-pad) var(--neu-sp-ipPageX) var(--neu-dock-reserve); border:0; border-radius:0; background:var(--neu-c-page); box-shadow:none;
 }
-[data-neu][data-neu][data-neu] .sheet:has(> .sheet-body > [data-calendar]) > .sheet-body{
+[data-neu][data-neu][data-neu] .sheet:has(> .sheet-body > :is([data-calendar], [data-cost-split])) > .sheet-body{
   box-sizing:border-box; height:100%; padding:var(--neu-sp-panePad); border-radius:var(--neu-r-pane); background:var(--neu-c-page); box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
 }
-[data-neu][data-neu][data-neu] .sheet:has(> .sheet-body > [data-calendar]) > .sheet-body > .sheet-grabber{ display:none; }
+[data-neu][data-neu][data-neu] .sheet:has(> .sheet-body > :is([data-calendar], [data-cost-split])) > .sheet-body > .sheet-grabber{ display:none; }
 [data-neu][data-neu][data-neu] .sheet [data-calendar] .neu-cal-once{ min-height:var(--neu-sz-tap); }   /* its line was 24px tall, under the 44px floor */
+/* ── EVERY OTHER PART PAGE (Date, Venue, Hiring, Seats, Calls, Checklist, Risks; the desktop BX boards folded to one column): the page's
+   figure and everything under it are ONE plate across the screen, as Money's and Food's are; a card the phone held to a reading width
+   (Date's "The date is set.", the guide lines) takes the plate's width, so nothing sits beside a dead column. Food and Money draw their own
+   plates (neu-vp-money.css) and a question is its own plate (below), so neither is wrapped again. Messages (the Guests kit) has no part page:
+   its whole page is the plate. ── */
+[data-neu][data-neu][data-neu] .gk.gk-part .tablet .view > .partpage:not(:has(.neu-vp-cols, > [data-question])){
+  box-sizing:border-box; padding:var(--neu-sp-panePad); border-radius:var(--neu-r-pane); background:var(--neu-c-page); box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
+}
+[data-neu][data-neu][data-neu] .gk.gk-part .tablet .view > .partpage:not(:has(.neu-vp-cols, > [data-question])) > *,
+[data-neu][data-neu][data-neu] .gk.gk-part .tablet .view > .partpage:not(:has(.neu-vp-cols, > [data-question])) > .guide > .gk-card{ max-width:none; width:auto; }
+[data-neu][data-neu][data-neu] .gk[data-guests-kit] .tablet .view:not(:has([data-question])){
+  box-sizing:border-box; height:calc(100% - var(--neu-sz-tap) - 2 * var(--neu-sp-pad)); margin:calc(var(--neu-sz-tap) + var(--neu-sp-pad)) var(--neu-sp-ipPageX) var(--neu-sp-pad);
+  padding-left:var(--neu-sp-panePad); padding-right:var(--neu-sp-panePad);
+  border-radius:var(--neu-r-pane); background:var(--neu-c-page); box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
+}
+/* the plate starts under the Back key's band (the kit paints that band over whatever scrolls under it), so the title needs no room of its own for it */
+[data-neu][data-neu][data-neu] .gk[data-guests-kit] .tablet .view:not(:has([data-question])) > h1.lt{ margin-top:var(--neu-sp-panePad); }
+/* the keys the phone sweep left under 44px that these pages carry: Hiring's Hire | DIY and its "usually needs" link, Seats' "Use 2",
+   Split's Add keys; Split's name field takes the row, not 220px of it */
+[data-neu][data-neu][data-neu] .gk .neu-hr-key{ height:var(--neu-sz-tap); }
+[data-neu][data-neu][data-neu] .gk .neu-hr-more{ min-height:var(--neu-sz-tap); }
+[data-neu][data-neu][data-neu] .gk [data-use-tables]{ min-width:var(--neu-sz-tap); min-height:var(--neu-sz-tap); }
+[data-neu][data-neu][data-neu] .sheet [data-cost-split] .mini{ min-height:var(--neu-sz-tap); }
+[data-neu][data-neu][data-neu] .sheet [data-cost-split] .actions-row > .field-wrap{ flex:1 1 auto; max-width:none !important; }   /* its inline 220px cap */
 [data-neu][data-neu][data-neu] .gk .gk-card[data-question]{
   box-sizing:border-box; padding:var(--neu-sp-panePad); border-radius:var(--neu-r-pane); background:var(--neu-c-page); box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
 }

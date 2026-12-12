@@ -117,6 +117,53 @@ for (const vp of [A, B]) {
   }
 }
 
+// ── 5) EVERY OTHER PART PAGE, UPRIGHT: its headline inside ONE plate across the screen, no card left beside a dead column, 44px keys,
+// and at the end of the page nothing under the glass dock ──
+const PARTS = [
+  { name: 'Date', open: '[data-yp-part="datetime"]', head: '.gk .partpage .parthero .fig' },
+  { name: 'Venue', open: '[data-yp-section="venue"]', head: '.gk .partpage .parthero .fig' },
+  { name: 'Hiring', open: '[data-yp-section="vendors"]', head: '.gk .partpage .parthero .fig' },
+  { name: 'Seats', open: '[data-yp-section="seating"]', head: '.gk .partpage .parthero .fig' },
+  { name: 'Calls', open: '[data-yp-section="decisions"]', head: '.gk .partpage .parthero .fig' },
+  { name: 'Checklist', open: '[data-yp-section="tasks"]', head: '.gk .partpage .parthero .fig' },
+  { name: 'Risks', open: '[data-yp-section="risks"]', head: '.gk .partpage .parthero .fig' },
+  { name: 'Messages', open: '[data-yp-section="messages"]', head: '.gk[data-guests-kit] .view h1.lt' },
+  { name: 'Split', open: '[data-yp-section="split"]', head: '.sheet [data-cost-split] [data-section-headline]' },
+];
+// a raised card narrower than the plate with nothing beside it: the dead column the reviewers measured (Date's 493px card in a 756px page)
+const deadColumn = (page, plate) => page.evaluate((p) => {
+  const inner = p.w - 2 * 10;
+  const cards = [...document.querySelectorAll('.gk *, .sheet *')].filter((el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+    return r.width > 200 && r.height > 40 && r.left >= p.x - 1 && r.right <= p.right + 1 && r.top >= p.y && cs.boxShadow !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.borderTopLeftRadius) >= 8; });
+  // beside = anything visible sharing its row (a segmented key's unlit half has no shadow of its own)
+  // (a field inside its label counts its label's neighbours: Split's name field and its Add keys share a row)
+  const besideOne = (c, r) => [...(c.parentElement ? c.parentElement.children : [])].some((o) => { if (o === c) return false; const q = o.getBoundingClientRect(); return q.width > 40 && q.top < r.bottom && q.bottom > r.top; });
+  const beside = (c, r) => besideOne(c, r) || (c.parentElement && besideOne(c.parentElement, r));
+  return cards.filter((c) => { const r = c.getBoundingClientRect(); if (r.width >= inner * 0.85 || beside(c, r)) return false;
+    return !cards.some((o) => { if (o === c || o.contains(c) || c.contains(o)) return false; const q = o.getBoundingClientRect(); return q.top < r.bottom && q.bottom > r.top && (q.left >= r.right - 1 || q.right <= r.left + 1); }); })
+    .filter((c) => !cards.some((o) => o !== c && o.contains(c) && o.getBoundingClientRect().width < inner * 0.85))
+    .map((c) => c.className.toString().slice(0, 30) + ' ' + Math.round(c.getBoundingClientRect().width)).slice(0, 5);
+}, plate);
+const underTheDock = (page) => page.evaluate(() => { const dock = document.querySelector('[data-shell-tabs]'); if (!dock) return []; const d = dock.getBoundingClientRect(); if (!d.height) return [];
+  return [...document.querySelectorAll('.gk button, .gk a[href], .gk input, .sheet button, .sheet input')].filter((el) => { const r = el.getBoundingClientRect(); if (r.width < 2) return false; const cx = r.x + r.width / 2, cy = r.y + r.height / 2;
+    if (cx < d.left || cx > d.right || cy < d.top || cy > d.bottom) return false; const top = document.elementFromPoint(cx, cy); return !!top && !!top.closest('[data-shell-tabs]'); }).map((el) => el.textContent.trim().slice(0, 24)); });
+for (const vp of [A, B]) {
+  for (const pt of PARTS) {
+    test(pt.name + ' at ' + vp.name + ': the headline inside ONE plate across the screen, no card beside a dead column, 44px keys, nothing under the dock at the end', async ({ page }) => {
+      await boot(page, vp);
+      await openPart(page, pt.open);
+      const head = page.locator(pt.head).first(); await expect(head).toBeVisible();
+      const pl = await inPlate(head, 'the headline');
+      expect(pl.w, 'the plate spans the screen').toBeGreaterThanOrEqual(vp.width * 0.85);
+      expect(await deadColumn(page, pl), 'a card beside a dead column').toEqual([]);
+      expect(await small(page, pt.name === 'Split' ? '.sheet' : '.gk'), 'controls under 44px').toEqual([]);
+      expect(await noSideScroll(page)).toBe(true);
+      await page.evaluate(() => { for (const el of document.querySelectorAll('.gk .view, .sheet-body')) el.scrollTo(0, el.scrollHeight); }); await page.waitForTimeout(500);
+      expect(await underTheDock(page), 'at the end of the page a control is under the dock').toEqual([]);
+    });
+  }
+}
+
 // ── 4) THE CALENDAR, UPRIGHT: a page with its plate, not a modal sheet with the plan showing under a scrim ──
 for (const vp of [A, B]) {
   test('the Calendar at ' + vp.name + ': it is the screen (nothing of the plan under a scrim), its title, Done and days in ONE plate across it, clear of the dock', async ({ page }) => {
