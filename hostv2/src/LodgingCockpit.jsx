@@ -53,6 +53,7 @@ import { proposeTownFromHeard } from '@app/lib/cityText';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
 import { spanNights } from '@app/lib/dates';
 import { tripInsuranceRange } from '@app/lib/budgetEstimator';
+import { withTripRow, tripPrepaid } from '@app/lib/tripBudget';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { formatCurrency } from '@app/lib/currency';
 import { LS_CUSTOMS, LS_LAST_EVENT, loadCustomEvents } from './eventPool.js';
@@ -2991,15 +2992,7 @@ function StayDetails({ event, patch }) {
   // budget"). What the host typed as the stay's total becomes the budget row
   // 'trip-stay', the same row shape every budget line has; an overall budget she
   // set is left alone. Typed by her, never estimated: no number, no row.
-  const STAY_ROW = 'trip-stay';
-  const withStayRow = () => {
-    const rows = Array.isArray(event.budget) ? event.budget : [];
-    if (num(total) == null) return null;
-    const row = rows.find((r) => r && r.id === STAY_ROW);
-    return { budget: row
-      ? rows.map((r) => (r && r.id === STAY_ROW ? { ...r, budgeted: num(total) } : r))
-      : [...rows, { id: STAY_ROW, category: 'The stay', budgeted: num(total), actual: 0 }] };
-  };
+  const withStayRow = () => withTripRow(event, 'stay', total);
   const save = () => patch({
     ...withStayRow(),
     lodging: {
@@ -3011,7 +3004,7 @@ function StayDetails({ event, patch }) {
     },
   });
   const tripish = /trip|couple/i.test(String((event && event.type) || '')) || !!String((event && event.venueCountry) || '').trim();
-  const insure = tripish ? tripInsuranceRange(num(total)) : null;
+  const insure = tripish ? tripInsuranceRange(tripPrepaid(event, 'stay', total)) : null;
   const insureMark = insure ? (moneyDisclosure(insure.provenanceKeys).marker || 'est.') : '';
   return (
     <Panel label="THE STAY’S DETAILS">
