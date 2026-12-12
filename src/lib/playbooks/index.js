@@ -1027,6 +1027,10 @@ export function decisionSettledByData(event, decision) {
   // reads them. At home is one of these (hero-clears sweep, 11/20/2026), and so
   // is a backyard, which is OUTSIDE: `/\bhome\b/` alone picked Gender Reveal's
   // "Indoor (home or rented room)" for "in our backyard".
+  // A COUNTRY ABROAD SHE NAMED (venueCountry) answers a call that declares `fromAbroad` (trips audit T-007).
+  if (decision.fromAbroad && decision.options.includes(decision.fromAbroad) && eventIsAbroad(event)) {
+    return { pick: decision.fromAbroad, because: `${String(event.venueCountry).trim()} is outside the United States` };
+  }
   const fact = settledFromFacts(event, decision);
   if (fact) return fact;
   // THE HOST IS THE GUEST OF HONOR (Wanda audit P1-11, 11/22/2026). "Surprise
@@ -2057,7 +2061,11 @@ export function playbookChecklist(event, asOf) {
   // must not hide the step.
   const pairTasks = DESTINATION_TASKS.filter((t) => !t.forGroup)
     .map((t) => (t.whenChoice && GROUP_DECISION_IDS.has(t.whenChoice.id) ? { ...t, whenChoice: undefined } : t));
-  const taskList = event.isDestination ? [...base, ...(pairOnly ? pairTasks : DESTINATION_TASKS)] : base;
+  // A playbook step that `covers` a shared step keeps that shared step off the list when it shows
+  // (couples trip abroad: one passport check, one STEP enrollment; trips audit T-008).
+  const _covered = new Set(base.filter((t) => Array.isArray(t.covers) && choiceShown(event, t.whenChoice)).flatMap((t) => t.covers));
+  const _shared = (pairOnly ? pairTasks : DESTINATION_TASKS).filter((t) => !_covered.has(t.id));
+  const taskList = event.isDestination ? [...base, ..._shared] : base;
   // THE DINNER'S STEPS ARE ONE GROUP (queued from #222). On a trip with a
   // celebration dinner, the playbook's food-phase steps are the dinner's food
   // (the Spread is sized for the dinner), so they carry the dinner's group.
@@ -2945,12 +2953,16 @@ export function playbookRunOfShow(event) {
   const exact = anchorSource === 'exact';   // derived is never exact — see above
 
   // "2h before guests arrive" / "at guests arrive" / "1h30m in" — true regardless of clock.
+  // A trip names who arrives (`meta.arrivers`): "before you arrive" for two, "before everyone arrives".
+  const _arr = ((playbook.meta || {}).arrivers);
+  const [asArrive, beforeArrive] = _arr === 'you' ? ['as you arrive', 'before you arrive']
+    : _arr === 'everyone' ? ['as everyone arrives', 'before everyone arrives'] : ['as guests arrive', 'before guests arrive'];
   const relLabel = (off) => {
-    if (off === 0) return 'as guests arrive';
+    if (off === 0) return asArrive;
     const a = Math.abs(off);
     const h = Math.floor(a / 60); const m = a % 60;
     const span = [h ? `${h}h` : null, m ? `${m}m` : null].filter(Boolean).join(' ');
-    return off < 0 ? `${span} before guests arrive` : `${span} in`;
+    return off < 0 ? `${span} ${beforeArrive}` : `${span} in`;
   };
 
   // ONE CUE, TWO SPELLINGS (day-board audit 2026-07-28). Every playbook but one
@@ -3625,9 +3637,11 @@ export function playbookInfraPrompts(event) {
   const prompts = [];
   if (has(/weather|\brain\b|canopy|\bshade\b|\btent\b/))   // \brain\b so "grain" never triggers it
     prompts.push({ key: 'weather', short: 'rain plan', detail: 'Rain / weather plan — where does everyone go if the weather turns?' });
-  prompts.push({ key: 'food', short: 'food safety', detail: 'Food safety — keep cold on ice, hot food held, nothing perishable out more than ~2 hours; cook to safe temps.' });
-  prompts.push({ key: 'power', short: 'power & outlets', detail: "Power & outlets — plan where music, lights, and warmers plug in; don't overload one circuit." });
-  if ((playbook.schedules && Array.isArray(playbook.schedules.cleanup)) || has(/trash|recycling|bus tub/))
+  // A trip for two hosts nobody: no food held, no outlets for warmers, no trash station (trips audit T-006).
+  const _hosting = !isPairPlan(playbook);
+  if (_hosting) prompts.push({ key: 'food', short: 'food safety', detail: 'Food safety — keep cold on ice, hot food held, nothing perishable out more than ~2 hours; cook to safe temps.' });
+  if (_hosting) prompts.push({ key: 'power', short: 'power & outlets', detail: "Power & outlets — plan where music, lights, and warmers plug in; don't overload one circuit." });
+  if (_hosting && ((playbook.schedules && Array.isArray(playbook.schedules.cleanup)) || has(/trash|recycling|bus tub/)))
     prompts.push({ key: 'trash', short: 'trash station', detail: 'Trash + recycling station — stage bags and a bus tub before guests arrive.' });
   prompts.push({ key: 'emergency', short: 'emergency basics', detail: 'Emergency basics — a first-aid kit on hand; know the nearest ER.' });
   if (grill)
@@ -3902,7 +3916,10 @@ export function playbookDayOfChecklist(event) {
         .map((r) => ({ id: r.id, label: r.segment, detail: '', severity: 'high' }));
     } catch (_e) { return []; }
   })();
-  const source = (authored && authored.length ? authored : [...ownRows, ...DEFAULT_DAYOF_CHECKLIST])
+  // Two people on a trip serve no food and stage no trash station (trips audit T-005): the pair
+  // plan keeps only the emergency basics of the shared rows.
+  const _shared = isPairPlan(pb) ? DEFAULT_DAYOF_CHECKLIST.filter((it) => it.id === 'emergency') : DEFAULT_DAYOF_CHECKLIST;
+  const source = (authored && authored.length ? authored : [...ownRows, ..._shared])
     // The same whenChoice gate tasks and purchases use (11/15/2026): "the turkey
     // is fully thawed" has no business on the morning of a Friendsgiving where a
     // friend is bringing the ham. Ungated items are unaffected.
