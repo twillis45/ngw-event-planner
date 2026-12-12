@@ -41,3 +41,8 @@
 
 /* THE DAY DIAL'S FACE wore the accent (the dark theme's blue, 2.11:1 on the pale light surface); it wears the focus token, which adapts. */
 [data-neu][data-neu][data-neu] .neu-dial-well[role=button]:focus-visible{ outline-color:var(--neu-c-focus); }
+
+/* THE DAY'S ALERT WORDS ARE INK ON THE AMBER FILL (reviewer: "Knock them out or let them go" was 3.24:1 in dark, "11 steps past their window" 3.43). The
+   alert sits on the status wash (a 30% amber fill, owner 12/10 "ink still reads on it"), so inside it the muted grey and the amber word are ink and ink2
+   (the page's own inline styles read these two variables). */
+[data-neu][data-neu][data-neu] [data-day-alert] > button{ --carbon-muted:var(--neu-c-ink2); --warn:var(--neu-c-ink); }
