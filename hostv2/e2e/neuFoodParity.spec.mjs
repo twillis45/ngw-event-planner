@@ -122,3 +122,22 @@ test('W9: with the menu and diet done, the list step says how much is bought and
   await boot(page, '&neu=1', plan, false);
   await expect(page.locator('[data-parts-kit="food"] [data-step-why]')).toHaveText(/^0 of \d+ bought\. Biggest to buy: .+\.$/);
 });
+
+// SH8 · Two prices were entered: each price is one key that shows the amount and what keeping it means, and the sheet says what the list counts now.
+test('SH8: two prices are two keys with the amount and "Keep $x", a "Counting now" line says what the list uses, and a pick clears the ask', async ({ page }) => {
+  const plan = { ...PLAN, id: 'two-prices', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, paidConflicts: { p_ribs: { amounts: [64.65, 68] } } };
+  const sheet = await boot(page, '&neu=1', plan);
+  const item = await openRow(sheet, 'Ribs');
+  const ask = item.locator('[data-paid-conflict]');
+  await expect(ask).toBeVisible();
+  const keys = ask.locator('[data-price-key]');
+  await expect(keys).toHaveCount(2);
+  await expect(keys.nth(0)).toHaveText(/^\$64\.65\s*Keep \$64\.65$/);
+  await expect(keys.nth(1)).toHaveText(/^\$68\.00\s*Keep \$68\.00$/);
+  await expect(ask.locator('[data-counting-now]')).toHaveText(/^Counting now\s*(estimate|[A-Z].*)\s*·?\s*\$\d/);
+  await keys.nth(1).click();
+  await expect(item.locator('[data-paid-conflict]')).toHaveCount(0);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
+  expect(saved.foodLocked.p_ribs).toBe(68);
+  expect((saved.paidConflicts || {}).p_ribs).toBeUndefined();
+});
