@@ -32,7 +32,7 @@
 [data-neu] .neu-af-cta:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
 [data-neu] .neu-af-cta:disabled{ box-shadow:var(--neu-raise-sm); color:var(--neu-c-faint); cursor:not-allowed; }
 [data-neu] .neu-af-cta:focus-visible, [data-neu] .neu-af-key:focus-visible, [data-neu] .neu-af-token:focus-visible,
-[data-neu] .neu-af-row:focus-visible{ outline:2px solid var(--neu-now); outline-offset:3px; }
+[data-neu] .neu-af-row:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
 
 /* a raised key and a carved well, the two surfaces everything below is made of */
 [data-neu] .neu-af-key{
@@ -99,7 +99,9 @@
   font:inherit; font-size:var(--neu-t-label); color:var(--neu-c-ink2); background:var(--neu-c-well); box-shadow:var(--neu-carve);
 }
 [data-neu] button.neu-af-row{ cursor:pointer; }
-[data-neu] .neu-af-row .neu-af-rowv{ margin-left:auto; font-size:var(--neu-t-small); color:var(--neu-c-muted); text-align:right; }
+/* a row's name never wraps or shrinks; its value takes what is left and may wrap (the money row's headroom line is long) */
+[data-neu] .neu-af-row > span:not(.neu-af-rowv){ flex:none; white-space:nowrap; }
+[data-neu] .neu-af-row .neu-af-rowv{ flex:1 1 0; min-width:0; margin-left:auto; font-size:var(--neu-t-small); color:var(--neu-c-muted); text-align:right; }
 [data-neu] .neu-af-rows{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
 [data-neu] .neu-af-add{ display:flex; flex-wrap:wrap; gap:var(--neu-sp-gapTight); align-items:center; }
 
