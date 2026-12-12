@@ -18964,7 +18964,7 @@ export default function HostShellV2() {
               if (destinationLocked(event)) {
                 return (
                   <>
-                    <div id="days-plan" className="shelf-label" style={{ marginTop: 'var(--sp-3)' }}>The weekend plan <span className="of">— what guests see, day by day</span></div>
+                    <div id="days-plan" className="shelf-label" style={{ marginTop: 'var(--sp-3)' }}>{/couple/i.test(String(event.type || '')) ? 'The trip plan' : 'The weekend plan'} <span className="of">— {/couple/i.test(String(event.type || '')) ? 'day by day' : 'what guests see, day by day'}</span></div>
                     <div style={{ padding: '2px 0' }}>
                       <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>The weekend plan lives here — what happens each day, written once and shown to guests on the invite. It’s part of the destination toolkit, which the One-Event Pass unlocks for this event.</p>
                       <button className="cta" style={{ width: '100%' }} onClick={() => setSheet({ kind: 'pass' })}>{withPassPrice('See the One-Event Pass')}</button>
@@ -18977,7 +18977,7 @@ export default function HostShellV2() {
               const SLOT_OPTS = ['', 'morning', 'midday', 'afternoon', 'evening', 'night'];
               return (
                 <>
-                  <div id="days-plan" className="shelf-label" style={{ marginTop: 'var(--sp-3)' }}>The weekend plan <span className="of">— what guests see, day by day</span></div>
+                  <div id="days-plan" className="shelf-label" style={{ marginTop: 'var(--sp-3)' }}>{/couple/i.test(String(event.type || '')) ? 'The trip plan' : 'The weekend plan'} <span className="of">— {/couple/i.test(String(event.type || '')) ? 'day by day' : 'what guests see, day by day'}</span></div>
                   {it.source !== 'host' ? (
                     <>
                       {it.rows.map((r, i) => r.celebration ? (
@@ -19517,7 +19517,7 @@ export default function HostShellV2() {
                                       settleChoicePatch(event, 'dest_lodging', a.pick, 'host'),
                                       a.kitchen
                                         ? 'A kitchen — the food plan is a grocery run.'
-                                        : 'No kitchen — the food plan is reservations.')}>{a.label}</button>
+                                        : 'No kitchen — the food plan is reservations.')}>{/couple/i.test(String(event.type || '')) ? (a.id === 'hotel' ? 'A hotel or resort' : a.id === 'rental' ? 'A rental we book' : a.label) : a.label}</button>
                                   ))}
                                 </div>
                               )}
