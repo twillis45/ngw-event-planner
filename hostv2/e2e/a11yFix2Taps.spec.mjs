@@ -5,7 +5,7 @@
 // Defect 8: one write that thanks a guest clears "skipped", and one that skips clears "thanked". Made-up plan only (@example.com).
 import fs from 'node:fs';
 import { test, expect } from './fixtures.mjs';
-import { boot, SHOTS2 } from './a11yKit.mjs';
+import { boot } from './a11yKit.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
 const event = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
@@ -32,7 +32,6 @@ for (const gap of [0, 60, 150, 300]) {
     console.log('DOUBLE TAP gap ' + gap + ' second tap landed on: ' + under + '; recapNote: ' + JSON.stringify(((await event(page)).recapNote || '').slice(0, 20)));
     expect((await event(page)).recapNote || '', 'the recap was published by a repeat tap').toBe('');
     await expect(page.locator('[data-after-neu][data-after-step="recap"]')).toBeVisible();
-    await page.screenshot({ path: SHOTS2 + 'double-tap-' + gap + '.png' });
   });
 }
 

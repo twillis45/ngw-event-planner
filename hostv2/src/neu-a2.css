@@ -1,0 +1,33 @@
+/* ─── ACCESSIBILITY AND ROBUSTNESS, ROUND TWO (independent reviewer, 12/12/2026; measured by e2e/a11yFix2*.spec.mjs) ──────────────
+   Tokens only (neuTokens.json, read by theme.js into --neu-*); the only hand values are 1px, 2px and the media queries, which cannot read
+   a variable. Class prefix neu-a2-. Imported in the top block of neu.css, right after neu-ax.css. */
+
+/* ZOOM: YOUR PLAN'S KEYS REFLOW (reviewer: at 195 and 188 wide the keys overlapped and read "Mo ney"). Never more than four across, and a
+   column is dropped as soon as a key would be narrower than size.keyMin; a label wraps at its spaces and is never broken inside a word;
+   a key grows to hold its label instead of spilling it. Phone widths only: the master list on a wide screen has its own keys. */
+@media (max-width:600px){
+  [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-panel{
+    grid-template-columns:repeat(auto-fit, minmax(max(var(--neu-sz-keyMin), calc((100% - 3 * var(--neu-sp-gap)) / 4)), 1fr)); gap:var(--neu-sp-gap);
+  }
+  [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row{ min-height:auto; min-width:0; }
+  [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-key{ overflow-wrap:normal; word-break:normal; hyphens:manual; }
+}
+
+/* ZOOM: THE DOCK'S LABELS WRAP (they were cut with an ellipsis, "Next s…"). Four tabs are about 44px each at 188 wide, so a two-word
+   label stands on two lines inside the dock's own height. */
+@media (max-width:240px){
+  [data-neu][data-neu][data-shell="new"] > .shell-tabs .shell-tab > span{ max-width:100%; overflow:visible; text-overflow:clip; white-space:normal; overflow-wrap:normal; text-align:center; font-size:var(--neu-ty-small); line-height:1.1; }
+  [data-neu][data-neu][data-shell="new"] > .shell-tabs .shell-tab{ gap:0; height:100%; min-height:0; justify-content:center; }
+  [data-neu][data-neu][data-shell="new"] > .shell-tabs .shell-tab svg{ width:var(--neu-sp-pad); height:var(--neu-sp-pad); padding:2px; }
+  /* and a key's label drops to the small type, so the longest word ("Guesswork") fits a key two across */
+  [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-key{ font-size:var(--neu-ty-small); }
+}
+
+/* ZOOM: THE COUNT FIELD KEEPS ITS WIDTH (it fell to 11px, then 4px, between two 46px keys). It never goes under size.countMin; where the
+   row cannot hold the keys and the field, the field takes its own line and the two keys sit beneath it. */
+[data-neu] .neu-af-count{ min-width:var(--neu-sz-countMin); }
+@media (max-width:260px){
+  [data-neu] .neu-af-stepper{ grid-template-columns:1fr 1fr; }
+  [data-neu] .neu-af-stepper .neu-af-count{ grid-column:1 / -1; grid-row:1; }
+  [data-neu] .neu-af-stepper .neu-af-key.is-round{ justify-self:center; grid-row:2; }
+}
