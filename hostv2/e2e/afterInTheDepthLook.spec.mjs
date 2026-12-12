@@ -117,8 +117,8 @@ for (const vp of VIEWPORTS) test('After, in the depth look, at ' + vp.name + ': 
     await expect(page.getByLabel('Add a gift from someone who couldn’t come')).toHaveCount(0);
     await page.getByRole('button', { name: /^Sam Ortiz/ }).click();                     // 1 tap: a gift from someone who couldn’t come
     await page.getByRole('button', { name: /^Jordan Hale/ }).click();                   // 1 tap: a gift from a guest
-    await expect(page.getByRole('button', { name: /^Jordan Hale.*gift received/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Sam Ortiz.*gift received/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Jordan Hale/, pressed: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Sam Ortiz/, pressed: true })).toBeVisible();
     await page.getByLabel('What Jordan Hale gave').fill('A bottle of wine');            // optional detail, typed, never required
     await page.getByLabel('What Jordan Hale gave').blur();
     await expect.poll(async () => { const g = (await event(page)).guests; const j = g.find((x) => x.id === 'g1'); const sam = g.find((x) => x.id === 'g3'); return [j.giftReceived, j.giftWhat, sam.giftReceived].join('|'); }).toBe('true|A bottle of wine|true');
@@ -130,7 +130,8 @@ for (const vp of VIEWPORTS) test('After, in the depth look, at ' + vp.name + ': 
     const run = page.locator('[data-thanks-run]');
     await expect(run).toBeVisible();
     await expect(run.locator('[data-thanks-card]')).toContainText('Jordan Hale');
-    await expect(run.locator('[data-thanks-card]')).toContainText('A bottle of wine');   // the note names what they gave
+    await expect(run.locator('[data-thanks-card]')).toContainText('thank you for the bottle of wine');   // the note names what they gave, once (she typed "A bottle of wine")
+    await expect(run.locator('[data-thanks-card]')).not.toContainText('the A bottle');
     await expect(run.locator('.neu-af-deck > i')).toHaveCount(2);                       // two more notes wait behind it
     await expect(run.locator('.neu-af-next')).toContainText('Up next');
     await expect(run.getByRole('button', { name: 'Copy', exact: true })).toBeVisible();
@@ -221,5 +222,5 @@ test('After, in the depth look: past eight guests who couldn’t come, a dropdow
   await expect(add).toBeVisible();
   expect(await add.evaluate((el) => getComputedStyle(el).appearance)).toBe('none');       // the depth look's dropdown, not the browser's box
   await add.selectOption({ label: 'Guest Number3' });
-  await expect(page.getByRole('button', { name: /^Guest Number3.*gift received/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Guest Number3/, pressed: true })).toBeVisible();
 });

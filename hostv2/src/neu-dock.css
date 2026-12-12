@@ -16,8 +16,10 @@
   background:color-mix(in srgb, var(--neu-c-page) var(--neu-glass-alpha), transparent);
   -webkit-backdrop-filter:blur(var(--neu-glass-blur)) saturate(var(--neu-glass-sat)); backdrop-filter:blur(var(--neu-glass-blur)) saturate(var(--neu-glass-sat));
   box-shadow:var(--neu-raise-sm);
-  transition:transform .24s cubic-bezier(.2, .8, .2, 1), opacity .24s cubic-bezier(.2, .8, .2, 1);
+  transition:transform .24s cubic-bezier(.2, .8, .2, 1), opacity .24s cubic-bezier(.2, .8, .2, 1), visibility 0s;
 }
+/* the labels are ink2: muted was 2.3 to 3.0:1 over the extremes of what scrolls beneath */
+[data-neu][data-neu][data-shell="new"] > .shell-tabs .shell-tab:not(.on){ color:var(--neu-c-ink2); }
 /* a browser with no backdrop blur gets the opaque plate, never a see-through one that cannot be read */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   [data-neu][data-neu][data-shell="new"] > .shell-tabs{ background:var(--neu-c-page); }
@@ -25,11 +27,15 @@
 /* the board runs under the glass and clears it at rest; where the docked lit key sits between, that key clears it instead */
 [data-neu][data-shell="new"] > .app{ padding-bottom:var(--neu-dock-reserve); }
 [data-neu][data-shell="new"] > .shell-cta{ margin-bottom:var(--neu-dock-reserve); }
+/* the receipt line sits in the flow at the foot of the board: it clears the glass too (it was drawn under it) */
+[data-neu][data-shell="new"] > .shell-line:not(:empty){ margin-bottom:var(--neu-dock-reserve); }
 [data-neu][data-shell="new"]:has(> .shell-cta:not(:empty)) > .app{ padding-bottom:var(--neu-sp-boardEnd); }
 
 /* out of the way: scrolling down, or typing */
 [data-neu][data-shell="new"] > .shell-tabs.is-away,
 [data-neu][data-shell="new"]:has(:is(input, textarea, select):focus) > .shell-tabs{
   transform:translateY(calc(100% + var(--neu-sp-dockBottom) + var(--neu-sp-gap))); opacity:0; pointer-events:none;
+  /* gone for a keyboard and a screen reader too: it leaves the tab order once it has slid out */
+  visibility:hidden; transition:transform .24s cubic-bezier(.2, .8, .2, 1), opacity .24s cubic-bezier(.2, .8, .2, 1), visibility 0s .24s;
 }
-@media (prefers-reduced-motion:reduce){ [data-neu][data-neu][data-shell="new"] > .shell-tabs{ transition:none; } }
+@media (prefers-reduced-motion:reduce){ [data-neu][data-neu][data-shell="new"] > .shell-tabs, [data-neu][data-shell="new"] > .shell-tabs.is-away{ transition:none; } }

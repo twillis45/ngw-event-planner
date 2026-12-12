@@ -4,8 +4,6 @@
 // Now: one status line, the title, the owed thing as ONE tappable row that goes straight to it, two carved readouts side by side, and
 // the one lit key is whatever needs the host now (settle up, or what's due; "Save what worked" only when nothing is owed).
 // Nothing here owns a fact: HostShellV2 passes the same figures and honest copy the old page printed (lib/afterOwed, lib/budgetCopy).
-import { Glyph } from './glyphs';
-
 const led = <i className="neu-led" aria-hidden="true" />;
 
 export default function NeuWrapped({ title, owed, guests, spend, onOwed, onSave }) {
@@ -15,11 +13,10 @@ export default function NeuWrapped({ title, owed, guests, spend, onOwed, onSave 
       <p className="neu-wr-kick"><i className="neu-light is-done" aria-hidden="true" />Behind you</p>
       <h2 className="neu-wr-title">{title}</h2>
       {owedLit ? (
-        <button type="button" className="neu-wr-owed" data-wrapped-owed onClick={onOwed}>
+        <div className="neu-wr-owed" data-wrapped-owed>
           <i className="neu-light is-needs" aria-hidden="true" />
           <span className="neu-wr-owed-t"><b>Still owed</b>{owed.text}{owed.count > 1 ? ' · +' + (owed.count - 1) + ' more' : ''}</span>
-          <Glyph name="chevron" size={12} />
-        </button>
+        </div>
       ) : null}
       <div className="neu-wr-pair">
         <div className="neu-wr-read" data-wrapped-guests>

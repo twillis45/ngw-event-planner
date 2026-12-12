@@ -31,7 +31,7 @@
 [data-neu] .neu-af-cta:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
 [data-neu] .neu-af-cta:disabled{ box-shadow:var(--neu-raise-sm); color:var(--neu-c-faint); cursor:not-allowed; }
 [data-neu] .neu-af-cta:focus-visible, [data-neu] .neu-af-key:focus-visible, [data-neu] .neu-af-token:focus-visible,
-[data-neu] .neu-af-row:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
+[data-neu] .neu-af-row:focus-visible{ outline:2px solid var(--neu-c-focus, var(--neu-now)); outline-offset:2px; }
 
 /* a raised key and a carved well, the two surfaces everything below is made of */
 [data-neu] .neu-af-key{
@@ -51,7 +51,7 @@
 [data-neu] .neu-af-field::placeholder{ color:var(--neu-c-faint); }
 [data-neu] textarea.neu-af-field{ min-height:var(--neu-sz-textarea); }
 [data-neu] input.neu-af-field{ min-height:var(--neu-sz-tap); }
-[data-neu] .neu-af-field:focus{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-now); }
+[data-neu] .neu-af-field:focus{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-c-focus, var(--neu-now)); }
 [data-neu] .neu-af-label{ font-size:var(--neu-ty-note); color:var(--neu-c-muted); padding:0 var(--neu-sp-gapRow); }
 
 /* AF1 · the count: a carved number between two round keys (the phone's own keyboard types it) */
@@ -63,11 +63,11 @@
   color:var(--neu-c-ink); background:var(--neu-c-well); box-shadow:var(--neu-carve);
 }
 [data-neu] .neu-af-count::placeholder{ color:var(--neu-c-faint); }
-[data-neu] .neu-af-count:focus{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-now); }
+[data-neu] .neu-af-count:focus{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-c-focus, var(--neu-now)); }
 
 /* AF2 · guests as tokens; a token carries a light (thanked) and a gift */
 [data-neu] .neu-af-tray{
-  display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:var(--neu-sp-gap) var(--neu-sp-gapRow);
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(calc(var(--neu-sz-token) + var(--neu-sp-gapTight)), 1fr)); gap:var(--neu-sp-gap) var(--neu-sp-gapRow);
   padding:var(--neu-sp-gap); border-radius:var(--neu-r-tray); background:var(--neu-c-well); box-shadow:var(--neu-carve);
 }
 [data-neu] .neu-af-token{
@@ -80,7 +80,8 @@
   font-size:var(--neu-ty-body); font-weight:600; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm);
 }
 [data-neu] .neu-af-token[aria-pressed="true"] .neu-af-disc{ box-shadow:var(--neu-press); }
-[data-neu] .neu-af-disc .neu-light{ position:absolute; top:var(--neu-sp-gapTight); right:var(--neu-sp-gapTight); }
+[data-neu] .neu-af-disc .neu-light, [data-neu] .neu-af-tick{ position:absolute; top:var(--neu-sp-gapTight); right:var(--neu-sp-gapTight); }
+[data-neu] .neu-af-tick{ display:flex; top:calc(var(--neu-sp-gapRow) * -1); right:calc(var(--neu-sp-gapRow) * -1); color:var(--neu-status-done); }
 [data-neu] .neu-af-badge{
   position:absolute; right:calc(var(--neu-sz-tokenBadge) / -5); bottom:calc(var(--neu-sz-tokenBadge) / -5);
   display:flex; align-items:center; justify-content:center; width:var(--neu-sz-tokenBadge); height:var(--neu-sz-tokenBadge);
@@ -88,18 +89,18 @@
 }
 [data-neu] .neu-af-name{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
 [data-neu] .neu-af-card{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); padding:var(--neu-sp-gap); border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
-[data-neu] .neu-af-card-head{ display:flex; align-items:center; gap:var(--neu-sp-gap); font-weight:600; }
+[data-neu] .neu-af-card-head{ display:flex; flex-wrap:wrap; align-items:center; min-width:0; gap:var(--neu-sp-gapTight) var(--neu-sp-gap); font-weight:600; overflow-wrap:anywhere; }
 [data-neu] .neu-af-pair{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--neu-sp-gapTight); }
 [data-neu] .neu-af-gift{ display:grid; grid-template-columns:minmax(0, 1fr) var(--neu-sz-skip); gap:var(--neu-sp-gapTight); }
 [data-neu] .neu-af-row{
-  display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; box-sizing:border-box; text-align:left;
+  display:flex; flex-wrap:wrap; align-items:center; gap:var(--neu-sp-gapRow) var(--neu-sp-gap); width:100%; box-sizing:border-box; text-align:left;
   min-height:var(--neu-sz-rowSm); padding:0 var(--neu-sp-gap); border:0; border-radius:var(--neu-r-row);
   font:inherit; font-size:var(--neu-ty-label); color:var(--neu-c-ink2); background:var(--neu-c-well); box-shadow:var(--neu-carve);
 }
 /* a row you can tap is a control: it meets the tap height (the canvas's 42 is for a row that only reads) */
 [data-neu] button.neu-af-row{ min-height:var(--neu-sz-tap); cursor:pointer; }
 /* a row's name never wraps or shrinks; its value takes what is left and may wrap (the money row's headroom line is long) */
-[data-neu] .neu-af-row > span:not(.neu-af-rowv){ flex:none; white-space:nowrap; }
+[data-neu] .neu-af-row > span:not(.neu-af-rowv){ flex:none; }
 [data-neu] .neu-af-row .neu-af-rowv{ flex:1 1 0; min-width:0; margin-left:auto; font-size:var(--neu-ty-small); color:var(--neu-c-muted); text-align:right; }
 [data-neu] .neu-af-rows{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
 [data-neu] .neu-af-add{ display:flex; flex-wrap:wrap; gap:var(--neu-sp-gapTight); align-items:center; }
@@ -138,12 +139,16 @@
   padding:var(--neu-sp-heroPad); border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise);
 }
 [data-neu] .neu-af-note-body{ font-size:var(--neu-ty-sub); line-height:1.5; white-space:pre-wrap; margin:0; }
-[data-neu] .neu-af-trio{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-af-trio{ display:flex; gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-af-trio > .neu-af-key{ flex:1 1 0; min-width:0; }
 [data-neu] .neu-af-pairrow{ display:grid; grid-template-columns:minmax(0, 1fr) var(--neu-sz-skip); gap:var(--neu-sp-gapTight); align-items:stretch; }
 [data-neu] .neu-af-next{ display:flex; align-items:center; font-size:var(--neu-ty-note); color:var(--neu-c-muted); }
 [data-neu] .neu-af-next .neu-af-disc{ width:var(--neu-sz-tokenSm); height:var(--neu-sz-tokenSm); font-size:var(--neu-ty-small); margin-left:var(--neu-sp-gapTight); }
-[data-neu] .neu-af-next .neu-af-disc + .neu-af-disc{ margin-left:calc(var(--neu-sp-overlap) * -1); }
-@media (prefers-reduced-motion:reduce){ [data-neu] .neu-af-cta, [data-neu] .neu-af-key{ transition:none; } }
+[data-neu] .neu-af-next .neu-af-disc + .neu-af-disc{ margin-left:var(--neu-sp-gapRow); }
+@media (prefers-reduced-motion:reduce){
+  [data-neu] .neu-af-cta, [data-neu] .neu-af-key{ transition:none; }
+  [data-neu] .neu-af-cta:active, [data-neu] .neu-af-key:active, [data-neu] .neu-af-key[aria-pressed="true"]{ transform:none; }
+}
 
 /* AF3 · the run's own bits: the count, the note's head, the gift line, the small discs */
 [data-neu] .neu-af-runhead{ display:flex; align-items:flex-end; justify-content:space-between; gap:var(--neu-sp-gap); }
@@ -161,5 +166,5 @@
 /* The one switch that decides what a tap on a token marks: a carved well, the chosen side raised */
 [data-neu] .neu-af-seg{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--neu-sp-gapRow); padding:var(--neu-sp-gapRow); border-radius:var(--neu-r-well); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu] .neu-af-seg button{ min-height:var(--neu-sz-keyRow); border:0; border-radius:var(--neu-r-key); font:inherit; font-size:var(--neu-ty-body); color:var(--neu-c-muted); background:transparent; cursor:pointer; }
-[data-neu] .neu-af-seg button[aria-pressed="true"]{ color:var(--neu-c-ink); font-weight:600; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
-[data-neu] .neu-af-seg button:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
+[data-neu] .neu-af-seg button[aria-pressed="true"]{ color:var(--neu-c-ink); font-weight:600; background:var(--neu-c-page); box-shadow:var(--neu-press); }
+[data-neu] .neu-af-seg button:focus-visible{ outline:2px solid var(--neu-c-focus, var(--neu-now)); outline-offset:2px; }

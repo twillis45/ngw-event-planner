@@ -9,7 +9,7 @@
 //   R5  TEXT CLEARS 4.5:1 on the surface it sits on (the lit LED and the rim are lights, not text).
 //   R6  ONE LIT KEY per screen (the attention system): at most one .neu-af-cta in view.
 //   R7  NOTHING IS COVERED: the centre of every control on screen hits that control, not a welcome gate, a sheet or any other overlay
-//       (the floating dock may glide over a control mid-scroll; the board clears it at rest). A DOM that merely contains a button passes on a
+//       (the floating dock may glide over a control mid-scroll; the board clears it at rest; a toast is a receipt that leaves on its own). A DOM that merely contains a button passes on a
 //       blank page; this is the check that reads what a thumb would touch.
 // Returns the violations as short strings; an empty list is a pass.
 export async function neuAudit(page, scope, { minGap = 6, minInside = 10, rhythm = null } = {}) {
@@ -101,7 +101,7 @@ export async function neuAudit(page, scope, { minGap = 6, minInside = 10, rhythm
       const r = el.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       if (cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight) continue;            // off screen: scrolled away, not covered
       const top = document.elementFromPoint(cx, cy);
-      if (!top || el.contains(top) || top.contains(el) || top.closest('[data-shell-tabs]')) continue;
+      if (!top || el.contains(top) || top.contains(el) || top.closest('[data-shell-tabs]') || top.closest('.toast')) continue;   // a receipt is a notice that retires on its own (carved, never lit)
       out.push('R7 covered by ' + name(top) + ': ' + name(el));
     }
     return out;

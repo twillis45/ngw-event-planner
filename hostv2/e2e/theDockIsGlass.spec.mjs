@@ -43,7 +43,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
     const css = await d.evaluate((el) => { const c = getComputedStyle(el); return { filter: c.backdropFilter || c.webkitBackdropFilter, bg: c.backgroundColor }; });
     expect(css.filter).toContain('blur');                                                           // glass
     const a = alphaOf(css.bg);
-    expect(a).toBeGreaterThan(0.6); expect(a).toBeLessThan(0.85);                                  // translucent, and 70% keeps the labels readable
+    expect(a).toBeCloseTo(TOK.glass.alpha / 100, 2); expect(a).toBeLessThan(0.95);          // still glass; the alpha is the token's, raised from 70 once the labels measured under 4.5:1
     // the board now runs the full height of the phone (it ended 88px short, under a slab that could not be scrolled beneath)
     const app = await rect(page.locator('.app'));
     expect(Math.round(app.bottom)).toBe(vp.height);

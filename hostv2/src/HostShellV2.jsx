@@ -5127,6 +5127,9 @@ export default function HostShellV2() {
     // read it AND decide; a plain notice keeps the original rhythm.
     toastTimer.current = setTimeout(toastIdle, action ? 6500 : 3400);
   };
+  // A toast with an action does not leave while a hand or a keyboard is on it (WCAG 2.2.1: the time to reach Undo is the reader's).
+  const pauseToast = () => { if (toastAction) clearTimeout(toastTimer.current); };
+  const resumeToast = () => { if (toastAction && !busyToastRef.current) { clearTimeout(toastTimer.current); toastTimer.current = setTimeout(toastIdle, 3000); } };
   // The toast's one action (Undo, Got it), wherever the line is shown.
   const runToastAction = () => {
     const fn = toastAction && toastAction.fn;
@@ -31764,7 +31767,8 @@ export default function HostShellV2() {
           (.shell-line), so it never covers a control (UX_12 §1.3). */}
       {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && sheet && sheetLineSlot ? createPortal(el, sheetLineSlot)
         : shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
-        <div ref={(el) => { if (el && !toastLineReservedRef.current) { toastLineReservedRef.current = true; reserveToastLine(el); } }} className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite">
+        <div ref={(el) => { if (el && !toastLineReservedRef.current) { toastLineReservedRef.current = true; reserveToastLine(el); } }} className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite"
+          onMouseEnter={pauseToast} onFocus={pauseToast} onMouseLeave={resumeToast} onBlur={resumeToast}>
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}
           {toastMeta.title ? <div>{toastMsg}</div> : toastMsg}

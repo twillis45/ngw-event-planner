@@ -45,8 +45,8 @@ export default function NeuThanksRun({ yes, sent, skipped, queue, noteFor, onGro
               <button type="button" className="neu-af-cta" data-thanks-mark onClick={() => markThanked(g, i)}>{led}Mark thanked</button>
               <button type="button" className="neu-af-key" data-thanks-skip onClick={() => skip(i)}>Skip</button>
             </div>
-            <p className="neu-af-fine">Mark thanked records it; it sends nothing.</p>
-            {queue.length > 1 ? <button type="button" className="neu-af-plain" data-thanks-rest onClick={markAll}>Mark all {queue.length} thanked</button> : null}
+            <p className="neu-af-fine">Marking thanked records it here; it sends nothing.</p>
+            {queue.length > 1 ? <button type="button" className="neu-af-key" data-thanks-rest onClick={markAll}>Mark all {queue.length} thanked</button> : null}
             {next.length > 0 ? (
               <div className="neu-af-next" aria-label={'Up next: ' + next.map((x) => String(x.g.name || '').split(' ')[0]).join(', ')}>
                 <span>Up next</span>

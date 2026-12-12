@@ -21,7 +21,7 @@
   box-shadow:var(--neu-carve);
 }
 [data-neu][data-neu] select:focus, [data-neu][data-neu] select:focus-visible{
-  outline:0; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-now);
+  outline:0; box-shadow:var(--neu-carve), 0 0 0 2px var(--neu-c-focus, var(--neu-now));
 }
 [data-neu][data-neu] select:disabled{ opacity:.55; cursor:not-allowed; }
 [data-neu][data-neu] select option{ background:var(--neu-c-page); color:var(--neu-c-ink); }

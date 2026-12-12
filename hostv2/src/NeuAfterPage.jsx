@@ -67,10 +67,10 @@ function Token({ x, pressed, onPick }) {
   const { g } = x;
   const thanked = g.thankYouSent === true;
   return (
-    <button type="button" className="neu-af-token" aria-pressed={pressed} aria-label={g.name + (thanked ? ', thanked' : '') + (g.giftReceived ? ', gift received' : '')} onClick={() => onPick(x.i)}>
+    <button type="button" className="neu-af-token" aria-pressed={pressed} aria-label={g.name} onClick={() => onPick(x.i)}>
       <span className="neu-af-disc">
         {initials(g.name)}
-        <i className={'neu-light ' + (thanked ? 'is-done' : 'is-open')} aria-hidden="true" />
+        {thanked ? <span className="neu-af-tick" aria-hidden="true"><Glyph name="tick" tone="ok" size={14} /></span> : <i className="neu-light is-open" aria-hidden="true" />}
         {g.giftReceived ? <span className="neu-af-badge" aria-hidden="true"><Glyph name="gift" size={12} /></span> : null}
       </span>
       <span className="neu-af-name">{first(g.name)}</span>
@@ -120,10 +120,11 @@ function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet }) {
   const asTokens = mode === 'gift' && couldAdd.length <= MANY_ABSENT;
   const away = (asTokens ? [...gifted, ...couldAdd] : gifted).sort((p, q) => p.i - q.i);
   const cash = giftCashTotal(event);
+  const giftCount = all.filter((x) => x.g.giftReceived).length;
   const tap = ({ g, i }) => {
     const who = g.name || 'Guest';
     if (mode === 'thanks') writeGuest(i, { thankYouSent: !g.thankYouSent }, g.thankYouSent ? who + ' is not marked thanked.' : 'Marked ' + who + ' thanked.');
-    else { writeGuest(i, { giftReceived: !g.giftReceived }, null); setLast(g.giftReceived ? null : i); }
+    else { writeGuest(i, { giftReceived: !g.giftReceived }, g.giftReceived ? 'Gift from ' + who + ' removed.' : 'Noted a gift from ' + who + '.'); setLast(g.giftReceived ? null : i); }
   };
   const lastGuest = mode === 'gift' && last != null ? all.find((x) => x.i === last) : null;
   return (
@@ -132,7 +133,7 @@ function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet }) {
         <button type="button" aria-pressed={mode === 'thanks'} onClick={() => setMode('thanks')}>Thanked</button>
         <button type="button" aria-pressed={mode === 'gift'} onClick={() => setMode('gift')}>Gift</button>
       </div>
-      <p className="neu-af-sub">{thanked + ' of ' + yes.length + ' thanked. ' + (mode === 'thanks' ? 'Tap a guest to mark them thanked.' : 'Tap who sent a gift.')}</p>
+      <p className="neu-af-sub">{mode === 'thanks' ? thanked + ' of ' + yes.length + ' thanked. Tap a guest to mark them thanked.' : giftCount + (giftCount === 1 ? ' gift' : ' gifts') + ' noted. Tap who sent one.'}</p>
       <div className="neu-af-tray">
         {yes.map((x) => <Token key={x.i} x={x} pressed={mode === 'thanks' ? x.g.thankYouSent === true : !!x.g.giftReceived} onPick={() => tap(x)} />)}
       </div>
@@ -151,7 +152,7 @@ function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet }) {
       {mode === 'gift' && couldAdd.length > MANY_ABSENT ? (
         <div className="neu-af-add">
           <select defaultValue="" aria-label="Add a gift from someone who couldn’t come"
-            onChange={(e) => { const v = e.target.value; e.target.value = ''; if (v === '') return; const i = Number(v); writeGuest(i, { giftReceived: true }, null); setLast(i); }}>
+            onChange={(e) => { const v = e.target.value; e.target.value = ''; if (v === '') return; const i = Number(v); writeGuest(i, { giftReceived: true }, 'Noted a gift from ' + (all.find((x) => x.i === i) || { g: {} }).g.name + '.'); setLast(i); }}>
             <option value="">A gift from someone who couldn’t come…</option>
             {couldAdd.map(({ g, i }) => <option key={i} value={i}>{g.name}</option>)}
           </select>

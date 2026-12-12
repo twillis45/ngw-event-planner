@@ -1,0 +1,15 @@
+/* ─── THE TOAST IN THE DEPTH LOOK (reviewers 12/12/2026: a near-white slab, the brightest object on a dark screen, outranking the lit key) ──
+   A receipt is a carved plate, not a light: the well colour, steel text, the carve; its one action (Undo) is a small raised key.
+   It never shouts louder than the one lit key. ONE SOURCE: every size is a --neu-* token, every colour a --neu-c-* token.
+   Specificity: base styles.css sets the toast with up to four selectors in the shell line, so these carry five. */
+[data-neu] .toast.on, [data-neu][data-shell] > .shell-line .toast.on{
+  background:var(--neu-c-well); color:var(--neu-c-ink2); border:0; border-radius:var(--neu-r-row); box-shadow:var(--neu-carve);
+  font-size:var(--neu-ty-label); font-weight:500; padding:var(--neu-sp-gapTight) var(--neu-sp-gap);
+  display:flex; align-items:center; justify-content:space-between; gap:var(--neu-sp-gap);   /* the message and its one action share a line */
+}
+[data-neu] .toast.on.ok, [data-neu][data-shell] > .shell-line .toast.on.ok{ background:var(--neu-c-well); color:var(--neu-c-ink2); border:0; box-shadow:var(--neu-carve); }
+[data-neu] .toast.on .toast-undo, [data-neu][data-shell] > .shell-line .toast.on .toast-undo{
+  min-height:var(--neu-sz-tap); padding:0 var(--neu-sp-gap); border:0; border-radius:var(--neu-r-key);
+  background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); font:inherit; font-weight:600; cursor:pointer;
+}
+[data-neu] .toast.on .toast-undo:focus-visible{ outline:2px solid var(--neu-c-focus, var(--neu-now)); outline-offset:2px; }

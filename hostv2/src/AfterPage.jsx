@@ -60,8 +60,11 @@ function writers(p) {
     if (!Number.isFinite(actual) || actual < 0) { toast('The real headcount — a number.'); return; }
     try {
       const entry = { eventId: event.id, date: (event.date && String(event.date).slice(0, 10)) || undefined, attendance: { planned, actual } };
-      patchProfile({ hostIntelligence: applyReconciliation(profile && profile.hostIntelligence, entry) },
-        `Recorded — ${BRAND.short} learns from the real number.`);
+      const before = profile && profile.hostIntelligence;
+      patchProfile({ hostIntelligence: applyReconciliation(before, entry) });
+      // The count is the host's own number, once per event, so a wrong one has to be fixable: Undo puts the profile back and
+      // the stepper returns (owner ruling: "once per event" holds; an undone record is not a record).
+      toast(`Recorded — ${BRAND.short} learns from the real number.`, { label: 'Undo', fn: () => patchProfile({ hostIntelligence: before }, 'Count cleared.') });
     } catch { toast('Couldn’t record it.'); }
   };
   const saveLesson = () => patchEvent({ lessons: setLesson(event, lessonDraft).lessons },
