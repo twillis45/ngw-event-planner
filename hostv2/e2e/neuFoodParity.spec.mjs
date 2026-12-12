@@ -141,3 +141,18 @@ test('SH8: two prices are two keys with the amount and "Keep $x", a "Counting no
   expect(saved.foodLocked.p_ribs).toBe(68);
   expect((saved.paidConflicts || {}).p_ribs).toBeUndefined();
 });
+
+// W6 · who brings what lit: at the bring step each dish is a token, raised when someone is bringing it and sunken when no one is, under a one-line key.
+test('W6: at the bring step the phone page shows each dish as a token (raised if named, sunken if not) and the key to read them', async ({ page }) => {
+  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 boards W6, W7)');
+  const plan = { ...PLAN, id: 'bring-tokens', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true };
+  await boot(page, '&neu=1', plan, false);
+  const w = page.locator('[data-parts-kit="food"] [data-bring-tokens]');
+  await expect(w).toBeVisible();
+  await expect(page.locator('[data-parts-kit="food"] [data-step-why]')).toHaveText('Raised: someone’s bringing it. Sunken: no one yet.');
+  const rows = w.locator('[data-bring]');
+  expect(await rows.count()).toBeGreaterThanOrEqual(2);
+  await expect(w.locator('.nb-tok.is-open').first()).toBeVisible();
+  await rows.first().click();
+  await expect(page.locator('.sheet[role="dialog"]').last()).toBeVisible();
+});

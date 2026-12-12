@@ -11,6 +11,7 @@ export function foodStepWhy(step, s, items = []) {
     const parts = [st.dietLine ? st.dietLine + ' so far' : null, mealsOpenLine(st.mealsOpen) || null].filter(Boolean);
     return parts.length ? parts.join('; ') + '.' : 'Nothing noted yet.';
   }
+  if (step === 'bring') return 'Raised: someone’s bringing it. Sunken: no one yet.';
   if (step === 'list' || step === 'bought') {
     if (!(st.lines > 0)) return null;
     const left = (items || []).filter((it) => it && it.item && !it.got && !it.skipped)

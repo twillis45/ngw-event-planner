@@ -20,6 +20,9 @@ describe('foodStepWhy', () => {
     const items = list(['Ribs', 90, 0], ['Chicken', 40, 0], ['Burger patties', 30, 0], ['Chips', 5, 0], ['Napkins', 3, 0]);
     expect(foodStepWhy('list', { lines: 5, bought: 0 }, items)).toBe('0 of 5 bought. Biggest to buy: Ribs, Chicken and Burger patties.');
   });
+  it('bring: how to read the dish tokens', () => {
+    expect(foodStepWhy('bring', {})).toBe('Raised: someone’s bringing it. Sunken: no one yet.');
+  });
   it('says nothing for a step it has nothing true to add to', () => {
     expect(foodStepWhy('menu', { lines: 4, bought: 1 })).toBeNull();
     expect(foodStepWhy('list', { lines: 0, bought: 0 })).toBeNull();
