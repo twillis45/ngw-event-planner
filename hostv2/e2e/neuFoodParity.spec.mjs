@@ -107,3 +107,18 @@ test('C24 control: with every reported need noted there is no reopen card', asyn
   await expect(page.locator('[data-parts-kit="food"]')).toBeVisible();
   await expect(page.locator('[data-parts-kit="food"] [data-diet-reopen]')).toHaveCount(0);
 });
+
+// W4 · dietary needs lit, W9 · Bought lit: the next step says what is true now under its title, on the phone page.
+test('W4: with the menu settled and nothing noted, the diet step says what is noted so far and who has not said', async ({ page }) => {
+  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 boards W4, W9)');
+  const plan = { ...PLAN, id: 'why-diet', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS,
+    guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', needs: 'nut allergy' }, { id: 'b', name: 'Kim', rsvp: 'yes' }] };
+  await boot(page, '&neu=1', plan, false);
+  await expect(page.locator('[data-parts-kit="food"] [data-step-why]')).toHaveText(/^1 nut allergy so far/);
+});
+test('W9: with the menu and diet done, the list step says how much is bought and what is biggest to buy', async ({ page }) => {
+  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 boards W4, W9)');
+  const plan = { ...PLAN, id: 'why-list', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true };
+  await boot(page, '&neu=1', plan, false);
+  await expect(page.locator('[data-parts-kit="food"] [data-step-why]')).toHaveText(/^0 of \d+ bought\. Biggest to buy: .+\.$/);
+});
