@@ -3,13 +3,13 @@
 // a list or master pane and its detail. Checked in a real browser at desktop 1440x900 and iPad landscape 1180x820: the geometry against
 // neuTokens.json (equal panes, the pane radius, padding and gap), the neumorphism audit per pane (gaps, rhythm, inside, one light, contrast,
 // one lit key, nothing covered), that every control is 44px, and that a tap in one pane answers in the other and writes the plan.
-// Every screen is saved to review-shots/bxb/ to be read. Made-up plan only (@example.com, 555 numbers).
+// Every screen is saved to review-shots/desk-bxb/ to be read. Made-up plan only (@example.com, 555 numbers).
 import fs from 'node:fs';
 import { test, expect, settled, dateIn } from './fixtures.mjs';
 import { neuAudit } from './neumorphismStandards.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
-const SHOTS = new URL('../review-shots/bxb/', import.meta.url).pathname;
+const SHOTS = new URL('../review-shots/desk-bxb/', import.meta.url).pathname;
 fs.mkdirSync(SHOTS, { recursive: true });
 const VIEWPORTS = [{ name: '1440x900', width: 1440, height: 900 }, { name: '1180x820', width: 1180, height: 820 }];
 const NAMES = ['Todd', 'Jordan Ellis', 'Rae Whitfield', 'Kim Park', 'Marcus Lee', 'Tasha Reed', 'Lena Cho', 'Sam Ortiz', 'Dee Nash', 'Ana Ruiz', 'Pat Hale', 'Lee Moss'];
@@ -38,7 +38,10 @@ const boot = async (page, vp) => {
   const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();   // an upcoming plan opens on the calm entry
   await page.waitForTimeout(600);
 };
-const open = async (page, name) => {
+// The merged shell's sidebar keys carry only the plan's sections; "What could go wrong" is in the Your plan page's "Keep it on track" group,
+// so a flow that is not a sidebar key is opened from there ({ fromPlan }), as a person would.
+const open = async (page, name, { fromPlan = false } = {}) => {
+  if (fromPlan) { await page.getByRole('button', { name: /^Your plan/ }).first().click(); await expect(page.locator('[data-your-plan]')).toBeVisible(); }
   await page.getByRole('button', { name }).first().click();
   await page.waitForTimeout(1200);                                  // the page rises from its row; shoot it at rest
 };
@@ -81,7 +84,7 @@ for (const vp of VIEWPORTS) {
   test.describe('two panes at ' + vp.name, () => {
     test('What could go wrong: the lead risk and the rest beside the tiers; a tier opens its first risk; covering one clears it', async ({ page }) => {
       await boot(page, vp);
-      await open(page, /What could go wrong/);
+      await open(page, /What could go wrong/, { fromPlan: true });
       const f = '[data-neu-bx="risks"]';
       await expect(page.locator(f)).toBeVisible();
       await expect(page.locator('.gk-part[data-beside]'), 'no card docks beside a screen that draws its own detail').toHaveCount(0);
@@ -164,28 +167,39 @@ for (const vp of VIEWPORTS) {
       await open(page, /^Venue/);
       const f = '[data-neu-bx="venue"]';
       await expect(page.locator(f)).toBeVisible();
-      // the venue page's own rows plate (NeuDateRows, shared with the phone) runs its rows to the plate's edge: found, not fixed here
-      await twoPanes(page, f, vp, { allow: [/^R3 inside 0px < 6: DIV$/] });
+      await twoPanes(page, f, vp);
       await expect(page.locator(f + ' [data-bx-pane="venue"] [data-part-hero]')).toBeVisible();      // the page's own headline, in the left plate
       await expect(page.locator(f + ' [data-bx-pane="risk"] [data-bx-risk]')).toBeVisible();          // the risk about the place, in the right
       await expect(page.locator(f + ' [data-bx-pane="venue"] .navbar')).toBeHidden();                 // no second Back and title inside a plate
       await shot(page, vp, 'venue');
     });
 
-    test('People you’re hiring: the list and the vendor card are two equal raised plates', async ({ page }) => {
+    test('People you’re hiring: the vendor card with its status ladder on the left, the page on the right, two equal raised plates (HR5 beside HR4)', async ({ page }) => {
       await boot(page, vp);
       await open(page, /People you’re hiring/);
       const list = page.locator('.gk-part[data-beside] > .tablet');
       const card = page.locator('.sheet > .sheet-body').first();
       await expect(card).toBeVisible({ timeout: 10_000 });
-      const [a, b] = [await rect(list), await rect(card)];
-      expect(Math.abs(a.width - b.width), 'equal columns').toBeLessThanOrEqual(3);
-      expect(Math.round(b.left - a.right), 'the gap').toBe(TOK.space.gapWide);
+      const [c, l] = [await rect(card), await rect(list)];                                            // the board's order: the card, then the page
+      expect(Math.abs(c.width - l.width), 'equal columns').toBeLessThanOrEqual(3);
+      expect(Math.round(l.left - c.right), 'the gap').toBe(TOK.space.gapWide);
+      expect(Math.round(vp.width - l.right), 'the right margin is the gap too').toBe(TOK.space.gapWide);
+      expect(Math.abs(c.top - l.top) + Math.abs(c.bottom - l.bottom), 'the plates start and end together').toBeLessThanOrEqual(2);
       for (const loc of [list, card]) {
         expect(await loc.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe(px(TOK.radius.hero));
         expect(await loc.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe('none');
       }
       await expect(page.locator('.sheet .sheet-head strong')).toBeHidden();                           // the card's head already names the vendor
+      // the page's own Back and its bar band are gone: its first row (the strip) starts under the pad and the one More key, not under a dead band
+      await expect(page.locator('.gk-part[data-beside] .navbar')).toBeHidden();
+      const strip = await rect(page.locator('.gk-part[data-beside] .neu-hr-strip').first());
+      expect(strip.top - l.top, 'no dead band above the page').toBeLessThanOrEqual(TOK.space.pad * 3);
+      // the status ladder (the vendor's own, from the plan) is in the left plate: five steps, the vendor's own step stands
+      await card.locator('[data-vtabkey="status"]').click();
+      const steps = card.locator('.vc-statuspick .vc-pill');
+      await expect(steps).toHaveCount(5);
+      await expect(steps.filter({ hasText: 'Deposit paid' })).toHaveAttribute('aria-pressed', 'true');
+      expect((await rect(steps.first())).right, 'the ladder is in the card, left of the page').toBeLessThan(l.left);
       await noSideScroll(page);
       await shot(page, vp, 'hiring');
     });

@@ -113,19 +113,24 @@
 
 /* ── Venue (BX-venue): the venue page lives in the left plate, without its own Back and title (the sidebar goes anywhere) ── */
 [data-neu] .neu-bx-venue{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); min-height:0; }
-[data-neu][data-neu][data-neu] .neu-bx-venue .view{ padding:0; border-top-width:0; }
+[data-neu][data-neu][data-neu][data-neu] .neu-bx-venue .view{ padding:0; border-top-width:0; }
 [data-neu][data-neu][data-neu] .neu-bx-venue .view > *{ max-width:none; }
 [data-neu] .neu-bx-venue .navbar{ display:none; }
 [data-neu] .neu-bx-venue .ltrow{ justify-content:flex-end; margin:0; }
 [data-neu] .neu-bx-venue .ltrow .lt{ display:none; }
 [data-neu] .neu-bx-venue .action{ position:static; padding:0; max-width:none; }
+/* the venue page's rows plate (neu-date.css, shared with the phone) runs its rows to the plate's edge; in a pane they sit one row-gap inside it (R3) */
+[data-neu][data-neu] .neu-bx-venue .neu-dt-rows{ padding:var(--neu-sp-gapRow); }
 
 /* ── Hiring (BX-hiring): the shell docks the vendor card beside the list, so the two columns become two equal raised plates ──
    The list is half of what the sidebar leaves (it was two fifths), both columns are plates with the pane's radius and padding, and
    the card drops the sheet's own title and hero (the card's head already names the vendor and says where it stands). */
-/* the shell's frame: from 1280 wide (and 700 high) the stage is inset from the window by the pad on each side */
-[data-neu][data-neu][data-parts-beside]{ --bx-stage:100vw; --parts-list-w:calc((var(--bx-stage) - var(--rail-w) - var(--neu-sp-gapWide)) / 2); }
-@media (min-width:1280px) and (min-height:700px){ [data-neu][data-neu][data-parts-beside]{ --bx-stage:calc(100vw - var(--neu-sp-pad) * 2); } }
+/* THE LIST'S WIDTH, FROM WHERE THE SHELL REALLY PUTS THE TWO COLUMNS. The sidebar ends at --bx-s (the stage is centered and capped at stageMax;
+   the rail's own width is the sidebar and the stage's side and gap). The card runs to the window's edge. Each plate is its column less the gapWide
+   margin it carries (the list's on the left, the card's on both sides), so the list column is (window edge - --bx-s - gapWide) / 2 and the plates are equal.
+   (It was worked from a window-less stage with the pad as the side, which left the page 88px less than the card.) */
+[data-neu][data-neu][data-parts-beside]{ --bx-gap:var(--neu-sp-stageGap); --bx-s:calc((100vw - min(100vw, var(--neu-sz-stageMax))) / 2 + var(--rail-w) - var(--bx-gap)); --parts-list-w:calc((100vw - var(--bx-s) - var(--neu-sp-gapWide)) / 2); }
+@media (max-width:1279px){ [data-neu][data-neu][data-parts-beside]{ --bx-gap:var(--neu-sp-stageGapIL); } }
 /* each column keeps its full, opaque box (so the board never shows between the plates) and its plate is the one inside it */
 [data-neu][data-neu][data-parts-beside] .gk.gk-v2[data-beside]{ overflow:visible; }
 [data-neu][data-neu][data-parts-beside] .gk.gk-v2[data-beside] > .tablet{
@@ -137,5 +142,18 @@
 }
 [data-neu][data-parts-beside] .sheet-body:has(> .vcard.open) > .sheet-head strong,
 [data-neu][data-parts-beside] .sheet-body:has(> .vcard.open) > .sheet-head + .panel{ display:none; }
+
+/* BX-hiring, THE BOARD'S ORDER (HR5 beside HR4): the vendor card is the LEFT plate, the page (the strip, who, Call / Text / Email, the lit step) the right.
+   The card's column starts where the sidebar ends and the page's column follows it to the window's edge; the card keeps its left margin, the page
+   both of its, so the gap between the plates is the one gapWide and each plate is the same width. */
+[data-neu][data-neu][data-parts-beside="vendors"] .sheet{ left:var(--bx-s); right:auto; width:var(--parts-list-w); }
+[data-neu][data-neu][data-parts-beside="vendors"] .sheet > .sheet-body{ margin-right:0; }
+[data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside]{ left:calc(var(--bx-s) + var(--parts-list-w)) !important; right:0 !important; width:auto !important; }
+[data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside] > .tablet{ inset:var(--neu-sp-gap) var(--neu-sp-gapWide) var(--neu-sp-gap) var(--neu-sp-gapWide); }
+/* the page's own Back and the 60px bar band behind it are not needed: the sidebar is the way out, and the roles, the suggestions and a vendor keep theirs (data-inner) */
+[data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside]:not([data-inner]) .navbar{ display:none; }
+[data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside]:not([data-inner]) .gk-app::before{ display:none; }
+[data-neu][data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside]:not([data-inner]) .view{ border-top-width:0; padding-top:var(--neu-sp-gap); }
+[data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside]:not([data-inner]) .ltrow{ margin:0; }
 
 @media (prefers-reduced-motion:reduce){ [data-neu] .neu-bx-tier, [data-neu] .neu-bx-puck{ transition:none; } }
