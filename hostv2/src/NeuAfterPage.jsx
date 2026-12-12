@@ -432,6 +432,12 @@ export default function NeuAfterPage(p) {
   }, [cur]);
   const label = cur === 'done' ? 'All done' : cur === 'none' ? '' : (steps.find((st) => st.k === cur) || {}).label;
   const wide = useBx();
+  const idLine = (() => {
+    const nm = String(event.name || '').trim();
+    let d = '';
+    try { if (event.date) d = new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); } catch { d = ''; }
+    return [nm, d].filter(Boolean).join(' · ');
+  })();
   // TWO PANES (canvas BX-after, 1440 and 1180): the steps on the left, the one you are on on the right. All done shows the
   // last step on the right (the lesson, canvas AF5) beside the all-done plate (AF6); a tap on a row changes the right plate.
   const shown = cur === 'done' ? (steps[steps.length - 1] || {}).k : cur;
@@ -444,14 +450,12 @@ export default function NeuAfterPage(p) {
   </>);
   if (wide && cur !== 'none') {
     return (
-      <section className="neu-af" role="main" data-after-page data-after-neu data-after-step={cur} data-after-shown={shown} data-after-all={!open ? '' : undefined}>
-        {elegantMode && (!headerMenu ? titleHead(null) : titleHead(
-          <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
-            <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
-          </button>
-        ))}
+      <section className="neu-af" role="main" data-after-page data-after-neu data-after-wide data-after-step={cur} data-after-shown={shown} data-after-all={!open ? '' : undefined}>
+        {/* ONE HEAD (canvas BX-after-D): the sidebar already carries the plan's name and the menu, so the page does not stack a menu, a date and a
+            name over its title; the plan and its date are the one quiet line that opens the left plate, as the board draws it. */}
         <BxPair>
           <BxPane label="Your steps" data-after-steps>
+            {idLine ? <p className="neu-am-id" data-am-id>{idLine}</p> : null}
             <h1 className="neu-af-title">{isPast ? 'How it landed.' : 'How it’ll land.'}</h1>
             {marks.length > 0 ? <NeuVenueKick steps={marks} label={label} /> : null}
             {!open ? <DonePlate s={s} /> : null}

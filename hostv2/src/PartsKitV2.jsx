@@ -450,10 +450,14 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
     {sponsorsEl}
   </>);
   const tap = { budget: a.budget, cost: a.budget, spent: a.pay, owed: a.vendors };
+  // The page's one lit key, on a wide screen, lives IN the left plate (the kit floats it above the content, in the pane's bar).
+  const goMap = { budget: a.budget, recover: a.budget, pay: a.pay, vendors: a.vendors, ...engineGo(engine) };
+  const plateAct = wide && !questionEl && path.action && goMap[path.action.kind] ? { label: path.action.label, kind: path.action.kind, go: goMap[path.action.kind] } : null;
   const wideAfter = wide ? (
     <div className="neu-vp-cols" data-vp="money">
       <div className="neu-vp-col neu-vp-a">
         {hero ? <div className="neu-vp-head" data-part-hero><span className="neu-vp-head-l">{hero.label}</span><b className={'neu-vp-fig' + (hero.tone === 'warn' ? ' is-warn' : '')} role="heading" aria-level={2}>{hero.figure}</b></div> : null}
+        {plateAct ? <button type="button" className="neu-af-cta neu-am-act" data-part-action={plateAct.kind} onClick={plateAct.go}><i className="neu-light is-now" aria-hidden="true" />{plateAct.label}</button> : null}
         <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} />
         {s.isSet && sized && <p className="neu-vp-fine" data-money-sized>This budget is sized for {sized} guests.</p>}
         <p className="neu-vp-fine" data-part-lead>
@@ -474,7 +478,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
       lead={wide ? null : mDone ? <DoneCard copy={mDone} part="money" onBack={onBack} /> : lead} heading="Your money, start to finish" path={path}
       hidePath={wide}
       tap={tap}
-      go={{ budget: a.budget, recover: a.budget, pay: a.pay, vendors: a.vendors, ...engineGo(engine) }}
+      go={goMap} actionOff={!!plateAct}
       after={wide ? wideAfter : after} moreTitle={PART_TITLE.money}
       more={[[
         { key: 'pay', label: 'Log a payment', sub: neu ? 'a receipt, a deposit' : undefined, go: a.pay },

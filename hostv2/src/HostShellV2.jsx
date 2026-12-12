@@ -1956,6 +1956,8 @@ export default function HostShellV2() {
   const [handledOpen, setHandledOpen] = useState(false);
   // YOUR PLAN AT 1180 AND 1440 (?neu=1): the key whose detail the right plate shows; null means the lit key (NeuDeskPlan).
   const [deskOpen, setDeskOpen] = useState(null);
+  // The keys the host rarely needs sit behind one quiet "More" key beside the desk's detail plate (every one is still a key, one tap on More away).
+  const [deskMore, setDeskMore] = useState(false);
   // ── THE ONLY OPENER WAS HIDDEN ON THE PHONE (2026-09-17) ──────────────────
   // The "what's counted" panel (~:9740) carries the four readiness pillar
   // pills — Calls to make / People / Paperwork / Checklist — and the engine's
@@ -14168,6 +14170,8 @@ export default function HostShellV2() {
                 const deskK = desk ? (deskKeys.some((x) => x.k === deskOpen) ? deskOpen : deskLitK) : null;
                 // one tap selects while the plate is up; on the open key, or anywhere without a plate, it opens the section as it always did
                 const deskTap = (k, open) => () => { if (desk && k !== deskK) setDeskOpen(k); else open(); };
+                const moreKeys = groups.filter((g) => g.title === 'More').flatMap((g) => g.rows.map((r) => r.k)).concat('help');
+                const moreOpenDesk = desk && (deskMore || moreKeys.includes(deskK));
                 const deskPlate = (() => {
                   const row = desk ? deskKeys.find((x) => x.k === deskK) : null;
                   if (!row) return null;
@@ -14209,14 +14213,22 @@ export default function HostShellV2() {
                       <NeuRoundTwoNote lesson={roundTwoOf(event).lesson} onPutAway={() => patchEvent({ roundTwo: { ...roundTwoOf(event), lessonSeen: true } })} />
                     )}
                     {groups.map((g, gi) => {
+                      const moreGroup = desk && g.title === 'More';
+                      const moreOpen = moreGroup && moreOpenDesk;
                       // FEELING STUCK? rides right after Ask, as on All sections'
                       // index: the phone's four tabs had no other way in (12/1/2026).
                       // Its line is the help sheet's own promise.
                       const rows = g.rows.filter((r) => r.k !== 'pass').flatMap((r) => (r.k === 'ask' ? [r, { k: 'help', label: 'Feeling stuck?', sub: 'Where you stand, and the next move' }] : [r]));
                       return rows.length ? (
-                        <section key={g.title} className="yp-g" data-yp-group aria-label={g.title === 'Your plan' ? 'Sections' : g.title}>
-                          <h3 className="yp-gt">{g.title === 'Your plan' ? 'Sections' : g.title}</h3>
+                        <section key={g.title} className={'yp-g' + (moreGroup ? ' neu-am-moreg' : '')} data-yp-group aria-label={g.title === 'Your plan' ? 'Sections' : g.title}>
+                          {moreGroup ? null : <h3 className="yp-gt">{g.title === 'Your plan' ? 'Sections' : g.title}</h3>}
                           <div className="yp-panel">
+                            {moreGroup ? (
+                              <button type="button" className="yp-row neu-am-more" data-yp-more aria-expanded={moreOpen} aria-pressed={moreOpen} onClick={() => { setDeskMore(!moreOpen); if (moreOpen) setDeskOpen(null); }}>
+                                {sectionIcon('sections')}
+                                <span className="yp-name">More<small>{moreOpen ? 'Put the rest away' : 'The rest of the plan'}</small></span><span className="neu-yp-key" aria-hidden="true">More</span>
+                              </button>
+                            ) : null}
                             {gi === 0 && loose.map((p) => (
                               <button key={'part-' + p.id} type="button" className="yp-row" data-yp-part={p.id} data-yp-next={ypNextK === 'part:' + p.id ? '' : undefined} data-yp-open={desk && deskK === 'part:' + p.id ? '' : undefined} aria-pressed={desk ? deskK === 'part:' + p.id : undefined} onClick={deskTap('part:' + p.id, () => openPart(p))}>
                                 {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
@@ -14226,7 +14238,7 @@ export default function HostShellV2() {
                                 <Glyph name="chevron" size={12} className="chev" />
                               </button>
                             ))}
-                            {rows.map((r) => {
+                            {(moreGroup && !moreOpen ? [] : rows).map((r) => {
                               const s0 = shellRowState(r.k);
                               return (
                                 <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} data-yp-next={ypNextK === r.k ? '' : undefined} data-before-day={beforeDayNeeds.has(r.k) ? '' : undefined} data-yp-open={desk && deskK === r.k ? '' : undefined} aria-pressed={desk ? deskK === r.k : undefined} onClick={deskTap(r.k, () => goToSection(r.k))}>
@@ -14242,7 +14254,7 @@ export default function HostShellV2() {
                         </section>
                       ) : null;
                     })}
-                    {groups.some((g) => g.rows.some((r) => r.k === 'pass')) && (
+                    {groups.some((g) => g.rows.some((r) => r.k === 'pass')) && !(desk && !moreOpenDesk) && (
                       <section className="yp-g" data-yp-group aria-label="The One-Event Pass">
                         <div className="yp-panel">
                           <button type="button" className="yp-row" data-yp-section="pass" data-yp-open={desk && deskK === 'pass' ? '' : undefined} aria-pressed={desk ? deskK === 'pass' : undefined} onClick={deskTap('pass', () => goToSection('pass'))}>
