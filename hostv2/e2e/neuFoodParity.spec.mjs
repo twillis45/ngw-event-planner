@@ -40,3 +40,21 @@ test('SH9: the swaps open with the board\'s sentence; a swapped line says what i
   await expect(sw.locator('[data-swap-back]')).toHaveCount(0);
   await expect(sw.locator('[data-swap-now]')).toHaveCount(0);
 });
+
+// W15 · Is it enough?: the opened line draws its amount against the aim and says what a guest gets.
+test('W15: an opened line draws the portion meter, a notch at the aim and a fill inside the track, with the sentence under it', async ({ page }) => {
+  const sheet = await boot(page);
+  const item = await openRow(sheet, 'Chicken wings');
+  const meter = item.locator('[data-ni-meter]');
+  await expect(meter).toBeVisible();
+  await expect(meter.locator('[data-ni-meter-line]')).toHaveText(/^About .+ a guest\. The aim is .+ a guest for \d+, so (plenty, and leftovers likely|it may run short|about right)\./);
+  const g = await meter.evaluate((el) => {
+    const bar = el.querySelector('.ni-meter-bar').getBoundingClientRect();
+    const fill = el.querySelector('.ni-meter-fill').getBoundingClientRect();
+    const notch = el.querySelector('.ni-meter-notch').getBoundingClientRect();
+    return { bar: bar.width, fill: fill.width, notchIn: notch.left >= bar.left - 1 && notch.right <= bar.right + 1, fillIn: fill.right <= bar.right + 1, h: bar.height };
+  });
+  expect(g.bar).toBeGreaterThan(100);
+  expect(g.fill).toBeGreaterThan(0);
+  expect(g.fillIn && g.notchIn).toBe(true);
+});
