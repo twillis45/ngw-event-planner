@@ -144,6 +144,8 @@
     "tray": 30,
     "group": 24,
     "mark": 22,
+    "swatch": 4,
+    "chip": 9,
     "pill": 999
   },
   "type": {
@@ -201,7 +203,8 @@
     "calmGapD": 34,
     "calmGapIL": 32,
     "calmGapIP": 39,
-    "calmGapW": 54
+    "calmGapW": 54,
+    "stack": 18
   },
   "size": {
     "$comment": "Control sizes of the depth look, one source (owner 12/12 01:33, 'always systematic, one source, tokenize'). Read by theme.js into --neu-sz-*; neu-select.css and neu-after.css use nothing else for a height, width or inset. Canvas: AF1 keypad 46, lit CTA 58, token 50 / 34, select 46.",
@@ -253,7 +256,17 @@
     "calmKeyD": 360,
     "calmKeyIL": 360,
     "calmKeyIP": 420,
-    "calmKeyW": 520
+    "calmKeyW": 520,
+    "colMain": 470,
+    "colMainIl": 400,
+    "wellW": 118,
+    "wellH": 360,
+    "swatch": 14,
+    "stepMark": 24,
+    "avatar": 32,
+    "rowCost": 52,
+    "rowList": 54,
+    "box": 26
   },
   "glass": {
     "$why": "THE DOCK AS FROSTED GLASS (owner 12/12 02:11: the phone's floating nav dominates and covers; 'glassify? glassmorphism?'). The plate is the page colour at alpha % over a blur, so the board reads softly through it as it scrolls beneath; 88 (not 70: at 70 the muted labels measured 2.3 to 3.0:1 over the extremes, and the lit key showed through) keeps the labels readable over the darkest and the lightest content; the dock labels are ink2, and neu-dock spec measures them. Read by theme.js into --neu-glass-*; neu-dock.css is the only place that uses them.",
