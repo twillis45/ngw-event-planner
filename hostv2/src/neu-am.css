@@ -1,0 +1,51 @@
+/* ─── AFTER, MONEY AND YOUR PLAN ON A DESKTOP (canvas BX-after-D, MN-D, YP1-D; 1440x900 and 1180x820; owner 12/12/2026: "desktop screens are a
+   reskin of the phone") ─────────────────────────────────────────────────────────────────────────────────────────────────────
+   One head, plates that run to the fold, one lit key. The phone is untouched: every rule here is from the token size.bxMin (1024) up, the
+   same width the two-pane flows and the shell's sidebar start at.
+   ONE SOURCE: every radius, size, gap and type size is a --neu-r-* / --neu-sz-* / --neu-sp-* / --neu-ty-* token set by theme.js from
+   neuTokens.json, every colour a --neu-c-* token; the only literal sizes are 1px and 2px edges. Class prefix neu-am-. */
+
+@media (min-width:1024px){
+  /* ── AFTER: the page is as tall as the stage's inside, the two plates fill it (their own content scrolls inside them) ── */
+  [data-neu] .neu-af[data-after-wide]{ height:calc(100dvh - 2 * var(--neu-sp-stageY)); min-height:0; }
+  [data-neu][data-neu] .content:has(> .neu-af[data-after-wide]){ padding-top:0; }
+  [data-neu] .neu-af[data-after-wide] > .neu-bx{ flex:1 1 0; min-height:0; }
+  [data-neu] .neu-af[data-after-wide] .neu-bxp{ min-height:0; overflow-y:auto; }
+  /* the plan and its date: one quiet line over the plate's title, the board's own caption */
+  [data-neu] .neu-am-id{ margin:0; font-size:var(--neu-ty-sub); line-height:1.4; color:var(--neu-c-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* ── MONEY: Back, the title and the menu are ONE line; the two plates take what is under it, to the stage's foot ── */
+  [data-neu][data-neu] .gk.gk-part .tablet .view:has(.neu-vp-cols[data-vp="money"]){
+    display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr); align-items:center; column-gap:var(--neu-sp-gap);
+    height:100%; box-sizing:border-box; overflow:hidden; border-top:0; padding-top:var(--neu-sp-stageY); padding-bottom:var(--neu-sp-stageY);
+  }
+  [data-neu][data-neu] .gk.gk-part .tablet .view:has(.neu-vp-cols[data-vp="money"]) > .navbar{ position:static; grid-column:1; grid-row:1; margin:0; }
+  [data-neu][data-neu] .gk.gk-part .tablet .view:has(.neu-vp-cols[data-vp="money"]) > .ltrow{ grid-column:2; grid-row:1; margin:0; }
+  [data-neu][data-neu] .gk.gk-part .tablet .view:has(.neu-vp-cols[data-vp="money"]) > .ltrow .lt{ margin:0; }
+  [data-neu][data-neu] .gk.gk-part .tablet .view:has(.neu-vp-cols[data-vp="money"]) > .partpage{ grid-column:1 / -1; grid-row:2; align-self:stretch; min-height:0; max-width:none; display:flex; flex-direction:column; }
+  [data-neu][data-neu] .gk.gk-part .tablet .view .neu-vp-cols[data-vp="money"]{ flex:1 1 0; min-height:0; }
+  [data-neu][data-neu] .gk.gk-part .tablet .view .neu-vp-cols[data-vp="money"] > .neu-vp-col{ min-height:0; overflow-y:auto; box-sizing:border-box; }
+  /* the plates' own lists keep 12px from the plate's inside edge of their own plate (was 6) */
+  [data-neu][data-neu] .neu-vp-cols[data-vp="money"] .neu-wellrows, [data-neu][data-neu] .neu-vp-cols[data-vp="money"] .neu-costcard{ padding:var(--neu-sp-gap); }
+  /* the well/line switch rides the plate's top right beside the figure (it was a row of its own, 54px of the fold) */
+  [data-neu][data-neu] .neu-vp-cols[data-vp="money"] > .neu-vp-a{ position:relative; }
+  [data-neu][data-neu] .neu-vp-cols[data-vp="money"] > .neu-vp-a .neu-well-views{ position:absolute; top:var(--neu-sp-pad); right:var(--neu-sp-pad); margin:0; }
+  [data-neu][data-neu] .neu-vp-cols[data-vp="money"] > .neu-vp-col > *{ flex-shrink:0; }
+  /* the page's one lit key, under the figure it is about (always in view, in the plate's own flow) */
+  [data-neu][data-neu] .neu-vp-cols[data-vp="money"] > .neu-vp-a{ gap:var(--neu-sp-gap); }
+  [data-neu][data-neu] .neu-vp-cols[data-vp="money"] > .neu-vp-a .neu-moneywell{ gap:var(--neu-sp-gap); }
+  [data-neu][data-neu] .neu-vp-cols[data-vp="money"] .neu-am-act{ flex:none; }
+}
+/* ── YOUR PLAN: the board's keys fit the fold. "Worth having a plan for" (each row opens a worry) is the Risks key's own list, one tap away
+   under "Keep it on track"; under the keypad it ran off the fold and was cut mid-line ── */
+@media (min-width:1024px){
+  [data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"]:has(.neu-dp-plate) .ef-watch{ display:none; }
+}
+@media (min-width:1024px) and (max-width:1279px){
+  [data-neu] .neu-af[data-after-wide]{ height:calc(100dvh - 2 * var(--neu-sp-stageXIL)); }
+  [data-neu][data-neu] .gk.gk-part .tablet .view:has(.neu-vp-cols[data-vp="money"]){ padding-top:var(--neu-sp-stageXIL); padding-bottom:var(--neu-sp-stageXIL); }
+}
+
+/* ── THE THANK-YOU RUN AT 390: three keys share the row, so "Open in Messages" wraps to a second line instead of being cut to "Open in Message"
+   with its glyph against the left edge. The keys keep the row's height and a clear inset. ── */
+[data-neu] .neu-af-trio > .neu-af-key{ padding-inline:var(--neu-sp-gapTight); gap:var(--neu-sp-gapRow); white-space:normal; text-align:center; line-height:1.15; }

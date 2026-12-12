@@ -18,9 +18,11 @@
 /* Where you stand is not the right pane any more */
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"]:has(.neu-dp-plate) > .hero > .bento{ display:none; }
 
-/* the open key is pressed in (the lit key keeps its light); one at a time */
-[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-row[data-yp-open]{ transform:none; box-shadow:var(--neu-press); color:var(--neu-c-ink); font-weight:700; }
-[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-row[data-yp-open]:has(.yp-st.is-now), [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-row[data-yp-open][data-yp-next]{ box-shadow:var(--neu-press), var(--neu-lip-needs, 0 0 0 0 transparent); }
+/* the open key is CARVED into the keypad (the board's Money key): a well with the keys' own label, and no light. The ONE lit signal on this
+   screen is the plate's Open key, so no key wears the amber lip here (its LED in the corner still says what needs you). */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-row[data-yp-open]{ transform:none; background:var(--neu-c-well); box-shadow:var(--neu-carve), var(--neu-c-rim-carve); color:var(--neu-c-ink); font-weight:700; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-row[data-yp-open]:has(.yp-st.is-now), [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-row[data-yp-open][data-yp-next]{ box-shadow:var(--neu-carve), var(--neu-c-rim-carve); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"]:has(.neu-dp-plate) .yp-row:not([data-yp-open]):has(.yp-st.is-now){ transform:none; box-shadow:var(--neu-raise-sm), var(--neu-c-rim-raise); }
 
 /* ── inside the plate ── */
 [data-neu] .neu-dp-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:var(--neu-sp-gap); }
