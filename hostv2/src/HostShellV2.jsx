@@ -27364,6 +27364,23 @@ export default function HostShellV2() {
                                       <div className="m">One on each device. Until you pick, your list uses the estimate.</div>
                                     </div>
                                   </div>
+                                  {neuMode ? (
+                                    // SH8 (canvas): each price is one key, the amount large and what keeping it means under it; then what the list counts now.
+                                    <>
+                                      <div className="nc-keys" data-price-keys>
+                                        {(((event.paidConflicts[it.id] || {}).amounts) || []).filter(n => typeof n === 'number').map((n, k) => (
+                                          <button key={k} type="button" className="nc-key" data-price-key onClick={() => {
+                                            setTuneCost(paidText(n));
+                                            patchEvent(resolvePaidConflict(event, it.id, n), name + ' — kept $' + n.toFixed(2) + ' as what you paid.');
+                                          }}><span className="nc-amt">${n.toFixed(2)}</span><span className="nc-keep">Keep ${n.toFixed(2)}</span></button>
+                                        ))}
+                                      </div>
+                                      <div className="ni-capline" data-counting-now>
+                                        <span>Counting now</span>
+                                        <span>{storeLeads ? storeName + ' · ' + fmt(fig.count) : 'estimate' + (foodPlan.hasRealCount && (Number(it.low) || Number(it.high)) ? ' · ' + moneyRange(it.low, it.high, fmt) : '')}</span>
+                                      </div>
+                                    </>
+                                  ) : (
                                   <div className="chips">
                                     {(((event.paidConflicts[it.id] || {}).amounts) || []).filter(n => typeof n === 'number').map((n, k) => (
                                       <button key={k} type="button" className="mini" onClick={() => {
@@ -27372,6 +27389,7 @@ export default function HostShellV2() {
                                       }}>Keep ${n.toFixed(2)}</button>
                                     ))}
                                   </div>
+                                  )}
                                 </div>
                         );
                         const paidEl = (

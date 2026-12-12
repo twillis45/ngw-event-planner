@@ -257,3 +257,10 @@
 [data-neu] .nr-chips{ display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
 [data-neu] .nr-chip{ font-size:12px; padding:4px 10px; border-radius:10px; border:1px solid var(--neu-c-edge, currentColor); color:var(--neu-c-ink2); }
 [data-neu] .nr-chip[data-chip-new]{ border-color:var(--neu-c-warn); color:var(--neu-c-warn-light); font-weight:600; }
+
+/* SH8 · two prices: each price one raised key, the amount large, what keeping it means under it. */
+[data-neu] .nc-keys{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+[data-neu] .nc-key{ min-height:96px; padding:10px; border:0; border-radius:22px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; cursor:pointer; }
+[data-neu] .nc-key:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
+[data-neu] .nc-amt{ font-size:24px; font-weight:600; font-variant-numeric:tabular-nums; }
+[data-neu] .nc-keep{ font-size:12px; color:var(--neu-c-ink2); }
