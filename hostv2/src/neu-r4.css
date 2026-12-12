@@ -1,0 +1,15 @@
+/* ─── ROUND FOUR (independent measure of 36f63adc5, owner 12/12/2026; e2e/roundFour*.spec.mjs) ──────────────────────────────────────
+   Tokens only (neuTokens.json, read by theme.js into --neu-*); no hand values but 1px/2px and media queries, which cannot read a variable.
+   In the top import block of neu.css: an @import after a rule is dropped. */
+
+/* INK. The app-wide disabled rule (styles.css, "Systemic disabled state") dims every [aria-disabled] to 0.45. Two places carry information
+   in that state, so they read at full ink: Hiring's Call / Text / Email when the card has no phone or email (a line under them says why),
+   and Seats' table plates, whose "0 seated" is a count, not a control waiting to wake. */
+[data-neu][data-neu] .neu-hr-reachkey.is-off{ opacity:1; }
+[data-neu][data-neu] .neu-hr-reach:has(.neu-hr-reachwhy){ flex-wrap:wrap; }
+[data-neu][data-neu] .neu-hr-reachwhy{ flex-basis:100%; margin:0; }
+[data-neu][data-neu] .neu-s-plate[aria-disabled="true"]{ opacity:1; }
+
+/* TARGETS at every width (the phone file gave these 44px only under 600px). */
+[data-neu][data-neu] .neu-hr-link{ min-height:var(--neu-sz-tap); }
+[data-neu][data-neu] [data-use-tables]{ min-width:var(--neu-sz-tap); }

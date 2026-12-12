@@ -109,11 +109,15 @@ export function HiringRoles({ rows, extras, helping, said, a, onSuggest, conflic
 function Reach({ v }) {
   const reach = v.dayOfPhone || v.phone;
   const keys = [['Call', contactHref('call', reach)], ['Text', contactHref('text', reach)], ['Email', contactHref('email', v.email)]];
+  // A key that is off says why, in words, rather than by fading (round four: the fade read 2.42:1 in light).
+  const noPhone = !contactHref('call', reach), noMail = !contactHref('email', v.email);
+  const why = noPhone && noMail ? 'Their card has no phone or email yet.' : noPhone ? 'Their card has no phone yet.' : noMail ? 'Their card has no email yet.' : '';
   return (
     <div className="neu-hr-reach" data-hr-reach>
       {keys.map(([k, href]) => (href
         ? <a key={k} className="neu-hr-reachkey" href={href} data-hr-reach-key={k.toLowerCase()}>{k}</a>
         : <span key={k} className="neu-hr-reachkey is-off" aria-disabled="true" data-hr-reach-key={k.toLowerCase()}>{k}</span>))}
+      {why && <p className="neu-hr-fine neu-hr-reachwhy" data-hr-reach-why>{why}</p>}
     </div>
   );
 }
