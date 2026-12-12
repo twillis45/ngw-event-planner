@@ -16,7 +16,7 @@
 //   - every multiplier applied is named in `factorsApplied` so the UI can
 //     always answer "why is this more/less expensive than the base range"
 
-import { getPlaybook, resolveAnsweredCopy, DESTINATION_VENDOR_CATEGORIES, foodApproach, vendorRateFor } from './playbooks';
+import { getPlaybook, resolveAnsweredCopy, DESTINATION_VENDOR_CATEGORIES, foodApproach, vendorRateFor, isPairEvent } from './playbooks';
 import { normalizeCategory } from './vendorAccountability/playbooks';
 import { isVendorBooked } from './workstreams';
 
@@ -75,7 +75,7 @@ export function buildVendorPlan(event, opts = {}) {
     (c.category === 'Transport' && destPicks.dest_transport === 'No, guests self-manage')
     || (c.category === 'Lodging / Concierge' && destPicks.dest_lodging === 'Guests book on their own');
   let categories = ev.isDestination
-    ? [...base, ...DESTINATION_VENDOR_CATEGORIES.filter((c) => !baseHasKeyword(DEST_KEYWORDS[c.category]) && !destStoodDown(c))]
+    ? [...base, ...DESTINATION_VENDOR_CATEGORIES.filter((c) => !baseHasKeyword(DEST_KEYWORDS[c.category]) && !destStoodDown(c) && !(isPairEvent(ev) && c.category === 'Childcare / Kids’ Program'))]
     : base;
   // This is a role the host selected, not a vendor, a quote, or an invented
   // booking window. Some playbooks have no authored catering suggestion.
