@@ -98,7 +98,7 @@ test('THE STEPPER RUNS: tapping it names the first item and how many there are',
   // "1 of N — <item>. Add it, then come back." — the contract the host holds.
   const toast = page.getByText(/1 of \d+ —/).first();
   await expect(toast).toBeVisible();
-  await expect(page.getByText(/Add it, then come back/)).toBeVisible();
+  await expect(page.locator('.toast.on', { hasText: /Add it, then come back/ })).toBeVisible();
 });
 
 test('and it offers the NEXT item, so the run is a queue and not one tap', async ({ page }) => {
@@ -119,9 +119,12 @@ test('NEGATIVE CONTROL: the notice is STICKY — it survives, it does not flash'
   await page.context().route('**instacart.com/**', (r) => r.abort());
   await (await icButton(page)).click();
   await settled(page);
-  await expect(page.getByText(/Add it, then come back/)).toBeVisible();
-  await page.waitForTimeout(6000);   // well past any ordinary toast lifetime
-  await expect(page.getByText(/Add it, then come back/)).toBeVisible();
+  // The toast itself, not any text on the page: the screen-reader announcer
+  // (#neu-ax-live) now repeats every toast, so a bare getByText matches two nodes.
+  const notice = page.locator('.toast.on', { hasText: /Add it, then come back/ });
+  await expect(notice).toBeVisible();
+  await page.waitForTimeout(8000);   // past the longest ordinary toast (6.5s, one with an action); 6s let a non-sticky one pass
+  await expect(notice).toBeVisible();
 });
 
 // ── IT HAS TO OPEN THE STORE (owner, 11/18/2026: "check the instacart button

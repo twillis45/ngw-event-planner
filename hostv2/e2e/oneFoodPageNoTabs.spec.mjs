@@ -107,7 +107,8 @@ test('all choices settled: "Your choices" shrinks to the two-line green "Choices
   await openSpread(page);
   const set = sheet(page).locator('[data-food-section="choices"] [data-done-fold]');
   await expect(set).toBeVisible();
-  await expect(set).toContainText('✓');
+  // The green check is the tick glyph now (DoneFold draws an <svg>, not a "✓" character).
+  await expect(set.locator('svg[data-glyph="tick"]')).toBeVisible();
   await expect(set).toContainText('Choices set');
   await expect(set.locator('.done-sub')).toBeVisible();
   expect(await sheet(page).locator('[data-food-section="choices"] .fstat').count()).toBe(0);

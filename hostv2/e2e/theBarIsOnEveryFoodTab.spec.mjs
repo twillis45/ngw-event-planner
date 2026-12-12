@@ -167,7 +167,9 @@ test('at completion Bringing is one green row, and says it once', async ({ page 
   await settled(page);
 
   const fold = section(page, 'bringing').locator('[data-done-fold]');
-  await expect(fold).toHaveText(/✓\s*Bringing · all \d+ spoken for/);
+  // The check is the tick glyph (an <svg>), not a "✓" character in the text.
+  await expect(fold.locator('svg[data-glyph="tick"]')).toBeVisible();
+  await expect(fold).toHaveText(/^\s*Bringing · all \d+ spoken for/);
   // …and it is not said twice.
   expect((await sheetTextWithoutBar(page)).match(/all \d+ spoken for/g) || []).toHaveLength(1);
 });
