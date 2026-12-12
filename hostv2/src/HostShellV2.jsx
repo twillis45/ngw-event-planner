@@ -18870,7 +18870,8 @@ export default function HostShellV2() {
               const placeA = placeWithArticle(trip.place);
               const first = trip.days[0];
               const last = trip.days[trip.days.length - 1];
-              const roleNote = (d) => (d.role === 'arrival' ? 'Everyone arrives · keep it easy' : d.role === 'departure' ? 'Everyone leaves · a slow goodbye' : 'Full day');
+              const pairTrip = /couple/i.test(String(event.type || ''));
+              const roleNote = (d) => (d.role === 'arrival' ? (pairTrip ? 'You arrive · keep it easy' : 'Everyone arrives · keep it easy') : d.role === 'departure' ? (pairTrip ? 'You head home · a slow goodbye' : 'Everyone leaves · a slow goodbye') : 'Full day');
               const mealsOf = (d) => (d.role === 'arrival' ? ['dinner'] : d.role === 'departure' ? ['breakfast'] : ['breakfast', 'lunch', 'dinner']);
               const cm = trip.tripMoney.celebration;
               return (
