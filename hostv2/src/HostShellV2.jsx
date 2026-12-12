@@ -34,7 +34,9 @@ const SHELL_TABS = [
 // "Pay your caterer." on 12/4 because the detail bar had its own reader.
 const paneTitle = (view) => (SHELL_TABS.find(([id]) => id === view) || [null, ''])[1];
 const voiceLabel = (ev, k, d) => ((rowVoice(ev, k) || {}).label) || d;
-const areaLabelFor = (id) => AREA_LABELS[id]
+// A plan for two stays "where you are staying", never "everyone" (owner 12/10; rule r39). Pass the event.
+const STAY_HERE = (ev) => (ev && isPairEvent(ev) ? 'Where you are staying' : 'Where everyone stays');
+const areaLabelFor = (id, ev) => (id === 'lodging' && ev && isPairEvent(ev) ? STAY_HERE(ev) : AREA_LABELS[id])
   || (id ? String(id).charAt(0).toUpperCase() + String(id).slice(1) : 'Area');
 
 // Host Shell V2 — WIRED PROTOTYPE (separate app, real engines).
@@ -163,7 +165,7 @@ import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay } from '@app/lib/taskLead';
 // playbookDayOfChecklist was a finished engine with ZERO hostv2 imports — the
 // frozen CRA rendered it and the shipping shell never did (audit 2026-08-21).
-import { playbookDayOfChecklist } from '@app/lib/playbooks';
+import { playbookDayOfChecklist, isPairEvent } from '@app/lib/playbooks';
 import { settleChoicePatch, choiceStateFor, choiceAttribution } from '@app/lib/choiceProvenance';
 import { reconcileChecklist, reconcileSummary } from '@app/lib/checklistReconcile';
 import { measureRows, playReorder } from '@app/lib/flipReorder';
@@ -4594,7 +4596,7 @@ export default function HostShellV2() {
                12/1/2026, bug 5): at 390 nothing else opened the editor. The
                same handler and name as the wide header's "Date & time" chip. */
             <button type="button" className="tt-when-door" data-tt-when-door onClick={() => openPart(dateDoor)}
-              aria-label={areaLabelFor(dateDoor.id) + (dateDoor.handled ? ' — handled' : ' — still open') + '. Open it.'}>
+              aria-label={areaLabelFor(dateDoor.id, event) + (dateDoor.handled ? ' — handled' : ' — still open') + '. Open it.'}>
               <span className="tt-when-text">{when}{when && urgency.length ? ' · ' : ''}<span data-tt-urgency>{urgency.join(' · ')}</span></span>
             </button>
           ) : (
@@ -6059,7 +6061,7 @@ export default function HostShellV2() {
   // When the dated work is due now, the phrase NAMES the open steps ("Shopping
   // and Budget need you"), never "dated work needs you now", which named none
   // (owner, 12/4/2026; UX_06). The plan parts are the one progress reader's.
-  const openStepsPhrase = openStepsNeedYou(planParts ? planParts.parts.filter((x) => !x.handled).map((x) => areaLabelFor(x.id)) : []);
+  const openStepsPhrase = openStepsNeedYou(planParts ? planParts.parts.filter((x) => !x.handled).map((x) => areaLabelFor(x.id, event)) : []);
   const horizonIsSteps = !!(planHorizonShort && planHorizon.days <= 0 && openStepsPhrase);
   const horizonPhrase = planHorizonShort ? (planHorizon.days <= 0 ? openStepsPhrase : `next dated work: ${planHorizonShort}`) : null;
   const ledgerExpiryShort = ledgerExpiry ? (() => {
@@ -6660,7 +6662,7 @@ export default function HostShellV2() {
       {rib.parts.map((p) => (
         <li key={p.id} className={p.handled ? 'is-done' : p.now ? 'is-now' : 'is-open'} data-reason-part={p.id} data-state={p.handled ? 'done' : 'open'}>
           {p.handled ? <span className="rk-ck">✓</span> : <i aria-hidden="true" />}
-          <span className="rk-nm">{areaLabelFor(p.id)}</span>
+          <span className="rk-nm">{areaLabelFor(p.id, event)}</span>
           {!p.handled && p.why ? <span className="rk-why" data-part-why>{p.why}</span> : null}
         </li>
       ))}
@@ -7311,7 +7313,7 @@ export default function HostShellV2() {
   const SECTION_OF_PAGE = Object.fromEntries(Object.entries(SECTION_PAGE).map(([k, p]) => [p, k]));
   // Your plan's rows, in the order it draws them, with the status it shows.
   const planRowsInOrder = () => [
-    ...shellLooseParts().map((p) => ({ k: 'part:' + p.id, status: shellLooseState(p), label: areaLabelFor(p.id), part: p })),
+    ...shellLooseParts().map((p) => ({ k: 'part:' + p.id, status: shellLooseState(p), label: areaLabelFor(p.id, event), part: p })),
     ...sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).flatMap((g) => g.rows)
       .filter((r) => r.k !== 'pass').map((r) => ({ k: r.k, status: shellRowState(r.k), label: r.label })),
   ];
@@ -13255,9 +13257,9 @@ export default function HostShellV2() {
               ) : <div className="shelf-label srail-t">{g.title}</div>}
               {shellOn && gi === 0 && shellLooseParts().map((p) => (
                 <button key={'part-' + p.id} type="button" className="srail-row" data-yp-part={p.id} data-shell-row
-                  aria-labelledby={'side-l-part-' + p.id + (shellLooseState(p) ? ' side-comma side-st-part-' + p.id : '')} title={areaLabelFor(p.id)} onClick={() => { setShellMenu(false); openPart(p); }}>
+                  aria-labelledby={'side-l-part-' + p.id + (shellLooseState(p) ? ' side-comma side-st-part-' + p.id : '')} title={areaLabelFor(p.id, event)} onClick={() => { setShellMenu(false); openPart(p); }}>
                   {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
-                  <span className="srail-l" id={'side-l-part-' + p.id}>{areaLabelFor(p.id)}</span>
+                  <span className="srail-l" id={'side-l-part-' + p.id}>{areaLabelFor(p.id, event)}</span>
                   {shellStateTag(shellLooseState(p), 'side-st-part-' + p.id)}
                 </button>
               ))}
@@ -13728,7 +13730,7 @@ export default function HostShellV2() {
                             {gi === 0 && loose.map((p) => (
                               <button key={'part-' + p.id} type="button" className="yp-row" data-yp-part={p.id} onClick={() => openPart(p)}>
                                 {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
-                                <span className="yp-name">{areaLabelFor(p.id)}</span>
+                                <span className="yp-name">{areaLabelFor(p.id, event)}</span>
                                 {st(shellLooseState(p))}
                                 <span className="chev" aria-hidden="true">›</span>
                               </button>
@@ -13798,12 +13800,12 @@ export default function HostShellV2() {
                         return (
                           <button key={p.id} type="button" className={'tt-part is-' + st} data-part={p.id} data-state={st}
                             data-reason-part={p.id}
-                            aria-label={areaLabelFor(p.id) + (p.handled ? ' — handled' : p.now ? ' — still open, and the question above is about it' : ' — still open') + '. Open it.'}
+                            aria-label={areaLabelFor(p.id, event) + (p.handled ? ' — handled' : p.now ? ' — still open, and the question above is about it' : ' — still open') + '. Open it.'}
                             onClick={() => openPart(p)}>
                             <i aria-hidden="true" />
                             {/* No NOW tag on any tall iPad (owner ruling 10, 11/23/2026,
                                 every surface): the current part's name is bold instead. */}
-                            <span className="tt-pl">{p.handled ? <span className="rk-ck">✓ </span> : ''}{areaLabelFor(p.id)}</span>
+                            <span className="tt-pl">{p.handled ? <span className="rk-ck">✓ </span> : ''}{areaLabelFor(p.id, event)}</span>
                             {!p.handled && p.why ? <span className="rk-why" data-part-why>{p.why}</span> : null}
                           </button>
                         );
@@ -13824,7 +13826,7 @@ export default function HostShellV2() {
                           shopping joining the plan) is named here, so "4 of 7"
                           never silently becomes "4 of 8". */}
                       {ledgerExpiry && ledgerExpiryShort && (
-                        <span data-tt-ledger-change>{` · ${areaLabelFor(ledgerExpiry.id).toLowerCase()} starts ${ledgerExpiryShort}`}</span>
+                        <span data-tt-ledger-change>{` · ${areaLabelFor(ledgerExpiry.id, event).toLowerCase()} starts ${ledgerExpiryShort}`}</span>
                       )}
                       </span>
                       {/* One date once: when the next dated work IS the day the
@@ -16010,7 +16012,7 @@ export default function HostShellV2() {
                                   return (
                                     <button key={c.id || ix} type="button" className="chip"
                                       onClick={e => { e.stopPropagation(); openPart(c); }}
-                                      aria-label={areaLabelFor(c.id) + (c.handled ? ' — handled' : ' — still open') + '. Open it.'}
+                                      aria-label={areaLabelFor(c.id, event) + (c.handled ? ' — handled' : ' — still open') + '. Open it.'}
                                       data-chip-state={c.handled ? 'done' : 'open'}
                                       /* DONE AND OPEN READ APART (owner-approved renders, 12/4/2026):
                                          a done step is a green ✓ in muted text; an open step is
@@ -16019,7 +16021,7 @@ export default function HostShellV2() {
                                          name; its aria-label says handled or still open. */
                                       style={{ padding: '5px 11px', fontSize: 'var(--t-pill)', fontWeight: c.handled ? 550 : 700, letterSpacing: '.02em', display: 'inline-flex', alignItems: 'center', gap: 5, color: c.handled ? 'var(--muted)' : isNext ? 'var(--steel-soft)' : 'var(--ink-soft)' }}>
                                       <span className="chip-mark" aria-hidden="true" />
-                                      {areaLabelFor(c.id)}
+                                      {areaLabelFor(c.id, event)}
                                     </button>
                                   );
                                 })}
@@ -16473,12 +16475,12 @@ export default function HostShellV2() {
                         <button key={c.id || i} type="button" className="line" data-plan-part={c.id}
                           style={{ padding: '5px 0', width: '100%', minHeight: 44, alignItems: 'center', background: 'none', border: 0, font: 'inherit', textAlign: 'left', cursor: partCanOpen(c) ? 'pointer' : 'default' }}
                           onClick={() => openPart(c)} disabled={!partCanOpen(c)}>
-                          <span className="of">{areaLabelFor(c.id)}</span>
+                          <span className="of">{areaLabelFor(c.id, event)}</span>
                           <span className="amt" style={{ color: 'var(--ok)', fontWeight: 600 }}>handled{partCanOpen(c) ? <span aria-hidden="true" style={{ color: 'var(--faint)', marginLeft: 'var(--sp-2)' }}>›</span> : null}</span>
                         </button>
                       ) : (
                         <button key={c.id || i} className="frow" data-plan-part={c.id} style={{ padding: 'var(--sp-2) 2px', minHeight: 44, alignItems: 'center' }}
-                          onClick={() => { if (partCanOpen(c)) { openPart(c); return; } toast(c.cueLabel || areaLabelFor(c.id)); }}>
+                          onClick={() => { if (partCanOpen(c)) { openPart(c); return; } toast(c.cueLabel || areaLabelFor(c.id, event)); }}>
                           {/* `cueLabel` is legitimately null on some items in some
                               states, and this rendered it unconditionally — an
                               empty 44px button behind a navigation chevron, which
@@ -16488,7 +16490,7 @@ export default function HostShellV2() {
                               And the chevron goes when there is nowhere to go —
                               the house rule is a glyph only when the handler
                               routes, and this one is conditional on `c.route`. */}
-                          <span className="f-main"><span className="f-name" style={{ fontSize: 'var(--t-body)' }}>{c.cueLabel || areaLabelFor(c.id)}</span></span>
+                          <span className="f-main"><span className="f-name" style={{ fontSize: 'var(--t-body)' }}>{c.cueLabel || areaLabelFor(c.id, event)}</span></span>
                           {partCanOpen(c) ? <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span> : null}
                         </button>
                       ))}
@@ -17007,7 +17009,7 @@ export default function HostShellV2() {
                         const md = moneyDatesFor(event);
                         const dueSoon = md.relevant ? md.rows.filter((r) => !r.passed && r.daysLeft <= 14) : [];
                         return {
-                          key: 'lodging', label: 'Where everyone stays',
+                          key: 'lodging', label: STAY_HERE(event),
                           sub: dueSoon.length
                             ? dueSoon[0].label.toLowerCase() + ' in ' + dueSoon[0].daysLeft + (dueSoon[0].daysLeft === 1 ? ' day' : ' days')
                             : (travel.lodging.notBookedCount != null && travel.lodging.roster.length > 0
@@ -17660,10 +17662,10 @@ export default function HostShellV2() {
                     // A wrapping row, not "text · button" (live check, 11/17/2026):
                     // at 390px the button wrapped and left the "·" dangling.
                     <div className="grounding" data-venue-stay style={{ margin: '0 0 var(--sp-2)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', rowGap: 'var(--sp-2)' }}>
-                      <span>Where everyone stays: <b>{stayName || 'not picked yet'}</b></span>
+                      <span>{STAY_HERE(event)}: <b>{stayName || 'not picked yet'}</b></span>
                       {/* G63 (owner ruling 11/19/2026): on a trip without the Pass the tap
                           opens the Pass sheet, so the words say so instead of promising a search. */}
-                      <button className="mini" onClick={() => goToLodgingCockpit()}>{destinationLocked(event) ? 'Where everyone stays — with the Pass' : stayName ? 'Open it' : (vf.name && !vf.isHome ? 'Find places near the party' : 'Find places to stay')}</button>
+                      <button className="mini" onClick={() => goToLodgingCockpit()}>{destinationLocked(event) ? STAY_HERE(event) + ' — with the Pass' : stayName ? 'Open it' : (vf.name && !vf.isHome ? 'Find places near the party' : 'Find places to stay')}</button>
                     </div>
                   );
                 })()}
@@ -19207,7 +19209,7 @@ export default function HostShellV2() {
               if (destinationLocked(event)) {
                 return (
                   <div style={{ padding: '2px 0' }}>
-                    <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>Where everyone stays lives here — the stay, who needs a room, and the lodging plan for a multi-day event. It’s part of the destination toolkit, which the One-Event Pass unlocks for this event.</p>
+                    <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>{STAY_HERE(event)} lives here — the stay, who needs a room, and the lodging plan for a multi-day event. It’s part of the destination toolkit, which the One-Event Pass unlocks for this event.</p>
                     <button className="cta" style={{ width: '100%' }} onClick={() => setSheet({ kind: 'pass' })}>{withPassPrice('See the One-Event Pass')}</button>
                   </div>
                 );
@@ -19272,7 +19274,7 @@ export default function HostShellV2() {
                 const adding = stayEdit && !editing ? stayEdit : null;
                 return (
                   <div data-lodging-stays>
-                    <SheetHero eyebrow="Where everyone stays"
+                    <SheetHero eyebrow={STAY_HERE(event)}
                       star={`${stays.length} ${stays.length === 1 ? 'stay' : 'stays'}`}
                       sub={onePlace ? `All at ${byPlace[0].place}.` : `Across ${byPlace.length} places.`} />
                     {byPlace.map((g) => (
@@ -19445,7 +19447,7 @@ export default function HostShellV2() {
                                 <span key={i} style={{ flex: 1, height: 3, borderRadius: 2, background: i <= lstage.index ? 'var(--steel)' : 'var(--line)' }} />
                               ))}
                             </div>
-                            <SheetHero eyebrow={LODGING_STAGE_LABEL[lstage.stage] || 'Where everyone stays'} star={lstage.title} sub={lstage.why} />
+                            <SheetHero eyebrow={LODGING_STAGE_LABEL[lstage.stage] || STAY_HERE(event)} star={lstage.title} sub={lstage.why} />
                           </>
                         )}
                         {!onWeighingSide && (
