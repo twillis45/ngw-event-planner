@@ -657,7 +657,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const opened = open != null ? guests.find((g) => g.id === open) : null;
   const tablet = layout !== 'phone';
   // THE DEPTH LOOK'S BODY (hostv2 ?neu=1, phone; canvas GI/GA): the shell hands it in through the kit host, so off the flag this is null and nothing below changes.
-  const NeuBody = host && host.neuGuests && !tablet ? host.neuGuests : null;
+  let NeuBody = host && host.neuGuests && !tablet ? host.neuGuests : null;
   // SPLIT (UX_13): the detail pane always shows someone once there are names.
   const shownGuest = layout === 'split' && !qs.length && byName ? (opened || shown[0] || null) : null;
   const selectedId = layout === 'split' ? (shownGuest && shownGuest.id) : open;
@@ -793,6 +793,12 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       <button className="ic" aria-label="More" onClick={() => setSheet('more')}>⋯</button>
     </span>
   );
+  // TWO PLATES (hostv2 ?neu=1, from 1024; canvas BX-guests): once replies matter, the reply ring and its one lit key on the left plate,
+  // Updates and questions on the right. The shell hands the pair in through the kit host (off the flag it is null and nothing below
+  // changes). The page's own Back, title and Add/More keys stay above the plates; the room (every guest) opens in the left plate.
+  const pairShows = !!(host && host.neuGuestsPair) && layout === 'split' && !qs.length && byName && named > 0 && trackReplies && (ps.sent || guests.some((g) => rsvpState(g) !== 'pending'));
+  const navInList = pairShows ? null : nav;
+  if (pairShows) NeuBody = host.neuGuests;   // the room in the left plate is the depth look's own (tokens, households), as on a phone
   const neuBundle = NeuBody ? {
     ev, save, ps, steps: path.steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest,
     text, setText, add: () => { const ed = addNamesEdit(ev, addLines, { splitCouples: true }); if (!ed) return; const split = addLines.some((l) => detectCoupleNames(guestLine(l).name)); if (save(ed)) { setText(''); setContact(''); setCouple(split ? { lines: addLines, before: guests } : null); } },
@@ -801,7 +807,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   } : null;
   const listPane = (<>
     <main className="view" data-view="guests">
-    {typeof nav === 'function' ? nav(acts) : <>{nav}{acts}</>}
+    {pairShows ? null : typeof navInList === 'function' ? navInList(acts) : <>{navInList}{acts}</>}
     <section data-guests>
       {/* THE STRONG HEADLINE (owner, 11/29/2026; UX_12 §4): who's coming of the
           plan, or the number she plans for; while a question is open, the
@@ -940,6 +946,20 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     {actionEl}
   </>);
   if (!tablet) return listPane;
+  if (pairShows) {
+    const Pair = host.neuGuestsPair;
+    const sat = guests.filter((g) => rsvpState(g) === 'pending').map((g) => String(g.name || '').trim().split(/\s+/)[0]).filter(Boolean);
+    return (
+      <Pair p={{
+        ev, save, counts, of: locked || planned, named, toNudge, noReach, sample, status,
+        chrome: typeof nav === 'function' ? nav(acts) : <>{nav}{acts}</>,
+        listEl: listPane, onNudge: () => setSheet('nudge'), nudgeLabel: path.action && path.action.kind === 'nudge' ? path.action.label : null,
+        pendingNames: sat, opened: opened ? { id: opened.id, name: opened.name } : null,
+        detailEl: opened ? <><h2 className="dhead">{opened.name}</h2><GuestDetail key={opened.id} ev={ev} g={opened} i={indexOf(opened)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} /></> : null,
+        closeGuest: () => setOpen(null),
+      }} />
+    );
+  }
   // iPad (UX_13): the list pane with its action in its bar; beside it (split) or
   // over it (compact, a pushed page) the guest.
   const detailGuest = layout === 'split' ? shownGuest : opened;
