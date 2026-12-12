@@ -21494,7 +21494,7 @@ export default function HostShellV2() {
                     />
                   ) : (
                     <SheetHero
-                      eyebrow="Getting here"
+                      eyebrow="Arrival plan"
                       star={ar.airportOptions.length > 0 ? `${ar.airportOptions.length} airport${ar.airportOptions.length === 1 ? '' : 's'} listed` : 'No airports listed yet'}
                       sub={ar.airportOptions.length > 0
                         ? 'The options below feed the getting-here note — honest tradeoffs and all.'
