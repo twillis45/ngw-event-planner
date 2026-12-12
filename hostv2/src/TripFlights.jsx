@@ -29,7 +29,7 @@ export default function TripFlights({ event, patch }) {
   return (
     <div data-trip-flights style={{ margin: '0 0 var(--sp-4)' }}>
       <div className="shelf-label" style={{ margin: '0 0 var(--sp-2)' }}>What the flights cost</div>
-      <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>Everyone books their own flight. Keep what was paid in total and the confirmation. It stays on this plan; nothing here is sent anywhere.</p>
+      <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>{/couple/i.test(String((event && event.type) || '')) ? 'You book your own flights. Keep what was paid in total and the confirmation.' : 'Everyone books their own flight. Keep what was paid in total and the confirmation.'}{' '}It stays on this plan; nothing here is sent anywhere.</p>
       <div className="lodge-form">
         <label className="lodge-f full"><span className="of">Total for the flights</span>
           <input className="field" inputMode="decimal" placeholder="Amount in dollars" value={total}
