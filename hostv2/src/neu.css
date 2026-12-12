@@ -44,6 +44,8 @@
 @import './neu-dn.css';
 /* Food's question as the board's composition and Guests' one lit key on a wide screen (canvas FD-D, FD-IL, BX-guests-D, BX-guests-IL). In the top block: an @import after a rule is dropped. */
 @import './neu-fg.css';
+/* The Calendar as a screen on the stage, and the Next step plate the same at 1440 and 1180 (canvas CL-D, NV1-D). In the top block: an @import after a rule is dropped. */
+@import './neu-vp-ch.css';
 /* ─── THE DEPTH LOOK (?neu=1 only; owner 12/8/2026) ────────────────────────────
    Every rule here is scoped to a neu-* class that only renders behind the flag,
    so the app without ?neu=1 is untouched. Depth is built from the theme's own
