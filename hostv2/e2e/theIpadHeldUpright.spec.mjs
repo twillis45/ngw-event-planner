@@ -44,7 +44,7 @@ const underDock = (page, scope) => page.locator(scope).first().evaluate((root) =
   const dock = document.querySelector('[data-shell-tabs]'); if (!dock || dock.classList.contains('is-away')) return [];
   const d = dock.getBoundingClientRect();
   return [...root.querySelectorAll('button, a[href], input, select, textarea')].filter((el) => el.getClientRects().length && !el.closest('[data-shell-tabs]'))
-    .filter((el) => { const r = el.getBoundingClientRect(); const cx = r.x + r.width / 2, cy = r.y + r.height / 2; return r.width > 1 && cx >= d.left && cx <= d.right && cy >= d.top && cy <= d.bottom; })
+    .filter((el) => { const r = el.getBoundingClientRect(); const cx = r.x + r.width / 2, cy = r.y + r.height / 2; if (!(r.width > 1 && cx >= d.left && cx <= d.right && cy >= d.top && cy <= d.bottom)) return false; const top = document.elementFromPoint(cx, cy); return !!top && !!top.closest('[data-shell-tabs]'); })   // what a thumb would hit
     .map((el) => (el.getAttribute('aria-label') || el.textContent || el.className).toString().trim().slice(0, 30));
 }, null);
 // at the very end of the page, the last thing on it clears the dock where the dock rests (it slides away while the page scrolls, and comes home)
@@ -165,3 +165,42 @@ for (const vp of [A, B]) {
     await page.screenshot({ path: SHOTS + 'plan-' + vp.name + '-end.png' });
   });
 }
+
+// ── EVERY OTHER SCREEN: no side scroll and no control under the dock, at each upright size ──
+const SCREENS = [
+  { name: 'Food', open: (p) => p.locator('[data-yp-section="food"], [data-yp-part="food"]').first().click() },
+  { name: 'Money', open: (p) => p.locator('[data-yp-section="budget"]').first().click() },
+  { name: 'Guests', open: (p) => p.locator('[data-yp-section="guests"]').first().click() },
+  { name: 'Hiring', open: (p) => p.locator('[data-yp-section="vendors"]').first().click() },
+  { name: 'Risks', open: (p) => p.locator('[data-yp-section="risks"]').first().click() },
+  { name: 'Seats', open: (p) => p.locator('[data-yp-section="seating"]').first().click() },
+  { name: 'Space', open: (p) => p.locator('[data-yp-section="space"]').first().click() },
+  { name: 'Venue', open: (p) => p.locator('[data-yp-section="venue"]').first().click() },
+  { name: 'Calendar', open: (p) => p.locator('[data-yp-section="calendar"]').first().click() },
+  { name: 'The Day', tab: 'day' },
+  { name: 'After', tab: 'after' },
+];
+for (const vp of [A, B]) {
+  for (const sc of SCREENS) {
+    test('survey: ' + sc.name + ' at ' + vp.name + ' (no side scroll, nothing under the dock)', async ({ page }) => {
+      await boot(page, vp);
+      if (sc.tab) await page.locator('[data-shell-tab="' + sc.tab + '"]').click();
+      else { await page.locator('[data-shell-tab="plan"]').click(); await page.waitForTimeout(500); await sc.open(page); }
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: SHOTS + 'survey-' + sc.name.replace(/ /g, '') + '-' + vp.name + '.png' });
+      expect(await noSideScroll(page), 'no side scroll').toBe(true);
+      // the dock floats over a scrolling page, so what is held to account is the END of the page (it can be scrolled clear of the dock) and the page's own sheet
+      const end = await page.locator('.app').evaluate((el) => { el.scrollTo(0, el.scrollHeight); return el.scrollHeight - el.clientHeight - el.scrollTop; });
+      await page.waitForTimeout(400);
+      expect(await underDock(page, '.app'), 'at the end of the page a control is under the dock').toEqual([]);
+      expect(end).toBeGreaterThanOrEqual(0);
+    });
+  }
+}
+
+// 1024x1366 (iPad Pro 13-inch upright) wears the sidebar layout: held to "does not break" (no side scroll), not to the portrait boards
+test('1024x1366 does not break: the first screen has no side scroll', async ({ page }) => {
+  await boot(page, PRO);
+  expect(await noSideScroll(page)).toBe(true);
+  await page.screenshot({ path: SHOTS + 'pro-1024x1366.png' });
+});
