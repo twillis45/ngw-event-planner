@@ -21315,7 +21315,21 @@ export default function HostShellV2() {
                   <div className="shelf-label">{tripG ? 'Airport to the stay' : 'Worth telling everyone'}</div>
                   <div className="lodge-form">
                     <label className="lodge-f full"><span className="of">{tripG ? 'How you get from the airport' : 'Getting back at night'}</span>
-                      <input className="field" style={fld} placeholder={tripG ? 'e.g. shuttle booked with the stay, taxi, rental car' : 'e.g. no rideshare after 9pm — last shuttle 11:30'} value={f.lastReturnNote} onChange={setF('lastReturnNote')} aria-label="The honest note about getting back at night" /></label>
+                      {tripG ? (() => {
+                        const OPTS = ['Shuttle booked with the stay', 'Taxi from the airport', 'Rideshare', 'Rental car', 'Private transfer'];
+                        const cur = f.lastReturnNote || '';
+                        const sel = OPTS.includes(cur) ? cur : (cur || f.lastReturnOther ? '__other' : '');
+                        return (<>
+                          <select className="field" style={fld} value={sel} aria-label="How you get from the airport"
+                            onChange={e => { const v = e.target.value; setGroundForm({ ...f, lastReturnNote: v === '__other' ? (OPTS.includes(cur) ? '' : cur) : v, lastReturnOther: v === '__other' }); }}>
+                            <option value="">Choose one</option>
+                            {OPTS.map(o => <option key={o} value={o}>{o}</option>)}
+                            <option value="__other">Something else</option>
+                          </select>
+                          {sel === '__other' && <input className="field" style={fld} placeholder="Say how" value={f.lastReturnNote} onChange={setF('lastReturnNote')} aria-label="The honest note about getting back at night" />}
+                        </>);
+                      })() : <input className="field" style={fld} placeholder={tripG ? 'e.g. shuttle booked with the stay, taxi, rental car' : 'e.g. no rideshare after 9pm — last shuttle 11:30'} value={f.lastReturnNote} onChange={setF('lastReturnNote')} aria-label="The honest note about getting back at night" />}
+                    </label>
                     {(f.pickups || []).flatMap((pk, pi) => [
                       <label key={'pn' + pi} className="lodge-f"><span className="of">{pi === 0 ? 'Pickup spot' : 'Another spot'}</span>
                         <input className="field" style={fld} placeholder={pi === 0 ? (tripG ? 'Airport arrivals, the stay’s front desk…' : 'Hotel lobby, venue gate…') : 'One more if needed'} value={pk.name}
@@ -21327,7 +21341,7 @@ export default function HostShellV2() {
                           aria-label={'Note about pickup spot ' + (pi + 1)} /></label>,
                     ])}
                     <label className="lodge-f full">
-                      <button className="mini" type="button" onClick={() => setGroundForm(d => ({ ...d, pickups: [...((d && d.pickups) || []), { name: '', note: '' }] }))}>+ Add {(f.pickups || []).length ? 'another' : 'a'} pickup spot</button>
+                      <button className="mini" type="button" style={{ alignSelf: 'flex-start', width: 'auto' }} onClick={() => setGroundForm(d => ({ ...d, pickups: [...((d && d.pickups) || []), { name: '', note: '' }] }))}>+ Add {(f.pickups || []).length ? 'another' : 'a'} pickup spot</button>
                     </label>
                   </div>
                   <div className="actions-row" style={{ marginTop: 10 }}>
