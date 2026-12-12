@@ -563,6 +563,14 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
   // suggestions) hands the shell's own navbar Back a label and a step, instead of drawing a second Back of its own.
   const [inner, setInner] = useState(null);
   useEffect(() => { setInner(null); }, [page]);
+  // A MODAL PAGE TAKES THE KEYBOARD IN AND GIVES IT BACK (reviewer 12/12: aria-modal, but focus stayed on the row behind it). Once, on arrival,
+  // and only when the page is modal (not docked beside a card, not under one): focus goes to the page itself; on close it returns to what opened it.
+  useEffect(() => {
+    const el = ref.current, opener = document.activeElement;
+    if (!el || beside || under) return undefined;
+    if (!el.contains(opener)) el.focus({ preventScroll: true });
+    return () => { if (opener && opener !== document.body && document.contains(opener) && typeof opener.focus === 'function') opener.focus({ preventScroll: true }); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const line = status ? (
     <p className={status.ok ? 'done' : 'fine'} role="status" aria-live="polite" data-done>
       {status.msg}{status.action && <> <button className="link" onClick={status.onAction}>{status.action}</button></>}{status.dismiss && <> <button className="link" onClick={status.dismiss}>Got it</button></>}
@@ -606,7 +614,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
       onAnimationEnd={risen}
       // Under a card opened over it: there, but out of reach until the card closes.
       data-under={under ? '' : undefined} inert={under ? true : undefined} aria-hidden={under ? 'true' : undefined}
-      role="dialog" aria-modal={beside || under ? 'false' : 'true'} aria-label={PART_TITLE[page]}
+      role="dialog" aria-modal={beside || under ? 'false' : 'true'} aria-label={PART_TITLE[page]} tabIndex={-1} data-neu-ax-focus
       style={beside ? { ...(box || {}), right: 'auto', width: 'var(--parts-list-w)' } : (box || undefined)}>
       {layout === 'phone' ? body : <div className={'tablet compact'} data-layout={layout}>{body}</div>}
     </div>

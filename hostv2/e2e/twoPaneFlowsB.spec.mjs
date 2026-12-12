@@ -176,16 +176,16 @@ for (const vp of VIEWPORTS) {
       await shot(page, vp, 'venue');
     });
 
-    test('People you’re hiring: the vendor card with its status ladder on the left, the page on the right, two equal raised plates (HR5 beside HR4)', async ({ page }) => {
+    test('People you’re hiring: the page on the left, the vendor card with its status ladder on the right, two equal raised plates (HR5 beside HR4)', async ({ page }) => {
       await boot(page, vp);
       await open(page, /People you’re hiring/);
       const list = page.locator('.gk-part[data-beside] > .tablet');
       const card = page.locator('.sheet > .sheet-body').first();
       await expect(card).toBeVisible({ timeout: 10_000 });
-      const [c, l] = [await rect(card), await rect(list)];                                            // the board's order: the card, then the page
+      const [c, l] = [await rect(card), await rect(list)];                                            // owner 12/12: the page, then the card
       expect(Math.abs(c.width - l.width), 'equal columns').toBeLessThanOrEqual(3);
-      expect(Math.round(l.left - c.right), 'the gap').toBe(TOK.space.gapWide);
-      expect(Math.round(vp.width - l.right), 'the right margin is the gap too').toBe(TOK.space.gapWide);
+      expect(Math.round(c.left - l.right), 'the gap').toBe(TOK.space.gapWide);
+      expect(Math.round(vp.width - c.right), 'the right margin is the gap too').toBe(TOK.space.gapWide);
       expect(Math.abs(c.top - l.top) + Math.abs(c.bottom - l.bottom), 'the plates start and end together').toBeLessThanOrEqual(2);
       for (const loc of [list, card]) {
         expect(await loc.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe(px(TOK.radius.hero));
@@ -196,12 +196,12 @@ for (const vp of VIEWPORTS) {
       await expect(page.locator('.gk-part[data-beside] .navbar')).toBeHidden();
       const strip = await rect(page.locator('.gk-part[data-beside] .neu-hr-strip').first());
       expect(strip.top - l.top, 'no dead band above the page').toBeLessThanOrEqual(TOK.space.pad * 3);
-      // the status ladder (the vendor's own, from the plan) is in the left plate: five steps, the vendor's own step stands
+      // the status ladder (the vendor's own, from the plan) is in the right plate: five steps, the vendor's own step stands
       await card.locator('[data-vtabkey="status"]').click();
       const steps = card.locator('.vc-statuspick .vc-pill');
       await expect(steps).toHaveCount(5);
       await expect(steps.filter({ hasText: 'Deposit paid' })).toHaveAttribute('aria-pressed', 'true');
-      expect((await rect(steps.first())).right, 'the ladder is in the card, left of the page').toBeLessThan(l.left);
+      expect((await rect(steps.first())).left, 'the ladder is in the card, right of the page').toBeGreaterThan(l.right);
       await noSideScroll(page);
       await shot(page, vp, 'hiring');
     });

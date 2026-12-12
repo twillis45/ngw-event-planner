@@ -564,8 +564,9 @@ export function applyStudioMatte(override) {
   set('--neu-c-accent', NEU.accent);
   // Words on a filled accent pill (owner 12/11 pop-up card): deep ink, 7:1 on the accent.
   set('--neu-c-on-accent', NEU.onAccent);
-  // Focus rings: dark's blue, deepened in light only as far as the 3:1 floor needs (owner 12/11).
-  set('--neu-c-focus-ring', NEU.focusRing || NEU.accent);
+  // Focus rings draw in the focus token itself: ONE colour, so the ring that renders is the one the 3:1 gate (theDepthLookIsAccessible) measures.
+  // (Light's old #087FFF ring measured 2.56 to 3.0 on the lit key, dock tab, tokens, Search and Mark all, 12/12.)
+  set('--neu-c-focus-ring', NEU.focus);
   set('--neu-c-accent-40', `rgba(${NEU.accentRgb},.4)`);
   set('--neu-c-accent-80', `rgba(${NEU.accentRgb},.8)`);
   set('--neu-c-accent-30', `rgba(${NEU.accentRgb},.3)`);

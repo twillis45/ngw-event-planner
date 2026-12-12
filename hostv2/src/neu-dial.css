@@ -113,8 +113,14 @@
 [data-neu][data-neu][data-neu] .neu-dial-dot.is-done{ background:var(--neu-c-faint); transform:none; }
 [data-neu][data-neu][data-neu][data-neu] .neu-dial-dot.is-active{ width:12px; height:12px; margin:-6px 0 0 -6px;
   background:var(--neu-c-ink); box-shadow:0 0 0 2.5px var(--neu-c-page), 0 0 0 3.5px var(--steel), 0 0 12px 2px color-mix(in oklab, var(--steel) 55%, transparent); }
-/* the bead is small; its tap target is not */
-[data-neu][data-neu] .neu-dial-dot::after{ content:''; position:absolute; inset:-14px; border-radius:50%; }
+/* the bead is small; its tap target is not: a tap-token band (two tokens wide, cut to one at most) turned to lie along the dial's radius, cut to its own wedge of the
+   ring (NeuDayDial sets --ax-rot and --ax-hit), so crowded moments share the room instead of covering each other (reviewer 12/12: 37px, two at 5px). */
+[data-neu][data-neu] .neu-dial-dot::after{ content:''; position:absolute; inset:auto; left:50%; top:50%; width:calc(var(--neu-sz-tap) * 2); height:var(--neu-sz-tap);
+  margin:calc(var(--neu-sz-tap) / -2) 0 0 calc(var(--neu-sz-tap) * -1); border-radius:0; transform:rotate(var(--ax-rot, 0deg)); clip-path:var(--ax-hit, none); }
+/* a dot reached by keyboard wears the focus token's ring (it had outline:0, so the dial's one tab stop was invisible). The ring sits on a
+   page-coloured halo, so it is measured against the page and not against the lit dot's own glow or the phase arc it crosses. */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .neu-dial-dot:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:6px;
+  box-shadow:0 0 0 3px var(--neu-c-page), 0 0 0 4px var(--dial-dot, var(--neu-c-ink)), 0 0 0 12px var(--neu-c-page); }
 [data-neu][data-neu] .neu-dial-tick::before{ opacity:.55; }
 [data-neu][data-neu] .neu-dial-tick > b{ font-weight:500; letter-spacing:.02em; }
 /* ONE ACCENT ON A FINE LINE (owner 12/11 3:24 "not minimalist enough nor expensive"): no rainbow. The day is one
@@ -136,4 +142,5 @@
   background:var(--neu-c-ink); box-shadow:0 0 0 3px var(--neu-c-page), 0 0 0 4px var(--dial-dot), 0 0 14px 2px color-mix(in oklab, var(--dial-dot) 45%, transparent); }
 [data-neu][data-neu] .neu-dial-tick::before{ opacity:.35; }
 [data-neu][data-neu] .neu-dial-tick.is-major::before{ opacity:.6; }
-[data-neu][data-neu] .neu-dial-tick > b{ font-weight:400; opacity:.7; letter-spacing:.04em; }
+/* full strength: at .7 the hour labels measured 3.75:1 dark and 2.84 to 3.24 light (reviewer 12/12); the muted ink alone clears 4.5 */
+[data-neu][data-neu] .neu-dial-tick > b{ font-weight:400; opacity:1; letter-spacing:.04em; }

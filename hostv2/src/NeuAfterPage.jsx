@@ -17,6 +17,8 @@ import { giftCashTotal, isAbsentGiver } from '@app/lib/giftLog';
 import { draftRecap } from '@app/lib/doItForMe';
 import { getLesson } from '@app/lib/eventMemory';
 import { useHandoff } from './NeuHandoff.js';
+import { announce } from './neuAnnounce.js';
+import { getEventSyncStatus, SYNC_STATUS } from '@app/lib/api/syncState';
 import { useBx, BxPair, BxPane } from './NeuBx.jsx';
 import TOK from './neuTokens.json';
 
@@ -26,6 +28,32 @@ const led = <i className="neu-led" aria-hidden="true" />;
 const named = (g) => !!(g && String(g.name || '').trim());
 const initials = (n) => String(n || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase();
 const first = (n) => String(n || '').trim().split(/\s+/)[0] || '';
+
+// A FAILED SAVE TO THE ACCOUNT IS SAID, QUIETLY (reviewer 12/12: offline, "Marked 5 thanked" reached the toast and the failed sync said nothing).
+// This reads the one sync record (lib/api/syncState) and writes nothing. It speaks only when the record says a write to the account
+// genuinely failed (sync-failed), or is waiting while the phone is offline. A plan that is only ever on this device has no account
+// write to fail, so it says nothing: "Marked 5 thanked" is true there (it is saved on the device).
+const syncSaid = (event) => {
+  let st = null;
+  try { st = getEventSyncStatus(event); } catch { st = null; }
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  if (st === SYNC_STATUS.SYNC_FAILED) return 'Saved on this device. We couldn’t reach your account, and we’ll try again.';
+  if (st === SYNC_STATUS.PENDING && offline) return 'Saved on this device. You’re offline, so your account will catch up when you’re back.';
+  return '';
+};
+function SyncLine({ event }) {
+  const [line, setLine] = useState(() => syncSaid(event));
+  const told = useRef('');
+  useEffect(() => {
+    const read = () => setLine(syncSaid(event));
+    read();
+    const t = setInterval(read, 2500);
+    window.addEventListener('online', read); window.addEventListener('offline', read);
+    return () => { clearInterval(t); window.removeEventListener('online', read); window.removeEventListener('offline', read); };
+  }, [event]);
+  useEffect(() => { if (line && told.current !== line) announce(line); told.current = line; }, [line]);
+  return line ? <p className="neu-af-fine" data-sync-line>{line}</p> : null;
+}
 
 function Hero({ title, sub, children }) {
   return (
@@ -65,11 +93,11 @@ function TurnoutStep({ s, planned, record }) {
 }
 
 // A guest as a token: initials, a light (thanked), and a gift badge when a gift is logged.
-function Token({ x, pressed, onPick }) {
+function Token({ x, pressed, onPick, tabIndex, onFocus }) {
   const { g } = x;
   const thanked = g.thankYouSent === true;
   return (
-    <button type="button" className="neu-af-token" aria-pressed={pressed} aria-label={g.name} onClick={() => onPick(x.i)}>
+    <button type="button" className="neu-af-token" aria-pressed={pressed} aria-label={g.name} tabIndex={tabIndex} onFocus={onFocus} onClick={() => onPick(x.i)}>
       <span className="neu-af-disc">
         {initials(g.name)}
         {thanked ? <span className="neu-af-tick" aria-hidden="true"><Glyph name="tick" tone="ok" size={14} /></span> : <i className="neu-light is-open" aria-hidden="true" />}
@@ -77,6 +105,31 @@ function Token({ x, pressed, onPick }) {
       </span>
       <span className="neu-af-name">{first(g.name)}</span>
     </button>
+  );
+}
+
+// A TRAY OF TOKENS IS ONE TAB STOP (reviewer 12/12: 200 guests were 200 tab stops, with Mark all after the last). The tray is a labeled
+// group; Tab lands on one token (the one that last had the keyboard), the arrows move along it, Home and End jump to its ends, and
+// Enter or Space marks as a tap does. Each token keeps its name and aria-pressed.
+function Tray({ label, xs, pressedOf, onPick }) {
+  const [at, setAt] = useState(0);
+  const ref = useRef(null);
+  const n = xs.length;
+  const stop = Math.max(0, Math.min(at, n - 1));
+  const onKeyDown = (e) => {
+    const k = e.key;
+    const to = k === 'ArrowRight' || k === 'ArrowDown' ? stop + 1 : k === 'ArrowLeft' || k === 'ArrowUp' ? stop - 1 : k === 'Home' ? 0 : k === 'End' ? n - 1 : null;
+    if (to == null) return;
+    e.preventDefault();
+    const j = Math.max(0, Math.min(n - 1, to));
+    setAt(j);
+    const el = ref.current && ref.current.querySelectorAll('.neu-af-token')[j];
+    if (el) el.focus();
+  };
+  return (
+    <div className="neu-af-tray" role="group" aria-label={label} ref={ref} onKeyDown={onKeyDown}>
+      {xs.map((x, j) => <Token key={x.i} x={x} pressed={pressedOf(x)} onPick={() => onPick(x)} tabIndex={j === stop ? 0 : -1} onFocus={() => setAt(j)} />)}
+    </div>
   );
 }
 
@@ -106,6 +159,7 @@ const MANY_ABSENT = 8;
 function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet }) {
   const [mode, setMode] = useState('thanks');
   const [last, setLast] = useState(null);
+  const [markedAll, setMarkedAll] = useState(false);
   const all = (event.guests || []).map((g, i) => ({ g, i })).filter((x) => named(x.g));
   const yes = all.filter((x) => x.g.rsvp === 'Yes');
   const unthanked = yes.filter((x) => x.g.thankYouSent !== true);
@@ -128,6 +182,7 @@ function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet }) {
     if (mode === 'thanks') writeGuest(i, { thankYouSent: !g.thankYouSent }, g.thankYouSent ? who + ' is not marked thanked.' : 'Marked ' + who + ' thanked.');
     else { writeGuest(i, { giftReceived: !g.giftReceived }, g.giftReceived ? 'Gift from ' + who + ' removed.' : 'Noted a gift from ' + who + '.'); setLast(g.giftReceived ? null : i); }
   };
+  const pressedOf = (x) => (mode === 'thanks' ? x.g.thankYouSent === true : !!x.g.giftReceived);
   const lastGuest = mode === 'gift' && last != null ? all.find((x) => x.i === last) : null;
   return (
     <div className="neu-af-block" id="after-gifts" data-gift-log>
@@ -136,19 +191,23 @@ function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet }) {
         <button type="button" aria-pressed={mode === 'gift'} onClick={() => setMode('gift')}>Gift</button>
       </div>
       <p className="neu-af-sub">{mode === 'thanks' ? thanked + ' of ' + yes.length + ' thanked. Tap a guest to mark them thanked.' : giftCount + (giftCount === 1 ? ' gift' : ' gifts') + ' noted. Tap who sent one.'}</p>
-      <div className="neu-af-tray">
-        {yes.map((x) => <Token key={x.i} x={x} pressed={mode === 'thanks' ? x.g.thankYouSent === true : !!x.g.giftReceived} onPick={() => tap(x)} />)}
-      </div>
-      {mode === 'thanks' && unthanked.length >= 2 ? (
-        <button type="button" className="neu-af-key" data-thanks-all
-          onClick={() => writeGuests(unthanked.map((x) => x.i), { thankYouSent: true }, 'Marked ' + unthanked.length + ' thanked.')}>
-          Mark all {unthanked.length} thanked
+      <Tray label="Guests who said yes" xs={yes} pressedOf={pressedOf} onPick={tap} />
+      {/* Mark all stays in the page once it has been used (reviewer 12/12: it vanished under the keyboard's focus, and focus fell to the
+          top of the page). Used up, it says "All N thanked" and does nothing; aria-disabled, not disabled, so focus can stay on it. */}
+      {mode === 'thanks' && (unthanked.length >= 2 || markedAll) ? (
+        <button type="button" className="neu-af-key" data-thanks-all aria-disabled={unthanked.length < 2 ? 'true' : undefined}
+          onClick={() => {
+            if (unthanked.length < 2) return;
+            setMarkedAll(true);
+            writeGuests(unthanked.map((x) => x.i), { thankYouSent: true }, 'Marked ' + unthanked.length + ' thanked.');
+          }}>
+          {unthanked.length < 2 ? 'All ' + yes.length + ' thanked' : 'Mark all ' + unthanked.length + ' thanked'}
         </button>
       ) : null}
       {away.length > 0 ? (
         <>
           <span className="neu-af-label">Couldn’t come{mode === 'gift' ? '' : ', sent a gift'}</span>
-          <div className="neu-af-tray">{away.map((x) => <Token key={x.i} x={x} pressed={mode === 'thanks' ? x.g.thankYouSent === true : !!x.g.giftReceived} onPick={() => tap(x)} />)}</div>
+          <Tray label={mode === 'gift' ? 'Guests who couldn’t come' : 'Guests who couldn’t come and sent a gift'} xs={away} pressedOf={pressedOf} onPick={tap} />
         </>
       ) : null}
       {mode === 'gift' && couldAdd.length > MANY_ABSENT ? (
@@ -310,6 +369,21 @@ export default function NeuAfterPage(p) {
   const bodyRef = useRef(null);
   // a finished step flies into its light and the next one rises (canvas P1); the page still owns every fact
   useHandoff(cur, steps.map((st) => st.k), (k) => { const st = steps.find((x) => x.k === k); return !!st && st.done(s); }, bodyRef);
+  // FOCUS DOES NOT FALL TO THE TOP OF THE PAGE (reviewer 12/12). A step finishing moves the page on, and the key that finished it (Mark all)
+  // leaves with the step. When the keyboard was on something that went, it goes to the new step's heading (or the step itself), where
+  // the toast's Undo is one Tab away (HostShellV2); it never drops to the body.
+  const lastCur = useRef(cur);
+  useEffect(() => {
+    if (lastCur.current === cur) return;
+    lastCur.current = cur;
+    const a = document.activeElement;
+    if (a && a !== document.body) return;
+    const root = bodyRef.current;
+    const t = root && (root.querySelector('h2') || root);
+    if (!t) return;
+    t.setAttribute('tabindex', '-1'); t.setAttribute('data-neu-ax-focus', '');
+    try { t.focus({ preventScroll: true }); } catch { /* fine */ }
+  }, [cur]);
   const label = cur === 'done' ? 'All done' : cur === 'none' ? '' : (steps.find((st) => st.k === cur) || {}).label;
   const wide = useBx();
   // TWO PANES (canvas BX-after, 1440 and 1180): the steps on the left, the one you are on on the right. All done shows the
@@ -343,6 +417,7 @@ export default function NeuAfterPage(p) {
               {stepEl(shown)}
               {isPast ? <AfterGuestLines guestPhotoList={guestPhotoList} guestQuestionsWaiting={guestQuestionsWaiting} setSheet={setSheet} /> : null}
               <MoneyRow rows={moneyRows || []} headroom={headroom} />
+              <SyncLine event={event} />
             </div>
           </BxPane>
         </BxPair>
@@ -368,6 +443,7 @@ export default function NeuAfterPage(p) {
       {cur === 'none' && <p className="neu-af-sub">After the day: how many came, the thank-yous and gifts, a recap for guests, and one lesson for next time.</p>}
       {isPast ? <AfterGuestLines guestPhotoList={guestPhotoList} guestQuestionsWaiting={guestQuestionsWaiting} setSheet={setSheet} /> : null}
       <MoneyRow rows={moneyRows || []} headroom={headroom} />
+      <SyncLine event={event} />
       </div>
     </section>
   );

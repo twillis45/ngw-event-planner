@@ -26,6 +26,7 @@
 @import './neu-dock.css';
 @import './neu-wrapped.css';
 @import './neu-toast.css';
+@import './neu-ax.css';   /* accessibility fixes (live region, calm-entry reach, ...) */
 /* THE SHELL AT IPAD AND DESKTOP WIDTHS (canvas NV1 / YP1; owner 12/12/2026): sidebar card, Calendar rail column, master and detail, the dock held upright. An @import after any rule is dropped by the build, so it sits with the others. */
 @import './neu-vp-shell.css';
 /* money and food on a tablet and a laptop (canvas MN-D, MN-IL, FD-D, FD-IL, FD-IP; branch neu-vp-money). Last of the import block: an @import after a rule is ignored. */
@@ -1026,8 +1027,8 @@
 [data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus, [data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus-visible{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px color-mix(in srgb, var(--neu-status-now) 70%, transparent); }
 /* ONE BLUE IN BOTH THEMES (owner 12/11, markup on the Ask sheet: "light theme blue same as dark").
    The light theme's lights, LEDs, lit lips and glows now take dark's accent (neuTokens.json), and every
-   focus ring draws in --neu-c-focus-ring: dark's #4DA3FF, and in light the same hue deepened to #087FFF, the
-   lightest that clears 3:1 on the plate (3.1) and the keys (3.5); #4DA3FF there read 2.2. Link and
+   focus ring draws in --neu-c-focus-ring, which IS --neu-c-focus (dark #4DA3FF, light #1762B7): a ring is measured against the
+   pixel outside it (theDepthLookIsAccessible), and light's old #087FFF read 2.56 to 3.0 there. Link and
    label TEXT keeps --neu-c-accent-ink: the bright blue as text reads 2.2:1 on the light plate. */
 [data-neu][data-neu] :focus-visible,
 [data-neu][data-neu] :focus-within{ outline-color: var(--neu-c-focus-ring, var(--neu-c-accent)); }

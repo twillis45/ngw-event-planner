@@ -143,13 +143,12 @@
 [data-neu][data-parts-beside] .sheet-body:has(> .vcard.open) > .sheet-head strong,
 [data-neu][data-parts-beside] .sheet-body:has(> .vcard.open) > .sheet-head + .panel{ display:none; }
 
-/* BX-hiring, THE BOARD'S ORDER (HR5 beside HR4): the vendor card is the LEFT plate, the page (the strip, who, Call / Text / Email, the lit step) the right.
-   The card's column starts where the sidebar ends and the page's column follows it to the window's edge; the card keeps its left margin, the page
-   both of its, so the gap between the plates is the one gapWide and each plate is the same width. */
-[data-neu][data-neu][data-parts-beside="vendors"] .sheet{ left:var(--bx-s); right:auto; width:var(--parts-list-w); }
-[data-neu][data-neu][data-parts-beside="vendors"] .sheet > .sheet-body{ margin-right:0; }
-[data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside]{ left:calc(var(--bx-s) + var(--parts-list-w)) !important; right:0 !important; width:auto !important; }
-[data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside] > .tablet{ inset:var(--neu-sp-gap) var(--neu-sp-gapWide) var(--neu-sp-gap) var(--neu-sp-gapWide); }
+/* BX-hiring, THE ORDER (owner 12/12, reversing HR5 beside HR4): the page (the strip, who, Call / Text / Email, the lit step) is the LEFT plate, the vendor
+   card with its status ladder the RIGHT. The page's column starts where the sidebar ends and the card's follows it to the window's edge; the page keeps its
+   left margin, the card both of its, so the gap between the plates is the one gapWide and each plate is the same width. */
+[data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside]{ left:var(--bx-s) !important; right:auto !important; width:var(--parts-list-w) !important; }
+[data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside] > .tablet{ inset:var(--neu-sp-gap) 0 var(--neu-sp-gap) var(--neu-sp-gapWide); }
+[data-neu][data-neu][data-parts-beside="vendors"] .sheet{ left:calc(var(--bx-s) + var(--parts-list-w)); right:0; width:auto; }
 /* the page's own Back and the 60px bar band behind it are not needed: the sidebar is the way out, and the roles, the suggestions and a vendor keep theirs (data-inner) */
 [data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside]:not([data-inner]) .navbar{ display:none; }
 [data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside]:not([data-inner]) .gk-app::before{ display:none; }

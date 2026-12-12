@@ -28,6 +28,10 @@ const SELF_PINNED = [
   '**/aFinishedStepFliesIntoThePlan.spec.mjs',
   // Its own viewport, 390x844 (After in the depth look, canvas AF0-AF6, ?neu=1, owner 12/12/2026).
   '**/afterInTheDepthLook.spec.mjs',
+  // Their own viewports, 188x333 to 1440x900, light and dark (focus rings, the Day dial, the live region, Mark all, 200 guests, the calm entry, the dock, titles; ?neu=1, reviewer 12/12/2026).
+  '**/theDepthLookIsAccessible.spec.mjs',
+  '**/theDepthLookReadsAloud.spec.mjs',
+  '**/theDepthLookFitsSmallScreens.spec.mjs',
   // Their own viewports, 1440x900 and 1180x820 (two-pane flows A, ?neu=1, canvas BX-after / BX-calls / BX-checklist / BX-guests, owner 12/12/2026).
   '**/bxaAfter.spec.mjs',
   '**/bxaCallsChecklist.spec.mjs',
