@@ -13,3 +13,14 @@
 /* TARGETS at every width (the phone file gave these 44px only under 600px). */
 [data-neu][data-neu] .neu-hr-link{ min-height:var(--neu-sz-tap); }
 [data-neu][data-neu] [data-use-tables]{ min-width:var(--neu-sz-tap); }
+
+/* A LONG PLAN NAME ON A PHONE (78 characters measured). After's title held it in 7 lines at 360 (9 at 195): two lines at most, the rest
+   ellipsized; the whole name stays in the page for a screen reader. Next step's small name line was cut to "R…" (17px) at 195, because the
+   header kept 112px for a rename key that this view does not draw: it keeps room for the Search key only, and the name takes two lines.
+   Your plan's subtitle (the name and the date) ran under the Search key: it ends a key and a gap before the edge. */
+[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"] .tt-title-row:not(.tt-renaming) .tt-name{
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; overflow-wrap:anywhere; }
+[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-title-row:not(.tt-renaming) .tt-name{
+  display:-webkit-box; white-space:normal; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; }
+[data-neu][data-neu][data-bp="mobile"] .app.has-phone-search .tt-head:not(:has(.neu-rename)){ padding-right:calc(var(--neu-sz-tap) + var(--neu-sp-gap)); }
+[data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="plan"] .yp-sub::before{ content:''; float:right; width:calc(var(--neu-sz-tap) + var(--neu-sp-gap)); height:var(--neu-sz-tap); }
