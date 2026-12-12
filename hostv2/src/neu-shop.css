@@ -148,6 +148,12 @@
 [data-neu] .ni-amount{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
 [data-neu] .ni-qty{ min-height:44px; padding:0; border:0; background:none; font:inherit; font-size:17px; font-weight:600; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; text-decoration:underline dotted; text-underline-offset:5px; cursor:pointer; }
 [data-neu] .ni-of{ font-size:14px; color:var(--neu-c-muted); }
+/* W15 · is it enough? The amount drawn against the plan's aim: a carved track, the fill raised in the ink tier, a notch at the aim. */
+[data-neu] .ni-meter{ display:flex; flex-direction:column; gap:8px; }
+[data-neu] .ni-meter-bar{ position:relative; height:12px; border-radius:6px; background:var(--neu-c-well); box-shadow:var(--neu-carve); overflow:hidden; }
+[data-neu] .ni-meter-fill{ position:absolute; left:0; top:0; bottom:0; border-radius:6px; background:var(--neu-c-ink2); }
+[data-neu] .ni-meter-notch{ position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--neu-c-ink); }
+[data-neu] .ni-meter-line{ margin:0; font-size:13px; line-height:1.5; color:var(--neu-c-ink2); }
 [data-neu] .ni-link{ min-height:44px; padding:0; border:0; background:none; font:inherit; font-size:13px; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 [data-neu] .ni-qty-edit{ display:inline-flex; align-items:center; gap:8px; }
 [data-neu] .ni-qty-edit input{ width:96px; min-height:44px; padding:0 12px; border:0; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font:inherit; font-size:17px; font-variant-numeric:tabular-nums; }
