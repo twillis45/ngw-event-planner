@@ -84,20 +84,27 @@ function Hero({ title, sub, children }) {
 function TurnoutStep({ s, planned, record }) {
   const [v, setV] = useState('');
   const [editing, setEditing] = useState(false);
+  // focus follows the control that goes: "Change the count" opens the field, and recording again brings the button back
+  const inputRef = useRef(null);
+  const changeRef = useRef(null);
+  const back = useRef(false);
+  useEffect(() => { if (editing && inputRef.current) inputRef.current.focus({ preventScroll: true }); }, [editing]);
+  // a frame later: Enter is still being pressed, and a key that lands on a button as it takes focus would press it (it reopened the field)
+  useEffect(() => { if (back.current && changeRef.current) { back.current = false; requestAnimationFrame(() => { if (changeRef.current) changeRef.current.focus({ preventScroll: true }); }); } });
   if (s.reconciled && !editing) {
     return (
       <Hero title={s.actual != null ? s.actual + ' came.' : 'Turnout recorded.'} sub="Turnout recorded — the next plan sizes smarter for it.">
-        <button type="button" className="neu-af-key" data-turnout-change onClick={() => { setV(s.actual != null ? String(s.actual) : ''); setEditing(true); }}>Change the count</button>
+        <button type="button" className="neu-af-key" data-turnout-change ref={changeRef} onClick={() => { setV(s.actual != null ? String(s.actual) : ''); setEditing(true); }}>Change the count</button>
       </Hero>
     );
   }
-  const go = (n) => { record(n); setEditing(false); };
+  const go = (n) => { back.current = editing; record(n); setEditing(false); };
   const step = (d) => setV((cur) => String(Math.min(9999, Math.max(0, (cur === '' ? planned : Number(cur)) + d))));
   return (
     <Hero title="How many came?">
       <div className="neu-af-stepper">
         <button type="button" className="neu-af-key is-round" aria-label="One fewer" onClick={() => step(-1)}>–</button>
-        <input className="neu-af-count" inputMode="numeric" pattern="[0-9]*" autoComplete="off" aria-label="Number who came"
+        <input className="neu-af-count" ref={inputRef} inputMode="numeric" pattern="[0-9]*" autoComplete="off" aria-label="Number who came"
           placeholder={String(planned)} value={v}
           onChange={(e) => setV(e.target.value.replace(/\D/g, '').slice(0, 4))}
           onKeyDown={(e) => { if (e.key === 'Enter' && v !== '') go(Number(v)); }} />
@@ -427,6 +434,22 @@ export default function NeuAfterPage(p) {
   // the toast's Undo is one Tab away (HostShellV2); it never drops to the body.
   const lastCur = useRef(cur);
   const tap = useRef({ last: null, origin: null, until: 0 });
+  // The control the keyboard was on can go (the step moves on) or stop answering (a published recap has nothing more to publish):
+  // wherever that leaves focus on the body, it goes to the step's heading, never to the top of the page (reviewer 12/12).
+  const held = useRef(null);
+  const holdFocus = (e) => { held.current = e.target; };
+  useEffect(() => {
+    const h = held.current;
+    if (!h) return;
+    const a = document.activeElement;
+    if (!(h.isConnected === false || h.disabled) || (a && a !== document.body && a !== h)) return;
+    held.current = null;
+    const root = bodyRef.current;
+    const t = root && (root.querySelector('h2') || root);
+    if (!t) return;
+    t.setAttribute('tabindex', '-1'); t.setAttribute('data-neu-ax-focus', '');
+    try { t.focus({ preventScroll: true }); } catch { /* fine */ }
+  });
   const guardTap = (e) => {
     if (!e.detail) return;                                                    // the keyboard (and a screen reader) is never held back
     const t = tap.current, now = performance.now();
@@ -462,7 +485,7 @@ export default function NeuAfterPage(p) {
   </>);
   if (wide && cur !== 'none') {
     return (
-      <section className="neu-af" role="main" data-after-page data-after-neu data-after-step={cur} data-after-shown={shown} data-after-all={!open ? '' : undefined} onClickCapture={guardTap}>
+      <section className="neu-af" role="main" data-after-page data-after-neu data-after-step={cur} data-after-shown={shown} data-after-all={!open ? '' : undefined} onClickCapture={guardTap} onFocusCapture={holdFocus}>
         {elegantMode && (!headerMenu ? titleHead(null) : titleHead(
           <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
             <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
@@ -489,7 +512,7 @@ export default function NeuAfterPage(p) {
     );
   }
   return (
-    <section className="neu-af" role="main" data-after-page data-after-neu data-after-step={cur} onClickCapture={guardTap}>
+    <section className="neu-af" role="main" data-after-page data-after-neu data-after-step={cur} onClickCapture={guardTap} onFocusCapture={holdFocus}>
       {elegantMode && (!headerMenu ? titleHead(null) : titleHead(
         <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
           <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>

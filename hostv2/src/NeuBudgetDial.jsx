@@ -28,7 +28,7 @@ export const budgetLean = (amount, typical) => {
   return 'on';
 };
 
-export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave }) {
+export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave, takeFocus }) {
   const t = Number(cost) > 0 ? Math.round(Number(cost)) : 0;   // what it should cost: the plan's expected total
   const start = Number(current) > 0 ? Number(current) : t;
   const [amount, setAmount] = useState(snap(start));
@@ -40,6 +40,12 @@ export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave }) {
   const root = useRef(null);
   // landing on it: the change view opens with the dial in view, no scrolling (instant, so reduced motion is respected)
   useEffect(() => { try { root.current && root.current.scrollIntoView({ block: 'start' }); } catch { /* fine */ } }, []);
+  // the control that opened this view has gone (a different amount was picked): the keyboard goes to the dial, not the page
+  useEffect(() => {
+    if (!takeFocus || !takeFocus.current) return;
+    takeFocus.current = false;
+    try { const g = root.current && root.current.querySelector('.neu-bd-grip'); if (g) g.focus({ preventScroll: true }); } catch { /* fine */ }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const drag = useRef(null);
   const amounts = (Array.isArray(tiers) ? tiers : []).map((x) => (x && typeof x === 'object' ? Number(x.amount) : Number(x))).filter((n) => n > 0);
   const lean = budgetLean(amount, t);
