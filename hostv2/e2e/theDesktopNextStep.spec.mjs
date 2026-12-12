@@ -96,18 +96,29 @@ for (const vp of [D, IL]) {
     expect(kr.w).toBeLessThanOrEqual(TOK.size['dnKey' + k] + 1);
     expect(Math.abs((kr.x + kr.w / 2) - (pr.x + pr.w / 2)), 'the lit key is centered in the plate').toBeLessThan(2);
     expect(await page.locator(board + ' .escreen .cta:visible').count(), 'ONE lit key in the plate').toBe(1);
-    // the key hint is said where the board says it (the desktop), and only for a key that works: there is no "later" key
+    // the key hints are said where the board says them (the desktop): "does it" for the lit key, "later" only for a step that can be set aside
     const hint = page.locator('[data-dn-keys]');
-    if (vp.k === 'D') { await expect(hint).toBeVisible(); await expect(hint).toContainText('does it'); } else await expect(hint).toBeHidden();
-    await expect(page.locator(board)).not.toContainText(/\blater\b/i);
-    if (vp.k === 'D') expect(Math.round((await rect(page.locator('[data-dn-keys] kbd').first())).h)).toBe(TOK.size.dnKbdH);
-    // ── the tile: only what has a real count (replies waiting: the plan's 5 guests who have not answered) ──
-    const tile = page.locator('[data-dn-tile="waiting"]');
-    await expect(tile).toBeVisible();
+    if (vp.k === 'D') {
+      await expect(hint).toBeVisible(); await expect(hint).toContainText('does it'); await expect(hint).toContainText('later');
+      expect(Math.round((await rect(page.locator('[data-dn-keys] kbd').first())).h)).toBe(TOK.size.dnKbdH);
+      expect(Math.round((await rect(page.locator('[data-dn-hint="later"]'))).h), 'the later key is a real target').toBeGreaterThanOrEqual(TOK.size.tap);
+    } else await expect(hint).toBeHidden();
+    // the whole plate is on the screen, its foot and the lit key's glow included (nothing clipped by the column)
+    const appBox = await rect(page.locator('.app').first());
+    expect(pr.bottom, 'the plate ends inside the column').toBeLessThanOrEqual(appBox.bottom - 1);
+    expect(await key.evaluate((el) => { let e = el.parentElement; while (e && !e.matches('.escreen')) { const c = getComputedStyle(e); if (c.overflowY !== 'visible') return c.overflowY; e = e.parentElement; } return 'visible'; }), 'nothing between the key and the plate clips it').toBe('visible');
+    // the two tiles: a count from the plan's own readers each, side by side; 0 is said as 0, never hidden
+    const tile = page.locator('[data-dn-tile="waiting"]'), sess = page.locator('[data-dn-tile="session"]');
+    await expect(tile).toBeVisible(); await expect(sess).toBeVisible();
     await expect(tile).toContainText('Waiting on others');
     await expect(tile.locator('[data-dn-tile-n]')).toHaveText('5');
     await expect(tile).toContainText('replies');
-    expect(await page.locator('[data-dn-tile="session"]').count(), 'no "Today’s session": the plan has no such count').toBe(0);
+    await expect(sess).toContainText('Today’s session');
+    await expect(sess.locator('[data-dn-tile-n]')).toHaveText('0');
+    await expect(sess).toContainText('nothing due today');
+    const sr = await rect(sess);
+    expect(Math.abs((await rect(tile)).y - sr.y), 'side by side').toBeLessThan(2);
+    expect(Math.round((await rect(tile)).x - sr.right), 'the gap between tiles').toBe(TOK.space.gap);
     const tr = await rect(tile);
     expect(Math.round(tr.h)).toBeGreaterThanOrEqual(TOK.size.dnTile);
     expect(await css(tile, 'borderTopLeftRadius')).toBe(px(TOK.radius.keyBig));
@@ -135,7 +146,7 @@ for (const vp of [D, IL]) {
     expect(tileR.bottom, 'tile above Then').toBeLessThanOrEqual(thenR.y + 1);
     expect(Math.round(tileR.y - pr.bottom), 'the board’s gap between blocks').toBe(TOK.space['dnMainGap' + k]);
     expect(pr.w).toBeLessThanOrEqual(TOK.size.mainMax + 1);
-    expect(Math.abs(tileR.x - pr.x) + Math.abs(tileR.right - pr.right), 'tile as wide as the plate').toBeLessThan(2);
+    expect(Math.abs((await rect(sess)).x - pr.x) + Math.abs(tileR.right - pr.right), 'the two tiles as wide as the plate').toBeLessThan(2);
     // ── nothing is covered, nothing under 44px, one lit key on the screen, the rail still stands ──
     expect(await noSideScroll(page)).toBe(true);
     expect(await covered(page, board + ' > .hero'), 'nothing covers the plate or the list').toEqual([]);
@@ -270,4 +281,37 @@ test('the phone keeps its own screens: none of this desktop plate is in it (390x
   expect(await page.locator('[class*="neu-dn-"], [data-dn-prog], [data-dn-kicker], [data-dn-keys], [data-dn-tile]').count()).toBe(0);
   await expect(page.locator('.ask').first()).toBeVisible();
   await page.screenshot({ path: SHOTS + 'phone-390x844.png' });
+});
+
+// ── THE TILES, FROM REAL DATA: a step due today makes the session tile say 1 ──
+test('Today’s session counts the steps due today (a step dated today makes it 1)', async ({ page }) => {
+  await boot(page, D, { ...ASK, timeline: [{ id: 'dn-t1', task: 'Call the caterer', leadDays: -4 }] });
+  const sess = page.locator('[data-dn-tile="session"]');
+  await expect(sess.locator('[data-dn-tile-n]')).toHaveText('1');
+  await expect(sess).toContainText('due today');
+});
+
+// ── L: sets the step aside, as the phone's Set aside does; never while typing or under a sheet ──
+test('L sets the step aside and nothing while she types or a sheet is open', async ({ page }) => {
+  await boot(page, D, ASK);
+  const ask = page.locator('.board[data-shell-view="next"] .escreen .ask');
+  await expect(page.locator('[data-dn-hint="later"]')).toBeVisible();
+  const snoozed = () => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].snoozed || {}).length);
+  await page.evaluate(() => { const i = document.createElement('input'); i.id = 'zz-typing'; document.body.appendChild(i); i.focus(); });
+  await page.keyboard.press('l');
+  await page.waitForTimeout(400);
+  expect(await snoozed(), 'a letter typed in a field is only a letter').toBe(0);
+  await page.evaluate(() => document.getElementById('zz-typing').remove());
+  await page.locator('[data-vp-rail-open]').click();
+  await expect(page.locator('[data-calendar]')).toBeVisible({ timeout: 8000 });
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await page.keyboard.press('L');
+  await page.waitForTimeout(400);
+  expect(await snoozed(), 'a sheet on top owns the keyboard').toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-calendar]')).toHaveCount(0, { timeout: 8000 });
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await page.keyboard.press('l');
+  await expect(ask).not.toHaveText(/How much do you want to spend/, { timeout: 8000 });
+  expect(await snoozed(), 'the step was really set aside').toBe(1);
 });

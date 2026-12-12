@@ -163,7 +163,7 @@ import { partPathFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
-import { daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
+import { getToday, daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
 import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
 import { dayState } from '@app/lib/dayState';
 import { todaysRos, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
@@ -549,6 +549,7 @@ import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights, keyWord, wxShort } from './neuMode.js';
 import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
+import { calendarItems } from '@app/lib/planCalendar';
 import { useBxWide } from './NeuBxB.jsx';
 import NeuInviteStep from './NeuInviteStep.jsx';
 import NeuBudgetDial from './NeuBudgetDial.jsx';
@@ -14031,7 +14032,13 @@ export default function HostShellV2() {
                 <NeuDnProgress ribbon={shellRibbon} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
               )}
               {neuMode && shellSide && planView === 'next' && !dayHero && !isPast && (
-                <NeuDnTiles waiting={(() => {
+                <NeuDnTiles session={(() => {
+                  // steps due today: the Calendar rail's own reader (planCalendar), dated today and not done; the event's own day is not a step
+                  try {
+                    const today = localISO(getToday());
+                    return { n: calendarItems(event).items.filter((i) => i.date === today && i.kind !== 'event' && !i.done && !i.setAside).length };
+                  } catch { return null; }
+                })()} waiting={(() => {
                   // replies still out (the guest count's own reader), vendors and helpers not yet confirmed (whoIsConfirmed's own groups)
                   try {
                     const gcr = guestCountResolved(event);
@@ -15793,7 +15800,17 @@ export default function HostShellV2() {
                   the .mega (day-of / past / calm-nonask) branches are a later slice. */}
               </div>{/* /eanswer */}
               {neuMode && shellSide && planView === 'next' && !dayHero && !isPast && askMode && (
-                <NeuDnKeys active={!sheet && !paletteOpen && !guestsKitPage && !calmOpen && !shellMenu} />
+                <NeuDnKeys active={!sheet && !paletteOpen && !guestsKitPage && !calmOpen && !shellMenu} later={(() => {
+                  // "L later": the phone's own Set aside for the step the plate is about (queue[0]), the same proposed day and the same
+                  // clamp; absent for a critical step, which cannot be set aside
+                  const a = queue[0];
+                  if (!a || !canSnooze(a)) return null;
+                  let iso = null;
+                  try { iso = proposedSnoozeUntil(event, { leadDays: a.leadDays }); } catch (_e) { iso = null; }
+                  if (!iso) return null;
+                  const back = new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                  return () => patchEvent({ snoozed: { ...(event.snoozed || {}), [a.id]: iso } }, 'Set aside — it’ll come back ' + back + ', with time to spare.');
+                })()} />
               )}
               </div>{/* /ecenter — the centered ask+action region */}
               {/* Progress hairline — pinned to the FOOT of the first screen (F13), after the
