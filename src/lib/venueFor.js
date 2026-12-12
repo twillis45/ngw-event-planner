@@ -388,8 +388,11 @@ export function setVenue(current, { name, locationText, resolved, typed } = {}) 
     // A new place is a new question: the old answer to "is this a private home?"
     // was about a different address.
     // ...unless there was no place yet: a kind she confirmed BEFORE typing the
-    // name ("a hotel or rental") was about the place she is now naming.
-    venueConfirmed: !String(cur.venue || '').trim() && !!cur.venueConfirmed,
+    // name ("a hotel or rental") was about the place she is now naming. "No
+    // place yet" is venueFor's verdict, not a blank name: a place made from an
+    // address alone has no name and is a place (issue #100, D-4), so changing
+    // it still clears the confirmation.
+    venueConfirmed: !venueFor(cur).isSet && !!cur.venueConfirmed,
     // The old place's street, ZIP and coordinates belonged to it (11/21/2026):
     // a place saved as typed must not show the previous one's ZIP.
     ...(cur.venueStreet || cur.venueZip || cur.venueAddress || cur.venueLat != null
