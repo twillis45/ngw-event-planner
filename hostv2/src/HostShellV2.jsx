@@ -3541,7 +3541,9 @@ export default function HostShellV2() {
     // the bar (aTallIPadGetsItsOwnBoard), and the extra rows ran 22-61px past it.
     // The owner's approved render was the phone (390) and the desktop (1440).
     const shortWide = typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerHeight < 900;
-    const roomForAll = bp === 'mobile' || (bp === 'desktop' && !shortWide);
+    // THE DEPTH LOOK'S PLATE IS ONE PLATE AT 1440 AND AT 1180 (canvas NV1-D / NV1-IL; owner 12/12/2026): the answers stand in it at both, the lit key
+    // under our pick, and the page under the plate scrolls in its own column. Without ?neu=1 a short wide screen keeps its fold.
+    const roomForAll = bp === 'mobile' || (bp === 'desktop' && !shortWide) || (neuMode && (bp === 'desktop' || bp === 'tablet-land'));
     // And only while the other answers are short (10 words or fewer in all):
     // Thanksgiving's four 12-word answers ran Next step to 85 words against
     // UX_12's 40-word budget (theNextStepKeepsItsWordBudget, a ratchet that may

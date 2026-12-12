@@ -185,7 +185,10 @@ for (const vp of VIEWPORTS) {
       const [c, l] = [await rect(card), await rect(list)];                                            // owner 12/12: the page, then the card
       expect(Math.abs(c.width - l.width), 'equal columns').toBeLessThanOrEqual(3);
       expect(Math.round(c.left - l.right), 'the gap').toBe(TOK.space.gapWide);
-      expect(Math.round(vp.width - c.right), 'the right margin is the gap too').toBe(TOK.space.gapWide);
+      // the plates keep the stage's padding, as the sidebar does (neuTokens space.stageX / stageY; stageXIL on every side of a landscape iPad)
+      const padX = vp.width === 1440 ? TOK.space.stageX : TOK.space.stageXIL, padY = vp.width === 1440 ? TOK.space.stageY : TOK.space.stageXIL;
+      expect(Math.round(vp.width - c.right), 'the right margin is the stage’s right padding').toBe(padX);
+      expect([Math.round(c.top), Math.round(vp.height - c.bottom)], 'the plates keep the stage’s top and bottom padding').toEqual([padY, padY]);
       expect(Math.abs(c.top - l.top) + Math.abs(c.bottom - l.bottom), 'the plates start and end together').toBeLessThanOrEqual(2);
       for (const loc of [list, card]) {
         expect(await loc.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe(px(TOK.radius.hero));

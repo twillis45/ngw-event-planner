@@ -1,0 +1,20 @@
+/* ─── DESKTOP AND TABLET FIXES (canvas CL-D / CL-IL, NV1-D / NV1-IL; owner 12/12/2026, reviewers' measurements) ────────────────────
+   Behind ?neu=1 only; every size is a token read through var(--neu-*). Prefix neu-ch-.
+   THE CALENDAR IS A SCREEN ON THE STAGE, NOT A SHEET. On a laptop or a landscape iPad its plates keep the stage's padding (the sidebar's top, the stage's
+   right and bottom sides), the sheet's handle and Done key (CL-D has neither; the sidebar is the way out) are gone, the month and the rail
+   plates take the height that is left and scroll inside themselves, and the "Keep it in your calendar" banner sits whole under them. */
+@media (min-width:1024px){
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-rail="1"] .sheet:has(> .sheet-body [data-neu-cal-cols]){ left:calc(var(--rail-w) - var(--neu-sp-stageGap)); border-left:0; }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .sheet > .sheet-body:has(> [data-calendar] [data-neu-cal-cols]){
+    padding:var(--neu-sp-stageY) var(--neu-sp-stageX) var(--neu-sp-stageY) var(--neu-sp-stageGap); overflow:hidden;
+  }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .sheet > .sheet-body:has(> [data-calendar] [data-neu-cal-cols]) > :is(.sheet-grabber, .sheet-head){ display:none; }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .sheet-body > [data-calendar]:has([data-neu-cal-cols]){ display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] [data-calendar] > [data-neu-cal-cols]{ flex:1 1 0; min-height:0; }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] [data-calendar] > [data-neu-cal-cols] > .neu-cal-plate{ overflow-y:auto; scrollbar-width:none; }   /* a plate scrolls by wheel and touch; a drawn bar would take the day cells' 44px */
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] [data-calendar] > .neu-cal-foot{ flex:none; margin-top:var(--neu-sp-plate); }
+}
+@media (min-width:1024px) and (max-width:1279px){
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-rail="1"] .sheet:has(> .sheet-body [data-neu-cal-cols]){ left:calc(var(--rail-w) - var(--neu-sp-stageGapIL)); }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .sheet > .sheet-body:has(> [data-calendar] [data-neu-cal-cols]){ padding:var(--neu-sp-stageXIL) var(--neu-sp-stageXIL) var(--neu-sp-stageXIL) var(--neu-sp-stageGapIL); }
+}

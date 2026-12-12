@@ -130,7 +130,8 @@
    margin it carries (the list's on the left, the card's on both sides), so the list column is (window edge - --bx-s - gapWide) / 2 and the plates are equal.
    (It was worked from a window-less stage with the pad as the side, which left the page 88px less than the card.) */
 [data-neu][data-neu][data-parts-beside]{ --bx-gap:var(--neu-sp-stageGap); --bx-s:calc((100vw - min(100vw, var(--neu-sz-stageMax))) / 2 + var(--rail-w) - var(--bx-gap)); --parts-list-w:calc((100vw - var(--bx-s) - var(--neu-sp-gapWide)) / 2); }
-@media (max-width:1279px){ [data-neu][data-neu][data-parts-beside]{ --bx-gap:var(--neu-sp-stageGapIL); } }
+[data-neu][data-neu][data-parts-beside]{ --bx-y:var(--neu-sp-stageY); --bx-r:calc((100vw - min(100vw, var(--neu-sz-stageMax))) / 2 + var(--neu-sp-stageX)); }
+@media (max-width:1279px){ [data-neu][data-neu][data-parts-beside]{ --bx-gap:var(--neu-sp-stageGapIL); --bx-y:var(--neu-sp-stageXIL); --bx-r:calc((100vw - min(100vw, var(--neu-sz-stageMax))) / 2 + var(--neu-sp-stageXIL)); } }
 /* each column keeps its full, opaque box (so the board never shows between the plates) and its plate is the one inside it */
 [data-neu][data-neu][data-parts-beside] .gk.gk-v2[data-beside]{ overflow:visible; }
 [data-neu][data-neu][data-parts-beside] .gk.gk-v2[data-beside] > .tablet{
@@ -147,7 +148,12 @@
    card with its status ladder the RIGHT. The page's column starts where the sidebar ends and the card's follows it to the window's edge; the page keeps its
    left margin, the card both of its, so the gap between the plates is the one gapWide and each plate is the same width. */
 [data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside]{ left:var(--bx-s) !important; right:auto !important; width:var(--parts-list-w) !important; }
-[data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside] > .tablet{ inset:var(--neu-sp-gap) 0 var(--neu-sp-gap) var(--neu-sp-gapWide); }
+/* the plates keep the stage's padding (top, bottom and the window's right side, as the sidebar does): the page column and the card are each (window - sidebar - the stage's right side) / 2 */
+[data-neu][data-neu][data-parts-beside="vendors"]{ --parts-list-w:calc((100vw - var(--bx-s) - var(--bx-r)) / 2); }
+[data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside] > .tablet{ inset:var(--bx-y) 0 var(--bx-y) var(--neu-sp-gapWide); }
+/* the page sits one gap inside its plate (neuAudit R3 read 0px: the page was absolutely placed to the plate's edge) */
+[data-neu][data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside] > .tablet > .gk-app{ top:var(--neu-sp-gap); bottom:var(--neu-sp-gap); left:var(--neu-sp-gap); right:var(--neu-sp-gap); width:auto; height:auto; }
+[data-neu][data-neu][data-parts-beside="vendors"] .sheet > .sheet-body{ margin:var(--bx-y) var(--bx-r) var(--bx-y) var(--neu-sp-gapWide); }
 [data-neu][data-neu][data-parts-beside="vendors"] .sheet{ left:calc(var(--bx-s) + var(--parts-list-w)); right:0; width:auto; }
 /* the page's own Back and the 60px bar band behind it are not needed: the sidebar is the way out, and the roles, the suggestions and a vendor keep theirs (data-inner) */
 [data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside]:not([data-inner]) .navbar{ display:none; }

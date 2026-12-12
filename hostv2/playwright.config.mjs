@@ -23,6 +23,8 @@ const SELF_PINNED = [
   '**/theCalendarAtIpadAndDesktop.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (two-pane Hiring, Risks, Seats, Space and Venue in the depth look, canvas BX-*, ?neu=1, owner 12/12/2026).
   '**/twoPaneFlowsB.spec.mjs',
+  // Its own viewports, 1440x900 and 1180x820 (Calendar and Hiring keep the stage's padding, Next step's plate is one plate at both; ?neu=1, owner 12/12/2026).
+  '**/theDesktopScreensFollowTheirBoards.spec.mjs',
   // Its own viewports, 390x844 to 1440x900 (Next step once the plan is done, in the depth look, ?neu=1, owner 12/12/2026).
   '**/theWrappedNextStep.spec.mjs',
   // Its own viewports, 390x844, 375x667 and 430x932 (the dock as frosted glass over a full-height board, ?neu=1, owner 12/12/2026).
