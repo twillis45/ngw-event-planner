@@ -552,6 +552,7 @@ import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
 import { calendarItems } from '@app/lib/planCalendar';
 import { useBxWide } from './NeuBxB.jsx';
+import { useIpadP } from './NeuIpadP.jsx';
 import NeuInviteStep from './NeuInviteStep.jsx';
 import NeuBudgetDial from './NeuBudgetDial.jsx';
 import { installPress, pressPrefs, setPressPref, keyClick, buzz, reduceMotion } from './neuPress.js';
@@ -1765,6 +1766,8 @@ export default function HostShellV2() {
   // that slides the sidebar in, so a place is one tap away at every width, as on the phone.
   const shellKind = shellNew ? (neuMode && navMode === 'bar' ? 'new' : shellFor(navMode)) : null;
   const shellTabs = shellKind === 'new';
+  // THE IPAD HELD UPRIGHT in the depth look (canvas NV1-IP / YP1-IP; NeuIpadP.jsx): the dock stays, the board lays out as plates. One flag for the markup; neu-ip.css reads the same media query.
+  const ipadP = useIpadP() && neuMode && shellTabs;
   const shellSide = shellKind === 'side';
   const shellPane = shellKind === 'pane';
   const shortSide = shellSide && navMode === 'short-rail';
@@ -14063,10 +14066,10 @@ export default function HostShellV2() {
               {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={() => setSheet({ kind: 'calendar' })} />}
               {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
                   what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
-              {neuMode && shellSide && planView === 'next' && !dayHero && !isPast && (
+              {neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast && (
                 <NeuDnProgress ribbon={shellRibbon} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
               )}
-              {neuMode && shellSide && planView === 'next' && !dayHero && !isPast && (
+              {neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast && (
                 <NeuDnTiles session={(() => {
                   // steps due today: the Calendar rail's own reader (planCalendar), dated today and not done; the event's own day is not a step
                   try {
@@ -14160,7 +14163,9 @@ export default function HostShellV2() {
                 // MASTER AND DETAIL (canvas YP1-D / YP1-IL, ?neu=1, a sidebar beside the board): a key SHOWS its section on the right plate and
                 // does not leave Your plan; the section opens from the plate's lit key or a second tap on the open key. The open key starts as
                 // the lit one (a section that needs her, else the plan's next open one, else the first). Phone, the dock and 820 are untouched.
-                const desk = neuMode && shellSide && railUp && !shortSide;
+                const desk = neuMode && ((shellSide && railUp && !shortSide) || ipadP);
+                // The upright iPad shows the lit section's plate under the keys but keeps ONE tap to open any section (a thumb, not a pointer): only the sidebar layouts select first.
+                const deskSel = desk && !ipadP;
                 const deskKeys = desk ? [
                   ...loose.map((p) => ({ k: 'part:' + p.id, label: areaLabelFor(p.id, event), sub: '', state: shellLooseState(p), page: p.id === 'datetime' || p.id === 'date' ? 'date' : null, open: () => openPart(p) })),
                   ...groups.flatMap((g) => g.rows).flatMap((r) => (r.k === 'ask' ? [r, { k: 'help', label: 'Feeling stuck?', sub: 'Where you stand, and the next move' }] : [r]))
@@ -14169,7 +14174,7 @@ export default function HostShellV2() {
                 const deskLitK = desk ? ((deskKeys.find((x) => x.state === 'now') || deskKeys.find((x) => x.k === ypNextK) || deskKeys[0] || {}).k || null) : null;
                 const deskK = desk ? (deskKeys.some((x) => x.k === deskOpen) ? deskOpen : deskLitK) : null;
                 // one tap selects while the plate is up; on the open key, or anywhere without a plate, it opens the section as it always did
-                const deskTap = (k, open) => () => { if (desk && k !== deskK) setDeskOpen(k); else open(); };
+                const deskTap = (k, open) => () => { if (deskSel && k !== deskK) setDeskOpen(k); else open(); };
                 const deskPlate = (() => {
                   const row = desk ? deskKeys.find((x) => x.k === deskK) : null;
                   if (!row) return null;
@@ -14220,7 +14225,7 @@ export default function HostShellV2() {
                           <h3 className="yp-gt">{g.title === 'Your plan' ? 'Sections' : g.title}</h3>
                           <div className="yp-panel">
                             {gi === 0 && loose.map((p) => (
-                              <button key={'part-' + p.id} type="button" className="yp-row" data-yp-part={p.id} data-yp-next={ypNextK === 'part:' + p.id ? '' : undefined} data-yp-open={desk && deskK === 'part:' + p.id ? '' : undefined} aria-pressed={desk ? deskK === 'part:' + p.id : undefined} onClick={deskTap('part:' + p.id, () => openPart(p))}>
+                              <button key={'part-' + p.id} type="button" className="yp-row" data-yp-part={p.id} data-yp-next={ypNextK === 'part:' + p.id ? '' : undefined} data-yp-open={deskSel && deskK === 'part:' + p.id ? '' : undefined} aria-pressed={deskSel ? deskK === 'part:' + p.id : undefined} onClick={deskTap('part:' + p.id, () => openPart(p))}>
                                 {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
                                 <span className="yp-name">{areaLabelFor(p.id)}</span><span className="neu-yp-key" aria-hidden="true">{keyWord(areaLabelFor(p.id))}</span>
                                 <span className="yp-name">{areaLabelFor(p.id, event)}</span>
@@ -14231,7 +14236,7 @@ export default function HostShellV2() {
                             {rows.map((r) => {
                               const s0 = shellRowState(r.k);
                               return (
-                                <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} data-yp-next={ypNextK === r.k ? '' : undefined} data-before-day={beforeDayNeeds.has(r.k) ? '' : undefined} data-yp-open={desk && deskK === r.k ? '' : undefined} aria-pressed={desk ? deskK === r.k : undefined} onClick={deskTap(r.k, () => goToSection(r.k))}>
+                                <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} data-yp-next={ypNextK === r.k ? '' : undefined} data-before-day={beforeDayNeeds.has(r.k) ? '' : undefined} data-yp-open={deskSel && deskK === r.k ? '' : undefined} aria-pressed={deskSel ? deskK === r.k : undefined} onClick={deskTap(r.k, () => goToSection(r.k))}>
                                   {sectionIcon(r.k)}
                                   <span className="yp-name">{r.label}<small>{beforeDayNeeds.get(r.k) ? 'Before the day: ' + beforeDayNeeds.get(r.k) : r.sub}</small></span><span className="neu-yp-key" aria-hidden="true">{keyWord(r.label)}</span>
                                   {beforeDayNeeds.get(r.k) ? <span className="neu-yp-why" aria-hidden="true">{beforeDayNeeds.get(r.k)}</span> : null}
@@ -14247,7 +14252,7 @@ export default function HostShellV2() {
                     {groups.some((g) => g.rows.some((r) => r.k === 'pass')) && (
                       <section className="yp-g" data-yp-group aria-label="The One-Event Pass">
                         <div className="yp-panel">
-                          <button type="button" className="yp-row" data-yp-section="pass" data-yp-open={desk && deskK === 'pass' ? '' : undefined} aria-pressed={desk ? deskK === 'pass' : undefined} onClick={deskTap('pass', () => goToSection('pass'))}>
+                          <button type="button" className="yp-row" data-yp-section="pass" data-yp-open={deskSel && deskK === 'pass' ? '' : undefined} aria-pressed={deskSel ? deskK === 'pass' : undefined} onClick={deskTap('pass', () => goToSection('pass'))}>
                             {sectionIcon('pass')}
                             <span className="yp-name">{groups.flatMap((g) => g.rows).find((r) => r.k === 'pass').label}<small>{passNote()}</small></span><span className="neu-yp-key" aria-hidden="true">Pass</span>
                             <Glyph name="chevron" size={12} className="chev" />
@@ -14417,7 +14422,7 @@ export default function HostShellV2() {
                   progress, robustly at ANY content length (flex:1 + justify-center). Invisible
                   (display:contents) outside elegant so the normal board is untouched. */}
               <div className="ecenter">
-              {neuMode && shellSide && planView === 'next' && !dayHero && !isPast && askMode && (() => {
+              {neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast && askMode && (() => {
                 const now = shellRibbon && (shellRibbon.parts || []).find((p) => p.now);
                 return now ? <NeuDnKicker label={areaLabelFor(now.id, event)} why={now.why} /> : null;
               })()}
