@@ -11,8 +11,9 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import InviteDesignSheet from '../src/InviteDesignSheet.jsx';
 import { NEW_INVITE_COLORS, NEW_INVITE_TEXTURES } from '../../src/lib/inviteNewLooks.js';
-import { inviteLooks } from '../../src/lib/inviteLooks.js';
-import { INVITE_DEEP, INVITE_STOCKS, paperByKey, parseInviteStyle } from '../../src/lib/inviteTone.js';
+import { inviteLooks, lookColors, lookFoils } from '../../src/lib/inviteLooks.js';
+import { inviteCardModel } from '../../src/lib/inviteCard.js';
+import { INVITE_DEEP, INVITE_PAPERS, INVITE_STOCKS, paperByKey, parseInviteStyle } from '../../src/lib/inviteTone.js';
 
 const html = (inviteStyle) => renderToStaticMarkup(createElement(InviteDesignSheet, {
   event: { id: 'e1', name: 'Sample Dinner', type: 'Dinner Party', date: '2027-03-06', inviteStyle, rsvpCode: 'c1' },
@@ -49,6 +50,27 @@ describe('while the new textures and colors are not ready', () => {
     for (const s of INVITE_STOCKS) expect(values).not.toContain(s.key);
     expect(values).toContain('plum-suede');
     expect(values).toContain('auto');
+  });
+
+  it('the deck (the invite list, "See all looks") deals the 16 Deep and bright looks, once each, right after the papers', () => {
+    const values = inviteLooks(ev('')).map((l) => l.value);
+    const deep = INVITE_DEEP.map((p) => p.key);
+    for (const k of deep) expect(values.filter((v) => v === k)).toHaveLength(1);
+    const first = values.indexOf(deep[0]);
+    expect(values.slice(first, first + 16)).toEqual(deep);
+    expect(first).toBeGreaterThan(values.indexOf(INVITE_PAPERS[INVITE_PAPERS.length - 1].key));
+    expect(new Set(values).size).toBe(values.length);
+  });
+
+  it('every Deep and bright look in the deck resolves: a name, colors, a foil menu and a card', () => {
+    const looks = inviteLooks(ev(''));
+    for (const p of INVITE_DEEP) {
+      const l = looks.find((x) => x.value === p.key);
+      expect(l && l.name).toBe(p.name);
+      expect(() => lookColors(l.value)).not.toThrow();
+      expect(() => lookFoils(l.value)).not.toThrow();
+      expect(() => inviteCardModel({ id: 'e1', name: 'Sample Dinner', type: 'Dinner Party', date: '2027-03-06', inviteStyle: p.key })).not.toThrow();
+    }
   });
 
   it('a plan that already wears a new paper keeps it: it still parses, resolves and heads its own deck', () => {

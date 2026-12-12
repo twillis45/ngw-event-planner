@@ -16,8 +16,8 @@
 //   - the papers (round 2b, 12/4/2026: Plum suede, Taupe suede, Ivory paper)
 //     come after "Match my event" and the occasion's best fits, foil on; a
 //     paper's card has "Foil: On ⌄" (On, Off) where a palette has Colors.
-import { NEW_INVITE_TEXTURES } from './inviteNewLooks';
-import { INVITE_PALETTES, INVITE_PAPERS, INVITE_STOCKS, paperByKey, formatPaper, paperFoils, PAPER_PRESSES, paletteByKey, parseInviteStyle, inviteStyleLabel, autoInvitePalette, monthPalette,
+import { NEW_INVITE_COLORS, NEW_INVITE_TEXTURES } from './inviteNewLooks';
+import { INVITE_PALETTES, INVITE_PAPERS, INVITE_DEEP, INVITE_STOCKS, paperByKey, formatPaper, paperFoils, PAPER_PRESSES, paletteByKey, parseInviteStyle, inviteStyleLabel, autoInvitePalette, monthPalette,
   invitePaletteFor, invitePalette, TODAY_CREAM, arrangementsFor, formatInviteStyle } from './inviteTone';
 
 export const DOTS_MAX = 7;
@@ -31,6 +31,8 @@ export function inviteLooks(event) {
   const keys = [...fits, ...INVITE_PALETTES.map((p) => p.key)].filter((k, i, all) => all.indexOf(k) === i);
   const nFits = fits.filter((k, i) => fits.indexOf(k) === i).length;
   const valueOf = (k) => (stored.kind === 'palette' && stored.key === k ? String(ev.inviteStyle).trim() : k);
+  // Deep and bright (12/12/2026, owner: "the bright colors in the invite list as well"): the 16 grounds, papers like the three
+  // above, dealt after them while NEW_INVITE_COLORS is on (lib/inviteNewLooks).
   // The stocks (12/10/2026) are papers with a textured ground: the same value, foil and finish, after the papers.
   const paperOf = (p) => (stored.kind === 'paper' && stored.key === p.key ? formatPaper(p.key, stored.foil, stored.metal, stored.press) : p.key);
   const named = (k) => ({ value: valueOf(k), name: paletteByKey(k).name });
@@ -40,7 +42,7 @@ export function inviteLooks(event) {
   const wornStock = stored.kind === 'paper' && (paperByKey(stored.key) || {})[NEW_INVITE_TEXTURES ? 'palette' : 'stock']
     ? [{ value: paperOf(paperByKey(stored.key)), name: paperByKey(stored.key).name }] : [];
   return [...own, ...wornStock, { value: 'auto', name: 'Match my event' }, ...keys.slice(0, nFits).map(named),
-    ...[...INVITE_PAPERS, ...(NEW_INVITE_TEXTURES ? INVITE_STOCKS.filter((p) => !p.palette) : [])].map((p) => ({ value: paperOf(p), name: p.name })), ...keys.slice(nFits).map(named)];
+    ...[...INVITE_PAPERS, ...(NEW_INVITE_COLORS ? INVITE_DEEP : []), ...(NEW_INVITE_TEXTURES ? INVITE_STOCKS.filter((p) => !p.palette) : [])].map((p) => ({ value: paperOf(p), name: p.name })), ...keys.slice(nFits).map(named)];
 }
 
 /** The card for a saved value: its palette's card, whatever the arrangement; else the first. */
