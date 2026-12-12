@@ -74,23 +74,23 @@ export function NeuDayList({ ros, done, shown, nowIdx, nowMin, minsOf, fmt12h, o
         <ul className="neu-vp-day-list">
           {doneRows.length > 0 && (
             <li className="neu-vp-sum-li">
-              <button type="button" className="neu-vp-row neu-vp-sum is-done" data-neu-vp-sum onClick={() => onPick(list.indexOf(doneRows[doneRows.length - 1]))}>
+              <button type="button" className="neu-vpd-row neu-vp-sum is-done" data-neu-vp-sum onClick={() => onPick(list.indexOf(doneRows[doneRows.length - 1]))}>
                 <Glyph name="tick" tone="ok" size={13} />
-                <span className="neu-vp-row-t">{doneRows.length} done{span[0] && span[1] ? ' · ' + span[0] + ' to ' + span[1] : ''}</span>
+                <span className="neu-vpd-row-t">{doneRows.length} done{span[0] && span[1] ? ' · ' + span[0] + ' to ' + span[1] : ''}</span>
               </button>
             </li>
           )}
           {list.map((r, i) => {
             const isDone = doneOf(r, done);
             const late = !isDone && i !== shown && m.behindOf(r) > 0;
-            const cls = 'neu-vp-row' + (isDone ? ' is-done' : '') + (i === shown ? ' is-here' : '') + (late ? ' is-behind' : '');
+            const cls = 'neu-vpd-row' + (isDone ? ' is-done' : '') + (i === shown ? ' is-here' : '') + (late ? ' is-behind' : '');
             return (
               <li key={r.id || i} className={'neu-vp-item' + (isDone ? ' is-done' : '')}>
-                <button type="button" className={cls} data-neu-vp-row={r.id || i} aria-current={i === shown ? 'step' : undefined} onClick={() => onPick(i)}>
+                <button type="button" className={cls} data-neu-vpd-row={r.id || i} aria-current={i === shown ? 'step' : undefined} onClick={() => onPick(i)}>
                   {isDone ? <Glyph name="tick" tone="ok" size={13} />
                     : <i className={'neu-light ' + (late ? 'is-needs' : i === nowIdx ? 'is-now' : 'is-open')} aria-hidden="true" />}
-                  <span className="neu-vp-row-at">{r.time ? fmt12h(r.time) : ''}</span>
-                  <span className="neu-vp-row-t">{r.segment}</span>
+                  <span className="neu-vpd-row-at">{r.time ? fmt12h(r.time) : ''}</span>
+                  <span className="neu-vpd-row-t">{r.segment}</span>
                 </button>
               </li>
             );

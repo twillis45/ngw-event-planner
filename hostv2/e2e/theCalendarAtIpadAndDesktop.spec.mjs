@@ -51,7 +51,7 @@ for (const vp of [D, IL]) {
     expect(await css(page.locator('[data-cal-range]'), 'fontSize')).toBe(TOK.type.title + 'px');
     await expect(page.locator('[data-neu-cal-today]')).toHaveText('Today · Tue, Dec 8 · 4 days');
     // the rail beside it, and the one key it keeps: add a date
-    await expect(page.locator('[data-neu-rail]')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Calendar' }).locator('[data-neu-rail]')).toBeVisible();
     expect((await rect(page.locator('[data-cal-add]'))).w).toBeGreaterThanOrEqual(44);
     // one tap on a day opens it below the grid (it was: find the key, show the month, then tap)
     await page.locator('.cal-cell[data-date="2026-12-09"]').click();
@@ -67,11 +67,11 @@ for (const vp of [D, IL]) {
 
 test('the rail still folds to months and the page still opens a day: the rail’s own key and a bead keep working beside the month', async ({ page }) => {
   await openCalendar(page, D);
-  await page.locator('[data-neu-rail-zoom]').click();
+  await page.getByRole('dialog', { name: 'Calendar' }).locator('[data-neu-rail-zoom]').click();
   await expect(page.locator('[data-neu-months]')).toBeVisible();
-  await page.locator('[data-neu-rail-zoom]').click();
-  await expect(page.locator('[data-neu-rail]')).toBeVisible();
-  await page.locator('[data-neu-rail-b]').nth(2).click();
+  await page.getByRole('dialog', { name: 'Calendar' }).locator('[data-neu-rail-zoom]').click();
+  await expect(page.getByRole('dialog', { name: 'Calendar' }).locator('[data-neu-rail]')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Calendar' }).locator('[data-neu-rail-b]').nth(2).click();
   await expect(page.locator('[data-cal-picked]')).toBeVisible();
 });
 

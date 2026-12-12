@@ -41,10 +41,11 @@ for (const vp of [D, IL, IP]) {
     expect(dial.w, 'dial width').toBe(vp.dial);
     expect(await css(page.locator('[data-neu-live-done]'), 'height')).toBe(TOK.size.cta + 'px');
     const cta = await rect(page.locator('[data-neu-live-done]'));
-    expect(cta.w, 'lit key width').toBe(TOK.size.ctaWide);
+    // the board's width where the column allows it; beside the merged shell's sidebar and rail an iPad column is narrower, and the key fills it
+    expect(cta.w, 'lit key width').toBeLessThanOrEqual(TOK.size.ctaWide); expect(cta.w, 'lit key width').toBeGreaterThanOrEqual(TOK.size.ctaWide - 40);
     // THE WHOLE DAY
     await expect(page.locator('[data-neu-vp-day-h]')).toHaveText('The whole day · 7 of 17 done');
-    const rows = page.locator('[data-neu-vp-row]:visible');
+    const rows = page.locator('[data-neu-vpd-row]:visible');
     if (vp.name === 'IP') {
       expect(await rows.count(), 'a tall iPad lists what is still to come: 10 moments').toBe(10);
       await expect(page.locator('[data-neu-vp-sum]')).toHaveText('7 done · 10:00 AM to 3:00 PM');
@@ -68,12 +69,12 @@ for (const vp of [D, IL, IP]) {
 test('one tap on a moment turns the dial to it, and the Return key marks the moment that is on (a laptop)', async ({ page }) => {
   await openDay(page, D);
   await expect(page.locator('.neu-dial-t')).toContainText('First plates off the grill');
-  await page.locator('[data-neu-vp-row="r11"]').click();
+  await page.locator('[data-neu-vpd-row="r11"]').click();
   await expect(page.locator('.neu-dial-t')).toContainText('Spades table');
-  await expect(page.locator('[data-neu-vp-row="r11"]')).toHaveAttribute('aria-current', 'step');
-  await page.locator('[data-neu-vp-row="r8"]').click();                       // back to the one that is on
+  await expect(page.locator('[data-neu-vpd-row="r11"]')).toHaveAttribute('aria-current', 'step');
+  await page.locator('[data-neu-vpd-row="r8"]').click();                       // back to the one that is on
   await expect(page.locator('[data-neu-live-back]')).toHaveCount(0);
-  await page.locator('body').click({ position: { x: 700, y: 700 } });          // focus on the page, not on a key
+  await page.evaluate(() => { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); });   // focus on the page, not on a key (a click at a fixed point lands on a control beside the shell's sidebar)
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-neu-vp-day-h]')).toHaveText('The whole day · 8 of 17 done');
 });
