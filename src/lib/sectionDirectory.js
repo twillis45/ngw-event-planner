@@ -73,7 +73,7 @@ export const isTripType = (ev) => /trip|couple/i.test(String((ev && ev.type) || 
 const isCouple = (ev) => /couple/i.test(String((ev && ev.type) || ''));
 const VOICE = {
   trip: (ev) => ({
-    venue:   { label: 'Where you stay', sub: 'The place, address, and town' },
+    venue:   { label: 'Where you’re going', sub: 'The destination, address, and town' },
     guests:  { label: 'Who’s going', sub: isCouple(ev) ? 'The two of you, and what you need' : 'Who’s in, and what they need' },
     food:    { label: 'Meals & groceries', sub: 'Where you eat, and who pays' },
     vendors: { label: 'Bookings', sub: 'Stay, tables and tours: booked, and what is owed' },
