@@ -230,6 +230,7 @@ import { serviceStyle } from '@app/lib/serviceStyle';
 import { marketFor } from '@app/lib/marketFor';
 import { metroForPlace } from '@app/lib/metroForPlace';
 import CostSplitSheet, { splitRowSub } from './CostSplitSheet.jsx';
+import TripFlights from './TripFlights.jsx';
 import ReceiptSheet from './ReceiptSheet.jsx';
 import FamilyLinkSheet from './FamilyLinkSheet.jsx';
 import CalendarSheet from './CalendarSheet.jsx';
@@ -20890,6 +20891,7 @@ export default function HostShellV2() {
                 || (flightEdit.guestId == null && r.guestId == null && flightEdit.name === r.name)));
               return (
                 <>
+                  {(/trip|couple/i.test(String(event.type || '')) || !!String(event.venueCountry || '').trim()) && <TripFlights event={event} patch={patchEvent} />}
                   {/* Hero copy (host request 2026-07-11): the flight-info count is
                       the star in roster mode; the airports card's state otherwise.
                       The "Who lands when" summary line was PROMOTED here. */}
