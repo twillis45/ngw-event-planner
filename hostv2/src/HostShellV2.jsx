@@ -18893,15 +18893,15 @@ export default function HostShellV2() {
                   {m.kitchen == null && (
                     <div className="trip-card" data-kitchen-ask>
                       <strong className="trip-card-t">Is there a kitchen?</strong>
-                      <GuideLine>Where everyone sleeps decides whether the food plan is a grocery run or a set of reservations.</GuideLine>
+                      <GuideLine>{/couple/i.test(String(event.type || '')) ? 'Where you stay decides whether the food plan is a grocery run or a set of reservations.' : 'Where everyone sleeps decides whether the food plan is a grocery run or a set of reservations.'}</GuideLine>
                       <div className="actions-row" style={{ marginTop: 'var(--sp-2)', flexWrap: 'wrap' }}>
                         {KITCHEN_ANSWERS.map((a) => (
                           <button key={a.id} type="button" className="mini" onClick={() => patchEvent(
                             settleChoicePatch(event, 'dest_lodging', a.pick, 'host'),
-                            a.kitchen ? 'A kitchen — house meals are on the table.' : 'No kitchen — the meals are out or on your own.')}>{a.label}</button>
+                            a.kitchen ? 'A kitchen — house meals are on the table.' : 'No kitchen — the meals are out or on your own.')}>{/couple/i.test(String(event.type || '')) ? (a.id === 'hotel' ? 'A hotel or resort' : a.id === 'rental' ? 'A rental we book' : a.label) : a.label}</button>
                         ))}
                       </div>
-                      <p className="v-meta">Same answer as “How are guests staying?” — one question, saved once.</p>
+                      <p className="v-meta">{/couple/i.test(String(event.type || '')) ? 'Same answer as “Where you are staying” — one question, saved once.' : 'Same answer as “How are guests staying?” — one question, saved once.'}</p>
                     </div>
                   )}
                   {m.plan && (
