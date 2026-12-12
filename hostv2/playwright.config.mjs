@@ -328,6 +328,8 @@ const SELF_PINNED = [
   '**/theBudgetNumbersAgree.spec.mjs',
   // Its own viewports, 1194x834, 834x1194 and 390x844, dark and light (the month lists the picked day, owner option C, 12/6/2026).
   '**/theMonthListsThePickedDay.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834, in the depth look (flights to compare on Getting here).
+  '**/flightsToCompare.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,

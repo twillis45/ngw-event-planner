@@ -230,6 +230,7 @@ import { serviceStyle } from '@app/lib/serviceStyle';
 import { marketFor } from '@app/lib/marketFor';
 import { metroForPlace } from '@app/lib/metroForPlace';
 import CostSplitSheet, { splitRowSub } from './CostSplitSheet.jsx';
+import FlightShortlist from './FlightShortlist.jsx';
 import ReceiptSheet from './ReceiptSheet.jsx';
 import FamilyLinkSheet from './FamilyLinkSheet.jsx';
 import CalendarSheet from './CalendarSheet.jsx';
@@ -5604,7 +5605,7 @@ export default function HostShellV2() {
     fromList: c.source === 'estimate' && ['Catering', 'Bar / Beverage', 'Supplies'].includes(c.label),
     kind: c.source === 'vendor' ? 'vendors' : c.source === 'budget' ? 'budget'
       : c.label === 'Supplies' ? 'supplies' : c.label === 'Rentals' ? 'space'
-      : c.label === 'Crab order' ? 'crabs' : c.label === 'Lodging' ? 'lodging' : c.label === 'Bar / Beverage' ? 'drinks' : 'food',
+      : c.label === 'Crab order' ? 'crabs' : c.label === 'Lodging' ? 'lodging' : c.label === 'Flights' ? 'air' : c.label === 'Bar / Beverage' ? 'drinks' : 'food',
   }));
   const guests = guestNumber(event);
 
@@ -9521,6 +9522,7 @@ export default function HostShellV2() {
     vendors: () => setSheet({ kind: 'vendors' }),
     budget: () => setSheet({ kind: 'budget' }),
     lodging: () => goToLodgingCockpit(),
+    air: () => setSheet({ kind: 'air' }),
   };
   // ── THE SHOPPING LIST'S ONE DOOR FROM THE MONEY (owner, 12/4/2026) ──────────
   // openShopping({ trim: true }) is the over-budget panel's "Trim the shopping
@@ -21013,6 +21015,8 @@ export default function HostShellV2() {
                     </>
                     );
                   })()}
+                  {/* Flights to compare: paste a search link, weigh, pick (hostv2/FlightShortlist). */}
+                  <FlightShortlist event={event} patchEvent={patchEvent} />
                   {travel.rosterMode ? (
                     ar.roster.length > 0 ? (
                       <>

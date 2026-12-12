@@ -546,6 +546,14 @@ export function applyStudioMatte(override) {
   set('--neu-c-dim', NEU.dim);
   set('--neu-c-hint', NEU.hint);
   set('--neu-c-accent-ink', NEU.accentInk);
+  // Radius, space and type from the same file (neuTokens.json), so a depth-look
+  // screen reads a name instead of a pixel: --neu-r-key, --neu-gap, --neu-t-body.
+  for (const [group, prefix, unit] of [['radius', 'r', 'px'], ['space', 's', 'px'], ['type', 't', 'px']]) {
+    const g = NEU_TOKENS[group] || {};
+    for (const k of Object.keys(g)) {
+      set('--neu-' + (group === 'space' ? '' : prefix + '-') + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), g[k] + unit);
+    }
+  }
   // THE LIGHTS ARE LIGHTS, NOT TEXT (owner screenshot, 12/9 7:41 AM, light):
   // the plan's dots wore the text inks (--ok #0A562C, --warn #532B04), built
   // for words on linen, so "needs you" read as a brown dot. The canvas's lights:

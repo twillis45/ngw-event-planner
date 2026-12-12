@@ -136,7 +136,10 @@ export function sectionGroups(state) {
         return { k: 'air', label: 'Getting here',
           sub: conflicts ? conflicts + (conflicts === 1 ? ' arrival clashes' : ' arrivals clash')
             : unset ? unset + (unset === 1 ? ' hasn’t said when' : ' haven’t said when')
-            : 'Flights and arrival times' };
+            : (() => {
+              const n = (ev.flightOptions || []).filter((o) => o && o.status !== 'gone' && o.status !== 'removed').length;
+              return n ? n + (n === 1 ? ' flight on your shortlist' : ' flights on your shortlist') : 'Flights and arrival times';
+            })() };
       })()] : []),
       ...(travel && travel.relevant && travel.ground ? [(() => {
         const need = (travel.ground.needRide || []).length;

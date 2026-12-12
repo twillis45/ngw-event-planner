@@ -26,6 +26,7 @@ import { buildCrabPlan } from './crabPlan';
 import { vendorOutstanding, moneyCategories, vendorIsCommitted } from './vendorMoney';
 import { vendorDisplayName } from './vendorDisplayName';
 import { lodgingCommitted } from './lodgingIntel';
+import { flightsCommitted } from './flightShortlist';
 import { foodSpanNote } from './foodSpan';
 import { priceSourceNote } from './priceBasis';
 import { shoppingSpent } from './shoppingSpent';
@@ -231,6 +232,9 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // out loud when it couldn't weigh a cost, and inventing one here would
   // contradict that to the penny.
   const lodgingCommitted_ = (() => { try { return Math.max(0, lodgingCommitted(ev)); } catch (_e) { return 0; } })();
+  // The picked flight, the same way: a commitment (price per person x travelers),
+  // only when the pick has a typed price and the traveler count is known.
+  const flightsCommitted_ = (() => { try { return Math.max(0, flightsCommitted(ev)); } catch (_e) { return 0; } })();
 
   // C1: source precedence is per category, not an addition of overlapping totals.
   // Vendor payments own contract categories; contradictory manual records remain visible.
@@ -270,9 +274,10 @@ export function hostSpending(event, priceFactor, itemFactors) {
     { label: 'Rentals', expected: capacityEstimate, spent: capacityBought, spentEstimated: capacityBought },
     { label: 'Crab order', expected: crabEstimate, spent: crabBought },
     { label: 'Lodging', expected: lodgingCommitted_, spent: 0 },
+    { label: 'Flights', expected: flightsCommitted_, spent: 0 },
   ]).filter(c => c.expected > 0 || c.spent > 0);
   // A chosen, priced stay is a commitment, unlike a generated shopping estimate.
-  categories.forEach(c => { if (['Lodging', 'Crab order'].includes(c.label) && c.source === 'estimate') c.committed = c.expected; });
+  categories.forEach(c => { if (['Lodging', 'Flights', 'Crab order'].includes(c.label) && c.source === 'estimate') c.committed = c.expected; });
   const sum = key => roundCurrency(categories.reduce((s, c) => s + num(c[key]), 0));
   const spent = sum('spent');
   const committed = sum('committed');
@@ -293,7 +298,7 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // How much of expected is still an estimate (the lists' and the plan's
   // forecasts, less what she typed a real price for), so room left can say
   // "est." while any of it is.
-  const expectedEstimated = roundCurrency(categories.filter(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label))
+  const expectedEstimated = roundCurrency(categories.filter(c => c.source === 'estimate' && !['Lodging', 'Flights', 'Crab order'].includes(c.label))
     .reduce((t, c) => t + Math.max(0, num(c.expected) - (num(c.spent) - num(c.spentEstimated))), 0));
   // Headroom against actual commitments, not a forecast of the final bill.
   const uncommitted = total > 0 ? roundCurrency(total - committed) : null;
@@ -324,7 +329,7 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // METRO_MARKETS is a services index and is the right basis for durables if
   // this is ever genuinely adjusted — noted rather than guessed at here.
   const pf = num(priceFactor) > 0 ? num(priceFactor) : 1;
-  const nationalAtPlay = [capacityEstimate, vendorOwed, lodgingCommitted_, crabEstimate]
+  const nationalAtPlay = [capacityEstimate, vendorOwed, lodgingCommitted_, flightsCommitted_, crabEstimate]
     .some((n) => num(n) > 0);
   const priceBasis = {
     factor: pf,

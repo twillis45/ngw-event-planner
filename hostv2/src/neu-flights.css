@@ -1,0 +1,38 @@
+/* ─── FLIGHTS TO COMPARE (the Getting here sheet), in the depth look ───────────
+   Every size, gap, radius and type size is a --neu-* token from neuTokens.json
+   (set by theme.js); every color is a --neu-c-* token. The only literals are
+   1px and 2px. Selectors start with .neu- so nothing outside it moves. */
+.neu-fl .neu-tray-keys{ display:flex; flex-direction:column; gap:var(--neu-gap); }
+.neu-fl-note, .neu-fl-meta, .neu-fl-problem, .neu-fl-empty, .neu-fl-money{ margin:0; font-size:var(--neu-t-note); color:var(--neu-c-muted); line-height:1.4; }
+.neu-fl-problem{ color:var(--neu-c-danger); min-height:0; }
+.neu-fl-problem:empty{ display:none; }
+.neu-fl-money{ color:var(--neu-c-ink2); }
+.neu-fl-label{ font-size:var(--neu-t-note); color:var(--neu-c-muted); }
+.neu-fl-sub{ margin:0; font-size:var(--neu-t-body); font-weight:600; color:var(--neu-c-ink); }
+.neu-fl-paste, .neu-fl-who, .neu-fl-end{ display:flex; flex-direction:column; gap:var(--neu-gap); }
+.neu-fl-input, .neu-fl-count{ max-width:none; width:100%; box-sizing:border-box; border-radius:var(--neu-r-key); background:var(--neu-c-well); color:var(--neu-c-ink); }
+.neu-fl-card{ display:flex; flex-direction:column; gap:var(--neu-gap); padding:var(--neu-gap); border-radius:var(--neu-r-card);
+  background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
+.neu-fl-card.is-pick{ box-shadow:var(--neu-raise), var(--neu-lit-ring); }
+.neu-fl-head{ display:flex; align-items:center; flex-wrap:wrap; gap:var(--neu-gap); color:var(--neu-c-ink); }
+.neu-fl-title{ margin:0; font-size:var(--neu-t-body); font-weight:700; flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+.neu-fl-badge{ font-size:var(--neu-t-note); padding:2px var(--neu-gap); border-radius:var(--neu-r-pill); background:var(--neu-c-well);
+  box-shadow:var(--neu-press); color:var(--neu-c-ink2); }
+.neu-fl-badge.is-pick{ color:var(--neu-c-accent-ink); }
+.neu-fl-fields{ display:grid; grid-template-columns:repeat(auto-fit, minmax(0, 1fr)); gap:var(--neu-gap); }
+@media (max-width: 520px){ .neu-fl-fields{ grid-template-columns:minmax(0, 1fr); } }
+.neu-fl-f{ display:flex; flex-direction:column; gap:var(--neu-gap); min-width:0; }
+.neu-fl-f .field{ max-width:none; width:100%; box-sizing:border-box; border-radius:var(--neu-r-key); background:var(--neu-c-well); color:var(--neu-c-ink); }
+.neu-fl-total{ margin:0; font-size:var(--neu-t-body); color:var(--neu-c-ink); }
+.neu-fl-actions{ display:flex; flex-wrap:wrap; gap:var(--neu-gap); }
+.neu-fl-actions .neu-key{ flex:1 1 auto; text-decoration:none; text-align:center; }
+.neu-fl-compare{ display:flex; flex-direction:column; gap:var(--neu-gap); }
+.neu-fl-scroll{ overflow-x:auto; }
+.neu-fl-table{ border-collapse:collapse; width:100%; font-size:var(--neu-t-note); color:var(--neu-c-ink); }
+.neu-fl-table th, .neu-fl-table td{ text-align:left; padding:var(--neu-gap); border-bottom:1px solid var(--neu-c-line); vertical-align:top; }
+.neu-fl-table thead th{ color:var(--neu-c-ink2); }
+.neu-fl-table tbody th{ color:var(--neu-c-muted); font-weight:500; white-space:nowrap; }
+.neu-fl-table td.is-low{ color:var(--neu-c-ok); font-weight:700; }
+.neu-fl-airports{ display:flex; flex-direction:column; gap:var(--neu-gap); }
+.neu-fl-ap{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--neu-gap); font-size:var(--neu-t-body); color:var(--neu-c-ink); }
+.neu-fl-try{ margin-left:var(--neu-gap); color:var(--neu-c-accent-ink); font-size:var(--neu-t-note); }

@@ -51,6 +51,7 @@ export function moneyPartKind(c) {
     case 'Rentals': return 'space';
     case 'Crab order': return 'crabs';
     case 'Lodging': return 'lodging';
+    case 'Flights': return 'air';
     case 'Bar / Beverage': return 'drinks';
     default: return 'food';
   }
