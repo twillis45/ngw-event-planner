@@ -13,6 +13,10 @@ const SELF_PINNED = [
   '**/theShellAtIpadAndDesktopWidths.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and the phone (money and food on a tablet and a laptop, ?neu=1, canvas MN-D, MN-IL, FD-D, FD-IL, FD-IP, owner 12/12/2026).
   '**/moneyAndFoodOnABigScreen.spec.mjs',
+  // Its own viewports, 1440x900, 1180x820, 820x1180 and the phone for contrast (The Day on an iPad or a desktop in the depth look, ?neu=1, owner 12/12/2026).
+  '**/theDayAtIpadAndDesktop.spec.mjs',
+  // Its own viewports, 1440x900 and 1180x820 and the phone for contrast (the Calendar's month and rail on two plates, ?neu=1, owner 12/12/2026).
+  '**/theCalendarAtIpadAndDesktop.spec.mjs',
   // Its own viewports, 390x844 to 1440x900 (Next step once the plan is done, in the depth look, ?neu=1, owner 12/12/2026).
   '**/theWrappedNextStep.spec.mjs',
   // Its own viewports, 390x844, 375x667 and 430x932 (the dock as frosted glass over a full-height board, ?neu=1, owner 12/12/2026).
