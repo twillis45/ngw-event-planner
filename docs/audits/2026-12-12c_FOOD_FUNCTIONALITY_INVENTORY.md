@@ -18,7 +18,7 @@ How it was built: every food-related spec under `hostv2/e2e`, every unit test un
 | F08 | Change an amount (stepper, or type a number in the ?neu=1 sheet) and the list re-prices | 27295 `setQty`, ?neu=1 sheet amount line | theStoreHeaderAndTheCart (amount is one line; without ?neu=1 the stepper) | W15 adds a meter under the amount line |
 | F09 | An amount moved off the aim shows "Back to N" (?neu=1) or "aim ~N / reset" (old) and one tap restores it | 27296 `resetQty`; 27502, ?neu=1 amount line | **NONE** (characterization test `characterizeFoodParity.spec.mjs`, F09) | W15 (same sheet region) |
 | F10 | Type what she paid: saves on Enter or pause, keeps cents, ArrowDown to the next line | `paidEl` 27377 | thePaidPriceSavesAndMovesOn; aTypedPriceKeepsItsCents | no |
-| F11 | Two prices for one item ask which to keep | `conflictEl` 27359 | twoPricesAskWhichToKeep | no |
+| F11 | Two prices for one item ask which to keep | `conflictEl` 27359 | twoPricesAskWhichToKeep; characterizeFoodParity F11 (?neu=1 pick saves and clears) | SH8 (two raised keys, "Counting now" line); same pick, same patch |
 | F12 | Low end, High end, Back to the estimate | `setEnd` 27061 | theStoreHeaderAndTheCart (Low end and High end carry the range) | no |
 | F13 | Buy it at: store tray with a range per store, repricing the line | `pickStore` 27302 | theStoreHeaderAndTheCart (a protein line shows each store's range) | no |
 | F14 | "Where this number came from": sources, checked date, confidence | ?neu=1 sheet, `src/lib/priceSourceView` | theStoreHeaderAndTheCart | no |
@@ -42,7 +42,7 @@ How it was built: every food-related spec under `hostv2/e2e`, every unit test un
 | F30 | Name who brings a dish from guests who have not declined, or someone off the list; Escape leaves it as it was | 9226 to 9307 | bringersComeFromTheGuestList; theShoppingRowOpensInPlace (typed name gets a lit Save) | no |
 | F31 | "I'll make it myself" and "Not serving it", with "Hand it back" | 9295, 9305 | oneRecordForWhoBrings | no |
 | F32 | One record: a name on Bringing shows on Shop, Plan and the guest row; a brought dish is not bought or skipped | `foodOwner` | oneRecordForWhoBrings; friendsBringTheSides | no |
-| F33 | Bringing section absent when nothing is brought; counts "N of M spoken for" | 26508 | oneFoodPageNoTabs; theBarIsOnEveryFoodTab | no |
+| F33 | Bringing section absent when nothing is brought; counts "N of M spoken for" | 26508 | oneFoodPageNoTabs; theBarIsOnEveryFoodTab; characterizeFoodParity F33 (bring step opens Bringing, phone) | W6 (dish tokens at the bring step; each opens the same Bringing editor) |
 
 ## The menu, the bar and the part page
 
@@ -53,9 +53,9 @@ How it was built: every food-related spec under `hostv2/e2e`, every unit test un
 | F42 | Settling a call writes `foodChoices` and its source; Undo brings the ask back | `settleChoicePatch` (`src/lib/choiceProvenance.js`) | anUndoBringsTheAskBack.test; oneUndoAndAnHonestQuiet | W3 |
 | F43 | The bar counts what is bought, shows "Choices set", and is the one exit from a drill-in | `PartPage` | theBarIsOnEveryFoodTab; nothingRestsUnderTheBottomBar; nothingShowsAroundAPinnedBar | no |
 | F44 | Sourcing tier row ("How it's sourced"): grocery by default, butcher when picked | PartsKitV2 `sourcingEl` | foodDefaultsToTheGroceryStore | no |
-| F45 | No kitchen: no list, no invented restaurant number, the span said once | `noKitchen` 9451 | noKitchenNoShoppingList | no |
+| F45 | No kitchen: no list, no invented restaurant number, the span said once | `noKitchen` 9451 | noKitchenNoShoppingList | F8 (neu card replaces the one-line note; withholding unchanged) |
 | F46 | A finished food part says what that means and hands over | `partDone.js` `foodDoneCopy` | aPartHandsOver.test.mjs | no |
-| F47 | Dietary needs recorded on the food page; meal types ask how many; two restrictions at once; a mis-tap is correctable | `a.diet` | dietaryHoldsTwo; theDietaryAnswerAsksHowMany | no |
+| F47 | Dietary needs recorded on the food page; meal types ask how many; two restrictions at once; a mis-tap is correctable | `a.diet` | dietaryHoldsTwo; theDietaryAnswerAsksHowMany; characterizeFoodParity F47 (new need keeps the diet step open) | C24 (reopen card above the page), W4 (step sentence); no change to what reopens the step |
 | F48 | Food spend: Your money's Food row, trim mode, budget reads local prices | `trimMode`, 4041 | trimModeBringsTheListInside; theBudgetPartReadsTheLocalPrices; everyFoodDoorAsksTheRule | no |
 | F49 | The wide food page (tablet, desktop): question plate, step card, list well, Bringing | PartsKitV2 `wideAfter` | moneyAndFoodOnABigScreen; foodAndGuestsAsTheirBoards; theDepthLookMoneyFoodBigScreens.test | no |
 | F50 | Portion meter: the amount against the plan's aim, with one sentence (new, W15) | `src/lib/portionMeter.js` | thePortionMeterIsEnough.test.mjs; neuFoodParity.spec.mjs W15 | W15 |
