@@ -8,6 +8,7 @@ import { withTripRow, tripPrepaid, tripMoney } from '@app/lib/tripBudget';
 import { tripInsuranceRange } from '@app/lib/budgetEstimator';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { formatCurrency } from '@app/lib/currency';
+import { flightSearchLink } from '@app/lib/flightSearch';
 
 export default function TripFlights({ event, patch }) {
   const f = (event.flights && typeof event.flights === 'object') ? event.flights : {};
@@ -16,20 +17,30 @@ export default function TripFlights({ event, patch }) {
   const [airline, setAirline] = useState(f.airline || '');
   const [code, setCode] = useState(f.confirmation || '');
   const [note, setNote] = useState(f.note || '');
+  const [from, setFrom] = useState(f.from || '');
+  const door = flightSearchLink({ ...event, flights: { ...f, from } });
   const n = tripMoney(total);
   const [otherAir, setOtherAir] = useState(!!f.airline && !AIRLINES.includes(f.airline));
-  const empty = n == null && !code.trim() && !note.trim() && !airline.trim();
+  const empty = n == null && !from.trim() && !code.trim() && !note.trim() && !airline.trim();
   const tripish = /trip|couple/i.test(String((event && event.type) || '')) || !!String((event && event.venueCountry) || '').trim();
   const insure = tripish ? tripInsuranceRange(tripPrepaid(event, 'flights', total)) : null;
   const mark = insure ? (moneyDisclosure(insure.provenanceKeys).marker || 'est.') : '';
   const save = () => patch({
     ...withTripRow(event, 'flights', total),
-    flights: { ...f, ...(n != null ? { totalCost: n } : null), airline: airline.trim(), confirmation: code.trim(), note: note.trim() },
+    flights: { ...f, ...(n != null ? { totalCost: n } : null), from: from.trim(), airline: airline.trim(), confirmation: code.trim(), note: note.trim() },
   }, n != null ? 'Flights saved — they are a line in Your money now.' : 'Flights saved.');
   return (
     <div data-trip-flights style={{ margin: '0 0 var(--sp-4)' }}>
       <div className="shelf-label" style={{ margin: '0 0 var(--sp-2)' }}>What the flights cost</div>
       <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>{/couple/i.test(String((event && event.type) || '')) ? 'You book your own flights. Keep what was paid in total and the confirmation.' : 'Everyone books their own flight. Keep what was paid in total and the confirmation.'}{' '}It stays on this plan; nothing here is sent anywhere.</p>
+      <div className="lodge-form">
+        <label className="lodge-f full"><span className="of">Flying from</span>
+          <input className="field" placeholder="Your airport or city, like IAD" value={from}
+            onChange={(e) => setFrom(e.target.value)} aria-label="Airport or city you fly from" /></label>
+      </div>
+      {door && <p className="grounding" data-flight-door style={{ margin: 'var(--sp-2) 0' }}>
+        <a className="mini" href={door.href} target="_blank" rel="noopener noreferrer">Search flights on Google</a>
+        {' '}Opens with {door.said.join(', ')} already in it. Fares are Google’s, not ours; come back and enter what you paid.</p>}
       <div className="lodge-form">
         <label className="lodge-f full"><span className="of">Total for the flights</span>
           <input className="field" inputMode="decimal" placeholder="Amount in dollars" value={total}
