@@ -183,7 +183,10 @@ for (const vp of VIEWPORTS) {
       await expect(block.locator('.neu-af-cta')).toContainText('Write the thank-yous');
       await page.locator('[data-thanks-all]').focus();                                              // the keyboard path
       await page.keyboard.press('Enter');
-      await expect.poll(() => page.evaluate(() => { const a = document.activeElement; return a && a !== document.body ? (a.className || a.tagName) : ''; })).toContain('toast-undo');
+      await expect.poll(() => page.evaluate(() => { const a = document.activeElement; return a && a !== document.body ? (a.className || a.tagName) : ''; })).not.toBe('');
+      // the step moves on and the control unmounts, so focus lands on the new step's heading; the Undo is one Tab away (merged with the a11y branch, 12/12/2026)
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => (document.activeElement && document.activeElement.className) || '')).toContain('toast-undo');
     });
 
     test('5 · the "That’s everyone" tick sits in the middle of its mark', async ({ page }) => {
