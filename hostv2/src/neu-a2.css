@@ -31,3 +31,13 @@
   [data-neu] .neu-af-stepper .neu-af-count{ grid-column:1 / -1; grid-row:1; }
   [data-neu] .neu-af-stepper .neu-af-key.is-round{ justify-self:center; grid-row:2; }
 }
+
+/* FOCUS RINGS ON A PAGE-COLOURED HALO (reviewer: the top of "Plan parts" was 1.16:1 against the blue progress segment above it, the bottom of
+   "Plan with $700" 1.79 against its own glow, a step row's bottom edge 1.98). The ring is the focus token; the halo is the page, size.focusHalo
+   wide (the ring's offset, its width, and 3px more), so the pixel beside the ring is the page and never a neighbour. */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .neu-dn-line:focus-visible{ box-shadow:0 0 0 var(--neu-sz-focusHalo) var(--neu-c-page); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .cta.big:focus-visible{ box-shadow:var(--neu-lit), 0 0 0 var(--neu-sz-focusHalo) var(--neu-c-page); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .neu-af-row:focus-visible{ box-shadow:var(--neu-raise-sm), 0 0 0 var(--neu-sz-focusHalo) var(--neu-c-page); }
+
+/* THE DAY DIAL'S FACE wore the accent (the dark theme's blue, 2.11:1 on the pale light surface); it wears the focus token, which adapts. */
+[data-neu][data-neu][data-neu] .neu-dial-well[role=button]:focus-visible{ outline-color:var(--neu-c-focus); }

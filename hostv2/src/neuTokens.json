@@ -358,7 +358,9 @@
     "swipeSlop": 10,
     "$zoom": "Small screens and 200% zoom (reviewer 12/12/2026): the narrowest a Your plan key may be before the grid drops a column, and the narrowest the After count field may be before the stepper wraps.",
     "keyMin": 64,
-    "countMin": 72
+    "countMin": 72,
+    "$ring": "A focus ring on a page-coloured halo (reviewer 12/12/2026): the halo reaches the ring's 2px offset, its 2px width and 3px beyond, so the ring is measured against the page and not against a neighbour, a progress segment or a key's own glow.",
+    "focusHalo": 7
   },
   "glass": {
     "$why": "THE DOCK AS FROSTED GLASS (owner 12/12 02:11: the phone's floating nav dominates and covers; 'glassify? glassmorphism?'). The plate is the page colour at alpha % over a blur, so the board reads softly through it as it scrolls beneath; 88 (not 70: at 70 the muted labels measured 2.3 to 3.0:1 over the extremes, and the lit key showed through) keeps the labels readable over the darkest and the lightest content; the dock labels are ink2, and neu-dock spec measures them. Read by theme.js into --neu-glass-*; neu-dock.css is the only place that uses them.",
