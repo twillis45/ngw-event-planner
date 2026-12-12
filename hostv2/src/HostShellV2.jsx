@@ -6808,6 +6808,9 @@ export default function HostShellV2() {
   const stageMode = stagewrapClass({ stage, sheet: sheet && sheet.kind });
   // Same surface identity, one band wider: is the persistent section rail up?
   const railUp = showsRail({ bp, portrait: elegantMode && portrait, stage, sheet: sheet && sheet.kind, shell: shellKind });
+  // ROUND FOUR (owner 12/12/2026): on a phone in the depth look these sheets leave the way a part page does, by one back key at the top left
+  // (.navbar > .backbtn); no grabber, no ‹ Sections, no Done. A sheet opened from inside another keeps its own way back.
+  const neuPlateHead = neuMode && bp === 'mobile' && !!sheet && !sheet.from && ['split', 'settings', 'help', 'messages'].includes(sheet.kind);
   // The tall iPad's first-screen slots (Where you stand, the fold control).
   const [ttStandSlot, setTtStandSlot] = useState(null);
   // The stay open in Travel & where everyone stays' editor (cohesion G2).
@@ -18233,7 +18236,8 @@ export default function HostShellV2() {
             {/* ONE FRAME FOR EVERY SHEET (wave 1, owner 11/29/2026; UX_12 §8b):
                 a grabber, then the head with Done. A drag down from either
                 closes the sheet, the way the kit's sheets close. */}
-            <div className="sheet-grabber" aria-hidden="true" />
+            {neuPlateHead ? <div className="navbar"><button type="button" className="backbtn" onClick={closeSheet} aria-label="Back"><Glyph name="chevron" back size={20} />Back</button></div>
+              : <div className="sheet-grabber" aria-hidden="true" />}
             <div className="sheet-head">
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flex: 1 }}>
                 {/* Audit #1: cross-nav — from a SECTION sheet, hop to the Sections
@@ -18251,7 +18255,7 @@ export default function HostShellV2() {
                 {/* WHERE THE RAIL IS UP, THE RAIL IS THE LIST (cohesion F4, owner
                     11/24/2026): "‹ Sections" beside it was a third door to the same
                     list (with ☰). It stays below the rail, 44 px tall (#46). */}
-                {!sheet.from && !railUp && shellDoors()
+                {!sheet.from && !railUp && !neuPlateHead && shellDoors()
                   .some(g => g.rows.some(r => r.k === (sheet.kind === 'bringing' || sheet.kind === 'foodplan' ? 'food' : sheet.kind))) && (
                   /* sheet-back: the 44px hit area comes from a ::after in the
                      stylesheet, NOT from padding or min-height here. Measured at
@@ -18294,7 +18298,7 @@ export default function HostShellV2() {
                 // Done is its exit (oneWayOutOfASection). A second Done up here
                 // would close the whole sheet instead: one name, two meanings.
                 // The grabber, a swipe down, Escape and the scrim still close it.
-                if (barIsExit) return null;
+                if (barIsExit || neuPlateHead) return null;
                 return <button className="sheet-done" style={tone} onClick={closeSheet}>Done</button>;
               })()}
             </div>

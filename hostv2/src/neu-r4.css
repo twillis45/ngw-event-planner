@@ -1,0 +1,30 @@
+/* ─── ROUND FOUR (independent measure of 36f63adc5, owner 12/12/2026; e2e/roundFour*.spec.mjs) ──────────────────────────────────────
+   Tokens only (neuTokens.json, read by theme.js into --neu-*); no hand values but 1px/2px and media queries, which cannot read a variable.
+   In the top import block of neu.css: an @import after a rule is dropped. */
+
+/* INK. The app-wide disabled rule (styles.css, "Systemic disabled state") dims every [aria-disabled] to 0.45. Two places carry information
+   in that state, so they read at full ink: Hiring's Call / Text / Email when the card has no phone or email (a line under them says why),
+   and Seats' table plates, whose "0 seated" is a count, not a control waiting to wake. */
+[data-neu][data-neu] .neu-hr-reachkey.is-off{ opacity:1; }
+[data-neu][data-neu] .neu-hr-reach:has(.neu-hr-reachwhy){ flex-wrap:wrap; }
+[data-neu][data-neu] .neu-hr-reachwhy{ flex-basis:100%; margin:0; }
+[data-neu][data-neu] .neu-s-plate[aria-disabled="true"]{ opacity:1; }
+
+/* TARGETS at every width (the phone file gave these 44px only under 600px). */
+[data-neu][data-neu] .neu-hr-link{ min-height:var(--neu-sz-tap); }
+[data-neu][data-neu] [data-use-tables]{ min-width:var(--neu-sz-tap); }
+
+/* A LONG PLAN NAME ON A PHONE (78 characters measured). After's title held it in 7 lines at 360 (9 at 195): two lines at most, the rest
+   ellipsized; the whole name stays in the page for a screen reader. Next step's small name line was cut to "R…" (17px) at 195, because the
+   header kept 112px for a rename key that this view does not draw: it keeps room for the Search key only, and the name takes two lines.
+   Your plan's subtitle (the name and the date) ran under the Search key: it ends a key and a gap before the edge. */
+[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"] .tt-title-row:not(.tt-renaming) .tt-name{
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; overflow-wrap:anywhere; }
+[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-title-row:not(.tt-renaming) .tt-name{
+  display:-webkit-box; white-space:normal; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; }
+[data-neu][data-neu][data-bp="mobile"] .app.has-phone-search .tt-head:not(:has(.neu-rename)){ padding-right:calc(var(--neu-sz-tap) + var(--neu-sp-gap)); }
+[data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="plan"] .yp-sub::before{ content:''; float:right; width:calc(var(--neu-sz-tap) + var(--neu-sp-gap)); height:var(--neu-sz-tap); }
+
+/* THE PLATE CHROME ON A PHONE SHEET (Split, You & settings, Feeling stuck?, Messages): the part page's one back key at the top left, the
+   kit's .gk .backbtn in the sheet (HostShellV2 neuPlateHead draws it in place of the grabber, ‹ Sections and Done). */
+[data-neu][data-neu] .sheet .navbar .backbtn{ display:flex; align-items:center; gap:2px; min-height:var(--neu-sz-tap); padding:0 var(--neu-sp-gapRow); margin-left:calc(var(--neu-sp-gapRow) * -1); border:0; background:none; color:var(--neu-c-ink); font:inherit; cursor:pointer; }

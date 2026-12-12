@@ -57,6 +57,8 @@ const SELF_PINNED = [
   '**/a11yFix2Ring.spec.mjs',
   '**/a11yFix2Ink.spec.mjs',
   '**/a11yFix2Reach.spec.mjs',
+  // Their own viewports, 195x422 to 1440x900, light and dark (round four, independent measure of 36f63adc5: ink, targets, the dock, long names, the plate look, desktop boards; ?neu=1, owner 12/12/2026).
+  '**/roundFour*.spec.mjs',
   // Their own viewports, 1440x900 and 1180x820 (two-pane flows A, ?neu=1, canvas BX-after / BX-calls / BX-checklist / BX-guests, owner 12/12/2026).
   '**/bxaAfter.spec.mjs',
   '**/bxaCallsChecklist.spec.mjs',
