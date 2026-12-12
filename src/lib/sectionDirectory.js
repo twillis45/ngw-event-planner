@@ -59,6 +59,13 @@ export const ASK_LABEL = `Ask ${BRAND.short}`;
 // "Where everyone stays". The shell's title reads this too.
 export const LODGING_LABEL = 'Travel & where everyone stays';
 
+// A TRIP BOOKS THINGS, IT DOES NOT HIRE PEOPLE (owner 12/12/2026: "booked/hiring
+// section doesn't make sense for couple or group trips"). The Group Trip playbook
+// holds no vendors at all; its vendor-targeted steps are reservations (tee times,
+// group dinners). Same door, same sheet, an honest name.
+export const isTripType = (ev) => /trip|couple/i.test(String((ev && ev.type) || ''));
+export const vendorsLabelFor = (ev) => (isTripType(ev) ? 'Bookings' : 'People you’re hiring');
+
 export function sectionGroups(state) {
   // `state || {}` rather than a default parameter: a default only covers
   // `undefined`, so destructuring a NULL state would throw. Nav policy must
@@ -79,7 +86,7 @@ export function sectionGroups(state) {
       // "Food, drinks & supplies" (owner, 11/29/2026): a host on live found "spread" confusing.
       { k: 'food', label: 'Food, drinks & supplies', sub: 'Menu, shopping list and who brings what' },
       { k: 'budget', label: 'Your money', sub: 'Budget, expected, and spent' },
-      { k: 'vendors', label: 'People you’re hiring', sub: 'Bookings, deposits, day-of arrival' },
+      { k: 'vendors', label: vendorsLabelFor(ev), sub: isTripType(ev) ? 'Stay, tables and tours: booked, and what is owed' : 'Bookings, deposits, day-of arrival' },
       { k: 'space', label: 'Space, seats & helpers', sub: 'Tables, chairs, rentals, who’s helping' },
       // THE FURNITURE-LABEL DEFECT (2026-08-08 drive, fixed 2026-08-21): a
       // five-day trip's day-by-day program rendered inside "Space, seats &
