@@ -2,3 +2,25 @@
    Guests & invite, Food, the trip. Its own file so phases 3 and 4 are built
    side by side without colliding. Same rule as neu.css: every selector starts
    with .neu- or [data-neu]. */
+
+/* ─── RADIO LISTS, ONE RULE FOR EVERY CALL SITE (owner 12/11/2026) ─────────────
+   "Innovative and minimalist." A choice row is a label with its note UNDER it, not
+   a three-column row that wraps the label to three lines on a phone. The dot is a
+   carved well, so an unchosen row reads as a dent and the chosen one as lit. No
+   hairlines between rows: the gap is the divider. Keyed on the shared classes, so
+   Meals, the ride ladder and every other OptionList follow at once. */
+[data-neu] .optlist{ gap:var(--sp-1); }
+[data-neu] .optlist .optrow{
+  display:grid; grid-template-columns:auto 1fr; column-gap:var(--sp-3); row-gap:2px; align-items:center;
+  border-top:none; padding:var(--sp-3);
+}
+[data-neu] .optlist .optrow + .optrow{ border-top:none; }
+[data-neu] .optlist .optdot{
+  grid-row:1 / span 2; width:14px; height:14px; border:none; background:var(--neu-c-well);
+  box-shadow:inset 1px 1px 3px var(--neu-c-sh-dark), 0 1px 0 var(--neu-c-sh-light);
+}
+[data-neu] .optlist .optrow.on .optdot{
+  background:var(--neu-c-accent);
+  box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-accent) 55%, transparent);
+}
+[data-neu] .optlist .optsub{ grid-column:2; margin-left:0; text-align:left; }
