@@ -156,7 +156,7 @@
 
 /* a form is read at a measure, not at the width of the room: one number and one key do not stretch across a laptop */
 [data-neu] .neu-af-body, [data-neu] .neu-af-run{ max-width:var(--neu-sz-measure); }
-[data-neu] .neu-af-body{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); }
+[data-neu] .neu-af-body, [data-neu] .neu-af-block{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); }
 
 /* The one switch that decides what a tap on a token marks: a carved well, the chosen side raised */
 [data-neu] .neu-af-seg{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--neu-sp-gapRow); padding:var(--neu-sp-gapRow); border-radius:var(--neu-r-well); background:var(--neu-c-well); box-shadow:var(--neu-carve); }

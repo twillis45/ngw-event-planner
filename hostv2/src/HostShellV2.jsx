@@ -253,6 +253,7 @@ import CohostsSheet from './CohostsSheet.jsx';
 import MessagesSheet from './MessagesSheet.jsx';
 import { AfterStage } from './AfterPage.jsx';
 import ThanksSheet from './ThanksSheet.jsx';
+import NeuWrapped from './NeuWrapped.jsx';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import DeviceNotificationsRow from './DeviceNotificationsRow.jsx';
 import { claimCohostInvites, myCohostRoles } from '@app/lib/api/cohosts';
@@ -14651,15 +14652,32 @@ export default function HostShellV2() {
                   // "~7 came · a couple more likely walked in" — but attendance was
                   // never OBSERVED; walk-ins are a planning model, and "came" is a
                   // past-tense fact claim. The recap states only what's on file.
+                  // "The day, done." on a four-day trip (audit 2 lane C P2-3): one title for both renders.
+                  const doneTitle = nDays > 1
+                    ? (first ? first + '’s ' + nDays + ' days, done.' : 'All ' + nDays + ' days, done.')
+                    : (first ? first + '’s day, done.' : 'The day, done.');
+                  // THE DEPTH LOOK (?neu=1): the same facts and the same honest words as one status line, one owed row, two readouts and
+                  // one lit key (NeuWrapped). What is owed leads and is lit; "Save what worked" is lit only when nothing is owed.
+                  if (neuMode) {
+                    const spendV = money.planned ? afterSpendVerdict(money) : null;
+                    const firstOwed = String((owed.ledger[0] && owed.ledger[0].cueLabel) || (owed.due[0] && owed.due[0].task) || '').replace(/\.$/, '');
+                    return (
+                      <NeuWrapped title={doneTitle}
+                        owed={{ count: owed.owedCount, text: firstOwed, act: owed.ledger.length ? 'Settle up' : 'See what’s due' }}
+                        guests={{ value: yesN ? yesN + ' said yes' : (guests ? '~' + guests + ' planned' : '—'),
+                          sub: yesN ? (invitedN ? invitedN + ' invited — turnout itself wasn’t tracked.' : 'turnout itself wasn’t tracked.') : (guests ? 'no list was kept — this was the planning number.' : 'no list was kept.') }}
+                        spend={{ value: money.committed ? fmt(money.committed) : '—', state: spendV ? spendV.state : null,
+                          sub: money.planned ? spendV.line : (money.committed ? fmt(money.committed) + ' all told.' : 'no budget was tracked.') }}
+                        onOwed={() => setSheet({ kind: owed.ledger.length ? 'budget' : 'tasks' })} onSave={() => setStage('after')} />
+                    );
+                  }
                   const rowL = { fontSize: 'var(--t-pill)', fontWeight: 600, color: 'var(--muted)' };
                   const rowV = { fontSize: 26, fontWeight: 750, letterSpacing: '-.02em', fontVariantNumeric: 'tabular-nums' };
                   const rowSub = { margin: '3px 0 0', fontSize: 'var(--t-meta)', color: 'var(--muted)', lineHeight: 1.4 };
                   return (<>
                     <Eyebrow tone="ok" style={{ display: 'block' }}>Behind you</Eyebrow>
                     {/* "The day, done." on a four-day trip (audit 2 lane C P2-3). */}
-                    <h2 className="ask">{nDays > 1
-                      ? (first ? first + '’s ' + nDays + ' days, done.' : 'All ' + nDays + ' days, done.')
-                      : (first ? first + '’s day, done.' : 'The day, done.')}</h2>
+                    <h2 className="ask">{doneTitle}</h2>
                     <GuideLine gap={ASK_RHYTHM.eyebrowToValue}>{owed.line}</GuideLine>
                     <div style={{ marginTop: 26, borderTop: '1px solid var(--line)', paddingTop: 12 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
@@ -17613,7 +17631,7 @@ export default function HostShellV2() {
         </div>
       )}
       {shellTabs && (
-        <nav className="shell-tabs" data-shell-tabs aria-label="Places in your plan">
+        <nav className={'shell-tabs' + (dockHidden ? ' is-away' : '')} data-shell-tabs aria-label="Places in your plan">
           {SHELL_TABS.map(([id, label, glyph]) => (
             <button key={id} type="button" className={'shell-tab' + (shellView === id ? ' on' : '')} data-shell-tab={id}
               aria-current={shellView === id ? 'page' : undefined} onClick={() => goShellTab(id)}>
@@ -17631,7 +17649,8 @@ export default function HostShellV2() {
           onDate={() => { patchEvent({ roundTwo: { ...roundTwoOf(event), welcomed: true } }); setSheet({ kind: 'date' }); }}
           onLater={() => patchEvent({ roundTwo: { ...roundTwoOf(event), welcomed: true } })} />
       )}
-      {neuMode && calmOpen && stage === 'plan' && event && event.date && (
+      {/* A plan that is over has no "N days to go" to greet: the welcome gate is for the plans ahead (owner 12/12/2026, fewer taps). */}
+      {neuMode && calmOpen && !isPast && stage === 'plan' && event && event.date && (
         <NeuCalmEntry name={event.name || 'Your event'}
           dateLabel={(() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; } })()}
           days={(() => { try { const d = daysUntil(event.date); return Number.isFinite(d) ? d : null; } catch { return null; } })()}

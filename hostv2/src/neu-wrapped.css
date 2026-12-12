@@ -1,0 +1,24 @@
+/* ─── NEXT STEP ONCE THE PLAN IS DONE (owner 12/12/2026: "needs redesign") ─────────────────────────────────────────────
+   One status line, the title, the owed thing as one carved row, two carved readouts side by side, one lit key. The lit key and
+   the raised key are neu-after.css's (.neu-af-cta, .neu-af-key): one recipe for a key, not a second. ONE SOURCE: every size is a
+   --neu-r-* / --neu-sz-* / --neu-sp-* / --neu-ty-* token from neuTokens.json, every colour a --neu-c-* token; only the 1px and 2px
+   of an edge are literal. Behind the flag only. */
+[data-neu] .neu-wr{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); max-width:var(--neu-sz-measure); color:var(--neu-c-ink); }
+[data-neu] .neu-wr-kick{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); margin:0; font-size:var(--neu-ty-label); color:var(--neu-c-muted); }
+[data-neu] .neu-wr-title{ margin:0; font-size:var(--neu-ty-title); font-weight:800; letter-spacing:-.025em; line-height:1.1; }
+[data-neu] .neu-wr-owed{
+  display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; box-sizing:border-box; text-align:left;
+  min-height:var(--neu-sz-tap); padding:var(--neu-sp-gapTight) var(--neu-sp-gap); border:0; border-radius:var(--neu-r-row);
+  font:inherit; font-size:var(--neu-ty-sub); color:var(--neu-c-ink2); background:var(--neu-c-well); box-shadow:var(--neu-carve); cursor:pointer;
+}
+[data-neu] .neu-wr-owed-t{ flex:1 1 0; min-width:0; line-height:1.35; }
+[data-neu] .neu-wr-owed-t b{ display:block; font-size:var(--neu-ty-small); font-weight:600; color:var(--neu-c-muted); }
+[data-neu] .neu-wr-owed:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
+[data-neu] .neu-wr-pair{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-wr-read{
+  display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); min-width:0; padding:var(--neu-sp-gap);
+  border-radius:var(--neu-r-keyBig); background:var(--neu-c-well); box-shadow:var(--neu-carve);
+}
+[data-neu] .neu-wr-label{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
+[data-neu] .neu-wr-value{ font-size:var(--neu-ty-readout); font-weight:750; letter-spacing:-.02em; line-height:1.15; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-wr-sub{ font-size:var(--neu-ty-small); line-height:1.4; color:var(--neu-c-faint); }

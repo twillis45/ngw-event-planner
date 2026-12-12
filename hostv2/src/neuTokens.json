@@ -158,7 +158,8 @@
     "sub": 13,
     "label": 12.5,
     "small": 11,
-    "keypad": 18
+    "keypad": 18,
+    "readout": 22
   },
   "space": {
     "gap": 12,
@@ -167,6 +168,9 @@
     "padWide": 44,
     "gapTight": 8,
     "gapRow": 6,
+    "dockSide": 20,
+    "dockBottom": 12,
+    "boardEnd": 28,
     "heroPadTop": 20,
     "heroPad": 18,
     "overlap": 10
@@ -190,7 +194,15 @@
     "skip": 84,
     "keyRow": 44,
     "rowSm": 42,
-    "measure": 520
+    "measure": 520,
+    "dockH": 56,
+    "dockMax": 360
+  },
+  "glass": {
+    "$why": "THE DOCK AS FROSTED GLASS (owner 12/12 02:11: the phone's floating nav dominates and covers; 'glassify? glassmorphism?'). The plate is the page colour at alpha % over a blur, so the board reads softly through it as it scrolls beneath; 70 keeps the labels over 4.5:1 on the darkest and the lightest content. Read by theme.js into --neu-glass-*; neu-dock.css is the only place that uses them.",
+    "alpha": 70,
+    "blur": 18,
+    "saturate": 140
   },
   "$contrast": "Every text token (ink, ink2, muted, faint, dim, hint, accentInk, ok, warn, danger) clears 4.6:1 on page AND well, both themes (owner 12/9 9:21 AM, 'copy contrast good for both light and dark'). accent and warnLight are LIGHTS, never text. Checked by theDepthLookCopyReads.test.mjs.",
   "$light": "AMBER READS AMBER IN LIGHT (owner 12/9 8:29 PM, picked B and C). Light is never brown, so amber is never the colour of WORDS in light: warn text stays ink2 (#2E3238), because any amber dark enough for 4.5:1 on the plate (#9E4F00, #8A4F06, #AD3F00) reads brown. Amber comes back two ways. (B) A light beside ink words: full warnLight #F0A12E, ringed in warnRing #B06400 so it holds on the pale plate. (C) A fill under ink words (chips, bars): warnLight as the surface, ink on top, about 9:1. Every warm linen token the app sets in light is still re-pointed at the canvas under [data-neu] (neu.css).",

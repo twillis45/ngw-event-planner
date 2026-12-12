@@ -635,6 +635,8 @@ export function applyStudioMatte(override) {
   for (const [group, prefix] of [['radius', 'r'], ['type', 'ty'], ['space', 'sp'], ['size', 'sz']]) {
     for (const [k, v] of Object.entries(NEU_TOKENS[group] || {})) if (typeof v === 'number') set(`--neu-${prefix}-${k}`, v + 'px');
   }
+  // The dock's frosted glass (neuTokens.glass): the plate's alpha, the blur behind it and how vivid it keeps what it frosts.
+  { const G = NEU_TOKENS.glass; set('--neu-glass-alpha', G.alpha + '%'); set('--neu-glass-blur', G.blur + 'px'); set('--neu-glass-sat', G.saturate + '%'); }
   // THE LIGHTS ARE LIGHTS, NOT TEXT (owner screenshot, 12/9 7:41 AM, light):
   // the plan's dots wore the text inks (--ok #0A562C, --warn #532B04), built
   // for words on linen, so "needs you" read as a brown dot. The canvas's lights:

@@ -23,6 +23,8 @@
 @import './neu-ask.css';
 @import './neu-select.css';
 @import './neu-after.css';
+@import './neu-dock.css';
+@import './neu-wrapped.css';
 /* ─── THE DEPTH LOOK (?neu=1 only; owner 12/8/2026) ────────────────────────────
    Every rule here is scoped to a neu-* class that only renders behind the flag,
    so the app without ?neu=1 is untouched. Depth is built from the theme's own
@@ -256,8 +258,8 @@
    four tabs are one raised key floating off the page edge, not a full-width
    bar. Where you are: a small pressed well around the icon, and the label in
    ink at 600, never the accent. The rest sit back: icon at .62, label muted. */
-[data-neu] .shell-tabs{ background:var(--neu-c-page); box-shadow:var(--neu-raise); border-top:0;
-  height:72px; margin:4px 20px calc(12px + env(safe-area-inset-bottom,0px)); padding:0 8px; border-radius:26px; align-items:center; }
+/* its size, glass and place are neu-dock.css's (12/12/2026) */
+[data-neu] .shell-tabs{ border-top:0; align-items:center; }
 [data-neu] .shell-tab{ gap:3px; color:var(--neu-c-muted); font-size:11px; font-weight:400; min-height:56px; }
 [data-neu] .shell-tab svg{ box-sizing:border-box; width:46px; height:34px; padding:6px 12px; border-radius:12px; stroke-width:1.6; color:var(--neu-c-ink); opacity:.62; }
 [data-neu] .shell-tab.on{ color:var(--neu-c-ink); font-weight:600; }

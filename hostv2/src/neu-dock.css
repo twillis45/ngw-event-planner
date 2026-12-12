@@ -1,0 +1,35 @@
+/* ─── THE DOCK AS FROSTED GLASS (owner 12/12/2026: "mobile floating nav is dominating and covering … glassify? glassmorphism?") ──────
+   It was a 72px opaque raised slab in the flow: the board ended 88px above the screen's foot and could never run under it, so
+   the dock took a tenth of the phone for good. Now it is a slim island over the board: the page colour at --neu-glass-alpha over a
+   blur, the neumorphic rim kept, so content reads softly through it as it passes beneath. The board runs the full height and clears
+   the dock at rest (--neu-dock-reserve). It gets out of the way when it should: it slides down on scroll-down (returns on scroll-up
+   or at the top: the existing dockHidden state, class .is-away) and while a field has focus (the keyboard covers it anyway).
+   ONE SOURCE: every size, inset and radius is a --neu-sz-* / --neu-sp-* / --neu-r-* token from neuTokens.json, the glass is
+   --neu-glass-*, every colour is a --neu-c-* token; nothing renders without the flag, and only on the new shell. */
+[data-neu][data-shell="new"]{ --neu-dock-reserve: calc(var(--neu-sz-dockH) + var(--neu-sp-dockBottom) + env(safe-area-inset-bottom, 0px) + var(--neu-sp-gap)); }
+
+[data-neu][data-neu][data-shell="new"] > .shell-tabs{
+  position:absolute; order:0; left:var(--neu-sp-dockSide); right:var(--neu-sp-dockSide);
+  bottom:calc(var(--neu-sp-dockBottom) + env(safe-area-inset-bottom, 0px));
+  box-sizing:border-box; max-width:var(--neu-sz-dockMax); height:var(--neu-sz-dockH); margin:0 auto; padding:0 var(--neu-sp-gapTight);
+  border-radius:var(--neu-r-card); align-items:center;
+  background:color-mix(in srgb, var(--neu-c-page) var(--neu-glass-alpha), transparent);
+  -webkit-backdrop-filter:blur(var(--neu-glass-blur)) saturate(var(--neu-glass-sat)); backdrop-filter:blur(var(--neu-glass-blur)) saturate(var(--neu-glass-sat));
+  box-shadow:var(--neu-raise-sm);
+  transition:transform .24s cubic-bezier(.2, .8, .2, 1), opacity .24s cubic-bezier(.2, .8, .2, 1);
+}
+/* a browser with no backdrop blur gets the opaque plate, never a see-through one that cannot be read */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  [data-neu][data-neu][data-shell="new"] > .shell-tabs{ background:var(--neu-c-page); }
+}
+/* the board runs under the glass and clears it at rest; where the docked lit key sits between, that key clears it instead */
+[data-neu][data-shell="new"] > .app{ padding-bottom:var(--neu-dock-reserve); }
+[data-neu][data-shell="new"] > .shell-cta{ margin-bottom:var(--neu-dock-reserve); }
+[data-neu][data-shell="new"]:has(> .shell-cta:not(:empty)) > .app{ padding-bottom:var(--neu-sp-boardEnd); }
+
+/* out of the way: scrolling down, or typing */
+[data-neu][data-shell="new"] > .shell-tabs.is-away,
+[data-neu][data-shell="new"]:has(:is(input, textarea, select):focus) > .shell-tabs{
+  transform:translateY(calc(100% + var(--neu-sp-dockBottom) + var(--neu-sp-gap))); opacity:0; pointer-events:none;
+}
+@media (prefers-reduced-motion:reduce){ [data-neu][data-neu][data-shell="new"] > .shell-tabs{ transition:none; } }

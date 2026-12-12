@@ -5,6 +5,7 @@
 // not looked at. Each screen is saved to review-shots/after-neu/ for review. Made-up plan only (@example.com, 555 numbers).
 import fs from 'node:fs';
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { neuAudit } from './neumorphismStandards.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
 const SHOTS = new URL('../review-shots/after-neu/', import.meta.url).pathname;
@@ -67,6 +68,9 @@ const reachable = async (page, scope) => {
     .map((el) => { const r = el.getBoundingClientRect(); return { who: (el.getAttribute('aria-label') || el.textContent || el.id || el.tagName).trim().slice(0, 30), w: Math.round(r.width), h: Math.round(r.height) }; })
     .filter((x) => x.h < 44 || x.w < 44));
   expect(small, 'controls under 44px').toEqual([]);
+  // …and the screen keeps the neumorphism standards (e2e/neumorphismStandards.mjs): spacing, one light, contrast, one lit key.
+  const where = (await page.locator(scope).first().getAttribute('data-after-step')) || scope;
+  expect.soft(await neuAudit(page, scope), 'neumorphism standards on ' + where).toEqual([]);
 };
 
 for (const vp of VIEWPORTS) test('After, in the depth look, at ' + vp.name + ': count, gifts, thank-yous, recap, lesson, done', async ({ page }) => {
@@ -78,7 +82,7 @@ for (const vp of VIEWPORTS) test('After, in the depth look, at ' + vp.name + ': 
     const field = page.getByLabel('Number who came');
     await expect(field).toHaveValue('');
     await expect(field).toHaveAttribute('placeholder', '6');             // the plan's count shows dim; it is never taken as the answer
-    await expect(page.locator('[data-turnout-record]')).toBeDisabled();  // nothing entered, nothing to record
+    await expect(page.locator('[data-turnout-record]')).toHaveText('All 6 came');   // untouched, the key names the claim; one tap records it
     expect(await css(page, '.neu-af-hero', 'borderTopLeftRadius')).toBe(px(TOK.radius.hero));
     expect(await css(page, '.neu-af-cta', 'height')).toBe(px(TOK.size.cta));
     expect(await css(page, '.neu-af-count', 'minHeight')).toBe(px(TOK.size.display));
@@ -94,6 +98,7 @@ for (const vp of VIEWPORTS) test('After, in the depth look, at ' + vp.name + ': 
     await page.getByRole('button', { name: 'One more' }).click();
     await expect(field).toHaveValue('6');
     await field.fill('2');
+    await expect(page.locator('[data-turnout-record]')).toHaveText('Record it');   // touched: now it records the number she typed
     await page.locator('[data-turnout-record]').click();
     await expect.poll(() => reconciled(page)).toBe(true);
     await expect(step('thanks')).toBeVisible();                          // the next step lights by itself
@@ -147,7 +152,9 @@ for (const vp of VIEWPORTS) test('After, in the depth look, at ' + vp.name + ': 
   });
 
   await test.step('AF4 · the recap is previewed before it is put on the invite link', async () => {
-    await expect(page.locator('[data-recap-preview-open]')).toBeDisabled();   // nothing drafted yet
+    await expect(page.locator('#v2-recap-note')).not.toHaveValue('');         // it arrives drafted: review, not a blank page
+    await expect(page.locator('[data-recap-preview-open]')).toBeEnabled();
+    expect((await event(page)).recapNote || '').toBe('');                        // drafted is not published
     await page.locator('#v2-recap-note').fill('What a night. Thank you all for coming.');
     await noSideScroll(page);
     await reachable(page, '[data-after-neu]');
@@ -183,13 +190,13 @@ for (const vp of VIEWPORTS) test('After, in the depth look, at ' + vp.name + ': 
 });
 
 // The whole list is ONE tap (owner 12/12/2026: "too many clicks … for the whole list"): the count first, then a single key.
-test('After, in the depth look: thanking the whole list is one tap, one write, one Undo', async ({ page }) => {
+test('After, in the depth look: the count and the whole thank-you list are two taps in all, one Undo for the list', async ({ page }) => {
   const vp = VIEWPORTS[0];
   await boot(page, vp);
-  await page.getByLabel('Number who came').fill('3');
-  await page.locator('[data-turnout-record]').click();
+  await page.locator('[data-turnout-record]').click();                                  // tap 1: "All 6 came"
+  await expect.poll(() => reconciled(page)).toBe(true);
   await expect(page.locator('[data-after-neu][data-after-step="thanks"]')).toBeVisible();
-  await page.locator('[data-thanks-all]').click();                                       // the only tap
+  await page.locator('[data-thanks-all]').click();                                       // tap 2: the whole list
   await expect.poll(async () => (await event(page)).guests.filter((g) => g.rsvp === 'Yes' && g.thankYouSent === true).length).toBe(3);
   await expect(page.locator('.toast').first()).toContainText('Marked 3 thanked.');
   await expect(page.getByRole('button', { name: 'Undo' }).first()).toBeVisible();        // one Undo takes all three back

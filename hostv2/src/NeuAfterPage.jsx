@@ -8,7 +8,7 @@
 // third (owner ruling Q4, lib/afterPart): this page SHOWS the canvas order and keeps the app's done rules.
 // Every step is a module-level component (not one made inside a render): an input's focus must survive the page
 // re-rendering on a save (#417, the gift amount that was never stored).
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Glyph } from './glyphs';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import { NeuVenueKick } from './NeuVenuePage.jsx';
@@ -36,8 +36,8 @@ function Hero({ title, sub, children }) {
 }
 
 // AF1 · one number, once: a carved number between two round keys. The phone's own numeric keyboard types it (tap the
-// number); the keys step it. It starts EMPTY and the planned count shows dim: recording is the host's own count
-// (applyReconciliation, once per event), never the plan's guess taken in one tap.
+// number); the keys step it. It starts EMPTY with the planned count dim; the lit key says "All N came" until the number is
+// touched (the host's own claim in one tap, named), then "Record it". Recording is applyReconciliation, once per event.
 function TurnoutStep({ s, planned, record }) {
   const [v, setV] = useState('');
   if (s.reconciled) {
@@ -54,7 +54,9 @@ function TurnoutStep({ s, planned, record }) {
           onKeyDown={(e) => { if (e.key === 'Enter' && v !== '') record(Number(v)); }} />
         <button type="button" className="neu-af-key is-round" aria-label="One more" onClick={() => step(1)}>+</button>
       </div>
-      <button type="button" className="neu-af-cta" data-turnout-record disabled={v === ''} onClick={() => record(Number(v))}>{led}Record it</button>
+      {/* Untouched, the lit key SAYS the claim ("All 6 came") and records it: the host's own statement in one tap, never the plan's
+          guess taken silently. Once the number moves it reads "Record it". */}
+      <button type="button" className="neu-af-cta" data-turnout-record onClick={() => record(v === '' ? planned : Number(v))}>{led}{v === '' ? 'All ' + planned + ' came' : 'Record it'}</button>
       <p className="neu-af-fine">{planned + ' planned' + (s.yes ? ' · ' + s.yes + ' said yes' : '') + '. One number, once: your next plan sizes the food and chairs from it.'}</p>
     </Hero>
   );
@@ -167,7 +169,13 @@ function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet }) {
 }
 
 // AF4 · what guests will see on the invite link. Drafted, previewed, then put there; nothing reaches it in one tap.
-function RecapStep({ event, profile, isPast, toast, patchEvent, recapDraft, setRecapDraft, albumDraft, setAlbumDraft, recapPreview, setRecapPreview }) {
+function RecapStep({ event, profile, isPast, patchEvent, recapDraft, setRecapDraft, albumDraft, setAlbumDraft, recapPreview, setRecapPreview }) {
+  // The note arrives DRAFTED (the app's own draft, editable) so the host reviews instead of facing a blank page; nothing is
+  // published until she has previewed it and put it on the invite link. Only when there is no note yet, and only once.
+  useEffect(() => {
+    if (recapDraft.trim() || String(event.recapNote || '').trim()) return;
+    try { const body = String((draftRecap(event, profile) || {}).body || ''); if (body) setRecapDraft(body); } catch { /* a blank note is still a note */ }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const note = recapDraft.trim();
   const clean = albumDraft.trim();
   const albumOk = !clean || /^https?:\/\//i.test(clean);
@@ -194,13 +202,12 @@ function RecapStep({ event, profile, isPast, toast, patchEvent, recapDraft, setR
   }
   return (
     <Hero title="Say thank you to everyone."
-      sub={live && !dirty ? 'This is on your invite link now.' : (isPast ? 'Guests see it on your invite link. ' : 'On your invite link, guests see it once the party’s over. ') + 'Nothing goes there until you’ve seen the preview.'}>
+      sub={live && !dirty ? 'This is on your invite link now.' : (isPast ? 'Drafted for you; change anything. ' : 'On your invite link, guests see it once the party’s over. ') + 'Nothing goes on the invite link until you’ve seen the preview.'}>
       <label className="neu-af-label" htmlFor="v2-recap-note">A note to everyone</label>
       <textarea id="v2-recap-note" className="neu-af-field" placeholder="For example: “What a day. Thank you all for coming.”" value={recapDraft} onChange={(e) => setRecapDraft(e.target.value)} />
       <label className="neu-af-label" htmlFor="v2-recap-album">Photo album link</label>
       <input id="v2-recap-album" className="neu-af-field" type="url" inputMode="url" placeholder="Google Photos, iCloud, a shared drive…" value={albumDraft} onChange={(e) => setAlbumDraft(e.target.value)} />
       {clean && !albumOk ? <p className="neu-af-fine" role="alert">Add the full link (starts with https://) so it opens for guests.</p> : null}
-      <button type="button" className="neu-af-key" onClick={() => { try { setRecapDraft(String((draftRecap(event, profile) || {}).body || '')); } catch { toast('Couldn’t draft it.'); } }}>Write it for me</button>
       <button type="button" className="neu-af-cta" data-recap-preview-open disabled={!dirty || !albumOk} onClick={() => setRecapPreview(true)}>{led}Preview what guests see</button>
     </Hero>
   );
@@ -293,7 +300,7 @@ export default function NeuAfterPage(p) {
       <div className="neu-af-body">
       {cur === 'turnout' && <TurnoutStep s={s} planned={guests || 0} record={recordTurnout} />}
       {cur === 'thanks' && <ThanksStep event={event} fmt={fmt} writeGuest={writeGuest} writeGuests={writeGuests} setSheet={setSheet} />}
-      {cur === 'recap' && <RecapStep event={event} profile={profile} isPast={isPast} toast={toast} patchEvent={patchEvent}
+      {cur === 'recap' && <RecapStep event={event} profile={profile} isPast={isPast} patchEvent={patchEvent}
         recapDraft={recapDraft} setRecapDraft={setRecapDraft} albumDraft={albumDraft} setAlbumDraft={setAlbumDraft} recapPreview={recapPreview} setRecapPreview={setRecapPreview} />}
       {cur === 'lesson' && <LessonStep event={event} lessonDraft={lessonDraft} setLessonDraft={setLessonDraft} saveLesson={saveLesson} />}
       {cur === 'done' && <DoneStep s={s} steps={steps} setView={setView} patchEvent={patchEvent} setRecapDraft={setRecapDraft} setAlbumDraft={setAlbumDraft} />}
