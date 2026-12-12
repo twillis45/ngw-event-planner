@@ -14072,7 +14072,7 @@ export default function HostShellV2() {
                               return (
                                 <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} data-yp-next={ypNextK === r.k ? '' : undefined} data-before-day={beforeDayNeeds.has(r.k) ? '' : undefined} onClick={() => goToSection(r.k)}>
                                   {sectionIcon(r.k)}
-                                  <span className="yp-name">{r.label}<small>{beforeDayNeeds.get(r.k) ? 'Before the day: ' + beforeDayNeeds.get(r.k) : r.sub}</small></span><span className="neu-yp-key" aria-hidden="true">{keyWord(r.label)}</span>
+                                  <span className="yp-name">{r.k === 'venue' && /couple/i.test(String(event.type || '')) ? 'Where you stay' : r.label}<small>{beforeDayNeeds.get(r.k) ? 'Before the day: ' + beforeDayNeeds.get(r.k) : r.sub}</small></span><span className="neu-yp-key" aria-hidden="true">{keyWord(r.k === 'venue' && /couple/i.test(String(event.type || '')) ? 'Where you stay' : r.label)}</span>
                                   {beforeDayNeeds.get(r.k) ? <span className="neu-yp-why" aria-hidden="true">{beforeDayNeeds.get(r.k)}</span> : null}
                                   {st(s0)}
                                   <Glyph name="chevron" size={12} className="chev" />
