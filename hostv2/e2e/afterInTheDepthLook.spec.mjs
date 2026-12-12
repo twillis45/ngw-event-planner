@@ -92,7 +92,8 @@ for (const vp of VIEWPORTS) test('After, in the depth look, at ' + vp.name + ': 
     expect(await css(page, '.neu-af-key.is-round', 'width')).toBe(px(TOK.size.tap));
     // minimal: the whole plate is one number and one key (it was ~500px as a keypad)
     expect(await page.locator('.neu-af-hero').evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(vp.width >= TOK.size.bxMin ? 320 : 280);   // two panes: the same card in a narrower plate wraps its fine print once more
-    expect(await page.locator('.neu-af-hero').evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(TOK.size.measure);
+    // (the upright iPad, 768 to 1023, stacks After's two plates across the screen, so the card takes its plate's width: round-4 review 12/12/2026)
+    if (vp.width < 768 || vp.width >= TOK.size.bxMin) expect(await page.locator('.neu-af-hero').evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(TOK.size.measure);
     await noSideScroll(page);
     await reachable(page, '[data-after-neu]');
     await shot(page, vp, 'AF1-count');
