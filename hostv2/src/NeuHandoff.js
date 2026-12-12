@@ -59,12 +59,13 @@ export function useHandoff(key, order, finished, bodyRef) {
       prev.current = key;
       const index = order.indexOf(from);
       const root = body.closest('[data-neu]');
-      if (!reduced() && root && index >= 0 && finished(from) && snap.current && snap.current.key === from) {
+      // only when finishing it is what moved the page on (a tap between steps that were already done does not fly)
+      if (!reduced() && root && index >= 0 && finished(from) && snap.current && snap.current.key === from && !snap.current.done) {
         fly(root, snap.current, index);
         rise(body);
       }
     }
     const card = body.firstElementChild;
-    snap.current = card ? { key, node: card.cloneNode(true), rect: card.getBoundingClientRect() } : null;
+    snap.current = card ? { key, node: card.cloneNode(true), rect: card.getBoundingClientRect(), done: !!finished(key) } : null;
   });
 }

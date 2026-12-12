@@ -11,6 +11,7 @@ import InvitePage from '@app/guestsKit/InvitePage.jsx';
 import InviteDesignPage from '@app/guestsKit/InviteDesignPage.jsx';
 import NeuInviteDesign from './NeuInviteDesign.jsx';
 import NeuGuestsBody from './NeuGuests.jsx';
+import NeuGuestsPair from './NeuGuestsPair.jsx';
 import InviteMessagePage from '@app/guestsKit/InviteMessagePage.jsx';
 import InviteRulesPage from '@app/guestsKit/InviteRulesPage.jsx';
 import UpdatesPage from '@app/guestsKit/UpdatesPage.jsx';
@@ -98,7 +99,7 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
   );
   // `sample` rides in the host context so every send sheet reads it from one place (owner, 12/8/2026).
   return (
-    <KitHostContext.Provider value={actions ? { ...actions, sample: !!sample, ...(neu ? { neuInvite: NeuInviteDesign, neuGuests: NeuGuestsBody } : null) } : null}>
+    <KitHostContext.Provider value={actions ? { ...actions, sample: !!sample, ...(neu ? { neuInvite: NeuInviteDesign, neuGuests: NeuGuestsBody, neuGuestsPair: NeuGuestsPair } : null) } : null}>
       <div className="gk gk-v2" data-guests-kit={page} role="dialog" aria-modal="true" aria-label={TITLE[page]} style={box || undefined}>
         {/* ONE FRAME AT EVERY LAYOUT (12/4/2026). The phone used to render the
             page bare and a tablet wrapped it, so turning a phone on its side (or

@@ -20,6 +20,10 @@ const SELF_PINNED = [
   '**/aFinishedStepFliesIntoThePlan.spec.mjs',
   // Its own viewport, 390x844 (After in the depth look, canvas AF0-AF6, ?neu=1, owner 12/12/2026).
   '**/afterInTheDepthLook.spec.mjs',
+  // Their own viewports, 1440x900 and 1180x820 (two-pane flows A, ?neu=1, canvas BX-after / BX-calls / BX-checklist / BX-guests, owner 12/12/2026).
+  '**/bxaAfter.spec.mjs',
+  '**/bxaCallsChecklist.spec.mjs',
+  '**/bxaGuests.spec.mjs',
   // Its own viewport, 390x844 at 2x, light and dark (a stock is drawn from its own tile, owner-approved study 12/10/2026).
   '**/aStockIsDrawnFromItsTile.spec.mjs',
   // Its own viewport, 390x844 (the store header and the cart line, ?neu=1, SH1 12/10/2026).
