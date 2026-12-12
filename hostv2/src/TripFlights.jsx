@@ -18,6 +18,9 @@ export default function TripFlights({ event, patch }) {
   const [code, setCode] = useState(f.confirmation || '');
   const [note, setNote] = useState(f.note || '');
   const [from, setFrom] = useState(f.from || '');
+  const [opts, setOpts] = useState(Array.isArray(f.options) ? f.options.filter((o) => o && tripMoney(o.total) != null) : []);
+  const [newAir, setNewAir] = useState('');
+  const [newTot, setNewTot] = useState('');
   const door = flightSearchLink({ ...event, flights: { ...f, from } });
   const n = tripMoney(total);
   const [otherAir, setOtherAir] = useState(!!f.airline && !AIRLINES.includes(f.airline));
@@ -25,6 +28,16 @@ export default function TripFlights({ event, patch }) {
   const tripish = /trip|couple/i.test(String((event && event.type) || '')) || !!String((event && event.venueCountry) || '').trim();
   const insure = tripish ? tripInsuranceRange(tripPrepaid(event, 'flights', total)) : null;
   const mark = insure ? (moneyDisclosure(insure.provenanceKeys).marker || 'est.') : '';
+  const addOpt = () => {
+    const t = tripMoney(newTot);
+    if (t == null) return;
+    const next = [...opts, { airline: newAir || 'Another airline', total: t }];
+    setOpts(next); setNewAir(''); setNewTot('');
+    patch({ flights: { ...f, options: next } });
+  };
+  const dropOpt = (i) => { const next = opts.filter((_, j) => j !== i); setOpts(next); patch({ flights: { ...f, options: next } }); };
+  const useOpt = (o) => { setTotal(String(o.total)); setOtherAir(!AIRLINES.includes(o.airline) && o.airline !== 'Another airline'); setAirline(o.airline === 'Another airline' ? '' : o.airline); };
+  const lowest = opts.length > 1 ? Math.min(...opts.map((o) => tripMoney(o.total))) : null;
   const save = () => patch({
     ...withTripRow(event, 'flights', total),
     flights: { ...f, ...(n != null ? { totalCost: n } : null), from: from.trim(), airline: airline.trim(), confirmation: code.trim(), note: note.trim() },
@@ -41,6 +54,22 @@ export default function TripFlights({ event, patch }) {
       {door && <p className="grounding" data-flight-door style={{ margin: 'var(--sp-2) 0' }}>
         <a className="mini" href={door.href} target="_blank" rel="noopener noreferrer">Search flights on Google</a>
         {' '}Opens with {door.said.join(', ')} already in it. Fares are Google’s, not ours; come back and enter what you paid.</p>}
+      <div className="lodge-form" data-flight-options>
+        <span className="of" style={{ gridColumn: '1 / -1' }}>Fares you are comparing</span>
+        {opts.map((o, i) => (
+          <div key={i} className="optrow" style={{ gridColumn: '1 / -1', display: 'flex', gap: 'var(--sp-2)', alignItems: 'center' }}>
+            <span style={{ flex: 1 }}>{o.airline} · {formatCurrency(tripMoney(o.total))}{lowest != null && tripMoney(o.total) === lowest ? ' · lowest' : ''}</span>
+            <button type="button" className="mini" onClick={() => useOpt(o)}>Use this one</button>
+            <button type="button" className="mini" aria-label={'Remove ' + o.airline} onClick={() => dropOpt(i)}>Remove</button>
+          </div>))}
+        <select className="field" value={newAir} aria-label="Airline for this fare" onChange={(e) => setNewAir(e.target.value)}>
+          <option value="">Airline</option>
+          {AIRLINES.map((a) => <option key={a} value={a}>{a}</option>)}
+          <option value="Another airline">Another airline</option>
+        </select>
+        <input className="field" inputMode="decimal" placeholder="Total in dollars" value={newTot} onChange={(e) => setNewTot(e.target.value)} aria-label="Total for this fare" />
+        <button type="button" className="mini" disabled={tripMoney(newTot) == null} onClick={addOpt}>Add this fare</button>
+      </div>
       <div className="lodge-form">
         <label className="lodge-f full"><span className="of">Total for the flights</span>
           <input className="field" inputMode="decimal" placeholder="Amount in dollars" value={total}
