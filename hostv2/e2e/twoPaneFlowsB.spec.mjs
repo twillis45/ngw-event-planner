@@ -43,6 +43,8 @@ const boot = async (page, vp) => {
 const open = async (page, name, { fromPlan = false } = {}) => {
   if (fromPlan) { await page.getByRole('button', { name: /^Your plan/ }).first().click(); await expect(page.locator('[data-your-plan]')).toBeVisible(); }
   await page.getByRole('button', { name }).first().click();
+  // Your plan is master and detail at wide widths: a first tap opens the section's plate, its lit Open key (or a second tap) opens the page
+  const dp = page.locator('[data-dp-key]'); if (fromPlan && await dp.count()) await dp.first().click();
   await page.waitForTimeout(1200);                                  // the page rises from its row; shoot it at rest
 };
 const event = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
