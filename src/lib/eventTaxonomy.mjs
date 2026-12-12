@@ -104,6 +104,10 @@ const EVENT_TAXONOMY = {
 
   // ── At-Home Gatherings ────────────────────────────────────────────────────
   'Dinner Party':       { parent: 'At-Home Gatherings', solveFamily: 'home_gathering', family: 'home_hosted', shareFamily: 'fallback' },
+  // Brunch (12/12/2026, owner: "There is not Brunch event and playbook"): its
+  // own type, split out of the Dinner Party alias — see data/brunch.js. Same
+  // axes as Dinner Party, so the budget family and the exclusions do not move.
+  'Brunch':             { parent: 'At-Home Gatherings', solveFamily: 'home_gathering', family: 'home_hosted', shareFamily: 'fallback' },
   'Watch Party':        { parent: 'At-Home Gatherings', solveFamily: 'home_gathering', family: 'home_hosted', shareFamily: 'fallback' },
   'Game Night':         { parent: 'At-Home Gatherings', solveFamily: 'home_gathering', family: 'home_hosted', shareFamily: 'fallback' },
   'Housewarming':       { parent: 'At-Home Gatherings', solveFamily: 'home_gathering', family: 'home_hosted', shareFamily: 'fallback' },
@@ -166,7 +170,6 @@ const TYPE_ALIASES = {
   // so intake family / playbook / roster all resolve (no orphan canonical types).
   'Cocktail Party': 'Dinner Party',
   'Backyard BBQ': 'The Cookout',
-  'Brunch': 'Dinner Party',
   // Watch Party + Game Night are now CANONICAL (own playbooks); sports-watch
   // variants resolve to the Watch Party playbook.
   'Super Bowl Party': 'Watch Party',
@@ -308,9 +311,11 @@ const KEYWORDS = [
   [/house\s*warming|housewarming/, 'Housewarming'],
   // BRUNCH IS A SIT-DOWN MEAL, NOT A COOKOUT (audit lane B, 11/22/2026): it sat
   // on the Get-Together line, whose playbook is a cookout, so Easter brunch
-  // and Mother's Day brunch opened on "Host grills everything". TYPE_ALIASES
-  // already maps the Brunch label to Dinner Party; the keyword now agrees.
-  [/dinner\s*party|supper\s*club|welcome\s*dinner|rehearsal\s*dinner|tasting\s*menu|brunch/, 'Dinner Party'],
+  // and Mother's Day brunch opened on "Host grills everything". It went to
+  // Dinner Party then; since 12/12/2026 it is its own type (data/brunch.js),
+  // ahead of the dinner-party rule so "brunch" never lands on a dinner.
+  [/brunch/, 'Brunch'],
+  [/dinner\s*party|supper\s*club|welcome\s*dinner|rehearsal\s*dinner|tasting\s*menu/, 'Dinner Party'],
   // Named food-event playbooks resolve BEFORE the generic catch-all (CANON-TYPE-1):
   // "crab feast … in the backyard" is a Crab Feast — and `backyard` is a VENUE
   // word, not a type signal, so it no longer appears in any type regex (it let

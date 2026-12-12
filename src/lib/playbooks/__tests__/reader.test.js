@@ -615,7 +615,8 @@ describe('event-type wiring (create → event → reader)', () => {
     expect(getPlaybook('Super Bowl Party').type).toBe('Watch Party');
     expect(getPlaybook('Game Day Party').type).toBe('Watch Party');
     expect(getPlaybook('Cocktail Party').type).toBe('Dinner Party');
-    expect(getPlaybook('Brunch').type).toBe('Dinner Party');
+    // Brunch is its own playbook since 12/12/2026 (was an alias of Dinner Party).
+    expect(getPlaybook('Brunch').type).toBe('Brunch');
     expect(getPlaybook('Backyard BBQ').type).toBe('The Cookout');
   });
 });

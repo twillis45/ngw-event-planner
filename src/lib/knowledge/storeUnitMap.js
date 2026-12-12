@@ -297,6 +297,10 @@ const ALLOW = Object.freeze([
  *           layer now shows WHAT it priced (see priceLayers.js).
  */
 const SEARCH_ONLY = Object.freeze([
+  // Brunch (12/12/2026): terms already probed for other lines (russet potatoes on
+  // Friendsgiving's p_potatoes, bread on Dinner Party's p_bread).
+  { id: 'p_potatoes', item: 'Breakfast potatoes (diced, roasted)', term: 'russet potatoes' },
+  { id: 'p_bread', item: 'Bread for the French toast bake (brioche or challah)', term: 'bread' },
   // Bread and buns — one product class, "/" alternatives.
   { id: 'p_buns', item: 'Buns / bread', term: 'hamburger buns' },              // HT 3.75" White Hamburger Buns $2.49 · 8 ct
   { id: 'p_buns', item: 'Buns / rolls', term: 'hamburger buns' },              // same
@@ -498,6 +502,10 @@ export const TERM_BY_ID = Object.freeze([
   { id: 'p_dessert_poundcake', term: 'pound cake loaf' }, // Harris Teeter Old Fashioned Butter Pound Cake… $5.99 · 16 oz
   { id: 'p_dessert_pudding', term: 'banana pudding' }, // Jell-O Banana Cream Artificially Flavored Inst… $1.79 ($1.50 sale) · 3.4 oz
   { id: 'p_deviled', term: 'eggs' }, // Harris Teeter Large Grade A White Eggs $2.29 · 12 ct
+  { id: 'p_eggs', term: 'eggs' }, // Brunch (12/12/2026): the term probed for p_deviled
+  // Brunch (12/12/2026): NOT probed live; plain commodity terms.
+  { id: 'p_bloody', term: 'bloody mary mix' },
+  { id: 'p_bloody_garnish', term: 'celery' },
   { id: 'p_dips', term: 'hummus' }, // Sabra Classic Hummus $4.99 · 8 oz
   { id: 'p_dish', term: 'dish soap' }, // Harris Teeter Ultra Concentrated Dishwashing L… $2.49 · 24 fl oz
   { id: 'p_disposables', term: 'disposable cups' }, // Smart Way Translucent Cups $3.79 · 80 ct / 9 fl oz
@@ -983,6 +991,7 @@ export const NO_STORE_TERM = Object.freeze({
   [`p_paper\u0000Newspaper / brown kraft paper table cover`]: 'kraft or butcher paper: "kraft paper" returned construction paper and "butcher paper" nothing (Old Town, 11/23/2026).',
   [`p_paper\u0000Newspaper / kraft butcher paper (table cover)`]: 'kraft or butcher paper: "kraft paper" returned construction paper and "butcher paper" nothing (Old Town, 11/23/2026).',
   // ── SPLIT LINES, BATCH 4 (owner ruling 11/23/2026): parts and mains no grocery term serves.
+  'p_bloody_vodka': 'spirits: probed 11/23/2026 at Harris Teeter Old Town Alexandria VA and McHenry Row Baltimore MD, liquor terms return sauces and mixers; spirits come from a liquor store.',
   'p_cocktail_spirits': 'spirits: probed 11/23/2026 at Harris Teeter Old Town Alexandria VA and McHenry Row Baltimore MD, liquor terms return sauces and mixers; spirits come from a liquor store.',
   'p_food_sandwiches': 'a sandwich platter: "sandwich platter" and "sandwich tray" returned pulled pork (Old Town, 11/24/2026); a deli order.',
   'p_tableware_linens': 'table linens: "tablecloth" returned dishcloths and "table cover" nothing (Old Town, 11/24/2026); a party-store or rental item.',
@@ -1100,6 +1109,12 @@ export const VEG_DISH_TERMS = Object.freeze({
   'Corn, potato & mushroom boil platter': 'red potatoes', // same
 });
 const VEG_IDS = new Set(['diet-veg', 'diet-veg_side']);
+// A playbook's own fish main (`fishMain`, 12/12/2026), by dish name: Brunch plates
+// salmon, so its pescatarian line must not search for the default's catfish.
+// NOT probed live; a plain commodity term.
+export const FISH_DISH_TERMS = Object.freeze({
+  'Salmon fillet (roasted, served with the eggs)': 'salmon fillets',
+});
 const vegDishOf = (item) => String(item || '').replace(/\s*\(for \d+ [a-z, -]*?guests?\)\s*$/, '').trim();
 
 const key = (id, item) => `${String(id || '').trim()}\u0000${String(item || '').trim()}`;
@@ -1139,6 +1154,7 @@ export function noStoreTermReason(line) {
 export function storeSearchTerm(line) {
   if (!line) return null;
   if (VEG_IDS.has(String(line.id || '').trim())) return VEG_DISH_TERMS[vegDishOf(line.item)] || null;
+  if (String(line.id || '').trim() === 'diet-fish' && FISH_DISH_TERMS[vegDishOf(line.item)]) return FISH_DISH_TERMS[vegDishOf(line.item)];
   const exact = TERMS.get(key(line.id, line.item));
   if (exact) return exact;
   // One line of an id can be excluded by its text (the Board Meeting's

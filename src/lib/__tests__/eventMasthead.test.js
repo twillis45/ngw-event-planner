@@ -93,7 +93,7 @@ describe('the type line only when it adds', () => {
   });
 
   test('all 48 playbook types: a name that does not say the type keeps the line', () => {
-    expect(ALL_PLAYBOOKS.length).toBe(48);
+    expect(ALL_PLAYBOOKS.length).toBe(49); // 49 on 12/12/2026: Brunch
     for (const pb of ALL_PLAYBOOKS) {
       expect(typeLineFor('Saturday with everyone', pb.type)).toBe(pb.type);
       expect(typeLineFor('Grandma’s 80th', pb.type)).toBe(pb.type);

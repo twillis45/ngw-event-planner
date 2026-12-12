@@ -150,7 +150,7 @@ function items() {
 
 describe('the hero ask reads what its producer declares', () => {
   test('PREMISE: the sweep reaches the corpus', () => {
-    expect(ALL_PLAYBOOKS.length).toBe(48);
+    expect(ALL_PLAYBOOKS.length).toBe(49); // 49 on 12/12/2026: Brunch
     expect(items().length).toBeGreaterThan(20000);
   });
 
