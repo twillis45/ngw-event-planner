@@ -303,6 +303,7 @@ import { confirmedCovers, coversWithWord } from '@app/lib/confirmedCovers';
 import { shoppingHint } from '@app/lib/shoppableUnit';
 import { itemHostVoice, priceLayerPhrase, priceBasisPhrase } from '@app/lib/itemHostVoice';
 import { markSignal, lastSignalNote } from './offline/lastSignal';
+import { applyWaitingUpdate } from './offline/register';
 import { buildReturnSnapshot, readReturnSnapshot, writeReturnSnapshot, deriveReturnNarration, narrationDuplicatesTelling } from '@app/lib/returnNarration';
 import { makeRecord, appendDecision, latestRationaleForSubject } from '@app/lib/decisionMemory';
 import { computeDayAlerts, parseMin } from '@app/lib/dayAlerts';
@@ -13887,7 +13888,7 @@ export default function HostShellV2() {
               <span>{neuMode ? 'Update ready' : 'An update is ready.'}</span>
               {!neuMode && <span className="shell-update-r">Close the app and open it again.</span>}
               {/* The host's own tap, never a takeover: nothing reloads until they choose it, and the plan is already saved. */}
-              {neuMode && <button type="button" className="neu-key neu-upd-go" onClick={() => { try { window.location.reload(); } catch {} }}>Update now</button>}
+              {neuMode && <button type="button" className="neu-key neu-upd-go" onClick={() => { applyWaitingUpdate(); }}>Update now</button>}
             </div>
           )}
           {/* THE FIRST-OPEN PRIVACY NOTE, IN THE PAGE (?shell=new; owner
