@@ -116,3 +116,29 @@ for (const vp of [A, B]) {
     });
   }
 }
+
+// ── 4) THE CALENDAR, UPRIGHT: a page with its plate, not a modal sheet with the plan showing under a scrim ──
+for (const vp of [A, B]) {
+  test('the Calendar at ' + vp.name + ': it is the screen (nothing of the plan under a scrim), its title, Done and days in ONE plate across it, clear of the dock', async ({ page }) => {
+    await boot(page, vp);
+    await openPart(page, '[data-yp-section="calendar"]');
+    const sheet = page.locator('.sheet:has(> .sheet-body [data-calendar])');
+    await expect(sheet).toBeVisible();
+    // nothing of the plan shows anywhere on the screen: every probe point lands in the Calendar's page (or the dock)
+    const stray = await page.evaluate(() => { const out = []; for (let x = 10; x < innerWidth; x += Math.floor(innerWidth / 6)) for (let y = 10; y < innerHeight; y += Math.floor(innerHeight / 8)) {
+      const el = document.elementFromPoint(x, y); if (!el || !(el.closest('.sheet') || el.closest('[data-shell-tabs]'))) out.push(x + ',' + y + ' ' + (el ? el.className.toString().slice(0, 24) : '-')); } return out.slice(0, 6); });
+    expect(stray, 'the plan shows past the Calendar').toEqual([]);
+    const body = page.locator('.sheet:has(> .sheet-body [data-calendar]) > .sheet-body');
+    const pl = await rect(body);
+    expect(await body.evaluate((el) => getComputedStyle(el).boxShadow), 'the Calendar is a raised plate').not.toBe('none');
+    expect(pl.w, 'the plate spans the screen').toBeGreaterThanOrEqual(vp.width * 0.85);
+    const title = await rect(page.locator('#sheet-title').first());
+    expect(title.x - pl.x, 'the title inside the plate').toBeGreaterThanOrEqual(10); expect(title.y - pl.y).toBeGreaterThanOrEqual(10);
+    const dock = page.locator('[data-shell-tabs]');
+    if (await dock.isVisible()) { const d = await rect(dock); expect(pl.bottom, 'the plate ends clear of the dock').toBeLessThanOrEqual(d.y); }
+    expect(await small(page, '.sheet:has(> .sheet-body [data-calendar])'), 'controls under 44px').toEqual([]);
+    expect(await noSideScroll(page)).toBe(true);
+    await page.locator('.sheet-done').first().click();
+    await expect(sheet, 'Done takes her back').toHaveCount(0);
+  });
+}
