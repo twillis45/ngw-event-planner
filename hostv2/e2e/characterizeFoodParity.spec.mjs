@@ -76,3 +76,49 @@ test('F41 (?neu=1, phone): the menu step opens the open calls, and an answer tak
   await sheet.getByText('Full bar + punch', { exact: false }).first().click();
   await expect.poll(() => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1).foodChoices || {}).length)).toBeGreaterThan(before);
 });
+
+const ALL_CALLS = { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Full bar + punch', game_day: 'No — cookout only', fire_type: 'Charcoal' };
+const openFold = async (page) => {
+  const fold = page.locator('[data-parts-kit="food"] [data-path-fold] button');
+  if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+};
+
+// F11 (?neu=1): two prices entered on two devices ask which to keep; a pick counts it as paid and clears the ask.
+test('F11 (?neu=1): a pick between two entered prices is saved as what she paid and clears the ask', async ({ page }) => {
+  const plan = { ...PLAN, id: 'f11', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, paidConflicts: { p_ribs: { amounts: [64.65, 68] } } };
+  await bootFood(page, '&neu=1', plan);
+  const sheet = page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])');
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  await sheet.getByRole('button', { name: /^Open Ribs/ }).first().click();
+  const ask = page.locator('[data-shop-item-sheet] [data-paid-conflict]');
+  await expect(ask).toContainText('Two prices were entered');
+  await ask.getByRole('button', { name: /Keep \$68\.00/ }).click();
+  await expect(page.locator('[data-shop-item-sheet] [data-paid-conflict]')).toHaveCount(0);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
+  expect(saved.foodLocked.p_ribs).toBe(68);
+  expect((saved.paidConflicts || {}).p_ribs).toBeUndefined();
+});
+
+// F47 (?neu=1, phone): a need reported after Dietary needs was noted leaves the step open, and the path row says what is new.
+test('F47 (?neu=1, phone): a new need from a reply keeps the diet step open and the path says what is new', async ({ page }) => {
+  test.skip((page.viewportSize() || {}).width > 600, 'phone page');
+  const plan = { ...PLAN, id: 'f47', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, dietaryNotedTags: ['Vegetarian'],
+    guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', diets: ['Vegetarian'] }, { id: 'b', name: 'Kim', rsvp: 'yes', needs: 'shellfish allergy' }] };
+  await bootFood(page, '&neu=1', plan);
+  await openFold(page);
+  const diet = page.locator('[data-parts-kit="food"] [data-step="diet"]');
+  await expect(diet).toHaveAttribute('data-state', /now|todo|open|late/);
+  await expect(diet).toContainText(/New from a reply: shellfish/i);
+});
+
+// F33 (?neu=1, phone): the bring step's row opens Bringing, where a dish is named.
+test('F33 (?neu=1, phone): the Who brings what step opens Bringing', async ({ page }) => {
+  test.skip((page.viewportSize() || {}).width > 600, 'phone page');
+  const plan = { ...PLAN, id: 'f33', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true };
+  await bootFood(page, '&neu=1', plan);
+  await openFold(page);
+  await page.locator('[data-parts-kit="food"] [data-step="bring"]').click();
+  const sheet = page.locator('.sheet[role="dialog"]').last();
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toContainText(/Bringing|Who brings/i);
+});
