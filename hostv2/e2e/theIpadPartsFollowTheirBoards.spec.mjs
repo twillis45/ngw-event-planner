@@ -16,15 +16,16 @@ const EV = { id: 'e2e-ipad-parts', name: 'Todd’s Winter Cookout', type: 'Cooko
   guests: Array.from({ length: 12 }, (_, i) => g(i, i < 7 ? 'Yes' : 'Pending')), vendors: [], budget: [], timeline: [] };
 const A = { name: '820x1180', width: 820, height: 1180 }, B = { name: '834x1194', width: 834, height: 1194 }, PRO = { name: '1024x1366', width: 1024, height: 1366 };
 
-const boot = async (page, vp) => {
+const PAST = { ...EV, id: 'e2e-ipad-parts-past', date: dateIn(-2) };
+const boot = async (page, vp, ev = EV) => {
   await page.setViewportSize({ width: vp.width, height: vp.height });
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
-  }, EV);
+  }, ev);
   await page.goto('?elegant=1&neu=1'); await settled(page);
-  await expect(page.locator('[data-neu-calm-go]')).toBeVisible({ timeout: 15_000 });
+  if (ev === EV) await expect(page.locator('[data-neu-calm-go]')).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(1200);
   await expect(async () => { if (await page.locator('[data-neu-calm]').count()) await page.locator('[data-neu-calm-go]').click({ timeout: 2000 }); await expect(page.locator('[data-neu-calm]')).toHaveCount(0, { timeout: 2000 }); }).toPass({ timeout: 20_000 });
   await page.waitForTimeout(400);
@@ -52,3 +53,38 @@ test('Next step at 1024x1366: the parts show once (the bar), the tall-tablet rib
   expect(await outOf(page, board + ' > .hero > .escreen', 10, 'button'), 'a key or an answer closer than 10px to the plate\'s edge').toEqual([]);
   expect(await noSideScroll(page)).toBe(true);
 });
+
+// ── 2) AFTER, UPRIGHT (820x1180, 834x1194): plates across the screen, never a 520px card beside a dead column ──
+const plateOf = (loc) => loc.evaluate((el) => { let p = el.parentElement; while (p && p !== document.body) { const cs = getComputedStyle(p); if (cs.boxShadow !== 'none' && parseFloat(cs.borderTopLeftRadius) >= 16 && p.getBoundingClientRect().width > innerWidth * 0.5) { const r = p.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, right: r.right, bottom: r.bottom }; } p = p.parentElement; } return null; });
+const inPlate = async (loc, what) => {
+  const pl = await plateOf(loc); expect(pl, what + ' sits in a plate').not.toBeNull();
+  const r = await rect(loc);
+  expect(r.x - pl.x, what + ' inset on the left').toBeGreaterThanOrEqual(10); expect(pl.right - r.right, what + ' inset on the right').toBeGreaterThanOrEqual(10); expect(r.y - pl.y, what + ' inset at the top').toBeGreaterThanOrEqual(10);
+  return pl;
+};
+for (const vp of [A, B]) {
+  test('After before the day at ' + vp.name + ': the title and its lines in one plate across the screen, nothing left beside a dead column', async ({ page }) => {
+    await boot(page, vp);
+    await page.locator('[data-shell-tab="after"]').click(); await page.waitForTimeout(800);
+    const pl = await inPlate(page.locator('.neu-af-title'), 'the title');
+    expect(pl.w, 'the plate spans the screen').toBeGreaterThanOrEqual(vp.width * 0.85);
+    const money = await rect(page.locator('.neu-af [data-after-money], .neu-af .neu-af-money').first());
+    expect(pl.right - money.right, 'the money row runs to the plate\'s inner edge (no dead column)').toBeLessThanOrEqual(TOK.space.pad + 2);
+    expect(await noSideScroll(page)).toBe(true);
+    expect(await small(page, '.neu-af'), 'controls under 44px').toEqual([]);
+  });
+  test('After past the day at ' + vp.name + ': the board\'s two plates (the steps, then the one you are on), stacked, each across the screen', async ({ page }) => {
+    await boot(page, vp, PAST);
+    await page.locator('[data-shell-tab="after"]').click(); await page.waitForTimeout(800);
+    await expect(page.locator('.neu-af[data-after-wide]'), 'the two-plate After').toBeVisible();
+    const panes = page.locator('.neu-af .neu-bxp');
+    expect(await panes.count()).toBe(2);
+    const p0 = await rect(panes.nth(0)), p1 = await rect(panes.nth(1));
+    expect(Math.abs(p0.x - p1.x), 'stacked in one column').toBeLessThan(2);
+    expect(p1.y, 'the step you are on under the steps').toBeGreaterThan(p0.bottom);
+    for (const p of [p0, p1]) expect(p.w, 'a plate spans the screen').toBeGreaterThanOrEqual(vp.width * 0.85);
+    await inPlate(page.locator('.neu-af-title'), 'the title');
+    expect(await noSideScroll(page)).toBe(true);
+    expect(await small(page, '.neu-af'), 'controls under 44px').toEqual([]);
+  });
+}

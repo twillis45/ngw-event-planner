@@ -65,4 +65,13 @@
 
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="new"] .board[data-shell-view="plan"] .who-confirmed .mini{ min-height:var(--neu-sz-tap); }
 
+/* ── AFTER (BX-after-D folded to one column): past the day, the board's two plates (the steps, then the one you are on) stacked, each across
+   the screen (NeuAfterPage renders them from 768 up). Before the day there is one thing to say, so the title, its line and the money row are
+   ONE plate across the screen; they were a 520px column on the left of an empty one. ── */
+[data-neu][data-neu][data-neu] .neu-af[data-after-wide] > .neu-bx{ grid-template-columns:minmax(0, 1fr); gap:var(--neu-sp-stack); }
+[data-neu][data-neu][data-neu] .neu-af:not([data-after-wide]){
+  box-sizing:border-box; padding:var(--neu-sp-panePad); border-radius:var(--neu-r-pane); background:var(--neu-c-page); box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
+}
+[data-neu][data-neu][data-neu] .neu-af:not([data-after-wide]) .neu-af-body{ max-width:none; }
+
 }
