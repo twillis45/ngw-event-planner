@@ -172,6 +172,9 @@ const MARKS = {
   close:     <path d="M4 4l8 8M12 4l-8 8" />,
   pencil:    <path d="M10.6 2.6l2.8 2.8-7.8 7.8-3.5.7.7-3.5z" />,
   more:      <path d="M3.5 8h.01M8 8h.01M12.5 8h.01" />,
+  // Add, and the honoree's mark (the two-pane screens: table count keys, the floor plan).
+  plus:      <path d="M8 3.2v9.6M3.2 8h9.6" />,
+  star:      <path d="M8 1.9l1.9 3.9 4.2.6-3.1 3 .8 4.2L8 11.5l-3.8 2.1.8-4.2-3.1-3 4.2-.6z" />,
   // The rail's "Icons only" toggle: a panel with its side column. It was drawn
   // inline in HostShellV2 on this same grid; here so it is one of the family.
   railToggle: <><rect x="1.8" y="2.6" width="12.4" height="10.8" rx="1.4" /><path d="M6.2 2.6v10.8" /></>,

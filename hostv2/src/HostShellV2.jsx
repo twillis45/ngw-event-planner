@@ -546,6 +546,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights, keyWord, wxShort } from './neuMode.js';
+import { useBxWide } from './NeuBxB.jsx';
 import NeuInviteStep from './NeuInviteStep.jsx';
 import NeuBudgetDial from './NeuBudgetDial.jsx';
 import { installPress, pressPrefs, setPressPref, keyClick, buzz, reduceMotion } from './neuPress.js';
@@ -1640,6 +1641,8 @@ export default function HostShellV2() {
   // so iPad mini and Air landscape have them too). Below 1024 a part page's
   // card opens over the page, which stays behind it.
   const [splitWide, setSplitWide] = useState(() => { try { return window.matchMedia('(min-width: 1024px)').matches; } catch { return false; } });
+  // The depth look's two-pane Risks, Seats, Space and Venue (NeuBxB) draw their own detail pane, so no card docks beside them.
+  const bxWide = useBxWide();
   useEffect(() => {
     let mq; try { mq = window.matchMedia('(min-width: 1024px)'); } catch { return undefined; }
     const on = () => setSplitWide(mq.matches);
@@ -7437,7 +7440,7 @@ export default function HostShellV2() {
   // its Back still returns to the page alone. A sheet opened from the card
   // (from is the card, not the page) is the screen, as before.
   const partsBeside = partsNew && splitWide && (railUp || shellSide) && sheet && sheet.legacy && !guestsKitPage
-    && ['vendors', 'calls', 'checklist', 'risks'].includes(partOf(sheet.from)) ? partOf(sheet.from) : null;
+    && ['vendors', 'calls', 'checklist', 'risks'].includes(partOf(sheet.from)) && !(bxWide && partOf(sheet.from) === 'risks') ? partOf(sheet.from) : null;
   // THE CARD IS THE SELECTED ITEM (owner, 11/30/2026: "Selected item only"):
   // docked beside the list, a card opened on one vendor or one call shows that
   // one, titled with its name, not the whole sheet again. With no item (More's

@@ -196,7 +196,10 @@
     "rowSm": 42,
     "measure": 520,
     "dockH": 56,
-    "dockMax": 360
+    "dockMax": 360,
+    "floor": 380,
+    "puck": 84,
+    "rowTall": 56
   },
   "glass": {
     "$why": "THE DOCK AS FROSTED GLASS (owner 12/12 02:11: the phone's floating nav dominates and covers; 'glassify? glassmorphism?'). The plate is the page colour at alpha % over a blur, so the board reads softly through it as it scrolls beneath; 70 keeps the labels over 4.5:1 on the darkest and the lightest content. Read by theme.js into --neu-glass-*; neu-dock.css is the only place that uses them.",

@@ -35,7 +35,8 @@ export async function neuAudit(page, scope, { minGap = 6, minInside = 10, rhythm
 
     // R1: the gap between two surfaces that are NEXT TO EACH OTHER in the same parent (a label between them is not a neighbour)
     for (const parent of els) {
-      const kids = [...parent.children].filter(vis);
+      // a surface the host places by hand (the floor plan's tables, absolutely positioned and dragged) is not on the grid by design
+      const kids = [...parent.children].filter(vis).filter((k) => getComputedStyle(k).position !== 'absolute');
       for (let a = 0; a + 1 < kids.length; a++) {
         if (!surface(kids[a]) || !surface(kids[a + 1])) continue;
         const ra = kids[a].getBoundingClientRect(), rb = kids[a + 1].getBoundingClientRect();
