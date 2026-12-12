@@ -53,7 +53,7 @@ describe.each(types)('%s', (type) => {
       // (owner decision, option B, 12/3/2026).
       const fish = live(p).find((i) => i.id === 'diet-fish');
       expect(fish && fish.qty).toBeGreaterThan(0);
-      expect(fish.item).toMatch(new RegExp(`\\(for ${N} guests\\)$`));
+      expect(fish.item).toMatch(new RegExp(`\\(for ${N} pescatarian guests\\)$`));
       expect(veg).toBeUndefined();
     } else if (mains.length && !safe.length) {
       // Every main is off-limits: they join the meatless main.

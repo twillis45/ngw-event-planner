@@ -144,6 +144,13 @@ export function fishMainNote({ fishAllergy }) {
 
 const joinWords = (ws) => (ws.length > 1 ? `${ws.slice(0, -1).join(', ')} and ${ws[ws.length - 1]}` : ws[0]);
 
+/** Who a diet main is for, in its list line (owner, 12/12/2026): "(for 3
+ *  vegetarian guests)", "(for 2 vegan and vegetarian guests)". */
+export function forGuestsLabel(n, groups) {
+  const who = Array.isArray(groups) && groups.length ? `${joinWords(groups)} ` : '';
+  return `(for ${n} ${who}${n === 1 ? 'guest' : 'guests'})`;
+}
+
 /** The meatless main's note: who it is for. The words hosts know are kept when
  *  only vegetarians and vegans are on it. */
 export function meatlessMainNote({ groups, vegan, check }) {
