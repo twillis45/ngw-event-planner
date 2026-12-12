@@ -53,6 +53,8 @@ test('the keyboard is not held back: Enter on Publish right after the step arriv
   await page.locator('[data-thanks-all]').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-after-neu][data-after-step="recap"]')).toBeVisible();
+  // the key is disabled until the draft note is filled in (an effect, a frame after the step arrives): Enter is held back by that, never by the tap guard
+  await expect(page.locator('[data-recap-publish]')).toBeEnabled();
   await page.locator('[data-recap-publish]').focus();
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await event(page)).recapNote || '').not.toBe('');
