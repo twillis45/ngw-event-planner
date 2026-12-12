@@ -441,7 +441,7 @@ export default function DayPage(props) {
       <div className="neu-live" data-neu-live-day>
         <p className="neu-live-count" data-neu-live-count>{doneN} of {ids.length} done
           {behindN > 0 && <span className="neu-live-behind" data-neu-live-behind>{behindN} behind</span>}</p>
-        <NeuDayDial ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
+        <NeuDayDial trip={/trip|couple/i.test(String(event.type || ''))} ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
           nowMin={nowMin} minsOf={cueMins} startMin={parseStartMinutes(event.startTime)} live fmt12h={fmt12h} />
         {shown !== nowIdx && <button type="button" className="neu-key neu-live-back" data-neu-live-back onClick={() => setLiveIdx(null)}>Back to now</button>}
         <button type="button" className="cta neu-live-done" data-neu-live-done onClick={() => {
@@ -527,7 +527,7 @@ export default function DayPage(props) {
     return (
       <div className="neu-live neu-clear" data-neu-all-clear>
         <p className="neu-live-count" data-neu-live-count>{n} of {n} done</p>
-        <NeuDayDial ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
+        <NeuDayDial trip={/trip|couple/i.test(String(event.type || ''))} ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
           nowMin={nowMin} minsOf={cueMins} startMin={parseStartMinutes(event.startTime)} live fmt12h={fmt12h} />
         <p className="neu-clear-t" data-neu-clear-words>{solemn ? 'That’s all of it. Thank you for carrying today.' : DAY_COMPLETE_COPY.headline}</p>
         <div className="neu-clear-keys">
@@ -1197,7 +1197,7 @@ export default function DayPage(props) {
                   {/* THE DAY DIAL (P2, owner-approved 12/8; ?neu=1): the walk-through's
                       own moments and index around a ring. Off the flag, nothing here. */}
                   {neuOn(typeof window !== 'undefined' ? window.location.search : '') && (
-                    <NeuDayDial ros={ros} dayIdx={dayIdx} setDayIdx={setDayIdx} done={event.rosDone || {}}
+                    <NeuDayDial trip={/trip|couple/i.test(String(event.type || ''))} ros={ros} dayIdx={dayIdx} setDayIdx={setDayIdx} done={event.rosDone || {}}
                       nowMin={nowMin} minsOf={cueMins} startMin={parseStartMinutes(event.startTime)} live={!!liveDay} fmt12h={fmt12h} />
                   )}
                   {neuDay && neuStartQEl}
