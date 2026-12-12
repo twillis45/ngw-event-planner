@@ -248,3 +248,12 @@
 [data-neu] .dm-step .dm-n{ min-width:var(--neu-sz-tokenSm); min-height:var(--neu-sz-tokenSm); display:inline-flex; align-items:center; justify-content:center; border-radius:var(--neu-r-field); background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
 [data-neu] .dm-allergies{ color:var(--neu-c-muted); }
 [data-neu] .dm-allergies b{ color:var(--neu-c-ink); }
+
+/* C24 · a reply reopens Dietary needs: a raised card, its lit edge the one warning, chips for what is noted and what is new. */
+[data-neu] .neu-reopen{ display:flex; flex-direction:column; gap:10px; padding:18px; border-radius:24px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm), inset 0 -2px 0 var(--neu-c-warn); }
+[data-neu] .nr-kicker{ margin:0; font-size:12px; font-weight:600; color:var(--neu-c-warn-light); }
+[data-neu] .nr-title{ margin:0; font-size:24px; font-weight:700; letter-spacing:-.02em; line-height:1.15; color:var(--neu-c-ink); }
+[data-neu] .nr-line{ margin:0; font-size:14px; line-height:1.45; color:var(--neu-c-ink2); }
+[data-neu] .nr-chips{ display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
+[data-neu] .nr-chip{ font-size:12px; padding:4px 10px; border-radius:10px; border:1px solid var(--neu-c-edge, currentColor); color:var(--neu-c-ink2); }
+[data-neu] .nr-chip[data-chip-new]{ border-color:var(--neu-c-warn); color:var(--neu-c-warn-light); font-weight:600; }
