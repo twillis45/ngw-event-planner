@@ -92,7 +92,6 @@ for (const vp of VIEWPORTS) test('After, two panes, at ' + vp.name, async ({ pag
     await page.locator('[data-turnout-record]').click();
     await page.locator('[data-after-steps] [data-step-row="recap"]').click();
     await page.locator('#v2-recap-note').fill('What a night. Thank you all.');
-    await page.locator('[data-recap-preview-open]').click();
     await page.locator('[data-recap-publish]').click();
     await page.locator('[data-after-steps] [data-step-row="lesson"]').click();
     await page.locator('#v2-lesson').fill('Start the grill an hour earlier.');

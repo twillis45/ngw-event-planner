@@ -155,18 +155,15 @@ for (const vp of VIEWPORTS) test('After, in the depth look, at ' + vp.name + ': 
     await expect(step('recap')).toBeVisible();                                           // every yes thanked → the recap
   });
 
-  await test.step('AF4 · the recap is previewed before it is put on the invite link', async () => {
+  await test.step('AF4 · the recap is drafted on the step and ONE tap puts it on the invite link (owner 12/12/2026 reversed E2: no preview step)', async () => {
     await expect(page.locator('#v2-recap-note')).not.toHaveValue('');         // it arrives drafted: review, not a blank page
-    await expect(page.locator('[data-recap-preview-open]')).toBeEnabled();
+    await expect(page.locator('[data-recap-publish]')).toBeEnabled();
+    await expect(page.locator('[data-recap-preview-open]')).toHaveCount(0);
     expect((await event(page)).recapNote || '').toBe('');                        // drafted is not published
     await page.locator('#v2-recap-note').fill('What a night. Thank you all for coming.');
     await noSideScroll(page);
     await reachable(page, '[data-after-neu]');
     await shot(page, vp, 'AF4a-recap-draft');
-    await page.locator('[data-recap-preview-open]').click();
-    await expect(page.locator('[data-recap-preview]')).toContainText('What a night.');
-    expect((await event(page)).recapNote || '').toBe('');                // previewed is not published
-    await shot(page, vp, 'AF4b-recap-preview');
     await page.locator('[data-recap-publish]').click();
     await expect.poll(async () => (await event(page)).recapNote).toBe('What a night. Thank you all for coming.');
     await expect(step('lesson')).toBeVisible();

@@ -73,7 +73,16 @@
 [data-neu] .neu-af-token{
   display:flex; flex-direction:column; align-items:center; gap:var(--neu-sp-gapRow); min-width:0;
   border:0; background:none; padding:0; font:inherit; color:inherit; cursor:pointer;
+  touch-action:pan-y; user-select:none;   /* a vertical drag is the page's scroll; a horizontal one is the token's swipe (size.swipe) */
 }
+[data-neu] .neu-af-token .neu-af-disc{ transform:translateX(var(--neu-swipe, 0)); }
+[data-neu] .neu-af-token[data-skipped] .neu-af-name{ text-decoration:line-through; }
+
+/* "Sent it?": a quiet question under the three ways to send, answered by one lit key */
+[data-neu] .neu-af-ask{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); padding:var(--neu-sp-gap); border-radius:var(--neu-r-tray); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-af-ask p{ margin:0; }
+[data-neu] .neu-af-ask b{ display:block; font-size:var(--neu-ty-sub); font-weight:600; }
+[data-neu] .neu-af-ask span{ display:block; margin-top:var(--neu-sp-gapRow); font-size:var(--neu-ty-small); color:var(--neu-c-muted); line-height:1.4; }
 [data-neu] .neu-af-disc{
   position:relative; display:flex; align-items:center; justify-content:center;
   width:var(--neu-sz-token); height:var(--neu-sz-token); border-radius:var(--neu-r-pill);
@@ -125,7 +134,7 @@
   background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-status-done);
 }
 [data-neu] .neu-af-done b{ display:block; font-size:20px; font-weight:700; }
-[data-neu] .neu-af-done span{ display:block; margin-top:var(--neu-sp-gapRow); font-size:var(--neu-ty-label); color:var(--neu-c-muted); line-height:1.4; }
+[data-neu] .neu-af-done p span{ display:block; margin-top:var(--neu-sp-gapRow); font-size:var(--neu-ty-label); color:var(--neu-c-muted); line-height:1.4; }
 
 /* AF3 · the thank-you run is a deck: the next note on top, the others stacked behind it */
 [data-neu] .neu-af-deck{ position:relative; min-height:var(--neu-sz-deck); margin-bottom:var(--neu-sz-deckStep); }

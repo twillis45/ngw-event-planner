@@ -61,10 +61,14 @@ function writers(p) {
     try {
       const entry = { eventId: event.id, date: (event.date && String(event.date).slice(0, 10)) || undefined, attendance: { planned, actual } };
       const before = profile && profile.hostIntelligence;
+      // A count recorded already is CHANGED, not added: applyReconciliation replaces the event's own observation in place (once per
+      // event, never counted twice), so correcting from the current store equals recording the right number the first time.
+      const again = isReconciled(profile, event.id);
       patchProfile({ hostIntelligence: applyReconciliation(before, entry) });
       // The count is the host's own number, once per event, so a wrong one has to be fixable: Undo puts the profile back and
       // the stepper returns (owner ruling: "once per event" holds; an undone record is not a record).
-      toast(`Recorded — ${BRAND.short} learns from the real number.`, { label: 'Undo', fn: () => patchProfile({ hostIntelligence: before }, 'Count cleared.') });
+      toast(again ? `Count changed to ${actual}.` : `Recorded — ${BRAND.short} learns from the real number.`,
+        { label: 'Undo', fn: () => patchProfile({ hostIntelligence: before }, again ? 'Count put back.' : 'Count cleared.') });
     } catch { toast('Couldn’t record it.'); }
   };
   const saveLesson = () => patchEvent({ lessons: setLesson(event, lessonDraft).lessons },
@@ -249,7 +253,10 @@ function blocks(p, ui) {
     </>),
     recap: (<>
       {/* THE RECAP FOR GUESTS, PREVIEWED FIRST (audit #30, owner E2
-          11/24/2026): it goes on every guest's invite link, so nothing
+          11/24/2026; REVERSED 12/12/2026 for the depth look, ?neu=1, where
+          the drafted note is on the step and one tap publishes it with Undo:
+          NeuAfterPage RecapStep. This older page still previews first):
+          it goes on every guest's invite link, so nothing
           reaches it in one tap. Draft → preview → "Put it on the invite
           link". The host's note and a real album link only; blank ones
           never show (the recap never fabricates content). */}

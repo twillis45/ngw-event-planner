@@ -4058,7 +4058,7 @@ export default function HostShellV2() {
   // guests + a real photo-album URL. Both appear on the invite ONLY after the
   // event date (the recap state), and only when set — never fabricated.
   const [recapDraft, setRecapDraft] = useState('');
-  // The recap is previewed before it reaches the invite link (owner E2, 11/24/2026).
+  // The recap is previewed before it reaches the invite link (owner E2, 11/24/2026; reversed 12/12/2026 in the depth look, which publishes in one tap and no longer reads this).
   const [recapPreview, setRecapPreview] = useState(false);
   const [albumDraft, setAlbumDraft] = useState('');
   // The checklist's "Add the album link" (owner pick, 11/21/2026) shows the
