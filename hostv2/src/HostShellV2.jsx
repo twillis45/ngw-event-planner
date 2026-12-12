@@ -33,6 +33,7 @@ const SHELL_TABS = [
 // place the pane shows, from here. It read the question's part ("Vendors") over
 // "Pay your caterer." on 12/4 because the detail bar had its own reader.
 const paneTitle = (view) => (SHELL_TABS.find(([id]) => id === view) || [null, ''])[1];
+const voiceLabel = (ev, k, d) => ((rowVoice(ev, k) || {}).label) || d;
 const areaLabelFor = (id) => AREA_LABELS[id]
   || (id ? String(id).charAt(0).toUpperCase() + String(id).slice(1) : 'Area');
 
@@ -464,7 +465,7 @@ import { heartPlaceholders, heartFieldsFor } from '@app/lib/heartPrompts';
 // on the root as a data attribute rather than forking JSX at every call site:
 // layout is the stylesheet's job, and one attribute lets it do that job.
 import { useBreakpoint, useWideScreen, usePortrait } from '@app/lib/viewport';
-import { sectionGroups, nextOpenSection, ASK_LABEL, lodgingLabelFor, LODGING_LABEL, vendorsLabelFor } from '@app/lib/sectionDirectory';
+import { sectionGroups, nextOpenSection, ASK_LABEL, lodgingLabelFor, LODGING_LABEL, vendorsLabelFor, rowVoice } from '@app/lib/sectionDirectory';
 import { sectionIcon } from './sectionIcons';
 import { Glyph } from './glyphs';
 import PlanSwitcherSheet from './PlanSwitcherSheet.jsx';
