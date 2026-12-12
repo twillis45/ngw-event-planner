@@ -192,6 +192,9 @@ test('?parts=old · while the update posts, a status line says who is being emai
 // ── The same five on the default path: Updates and questions in the kit ─────
 // The questions block opens the kit's Updates and questions; its box starts with
 // the plan's own update (theKitUpdateIsWrittenFromThePlan), so she replaces it.
+// The default path posts the plan-written whole message with the news inside it (pinned by theKitUpdateIsWrittenFromThePlan.spec.mjs), not the bare news.
+const wrapsTheNews = (news) => new RegExp('a quick event update for[\\s\\S]*\\n\\n' + news.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\n\\n[\\s\\S]*— Vida Ramos$');
+
 const openKitUpdates = async (page) => {
   await page.addInitScript((id) => localStorage.setItem('ngw-hostv2-sync-stamps', JSON.stringify({ [id]: new Date().toISOString() })), EVENT_ID);
   await openGuestList(page, '');
@@ -206,14 +209,15 @@ test('the default path: posting to guests who get email takes a second tap that 
   const box = await openKitUpdates(page);
   await expect(box.locator('[data-updates-reach]')).toHaveText('It shows on every guest’s invite, and the 2 guests who asked for email get it by email.');
   await expect(box.locator('[data-updates-left]')).toHaveText('3 of 3 left today · 20 of 20 left for this event');
-  await box.getByRole('textbox', { name: 'Your update to every guest' }).fill('Parking is on Elm after 5.');
+  await box.getByRole('textbox', { name: 'The news for every guest' }).fill('Parking is on Elm after 5.');
   await box.locator('[data-update-post]').click();
   expect(calls.post).toEqual([]);                                   // the first tap only asks
   await expect(box.locator('[data-update-post]')).toHaveText('Post and email 2 guests');
   await expect(box).toContainText('An email can’t be taken back once it’s sent.');
   await box.locator('[data-update-post]').click();
   await expect(box.locator('[data-update-status]')).toHaveText('Posted — it’s on every invite, and 2 guests get it by email.');
-  expect(calls.post).toEqual(['Parking is on Elm after 5.']);
+  expect(calls.post).toHaveLength(1);
+  expect(calls.post[0]).toMatch(wrapsTheNews('Parking is on Elm after 5.'));
   await expect(box.locator('[data-update-list] .row')).toHaveCount(1);
   await expect(box.locator('[data-updates-left]')).toHaveText('2 of 3 left today · 19 of 20 left for this event');
   await box.locator('[data-update-list]').getByRole('button', { name: 'Take it off' }).click();
@@ -227,10 +231,11 @@ test('the default path: with nobody asking for email, one tap posts and says nob
   const calls = await serveHost(page, { emailGuests: 0 });
   const box = await openKitUpdates(page);
   await expect(box.locator('[data-updates-reach]')).toHaveText('It shows on every guest’s invite. No guest has asked for email yet, so nobody is emailed.');
-  await box.getByRole('textbox', { name: 'Your update to every guest' }).fill('Bring a chair.');
+  await box.getByRole('textbox', { name: 'The news for every guest' }).fill('Bring a chair.');
   await box.locator('[data-update-post]').click();
   await expect(box.locator('[data-update-status]')).toHaveText('Posted — it’s on every invite.');
-  expect(calls.post).toEqual(['Bring a chair.']);
+  expect(calls.post).toHaveLength(1);
+  expect(calls.post[0]).toMatch(wrapsTheNews('Bring a chair.'));
 });
 
 test('the default path: at the daily limit the box is replaced by the reason', async ({ page }) => {
@@ -238,7 +243,7 @@ test('the default path: at the daily limit the box is replaced by the reason', a
   await serveHost(page, { today: 3, total: 3 });
   const box = await openKitUpdates(page);
   await expect(box.locator('[data-updates-limit]')).toHaveText('You’ve posted 3 updates in the last day — you can post again tomorrow.');
-  await expect(box.getByRole('textbox', { name: 'Your update to every guest' })).toHaveCount(0);
+  await expect(box.getByRole('textbox', { name: 'The news for every guest' })).toHaveCount(0);
   await expect(box.locator('[data-updates-left]')).toHaveText('0 of 3 left today · 17 of 20 left for this event');
 });
 
@@ -247,7 +252,7 @@ test('the default path: one guest who asked for email reads in the singular', as
   await serveHost(page, { emailGuests: 1 });
   const box = await openKitUpdates(page);
   await expect(box.locator('[data-updates-reach]')).toHaveText('It shows on every guest’s invite, and the 1 guest who asked for email gets it by email.');
-  await box.getByRole('textbox', { name: 'Your update to every guest' }).fill('Doors at 3:30.');
+  await box.getByRole('textbox', { name: 'The news for every guest' }).fill('Doors at 3:30.');
   await box.locator('[data-update-post]').click();
   await expect(box.locator('[data-update-post]')).toHaveText('Post and email 1 guest');
   await box.locator('[data-update-post]').click();
@@ -263,7 +268,7 @@ test('the default path: while the update posts, a status line says who is being 
     return r.fallback();
   });
   const box = await openKitUpdates(page);
-  await box.getByRole('textbox', { name: 'Your update to every guest' }).fill('Parking is on Elm after 5.');
+  await box.getByRole('textbox', { name: 'The news for every guest' }).fill('Parking is on Elm after 5.');
   await box.locator('[data-update-post]').click();
   await box.locator('[data-update-post]').click();
   const busy = box.getByRole('status').filter({ hasText: 'Posting, and emailing 2 guests…' });
