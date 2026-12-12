@@ -3,8 +3,43 @@
 // navigate away. It owns no fact and no write: every label, figure and step is handed in from the shell's own readers (planRibbon,
 // partPathFor, moneyFigures), and every tap is one of the shell's own doors. One lit key (the one .neu-af-cta on the screen) opens the
 // section's full page. Every mark is a Glyph (inside NeuStartToFinish).
+import { useEffect } from 'react';
 import { NeuStartToFinish } from './NeuVpParts.jsx';
 import { Glyph } from './glyphs.jsx';
+
+// TAB FOLLOWS THE DRAWING (round four, owner 12/12/2026). The keys are laid out by CSS (a status-less key is ordered last), and this plate sits
+// in its own column after the list, so the DOM order was not the order the eye reads: the Open key came after every key, Calendar before
+// Calls to make, and Tab past the last control fell to BODY. While the plate is up, Tab and Shift+Tab inside the board walk its controls row
+// by row as drawn, with the plate's controls right after the selected key; past the last control Tab goes back to the page's first.
+const TABBABLE = 'button:not([disabled]), a[href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+const shown = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && e.tabIndex >= 0 && !e.closest('[inert], [hidden]');
+function boardOrder(board, plate) {
+  const own = [...plate.querySelectorAll(TABBABLE)].filter(shown);
+  const rest = [...board.querySelectorAll(TABBABLE)].filter((e) => shown(e) && !plate.contains(e))
+    .map((e) => ({ e, r: e.getBoundingClientRect() })).sort((a, b) => (Math.round(a.r.top) - Math.round(b.r.top)) || (a.r.left - b.r.left)).map((x) => x.e);
+  const at = rest.findIndex((e) => e.hasAttribute('data-yp-open'));
+  return at < 0 ? rest.concat(own) : rest.slice(0, at + 1).concat(own, rest.slice(at + 1));
+}
+function useDrawnTabOrder() {
+  useEffect(() => {
+    const onKey = (ev) => {
+      if (ev.key !== 'Tab' || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      const plate = document.querySelector('[data-dp-plate]'), board = plate && plate.closest('.board');
+      if (!board) return;
+      const a = document.activeElement, list = boardOrder(board, plate), i = list.indexOf(a);
+      if (i < 0) return;
+      const next = list[i + (ev.shiftKey ? -1 : 1)];
+      if (next) { ev.preventDefault(); next.focus(); return; }
+      if (ev.shiftKey) return;
+      // past the board's last control: the page's first, never BODY
+      const all = [...document.querySelectorAll(TABBABLE)].filter(shown);
+      const after = all.filter((e) => !board.contains(e) && (a.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
+      ev.preventDefault(); (after[0] || all[0]).focus();
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, []);
+}
 
 /**
  * @param {string} openK      the open key, as the shell names it (a section's k, or 'part:<id>' for a part that is its own row)
@@ -17,6 +52,7 @@ import { Glyph } from './glyphs.jsx';
  * @param {*} [children]      a section with a picture of its own (Money's well, the Calendar's rail) draws it here
  */
 export default function NeuDeskPlate({ openK, title, kicker, lede, steps, keyLabel, onKey, children }) {
+  useDrawnTabOrder();
   const list = (steps || []).filter(Boolean);
   return (
     <aside className="neu-dp-plate" data-dp-plate data-dp-open={openK} aria-label={title + ', detail'}>
