@@ -220,6 +220,17 @@ export function proposeStartTime(event, weather) {
   const typeWord = String(ev.type || 'event').toLowerCase();
   // Plain English plural of the type's last word: parties, brunches, showers.
   const typesWord = typeWord.replace(/([^aeiou])y$/, '$1ie').replace(/(s|x|z|ch|sh)$/, '$1e') + 's';
+  // A trip's time is when its travelers arrive (`meta.arrivers`), and a trip is not a gathering:
+  // no claim about when most trips start, only the hour set to plan around (trips audit T-003).
+  let _arrivers = null;
+  try { const _pb = getPlaybook(ev.type); _arrivers = _pb && _pb.meta ? _pb.meta.arrivers : null; } catch (_e) { _arrivers = null; }
+  if (_arrivers) {
+    return {
+      hhmm: hhmm(rotMin), minutes: rotMin, label: pretty(rotMin),
+      basis: 'rule-of-thumb', grounded: false, drivers: ['an arrival time to plan around'],
+      why: `We set ${pretty(rotMin)} on the first day as the time ${_arrivers === 'you' ? 'you arrive' : 'everyone arrives'}, to plan around — this is a starting point, not your plan. Change it to whatever is true.`,
+    };
+  }
   return {
     hhmm: hhmm(rotMin), minutes: rotMin, label: pretty(rotMin),
     basis: 'rule-of-thumb', grounded: false, drivers: [`most ${typesWord} are ${rotBucket}`],

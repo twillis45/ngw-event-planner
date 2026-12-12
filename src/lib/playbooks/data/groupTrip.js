@@ -87,6 +87,9 @@ const groupTrip = {
     // headcount, collect deposits" 4-6 months out), and a month before
     // AvantStay's "three months out" warning. See STANDARD_LEAD_PROVENANCE.
     leadTimeDays: 120,
+    // Who arrives at T0 (check-in): everyone, the organizer too. The Day says "before everyone
+    // arrives", and the proposed start is an arrival, not a gathering (aTripIsNotAParty.test.js).
+    arrivers: 'everyone',
     hostDifficulty: 'moderate',
     scaleBy: 'guestCount',
   },

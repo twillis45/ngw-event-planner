@@ -114,6 +114,9 @@ const couplesTrip = {
     // blocks, a planning kit, welcome bags, the arrivals grid, "send guests") are
     // not shown (playbooks/index.js DESTINATION_TASKS, `forGroup`).
     audience: 'pair',
+    // Who arrives at T0: the two of you. The Day says "before you arrive", not "before guests
+    // arrive", and the proposed start is an arrival, not a gathering (aTripIsNotAParty.test.js).
+    arrivers: 'you',
     // Where a sentence that names this trip for MORE than two people goes ("couples
     // trip for 8", "two couples trip"): a trip of several couples is a group trip,
     // with the group steps this plan leaves out. Read by the parser
@@ -200,6 +203,9 @@ const couplesTrip = {
       label: 'Are you leaving the United States?',
       options: [AT_HOME, ABROAD],
       default: AT_HOME,
+      // A country abroad she named ("Cancun, Mexico", venueCountry) answers this call: the plan
+      // no longer books domestic fares beside the Mexico entry steps (trips audit T-007).
+      fromAbroad: ABROAD,
       defaultWhy: 'Inside the United States is the default, so no passport steps appear until you say otherwise. U.S. News notes most top all-inclusive resorts need an international flight, so an all-inclusive trip is likely a yes.',
       when: 'T-180d',
       timingProvenance: SET_AT_SIX_MONTHS,
@@ -332,7 +338,7 @@ const couplesTrip = {
     { id: 't_tsa_cares', target: 'none', facts: [], milestoneId: 'cp_tsacares', phase: 'documents', label: 'Ask the airport security Cares program for screening help at least 72 hours before you fly: (855) 787-2227. Airport wheelchair service comes from the airline, not airport security, and asking does not skip screening', when: 'T-3d', whenChoice: [flying, access] },
 
     // ── leaving the country ────────────────────────────────────────────────
-    { id: 't_passport_time', target: 'none', facts: [], milestoneId: 'cp_passport', phase: 'documents', label: 'Check both passports now. Routine processing takes 4 to 6 weeks and expedited 2 to 3, and mailing adds up to 2 weeks each way, which processing time does not count. Urgent travel within 14 calendar days needs an appointment at a passport agency and proof of travel', when: 'T-70d', whenChoice: abroad },
+    { id: 't_passport_time', covers: ['intl_t_passport'], target: 'none', facts: [], milestoneId: 'cp_passport', phase: 'documents', label: 'Check both passports now. Routine processing takes 4 to 6 weeks and expedited 2 to 3, and mailing adds up to 2 weeks each way, which processing time does not count. Urgent travel within 14 calendar days needs an appointment at a passport agency and proof of travel', when: 'T-70d', whenChoice: abroad },
     { id: 't_passport_valid', target: 'none', facts: [], milestoneId: 'cp_passport', phase: 'documents', label: 'Check how long each passport must stay valid. The State Department says some destinations want it valid 6 months beyond your trip and some airlines will not board you without it; its Europe page says 3 months beyond your planned departure from the EU for the Schengen Area; its page for travelers 65 and older says 6 months after you return home. Check the rule for your destination', when: 'T-70d', whenChoice: abroad },
     { id: 't_europe_entry', target: 'none', facts: [], milestoneId: 'cp_passport', phase: 'documents', label: 'If you are going to Europe, check entry before you book. U.S. citizens need no electronic travel authorization for the Schengen Area, but short trips to the United Kingdom need a UK ETA, and entry now includes fingerprints and a facial image. The State Department says Etias plans to launch in late 2026; the EU\'s own FAQ says it is not in operation and gives no start date', when: 'T-70d', whenChoice: abroad },
     { id: 't_global_entry', target: 'none', facts: [], milestoneId: 'cp_ge', phase: 'documents', label: 'If you want Global Entry, apply now: most applicants without a criminal history get it in 4 to 6 months, 80% are approved to schedule an interview within two weeks, and some applications take 12 months or longer. Each of you needs your own account and in-person interview, and Enrollment on Arrival is the option if no appointment is open before you travel', when: 'T-183d', whenChoice: [flying, abroad] },
@@ -348,7 +354,7 @@ const couplesTrip = {
     { id: 't_reserve', target: 'vendors', facts: [], milestoneId: 'cp_experiences', phase: 'logistics', label: 'Reserve the dinners, tours and activities that fill up: the must-do restaurant, a private dinner, a tour. AvantStay puts this three months out, and Via says to make reservations ahead for the must-dos', when: 'T-90d', whenChoice: notKind(CRUISE) },
     { id: 't_itinerary', target: 'your-days', facts: [], milestoneId: 'cp_itinerary', phase: 'planning', label: 'Finalize the itinerary, and leave room in it. AvantStay says one anchor activity a day at most, and that travel days count as full days. Via says leave unscheduled time and do not start the days too early or end them too late. SmarterTravel says make sure each of you has about as many activities to look forward to', when: 'T-30d' },
     { id: 't_confirm', target: 'reconfirm', facts: [], milestoneId: 'cp_itinerary', phase: 'logistics', label: 'Confirm every reservation: the place to stay, the dinners, the tours, and anything else that is booked. Make a packing list', when: 'T-30d' },
-    { id: 't_step', target: 'none', facts: [], milestoneId: 'cp_itinerary', phase: 'documents', label: 'Enroll in the free Smart Traveler Enrollment Program, which sends alerts from U.S. embassies and helps the embassy reach you or your emergency contact. One of you can enroll both on one travel plan, and it speeds reporting a lost passport and getting a temporary one', when: 'T-30d', whenChoice: abroad },
+    { id: 't_step', covers: ['intl_t_step'], target: 'none', facts: [], milestoneId: 'cp_itinerary', phase: 'documents', label: 'Enroll in the free Smart Traveler Enrollment Program, which sends alerts from U.S. embassies and helps the embassy reach you or your emergency contact. One of you can enroll both on one travel plan, and it speeds reporting a lost passport and getting a temporary one', when: 'T-30d', whenChoice: abroad },
     { id: 't_documents', target: 'none', facts: [], milestoneId: 'cp_docs', phase: 'documents', label: 'Pack, and download your travel documents', when: 'T-7d' },
   ],
 
