@@ -13,6 +13,10 @@ const SELF_PINNED = [
   '**/theIpadHeldUpright.spec.mjs',
   // Its own viewports, 1440x900, 1180x820 and 390x844 (After, Your money and Your plan on a desktop: one head, plates that fill the fold, one lit signal, the clipped thank-you label; canvas BX-after-D, MN-D, YP1-D, ?neu=1, owner 12/12/2026).
   '**/deskAfterMoneyAndPlan.spec.mjs',
+  // Its own phone viewports, 390x844 to 195x422, dark and light (the phone sweep's measured defects: the thank-you keys, tap targets, the toast; ?neu=1, owner 12/12/2026).
+  '**/thePhoneFixes.spec.mjs',
+  // Its own phone viewports (the measured phone survey of every screen; skipped unless PHONE_SWEEP_REPORT=1 or PHONE_SWEEP_STRICT=1).
+  '**/thePhoneSweep.spec.mjs',
   // Its own viewports, 820x1180, 1180x820, 1440x900 and 1920x1080 (the shell, Next step, Your plan and the calm entry at iPad and desktop widths, ?neu=1, owner 12/12/2026).
   '**/theShellAtIpadAndDesktopWidths.spec.mjs',
   // Its own viewports, 1440x900, 1180x820 and the phone for contrast (Your plan as master and detail: the keys and the open section's plate, ?neu=1, canvas YP1-D / YP1-IL, owner 12/12/2026).

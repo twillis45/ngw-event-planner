@@ -1,0 +1,37 @@
+/* ─── THE PHONE SWEEP'S FIXES (?neu=1; owner 12/12/2026: "ipad and mobile are the priorities") ───────────────────────────────────────
+   Each rule answers a rectangle measured by e2e/thePhoneFixes.spec.mjs on a phone, 600px and narrower. Nothing here reaches an iPad or a
+   desktop: the whole file is one phone media query. Every size is a token (theme.js --neu-sz-tap, --neu-sp-*), no hand values but 1px/2px.
+   In the top import block of neu.css: an @import after a rule is dropped. */
+@media (max-width:600px){
+  /* The thank-you run's keys: Open in Messages, Open in Mail, Copy. Three equal thirds of 350px are 111px, and "Open in Messages" with its icon
+     is wider, so the label was cut to "Open in Message" with the icon against the left edge. Two keys share the first row and Copy takes the
+     second; with only two keys (no phone or no email) they still share one row. */
+  [data-neu] .neu-af-trio{ flex-wrap:wrap; }
+  [data-neu] .neu-af-trio > .neu-af-key{ flex:1 1 40%; padding:0 var(--neu-sp-gap); white-space:nowrap; }
+  [data-neu] .neu-af-trio > .neu-af-key:last-child:nth-child(3){ flex-basis:100%; }
+
+  /* At 380px and narrower "Open in Messages" no longer fits half a row, so it takes a row of its own, and Mail and Copy share the next. */
+  @media (max-width:380px){
+    [data-neu] .neu-af-trio > .neu-af-key:first-child:nth-last-child(3){ flex-basis:100%; }
+    [data-neu] .neu-af-trio > .neu-af-key:last-child:nth-child(3){ flex-basis:40%; }
+  }
+  /* 200% zoom of a 375 phone (195px): one key to a row. */
+  @media (max-width:260px){ [data-neu] .neu-af-trio > .neu-af-key:nth-child(n):nth-last-child(n){ flex-basis:100%; white-space:normal; text-align:center; padding:var(--neu-sp-gapTight) var(--neu-sp-gap); } }
+
+  /* Money's two views were 32px tall. */
+  [data-neu] .neu-wv{ min-height:var(--neu-sz-tap); }
+  /* "Paste their email or text" on a Hiring card was 31px tall. */
+  [data-neu][data-neu] .neu-hr-link{ min-height:var(--neu-sz-tap); }
+  /* Guests' blank answer slots were 39px wide. */
+  [data-neu] .neu-g-skey{ min-width:var(--neu-sz-tap); justify-content:center; }
+  /* Seats' "Use 2" sits inside a sentence: its text stays inline, its hit area is the full 44px. */
+  [data-neu] [data-use-tables]{ position:relative; }
+  [data-neu] [data-use-tables]::after{ content:''; position:absolute; left:calc(var(--neu-sp-gapTight) * -1); right:calc(var(--neu-sp-gapTight) * -1); top:50%; height:var(--neu-sz-keyRow); transform:translateY(-50%); }
+  /* Search's field: the pill is the target, so the field fills a 46px pill. */
+  [data-neu] .palette-input{ min-height:var(--neu-sz-tap); }
+
+  /* The toast: a receipt, one short row. The message on the left, Undo on the right (it was a 106px slab with Undo on its own line, one of the
+     largest objects on the screen). */
+  [data-neu] .toast.on:has(.toast-undo), [data-neu][data-shell] > .shell-line .toast.on:has(.toast-undo){ flex-direction:row; align-items:center; justify-content:space-between; gap:var(--neu-sp-gap); }
+  [data-neu] .toast.on:has(.toast-undo) .toast-undo{ align-self:center; flex:none; }
+}
