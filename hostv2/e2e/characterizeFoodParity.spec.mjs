@@ -57,3 +57,22 @@ test('F15 (?neu=1): a swap re-prices the line under its own name, and one tap go
   await expect.poll(async () => Object.keys(await saved()).length).toBe(0);
   await expect(swaps.getByRole('button', { name: /^back to /i })).toHaveCount(0);
 });
+
+// F41/F42: with how the food happens answered and menu calls open, the page names them, the menu step opens the choices
+// sheet, and taking an answer there writes it to foodChoices (the sheet's own write).
+test('F41 (?neu=1, phone): the menu step opens the open calls, and an answer taken there is saved', async ({ page }) => {
+  test.skip((page.viewportSize() || {}).width > 600, 'phone page');
+  const plan = { ...PLAN, id: 'menu-char', name: 'Cookout', type: 'The Cookout', foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything' } };
+  await bootFood(page, '&neu=1', plan);
+  const kit = page.locator('[data-parts-kit="food"]');
+  const fold = kit.locator('[data-path-fold] button');
+  if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  await expect(kit.locator('[data-step="menu"]')).toBeVisible();
+  await expect(kit.locator('[data-step="menu"]')).toContainText(/\d to decide/);
+  await kit.locator('[data-step="menu"]').click();
+  const sheet = page.locator('.sheet[role="dialog"]').last();
+  await expect(sheet).toBeVisible();
+  const before = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1).foodChoices || {}).length);
+  await sheet.getByText('Full bar + punch', { exact: false }).first().click();
+  await expect.poll(() => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1).foodChoices || {}).length)).toBeGreaterThan(before);
+});

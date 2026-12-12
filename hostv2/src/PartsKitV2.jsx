@@ -15,6 +15,7 @@ import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath } from '@app/lib/partPath';
 import { shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
+import NeuMenuCalls, { menuCallsOf, menuCallsKeyLabel, settleAllPatch } from './NeuMenuCalls.jsx';
 import { moneyFigures, moneyBar, moneyText, headroomLabel } from '@app/lib/moneyFigures';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
@@ -82,6 +83,9 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
     const what = /suppl/i.test(g) ? 'Decor, cleanup and rentals · ' : '';
     return { key: 'group-' + g, label: g, sub: what + (lo || hi ? 'about ' + range(lo, hi) : ''), val: act.filter((it) => got[it.id]).length + ' of ' + act.length, go: a.list };
   });
+  // W3 (canvas, ?neu=1, phone): two or three open menu calls sit together on the page, and the lit key takes every pick.
+  // Nothing else on the page moves: the path, the list and Bringing stay, and the menu step still opens the sheet.
+  const menuCalls = neuIsOn() && layout === 'phone' && !noKitchen && !s.qs.length && path.current === 'menu' ? menuCallsOf(event, s.menuOpen, fp) : null;
   const est = fp.hasRealCount ? (() => { try { return allInTotal(fp, capacity); } catch { return null; } })() : null;
   const lead = !s.qs.length && (
     <p className="fine" data-part-lead>
@@ -143,9 +147,10 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   </>);
   return (
     <PartPage {...common} pathAside={wide ? false : common.pathAside} actionOff={wide || common.actionOff} hidePath={wide} part="food" sub={wide ? '' : 'Menu, shopping list and who brings what'} question={wideQ ? null : s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={wide ? null : hero}
-      lead={wide ? null : handoff || lead} heading="Your food, start to finish" path={path}
+      lead={wide ? null : menuCalls ? <><NeuMenuCalls event={event} calls={menuCalls} save={save} onOpen={a.choices} />{lead}</> : handoff || lead} heading="Your food, start to finish"
+      path={menuCalls ? { ...path, action: { ...path.action, kind: 'menu-all', label: menuCallsKeyLabel(menuCalls.length) } } : path}
       tap={tapMap}
-      go={goMap}
+      go={menuCalls ? { ...goMap, 'menu-all': () => save({ patch: settleAllPatch(event, menuCalls), msg: 'Food: ' + menuCalls.map((c) => shortPick(c.proposed)).join(' and ') + '.' }) } : goMap}
       after={wide ? wideAfter : after} moreTitle={PART_TITLE.food}
       more={[
         noKitchen ? [] : [
