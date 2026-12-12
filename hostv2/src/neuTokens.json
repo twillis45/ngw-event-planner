@@ -254,7 +254,8 @@
     "dnTileGap": 3,
     "dnListX": 18,
     "dnListY": 4,
-    "dnLabelX": 4
+    "dnLabelX": 4,
+    "ipPageX": 32
   },
   "size": {
     "$comment": "Control sizes of the depth look, one source (owner 12/12 01:33, 'always systematic, one source, tokenize'). Read by theme.js into --neu-sz-*; neu-select.css and neu-after.css use nothing else for a height, width or inset. Canvas: AF1 keypad 46, lit CTA 58, token 50 / 34, select 46.",

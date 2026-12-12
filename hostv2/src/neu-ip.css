@@ -74,4 +74,15 @@
 }
 [data-neu][data-neu][data-neu] .neu-af:not([data-after-wide]) .neu-af-body{ max-width:none; }
 
+/* ── THE PART PAGES' QUESTIONS (Guests "Can guests bring someone?", Money "How much do you want to spend?"): the headline was outside any plate
+   (Money) or flush with the plate's edge (Guests). The question is ONE plate, the headline its head, the answers and the key inside it, as
+   Food's step plate already is (FD-IP; Food draws its own and is not touched). The Guests kit (Guests, Messages) held its page to a 680px
+   column in the middle of the screen; on the upright iPad it takes the same page edges as every other part. ── */
+[data-neu][data-neu][data-neu] .gk[data-guests-kit] .tablet .view{ padding-left:var(--neu-sp-ipPageX); padding-right:var(--neu-sp-ipPageX); }
+[data-neu][data-neu][data-neu] .gk[data-guests-kit] .tablet .view > *{ max-width:none; }
+[data-neu][data-neu][data-neu] .gk[data-guests-kit] .tablet.compact .view > .navbar{ left:var(--neu-sp-pad); }
+[data-neu][data-neu][data-neu] .gk .gk-card[data-question]{
+  box-sizing:border-box; padding:var(--neu-sp-panePad); border-radius:var(--neu-r-pane); background:var(--neu-c-page); box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
+}
+
 }

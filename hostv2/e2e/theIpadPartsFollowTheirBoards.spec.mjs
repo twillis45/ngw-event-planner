@@ -88,3 +88,31 @@ for (const vp of [A, B]) {
     expect(await small(page, '.neu-af'), 'controls under 44px').toEqual([]);
   });
 }
+
+// ── 3) THE QUESTIONS (Guests, Money, Food), UPRIGHT: the headline is the head of ONE plate across the screen, every answer inside it ──
+const openPart = async (page, sel) => {
+  await page.locator('[data-shell-tab="plan"]').click(); await page.waitForTimeout(500);
+  const more = page.locator('[data-yp-more]');
+  if (!(await page.locator(sel).first().isVisible()) && await more.count()) await more.click();
+  await page.locator(sel).first().click(); await page.waitForTimeout(1000);
+};
+const QUESTIONS = [
+  { name: 'Guests', open: '[data-yp-section="guests"]', ask: '.gk [data-question] .gk-q' },
+  { name: 'Money', open: '[data-yp-section="budget"]', ask: '.gk [data-question] .gk-q' },
+  { name: 'Food', open: '[data-yp-section="food"]', ask: '.gk [data-fg-question] .neu-vp-title' },   // measured only: Food already follows FD-IP
+];
+for (const vp of [A, B]) {
+  for (const q of QUESTIONS) {
+    test(q.name + '\'s question at ' + vp.name + ': the headline inside ONE plate across the screen, every answer and key 10px inside it', async ({ page }) => {
+      await boot(page, vp);
+      await openPart(page, q.open);
+      const ask = page.locator(q.ask).first(); await expect(ask).toBeVisible();
+      const pl = await inPlate(ask, 'the headline');
+      expect(pl.w, 'the plate spans the screen').toBeGreaterThanOrEqual(vp.width * 0.85);
+      const loose = await ask.evaluate((el, plate) => [...document.querySelectorAll('.gk button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 1 && r.top >= plate.y && r.bottom <= plate.bottom && (r.left < plate.x + 10 || r.right > plate.right - 10); })
+        .map((b) => b.textContent.trim().slice(0, 24)), pl);
+      expect(loose, 'answers closer than 10px to the plate\'s edge').toEqual([]);
+      expect(await noSideScroll(page)).toBe(true);
+    });
+  }
+}
