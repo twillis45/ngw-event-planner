@@ -175,7 +175,7 @@ import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay, taskWasReachable } from '@app/lib/taskLead';
 // playbookDayOfChecklist was a finished engine with ZERO hostv2 imports — the
 // frozen CRA rendered it and the shipping shell never did (audit 2026-08-21).
-import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent } from '@app/lib/playbooks';
+import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk } from '@app/lib/playbooks';
 import { settleChoicePatch, choiceStateFor, choiceAttribution } from '@app/lib/choiceProvenance';
 import { reconcileChecklist, reconcileSummary } from '@app/lib/checklistReconcile';
 import { measureRows, playReorder } from '@app/lib/flipReorder';
@@ -355,6 +355,8 @@ import { isFoodPricesConfigured, getFoodPriceFactor } from '@app/lib/foodPrices'
 import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsNoAlcohol, noAlcoholNote } from '@app/lib/priceLayers';
 import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, shareBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
 import { rowWords, amountLine } from './shoppingRowWords';
+import { shopCategories, shopCategoryOf } from './shopCategories';
+import { MealTypeCounts, AllergyLines, splitDietaryOptions, MEAL_TYPE_OPTIONS } from './DietaryAnswer';
 import { shoppingLight } from './shoppingLight';
 import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
 import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
@@ -26143,9 +26145,14 @@ export default function HostShellV2() {
                   // hand-rolled copy of the same control — rendered all thirteen
                   // steppers expanded.
                   const _dr = dietRowsFor(event, { expanded: showMoreDiets });
-                  const active = _dr.active;
-                  const otherQuick = _dr.quick;
-                  const rest = _dr.rest;
+                  // MEAL TYPES APART FROM ALLERGIES (owner, 12/12/2026: "Allergy separate
+                  // from meal etc in food"). The meal types are their own group, always
+                  // shown; the allergies and restrictions keep the two-and-a-door fold.
+                  const isMealType = (k) => MEAL_TYPE_OPTIONS.includes(k);
+                  const active = _dr.active.filter(k => !isMealType(k));
+                  const inactiveA = [..._dr.quick, ..._dr.rest].filter(k => !isMealType(k));
+                  const otherQuick = showMoreDiets ? inactiveA : inactiveA.slice(0, 2);
+                  const rest = showMoreDiets ? [] : inactiveA.slice(2);
                   const totalActive = _dr.totalActive;
                   const addCustomDiet = () => {
                     const name = dietOtherName.trim();
@@ -26180,15 +26187,21 @@ export default function HostShellV2() {
                         Dietary needs {anyDiet ? '' : '— none counted yet'}
                         {!barIsExit && <button className="mini" style={{ marginLeft: 'var(--sp-2)' }} onClick={closeDiet}>Done</button>}
                       </div>
+                      <div data-diet-group="Meal types">
+                        <div className="v-meta dm-group">Meal types{totalActive > 0 ? ' — ' + totalActive + (totalActive === 1 ? ' guest' : ' guests') + ' counted' : ''}</div>
+                        {MEAL_TYPE_OPTIONS.map(stepper)}
+                      </div>
+                      <div data-diet-group="Allergies and restrictions">
+                      <div className="v-meta dm-group">Allergies and restrictions</div>
                       {active.length > 0 && (
                         <>
-                          <div className="v-meta" style={{ marginTop: 'var(--sp-1)' }}>Active{totalActive > 0 ? ' — ' + totalActive + (totalActive === 1 ? ' guest' : ' guests') : ''}</div>
                           {active.map(stepper)}
+                          <AllergyLines event={event} list={foodPlan.list} tags={active} />
                         </>
                       )}
                       {otherQuick.length > 0 && (
                         <>
-                          <div className="v-meta" style={{ marginTop: active.length > 0 ? 10 : 4 }}>Other — tap to set a count</div>
+                          <div className="v-meta" style={{ marginTop: active.length > 0 ? 10 : 4 }}>Tap to set a count</div>
                           {otherQuick.map(stepper)}
                         </>
                       )}
@@ -26207,6 +26220,7 @@ export default function HostShellV2() {
                       ) : (
                         <button className="mini" style={{ marginTop: 'var(--sp-2)' }} onClick={() => setDietOtherOpen(true)}>+ Other</button>
                       )}
+                      </div>
                       {pending.length > 0 && (
                         <button className="later-row" style={{ marginTop: 10, width: '100%', textAlign: 'left', background: 'var(--steel-tint)', border: 'none', borderRadius: 'var(--r-md)', padding: '9px var(--sp-3)', cursor: 'pointer' }}
                           onClick={pullFromGuests}>
@@ -26229,7 +26243,7 @@ export default function HostShellV2() {
                           line under the note, so the explanation explains and
                           the act is a thing you press. */}
                       <p className="grounding" style={{ margin: '10px 0 0' }}>
-                        Vegetarian + vegan counts add a real, priced main below; the others flag the lines to double-check.
+                        A meal type’s count adds a real, priced main to the list; an allergy flags the lines to double-check.
                       </p>
                       {!dietaryNoted(event) && (
                         <button className="mini" style={{ marginTop: 'var(--sp-2)' }}
@@ -26304,7 +26318,9 @@ export default function HostShellV2() {
                       // settled line; when the LAST one lands the whole section
                       // closes itself — done work never keeps the room.
                       const picked = (event.foodChoices || {})[d.id];
-                      if (picked && choiceOpen !== d.id) {
+                      // A Dietary answer that still asks "How many?" stays open (owner, 12/12/2026).
+                      const isDietary = d.id === 'dietary';
+                      if (picked && choiceOpen !== d.id && !(isDietary && dietaryCountsToAsk(event).length)) {
                         return (
                           <div key={d.id} className="line" style={{ alignItems: 'center' }}>
                             <span>{d.label}</span>
@@ -26324,8 +26340,13 @@ export default function HostShellV2() {
                       return (
                         <div key={d.id} className={isNext ? 'choice-next' : undefined} style={{ marginBottom: 'var(--sp-3)' }}>
                           <div className="f-name" style={{ marginBottom: 6 }}>{d.label}</div>
+                          {/* THE DIETARY DECISION IN TWO GROUPS (owner, 12/12/2026): meal
+                              types, then allergies and restrictions, each its own control. */}
+                          {(isDietary ? (() => { const sp = splitDietaryOptions(d.options); return [['Meal types', sp.meal], ['Allergies and restrictions', sp.allergy]].filter(([, o]) => o.length); })() : [[null, d.options || []]]).map(([groupLabel, groupOpts]) => (
+                          <div key={groupLabel || 'all'} {...(groupLabel ? { 'data-dietary-group': groupLabel } : {})}>
+                          {groupLabel && <div className="v-meta dm-group">{groupLabel}</div>}
                           <div className="chips">
-                            {(d.options || []).map(opt => (
+                            {groupOpts.map(opt => (
                               <button key={opt} className="chip"
                                 aria-pressed={isMultiDecision(d)
                                   ? answerList(d.chosen).includes(opt)
@@ -26360,6 +26381,13 @@ export default function HostShellV2() {
                                 }}>{opt}</button>
                             ))}
                           </div>
+                          {groupLabel === 'Meal types' && (
+                            <MealTypeCounts event={event} onCount={(k, n) => patchEvent({ dietCounts: { ...(event.dietCounts || {}), [k]: Math.max(0, n) } },
+                              k + ': ' + Math.max(0, n) + (Math.max(0, n) === 1 ? ' guest' : ' guests') + ' — the menu adjusted.')} />
+                          )}
+                          {groupLabel === 'Allergies and restrictions' && <AllergyLines event={event} list={foodPlan.list} />}
+                          </div>
+                          ))}
                           {d.why && <p className="grounding" style={{ marginTop: 5 }}>{d.why}</p>}
                         </div>
                       );
@@ -26746,12 +26774,18 @@ export default function HostShellV2() {
                   const runLo = runRange.lo;
                   const runHi = runRange.hi;
                   const TRIM_G = 'Biggest first while you trim';
-                  const NEU_FLAT = 'The list'; // ?neu=1 (SH1): one flat list, no group cards
-                  const groups = shopTrim ? [TRIM_G] : neuMode ? [NEU_FLAT] : (foodPlan.groups && foodPlan.groups.length ? foodPlan.groups : [...new Set(items.map(it => it.group || 'Other'))]);
+                  // ?neu=1: CATEGORIES, NOT ONE FLAT LIST (owner, 12/12/2026: "Food list
+                  // shouldn't be flat, we need categories"). Mains, Veg and pesc mains,
+                  // Sides, Drinks, Dessert, Supplies, read from each line's own fields
+                  // (shopCategories). Each is a plate that folds; the rows keep the
+                  // order the price box's next/prev walks (neuOrder, built as they render).
+                  const neuCats = neuMode && !shopTrim ? shopCategories(items) : null;
+                  const neuCatItems = neuCats ? Object.fromEntries(neuCats.map(c => [c.name, c.items])) : null;
+                  const groups = shopTrim ? [TRIM_G] : neuCats ? neuCats.map(c => c.name) : (foodPlan.groups && foodPlan.groups.length ? foodPlan.groups : [...new Set(items.map(it => it.group || 'Other'))]);
                   // The one group that carries the no-alcohol note: the first
                   // one holding an alcohol line, so it is said once.
                   const noAlcoholGroup = noAlcoholHere
-                    ? (() => { const a = items.find(it => noAlcoholHere.ids.includes(it.id)); return a ? (a.group || 'Other') : null; })()
+                    ? (() => { const a = items.find(it => noAlcoholHere.ids.includes(it.id)); return a ? (neuCats ? shopCategoryOf(a) : (a.group || 'Other')) : null; })()
                     : null;
                   // Decision flags: a menu decision the host hasn't explicitly
                   // made yet marks every line it re-prices (playbook `affects`).
@@ -26792,7 +26826,7 @@ export default function HostShellV2() {
                     const gItems = g === TRIM_G ? trimOrder(items, shopStoreTotals)
                       // unbought first, bought next, skipped last and folded small (owner 12/10 9:08:
                       // "skips should minimize and get added to bottom of list")
-                      : g === NEU_FLAT ? [...items].sort((a, b) => {
+                      : neuCatItems ? [...(neuCatItems[g] || [])].sort((a, b) => {
                         const rank = (x) => (x.skipped ? 2 : (event.foodGot || {})[x.id] ? 1 : 0);
                         return rank(a) - rank(b);
                       })
@@ -26819,7 +26853,8 @@ export default function HostShellV2() {
                     // Accordion (never-dense): a group opens when tapped, when a
                     // deep-link targets one of its lines, or while tuning one.
                     const focusHere = gItems.some(it => it.id === sheet.focus || it.id === foodTune);
-                    const isOpen = !!foodGroupsOpen[g] || focusHere || !!shopStore || g === TRIM_G || neuMode; // run and trim modes open the shelves
+                    // ?neu=1: a category starts open and folds when she taps its head.
+                    const isOpen = (neuMode ? foodGroupsOpen[g] !== false : !!foodGroupsOpen[g]) || focusHere || !!shopStore || g === TRIM_G; // run and trim modes open the shelves
                     const gDone = gBought === gActive.length;
                     // A FINISHED GROUP COLLAPSES (owner, render 8b, 11/24/2026):
                     // one green row until she reopens it. Not in a store run (it
@@ -26837,8 +26872,17 @@ export default function HostShellV2() {
                       );
                     }
                     return (
-                    <div key={g} className={'fgroup' + (isOpen ? ' open' : '') + (neuMode && g === NEU_FLAT ? ' neu-flat' : '')}>
-                      {neuMode && g === NEU_FLAT ? null : <button className="fg-head" onClick={() => setFoodGroupsOpen(m => ({ ...m, [g]: !isOpen }))}>
+                    <div key={g} className={'fgroup' + (isOpen ? ' open' : '') + (neuCats ? ' neu-cat' : '')} {...(neuCats ? { 'data-shop-cat': g } : {})}>
+                      {neuCats ? (
+                        // One plate head: the name, its own "N of M", its money; the whole head folds it.
+                        <button type="button" className="neu-cat-head" aria-expanded={isOpen}
+                          onClick={() => setFoodGroupsOpen(m => ({ ...m, [g]: !isOpen }))}>
+                          <span className="nch-name">{g}</span>
+                          <span className="nch-count">{gActive.length ? gBought + ' of ' + gActive.length : 'skipped'}</span>
+                          <span className="nch-money">{gMoneyText || (foodPlan.hasRealCount && gActive.length ? (gLow === gHigh ? fmt(gLow) : fmt(gLow) + '–' + fmt(gHigh)) + ' est.' : '')}</span>
+                          <Glyph name="chevron" size={12} className="nch-chev" />
+                        </button>
+                      ) : <button className="fg-head" onClick={() => setFoodGroupsOpen(m => ({ ...m, [g]: !isOpen }))}>
                         <div className={'fg-badge' + (gDone ? ' done' : '')} aria-hidden>{groupGlyph[g] || g.trim().charAt(0).toUpperCase()}</div>
                         <div className="fg-id">
                           <div className="fg-label">{g}{atPriced ? ' at ' + priceStore.name : ''}
@@ -26896,7 +26940,7 @@ export default function HostShellV2() {
                           </button>
                         </div>
                       ) : null}
-                      {isOpen && (noAlcoholGroup === g || (neuMode && g === NEU_FLAT && noAlcoholGroup)) ? (
+                      {isOpen && noAlcoholGroup === g ? (
                         <div data-no-alcohol-note style={{ padding: '0 var(--sp-3) var(--sp-2)' }}>
                           <Grounding gap={0}>{noAlcoholNote(noAlcoholHere)}</Grounding>
                         </div>

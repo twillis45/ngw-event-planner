@@ -178,7 +178,6 @@
 [data-neu] .ni-foot .fo-remove{ flex:0 0 auto; min-height:56px; border-radius:20px; border-color:transparent; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-danger); }
 
 /* SH1: flat rows. Unbought lines first; a hairline, then the bought ones, quieter. The only count is "N of M" by the title. */
-[data-neu] .fgroup.neu-flat .fg-items{ display:block; }
 [data-neu] .frow.first-got{ margin-top:var(--sp-3); border-top:1px solid var(--neu-c-line); border-radius:0 0 16px 16px; padding-top:var(--sp-2); }
 [data-neu] .frow.got .f-name{ color:var(--neu-c-muted); }
 /* SH3: the caption pair above Low end / High end. */
@@ -217,3 +216,28 @@
 .food-row .f-amt > .f-kind{ display:block; }
 .food-row .f-amt > .f-buynow{ display:inline; }
 .food-row .f-amt > .f-buynow.is-after::before{ content:' · '; white-space:pre; }
+
+/* THE LIST HAS CATEGORIES (owner 12/12/2026: "Food list shouldn't be flat, we need categories").
+   Each category is a raised plate; its head is one 44px+ key that folds it: the name, its own
+   "N of M" and its money. Every size, radius, space and colour is a neuTokens.json token. */
+[data-neu] .fgroup.neu-cat{ background:var(--neu-c-page); border-radius:var(--neu-r-group); box-shadow:var(--neu-raise-sm); padding:var(--neu-sp-gapRow) var(--neu-sp-gapTight); margin:0 0 var(--neu-sp-gap); overflow:visible; }
+[data-neu] .neu-cat-head{ width:100%; min-height:var(--neu-sz-tap); display:flex; align-items:center; gap:var(--neu-sp-gapTight); padding:0 var(--neu-sp-gapTight); border:0; border-radius:var(--neu-r-row); background:transparent; color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
+[data-neu] .neu-cat-head:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-cat-head:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
+[data-neu] .neu-cat-head .nch-name{ font-size:var(--neu-ty-stat); font-weight:650; color:var(--neu-c-ink); }
+[data-neu] .neu-cat-head .nch-count{ font-size:var(--neu-ty-sub); color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; white-space:nowrap; }
+[data-neu] .neu-cat-head .nch-money{ margin-left:auto; font-size:var(--neu-ty-sub); color:var(--neu-c-muted); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+[data-neu] .neu-cat-head .nch-chev{ flex-shrink:0; color:var(--neu-c-muted); transition:transform var(--ms-base) var(--ease-out); }
+[data-neu] .neu-cat-head[aria-expanded="true"] .nch-chev{ transform:rotate(90deg); }
+[data-neu] .fgroup.neu-cat .fg-items{ display:block; }
+
+/* The Dietary answer's "How many?" (owner 12/12/2026): the stepper's keys are raised plates, the number sits in a carved well. */
+[data-neu] .dm-count{ min-height:var(--neu-sz-tap); padding:0 var(--neu-sp-gapTight); border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .dm-count.dm-ask{ box-shadow:var(--neu-lit); }
+[data-neu] .dm-count .dm-q{ color:var(--neu-c-ink); font-size:var(--neu-ty-body); }
+[data-neu] .dm-step .dm-key{ min-width:var(--neu-sz-tap); min-height:var(--neu-sz-tap); border:0; border-radius:var(--neu-r-key); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
+[data-neu] .dm-step .dm-key:active{ box-shadow:var(--neu-press); }
+[data-neu] .dm-step .dm-key:disabled{ box-shadow:none; color:var(--neu-c-faint); }
+[data-neu] .dm-step .dm-n{ min-width:var(--neu-sz-tokenSm); min-height:var(--neu-sz-tokenSm); display:inline-flex; align-items:center; justify-content:center; border-radius:var(--neu-r-field); background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
+[data-neu] .dm-allergies{ color:var(--neu-c-muted); }
+[data-neu] .dm-allergies b{ color:var(--neu-c-ink); }

@@ -122,7 +122,11 @@ test('NEGATIVE CONTROL: the food sheet still folds exactly as it did', async ({ 
   await sheetSettled(page);
   const t = await bodyText(page);
   expect(t).toMatch(/Vegetarian/);
-  expect(t).toMatch(/\+ 13 more/i);
+  // MEAL TYPES APART (owner, 12/12/2026): Vegetarian, Vegan and Pescatarian are
+  // their own group, always shown; the allergies keep two and a door, so the
+  // door counts the 12 allergy tags less the two shown.
+  expect(t).toMatch(/Meal types\s*Vegetarian\s*−\s*0\s*\+\s*Vegan\s*−\s*0\s*\+\s*Pescatarian/);
+  expect(t).toMatch(/\+ 10 more/i);
 });
 
 // Owner's phone, 11/19/2026 (9:09 PM): "Copy and counters clipped." With two

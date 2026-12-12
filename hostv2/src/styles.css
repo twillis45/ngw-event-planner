@@ -10983,3 +10983,15 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .later-row .set-toggle{ min-width:76px; justify-content:center; text-align:center; margin-left:auto; }
 .vd-balance{ width:100%; display:flex; align-items:baseline; gap:var(--sp-2); flex-wrap:wrap; margin:var(--sp-2) 0 0; }
 .vd-balance strong{ font-size:var(--t-body, 16px); color:var(--ink); }
+
+/* THE DIETARY ANSWER (owner 12/12/2026): meal types and allergies as two groups; a meal type's
+   "How many?" is one tap-sized stepper. Tokens only. */
+.dm-group{ margin:var(--sp-2) 0 var(--sp-1); }
+.dm-counts{ display:grid; gap:var(--sp-1); margin:var(--sp-2) 0 0; }
+.dm-count{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); }
+.dm-count .dm-q{ color:var(--ink); font-weight:600; }
+.dm-step{ display:inline-flex; align-items:center; gap:var(--sp-2); }
+.dm-step .dm-key{ min-width:var(--tap-min); min-height:var(--tap-min); display:inline-flex; align-items:center; justify-content:center; }
+.dm-step .dm-n{ min-width:var(--sp-5); text-align:center; font-weight:700; font-variant-numeric:tabular-nums; }
+.dm-allergies{ list-style:none; margin:var(--sp-2) 0 0; padding:0; display:grid; gap:var(--sp-1); color:var(--muted); font-size:var(--t-row-sub); }
+.dm-allergies b{ color:var(--ink); font-weight:600; }

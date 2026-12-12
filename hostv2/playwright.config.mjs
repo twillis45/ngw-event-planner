@@ -395,6 +395,8 @@ const SELF_PINNED = [
   '**/theBudgetNumbersAgree.spec.mjs',
   // Its own viewports, 1194x834, 834x1194 and 390x844, dark and light (the month lists the picked day, owner option C, 12/6/2026).
   '**/theMonthListsThePickedDay.spec.mjs',
+  // Its own viewport, 390x844, classic and ?neu=1 (the Dietary answer: meal types apart from allergies, "How many?", owner 12/12/2026).
+  '**/theDietaryAnswerAsksHowMany.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,
