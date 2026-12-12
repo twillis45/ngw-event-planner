@@ -12,16 +12,19 @@ import { formatCurrency } from '@app/lib/currency';
 export default function TripFlights({ event, patch }) {
   const f = (event.flights && typeof event.flights === 'object') ? event.flights : {};
   const [total, setTotal] = useState(f.totalCost ? String(f.totalCost) : '');
+  const AIRLINES = ['American', 'Delta', 'United', 'Southwest', 'JetBlue', 'Spirit', 'Frontier', 'Alaska'];
+  const [airline, setAirline] = useState(f.airline || '');
   const [code, setCode] = useState(f.confirmation || '');
   const [note, setNote] = useState(f.note || '');
   const n = tripMoney(total);
-  const empty = n == null && !code.trim() && !note.trim();
+  const [otherAir, setOtherAir] = useState(!!f.airline && !AIRLINES.includes(f.airline));
+  const empty = n == null && !code.trim() && !note.trim() && !airline.trim();
   const tripish = /trip|couple/i.test(String((event && event.type) || '')) || !!String((event && event.venueCountry) || '').trim();
   const insure = tripish ? tripInsuranceRange(tripPrepaid(event, 'flights', total)) : null;
   const mark = insure ? (moneyDisclosure(insure.provenanceKeys).marker || 'est.') : '';
   const save = () => patch({
     ...withTripRow(event, 'flights', total),
-    flights: { ...f, ...(n != null ? { totalCost: n } : null), confirmation: code.trim(), note: note.trim() },
+    flights: { ...f, ...(n != null ? { totalCost: n } : null), airline: airline.trim(), confirmation: code.trim(), note: note.trim() },
   }, n != null ? 'Flights saved — they are a line in Your money now.' : 'Flights saved.');
   return (
     <div data-trip-flights style={{ margin: '0 0 var(--sp-4)' }}>
@@ -32,7 +35,15 @@ export default function TripFlights({ event, patch }) {
           <input className="field" inputMode="decimal" placeholder="Amount in dollars" value={total}
             onChange={(e) => setTotal(e.target.value)} aria-label="Total cost of the flights" /></label>
         {insure && <p className="grounding" role="note" style={{ gridColumn: '1 / -1', margin: 0 }}>Travel insurance, if you want it, usually runs 4–10% of what is prepaid: {formatCurrency(insure.low)}–{formatCurrency(insure.high)} ({mark}). Source: Squaremouth, 2026.</p>}
-        <label className="lodge-f full"><span className="of">Confirmation or airline</span>
+        <label className="lodge-f full"><span className="of">Airline</span>
+          <select className="field" value={otherAir ? '__other' : airline} aria-label="Airline"
+            onChange={(e) => { const v = e.target.value; if (v === '__other') { setOtherAir(true); if (AIRLINES.includes(airline)) setAirline(''); } else { setOtherAir(false); setAirline(v); } }}>
+            <option value="">Choose one</option>
+            {AIRLINES.map((a) => <option key={a} value={a}>{a}</option>)}
+            <option value="__other">Another airline</option>
+          </select>
+          {otherAir && <input className="field" placeholder="Airline name" value={airline} onChange={(e) => setAirline(e.target.value)} aria-label="Airline name" />}</label>
+        <label className="lodge-f full"><span className="of">Confirmation number</span>
           <input className="field" placeholder="Confirmation number" value={code}
             onChange={(e) => setCode(e.target.value)} aria-label="Flight confirmation number" /></label>
         <label className="lodge-f full"><span className="of">Note</span>

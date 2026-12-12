@@ -19517,7 +19517,7 @@ export default function HostShellV2() {
               if (destinationLocked(event)) {
                 return (
                   <>
-                    <div id="days-plan" className="shelf-label" style={{ marginTop: 'var(--sp-3)' }}>The weekend plan <span className="of">— what guests see, day by day</span></div>
+                    <div id="days-plan" className="shelf-label" style={{ marginTop: 'var(--sp-3)' }}>{/couple/i.test(String(event.type || '')) ? 'The trip plan' : 'The weekend plan'} <span className="of">— {/couple/i.test(String(event.type || '')) ? 'day by day' : 'what guests see, day by day'}</span></div>
                     <div style={{ padding: '2px 0' }}>
                       <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>The weekend plan lives here — what happens each day, written once and shown to guests on the invite. It’s part of the destination toolkit, which the One-Event Pass unlocks for this event.</p>
                       <button className="cta" style={{ width: '100%' }} onClick={() => setSheet({ kind: 'pass' })}>{withPassPrice('See the One-Event Pass')}</button>
@@ -19530,7 +19530,7 @@ export default function HostShellV2() {
               const SLOT_OPTS = ['', 'morning', 'midday', 'afternoon', 'evening', 'night'];
               return (
                 <>
-                  <div id="days-plan" className="shelf-label" style={{ marginTop: 'var(--sp-3)' }}>The weekend plan <span className="of">— what guests see, day by day</span></div>
+                  <div id="days-plan" className="shelf-label" style={{ marginTop: 'var(--sp-3)' }}>{/couple/i.test(String(event.type || '')) ? 'The trip plan' : 'The weekend plan'} <span className="of">— {/couple/i.test(String(event.type || '')) ? 'day by day' : 'what guests see, day by day'}</span></div>
                   {it.source !== 'host' ? (
                     <>
                       {it.rows.map((r, i) => r.celebration ? (
@@ -20070,7 +20070,7 @@ export default function HostShellV2() {
                                       settleChoicePatch(event, 'dest_lodging', a.pick, 'host'),
                                       a.kitchen
                                         ? 'A kitchen — the food plan is a grocery run.'
-                                        : 'No kitchen — the food plan is reservations.')}>{a.label}</button>
+                                        : 'No kitchen — the food plan is reservations.')}>{/couple/i.test(String(event.type || '')) ? (a.id === 'hotel' ? 'A hotel or resort' : a.id === 'rental' ? 'A rental we book' : a.label) : a.label}</button>
                                   ))}
                                 </div>
                               )}
@@ -21332,9 +21332,24 @@ export default function HostShellV2() {
                     </label>
                     {(f.pickups || []).flatMap((pk, pi) => [
                       <label key={'pn' + pi} className="lodge-f"><span className="of">{pi === 0 ? 'Pickup spot' : 'Another spot'}</span>
-                        <input className="field" style={fld} placeholder={pi === 0 ? (tripG ? 'Airport arrivals, the stay’s front desk…' : 'Hotel lobby, venue gate…') : 'One more if needed'} value={pk.name}
+                        {tripG ? (() => {
+                          const SPOTS = ['Airport arrivals', 'The stay’s front desk', 'The terminal curb'];
+                          const cur = pk.name || '';
+                          const sel = SPOTS.includes(cur) ? cur : (cur || pk.other ? '__other' : '');
+                          const put = (patch) => setGroundForm(d => ({ ...d, pickups: (d.pickups || []).map((x, j) => j === pi ? { ...x, ...patch } : x) }));
+                          return (<>
+                            <select className="field" style={fld} value={sel} aria-label={'Pickup spot ' + (pi + 1)}
+                              onChange={e => { const v = e.target.value; put(v === '__other' ? { name: SPOTS.includes(cur) ? '' : cur, other: true } : { name: v, other: false }); }}>
+                              <option value="">Choose one</option>
+                              {SPOTS.map(o => <option key={o} value={o}>{o}</option>)}
+                              <option value="__other">Somewhere else</option>
+                            </select>
+                            {sel === '__other' && <input className="field" style={fld} placeholder="Say where" value={pk.name} onChange={e => put({ name: e.target.value })} aria-label={'Pickup spot name ' + (pi + 1)} />}
+                          </>);
+                        })() : <input className="field" style={fld} placeholder={pi === 0 ? (tripG ? 'Airport arrivals, the stay’s front desk…' : 'Hotel lobby, venue gate…') : 'One more if needed'} value={pk.name}
                           onChange={e => setGroundForm(d => ({ ...d, pickups: (d.pickups || []).map((x, j) => j === pi ? { ...x, name: e.target.value } : x) }))}
-                          aria-label={'Pickup spot ' + (pi + 1)} /></label>,
+                          aria-label={'Pickup spot ' + (pi + 1)} />}
+                      </label>,
                       <label key={'pt' + pi} className="lodge-f"><span className="of">Worth knowing</span>
                         <input className="field" style={fld} placeholder="On the hour? Which door?" value={pk.note}
                           onChange={e => setGroundForm(d => ({ ...d, pickups: (d.pickups || []).map((x, j) => j === pi ? { ...x, note: e.target.value } : x) }))}

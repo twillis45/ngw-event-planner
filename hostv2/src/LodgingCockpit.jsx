@@ -2978,6 +2978,7 @@ function StayDetails({ event, patch }) {
   const c0 = (stay.contact && typeof stay.contact === 'object') ? stay.contact : {};
   const [total, setTotal] = useState(stay.totalCost ? String(stay.totalCost) : '');
   const [rate, setRate] = useState(stay.rate ? String(stay.rate) : '');
+  const [quoted, setQuoted] = useState('total'); // how the host was quoted: the whole stay, or per night
   const [code, setCode] = useState(stay.code || stay.bookingCode || '');
   const [link, setLink] = useState(c0.url || '');
   const [name, setName] = useState(c0.name || '');
@@ -2992,31 +2993,48 @@ function StayDetails({ event, patch }) {
   // budget"). What the host typed as the stay's total becomes the budget row
   // 'trip-stay', the same row shape every budget line has; an overall budget she
   // set is left alone. Typed by her, never estimated: no number, no row.
-  const withStayRow = () => withTripRow(event, 'stay', total);
+  // Quoted per night: the total is the nightly rate times the nights the plan's own dates
+  // span, shown as arithmetic and never guessed. No dates, no total.
+  const dayOf = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d || '')) ? Date.parse(String(d).slice(0, 10) + 'T12:00:00Z') : null);
+  const d0 = dayOf(event.date); const d1 = dayOf(event.endDate);
+  const nights = d0 != null && d1 != null && d1 > d0 ? Math.round((d1 - d0) / 86400000) : null;
+  const effTotal = quoted === 'night' ? (num(rate) != null && nights ? Math.round(num(rate) * nights * 100) / 100 : null) : num(total);
+  const withStayRow = () => withTripRow(event, 'stay', effTotal);
   const save = () => patch({
     ...withStayRow(),
     lodging: {
       ...stay,
-      ...(num(total) != null ? { totalCost: num(total) } : null),
+      ...(effTotal != null ? { totalCost: effTotal } : null),
       ...(num(rate) != null ? { rate: num(rate) } : null),
       ...(code.trim() ? { code: code.trim(), bookingCode: code.trim() } : null),
       contact: { ...c0, name: name.trim(), phone: phoneForStore(phone), email: cleanEmail(email), url: link.trim() },
     },
   });
   const tripish = /trip|couple/i.test(String((event && event.type) || '')) || !!String((event && event.venueCountry) || '').trim();
-  const insure = tripish ? tripInsuranceRange(tripPrepaid(event, 'stay', total)) : null;
+  const insure = tripish ? tripInsuranceRange(tripPrepaid(event, 'stay', effTotal)) : null;
   const insureMark = insure ? (moneyDisclosure(insure.provenanceKeys).marker || 'est.') : '';
   return (
     <Panel label="THE STAY’S DETAILS">
       <p className="lc-note">Keep what you were quoted or charged, the confirmation, and who to reach for {hotel}. It stays on this plan; nothing here is sent anywhere.</p>
       <div className="lc-row-form">
-        <label className="lc-field-label" htmlFor="lc-stay-total">Total for the stay</label>
-        <input className="lc-field" id="lc-stay-total" inputMode="decimal" placeholder="Amount in dollars" value={total}
-          onChange={(e) => setTotal(e.target.value)} aria-label="Total cost of the stay" />
+        <label className="lc-field-label" htmlFor="lc-stay-quoted">How were you quoted?</label>
+        <select className="lc-field" id="lc-stay-quoted" value={quoted} onChange={(e) => setQuoted(e.target.value)} aria-label="How the stay was quoted">
+          <option value="total">The whole stay</option>
+          <option value="night">Per night</option>
+        </select>
+        {quoted === 'total' ? (<>
+          <label className="lc-field-label" htmlFor="lc-stay-total">Total for the stay</label>
+          <input className="lc-field" id="lc-stay-total" inputMode="decimal" placeholder="Amount in dollars" value={total}
+            onChange={(e) => setTotal(e.target.value)} aria-label="Total cost of the stay" />
+        </>) : (<>
+          <label className="lc-field-label" htmlFor="lc-stay-rate">Per night</label>
+          <input className="lc-field" id="lc-stay-rate" inputMode="decimal" placeholder="Amount in dollars" value={rate}
+            onChange={(e) => setRate(e.target.value)} aria-label="Nightly rate" />
+          <p className="lc-note" role="note">{nights
+            ? (effTotal != null ? `${nights} night${nights === 1 ? '' : 's'} × ${formatCurrency(num(rate))} = ${formatCurrency(effTotal)}, saved as the stay’s total.` : `${nights} night${nights === 1 ? '' : 's'} on this plan’s dates. Add the nightly rate and the total follows.`)
+            : 'This plan has no start and end dates yet, so there is no total to work out. Set the dates, or choose The whole stay.'}</p>
+        </>)}
         {insure && <p className="lc-note" role="note">Travel insurance, if you want it, usually runs 4–10% of what is prepaid: {formatCurrency(insure.low)}–{formatCurrency(insure.high)} ({insureMark}). Source: Squaremouth, 2026.</p>}
-        <label className="lc-field-label" htmlFor="lc-stay-rate">Per night</label>
-        <input className="lc-field" id="lc-stay-rate" inputMode="decimal" placeholder="Amount in dollars" value={rate}
-          onChange={(e) => setRate(e.target.value)} aria-label="Nightly rate" />
         <input className="lc-field" placeholder="Confirmation number" value={code}
           onChange={(e) => setCode(e.target.value)} aria-label="Confirmation number" />
         <input className="lc-field" placeholder="Booking or resort web address" value={link} inputMode="url" autoCapitalize="none"

@@ -89,6 +89,14 @@ const REUNION_ARC_PROVENANCE = {
 // The main day prefers the Saturday when the span contains one — same
 // weekday-aware rule as the reunion arc, for the same reason.
 function structuralArc(ev, days) {
+  // A couple's trip has no "main event" and no one else arriving: it is the two of
+  // them getting there and getting home. Same contentless doctrine: only what the
+  // span itself implies, and the middle stays the host's to fill.
+  if (/couple/i.test(String((ev && ev.type) || ''))) {
+    const trip = [{ day: 1, slot: 'evening', anchor: true, title: 'You arrive', note: days > 1 ? 'keep the first night easy — you are traveling' : null }];
+    if (days > 1) trip.push({ day: days, slot: 'midday', anchor: true, title: 'Heading home', note: null });
+    return trip;
+  }
   const rows = [{
     day: 1, slot: 'evening', anchor: true,
     title: 'Everyone arrives',
