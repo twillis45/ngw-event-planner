@@ -26,7 +26,7 @@ export function flightSearchLink(event) {
     start ? 'on ' + start : null, start && end ? 'returning ' + end : null].filter(Boolean).join(' ');
   return {
     href: 'https://www.google.com/travel/flights?q=' + encodeURIComponent(q),
-    said: [from ? from + ' → ' + to : 'To ' + to, start ? niceDay(start) + (end ? '–' + niceDay(end) : '') : null].filter(Boolean),
+    said: [from ? from + ' → ' + to : to, start ? niceDay(start) + (end ? '–' + niceDay(end) : '') : null].filter(Boolean),
     roundTrip: !!(start && end),
   };
 }

@@ -51,9 +51,10 @@ export default function TripFlights({ event, patch }) {
           <input className="field" placeholder="Your airport or city, like IAD" value={from}
             onChange={(e) => setFrom(e.target.value)} aria-label="Airport or city you fly from" /></label>
       </div>
-      {door && <p className="grounding" data-flight-door style={{ margin: 'var(--sp-2) 0' }}>
-        <a className="mini" href={door.href} target="_blank" rel="noopener noreferrer">Search flights on Google</a>
-        {' '}Opens with {door.said.join(', ')} already in it. Fares are Google’s, not ours; come back and enter what you paid.</p>}
+      {door && <div data-flight-door style={{ margin: 'var(--sp-2) 0 var(--sp-3)' }}>
+        <a className="mini" href={door.href} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block' }}>Search flights on Google</a>
+        <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>Opens with {door.said.join(', ')} already in it. Fares are Google’s, not ours; add the ones you find below.</p>
+      </div>}
       <div className="lodge-form" data-flight-options>
         <span className="of" style={{ gridColumn: '1 / -1' }}>Fares you are comparing</span>
         {opts.map((o, i) => (
