@@ -42,6 +42,8 @@
 /* Next step and the sidebar on a desktop and an iPad held sideways (canvas NV1-D, NV1-IL): the parts bar, one plate, the waiting tile, "Then, in order".
    Last of the imports and here, in the top block: an @import after a rule is dropped. */
 @import './neu-dn.css';
+/* The iPad held upright (canvas NV1-IP, YP1-IP, FD-IP, TD5-IP; 768 to 1023, the dock stays). In the top block: an @import after a rule is dropped. */
+@import './neu-ip.css';
 /* ─── THE DEPTH LOOK (?neu=1 only; owner 12/8/2026) ────────────────────────────
    Every rule here is scoped to a neu-* class that only renders behind the flag,
    so the app without ?neu=1 is untouched. Depth is built from the theme's own
