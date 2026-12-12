@@ -16,6 +16,7 @@ import { plusOneCount } from '../plusOneCount';
 import { guestTally, tallyLine } from '../guestTally';
 import { isHostName, hostIsHonoree } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
+import { playbookForPlace } from './placeAdjust';
 import { aOccasion } from '../occasionWords';
 import { sharedSafetyRisksFor, inWarmMonths } from './sharedSafety';
 import { sharedCommonRisksFor } from './sharedCommon';
@@ -398,6 +399,18 @@ export function getPlaybook(eventType) {
   return null;
 }
 
+/**
+ * The playbook as it applies to THIS event (owner report, 12/12/2026: "chose
+ * INDOOR … the rest of the playbook assumed guests were outside"). getPlaybook
+ * answers by type alone; every event-bound reader in this file goes through
+ * here, so the host's indoors answer reaches the tasks, risks, shopping list,
+ * decisions, timeline and day-of checks at once. See ./placeAdjust.js.
+ */
+export function playbookForEvent(event) {
+  if (!event) return null;
+  return playbookForPlace(getPlaybook(event.type), event);
+}
+
 /** The types that reach a borrowed playbook — exported so a test can assert the
  *  map still covers every unauthored type as the taxonomy grows. */
 export const BORROWED_TYPES = Object.freeze(Object.keys(BORROWED_PLAYBOOK));
@@ -728,7 +741,7 @@ export function attendanceBand(event) {
   // something this large) — just names an implausible one, honestly. Single source
   // (implausibleGuestNote) shared with expectedFromPlanned, so this reads identically
   // wherever a planned/estimated count is surfaced, not just through this wrapper.
-  const _highNote = implausibleGuestNote(n, event.type, getPlaybook(event.type));
+  const _highNote = implausibleGuestNote(n, event.type, playbookForEvent(event));
   // A LOCKED final count the host has committed isn't an estimate — honor it exactly
   // (no modeled spread on a number they've finalized).
   //
@@ -778,7 +791,7 @@ export function attendanceBand(event) {
   const _substituted = _prov.fromHost ? '' : ' — not a number you gave, we filled that in from what this kind of event usually runs';
   const travelCommitted = event.isDestination === true;
   const locked = event.guestCountLocked === true || event.headcountLocked === true || travelCommitted;
-  const exp = locked ? null : expectedFromPlanned(n, event.type, getPlaybook(event.type));
+  const exp = locked ? null : expectedFromPlanned(n, event.type, playbookForEvent(event));
   if (!exp || exp.low >= exp.high) {
     return {
       applicable: true, basis: 'count', band: false,
@@ -797,7 +810,7 @@ export function attendanceBand(event) {
     applicable: true, basis: 'estimate', band: true,
     low: exp.low, high: exp.high, planning: exp.high,
     confirmed: 0, maybe: 0, pending: 0, declined: 0, kids: 0, invited: n,
-    planned: n, shift: attendanceShift(event.type, getPlaybook(event.type)),
+    planned: n, shift: attendanceShift(event.type, playbookForEvent(event)),
     ..._provFields,
     because: `Planned for ${n} · ${exp.low}–${exp.high} typically show${_highNote ? ' ' + _highNote : ''}${_substituted}`,
     note: exp.note,
@@ -821,7 +834,7 @@ export function attendanceBandLabel(band) {
 // playbook's typical only when there's no signal at all.
 export function sizingGuests(event, playbook) {
   if (!event) return 0;
-  const pb = playbook || getPlaybook(event.type);
+  const pb = playbook || playbookForEvent(event);
   const explicit = Number(event.guestCount) || Number(event.guestEstimate) || 0;
   const hasRoster = Array.isArray(event.guests) && event.guests.length > 0 && event.guestMode !== 'count';
   const band = attendanceBand(event);
@@ -841,7 +854,7 @@ export function sizingGuests(event, playbook) {
 //   • lowRatio — floor/ceiling: scale a per-guest line's LOW dollar to the band floor, so
 //                the $ RANGE spans the expected-attendance band, not just price.
 export function eventSizing(event, playbook) {
-  const pb = playbook || getPlaybook(event && event.type);
+  const pb = playbook || playbookForEvent(event);
   const band = attendanceBand(event);
   const ceiling = sizingGuests(event, pb);
   // N1 (stage-4, 11/11/2026): when the host's planned count outranks a roster that
@@ -879,7 +892,7 @@ export function sizingRange(event, playbook) {
 // |'mixed', risk:'high'|'medium'|'low'|'clear', ... }).
 export function playbookContingencyForWeather(event, wx) {
   if (!event || !wx || !wx.kind || wx.risk === 'clear') return null;
-  const pb = getPlaybook(event.type);
+  const pb = playbookForEvent(event);
   if (!pb || !Array.isArray(pb.contingencies) || !pb.contingencies.length) return null;
   const kind = String(wx.kind).toLowerCase();
   // Heat → the food-safety/ice move; everything wet (rain/snow/cold/mixed) → the
@@ -909,7 +922,7 @@ export function dietaryNoted(event) {
   if (unnotedGuestNeeds(event).length) return false;
   if (event.dietaryNoted) return true;
   const picks = (event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
-  const pb = getPlaybook(event.type);
+  const pb = playbookForEvent(event);
   return ((pb && pb.decisions) || []).some((d) => d && isDietaryChoice(d)
     && NOBODY_HAS_ONE.test(String(picks[d.id] || '')));
 }
@@ -1123,7 +1136,7 @@ export function costSettingCallOpen(event, phaseCues) {
     if (food && !food.handled && food.cueLabel && !/dietary/i.test(String(food.cueLabel))) return true;
     // A hired vendor not yet booked: its price is a quote until it is booked.
     if (hiredVendors(event).some((v) => !isVendorBooked(v))) return true;
-    const pb = getPlaybook(event && event.type);
+    const pb = playbookForEvent(event);
     const byId = new Map(((pb && pb.decisions) || []).map((d) => [d.id, d]));
     const board = playbookDecisionBoard(event) || {};
     return (board.open || []).some((r) => {
@@ -1167,7 +1180,7 @@ export function decisionAnswered(event, id) {
   if (!event || !id) return false;
   const picks = (event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
   if (picks[id] != null && picks[id] !== '') return true;
-  const pb = getPlaybook(event.type);
+  const pb = playbookForEvent(event);
   const d = ((pb && pb.decisions) || []).find((x) => x && x.id === id);
   return !!(d && decisionSettledByData(event, d));
 }
@@ -1180,7 +1193,7 @@ export function decisionAnswered(event, id) {
 function stepLeftAsk(event, t) {
   const ids = t && Array.isArray(t.answeredBy) ? t.answeredBy : [];
   if (!ids.length) return null;
-  const pb = getPlaybook(event.type);
+  const pb = playbookForEvent(event);
   const left = ids.filter((id) => !decisionAnswered(event, id));
   if (left.length !== 1) return null;
   const d = ((pb && pb.decisions) || []).find((x) => x && x.id === left[0]);
@@ -1197,7 +1210,7 @@ function declaredStepByRowId(event, task, tasks) {
 }
 export function stepCalls(event, task) {
   if (!event || !task) return [];
-  const pb = getPlaybook(event.type);
+  const pb = playbookForEvent(event);
   const t = declaredStepByRowId(event, task, (pb && pb.tasks) || []);
   return t && Array.isArray(t.answeredBy) ? t.answeredBy : [];
 }
@@ -1217,7 +1230,7 @@ function booksLeftLabel(event, t, base) {
 // its engine row id, never by its words (as stepCalls). [] when none.
 export function stepBooks(event, task) {
   if (!event || !task) return [];
-  const pb = getPlaybook(event.type);
+  const pb = playbookForEvent(event);
   const t = declaredStepByRowId(event, task, (pb && pb.tasks) || []);
   // Without its caterer, the roles it lists without the caterer.
   const books = t && t.booksWithoutCaterer && t.labelWithoutCaterer && stepWithoutCaterer(event, t) ? t.booksWithoutCaterer : (t && t.books);
@@ -1232,7 +1245,7 @@ export function choicePickFor(event, id) {
   if (!event || !id) return null;
   // A retired answer wording reads as its current one (cashBarCover, 11/22/2026).
   const picks = aliasedChoices(event.foodChoices);
-  const pb = getPlaybook(event.type);
+  const pb = playbookForEvent(event);
   const dec = pb && Array.isArray(pb.decisions) ? pb.decisions.find((d) => d.id === id) : null;
   if (picks[id]) {
     // An answer to the REST of a half-known call ("Who pays?") is not a band:
@@ -1454,7 +1467,7 @@ export function resolveAnsweredCopy(base, copyByAnswer, event) {
   // With no pick, a record that settles the call (decisionSettledByData: a
   // booked Catering vendor settles the food call on its caterer option) names
   // the copy the same as that pick would. Never the authored default.
-  const pb = event ? getPlaybook(event.type) : null;
+  const pb = event ? playbookForEvent(event) : null;
   const settledPick = (decisionId) => {
     const d = pb && Array.isArray(pb.decisions) ? pb.decisions.find((x) => x && x.id === decisionId) : null;
     if (!d) return null;
@@ -1560,7 +1573,7 @@ export function whoCooksCallId(type) {
   try { return foodApproach({ type }).decisionId || null; } catch (_e) { return null; }
 }
 export function foodApproach(event) {
-  const pb = getPlaybook(event && event.type);
+  const pb = playbookForEvent(event);
   const decisions = pb && Array.isArray(pb.decisions) ? pb.decisions : [];
   // A retired answer wording reads as its current one (cashBarCover's
   // ANSWER_ALIASES), the same as choicePickFor: Friendsgiving's old "Ordered in"
@@ -1624,7 +1637,7 @@ export function catererHired(event, fa) {
   const a = fa || foodApproach(event);
   if (!a || a.usesCaterer !== true) return false;
   if ((() => { try { return !!bookedVendorIn(event, 'catering'); } catch (_e) { return false; } })()) return true;
-  const pb = getPlaybook(event && event.type);
+  const pb = playbookForEvent(event);
   const dec = a.decisionId && pb && Array.isArray(pb.decisions) ? pb.decisions.find((d) => d && d.id === a.decisionId) : null;
   if (dec && dec.servedByCaterer === true) return true;
   // HER PICK, NOT OUR DEFAULT (batch 11, #233 Left). Holiday Party and
@@ -1743,7 +1756,7 @@ const GROUP_DECISION_IDS = new Set(DESTINATION_DECISIONS.filter((d) => d.forGrou
 const isPairPlan = (pb) => !!(pb && pb.meta && pb.meta.audience === 'pair');
 // The same read for callers that hold an EVENT (the section doors, the stay words,
 // the shared risks): the plan's own declaration, never a type name.
-export const isPairEvent = (event) => isPairPlan(event && event.type ? getPlaybook(event.type) : null);
+export const isPairEvent = (event) => isPairPlan(event && event.type ? playbookForEvent(event) : null);
 
 // F10 (audit 2026-07-27): a travel-native playbook's OWN lodging decision
 // governs — appending the generic twin asked "how are guests staying?" twice
@@ -1971,7 +1984,7 @@ export function playbookPacing(event) {
   const kidsComing = eventHasKids(event);
   // …and only when the call is ASKED of this plan: a dropped call has no authored
   // default, and choiceShown reads "no pick" as "unanswered, show it".
-  const healthAsked = injectedDecisionsFor(event, getPlaybook(event.type)).some((d) => d.id === 'dest_health');
+  const healthAsked = injectedDecisionsFor(event, playbookForEvent(event)).some((d) => d.id === 'dest_health');
   const healthYes = healthAsked && choiceShown(event, { id: 'dest_health', in: ['Yes'] });
   const days = DESTINATION_PACING.map((d) => ({
     id: d.id,
@@ -2016,7 +2029,7 @@ export function stepWithoutCaterer(event, t) {
 }
 export function playbookChecklist(event, asOf) {
   if (!event) return [];
-  const playbook = getPlaybook(event.type);
+  const playbook = playbookForEvent(event);
   if (!playbook || !Array.isArray(playbook.tasks) || !playbook.tasks.length) return [];
   const dte = daysToEvent(event.date, asOf);
   if (dte === null) return [];
@@ -2381,7 +2394,7 @@ export function governedPurchase(playbook, purchase) {
 
 export function playbookTasks(event, asOf) {
   if (!event) return [];
-  const playbook = getPlaybook(event.type);
+  const playbook = playbookForEvent(event);
   if (!playbook || !Array.isArray(playbook.purchases)) return [];
   const dte = daysToEvent(event.date, asOf);
   if (dte === null) return [];
@@ -2516,7 +2529,7 @@ export function topPlaybookTask(event, asOf) {
 // returns the soonest such buy or null (genuinely nothing ahead ⇒ true "all set").
 export function nextUpcomingTask(event, asOf) {
   if (!event) return null;
-  const playbook = getPlaybook(event.type);
+  const playbook = playbookForEvent(event);
   if (!playbook || !Array.isArray(playbook.purchases)) return null;
   const dte = daysToEvent(event.date, asOf);
   if (dte === null) return null;
@@ -2565,7 +2578,7 @@ export function nextUpcomingTask(event, asOf) {
 // the master quantity input, so it surfaces before dietary.
 export function topPlaybookDecision(event, asOf) {
   if (!event) return null;
-  const playbook = getPlaybook(event.type);
+  const playbook = playbookForEvent(event);
   if (!playbook || !Array.isArray(playbook.purchases)) return null;
   const dte = daysToEvent(event.date, asOf);
   if (dte === null) return null;
@@ -2865,7 +2878,7 @@ const ROS_DAY_BUCKET_HOUR = { morning: 10, midday: 12, afternoon: 15, evening: 1
  */
 export function playbookDuringCues(event) {
   if (!event) return [];
-  const playbook = getPlaybook(event.type);
+  const playbook = playbookForEvent(event);
   if (!playbook || !playbook.schedules) return [];
   const cueText = (entry) => (entry && (entry.what != null ? entry.what : entry.do)) || '';
   const dropCatererCue = foodApproach(event).usesCaterer === false;
@@ -2896,7 +2909,7 @@ export function playbookDuringCues(event) {
 
 export function playbookRunOfShow(event) {
   if (!event) return null;
-  const playbook = getPlaybook(event.type);
+  const playbook = playbookForEvent(event);
   if (!playbook || !playbook.schedules) return null;
   // ── AN INVENTED CLOCK, SENT TO VENDORS (fixed 2026-07-14) ──────────────────
   // This used to be:
@@ -3453,7 +3466,7 @@ function capacitySwaps(label, kind, group) {
 
 export function playbookCapacity(event) {
   if (!event) return null;
-  const playbook = getPlaybook(event.type);
+  const playbook = playbookForEvent(event);
   if (!playbook || !Array.isArray(playbook.rentalsGap) || !playbook.rentalsGap.length) return null;
   // Durable rentals (chairs/tables/glassware) size to the host's actual count, NOT the
   // attendance-shift band — you seat real people, and renting "extra just in case" wastes
@@ -3595,7 +3608,7 @@ export function playbookCapacity(event) {
 // display-only in Planning Health; never enters getEventReadiness (Pattern 010).
 export function playbookInfraPrompts(event) {
   if (!event) return null;
-  const playbook = getPlaybook(event.type);
+  const playbook = playbookForEvent(event);
   if (!playbook) return null;
 
   // Authored-signal haystack: search the playbook's own words, not inference.
@@ -3674,7 +3687,7 @@ const RISK_DOMAIN_RE = {
 };
 export function playbookRisks(event, domain) {
   if (!event) return null;
-  const pb = getPlaybook(event.type);
+  const pb = playbookForEvent(event);
   if (!pb || !Array.isArray(pb.risks)) return null;
   const authoredRisks = [...pb.risks, ...cookRisksFor(pb)];
   // THE SHARED SAFETY RISKS (owner, 12/2/2026; playbooks/sharedSafety.js): one
@@ -3849,7 +3862,7 @@ function normalizeDayOfItems(list) {
 const GUESTS_BRING_DRINKS_RE = /\b(byob|bring your own|guests bring|friends bring|everyone brings|bring a bottle)\b/i;
 export function servesAlcohol(event) {
   if (!event) return false;
-  const pb = getPlaybook(event.type);
+  const pb = playbookForEvent(event);
   if (!pb) return false;
   try {
     const call = (pb.decisions || []).find((d) => d && d.drinksCall === true);
@@ -3875,7 +3888,7 @@ const COVERS_RIDES_RE = /(sober (driver|ride|way home)|designated driver|rides? 
 
 export function playbookDayOfChecklist(event) {
   if (!event) return null;
-  const pb = getPlaybook(event.type);
+  const pb = playbookForEvent(event);
   // Authored list when the type defines one; otherwise the universal default
   // (so an unknown / indoor / un-authored type still gets an honest floor).
   const authored = pb && Array.isArray(pb.dayOfChecklist) ? pb.dayOfChecklist : null;
@@ -3959,7 +3972,7 @@ export function playbookDayOfChecklist(event) {
 // Never invents a date: dueDate/daysOut are null when the event has no date.
 export function playbookMilestones(event, asOf) {
   if (!event) return [];
-  const pb = getPlaybook(event.type);
+  const pb = playbookForEvent(event);
   if (!pb || !Array.isArray(pb.milestones)) return [];
   const dte = daysToEvent(event.date, asOf);
   // ── AN INVITE THAT LANDS AFTER THE CHEAP SEATS ARE GONE ───────────────────
@@ -4442,7 +4455,7 @@ function decisionPriorityFields(d, facts) {
 // to how hard the event is. Fuller DIFM-intensity wiring (host experience × capacity)
 // is a follow-up — this is the minimal read.
 export function playbookHostDifficulty(event) {
-  const pb = getPlaybook(event && event.type);
+  const pb = playbookForEvent(event);
   const hd = pb && pb.meta && pb.meta.hostDifficulty;
   return hd != null ? hd : null;
 }
@@ -4553,7 +4566,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
   }
 
   // ── Playbook decisions ─────────────────────────────────────────────────────
-  const pb = getPlaybook(event.type);
+  const pb = playbookForEvent(event);
   // DESTINATION-1: generic travel decisions, additive on top of the base
   // playbook's own — never gating on type, only on the host-set isDestination
   // modifier (same architecture as kids/diet elsewhere in this file).
@@ -5323,7 +5336,7 @@ export function computeMomentum(sessionHistory, openCount, nowTs) {
 // `choices` rows: { id, label, options, why, chosen }.
 export function playbookDecisionOptions(event, id) {
   if (!event || !id) return null;
-  const pb = getPlaybook(event.type);
+  const pb = playbookForEvent(event);
   // DESTINATION-4: destination decisions settle inline like any other optioned
   // decision — same additive composition as playbookDecisionBoard, gated only on
   // the host-set isDestination modifier. (Before this, a dest_* board row had
@@ -5499,7 +5512,7 @@ export function playbookBudgetCategories(eventType, guestCount) {
 // (moneyProvenance vendor.playbookCostRange) and join only when the host picks one.
 export function sourcedBudget(event, asOf = new Date()) {
   const ev = event || {};
-  const playbook = getPlaybook(ev.type);
+  const playbook = playbookForEvent(ev);
   if (!playbook || !Array.isArray(playbook.purchases)) return null;
   const guests = guestCountOf(ev, playbook);
   const asOfIso = (asOf instanceof Date ? asOf : new Date(asOf)).toISOString();
@@ -5875,7 +5888,7 @@ export function playbookFoodPlan(event, opts = {}) {
   // vegetarian main) carry the same basis a food line does when it takes the
   // mean, so `layerForLine` labels them by the factor actually applied.
   const basketBasis = pf === 1 ? null : { factor: pf, item: null, scope: 'basket' };
-  const playbook = getPlaybook(event.type);
+  const playbook = playbookForEvent(event);
   if (!playbook || !Array.isArray(playbook.purchases)) return null;
   // Size the spread from the ONE engine sizer (eventSizing → attendanceBand): the
   // plan-to ceiling for quantities. Every line — low end and high end — is priced at
@@ -7249,7 +7262,7 @@ export function playbookFoodPlan(event, opts = {}) {
 // drops the entry) when unanswered, so the unmodified default reads exactly
 // as before. All 43 other playbooks keep plain strings — untouched.
 export function playbookHeartMoments(event) {
-  const playbook = getPlaybook(event && event.type);
+  const playbook = playbookForEvent(event);
   const list = (playbook && playbook.heartMoments) || [];
   return list
     .map((m) => {
@@ -7344,7 +7357,7 @@ export function crabPriceLadder() {
 // Which purchase lines does an UNMADE menu decision re-price? Map of
 // itemId → decision label, for decisions the host hasn't explicitly picked.
 export function playbookOpenDecisionAffects(event) {
-  const pb = getPlaybook(event && event.type);
+  const pb = playbookForEvent(event);
   if (!pb) return {};
   const picks = (event && event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
   const m = {};
