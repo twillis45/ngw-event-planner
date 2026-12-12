@@ -92,7 +92,7 @@ test.describe('the lodging spend guard', () => {
     await expect(page).toHaveURL(/focus=event-venue/);
     const ask = page.locator('.hero.elegant .hzone');
     await expect(ask).toBeVisible({ timeout: 15_000 });
-    await expect(ask).toHaveText(/Pick the place/i);
+    await expect(ask).toHaveText(/How are guests staying\?/i);
   });
 
   test('a named venue raises no guard at all', async ({ page }) => {
