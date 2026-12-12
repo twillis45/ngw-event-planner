@@ -60,6 +60,7 @@
 import { spanIntel } from './eventSpan';
 import { serverPassHeld } from './passEntitlement';
 import { formatPassPrice, PASS_PRICE_CENTS } from './passPrice';
+import { isPairEvent } from './playbooks';
 
 // Reads env at CALL time, not import time — stripeApi captures its BASE const
 // on import, which is fine for the app but untestable and one restart stale.
@@ -207,7 +208,7 @@ export function passStatus(ev) {
   if (lockingReasons(ev).length === 0) return null;
   return {
     state: 'needed',
-    covers: 'It covers where everyone stays, getting here, getting around, and every vendor brief.',
+    covers: 'It covers ' + (isPairEvent(ev) ? 'where you are staying' : 'where everyone stays') + ', getting here, getting around, and every vendor brief.',
   };
 }
 
