@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { withTripRow, tripPrepaid, TRIP_ROWS } from '../tripBudget';
+import { withTripRow, tripPrepaid, TRIP_ROWS } from '../../src/lib/tripBudget.js';
 
 describe('tripBudget — host-entered trip lines', () => {
   it('no number, no row', () => {
