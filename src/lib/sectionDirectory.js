@@ -77,6 +77,7 @@ const VOICE = {
     guests:  { label: 'Who’s going', sub: isCouple(ev) ? 'The two of you, and what you need' : 'Who’s in, and what they need' },
     food:    { label: 'Meals & groceries', sub: 'Where you eat, and who pays' },
     vendors: { label: 'Bookings', sub: 'Stay, tables and tours: booked, and what is owed' },
+    calendar:{ sub: 'Your steps and booking dates, by week or month' },
     seating: { hide: true }, // a trip has no floor plan
   }),
 };
