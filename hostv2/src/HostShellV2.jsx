@@ -26879,8 +26879,10 @@ export default function HostShellV2() {
                           onClick={() => setFoodGroupsOpen(m => ({ ...m, [g]: !isOpen }))}>
                           <span className="nch-name">{g}</span>
                           <span className="nch-count">{gActive.length ? gBought + ' of ' + gActive.length : 'skipped'}</span>
-                          <span className="nch-money">{gMoneyText || (foodPlan.hasRealCount && gActive.length ? (gLow === gHigh ? fmt(gLow) : fmt(gLow) + '–' + fmt(gHigh)) + ' est.' : '')}</span>
-                          <Glyph name="chevron" size={12} className="nch-chev" />
+                          <span className="nch-end">
+                            <span className="nch-money">{gMoneyText || (foodPlan.hasRealCount && gActive.length ? (gLow === gHigh ? fmt(gLow) : fmt(gLow) + '–' + fmt(gHigh)) + ' est.' : '')}</span>
+                            <Glyph name="chevron" size={12} className="nch-chev" />
+                          </span>
                         </button>
                       ) : <button className="fg-head" onClick={() => setFoodGroupsOpen(m => ({ ...m, [g]: !isOpen }))}>
                         <div className={'fg-badge' + (gDone ? ' done' : '')} aria-hidden>{groupGlyph[g] || g.trim().charAt(0).toUpperCase()}</div>

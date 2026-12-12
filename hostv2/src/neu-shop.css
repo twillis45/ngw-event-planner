@@ -221,12 +221,13 @@
    Each category is a raised plate; its head is one 44px+ key that folds it: the name, its own
    "N of M" and its money. Every size, radius, space and colour is a neuTokens.json token. */
 [data-neu] .fgroup.neu-cat{ background:var(--neu-c-page); border-radius:var(--neu-r-group); box-shadow:var(--neu-raise-sm); padding:var(--neu-sp-gapRow) var(--neu-sp-gapTight); margin:0 0 var(--neu-sp-gap); overflow:visible; }
-[data-neu] .neu-cat-head{ width:100%; min-height:var(--neu-sz-tap); display:flex; align-items:center; gap:var(--neu-sp-gapTight); padding:0 var(--neu-sp-gapTight); border:0; border-radius:var(--neu-r-row); background:transparent; color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
+[data-neu] .neu-cat-head{ width:100%; min-height:var(--neu-sz-tap); display:flex; flex-wrap:wrap; align-items:center; gap:2px var(--neu-sp-gapTight); padding:0 var(--neu-sp-gapTight); border:0; border-radius:var(--neu-r-row); background:transparent; color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
 [data-neu] .neu-cat-head:active{ box-shadow:var(--neu-press); }
 [data-neu] .neu-cat-head:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
-[data-neu] .neu-cat-head .nch-name{ font-size:var(--neu-ty-stat); font-weight:650; color:var(--neu-c-ink); }
+[data-neu] .neu-cat-head .nch-name{ font-size:var(--neu-ty-stat); font-weight:650; color:var(--neu-c-ink); white-space:nowrap; }
 [data-neu] .neu-cat-head .nch-count{ font-size:var(--neu-ty-sub); color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; white-space:nowrap; }
-[data-neu] .neu-cat-head .nch-money{ margin-left:auto; font-size:var(--neu-ty-sub); color:var(--neu-c-muted); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+[data-neu] .neu-cat-head .nch-end{ margin-left:auto; display:inline-flex; align-items:center; gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-cat-head .nch-money{ font-size:var(--neu-ty-sub); color:var(--neu-c-muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
 [data-neu] .neu-cat-head .nch-chev{ flex-shrink:0; color:var(--neu-c-muted); transition:transform var(--ms-base) var(--ease-out); }
 [data-neu] .neu-cat-head[aria-expanded="true"] .nch-chev{ transform:rotate(90deg); }
 [data-neu] .fgroup.neu-cat .fg-items{ display:block; }
