@@ -10,7 +10,7 @@
 //
 // The API is mocked at the e2e bundle's fake host, as the vendor-page spec
 // does. Everything here is synthetic.
-import { test, expect, settled, openSectionByName, dateIn, revealChecklistStep, openAllPhases } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, dateIn, pinToday, revealChecklistStep, openAllPhases } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const CODE = 'helpercodeabcdef123456';
@@ -236,7 +236,14 @@ test.describe('the helper answers', () => {
 // read "Confirm with Jordan", which sounds like the app contacts Jordan. It
 // only records the host's word (UX_07 level 4: say "Mark").
 test.describe('checklist buttons are justified', () => {
+  // Pinned: this spec's control needs the open row to read "Do now" / "due now" /
+  // "late", and what a step's due date says depends on how far today is from it.
+  // Counted from the real clock, the event drifted until the row read "36 days
+  // late" with no space before the next node, so \blate\b failed on 12/12/2026
+  // with no code change. The clock and the event date now move together.
+  const PINNED_TODAY = '2026-12-10';
   const withRows = (rows) => async (page) => {
+    await pinToday(page, PINNED_TODAY);
     await page.addInitScript(([ev, iso, tl]) => {
       localStorage.setItem('ngw-events', JSON.stringify([{ ...ev, date: iso, timeline: tl }]));
       localStorage.setItem('ngw-hostv2-last-event', ev.id);
@@ -244,7 +251,7 @@ test.describe('checklist buttons are justified', () => {
       localStorage.setItem('ngw-welcomed', '1');
       localStorage.setItem('ngw-v2-welcomed', '1');
       localStorage.setItem('ngw-profile', JSON.stringify({ name: 'Casey Morgan' }));
-    }, [EVENT, dateIn(20), rows]);
+    }, [EVENT, dateIn(20, PINNED_TODAY), rows]);
   };
 
   test('a row your plan already handled offers no assignment and no urgency', async ({ page }) => {

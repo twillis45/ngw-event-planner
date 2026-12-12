@@ -1,0 +1,46 @@
+{
+  "ok_200": {
+    "ok": true,
+    "receipt": {
+      "store": "Harris Teeter",
+      "date": "2026-12-05",
+      "subtotal": 52.1,
+      "tax": 3.3,
+      "total": 55.4,
+      "lines": [
+        {
+          "name": "Chicken wings",
+          "qty": 2.0,
+          "amount": 24.0
+        },
+        {
+          "name": "Chips",
+          "qty": null,
+          "amount": 28.1
+        }
+      ],
+      "lines_truncated": false,
+      "checks_out": true
+    },
+    "disclaimer": "Read from your photo by a model. Check every figure against the receipt before you save."
+  },
+  "no_total_422": {
+    "reason": "We couldn't find a clear total on that photo. Try again with the total line in view, or type the total."
+  },
+  "not_dollars_422": {
+    "reason": "That receipt doesn't look like it's in dollars, and we only read dollar receipts. Type the total instead."
+  },
+  "not_configured_503": {
+    "reason": "Reading a receipt from a photo isn't turned on yet. Type the total instead."
+  },
+  "rate_limited_429": {
+    "reason": "You're going a bit fast. Wait a moment and try again."
+  },
+  "statuses": {
+    "ok_200": 200,
+    "no_total_422": 422,
+    "not_dollars_422": 422,
+    "not_configured_503": 503,
+    "rate_limited_429": 429
+  }
+}

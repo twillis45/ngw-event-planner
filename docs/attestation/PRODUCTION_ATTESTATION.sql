@@ -113,6 +113,7 @@ expected_tables (source, tbl, policies, alt_policies) as (values
   ('supabase/migrations', 'invite_open_days',           array[]::text[], null),
   ('supabase/migrations', 'invite_open_devices',        array[]::text[], null),
   ('supabase/migrations', 'guest_photos',               array[]::text[], null),
+  ('supabase/migrations', 'receipt_photos',             array[]::text[], null),
   ('supabase/migrations', 'event_cohosts',              array['event_cohosts: own rows'], null),
   ('supabase/migrations', 'event_announcements',        array[]::text[], null),
   ('supabase/migrations', 'event_passes',               array[]::text[], null),
@@ -169,6 +170,7 @@ expected_definers (sig, authenticated_execute) as (values
   ('cleanup_deleted_account()',           false),
   ('purge_old_guest_activity(integer)',   false),
   ('guest_photos_due_for_purge(integer)', false),
+  ('receipt_photos_due_for_purge(integer)', false),
   ('is_event_cohost(text)',               true),
   ('events_studio_locked()',              false),
   ('events_drop_guest_activity()',        false),
@@ -467,6 +469,22 @@ migration_objects (migration, object, present) as (values
      exists (select 1 from pg_trigger t
               where t.tgrelid = to_regclass('public.events') and t.tgname = 'events_cohost_roles'
                 and t.tgenabled <> 'D')),
+  -- 042 (12/8/2026): receipt photos (file 042_receipt_photos.sql; renumbered, 041 is co-host roles). The table is server-only (RLS on, no policy), and
+  -- the function that names the files due for removal is not callable by a browser.
+  ('042', 'table receipt_photos has RLS on and no policy',
+     coalesce((select c.relrowsecurity from pg_class c where c.oid = to_regclass('public.receipt_photos')), false)
+     and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = 'receipt_photos')),
+  ('042', 'anon and authenticated cannot execute receipt_photos_due_for_purge(integer), and service_role can',
+     coalesce((select case when r.anon and r.authenticated and r.service_role then
+                 not has_function_privilege('anon', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute')
+                 and not has_function_privilege('authenticated', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute')
+                 and has_function_privilege('service_role', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute') end
+               from role_present r), false)),
+  -- 043 (12/8/2026): the sweep grace is 7 days (replaces the 041 function; same grants).
+  ('043', 'receipt_photos_due_for_purge(integer) defaults to a 168-hour grace and is still closed to browser roles',
+     coalesce((select pg_get_function_arguments(to_regprocedure('public.receipt_photos_due_for_purge(integer)')) like '%DEFAULT 168%'
+                 and not has_function_privilege('anon', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute')
+                 and not has_function_privilege('authenticated', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute')), false)),
   -- 044 (12/9/2026): 033 granted select, insert and delete but never took back the default
   -- grants, so authenticated also held update, truncate, references and trigger.
   ('044', 'authenticated holds only select, insert and delete on push_subscriptions, and nothing else',

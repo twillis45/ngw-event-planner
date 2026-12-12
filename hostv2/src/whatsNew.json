@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-09",
+    "through": "v2026.12.09.13",
+    "headline": "Read a receipt from a photo, and keep it",
+    "bullets": [
+      "On “Add the receipt total,” tap “Read from a photo.” Reading sends the photo to Anthropic, the company behind the reader, and we don’t keep it unless you keep it with the receipt. It fills in the total and the store only where you haven’t typed, and shows the total it saw on the photo next to yours, so you can tell if they differ. Check them against the receipt; nothing saves until you tap Save receipt. “What the photo showed” lists the lines it read. It reads dollar receipts only. If it can’t read the photo, it says so and you can type the total as before.",
+      "The photo is kept with the receipt unless you turn that off first. Only the people hosting your plan can see it, and “Remove photo” takes it away and keeps the receipt. A removed photo is deleted from storage within a few days, so Undo still works. It goes the same way within a few days of deleting the receipt or the plan, and it goes with your account when you delete the account."
+    ]
+  },
+  {
+    "date": "2026-12-09",
     "through": "v2026.12.09.3",
     "headline": "Call, text, email, website and directions look the same everywhere",
     "bullets": [

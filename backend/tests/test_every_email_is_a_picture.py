@@ -446,12 +446,14 @@ def test_the_nightly_purge_job_runs_the_picture_purge(monkeypatch):
     calls = []
     async def photos(days): calls.append(("photos", days)); return 0
     async def cards(days): calls.append(("cards", days)); return 2
+    async def receipts(hours): calls.append(("receipts", hours)); return 0
     async def close(): return None
     monkeypatch.setattr(mod, "_storage_configured", lambda: True)
     monkeypatch.setattr(mod, "purge_old_guest_photos", photos)
     monkeypatch.setattr(mod, "purge_old_email_cards", cards)
+    monkeypatch.setattr(mod, "purge_receipt_photos", receipts)      # receipt photos (041), same nightly job
     monkeypatch.setattr(mod, "close_pool", close)
-    assert asyncio.run(mod.main()) == 0 and calls == [("photos", 90), ("cards", 90)]
+    assert asyncio.run(mod.main()) == 0 and calls == [("photos", 90), ("receipts", mod.SWEEP_GRACE_HOURS), ("cards", 90)]
 
 
 # ── A long name can't exhaust the server (delta review for SEC-4 C5, 12/3/2026) ──
