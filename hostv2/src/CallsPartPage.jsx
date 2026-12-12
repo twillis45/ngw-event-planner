@@ -63,7 +63,10 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
   const neu = neuIsOn();
   // A call picked from the row of keys leads the page in its place: its answers are the page's one action.
   const selRow = neu && sel ? list.find((r) => r.id === sel) || null : null;
-  const neuCard = neu ? <NeuCalls list={list} settled={locked} leadRow={leadRow} selRow={selRow} onSel={setSel} engineLead={engine && !leadRow && !selRow && engine.lead && (engine.lead.pick || engine.lead.reason) ? engine.lead : null} ndFor={ndFor} a={a} openCall={openCall} /> : null;
+  // TWO PLATES (canvas BX-calls): from 1024 with nothing docked beside the page, the call in front of you and the next one sit side by
+  // side, each with its answers (PartsKitV2 sets common.pair); the figure moves onto the plates, so the page's own hero steps aside.
+  const pair = !!(neu && common && common.pair && (leadRow || selRow));
+  const neuCard = neu ? <NeuCalls pair={pair} list={list} settled={locked} leadRow={leadRow} selRow={selRow} onSel={setSel} engineLead={engine && !leadRow && !selRow && engine.lead && (engine.lead.pick || engine.lead.reason) ? engine.lead : null} ndFor={ndFor} a={a} openCall={openCall} /> : null;
   const after = neu ? (<>
     {neuCard}
     <EngineBlock engine={engine ? { ...engine, lead: null } : engine} />
@@ -85,9 +88,9 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
     ...engineGo(engine),
   };
   return (
-    <PartPage {...common} part="calls" sub="Open choices the plan is waiting on" question={null}
+    <PartPage {...common} part="calls" sub={pair ? null : 'Open choices the plan is waiting on'} question={null}
       // The old sheet's own guide sentence (HostShellV2, the Calls hero sub line).
-      guide={(() => {
+      guide={pair ? null : (() => {
         const open = (board && board.open) || [];
         const od = open.filter((r) => r && r.status === 'overdue');
         const blocked = od.filter((r) => !r.assurance).length;
@@ -96,7 +99,7 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
         if (!n) return 'Each one settles in a tap below and reshapes the plan.';
         return n + (n === 1 ? ' is past its easy window' : ' are past their easy window') + (blocked ? ' — start there.' : ', so the plan is using our pick for now.');
       })()}
-      hero={{ label: 'Open now', figure: neu ? (s.open ? s.open + ' open' : 'None open') : s.open ? s.open + ' to settle' : s.deferred ? 'Nothing needs you yet' : 'All settled' }}
+      hero={pair ? null : { label: 'Open now', figure: neu ? (s.open ? s.open + ' open' : 'None open') : s.open ? s.open + ' to settle' : s.deferred ? 'Nothing needs you yet' : 'All settled' }}
       heading="Your calls, start to finish" hideEmptyPath={neu} path={neu ? { ...path, steps: [], action: leadRow || selRow ? null : path.action } : path}
       tap={{ now: leadRow ? openCall(leadRow.id) : a.calls, soon: a.calls, settled: a.calls }}
       go={go} after={after} moreTitle={CALLS_TITLE}

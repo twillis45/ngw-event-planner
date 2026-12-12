@@ -36,6 +36,7 @@ import { engineGo } from './partsEngine.js';
 import { partPathFor, pathStatus } from './partPathFor.js';
 import DoneCard, { neuIsOn } from './DoneCard.jsx';
 import { neuOn } from './neuMode.js';
+import { useBx } from './NeuBx.jsx';
 import { Glyph } from './glyphs.jsx';
 import { foodDoneCopy, venueDoneCopy, moneyDoneCopy } from './partDone.js';
 import NeuVenuePage from './NeuVenuePage.jsx';
@@ -480,7 +481,11 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
   // column (PartPage pathAside); People you're hiring and Calls to make have
   // their card column there instead.
   // A docked step card owns the step's action (live check of #393): the page shows none.
-  const common = { nav, status: line, actionOff: !!(beside && cardOwnsAction), pathAside: wide1440 && layout !== 'phone' && !beside && !under && ['food', 'venue', 'money', 'date', 'space', 'seating', 'meaning'].includes(page) };
+  // TWO PLATES (?neu=1, canvas BX-calls / BX-checklist): from 1024 with no card docked beside the page, Calls and Your checklist draw
+  // two plates across the whole frame instead of a list with an old sheet beside it, so the lead item is not opened beside (auto).
+  const wideBx = useBx();
+  const pair = neuIsOn() && wideBx && !beside && !under && ['calls', 'checklist'].includes(page);
+  const common = { pair, nav, status: line, actionOff: !!(beside && cardOwnsAction), pathAside: wide1440 && layout !== 'phone' && !beside && !under && ['food', 'venue', 'money', 'date', 'space', 'seating', 'meaning'].includes(page) };
   const body = (
     <div className="gk-app pushed" key={page}>
       {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} onBack={onBack} />}
@@ -490,14 +495,14 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
       {page === 'date' && <DatePartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} />}
       {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} onBack={onBack} />}
       {page === 'seating' && <SeatingPartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} />}
-      {page === 'checklist' && <ChecklistPartPage key={event.id} event={event} dinnerIds={dinnerIds} a={a} common={common} auto={auto} split={!!(auto || beside)} />}
+      {page === 'checklist' && <ChecklistPartPage key={event.id} event={event} dinnerIds={dinnerIds} a={a} common={common} auto={auto && !pair} split={!!((auto && !pair) || beside)} />}
       {page === 'meaning' && <MeaningPartPage key={event.id} event={event} a={a} common={common} save={save} />}
       {page === 'risks' && <RisksPartPage key={event.id} risks={risks} a={a} common={common} auto={auto} split={!!(auto || beside)} />}
-      {page === 'calls' && <CallsPartPage key={event.id} event={event} board={calls && calls.board} ordered={calls && calls.ordered} ndFor={calls && calls.ndFor} engine={engine} a={a} common={common} auto={auto} />}
+      {page === 'calls' && <CallsPartPage key={event.id} event={event} board={calls && calls.board} ordered={calls && calls.ordered} ndFor={calls && calls.ndFor} engine={engine} a={a} common={common} auto={auto && !pair} />}
     </div>
   );
   return (
-    <div ref={ref} className="gk gk-v2 gk-part" data-parts-kit={page} data-beside={beside ? '' : undefined}
+    <div ref={ref} className="gk gk-v2 gk-part" data-parts-kit={page} data-beside={beside ? '' : undefined} data-pair={pair ? '' : undefined}
       // THE RISE PLAYS ONCE PER ARRIVAL (final re-measure, 12/3/2026): when it
       // ends, or a card opens over it, the page is risen, and a card closing
       // over it later is not an arrival (eachPartHasItsPage, holds still).

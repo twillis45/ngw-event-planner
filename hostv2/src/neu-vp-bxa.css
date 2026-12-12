@@ -25,3 +25,40 @@
 [data-neu] .neu-bxp .neu-af-row[aria-current="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm), var(--neu-c-rim-raise); }
 [data-neu] .neu-bxp .neu-af-row[aria-current="true"] > span:not(.neu-af-rowv){ font-weight:600; color:var(--neu-c-ink); }
 [data-neu] .neu-bxp .neu-dt-kick{ margin:0; }
+
+/* Calls and Your checklist: the page keeps its Back link and its title, and the two plates take the whole frame (the kit's tablet
+   layout holds a page to a 680px reading column; two plates need the room) */
+[data-neu] .gk.gk-part[data-pair] .tablet .view{ padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); }
+[data-neu] .gk.gk-part[data-pair] .tablet.compact .view{ padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); }
+[data-neu] .gk.gk-part[data-pair] .tablet .view > *{ max-width:none; }
+[data-neu] .gk.gk-part[data-pair] .neu-calls-chips{ margin-inline:calc(var(--neu-sp-gap) * -1); padding-inline:var(--neu-sp-gap); }
+
+/* Checklist, left plate (CK1): the step up next on a raised plate with the one lit key, then the three after it as raised rows */
+[data-neu] .neu-bx-hero{
+  display:flex; flex-direction:column; gap:var(--neu-sp-gap); padding:var(--neu-sp-heroPadTop) var(--neu-sp-heroPad) var(--neu-sp-heroPad);
+  border-radius:var(--neu-r-tray); background:var(--neu-c-page); box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
+}
+[data-neu] .neu-bx-kick{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); font-size:var(--neu-ty-label); color:var(--neu-c-muted); }
+[data-neu] .neu-bx-ask{ margin:0; font-size:var(--neu-ty-ask); font-weight:700; letter-spacing:-.025em; line-height:1.1; overflow-wrap:anywhere; }
+[data-neu] .neu-bx-rows{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
+[data-neu] .neu-bx-row{
+  display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; box-sizing:border-box; min-height:var(--neu-sz-rowBig); padding:0 var(--neu-sp-gap);
+  border:0; border-radius:var(--neu-r-row); background:var(--neu-c-page); color:var(--neu-c-ink2); font:inherit; font-size:var(--neu-ty-label); text-align:left; cursor:pointer;
+  box-shadow:var(--neu-raise-sm), var(--neu-c-rim-raise);
+}
+[data-neu] .neu-bx-row:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
+[data-neu] .neu-bx-row:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
+[data-neu] .neu-bx-row .neu-light{ flex:none; }
+[data-neu] .neu-bx-rown{ flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+[data-neu] .neu-bx-rowv{ flex:none; font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
+/* the phases on the right plate: the plate is the list, so the keys sit on the plate's own rhythm */
+[data-neu] .neu-bxp .neu-ck-phases{ gap:var(--neu-sp-gap); }
+[data-neu][data-neu] .neu-bxp .neu-ck-phase{ min-height:var(--neu-sz-phase); padding:var(--neu-sp-gap); }
+[data-neu] .neu-bxp .neu-ck-steps{ padding:var(--neu-sp-gap); }
+[data-neu][data-neu] .neu-bxp .neu-ck-step{ padding:var(--neu-sp-gap); }
+
+/* Calls: on a plate the row of keys wraps instead of scrolling, so every call is a key you can see and reach (the canvas draws them
+   all in one row); the plate's own gap sets the rhythm, so the old foot line's margin steps aside */
+[data-neu] .neu-bxp .neu-calls-chips{ flex-wrap:wrap; overflow:visible; gap:var(--neu-sp-gapTight); margin:0; padding:0; }
+[data-neu] .gk.gk-part[data-pair] .neu-bxp .neu-calls-chips{ margin:0; padding:0; }
+[data-neu] .neu-bxp .neu-calls-foot{ margin:0; }
