@@ -20779,9 +20779,24 @@ export default function HostShellV2() {
                     </label>
                     {(f.pickups || []).flatMap((pk, pi) => [
                       <label key={'pn' + pi} className="lodge-f"><span className="of">{pi === 0 ? 'Pickup spot' : 'Another spot'}</span>
-                        <input className="field" style={fld} placeholder={pi === 0 ? (tripG ? 'Airport arrivals, the stay’s front desk…' : 'Hotel lobby, venue gate…') : 'One more if needed'} value={pk.name}
+                        {tripG ? (() => {
+                          const SPOTS = ['Airport arrivals', 'The stay’s front desk', 'The terminal curb'];
+                          const cur = pk.name || '';
+                          const sel = SPOTS.includes(cur) ? cur : (cur || pk.other ? '__other' : '');
+                          const put = (patch) => setGroundForm(d => ({ ...d, pickups: (d.pickups || []).map((x, j) => j === pi ? { ...x, ...patch } : x) }));
+                          return (<>
+                            <select className="field" style={fld} value={sel} aria-label={'Pickup spot ' + (pi + 1)}
+                              onChange={e => { const v = e.target.value; put(v === '__other' ? { name: SPOTS.includes(cur) ? '' : cur, other: true } : { name: v, other: false }); }}>
+                              <option value="">Choose one</option>
+                              {SPOTS.map(o => <option key={o} value={o}>{o}</option>)}
+                              <option value="__other">Somewhere else</option>
+                            </select>
+                            {sel === '__other' && <input className="field" style={fld} placeholder="Say where" value={pk.name} onChange={e => put({ name: e.target.value })} aria-label={'Pickup spot name ' + (pi + 1)} />}
+                          </>);
+                        })() : <input className="field" style={fld} placeholder={pi === 0 ? (tripG ? 'Airport arrivals, the stay’s front desk…' : 'Hotel lobby, venue gate…') : 'One more if needed'} value={pk.name}
                           onChange={e => setGroundForm(d => ({ ...d, pickups: (d.pickups || []).map((x, j) => j === pi ? { ...x, name: e.target.value } : x) }))}
-                          aria-label={'Pickup spot ' + (pi + 1)} /></label>,
+                          aria-label={'Pickup spot ' + (pi + 1)} />}
+                      </label>,
                       <label key={'pt' + pi} className="lodge-f"><span className="of">Worth knowing</span>
                         <input className="field" style={fld} placeholder="On the hour? Which door?" value={pk.note}
                           onChange={e => setGroundForm(d => ({ ...d, pickups: (d.pickups || []).map((x, j) => j === pi ? { ...x, note: e.target.value } : x) }))}
