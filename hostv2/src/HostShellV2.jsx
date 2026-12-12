@@ -546,6 +546,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights, keyWord, wxShort } from './neuMode.js';
+import NeuShellRail from './NeuShellRail.jsx';
 import NeuInviteStep from './NeuInviteStep.jsx';
 import NeuBudgetDial from './NeuBudgetDial.jsx';
 import { installPress, pressPrefs, setPressPref, keyClick, buzz, reduceMotion } from './neuPress.js';
@@ -1753,7 +1754,9 @@ export default function HostShellV2() {
   // is one pane with a menu button that slides the same sidebar in; a phone
   // held sideways (640-1023, wider than tall) gets the sidebar beside one pane,
   // packed for a short screen (shortSide).
-  const shellKind = shellNew ? shellFor(navMode) : null;
+  // THE DEPTH LOOK KEEPS THE DOCK ON AN IPAD HELD UPRIGHT (canvas NV1-IP / YP1-IP "the dock stays"): the glass dock, not a menu button
+  // that slides the sidebar in, so a place is one tap away at every width, as on the phone.
+  const shellKind = shellNew ? (neuMode && navMode === 'bar' ? 'new' : shellFor(navMode)) : null;
   const shellTabs = shellKind === 'new';
   const shellSide = shellKind === 'side';
   const shellPane = shellKind === 'pane';
@@ -13613,6 +13616,7 @@ export default function HostShellV2() {
                   aria-labelledby={'side-l-part-' + p.id + (shellLooseState(p) ? ' side-comma side-st-part-' + p.id : '')} title={areaLabelFor(p.id, event)} onClick={() => { setShellMenu(false); openPart(p); }}>
                   {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
                   <span className="srail-l" id={'side-l-part-' + p.id}>{areaLabelFor(p.id, event)}</span>
+                  {neuMode && <span className="neu-yp-key" aria-hidden="true">{keyWord(areaLabelFor(p.id))}</span>}
                   {shellStateTag(shellLooseState(p), 'side-st-part-' + p.id)}
                 </button>
               ))}
@@ -13639,6 +13643,7 @@ export default function HostShellV2() {
                           its pass row says it on every rail. */}
                       {r.k === 'pass' && <span className="srail-note" data-pass-note>{' · ' + passNote()}</span>}
                     </span>
+                    {neuMode && shellOn && <span className="neu-yp-key" aria-hidden="true">{keyWord(r.label)}</span>}
                     {shellOn && shellStateTag(shellRowState(r.k), 'side-st-' + r.k)}
                   </button>
                 );
@@ -14003,6 +14008,9 @@ export default function HostShellV2() {
                   pinned to the bottom. The board lays its own parts into the two
                   columns (styles.css, "THE IPAD SHELL"): the question's first
                   screen is the detail, "Then, in order" is the list. */}
+              {/* THE CALENDAR BESIDE THE QUESTION (canvas NV1-D / NV1-IL / NV1-IP): on an iPad or a desktop, the third column (below the
+                  hero on an iPad held upright) is the Calendar's own rail, so what is due and when costs no click. ?neu=1 only. */}
+              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={() => setSheet({ kind: 'calendar' })} />}
               {shellSide && planView === 'next' && (<>
                 <div className="shell-pane shell-pane-list" data-shell-pane="list" aria-hidden="true" />
                 <div className="shell-pane shell-pane-detail" data-shell-pane="detail" aria-hidden="true" />
@@ -17658,6 +17666,10 @@ export default function HostShellV2() {
           dateLabel={(() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; } })()}
           days={(() => { try { const d = daysUntil(event.date); return Number.isFinite(d) ? d : null; } catch { return null; } })()}
           ask={heroAskText || null} onOpen={closeCalm}
+          // Where the plan stands (canvas QE boards): a bead per plan part and the count in words, from the ribbon's own reader.
+          parts={shellRibbon && shellRibbon.parts && shellRibbon.parts.length ? shellRibbon.parts.map((p) => (p.handled ? 'done' : p.now ? 'now' : 'open')) : null}
+          partsLine={(() => { try { if (!shellRibbon || !shellRibbon.total) return null; const nx = (shellRibbon.parts || []).find((p) => p.now) || (shellRibbon.parts || []).find((p) => !p.handled);
+            return [planPartsCount(shellRibbon, 'parts'), nx ? areaLabelFor(nx.id, event) + ' is next' : ''].filter(Boolean).join(' · '); } catch { return null; } })()}
           // Big screens (QE-IL): the engine's lead and the next three, the plan's own order and words.
           lead={queue[0] ? { title: String(queue[0].title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''), sub: (() => { try { const r = getActionReason(queue[0], { event }); return r && r.text ? r.text : ''; } catch { return ''; } })() } : null}
           then={queue.slice(1, 4).map((a) => ({ title: String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''),
