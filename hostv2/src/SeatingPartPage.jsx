@@ -18,13 +18,15 @@ import { partPathFor, pathStatus } from './partPathFor.js';
 import DoneCard, { neuIsOn } from './DoneCard.jsx';
 import NeuSeats from './NeuSeats.jsx';
 import { seatingDoneCopy } from './partDone.js';
+import { NeuBxSeats, useBxWide } from './NeuBxB.jsx';
 import { serviceStyle } from '@app/lib/serviceStyle';
 import { guestCountFor } from '@app/lib/guestCountFor';
 
 export const SEATING_TITLE = 'Who sits where';
 const plural = (n, one, many) => (n === 1 ? one : many);
 
-export default function SeatingPartPage({ event, engine, a, common, onBack = null }) {
+export default function SeatingPartPage({ event, engine, a, common, onBack = null, save = null }) {
+  const bx = useBxWide();
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
   const { s, sp, path } = partPathFor('seating', { event, engine, a });
   // Before anyone says yes, the sheet's own empty headline (lib/sectionHeadlines, one source).
@@ -79,6 +81,8 @@ export default function SeatingPartPage({ event, engine, a, common, onBack = nul
   // SEATING HANDS OVER (?neu=1; canvas HO5; partDone.seatingDoneCopy): only when
   // every confirmed guest is seated.
   const seDone = neuIsOn() && s.confirmed > 0 && s.unseated === 0 && pathStatus(path) === 'done' ? seatingDoneCopy({ tables: sp.tables, seated: s.seated, lead: engine && (engine.lead || engine.planNext) }) : null;
+  // TWO PANES (?neu=1, 1100 and wider; canvas BX-seats): the seating list beside the floor plan, one chosen name shared by both.
+  if (bx && save) return <NeuBxSeats event={event} sp={sp} s={s} n={n} a={a} countWhy={countWhy} basis={basis} save={save} empty={empty} done={seDone ? <DoneCard copy={seDone} part="seating" onBack={onBack} /> : null} />;
   return (
     <PartPage {...common} part="seating" sub="" question={null}
       hero={s.confirmed ? { label: 'Seated so far', figure: s.seated + ' of ' + s.confirmed } : { label: empty.label, figure: empty.figure }}

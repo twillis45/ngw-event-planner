@@ -33,6 +33,9 @@
 /* TWO-PANE FLOWS A (After, Calls, Checklist, Guests; canvas BX boards, wide screens) */
 @import './neu-vp-bxa.css';
 @import './neu-vp-day.css';   /* The Day and the calendar on an iPad or a desktop (canvas TD5-D/IL/IP, BG1-BG4, CL-D/CL-IL) */
+/* Two-pane flows B: Risks, Seats, Space, Venue and Hiring at 1100 wide and up (canvas BX-risks, BX-seats, BX-space, BX-venue, BX-hiring).
+   Here with the other imports, not at the end of the file: an @import after a rule is dropped (checked in the built CSS). */
+@import './neu-vp-bxb.css';
 /* ─── THE DEPTH LOOK (?neu=1 only; owner 12/8/2026) ────────────────────────────
    Every rule here is scoped to a neu-* class that only renders behind the flag,
    so the app without ?neu=1 is untouched. Depth is built from the theme's own

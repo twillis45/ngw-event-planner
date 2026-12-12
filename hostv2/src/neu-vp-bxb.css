@@ -1,0 +1,141 @@
+/* ─── TWO-PANE FLOWS B: Risks, Seats, Space, Venue, and the Hiring docked card (canvas BX-risks, BX-seats, BX-space, BX-venue,
+   BX-hiring; desktop 1440x900 and iPad landscape 1180x820; owner 12/12/2026) ─────────────────────────────────────────────────
+   A wide screen puts a flow's two screens side by side as two equal raised plates: a list or master pane and its detail (NeuBxB.jsx).
+   Only from 1100 wide (the sidebar and two panes fit); narrower screens keep their own layouts, and nothing renders without ?neu=1.
+   ONE SOURCE: every radius, size, gap and type size is a --neu-r-* / --neu-sz-* / --neu-sp-* / --neu-ty-* token from neuTokens.json
+   (theme.js sets them), every colour a --neu-c-* token; only the 1px and 2px of an edge are literal. The lit key and the raised
+   key, the pressed segmented control, the lights and the type of a screen are neu-after.css's and neu.css's: one recipe each. */
+
+[data-neu][data-neu] .neu-bx.view{ border-top-width:0; display:flex; align-items:stretch; gap:var(--neu-sp-gapWide); box-sizing:border-box; width:100%; height:100%; min-height:0; padding:var(--neu-sp-gap) var(--neu-sp-gap) var(--neu-sp-gap) 0; color:var(--neu-c-ink); }
+[data-neu] .neu-bx-pane{
+  flex:1 1 0; min-width:0; min-height:0; overflow:auto; box-sizing:border-box; display:flex; flex-direction:column; gap:var(--neu-sp-gap);
+  padding:var(--neu-sp-pad); border-radius:var(--neu-r-hero); background:var(--neu-c-page); box-shadow:var(--neu-raise);
+}
+
+/* the kit's 60px bar band (kit.css, a scrim over the scroll area for the Back link) is not needed: these panes carry no bar, and the band hid their top */
+[data-neu] .gk .tablet .gk-app:has(> .neu-bx)::before{ display:none; }
+
+/* a pane's head: the small kicker over the one big figure, a key at its right */
+[data-neu] .neu-bx-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:var(--neu-sp-gap); }
+[data-neu] .neu-bx-headt{ min-width:0; display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
+[data-neu] .neu-bx-kick{ margin:0; font-size:var(--neu-ty-sub); color:var(--neu-c-muted); }
+[data-neu] .neu-bx-fig{ margin:0; font-size:var(--neu-ty-heroPhone); line-height:1; font-weight:800; letter-spacing:-.025em; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-bx-h1{ margin:0; font-size:var(--neu-ty-title); font-weight:800; letter-spacing:-.02em; }
+[data-neu] .neu-bx-round{
+  flex:none; display:flex; align-items:center; justify-content:center; width:var(--neu-sz-tap); height:var(--neu-sz-tap); padding:0; border:0; border-radius:var(--neu-r-pill);
+  font:inherit; color:var(--neu-c-ink2); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); cursor:pointer;
+}
+[data-neu] .neu-bx-round:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-bx-round:focus-visible, [data-neu] .neu-bx-row:focus-visible, [data-neu] .neu-bx-tier:focus-visible, [data-neu] .neu-bx-line:focus-visible,
+[data-neu] .neu-bx-puck:focus-visible, [data-neu] .neu-bx-facebtn:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
+
+[data-neu] .neu-bx-pane .neu-af-label{ margin:0; }
+[data-neu] .neu-bx-pane .neu-s{ margin-top:0; gap:var(--neu-sp-gap); }
+[data-neu] .neu-bx-pane .neu-g-link{ min-width:var(--neu-sz-tap); }
+
+/* a raised row that goes somewhere */
+[data-neu] .neu-bx-row{
+  display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; box-sizing:border-box; min-height:var(--neu-sz-rowTall); padding:var(--neu-sp-gap);
+  border:0; border-radius:var(--neu-r-well); font:inherit; text-align:left; color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); cursor:pointer;
+}
+[data-neu] .neu-bx-row:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-bx-rowt{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); font-size:var(--neu-ty-body); line-height:1.3; }
+[data-neu] .neu-bx-rowt small{ font-size:var(--neu-ty-note); color:var(--neu-c-muted); line-height:1.35; }
+[data-neu] .neu-bx-rowv{ flex:none; font-size:var(--neu-ty-note); color:var(--neu-c-muted); }
+[data-neu] .neu-bx-row .gl, [data-neu] .neu-bx-tier .gl{ flex:none; color:var(--neu-c-faint); }
+
+/* the one lit key and the raised answer beside it */
+[data-neu] .neu-bx-pair{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--neu-sp-gapTight); margin-top:var(--neu-sp-gapRow); }
+[data-neu] .neu-bx-pair > .neu-af-key{ min-height:var(--neu-sz-cta); border-radius:var(--neu-r-keyBig); }
+[data-neu] .neu-bx-pane > .neu-af-cta{ flex:none; }
+
+/* ── Risks (BX-risks): the lead risk as a plate, the others as lines; the tiers as steps, the chosen one stands highest ── */
+[data-neu] .neu-bx-risk{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); padding:var(--neu-sp-pad) var(--neu-sp-heroPad) var(--neu-sp-heroPad); border-radius:var(--neu-r-tray); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu] .neu-bx-risk-k{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); margin:0; font-size:var(--neu-ty-note); color:var(--neu-c-muted); }
+[data-neu] .neu-bx-risk-t{ margin:0; font-size:var(--neu-ty-readout); font-weight:700; letter-spacing:-.02em; line-height:1.2; }
+[data-neu] .neu-bx-risk-m{ margin:0; font-size:var(--neu-ty-sub); line-height:1.5; color:var(--neu-c-ink2); }
+[data-neu] .neu-bx-list{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-bx-line{
+  display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; box-sizing:border-box; min-height:var(--neu-sz-tap); padding:var(--neu-sp-gap);
+  border:0; border-radius:var(--neu-r-row); font:inherit; text-align:left; color:var(--neu-c-ink); background:var(--neu-c-well); box-shadow:var(--neu-carve); cursor:pointer;
+}
+[data-neu] .neu-bx-line.is-static{ cursor:default; }
+[data-neu] .neu-bx-line:active:not(.is-static){ box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-bx-linet{ flex:1 1 0; min-width:0; font-size:var(--neu-ty-body); line-height:1.3; }
+[data-neu] .neu-bx-linet small{ display:block; font-size:var(--neu-ty-note); color:var(--neu-c-muted); }
+[data-neu] .neu-bx-linev{ flex:none; font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
+[data-neu] .neu-bx-tiers{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-bx-tier{
+  display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; box-sizing:border-box; min-height:var(--neu-sz-rowTall); padding:0 var(--neu-sp-gap);
+  border:0; border-radius:var(--neu-r-well); font:inherit; text-align:left; color:var(--neu-c-ink); background:var(--neu-c-well); box-shadow:var(--neu-carve); cursor:pointer;
+}
+[data-neu] .neu-bx-tier.is-on{ background:var(--neu-c-page); box-shadow:var(--neu-raise); font-weight:600; transform:translateY(calc(var(--neu-sp-gapRow) / -3)); }
+[data-neu] .neu-bx-tiert{ flex:1 1 0; min-width:0; font-size:var(--neu-ty-body); }
+[data-neu] .neu-bx-tierv{ flex:none; font-size:var(--neu-ty-note); color:var(--neu-c-muted); font-weight:400; }
+
+/* ── Seats (BX-seats): the floor, a carved room with raised tables; the one you chose is pressed and ringed ── */
+[data-neu] .neu-bx-seg{ width:auto; flex:none; }
+[data-neu] .neu-bx-seg button{ padding:0 var(--neu-sp-gap); }
+[data-neu] .neu-bx-floor{ position:relative; flex:none; height:var(--neu-sz-floor); border-radius:var(--neu-r-tray); background:var(--neu-c-well); box-shadow:var(--neu-carve); overflow:hidden; touch-action:none; }
+[data-neu] .neu-bx-puck{
+  position:absolute; left:calc(var(--neu-sz-puck) / 2 + var(--x) * (100% - var(--neu-sz-puck))); top:calc(var(--neu-sz-puck) / 2 + var(--y) * (100% - var(--neu-sz-puck)));
+  width:var(--neu-sz-puck); height:var(--neu-sz-puck); transform:translate(-50%, -50%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; padding:0;
+  border:0; border-radius:var(--neu-r-pill); font:inherit; color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); cursor:grab; touch-action:none;
+}
+[data-neu] .neu-bx-puck.is-on{ box-shadow:var(--neu-press), 0 0 0 2px var(--neu-now); }
+[data-neu] .neu-bx-puck.is-over .neu-bx-puck-s{ color:var(--neu-c-ink); font-weight:700; }
+[data-neu] .neu-bx-puck-n{ font-size:var(--neu-ty-label); }
+[data-neu] .neu-bx-puck-s{ font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
+[data-neu] .neu-bx-puck-n{ display:inline-flex; align-items:center; gap:var(--neu-sp-gapRow); }
+[data-neu] .neu-bx-star{ flex:none; color:var(--neu-c-ink2); }
+[data-neu] .neu-bx-door{
+  position:absolute; left:calc(var(--x) * 100%); top:calc(var(--y) * 100%); transform:translate(0, -50%); padding:var(--neu-sp-gapRow) var(--neu-sp-gapTight);
+  border-radius:var(--neu-r-field); font-size:var(--neu-ty-note); color:var(--neu-c-ink2); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm);
+}
+[data-neu] .neu-bx-adddoor{ position:absolute; left:var(--neu-sp-gap); bottom:var(--neu-sp-gap); width:auto; }
+[data-neu] .neu-bx-tables{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-bx-chosen{ margin:0; padding:var(--neu-sp-gapTight) var(--neu-sp-gap); border-radius:var(--neu-r-row); font-size:var(--neu-ty-label); color:var(--neu-c-ink2); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+
+/* ── Space (BX-space): helpers as faces, borrowed as lines with a key, the helpers as one plate ── */
+[data-neu] .neu-bx-faces{ display:flex; flex-wrap:wrap; justify-content:space-around; gap:var(--neu-sp-gap); padding:var(--neu-sp-gapTight) var(--neu-sp-gapTight); border-radius:var(--neu-r-tray); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-bx-facebtn{ display:flex; flex-direction:column; align-items:center; gap:var(--neu-sp-gapRow); min-width:var(--neu-sz-tap); min-height:var(--neu-sz-tap); padding:0; border:0; background:none; font:inherit; color:var(--neu-c-muted); cursor:pointer; }
+[data-neu] .neu-bx-facel{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--neu-ty-small); }
+[data-neu] .neu-bx-face{ position:relative; display:flex; align-items:center; justify-content:center; flex:none; width:var(--neu-sz-token); height:var(--neu-sz-token); border-radius:var(--neu-r-pill); font-size:var(--neu-ty-body); font-weight:600; color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-bx-face.is-sm{ width:var(--neu-sz-tokenSm); height:var(--neu-sz-tokenSm); font-size:var(--neu-ty-small); }
+[data-neu] .neu-bx-face.is-add{ color:var(--neu-c-ink2); }
+[data-neu] .neu-bx-face.is-sm .neu-bx-face-l{ display:none; }
+[data-neu] .neu-bx-face-l{ position:absolute; top:var(--neu-sp-gapRow); right:var(--neu-sp-gapRow); }
+[data-neu] .neu-bx-small{ flex:none; width:auto; padding:0 var(--neu-sp-gap); font-size:var(--neu-ty-label); }
+[data-neu] .neu-bx-plate{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); padding:var(--neu-sp-gap); border-radius:var(--neu-r-tray); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu] .neu-bx-person{ display:flex; align-items:center; gap:var(--neu-sp-gap); min-height:var(--neu-sz-rowTall); padding:0 var(--neu-sp-gap); }
+[data-neu] .neu-bx-state{ flex:none; font-size:var(--neu-ty-note); color:var(--neu-c-muted); }
+[data-neu] .neu-bx-state.is-ok{ color:var(--neu-c-ok); }
+
+/* ── Venue (BX-venue): the venue page lives in the left plate, without its own Back and title (the sidebar goes anywhere) ── */
+[data-neu] .neu-bx-venue{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); min-height:0; }
+[data-neu][data-neu][data-neu] .neu-bx-venue .view{ padding:0; border-top-width:0; }
+[data-neu][data-neu][data-neu] .neu-bx-venue .view > *{ max-width:none; }
+[data-neu] .neu-bx-venue .navbar{ display:none; }
+[data-neu] .neu-bx-venue .ltrow{ justify-content:flex-end; margin:0; }
+[data-neu] .neu-bx-venue .ltrow .lt{ display:none; }
+[data-neu] .neu-bx-venue .action{ position:static; padding:0; max-width:none; }
+
+/* ── Hiring (BX-hiring): the shell docks the vendor card beside the list, so the two columns become two equal raised plates ──
+   The list is half of what the sidebar leaves (it was two fifths), both columns are plates with the pane's radius and padding, and
+   the card drops the sheet's own title and hero (the card's head already names the vendor and says where it stands). */
+/* the shell's frame: from 1280 wide (and 700 high) the stage is inset from the window by the pad on each side */
+[data-neu][data-neu][data-parts-beside]{ --bx-stage:100vw; --parts-list-w:calc((var(--bx-stage) - var(--rail-w) - var(--neu-sp-gapWide)) / 2); }
+@media (min-width:1280px) and (min-height:700px){ [data-neu][data-neu][data-parts-beside]{ --bx-stage:calc(100vw - var(--neu-sp-pad) * 2); } }
+/* each column keeps its full, opaque box (so the board never shows between the plates) and its plate is the one inside it */
+[data-neu][data-neu][data-parts-beside] .gk.gk-v2[data-beside]{ overflow:visible; }
+[data-neu][data-neu][data-parts-beside] .gk.gk-v2[data-beside] > .tablet{
+  inset:var(--neu-sp-gap) 0 var(--neu-sp-gap) var(--neu-sp-gapWide); border-radius:var(--neu-r-hero); background:var(--neu-c-page); box-shadow:var(--neu-raise); overflow:hidden;
+}
+[data-neu][data-neu][data-parts-beside] .sheet{ border-left:0; overflow:visible; }
+[data-neu][data-neu][data-parts-beside] .sheet > .sheet-body{
+  margin:var(--neu-sp-gap) var(--neu-sp-gapWide) var(--neu-sp-gap) var(--neu-sp-gapWide); border-radius:var(--neu-r-hero); background:var(--neu-c-page); box-shadow:var(--neu-raise); overflow:auto;
+}
+[data-neu][data-parts-beside] .sheet-body:has(> .vcard.open) > .sheet-head strong,
+[data-neu][data-parts-beside] .sheet-body:has(> .vcard.open) > .sheet-head + .panel{ display:none; }
+
+@media (prefers-reduced-motion:reduce){ [data-neu] .neu-bx-tier, [data-neu] .neu-bx-puck{ transition:none; } }
