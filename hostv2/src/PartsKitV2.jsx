@@ -574,7 +574,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
     </div>
   );
   return (
-    <div ref={ref} className="gk gk-v2 gk-part" data-parts-kit={page} data-beside={beside ? '' : undefined} data-pair={pair ? '' : undefined}
+    <div ref={ref} className="gk gk-v2 gk-part" data-parts-kit={page} data-beside={beside ? '' : undefined} data-inner={inner ? '' : undefined} data-pair={pair ? '' : undefined}
       // THE RISE PLAYS ONCE PER ARRIVAL (final re-measure, 12/3/2026): when it
       // ends, or a card opens over it, the page is risen, and a card closing
       // over it later is not an arrival (eachPartHasItsPage, holds still).
