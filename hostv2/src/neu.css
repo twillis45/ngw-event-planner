@@ -38,6 +38,9 @@
 @import './neu-vp-bxb.css';
 /* Your plan as master and detail at 1440 and 1180 (canvas YP1-D / YP1-IL). In the top import block: an @import after a rule is dropped. */
 @import './neu-dp.css';
+/* Next step and the sidebar on a desktop and an iPad held sideways (canvas NV1-D, NV1-IL): the parts bar, one plate, the waiting tile, "Then, in order".
+   Last of the imports and here, in the top block: an @import after a rule is dropped. */
+@import './neu-dn.css';
 /* ─── THE DEPTH LOOK (?neu=1 only; owner 12/8/2026) ────────────────────────────
    Every rule here is scoped to a neu-* class that only renders behind the flag,
    so the app without ?neu=1 is untouched. Depth is built from the theme's own

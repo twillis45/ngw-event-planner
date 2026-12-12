@@ -150,7 +150,9 @@
     "pane": 32,
     "board": 36,
     "lane": 26,
-    "plate": 36
+    "plate": 36,
+    "dnSeg": 3,
+    "dnKbd": 7
   },
   "type": {
     "clockOff": 168,
@@ -192,7 +194,13 @@
     "offHeroPlan": 56,
     "offUnit": 34,
     "offCount": 28,
-    "board": 64
+    "board": 64,
+    "dnAskD": 46,
+    "dnAskIL": 38,
+    "dnSub": 14.5,
+    "dnTileT": 13.5,
+    "dnTileN": 15,
+    "dnHint": 11.5
   },
   "space": {
     "gap": 12,
@@ -232,7 +240,23 @@
     "gapLane": 14,
     "offPad": 64,
     "offPadY": 56,
-    "plate": 28
+    "plate": 28,
+    "dnTight": 10,
+    "dnTopD": 8,
+    "dnTopIL": 6,
+    "dnMainGapD": 26,
+    "dnMainGapIL": 22,
+    "dnPlateTopD": 30,
+    "dnPlateTopIL": 24,
+    "dnPlateXD": 32,
+    "dnPlateXIL": 22,
+    "dnPlateBotD": 28,
+    "dnPlateBotIL": 22,
+    "dnTileX": 14,
+    "dnTileGap": 3,
+    "dnListX": 18,
+    "dnListY": 4,
+    "dnLabelX": 4
   },
   "size": {
     "$comment": "Control sizes of the depth look, one source (owner 12/12 01:33, 'always systematic, one source, tokenize'). Read by theme.js into --neu-sz-*; neu-select.css and neu-after.css use nothing else for a height, width or inset. Canvas: AF1 keypad 46, lit CTA 58, token 50 / 34, select 46.",
@@ -321,7 +345,16 @@
     "railKnob": 20,
     "floor": 380,
     "puck": 84,
-    "rowTall": 56
+    "rowTall": 56,
+    "dnSegBox": 8,
+    "dnSegDone": 4,
+    "dnSegOpen": 3,
+    "dnSegNow": 6,
+    "dnKeyD": 360,
+    "dnKeyIL": 320,
+    "dnTile": 72,
+    "dnKbdW": 26,
+    "dnKbdH": 24
   },
   "glass": {
     "$why": "THE DOCK AS FROSTED GLASS (owner 12/12 02:11: the phone's floating nav dominates and covers; 'glassify? glassmorphism?'). The plate is the page colour at alpha % over a blur, so the board reads softly through it as it scrolls beneath; 88 (not 70: at 70 the muted labels measured 2.3 to 3.0:1 over the extremes, and the lit key showed through) keeps the labels readable over the darkest and the lightest content; the dock labels are ink2, and neu-dock spec measures them. Read by theme.js into --neu-glass-*; neu-dock.css is the only place that uses them.",
