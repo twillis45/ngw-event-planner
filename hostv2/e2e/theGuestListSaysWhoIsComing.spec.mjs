@@ -40,8 +40,8 @@ test('rows say +1, partner, kids and diet; an open group reads by household; a l
   await expect(kit.locator('[data-guest="g1"] [data-tags]')).toHaveText('with Nia · Tree nuts allergy');
   await expect(kit.locator('[data-guest="g2"] [data-tags]')).toHaveText('with Marcus · 2 kids');
   await expect(kit.locator('[data-household]')).toHaveText(['Family · 2', 'Work · 1', 'Everyone else · 5']);
-  // The household heading comes right before its guests.
-  const order = await kit.locator('[data-names] > *').evaluateAll((els) => els.map((e) => e.dataset.household || (e.querySelector('[data-guest]') || {}).dataset?.guest || ''));
+  // The household heading comes right before its guests (each household's rows sit in a .hh-tray, so walk headings and guests in document order, not direct children).
+  const order = await kit.locator('[data-names] :is([data-household], [data-guest])').evaluateAll((els) => els.map((e) => e.dataset.household || e.dataset.guest));
   expect(order.slice(0, 3)).toEqual(['Family', 'g0', 'g2']);
 });
 

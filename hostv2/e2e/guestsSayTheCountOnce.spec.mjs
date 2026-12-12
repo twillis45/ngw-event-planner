@@ -35,7 +35,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     const kit = page.locator('[data-guests-kit]');
     await expect(kit.locator('[data-section-headline]')).toContainText('5 of 8 coming');
     await expect(kit.locator('[data-section-headline]')).toContainText('2 haven’t replied');
-    const legend = kit.locator('[data-headcount] + .legend');
+    const legend = kit.locator('[data-headcount] ~ .legend');
     await expect(legend).toHaveText('1 can’t make it');
     // The bar still says everything to a screen reader.
     await expect(kit.locator('[data-headcount]')).toHaveAttribute('aria-label', '5 coming, 2 no reply, 1 can’t make it, of 8');
@@ -46,6 +46,6 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     const kit = page.locator('[data-guests-kit]');
     await expect(kit.locator('[data-section-headline]')).toContainText('6 of 8 coming');
     await expect(kit.locator('[data-headcount]')).toBeVisible();
-    await expect(kit.locator('[data-headcount] + .legend')).toHaveCount(0);
+    await expect(kit.locator('[data-headcount] ~ .legend')).toHaveCount(0);
   });
 }
