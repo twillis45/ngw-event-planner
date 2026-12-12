@@ -23,11 +23,11 @@
 //   [Plan with $400]
 // The same rules hold: the big figure is the lit button's, the mid-range is a
 // choice tappable at 44px, and the plan's lines sentence is one tap down.
-import { test, expect, settled, dateIn, heroButtons, budgetChoiceNote } from './fixtures.mjs';
+import { test, expect, settled, quietDateIn, heroButtons, budgetChoiceNote } from './fixtures.mjs';
 
 const EVENT = {
   id: 'few-words', name: 'Thanksgiving at the Lanes', type: 'Thanksgiving', createdAt: '2026-11-20',
-  date: dateIn(10), startTime: '15:00', startTimeSource: 'host', venue: 'Our place', venueKind: 'home', venueCity: 'Springfield, VA',
+  date: quietDateIn(10), startTime: '15:00', startTimeSource: 'host', venue: 'Our place', venueKind: 'home', venueCity: 'Springfield, VA',
   guestMode: 'count', guestCount: 12, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [],
 };
 
