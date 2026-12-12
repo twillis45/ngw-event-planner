@@ -44,7 +44,7 @@ describe('pescatarians only, and no fish on the menu (a cookout)', () => {
     expect(fish.dietDerived).toBe(true);
     expect(fish.qty).toBe(2 * SRC.qtyPerGuest);
     expect(fish.unit).toBe('lb');
-    expect(fish.item).toMatch(/\(for 2 guests\)$/);
+    expect(fish.item).toMatch(/\(for 2 pescatarian guests\)$/);
     expect(isFishLine(fish.item)).toBe(true);
   });
 
@@ -117,7 +117,7 @@ describe('fish- and shellfish-allergic guests are never steered to the fish main
 
   test('it is sized to the pescatarians alone', () => {
     expect(fish.qty).toBe(2 * SRC.qtyPerGuest);
-    expect(fish.item).toMatch(/\(for 2 guests\)$/);
+    expect(fish.item).toMatch(/\(for 2 pescatarian guests\)$/);
   });
 
   test('it is fin fish, never shellfish', () => {

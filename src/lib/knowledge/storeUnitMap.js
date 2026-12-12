@@ -1100,7 +1100,7 @@ export const VEG_DISH_TERMS = Object.freeze({
   'Corn, potato & mushroom boil platter': 'red potatoes', // same
 });
 const VEG_IDS = new Set(['diet-veg', 'diet-veg_side']);
-const vegDishOf = (item) => String(item || '').replace(/\s*\(for \d+ guests?\)\s*$/, '').trim();
+const vegDishOf = (item) => String(item || '').replace(/\s*\(for \d+ [a-z, -]*?guests?\)\s*$/, '').trim();
 
 const key = (id, item) => `${String(id || '').trim()}\u0000${String(item || '').trim()}`;
 const ALLOWED = new Map(ALLOW.map((a) => [key(a.id, a.item), a]));

@@ -34,7 +34,7 @@ describe('a cookout with two pescatarian RSVPs and no fish on the menu', () => {
   test('they get a fish main for 2 guests, not the meatless main (option B, 12/3/2026)', () => {
     const fish = line(pesc, 'diet-fish');
     expect(fish).toBeTruthy();
-    expect(fish.item).toMatch(/\(for 2 guests\)$/);
+    expect(fish.item).toMatch(/\(for 2 pescatarian guests\)$/);
     expect(line(pesc, 'diet-veg')).toBeUndefined();
   });
 
@@ -57,7 +57,7 @@ describe('vegetarians and pescatarians together, with no fish', () => {
 
   test('one meatless main for all three', () => {
     expect(qty(plan, 'diet-veg')).toBe(3);
-    expect(line(plan, 'diet-veg').item).toMatch(/\(for 3 guests\)$/);
+    expect(line(plan, 'diet-veg').item).toMatch(/\(for 3 vegetarian and pescatarian guests\)$/);
   });
 
   test('the note names both groups', () => {
@@ -107,7 +107,7 @@ describe('the RSVP moves it; the host tally still wins', () => {
 
   test('a host count with no rows works in headcount mode', () => {
     const plan = playbookFoodPlan(ev('Cookout', { dietCounts: { Pescatarian: 4 } }));
-    expect(line(plan, 'diet-fish').item).toMatch(/\(for 4 guests\)$/);
+    expect(line(plan, 'diet-fish').item).toMatch(/\(for 4 pescatarian guests\)$/);
   });
 
   test('no pescatarians is unchanged', () => {
