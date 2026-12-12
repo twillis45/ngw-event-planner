@@ -59,12 +59,30 @@ export const ASK_LABEL = `Ask ${BRAND.short}`;
 // "Where everyone stays". The shell's title reads this too.
 export const LODGING_LABEL = 'Travel & where everyone stays';
 
-// A TRIP BOOKS THINGS, IT DOES NOT HIRE PEOPLE (owner 12/12/2026: "booked/hiring
-// section doesn't make sense for couple or group trips"). The Group Trip playbook
-// holds no vendors at all; its vendor-targeted steps are reservations (tee times,
-// group dinners). Same door, same sheet, an honest name.
+// EACH WORKFLOW NAMES ITS OWN PLAN ROWS (owner 12/12/2026: "plan section names should
+// change or get replaced based on event workflow"). ONE table, keyed by workflow, read by
+// the door, the sheet title and the tiles: a row not listed keeps its default name. A trip
+// books things and does not hire people (the Group Trip playbook holds no vendors; its
+// vendor steps are reservations), has no floor plan, and its guests are "who's going".
+// Same doors, same sheets, an honest name. Add a workflow by adding a block here.
 export const isTripType = (ev) => /trip|couple/i.test(String((ev && ev.type) || ''));
-export const vendorsLabelFor = (ev) => (isTripType(ev) ? 'Bookings' : 'People you’re hiring');
+const isCouple = (ev) => /couple/i.test(String((ev && ev.type) || ''));
+const VOICE = {
+  trip: (ev) => ({
+    venue:   { label: 'Where you stay', sub: 'The place, address, and town' },
+    guests:  { label: 'Who’s going', sub: isCouple(ev) ? 'The two of you, and what you need' : 'Who’s in, and what they need' },
+    food:    { label: 'Meals & groceries', sub: 'Where you eat, and who pays' },
+    vendors: { label: 'Bookings', sub: 'Stay, tables and tours: booked, and what is owed' },
+    seating: { hide: true }, // a trip has no floor plan
+  }),
+};
+export function workflowOf(ev) { return isTripType(ev) ? 'trip' : null; }
+/** The plan row's name and note for this event; `hide` true means the door is not offered. */
+export function rowVoice(ev, k) {
+  const w = workflowOf(ev);
+  return (w && VOICE[w](ev)[k]) || null;
+}
+export const vendorsLabelFor = (ev) => (rowVoice(ev, 'vendors') || {}).label || 'People you’re hiring';
 
 export function sectionGroups(state) {
   // `state || {}` rather than a default parameter: a default only covers
@@ -75,18 +93,16 @@ export function sectionGroups(state) {
   const { event, travel, crab, outdoor, passCents = PASS_PRICE_CENTS } = (state || {});
   const ev = event || {};
 
-  return [
+  const groups = [
     { title: 'Your plan', rows: [
-      /couple/i.test(String(ev.type || ''))
-        ? { k: 'venue', label: 'Where you stay', sub: 'The place, address, and town' }
-        : { k: 'venue', label: 'Venue', sub: 'The place, address, and town' },
+      { k: 'venue', label: 'Venue', sub: 'The place, address, and town' },
       // "Guests & invite" (owner, 11/24/2026): the invite lives behind this door,
       // and the menu now says so. Same door, same sheet.
       { k: 'guests', label: 'Guests & invite', sub: 'Who’s coming, and what they need' },
       // "Food, drinks & supplies" (owner, 11/29/2026): a host on live found "spread" confusing.
       { k: 'food', label: 'Food, drinks & supplies', sub: 'Menu, shopping list and who brings what' },
       { k: 'budget', label: 'Your money', sub: 'Budget, expected, and spent' },
-      { k: 'vendors', label: vendorsLabelFor(ev), sub: isTripType(ev) ? 'Stay, tables and tours: booked, and what is owed' : 'Bookings, deposits, day-of arrival' },
+      { k: 'vendors', label: 'People you’re hiring', sub: 'Bookings, deposits, day-of arrival' },
       { k: 'space', label: 'Space, seats & helpers', sub: 'Tables, chairs, rentals, who’s helping' },
       // THE FURNITURE-LABEL DEFECT (2026-08-08 drive, fixed 2026-08-21): a
       // five-day trip's day-by-day program rendered inside "Space, seats &
@@ -180,6 +196,12 @@ export function sectionGroups(state) {
       { k: 'settings', label: 'You & settings', sub: 'Your name, area, what it remembers' },
     ] },
   ];
+  // The workflow's own names (VOICE, above): rename or drop a row, never a door's route.
+  return groups.map((g) => ({ ...g, rows: g.rows.flatMap((r) => {
+    const v = rowVoice(ev, r.k);
+    if (!v) return [r];
+    return v.hide ? [] : [{ ...r, label: v.label || r.label, sub: v.sub || r.sub }];
+  }) }));
 }
 
 /** Total number of doors — the Sections hero's star, and a real derived number. */
