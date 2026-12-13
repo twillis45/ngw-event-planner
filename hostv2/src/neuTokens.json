@@ -568,13 +568,13 @@
   "well": {
     "$why": "The money well, option Q (owner 12/10 9:41 PM): greys from the ink, deep at the bottom and lighter as it rises; the fill meets the walls and sits inside. inkFrom is the bottom layer's share of ink in the page, inkTo the top layer's.",
     "light": {
-      "inkFrom": 62,
-      "inkTo": 14,
+      "inkFrom": 88,
+      "inkTo": 54,
       "deepLabel": "page"
     },
     "dark": {
-      "inkFrom": 14,
-      "inkTo": 50,
+      "inkFrom": 72,
+      "inkTo": 44,
       "deepLabel": "ink"
     },
     "height": 190,

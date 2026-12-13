@@ -138,3 +138,20 @@
   [data-neu] .neu-vp-cols[data-vp="food"] [data-part-rows="trip"]{ grid-column:1 / -1; order:6; }
 }
 @media (prefers-reduced-motion:reduce){ [data-neu] .neu-vp-band, [data-neu] .neu-vp-row{ transition:none; } }
+
+/* ─── THE WELL AT THE BOARD'S SIZE (canvas MN7, 390 wide; owner 12/13/2026 "back to canvas width") ───────────────
+   The board: a 342px column (24px each side, the shared --neu-sp-pad), the well 118 x 360 at its left edge with no
+   card around it, 8px between the walls and the bands, the white line overhanging the well by 6px each side, the legend
+   filling the rest. The bottom band takes the well's curve, the others are square-cornered. */
+@media (max-width: 599px){
+  [data-neu][data-neu] .view:has(> .partpage[data-part="money"]){ padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); }
+  [data-neu][data-neu] .partpage[data-part="money"] > .guide{ margin-left:0; margin-right:0; }
+  [data-neu][data-neu] .partpage[data-part="money"] .neu-wq-card{ padding:0; background:none; box-shadow:none; border-radius:0; }
+}
+[data-neu][data-neu] .neu-vp-wellrow .neu-wq-in{ inset:8px; border-radius:0; overflow:visible; background:none; }
+[data-neu][data-neu] .neu-vp-wellrow .neu-wq-band{ border-radius:4px; padding:0; }
+[data-neu][data-neu] .neu-vp-wellrow .neu-wq-band:first-child{ border-radius:0 0 calc(var(--neu-r-tray) - 8px) calc(var(--neu-r-tray) - 8px); }
+[data-neu] .neu-wq-ov{ position:absolute; inset:8px; z-index:4; pointer-events:none; }
+[data-neu][data-neu] .neu-wq-ov .neu-wq-line{ left:-14px; right:-14px; }
+[data-neu][data-neu] .neu-wq-ov .neu-wq-spent{ left:0; right:0; }
+[data-neu][data-neu] .neu-wq-ov .neu-wq-past{ left:0; right:0; }
