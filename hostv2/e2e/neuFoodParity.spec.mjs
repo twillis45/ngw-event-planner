@@ -153,22 +153,40 @@ test('W9: with the menu and diet done, the list step says how much is bought and
 });
 
 // SH8 · Two prices were entered: each price is one key that shows the amount and what keeping it means, and the sheet says what the list counts now.
-test('SH8: two prices are two keys with the amount and "Keep $x", a "Counting now" line says what the list uses, and a pick clears the ask', async ({ page }) => {
-  const plan = { ...PLAN, id: 'two-prices', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, paidConflicts: { p_ribs: { amounts: [64.65, 68] } } };
-  const sheet = await boot(page, '&neu=1', plan);
+const SH8_PLAN = { ...PLAN, id: 'two-prices', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, paidConflicts: { p_ribs: { amounts: [64.65, 68] } } };
+for (const [k, amt] of [[0, 64.65], [1, 68]]) {
+  test(`SH8: the ${k === 0 ? 'first' : 'second'} key keeps ITS price (${amt}) as what was paid and clears the ask`, async ({ page }) => {
+    const sheet = await boot(page, '&neu=1', SH8_PLAN);
+    const item = await openRow(sheet, 'Ribs');
+    const ask = item.locator('[data-paid-conflict]');
+    await expect(ask).toBeVisible();
+    const keys = ask.locator('[data-price-key]');
+    await expect(keys).toHaveCount(2);
+    await expect(keys.nth(0)).toHaveText(/^\$64\.65\s*Keep \$64\.65$/);
+    await expect(keys.nth(1)).toHaveText(/^\$68\.00\s*Keep \$68\.00$/);
+    await keys.nth(k).click();
+    await expect(item.locator('[data-paid-conflict]')).toHaveCount(0);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
+    expect(saved.foodLocked.p_ribs).toBe(amt);
+    expect((saved.paidConflicts || {}).p_ribs).toBeUndefined();
+  });
+}
+test('SH8: "Counting now" says the estimate and the SAME range the list row shows for that line, and the keys and the line sit inside the card', async ({ page }) => {
+  const sheet = await boot(page, '&neu=1', SH8_PLAN);
+  const rowText = await sheet.getByRole('button', { name: /^Open Ribs/ }).first().innerText();
+  const range = (rowText.match(/\$[\d,]+(?:\.\d+)?–\$[\d,]+(?:\.\d+)?/) || [])[0];
+  expect(range, 'the Ribs row shows its own range').toBeTruthy();
   const item = await openRow(sheet, 'Ribs');
   const ask = item.locator('[data-paid-conflict]');
-  await expect(ask).toBeVisible();
-  const keys = ask.locator('[data-price-key]');
-  await expect(keys).toHaveCount(2);
-  await expect(keys.nth(0)).toHaveText(/^\$64\.65\s*Keep \$64\.65$/);
-  await expect(keys.nth(1)).toHaveText(/^\$68\.00\s*Keep \$68\.00$/);
-  await expect(ask.locator('[data-counting-now]')).toHaveText(/^Counting now\s*(estimate|[A-Z].*)\s*·?\s*\$\d/);
-  await keys.nth(1).click();
-  await expect(item.locator('[data-paid-conflict]')).toHaveCount(0);
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
-  expect(saved.foodLocked.p_ribs).toBe(68);
-  expect((saved.paidConflicts || {}).p_ribs).toBeUndefined();
+  await expect(ask.locator('[data-counting-now]')).toHaveText('Counting now' + 'estimate · ' + range);
+  // inside the card: breathing room on both sides of the keys and of the Counting now line
+  const g = await ask.evaluate((el) => {
+    const c = el.getBoundingClientRect(); const ks = [...el.querySelectorAll('[data-price-key]')].map((x) => x.getBoundingClientRect()); const k = { left: Math.min(...ks.map((r) => r.left)), right: Math.max(...ks.map((r) => r.right)) }; const n = el.querySelector('[data-counting-now] span:first-child').getBoundingClientRect();
+    const t = el.querySelector('[data-counting-now] span:last-child').getBoundingClientRect();
+    return { keyL: k.left - c.left, keyR: c.right - k.right, nowR: c.right - t.right, nowL: n.left - c.left };
+  });
+  expect(g.keyL).toBeGreaterThanOrEqual(12); expect(g.keyR).toBeGreaterThanOrEqual(12);
+  expect(g.nowR).toBeGreaterThanOrEqual(12); expect(g.nowL).toBeGreaterThanOrEqual(12);
 });
 
 // W6 · who brings what lit: at the bring step each dish is a token, raised when someone is bringing it and sunken when no one is, under a one-line key.
