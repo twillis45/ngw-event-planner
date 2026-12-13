@@ -187,6 +187,19 @@ test('W3: the one key settles EVERY picked call to its own lit pick, and leaves 
   if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
   await expect(page.locator('[data-parts-kit="food"] [data-step="menu"]')).toContainText('1 to decide');
 });
+test('W3 offline: "Go with our picks" while offline is written to the device, and is still there after the connection returns and the page reloads (the app has no separate edit queue: edits live on the device and sync when they can)', async ({ page, context }) => {
+  await boot(page, '&neu=1', W3_PLAN, false);
+  const q = page.locator('[data-parts-kit="food"] [data-menu-calls]');
+  await expect(q).toBeVisible();
+  await context.setOffline(true);
+  await page.locator('[data-parts-kit="food"] [data-part-action="menu-all"], [data-parts-kit="food"] [data-vp-key]').first().click();
+  await expect.poll(async () => Object.keys((await savedEvent(page)).foodChoices).length).toBeGreaterThanOrEqual(4);
+  await context.setOffline(false);
+  await page.reload();
+  await settled(page);
+  const saved = (await savedEvent(page)).foodChoices;
+  expect(saved.drinks).toBeTruthy(); expect(saved.game_day).toBeTruthy();
+});
 test('W3: the call with no pick of ours can be answered from the plate, and it writes that answer', async ({ page }) => {
   await boot(page, '&neu=1', W3_PLAN, false);
   const q = page.locator('[data-parts-kit="food"] [data-menu-calls]');
