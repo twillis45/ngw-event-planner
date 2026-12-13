@@ -51,3 +51,15 @@
 [data-neu] .gk-ga .gk-ga-card .row{ background:none; box-shadow:none; color:var(--neu-c-ink); }
 [data-neu] .gk-ga .grp{ border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
 [data-neu] .gk-ga .fine{ color:var(--neu-c-ink2); }
+
+/* THE TWO PANES AT 1024+ (BX-guests-D / -IL): the summary carved and raised in the same depth tokens. */
+[data-neu] .gk-sum-track { stroke: var(--neu-c-well); }
+[data-neu] .gk-sum-arc { stroke: var(--neu-c-ink); }
+[data-neu] .gk-sum-ring { border-radius: 50%; box-shadow: var(--neu-raise); background: var(--neu-c-page); }
+[data-neu] .gk-sum-ring svg { inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); }
+[data-neu] .gk-sum-big { color: var(--neu-c-ink); }
+[data-neu] .gk-sum-of, [data-neu] .gk-sum-eyebrow, [data-neu] .gk-sum-tile span, [data-neu] .gk-sum-link { color: var(--neu-c-muted); }
+[data-neu] .gk-sum-tile { background: var(--neu-c-page); border: 0; border-radius: 22px; box-shadow: var(--neu-raise); }
+[data-neu] .gk-sum-tile b { color: var(--neu-c-ink); }
+[data-neu] .gk-sum-key { border: 0; border-radius: 22px; background: var(--neu-c-page); color: var(--neu-c-ink); box-shadow: var(--neu-key-raised), var(--neu-lit-hi); }
+[data-neu] .gk-sum-key:active { box-shadow: var(--neu-carve); }
