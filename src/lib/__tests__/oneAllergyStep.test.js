@@ -95,7 +95,7 @@ describe.each([['Thanksgiving Hosting'], ['Birthday']])('%s', (type) => {
 
 test('ticking the checklist step records the answer the food-plan cue reads', () => {
   const ev = owed('Thanksgiving Hosting');
-  const step = (playbookChecklist(ev) || []).find((r) => /^collect dietary needs/i.test(r.task || ''));
+  const step = (playbookChecklist(ev) || []).find((r) => /^collect (dietary needs|food allergies)/i.test(r.task || ''));
   expect(step).toBeTruthy();
   const facts = factsATickRecords(ev, { id: step.id, task: step.task, done: false });
   expect(facts).toEqual({ dietaryNoted: true });
