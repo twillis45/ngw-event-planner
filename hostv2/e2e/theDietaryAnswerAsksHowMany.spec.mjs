@@ -47,7 +47,7 @@ const stored = (page) => page.evaluate(() => {
   for (let i = 0; i < localStorage.length; i += 1) {
     try {
       const j = JSON.parse(localStorage.getItem(localStorage.key(i)) || '');
-      if (j && j.foodChoices && 'dietary' in j.foodChoices) return { dietary: j.foodChoices.dietary, dietCounts: j.dietCounts || {} };
+      if (j && j.foodChoices && ('dietary' in j.foodChoices || 'allergies' in j.foodChoices)) return { dietary: j.foodChoices.dietary, allergies: j.foodChoices.allergies, dietCounts: j.dietCounts || {} };
     } catch (_e) { /* not ours */ }
   }
   return null;
@@ -57,7 +57,7 @@ for (const [name, query] of [['classic', ''], ['depth look', '?neu=1']]) {
   test(`${name}: meal types and allergies are two groups; a meal type asks how many, and the answer is the count`, async ({ page }) => {
     const sheet = await boot(page, query);
     const meal = sheet.locator('[data-dietary-group="Meal types"]');
-    const allergy = sheet.locator('[data-dietary-group="Allergies and restrictions"]');
+    const allergy = sheet.locator('[data-allergy-decision]');
     await expect(meal.locator('button.chip', { hasText: /^Vegetarian$/ })).toBeVisible();
     await expect(allergy.locator('button.chip', { hasText: /^Shellfish$/ })).toBeVisible();
     await expect(meal.locator('button.chip', { hasText: /^Shellfish$/ })).toHaveCount(0);
@@ -73,7 +73,7 @@ for (const [name, query] of [['classic', ''], ['depth look', '?neu=1']]) {
     await chip(sheet, 'Shellfish').click();
     await settled(page);
     await expect(sheet.locator('[data-allergy="Shellfish"]')).toContainText(/check .*crabs/i);
-    expect((await stored(page)).dietary).toEqual(['Vegetarian', 'Shellfish']);
+    expect(await stored(page)).toMatchObject({ dietary: ['Vegetarian'], allergies: ['Shellfish'] });
 
     // The stepper is a tap-sized key.
     const plus = ask.getByRole('button', { name: 'More vegetarian guests' });
@@ -87,6 +87,6 @@ for (const [name, query] of [['classic', ''], ['depth look', '?neu=1']]) {
     await expect(ask).toContainText('Vegetarian guests');
     await expect(ask.locator('output')).toHaveText('2');
     expect((await stored(page)).dietCounts.Vegetarian).toBe(2);
-    expect((await stored(page)).dietary).toEqual(['Vegetarian', 'Shellfish']);
+    expect(await stored(page)).toMatchObject({ dietary: ['Vegetarian'], allergies: ['Shellfish'] });
   });
 }

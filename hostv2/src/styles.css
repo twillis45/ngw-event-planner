@@ -10995,3 +10995,10 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .dm-step .dm-n{ min-width:var(--sp-5); text-align:center; font-weight:700; font-variant-numeric:tabular-nums; }
 .dm-allergies{ list-style:none; margin:var(--sp-2) 0 0; padding:0; display:grid; gap:var(--sp-1); color:var(--muted); font-size:var(--t-row-sub); }
 .dm-allergies b{ color:var(--ink); font-weight:600; }
+
+/* ALLERGIES ARE NOT DIETS (owner, 12/13/2026): the allergy group wears the danger edge, apart from meal types and diets. */
+.dm-allergy{ border:1px solid var(--danger); border-radius:var(--r-md); padding:var(--sp-2); margin-bottom:var(--sp-3); }
+.dm-allergy-head{ color:var(--danger-text, var(--danger)); font-weight:700; }
+.dm-allergy-note{ margin:var(--sp-1) 0 0; color:var(--ink); font-weight:600; }
+.dm-diets{ list-style:none; margin:var(--sp-2) 0 0; padding:0; display:grid; gap:var(--sp-1); color:var(--muted); font-size:var(--t-row-sub); }
+.dm-diets b{ color:var(--ink); font-weight:600; }

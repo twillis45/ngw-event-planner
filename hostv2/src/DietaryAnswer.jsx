@@ -12,21 +12,42 @@
 // (settleChoicePatch accumulates a multi answer) and the counts are separate keys.
 import { MEALS } from '@app/lib/dietOptions';
 import { dietaryCountsToAsk, itemDietaryFlags } from '@app/lib/playbooks';
-import { dietCountsFor } from '@app/lib/dietRows';
+import { dietCountsFor, allergyChoicesOf, dietChoicesOf, isAllergyChoice } from '@app/lib/dietRows';
 import { answerList } from '@app/lib/decisionType';
 
 /** The meal types a Dietary answer can name ("Standard" is no answer here). */
 export const MEAL_TYPE_OPTIONS = Object.freeze(MEALS.filter((m) => m !== 'Standard'));
 
-/** A Dietary decision's options, split: meal types, then allergies and restrictions. */
+/** A Dietary decision's options, split: meal types, other diets, and (for an older combined list) allergies. */
 export function splitDietaryOptions(options) {
   const all = Array.isArray(options) ? options : [];
-  return { meal: all.filter((o) => MEAL_TYPE_OPTIONS.includes(o)), allergy: all.filter((o) => !MEAL_TYPE_OPTIONS.includes(o)) };
+  return {
+    meal: all.filter((o) => MEAL_TYPE_OPTIONS.includes(o)),
+    diet: all.filter((o) => !MEAL_TYPE_OPTIONS.includes(o) && !isAllergyChoice(o)),
+    allergy: all.filter((o) => isAllergyChoice(o)),
+  };
+}
+
+/** The menu calls with the allergy call moved to sit immediately before the diets call (allergies first). */
+export function allergiesFirst(calls) {
+  const list = Array.isArray(calls) ? [...calls] : [];
+  const a = list.findIndex((d) => d && d.id === 'allergies');
+  const d = list.findIndex((x) => x && x.id === 'dietary');
+  if (a < 0 || d < 0 || a < d) return list;
+  const [moved] = list.splice(a, 1);
+  list.splice(d, 0, moved);
+  return list;
+}
+
+/** Said under every allergy group: a tick is a flag to check, never an all-clear. */
+export const ALLERGY_CHECK_LINE = 'Check the label on every dish and ask the guest. A tick here flags lines to check; it never makes one safe.';
+export function AllergyCheckLine() {
+  return <p className="grounding dm-allergy-note" data-allergy-check>{ALLERGY_CHECK_LINE}</p>;
 }
 
 /** "How many?" for each meal type ticked: one stepper each, written to dietCounts. */
 export function MealTypeCounts({ event, onCount }) {
-  const ticked = answerList((event.foodChoices || {}).dietary).filter((o) => MEAL_TYPE_OPTIONS.includes(o));
+  const ticked = dietChoicesOf(event).filter((o) => MEAL_TYPE_OPTIONS.includes(o));
   if (!ticked.length) return null;
   const ask = new Set(dietaryCountsToAsk(event));
   const counts = dietCountsFor(event);
@@ -55,17 +76,27 @@ export function MealTypeCounts({ event, onCount }) {
 
 /** Each allergy (those ticked on the answer, or `tags`), with the lines on the list it flags. */
 export function AllergyLines({ event, list, tags }) {
-  const ticked = (tags || answerList((event.foodChoices || {}).dietary)).filter((o) => !MEAL_TYPE_OPTIONS.includes(o));
+  const ticked = (tags || allergyChoicesOf(event));
+  return <FlagLines ticked={ticked} list={list} className="dm-allergies" dataKey="data-dietary-allergies" itemKey="data-allergy" />;
+}
+
+/** Each diet ticked (not a meal type, not an allergy), with the lines it flags. */
+export function DietLines({ event, list, tags }) {
+  const ticked = (tags || dietChoicesOf(event)).filter((o) => !MEAL_TYPE_OPTIONS.includes(o));
+  return <FlagLines ticked={ticked} list={list} className="dm-diets" dataKey="data-dietary-diets" itemKey="data-diet" />;
+}
+
+function FlagLines({ ticked, list, className, dataKey, itemKey }) {
   if (!ticked.length) return null;
   const live = (Array.isArray(list) ? list : []).filter((it) => it && !it.skipped);
   return (
-    <ul className="dm-allergies" data-dietary-allergies>
+    <ul className={className} {...{ [dataKey]: true }}>
       {ticked.map((k) => {
         const lines = live.filter((it) => itemDietaryFlags((it.dietDerived && it.short) || it.item || it.short, [k]).length)
           .map((it) => it.short || it.item);
         return (
-          <li key={k} data-allergy={k}>
-            <b>{k}</b>{' · '}{lines.length ? 'check ' + lines.join(', ') : 'no line on the list flags it'}
+          <li key={k} {...{ [itemKey]: k }}>
+            <b>{k}</b>{' · '}{lines.length ? 'check ' + lines.join(', ') : 'no line matched by name, so check every label'}
           </li>
         );
       })}

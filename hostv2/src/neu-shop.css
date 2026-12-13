@@ -377,3 +377,9 @@
 @media (prefers-reduced-motion:reduce){ [data-neu] .neu-oaat-well span{ transition:none; } }
 [data-neu] .neu-oaat-open{ min-height:46px; padding:0 14px; margin:0 0 var(--sp-2); border:0; border-radius:16px; background:var(--neu-c-page); color:var(--neu-c-ink2); font:inherit; font-size:14px; font-weight:600; box-shadow:var(--neu-raise); cursor:pointer; }
 [data-neu] .neu-oaat-open:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:3px; }
+/* ALLERGIES ARE NOT DIETS (owner, 12/13/2026): the allergy group is a raised plate with the one warning, a lit warn edge, apart from meal types and diets. */
+[data-neu] .dm-allergy{ padding:var(--neu-sp-gapTight); border-left:0; border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm), inset 0 -2px 0 var(--neu-c-warn); }
+[data-neu] .dm-allergy-head{ color:var(--neu-c-warn); font-weight:600; }
+[data-neu] .dm-allergy-note{ color:var(--neu-c-ink); font-weight:600; }
+[data-neu] .dm-diets{ color:var(--neu-c-muted); }
+[data-neu] .dm-diets b{ color:var(--neu-c-ink); }

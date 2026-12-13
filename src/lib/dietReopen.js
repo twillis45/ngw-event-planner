@@ -12,7 +12,7 @@ const lower = (t) => label(t).replace(/^./, (c) => c.toLowerCase());
 const verb = (t) => (/allergy$/i.test(label(t)) ? 'has a ' + lower(t) : 'needs ' + lower(t));
 
 // What each need is called in "nothing with ...". A need not named here makes no claim about the menu.
-const THING = { 'Nut allergy': 'nuts', Shellfish: 'shellfish', 'Gluten-free': 'gluten', 'Egg allergy': 'egg', 'Soy allergy': 'soy', 'Sesame allergy': 'sesame', 'Fish allergy': 'fish', 'Dairy-free': 'dairy' };
+const THING = { 'Nut allergy': 'nuts', Shellfish: 'shellfish', 'Gluten-free': 'gluten', 'Egg allergy': 'egg', 'Soy allergy': 'soy', 'Sesame allergy': 'sesame', 'Fish allergy': 'fish', 'Dairy-free': 'dairy', 'Milk allergy': 'dairy' };
 const joinNames = (xs) => (xs.length <= 2 ? xs.join(' and ') : xs.slice(0, 2).join(', ') + ' and ' + (xs.length - 2) + ' more');
 
 /** The board's two rows (C24): what on the menu the new need touches, and how many dishes guests bring. `fp` is the food plan (its list). */
@@ -51,8 +51,10 @@ export function dietReopen(event, fp) {
   const noted = (Array.isArray(ev.dietaryNotedTags) ? ev.dietaryNotedTags : []).filter((t) => !fresh.includes(t));
   return {
     title: one ? names[0] + ' ' + verb(fresh[0]) + '.' : (fresh.length > 1 ? fresh.length : names.length || 1) + ' new needs from replies.',
-    line: 'Dietary needs was done. It’s open again until you note ' + (fresh.length > 1 || !one ? 'these' : 'this one') + '.',
-    chips: [...noted.map((t) => ({ label: label(t), isNew: false })), ...fresh.map((t) => ({ label: label(t), isNew: true }))],
+    // An allergy is named an allergy and listed first (owner 12/13/2026); a diet is only a diet.
+    line: (fresh.some((t) => ALLERGY_TAGS.includes(t)) ? 'Allergies were noted.' : 'Diets were noted.') + ' It’s open again until you note ' + (fresh.length > 1 || !one ? 'these' : 'this one') + '.',
+    chips: [...noted.map((t) => ({ label: label(t), isNew: false, allergy: ALLERGY_TAGS.includes(t) })), ...fresh.map((t) => ({ label: label(t), isNew: true, allergy: ALLERGY_TAGS.includes(t) }))]
+      .sort((a, b) => b.allergy - a.allergy),
     rows: reopenRows(fresh, fp),
   };
 }
