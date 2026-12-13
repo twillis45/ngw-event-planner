@@ -1,0 +1,33 @@
+# Text-field parity: status log (12/13/2026)
+
+Branch `neu-field-on-preview` (head after this log), one build commit `a974944a1` on `neu-preview` `7f21e490d`.
+Not merged. **No independent check has completed** (the checker was stopped before it wrote anything).
+
+## Owner decisions
+- **Halo:** one color for every text field, `--neu-c-focus`, a 2px outline inside the edge. (Owner, 12/13: "focus".)
+  The old base field used `--neu-now` (#4DA3FF), 2.16:1 on the light field, so the halo nearly vanished in light;
+  `--neu-c-focus` is #1762B7 light (4.97:1) and #4DA3FF dark (6.21:1). Dark theme showed no difference.
+- **Native selects:** 12px, to match the text fields (owner, 12/13: "go with recommended"). **Not built yet.**
+  The branch leaves selects at 15px. Follow-up: set selects to `--neu-r-field`, with a check that a select's radius
+  equals a text field's, red-proofed against 15px.
+
+## What the build claims (builder's report, not independently verified)
+- New `hostv2/src/neu-fields.css`, one `@import` in `neu.css`, no JSX changed. Every input/textarea: radius 12px
+  (`--neu-r-field`), inset carve on `--neu-c-well`, no border, min height 46px, placeholder `--neu-c-hint`.
+- Outliers the builder measured before: "$ paid" 18px with a halo outside the edge; base `.field` 12px; guests count and
+  After count 20px; calendar step date 10px; search palette 8px with no halo; payment amount no halo; Ask bar 0px in a
+  24px wrapper. Placeholders were 3.5:1; now 5.27:1 or better.
+- Guard: `e2e/everyTextFieldIsOneField.spec.mjs` (+ `fieldKit.mjs`, `fieldWalk.mjs`, survey tool `_fieldCrawl.spec.mjs`).
+  Builder reports it flagged 23 fields at 390 dark before the fix and 46 entries with the fault put back.
+- Existing specs: 143 passed, 14 skipped, 4 failed; the builder says all 4 fail the same on the baseline.
+
+## Known gaps (builder's own list, still open)
+- Not measured: venue capture, invite design fields, Create page, lodging fields, receipt sheet, After recap note and lesson.
+- The 46px floor was not run against the wider geometry specs (a11yFix2*, theDepthLookFitsSmallScreens, thePhoneFixes, etc.).
+- Three wrapper-is-the-field cases are allowlisted (Ask bar, search palette, payment amount readout): unreviewed.
+
+## To finish
+1. Independent check: own measurement on the unmeasured screens, fault-test the guard (4px radius, old halo, removed
+   `@import`, 40px floor), geometry suites vs baseline `7f21e490d`, zoomed "$ paid" next to "$ a price", dark and light.
+2. Select radius to 12px (above).
+3. Merge onto `neu-preview` only after 1 passes.
