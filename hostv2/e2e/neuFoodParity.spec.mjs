@@ -351,7 +351,29 @@ test('W9 plate: at 390 the list step is a plate with the bought bar inside it', 
   const plate = page.locator(PLATE);
   await expect(plate.locator('.neu-vp-title')).toHaveText('Shop the list.');
   await expect(plate.locator('[data-bought-bar] [role="progressbar"]')).toHaveAttribute('aria-valuenow', '0');
-  await expect(plate.locator('[data-bought-bar]')).toContainText(/^0 of \d+ bought/);
+  await expect(plate.locator('[data-bought-bar]')).toContainText('$0 paid');
+  await expect(plate.locator('[data-bought-bar]')).toContainText(/about \$[\d,]+ still estimated/);
+});
+test('W9: the sentence counts the REAL lines (its total is the number of rows in the list), and the bar says what was paid and what is still estimated', async ({ page }) => {
+  const plan = { ...PLAN, id: 'why-list-paid', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, foodGot: { p_ribs: true }, foodLocked: { p_ribs: 64.65 } };
+  const sheet = await boot(page, '&neu=1', plan, false);
+  const why = page.locator('[data-parts-kit="food"] [data-step-why]');
+  await expect(why).toHaveText(/^1 of \d+ bought\./);
+  const total = Number((await why.innerText()).match(/^1 of (\d+) bought/)[1]);
+  // the paid line is the entered price, to the cent; the remainder is an estimate of what is left to buy
+  const bar = page.locator('[data-parts-kit="food"] [data-bought-bar]');
+  if (await bar.count()) {
+    await expect(bar).toContainText('$64.65 paid');
+    await expect(bar.locator('[role="progressbar"]')).toHaveAttribute('aria-valuenow', '1');
+    await expect(bar.locator('[role="progressbar"]')).toHaveAttribute('aria-valuemax', String(total));
+  }
+  // the list itself: open Shop the list and count its rows
+  const key = page.locator('[data-parts-kit="food"] [data-part-action], [data-parts-kit="food"] [data-vp-key]').first();
+  await key.click();
+  const dlg = page.locator('.sheet[role="dialog"]').last();
+  await expect(dlg).toBeVisible();
+  const rows = await dlg.getByRole('button', { name: /^Open / }).count();
+  expect(rows, 'the sentence total is the list row count (shopping rows the host buys)').toBe(total);
 });
 test('W6 plate: at 390 the dish tokens sit inside the plate, raised when named and sunken when not', async ({ page }) => {
   test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 board W6)');
