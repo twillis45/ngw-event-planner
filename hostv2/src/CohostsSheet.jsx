@@ -18,6 +18,7 @@ import BusyLine from './BusyLine.jsx';
 import { cohostsHeadline } from '@app/lib/sectionHeadlines';
 import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
 import { neuIsOn } from './DoneCard.jsx';
+import HoldToConfirm from './HoldToConfirm.jsx';
 
 // THE DEPTH LOOK (?neu=1; canvas CO1): what co-hosts are, how one is added, and the one thing that stands in the way.
 // It stands in when there is nothing to list or invite yet, instead of a blank sheet: signed out (a co-host joins the
@@ -207,7 +208,13 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
                   {state.cohosts.map((c) => (
                     <li key={c.id} data-status={c.status} style={c.roles ? { flexWrap: 'wrap' } : undefined}>
                       <span>{c.email}<span className="fam-sub"> · {c.status === 'joined' ? 'Joined' : 'Invited — not signed in yet'}</span></span>
-                      {confirm === c.id ? (
+                      {confirm === c.id && neuIsOn() ? (
+                        // THE DEPTH LOOK (canvas OM2): removing a co-host is a hold, because they lose the plan at once.
+                        <span className="actions-row" data-neu-cohost-remove style={{ flexBasis: '100%', flexDirection: 'column', alignItems: 'stretch' }}>
+                          <HoldToConfirm label={'Hold to remove ' + (c.email.split('@')[0] || 'them')} hint="They lose this plan at once — so removing is a hold." onConfirm={() => remove(c)} />
+                          <button className="mini" onClick={() => setConfirm('')}>Keep</button>
+                        </span>
+                      ) : confirm === c.id ? (
                         <span className="actions-row">
                           <button className="mini danger" disabled={busy === c.id} onClick={() => remove(c)}>Remove</button>
                           <button className="mini" onClick={() => setConfirm('')}>Keep</button>
