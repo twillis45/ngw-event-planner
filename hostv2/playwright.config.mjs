@@ -11,14 +11,6 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewports, 390x844 and 1194x834 (a receipt can be read from a photo, owner approved 12/8/2026).
   '**/aReceiptCanBeReadFromAPhoto.spec.mjs',
-  // Its own viewport, 390x844 at 2x, light and dark (a stock is drawn from its own tile, owner-approved study 12/10/2026).
-  '**/aStockIsDrawnFromItsTile.spec.mjs',
-  // Its own viewport, 390x844 (the store header and the cart line, ?neu=1, SH1 12/10/2026).
-  '**/theStoreHeaderAndTheCart.spec.mjs',
-  // Its own viewport, 390x844 (the store header and the cart line, ?neu=1, SH1 12/10/2026).
-  '**/theStoreHeaderAndTheCart.spec.mjs',
-  // Its own viewport, 390x844 at 2x, light and dark (a stock is drawn from its own tile, owner-approved study 12/10/2026).
-  '**/aStockIsDrawnFromItsTile.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, light (the budget follows the planned count, owner 12/6/2026).
   '**/theBudgetFollowsThePlannedCount.spec.mjs',
   // Its own viewports, 390x844, 834x1194 and 1194x834, dark and light (status reads in solid chips, owner option B, 12/5/2026).
@@ -326,6 +318,7 @@ const SELF_PINNED = [
   '**/anOpenedItemSpeaksPlainly.spec.mjs',
   '**/whatsSpentHasOneSource.spec.mjs',
   '**/whatYouPaidHasOneEntry.spec.mjs',
+  '**/thePaidPriceSavesAndMovesOn.spec.mjs',
   // Its own viewports, 390 and 1194 (the bundle hero answers its own question, owner 11/30/2026).
   '**/aBundleHeroAnswersItsQuestion.spec.mjs',
   // Its own viewports, 390 and 1194, both shells (Wave 2 group A pages, 11/30/2026).
@@ -346,6 +339,8 @@ const SELF_PINNED = [
   '**/theBudgetNumbersAgree.spec.mjs',
   // Its own viewports, 1194x834, 834x1194 and 390x844, dark and light (the month lists the picked day, owner option C, 12/6/2026).
   '**/theMonthListsThePickedDay.spec.mjs',
+  // Its own viewport, 390x844, classic and ?neu=1 (the Dietary answer: meal types apart from allergies, "How many?", owner 12/12/2026).
+  '**/theDietaryAnswerAsksHowMany.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,

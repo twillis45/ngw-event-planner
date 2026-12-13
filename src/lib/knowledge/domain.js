@@ -45,7 +45,7 @@ export const KNOWLEDGE_DOMAINS = [
     id: 'intimate-gatherings',
     label: 'Intimate Gatherings',
     description: 'Small-group, home-hosted social events. Shared: seating, food quantity, atmosphere, hospitality.',
-    playbookTypes: ['Dinner Party', 'Sunday Dinner', 'Card Party', 'Watch Party', 'Game Night'],
+    playbookTypes: ['Dinner Party', 'Sunday Dinner', 'Brunch', 'Card Party', 'Watch Party', 'Game Night'],
     sharedFields: ['p_*.qtyPerGuest', 'decisions', 'tasks'],
     researchPriority: 'low',
     tags: ['intimate', 'home', 'social'],

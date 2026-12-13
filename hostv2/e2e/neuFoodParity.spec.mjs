@@ -1,0 +1,177 @@
+// ─── FOOD FLOW, CANVAS-TO-CODE PARITY (?neu=1): SH9, ... ─────────────────────
+// Each test names the audit row it closes. Runs at the config's phone, tablet,
+// tall-tablet and desktop projects. Demo data; nothing sent.
+import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
+
+const PLAN = { id: 'food-parity', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
+  guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707' };
+
+const boot = async (page, query = '&neu=1', plan = PLAN, openList = true) => {
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, plan);
+  await page.goto('?elegant=1&parts=new&shell=new' + query);
+  await settled(page);
+  await openSectionByName(page, /The spread|Food/, { settle: 700 });
+  if (!openList) return null;
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  return page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])');
+};
+const openRow = async (sheet, name) => {
+  await sheet.getByRole('button', { name: new RegExp('^Open ' + name) }).first().click();
+  return sheet.page().locator('[data-shop-item-sheet]');
+};
+
+// SH9 · Swapped: the swaps say what they are, what is on the list now and at what price, and one key goes back.
+test('SH9: the swaps open with the board\'s sentence; a swapped line says what is on the list now, its price, and one key goes back', async ({ page }) => {
+  const sheet = await boot(page);
+  const item = await openRow(sheet, 'Chicken wings');
+  const swaps = item.locator('[data-swaps]');
+  await swaps.locator('summary').click();
+  await expect(swaps.locator('[data-swap-intro]')).toHaveText(/^Swaps the playbook suggests for .+\. Your list counts the swap at the same price until it has its own\.$/);
+  await expect(swaps.locator('[data-swap-back]')).toHaveCount(0);
+  await swaps.locator('.chips .chip').first().click();
+  const sw = item.locator('[data-swaps]');
+  await expect(sw.locator('[data-swap-now]')).toContainText('On your list now');
+  await expect(sw.locator('[data-swap-now]')).toContainText(/\$\d/);
+  await expect(sw.locator('.chips .chip', { hasText: /^back to/i })).toHaveCount(0);
+  await sw.locator('[data-swap-back]').click();
+  await expect(sw.locator('[data-swap-back]')).toHaveCount(0);
+  await expect(sw.locator('[data-swap-now]')).toHaveCount(0);
+});
+
+// W15 · Is it enough?: the opened line draws its amount against the aim and says what a guest gets.
+test('W15: an opened line draws the portion meter, a notch at the aim and a fill inside the track, with the sentence under it', async ({ page }) => {
+  const sheet = await boot(page);
+  const item = await openRow(sheet, 'Chicken wings');
+  const meter = item.locator('[data-ni-meter]');
+  await expect(meter).toBeVisible();
+  await expect(meter.locator('[data-ni-meter-line]')).toHaveText(/^About .+ a guest\. The aim is .+ a guest for \d+, so (plenty, and leftovers likely|it may run short|about right)\./);
+  const g = await meter.evaluate((el) => {
+    const bar = el.querySelector('.ni-meter-bar').getBoundingClientRect();
+    const fill = el.querySelector('.ni-meter-fill').getBoundingClientRect();
+    const notch = el.querySelector('.ni-meter-notch').getBoundingClientRect();
+    return { bar: bar.width, fill: fill.width, notchIn: notch.left >= bar.left - 1 && notch.right <= bar.right + 1, fillIn: fill.right <= bar.right + 1, h: bar.height };
+  });
+  expect(g.bar).toBeGreaterThan(100);
+  expect(g.fill).toBeGreaterThan(0);
+  expect(g.fillIn && g.notchIn).toBe(true);
+});
+
+// W3 · The menu calls: with how-it-is-cooked answered, two or three open menu calls sit on one plate (our pick lit in each,
+// its reason under it) and one key takes them all. Phone only here; the wide boards (FD-D, FD-IL) keep the step card.
+test('W3: the open menu calls show together, our pick lit in each, and "Go with both" settles them all', async ({ page }) => {
+  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 board W3)');
+  const plan = { ...PLAN, id: 'menu-calls', name: 'Cookout', type: 'The Cookout', foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything' }, guestEstimate: 12 };
+  await boot(page, '&neu=1', plan, false);
+  const q = page.locator('[data-parts-kit="food"] [data-menu-calls]');
+  await expect(q).toBeVisible();
+  const n = await q.locator('[role="radiogroup"]').count();
+  expect(n).toBeGreaterThanOrEqual(2);
+  for (let i = 0; i < n; i += 1) {
+    const grp = q.locator('[role="radiogroup"]').nth(i);
+    await expect(grp.locator('[data-our-pick]')).toHaveCount(1);
+  }
+  await expect(q.locator('[data-engine-why]').first()).toContainText(/^Our pick is lit: /);
+  const key = page.locator('[data-parts-kit="food"] [data-part-action="menu-all"]');
+  await expect(key).toHaveText(n === 2 ? 'Go with both' : 'Go with all ' + ['', '', 'two', 'three'][n]);
+  // nothing else on the page is lost: the path and its menu step stay
+  const fold = page.locator('[data-parts-kit="food"] [data-path-fold] button');
+  if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  await expect(page.locator('[data-parts-kit="food"] [data-step="menu"]')).toBeVisible();
+  await key.click();
+  await expect(q).toHaveCount(0);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
+  expect(Object.keys(saved.foodChoices).length).toBeGreaterThanOrEqual(1 + n);
+});
+
+// C24 · A new allergy reopens it: a reply that adds a need after Dietary needs was noted says who, what, and that it is open again.
+const ALL_CALLS = { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Full bar + punch', game_day: 'No — cookout only', fire_type: 'Charcoal' };
+test('C24: a reply that adds an allergy after Dietary needs was noted says so on the food page, with the new need marked', async ({ page }) => {
+  const plan = { ...PLAN, id: 'diet-reopen', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, dietaryNotedTags: ['Vegetarian'],
+    guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', diets: ['Vegetarian'] }, { id: 'b', name: 'Kim', rsvp: 'yes', needs: 'shellfish allergy' }] };
+  await boot(page, '&neu=1', plan, false);
+  const card = page.locator('[data-parts-kit="food"] [data-diet-reopen]');
+  await expect(card).toBeVisible();
+  await expect(card.getByRole('heading', { level: 2 })).toHaveText('Kim has a shellfish allergy.');
+  await expect(card).toContainText('Dietary needs was done. It’s open again until you note this one.');
+  await expect(card.locator('[data-chip-new]')).toHaveText('Shellfish allergy · new');
+  await expect(card.locator('[data-chip]:not([data-chip-new])')).toHaveText(['Vegetarian']);
+});
+test('C24 control: with every reported need noted there is no reopen card', async ({ page }) => {
+  const plan = { ...PLAN, id: 'diet-noted', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, dietaryNotedTags: ['Vegetarian', 'Shellfish'],
+    guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', diets: ['Vegetarian'] }, { id: 'b', name: 'Kim', rsvp: 'yes', needs: 'shellfish allergy' }] };
+  await boot(page, '&neu=1', plan, false);
+  await expect(page.locator('[data-parts-kit="food"]')).toBeVisible();
+  await expect(page.locator('[data-parts-kit="food"] [data-diet-reopen]')).toHaveCount(0);
+});
+
+// W4 · dietary needs lit, W9 · Bought lit: the next step says what is true now under its title, on the phone page.
+test('W4: with the menu settled and nothing noted, the diet step says what is noted so far and who has not said', async ({ page }) => {
+  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 boards W4, W9)');
+  const plan = { ...PLAN, id: 'why-diet', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS,
+    guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', needs: 'nut allergy' }, { id: 'b', name: 'Kim', rsvp: 'yes' }] };
+  await boot(page, '&neu=1', plan, false);
+  await expect(page.locator('[data-parts-kit="food"] [data-step-why]')).toHaveText(/^1 nut allergy so far/);
+});
+test('W9: with the menu and diet done, the list step says how much is bought and what is biggest to buy', async ({ page }) => {
+  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 boards W4, W9)');
+  const plan = { ...PLAN, id: 'why-list', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true };
+  await boot(page, '&neu=1', plan, false);
+  await expect(page.locator('[data-parts-kit="food"] [data-step-why]')).toHaveText(/^0 of \d+ bought\. Biggest to buy: .+\.$/);
+});
+
+// SH8 · Two prices were entered: each price is one key that shows the amount and what keeping it means, and the sheet says what the list counts now.
+test('SH8: two prices are two keys with the amount and "Keep $x", a "Counting now" line says what the list uses, and a pick clears the ask', async ({ page }) => {
+  const plan = { ...PLAN, id: 'two-prices', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, paidConflicts: { p_ribs: { amounts: [64.65, 68] } } };
+  const sheet = await boot(page, '&neu=1', plan);
+  const item = await openRow(sheet, 'Ribs');
+  const ask = item.locator('[data-paid-conflict]');
+  await expect(ask).toBeVisible();
+  const keys = ask.locator('[data-price-key]');
+  await expect(keys).toHaveCount(2);
+  await expect(keys.nth(0)).toHaveText(/^\$64\.65\s*Keep \$64\.65$/);
+  await expect(keys.nth(1)).toHaveText(/^\$68\.00\s*Keep \$68\.00$/);
+  await expect(ask.locator('[data-counting-now]')).toHaveText(/^Counting now\s*(estimate|[A-Z].*)\s*·?\s*\$\d/);
+  await keys.nth(1).click();
+  await expect(item.locator('[data-paid-conflict]')).toHaveCount(0);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
+  expect(saved.foodLocked.p_ribs).toBe(68);
+  expect((saved.paidConflicts || {}).p_ribs).toBeUndefined();
+});
+
+// W6 · who brings what lit: at the bring step each dish is a token, raised when someone is bringing it and sunken when no one is, under a one-line key.
+test('W6: at the bring step the phone page shows each dish as a token (raised if named, sunken if not) and the key to read them', async ({ page }) => {
+  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 boards W6, W7)');
+  const plan = { ...PLAN, id: 'bring-tokens', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true };
+  await boot(page, '&neu=1', plan, false);
+  const w = page.locator('[data-parts-kit="food"] [data-bring-tokens]');
+  await expect(w).toBeVisible();
+  await expect(page.locator('[data-parts-kit="food"] [data-step-why]')).toHaveText('Raised: someone’s bringing it. Sunken: no one yet.');
+  const rows = w.locator('[data-bring]');
+  expect(await rows.count()).toBeGreaterThanOrEqual(2);
+  await expect(w.locator('.nb-tok.is-open').first()).toBeVisible();
+  await rows.first().click();
+  await expect(page.locator('.sheet[role="dialog"]').last()).toBeVisible();
+});
+
+// F8 · No kitchen: an inset card says why there is no list and offers the two things the day needs, who brings what and a caterer.
+test('F8: with no kitchen the page says why there is no list and offers Who brings what and Hire a caterer, each a door', async ({ page }) => {
+  const plan = { ...PLAN, id: 'no-kitchen', name: 'Mom’s 80th', type: 'Birthday', date: '2027-06-17', endDate: '2027-06-21', isDestination: true, venueCity: 'Santa Fe', state: 'NM',
+    guestCount: 10, totalBudget: 4000, foodChoices: { food_style: 'Drop-off catering', alcohol: 'Beer + wine', dest_lodging: 'A room block I guarantee fills' } };
+  await boot(page, '&neu=1', plan, false);
+  const card = page.locator('[data-parts-kit="food"] [data-no-kitchen]');
+  await expect(card).toBeVisible();
+  await expect(card.getByRole('heading', { level: 2 })).toHaveText('No shopping list here');
+  await expect(card).toContainText('There is no kitchen to cook in. What the day needs is a caterer, or food people bring ready to eat.');
+  await expect(card.locator('[data-nk-door]')).toHaveCount(2);
+  await expect(card.locator('[data-nk-door="bring"]')).toContainText('Who brings what');
+  await expect(card.locator('[data-nk-door="bring"]')).toContainText('Ready-to-eat dishes from guests');
+  await expect(card.locator('[data-nk-door="caterer"]')).toContainText('Hire a caterer');
+  await expect(card.locator('[data-nk-door="caterer"]')).toContainText('People you’re hiring');
+  await expect(page.locator('[data-parts-kit="food"] [data-part-rows="groups"]')).toHaveCount(0);
+  await card.locator('[data-nk-door="caterer"]').click();
+  await expect(page.locator('.sheet[role="dialog"], [data-parts-kit="vendors"]').last()).toBeVisible();
+});

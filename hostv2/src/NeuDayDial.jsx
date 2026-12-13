@@ -11,7 +11,7 @@
 // and a drag around the dial turns it with your finger, a light tick per notch
 // (haptic.notch), settling on the nearest moment when you let go. Reduced
 // motion: it jumps, nothing glides.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './neu.css';
 import { dialDots, dialClock, DIAL_PHASE_LABEL, TRIP_PHASE_LABEL } from './neuMode.js';
 import './neu-dial.css';
@@ -29,6 +29,17 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
   const dial = useRef(null);
   const drag = useRef(null);
   const [turn, setTurn] = useState(null);   // degrees while a finger is turning the ring, else null
+  const [foc, setFoc] = useState(null);     // the dot that has the keyboard (the dial's one tab stop follows it), else null
+  const [width, setWidth] = useState(0);    // the dial's own width, so a dot's touch area can be cut to the room its neighbours leave it
+  const [wellR, setWellR] = useState(0);    // the face's radius: a dot's touch area never runs in under it (the face is above the ring), it slides outward instead
+  useEffect(() => {
+    const el = dial.current; if (!el) return undefined;
+    const read = () => { setWidth(el.getBoundingClientRect().width); const w = el.querySelector('.neu-dial-well'); setWellR(w ? w.getBoundingClientRect().width / 2 : 0); };
+    read();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(read); ro.observe(el);
+    return () => ro.disconnect();
+  }, [list.length < 2]);
   if (list.length < 2) return null;
   const active = Math.max(0, Math.min(list.length - 1, dayIdx || 0));
   const dots = dialDots(list, { active, done: done || {}, nowMin, minsOf, live });

@@ -59,7 +59,7 @@ import { AskColumn, Eyebrow, BigValue, BigValueInput, GuideLine, Grounding, CtaR
 import { PeopleHero, AttendanceDecision, StillUnknown, OneMove, GetResponses, PeopleRail, SectionHead } from './PeopleSurface';
 import { eventPlan, applicableReadinessAxes } from '@app/CommandCenter';
 import { replyLinkUrl, emailInviteTo, invitesReachedEdit, inviteSentFields, emailNudgeTo, nudgedEdit, linkSharedFields, markedSentFields } from '@app/lib/inviteSend';
-import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, reopenCountEdit, guestFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit } from '@app/lib/guestEdits';
+import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, reopenCountEdit, guestFieldEdit, guestsFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit } from '@app/lib/guestEdits';
 import { saveCustomEvents, patchSavedEvent, exportCustomEvents, listBackups, restoreBackup, importCustomEvents, durabilityStatus, readCustomEvents } from '@app/lib/customEventStore';
 import { buildCrabProcurement } from '@app/lib/procurement';
 import { buildAssembleRevealStages, unresolvedBlockerStages } from '@app/lib/assembleRevealEngines';
@@ -173,7 +173,7 @@ import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay, taskWasReachable } from '@app/lib/taskLead';
 // playbookDayOfChecklist was a finished engine with ZERO hostv2 imports — the
 // frozen CRA rendered it and the shipping shell never did (audit 2026-08-21).
-import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent } from '@app/lib/playbooks';
+import { playbookDayOfChecklist, isPairEvent } from '@app/lib/playbooks';
 import { settleChoicePatch, choiceStateFor, choiceAttribution } from '@app/lib/choiceProvenance';
 import { reconcileChecklist, reconcileSummary } from '@app/lib/checklistReconcile';
 import { measureRows, playReorder } from '@app/lib/flipReorder';
@@ -242,7 +242,6 @@ import { serviceStyle } from '@app/lib/serviceStyle';
 import { marketFor } from '@app/lib/marketFor';
 import { metroForPlace } from '@app/lib/metroForPlace';
 import CostSplitSheet, { splitRowSub } from './CostSplitSheet.jsx';
-import { PayKeypad, PayCats, CutRows } from './NeuMoneySheets.jsx';
 import TripFlights from './TripFlights.jsx';
 import ReceiptSheet from './ReceiptSheet.jsx';
 import { removeReceiptPhoto } from '@app/lib/receiptPhotoKeep';
@@ -254,6 +253,7 @@ import CohostsSheet from './CohostsSheet.jsx';
 import MessagesSheet from './MessagesSheet.jsx';
 import { AfterStage } from './AfterPage.jsx';
 import ThanksSheet from './ThanksSheet.jsx';
+import NeuWrapped from './NeuWrapped.jsx';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import DeviceNotificationsRow from './DeviceNotificationsRow.jsx';
 import { claimCohostInvites, myCohostRoles } from '@app/lib/api/cohosts';
@@ -300,6 +300,7 @@ import { typeLineFor } from '@app/lib/eventMasthead';
 import { confirmedCovers, coversWithWord } from '@app/lib/confirmedCovers';
 import { shoppingHint } from '@app/lib/shoppableUnit';
 import { itemHostVoice, priceLayerPhrase, priceBasisPhrase } from '@app/lib/itemHostVoice';
+import { portionMeter } from '@app/lib/portionMeter';
 import { markSignal, lastSignalNote } from './offline/lastSignal';
 import { buildReturnSnapshot, readReturnSnapshot, writeReturnSnapshot, deriveReturnNarration, narrationDuplicatesTelling } from '@app/lib/returnNarration';
 import { makeRecord, appendDecision, latestRationaleForSubject } from '@app/lib/decisionMemory';
@@ -357,9 +358,6 @@ import { shoppingLight } from './shoppingLight';
 import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
 import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
 import './shoppingList.css';
-import './neu-rail.css';
-// The depth look's menu tiles say one word (canvas MN-D): "Your money" is Money, "Food, drinks & supplies" is Food. The full label stays the row's accessible name.
-const railShort = (l) => String(l || '').replace(/^(Your|The) /, '').split(/[ ,&]/)[0];
 import './neu-pop.css';
 import { isStorePricesConfigured, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
 import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost } from '@app/lib/vendorAccountability/derive';
@@ -471,7 +469,7 @@ import { heartPlaceholders, heartFieldsFor } from '@app/lib/heartPrompts';
 // on the root as a data attribute rather than forking JSX at every call site:
 // layout is the stylesheet's job, and one attribute lets it do that job.
 import { useBreakpoint, useWideScreen, usePortrait } from '@app/lib/viewport';
-import { sectionGroups, nextOpenSection, ASK_LABEL, lodgingLabelFor, LODGING_LABEL, vendorsLabelFor, rowVoice } from '@app/lib/sectionDirectory';
+import { sectionGroups, nextOpenSection, ASK_LABEL, LODGING_LABEL, vendorsLabelFor, rowVoice } from '@app/lib/sectionDirectory';
 import { sectionIcon } from './sectionIcons';
 import { Glyph } from './glyphs';
 import PlanSwitcherSheet from './PlanSwitcherSheet.jsx';
@@ -551,8 +549,6 @@ import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights, keyWord, wxShort } from './neuMode.js';
 import NeuInviteStep from './NeuInviteStep.jsx';
 import NeuBudgetDial from './NeuBudgetDial.jsx';
-import { installPress, pressPrefs, setPressPref, keyClick, buzz, reduceMotion } from './neuPress.js';
-import NeuMoneyHead from './NeuMoneyHead.jsx';
 import HoldToConfirm, { PlanLights } from './HoldToConfirm.jsx';
 import NeuItemSheet from './NeuItemSheet.jsx';
 
@@ -1643,6 +1639,8 @@ export default function HostShellV2() {
   // so iPad mini and Air landscape have them too). Below 1024 a part page's
   // card opens over the page, which stays behind it.
   const [splitWide, setSplitWide] = useState(() => { try { return window.matchMedia('(min-width: 1024px)').matches; } catch { return false; } });
+  // The depth look's two-pane Risks, Seats, Space and Venue (NeuBxB) draw their own detail pane, so no card docks beside them.
+  const bxWide = useBxWide();
   useEffect(() => {
     let mq; try { mq = window.matchMedia('(min-width: 1024px)'); } catch { return undefined; }
     const on = () => setSplitWide(mq.matches);
@@ -1756,8 +1754,12 @@ export default function HostShellV2() {
   // is one pane with a menu button that slides the same sidebar in; a phone
   // held sideways (640-1023, wider than tall) gets the sidebar beside one pane,
   // packed for a short screen (shortSide).
-  const shellKind = shellNew ? shellFor(navMode) : null;
+  // THE DEPTH LOOK KEEPS THE DOCK ON AN IPAD HELD UPRIGHT (canvas NV1-IP / YP1-IP "the dock stays"): the glass dock, not a menu button
+  // that slides the sidebar in, so a place is one tap away at every width, as on the phone.
+  const shellKind = shellNew ? (neuMode && navMode === 'bar' ? 'new' : shellFor(navMode)) : null;
   const shellTabs = shellKind === 'new';
+  // THE IPAD HELD UPRIGHT in the depth look (canvas NV1-IP / YP1-IP; NeuIpadP.jsx): the dock stays, the board lays out as plates. One flag for the markup; neu-ip.css reads the same media query.
+  const ipadP = useIpadP() && neuMode && shellTabs;
   const shellSide = shellKind === 'side';
   const shellPane = shellKind === 'pane';
   const shortSide = shellSide && navMode === 'short-rail';
@@ -1947,6 +1949,10 @@ export default function HostShellV2() {
   // SPOTLIGHT for why it no longer does.) Reset on every toast() call, so a stale title never carries over.
   const [toastMeta, setToastMeta] = useState({});
   const [handledOpen, setHandledOpen] = useState(false);
+  // YOUR PLAN AT 1180 AND 1440 (?neu=1): the key whose detail the right plate shows; null means the lit key (NeuDeskPlan).
+  const [deskOpen, setDeskOpen] = useState(null);
+  // The keys the host rarely needs sit behind one quiet "More" key beside the desk's detail plate (every one is still a key, one tap on More away).
+  const [deskMore, setDeskMore] = useState(false);
   // ── THE ONLY OPENER WAS HIDDEN ON THE PHONE (2026-09-17) ──────────────────
   // The "what's counted" panel (~:9740) carries the four readiness pillar
   // pills — Calls to make / People / Paperwork / Checklist — and the engine's
@@ -3532,7 +3538,9 @@ export default function HostShellV2() {
     // the bar (aTallIPadGetsItsOwnBoard), and the extra rows ran 22-61px past it.
     // The owner's approved render was the phone (390) and the desktop (1440).
     const shortWide = typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerHeight < 900;
-    const roomForAll = bp === 'mobile' || (bp === 'desktop' && !shortWide);
+    // THE DEPTH LOOK'S PLATE IS ONE PLATE AT 1440 AND AT 1180 (canvas NV1-D / NV1-IL; owner 12/12/2026): the answers stand in it at both, the lit key
+    // under our pick, and the page under the plate scrolls in its own column. Without ?neu=1 a short wide screen keeps its fold.
+    const roomForAll = bp === 'mobile' || (bp === 'desktop' && !shortWide) || (neuMode && (bp === 'desktop' || bp === 'tablet-land'));
     // And only while the other answers are short (10 words or fewer in all):
     // Thanksgiving's four 12-word answers ran Next step to 85 words against
     // UX_12's 40-word budget (theNextStepKeepsItsWordBudget, a ratchet that may
@@ -3810,6 +3818,19 @@ export default function HostShellV2() {
   // so anything in it was typed, and a typed number is a real receipt
   // (event.foodReal); the low/high-end buttons write an estimate instead.
   const [tuneCost, setTuneCost] = useState('');
+  // The price box saves a moment after the last key (owner 12/12/2026: "not saving right away"), and
+  // moving to another line puts THAT line's own price in the box, never the one just left.
+  const paidTimer = useRef(null);
+  const paidSwipe = useRef(null);
+  const openLineWithItsPrice = (id) => {
+    clearTimeout(paidTimer.current);
+    const nx = ((foodPlan && foodPlan.list) || []).find((x) => x && x.id === id);
+    const nReal = !!nx && nx.locked != null && (event.foodReal || {})[id] === true;
+    setTuneCost(nReal ? paidText(nx.locked) : '');
+    setFoodTune(id);
+    // The new line's box takes the focus once it has rendered, so the next price can be typed at once.
+    requestAnimationFrame(() => requestAnimationFrame(() => { const b = document.querySelector('[data-food-open="' + String(id).replace(/"/g, '\\"') + '"] .fo-paid, [data-shop-item-sheet] .fo-paid'); if (b) b.focus(); }));
+  };
   // Bulk price-lock — parity with legacy's "Use typical prices for the other
   // N items →" (App.js ~11040-11060). ids just locked by the bulk action, kept
   // local (never persisted to the event) so a one-tap undo can unwind exactly
@@ -4050,7 +4071,7 @@ export default function HostShellV2() {
   // guests + a real photo-album URL. Both appear on the invite ONLY after the
   // event date (the recap state), and only when set — never fabricated.
   const [recapDraft, setRecapDraft] = useState('');
-  // The recap is previewed before it reaches the invite link (owner E2, 11/24/2026).
+  // The recap is previewed before it reaches the invite link (owner E2, 11/24/2026; reversed 12/12/2026 in the depth look, which publishes in one tap and no longer reads this).
   const [recapPreview, setRecapPreview] = useState(false);
   const [albumDraft, setAlbumDraft] = useState('');
   // The checklist's "Add the album link" (owner pick, 11/21/2026) shows the
@@ -5076,6 +5097,7 @@ export default function HostShellV2() {
 
   // The toast line with nothing new to say: the waiting notice, if any, else nothing.
   const toastIdle = () => {
+    try { const a = document.activeElement; if (a && a.closest && a.closest('.toast')) giveFocusBack(); } catch { /* no document */ }
     const r = replyNoticeRef.current;
     if (r) { setToastMsg(r.msg); setToastAction(r.action); setToastTone(null); setToastMeta({ dismiss: true }); return; }
     setToastMsg(null); setToastAction(null); setToastTone(null);
@@ -5121,6 +5143,7 @@ export default function HostShellV2() {
     // ...and it is the only Undo on screen: the older edit's receipt retires.
     if (undoToastRef.current) { try { setHeroReceipt(null); } catch { /* not mounted yet */ } }
     setToastMsg(msg);
+    announce(msg);   // the persistent live region says it; the toast below is the picture (neuAnnounce.js)
     setToastAction(busy ? null : (action || ((opts && opts.sticky) ? { label: 'Got it', fn: dismissToast } : null)));
     setToastTone(tone || null);   // 'ok' ⇒ green confirmation; else neutral
     setToastMeta({ title: (opts && opts.title) || null, spotlight: !!(opts && opts.spotlight), busy, dismiss: !!(opts && opts.dismiss) });
@@ -5130,13 +5153,40 @@ export default function HostShellV2() {
     // read it AND decide; a plain notice keeps the original rhythm.
     toastTimer.current = setTimeout(toastIdle, action ? 6500 : 3400);
   };
+  // A toast with an action does not leave while a hand or a keyboard is on it (WCAG 2.2.1: the time to reach Undo is the reader's).
+  const pauseToast = () => { if (toastAction) clearTimeout(toastTimer.current); };
+  const resumeToast = () => { if (toastAction && !busyToastRef.current) { clearTimeout(toastTimer.current); toastTimer.current = setTimeout(toastIdle, 3000); } };
   // The toast's one action (Undo, Got it), wherever the line is shown.
   const runToastAction = () => {
     const fn = toastAction && toastAction.fn;
     if (toastAction && toastAction.notice) replyNoticeRef.current = null;
     clearTimeout(toastTimer.current); toastIdle();
     if (fn) fn();
+    giveFocusBack();
   };
+  // THE UNDO IS ONE TAB AWAY (reviewer 12/12): the toast sits after the dock in the page, so from a control the host just used it was
+  // a dozen stops off. While a toast with an action is up, Tab from the control that had the keyboard when it arrived goes to the
+  // action; and when the toast's action is used (or it leaves under focus) the keyboard goes back to that control, not to the page's top.
+  const toastOriginRef = useRef(null);
+  const giveFocusBack = () => {
+    const o = toastOriginRef.current;
+    if (o && o.isConnected) requestAnimationFrame(() => { try { o.focus({ preventScroll: true }); } catch { /* gone */ } });
+  };
+  useEffect(() => { ensureLiveRegion(); }, []);
+  useEffect(() => {
+    if (!toastMsg || !toastAction) return undefined;
+    const from = document.activeElement;
+    if (!from || from === document.body || (from.closest && from.closest('.toast'))) return undefined;
+    toastOriginRef.current = from;
+    const onKey = (e) => {
+      if (e.key !== 'Tab' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+      const u = document.querySelector('.toast.on .toast-undo');
+      if (!u) return;
+      e.preventDefault(); u.focus();
+    };
+    from.addEventListener('keydown', onKey);
+    return () => from.removeEventListener('keydown', onKey);
+  }, [toastMsg, toastAction]);
   const endBusyToast = () => {
     if (!busyToastRef.current) return;
     busyToastRef.current = false;
@@ -6748,6 +6798,9 @@ export default function HostShellV2() {
   const stageMode = stagewrapClass({ stage, sheet: sheet && sheet.kind });
   // Same surface identity, one band wider: is the persistent section rail up?
   const railUp = showsRail({ bp, portrait: elegantMode && portrait, stage, sheet: sheet && sheet.kind, shell: shellKind });
+  // ROUND FOUR (owner 12/12/2026): on a phone in the depth look these sheets leave the way a part page does, by one back key at the top left
+  // (.navbar > .backbtn); no grabber, no ‹ Sections, no Done. A sheet opened from inside another keeps its own way back.
+  const neuPlateHead = neuMode && bp === 'mobile' && !!sheet && !sheet.from && ['split', 'settings', 'help', 'messages'].includes(sheet.kind);
   // The tall iPad's first-screen slots (Where you stand, the fold control).
   const [ttStandSlot, setTtStandSlot] = useState(null);
   // The stay open in Travel & where everyone stays' editor (cohesion G2).
@@ -6833,6 +6886,12 @@ export default function HostShellV2() {
   // THE FOUR TABS (?shell=new, phone): places, never actions. Next step and
   // Your plan are the Plan stage's two views; The Day and After are stages.
   const shellView = stage === 'plan' ? planView : stage;
+  // EACH PLACE NAMES ITSELF IN THE TAB TITLE (reviewer 12/12: Your plan kept the ask's title, "How much do you want to spend?", and After and
+  // The Day wore the bare brand). Declared after the ask's title effect above so it wins for the three places that are not the ask.
+  const shellPlaceName = shellTabs ? (SHELL_TABS.find((t) => t[0] === shellView) || [])[1] : null;
+  useEffect(() => {
+    try { if (!welcome && shellPlaceName && shellView !== 'next') document.title = shellPlaceName + ' — ' + BRAND.full; } catch { /* title is cosmetic */ }
+  }, [shellView, shellPlaceName, welcome, heroAskText, mayBeCalm, askMode]);
   // NOTHING RESTS UNDER THE BOTTOM BAR (live check of v2026.12.04.12): the
   // phone's bar took the lit button and left its partners ("Change the
   // budget", "Mark done") at the page's foot, which IS the bar's top edge, so
@@ -6939,6 +6998,12 @@ export default function HostShellV2() {
     const n = typeof days === 'number' ? days : null;
     const far = n === null || n < 0 ? '' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`;
     return [d, far].filter(Boolean).join(' · ');
+  })();
+  // THE DEPTH LOOK'S SIDEBAR (canvas NV1-D): the plan's name and date are one quiet caption, "Todd's Winter Cookout · Wed, Dec 16".
+  const deskSide = neuMode && shellSide;
+  const shellSideShort = (() => {
+    if (!event.date) return '';
+    try { return new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; }
   })();
   // THE SIDEBAR'S KEYS (UX_13 §4): ↑ and ↓ move between its rows; Enter and
   // Space open the one she is on (the row is a button); Escape closes the
@@ -7440,7 +7505,7 @@ export default function HostShellV2() {
   // its Back still returns to the page alone. A sheet opened from the card
   // (from is the card, not the page) is the screen, as before.
   const partsBeside = partsNew && splitWide && (railUp || shellSide) && sheet && sheet.legacy && !guestsKitPage
-    && ['vendors', 'calls', 'checklist', 'risks'].includes(partOf(sheet.from)) ? partOf(sheet.from) : null;
+    && ['vendors', 'calls', 'checklist', 'risks'].includes(partOf(sheet.from)) && !(bxWide && partOf(sheet.from) === 'risks') ? partOf(sheet.from) : null;
   // THE CARD IS THE SELECTED ITEM (owner, 11/30/2026: "Selected item only"):
   // docked beside the list, a card opened on one vendor or one call shows that
   // one, titled with its name, not the whole sheet again. With no item (More's
@@ -8485,6 +8550,7 @@ export default function HostShellV2() {
   // BUDGET PROPOSE-DON'T-ASK: the editor leads with ONE grounded number (Typical) + agree/change;
   // "Change" opens the tiers+custom drawer. This flag = the host asked to change the number.
   const [budgetChanging, setBudgetChanging] = useState(false);
+  const budgetGrip = useRef(false);   // "A different amount" was picked: the dial it opens takes the keyboard (focus never drops to the body)
   const [budgetPick, setBudgetPick] = useState(null); // the budget question's picked choice (null: the lit one)
 
   // Row-level landings inside the prototype — a route with a real destination
@@ -10426,6 +10492,11 @@ export default function HostShellV2() {
     // kidsCount is the ENGINE's portion-skew knob (kids eat ~40% of adult
     // protein): lib/guestEdits derives it from the roster, for both shells.
     const ed = guestFieldEdit(event, i, patch, msg);
+    patchEvent(ed.patch, ed.msg);
+  };
+  // The same fields on several guests in ONE write ("Mark all thanked"): lib/guestEdits guestsFieldEdit, one patch, one Undo.
+  const writeGuests = (indices, patch, msg) => {
+    const ed = guestsFieldEdit(event, indices, patch, msg);
     patchEvent(ed.patch, ed.msg);
   };
   const removeGuest = (i) => {
@@ -12597,7 +12668,7 @@ export default function HostShellV2() {
           {short ? <Grounding>{short}</Grounding> : null}
           {roomsNote}
           <OptionList ariaLabel="Budget" value={picked}
-            onPick={(v) => { if (v === 'other') setBudgetChanging(true); else setBudgetPick(v); }}
+            onPick={(v) => { if (v === 'other') { budgetGrip.current = true; setBudgetChanging(true); } else setBudgetPick(v); }}
             options={[
               ...choices.map((c) => ({
                 value: c.amount,
@@ -13122,7 +13193,7 @@ export default function HostShellV2() {
   // After (stage 'after', AfterPage.jsx) reads the shell's own state and writers.
   const afterProps = {
     event, profile, isPast, money, spend, guests, fmt, elegantMode, ttHead, titleHead, setSheet, hostRowsGo,
-    toast, patchEvent, patchProfile, writeGuest, giftsAsked, albumAsked,
+    toast, patchEvent, patchProfile, writeGuest, writeGuests, giftsAsked, albumAsked,
     recapDraft, setRecapDraft, albumDraft, setAlbumDraft, recapPreview, setRecapPreview, lessonDraft, setLessonDraft,
     guestPhotoList, guestQuestionsWaiting,
     // ?parts=new: After as a path (Wave 3, AfterPage.jsx AfterPartPage).
@@ -13550,11 +13621,11 @@ export default function HostShellV2() {
                 onClick={() => { setShellMenu(false); setSheet({ kind: 'events' }); }}>
                 {sectionIcon('events')}
                 <span className="srail-l"><b><span id="side-plan-name">{String(event.name || '').trim()}</span> <Glyph name="caret" size={12} className="srail-car" /></b>
-                  {shellSideWhen && <small id="side-plan-when">{shellSideWhen}</small>}</span>
+                  {shellSideWhen && <small id="side-plan-when">{deskSide ? shellSideShort : shellSideWhen}</small>}</span>
                 <span className="sr-only" id="side-plan-ctx">, your plans</span>
                 <span className="sr-only" id="side-comma" aria-hidden="true">, </span>
               </button>
-              <button type="button" className="srail-row srail-find" data-shell-search data-shell-row aria-labelledby="side-find-l" title="Search"
+              <button type="button" className="srail-row srail-find" data-shell-search data-shell-row aria-labelledby="side-find-l" title={deskSide ? 'Search ⌘K' : 'Search'}
                 onClick={() => { setShellMenu(false); setSheet(null); setPaletteOpen(true); }}>
                 {sectionIcon('search')}
                 <span className="srail-l" id="side-find-l">Search</span>
@@ -13604,15 +13675,15 @@ export default function HostShellV2() {
                   one progress line, which opens What's counted (UX_13 §1). */}
               {shellOn && gi === 0 && shellRibbon && !dayHero && !isPast ? (
                 <button type="button" className="srail-t srail-prog" data-side-prog aria-expanded={handledOpen} aria-controls="whats-counted"
+                  aria-label={deskSide ? 'Your plan · ' + shellHandledLine() : undefined}
                   onClick={() => { setShellMenu(false); if (shellView !== 'next' && shellView !== 'plan') goShellTab('next'); setHandledOpen((o) => !o); }}>
-                  {'Your plan · ' + shellHandledLine()}
+                  {deskSide ? 'Your plan' : 'Your plan · ' + shellHandledLine()}
                 </button>
               ) : <div className="shelf-label srail-t">{g.title}</div>}
               {shellOn && gi === 0 && shellLooseParts().map((p) => (
                 <button key={'part-' + p.id} type="button" className="srail-row" data-yp-part={p.id} data-shell-row
                   aria-labelledby={'side-l-part-' + p.id + (shellLooseState(p) ? ' side-comma side-st-part-' + p.id : '')} title={areaLabelFor(p.id, event)} onClick={() => { setShellMenu(false); openPart(p); }}>
                   {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
-                  <span className="srail-l" id={'side-l-part-' + p.id}>{areaLabelFor(p.id, event)}</span>
                   <span className="srail-l" id={'side-l-part-' + p.id} data-short={railShort(areaLabelFor(p.id))}>{areaLabelFor(p.id)}</span>
                   {shellStateTag(shellLooseState(p), 'side-st-part-' + p.id)}
                 </button>
@@ -13640,6 +13711,7 @@ export default function HostShellV2() {
                           its pass row says it on every rail. */}
                       {r.k === 'pass' && <span className="srail-note" data-pass-note>{' · ' + passNote()}</span>}
                     </span>
+                    {neuMode && shellOn && <span className="neu-yp-key" aria-hidden="true">{keyWord(r.label)}</span>}
                     {shellOn && shellStateTag(shellRowState(r.k), 'side-st-' + r.k)}
                   </button>
                 );
@@ -14004,6 +14076,31 @@ export default function HostShellV2() {
                   pinned to the bottom. The board lays its own parts into the two
                   columns (styles.css, "THE IPAD SHELL"): the question's first
                   screen is the detail, "Then, in order" is the list. */}
+              {/* THE CALENDAR BESIDE THE QUESTION (canvas NV1-D / NV1-IL / NV1-IP): on an iPad or a desktop, the third column (below the
+                  hero on an iPad held upright) is the Calendar's own rail, so what is due and when costs no click. ?neu=1 only. */}
+              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={() => setSheet({ kind: 'calendar' })} />}
+              {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
+                  what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
+              {neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast && (
+                <NeuDnProgress ribbon={shellRibbon} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
+              )}
+              {neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast && (
+                <NeuDnTiles session={(() => {
+                  // steps due today: the Calendar rail's own reader (planCalendar), dated today and not done; the event's own day is not a step
+                  try {
+                    const today = localISO(getToday());
+                    return { n: calendarItems(event).items.filter((i) => i.date === today && i.kind !== 'event' && !i.done && !i.setAside).length };
+                  } catch { return null; }
+                })()} waiting={(() => {
+                  // replies still out (the guest count's own reader), vendors and helpers not yet confirmed (whoIsConfirmed's own groups)
+                  try {
+                    const gcr = guestCountResolved(event);
+                    const grp = whoIsConfirmedGroups(event, confirmationByVendor, helperAnswerByKey) || {};
+                    const parts = [['replies', gcr && gcr.reason === 'pending-rsvps' ? Number(gcr.pending) || 0 : 0], ['helpers', grp.helpers ? grp.helpers.count : 0], ['vendors', grp.vendors ? grp.vendors.count : 0]].filter(([, n]) => n > 0);
+                    return { n: parts.reduce((a, [, n]) => a + n, 0), words: parts.map(([w]) => w).join(', ') };
+                  } catch { return null; }
+                })()} />
+              )}
               {shellSide && planView === 'next' && (<>
                 <div className="shell-pane shell-pane-list" data-shell-pane="list" aria-hidden="true" />
                 <div className="shell-pane shell-pane-detail" data-shell-pane="detail" aria-hidden="true" />
@@ -14097,24 +14194,31 @@ export default function HostShellV2() {
                       <NeuRoundTwoNote lesson={roundTwoOf(event).lesson} onPutAway={() => patchEvent({ roundTwo: { ...roundTwoOf(event), lessonSeen: true } })} />
                     )}
                     {groups.map((g, gi) => {
+                      const moreGroup = deskSel && g.title === 'More';
+                      const moreOpen = moreGroup && moreOpenDesk;
                       // FEELING STUCK? rides right after Ask, as on All sections'
                       // index: the phone's four tabs had no other way in (12/1/2026).
                       // Its line is the help sheet's own promise.
                       const rows = g.rows.filter((r) => r.k !== 'pass').flatMap((r) => (r.k === 'ask' ? [r, { k: 'help', label: 'Feeling stuck?', sub: 'Where you stand, and the next move' }] : [r]));
                       return rows.length ? (
-                        <section key={g.title} className="yp-g" data-yp-group aria-label={g.title === 'Your plan' ? 'Sections' : g.title}>
-                          <h3 className="yp-gt">{g.title === 'Your plan' ? 'Sections' : g.title}</h3>
+                        <section key={g.title} className={'yp-g' + (moreGroup ? ' neu-am-moreg' : '')} data-yp-group aria-label={g.title === 'Your plan' ? 'Sections' : g.title}>
+                          {moreGroup ? null : <h3 className="yp-gt">{g.title === 'Your plan' ? 'Sections' : g.title}</h3>}
                           <div className="yp-panel">
+                            {moreGroup ? (
+                              <button type="button" className="yp-row neu-am-more" data-yp-more aria-expanded={moreOpen} aria-pressed={moreOpen} onClick={() => { setDeskMore(!moreOpen); if (moreOpen) setDeskOpen(null); }}>
+                                {sectionIcon('sections')}
+                                <span className="yp-name">More<small>{moreOpen ? 'Put the rest away' : 'The rest of the plan'}</small></span><span className="neu-yp-key" aria-hidden="true">More</span>
+                              </button>
+                            ) : null}
                             {gi === 0 && loose.map((p) => (
                               <button key={'part-' + p.id} type="button" className="yp-row" data-yp-part={p.id} data-yp-next={ypNextK === 'part:' + p.id ? '' : undefined} onClick={() => openPart(p)}>
                                 {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
-                                <span className="yp-name">{areaLabelFor(p.id)}</span><span className="neu-yp-key" aria-hidden="true">{keyWord(areaLabelFor(p.id))}</span>
                                 <span className="yp-name">{areaLabelFor(p.id, event)}</span>
                                 {st(shellLooseState(p))}
                                 <Glyph name="chevron" size={12} className="chev" />
                               </button>
                             ))}
-                            {rows.map((r) => {
+                            {(moreGroup && !moreOpen ? [] : rows).map((r) => {
                               const s0 = shellRowState(r.k);
                               return (
                                 <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} data-yp-next={ypNextK === r.k ? '' : undefined} data-before-day={beforeDayNeeds.has(r.k) ? '' : undefined} onClick={() => goToSection(r.k)}>
@@ -14130,10 +14234,10 @@ export default function HostShellV2() {
                         </section>
                       ) : null;
                     })}
-                    {groups.some((g) => g.rows.some((r) => r.k === 'pass')) && (
+                    {groups.some((g) => g.rows.some((r) => r.k === 'pass')) && !(deskSel && !moreOpenDesk) && (
                       <section className="yp-g" data-yp-group aria-label="The One-Event Pass">
                         <div className="yp-panel">
-                          <button type="button" className="yp-row" data-yp-section="pass" onClick={() => goToSection('pass')}>
+                          <button type="button" className="yp-row" data-yp-section="pass" data-yp-open={deskSel && deskK === 'pass' ? '' : undefined} aria-pressed={deskSel ? deskK === 'pass' : undefined} onClick={deskTap('pass', () => goToSection('pass'))}>
                             {sectionIcon('pass')}
                             <span className="yp-name">{groups.flatMap((g) => g.rows).find((r) => r.k === 'pass').label}<small>{passNote()}</small></span><span className="neu-yp-key" aria-hidden="true">Pass</span>
                             <Glyph name="chevron" size={12} className="chev" />
@@ -14141,6 +14245,7 @@ export default function HostShellV2() {
                         </div>
                       </section>
                     )}
+                    {deskPlate}
                   </div>
                 );
               })()}
@@ -14302,6 +14407,10 @@ export default function HostShellV2() {
                   progress, robustly at ANY content length (flex:1 + justify-center). Invisible
                   (display:contents) outside elegant so the normal board is untouched. */}
               <div className="ecenter">
+              {neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast && askMode && (() => {
+                const now = shellRibbon && (shellRibbon.parts || []).find((p) => p.now);
+                return now ? <NeuDnKicker label={areaLabelFor(now.id, event)} why={now.why} /> : null;
+              })()}
               {/* THE PASS IN THE FIRST SCREEN (owner decisions, 11/9/2026). Placed
                   first above Where you stand, it sat below the whole to-do list on
                   a phone; the owner moved it here. One quiet line, never a card, so
@@ -14656,15 +14765,32 @@ export default function HostShellV2() {
                   // "~7 came · a couple more likely walked in" — but attendance was
                   // never OBSERVED; walk-ins are a planning model, and "came" is a
                   // past-tense fact claim. The recap states only what's on file.
+                  // "The day, done." on a four-day trip (audit 2 lane C P2-3): one title for both renders.
+                  const doneTitle = nDays > 1
+                    ? (first ? first + '’s ' + nDays + ' days, done.' : 'All ' + nDays + ' days, done.')
+                    : (first ? first + '’s day, done.' : 'The day, done.');
+                  // THE DEPTH LOOK (?neu=1): the same facts and the same honest words as one status line, one owed row, two readouts and
+                  // one lit key (NeuWrapped). What is owed leads and is lit; "Save what worked" is lit only when nothing is owed.
+                  if (neuMode) {
+                    const spendV = money.planned ? afterSpendVerdict(money) : null;
+                    const firstOwed = String((owed.ledger[0] && owed.ledger[0].cueLabel) || (owed.due[0] && owed.due[0].task) || '').replace(/\.$/, '');
+                    return (
+                      <NeuWrapped title={doneTitle}
+                        owed={{ count: owed.owedCount, text: firstOwed, act: owed.ledger.length ? 'Settle up' : 'See what’s due' }}
+                        guests={{ value: yesN ? yesN + ' said yes' : (guests ? '~' + guests + ' planned' : '—'),
+                          sub: yesN ? (invitedN ? invitedN + ' invited — turnout itself wasn’t tracked.' : 'turnout itself wasn’t tracked.') : (guests ? 'no list was kept — this was the planning number.' : 'no list was kept.') }}
+                        spend={{ value: money.committed ? fmt(money.committed) : '—', state: spendV ? spendV.state : null,
+                          sub: money.planned ? spendV.line : (money.committed ? fmt(money.committed) + ' all told.' : 'no budget was tracked.') }}
+                        onOwed={() => setSheet({ kind: owed.ledger.length ? 'budget' : 'tasks' })} onSave={() => setStage('after')} />
+                    );
+                  }
                   const rowL = { fontSize: 'var(--t-pill)', fontWeight: 600, color: 'var(--muted)' };
                   const rowV = { fontSize: 26, fontWeight: 750, letterSpacing: '-.02em', fontVariantNumeric: 'tabular-nums' };
                   const rowSub = { margin: '3px 0 0', fontSize: 'var(--t-meta)', color: 'var(--muted)', lineHeight: 1.4 };
                   return (<>
                     <Eyebrow tone="ok" style={{ display: 'block' }}>Behind you</Eyebrow>
                     {/* "The day, done." on a four-day trip (audit 2 lane C P2-3). */}
-                    <h2 className="ask">{nDays > 1
-                      ? (first ? first + '’s ' + nDays + ' days, done.' : 'All ' + nDays + ' days, done.')
-                      : (first ? first + '’s day, done.' : 'The day, done.')}</h2>
+                    <h2 className="ask">{doneTitle}</h2>
                     <GuideLine gap={ASK_RHYTHM.eyebrowToValue}>{owed.line}</GuideLine>
                     <div style={{ marginTop: 26, borderTop: '1px solid var(--line)', paddingTop: 12 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
@@ -15698,6 +15824,19 @@ export default function HostShellV2() {
                   on a busy board it sits right after the cards and you scroll. askMode only —
                   the .mega (day-of / past / calm-nonask) branches are a later slice. */}
               </div>{/* /eanswer */}
+              {neuMode && shellSide && planView === 'next' && !dayHero && !isPast && askMode && (
+                <NeuDnKeys active={!sheet && !paletteOpen && !guestsKitPage && !calmOpen && !shellMenu} later={(() => {
+                  // "L later": the phone's own Set aside for the step the plate is about (queue[0]), the same proposed day and the same
+                  // clamp; absent for a critical step, which cannot be set aside
+                  const a = queue[0];
+                  if (!a || !canSnooze(a)) return null;
+                  let iso = null;
+                  try { iso = proposedSnoozeUntil(event, { leadDays: a.leadDays }); } catch (_e) { iso = null; }
+                  if (!iso) return null;
+                  const back = new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                  return () => patchEvent({ snoozed: { ...(event.snoozed || {}), [a.id]: iso } }, 'Set aside — it’ll come back ' + back + ', with time to spare.');
+                })()} />
+              )}
               </div>{/* /ecenter — the centered ask+action region */}
               {/* Progress hairline — pinned to the FOOT of the first screen (F13), after the
                   one action, above the fold. Real engine numbers. */}
@@ -17617,8 +17756,10 @@ export default function HostShellV2() {
           {smallTitle && phoneSearchBtn}
         </div>
       )}
+      {/* ONE h1 PER PLACE (reviewer 12/12): Next step, Your plan and The Day had none; After draws its own ("How it'll land."). Quiet, for a screen reader's headings list. */}
+      {shellTabs && !welcome && shellView !== 'after' && shellPlaceName && <h1 className="neu-ax-h1" data-neu-ax-h1>{shellPlaceName}</h1>}
       {shellTabs && (
-        <nav className="shell-tabs" data-shell-tabs aria-label="Places in your plan">
+        <nav className={'shell-tabs' + (dockHidden ? ' is-away' : '')} data-shell-tabs aria-label="Places in your plan">
           {SHELL_TABS.map(([id, label, glyph]) => (
             <button key={id} type="button" className={'shell-tab' + (shellView === id ? ' on' : '')} data-shell-tab={id}
               aria-current={shellView === id ? 'page' : undefined} onClick={() => goShellTab(id)}>
@@ -18044,7 +18185,8 @@ export default function HostShellV2() {
             {/* ONE FRAME FOR EVERY SHEET (wave 1, owner 11/29/2026; UX_12 §8b):
                 a grabber, then the head with Done. A drag down from either
                 closes the sheet, the way the kit's sheets close. */}
-            <div className="sheet-grabber" aria-hidden="true" />
+            {neuPlateHead ? <div className="navbar"><button type="button" className="backbtn" onClick={closeSheet} aria-label="Back"><Glyph name="chevron" back size={20} />Back</button></div>
+              : <div className="sheet-grabber" aria-hidden="true" />}
             <div className="sheet-head">
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flex: 1 }}>
                 {/* Audit #1: cross-nav — from a SECTION sheet, hop to the Sections
@@ -18062,7 +18204,7 @@ export default function HostShellV2() {
                 {/* WHERE THE RAIL IS UP, THE RAIL IS THE LIST (cohesion F4, owner
                     11/24/2026): "‹ Sections" beside it was a third door to the same
                     list (with ☰). It stays below the rail, 44 px tall (#46). */}
-                {!sheet.from && !railUp && shellDoors()
+                {!sheet.from && !railUp && !neuPlateHead && shellDoors()
                   .some(g => g.rows.some(r => r.k === (sheet.kind === 'bringing' || sheet.kind === 'foodplan' ? 'food' : sheet.kind))) && (
                   /* sheet-back: the 44px hit area comes from a ::after in the
                      stylesheet, NOT from padding or min-height here. Measured at
@@ -18076,7 +18218,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? voiceLabel(event, 'venue', 'Venue') : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : vendorsLabelFor(event)) : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? voiceLabel(event, 'food', 'Food, drinks & supplies') : sheet.kind === 'bringing' ? voiceLabel(event, 'food', 'Food, drinks & supplies') : sheet.kind === 'foodplan' ? voiceLabel(event, 'food', 'Food, drinks & supplies') : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -18105,7 +18247,7 @@ export default function HostShellV2() {
                 // Done is its exit (oneWayOutOfASection). A second Done up here
                 // would close the whole sheet instead: one name, two meanings.
                 // The grabber, a swipe down, Escape and the scrim still close it.
-                if (barIsExit) return null;
+                if (barIsExit || neuPlateHead) return null;
                 return <button className="sheet-done" style={tone} onClick={closeSheet}>Done</button>;
               })()}
             </div>
@@ -24267,7 +24409,7 @@ export default function HostShellV2() {
                 </>
               );
             })()}
-            {sheet.kind === 'thanks' && <ThanksSheet event={event} profile={profile} SheetHero={SheetHero} openDraft={openDraft} writeGuest={writeGuest} toast={toast} />}
+            {sheet.kind === 'thanks' && <ThanksSheet event={event} profile={profile} SheetHero={SheetHero} openDraft={openDraft} writeGuest={writeGuest} writeGuests={writeGuests} toast={toast} />}
             {sheet.kind === 'qr' && (
               <>
                 {sheet.vendorQr ? (
@@ -25956,9 +26098,14 @@ export default function HostShellV2() {
                   // hand-rolled copy of the same control — rendered all thirteen
                   // steppers expanded.
                   const _dr = dietRowsFor(event, { expanded: showMoreDiets });
-                  const active = _dr.active;
-                  const otherQuick = _dr.quick;
-                  const rest = _dr.rest;
+                  // MEAL TYPES APART FROM ALLERGIES (owner, 12/12/2026: "Allergy separate
+                  // from meal etc in food"). The meal types are their own group, always
+                  // shown; the allergies and restrictions keep the two-and-a-door fold.
+                  const isMealType = (k) => MEAL_TYPE_OPTIONS.includes(k);
+                  const active = _dr.active.filter(k => !isMealType(k));
+                  const inactiveA = [..._dr.quick, ..._dr.rest].filter(k => !isMealType(k));
+                  const otherQuick = showMoreDiets ? inactiveA : inactiveA.slice(0, 2);
+                  const rest = showMoreDiets ? [] : inactiveA.slice(2);
                   const totalActive = _dr.totalActive;
                   const addCustomDiet = () => {
                     const name = dietOtherName.trim();
@@ -25993,15 +26140,21 @@ export default function HostShellV2() {
                         Dietary needs {anyDiet ? '' : '— none counted yet'}
                         {!barIsExit && <button className="mini" style={{ marginLeft: 'var(--sp-2)' }} onClick={closeDiet}>Done</button>}
                       </div>
+                      <div data-diet-group="Meal types">
+                        <div className="v-meta dm-group">Meal types{totalActive > 0 ? ' — ' + totalActive + (totalActive === 1 ? ' guest' : ' guests') + ' counted' : ''}</div>
+                        {MEAL_TYPE_OPTIONS.map(stepper)}
+                      </div>
+                      <div data-diet-group="Allergies and restrictions">
+                      <div className="v-meta dm-group">Allergies and restrictions</div>
                       {active.length > 0 && (
                         <>
-                          <div className="v-meta" style={{ marginTop: 'var(--sp-1)' }}>Active{totalActive > 0 ? ' — ' + totalActive + (totalActive === 1 ? ' guest' : ' guests') : ''}</div>
                           {active.map(stepper)}
+                          <AllergyLines event={event} list={foodPlan.list} tags={active} />
                         </>
                       )}
                       {otherQuick.length > 0 && (
                         <>
-                          <div className="v-meta" style={{ marginTop: active.length > 0 ? 10 : 4 }}>Other — tap to set a count</div>
+                          <div className="v-meta" style={{ marginTop: active.length > 0 ? 10 : 4 }}>Tap to set a count</div>
                           {otherQuick.map(stepper)}
                         </>
                       )}
@@ -26020,6 +26173,7 @@ export default function HostShellV2() {
                       ) : (
                         <button className="mini" style={{ marginTop: 'var(--sp-2)' }} onClick={() => setDietOtherOpen(true)}>+ Other</button>
                       )}
+                      </div>
                       {pending.length > 0 && (
                         <button className="later-row" style={{ marginTop: 10, width: '100%', textAlign: 'left', background: 'var(--steel-tint)', border: 'none', borderRadius: 'var(--r-md)', padding: '9px var(--sp-3)', cursor: 'pointer' }}
                           onClick={pullFromGuests}>
@@ -26042,7 +26196,7 @@ export default function HostShellV2() {
                           line under the note, so the explanation explains and
                           the act is a thing you press. */}
                       <p className="grounding" style={{ margin: '10px 0 0' }}>
-                        Vegetarian + vegan counts add a real, priced main below; the others flag the lines to double-check.
+                        A meal type’s count adds a real, priced main to the list; an allergy flags the lines to double-check.
                       </p>
                       {!dietaryNoted(event) && (
                         <button className="mini" style={{ marginTop: 'var(--sp-2)' }}
@@ -26117,7 +26271,9 @@ export default function HostShellV2() {
                       // settled line; when the LAST one lands the whole section
                       // closes itself — done work never keeps the room.
                       const picked = (event.foodChoices || {})[d.id];
-                      if (picked && choiceOpen !== d.id) {
+                      // A Dietary answer that still asks "How many?" stays open (owner, 12/12/2026).
+                      const isDietary = d.id === 'dietary';
+                      if (picked && choiceOpen !== d.id && !(isDietary && dietaryCountsToAsk(event).length)) {
                         return (
                           <div key={d.id} className="line" style={{ alignItems: 'center' }}>
                             <span>{d.label}</span>
@@ -26137,8 +26293,13 @@ export default function HostShellV2() {
                       return (
                         <div key={d.id} className={isNext ? 'choice-next' : undefined} style={{ marginBottom: 'var(--sp-3)' }}>
                           <div className="f-name" style={{ marginBottom: 6 }}>{d.label}</div>
+                          {/* THE DIETARY DECISION IN TWO GROUPS (owner, 12/12/2026): meal
+                              types, then allergies and restrictions, each its own control. */}
+                          {(isDietary ? (() => { const sp = splitDietaryOptions(d.options); return [['Meal types', sp.meal], ['Allergies and restrictions', sp.allergy]].filter(([, o]) => o.length); })() : [[null, d.options || []]]).map(([groupLabel, groupOpts]) => (
+                          <div key={groupLabel || 'all'} {...(groupLabel ? { 'data-dietary-group': groupLabel } : {})}>
+                          {groupLabel && <div className="v-meta dm-group">{groupLabel}</div>}
                           <div className="chips">
-                            {(d.options || []).map(opt => (
+                            {groupOpts.map(opt => (
                               <button key={opt} className="chip"
                                 aria-pressed={isMultiDecision(d)
                                   ? answerList(d.chosen).includes(opt)
@@ -26173,6 +26334,13 @@ export default function HostShellV2() {
                                 }}>{opt}</button>
                             ))}
                           </div>
+                          {groupLabel === 'Meal types' && (
+                            <MealTypeCounts event={event} onCount={(k, n) => patchEvent({ dietCounts: { ...(event.dietCounts || {}), [k]: Math.max(0, n) } },
+                              k + ': ' + Math.max(0, n) + (Math.max(0, n) === 1 ? ' guest' : ' guests') + ' — the menu adjusted.')} />
+                          )}
+                          {groupLabel === 'Allergies and restrictions' && <AllergyLines event={event} list={foodPlan.list} />}
+                          </div>
+                          ))}
                           {d.why && <p className="grounding" style={{ marginTop: 5 }}>{d.why}</p>}
                         </div>
                       );
@@ -26564,7 +26732,7 @@ export default function HostShellV2() {
                   // The one group that carries the no-alcohol note: the first
                   // one holding an alcohol line, so it is said once.
                   const noAlcoholGroup = noAlcoholHere
-                    ? (() => { const a = items.find(it => noAlcoholHere.ids.includes(it.id)); return a ? (a.group || 'Other') : null; })()
+                    ? (() => { const a = items.find(it => noAlcoholHere.ids.includes(it.id)); return a ? (neuCats ? shopCategoryOf(a) : (a.group || 'Other')) : null; })()
                     : null;
                   // Decision flags: a menu decision the host hasn't explicitly
                   // made yet marks every line it re-prices (playbook `affects`).
@@ -26797,7 +26965,21 @@ export default function HostShellV2() {
                         );
                         // The paid box commits on Enter or on leaving it. Only a
                         // typed number is written, and a typed number is a receipt.
+                        const saveTyped = (v) => {
+                          if (v === '' || !(parseFloat(v) >= 0)) return;
+                          const n = Math.max(0, roundCurrency(parseFloat(v) || 0));
+                          if (real && n === Number(it.locked)) return;
+                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id) },
+                            name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
+                        };
+                        // Prev (-1) or next (+1) line in the list's order, keeping what was typed first.
+                        const stepLine = (dir) => {
+                          const id = neuOrder[neuOrder.indexOf(it.id) + dir];
+                          if (!id) return false;
+                          commitPaid(); openLineWithItsPrice(id); return true;
+                        };
                         const commitPaid = () => {
+                          clearTimeout(paidTimer.current);
                           if (tuneCost === '' || !(parseFloat(tuneCost) >= 0)) return;
                           const n = Math.max(0, roundCurrency(parseFloat(tuneCost) || 0));   // cents kept: $42.50, not $43
                           if (real && n === Number(it.locked)) return;   // the box opens holding what she paid
@@ -28402,7 +28584,6 @@ export default function HostShellV2() {
                           </div>
                           </>)}
                           <div className="vd-group" data-vgroup="reach" data-vtab="status">
-                            <div className="shelf-label vd-group-label"><span>Reach them</span>{axesBy.communication ? <span className={'vd-group-state' + (axisWarn('communication') ? ' warn' : '')}>{axesBy.communication.note}</span> : null}</div>
                             <div className="shelf-label vd-group-label"><span>{isOrderVendor(v) ? 'How to order' : 'Reach them'}</span>{axesBy.communication ? <span className={'vd-group-state' + (axisWarn('communication') ? ' warn' : '')}>{axesBy.communication.note}</span> : null}</div>
                             <label className="vd-field" htmlFor={'v-phone-' + v.id}><span className="of vd-label">Phone</span>
                               <ContactInput kind="phone" label="Phone" id={'v-phone-' + v.id} className="field vd-input" value={v.phone} onWrite={(x) => writeVendor(v.id, { phone: x }, null)} problemClassName="grounding warn-note" /></label>
@@ -31754,7 +31935,8 @@ export default function HostShellV2() {
           (.shell-line), so it never covers a control (UX_12 §1.3). */}
       {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && sheet && sheetLineSlot ? createPortal(el, sheetLineSlot)
         : shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
-        <div ref={(el) => { if (el && !toastLineReservedRef.current) { toastLineReservedRef.current = true; reserveToastLine(el); } }} className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite">
+        <div ref={(el) => { if (el && !toastLineReservedRef.current) { toastLineReservedRef.current = true; reserveToastLine(el); } }} className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="off"
+          onMouseEnter={pauseToast} onFocus={pauseToast} onMouseLeave={resumeToast} onBlur={resumeToast}>
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}
           {toastMeta.title ? <div>{toastMsg}</div> : toastMsg}

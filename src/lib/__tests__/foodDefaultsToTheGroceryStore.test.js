@@ -148,6 +148,7 @@ const EXPLICIT_ON_MAIN = {
   "Fundraiser / Gala": { butcher: [60,225], costco: [50,205] },
   "Thanksgiving Hosting": { butcher: [130,255], costco: [120,240] },
   "Friendsgiving": { butcher: [75,160], costco: [70,150] },
+  "Brunch": { butcher: [130,305], costco: [115,275] }, // measured 12/12/2026
   "Halloween Party": { butcher: [75,235], costco: [65,210] },
   "New Year's Eve Party": { butcher: [225,645], costco: [205,580] },
   "PTA / Booster Fundraiser": { butcher: [20,50], costco: [15,45] },

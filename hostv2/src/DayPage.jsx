@@ -8,6 +8,7 @@
 // the weather card the day-before plan shares).
 
 import NeuDayDial from './NeuDayDial.jsx';
+import { announce } from './neuAnnounce.js';
 import NeuScreenOff from './NeuScreenOff.jsx';
 import { neuOn } from './neuMode.js';
 import { Glyph } from './glyphs';

@@ -124,7 +124,7 @@ describe('the chip vocabulary is inside the resolution gate', () => {
   test('(premise) the sweep finds real chip vocabularies', () => {
     const tags = chipTags();
     expect(tags.length).toBeGreaterThan(20);
-    expect(new Set(tags.map((t) => t.where)).size).toBe(3);
+    expect(new Set(tags.map((t) => t.where)).size).toBe(4); // 4 on 12/12/2026: Brunch/dietary
   });
 
   test('EVERY chip a host can tap resolves, or is declared unmappable', () => {

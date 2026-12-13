@@ -114,7 +114,7 @@ describe('what the money screen can and cannot see', () => {
     // rental 4->5 on 11/22/2026 (Wanda audit P1-5): Retirement's buffet
     // serveware (chafing dishes) is held out under its default drop-off
     // caterer, who brings the warmers; a host who cooks still buys it.
-    expect(shape).toEqual({ decor: 56, logistics: 40, rental: 5 });
+    expect(shape).toEqual({ decor: 57, logistics: 40, rental: 5 }); // decor 57 on 12/12/2026: Brunch's flowers
   });
 
   test('and the food/beverage lines held out are DECISION-gated, not dropped', () => {
@@ -143,7 +143,8 @@ describe('what the money screen can and cannot see', () => {
     // +37 on 12/1/2026 (owner: liquor with complete coverage): the full bar's
     // shared lines (barSpirits.js: liquor, mixers, garnish; a cooler bar has no
     // garnish) on thirteen playbooks, bought only on the full, open or cooler bar.
-    expect(gated.length).toBe(98);
+    // 99 on 12/12/2026: Brunch's sweet bake (sweet_savory) and bar lines (drinks).
+    expect(gated.length).toBe(99);
   });
 
   test('THE RED-PROOF, IN THE TEST: perturbing decor moves nothing, food moves a lot', () => {
@@ -263,6 +264,6 @@ describe('what the money screen can and cannot see', () => {
     // essentialButOut 5->6 on 11/22/2026 (Wanda audit P1-5): the same
     // Retirement serveware line, essential for a host who cooks and held out
     // by the caterer default.
-    expect({ notEssential, essentialButOut }).toEqual({ notEssential: 95, essentialButOut: 6 });
+    expect({ notEssential, essentialButOut }).toEqual({ notEssential: 96, essentialButOut: 6 }); // 96 on 12/12/2026: Brunch's flowers
   });
 });

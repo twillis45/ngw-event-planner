@@ -46,19 +46,27 @@ const headroomLine = (money, spend, isPast) => (money.planned
 // profile.hostIntelligence, once per event) and the lesson (setLesson).
 function writers(p) {
   const { event, profile, guests, toast, patchEvent, patchProfile, lessonDraft } = p;
-  const recordTurnout = () => {
+  // `value` is the depth look's keypad (NeuAfterPage); every other caller hands this a click event and the field is read.
+  const recordTurnout = (value) => {
     const planned = guests || 0;
     const el = document.getElementById('v2-actual-attendance');
     // An empty field is not a count: Number('') is 0, and recording that
     // nobody came would size the next plan from 0 (12/2/2026).
-    const typed = String((el && el.value) || '').trim();
+    const typed = String((typeof value === 'number' || typeof value === 'string') ? value : ((el && el.value) || '')).trim();
     if (!typed) { toast('Add a count.'); if (el) el.focus(); return; }
     const actual = Number(typed);
     if (!Number.isFinite(actual) || actual < 0) { toast('The real headcount — a number.'); return; }
     try {
       const entry = { eventId: event.id, date: (event.date && String(event.date).slice(0, 10)) || undefined, attendance: { planned, actual } };
-      patchProfile({ hostIntelligence: applyReconciliation(profile && profile.hostIntelligence, entry) },
-        `Recorded — ${BRAND.short} learns from the real number.`);
+      const before = profile && profile.hostIntelligence;
+      // A count recorded already is CHANGED, not added: applyReconciliation replaces the event's own observation in place (once per
+      // event, never counted twice), so correcting from the current store equals recording the right number the first time.
+      const again = isReconciled(profile, event.id);
+      patchProfile({ hostIntelligence: applyReconciliation(before, entry) });
+      // The count is the host's own number, once per event, so a wrong one has to be fixable: Undo puts the profile back and
+      // the stepper returns (owner ruling: "once per event" holds; an undone record is not a record).
+      toast(again ? `Count changed to ${actual}.` : `Recorded — ${BRAND.short} learns from the real number.`,
+        { label: 'Undo', fn: () => patchProfile({ hostIntelligence: before }, again ? 'Count put back.' : 'Count cleared.') });
     } catch { toast('Couldn’t record it.'); }
   };
   const saveLesson = () => patchEvent({ lessons: setLesson(event, lessonDraft).lessons },
@@ -243,7 +251,10 @@ function blocks(p, ui) {
     </>),
     recap: (<>
       {/* THE RECAP FOR GUESTS, PREVIEWED FIRST (audit #30, owner E2
-          11/24/2026): it goes on every guest's invite link, so nothing
+          11/24/2026; REVERSED 12/12/2026 for the depth look, ?neu=1, where
+          the drafted note is on the step and one tap publishes it with Undo:
+          NeuAfterPage RecapStep. This older page still previews first):
+          it goes on every guest's invite link, so nothing
           reaches it in one tap. Draft → preview → "Put it on the invite
           link". The host's note and a real album link only; blank ones
           never show (the recap never fabricates content). */}
@@ -431,6 +442,17 @@ const focusOn = (id) => () => {
   } catch { /* focus is best-effort */ }
 };
 
+// The money as rows: each line the plan priced, then the total as the stage prints it (what was spent once it is past,
+// what is expected before), against the budget. One list for After as a path and After in the depth look.
+function moneyRowsFor({ money, isPast, fmt, hostRowsGo }) {
+  const rows = (money.committed > 0 || money.planned > 0) ? hostRowsGo().map((r) => ({
+    key: 'money-' + r.label, label: r.label, val: fmt(r.got) + ' of ' + formatMoney(r.est, { estimate: rowIsEst(r) }) + (rowIsEst(r) ? ' est.' : ''), go: r.go,
+  })) : [];
+  if (rows.length) rows.push({ key: 'money-total', label: isPast ? 'Recorded spent' : 'Expected total',
+    val: (isPast ? fmt(money.spent) : moneyText(moneyFigures(money), 'expected')) + (money.planned ? ' · against ' + fmt(money.planned) : '') });
+  return rows;
+}
+
 function AfterPartPage(p) {
   const { event, profile, isPast, money, spend, guests, fmt, elegantMode, ttHead, titleHead, setSheet, headerMenu, hostRowsGo,
     giftsAsked, albumAsked, recapDraft, albumDraft, setRecapPreview, lessonDraft } = p;
@@ -450,12 +472,7 @@ function AfterPartPage(p) {
     lesson: () => { const t = String(lessonDraft || '').trim(); if (t && t !== getLesson(event)) saveLesson(); else focusOn('v2-lesson')(); },
   };
   if (routed) go.engine = go[routed];
-  const rows = (money.committed > 0 || money.planned > 0) ? hostRowsGo().map((r) => ({
-    key: 'money-' + r.label, label: r.label, val: fmt(r.got) + ' of ' + formatMoney(r.est, { estimate: rowIsEst(r) }) + (rowIsEst(r) ? ' est.' : ''), go: r.go,
-  })) : [];
-  // The total, as the stage prints it: what was spent (past) or is expected, against the budget.
-  if (rows.length) rows.push({ key: 'money-total', label: isPast ? 'Recorded spent' : 'Expected total',
-    val: (isPast ? fmt(money.spent) : moneyText(moneyFigures(money), 'expected')) + (money.planned ? ' · against ' + fmt(money.planned) : '') });
+  const rows = moneyRowsFor(p);
   const nav = (acts) => (<>
     {elegantMode && (!headerMenu ? titleHead(null) : titleHead(
       <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
@@ -487,5 +504,11 @@ function AfterPartPage(p) {
 
 /** The After stage: as a path behind ?parts=new, otherwise as it has been. */
 export function AfterStage(p) {
+  // The depth look (?neu=1): the canvas's After, one question per screen (NeuAfterPage). It takes the page's own writers and
+  // rows, so nothing is written a second way.
+  if (p.partsNew && neuOn(typeof window !== 'undefined' ? window.location.search : '')) {
+    const { recordTurnout, saveLesson } = writers(p);
+    return <NeuAfterPage {...p} recordTurnout={recordTurnout} saveLesson={saveLesson} moneyRows={moneyRowsFor(p)} headroom={headroomLine(p.money, p.spend, p.isPast)} />;
+  }
   return p.partsNew ? <AfterPartPage {...p} /> : <LegacyAfter {...p} />;
 }

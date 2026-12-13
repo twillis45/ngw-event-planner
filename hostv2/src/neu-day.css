@@ -1,6 +1,10 @@
-/* ═══ THE DAY, REORGANISED IN THE DEPTH LOOK (owner 12/10 3:22 PM: "Reorganize, it's a mess. Neumorphism minimalist.";
-   canvas TD0-TD11). One raised surface per idea, carved wells for lists, air, one lit key. State is a light, never a
-   word: green done, blue now, amber needs you, an empty carved ring still open. Words are ink. No square checkboxes. ── */
+/* The update note stands apart from the plan: a lit light, its own row clear of the search key, and one key the host chooses (owner 12/10 'Is update message noticeable?'). */
+[data-neu][data-neu] .shell-update{ display:grid; grid-template-columns:auto 1fr; column-gap:12px; row-gap:2px; padding:16px 18px; margin-top:64px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu][data-neu] .shell-update > span:not(.neu-light){ grid-column:2; }
+[data-neu] .shell-update > span:nth-child(2){ font-weight:700; }
+[data-neu] .neu-upd-light{ grid-row:1 / span 2; align-self:center; }
+[data-neu][data-neu] .neu-upd-go{ grid-column:1 / -1; margin-top:12px; min-height:44px; width:100%; border:0; border-radius:var(--neu-r-row, 16px); background:var(--neu-c-page); box-shadow:var(--neu-key-raised); color:var(--neu-c-ink); font:inherit; font-weight:600; }
+[data-neu][data-neu] .neu-upd-go:active{ box-shadow:var(--neu-press); }
 
 /* HEAD: the date small over the large title. */
 [data-neu] .neu-day-head{ flex-direction:column; align-items:flex-start; gap:6px; }
@@ -171,27 +175,6 @@
 [data-neu][data-neu] [data-neu-day-preview] > .tt-r1 .tt-chip{ padding:2px 10px; font-size:12px; }
 [data-neu][data-neu] [data-neu-day-preview] > .picker{ margin:0; }
 [data-neu][data-neu] .neu-day-time .actions-row .mini, [data-neu][data-neu] .neu-day-time .neu-day-another{ width:100%; justify-content:center; }
-/* The update note stands apart from the plan: a lit light, its own row clear of the search key, and one key the host chooses (owner 12/10 'Is update message noticeable?'). */
-[data-neu][data-neu] .shell-update{ display:grid; grid-template-columns:auto 1fr; column-gap:12px; row-gap:2px; padding:16px 18px; margin-top:64px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
-[data-neu][data-neu] .shell-update > span:not(.neu-light){ grid-column:2; }
-[data-neu] .shell-update > span:nth-child(2){ font-weight:700; }
-[data-neu] .neu-upd-light{ grid-row:1 / span 2; align-self:center; }
-[data-neu][data-neu] .neu-upd-go{ grid-column:1 / -1; margin-top:12px; min-height:44px; width:100%; border:0; border-radius:var(--neu-r-row, 16px); background:var(--neu-c-page); box-shadow:var(--neu-key-raised); color:var(--neu-c-ink); font:inherit; font-weight:600; }
-[data-neu][data-neu] .neu-upd-go:active{ box-shadow:var(--neu-press); }
-
-/* THE UPDATE ROW IS ONE LINE (owner, 12/11/2026). The new version opens itself
-   when the host comes back to the app; until then a slim row, not a card,
-   says it is waiting, with its own small Open. */
-[data-neu][data-neu] .shell-update{ display:flex; flex-direction:row; align-items:center; text-align:left; gap:10px; padding:8px 8px 8px 16px; margin:14px 76px var(--sp-4, 16px) 0; border-radius:999px; background:var(--neu-c-page); box-shadow:var(--neu-raise); font-size:14px; }
-[data-neu][data-neu] .shell-update > span:nth-child(2){ flex:1; font-weight:600; white-space:nowrap; }
-[data-neu][data-neu] .neu-upd-light{ grid-row:auto; }
-[data-neu][data-neu][data-neu] .neu-upd-go{ width:auto; min-height:36px; margin:0; padding:0 16px; border-radius:999px; }
-/* Owner 12/11 ("weirdly shaped"): the base row wraps, which dropped Update now onto a second line inside a pill.
-   One line always: the words give way (ellipsis), the light and the key never do. */
-[data-neu][data-neu] .shell-update{ flex-wrap:nowrap; min-height:52px; box-sizing:border-box; }
-[data-neu][data-neu] .shell-update > span:nth-child(2){ min-width:0; overflow:hidden; text-overflow:ellipsis; }
-[data-neu][data-neu] .shell-update > .neu-upd-light,
-[data-neu][data-neu][data-neu] .shell-update > .neu-upd-go{ flex:none; }
 
 /* THE STEP'S TIME SAYS WHAT IT IS (owner 12/11 04:38 "Does host know what this is?"): a quiet word before the clock,
    one line, centred, so the field reads as "this step starts at", not a stray dropdown. */

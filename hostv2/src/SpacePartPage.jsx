@@ -60,6 +60,10 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
   // SPACE HANDS OVER (?neu=1; canvas HO4; partDone.spaceDoneCopy).
   const spDone = neuIsOn() && pathStatus(path) === 'done' ? spaceDoneCopy({ helpers: a.helpers, borrowed: s.borrowed, lead: engine && (engine.lead || engine.planNext) }) : null;
   const left = s.bring.left;
+  const heroFig = s.bring.total ? { figure: left ? left + ' still to get' : 'All covered' }
+    : s.helpers.total ? { label: 'Who’s helping', figure: s.helpers.confirmed + ' of ' + s.helpers.total + ' confirmed' } : null;
+  // TWO PANES (?neu=1, 1100 and wider; canvas BX-space): the space and what to bring beside who is helping.
+  if (bx && save) return <NeuBxSpace event={event} s={s} a={a} hero={heroFig} save={save} buffetFor={a.serviceStyle === 'buffet' && a.guestCount ? a.guestCount : null} spDone={spDone ? <DoneCard copy={spDone} part="space" onBack={onBack} /> : null} />;
   return (
     <PartPage {...common} part="space" sub="What to bring, what’s borrowed and who’s helping" question={null}
       // No eyebrow and no guide sentence over What to bring (owner's iPad review,

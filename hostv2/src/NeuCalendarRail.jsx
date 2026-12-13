@@ -13,7 +13,7 @@
 // "4 steps done" printed over "Today"). Reduced motion: the knob jumps.
 import { useLayoutEffect, useRef, useState } from 'react';
 import './neu.css';
-import { railBeads, railLayout, railMonths } from './neuMode.js';
+import { railBeads, railLayout } from './neuMode.js';
 // Haptics follow the one switch in Look & sound, at a strength you can feel (owner 12/11/2026).
 import { buzz } from './neuPress.js';
 import { VIBE_BANDS } from '@app/lib/feedback';

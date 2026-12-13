@@ -801,7 +801,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   } : null;
   const listPane = (<>
     <main className="view" data-view="guests">
-    {typeof nav === 'function' ? nav(acts) : <>{nav}{acts}</>}
+    {pairShows ? null : typeof navInList === 'function' ? navInList(acts) : <>{navInList}{acts}</>}
     <section data-guests>
       {/* THE STRONG HEADLINE (owner, 11/29/2026; UX_12 §4): who's coming of the
           plan, or the number she plans for; while a question is open, the
@@ -940,6 +940,22 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     {actionEl}
   </>);
   if (!tablet) return listPane;
+  if (pairShows) {
+    const Pair = host.neuGuestsPair;
+    const sat = guests.filter((g) => rsvpState(g) === 'pending').map((g) => String(g.name || '').trim().split(/\s+/)[0]).filter(Boolean);
+    return (
+      <Pair p={{
+        ev, save, counts, of: locked || planned, named, toNudge, noReach, sample, status,
+        chrome: typeof nav === 'function' ? nav(acts) : <>{nav}{acts}</>,
+        listEl: listPane, onNudge: () => setSheet('nudge'), nudgeLabel: path.action && path.action.kind === 'nudge' ? path.action.label : null,
+        // The step the list is on, when it is one a key can do from here (send the invite, lock the count): the one lit key before there is anyone to nudge.
+        keyAction: action && ['invite', 'lock'].includes(path.action.kind) && action.go ? { label: action.label, go: action.go } : null,
+        pendingNames: sat, opened: opened ? { id: opened.id, name: opened.name } : null,
+        detailEl: opened ? <><h2 className="dhead">{opened.name}</h2><GuestDetail key={opened.id} ev={ev} g={opened} i={indexOf(opened)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} /></> : null,
+        closeGuest: () => setOpen(null),
+      }} />
+    );
+  }
   // iPad (UX_13): the list pane with its action in its bar; beside it (split) or
   // over it (compact, a pushed page) the guest.
   const detailGuest = layout === 'split' ? shownGuest : opened;

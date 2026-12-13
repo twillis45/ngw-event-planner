@@ -108,6 +108,10 @@ test('the folded line prints the list with a space, never bare', async ({ page }
   await settled(page);
   await chip(sheet, 'Nut allergy').click();
   await settled(page);
+  // A meal type asks "How many?" and the row stays open until it is answered
+  // (owner ruling, 12/12/2026), so the count goes in before it folds.
+  await sheet.getByRole('button', { name: 'More vegetarian guests' }).click();
+  await settled(page);
   await chip(sheet, 'Order steamed for pickup').click();
   await settled(page);
 

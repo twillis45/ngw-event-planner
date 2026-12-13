@@ -1,0 +1,95 @@
+/* ─── TWO-PANE FLOWS A: AFTER, CALLS, CHECKLIST, GUESTS, on a wide screen (canvas BX-after / -calls / -checklist / -guests,
+   desktop 1440x900 and iPad landscape 1180x820; owner 12/12/2026: "parity is not name only, the new screens are not copies of
+   the current layout, they need to be improved and redesigned") ──────────────────────────────────────────────────────
+   Each flow puts its two screens side by side, each on its own plate (NeuBx.jsx), so one tap on the left changes the right and
+   nothing opens over anything. The phone is untouched: nothing here applies until a flow renders a .neu-bx, and a flow
+   renders one only from the token size.bxMin up.
+   ONE SOURCE: every radius, size, gap and type size is a --neu-r-* / --neu-sz-* / --neu-sp-* / --neu-ty-* token set by theme.js
+   from neuTokens.json; every colour is a --neu-c-* token. The only literal sizes are the 1px and 2px of an edge. Every selector
+   starts [data-neu]; nothing renders without the flag. */
+
+/* the two plates */
+[data-neu] .neu-bx{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--neu-sp-gapWide); align-items:stretch; width:100%; box-sizing:border-box; }
+[data-neu] .neu-bxp{
+  display:flex; flex-direction:column; gap:var(--neu-sp-paneGap); min-width:0; box-sizing:border-box;
+  padding:var(--neu-sp-panePad); border-radius:var(--neu-r-pane); background:var(--neu-c-page); color:var(--neu-c-ink);
+  box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
+}
+[data-neu] .neu-bxp-head{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
+[data-neu] .neu-bxp-eyebrow{ font-size:var(--neu-ty-sub); color:var(--neu-c-muted); }
+[data-neu] .neu-bxp-figure{ font-size:var(--neu-ty-heroPhone); font-weight:800; letter-spacing:-.025em; line-height:1; font-variant-numeric:tabular-nums; }
+
+/* After: the steps are the left plate, the step you are on is the right one */
+[data-neu] .neu-af .neu-bxp .neu-af-body{ max-width:none; }
+[data-neu] .neu-af .neu-bxp .neu-af-run{ max-width:none; }
+[data-neu] .neu-bxp .neu-af-row[aria-current="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm), var(--neu-c-rim-raise); }
+[data-neu] .neu-bxp .neu-af-row[aria-current="true"] > span:not(.neu-af-rowv){ font-weight:600; color:var(--neu-c-ink); }
+[data-neu] .neu-bxp .neu-dt-kick{ margin:0; }
+
+/* Calls and Your checklist: the page keeps its Back link and its title, and the two plates take the whole frame (the kit's tablet
+   layout holds a page to a 680px reading column; two plates need the room) */
+[data-neu] .gk.gk-part[data-pair] .tablet .view{ padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); }
+[data-neu] .gk.gk-part[data-pair] .tablet.compact .view{ padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); }
+[data-neu] .gk.gk-part[data-pair] .tablet .view > *{ max-width:none; }
+[data-neu] .gk.gk-part[data-pair] .neu-calls-chips{ margin-inline:calc(var(--neu-sp-gap) * -1); padding-inline:var(--neu-sp-gap); }
+
+/* Checklist, left plate (CK1): the step up next on a raised plate with the one lit key, then the three after it as raised rows */
+[data-neu] .neu-bx-hero{
+  display:flex; flex-direction:column; gap:var(--neu-sp-gap); padding:var(--neu-sp-heroPadTop) var(--neu-sp-heroPad) var(--neu-sp-heroPad);
+  border-radius:var(--neu-r-tray); background:var(--neu-c-page); box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
+}
+[data-neu] .neu-bx-kick{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); font-size:var(--neu-ty-label); color:var(--neu-c-muted); }
+[data-neu] .neu-bx-ask{ margin:0; font-size:var(--neu-ty-ask); font-weight:700; letter-spacing:-.025em; line-height:1.1; overflow-wrap:anywhere; }
+[data-neu] .neu-bx-rows{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
+[data-neu] .neu-bx-row{
+  display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; box-sizing:border-box; min-height:var(--neu-sz-rowBig); padding:0 var(--neu-sp-gap);
+  border:0; border-radius:var(--neu-r-row); background:var(--neu-c-page); color:var(--neu-c-ink2); font:inherit; font-size:var(--neu-ty-label); text-align:left; cursor:pointer;
+  box-shadow:var(--neu-raise-sm), var(--neu-c-rim-raise);
+}
+[data-neu] .neu-bx-row:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
+[data-neu] .neu-bx-row:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
+[data-neu] .neu-bx-row .neu-light{ flex:none; }
+[data-neu] .neu-bx-rown{ flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+[data-neu] .neu-bx-rowv{ flex:none; font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
+/* the phases on the right plate: the plate is the list, so the keys sit on the plate's own rhythm */
+[data-neu] .neu-bxp .neu-ck-phases{ gap:var(--neu-sp-gap); }
+[data-neu][data-neu] .neu-bxp .neu-ck-phase{ min-height:var(--neu-sz-phase); padding:var(--neu-sp-gap); }
+[data-neu] .neu-bxp .neu-ck-steps{ padding:var(--neu-sp-gap); }
+[data-neu][data-neu] .neu-bxp .neu-ck-step{ padding:var(--neu-sp-gap); }
+
+/* Calls: on a plate the row of keys wraps instead of scrolling, so every call is a key you can see and reach (the canvas draws them
+   all in one row); the plate's own gap sets the rhythm, so the old foot line's margin steps aside */
+[data-neu] .neu-bxp .neu-calls-chips{ flex-wrap:wrap; overflow:visible; gap:var(--neu-sp-gapTight); margin:0; padding:0; }
+[data-neu] .gk.gk-part[data-pair] .neu-bxp .neu-calls-chips{ margin:0; padding:0; }
+[data-neu] .neu-bxp .neu-calls-foot{ margin:0; }
+
+/* Guests (canvas GI13 beside GA1): the page keeps its Back link, title and keys above two plates that take the whole frame */
+[data-neu] .gk .tablet .view:has(> .neu-gp) > *{ max-width:none; }
+[data-neu] .gk .tablet .view:has(> .neu-gp){ padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); }
+[data-neu] .neu-gp{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); }
+/* the ring: a carved groove, the arcs on it (a conic gradient on the status tokens, set from the list's counts), a raised core with the number */
+[data-neu] .neu-gp-ring{ position:relative; align-self:center; width:var(--neu-sz-ring); height:var(--neu-sz-ring); flex:none; }
+[data-neu] .neu-gp-groove{ position:absolute; inset:0; border-radius:var(--neu-r-pill); background:var(--neu-c-well); box-shadow:var(--neu-carve), var(--neu-c-rim-carve); }
+[data-neu] .neu-gp-arcs{ position:absolute; inset:var(--neu-sz-ringInset); border-radius:var(--neu-r-pill); background:var(--neu-ring); }
+/* the band is the arcs with the groove's own floor laid back over their middle (no mask, no second gradient) */
+[data-neu] .neu-gp-hole{ position:absolute; inset:calc(var(--neu-sz-ringInset) + var(--neu-sz-ringStroke)); border-radius:var(--neu-r-pill); background:var(--neu-c-well); }
+[data-neu] .neu-gp-core{
+  position:absolute; inset:var(--neu-sz-ringCore); display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:var(--neu-r-pill);
+  background:var(--neu-c-page); box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
+}
+[data-neu] .neu-gp-core b{ font-size:var(--neu-ty-heroPhone); font-weight:800; letter-spacing:-.025em; line-height:1; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-gp-core small{ font-size:var(--neu-ty-note); color:var(--neu-c-muted); }
+/* the four readouts: carved, a light and a number over the word; the one that needs you is raised */
+[data-neu] .neu-gp-stats{ display:flex; gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-gp-stat{
+  flex:1 1 0; min-width:0; min-height:var(--neu-sz-stat); box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
+  border-radius:var(--neu-r-key); background:var(--neu-c-well); box-shadow:var(--neu-carve), var(--neu-c-rim-carve);
+}
+[data-neu] .neu-gp-stat.is-needs-you{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm), var(--neu-c-rim-raise); }
+[data-neu] .neu-gp-statn{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-gp-statn b{ font-size:var(--neu-ty-stat); font-weight:700; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-gp-statl{ font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
+[data-neu] .neu-gp-back{ align-self:flex-start; }
+/* the room and a guest sit inside a plate: the kit's own page frame (its top inset, its padding) gives way to the plate's */
+[data-neu][data-neu][data-neu] .neu-gp-room .view, [data-neu] .neu-gp-detail, [data-neu][data-neu][data-neu] .neu-gp-updates .view{ position:static; padding:0; border:0; overflow:visible; }
+[data-neu] .neu-gp-room .view > *, [data-neu] .neu-gp-updates .view > *{ max-width:none; }

@@ -762,7 +762,7 @@ describe('each host-shell playbook’s shop clock is its real grocery run', () =
     'Pupusa Gathering': ['t_source'], 'Ethiopian Coffee Ceremony': ['t_pantry', 't_freshpickup'], Repast: ['t_supplies'],
     'Kwanzaa Gathering': ['t_nonperish_shop', 't_fresh_shop'], 'Thanksgiving Hosting': ['t_shop'],
     Friendsgiving: ['t_shop', 't_shop_basics'], 'Halloween Party': ['t_shop_food'], "New Year's Eve Party": ['t_shop'],
-    'PTA / Booster Fundraiser': ['t_shop'],
+    'PTA / Booster Fundraiser': ['t_shop'], Brunch: ['t_shop'],
   };
   // The host-shell playbooks with no grocery run of their own, and why.
   const NO_RUN = {

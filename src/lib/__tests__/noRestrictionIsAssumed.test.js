@@ -51,7 +51,7 @@ describe('no restriction is assumed', () => {
   test('(premise) the restriction lists are really here', () => {
     // Every assertion below is vacuous over an empty sweep.
     const all = dietaryDecisions();
-    expect(all.map((x) => x.type).sort()).toEqual(['Bridal Shower', 'Crab Feast', 'Dinner Party']);
+    expect(all.map((x) => x.type).sort()).toEqual(['Bridal Shower', 'Brunch', 'Crab Feast', 'Dinner Party']); // Brunch on 12/12/2026
   });
 
   test('THE FIX: no restriction list authors a default', () => {

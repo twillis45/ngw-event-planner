@@ -51,6 +51,7 @@ export function risksModel(risks) {
 
 export default function RisksPartPage({ risks, a, common, auto = false, split = false }) {
   const { rows, lead, path } = risksModel(risks);
+  const bx = useBxWide();
   const leadId = lead ? lead.focusKey : null;
   // From 1024 beside the sidebar the lead risk opens beside the list.
   useEffect(() => { if (auto && leadId != null) a.openRisk(leadId, { lead: true }); }, [auto, leadId]); // eslint-disable-line react-hooks/exhaustive-deps

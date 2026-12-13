@@ -66,8 +66,6 @@ import { isSupabaseConfigured, supabase } from '@app/lib/supabaseClient';
 import { saveEvent as cloudSaveEvent } from '@app/lib/api/events';
 import { recordSaveResult, getEventSyncStatus, SYNC_STATUS_LABEL } from '@app/lib/api/syncState';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn } from './neuMode.js';
-import './neu.css';
 import { Glyph } from './glyphs';
 
 // ─── THE WORKED EXAMPLE (2026-08-04) ───────────────────────────────────────

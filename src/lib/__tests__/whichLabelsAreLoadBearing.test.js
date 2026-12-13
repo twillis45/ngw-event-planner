@@ -243,7 +243,7 @@ describe('which labels are load-bearing', () => {
     for (const pb of ALL_PLAYBOOKS) {
       for (const d of (pb.decisions || [])) if (d && d.timingCategory) declared.push(`${pb.type}/${d.id}`);
     }
-    expect(declared.length).toBe(5);
+    expect(declared.length).toBe(6); // 6 on 12/12/2026: Brunch's dietary decision
     for (const k of declared) expect(Object.keys(PINNED)).not.toContain(k);
   });
 });

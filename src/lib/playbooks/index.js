@@ -34,8 +34,8 @@ import { answerText, answerList } from '../decisionType';
 import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
-import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds } from '../dietRows';
-import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, dietAlternatives, isProteinLine } from '../dietAlternatives';
+import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds, mealTagFor } from '../dietRows';
+import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, forGuestsLabel, dietAlternatives, isProteinLine } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
 import { lodgingKitchen } from '../lodgingIntel';
@@ -83,6 +83,7 @@ import clientDinner from './data/clientDinner';
 import fundraiserGala from './data/fundraiserGala';
 import thanksgivingHosting from './data/thanksgivingHosting';
 import friendsgiving from './data/friendsgiving';
+import brunch from './data/brunch';
 import groupTrip from './data/groupTrip';
 import couplesTrip from './data/couplesTrip';
 import halloweenParty from './data/halloweenParty';
@@ -1901,27 +1902,6 @@ export const DESTINATION_TASKS = [
   // DESTINATION-4: kids get a real role in the adult event — not the center of
   // it, not parked away from it (Priya Parker's framing). Gated on kids actually
   // coming (whenKids → eventHasKids), never on event type.
-  { id: 'dest_t_kidsjob', target: 'none', facts: [], label: 'Give the kids a real job in the event — welcome-bag duty, the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', when: 'T-14d', whenKids: true },
-  { id: 'dest_t_welcome', target: 'none', facts: [], label: 'Drop welcome bags at the hotel for out-of-town guests', when: 'T-1d' },
-  // ── ABROAD (owner, 12/11/2026: "make sure playbook include whatever we need for international travel") ──────────
-  // Every step below is gated `whenIntl` (the event names a country, lib/intlDestination) and is a thing the HOST CONFIRMS,
-  // never a rule the app asserts: where a rule differs by country the step sends the host to the government page that holds
-  // it. Sources fetched 12/11/2026: U.S. State Dept international travel checklist and country pages (travel.state.gov);
-  // CDC Travelers' Health, "Before You Travel"; State Dept STEP; CBP "Know Before You Go"; Mexico's consulate on entry
-  // documents (consulmex.sre.gob.mx). Not here, for lack of a source: visa fees, per-country passport months, a currency
-  // rate, a tipping norm, a time-zone claim. The budget line asks the host for numbers; it states none.
-  { id: 'intl_t_entry', whenIntl: true, target: 'travel', facts: [], label: 'Look up the country’s entry rules on travel.state.gov (search the destination) — passport validity, whether you need a visa or an entry form, and local laws worth knowing', when: 'T-120d' },
-  { id: 'intl_t_passport', whenIntl: true, target: 'guests', facts: [], label: 'Check every traveler’s passport — the expiry date against the country’s rule, and that the name matches the ticket. A renewal takes time, so do it first', when: 'T-120d' },
-  { id: 'intl_t_budget', whenIntl: true, target: 'money', facts: [], label: 'Add the trip’s big lines to Your money — flights, the stay, airport rides, insurance, food, activities, and a cushion for what you did not see coming. You enter the numbers', when: 'T-120d' },
-  { id: 'intl_t_insurance', whenIntl: true, target: 'money', facts: [], label: 'Ask your health insurer whether it covers care abroad; if not, price travel insurance (cancellation, medical, and getting you home) before you pay non-refundable deposits', when: 'T-90d' },
-  { id: 'intl_t_health', whenIntl: true, target: 'none', facts: [], label: 'Book a travel-health visit 4–6 weeks before you leave: routine vaccines, anything the destination calls for, and refills of any prescriptions', when: 'T-60d' },
-  { id: 'intl_t_ground', whenIntl: true, whenMode: { not: ['drive'] }, target: 'rides', facts: [], label: 'Arrange the ride from the airport to where you are staying before you land — who meets you, what it costs, and how you pay', when: 'T-30d' },
-  { id: 'intl_t_cards', whenIntl: true, target: 'money', facts: [], label: 'Tell your bank and card companies you are traveling, check each card’s fee on foreign purchases, and decide how much local cash to carry', when: 'T-30d' },
-  { id: 'intl_t_phone', whenIntl: true, target: 'none', facts: [], label: 'Sort your phone for abroad: your carrier’s roaming plan, an eSIM, or a local SIM, so you can reach each other and your ride', when: 'T-30d' },
-  { id: 'intl_t_step', whenIntl: true, target: 'none', facts: [], label: 'Enroll the trip in STEP (free State Department alerts from the nearest U.S. embassy) and save the embassy’s phone number in your phone', when: 'T-30d' },
-  { id: 'intl_t_mexico', whenIntl: true, whenCountry: ['Mexico'], target: 'stay', facts: [], label: 'Keep your hotel booking and return ticket where you can show them — Mexican immigration can ask for both — and check how you will complete the entry form (the FMM)', when: 'T-14d' },
-  { id: 'intl_t_copies', whenIntl: true, target: 'none', facts: [], label: 'Keep copies of passports, bookings and insurance where you can reach them without your phone — one on paper, one in the cloud', when: 'T-14d' },
-  { id: 'intl_t_customs', whenIntl: true, target: 'none', facts: [], label: 'Before you shop, read CBP’s “Know Before You Go” — what you may bring home duty-free and what you must declare', when: 'T-14d' },
   { id: 'dest_t_kidsjob', forGroup: true, target: 'none', facts: [], label: 'Give the kids a real job in the event — welcome-bag duty, the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', when: 'T-14d', whenKids: true },
   { id: 'dest_t_welcome', forGroup: true, target: 'none', facts: [], label: 'Drop welcome bags at the hotel for out-of-town guests', when: 'T-1d' },
 ];
@@ -2426,7 +2406,6 @@ export function playbookTasks(event, asOf) {
   } catch { broughtIds = null; }
   for (const p of playbook.purchases) {
     if (got[p.id] || skip[p.id]) continue; // done / swapped out → advance past it
-    if (broughtIds && broughtIds.has(p.id)) continue; // someone else brings it → not her buy
     if (renderedIds && !renderedIds.has(p.id)) continue; // not on the list → not a buy step
     // W1.3 (2026-08-21): the SAME choice gate the spread uses — a purchase tagged
     // whenChoice (Reunion's p_shirts) must not become a buy-task for a host whose
@@ -5811,6 +5790,22 @@ export function vendorRateFor(vendor, pick) {
   return { costRange: Array.isArray(vendor.costRange) ? vendor.costRange : null, costProvenance: vendor.costProvenance || vendor.provenance || null };
 }
 
+// HOW MANY? (owner ruling, 12/12/2026). A Dietary DECISION answer says a meal
+// type is coming, never how many guests, so it adds no dish on its own (the
+// chip reading below keeps it a flag). The app asks "How many?" for each meal
+// type ticked that nothing has counted yet: not the host's own count (0
+// included: that is her answer) and not a guest on the list. The answer is
+// written to `dietCounts`, the one count the plan already sizes from.
+const COUNTED_MEAL_TYPES = ['Vegetarian', 'Vegan', 'Pescatarian'];
+/** The meal types the Dietary answer names that still need a count, in the answer's order. */
+export function dietaryCountsToAsk(event) {
+  const ev = event || {};
+  const host = (ev.dietCounts && typeof ev.dietCounts === 'object') ? ev.dietCounts : {};
+  const fromGuests = guestDietCounts(ev);
+  return [...new Set(answerList((ev.foodChoices || {}).dietary).map((s) => String(s).trim()))]
+    .filter((t) => COUNTED_MEAL_TYPES.includes(t) && !(t in host) && !(fromGuests[t] > 0));
+}
+
 export function playbookFoodPlan(event, opts = {}) {
   if (!event) return null;
   const pf = Number(opts.priceFactor) > 0 ? Number(opts.priceFactor) : 1;
@@ -6639,7 +6634,7 @@ export function playbookFoodPlan(event, opts = {}) {
     // vegan mark.
     const [vegMainDish, vegSideDish] = vegDish.split(/\s+(?:\+|plus)\s+/i).map((s) => s.trim()).filter(Boolean)
       .reduce((acc, s, i) => (i === 0 ? [s] : [acc[0], acc[1] ? `${acc[1]} + ${s}` : s]), []);
-    const forN = `(for ${mainN} ${mainN === 1 ? 'guest' : 'guests'})`;
+    const forN = forGuestsLabel(mainN, _joiners.groups);
     list.push({
       id: 'diet-veg', group: 'Food', item: `${vegMainDish} ${forN}`,
       short: `${vegMainDish} · ${mainN}`, owner: '', qty: mainN, unit: 'servings', essential: true, where: ['Grocery'],
@@ -6674,13 +6669,16 @@ export function playbookFoodPlan(event, opts = {}) {
   // the Fish Fry playbook's researched fish row, read from that row.
   const fishN = _joiners.fishN || 0;
   if (fishN > 0 && !_foodOffPlate) {
-    const src = FISH_MAIN_SOURCE;
+    // A playbook may author its own fish main (`fishMain`, same row shape and
+    // its own cited band): a brunch plates salmon, not a fish fry fillet.
+    const src = (playbook && playbook.fishMain) || FISH_MAIN_SOURCE;
+    const fishName = (playbook && playbook.fishMain && playbook.fishMain.item) || FISH_MAIN_NAME;
     const fishQty = Math.round(fishN * src.qtyPerGuest * 100) / 100;
     const [ucl, uch] = src.unitCostRange;
-    const forN = `(for ${fishN} ${fishN === 1 ? 'guest' : 'guests'})`;
+    const forN = forGuestsLabel(fishN, ['pescatarian']);
     list.push({
-      id: 'diet-fish', group: 'Food', item: `${FISH_MAIN_NAME} ${forN}`,
-      short: `${FISH_MAIN_NAME} · ${fishN}`, owner: '', qty: fishQty, unit: src.unit, essential: true, where: src.where,
+      id: 'diet-fish', group: 'Food', item: `${fishName} ${forN}`,
+      short: `${fishName} · ${fishN}`, owner: '', qty: fishQty, unit: src.unit, essential: true, where: src.where,
       qtyOverridden: false, baseQty: fishQty, perGuest: src.qtyPerGuest, forGuests: fishN,
       low: Math.round(fishQty * ucl * pf), high: Math.round(fishQty * uch * pf), units: fishQty, unitBase: src.unit,
       perUnitLow: roundCurrency(ucl * pf), perUnitHigh: roundCurrency(uch * pf),
@@ -6705,7 +6703,8 @@ export function playbookFoodPlan(event, opts = {}) {
     // personNeeds reads the structured arrays, the meal and the typed note for the
     // guest AND the plus-one (a second person), so a diet flags wherever it was recorded.
     for (const person of personNeeds(g)) {
-    const need = [person.text, person.meal, ...person.items].join(' ').toLowerCase();
+    // The meal joins only when it names a diet (mealTagFor): a meal of "Fish" is the dish she chose.
+    const need = [person.text, mealTagFor(person.meal) ? person.meal : '', ...person.items].join(' ').toLowerCase();
     if (!need.trim()) continue;
     if (/\bvegan\b/.test(need)) rosterDiets.add('Vegan');
     if (/vegetarian|veggie/.test(need) && !/\bvegan\b/.test(need)) rosterDiets.add('Vegetarian');
@@ -6751,7 +6750,9 @@ export function playbookFoodPlan(event, opts = {}) {
   const activeDiets = [...new Set([...specialDiets.map((d) => d.diet), ...rosterDiets, ...chipDiets])];
   if (activeDiets.length) {
     for (const it of list) {
-      const flags = itemDietaryFlags(it.item || it.short, activeDiets);
+      // A diet main's name says who it is for ("for 1 shellfish-allergic
+      // guest"); that is not what is in the dish, so its flags read the dish.
+      const flags = itemDietaryFlags((it.dietDerived && it.short) || it.item || it.short, activeDiets);
       if (flags.length) it.dietFlags = flags;
     }
   }

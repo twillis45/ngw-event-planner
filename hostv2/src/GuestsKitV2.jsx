@@ -21,7 +21,6 @@ import { useLayout } from '@app/guestsKit/layout.js';
 import { KitHostContext } from '@app/guestsKit/kitHost.js';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
-import './neu-updates.css';
 import { Glyph } from './glyphs';
 
 const TITLE = { guests: 'Guests', invite: 'Your invite', 'invite-design': 'Design your invite', 'invite-message': 'Message', 'invite-rules': 'Rules', updates: 'Updates and questions' };

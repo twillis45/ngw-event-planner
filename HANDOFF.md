@@ -742,7 +742,7 @@ Branch `cohesion-e-2utz0n` (from `origin/main-2utz0n` @ `ce7e757`, before the A+
 - **E, After (owner E1–E4; land-on-After "indefinitely").**
   - One lit button, "Write the thank-yous", the one door to the run. "Draft the thank-you", "Start the thank-you run", "Write the recap" and "What carries forward" are gone.
   - Guest rows say "Mark thanked": a record that sends nothing, with Undo.
-  - The recap is previewed ("nothing is published yet") before "Put it on the invite link".
+  - The recap is previewed ("nothing is published yet") before "Put it on the invite link". **REVERSED December 12, 2026 for the depth look (`?neu=1`):** owner ruling E2 (preview, then publish; 11/24/2026) is overturned there. The drafted, editable note sits on the step and ONE lit key publishes it, with Undo (`NeuAfterPage.jsx` RecapStep, `afterClicks.spec.mjs`). The old (non-neu) After page still previews first.
   - Order: How many came? → Thank-yous & gifts → The recap for guests → For next time.
   - Her own plan after its day opens on After until she starts a new plan (`landingStage.js`; samples stay on Plan).
 - **Tests.** New: `theChecklistOpensInPlace` (self-pinned, 390/834/1024/1440), `oneLitButtonOnAfter`, jest `theChecklistGroupsByWhen`, `aSharedAlbumStepOpensTheAlbum`. `oneLitButtonPerSheet` now pins exactly 1 on the checklist. All red-proofed first. About 30 specs now reach a step through the fixtures (`checklistStepAction`, `openAllPhases`, …); `openEventsSheet` steps to Plan when the stage has no board header.
