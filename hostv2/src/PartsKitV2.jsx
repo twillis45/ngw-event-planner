@@ -521,9 +521,12 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
       go={goMap} actionOff={!!plateAct}
       after={wide ? wideAfter : after} moreTitle={PART_TITLE.money}
       more={[[
+        // canvas MN10: the budget and the expected costs are doors of their own (both open the one-page sheet, where they live)
+        ...(neu ? [{ key: 'budget', label: 'Your budget', sub: sized ? 'change it — sized for ' + sized : 'change it', go: a.budget }] : []),
         { key: 'pay', label: 'Log a payment', sub: neu ? 'a receipt, a deposit' : undefined, go: a.pay },
         { key: 'vendors', label: 'Review vendor payments', sub: neu ? 'deposits and balances' : undefined, go: a.vendors },
         { key: 'split', label: 'Split the costs', sub: neu ? 'who paid, who owes' : undefined, go: a.split },
+        ...(neu ? [{ key: 'expected', label: 'Expected costs', sub: 'line by line, with sources', go: a.budget }] : []),
         { key: 'everything', label: 'Everything on one page', go: a.budget },
       ]]} />
   );
