@@ -11,16 +11,25 @@ const seam = () => (typeof window !== 'undefined' && process.env.REACT_APP_API_B
 
 // What the backend said about itself, asked once per page load.
 let known = null;          // null = not asked yet, true/false = answered
+let mode = '';             // 'test' | 'live' | '' (what the backend says about its key; never the key)
 let asking = null;
 const listeners = new Set();
 function ask() {
   const ep = endpoints();
   if (known !== null || asking || !ep) return;
-  asking = fetch(ep.status).then((r) => (r.ok ? r.json() : null)).then((j) => { known = !!(j && j.configured === true); })
+  asking = fetch(ep.status).then((r) => (r.ok ? r.json() : null)).then((j) => { known = !!(j && j.configured === true); mode = j && typeof j.mode === 'string' ? j.mode : ''; })
     .catch(() => { known = false; }).finally(() => { asking = null; listeners.forEach((f) => f()); });
 }
 
 export const isFareServiceConfigured = () => !!seam() || known === true;
+const modeNow = () => (typeof window !== 'undefined' && seam() && window.__ngwFareMode) || mode;
+
+/** 'test' when the service answers with Duffel's sandbox, 'live' when real, '' when unknown. */
+export function useFareMode() {
+  const [, tick] = useState(0);
+  useEffect(() => { const f = () => tick((n) => n + 1); listeners.add(f); ask(); return () => listeners.delete(f); }, []);
+  return modeNow();
+}
 
 /** The same answer as a hook, so the key appears once the backend has said yes. */
 export function useFareServiceOn() {
@@ -33,9 +42,9 @@ export async function findFares(search) {
   const fake = seam();
   if (fake) return fake(search);
   const ep = endpoints();
-  if (!ep) return { status: 'unreachable', searchedAt: null, offers: [] };
+  if (!ep) return { status: 'unreachable', searchedAt: null, offers: [], reason: '' };
   try {
     const res = await fetch(ep.search, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fareRequestBody(search)) });
-    return res.ok ? normalizeFareResponse(await res.json()) : { status: 'unreachable', searchedAt: null, offers: [] };
-  } catch (e) { return { status: 'unreachable', searchedAt: null, offers: [] }; }
+    return res.ok ? normalizeFareResponse(await res.json()) : { status: 'unreachable', searchedAt: null, offers: [], reason: 'http_' + res.status };
+  } catch (e) { return { status: 'unreachable', searchedAt: null, offers: [], reason: 'network' }; }
 }

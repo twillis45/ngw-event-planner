@@ -48,6 +48,12 @@ function destinationCode(ev, lookup) {
   return codes.length === 1 ? codes[0] : '';
 }
 
+/** Where the plan says the trip is going: its town, and the one airport we hold for it ('' when none, or when two share the town). Never a guess. */
+export function destinationPlace(ev, lookup = (n) => airportSearch(n, 8)) {
+  const city = String((venueFor(ev || {}) || {}).city || '').trim();
+  return { city, code: destinationCode(ev || {}, lookup) };
+}
+
 /** The search choices the host can open: Google whenever there is a place; Kayak and Skyscanner only with both airport codes and a start date. */
 export function flightSearchChoices(event, lookup = (n) => airportSearch(n, 8)) {
   const g = flightSearchLink(event);

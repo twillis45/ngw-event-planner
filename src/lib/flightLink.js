@@ -46,6 +46,19 @@ export function linkPlaceLookup(event) {
 }
 
 export function readFlightLink(raw, lookup) {
+  const text = String(raw || '').trim();
+  const whole = readOneLink(text, lookup);
+  if (whole) return whole;
+  // A phone's Copy link / Share copies the page title with the address, and a paste can carry quotes or a closing period.
+  // Look for the addresses inside the text, in order; the first one with a readable route wins.
+  for (const m of text.match(/https?:\/\/[^\s"'<>()]+/gi) || []) {
+    const r = readOneLink(m.replace(/[.,;:!?]+$/, ''), lookup);
+    if (r) return r;
+  }
+  return null;
+}
+
+function readOneLink(raw, lookup) {
   let u;
   try { u = new URL(String(raw || '').trim()); } catch (e) { return null; }
   const host = u.hostname.replace(/^www\./, '');

@@ -10,13 +10,14 @@ import { withTripRow, tripPrepaid, tripMoney } from '@app/lib/tripBudget';
 import { tripInsuranceRange } from '@app/lib/budgetEstimator';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { formatCurrency } from '@app/lib/currency';
-import { flightSearchLink, flightSearchChoices, flightSearchMissing } from '@app/lib/flightSearch';
+import { flightSearchLink, flightSearchChoices, flightSearchMissing, destinationPlace } from '@app/lib/flightSearch';
 import { readFlightLink, linkPlaceLookup } from '@app/lib/flightLink';
 import { loadWorldAirports } from '@app/lib/airports';
-import { addFare, chooseFare, chosenFare, addFoundFares, retypeFare } from '@app/lib/flightFares';
-import { fareSearchFrom, fareTotals, travelerCount, normalizeFareResponse, isExpired, clockTime, localClock, legsLine, backLine, FARE_SOURCE } from '@app/lib/fareLookup';
+import { addFare, chooseFare, chosenFare, addFoundFares, retypeFare, addPastedFare } from '@app/lib/flightFares';
+import { parseFlightResults, looksLikeResults, pasteSourceLine, dayMark } from '@app/lib/flightResultsText';
+import { FARE_BASIS, fareSearchFrom, fareTotals, travelerCount, normalizeFareResponse, isExpired, clockTime, localClock, legsLine, backLine, whyNotReached, fareModeNote, FARE_SOURCE } from '@app/lib/fareLookup';
 import { airlineSite } from '@app/lib/contactLinks';
-import { useFareServiceOn, findFares as defaultFindFares } from './fareService.js';
+import { useFareServiceOn, useFareMode, findFares as defaultFindFares } from './fareService.js';
 import useWorldAirports from './useWorldAirports.js';
 import './neu-flights.css';
 
@@ -24,9 +25,9 @@ const AIRLINES = ['American', 'Delta', 'United', 'Southwest', 'JetBlue', 'Spirit
 const STEPS = ['Find a fare', 'Bring it back', 'Compare', 'Choose', 'Booked'];
 const VIEW = { // step number (1-5) and the step's own word
   find: [1, 'Find a fare'], empty: [1, 'Find a fare'], link: [2, 'Bring it back'], searching: [2, 'Searching'], results: [2, 'Results'],
-  none: [2, 'No results'], unreachable: [2, 'Not reached'], compare: [3, 'Compare'], expired: [3, 'Compare'], choose: [4, 'Choose'], booked: [5, 'Booked'],
+  none: [2, 'No results'], pasted: [2, 'Pasted'], unreachable: [2, 'Not reached'], compare: [3, 'Compare'], expired: [3, 'Compare'], choose: [4, 'Choose'], booked: [5, 'Booked'],
 };
-const BACK = { link: ['find', 'Find a fare'], searching: ['find', 'Find a fare'], results: ['find', 'Find a fare'], none: ['find', 'Find a fare'], unreachable: ['find', 'Find a fare'],
+const BACK = { pasted: ['find', 'Find a fare'], link: ['find', 'Find a fare'], searching: ['find', 'Find a fare'], results: ['find', 'Find a fare'], none: ['find', 'Find a fare'], unreachable: ['find', 'Find a fare'],
   compare: ['find', 'Find a fare'], expired: ['compare', 'Compare'], choose: ['compare', 'Compare'], booked: ['choose', 'Choose'] };
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 const forWord = (n) => (n === 1 ? 'for you' : n === 2 ? 'for two' : 'for ' + n);
@@ -34,10 +35,16 @@ const money = (n) => formatCurrency(n);
 const SRC = FARE_SOURCE.duffel;
 
 const lookedUp = (o) => !!(o && o.source === 'duffel');
-const sourceLine = (o) => (lookedUp(o) ? SRC + ' · ' + clockTime(o.searchedAt) + (o.typedTotal != null ? ' · edited by you' : '') : 'typed by you');
+const isPasted = (o) => !!(o && o.source === 'paste');   // copied by the host from Kayak or Skyscanner; never a lookup
+const sourceLine = (o) => (lookedUp(o) ? SRC + ' · ' + clockTime(o.searchedAt) + (o.typedTotal != null ? ' · edited by you' : '') : isPasted(o) ? pasteSourceLine(o) : 'typed by you');
+// "9:25p → 10:05a +1 · 1 stop · 12h 40m · via ATL": one leg, in the airport's own clock, as the pasted page said it
+const legSay = (l) => localClock(l.departAt) + ' → ' + localClock(l.arriveAt) + (l.arriveDayOffset ? ' ' + dayMark(l.arriveDayOffset) : '')
+  + (legsLine(l) ? ' · ' + legsLine(l) : '') + (l.via && l.via.length ? ' · via ' + l.via.join(', ') : '');
+// ASSUMPTION: the sites total for the travelers the host searched there, which this app cannot see; the count rule is FARE_BASIS, said in words.
+const basisWord = FARE_BASIS === 'for_trip' ? 'counted here as the total for the whole trip' : 'counted here as per person';
 
 function Badge({ o }) {
-  return <span className="neu-fl-src" data-fare-source={lookedUp(o) ? 'duffel' : 'typed'}>{sourceLine(o)}</span>;
+  return <span className="neu-fl-src" data-fare-source={lookedUp(o) ? 'duffel' : isPasted(o) ? 'paste' : 'typed'}>{sourceLine(o)}</span>;
 }
 
 function Steps({ view, back, goBack }) {
@@ -58,6 +65,8 @@ function Head({ kicker, title }) {
 
 export default function FlightsCockpit({ event, patch, findFares = defaultFindFares, serviceOn: serviceOnProp }) {
   const serviceNow = useFareServiceOn();
+  const modeNote = fareModeNote(useFareMode());   // 'Test mode: …' only when the service is on Duffel's sandbox
+  const testBanner = modeNote ? <p className="neu-fl-note" data-fare-test-mode role="note">{modeNote}</p> : null;
   const serviceOn = serviceOnProp === undefined ? serviceNow : serviceOnProp;
   const f = (event.flights && typeof event.flights === 'object') ? event.flights : {};
   const [from, setFrom] = useState(f.from || '');
@@ -66,6 +75,8 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   const [note, setNote] = useState(f.note || '');
   const [pasted, setPasted] = useState('');
   const [linkSaid, setLinkSaid] = useState(null);
+  const [drafts, setDrafts] = useState([]);       // pasted options not yet kept: they count toward nothing
+  const [pasteSaid, setPasteSaid] = useState(null); // { site, skipped, reason, count, at } for the last results paste
   const [newAir, setNewAir] = useState('');
   const [newTot, setNewTot] = useState('');
   const [answer, setAnswer] = useState(null);
@@ -81,7 +92,8 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   useWorldAirports();
   const choices = flightSearchChoices(evFlights);
   const missing = flightSearchMissing(evFlights);
-  const search = fareSearchFrom(evFlights);
+  const place = destinationPlace(evFlights);
+  const search = fareSearchFrom(evFlights, place.code);
   const travelers = travelerCount(event);
   const hasFrom = !!from.trim();
   const expiredNow = (o) => isExpired(o, Date.now());
@@ -96,7 +108,23 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   const saveFrom = () => { const v = from.trim(); if (v !== String(f.from || '')) save({ from: v }); };
   const totalsOf = (o) => fareTotals(o.total, travelers);
 
+  // The field decides: two or more lines of text are a results list (read on this device, nothing sent); one address is a link.
+  const readResults = () => {
+    const r = parseFlightResults(pasted);
+    setPasteSaid({ site: r.site, skipped: r.skipped, reason: r.reason, count: r.options.length, at: new Date().toISOString() });
+    setDrafts(r.options); setLinkSaid(null); go('pasted');
+  };
+  const keepDraft = (d) => {
+    const next = addPastedFare(opts, d, pasteSaid.site, pasteSaid.at);
+    setDrafts(drafts.filter((x) => x.id !== d.id));
+    if (next !== opts) { setOpts(next); save({ options: next }, 'Added to your fares.'); }
+    go('compare');
+  };
+  // Several lines are pasted results, unless an address with a readable flight route is in them (a phone's Copy link
+  // copies the page title above the address): then it is a link.
+  const isResultsText = looksLikeResults(pasted) && !readFlightLink(pasted, linkPlaceLookup(event));
   const readPasted = async () => {
+    if (isResultsText) { readResults(); return; }
     await loadWorldAirports();   // a link may name a city; the world list is what resolves it
     const r = readFlightLink(pasted, linkPlaceLookup(event));
     if (!r) { setLinkSaid({ bad: true }); go('link'); return; }
@@ -106,6 +134,13 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
     patch({ flights: { ...f, from: r.from, link: pasted.trim(), airports: hasTo ? air : [...air, { code: r.to, name: '' }] } }, 'Read ' + r.from + ' to ' + r.to + ' from the link.');
     setLinkSaid({ r, differs: !!(event && event.date && String(event.date).slice(0, 10) !== r.depart) });
     go('link');
+    // ASSUMPTION (owner 12/13/2026, "paste flight link should work like the Airbnb functionality and build our options"):
+    // pasting is the host's action, so a link whose trip is still ahead asks the licensed fare service for the LINK's route
+    // and dates (not the plan's), and lands on the results. A link carries no fare, so nothing is read from the site it came from.
+    const today = new Date().toISOString().slice(0, 10);
+    if (serviceOn && r.from && r.to && r.depart && r.depart >= today) {
+      runSearch({ from: r.from, to: r.to, depart: r.depart, back: r.back && r.back !== r.depart ? r.back : null, travelers });
+    }
   };
 
   const addTyped = () => {
@@ -149,12 +184,14 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
     go(was ? 'choose' : 'compare');
   };
 
-  const runSearch = async () => {
-    if (!search) return;
+  // `ask` is a request read from a pasted link; otherwise the plan's own route and dates.
+  const runSearch = async (ask) => {
+    const want = ask && ask.depart ? ask : search;
+    if (!want) return;
     const id = ++token.current;
     setStarted(new Date()); go('searching');
     let r;
-    try { r = normalizeFareResponse(await findFares(search)); } catch (e) { r = { status: 'unreachable', searchedAt: null, offers: [] }; }
+    try { r = normalizeFareResponse(await findFares(want)); } catch (e) { r = { status: 'unreachable', searchedAt: null, offers: [], reason: 'network' }; }
     if (token.current !== id) return;
     setAnswer(r); setPicked([]);
     go(r.status === 'ok' ? 'results' : r.status);
@@ -170,20 +207,26 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
 
   const tripish = /trip|couple/i.test(String((event && event.type) || '')) || !!String((event && event.venueCountry) || '').trim();
   const lowest = opts.length > 1 ? Math.min(...opts.map((o) => tripMoney(o.total))) : null;
-  const found = opts.filter(lookedUp); const typed = opts.length - found.length;
+  const found = opts.filter(lookedUp); const pastedKept = opts.filter(isPasted); const typed = opts.length - found.length - pastedKept.length;
   const latest = found.map((o) => o.searchedAt).sort().pop();
-  const compareKicker = [found.length && (WORDS[found.length] || found.length) + ' found', typed && (found.length ? (WORDS[typed] || typed).toLowerCase() : (WORDS[typed] || typed)) + ' typed'].filter(Boolean).join(', ') || 'Nothing yet';
+  const compareKicker = [[found.length, 'found'], [pastedKept.length, 'pasted'], [typed, 'typed']].filter(([n]) => n)
+    .map(([n, w], i) => { const word = String(WORDS[n] || n); return (i ? word.toLowerCase() : word) + ' ' + w; }).join(', ') || 'Nothing yet';
 
+  // Where the plan is going, read from the place already in the plan. Never a guess: two airports in one town ask which.
+  const flyingTo = (
+    <p className="neu-fl-note" data-flying-to><b>Flying to</b> {place.code ? (place.city || place.code) + ' (' + place.code + ') · from your plan'
+      : place.city ? place.city + ' · which airport? Add one under Airports worth flying into.' : 'not in your plan'}</p>);
   const fromField = (
     <label className="neu-fl-f"><span className="neu-fl-lab">Flying from</span>
       <span onBlur={saveFrom}><CityField placeholder="Your airport or city, like IAD or Lisbon" value={from} ariaLabel="Airport or city you fly from"
         suggest={(q) => airportPicks(q, 'code')} onChange={setFrom} /></span></label>);
   const pasteRow = (
     <div className="neu-fl-paste" data-flight-paste>
-      <label className="neu-fl-f"><span className="neu-fl-lab">Paste a flight link</span>
-        <input className="field neu-fl-in" placeholder="From Google Flights, Kayak or Skyscanner" value={pasted}
-          onChange={(e) => { setPasted(e.target.value); setLinkSaid(null); }} aria-label="Paste a flight link" /></label>
-      <button type="button" className="neu-fl-key" disabled={!pasted.trim()} onClick={readPasted}>Read this link</button>
+      <label className="neu-fl-f"><span className="neu-fl-lab">Paste a flight link, or the results text</span>
+        <textarea className="field neu-fl-in" rows={2} placeholder="A link from Google Flights, Kayak or Skyscanner, or the results list copied from Kayak or Skyscanner" value={pasted}
+          onChange={(e) => { setPasted(e.target.value); setLinkSaid(null); }} aria-label="Paste a flight link or results" /></label>
+      <button type="button" className="neu-fl-key" disabled={!pasted.trim()} onClick={readPasted}>{isResultsText ? 'Read these results' : 'Read this link'}</button>
+      <p className="neu-fl-note" data-paste-private>Results text is read on this device. Nothing is sent anywhere.</p>
     </div>);
   const doors = door && (
     <div className="neu-fl-doors" data-flight-door>
@@ -216,6 +259,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
         <p className="neu-fl-lead">Nothing to search yet</p>
         <p className="neu-fl-sub">Add where you’re flying from.</p>
         <p className="neu-fl-note">Find fares and the search sites open on your airport and your dates. We don’t guess either one.</p>
+        {flyingTo}
         <dl className="neu-fl-facts"><div><dt>Flying from</dt><dd>not added</dd></div><div><dt>Dates</dt><dd>{search || (door && door.said[1]) ? 'in your plan' : 'not in your plan'}</dd></div></dl>
         {fromField}
         <p className="neu-fl-note">With an airport but no dates: Google can open. Find fares, Kayak and Skyscanner wait for a start date. No fares are listed until you search or type one.</p>
@@ -228,6 +272,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       <div className="neu-fl-panel" data-flights-find>
         <span className="neu-fl-tag"><i className="neu-lc-led" aria-hidden="true" /> Read from your plan</span>
         <p className="neu-fl-lead" data-flight-plan>{door ? door.said.join(', ') + (travelers > 1 ? ', for ' + travelers + '.' : '.') : 'Add the dates to your plan.'}</p>
+        {flyingTo}
         {fromField}
         {serviceOn && search && <button type="button" className="neu-fl-key is-lit" data-find-fares onClick={runSearch}>Find fares</button>}
         {serviceOn && search && <p className="neu-fl-note">Starts only when you tap it. Asks {SRC}, a licensed fare service.</p>}
@@ -267,6 +312,37 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       {!(linkSaid && linkSaid.bad) && <div className="neu-fl-panel">{typeForm}</div>}
       {r && doors}
     </>);
+  } else if (view === 'pasted') {
+    const ps = pasteSaid || { site: null, count: 0, skipped: 0, reason: '' };
+    const said = ps.count ? 'Read ' + ps.count + (ps.count === 1 ? ' option' : ' options') + '.' + (ps.skipped ? ' Skipped ' + ps.skipped + ' that were ads or incomplete.' : '') : '';
+    body = (<>
+      <Head kicker={ps.site ? 'Pasted from ' + ps.site : 'Pasted text'} title={ps.count ? 'Drafts' : 'Not read'} />
+      {ps.count === 0 && <div className="neu-fl-panel" data-paste-none role="alert">
+        <p className="neu-fl-lead">{ps.reason || 'Couldn’t read any fares from that text. Paste the results list from Kayak or Skyscanner.'}</p>
+        {ps.skipped > 0 && <p className="neu-fl-note" data-paste-count>Skipped {ps.skipped} that were ads or incomplete.</p>}
+        <p className="neu-fl-note">Nothing was saved and nothing changed.</p>
+        <button type="button" className="neu-fl-key is-lit" onClick={() => { setPasted(''); go('find'); }}>Paste again</button>
+        <button type="button" className="neu-fl-key" onClick={() => { setLinkSaid(null); go('link'); }}>Type a total instead</button>
+      </div>}
+      {ps.count > 0 && <>
+        <p className="neu-fl-note" data-paste-count role="status">{said}</p>
+        <p className="neu-fl-note" data-paste-note>These are drafts: none counts toward your total until you keep it. Totals are as {ps.site} showed them, for the travelers you searched there, {basisWord}. Times are each airport’s own clock. Check each one against the page.</p>
+        <ul className="neu-fl-offers" data-paste-drafts>
+          {drafts.map((d) => (
+            <li key={d.id} className="neu-fl-card" data-paste-draft>
+              <div className="neu-fl-cardtop"><span className="neu-fl-air">{d.airline}</span>
+                <span className="neu-fl-src" data-fare-source="paste">{pasteSourceLine({ site: ps.site, searchedAt: ps.at })}</span></div>
+              <span className="neu-fl-times">{legSay(d)}</span>
+              {d.back && <span className="neu-fl-times neu-fl-return" data-return-leg>Back {legSay(d.back)}</span>}
+              {d.fareClass && <span className="neu-fl-note">{d.fareClass}</span>}
+              {d.note && <span className="neu-fl-note">{d.note}</span>}
+              <span className="neu-fl-price">{money(d.total)}<small>as shown, {basisWord}</small></span>
+              <button type="button" className="neu-fl-key is-pick" aria-label={'Keep this one: ' + d.airline + ' ' + money(d.total)} onClick={() => keepDraft(d)}>Keep this one</button>
+            </li>))}
+        </ul>
+        {drafts.length === 0 && <p className="neu-fl-note">Every pasted option was kept.</p>}
+      </>}
+    </>);
   } else if (view === 'searching') {
     body = (<>
       <Head kicker="Fares" title="Searching" />
@@ -284,6 +360,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
     body = (<>
       <Head kicker="Fares found" title="Results" />
       <p className="neu-fl-note" data-flights-sourceline>Fares from {SRC}, searched {clockTime(answer && answer.searchedAt)}. Prices can change before booking. Times are local to each airport.</p>
+      {testBanner}
       <ul className="neu-fl-offers" data-flights-results>
         {list.map((o) => { const on = picked.includes(o.id); return (
           <li key={o.id}><button type="button" className="neu-fl-offer" aria-pressed={on} data-offer={o.id} onClick={() => setPicked(on ? picked.filter((x) => x !== o.id) : [...picked, o.id])}>
@@ -314,7 +391,8 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
         {typeof navigator !== 'undefined' && navigator.onLine === false && <span className="neu-fl-tag">Offline</span>}
         <p className="neu-fl-lead">Couldn’t reach the fare service</p>
         <p className="neu-fl-sub">No fares were looked up.</p>
-        <p className="neu-fl-note">You may be offline, or the service is down. Nothing was saved and nothing changed.</p>
+        <p className="neu-fl-note" data-fare-why>{whyNotReached(answer && answer.reason)}</p>
+        <p className="neu-fl-note">Nothing was saved and nothing changed.</p>
         <button type="button" className="neu-fl-key" onClick={() => { setLinkSaid(null); go('link'); }}>Type a total instead</button>
         <button type="button" className="neu-fl-key is-lit" onClick={runSearch}>Try again<small>asks again</small></button>
         {choices[0] && <a className="neu-fl-key" href={choices[0].href} target="_blank" rel="noopener noreferrer">Google<small>Search on</small></a>}
@@ -325,6 +403,8 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
     body = (<>
       {view === 'expired' && chosen ? <Head kicker={chosen.airline + ' offer'} title="Expired" /> : <Head kicker={compareKicker} title="Compare" />}
       {found.length > 0 && <p className="neu-fl-note" data-flights-sourceline>Fares from {SRC}, searched {clockTime(latest)}. Prices can change before booking. Times are local to each airport.</p>}
+      {found.length > 0 && testBanner}
+      {pastedKept.length > 0 && <p className="neu-fl-note" data-paste-sourceline>Pasted fares are copied from {[...new Set(pastedKept.map((o) => o.site))].join(' and ')} as that page showed them when you pasted. Prices can change before booking. Times are local to each airport.</p>}
       <div className="neu-fl-compare">
         <div className="neu-fl-cards">
           {opts.map((o, i) => {
@@ -347,7 +427,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
                 <div className="neu-fl-cardtop"><span className="neu-fl-air">{o.airline}</span>
                   {lowest != null && tripMoney(o.total) === lowest && <span className="neu-fl-chip">Lowest total</span>}
                   <Badge o={o} /></div>
-                {o.departAt && o.arriveAt && <div className="neu-fl-times">{localClock(o.departAt)} → {localClock(o.arriveAt)}<span className="neu-fl-legs">{legsLine(o)}</span></div>}
+                {o.departAt && o.arriveAt && <div className="neu-fl-times">{localClock(o.departAt)} → {localClock(o.arriveAt)}{o.arriveDayOffset ? ' ' + dayMark(o.arriveDayOffset) : ''}<span className="neu-fl-legs">{legsLine(o)}{o.via && o.via.length ? ' · via ' + o.via.join(', ') : ''}</span></div>}
                 {backLine(o) && <div className="neu-fl-times neu-fl-return" data-return-leg>{backLine(o)}</div>}
                 <div className="neu-fl-totals">
                   <div><span className="neu-fl-lab">Per person</span><span className="neu-fl-price">{money(t.perPerson)}</span></div>
@@ -359,6 +439,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
               </div>);
           })}
           <div className="neu-fl-card"><button type="button" className="neu-fl-key" onClick={() => { setLinkSaid(null); go('link'); }}>Type another total</button>
+            {drafts.length > 0 && <button type="button" className="neu-fl-key" data-back-to-drafts onClick={() => go('pasted')}>{drafts.length === 1 ? 'See the other pasted option' : 'See the other ' + drafts.length + ' pasted options'}</button>}
             {serviceOn && search && <button type="button" className="neu-fl-key" onClick={runSearch}>Find fares</button>}</div>
         </div>
         <aside className="neu-fl-side" data-flights-changes>
@@ -383,16 +464,16 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
           <p className="neu-fl-air">{chosen.airline}</p>
           <p className="neu-fl-bigprice">{money(t.forTrip)}</p>
           <p className="neu-fl-sub">{forWord(travelers)}{travelers > 1 ? ' · ' + money(t.perPerson) + ' each' : ''}</p>
-          {(chosen.departAt && chosen.arriveAt) && <p className="neu-fl-times">{localClock(chosen.departAt)} → {localClock(chosen.arriveAt)} · {legsLine(chosen)}</p>}
+          {(chosen.departAt && chosen.arriveAt) && <p className="neu-fl-times">{localClock(chosen.departAt)} → {localClock(chosen.arriveAt)}{chosen.arriveDayOffset ? ' ' + dayMark(chosen.arriveDayOffset) : ''} · {legsLine(chosen)}</p>}
           {backLine(chosen) && <p className="neu-fl-times neu-fl-return" data-return-leg>{backLine(chosen)}</p>}
-          <p className="neu-fl-note"><Badge o={chosen} /> {lookedUp(chosen) ? 'Prices can change before booking.' : ''}</p>
+          <p className="neu-fl-note"><Badge o={chosen} /> {lookedUp(chosen) || isPasted(chosen) ? 'Prices can change before booking.' : ''}</p>
           {site && <a className="neu-fl-note" href={site.href} target="_blank" rel="noopener noreferrer">{chosen.airline}’s own site</a>}
           <p className="neu-fl-lead">This is the Flights line in Your money: <b>{money(t.forTrip)} {forWord(travelers)}</b>.</p>
           {insure && <p className="neu-fl-note" role="note">Travel insurance, if you want it, usually runs 4–10% of what is prepaid: {formatCurrency(insure.low)}–{formatCurrency(insure.high)} ({mark}). Source: Squaremouth, 2026.</p>}
         </div>
         <aside className="neu-fl-side is-always">
           {others.length > 0 && <><span className="neu-fl-lab">Not chosen</span>
-            {others.map((o, i) => <p key={i} className="neu-fl-change" data-not-chosen>{o.airline}, {lookedUp(o) ? money(totalsOf(o).forTrip) + ' ' + forWord(travelers) : 'typed by you'}</p>)}</>}
+            {others.map((o, i) => <p key={i} className="neu-fl-change" data-not-chosen>{o.airline}, {lookedUp(o) || isPasted(o) ? money(totalsOf(o).forTrip) + ' ' + forWord(travelers) : 'typed by you'}</p>)}</>}
         </aside>
       </div>
       <div className="neu-fl-actions">

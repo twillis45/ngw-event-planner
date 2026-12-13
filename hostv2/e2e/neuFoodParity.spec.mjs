@@ -500,3 +500,56 @@ test('W6: a token opens THAT dish in Bringing, its bringer field ready, not the 
   await expect(dlg.locator('[data-bringer-row="p_beans"]')).toContainText('Who is bringing it?');
   await expect(dlg.locator('[data-bringer-row="p_mac"]')).not.toContainText('Who is bringing it?');
 });
+
+// C24 · the board's footnote and its two keys: "Tell the N bringers" (a draft handed over, nothing sent) and the one lit "Noted".
+const C24_BRING = () => ({ ...PLAN, id: 'diet-reopen-keys', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true, dietaryNotedTags: ['Vegetarian'],
+  guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', diets: ['Vegetarian'] }, { id: 'b', name: 'Kim', rsvp: 'yes', needs: 'shellfish allergy' }] });
+test('C24: the footnote and the two keys show under the rows, "Noted" is the one lit key, and both reach 44px', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'the two keys are the phone page; past 600px the step card keeps its own key');
+  await boot(page, '&neu=1', C24_BRING(), false);
+  const kit = page.locator('[data-parts-kit="food"]');
+  const tell = kit.locator('[data-reopen-tell]'); const noted = kit.locator('[data-reopen-noted]');
+  await expect(kit.locator('[data-reopen-foot]')).toHaveText('Their words, as they wrote them, stay on this page. Bringers aren’t told unless you send it.');
+  await expect(tell).toHaveText(/^Tell the \d+ bringers$/);
+  await expect(noted).toHaveText('Noted');
+  for (const k of [tell, noted]) { await k.scrollIntoViewIfNeeded(); const b = await k.boundingBox(); expect(b.height).toBeGreaterThanOrEqual(44); }
+  await expect(kit.locator('.neu-key.is-lit:visible')).toHaveCount(1);
+});
+test('C24: "Noted" notes the needs and the reopen card goes', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'phone page only');
+  await boot(page, '&neu=1', C24_BRING(), false);
+  await page.locator('[data-parts-kit="food"] [data-reopen-noted]').click();
+  await expect(page.locator('[data-parts-kit="food"] [data-diet-reopen]')).toHaveCount(0);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
+  expect(saved.dietaryNotedTags).toContain('Shellfish');
+});
+test('C24: with nobody bringing a dish there is no "Tell the bringers" key and no footnote, but "Noted" stays', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'phone page only');
+  await boot(page, '&neu=1', { ...C24_BRING(), id: 'diet-reopen-nobring', foodChoices: ALL_CALLS }, false);
+  const kit = page.locator('[data-parts-kit="food"]');
+  await expect(kit.locator('[data-reopen-noted]')).toBeVisible();
+  await expect(kit.locator('[data-reopen-tell]')).toHaveCount(0);
+  await expect(kit.locator('[data-reopen-foot]')).toHaveCount(0);
+});
+
+// W3 · at 860x430 the places rail was drawn over the page column and ate the taps on the third call. Hit-tested, not eyeballed:
+// the point a thumb lands on at the centre of EVERY option of EVERY call, after scrolling it into view, must be that option.
+test('W3: every option of every menu call is the element a tap lands on (no rail or bar over it)', async ({ page }) => {
+  await boot(page, '&neu=1', W3_PLAN, false);
+  const groups = page.locator('[data-parts-kit="food"] [data-menu-calls] [role="radiogroup"]');
+  const n = await groups.count();
+  expect(n).toBeGreaterThanOrEqual(3);
+  for (let g = 0; g < n; g++) {
+    const opts = groups.nth(g).locator('[role="radio"]');
+    for (let o = 0; o < await opts.count(); o++) {
+      const opt = opts.nth(o);
+      await opt.scrollIntoViewIfNeeded();
+      const hit = await opt.evaluate((el) => {
+        const r = el.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + r.height / 2;
+        const top = document.elementFromPoint(x, y);
+        return { ok: !!top && (top === el || el.contains(top)), over: top ? (top.className || top.tagName) + '' : null, x: Math.round(x), y: Math.round(y), vw: innerWidth, vh: innerHeight };
+      });
+      expect(hit.ok, `call ${g} option ${o} is covered by ${hit.over} at ${hit.x},${hit.y} of ${hit.vw}x${hit.vh}`).toBe(true);
+    }
+  }
+});

@@ -1,0 +1,125 @@
+// The opened line's chain, top to bottom: the amount (the one input), the portion meter, ONE price line with its source tag.
+// Depth look only (?neu=1). Measured by bounding boxes and by the stored event, not by eye.
+import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
+
+const PLAN = { id: 'price-chain', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
+  guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707' };
+
+const open = async (page, name = 'Chicken wings') => {
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, PLAN);
+  await page.goto('?elegant=1&parts=new&shell=new&neu=1');
+  await settled(page);
+  await openSectionByName(page, /The spread|Food/, { settle: 700 });
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  await page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])').getByRole('button', { name: new RegExp('^Open ' + name) }).first().click();
+  const item = page.locator('[data-shop-item-sheet]');
+  const qty = Number(((await item.locator('[data-qty-edit]').innerText()).trim().match(/^([\d.]+)/) || [])[1]);
+  return { item, qty };
+};
+const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1) || {});
+const changeAmount = async (item, to) => { await item.locator('[data-qty-edit]').click(); const b = item.locator('.ni-qty-edit input'); await b.fill(String(to)); await b.press('Enter'); };
+const useFound = async (item, v) => { const f = item.locator('[data-store-found]'); await f.scrollIntoViewIfNeeded(); await f.locator('input[name="found"]').fill(v); await f.locator('input[name="found"]').press('Enter'); };
+const payTotal = async (item, v) => { const p = item.getByLabel(/^What you paid for/); await p.scrollIntoViewIfNeeded(); await p.fill(v); await p.press('Enter'); };
+
+test('the chain runs amount, then meter, then ONE price line; the editable part is a 44px target', async ({ page }) => {
+  const { item } = await open(page);
+  const y = await item.evaluate((el) => ['[data-ni-amount]', '[data-ni-meter]', '[data-ni-price]'].map((s) => { const n = el.querySelector(s); return n ? Math.round(n.getBoundingClientRect().top + scrollY) : null; }));
+  expect(y.every((v) => v !== null), 'all three are drawn: ' + y).toBe(true);
+  expect(y[0]).toBeLessThan(y[1]); expect(y[1]).toBeLessThan(y[2]);
+  await expect(item.locator('[data-ni-price]')).toHaveCount(1);
+  await expect(item.locator('[data-ni-price]')).toHaveAttribute('data-ni-price-src', 'estimate');
+  expect((await item.locator('[data-ni-price] .ni-price-edit').boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await expect(item.locator('[data-ni-price-line]')).not.toContainText(' a lb');   // an estimate says no per-pound figure
+});
+
+test('a price found: "$4.50 a lb × N lb = $total", tagged found; changing the amount, the total follows', async ({ page }) => {
+  const { item, qty } = await open(page);
+  await useFound(item, '$4.50');
+  const price = item.locator('[data-ni-price]');
+  await expect(price).toHaveAttribute('data-ni-price-src', 'found');
+  await expect(price.locator('[data-ni-price-line]')).toHaveText(`$4.50 a lb × ${qty} lb = $${Math.round(4.5 * qty)}`);
+  await expect(price.locator('[data-ni-price-tag]')).toHaveText('found');
+  await changeAmount(item, qty + 6);
+  await expect(price.locator('[data-ni-price-line]')).toHaveText(`$4.50 a lb × ${qty + 6} lb = $${Math.round(4.5 * (qty + 6))}`);
+});
+
+test('the meter never shows money, and a price never moves it; only the amount does', async ({ page }) => {
+  const { item, qty } = await open(page);
+  const fill = () => item.locator('.ni-meter-fill').evaluate((el) => el.style.width);
+  const before = await fill();
+  expect(await item.locator('[data-ni-meter]').innerText()).not.toMatch(/\$/);
+  await useFound(item, '9');
+  expect(await fill(), 'a price leaves the fill alone').toBe(before);
+  await payTotal(item, '80');
+  expect(await fill(), 'what was paid leaves the fill alone').toBe(before);
+  expect(await item.locator('[data-ni-meter]').innerText()).not.toMatch(/\$/);
+  await changeAmount(item, Math.max(1, Math.floor(qty / 2)));   // above the aim the fill is capped, so a smaller amount is what visibly moves it
+  expect(await fill(), 'the amount moves the fill').not.toBe(before);
+});
+
+test('once paid: the paid total is counted, the per-pound price is derived ("about"), the found price box is gone', async ({ page }) => {
+  const { item, qty } = await open(page);
+  await useFound(item, '4.50');
+  await payTotal(item, '50');
+  await expect.poll(async () => (await stored(page)).foodReal && Object.values((await stored(page)).foodLocked || {})[0]).toBe(50);
+  const price = item.locator('[data-ni-price]');
+  await expect(price).toHaveAttribute('data-ni-price-src', 'paid');
+  await expect(price.locator('[data-ni-price-line]')).toHaveText(`$50 paid · about $${(50 / qty).toFixed(2)} a lb`);
+  await expect(price.locator('[data-ni-price-tag]')).toHaveText('paid');
+  await expect(item.locator('[data-store-found]')).toHaveCount(0);        // the per-unit price is not editable once paid
+  await expect(item.getByLabel(/^What you paid for/)).toBeVisible();      // the paid total is
+});
+
+test('after paying, a new amount does not rescale the paid figure, and the line says the amount no longer matches', async ({ page }) => {
+  const { item, qty } = await open(page);
+  await payTotal(item, '50');
+  await expect.poll(async () => Object.values((await stored(page)).foodLocked || {})[0]).toBe(50);
+  await changeAmount(item, qty + 6);
+  await page.waitForTimeout(400);
+  expect(Object.values((await stored(page)).foodLocked || {})[0]).toBe(50);
+  const price = item.locator('[data-ni-price]');
+  await expect(price.locator('[data-ni-price-line]')).toHaveText('$50 paid');
+  await expect(price.locator('[data-ni-price-note]')).toHaveText('The amount no longer matches what was paid.');
+  await changeAmount(item, qty);
+  await expect(price.locator('[data-ni-price-note]')).toHaveCount(0);
+});
+
+for (const [w, h] of [[390, 844], [820, 1180], [1440, 900]]) {
+  test(`the price line fits the sheet at ${w}px, found and paid, with no overflow`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    const { item, qty } = await open(page);
+    const fits = async (what) => {
+      const r = await item.evaluate((el) => { const sheet = el.closest('.sheet') || el; const s = sheet.getBoundingClientRect(); const p = el.querySelector('[data-ni-price]'); const b = p.getBoundingClientRect(); const e = p.querySelector('.ni-price-edit');
+        return { l: Math.round(b.left - s.left), r: Math.round(s.right - b.right), scroll: e.scrollWidth - e.clientWidth, h: Math.round(e.getBoundingClientRect().height), page: document.documentElement.scrollWidth - innerWidth }; });
+      console.log('MEASURE-PRICE ' + w + ' ' + what + ' ' + JSON.stringify(r));
+      expect(r.l, what).toBeGreaterThanOrEqual(0); expect(r.r, what).toBeGreaterThanOrEqual(0); expect(r.scroll, what).toBeLessThanOrEqual(0); expect(r.h, what).toBeGreaterThanOrEqual(44); expect(r.page, what).toBeLessThanOrEqual(0);
+    };
+    await fits('estimate');
+    await useFound(item, '4.50'); await fits('found');
+    await payTotal(item, '50'); await changeAmount(item, qty + 6); await fits('paid, amount changed');
+  });
+}
+
+test('a line with no weight unit says no per-pound figure, whatever the price', async ({ page }) => {
+  await open(page);
+  const sheet = page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])');
+  await page.locator('[data-shop-item-sheet]').getByRole('button', { name: /^Done|Close|Back/ }).first().click().catch(() => {});
+  const names = await sheet.locator('[data-food-row] .f-name').allInnerTexts();
+  let checked = 0;
+  for (const n of names) {
+    await sheet.getByRole('button', { name: new RegExp('^Open ' + n.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).first().click();
+    const item = page.locator('[data-shop-item-sheet]');
+    const unit = ((await item.locator('[data-qty-edit]').count()) ? (await item.locator('[data-qty-edit]').innerText()) : '').trim().split(/\s+/)[1] || '';
+    if (unit && !/^(lbs?|oz|kg|g)$/.test(unit) && (await item.locator('[data-store-found]').count())) {
+      await useFound(item, '3');
+      await expect(item.locator('[data-ni-price-line]')).not.toContainText(' a ');
+      checked++; break;
+    }
+    await item.getByRole('button', { name: /^Done|Close|Back/ }).first().click().catch(() => {});
+  }
+  expect(checked, 'the plan has a line sold by something other than weight').toBe(1);
+});

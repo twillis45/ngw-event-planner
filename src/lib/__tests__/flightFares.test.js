@@ -73,3 +73,25 @@ test('a total the host types over a found one is kept beside it, and the source 
   expect(l[0]).toMatchObject({ total: 610, typedTotal: 610, source: 'duffel', offerId: 'o1' });
   expect(overrideFare(l, 0, 'nope')[0].total).toBe(610);
 });
+
+// ─── pasted fares: drafts become fare records only when kept (owner 12/13/2026) ───
+describe('addPastedFare', () => {
+  const { addPastedFare, chosenFare } = require('../flightFares');
+  const draft = { id: 'paste-kayak-1', airline: 'Frontier', total: 461, currency: 'USD', departAt: 'T21:25:00', arriveAt: 'T10:05:00', arriveDayOffset: 1, stops: 1, via: ['ATL'], durationMin: 760, fareClass: 'Basic', back: { departAt: 'T11:35:00', arriveAt: 'T00:39:00', arriveDayOffset: 1, stops: 2, via: ['ORD', 'MCO'], durationMin: 784 } };
+  test('keeping a draft saves it with its site and paste time, as a pasted fare (never duffel)', () => {
+    const next = addPastedFare([], draft, 'Kayak', '2026-12-13T20:42:00Z');
+    expect(next).toHaveLength(1);
+    expect(next[0]).toMatchObject({ airline: 'Frontier', total: 461, source: 'paste', site: 'Kayak', searchedAt: '2026-12-13T20:42:00Z', offerId: 'paste-kayak-1', stops: 1, fareClass: 'Basic' });
+    expect(next[0].back.via).toEqual(['ORD', 'MCO']);
+    expect(next[0].expiresAt).toBeNull();
+    expect(JSON.stringify(next)).not.toMatch(/duffel/i);
+  });
+  test('the same draft is never kept twice, and a draft with no price is not kept', () => {
+    const once = addPastedFare([], draft, 'Kayak', '2026-12-13T20:42:00Z');
+    expect(addPastedFare(once, draft, 'Kayak', '2026-12-13T20:50:00Z')).toBe(once);
+    expect(addPastedFare([], { ...draft, total: 0 }, 'Kayak', 'x')).toEqual([]);
+  });
+  test('a kept pasted fare can be chosen like any other', () => {
+    expect(chosenFare(require('../flightFares').chooseFare(addPastedFare([], draft, 'Kayak', 'x'), 0)).airline).toBe('Frontier');
+  });
+});

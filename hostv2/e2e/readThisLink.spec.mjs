@@ -79,3 +79,23 @@ for (const [tag, town, flights, expectNames, expectMissing] of [
     else await expect(page.locator('[data-flight-missing]')).toHaveCount(0);
   });
 }
+
+// owner 12/13/2026: "This address has no route we can read." — a phone's Copy link copies the page title with the address
+test('a title line above a Kayak address still reads, and is not mistaken for pasted results', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
+  await page.addInitScript((ev) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([ev])); localStorage.setItem('ngw-hostv2-last-event', ev.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, TRIP);
+  await page.goto('./?neu=1&noanalytics=1'); await settled(page);
+  if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+  await openSectionByName(page, 'Bookings'); await page.waitForTimeout(800);
+  await page.getByLabel(/Paste a flight link/i).fill('BWI to CUN, 1/15 – 1/20\nhttps://www.kayak.com/flights/BWI-CUN/2027-01-15/2027-01-20?sort=bestflight_a');
+  await page.getByRole('button', { name: 'Read this link' }).click(); await page.waitForTimeout(600);
+  expect(await page.locator('[data-flight-link-bad]').count()).toBe(0);
+  const ev = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events')).find((e) => e.id === 'c-link'));
+  expect(ev.flights.from).toBe('BWI');
+  expect(ev.flights.airports.some((a) => a.code === 'CUN')).toBe(true);
+});

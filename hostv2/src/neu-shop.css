@@ -268,6 +268,10 @@
 [data-neu] .nr-rows{ list-style:none; margin:12px 0 0; padding:4px 16px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu] .nr-row{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; min-height:44px; padding:10px 0; font-size:14px; color:var(--neu-c-ink); }
 [data-neu] .nr-row + .nr-row{ border-top:1px solid var(--neu-c-edge, rgba(128,128,128,.25)); }
+[data-neu] .nr-foot{ margin:10px 4px 0; font-size:12px; line-height:1.5; color:var(--neu-c-muted); }
+[data-neu] .nr-keys{ display:flex; flex-direction:column; gap:12px; margin-top:16px; }
+[data-neu] .nr-keys .neu-key{ width:100%; min-height:52px; border-radius:18px; }
+[data-neu] .nr-keys .nr-noted{ min-height:58px; border-radius:20px; }
 [data-neu] .nr-v{ text-align:right; font-size:13px; color:var(--neu-c-ink2); }
 
 /* SH8 · two prices: each price one raised key, the amount large, what keeping it means under it. */
@@ -385,3 +389,10 @@
 [data-neu] .dm-diets b{ color:var(--neu-c-ink); }
 [data-neu] .gm-list-label{ color:var(--neu-c-muted); }
 [data-neu] .gm-allergy .gm-list-label{ color:var(--neu-c-warn); }
+/* The one price line under the amount and its meter: the line and its source tag in one 44px+ key that takes her to the one editable price figure. */
+[data-neu] .ni-price{ display:flex; flex-direction:column; gap:4px; }
+[data-neu] .ni-price-edit{ box-sizing:border-box; display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; width:100%; min-height:48px; padding:8px 14px; border:0; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
+[data-neu] .ni-price-edit:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
+[data-neu] .ni-price-line{ font-size:16px; font-weight:600; font-variant-numeric:tabular-nums; min-width:0; overflow-wrap:anywhere; }
+[data-neu] .ni-price-tag{ font-size:12px; color:var(--neu-c-muted); }
+[data-neu] .ni-price-note{ margin:0; font-size:13px; color:var(--neu-c-ink2); }

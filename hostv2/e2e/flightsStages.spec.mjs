@@ -26,11 +26,13 @@ async function open(page, w, h, trip = TRIP, fake = null) {
   await page.addInitScript(([ev, fk, offers, at]) => {
     if (fk) {
       window.__fareCalls = [];
+      if (fk.testMode) window.__ngwFareMode = 'test';
       window.__ngwFindFares = (s) => {
         window.__fareCalls.push(s);
         if (fk.mode === 'ok') return Promise.resolve({ status: 'ok', searchedAt: at, offers });
         if (fk.mode === 'none') return Promise.resolve({ status: 'none', searchedAt: at, offers: [] });
         if (fk.mode === 'unreachable') return Promise.reject(new Error('down'));
+        if (fk.mode === 'refused') return Promise.resolve({ status: 'unreachable', searchedAt: null, offers: [], reason: 'http_403:authentication_error:insufficient_permissions' });
         return new Promise((res) => { window.__release = () => res({ status: 'ok', searchedAt: at, offers }); });
       };
     }
@@ -274,4 +276,89 @@ test('the return leg shows on results, compare and the chosen fare, and is saved
   await expect(fl.locator('[data-return-leg]').first()).toContainText('Back 1:09p → 5:38p');
   const ev = await saved(page);
   expect(ev.flights.options.find((o) => o.status === 'chosen').back).toMatchObject({ departAt: '2027-03-18T13:09:00', arriveAt: '2027-03-18T17:38:00' });
+});
+
+// ─── PASTING A LINK BUILDS THE OPTIONS (owner 12/13/2026: "paste flight link should work like the Airbnb functionality and build our options in the app") ───
+test('a pasted link asks the fare service for the LINK\'s route and dates, with no further tap, and lands on the results', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, flights: {} }, { mode: 'ok' });
+  await fl.getByLabel('Paste a flight link').fill('https://www.kayak.com/flights/BWI-CUN/2027-01-15/2027-01-20?sort=bestflight_a');
+  await fl.getByRole('button', { name: 'Read this link' }).click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'results');
+  const calls = await page.evaluate(() => window.__fareCalls);
+  expect(calls).toEqual([{ from: 'BWI', to: 'CUN', depart: '2027-01-15', back: '2027-01-20', travelers: 2 }]);   // the link's dates, not the plan's 3/13
+  expect(await fl.locator('[data-offer]').count()).toBe(3);
+  expect((await saved(page)).flights.from).toBe('BWI');
+});
+test('a pasted one-way link searches one way', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, flights: {} }, { mode: 'ok' });
+  await fl.getByLabel('Paste a flight link').fill('https://www.kayak.com/flights/BWI-CUN/2027-01-15');
+  await fl.getByRole('button', { name: 'Read this link' }).click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'results');
+  expect((await page.evaluate(() => window.__fareCalls))[0]).toEqual({ from: 'BWI', to: 'CUN', depart: '2027-01-15', back: null, travelers: 2 });
+});
+test('a pasted link whose date has passed asks nothing and stays on the typed path', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, flights: {} }, { mode: 'ok' });
+  await fl.getByLabel('Paste a flight link').fill('https://www.kayak.com/flights/BWI-CUN/2020-01-15/2020-01-20');
+  await fl.getByRole('button', { name: 'Read this link' }).click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'link');
+  expect(await page.evaluate(() => window.__fareCalls.length)).toBe(0);
+});
+test('a pasted link with no fare service stays on the typed path (as it was)', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, flights: {} });
+  await fl.getByLabel('Paste a flight link').fill('https://www.kayak.com/flights/BWI-CUN/2027-01-15/2027-01-20');
+  await fl.getByRole('button', { name: 'Read this link' }).click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'link');
+});
+
+// ─── THE FLIGHT PAGE KNOWS WHERE THE TRIP GOES (owner 12/13/2026: "we've input the location elsewhere in app") ───
+test('with no airport saved, the page says where the plan is flying to and Find fares uses it', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, flights: { from: 'IAD' } }, { mode: 'ok' });
+  await expect(fl.locator('[data-flying-to]')).toHaveText(/Flying to\s*Cancún \(CUN\)/);
+  await expect(fl.locator('[data-flying-to]')).toContainText('from your plan');
+  await fl.locator('[data-find-fares]').click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'results');
+  expect((await page.evaluate(() => window.__fareCalls))[0]).toEqual({ from: 'IAD', to: 'CUN', depart: '2027-03-13', back: '2027-03-18', travelers: 2 });
+});
+test('the empty page (no home airport yet) still says where the plan is flying to', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, flights: {} }, { mode: 'ok' });
+  await expect(fl).toHaveAttribute('data-flights-stage', 'empty');
+  await expect(fl.locator('[data-flying-to]')).toHaveText(/Flying to\s*Cancún \(CUN\)/);
+});
+test('a town with two airports names the town and asks which, and never picks one', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, venueCity: 'Orlando', venueState: 'FL', venueCountry: 'US', flights: { from: 'IAD' } }, { mode: 'ok' });
+  await expect(fl.locator('[data-flying-to]')).toContainText('Orlando');
+  await expect(fl.locator('[data-flying-to]')).toContainText(/which airport/i);
+  expect(await fl.locator('[data-find-fares]').count()).toBe(0);
+});
+test('a plan with no place says so, and invents none', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, venueCity: '', venueCountry: '', flights: { from: 'IAD' } }, { mode: 'ok' });
+  await expect(fl.locator('[data-flying-to]')).toContainText('not in your plan');
+});
+
+// ─── A FAILED SEARCH SAYS WHY; TEST FARES SAY THEY ARE TEST FARES (owner 12/13/2026: "didn't bring back results. if error the app should say") ───
+test('a refused search says it was refused, in words, with no code', async ({ page }) => {
+  const fl = await open(page, 390, 844, TRIP, { mode: 'refused' });
+  await fl.locator('[data-find-fares]').click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'unreachable');
+  const why = fl.locator('[data-fare-why]');
+  await expect(why).toContainText('The fare service refused the request');
+  expect(await why.innerText()).not.toMatch(/http_|403|authentication_error/);
+});
+test('a search that cannot connect says the connection dropped', async ({ page }) => {
+  const fl = await open(page, 390, 844, TRIP, { mode: 'unreachable' });
+  await fl.locator('[data-find-fares]').click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'unreachable');
+  await expect(fl.locator('[data-fare-why]')).toContainText(/connection|did not answer|didn.t say why/i);
+});
+test('in test mode the results say they are sandbox fares, not real prices; in live mode nothing is said', async ({ page }) => {
+  const fl = await open(page, 390, 844, TRIP, { mode: 'ok', testMode: true });
+  await fl.locator('[data-find-fares]').click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'results');
+  await expect(fl.locator('[data-fare-test-mode]')).toContainText(/Test mode.*sandbox.*not real/is);
+});
+test('with no test mode set, the results carry no test banner', async ({ page }) => {
+  const fl = await open(page, 390, 844, TRIP, { mode: 'ok' });
+  await fl.locator('[data-find-fares]').click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'results');
+  expect(await fl.locator('[data-fare-test-mode]').count()).toBe(0);
 });

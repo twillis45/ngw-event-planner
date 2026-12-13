@@ -31,12 +31,12 @@ export function fareTotals(total, travelers, basis = FARE_BASIS) {
 }
 
 /** The search the app may ask for: both airport codes and a start date, or nothing. Never a guess. */
-export function fareSearchFrom(event) {
+export function fareSearchFrom(event, planTo = '') {
   const ev = event || {};
   const f = (ev.flights && typeof ev.flights === 'object') ? ev.flights : {};
   const from = String(f.from || '').trim().toUpperCase();
   const air = (Array.isArray(f.airports) ? f.airports : []).find((a) => a && IATA.test(String(a.code || '').trim().toUpperCase()));
-  const to = air ? String(air.code).trim().toUpperCase() : '';
+  const to = air ? String(air.code).trim().toUpperCase() : (IATA.test(String(planTo || '').trim().toUpperCase()) ? String(planTo).trim().toUpperCase() : '');   // a saved airport wins; else the plan's own town
   const depart = iso(ev.date);
   if (!IATA.test(from) || !to || !depart) return null;
   const endRaw = iso(spanEnd(ev));
@@ -46,7 +46,7 @@ export function fareSearchFrom(event) {
 const num = (v) => (v === null || v === '' || v === undefined ? NaN : Number(v));
 const validTime = (v) => (Number.isFinite(Date.parse(v)) ? String(v) : null);
 
-function cleanOffer(o) {
+export function cleanOffer(o) {
   if (!o || typeof o !== 'object') return null;
   const id = String(o.id == null ? '' : o.id).trim();
   const airline = String(o.airline == null ? '' : o.airline).trim();
@@ -66,7 +66,7 @@ function cleanOffer(o) {
 }
 
 export function normalizeFareResponse(raw, now = new Date()) {
-  const unreached = { status: 'unreachable', searchedAt: null, offers: [] };
+  const unreached = { status: 'unreachable', searchedAt: null, offers: [], reason: raw && typeof raw === 'object' && raw.status === 'unreachable' ? String(raw.reason || '') : '' };
   if (!raw || typeof raw !== 'object') return unreached;
   if (raw.status !== 'ok' && raw.status !== 'none') return unreached;
   const searchedAt = validTime(raw.searchedAt) || new Date(now).toISOString();
@@ -110,7 +110,7 @@ export function legsLine(o) {
 export function backLine(o) {
   const b = o && o.back;
   if (!b || !b.departAt || !b.arriveAt) return '';
-  return 'Back ' + localClock(b.departAt) + ' → ' + localClock(b.arriveAt) + (legsLine(b) ? ' · ' + legsLine(b) : '');
+  return 'Back ' + localClock(b.departAt) + ' → ' + localClock(b.arriveAt) + (b.arriveDayOffset > 0 ? ' +' + b.arriveDayOffset : '') + (legsLine(b) ? ' · ' + legsLine(b) : '');
 }
 
 /** Where to search and where to ask if the backend is set up: an explicit address, else the backend the app already uses. */
@@ -125,3 +125,21 @@ export function fareEndpoints(explicit, apiBase) {
 
 /** What the backend is sent: the route and the dates. Never the traveler count, a name or anything else. */
 export const fareRequestBody = (s) => ({ origin: s.from, destination: s.to, depart: s.depart, back: s.back || null });
+
+/** Why a search did not come back, in words. The reason is a code from our own service (never Duffel's text or a key). */
+export function whyNotReached(reason) {
+  const r = String(reason || '');
+  if (!r) return 'The service didn’t say why.';
+  if (/^http_40[13]/.test(r)) return 'The fare service refused the request. Its access may be set up wrongly.';
+  if (/^http_429/.test(r)) return 'Too many searches too quickly. Wait a minute and try again.';
+  if (/^http_503/.test(r)) return 'The fare service isn’t set up yet.';
+  if (/^http_422/.test(r)) return 'The service didn’t accept that route or those dates.';
+  if (r === 'network') return 'Your connection to the service dropped.';
+  if (/^http_5\d\d/.test(r)) return 'The fare service had a problem on its side.';
+  return 'The service did not answer.';
+}
+
+/** What to say beside fares when the service is in test mode: they are Duffel's sandbox, not what any airline or site shows. */
+export function fareModeNote(mode) {
+  return mode === 'test' ? 'Test mode: these are Duffel’s sandbox fares, with made-up airlines and prices. They are not real, and will not match Kayak or an airline.' : '';
+}
