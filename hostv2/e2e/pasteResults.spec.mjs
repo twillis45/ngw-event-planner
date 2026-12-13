@@ -111,19 +111,21 @@ test('the owner\'s real Kayak copy at 390x844: ten drafts, four ads skipped, and
   await expect(fl).toHaveAttribute('data-flights-stage', 'pasted');
   await expect(fl.locator('[data-paste-count]')).toHaveText('Read 10 options. Skipped 4 that were ads or incomplete.');
   await expect(fl.locator('[data-paste-draft]')).toHaveCount(10);
-  const first = fl.locator('[data-paste-draft]').first();
+  // the order is the suggested one now, so find the cards by what they say
+  const first = fl.locator('[data-paste-draft]').filter({ hasText: '6:00a → 12:19p' }).filter({ hasText: 'via CLT' }).first();
   await expect(first).toContainText('American Airlines');
   await expect(first).toContainText('$670');
   await expect(first).toContainText('Basic Economy');
   await expect(first).toContainText('6:00a → 12:19p');
   await expect(first).toContainText('via CLT');
-  await expect(fl.locator('[data-paste-draft]').nth(1)).toContainText('Frontier and JetBlue');
-  await expect(fl.locator('[data-paste-draft]').nth(1)).toContainText('Kayak marks it Cheapest');
+  const cheapest = fl.locator('[data-paste-draft]').filter({ hasText: 'Frontier and JetBlue' });
+  await expect(cheapest).toHaveCount(1);
+  await expect(cheapest).toContainText('Kayak marks it Cheapest');
   const text = await fl.locator('[data-paste-drafts]').innerText();
   for (const bad of ['$556', '$401', '$944', '$365']) expect(text).not.toContain(bad);
   expect((await saved(page)).flights.options || []).toEqual([]);
   await tapTargets(page, '[data-neu-flights]'); await noSideScroll(page);
-  await fl.locator('[data-paste-draft]').first().getByRole('button', { name: /^Keep this one/ }).click(); await page.waitForTimeout(400);
+  await first.getByRole('button', { name: /^Keep this one/ }).click(); await page.waitForTimeout(400);
   await expect(fl).toHaveAttribute('data-flights-stage', 'compare');
   expect((await saved(page)).flights.options[0]).toMatchObject({ airline: 'American Airlines', total: 670, source: 'paste', site: 'Kayak', fareClass: 'Basic Economy' });
 });
@@ -134,4 +136,57 @@ test('long text in a layout the reader does not know says how many lines it read
   await expect(fl.locator('[data-paste-none]')).toContainText(/Read 0 of \d+ lines; the page layout may differ/);
   await expect(fl.locator('[data-paste-none]')).not.toContainText('Skipped');
   expect((await saved(page)).flights.options || []).toEqual([]);
+});
+
+// ─── the suggested order (owner 12/13/2026): explainable from the numbers read, no verdict words ───
+const firstNums = (fl) => fl.locator('[data-paste-draft] .neu-fl-price').allInnerTexts().then((a) => a.map((t) => Number(/\$([\d,]+)/.exec(t)[1].replace(/,/g, ''))));
+for (const [w, h] of [[390, 844], [1194, 834]]) {
+  test(`the sort chips reorder the real Kayak drafts at ${w}x${h}; each draft says why, in numbers, with no verdict words`, async ({ page }) => {
+    const fl = await open(page, w, h);
+    await paste(page, REAL);
+    const chips = await fl.locator('[data-draft-sort] button').allInnerTexts();
+    expect(chips).toEqual(['Suggested', 'Cheapest', 'Fastest', 'Fewest stops']);
+    await expect(fl.locator('[data-sort="suggested"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(fl.locator('[data-draft-sort] [aria-pressed="true"]')).toHaveCount(1);
+    await fl.locator('[data-sort="cheapest"]').click();
+    const cheap = await firstNums(fl);
+    expect(cheap).toEqual([...cheap].sort((a, b) => a - b));
+    expect(cheap[0]).toBe(534);
+    await expect(fl.locator('[data-draft-rank-reason]').first()).toHaveText(/^Cheapest of 10 · /);
+    await fl.locator('[data-sort="suggested"]').click();
+    const sug = await firstNums(fl);
+    expect(sug).not.toEqual(cheap);                               // a different order than price alone
+    await expect(fl.locator('[data-draft-rank-reason]').first()).toHaveText(/^Suggested: .+ cheapest of 10 and (.+ )?quickest$/);
+    const reasons = await fl.locator('[data-draft-rank-reason]').allInnerTexts();
+    expect(reasons).toHaveLength(10);
+    for (const r of reasons) expect(r).not.toMatch(/best|recommended|top pick|score/i);
+    // facts only: some drafts carry a basic-fare tag and a long-layover tag, taken from the text
+    const flags = await fl.locator('[data-draft-flag]').allInnerTexts();
+    expect(flags).toContain('Basic fare (bags may cost extra)');
+    expect(flags.some((f) => /^Long layover \d+h/.test(f))).toBe(true);
+    await tapTargets(page, '[data-neu-flights]'); await noSideScroll(page);
+    // ranking saves nothing and keeping one does not lose the order's meaning
+    expect((await saved(page)).flights.options || []).toEqual([]);
+    await fl.locator('[data-paste-draft]').first().getByRole('button', { name: /^Keep this one/ }).click(); await page.waitForTimeout(300);
+    await fl.locator('[data-back-to-drafts]').click(); await page.waitForTimeout(300);
+    await expect(fl.locator('[data-paste-draft]')).toHaveCount(9);
+    await expect(fl.locator('[data-draft-rank-reason]').first()).toHaveText(/of 10/);   // still ranked over the ten read
+  });
+}
+test('changing the order on a phone does not move the page', async ({ page }) => {
+  const fl = await open(page, 390, 844);
+  await paste(page, REAL);
+  await fl.locator('[data-draft-sort]').scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 200));
+  const before = await page.evaluate(() => [window.scrollY, document.querySelector('[data-draft-sort]').getBoundingClientRect().top]);
+  await fl.locator('[data-sort="fastest"]').click(); await page.waitForTimeout(200);
+  const after = await page.evaluate(() => [window.scrollY, document.querySelector('[data-draft-sort]').getBoundingClientRect().top]);
+  expect(Math.abs(after[0] - before[0])).toBeLessThanOrEqual(2);
+  expect(Math.abs(after[1] - before[1])).toBeLessThanOrEqual(2);
+});
+test('a single option read says it is the only one, and the old Skyscanner copy ranks too', async ({ page }) => {
+  const fl = await open(page, 390, 844);
+  await paste(page, SKY);
+  await expect(fl.locator('[data-draft-rank-reason]').first()).toHaveText(/^Suggested: .+ of 3/);
+  await expect(fl.locator('[data-draft-flag]').filter({ hasText: 'Arrives next day' })).toHaveCount(1);
 });

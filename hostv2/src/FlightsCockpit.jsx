@@ -14,6 +14,7 @@ import { flightSearchLink, flightSearchChoices, flightSearchMissing, destination
 import { readFlightLink, linkPlaceLookup } from '@app/lib/flightLink';
 import { loadWorldAirports } from '@app/lib/airports';
 import { addFare, chooseFare, chosenFare, addFoundFares, retypeFare, addPastedFare } from '@app/lib/flightFares';
+import { rankDrafts, RANK_MODES } from '@app/lib/flightRanking';
 import { parseFlightResults, looksLikeResults, pasteSourceLine, dayMark } from '@app/lib/flightResultsText';
 import { FARE_BASIS, fareSearchFrom, fareTotals, travelerCount, normalizeFareResponse, isExpired, clockTime, localClock, legsLine, backLine, whyNotReached, fareModeNote, FARE_SOURCE } from '@app/lib/fareLookup';
 import { airlineSite } from '@app/lib/contactLinks';
@@ -76,6 +77,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   const [pasted, setPasted] = useState('');
   const [linkSaid, setLinkSaid] = useState(null);
   const [drafts, setDrafts] = useState([]);       // pasted options not yet kept: they count toward nothing
+  const [sortMode, setSortMode] = useState('suggested');   // how the drafts are ordered; never saved, never changes a total
   const [pasteSaid, setPasteSaid] = useState(null); // { site, skipped, reason, count, at } for the last results paste
   const [newAir, setNewAir] = useState('');
   const [newTot, setNewTot] = useState('');
@@ -112,11 +114,10 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   const readResults = () => {
     const r = parseFlightResults(pasted);
     setPasteSaid({ site: r.site, skipped: r.skipped, reason: r.reason, count: r.options.length, at: new Date().toISOString() });
-    setDrafts(r.options); setLinkSaid(null); go('pasted');
+    setDrafts(r.options); setSortMode('suggested'); setLinkSaid(null); go('pasted');
   };
   const keepDraft = (d) => {
     const next = addPastedFare(opts, d, pasteSaid.site, pasteSaid.at);
-    setDrafts(drafts.filter((x) => x.id !== d.id));
     if (next !== opts) { setOpts(next); save({ options: next }, 'Added to your fares.'); }
     go('compare');
   };
@@ -202,6 +203,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
 
   const saveCode = () => save({ confirmation: code.trim(), note: note.trim() }, code.trim() ? 'Confirmation saved.' : 'Saved.');
 
+  const remainingDrafts = drafts.filter((d) => !opts.some((o) => o.offerId === d.id)).length;
   const tripish = /trip|couple/i.test(String((event && event.type) || '')) || !!String((event && event.venueCountry) || '').trim();
   const lowest = opts.length > 1 ? Math.min(...opts.map((o) => tripMoney(o.total))) : null;
   const found = opts.filter(lookedUp); const pastedKept = opts.filter(isPasted); const typed = opts.length - found.length - pastedKept.length;
@@ -311,6 +313,8 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
     </>);
   } else if (view === 'pasted') {
     const ps = pasteSaid || { site: null, count: 0, skipped: 0, reason: '' };
+    // ranked over EVERY option read, so "of 10" stays 10 when some are kept; kept ones are shown in Compare, not here
+    const ranked = rankDrafts(drafts, sortMode).ordered.filter((x) => !opts.some((o) => o.offerId === x.draft.id));
     const said = ps.count ? 'Read ' + ps.count + (ps.count === 1 ? ' option' : ' options') + '.' + (ps.skipped ? ' Skipped ' + ps.skipped + ' that were ads or incomplete.' : '') : '';
     body = (<>
       <Head kicker={ps.site ? 'Pasted from ' + ps.site : 'Pasted text'} title={ps.count ? 'Drafts' : 'Not read'} />
@@ -324,8 +328,11 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       {ps.count > 0 && <>
         <p className="neu-fl-note" data-paste-count role="status">{said}</p>
         <p className="neu-fl-note" data-paste-note>These are drafts: none counts toward your total until you keep it. Totals are as {ps.site} showed them, for the travelers you searched there, {basisWord}. Times are each airport’s own clock. Check each one against the page.</p>
+        <div className="neu-fl-sort" role="group" aria-label="Order the pasted options" data-draft-sort>
+          {RANK_MODES.map((m) => <button key={m.key} type="button" className="neu-fl-key neu-fl-chip-key" aria-pressed={sortMode === m.key} data-sort={m.key} onClick={() => setSortMode(m.key)}>{m.label}</button>)}
+        </div>
         <ul className="neu-fl-offers" data-paste-drafts>
-          {drafts.map((d) => (
+          {ranked.map(({ draft: d, reason, flags }) => (
             <li key={d.id} className="neu-fl-card" data-paste-draft>
               <div className="neu-fl-cardtop"><span className="neu-fl-air">{d.airline}</span>
                 <span className="neu-fl-src" data-fare-source="paste">{pasteSourceLine({ site: ps.site, searchedAt: ps.at })}</span></div>
@@ -333,11 +340,13 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
               {d.back && <span className="neu-fl-times neu-fl-return" data-return-leg>Back {legSay(d.back)}</span>}
               {(d.fareClass || d.label) && <span className="neu-fl-note">{[d.fareClass, d.label && ps.site + ' marks it ' + d.label].filter(Boolean).join(' · ')}</span>}
               {d.note && <span className="neu-fl-note">{d.note}</span>}
+              <span className="neu-fl-note" data-draft-rank-reason>{reason}</span>
+              {flags.length > 0 && <span className="neu-fl-flags">{flags.map((f) => <span key={f} className="neu-fl-flag" data-draft-flag>{f}</span>)}</span>}
               <span className="neu-fl-price">{money(d.total)}<small>as shown, {basisWord}</small></span>
               <button type="button" className="neu-fl-key is-pick" aria-label={'Keep this one: ' + d.airline + ' ' + money(d.total)} onClick={() => keepDraft(d)}>Keep this one</button>
             </li>))}
         </ul>
-        {drafts.length === 0 && <p className="neu-fl-note">Every pasted option was kept.</p>}
+        {ranked.length === 0 && <p className="neu-fl-note">Every pasted option was kept.</p>}
       </>}
     </>);
   } else if (view === 'searching') {
@@ -436,7 +445,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
               </div>);
           })}
           <div className="neu-fl-card"><button type="button" className="neu-fl-key" onClick={() => { setLinkSaid(null); go('link'); }}>Type another total</button>
-            {drafts.length > 0 && <button type="button" className="neu-fl-key" data-back-to-drafts onClick={() => go('pasted')}>{drafts.length === 1 ? 'See the other pasted option' : 'See the other ' + drafts.length + ' pasted options'}</button>}
+            {remainingDrafts > 0 && <button type="button" className="neu-fl-key" data-back-to-drafts onClick={() => go('pasted')}>{remainingDrafts === 1 ? 'See the other pasted option' : 'See the other ' + remainingDrafts + ' pasted options'}</button>}
             {serviceOn && search && <button type="button" className="neu-fl-key" onClick={runSearch}>Find fares</button>}</div>
         </div>
         <aside className="neu-fl-side" data-flights-changes>
