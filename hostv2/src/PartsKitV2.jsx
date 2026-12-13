@@ -288,6 +288,11 @@ function MoneyWell({ mf, rows, owed, a }) {
   const rec = a.recovery;
   const ways = mf.planned > 0 && mf.expected > mf.planned && rec && rec.status === 'recovery_available' && Array.isArray(rec.suggestions)
     ? rec.suggestions.filter((c) => c && (c.estimatedSavings > 0 || String(c.id || '').startsWith('vendor-talk-'))).slice(0, 3) : [];
+  // MN11 (canvas): a way back is a key you pick, the tally says what the picks save and what is still over; a talk with a vendor (no figure) still opens that vendor.
+  const [chosen, setChosen] = useState([]);
+  const pickWay = (c) => { if (!(c.estimatedSavings > 0)) return wayGo(c); setChosen((l) => (l.includes(c.id) ? l.filter((x) => x !== c.id) : [...l, c.id])); };
+  const savedBy = ways.filter((c) => chosen.includes(c.id)).reduce((n, c) => n + Math.round(c.estimatedSavings || 0), 0);
+  const overBy = Math.max(0, Math.round(mf.expected - mf.planned));
   const wayGo = (c) => { const r = c.route || {}; if (r.vendorId && a.openVendor) return a.openVendor(r.vendorId); if (a.trim) return a.trim(); return a.budget && a.budget(); };
   // More step between bands (owner 12/10 6:26 AM: "slightly more variation between colors"): 88% to 14% of the muted ink.
   const tone = (i) => 88 - (bands.length > 1 ? (i * 74) / (bands.length - 1) : 0);
@@ -341,6 +346,7 @@ function MoneyWell({ mf, rows, owed, a }) {
           })}
         </div>
         <span className="neu-wq-line" style={{ bottom: pct(mf.planned) + '%' }} />
+        {mf.planned > 0 && mf.expected > mf.planned && <span className="neu-wq-past" data-money-past aria-hidden="true" style={{ bottom: pct(mf.planned) + '%', height: Math.max(0, pct(Math.max(total, mf.expected)) - pct(mf.planned)) + '%' }} />}
         {mf.spent > 0 && <span className="neu-wq-spent" style={{ bottom: pct(mf.spent) + '%' }} />}
         <span className="neu-wq-shade" aria-hidden="true" />
       </div>
@@ -375,13 +381,17 @@ function MoneyWell({ mf, rows, owed, a }) {
         <ul>
           {ways.map((c) => (
             <li key={c.id}>
-              <button type="button" className="neu-wq-way" onClick={() => wayGo(c)} data-way={c.id}>
+              <button type="button" className="neu-wq-way" onClick={() => pickWay(c)} data-way={c.id} aria-pressed={chosen.includes(c.id)}>
+                <i className="neu-wq-wled" aria-hidden="true" />
                 <span className="neu-wq-wt">{c.label}<small>{c.why}</small></span>
                 <b>{c.estimatedSavings > 0 ? '−' + formatMoney(Math.round(c.estimatedSavings)) : ''}</b>
               </button>
             </li>
           ))}
         </ul>
+        <p className="neu-wq-tally" data-money-tally aria-live="polite">{chosen.length ? 'Picked: −' + formatMoney(savedBy) + ' · ' + (overBy > savedBy ? 'still ' + formatMoney(overBy - savedBy) + ' over' : 'back under your budget') : 'Pick what to trim — the tally shows what is still over.'}</p>
+        <button type="button" className="neu-wq-openlist" data-money-openlist onClick={() => (a.trim ? a.trim() : a.budget && a.budget())}><i aria-hidden="true" />Open the list</button>
+        <p className="neu-wq-foot">Hatched: the part past your line.</p>
       </div>
     )}
     <div className="neu-wellrows" data-money-rows>

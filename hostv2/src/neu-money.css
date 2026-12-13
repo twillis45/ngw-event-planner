@@ -303,3 +303,20 @@
 [data-neu] .neu-bd-state{ margin-top:4px; font-size:13px; font-weight:600; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }
 [data-neu] .neu-bd-state::before{ content:''; display:inline-block; width:7px; height:7px; margin-right:6px; border-radius:50%; vertical-align:1px; background:var(--bd-light); }
 @media (prefers-reduced-motion:reduce){ [data-neu][data-neu] .neu-bd .neu-bd-lit{ transition:none; } }
+
+/* ─── OVER BUDGET, THE WAY BACK (canvas MN11): the part past the line is hatched amber; each way is a key you
+   pick (carved, a green light) and the tally says what is still over. "Open the list" is a plain key: the
+   page's dock already carries the one lit signal. ─── */
+[data-neu] .neu-wq-past{ position:absolute; left:4px; right:4px; z-index:1; border-radius:4px; pointer-events:none;
+  background:repeating-linear-gradient(135deg, color-mix(in srgb, var(--neu-status-needs) 34%, transparent) 0 6px, transparent 6px 12px); }
+[data-neu] .neu-wq-wled{ flex:none; width:var(--neu-led-size, 8px); height:var(--neu-led-size, 8px); border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-wq-way[aria-pressed="true"]{ background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-wq-way[aria-pressed="true"] .neu-wq-wled{ background:var(--neu-status-done); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-done) 55%, transparent); }
+[data-neu] .neu-wq-tally{ margin:10px 2px 0; font-size:13px; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-wq-openlist{ display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:var(--neu-sz-tap, 46px); margin-top:12px; border:0; border-radius:var(--neu-r-field, 16px); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font:inherit; font-size:14px; font-weight:600; color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] .neu-wq-openlist:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-wq-openlist:focus-visible, [data-neu] .neu-wq-way:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
+[data-neu] .neu-wq-foot{ margin:8px 2px 0; font-size:12px; color:var(--neu-c-ink2); }
+[data-neu][data-neu] .neu-wq-ways{ display:flex; flex-direction:column; gap:10px; }
+[data-neu][data-neu] .neu-wq-ways > *{ margin-top:0; margin-bottom:0; }
+[data-neu][data-neu] .neu-wq-ways ul{ padding:10px; }
