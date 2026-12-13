@@ -1,0 +1,16 @@
+{
+ "state": "S9-viewer",
+ "width": 820,
+ "closeBtn": {
+  "x": 659.25,
+  "y": 222,
+  "width": 74.75,
+  "height": 44
+ },
+ "imgBox": {
+  "x": 78,
+  "y": 274,
+  "width": 664,
+  "height": 696
+ }
+}
