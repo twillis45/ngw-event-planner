@@ -566,3 +566,8 @@
 @media (min-width:768px){ .neu-off-clock{ font-size:168px; } .neu-off-what{ font-size:34px; } .neu-off{ padding:64px 72px; } }
 @media (prefers-reduced-motion:reduce){ .neu-off{ animation:none; } }
 .neu-off-key{ margin:12px auto 0; display:flex; }
+
+/* CA1's rail words and its round + (owner 12/9 1:10 PM: "does this match the canvas"; 2:24 PM "the next in order"):
+   the day's own line ("5 steps on the day · starts 3 PM") sits small under it; "+ Add a date" is a round + key. */
+[data-neu] .neu-rail-more{ font-size:var(--t-note, 12px); color:var(--neu-c-ink2); }
+[data-neu][data-neu][data-neu] .neu-cal-add{ width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; font-size:22px; line-height:1; display:inline-flex; align-items:center; justify-content:center; }
