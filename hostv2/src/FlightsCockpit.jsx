@@ -138,7 +138,9 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
     // pasting is the host's action, so a link whose trip is still ahead asks the licensed fare service for the LINK's route
     // and dates (not the plan's), and lands on the results. A link carries no fare, so nothing is read from the site it came from.
     const today = new Date().toISOString().slice(0, 10);
-    if (serviceOn && r.from && r.to && r.depart && r.depart >= today) {
+    // ASSUMPTION (owner 12/13/2026, "still only come back with Duffel"): in Duffel's TEST mode the fares are made up, so a pasted
+    // link does not become them; the link screen says how to get the site's own fares instead (paste its results page).
+    if (serviceOn && !modeNote && r.from && r.to && r.depart && r.depart >= today) {
       runSearch({ from: r.from, to: r.to, depart: r.depart, back: r.back && r.back !== r.depart ? r.back : null, travelers });
     }
   };
@@ -302,6 +304,12 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
         {linkSaid.differs && <p className="neu-fl-note">These dates are not your plan’s dates.</p>}
         {fromField}
         <p className="neu-fl-note">A link has no fare, so type the total.</p>
+      </div>}
+      {r && (r.source === 'Kayak' || r.source === 'Skyscanner') && <div className="neu-fl-panel" data-site-fares-howto>
+        <p className="neu-fl-lead">To get {r.source}’s own fares</p>
+        <p className="neu-fl-note">A link carries the trip, not the fares. Open the search, wait for the results to finish loading, select all and copy the page, then paste it into the box on Find fares. Each fare comes in as a draft you keep one at a time.</p>
+        {(pasted.match(/https?:\/\/[^\s"'<>()]+/i) || [])[0] && <a className="neu-fl-key" href={pasted.match(/https?:\/\/[^\s"'<>()]+/i)[0]} target="_blank" rel="noopener noreferrer">Open this search on {r.source}<small>opens their site</small></a>}
+        <button type="button" className="neu-fl-key is-lit" onClick={() => { setLinkSaid(null); setPasted(''); go('find'); }}>Paste the results<small>back on Find fares</small></button>
       </div>}
       {linkSaid && linkSaid.bad && <div className="neu-fl-panel" data-flight-link-bad role="alert">
         <p className="neu-fl-lead">This address has no route we can read.</p>

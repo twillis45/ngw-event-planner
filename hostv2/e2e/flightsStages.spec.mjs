@@ -362,3 +362,29 @@ test('with no test mode set, the results carry no test banner', async ({ page })
   await expect(fl).toHaveAttribute('data-flights-stage', 'results');
   expect(await fl.locator('[data-fare-test-mode]').count()).toBe(0);
 });
+
+// owner 12/13/2026: "still not working ... still only come back with Duffel" — in test mode the fares are made up, so a pasted
+// link must not turn into them; the screen says how to get the SITE's own fares (paste the results page).
+for (const [site, url] of [['Kayak', 'https://www.kayak.com/flights/BWI-CUN/2027-01-15/2027-01-20?sort=bestflight_a&attempt=1&lastms=1797175160285'],
+                           ['Skyscanner', 'https://www.skyscanner.com/transport/flights/bwi/cun/270115/270120/']]) {
+  test('test mode: a pasted ' + site + ' link asks Duffel nothing and says how to get ' + site + "'s own fares", async ({ page }) => {
+    const fl = await open(page, 390, 844, { ...TRIP, flights: {} }, { mode: 'ok', testMode: true });
+    await fl.getByLabel('Paste a flight link').fill(url);
+    await fl.getByRole('button', { name: 'Read this link' }).click();
+    await expect(fl).toHaveAttribute('data-flights-stage', 'link');
+    expect(await page.evaluate(() => window.__fareCalls)).toEqual([]);                 // nothing was asked of the test service
+    const g = fl.locator('[data-site-fares-howto]');
+    await expect(g).toContainText(site);
+    await expect(g).toContainText(/select all|copy/i);
+    await expect(g).toContainText(/paste/i);
+    expect(await g.locator('a[href*="' + site.toLowerCase() + '.com"]').count()).toBe(1);   // one way to open that search
+    expect((await saved(page)).flights.from).toBe('BWI');                               // the route is still read and kept
+  });
+}
+test('live mode (not test): a pasted link still asks the fare service, as before', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, flights: {} }, { mode: 'ok' });
+  await fl.getByLabel('Paste a flight link').fill('https://www.skyscanner.com/transport/flights/bwi/cun/270115/270120/');
+  await fl.getByRole('button', { name: 'Read this link' }).click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'results');
+  expect((await page.evaluate(() => window.__fareCalls)).length).toBe(1);
+});
