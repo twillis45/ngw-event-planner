@@ -473,8 +473,11 @@ export default function DayPage(props) {
     <div className="neu-day-ask" data-day-question="start-time">
       <p className="neu-day-ask-e"><i className="neu-light is-now" aria-hidden="true" />Want me to pencil in times?</p>
       <h3 className="neu-day-ask-q">{startQ.ask}</h3>
+      {Array.isArray(ros) && ros.length > 1 ? <p className="neu-day-ask-w" data-day-ask-moments>{ros.length} moments from the playbook, worked back from doors. They stay penciled until you say they’re right.</p> : null}
       {startQ.why ? <p className="neu-day-ask-w">{startQ.why}</p> : null}
-      <button type="button" className="neu-key is-lit is-big" data-day-action={startQ.action.kind} onClick={answerStart}>{startQ.action.label}</button>
+      {/* canvas TD1: the lit key says what it does to the day; "Another time" goes to the time field */}
+      <button type="button" className="neu-key is-lit is-big" data-day-action={startQ.action.kind} onClick={answerStart}>That’s right — pencil the day from it</button>
+      <button type="button" className="neu-key neu-day-another" data-day-ask-another onClick={() => { const f = document.querySelector('[data-day-time-card] input[type="time"]'); if (f) { f.focus(); try { f.showPicker && f.showPicker(); } catch { /* focused */ } } else setTimeEditIds((sx) => { const n = new Set(sx); if (ros[dayIdx]) n.add(ros[dayIdx].id); return n; }); }}>Another time</button>
     </div>
   ) : null;
   // TD5's live block: the dial on the now moment, its Done key (the now card's own write), the next two moments,
