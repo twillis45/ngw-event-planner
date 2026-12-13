@@ -4,7 +4,7 @@ Branch `neu-field-on-preview` (head after this log), one build commit `a974944a1
 On `neu-preview` since `ee81f9340` (owner: ship now, test later). **No independent check has completed** (the checker was stopped before it wrote anything).
 
 ## Owner decisions
-- **Halo:** one color for every text field, `--neu-c-focus`, a 2px outline inside the edge. (Owner, 12/13: "focus".)
+- **Halo (superseded 12/13 01:09):** was `--neu-c-focus`; the owner now wants the accent blue (`--neu-c-accent`, #4DA3FF) in BOTH themes ("for light theme I don't like the darker halo ring"). Consequence, known and accepted: the light-theme halo is 2.16:1 on the field, below the 3:1 non-text floor; `everyTextFieldIsOneField` (light, 390 and 1440) and `theDepthLookIsAccessible` (focus ring 3:1) go RED on purpose until the owner relaxes the gate or picks a darker accent. Earlier text: one color for every text field, `--neu-c-focus`, a 2px outline inside the edge. (Owner, 12/13: "focus".)
   The old base field used `--neu-now` (#4DA3FF), 2.16:1 on the light field, so the halo nearly vanished in light;
   `--neu-c-focus` is #1762B7 light (4.97:1) and #4DA3FF dark (6.21:1). Dark theme showed no difference.
 - **Native selects:** stay 15px, the keypad radius (owner, 12/13: "15"). This keeps the 12/12 01:33 ruling in `neu-select.css`

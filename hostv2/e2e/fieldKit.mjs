@@ -14,7 +14,7 @@ export const collect = (page, screen) => page.evaluate(([sel, screen]) => {
   const host = document.querySelector('[data-neu]') || document.body;
   const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:-99px;top:0;width:10px;height:10px;box-shadow:var(--neu-carve)';
   host.appendChild(probe); const carve = getComputedStyle(probe).boxShadow; probe.remove();
-  const ring = document.createElement('div'); ring.style.cssText = 'position:fixed;left:-99px;top:0;color:var(--neu-c-focus)'; host.appendChild(ring); const focusColor = getComputedStyle(ring).color; ring.remove();
+  const ring = document.createElement('div'); ring.style.cssText = 'position:fixed;left:-99px;top:0;color:var(--neu-c-accent)'; host.appendChild(ring); const focusColor = getComputedStyle(ring).color; ring.remove();
   const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;left:-99px;top:0;width:10px;border-radius:var(--neu-r-field);min-height:var(--neu-sz-tap)'; host.appendChild(pr); const pcs = getComputedStyle(pr); const fieldRadius = pcs.borderTopLeftRadius, tapMin = px(pcs.minHeight); pr.remove();
   const solid = (e) => { const m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g) || []; return m.length < 4 || +m[3] > 0.02; };
   const boxOf = (el) => { if (solid(el)) return el; let a = el.parentElement; for (let i = 0; i < 3 && a; i++, a = a.parentElement) if ((solid(a) || getComputedStyle(a).boxShadow !== 'none') && a.getBoundingClientRect().height < 140) return a; return el; };
