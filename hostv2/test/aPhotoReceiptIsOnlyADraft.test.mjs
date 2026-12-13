@@ -115,7 +115,9 @@ describe('the independent review fixes (12/8/2026)', () => {
   });
   it('B2: "Read from a photo" shows only when the server says it can read; Keep a photo stays', () => {
     expect(sheet).toContain('receiptReadAvailable');
-    expect(sheet).toMatch(/readOk \? <button[^>]*data-rs-read /);
+    // Read is drawn only inside `readOk && …` (the depth look adds `&& !(neu && draft.photo)`, which only narrows it).
+    expect(sheet).toMatch(/\{readOk && [^\n]*\? \(neu \? \(\s*<div[^>]*>\s*<button[^>]*data-rs-read /);
+    expect(sheet.match(/<button[^>]*data-rs-read /g)).toHaveLength(2);   // both forms of it sit inside that one gate
     expect(sheet).toContain('data-rs-keep-only');
   });
   it('S1: the total on the photo sits beside the typed total, with the mismatch said in words', () => {
@@ -133,7 +135,7 @@ describe('the independent review fixes (12/8/2026)', () => {
     expect(sheet).not.toMatch(/capture\s*=/);
   });
   it('N1: the kept photo is attached the moment its upload finishes, before the read is awaited', () => {
-    const body = fnBody(sheet, 'addPhoto');
+    const body = fnBody(sheet, 'processPhoto');   // addPhoto hands the file to processPhoto, which also serves "Read again"
     const attach = body.indexOf('onChange({ photo: path })');
     const awaitAll = body.indexOf('await Promise.all');
     expect(attach).toBeGreaterThan(-1);

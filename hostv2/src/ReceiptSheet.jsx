@@ -33,7 +33,7 @@ import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import { receiptSplit, receiptLines, shoppingLineCost } from '@app/lib/shoppingSpent';
 import { formatCurrency as fmt } from '@app/lib/currency';
 import { parseReceiptPhoto, isAiProxyConfigured, receiptReadAvailable } from '@app/lib/aiProxy';
-import { shrinkPhoto, readingFrom, applyReceiptRead, readNote, photoTotalState, checkNote, linesDisagree, totalText } from '@app/lib/receiptPhoto';
+import { shrinkPhoto, readingFrom, applyReceiptRead, readNote, photoTotalState, checkNote, linesDisagree, totalText, photoFileFromUrl } from '@app/lib/receiptPhoto';
 import { graceSentence } from '@app/lib/receiptRetention';
 import { neuOn } from './neuMode.js';
 import { keepReceiptPhoto, receiptPhotoUrl, removeReceiptPhoto } from '@app/lib/receiptPhotoKeep';
@@ -135,8 +135,7 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
     if (!shot.url) return;
     let file;
     try {
-      const blob = await (await fetch(shot.url)).blob();
-      file = new File([blob], 'receipt.jpg', { type: blob.type || 'image/jpeg' });
+      file = await photoFileFromUrl(shot.url);
     } catch { setReadErr('We couldn’t open the kept photo to read it again. Replace the photo, or type the total.'); return; }
     processPhoto(file, 'again');
   };

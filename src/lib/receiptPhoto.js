@@ -182,3 +182,9 @@ export async function shrinkPhoto(file) {
   if (!base64) throw fail();
   return { base64, mediaType: 'image/jpeg', blob };
 }
+
+/** The kept photo, fetched through its signed link, as a File ("Read again"). Only on the host's tap; nothing is sent anywhere. */
+export async function photoFileFromUrl(url) {
+  const blob = await (await fetch(url)).blob();
+  return new File([blob], 'receipt.jpg', { type: blob.type || 'image/jpeg' });
+}
