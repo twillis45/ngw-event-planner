@@ -35,3 +35,41 @@ test('removing the chosen fare leaves nothing chosen, and a bad index changes no
   const o = chooseFare(addFare([], { airline: 'A', total: 300 }), 0);
   expect(chooseFare(o, 5)).toEqual(o);
 });
+
+// ─── FOUND FARES (owner ruling 12/13/2026: a licensed lookup, host-started) ───
+import { addFoundFares, retypeFare, overrideFare } from '../flightFares';
+
+const OFFERS = [
+  { id: 'o1', airline: 'Delta', total: 640, departAt: '2027-03-13T07:05:00', arriveAt: '2027-03-13T09:20:00', stops: 0, durationMin: 195, expiresAt: '2026-12-13T21:12:00Z' },
+  { id: 'o2', airline: 'United', total: 590, stops: 1, durationMin: 515, expiresAt: '2026-12-13T21:12:00Z' },
+];
+const AT = '2026-12-13T20:42:00Z';
+
+test('found fares join the shortlist with their source, search time, offer id and expiry', () => {
+  const l = addFoundFares([{ airline: 'JetBlue', total: 655 }], OFFERS, AT);
+  expect(l).toHaveLength(3);
+  expect(l[1]).toMatchObject({ airline: 'Delta', total: 640, source: 'duffel', searchedAt: AT, offerId: 'o1', expiresAt: '2026-12-13T21:12:00Z' });
+  expect(l[0]).toEqual({ airline: 'JetBlue', total: 655 });
+});
+
+test('the same found offer is never added twice', () => {
+  const once = addFoundFares([], OFFERS, AT);
+  expect(addFoundFares(once, OFFERS, AT)).toHaveLength(2);
+});
+
+test('choosing a found fare keeps what it came with, and still only one is chosen', () => {
+  const l = chooseFare(addFoundFares([{ airline: 'JetBlue', total: 655, status: 'chosen' }], OFFERS, AT), 1);
+  expect(l.filter((o) => o.status === 'chosen')).toHaveLength(1);
+  expect(chosenFare(l)).toMatchObject({ airline: 'Delta', source: 'duffel', offerId: 'o1', searchedAt: AT });
+});
+
+test('typing a total in place of an expired fare makes it a typed fare: no source, no time, no expiry, still chosen', () => {
+  const l = retypeFare(chooseFare(addFoundFares([], OFFERS, AT), 0), 0, 700);
+  expect(l[0]).toEqual({ airline: 'Delta', total: 700, status: 'chosen' });
+});
+
+test('a total the host types over a found one is kept beside it, and the source stays', () => {
+  const l = overrideFare(addFoundFares([], OFFERS, AT), 0, 610);
+  expect(l[0]).toMatchObject({ total: 610, typedTotal: 610, source: 'duffel', offerId: 'o1' });
+  expect(overrideFare(l, 0, 'nope')[0].total).toBe(610);
+});
