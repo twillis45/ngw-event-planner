@@ -1,0 +1,766 @@
+{
+ "dark-390x844": {
+  "present": true,
+  "text": [
+   {
+    "cls": "neu-cm-head",
+    "t": "Quiet until Jan 10.",
+    "fs": 30,
+    "fw": "800",
+    "color": "rgb(232, 234, 237)",
+    "cr": 13.53,
+    "top": 112,
+    "h": 33,
+    "w": 350,
+    "tt": "none"
+   },
+   {
+    "cls": "verdict",
+    "t": "All quiet — only the heads-ups below.",
+    "fs": 17,
+    "fw": "400",
+    "color": "rgb(154, 160, 168)",
+    "cr": 6.19,
+    "top": 157,
+    "h": 25,
+    "w": 350,
+    "tt": "none"
+   },
+   {
+    "cls": "neu-cm-fine",
+    "t": "Jan 10 is when the shopping list opens.",
+    "fs": 12.5,
+    "fw": "400",
+    "color": "rgb(142, 148, 156)",
+    "cr": 5.33,
+    "top": 264,
+    "h": 18,
+    "w": 350,
+    "tt": "none"
+   }
+  ],
+  "kids": [
+   {
+    "cls": "neu-cm-head",
+    "top": 112,
+    "bottom": 145,
+    "h": 33,
+    "w": 350
+   },
+   {
+    "cls": "verdict",
+    "top": 157,
+    "bottom": 182,
+    "h": 25,
+    "w": 350
+   },
+   {
+    "cls": "neu-af-cta neu-cm-look",
+    "top": 194,
+    "bottom": 252,
+    "h": 58,
+    "w": 350
+   },
+   {
+    "cls": "neu-cm-fine",
+    "top": 264,
+    "bottom": 281,
+    "h": 18,
+    "w": 350
+   }
+  ],
+  "gaps": [
+   12,
+   12,
+   12
+  ],
+  "ctl": [
+   {
+    "t": "See what’s below  ▸",
+    "w": 350,
+    "h": 58
+   }
+  ],
+  "shadows": [
+   {
+    "c": "neu-af-cta neu-cm-look",
+    "inset": true,
+    "s": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, "
+   },
+   {
+    "c": "neu-led",
+    "inset": false,
+    "s": "color(srgb 0.301961 0.639216 1 / 0.7) 0px 0px 6px 1px"
+   }
+  ],
+  "accentBg": [
+   "neu-led"
+  ],
+  "cta": {
+   "bg": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
+   "bgc": "rgba(0, 0, 0, 0)",
+   "color": "rgb(244, 245, 247)",
+   "fs": "15px",
+   "fw": "600"
+  },
+  "led": {
+   "bg": "rgb(77, 163, 255)",
+   "w": "7px"
+  },
+  "pageW": {
+   "sw": 390,
+   "iw": 390,
+   "rootLeft": 20,
+   "rootRight": 370,
+   "rootTop": 112,
+   "rootBottom": 281,
+   "ih": 844
+  },
+  "screen": "Sunday, January 17 · 35 days\nTodd’s Winter Cookout\nQuiet until Jan 10.\n\nAll quiet — only the heads-ups below.\n\nSee what’s below ▸\n\nJan 10 is when the shopping list opens.\n\nWhat’s counted\nClose ▴\n\nNext dated work: Jan 10.\n\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n\n7 of 8 parts of your plan handled\n\nYour plan, part by part\nDate & time\nhandled\nWhere it happens\nhandled\nVenue address\nhandled\nGuests\nhandled\nFood\nRain plan\nhandled\nBudget\nhandled\nThe moment\nhandled\n\nProtect the moment: The grill master pulls the ribs and the whole yard smells right.\n\n+ 5 more worth protecting\nChecklist\nNot set yet — No tasks yet\nDate & time set\n8 guests\nBudget set · $1,200\nFood sourced\nClose what’s counted ▴\nTodd’s Winter Cookout\nNext step\nNext step\nYour plan\nThe Day\nAfter",
+  "blockText": "Quiet until Jan 10.\n\nAll quiet — only the heads-ups below.\n\nSee what’s below ▸\n\nJan 10 is when the shopping list opens."
+ },
+ "dark-820x1180": {
+  "present": true,
+  "text": [
+   {
+    "cls": "neu-cm-head",
+    "t": "Quiet until Jan 10.",
+    "fs": 30,
+    "fw": "800",
+    "color": "rgb(232, 234, 237)",
+    "cr": 13.53,
+    "top": 232,
+    "h": 33,
+    "w": 284,
+    "tt": "none"
+   },
+   {
+    "cls": "verdict",
+    "t": "All quiet — only the heads-ups below.",
+    "fs": 17,
+    "fw": "400",
+    "color": "rgb(154, 160, 168)",
+    "cr": 6.19,
+    "top": 277,
+    "h": 25,
+    "w": 284,
+    "tt": "none"
+   }
+  ],
+  "kids": [
+   {
+    "cls": "neu-cm-head",
+    "top": 232,
+    "bottom": 265,
+    "h": 33,
+    "w": 284
+   },
+   {
+    "cls": "verdict",
+    "top": 277,
+    "bottom": 302,
+    "h": 25,
+    "w": 284
+   },
+   {
+    "cls": "neu-af-cta neu-cm-look",
+    "top": 314,
+    "bottom": 372,
+    "h": 58,
+    "w": 284
+   }
+  ],
+  "gaps": [
+   12,
+   12
+  ],
+  "ctl": [
+   {
+    "t": "See what’s below  ▸",
+    "w": 284,
+    "h": 58
+   }
+  ],
+  "shadows": [
+   {
+    "c": "neu-af-cta neu-cm-look",
+    "inset": true,
+    "s": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, "
+   },
+   {
+    "c": "neu-led",
+    "inset": false,
+    "s": "color(srgb 0.301961 0.639216 1 / 0.7) 0px 0px 6px 1px"
+   }
+  ],
+  "accentBg": [
+   "neu-led"
+  ],
+  "cta": {
+   "bg": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
+   "bgc": "rgba(0, 0, 0, 0)",
+   "color": "rgb(244, 245, 247)",
+   "fs": "15px",
+   "fw": "600"
+  },
+  "led": {
+   "bg": "rgb(77, 163, 255)",
+   "w": "7px"
+  },
+  "pageW": {
+   "sw": 820,
+   "iw": 820,
+   "rootLeft": 268,
+   "rootRight": 552,
+   "rootTop": 232,
+   "rootBottom": 372,
+   "ih": 1180
+  },
+  "screen": "Calendar\nMonths\nToday · Sun, Dec 13\nNothing due today — next is Friday\nFri, Jan 15\nSend: the day’s details\nSun, Jan 17\nThe day\nstarts 2 PM\nPlan parts · 7 of 8\n · \nWhat’s counted ▾\nToday’s session\n0\nnothing due today\nWaiting on others\n8\nreplies\nSun, Jan 17 · 35 days\nTodd’s Winter Cookout\nQuiet until Jan 10.\n\nAll quiet — only the heads-ups below.\n\nSee what’s below ▸\nWhat’s counted\nClose ▴\n\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n\n7 of 8 parts of your plan handled\n\nYour plan, part by part\nDate & time\nhandled\nWhere it happens\nhandled\nVenue address\nhandled\nGuests\nhandled\nFood\nRain plan\nhandled\nBudget\nhandled\nThe moment\nhandled\n\nProtect the moment: The grill master pulls the ribs and the whole yard smells right.\n\n+ 5 more worth protecting\nChecklist\nNot set yet — No tasks yet\nDate & time set\n8 guests\nBudget set · $1,200\nFood sourced\nClose what’s counted ▴\nNext step\nNext step\nYour plan\nThe Day\nAfter",
+  "blockText": "Quiet until Jan 10.\n\nAll quiet — only the heads-ups below.\n\nSee what’s below ▸"
+ },
+ "dark-1440x900": {
+  "present": true,
+  "text": [
+   {
+    "cls": "neu-cm-head",
+    "t": "Quiet until Jan 10.",
+    "fs": 30,
+    "fw": "800",
+    "color": "rgb(232, 234, 237)",
+    "cr": 13.53,
+    "top": 150,
+    "h": 33,
+    "w": 504,
+    "tt": "none"
+   },
+   {
+    "cls": "verdict",
+    "t": "All quiet — only the heads-ups below.",
+    "fs": 17,
+    "fw": "400",
+    "color": "rgb(154, 160, 168)",
+    "cr": 6.19,
+    "top": 195,
+    "h": 25,
+    "w": 408,
+    "tt": "none"
+   },
+   {
+    "cls": "neu-cm-line",
+    "t": "7 of 8 · Food open, nothing due yet",
+    "fs": 13,
+    "fw": "400",
+    "color": "rgb(201, 205, 210)",
+    "cr": 10.57,
+    "top": 274,
+    "h": 18,
+    "w": 480,
+    "tt": "none"
+   },
+   {
+    "cls": "neu-cm-names",
+    "t": "Date & time · Place · Venue address · Guests · Backup plan ·",
+    "fs": 12.5,
+    "fw": "400",
+    "color": "rgb(154, 160, 168)",
+    "cr": 6.41,
+    "top": 300,
+    "h": 18,
+    "w": 480,
+    "tt": "none"
+   },
+   {
+    "cls": "neu-cm-fine",
+    "t": "Jan 10 is when the shopping list opens.",
+    "fs": 12.5,
+    "fw": "400",
+    "color": "rgb(142, 148, 156)",
+    "cr": 5.33,
+    "top": 411,
+    "h": 18,
+    "w": 504,
+    "tt": "none"
+   }
+  ],
+  "kids": [
+   {
+    "cls": "neu-cm-head",
+    "top": 150,
+    "bottom": 183,
+    "h": 33,
+    "w": 504
+   },
+   {
+    "cls": "verdict",
+    "top": 195,
+    "bottom": 220,
+    "h": 25,
+    "w": 408
+   },
+   {
+    "cls": "neu-cm-plate",
+    "top": 232,
+    "bottom": 329,
+    "h": 98,
+    "w": 504
+   },
+   {
+    "cls": "neu-af-cta neu-cm-look",
+    "top": 341,
+    "bottom": 399,
+    "h": 58,
+    "w": 504
+   },
+   {
+    "cls": "neu-cm-fine",
+    "top": 411,
+    "bottom": 429,
+    "h": 18,
+    "w": 504
+   }
+  ],
+  "gaps": [
+   12,
+   12,
+   12,
+   12
+  ],
+  "ctl": [
+   {
+    "t": "See what’s below  ▸",
+    "w": 504,
+    "h": 58
+   }
+  ],
+  "shadows": [
+   {
+    "c": "neu-cm-plate",
+    "inset": true,
+    "s": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0"
+   },
+   {
+    "c": "neu-cm-dot is-open",
+    "inset": true,
+    "s": "rgb(17, 18, 21) 1px 1px 0px 0px inset, rgb(42, 45, 50) -1px -1px 0px 0"
+   },
+   {
+    "c": "neu-af-cta neu-cm-look",
+    "inset": true,
+    "s": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, "
+   },
+   {
+    "c": "neu-led",
+    "inset": false,
+    "s": "color(srgb 0.301961 0.639216 1 / 0.7) 0px 0px 6px 1px"
+   }
+  ],
+  "accentBg": [
+   "neu-led"
+  ],
+  "cta": {
+   "bg": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
+   "bgc": "rgba(0, 0, 0, 0)",
+   "color": "rgb(244, 245, 247)",
+   "fs": "15px",
+   "fw": "600"
+  },
+  "led": {
+   "bg": "rgb(77, 163, 255)",
+   "w": "7px"
+  },
+  "pageW": {
+   "sw": 1440,
+   "iw": 1440,
+   "rootLeft": 448,
+   "rootRight": 952,
+   "rootTop": 150,
+   "rootBottom": 429,
+   "ih": 900
+  },
+  "screen": "Todd’s Winter Cookout \nSun, Jan 17\n, your plans\n,\nSearch\n⌘K\nNext step\nYour plan\nThe Day\nAfter\nYour plan\nDate & time\nDate\nDone\nVenue\nVenue\nOpen\nGuests & invite\nGuests\nOpen\nFood, drinks & supplies\nFood\nOpen\nYour money\nMoney\nOpen\nPeople you’re hiring\nHiring\nOpen\nSpace, seats & helpers\nSpace\nOpen\nWho sits where\nSeats\nOpen\nYour checklist\nChecklist\nCalendar\nCalendar\nCalls to make\nCalls\nOpen\nFeeling stuck?\nSettings\nCalendar\nMonths\nToday · Sun, Dec 13\nNothing due today — next is Friday\nFri, Jan 15\nSend: the day’s details\nSun, Jan 17\nThe day\nstarts 2 PM\nPlan parts · 7 of 8\n · \nWhat’s counted ▾\nToday’s session\n0\nnothing due today\nWaiting on others\n8\nreplies\n\nNothing else is waiting.\n\nQuiet until Jan 10.\n\nAll quiet — only the heads-ups below.\n\n7 of 8 · Food open, nothing due yet\n\nDate & time · Place · Venue address · Guests · Backup plan · Budget · The moment\n\nSee what’s below ▸\n\nJan 10 is when the shopping list opens.\n\nWhat’s counted\nClose ▴\n\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n\n7 of 8 parts of your plan handled\n\nYour plan, part by part\nDate & time\nhandled\nWhere it happens\nhandled\nVenue address\nhandled\nGuests\nhandled\nFood\nRain plan\nhandled\nBudget\nhandled\nThe moment\nhandled\n\nProtect the moment: The grill master pulls the ribs and the whole yard smells right.\n\n+ 5 more worth protecting\nChecklist\nNot set yet — No tasks yet\nDate & time set\n8 guests\nBudget set · $1,200\nFood sourced\nClose what’s counted ▴\n\n↑ ↓ move · Enter opens · / find · Esc goes back",
+  "blockText": "Quiet until Jan 10.\n\nAll quiet — only the heads-ups below.\n\n7 of 8 · Food open, nothing due yet\n\nDate & time · Place · Venue address · Guests · Backup plan · Budget · The moment\n\nSee what’s below ▸\n\nJan 10 is when the shopping list opens."
+ },
+ "light-390x844": {
+  "present": true,
+  "text": [
+   {
+    "cls": "neu-cm-head",
+    "t": "Quiet until Jan 10.",
+    "fs": 30,
+    "fw": "800",
+    "color": "rgb(22, 24, 28)",
+    "cr": 14.59,
+    "top": 112,
+    "h": 33,
+    "w": 350,
+    "tt": "none"
+   },
+   {
+    "cls": "verdict",
+    "t": "All quiet — only the heads-ups below.",
+    "fs": 17,
+    "fw": "400",
+    "color": "rgb(78, 84, 92)",
+    "cr": 6.28,
+    "top": 157,
+    "h": 25,
+    "w": 350,
+    "tt": "none"
+   },
+   {
+    "cls": "neu-cm-fine",
+    "t": "Jan 10 is when the shopping list opens.",
+    "fs": 12.5,
+    "fw": "400",
+    "color": "rgb(85, 91, 100)",
+    "cr": 5.62,
+    "top": 264,
+    "h": 18,
+    "w": 350,
+    "tt": "none"
+   }
+  ],
+  "kids": [
+   {
+    "cls": "neu-cm-head",
+    "top": 112,
+    "bottom": 145,
+    "h": 33,
+    "w": 350
+   },
+   {
+    "cls": "verdict",
+    "top": 157,
+    "bottom": 182,
+    "h": 25,
+    "w": 350
+   },
+   {
+    "cls": "neu-af-cta neu-cm-look",
+    "top": 194,
+    "bottom": 252,
+    "h": 58,
+    "w": 350
+   },
+   {
+    "cls": "neu-cm-fine",
+    "top": 264,
+    "bottom": 281,
+    "h": 18,
+    "w": 350
+   }
+  ],
+  "gaps": [
+   12,
+   12,
+   12
+  ],
+  "ctl": [
+   {
+    "t": "See what’s below  ▸",
+    "w": 350,
+    "h": 58
+   }
+  ],
+  "shadows": [
+   {
+    "c": "neu-af-cta neu-cm-look",
+    "inset": true,
+    "s": "rgb(191, 198, 208) 8px 8px 16px 0px, rgb(255, 255, 255) -8px -8px 16px"
+   },
+   {
+    "c": "neu-led",
+    "inset": false,
+    "s": "color(srgb 0.301961 0.639216 1 / 0.7) 0px 0px 6px 1px"
+   }
+  ],
+  "accentBg": [
+   "neu-led"
+  ],
+  "cta": {
+   "bg": "linear-gradient(145deg, rgb(244, 246, 248), rgb(218, 221, 226))",
+   "bgc": "rgba(0, 0, 0, 0)",
+   "color": "rgb(22, 24, 28)",
+   "fs": "15px",
+   "fw": "600"
+  },
+  "led": {
+   "bg": "rgb(77, 163, 255)",
+   "w": "7px"
+  },
+  "pageW": {
+   "sw": 390,
+   "iw": 390,
+   "rootLeft": 20,
+   "rootRight": 370,
+   "rootTop": 112,
+   "rootBottom": 281,
+   "ih": 844
+  },
+  "screen": "Sunday, January 17 · 35 days\nTodd’s Winter Cookout\nQuiet until Jan 10.\n\nAll quiet — only the heads-ups below.\n\nSee what’s below ▸\n\nJan 10 is when the shopping list opens.\n\nWhat’s counted\nClose ▴\n\nNext dated work: Jan 10.\n\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n\n7 of 8 parts of your plan handled\n\nYour plan, part by part\nDate & time\nhandled\nWhere it happens\nhandled\nVenue address\nhandled\nGuests\nhandled\nFood\nRain plan\nhandled\nBudget\nhandled\nThe moment\nhandled\n\nProtect the moment: The grill master pulls the ribs and the whole yard smells right.\n\n+ 5 more worth protecting\nChecklist\nNot set yet — No tasks yet\nDate & time set\n8 guests\nBudget set · $1,200\nFood sourced\nClose what’s counted ▴\nTodd’s Winter Cookout\nNext step\nNext step\nYour plan\nThe Day\nAfter",
+  "blockText": "Quiet until Jan 10.\n\nAll quiet — only the heads-ups below.\n\nSee what’s below ▸\n\nJan 10 is when the shopping list opens."
+ },
+ "light-820x1180": {
+  "present": true,
+  "text": [
+   {
+    "cls": "neu-cm-head",
+    "t": "Quiet until Jan 10.",
+    "fs": 30,
+    "fw": "800",
+    "color": "rgb(22, 24, 28)",
+    "cr": 14.59,
+    "top": 232,
+    "h": 33,
+    "w": 284,
+    "tt": "none"
+   },
+   {
+    "cls": "verdict",
+    "t": "All quiet — only the heads-ups below.",
+    "fs": 17,
+    "fw": "400",
+    "color": "rgb(78, 84, 92)",
+    "cr": 6.28,
+    "top": 277,
+    "h": 25,
+    "w": 284,
+    "tt": "none"
+   }
+  ],
+  "kids": [
+   {
+    "cls": "neu-cm-head",
+    "top": 232,
+    "bottom": 265,
+    "h": 33,
+    "w": 284
+   },
+   {
+    "cls": "verdict",
+    "top": 277,
+    "bottom": 302,
+    "h": 25,
+    "w": 284
+   },
+   {
+    "cls": "neu-af-cta neu-cm-look",
+    "top": 314,
+    "bottom": 372,
+    "h": 58,
+    "w": 284
+   }
+  ],
+  "gaps": [
+   12,
+   12
+  ],
+  "ctl": [
+   {
+    "t": "See what’s below  ▸",
+    "w": 284,
+    "h": 58
+   }
+  ],
+  "shadows": [
+   {
+    "c": "neu-af-cta neu-cm-look",
+    "inset": true,
+    "s": "rgb(191, 198, 208) 8px 8px 16px 0px, rgb(255, 255, 255) -8px -8px 16px"
+   },
+   {
+    "c": "neu-led",
+    "inset": false,
+    "s": "color(srgb 0.301961 0.639216 1 / 0.7) 0px 0px 6px 1px"
+   }
+  ],
+  "accentBg": [
+   "neu-led"
+  ],
+  "cta": {
+   "bg": "linear-gradient(145deg, rgb(244, 246, 248), rgb(218, 221, 226))",
+   "bgc": "rgba(0, 0, 0, 0)",
+   "color": "rgb(22, 24, 28)",
+   "fs": "15px",
+   "fw": "600"
+  },
+  "led": {
+   "bg": "rgb(77, 163, 255)",
+   "w": "7px"
+  },
+  "pageW": {
+   "sw": 820,
+   "iw": 820,
+   "rootLeft": 268,
+   "rootRight": 552,
+   "rootTop": 232,
+   "rootBottom": 372,
+   "ih": 1180
+  },
+  "screen": "Calendar\nMonths\nToday · Sun, Dec 13\nNothing due today — next is Friday\nFri, Jan 15\nSend: the day’s details\nSun, Jan 17\nThe day\nstarts 2 PM\nPlan parts · 7 of 8\n · \nWhat’s counted ▾\nToday’s session\n0\nnothing due today\nWaiting on others\n8\nreplies\nSun, Jan 17 · 35 days\nTodd’s Winter Cookout\nQuiet until Jan 10.\n\nAll quiet — only the heads-ups below.\n\nSee what’s below ▸\nWhat’s counted\nClose ▴\n\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n\n7 of 8 parts of your plan handled\n\nYour plan, part by part\nDate & time\nhandled\nWhere it happens\nhandled\nVenue address\nhandled\nGuests\nhandled\nFood\nRain plan\nhandled\nBudget\nhandled\nThe moment\nhandled\n\nProtect the moment: The grill master pulls the ribs and the whole yard smells right.\n\n+ 5 more worth protecting\nChecklist\nNot set yet — No tasks yet\nDate & time set\n8 guests\nBudget set · $1,200\nFood sourced\nClose what’s counted ▴\nNext step\nNext step\nYour plan\nThe Day\nAfter",
+  "blockText": "Quiet until Jan 10.\n\nAll quiet — only the heads-ups below.\n\nSee what’s below ▸"
+ },
+ "light-1440x900": {
+  "present": true,
+  "text": [
+   {
+    "cls": "neu-cm-head",
+    "t": "Quiet until Jan 10.",
+    "fs": 30,
+    "fw": "800",
+    "color": "rgb(22, 24, 28)",
+    "cr": 14.59,
+    "top": 150,
+    "h": 33,
+    "w": 504,
+    "tt": "none"
+   },
+   {
+    "cls": "verdict",
+    "t": "All quiet — only the heads-ups below.",
+    "fs": 17,
+    "fw": "400",
+    "color": "rgb(78, 84, 92)",
+    "cr": 6.28,
+    "top": 195,
+    "h": 25,
+    "w": 408,
+    "tt": "none"
+   },
+   {
+    "cls": "neu-cm-line",
+    "t": "7 of 8 · Food open, nothing due yet",
+    "fs": 13,
+    "fw": "400",
+    "color": "rgb(46, 50, 56)",
+    "cr": 9.92,
+    "top": 274,
+    "h": 18,
+    "w": 480,
+    "tt": "none"
+   },
+   {
+    "cls": "neu-cm-names",
+    "t": "Date & time · Place · Venue address · Guests · Backup plan ·",
+    "fs": 12.5,
+    "fw": "400",
+    "color": "rgb(78, 84, 92)",
+    "cr": 5.89,
+    "top": 300,
+    "h": 18,
+    "w": 480,
+    "tt": "none"
+   },
+   {
+    "cls": "neu-cm-fine",
+    "t": "Jan 10 is when the shopping list opens.",
+    "fs": 12.5,
+    "fw": "400",
+    "color": "rgb(85, 91, 100)",
+    "cr": 5.62,
+    "top": 411,
+    "h": 18,
+    "w": 504,
+    "tt": "none"
+   }
+  ],
+  "kids": [
+   {
+    "cls": "neu-cm-head",
+    "top": 150,
+    "bottom": 183,
+    "h": 33,
+    "w": 504
+   },
+   {
+    "cls": "verdict",
+    "top": 195,
+    "bottom": 220,
+    "h": 25,
+    "w": 408
+   },
+   {
+    "cls": "neu-cm-plate",
+    "top": 232,
+    "bottom": 329,
+    "h": 98,
+    "w": 504
+   },
+   {
+    "cls": "neu-af-cta neu-cm-look",
+    "top": 341,
+    "bottom": 399,
+    "h": 58,
+    "w": 504
+   },
+   {
+    "cls": "neu-cm-fine",
+    "top": 411,
+    "bottom": 429,
+    "h": 18,
+    "w": 504
+   }
+  ],
+  "gaps": [
+   12,
+   12,
+   12,
+   12
+  ],
+  "ctl": [
+   {
+    "t": "See what’s below  ▸",
+    "w": 504,
+    "h": 58
+   }
+  ],
+  "shadows": [
+   {
+    "c": "neu-cm-plate",
+    "inset": true,
+    "s": "rgb(195, 201, 211) 4px 4px 9px 0px inset, rgb(255, 255, 255) -4px -4px"
+   },
+   {
+    "c": "neu-cm-dot is-open",
+    "inset": true,
+    "s": "rgb(195, 201, 211) 1px 1px 0px 0px inset, rgb(255, 255, 255) -1px -1px"
+   },
+   {
+    "c": "neu-af-cta neu-cm-look",
+    "inset": true,
+    "s": "rgb(191, 198, 208) 8px 8px 16px 0px, rgb(255, 255, 255) -8px -8px 16px"
+   },
+   {
+    "c": "neu-led",
+    "inset": false,
+    "s": "color(srgb 0.301961 0.639216 1 / 0.7) 0px 0px 6px 1px"
+   }
+  ],
+  "accentBg": [
+   "neu-led"
+  ],
+  "cta": {
+   "bg": "linear-gradient(145deg, rgb(244, 246, 248), rgb(218, 221, 226))",
+   "bgc": "rgba(0, 0, 0, 0)",
+   "color": "rgb(22, 24, 28)",
+   "fs": "15px",
+   "fw": "600"
+  },
+  "led": {
+   "bg": "rgb(77, 163, 255)",
+   "w": "7px"
+  },
+  "pageW": {
+   "sw": 1440,
+   "iw": 1440,
+   "rootLeft": 448,
+   "rootRight": 952,
+   "rootTop": 150,
+   "rootBottom": 429,
+   "ih": 900
+  },
+  "screen": "Todd’s Winter Cookout \nSun, Jan 17\n, your plans\n,\nSearch\n⌘K\nNext step\nYour plan\nThe Day\nAfter\nYour plan\nDate & time\nDate\nDone\nVenue\nVenue\nOpen\nGuests & invite\nGuests\nOpen\nFood, drinks & supplies\nFood\nOpen\nYour money\nMoney\nOpen\nPeople you’re hiring\nHiring\nOpen\nSpace, seats & helpers\nSpace\nOpen\nWho sits where\nSeats\nOpen\nYour checklist\nChecklist\nCalendar\nCalendar\nCalls to make\nCalls\nOpen\nFeeling stuck?\nSettings\nCalendar\nMonths\nToday · Sun, Dec 13\nNothing due today — next is Friday\nFri, Jan 15\nSend: the day’s details\nSun, Jan 17\nThe day\nstarts 2 PM\nPlan parts · 7 of 8\n · \nWhat’s counted ▾\nToday’s session\n0\nnothing due today\nWaiting on others\n8\nreplies\n\nNothing else is waiting.\n\nQuiet until Jan 10.\n\nAll quiet — only the heads-ups below.\n\n7 of 8 · Food open, nothing due yet\n\nDate & time · Place · Venue address · Guests · Backup plan · Budget · The moment\n\nSee what’s below ▸\n\nJan 10 is when the shopping list opens.\n\nWhat’s counted\nClose ▴\n\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n\n7 of 8 parts of your plan handled\n\nYour plan, part by part\nDate & time\nhandled\nWhere it happens\nhandled\nVenue address\nhandled\nGuests\nhandled\nFood\nRain plan\nhandled\nBudget\nhandled\nThe moment\nhandled\n\nProtect the moment: The grill master pulls the ribs and the whole yard smells right.\n\n+ 5 more worth protecting\nChecklist\nNot set yet — No tasks yet\nDate & time set\n8 guests\nBudget set · $1,200\nFood sourced\nClose what’s counted ▴\n\n↑ ↓ move · Enter opens · / find · Esc goes back",
+  "blockText": "Quiet until Jan 10.\n\nAll quiet — only the heads-ups below.\n\n7 of 8 · Food open, nothing due yet\n\nDate & time · Place · Venue address · Guests · Backup plan · Budget · The moment\n\nSee what’s below ▸\n\nJan 10 is when the shopping list opens."
+ }
+}
