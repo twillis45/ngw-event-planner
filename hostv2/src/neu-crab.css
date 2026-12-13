@@ -1,0 +1,18 @@
+/* The crab order as sockets (canvas CR1). ?neu=1 only: every class is new. */
+[data-neu] .neu-crab{ display:flex; flex-direction:column; gap:12px; margin:0 0 var(--sp-3); }
+[data-neu] .neu-crab-kick{ margin:0; font-size:13px; color:var(--neu-c-muted); }
+[data-neu] .neu-crab-fig{ display:flex; flex-direction:column; gap:2px; }
+[data-neu] .neu-crab-k{ font-size:13px; color:var(--neu-c-muted); }
+[data-neu] .neu-crab-n{ font-size:38px; line-height:1; font-weight:800; letter-spacing:-.025em; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
+[data-neu] .neu-crab-sockets{ display:grid; grid-template-columns:repeat(12,16px); gap:9px; justify-content:center; padding:16px; border-radius:26px; box-shadow:var(--neu-carve); }
+[data-neu] .neu-crab-s{ width:16px; height:16px; border-radius:50%; box-shadow:var(--neu-carve); }
+[data-neu] .neu-crab-s.is-lit{ background:var(--neu-c-ok); box-shadow:none; }
+[data-neu] .neu-crab-sum{ margin:0; padding:0 4px; font-size:13px; color:var(--neu-c-ink2); }
+[data-neu] .neu-crab-plate{ display:flex; flex-direction:column; gap:12px; padding:20px 18px 18px; border-radius:30px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu] .neu-crab-pk{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--neu-c-muted); }
+[data-neu] .neu-crab-pt{ margin:0; font-size:24px; font-weight:700; letter-spacing:-.02em; line-height:1.15; color:var(--neu-c-ink); }
+[data-neu] .neu-crab-pn{ margin:0; font-size:12.5px; line-height:1.45; color:var(--neu-c-muted); }
+[data-neu] .neu-crab-go{ position:relative; min-height:58px; border:0; border-radius:20px; background:var(--neu-c-key-face); color:var(--neu-c-ink); font:inherit; font-size:15px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:12px; cursor:pointer; box-shadow:var(--neu-lit); }
+[data-neu] .neu-crab-go:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:3px; }
+[data-neu] .neu-crab-fine{ margin:0; padding:0 4px; font-size:11px; color:var(--neu-c-muted); }
+@media (max-width:389px){ [data-neu] .neu-crab-sockets{ grid-template-columns:repeat(10,16px); } }
