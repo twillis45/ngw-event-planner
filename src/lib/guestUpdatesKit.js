@@ -92,10 +92,10 @@ export function useGuestUpdates(eventId) {
   useEffect(() => { if (isAnnouncementsApiConfigured() && eventId) load(); }, [eventId]); // eslint-disable-line react-hooks/exhaustive-deps
   const emailN = (st && !st.failed && st.email_guests) || 0;
 
-  const post = async (text) => {
+  const post = async (text, { held = false } = {}) => {
     const body = String(text || '').trim();
     if (!body || busy) return false;
-    if (emailN > 0 && !confirm) { setConfirm(true); return false; }
+    if (emailN > 0 && !confirm && !held) { setConfirm(true); return false; }
     setBusy('post'); setErr(''); setLine('');
     const r = await postAnnouncement(eventId, body);
     setBusy(''); setConfirm(false);

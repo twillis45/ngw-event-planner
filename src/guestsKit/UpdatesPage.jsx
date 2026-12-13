@@ -54,6 +54,8 @@ const joinNews = (parts, news) => [parts.lead, news.trim(), parts.tail].filter(B
 
 function Updates({ ev, save }) {
   const u = useGuestUpdates(ev.id);
+  const kitHost = useKitHost();
+  const Hold = kitHost && kitHost.neuHold;
   // WRITTEN FROM THE PLAN (render screen 5): the plan's own update (the old sheet's "Update everyone" draft).
   const [fromPlan] = useState(() => updateFromPlan(ev, readProfile()));
   const [parts] = useState(() => splitAtBlank(fromPlan, unfilledBlanks(fromPlan)[0]));
@@ -80,7 +82,7 @@ function Updates({ ev, save }) {
   const { limits, announcements } = u.st;
   const { dayLeft, eventLeft, canPost } = updatesRoom(limits);
   const live = announcements.filter((a) => !a.removed);
-  const post = async () => { if (await u.post(text)) { setNews(''); setDraft(parts ? fromPlan : ''); setWhole(!parts); setCopied(''); } };
+  const post = async (held) => { if (await u.post(text, { held: held === true })) { setNews(''); setDraft(parts ? fromPlan : ''); setWhole(!parts); setCopied(''); } };
   return (<>
     <div className="gk-upd" data-update-compose data-ready={ready ? 'true' : 'false'}>
       <p className="gk-upd-to" data-updates-reach>{updatesReachLine(u.emailN)}</p>
@@ -98,7 +100,12 @@ function Updates({ ev, save }) {
             aria-label="Your update to every guest" placeholder={UPDATE_PLACEHOLDER} />
           {blanks.length > 0 && <p className="fine warn" data-update-blank>Replace {blanks[0]} with your news, or take it out.</p>}
         </>)}
-        <button className="primary gk-upd-post" data-update-post disabled={!ready || u.busy === 'post'} onClick={post}>
+        {Hold && u.emailN > 0 ? (<>
+          {/* THE DEPTH LOOK (canvas GA10): an email can't be taken back, so the confirm is a hold, not a second tap. */}
+          {ready && <p className="fine warn" data-update-email-warn>Written from your plan. Edit it before it goes. An email can’t be taken back once it’s sent.</p>}
+          <Hold className="primary gk-upd-post" disabled={!ready || u.busy === 'post'} onSend={() => post(true)}>{u.busy === 'post' ? 'Posting…' : 'Hold to email ' + u.emailN + (u.emailN === 1 ? ' guest' : ' guests')}</Hold>
+        </>) : null}
+        <button className="primary gk-upd-post" data-update-post hidden={!!(Hold && u.emailN > 0)} disabled={!ready || u.busy === 'post'} onClick={post}>
           {u.busy === 'post' ? 'Posting…' : u.confirm ? postAndEmailLabel(u.emailN) : ready ? 'Post to every invite' : (whole ? 'Post to every invite' : 'Write the news to post it')}
         </button>
         {u.confirm && <p className="fine warn">An email can’t be taken back once it’s sent. <button className="link" onClick={() => u.setConfirm(false)}>Not yet</button></p>}
