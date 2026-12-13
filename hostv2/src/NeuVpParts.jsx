@@ -137,7 +137,7 @@ export function NeuWellLegend({ planned, expected, spent, toPay, bands, picked, 
           const i = n - 1 - ri;
           return (
             <li key={b.label}>
-              <button type="button" className={'neu-vp-band' + (picked && picked !== b.label ? ' is-dim' : '')} aria-pressed={picked === b.label} data-leg-band={b.label} onClick={() => onPick(b.label)}>
+              <button type="button" className={'neu-vp-band' + (picked && picked !== b.label ? ' is-dim' : '')} aria-pressed={picked === b.label} data-leg-band={b.label} title={b.label + ' ' + b.amount} onClick={() => onPick(b.label)}>
                 <i className="neu-vp-swatch" style={{ '--k': n > 1 ? i / (n - 1) : 0 }} aria-hidden="true" />
                 <span>{b.label}</span><b>{b.amount}</b>
               </button>
@@ -145,7 +145,7 @@ export function NeuWellLegend({ planned, expected, spent, toPay, bands, picked, 
           );
         })}
       </ul>
-      <p className="neu-vp-spent"><i aria-hidden="true" />Spent so far · {spent} · {toPay} still to pay</p>
+      <p className="neu-vp-spent"><i aria-hidden="true" />Spent so far · {spent}{toPay ? <> · {toPay} still to pay</> : null}</p>
     </div>
   );
 }

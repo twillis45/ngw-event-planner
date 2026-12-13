@@ -155,3 +155,27 @@
 [data-neu][data-neu] .neu-wq-ov .neu-wq-line{ left:calc(-1 * (var(--neu-sz-wellInset) + var(--neu-sz-lineOver))); right:calc(-1 * (var(--neu-sz-wellInset) + var(--neu-sz-lineOver))); }
 [data-neu][data-neu] .neu-wq-ov .neu-wq-spent{ left:0; right:0; }
 [data-neu][data-neu] .neu-wq-ov .neu-wq-past{ left:0; right:0; }
+
+/* ─── THE PHONE'S WELL ROW, MADE STABLE AND COMPLETED (re-score 12/13/2026 against MN7 and MN11) ───────────────────
+   The legend is the well's height and no more: its band rows scroll inside it, so a long name or a sixth band never
+   pushes the row taller (names wrap, never cut). Over budget, the way-back keys stand beside the well as MN11 draws
+   them, the legend drops under, and the board's footnote closes the page. */
+@media (max-width: 599px){
+  [data-neu][data-neu] .neu-vp-wellrow > .neu-vp-leg{ height:var(--neu-sz-wellH); }
+  [data-neu][data-neu] .neu-vp-wellrow > .neu-vp-leg .neu-vp-bands{ flex:1 1 auto; min-height:0; overflow-y:auto; }
+  [data-neu][data-neu] .neu-vp-band{ min-height:var(--neu-sz-tapMin); }
+  [data-neu][data-neu] .neu-wq-wayscol{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); min-width:0; height:var(--neu-sz-wellH); overflow-y:auto; }
+  [data-neu][data-neu] .neu-wq-flex{ margin:0; font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-muted); }
+  [data-neu][data-neu] .neu-wq-wayscol ul{ margin:0; padding:var(--neu-sp-gapRow); gap:var(--neu-sp-gapRow); }
+  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-way{ padding:var(--neu-sp-gap); gap:var(--neu-sp-gapTight); min-height:var(--neu-sz-tapMin); }
+  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-wt{ overflow-wrap:anywhere; }
+  /* the board's keys carry a name and a figure; the reason stays for a screen reader and in the key's title */
+  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-wt small{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-tally{ margin:0; font-size:var(--neu-ty-label); }
+  [data-neu][data-neu] .neu-wq-legbelow{ margin-top:var(--neu-sp-gap); }
+  [data-neu][data-neu] .neu-wq-legbelow .neu-vp-leg{ height:auto; }
+}
+[data-neu][data-neu] .neu-wq-note{ margin:var(--neu-sp-gap) 0 0; font-size:var(--neu-ty-label); line-height:1.45; color:var(--neu-c-muted); }
+[data-neu][data-neu] .neu-wq-waysfoot{ margin-top:var(--neu-sp-gap); }
+/* the over-budget headline carries an amber lamp in both themes: in the light, where a warning is never coloured text (plain ink, the depth look's rule), the lamp is how the state shows */
+[data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:var(--neu-sp-gapTight); vertical-align:middle; border-radius:50%; background:var(--neu-c-led-warn-ring); box-shadow:0 0 0 2px color-mix(in srgb, var(--neu-c-led-warn-ring) 35%, transparent); }

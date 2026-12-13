@@ -284,7 +284,8 @@ const wellBands = (rows) => {
   return [...live.filter((r) => keep.has(r)), { label: 'Everything else', est: rest.reduce((n, r) => n + r.est, 0), go: null, members: rest.flatMap((r) => r.members) }];
 };
 const chevron = <Glyph name="chevron" size={12} className="neu-wr-chev" />;
-function MoneyWell({ mf, rows, owed, a }) {
+function MoneyWell({ mf, rows, owed, a, foot = null }) {
+  const phone = useLayout() === 'phone';   // on a phone, over budget, the way-back keys stand BESIDE the well as canvas MN11 draws them; the legend moves under
   // The well is narrow and tall with its legend beside it at every width (canvas MN7 at 390, MN-D and MN-IL wider); the legend's rows are its controls, so the picture's bands are not 10px buttons, and no name is laid over a band (owner 12/13/2026: the phone's money graph was not presented well).
   const Band = 'span';
   const bands = wellBands(rows);
@@ -338,6 +339,20 @@ function MoneyWell({ mf, rows, owed, a }) {
       </ul>
     </div>);
   }
+  const waysList = (<>
+        <ul>
+          {ways.map((c) => (
+            <li key={c.id}>
+              <button type="button" className="neu-wq-way" onClick={() => pickWay(c)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={chosen.includes(c.id)}>
+                <i className="neu-wq-wled" aria-hidden="true" />
+                <span className="neu-wq-wt">{c.label}<small>{c.why}</small></span>
+                <b>{c.estimatedSavings > 0 ? '−' + formatMoney(Math.round(c.estimatedSavings)) : ''}</b>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="neu-wq-tally" data-money-tally aria-live="polite">{chosen.length ? 'Picked: −' + formatMoney(savedBy) + ' · ' + (overBy > savedBy ? 'still ' + formatMoney(overBy - savedBy) + ' over' : 'back under your budget') : 'Pick what to trim — the tally shows what is still over.'}</p>
+  </>);
   return (<div className="neu-moneywell" data-money-well data-view="well" data-picked={picked ? '' : undefined}>
     {/* ONE CARD FOR THE PICTURE (owner 12/10 10:15 PM, "layout is not strong"): the switch, the well and the
         three figures live in one raised card; the ways back under and the payment rows follow, each its own block. */}
@@ -370,8 +385,13 @@ function MoneyWell({ mf, rows, owed, a }) {
         </span>
         <span className="neu-wq-shade" aria-hidden="true" />
       </div>
-      ); return <div className="neu-vp-wellrow">{wq}<NeuWellLegend planned={moneyText(mf, 'planned')} expected={moneyText(mf, 'expected')} spent={mf.spent > 0 ? moneyText(mf, 'spent') : formatMoney(0)} toPay={formatMoney(Math.max(0, mf.expected - mf.spent))}
-        bands={sorted.map((b) => ({ label: b.label, amount: formatMoney(b.est) }))} picked={pick} onPick={toggle} /></div>; })()}
+      ); const legend = <NeuWellLegend planned={moneyText(mf, 'planned')} expected={moneyText(mf, 'expected')} spent={mf.spent > 0 ? moneyText(mf, 'spent') : formatMoney(0)} toPay={phone ? null : formatMoney(Math.max(0, mf.expected - mf.spent))}
+        bands={sorted.map((b) => ({ label: b.label, amount: formatMoney(b.est) }))} picked={pick} onPick={toggle} />;
+      const beside = phone && ways.length > 0;
+      return (<>
+        <div className="neu-vp-wellrow">{wq}{beside ? <div className="neu-wq-wayscol" data-money-ways data-money-wayscol><p className="neu-wq-flex" data-money-flex>Start with what’s still flexible.</p>{waysList}</div> : legend}</div>
+        {beside ? <div className="neu-wq-legbelow">{legend}</div> : null}
+      </>); })()}
       {picked ? (
         <div className="neu-wq-stats is-pick" data-money-pick>
           <span className="neu-wq-cell"><small>{picked.label}</small><b>{formatMoney(picked.est)}</b></span>
@@ -382,13 +402,17 @@ function MoneyWell({ mf, rows, owed, a }) {
         </div>
       ) : null}
     </section>
-    {ways.length > 0 && (
-      <div className="neu-wq-ways" data-money-ways>
+    {ways.length > 0 && (phone
+      ? <div className="neu-wq-ways neu-wq-waysfoot" data-money-waysfoot>
+        <button type="button" className="neu-wq-openlist" data-money-openlist onClick={() => (a.trim ? a.trim() : a.budget && a.budget())}><i aria-hidden="true" />Open the list</button>
+        <p className="neu-wq-foot">Hatched: the part past your line.</p>
+      </div>
+      : <div className="neu-wq-ways" data-money-ways>
         <span className="neu-wq-wh">Find a way back under</span>
         <ul>
           {ways.map((c) => (
             <li key={c.id}>
-              <button type="button" className="neu-wq-way" onClick={() => pickWay(c)} data-way={c.id} aria-pressed={chosen.includes(c.id)}>
+              <button type="button" className="neu-wq-way" onClick={() => pickWay(c)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={chosen.includes(c.id)}>
                 <i className="neu-wq-wled" aria-hidden="true" />
                 <span className="neu-wq-wt">{c.label}<small>{c.why}</small></span>
                 <b>{c.estimatedSavings > 0 ? '−' + formatMoney(Math.round(c.estimatedSavings)) : ''}</b>
@@ -399,12 +423,12 @@ function MoneyWell({ mf, rows, owed, a }) {
         <p className="neu-wq-tally" data-money-tally aria-live="polite">{chosen.length ? 'Picked: −' + formatMoney(savedBy) + ' · ' + (overBy > savedBy ? 'still ' + formatMoney(overBy - savedBy) + ' over' : 'back under your budget') : 'Pick what to trim — the tally shows what is still over.'}</p>
         <button type="button" className="neu-wq-openlist" data-money-openlist onClick={() => (a.trim ? a.trim() : a.budget && a.budget())}><i aria-hidden="true" />Open the list</button>
         <p className="neu-wq-foot">Hatched: the part past your line.</p>
-      </div>
-    )}
+      </div>)}
     <div className="neu-wellrows" data-money-rows>
       <button className="neu-wellrow" data-row="pay" onClick={a.pay}><i className="neu-wr-dot" aria-hidden="true" /><span className="neu-wr-t">Log a payment<small>What’s spent — a receipt, a deposit</small></span>{chevron}</button>
       <button className={'neu-wellrow' + (owed > 0 ? ' is-owed' : '')} data-row="owed" onClick={a.vendors}><i className="neu-wr-dot" aria-hidden="true" /><span className="neu-wr-t">Owed to vendors<small>{owedSub}</small></span>{chevron}</button>
     </div>
+    {foot ? <p className="neu-wq-note" data-money-footnote>{foot}</p> : null}
   </div>);
 }
 
@@ -459,7 +483,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   const well = (costRows || []).some((r) => Number(r.est) > 0);
   const lead = !q && (<>
     {s.isSet && sized && <p className="fine" data-money-sized>This budget is sized for {sized} guests.</p>}
-    {neu && mb && well && <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} />}
+    {neu && mb && well && <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} foot={(sized ? 'Sized for ' + sized + ' guests. ' : '') + 'Every band is an estimate until something is booked.'} />}
     {mb && bar.length > 0 && !(neu && well) && <div className="hbar partbar" data-money-bar role="img" aria-label={mb.key}>
       {bar.map(([k, n]) => <i key={k} className={k} style={{ flex: n / mb.scale }} />)}
     </div>}
