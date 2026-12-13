@@ -25880,6 +25880,30 @@ export default function HostShellV2() {
                         {estOpen ? 'Hide what’s in the estimate' : 'What’s in the estimate'}
                       </button>
                     </div>
+                    {/* F4 (canvas, ?neu=1): the biggest lines the total is made of, how many are priced, and what friends bringing dishes cost. */}
+                    {estOpen && neuMode && !noKitchen ? (() => {
+                      const act = (foodPlan.list || []).filter((i) => i && !i.skipped && !i.broughtByCommunity && !i.partOf);
+                      const priced = act.filter((i) => (Number(i.low) || 0) > 0 || (Number(i.high) || 0) > 0);
+                      const top = [...priced].sort((x, y) => (Number(y.high) || 0) - (Number(x.high) || 0)).slice(0, 6);
+                      if (!top.length) return null;
+                      const g = Number(foodPlan.guests) || 0;
+                      const friends = bringingRows(foodPlan).length;
+                      return (
+                        <div className="neu-est" data-est-lines>
+                          <span className="est-count" data-est-count>{priced.length} of {act.length} lines priced</span>
+                          <ul className="est-list">
+                            {top.map((i) => (
+                              <li key={i.id} className="est-row" data-est-line>
+                                <span className="est-n">{i.short || i.item}{i.qty != null && i.unit ? ' · ' + i.qty + ' ' + i.unit : ''}</span>
+                                <span className="est-v">{moneyRange(i.low, i.high, fmt)}</span>
+                              </li>
+                            ))}
+                          </ul>
+                          <p className="v-meta" data-est-note>The biggest lines shown. Each is the playbook’s per-guest amount times {g} {g === 1 ? 'guest' : 'guests'}, at its sources’ price.{priced.length < act.length ? ' ' + (act.length - priced.length) + (act.length - priced.length === 1 ? ' line has' : ' lines have') + ' no price yet and ' + (act.length - priced.length === 1 ? 'isn’t' : 'aren’t') + ' in the total.' : ''}</p>
+                          {friends ? <p className="v-meta">Friends bring {friends} {friends === 1 ? 'dish' : 'dishes'}; they cost you nothing.</p> : null}
+                        </div>
+                      );
+                    })() : null}
                     {estOpen && answered > 0 && (
                       <p className="grounding" style={{ margin: 'var(--sp-2) 0 0', fontSize: 'var(--t-caption-min)', color: 'var(--faint)' }}>
                         {/* NON-BREAKING inside each pair (2026-09-24, host: "hard to

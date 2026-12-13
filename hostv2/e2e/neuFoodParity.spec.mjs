@@ -191,3 +191,21 @@ test('SH10: "Where this number came from" is an amount card, a price card with i
   await expect(from.locator('[data-price-from] li').first()).toBeVisible();
   await expect(from.locator('[data-from-foot]')).toHaveText('A line with no source says “Estimate — no price source yet”.');
 });
+
+// F4 · What's in the estimate: the total, how many lines are priced, the six biggest lines with their amount and range (biggest first),
+// what the number is made of, and what friends bringing dishes cost. The meal counts it already held stay.
+test('F4: "What\'s in the estimate" lists the six biggest lines, biggest first, with how many are priced and what the number is made of', async ({ page }) => {
+  const plan = { ...PLAN, id: 'in-estimate', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, guestEstimate: 12 };
+  const sheet = await boot(page, '&neu=1', plan);
+  await sheet.getByRole('button', { name: /^What’s in the estimate$/ }).click();
+  const box = sheet.locator('[data-est-lines]');
+  await expect(box).toBeVisible();
+  await expect(box.locator('[data-est-count]')).toHaveText(/^\d+ of \d+ lines priced$/);
+  const rows = box.locator('[data-est-line]');
+  await expect(rows).toHaveCount(6);
+  const highs = await rows.locator('.est-v').allInnerTexts();
+  const hi = highs.map((t) => Number(t.replace(/,/g, '').match(/\$?(\d+)\D*$/)[1]));
+  expect([...hi].sort((a, b) => b - a)).toEqual(hi);
+  await expect(rows.first().locator('.est-n')).toContainText(/·/);
+  await expect(box.locator('[data-est-note]')).toContainText(/^The biggest lines shown\. Each is the playbook’s per-guest amount times \d+ guests?/);
+});

@@ -292,3 +292,11 @@
 [data-neu] .nf-sub{ font-size:13px; line-height:1.45; color:var(--neu-c-ink2); }
 [data-neu] .nf-sh{ display:block; margin:8px 4px 4px; font-size:13px; color:var(--neu-c-muted); }
 [data-neu] .nf-foot{ text-align:center; margin-top:10px; }
+
+/* F4 · what's in the estimate: count, the six biggest lines (name and amount left, range right), what the number is made of. */
+[data-neu] .neu-est{ display:flex; flex-direction:column; gap:6px; margin:10px 0 0; }
+[data-neu] .est-count{ font-size:13px; color:var(--neu-c-muted); }
+[data-neu] .est-list{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; }
+[data-neu] .est-row{ min-height:40px; display:flex; align-items:center; gap:12px; padding:0 4px; }
+[data-neu] .est-n{ flex:1; min-width:0; font-size:14px; color:var(--neu-c-ink); }
+[data-neu] .est-v{ font-size:13px; font-variant-numeric:tabular-nums; color:var(--neu-c-ink2); white-space:nowrap; }
