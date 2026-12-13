@@ -46,7 +46,7 @@ export function fareSearchFrom(event, planTo = '') {
 const num = (v) => (v === null || v === '' || v === undefined ? NaN : Number(v));
 const validTime = (v) => (Number.isFinite(Date.parse(v)) ? String(v) : null);
 
-function cleanOffer(o) {
+export function cleanOffer(o) {
   if (!o || typeof o !== 'object') return null;
   const id = String(o.id == null ? '' : o.id).trim();
   const airline = String(o.airline == null ? '' : o.airline).trim();
@@ -110,7 +110,7 @@ export function legsLine(o) {
 export function backLine(o) {
   const b = o && o.back;
   if (!b || !b.departAt || !b.arriveAt) return '';
-  return 'Back ' + localClock(b.departAt) + ' → ' + localClock(b.arriveAt) + (legsLine(b) ? ' · ' + legsLine(b) : '');
+  return 'Back ' + localClock(b.departAt) + ' → ' + localClock(b.arriveAt) + (b.arriveDayOffset > 0 ? ' +' + b.arriveDayOffset : '') + (legsLine(b) ? ' · ' + legsLine(b) : '');
 }
 
 /** Where to search and where to ask if the backend is set up: an explicit address, else the backend the app already uses. */

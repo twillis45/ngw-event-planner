@@ -1,0 +1,105 @@
+// ─── PASTE WHAT KAYAK OR SKYSCANNER SHOWS (owner 12/13/2026, option 1 for both sites), clicked for real ───
+// The text is real page text copied from each site on 12/13/2026 (BWI to CUN). Nothing is fetched: the app reads the
+// pasted text on the device. Pasted options are DRAFTS; keeping one saves it as a pasted fare with its site and paste time.
+import { test, expect } from '@playwright/test';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { settled, openSectionByName } from './fixtures.mjs';
+import { tapTargets, noSideScroll } from './neuBoardMeasure.mjs';
+
+test.use({ timezoneId: 'America/New_York', locale: 'en-US' });
+const FX = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'lib', '__tests__', 'fixtures');
+const read = (n) => fs.readFileSync(path.join(FX, n), 'utf8');
+const KAYAK = read('kayak-bwi-cun.txt'); const SKY = read('skyscanner-bwi-cun.txt');
+const NOTHING = 'Couldn’t read any fares from that text. Paste the results list from Kayak or Skyscanner.';
+
+const TRIP = { id: 'c-pt', name: 'Anniversary in Cancún', type: 'Couples Trip', date: '2027-01-15', endDate: '2027-01-20',
+  createdAt: new Date(Date.now() - 30 * 864e5).toISOString(), venueCity: 'Cancún', venueState: '', venueCountry: 'MX',
+  guestMode: 'count', guestEstimate: 2, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [],
+  flights: { from: 'BWI', airports: [{ code: 'CUN', name: 'Cancún Intl' }] } };
+
+async function open(page, w, h) {
+  await page.setViewportSize({ width: w, height: h });
+  const hits = [];
+  page.on('request', (r) => { if (/kayak|skyscanner/i.test(new URL(r.url()).hostname)) hits.push(r.url()); });
+  await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
+  await page.addInitScript((ev) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([ev])); localStorage.setItem('ngw-hostv2-last-event', ev.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, TRIP);
+  await page.goto('./?neu=1&noanalytics=1'); await settled(page);
+  if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+  await openSectionByName(page, 'Bookings'); await page.waitForTimeout(800);
+  page.__hits = hits;
+  return page.locator('[data-neu-flights]');
+}
+const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events')).find((e) => e.id === 'c-pt'));
+const paste = async (page, text) => { await page.getByLabel(/Paste a flight link/i).fill(text); await page.getByRole('button', { name: /Read these results|Read this link/ }).click(); await page.waitForTimeout(400); };
+
+for (const [w, h] of [[390, 844], [1194, 834]]) {
+  for (const [site, text] of [['Kayak', KAYAK], ['Skyscanner', SKY]]) {
+    test(`${site} text at ${w}x${h}: three drafts with the source tag, none counted, keeping one moves it to Compare`, async ({ page }) => {
+      const fl = await open(page, w, h);
+      await expect(page.getByRole('button', { name: 'Read this link' })).toBeDisabled();
+      await page.getByLabel(/Paste a flight link/i).fill(text);
+      await expect(page.getByRole('button', { name: 'Read these results' })).toBeEnabled();
+      await page.getByRole('button', { name: 'Read these results' }).click(); await page.waitForTimeout(400);
+      await expect(fl).toHaveAttribute('data-flights-stage', 'pasted');
+      await expect(fl.locator('[data-paste-count]')).toHaveText('Read 3 options.');
+      await expect(fl.locator('[data-paste-draft]')).toHaveCount(3);
+      const tags = await fl.locator('[data-paste-draft] [data-fare-source="paste"]').allInnerTexts();
+      expect(tags).toHaveLength(3);
+      for (const t of tags) expect(t).toMatch(new RegExp('^From ' + site + ', pasted · \\d{1,2}:\\d{2} [AP]M$'));
+      expect(await fl.innerText()).not.toMatch(/duffel/i);
+      expect(await fl.innerText()).toMatch(/none counts toward your total until you keep it/);
+      expect((await saved(page)).flights.options || []).toEqual([]);            // drafts are not saved, so they count for nothing
+      await tapTargets(page, '[data-neu-flights]'); await noSideScroll(page);
+      expect(page.__hits).toEqual([]);                                           // no request ever went to either site
+      // keep the first one
+      const firstAir = await fl.locator('[data-paste-draft] .neu-fl-air').first().innerText();
+      await fl.getByRole('button', { name: /^Keep this one/ }).first().click(); await page.waitForTimeout(400);
+      await expect(fl).toHaveAttribute('data-flights-stage', 'compare');
+      const opts = (await saved(page)).flights.options;
+      expect(opts).toHaveLength(1);
+      expect(opts[0]).toMatchObject({ airline: firstAir, source: 'paste', site, expiresAt: null });
+      expect(opts[0].total).toBeGreaterThan(0);
+      expect(opts[0].searchedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+      await expect(fl.locator('[data-fare-row] [data-fare-source="paste"]')).toHaveText(new RegExp('^From ' + site + ', pasted'));
+      await expect(fl.locator('[data-paste-sourceline]')).toContainText(site);
+      await expect(fl.locator('[data-back-to-drafts]')).toHaveText('See the other 2 pasted options');
+      await tapTargets(page, '[data-neu-flights]'); await noSideScroll(page);
+      // the other two are still drafts and still count for nothing
+      await fl.locator('[data-back-to-drafts]').click(); await page.waitForTimeout(300);
+      await expect(fl.locator('[data-paste-draft]')).toHaveCount(2);
+      expect((await saved(page)).flights.options).toHaveLength(1);
+    });
+  }
+}
+
+test('Kayak text with an ad row says how many it read and how many it skipped', async ({ page }) => {
+  const fl = await open(page, 390, 844);
+  await paste(page, KAYAK + 'Sponsored\nBook on Expedia\n$489\nSelect\n');
+  await expect(fl.locator('[data-paste-count]')).toHaveText('Read 3 options. Skipped 1 that were ads or incomplete.');
+  await expect(fl.locator('[data-paste-draft]')).toHaveCount(3);
+});
+
+test('text with no fares in it says why, saves nothing, and offers a way on', async ({ page }) => {
+  const fl = await open(page, 390, 844);
+  await paste(page, 'hello there\nthis is not a flight list\nmilk, eggs');
+  await expect(fl).toHaveAttribute('data-flights-stage', 'pasted');
+  await expect(fl.locator('[data-paste-none]')).toContainText(NOTHING);
+  await expect(fl.locator('[data-paste-draft]')).toHaveCount(0);
+  expect((await saved(page)).flights.options || []).toEqual([]);
+  await tapTargets(page, '[data-neu-flights]'); await noSideScroll(page);
+  await fl.getByRole('button', { name: 'Paste again' }).click(); await page.waitForTimeout(300);
+  await expect(fl).toHaveAttribute('data-flights-stage', 'find');
+});
+
+test('a pasted address still goes to the link reader, not the results reader', async ({ page }) => {
+  const fl = await open(page, 390, 844);
+  await paste(page, 'https://www.kayak.com/flights/IAD-CUN/2027-03-13/2027-03-18');
+  await expect(fl).toHaveAttribute('data-flights-stage', 'link');
+  expect((await saved(page)).flights.from).toBe('IAD');
+});
