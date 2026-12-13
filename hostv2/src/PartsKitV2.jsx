@@ -32,6 +32,8 @@ import { unparkVenuePatch } from '@app/lib/venuePark';
 import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
 import { sizingRange, isPairEvent } from '@app/lib/playbooks';
 import VendorsPartPage, { VENDORS_TITLE } from './VendorsPartPage.jsx';
+import TripBookings from './TripBookings.jsx';
+import { isTripType } from '@app/lib/sectionDirectory';
 import CallsPartPage, { CALLS_TITLE } from './CallsPartPage.jsx';
 import DatePartPage, { DATE_TITLE } from './DatePartPage.jsx';
 import SpacePartPage, { SPACE_TITLE } from './SpacePartPage.jsx';
@@ -643,7 +645,8 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
       {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} onBack={onBack} />}
       {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} onBack={onBack} risks={risks} />}
       {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} onBack={onBack} />}
-      {page === 'vendors' && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} auto={auto} onBack={onBack} setInnerBack={setInner} />}
+      {page === 'vendors' && neuIsOn() && isTripType(event) && <TripBookings key={event.id} event={event} a={a} common={common} save={save} />}
+      {page === 'vendors' && !(neuIsOn() && isTripType(event)) && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} auto={auto} onBack={onBack} setInnerBack={setInner} />}
       {page === 'date' && <DatePartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} />}
       {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} onBack={onBack} save={save} />}
       {page === 'seating' && <SeatingPartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} save={save} />}
