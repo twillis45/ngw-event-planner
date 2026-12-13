@@ -528,7 +528,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   const wideAfter = wide ? (
     <div className="neu-vp-cols" data-vp="money">
       <div className="neu-vp-col neu-vp-a">
-        {hero ? <div className="neu-vp-head" data-part-hero><span className="neu-vp-head-l">{hero.label}</span><b className={'neu-vp-fig' + (hero.tone === 'warn' ? ' is-warn' : '')} role="heading" aria-level={2}>{hero.figure}</b></div> : null}
+        {hero ? <div className="neu-vp-head" data-part-hero><span className="neu-vp-head-l">{hero.label}</span><b className={'neu-vp-fig' + (hero.tone === 'warn' ? ' is-warn' : '')} role="heading" aria-level={2}>{hero.figure}</b>{hero.note ? <span className="neu-vp-head-l">{hero.note}</span> : null}</div> : null}
         {plateAct ? <button type="button" className="neu-af-cta neu-am-act" data-part-action={plateAct.kind} onClick={plateAct.go}><i className="neu-light is-now" aria-hidden="true" />{plateAct.label}</button> : null}
         <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} />
         {s.isSet && sized && <p className="neu-vp-fine" data-money-sized>This budget is sized for {sized} guests.</p>}
