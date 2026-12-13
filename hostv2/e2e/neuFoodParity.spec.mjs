@@ -63,28 +63,59 @@ test('W15: an opened line draws the portion meter, a notch at the aim and a fill
 
 // W3 · The menu calls: with how-it-is-cooked answered, two or three open menu calls sit on one plate (our pick lit in each,
 // its reason under it) and one key takes them all. At 390 the key is the page's lit key; past 600 (no board: ASSUMPTION, the phone design on the plate layout of FD-D/FD-IL) the calls sit above the path and the step card's key is the one.
-test('W3: the open menu calls show together, our pick lit in each, and "Go with both" settles them all', async ({ page }) => {
-  const plan = { ...PLAN, id: 'menu-calls', name: 'Cookout', type: 'The Cookout', foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything' }, guestEstimate: 12 };
-  await boot(page, '&neu=1', plan, false);
+const W3_PLAN = { ...PLAN, id: 'menu-calls', name: 'Cookout', type: 'The Cookout', foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything' }, guestEstimate: 12 };
+const savedEvent = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
+test('W3: every open menu call is on the plate (three open, two with a pick): our pick lit in two, the third answerable, copy without a dangling bracket', async ({ page }) => {
+  await boot(page, '&neu=1', W3_PLAN, false);
   const q = page.locator('[data-parts-kit="food"] [data-menu-calls]');
   await expect(q).toBeVisible();
-  const n = await q.locator('[role="radiogroup"]').count();
-  expect(n).toBeGreaterThanOrEqual(2);
-  for (let i = 0; i < n; i += 1) {
-    const grp = q.locator('[role="radiogroup"]').nth(i);
-    await expect(grp.locator('[data-our-pick]')).toHaveCount(1);
-  }
-  await expect(q.locator('[data-engine-why]').first()).toContainText(/^Our pick is lit: /);
+  // the menu step counts three; the plate shows three, so no call is left without a path
+  await expect(q.locator('[role="radiogroup"]')).toHaveCount(3);
+  await expect(q.locator('[data-our-pick]')).toHaveCount(2);
+  await expect(q.locator('h2.gk-q').first()).toHaveText('Three calls');
+  await expect(q.locator('[data-engine-why]').filter({ hasText: /^Our pick is lit: / })).toHaveCount(2);
+  await expect(q.locator('[data-engine-why]').filter({ hasText: /^We have no pick for this one/ })).toHaveCount(1);
+  const text = await q.innerText();
+  const open = (text.match(/\(/g) || []).length; const close = (text.match(/\)/g) || []).length;
+  expect(open).toBe(close);
   const key = page.locator('[data-parts-kit="food"] [data-part-action="menu-all"], [data-parts-kit="food"] [data-vp-key]').first();
-  await expect(key).toHaveText(n === 2 ? 'Go with both' : 'Go with all ' + ['', '', 'two', 'three'][n]);
+  await expect(key).toHaveText('Go with our 2 picks');
+  // compact: the board's calls are short rows of tiles, not a page of repeated sentences
+  expect((await q.boundingBox()).height / 3).toBeLessThan(320);
   // nothing else on the page is lost: the path and its menu step stay
   const fold = page.locator('[data-parts-kit="food"] [data-path-fold] button');
   if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
   await expect(page.locator('[data-parts-kit="food"] [data-step="menu"]')).toBeVisible();
+});
+test('W3: the one key settles EVERY picked call to its own lit pick, and leaves the call we have no pick for open', async ({ page }) => {
+  await boot(page, '&neu=1', W3_PLAN, false);
+  const q = page.locator('[data-parts-kit="food"] [data-menu-calls]');
+  await expect(q).toBeVisible();
+  const lit = await q.locator('[data-our-pick]').evaluateAll((els) => els.map((e) => e.getAttribute('data-choice')));
+  expect(lit).toHaveLength(2);
+  const key = page.locator('[data-parts-kit="food"] [data-part-action="menu-all"], [data-parts-kit="food"] [data-vp-key]').first();
   await key.click();
+  await expect.poll(async () => Object.keys((await savedEvent(page)).foodChoices).length).toBeGreaterThanOrEqual(4);
+  const saved = (await savedEvent(page)).foodChoices;
+  expect(saved.drinks.startsWith(lit[0])).toBe(true);
+  expect(saved.game_day.startsWith(lit[1])).toBe(true);
+  expect(saved.fire_type).toBeUndefined();
+  // the call we had no pick for is now the one question, still answerable
   await expect(q).toHaveCount(0);
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
-  expect(Object.keys(saved.foodChoices).length).toBeGreaterThanOrEqual(1 + n);
+  await expect(page.locator('[data-parts-kit="food"] [data-part-action], [data-parts-kit="food"] [data-vp-key]').first()).toHaveText(/^(Make the menu call|Go with )/);
+  const fold = page.locator('[data-parts-kit="food"] [data-path-fold] button');
+  if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  await expect(page.locator('[data-parts-kit="food"] [data-step="menu"]')).toContainText('1 to decide');
+});
+test('W3: the call with no pick of ours can be answered from the plate, and it writes that answer', async ({ page }) => {
+  await boot(page, '&neu=1', W3_PLAN, false);
+  const q = page.locator('[data-parts-kit="food"] [data-menu-calls]');
+  const third = q.locator('[role="radiogroup"]').filter({ hasNot: page.locator('[data-our-pick]') });
+  await expect(third).toHaveCount(1);
+  const opt = third.locator('[role="radio"]').nth(1);
+  const label = await opt.getAttribute('data-choice');
+  await opt.click();
+  await expect.poll(async () => ((await savedEvent(page)).foodChoices || {}).fire_type || '').toContain(label);
 });
 
 // C24 · A new allergy reopens it: a reply that adds a need after Dietary needs was noted says who, what, and that it is open again.
