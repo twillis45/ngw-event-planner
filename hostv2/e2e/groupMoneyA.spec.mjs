@@ -24,3 +24,55 @@ test('TD1 a group trip never says doors in the pencil prompt', async ({ page }) 
   await expect(ask.locator('[data-day-ask-source]')).toHaveText(/^Everyone arrives at .+, from the group trip playbook\s*sample\./);
   expect(await ask.innerText()).not.toMatch(/doors/i);
 });
+
+const openDayDraft = async (page, buttonName) => {
+  await goToStage(page, 'The Day'); await page.waitForTimeout(900);
+  const b = page.getByRole('button', { name: buttonName }).first();
+  await b.scrollIntoViewIfNeeded(); await b.click(); await page.waitForTimeout(600);
+};
+
+test('TD10 the parking note: pick a word in each bracket, saved only once none is left', async ({ page }) => {
+  await bootNeu(page, { ...BASE, venueKind: 'home', venue: '', venueName: 'Our place', venueCity: 'Annapolis', date: quietDateIn(4), startTime: '3:00 PM' });
+  await openDayDraft(page, 'Parking note');
+  const sheet = page.locator('[data-neu-parking-note]');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('[data-parking-text]')).toHaveValue(/\[street \/ driveway \/ nearby lot — pick what fits\]/);
+  await expect(sheet).toContainText('Pick a word in each bracket. Until you do, the app keeps this note out of anything guests get — an unfilled blank is our handwriting, not yours.');
+  const save = sheet.getByRole('button', { name: 'Save the parking note' });
+  await expect(save).toBeDisabled();
+  await tapTargets(page, '[data-neu-parking-note]');
+  await sheet.getByRole('button', { name: 'driveway', exact: true }).click();
+  await expect(save).toBeDisabled();
+  await sheet.getByRole('button', { name: 'backyard', exact: true }).click();
+  await expect(sheet.locator('[data-parking-text]')).toHaveValue(/Guests can park driveway\. Come to backyard\./);
+  await expect(save).toBeEnabled();
+  await inkAndLight(page, '[data-neu-parking-note]');
+  await save.click(); await page.waitForTimeout(500);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].parkingNotes);
+  expect(saved).toMatch(/^Guests can park driveway\. Come to backyard\./);
+});
+
+test('TD8 everyone\'s part: the source line, the brief by owner, one hold that texts them', async ({ page }) => {
+  const ros = [
+    { id: 'r1', time: '14:30', segment: 'Foil pans warm, plates and cutlery out', owner: 'Rae' },
+    { id: 'r2', time: '15:00', segment: 'Doors: drinks on ice, music on', owner: 'Rae' },
+    { id: 'r3', time: '15:45', segment: 'First plates off the grill', owner: 'Jordan' },
+  ];
+  await pinToday(page, '2026-12-19');
+  await bootNeu(page, { ...BASE, ros, date: '2026-12-19', startTime: '8:00 AM' });
+  await goToStage(page, 'The Day'); await page.waitForTimeout(1200);
+  await page.locator('[data-neu-live-more]').first().click(); await page.waitForTimeout(600);
+  await page.locator('[data-neu-more-rest]').click(); await page.waitForTimeout(600);
+  const fold = page.locator('[data-day-more]').first();
+  if ((await fold.count()) && !(await fold.evaluate((d) => d.open))) { await fold.locator('summary').click(); await page.waitForTimeout(400); }
+  const open = page.getByRole('button', { name: /Draft everyone’s part today/ }).first();
+  await open.scrollIntoViewIfNeeded(); await open.click(); await page.waitForTimeout(600);
+  const sheet = page.locator('[data-neu-helper-part]');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('[data-helper-source]')).toHaveText('The app’s own draft, from your run of show');
+  await expect(sheet.locator('[data-helper-text]')).toHaveValue(/here’s everyone’s part:[\s\S]*Rae:[\s\S]*Jordan:/);
+  await expect(sheet.getByRole('button', { name: 'Hold to text Rae and Jordan' })).toBeVisible();
+  await tapTargets(page, '[data-neu-helper-part]');
+  await inkAndLight(page, '[data-neu-helper-part]');
+  await noSideScroll(page);
+});

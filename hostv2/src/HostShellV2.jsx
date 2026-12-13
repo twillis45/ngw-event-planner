@@ -417,6 +417,7 @@ import { loadEvents as cloudLoadEvents, saveEvent as cloudSaveEvent, deleteEvent
 import { recordSaveResult, flushPendingEvents as flushSync, installOnlineFlush, getEventSyncStatus, SYNC_STATUS, SYNC_STATUS_LABEL, getLastSyncTime, markEventSynced, markEventConflict, eventsToUploadOnSignIn, splitAccountCopies, forgetSyncState, retryShownFor, markEventSyncAttemptFailed, NOT_IN_ACCOUNT_MARKER } from '@app/lib/api/syncState';
 import { signInCode } from '@app/lib/signInCode';
 import { buildVendorBriefPayload } from '@app/lib/vendorBrief';
+import { NeuParkingNote, NeuHelperPart } from './NeuDayDrafts.jsx';
 import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref, detailsLinkSentence, hostSignName } from '@app/lib/vendorDetailsMessage';
 import { polishMessage } from '@app/lib/polishMessage';
 import { summarizeWhoIsConfirmed, whoIsConfirmedLines, whoIsConfirmedGroups } from '@app/lib/whoIsConfirmed';
@@ -8764,6 +8765,7 @@ export default function HostShellV2() {
       // posted on every guest's invite (HostUpdates' one post path).
       postsToInvite: !!(opts && opts.postsToInvite),
       voices: (opts && opts.voices) || null,
+      neuDraft: (opts && opts.neuDraft) || null,
       // THE INVITE MESSAGE (owner, 11/24/2026: renders s2-3 to s2-6). `mode`:
       // 'save' (Invite message: the words, a preview, Save draft, no hand-offs),
       // 'confirm' (Invite your guest list: who gets what, then the send),
@@ -24675,6 +24677,18 @@ export default function HostShellV2() {
               </>
             )}
             {sheet.kind === 'draft' && (() => {
+              // THE DAY'S TWO NOTES (canvas TD10, TD8): in the depth look they are their own plates, on the same words and writes.
+              if (neuMode && sheet.neuDraft === 'parking') return (
+                <NeuParkingNote initial={shownDraft()} onClose={closeSheet}
+                  onSave={(t) => { patchEvent({ parkingNotes: t }, 'Parking note saved.'); closeSheet(); }} />
+              );
+              if (neuMode && sheet.neuDraft === 'helpers') {
+                const owners = [...new Set((Array.isArray(event.ros) ? event.ros : []).map((r) => String((r && r.owner) || '').trim()).filter((o) => o && !/^everyone$/i.test(o)))];
+                return (
+                  <NeuHelperPart body={shownDraft()} owners={owners} sample={!eventIsTheHostsOwn} onChange={setDraftBody}
+                    onText={() => { try { window.location.href = draftSmsHref(null, shownDraft()); } catch { /* the composer did not open */ } patchEvent({ sendLedger: recordHandoff(event.sendLedger, sheet.title, 'sms', new Date().toISOString(), null) }, 'Noted — the plan remembers this went out.'); }} />
+                );
+              }
               // ── THE SEND LEDGER (board ruling 2026-08-21, 6-0) ────────────
               // The durable half of the outlet: every real handoff exit below
               // records a host-attested `handed_off` (channel + timestamp) on
