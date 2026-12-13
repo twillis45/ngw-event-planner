@@ -61,9 +61,8 @@ test('W15: an opened line draws the portion meter, a notch at the aim and a fill
 });
 
 // W3 · The menu calls: with how-it-is-cooked answered, two or three open menu calls sit on one plate (our pick lit in each,
-// its reason under it) and one key takes them all. Phone only here; the wide boards (FD-D, FD-IL) keep the step card.
+// its reason under it) and one key takes them all. At 390 the key is the page's lit key; past 600 (no board: ASSUMPTION, the phone design on the plate layout of FD-D/FD-IL) the calls sit above the path and the step card's key is the one.
 test('W3: the open menu calls show together, our pick lit in each, and "Go with both" settles them all', async ({ page }) => {
-  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 board W3)');
   const plan = { ...PLAN, id: 'menu-calls', name: 'Cookout', type: 'The Cookout', foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything' }, guestEstimate: 12 };
   await boot(page, '&neu=1', plan, false);
   const q = page.locator('[data-parts-kit="food"] [data-menu-calls]');
@@ -75,11 +74,11 @@ test('W3: the open menu calls show together, our pick lit in each, and "Go with 
     await expect(grp.locator('[data-our-pick]')).toHaveCount(1);
   }
   await expect(q.locator('[data-engine-why]').first()).toContainText(/^Our pick is lit: /);
-  const key = page.locator('[data-parts-kit="food"] [data-part-action="menu-all"]');
+  const key = page.locator('[data-parts-kit="food"] [data-part-action="menu-all"], [data-parts-kit="food"] [data-vp-key]').first();
   await expect(key).toHaveText(n === 2 ? 'Go with both' : 'Go with all ' + ['', '', 'two', 'three'][n]);
   // nothing else on the page is lost: the path and its menu step stay
   const fold = page.locator('[data-parts-kit="food"] [data-path-fold] button');
-  if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
   await expect(page.locator('[data-parts-kit="food"] [data-step="menu"]')).toBeVisible();
   await key.click();
   await expect(q).toHaveCount(0);
@@ -110,17 +109,15 @@ test('C24 control: with every reported need noted there is no reopen card', asyn
 
 // W4 · dietary needs lit, W9 · Bought lit: the next step says what is true now under its title, on the phone page.
 test('W4: with the menu settled and nothing noted, the diet step says what is noted so far and who has not said', async ({ page }) => {
-  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 boards W4, W9)');
   const plan = { ...PLAN, id: 'why-diet', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS,
     guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', needs: 'nut allergy' }, { id: 'b', name: 'Kim', rsvp: 'yes' }] };
   await boot(page, '&neu=1', plan, false);
   await expect(page.locator('[data-parts-kit="food"] [data-step-why]')).toHaveText(/^1 nut allergy so far/);
 });
 test('W9: with the menu and diet done, the list step says how much is bought and what is biggest to buy', async ({ page }) => {
-  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 boards W4, W9)');
   const plan = { ...PLAN, id: 'why-list', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true };
   await boot(page, '&neu=1', plan, false);
-  await expect(page.locator('[data-parts-kit="food"] [data-step-why]')).toHaveText(/^0 of \d+ bought\. Biggest to buy: .+\.$/);
+  await expect(page.locator('[data-parts-kit="food"] [data-step-why]')).toHaveText(/^0 of \d+ bought\. Biggest to buy: [^.]+\./);
 });
 
 // SH8 · Two prices were entered: each price is one key that shows the amount and what keeping it means, and the sheet says what the list counts now.
@@ -144,15 +141,15 @@ test('SH8: two prices are two keys with the amount and "Keep $x", a "Counting no
 
 // W6 · who brings what lit: at the bring step each dish is a token, raised when someone is bringing it and sunken when no one is, under a one-line key.
 test('W6: at the bring step the phone page shows each dish as a token (raised if named, sunken if not) and the key to read them', async ({ page }) => {
-  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 boards W6, W7)');
   const plan = { ...PLAN, id: 'bring-tokens', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true };
   await boot(page, '&neu=1', plan, false);
   const w = page.locator('[data-parts-kit="food"] [data-bring-tokens]');
   await expect(w).toBeVisible();
-  await expect(page.locator('[data-parts-kit="food"] [data-step-why]')).toHaveText('Raised: someone’s bringing it. Sunken: no one yet.');
+  await expect(page.locator('[data-parts-kit="food"] [data-step-why]')).toHaveText(/^Raised: someone’s bringing it\. Sunken: no one yet\./);
   const rows = w.locator('[data-bring]');
   expect(await rows.count()).toBeGreaterThanOrEqual(2);
-  await expect(w.locator('.nb-tok.is-open').first()).toBeVisible();
+  await expect(w.locator('.is-open').first()).toBeVisible();
+  await expect(page.locator('[data-parts-kit="food"] [data-part-action="bring"], [data-parts-kit="food"] [data-vp-key]').first()).toHaveText(/^Name who brings \d+ dishes$/);
   await rows.first().click();
   await expect(page.locator('.sheet[role="dialog"]').last()).toBeVisible();
 });

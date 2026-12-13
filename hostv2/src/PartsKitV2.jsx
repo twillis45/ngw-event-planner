@@ -92,9 +92,9 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   // Nothing else on the page moves: the path, the list and Bringing stay, and the menu step still opens the sheet.
   // C24 (canvas, ?neu=1): a reply that adds a need after Dietary needs was noted says so, at the head of the page.
   const reopen = neuIsOn() && !s.qs.length ? dietReopen(event) : null;
-  const menuCalls = neuIsOn() && layout === 'phone' && !noKitchen && !s.qs.length && path.current === 'menu' ? menuCallsOf(event, s.menuOpen, fp) : null;
+  const menuCalls = neuIsOn() && !noKitchen && !s.qs.length && path.current === 'menu' ? menuCallsOf(event, s.menuOpen, fp) : null;
   // W4, W9 (canvas, ?neu=1, phone): the next step says what is true now, under the page's lead.
-  const stepWhy = neuIsOn() && layout === 'phone' && !noKitchen && !s.qs.length && !menuCalls
+  const stepWhy = neuIsOn() && !noKitchen && !s.qs.length && !menuCalls
     ? foodStepWhy(path.current, s, items.map((it) => ({ item: it.item, low: it.low, high: it.high, skipped: it.skipped, got: !!got[it.id] }))) : null;
   const est = fp.hasRealCount ? (() => { try { return allInTotal(fp, capacity); } catch { return null; } })() : null;
   const lead = !s.qs.length && (
@@ -113,14 +113,18 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   const tapMap = { approach: a.choices, menu: a.choices, diet: a.diet, bring: a.bring, list: a.list, bought: a.list };
   const goMap = { menu: a.choices, diet: a.diet, bring: a.bring, add: a.add, shop: a.list, ...engineGo(engine) };
   // PAST 600PX (canvas FD-D, FD-IL, FD-IP): the next step as one lit key with the path under it; the list and who is bringing what beside it.
-  const stepGo = path.action ? goMap[path.action.kind] : null;
+  // W3: with the menu calls drawn together, the one key takes every pick (path.action and go carry it, at every width).
+  const pathX = menuCalls ? { ...path, action: { ...path.action, kind: 'menu-all', label: menuCallsKeyLabel(menuCalls.length) } } : path;
+  const goX = menuCalls ? { ...goMap, 'menu-all': () => save({ patch: settleAllPatch(event, menuCalls), msg: 'Food: ' + menuCalls.map((c) => shortPick(c.proposed)).join(' and ') + '.' }) } : goMap;
+  const stepGo = pathX.action ? goX[pathX.action.kind] : null;
   // The question, past 600px (FD-D, FD-IL), is the same composition: the question on the step plate with its answers and the one lit key inside it.
   const wideQ = neuIsOn() && layout !== 'phone' && !!qOptions && !noKitchen;
   const wide = wideQ || (neuIsOn() && layout !== 'phone' && !s.qs.length && !doneCopy && !noKitchen && !!stepGo);
   const wideAfter = wide ? (() => {
     const now = path.steps.find((x) => x.state === 'now');
     const eLead = engine && engine.lead && (!engine.lead.step || engine.lead.step === path.current) ? engine.lead : null;
-    const why = (eLead && eLead.reason) || (now && [now.val, now.sub].filter(Boolean).join(' · ')) || null;
+    // W4, W9, W6 (no wide board: ASSUMPTION): the phone sentence leads, the engine's reason follows it, as on W9's board.
+    const why = [stepWhy, (eLead && eLead.reason) || (!stepWhy && now && [now.val, now.sub].filter(Boolean).join(' · ')) || null].filter(Boolean).join(' ') || null;
     const bring = bringingRows(fp);
     const acts = items.filter((it) => !it.skipped);
     const first = (fp.groups || []).find((g) => acts.some((it) => (it.group || 'Other') === g && !got[it.id]));
@@ -132,7 +136,8 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
         <div className="neu-vp-col neu-vp-a">
           {wideQ
             ? <NeuQuestionPlate kicker={PART_TITLE.food + (now ? ' · ' + now.label : '')} q="How is the food happening?" options={qOptions} why={qWhy} fine="You can change this later." keyLabel={questionAction ? questionAction.label : null} onKey={questionAction ? questionAction.go : null} />
-            : <NeuStepCard kicker={PART_TITLE.food + (now ? ' · ' + now.label : '')} title={path.action.label} why={why} keyLabel={path.action.label} onKey={stepGo} />}
+            : <NeuStepCard kicker={PART_TITLE.food + (now ? ' · ' + now.label : '')} title={pathX.action.label} why={why} keyLabel={pathX.action.label} onKey={stepGo} />}
+          {menuCalls ? <NeuMenuCalls event={event} calls={menuCalls} save={save} onOpen={a.choices} /> : null}
           <NeuStartToFinish steps={path.steps} tap={tapMap} heading="Your food, start to finish" />
         </div>
         <div className="neu-vp-col neu-vp-b">
@@ -161,9 +166,9 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   return (
     <PartPage {...common} pathAside={wide ? false : common.pathAside} actionOff={wide || common.actionOff} hidePath={wide} part="food" sub={wide ? '' : 'Menu, shopping list and who brings what'} question={wideQ ? null : s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={wide ? null : hero}
       lead={wide ? null : menuCalls ? <>{reopen && <NeuDietReopen copy={reopen} />}<NeuMenuCalls event={event} calls={menuCalls} save={save} onOpen={a.choices} />{lead}</> : reopen ? <><NeuDietReopen copy={reopen} />{handoff || lead}{stepWhy && <p className="fine" data-step-why>{stepWhy}</p>}</> : handoff || (stepWhy ? <>{lead}<p className="fine" data-step-why>{stepWhy}</p>{path.current === 'bring' ? <NeuBringTokens rows={bringingRows(fp)} onOpen={a.bring} /> : null}</> : lead)} heading="Your food, start to finish"
-      path={menuCalls ? { ...path, action: { ...path.action, kind: 'menu-all', label: menuCallsKeyLabel(menuCalls.length) } } : path}
+      path={pathX}
       tap={tapMap}
-      go={menuCalls ? { ...goMap, 'menu-all': () => save({ patch: settleAllPatch(event, menuCalls), msg: 'Food: ' + menuCalls.map((c) => shortPick(c.proposed)).join(' and ') + '.' }) } : goMap}
+      go={goX}
       after={wide ? wideAfter : after} moreTitle={PART_TITLE.food}
       more={[
         noKitchen ? [] : [
