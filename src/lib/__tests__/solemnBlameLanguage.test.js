@@ -79,7 +79,7 @@ describe('a solemn day is never told it is late', () => {
   it('non-solemn events are untouched — every guard only ADDS a condition', () => {
     // Each guard is a narrowing of an existing condition, never a rewrite of the
     // non-solemn path, so ordinary events cannot change behaviour.
-    expect(heroStatusLine({ overdueDecisions: 3 }).text).toBe('A few decisions are late.');
+    expect(heroStatusLine({ overdueDecisions: 3 }).text).toBe('A few decisions slid past their dates.');
     expect(src).toMatch(/if \(solemn && a\.dueInDays < 0\) return null;/);
     // The blame strings still EXIST for non-solemn events to use. After the
     // 2026-07-31 vocabulary consolidation NEITHER shell surface carries the
@@ -87,7 +87,7 @@ describe('a solemn day is never told it is late', () => {
     // late-chip renders the shared PAST_WINDOW constant — so the assertion moved
     // to the owner. Suppression is still per-surface and unchanged; only the
     // SOURCE of the language moved.
-    expect(heroStatusLine({ overdueDecisions: 1 }).text).toBe('One decision is late.');
+    expect(heroStatusLine({ overdueDecisions: 1 }).text).toBe('One decision slid past its date.');
     expect(src).toMatch(/\{PAST_WINDOW\}/);            // the vendor/status late chip
     expect(src).toMatch(/timeStatusLabel\(a\.dueInDays\)/);  // the hero due chip
     expect(PAST_WINDOW).toBe('late');
