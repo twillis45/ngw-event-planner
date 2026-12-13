@@ -88,7 +88,7 @@ export default function MessagesSheet({ event, helpers, helperAnswers, onOpenGue
               <div className="fam-sub" style={{ marginTop: 2 }}>
                 {[e.who ? e.what : null, e.how, e.when].filter(Boolean).join(' · ')}
               </div>
-              <div data-message-status style={{ marginTop: 4, fontSize: 'var(--t-row-sub)', fontWeight: 600, ...(TONE[e.tone] || TONE.muted) }}>
+              <div data-message-status data-tone={e.tone || 'muted'} style={{ marginTop: 4, fontSize: 'var(--t-row-sub)', fontWeight: 600, ...(TONE[e.tone] || TONE.muted) }}>
                 {e.status}
               </div>
               {(e.detail || []).map((d) => (
