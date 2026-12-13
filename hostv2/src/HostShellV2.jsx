@@ -235,7 +235,7 @@ import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
 import { whatMoved, whatMovedLine, movesHeadcount } from '@app/lib/whatMoved';
-import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
+import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped, paidQtyPatch } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance, vendorPaid } from '@app/lib/vendorMoney';
@@ -311,7 +311,7 @@ import { confirmedCovers, coversWithWord } from '@app/lib/confirmedCovers';
 import { shoppingHint } from '@app/lib/shoppableUnit';
 import { itemHostVoice, priceLayerPhrase, priceBasisPhrase } from '@app/lib/itemHostVoice';
 import { portionMeter, noAimLine } from '@app/lib/portionMeter';
-import { priceLine } from '@app/lib/priceLine';
+import { priceLine, foundTotal, lockAfterAmount } from '@app/lib/priceLine';
 import { markSignal, lastSignalNote } from './offline/lastSignal';
 import { applyWaitingUpdate } from './offline/register';
 import { buildReturnSnapshot, readReturnSnapshot, writeReturnSnapshot, deriveReturnNarration, narrationDuplicatesTelling } from '@app/lib/returnNarration';
@@ -9967,7 +9967,7 @@ export default function HostShellV2() {
     const n = Math.max(0, roundCurrency(parseFloat(v)));
     const isReal = it.locked != null && (event.foodReal || {})[it.id] === true;
     if (isReal && n === Number(it.locked)) return;
-    patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id) },
+    patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id), ...paidQtyPatch(event, it, n) },
       (it.short || it.item) + ' — paid ' + fmt(n) + '.');
   };
   // The bought lines a host can say a price for: hers to buy, priced, not a part
@@ -14807,7 +14807,11 @@ export default function HostShellV2() {
                   // THE DEPTH LOOK (?neu=1): the same headline, the same statusNode, the same count line, names and expiry, as one
                   // headline, one carved plate and one lit key (NeuCalmTop). The old branch below is untouched with the flag off.
                   if (neuMode) {
-                    const hideProg = !!(ttHead && tallRibbon);
+                    // THE COUNT IS SAID ONCE, AT EVERY WIDTH (re-score 12/13/2026): where the desktop strip above the card says "Plan parts · N of M"
+                    // (an iPad or a laptop on Next step) the plate leaves the count and the beads to it; where nothing does (the phone: the neu
+                    // look hides the old "N of M handled" line) the plate says it. The strip's own condition, read here.
+                    const stripSaysIt = !!((shellSide || ipadP) && planView === 'next' && shellRibbon && shellRibbon.parts && shellRibbon.parts.length);
+                    const plateCounts = cpTotal > 0 && !stripSaysIt;
                     return (
                       <NeuCalmTop
                         head={planHorizonShort
@@ -14815,9 +14819,9 @@ export default function HostShellV2() {
                           : 'Nothing needs you today.'}
                         status={statusNode}
                         receipt={calmReceipt}
-                        segments={cpTotal > 0 && !hideProg && orient ? orient.segments : []}
-                        line={cpTotal > 0 && !hideProg ? (hairlineLabel(orient, { calm: true }) || `${cpDone} of ${cpTotal} plan parts handled`) : null}
-                        names={cpTotal > 0 && !hideProg ? partNames : null}
+                        segments={plateCounts && orient ? orient.segments : []}
+                        line={plateCounts ? (hairlineLabel(orient, { calm: true }) || `${cpDone} of ${cpTotal} plan parts handled`) : null}
+                        names={cpTotal > 0 ? partNames : null}
                         expiry={cpTotal > 0 && ledgerExpiry && ledgerExpiryShort && !(tallTablet && tallRibbon) ? `${ledgerExpiryShort} is when ${ledgerExpiry.what}.` : null}
                         onLook={lookAround} />
                     );
@@ -27227,7 +27231,7 @@ export default function HostShellV2() {
                           if (v === '' || !(parseFloat(v) >= 0)) return;
                           const n = Math.max(0, roundCurrency(parseFloat(v) || 0));
                           if (real && n === Number(it.locked)) return;
-                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id), ...(Number(it.qty) > 0 ? { foodPaidQty: { ...(event.foodPaidQty || {}), [it.id]: { qty: Number(it.qty), total: n } } } : {}) },
+                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id), ...paidQtyPatch(event, it, n) },
                             name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
                         };
                         // Prev (-1) or next (+1) line in the list's order, keeping what was typed first.
@@ -27241,7 +27245,7 @@ export default function HostShellV2() {
                           if (tuneCost === '' || !(parseFloat(tuneCost) >= 0)) return;
                           const n = Math.max(0, roundCurrency(parseFloat(tuneCost) || 0));   // cents kept: $42.50, not $43
                           if (real && n === Number(it.locked)) return;   // the box opens holding what she paid
-                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id), ...(Number(it.qty) > 0 ? { foodPaidQty: { ...(event.foodPaidQty || {}), [it.id]: { qty: Number(it.qty), total: n } } } : {}) },
+                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id), ...paidQtyPatch(event, it, n) },
                             name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
                           setTuneCost(paidText(n));   // the box keeps showing what she paid
                         };
@@ -27320,7 +27324,7 @@ export default function HostShellV2() {
                             if (v === '' || !(parseFloat(v) >= 0)) return;
                             const n = Math.max(0, roundCurrency(parseFloat(v)));
                             if (real && n === Number(it.locked)) return;   // unchanged
-                            patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id) },
+                            patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id), ...paidQtyPatch(event, it, n) },
                               name + ' — paid ' + fmt(n) + '.');
                           };
                           const rowEl = (
@@ -27483,7 +27487,7 @@ export default function HostShellV2() {
                         // when the amount changes the count follows it, so "$4.50 a lb × 20" is never counted as $63.
                         // What she paid is a fact about a purchase and does not move.
                         const lockFor = (q) => (it.locked != null && !real && Number(it.qty) > 0 && q > 0
-                          ? { foodLocked: { ...(event.foodLocked || {}), [it.id]: Math.max(0, Math.round(it.locked / Number(it.qty) * q)) } } : {});
+                          ? { foodLocked: { ...(event.foodLocked || {}), [it.id]: Math.max(0, lockAfterAmount(it, { perUnit: (event.foodPerUnit || {})[it.id] }, q)) } } : {});
                         const setQty = (q) => patchEvent({ foodQty: { ...(event.foodQty || {}), [it.id]: q }, ...lockFor(q) }, 'Sized to ' + q + ' ' + (it.unit || '') + ' — cost updated.');
                         const resetQty = () => {
                           const m = { ...(event.foodQty || {}) }; delete m[it.id];
@@ -27866,11 +27870,13 @@ export default function HostShellV2() {
                           const commitQty = (el) => {
                             const q = parseFloat(el.value);
                             setQtyEdit(null);
-                            if (Number.isFinite(q) && q >= 0 && q !== Number(it.qty)) setQty(q);
+                            if (Number.isFinite(q) && q === 0) toast('An amount of 0 isn’t kept. To drop this line, use Skip.');   // ASSUMPTION: 0 is refused with a reason; Skip is how a line leaves the list
+                            else if (Number.isFinite(q) && q > 0 && q !== Number(it.qty)) setQty(q);
                           };
                           const leave = (fn) => () => { commitPaid(); fn(); setFoodTune(null); };
                           const closeIt = () => { commitPaid(); setFoodTune(null); };
                           const swapCount = it.swappedFrom ? 'swapped' : alts.length + (alts.length === 1 ? ' swap' : ' swaps');
+                          const pmX = hasAmount ? portionMeter(it, foodPlan.guests, { planned: (() => { try { return attendanceBand(event).planned; } catch { return 0; } })() }) : null;
                           const body = (
                             <>
                               {/* The kind the plan names, in the item too (owner 12/10, "systematic"). */}
@@ -27892,13 +27898,13 @@ export default function HostShellV2() {
                                     <button type="button" className="ni-qty" data-qty-edit aria-label={'How much ' + name + ': ' + it.qty + ' ' + it.unit + '. Tap to change.'}
                                       onClick={() => setQtyEdit(it.id)}>{it.qty} {it.unit}</button>
                                   )}
-                                  {amountHead ? <span className="ni-of">{amountHead}</span> : null}
+                                  {amountHead && !pmX ? <span className="ni-of" data-ni-of>{amountHead}</span> : null}   {/* with the meter drawn, ITS sentence is the one per-guest figure and the one head count (re-score FD-16) */}
                                   {drifted ? <button type="button" className="ni-link" onClick={resetQty}>Back to {it.baseQty}</button> : null}
                                 </div>
                               ) : null}
                               {(() => {
                                 // W15 (canvas): is it enough? The fill is her amount, the notch is the plan's aim.
-                                const pm = hasAmount ? portionMeter(it, foodPlan.guests, { planned: (() => { try { return attendanceBand(event).planned; } catch { return 0; } })() }) : null;
+                                const pm = pmX;
                                 const noAim = hasAmount && !pm ? noAimLine(it) : null;
                                 return pm ? (
                                   <div className="ni-meter" data-ni-meter data-ni-meter-verdict={pm.verdict}>
@@ -27914,11 +27920,10 @@ export default function HostShellV2() {
                               {(() => {
                                 // ONE PRICE LINE under the amount and its meter (owner asked 12/13; no board draws it).
                                 // ASSUMPTION: per-unit figures are said only for weight units (lb, oz, kg, g) on a line with an amount.
-                                // ASSUMPTION: "found" = a per-unit price typed in the found form this session that still makes the counted total;
-                                //   "typed" = a counted total with no such price (an end of the range, or after a reload); the per-unit price then reads "about".
+                                // ASSUMPTION: "found" = a per-unit price typed in the found form (kept as event.foodPerUnit) that still makes the counted total, to the cent;
+                                //   "typed" = a counted total with no such price (an end of the range); the per-unit price then reads "about". The total is kept in cents so the line's product is true.
                                 // ASSUMPTION: the amount and total at the moment of paying are kept (event.foodPaidQty) so a later amount change can be said; a receipt-paid line has none and says nothing.
-                                const typedPer = parseFloat(String(foundTyped[it.id] || '').replace(/^\$/, '').replace(/,/g, ''));
-                                const pl = priceLine(it, { real, perTyped: Number.isFinite(typedPer) ? typedPer : null, paidAt: (event.foodPaidQty || {})[it.id] || null });
+                                const pl = priceLine(it, { real, perUnit: (event.foodPerUnit || {})[it.id], paidAt: (event.foodPaidQty || {})[it.id] || null });
                                 if (!pl || (pl.src === 'estimate' && !foodPlan.hasRealCount)) return null;
                                 const target = (real ? 'paid-' : 'found-') + it.id;   // the one editable price figure: the per-unit price, or once paid the paid total
                                 const inner = (
@@ -28031,9 +28036,9 @@ export default function HostShellV2() {
                                     const per = parseFloat(v);
                                     if (!(per >= 0)) { setFoundErr((m) => ({ ...m, [it.id]: 'Type a price as a number, like 4.50 for one ' + unit + '.' })); return; }
                                     setFoundErr((m) => { const k = { ...m }; delete k[it.id]; return k; });
-                                    const n = Math.max(0, Math.round(per * qty));
-                                    patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false }, foodPaidFrom: paidFromTyped(event, it.id) },
-                                      name + ' — counted at ' + fmt(n) + ', the price you found.');
+                                    const n = Math.max(0, foundTotal(per, qty));   // to the cent: per x amount is the total, never a rounded one
+                                    patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false }, foodPaidFrom: paidFromTyped(event, it.id), foodPerUnit: { ...(event.foodPerUnit || {}), [it.id]: per } },
+                                      name + ' — counted at ' + (Number.isInteger(n) ? fmt(n) : '$' + n.toFixed(2)) + ', the price you found.');
                                   }}>
                                     <span className="ni-cap">Check a price · opens their site</span>
                                     <span className="ni-found-stores" data-store-search>

@@ -97,6 +97,12 @@
 [data-neu] .rs-switch[aria-checked="true"] .rs-sw{ background:var(--neu-c-well); border-color:transparent; }
 [data-neu] .rs-switch[aria-checked="true"] .rs-sw > i{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm), inset 0 0 0 2px var(--neu-c-focus); }
 [data-neu] .run-receipt{ border-top:0; color:var(--neu-c-ink2); }
+/* owner 12/13/2026: "add receipt message not very noticeable on desktop". R1 keeps it never lit (one lit key per screen), so it is a
+   raised key: an edge you can see, a real target, readable ink; the accent stays with the screen's one lit key. */
+[data-neu] .run-receipt{ min-height:48px; margin-top:8px; padding:0 16px; border-radius:14px; background:var(--neu-c-page);
+  box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); justify-content:space-between; }
+[data-neu] .run-receipt::after{ content:'\203A'; margin-left:12px; color:var(--neu-c-ink2); font-size:20px; line-height:1; }
+[data-neu] .run-receipt[aria-current="true"]{ box-shadow:var(--neu-carve); }
 [data-neu] .rc-card{ border-top:0; margin-bottom:8px; padding:var(--sp-3) 16px; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 
 /* ═══ SH7 / SH11 SHARING AND THE RUN ═══ The rows are the shared sheet rows (neu.css .sl-row);

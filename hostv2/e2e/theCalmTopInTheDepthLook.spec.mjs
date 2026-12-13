@@ -52,10 +52,19 @@ for (const vp of VIEWPORTS) {
     expect(await c.locator('.verdict').count(), 'statusNode is the sole author of the status line').toBe(1);
     expect(((await c.innerText()).match(/All quiet/g) || []).length, '"All quiet" said once at most').toBeLessThanOrEqual(1);
     await expect(c.locator('.cp-head, .cp-look, .cp-prog, .cp-parts'), 'the old classes are gone from the depth look').toHaveCount(0);
-    // structure: the app's own count line, one bead per part. Where the progress already sits on top (the phone's ribbon) the count is said
-    // there, once; on a laptop it is this plate's.
+    // THE COUNT, ONCE, AT EVERY WIDTH (re-score 12/13/2026: the phone showed none, and the spec encoded it). "N of M" is said by exactly one
+    // visible element on the screen: this plate's line where nothing else says it (the phone), the desktop strip's "Plan parts · N of M"
+    // where that is up (820, 1440). Never zero, never twice.
+    const counts = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => {
+      const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
+      if (!r.width || !r.height || cs.visibility === 'hidden' || cs.display === 'none') return false;
+      if (e.closest('.slidepanel:not(.open)')) return false;   // What's counted, folded: clipped to nothing
+      const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('');
+      return /\b\d+ of \d+\b/.test(own);
+    }).map((e) => e.className + ': ' + [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim().slice(0, 40)));
+    expect(counts.length, 'exactly one visible "N of M" at ' + vp.name + ': ' + JSON.stringify(counts)).toBe(1);
     const hasLine = (await c.locator('.neu-cm-line').count()) > 0;
-    expect(hasLine, 'the plate carries the count where no ribbon does').toBe(vp.width >= 1024);
+    expect(hasLine, 'the plate says the count where the strip does not (the phone)').toBe(vp.width < 800);
     if (hasLine) {
       const line = (await c.locator('.neu-cm-line').innerText()).trim();
       const m = /^(\d+) of (\d+)\b/.exec(line); expect(m, 'the count line: ' + line).not.toBeNull();
@@ -76,6 +85,14 @@ for (const vp of VIEWPORTS) {
     // one dominant element: the headline is the largest type in the block
     const sizes = await c.evaluate((root) => [...root.querySelectorAll('*')].filter((e) => e.children.length === 0 && (e.textContent || '').trim()).map((e) => parseFloat(getComputedStyle(e).fontSize)));
     expect(Math.max(...sizes), 'the headline is the largest type').toBe(TOK.type.heroTitle);
+    // the verdict wears a rung of the type ladder (the declared size lost to a styles.css !important, and 17 is not a rung of this role)
+    const ladder = Object.values(TOK.type).filter((v) => typeof v === 'number');
+    const vsize = parseFloat(await c.locator('.verdict').evaluate((el) => getComputedStyle(el).fontSize));
+    expect.soft(vsize, 'the verdict is the ladder\'s lead size').toBe(TOK.type.lead);
+    expect.soft(ladder, 'the verdict size is on the ladder').toContain(vsize);
+    // three ink tiers, not four: ink, ink2, muted
+    const inks = await c.evaluate((root) => [...new Set([...root.querySelectorAll('*')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => getComputedStyle(e).color))]);
+    expect.soft(inks.length, 'at most three distinct text colors in the block: ' + inks.join(' | ')).toBeLessThanOrEqual(3);
     // no overflow; every control at least 44px; every text tier clears AA small text
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const small = await c.evaluate((root) => [...root.querySelectorAll('button, a[href]')].filter((el) => el.getClientRects().length).map((el) => { const r = el.getBoundingClientRect(); return { who: (el.textContent || '').trim().slice(0, 24), h: Math.round(r.height), w: Math.round(r.width) }; }).filter((x) => x.h < 44 || x.w < 44));
