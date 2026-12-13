@@ -3223,12 +3223,12 @@ export default function HostShellV2() {
   // renders (ctx.activeRisks, already riskStatus-filtered, + the undismissed
   // playbook risks). Quiet index row and the sheet hero both read this, so the
   // number on the way in always equals the rows on arrival.
-  const riskCount = ((ctx && ctx.activeRisks) || []).length + staticRisks.length;
+  const riskCountBase = ((ctx && ctx.activeRisks) || []).length + staticRisks.length;
   // The sheet's rows and the part page's (Wave 2 group C2): one list, so the page
   // shows exactly what the sheet does.
   // A risk row's checklist act, written once for the sheet and the part page.
   const addRiskRow = (x) => addRiskToChecklist(x.r, x.id);
-  const riskRows = [
+  const riskRowsBase = [
     ...((ctx && ctx.activeRisks) || []).map((r, i) => ({ r, key: 'ctx-' + (r.type || i), id: r.type, title: r.description, focusKey: r.type })),
     ...staticRisks.map((r, i) => ({ r, key: r.id || 's-' + i, id: r.id, title: r.trigger, focusKey: r.id })),
   ];
@@ -4264,6 +4264,20 @@ export default function HostShellV2() {
       _sample: true,
     };
   }, [event, liveWx]);
+  // RAIN ON THE DAY (depth look; canvas RK4): when the forecast shows rain, the playbook's own wet-weather plan joins the
+  // list as a risk of its own, under "If the forecast turns". The plan is the playbook's contingency (never invented); the
+  // forecast line is the one the rows already carry. No contingency authored, or no rain in the forecast: no row.
+  const forecastRainRow = (() => {
+    if (!neuMode || !wx || String(wx.kind).toLowerCase() !== 'rain' || wx.risk === 'clear' || wx.risk === 'low') return null;
+    if (event.riskStatus && event.riskStatus['wx-rain']) return null;
+    let hit = null; try { hit = playbookContingencyForWeather(event, wx); } catch { hit = null; }
+    if (!hit || !hit.plan) return null;
+    const pop = Number(wx.precipitation != null ? wx.precipitation : wx.pop);
+    const why = Number.isFinite(pop) && pop >= 20 ? `Forecast now: ${Math.round(pop)}% chance in the day window${wx.rainWindow && wx.rainWindow.label ? ', most likely ' + wx.rainWindow.label : ''}.` : '';
+    return { r: { id: 'wx-rain', trigger: 'Rain on the day.', mitigation: hit.plan, severity: 'med' }, key: 'wx-rain', id: 'wx-rain', title: 'Rain on the day.', focusKey: 'wx-rain', tierLabel: 'If the forecast turns', why };
+  })();
+  const riskRows = forecastRainRow ? [...riskRowsBase, forecastRainRow] : riskRowsBase;
+  const riskCount = riskCountBase + (forecastRainRow ? 1 : 0);
   // SNOW AND ICE HEADS-UP (owner, 11/18/2026: "Yes add the snow and ice
   // heads-up"). An INDOOR event needs no rain plan, so the outdoor alert stays
   // off it, but snow, sleet / freezing rain and thunderstorms still decide how
