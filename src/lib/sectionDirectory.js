@@ -107,7 +107,8 @@ export function sectionGroups(state) {
       { k: 'venue', label: 'Venue', sub: 'The place, address, and town' },
       // "Guests & invite" (owner, 11/24/2026): the invite lives behind this door,
       // and the menu now says so. Same door, same sheet.
-      { k: 'guests', label: 'Guests & invite', sub: 'Who’s coming, and what they need' },
+      // A trip for two has travelers, not guests (owner 12/13/2026): no invite, and the page holds what each of the two needs.
+      pair ? { k: 'guests', label: 'Who’s going', sub: 'The two of you, and what each needs' } : { k: 'guests', label: 'Guests & invite', sub: 'Who’s coming, and what they need' },
       // "Food, drinks & supplies" (owner, 11/29/2026): a host on live found "spread" confusing.
       { k: 'food', label: 'Food, drinks & supplies', sub: 'Menu, shopping list and who brings what' },
       { k: 'budget', label: 'Your money', sub: 'Budget, expected, and spent' },

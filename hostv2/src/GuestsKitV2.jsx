@@ -12,6 +12,8 @@ import InviteDesignPage from '@app/guestsKit/InviteDesignPage.jsx';
 import NeuInviteDesign from './NeuInviteDesign.jsx';
 import NeuGuestsBody from './NeuGuests.jsx';
 import NeuGuestsPair from './NeuGuestsPair.jsx';
+import PairTravelers from './PairTravelers.jsx';
+import { isPairEvent } from '@app/lib/playbooks';
 import HoldToSend from './HoldToSend.jsx';
 import InviteMessagePage from '@app/guestsKit/InviteMessagePage.jsx';
 import InviteRulesPage from '@app/guestsKit/InviteRulesPage.jsx';
@@ -92,7 +94,8 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
   </>);
   const body = (
     <div className="gk-app pushed" key={page}>
-      {page === 'guests' && <GuestsPage key={event.id} ev={event} save={save} sample={sample} nav={(acts) => navbar(TITLE.guests, acts)} status={line} onInvite={() => push('invite')} onInviteLate={() => push('invite', 'send')} onUpdates={() => push('updates')} layout={layout} openSheet={openSheet} handoff={handoff} />}
+      {page === 'guests' && isPairEvent(event) && <PairTravelers key={event.id} ev={event} save={save} nav={navbar('Who’s going')} />}
+      {page === 'guests' && !isPairEvent(event) && <GuestsPage key={event.id} ev={event} save={save} sample={sample} nav={(acts) => navbar(TITLE.guests, acts)} status={line} onInvite={() => push('invite')} onInviteLate={() => push('invite', 'send')} onUpdates={() => push('updates')} layout={layout} openSheet={openSheet} handoff={handoff} />}
       {page === 'invite' && <InvitePage key={event.id} ev={event} save={save} nav={navbar(TITLE.invite)} status={line} onDesign={() => push('invite-design')} onMessage={() => push('invite-message')} onRules={() => push('invite-rules')} openSheet={openSheet} />}
       {page === 'invite-design' && <InviteDesignPage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-design'])} status={line} backRow={backRow} onBack={onBack} backTo={backTo} />}
       {page === 'invite-message' && <InviteMessagePage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-message'])} status={line} />}
