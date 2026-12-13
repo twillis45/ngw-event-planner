@@ -29,6 +29,8 @@ import { openedLine, openDayLine } from '@app/lib/guestInbox';
 import { useGuestQuestions, firstName, inboxWhy, replyPlaceholder, questionBusyLine } from '@app/lib/guestUpdatesKit';
 import { PhotoShareControls } from './GuestPhotosV2.jsx';
 import PhotoViewer from './PhotoViewer.jsx';
+import { neuIsOn } from './DoneCard.jsx';
+import './neu-tag.css';
 import { instagramTagUrl } from '@app/lib/photoShare';
 import BusyLine from './BusyLine.jsx';
 
@@ -237,11 +239,11 @@ export function HostGuestPhotos({ eventId, event, onPhotos }) {
       {view != null && photos[view] && (
         <PhotoViewer photos={photos} index={view} onIndex={setView} onClose={() => setView(null)} onExpired={load}
           label={(i, n) => `Photo ${i + 1} of ${n}, from ${photos[i].guest_name}`}
-          actions={(p) => (
+          actions={(p, index) => (
             <>
-              <span className="pv-note">From {p.guest_name} · {p.status === 'pending' ? 'Waiting for your approval' : p.status === 'approved' ? 'Guests can see it' : 'Hidden from guests'}</span>
-              {p.status !== 'approved' && <button className="mini" disabled={!!busy} onClick={() => act(p.id, () => approveGuestPhoto(eventId, p.id).then((x) => { try { trackEvent(ANALYTICS.GUEST_PHOTO_APPROVED); } catch (_e) { /* counter only */ } return x; }), 'Approved — guests can see it now.', 'Approving the photo…')}>Approve</button>}
-              {p.status !== 'hidden' && <button className="mini" disabled={!!busy} onClick={() => act(p.id, () => hideGuestPhoto(eventId, p.id), 'Hidden from guests.', 'Hiding the photo from guests…')}>Hide</button>}
+              <span className="pv-note">From {p.guest_name} · {neuIsOn() ? (index + 1) + ' of ' + photos.length + ' · ' : ''}{p.status === 'pending' ? 'Waiting for your approval' : p.status === 'approved' ? 'Guests can see it' : 'Hidden from guests'}</span>
+              {p.status !== 'approved' && <button className={neuIsOn() ? 'neu-ph-show' : 'mini'} data-photo-approve disabled={!!busy} onClick={() => act(p.id, () => approveGuestPhoto(eventId, p.id).then((x) => { try { trackEvent(ANALYTICS.GUEST_PHOTO_APPROVED); } catch (_e) { /* counter only */ } return x; }), 'Approved — guests can see it now.', 'Approving the photo…')}>{neuIsOn() ? <><i className="neu-led" aria-hidden="true" />Let it show</> : 'Approve'}</button>}
+              {p.status !== 'hidden' && <button className="mini" disabled={!!busy} onClick={() => act(p.id, () => hideGuestPhoto(eventId, p.id), 'Hidden from guests.', 'Hiding the photo from guests…')}>{neuIsOn() ? 'Not this one' : 'Hide'}</button>}
               {outcome(p)}
             </>
           )} />
