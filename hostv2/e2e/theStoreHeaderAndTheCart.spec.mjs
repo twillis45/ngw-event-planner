@@ -306,20 +306,18 @@ test('?neu=1: the list is in category plates, each with its own head; bought lin
   const reopened = await openRow(sheet, 'Chicken wings');
   await expect(reopened.getByText('What you paid')).toBeVisible();
 });
-test('?neu=1: above Low end / High end the sheet says "Counts in your total" and, only when the line has one, where the number came from', async ({ page }) => {
+test('?neu=1: under the amount and its meter, above Low end / High end, the sheet has ONE price line with its source tag (the old "Counts in your total" caption is folded into it)', async ({ page }) => {
   const sheet = await boot(page, '&neu=1', GROCERY_PLAN);
   const open = await openRow(sheet, 'Chicken wings');
-  const caps = open.locator('[data-ni-caps]');
-  await expect(caps).toHaveCount(1);
-  await expect(caps.locator('span').first()).toHaveText('Counts in your total');
+  const line = open.locator('[data-ni-price]');
+  await expect(line).toHaveCount(1);
+  await expect(open.locator('[data-ni-caps]')).toHaveCount(0);
+  await expect(line.locator('[data-ni-price-tag]')).toHaveText(/^(estimate|typed|found|paid)$/);
   const order = await open.evaluate((el) => {
-    const c = el.querySelector('[data-ni-caps]'); const e = el.querySelector('[data-cost-ends]');
+    const c = el.querySelector('[data-ni-price]'); const e = el.querySelector('[data-cost-ends]');
     return !!(c && e && (c.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
   });
-  expect(order, 'the captions sit above the ends').toBe(true);
-  // The right label is short (the source names live in the where-from disclosure), so it is never cut off.
-  const cut = await caps.evaluate((el) => [...el.querySelectorAll('span')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent));
-  expect(cut, 'nothing in the caption line is truncated').toEqual([]);
+  expect(order, 'the price line sits above the ends').toBe(true);
 });
 test('without ?neu=1 the opened item stays inline, with its stepper, estimate card and none of the sheet', async ({ page }) => {
   const sheet = await boot(page, '', GROCERY_PLAN);

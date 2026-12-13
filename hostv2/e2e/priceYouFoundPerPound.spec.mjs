@@ -70,16 +70,16 @@ for (const how of ['the Use it key', 'Enter']) {
     if (how === 'Enter') await input.press('Enter'); else await form.getByRole('button', { name: 'Use it' }).click();
     const total = Math.round(4.5 * qty);
     await expect(input).toHaveValue('$4.50');
-    await expect(form.locator('[data-found-readout]')).toHaveText(`Counting $${total} ($4.50 a lb × ${qty})`);
+    await expect(item.locator('[data-found-readout]')).toContainText(`$4.50 a lb × ${qty} lb = $${total}`);
     // persistent: still there well after a toast would have gone
     await page.waitForTimeout(5000);
-    await expect(form.locator('[data-found-readout]')).toBeVisible();
-    // the keys row says the amount
-    await expect(item.locator('[data-ni-caps]')).toContainText(`Your price · $${total}`);
+    await expect(item.locator('[data-found-readout]')).toBeVisible();
+    // the one price line says the price, the amount and the total
+    await expect(item.locator('[data-ni-price]')).toHaveAttribute('data-ni-price-src', 'found');
     // Back to the estimate returns, and the readout and the typed price go
     await item.getByRole('button', { name: 'Back to the estimate' }).click();
-    await expect(form.locator('[data-found-readout]')).toHaveCount(0);
-    await expect(item.locator('[data-ni-caps]')).not.toContainText('Your price');
+    await expect(item.locator('[data-found-readout]')).toHaveCount(0);
+    await expect(item.locator('[data-ni-price]')).toHaveAttribute('data-ni-price-src', 'estimate');
     await expect(input).toHaveValue('');
     const locked = await page.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1) || {}).foodLocked || {}).length);
     expect(locked).toBe(0);
@@ -92,7 +92,7 @@ test('a price that is not a number changes nothing, keeps what was typed, and sa
   await input.press('Enter');
   await expect(form.locator('[data-found-error]')).toHaveText('Type a price as a number, like 4.50 for one lb.');
   await expect(input).toHaveValue('abc');
-  await expect(form.locator('[data-found-readout]')).toHaveCount(0);
+  await expect(page.locator('[data-shop-item-sheet] [data-found-readout]')).toHaveCount(0);
   const n = await page.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1) || {}).foodLocked || {}).length);
   expect(n).toBe(0);
   await input.fill('4');
@@ -145,12 +145,12 @@ test('changing the amount after Use it: the count follows the amount and the rea
   const total = Math.round(4.5 * to);
   await expect.poll(() => savedLock(page), 'the count follows the amount').toBe(total);
   await form.scrollIntoViewIfNeeded();
-  await expect(form.locator('[data-found-readout]')).toHaveText(`Counting $${total} ($4.50 a lb × ${to})`);
-  await expect(item.locator('[data-ni-caps]')).toContainText(`Your price · $${total}`);
+  await expect(item.locator('[data-found-readout]')).toContainText(`$4.50 a lb × ${to} lb = $${total}`);
+  await expect(item.locator('[data-ni-price]')).toHaveAttribute('data-ni-price-src', 'found');
   // the amount back to the plan's own: the count follows again
   await item.getByRole('button', { name: new RegExp('^Back to ' + qty + '$') }).click();
   await expect.poll(() => savedLock(page)).toBe(Math.round(4.5 * qty));
-  await expect(form.locator('[data-found-readout]')).toHaveText(`Counting $${Math.round(4.5 * qty)} ($4.50 a lb × ${qty})`);
+  await expect(item.locator('[data-found-readout]')).toContainText(`$4.50 a lb × ${qty} lb = $${Math.round(4.5 * qty)}`);
 });
 test('what you paid is not re-priced when the amount changes', async ({ page }) => {
   const { item, qty } = await openWings(page);
