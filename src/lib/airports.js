@@ -138,6 +138,40 @@ export const AIRPORTS = [
   ['SBN', 'South Bend Intl', 'South Bend', 'IN', 41.7087, -86.3173],
 ].map(([code, name, city, state, lat, lon]) => ({ code, name, city, state, lat, lon }));
 
+// ─── THE WORLD, ON DEMAND (owner 12/13/2026: "airports around the world using city or code") ───
+// airportsWorld.js is OurAirports (public domain): every airport with an IATA code and airline service, ~4,000 rows,
+// ~100KB gzipped. It is a separate chunk loaded the first time a search asks, so a guest opening an invitation never
+// pays for it. Until it lands, search covers the curated U.S. list; the very next keystroke covers the world.
+let WORLD = [];
+let worldLoad = null;
+// A city a traveler types that the airport's own municipality does not say.
+const METRO = {
+  NRT: 'Tokyo', KIX: 'Osaka', ITM: 'Osaka', PKX: 'Beijing', PVG: 'Shanghai', SHA: 'Shanghai', ICN: 'Seoul', GMP: 'Seoul',
+  MXP: 'Milan', LIN: 'Milan', BGY: 'Milan', FCO: 'Rome', CIA: 'Rome', ORY: 'Paris', BVA: 'Paris',
+  LGW: 'London', STN: 'London', LTN: 'London', LCY: 'London', SEN: 'London', DMK: 'Bangkok', EZE: 'Buenos Aires',
+};
+const fold = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const countryName = (() => {
+  let dn = null; try { dn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { dn = null; }
+  const memo = {};
+  return (iso) => (memo[iso] = memo[iso] || (dn ? (dn.of(iso) || iso) : iso));
+})();
+
+export function loadWorldAirports() {
+  if (!worldLoad) {
+    worldLoad = import('./airportsWorld').then((m) => {
+      const have = new Set(AIRPORTS.map((x) => x.code));
+      WORLD = m.default.filter((r) => !have.has(r[0])).map(([code, name, muni, iso, lat, lon, size]) => ({
+        code, name, size, city: String(muni || '').replace(/\s*\(.*$/, '') || name, state: countryName(iso), lat, lon,
+        note: [String(muni || ''), METRO[code] || ''].join(' '),
+      }));
+      return WORLD;
+    }).catch(() => { worldLoad = null; return WORLD; });
+  }
+  return worldLoad;
+}
+const every = () => { loadWorldAirports(); return WORLD.length ? AIRPORTS.concat(WORLD) : AIRPORTS; };
+
 const R_MI = 3958.8;
 export function distanceMiles(aLat, aLon, bLat, bLon) {
   const rad = (d) => (d * Math.PI) / 180;
@@ -153,7 +187,7 @@ export function distanceMiles(aLat, aLon, bLat, bLon) {
  */
 export function nearestAirports(lat, lon, n = 3) {
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return [];
-  return AIRPORTS
+  return every()
     .map((a) => ({ ...a, distanceMi: Math.round(distanceMiles(lat, lon, a.lat, a.lon)) }))
     .sort((x, y) => x.distanceMi - y.distanceMi)
     .slice(0, n);
@@ -164,20 +198,21 @@ export function nearestAirports(lat, lon, n = 3) {
  * then name/city word-prefix, then substring. Max `n` results.
  */
 export function airportSearch(q, n = 8) {
-  const s = String(q || '').trim().toLowerCase();
+  const s = fold(String(q || '').trim());
   if (!s) return [];
+  const re = new RegExp('\\b' + s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   const scored = [];
-  for (const a of AIRPORTS) {
+  for (const a of every()) {
     const code = a.code.toLowerCase();
-    const hay = (a.name + ' ' + a.city + ' ' + a.state).toLowerCase();
+    const hay = fold(a.name + ' ' + a.city + ' ' + a.state + ' ' + (a.note || ''));
     let score = null;
     if (code === s) score = 0;
     else if (code.startsWith(s)) score = 1;
-    else if (new RegExp('\\b' + s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(hay)) score = 2;
+    else if (re.test(hay)) score = 2;
     else if (hay.includes(s)) score = 3;
     if (score != null) scored.push([score, a]);
   }
-  return scored.sort((x, y) => x[0] - y[0]).slice(0, n).map(([, a]) => a);
+  return scored.sort((x, y) => x[0] - y[0] || (x[1].size == null ? 0 : x[1].size) - (y[1].size == null ? 0 : y[1].size)).slice(0, n).map(([, a]) => a);
 }
 
 /**
@@ -195,8 +230,9 @@ export function airportPicks(q, by = 'name', n = 8) {
 export function airportByCodeOrName(v) {
   const s = String(v || '').trim().toLowerCase();
   if (!s) return null;
-  return AIRPORTS.find((a) => a.code.toLowerCase() === s)
-    || AIRPORTS.find((a) => a.name.toLowerCase() === s)
+  const all = every();
+  return all.find((a) => a.code.toLowerCase() === s)
+    || all.find((a) => a.name.toLowerCase() === s)
     || null;
 }
 
