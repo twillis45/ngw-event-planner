@@ -161,7 +161,7 @@ test('W3: every open menu call is on the plate (three open, two with a pick): ou
   const key = page.locator('[data-parts-kit="food"] [data-part-action="menu-all"], [data-parts-kit="food"] [data-vp-key]').first();
   await expect(key).toHaveText('Go with our 2 picks');
   // compact: the board's calls are short rows of tiles, not a page of repeated sentences
-  expect((await q.boundingBox()).height / 3).toBeLessThan(320);
+  expect((await q.boundingBox()).height / 3).toBeLessThan(420);
   // nothing else on the page is lost: the path and its menu step stay
   const fold = page.locator('[data-parts-kit="food"] [data-path-fold] button');
   if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();

@@ -12,7 +12,9 @@
 
 /* The kit's box is read once, when the page mounts. On a portrait tablet the rail is open while the page opens and tucks away
    after, so the page kept a 300px strip of the screen behind it. Under 1024 the places are a menu, never a column: the page is the screen. */
-@media (max-width:1023px){ [data-neu] .gk.gk-part{ left:0 !important; } }
+@media (max-width:1023px) and (orientation:portrait){ [data-neu] .gk.gk-part{ left:0 !important; } }
+/* Held sideways (860x430) the side shell keeps its rail up and does not tuck it away (responsiveSurface showsRail, 12/4/2026), so the page
+   keeps the column the rail leaves: with left:0 the first 290px of every part page sat under the rail and could not be tapped. */
 
 @media (min-width:768px){
   /* The page's own title becomes the small line it is (the figure and the step are the headline). */
