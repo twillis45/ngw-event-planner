@@ -1,0 +1,46 @@
+/* ─── WHERE EVERYONE STAYS IN THE DEPTH LOOK (canvas LD1–LD3, Light-LD3; owner screenshot 12/10 3:23 AM "Needs parity
+   update"). The lodging page is its own frame, so it carries [data-neu] itself (LodgingCockpit Frame). The steps are
+   five lights; on the books leads with the engine's count of who still needs a room; rooms are carved trays with
+   raised names; the money-safe dates are one raised card, each with its light: a date on file is lit, none is a dark
+   well. Status words stay ink: no amber words in light. ── */
+[data-neu] .lc-wrap{ color:var(--neu-c-ink); }
+[data-neu][data-neu] .lc-back{ min-height:44px; padding:0 16px; border:0; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-weight:600; }
+[data-neu] .lc-eyebrow{ margin-top:16px; font-size:16px; font-weight:500; color:var(--neu-c-ink); }
+[data-neu] .lc-savestate{ font-size:12px; color:var(--neu-c-muted); }
+[data-neu][data-neu] .lc-rail{ display:none; }
+[data-neu][data-neu] .neu-lc-steps{ display:flex; align-items:center; gap:12px; margin:16px 0 0; }
+[data-neu] .neu-lc-dots{ display:inline-flex; gap:4px; }
+[data-neu] .neu-lc-dot{ width:24px; height:24px; padding:0; border:0; background:none; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+[data-neu] .neu-lc-dot::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-lc-dot.is-done::before{ background:var(--neu-status-done); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-done) 45%, transparent); }
+[data-neu] .neu-lc-dot.is-on::before{ background:var(--neu-status-now); box-shadow:0 0 8px 2px color-mix(in srgb, var(--neu-status-now) 55%, transparent); }
+[data-neu] .neu-lc-step-t{ font-size:15px; color:var(--neu-c-ink2); }
+[data-neu] .neu-lc-step-n{ margin-left:auto; font-size:14px; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+
+/* the count leads; the page's own headline steps aside only when the count is there */
+[data-neu][data-neu] .neu-lc-count{ display:block; margin:24px 0 8px; }
+[data-neu] .lc-main:has(.neu-lc-count) > .lc-h1, [data-neu] .lc-main:has(.neu-lc-count) > .lc-why{ display:none; }
+[data-neu] .neu-lc-count-t{ margin:0; font-size:16px; color:var(--neu-c-ink2); }
+[data-neu] .neu-lc-count-n{ margin:4px 0 0; font-size:56px; line-height:1; font-weight:800; letter-spacing:-.02em; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; }
+[data-neu] .lc-h1{ color:var(--neu-c-ink); }
+[data-neu] .lc-why{ color:var(--neu-c-ink2); }
+
+/* panels: quiet labels, raised photo */
+[data-neu] .lc-label{ font-size:12px; font-weight:600; color:var(--neu-c-muted); }
+[data-neu][data-neu] .lc-stayhero{ border-radius:24px; box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] .lc-field{ border:0; border-radius:12px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
+
+/* the money-safe dates: one raised card, a light per date */
+[data-neu] .lc-panel:has(.lc-date){ padding:16px; border-radius:24px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] .lc-date{ display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--neu-c-line); }
+[data-neu][data-neu] .neu-lc-led{ display:block; flex:none; width:8px; height:8px; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .lc-date[data-set="1"] .neu-lc-led{ background:var(--neu-status-now); box-shadow:0 0 8px 2px color-mix(in srgb, var(--neu-status-now) 55%, transparent); }
+[data-neu] .lc-date .lc-row-label{ flex:1; color:var(--neu-c-ink); }
+
+/* who sleeps where: each room a carved tray, each name a raised key; picked is pressed in */
+[data-neu][data-neu] .lc-room{ margin:0 0 12px; padding:12px; border:0; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-press); }
+[data-neu][data-neu] .lc-room-name{ border:0; border-radius:22px; padding:8px 16px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
+[data-neu][data-neu] .lc-room-name.is-on{ background:var(--neu-c-page); box-shadow:var(--neu-press), 0 0 0 2px var(--neu-status-now); }
+
+/* who's booked a room: raised rows */
+[data-neu][data-neu] .lc-staged{ margin:0 0 8px; padding:12px 16px; border:0; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
