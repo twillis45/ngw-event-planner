@@ -1,0 +1,962 @@
+[
+ {
+  "screen": "1440 dark search",
+  "wrapped": true,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "palette-field",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "",
+  "cls": "palette-input",
+  "name": "Search places and plans",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 48,
+   "w": 592,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgb(154, 160, 168)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "0px 14px",
+   "fs": "16px",
+   "color": "rgb(154, 160, 168)",
+   "outline": "2px solid rgb(77, 163, 255)"
+  },
+  "placeholder": "rgb(142, 148, 156)",
+  "hasPh": true,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgb(154, 160, 168)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark part-budget > Log a paymentWhat’s spent — a receipt, a",
+  "wrapped": true,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "neu-pay-read",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "text",
+  "cls": "field neu-pay-in",
+  "name": "Payment amount",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 85,
+   "w": 1028,
+   "radius": {
+    "tl": "26px",
+    "tr": "26px",
+    "br": "26px",
+    "bl": "26px"
+   },
+   "border": "0px none rgb(232, 234, 237)",
+   "bg": "rgb(30, 32, 36)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "12px 16px",
+   "fs": "16px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(142, 148, 156)",
+  "hasPh": true,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgb(232, 234, 237)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark part-budget > Owed to vendors$600 · deposits and balan",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field vd-input",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "",
+  "cls": "field vd-input",
+  "name": "v-name-v1",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 46,
+   "w": 788,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "13px 16px",
+   "fs": "16px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(232, 234, 237)",
+  "hasPh": false,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark part-budget > Owed to vendors$600 · deposits and balan",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field vd-input",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "",
+  "cls": "field vd-input",
+  "name": "v-cat-v1",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 46,
+   "w": 788,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "13px 16px",
+   "fs": "16px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(232, 234, 237)",
+  "hasPh": false,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark part-budget > Owed to vendors$600 · deposits and balan",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field vd-input",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "tel",
+  "cls": "field vd-input",
+  "name": "Phone",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 46,
+   "w": 788,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "13px 16px",
+   "fs": "16px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(232, 234, 237)",
+  "hasPh": false,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark part-budget > Owed to vendors$600 · deposits and balan",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field vd-input",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "email",
+  "cls": "field vd-input",
+  "name": "Email",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 46,
+   "w": 788,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "13px 16px",
+   "fs": "16px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(232, 234, 237)",
+  "hasPh": false,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark part-budget > Owed to vendors$600 · deposits and balan",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field vd-input",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "",
+  "cls": "field vd-input",
+  "name": "v-contact-v1",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 46,
+   "w": 788,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "13px 16px",
+   "fs": "16px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(232, 234, 237)",
+  "hasPh": false,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark part-budget > Owed to vendors$600 · deposits and balan",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "time",
+  "cls": "field",
+  "name": "Arrival time on the day",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 46,
+   "w": 130,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "6px 10px",
+   "fs": "16px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(232, 234, 237)",
+  "hasPh": false,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark part-budget > Owed to vendors$600 · deposits and balan",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field vd-input",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "textarea",
+  "type": "",
+  "cls": "field vd-input",
+  "name": "Parking, the load-in door, anything they should ",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 62,
+   "w": 788,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgb(232, 234, 237)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "13px 16px",
+   "fs": "16px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(142, 148, 156)",
+  "hasPh": true,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgb(232, 234, 237)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark part-budget > Owed to vendors$600 · deposits and balan",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "text",
+  "cls": "field",
+  "name": "What you agreed to pay",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 46,
+   "w": 104,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "6px 10px",
+   "fs": "16px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(142, 148, 156)",
+  "hasPh": true,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark part-budget > Owed to vendors$600 · deposits and balan",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "text",
+  "cls": "field",
+  "name": "The deposit, in dollars",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 46,
+   "w": 104,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "6px 10px",
+   "fs": "16px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(142, 148, 156)",
+  "hasPh": true,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark part-budget > Owed to vendors$600 · deposits and balan",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "date",
+  "cls": "field",
+  "name": "When the final balance is due",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 46,
+   "w": 150,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "6px 10px",
+   "fs": "16px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(232, 234, 237)",
+  "hasPh": false,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark part-budget > Owed to vendors$600 · deposits and balan",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "",
+  "cls": "field",
+  "name": "Link to the signed contract",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 46,
+   "w": 680,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "6px 10px",
+   "fs": "16px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(232, 234, 237)",
+  "hasPh": false,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark part-budget > Owed to vendors$600 · deposits and balan",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field vd-input",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "",
+  "cls": "field vd-input",
+  "name": "v-name-v2",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 46,
+   "w": 788,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "13px 16px",
+   "fs": "16px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(232, 234, 237)",
+  "hasPh": false,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark part-budget > Owed to vendors$600 · deposits and balan",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field vd-input",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "",
+  "cls": "field vd-input",
+  "name": "v-cat-v2",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 46,
+   "w": 788,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "13px 16px",
+   "fs": "16px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(232, 234, 237)",
+  "hasPh": false,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark part-budget > Owed to vendors$600 · deposits and balan",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field vd-input",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "",
+  "cls": "field vd-input",
+  "name": "v-contact-v2",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 46,
+   "w": 788,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "13px 16px",
+   "fs": "16px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(232, 234, 237)",
+  "hasPh": false,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark the-day",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "time",
+  "cls": "field",
+  "name": "Time for Slow-cook/roast items; prep salad compo",
+  "disabled": false,
+  "in": "page",
+  "rest": {
+   "h": 46,
+   "w": 130,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "6px 10px",
+   "fs": "16px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(232, 234, 237)",
+  "hasPh": false,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark food-item-sheet",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field fo-paid",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "text",
+  "cls": "field fo-paid",
+  "name": "What you paid for Chicken wings",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 48,
+   "w": 820,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "13px 16px",
+   "fs": "17px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(142, 148, 156)",
+  "hasPh": true,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark food-item-sheet",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "field",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "",
+  "cls": "field",
+  "name": "$ a price",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 46,
+   "w": 320,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "13px 16px",
+   "fs": "17px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(142, 148, 156)",
+  "hasPh": true,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "1440 dark after-count",
+  "wrapped": false,
+  "under": "rgb(30, 32, 36)",
+  "boxCls": "neu-af-count",
+  "fieldRadius": "12px",
+  "tapMin": 46,
+  "tag": "input",
+  "type": "",
+  "cls": "neu-af-count",
+  "name": "Number who came",
+  "disabled": false,
+  "in": "page",
+  "rest": {
+   "h": 56,
+   "w": 288,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(27, 29, 32)",
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "pad": "1px 2px",
+   "fs": "30px",
+   "color": "rgb(232, 234, 237)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(142, 148, 156)",
+  "hasPh": true,
+  "carve": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+  "focusColor": "rgb(77, 163, 255)",
+  "focus": {
+   "shadow": "rgb(17, 18, 21) 4px 4px 9px 0px inset, rgb(42, 45, 50) -4px -4px 9px 0px inset, rgb(104, 109, 117) -1px -1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ }
+]
