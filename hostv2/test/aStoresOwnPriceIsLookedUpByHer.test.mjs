@@ -6,7 +6,7 @@ describe('a store’s own price is looked up by her, never fetched (owner 12/10)
     expect(SHELL).toContain("'Total Wine': (q) => 'https://www.totalwine.com/search/all?text=' + encodeURIComponent(q)");
     expect(SHELL).toContain("Walmart: (q) => 'https://www.walmart.com/search?q=' + encodeURIComponent(q)");
     expect(SHELL).toContain("Amazon: (q) => 'https://www.amazon.com/s?k=' + encodeURIComponent(q)");
-    expect(SHELL).toContain('const n = Math.max(0, Math.round(per * qty));');
+    expect(SHELL).toContain('const n = Math.max(0, foundTotal(per, qty));');
     expect(SHELL).toContain('[it.id]: false }, foodPaidFrom');
   });
 });
