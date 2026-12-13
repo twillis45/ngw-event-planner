@@ -157,6 +157,8 @@ import DoneCard from './DoneCard.jsx';
 import { guestsDoneCopy } from './partDone.js';
 import { guestPathState, inviteSentLabel } from '@app/lib/guestPath';
 import NeuCalmEntry, { CALM_SEEN_KEY } from './NeuCalmEntry.jsx';
+import NeuStuck from './NeuStuck.jsx';
+import NeuCrabOrder from './NeuCrabOrder.jsx';
 import NeuOneAtATime from './NeuOneAtATime.jsx';
 import { keepHouseholds } from './neuKeepHouseholds.js';
 import { useNeuPhoto, PhotoSwitch, NeuAtmosphere } from './NeuHostPhoto.jsx';
@@ -22748,6 +22750,24 @@ export default function HostShellV2() {
                 { done: !!money.planned, label: 'Set a budget', route: { tab: 'Budget', focusField: 'budget' } },
               ].filter(f => !f.done);
               const hh = helpHeadline(nc);
+              // HP1 (?neu=1): one plate for the one move, the rest folded.
+              if (neuMode) {
+                const part = shellRibbon && (shellRibbon.parts || []).find((p) => p.now);
+                const go = (route) => () => { if (!routeSheet(route)) { setStage('plan'); setSheet(null); } };
+                return (
+                  <NeuStuck lead="Take a breath — you don’t have to figure this out alone. Here’s exactly where you stand and the next move."
+                    move={nc ? { kicker: 'Next move' + (part && areaLabelFor(part.id, event) ? ' · ' + areaLabelFor(part.id, event) : ''), title: heroAskText || String(nc.label || '').replace(/\s*·\s*\d+ open$/, ''), key: nc.actionLabel || ctaLabelFor(null, nc.route, event), onGo: go(nc.route) } : null}
+                    standing={ready ? ready.replace(/^./, (c) => c.toUpperCase()) + '.' : null}
+                    howSub="Plan works backward from your date — one thing at a time"
+                    how={['Plan works backward from your date — it only ever asks for the next thing that matters, never the whole mountain at once.',
+                      'Check things off as you go and the plan keeps up — the numbers and what’s-next re-figure themselves.',
+                      'The Day takes the wheel on the day itself; After helps you wrap up and thank people.',
+                      'Nothing here is made up — every number shows where it came from, and you can always change it.']}
+                    foundations={foundations.map((f) => ({ label: f.label, onGo: go(f.route) }))}
+                    askLabel={ASK_LABEL + ' — answered from your own numbers'}
+                    onAsk={() => { setAskQ(''); setAskResult(null); setAskLLM(null); setAskThread([]); setAskReply(''); setSheet({ kind: 'ask' }); }} />
+                );
+              }
               return (
                 <>
                   <div data-section-headline><SheetHero eyebrow={hh.label} star={hh.figure} sub={hh.sub} /></div>
@@ -23524,7 +23544,15 @@ export default function HostShellV2() {
                   {/* Hero copy (host request 2026-07-11): the order's own crab
                       count is the star — the old "About N crabs" meta line is
                       PROMOTED here. Figures from buildCrabPlan, host prices only. */}
-                  {lines.length > 0 && (
+                  {neuMode && crab.crabsNeeded > 0 && (() => {
+                    // CR1 (?neu=1): the order as sockets, and the starting point as one plate while there is no order.
+                    const rec = lines.length === 0 ? (() => { try { return recommendCrabOrder(event); } catch { return null; } })() : null;
+                    return <NeuCrabOrder title={(event.name || 'Your crab feast') + (crab.crabEatingHeadcount ? ' · ' + crab.crabEatingHeadcount + ' pickers' : '')}
+                      need={crab.crabsNeeded} covered={crab.totalEstimatedCrabs || 0} needCopy={crab.needCopy} rec={rec} bushel={crab.bushelExplanation}
+                      fine={lines.length === 0 ? crab.coverageCopy + (crab.targetProvenance && crab.targetProvenance.inches ? ' Size target: ' + (SIZE_LABEL[crab.planSize || 'large'] || 'large') + ', ' + String(crab.targetProvenance.inches).replace(/"$/, '″') + (crab.targetProvenance.tier === 'cited' ? ' (cited).' : ' (our estimate).') : '') : null}
+                      onUse={() => { const newLines = rec.lines.map((l, i) => ({ id: 'cl-rec-' + i + '-' + l.size + '-' + l.unit, ...l })); writeCp({ lines: [...lines, ...newLines] }, 'Added — a real starting point, edit any line to match your vendor’s quote.'); }} />;
+                  })()}
+                  {!neuMode && lines.length > 0 && (
                     <SheetHero
                       eyebrow="The order adds up to"
                       star={`about ${crab.totalEstimatedCrabs} crabs`}
@@ -23627,7 +23655,7 @@ export default function HostShellV2() {
                       </div>
                     );
                   })()}
-                  {lines.length === 0 && (() => {
+                  {!(neuMode && crab.crabsNeeded > 0) && lines.length === 0 && (() => {
                     // RECOMMEND-1: a real starting mix (bushels/dozens, kid-adjusted
                     // pickers) instead of leaving the host to guess bushels-vs-dozens
                     // from scratch. One tap turns it into real, editable order lines —
