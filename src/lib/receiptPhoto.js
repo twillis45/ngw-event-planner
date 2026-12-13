@@ -77,6 +77,18 @@ export function checkNote(reading) {
     : null;
 }
 
+/**
+ * linesDisagree(reading) → { lines, total } | null. When the server says the printed figures do not add up
+ * (checksOut false) and the photo's lines (plus its tax) really differ from its total, both figures are named so
+ * the host picks; nothing is picked for her. Cut-off lines cannot be summed, so they never claim a disagreement.
+ */
+export function linesDisagree(reading) {
+  const r = reading;
+  if (!r || r.checksOut !== false || r.truncated || !Array.isArray(r.lines) || !r.lines.length) return null;
+  const sum = Math.round((r.lines.reduce((t, l) => t + l.amount, 0) + (r.tax || 0)) * 100) / 100;
+  return Math.abs(sum - r.total) < 0.005 ? null : { lines: sum, total: r.total };
+}
+
 const blank = (v) => v == null || String(v).trim() === '';
 
 /**

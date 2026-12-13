@@ -1,0 +1,232 @@
+// ─── THE PHOTO RECEIPT IN THE DEPTH LOOK (?neu=1): canvas RP1 to RP8b, RP-D, RP-IP ─
+// Drives the shipped flow (aReceiptCanBeReadFromAPhoto) with the reader and the keep routes mocked; nothing real is called.
+// Not red-proofed until the report says so. Owner items still open are marked ASSUMPTION in the code.
+import { test, expect, settled, openSectionByName, quietDateIn, contrastOf, layoutSettled } from './fixtures.mjs';
+import { tapTargets, noSideScroll } from './neuBoardMeasure.mjs';
+
+const PLAN = { id: 'receipt-neu', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
+  guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707',
+  sourcing: 'butcher' };
+const READ = { ok: true, receipt: { store: 'Made-up Market', date: '2026-12-05', subtotal: 52.1, tax: 3.3, total: 55.4, lines_truncated: false, checks_out: true,
+  lines: [{ name: 'Chicken wings', qty: 2, amount: 24 }, { name: 'Tortilla chips', qty: null, amount: 4.5 }] } };
+// lines add up to 52.10, the printed total says 55.40, and the server says they do not check out
+const CLASH = { ok: true, receipt: { store: 'Made-up Market', total: 55.4, subtotal: null, tax: null, lines_truncated: false, checks_out: false,
+  lines: [{ name: 'Chicken wings', qty: 2, amount: 30 }, { name: 'Tortilla chips', qty: null, amount: 22.1 }] } };
+const PHOTO = { name: 'receipt.png', mimeType: 'image/png',
+  buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') };
+const KEPT = 'receipts/receipt-neu/00000000-0000-4000-8000-0000000000aa.jpg';
+
+const mocks = async (page, { parse = (route) => route.fulfill({ status: 200, json: READ }), keepDelay = 0, status = true } = {}) => {
+  const seen = { parses: 0, posts: 0, deletes: [] };
+  await page.route('**/api/ai/status', (route) => route.fulfill({ status: 200, json: { ok: true, receipt_parse: status } }));
+  await page.route('**/api/ai/parse-receipt', async (route) => { seen.parses += 1; await parse(route); });
+  await page.route('**/api/events/*/receipt-photos**', async (route) => {
+    const req = route.request();
+    if (req.method() === 'POST') { seen.posts += 1; if (keepDelay) await new Promise((r) => setTimeout(r, keepDelay)); return route.fulfill({ status: 200, json: { ok: true, path: KEPT, bytes: 1234 } }); }
+    if (req.method() === 'DELETE') { seen.deletes.push(new URL(req.url()).searchParams.get('path')); return route.fulfill({ status: 200, json: { ok: true } }); }
+    return route.fulfill({ status: 200, json: { ok: true, url: 'https://e2e-mock.invalid/receipt-photo.png', expires_in: 300 } });
+  });
+  await page.route('https://e2e-mock.invalid/receipt-photo.png', (route) => route.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: PHOTO.buffer }));
+  return seen;
+};
+const boot = async (page, size, { neu = true } = {}) => {
+  await page.setViewportSize(size);
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, PLAN);
+  await page.goto('?elegant=1&parts=new&shell=new' + (neu ? '&neu=1' : ''));
+  await settled(page);
+  await openSectionByName(page, /The spread|Food/, { settle: 700 });
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  const sheet = page.locator('.sheet[role="dialog"]').last();
+  await sheet.locator('[data-store-pick] .store-line').click();
+  await sheet.locator('.store-menu [role="menuitemradio"]', { hasText: 'Butcher' }).first().click();
+  await sheet.locator('[data-run-done]').click();
+  await sheet.locator('[data-run-fold] [data-run-receipt]').click();
+  return page.locator('[data-receipt-sheet]');
+};
+const photoInput = (rs) => rs.locator('[data-rs-photo] input[type="file"]');
+const totalOf = (rs) => rs.getByLabel('Total on the receipt', { exact: true });
+const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
+const save = (rs) => rs.getByRole('button', { name: 'Save receipt', exact: true });
+
+test('RP1 · RP8: the first look says what a read sends, keeps the built wording, and a hint under the dark Save', async ({ page }) => {
+  await mocks(page);
+  const rs = await boot(page, { width: 390, height: 844 });
+  await expect(rs.locator('[data-neu-rs-draft]')).toHaveText('Draft, not saved');
+  await expect(rs.locator('[data-rs-read]')).toHaveText('Read from a photo');
+  await expect(rs.locator('[data-neu-rs-sends]')).toHaveText('Sends the photo to Anthropic’s AI');
+  // ASSUMPTION (owner item 2): the built wording, not the board's "Attach without reading".
+  await expect(rs.locator('[data-rs-keep-only]')).toHaveText('Keep a photo only');
+  await expect(rs.getByText('Attach without reading')).toHaveCount(0);
+  await expect(save(rs)).toBeDisabled();
+  await expect(rs.locator('[data-neu-rs-hint]')).toHaveText('Enter the total to save');
+  // RP8: the details can be hidden and shown again
+  const fine = rs.locator('[data-rs-photo-fine]');
+  await expect(fine).toContainText('Reading sends the photo to Anthropic');
+  await rs.locator('[data-neu-rs-hide]').click();
+  await expect(fine).toHaveCount(0);
+  await expect(rs.locator('[data-neu-rs-hide]')).toHaveText('Show photo details');
+  await rs.locator('[data-neu-rs-hide]').click();
+  await expect(fine).toBeVisible();
+  // nothing is read until she taps: the reader was not called
+  await tapTargets(page, '[data-receipt-sheet]', '.hpr-file'); await noSideScroll(page);
+});
+
+test('RP2 · RP2b: reading and keeping each say what Cancel does', async ({ page }) => {
+  await mocks(page, { parse: async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.fulfill({ status: 200, json: READ }); } });
+  const rs = await boot(page, { width: 390, height: 844 });
+  await photoInput(rs).setInputFiles(PHOTO);
+  await expect(rs.locator('[data-rs-reading]')).toContainText('Reading your receipt…');
+  await expect(rs.locator('[data-neu-rs-cancel-note]')).toHaveText('Cancel stops the read. A photo that finished uploading stays kept.');
+  await expect(rs.getByRole('button', { name: 'Cancel reading' })).toBeVisible();
+  await expect(totalOf(rs)).toHaveValue('55.40', { timeout: 6000 });
+  // keep only
+  await rs.locator('[data-rs-photo-remove]').click();
+  await page.unroute('**/api/events/*/receipt-photos**');
+  await page.route('**/api/events/*/receipt-photos**', async (route) => {
+    if (route.request().method() === 'POST') { await new Promise((r) => setTimeout(r, 1500)); return route.fulfill({ status: 200, json: { ok: true, path: KEPT, bytes: 1 } }); }
+    return route.fulfill({ status: 200, json: { ok: true } });
+  });
+  await rs.locator('[data-rs-keep-only]').click();
+  await photoInput(rs).setInputFiles(PHOTO);
+  await expect(rs.locator('[data-rs-reading]')).toContainText('Keeping your photo…');
+  await expect(rs.locator('[data-neu-rs-cancel-note]')).toHaveText('Cancel stops keeping. A photo that finished uploading stays kept.');
+});
+
+test('RP3 · RP4 · RP8b: what it read, the split by estimates, Read again and Replace say what they do, the photo opens larger', async ({ page }) => {
+  const seen = await mocks(page);
+  const rs = await boot(page, { width: 390, height: 844 });
+  await totalOf(rs).fill('55.4');
+  await photoInput(rs).setInputFiles(PHOTO);
+  await expect(rs.locator('[data-rs-photo-kept]')).toContainText('Kept with this receipt');
+  await expect(rs.locator('[data-rs-photo-kept]')).toContainText('Only the people hosting this plan can see it.');   // the owner's rule, not the board's wider audience
+  await expect(rs.locator('[data-rs-photo-total]')).toContainText('Matches the total you typed.');
+  await expect(rs.getByRole('heading', { name: 'Your split, by your estimates' })).toBeVisible();
+  await expect(rs.locator('[data-neu-rs-unmatched]')).toHaveText('Not matched to shopping lines yet.');
+  await expect(rs.locator('[data-rs-seen] [data-rs-seen-line]')).toHaveCount(2);
+  const keptActs = rs.locator('[data-neu-rs-keptacts]');
+  await expect(keptActs).toContainText('Sends the photo to the AI again.');
+  await expect(keptActs).toContainText('Swaps in a new photo. The old one is deleted.');       // never saved: gone at once
+  await expect(rs.locator('[data-rs-read]')).toHaveCount(0);                                    // replaced by Read again in the kept row
+  expect(seen.parses).toBe(1);
+  await rs.locator('[data-neu-rs-again]').click();                                              // only on her tap
+  await expect.poll(() => seen.parses).toBe(2);
+  // RP8b: the photo larger
+  await rs.locator('[data-rs-thumb]').click();
+  const pv = page.locator('[data-photo-viewer]');
+  await expect(pv).toHaveAttribute('aria-label', 'Receipt photo');
+  await expect(pv.getByRole('button', { name: 'Close' })).toBeVisible();
+  await expect(pv.locator('.pv-img').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await tapTargets(page, '[data-receipt-sheet]', '.hpr-file'); await noSideScroll(page);
+});
+
+test('RP5: lines and total disagree; both are named, hers stays unless she picks the photo’s, and Save uses the field', async ({ page }) => {
+  await mocks(page, { parse: (route) => route.fulfill({ status: 200, json: CLASH }) });
+  const rs = await boot(page, { width: 390, height: 844 });
+  await totalOf(rs).fill('60');
+  await photoInput(rs).setInputFiles(PHOTO);
+  const clash = rs.locator('[data-neu-rs-clash]');
+  await expect(clash).toContainText('The photo’s lines add up to $52.10, but its total says $55.40.');
+  await expect(clash.locator('[data-neu-rs-col="Mine"]')).toContainText('$60');
+  await expect(clash.locator('[data-neu-rs-col="Photo’s"]')).toContainText('$55.40');
+  await expect(clash).toContainText('These are party shares by your estimates, not the photo’s lines. Save uses the total in the field above.');
+  await expect(rs.locator('[data-rs-check-note]')).toHaveCount(0);       // one explanation, not two
+  await expect(totalOf(rs)).toHaveValue('60');                            // ASSUMPTION (owner item 1): hers wins; the reading is a draft beside it
+  await expect(clash.locator('[data-neu-rs-keep-mine]')).toHaveAttribute('aria-pressed', 'true');
+  await clash.locator('[data-neu-rs-use-photo]').click();
+  await expect(totalOf(rs)).toHaveValue('55.40');
+  await expect(clash.locator('[data-neu-rs-use-photo]')).toHaveAttribute('aria-pressed', 'true');
+  await totalOf(rs).fill('60');
+  await save(rs).click();
+  expect((await stored(page)).foodReceipts[0].total).toBe(60);
+});
+
+test('RP6 · RP6b: a failed read says so in a card that ends in typing, and offers another photo', async ({ page }) => {
+  let mode = 'bad';
+  await mocks(page, { parse: (route) => (mode === 'bad'
+    ? route.fulfill({ status: 422, json: { reason: 'We couldn’t read that photo as a receipt. Try again in better light with the whole receipt in view, or type the total.' } })
+    : route.abort('failed')) });
+  const rs = await boot(page, { width: 390, height: 844 });
+  await photoInput(rs).setInputFiles(PHOTO);
+  const card = rs.locator('[data-neu-rs-err]');
+  await expect(card).toContainText('Couldn’t read the photo');
+  await expect(card).toContainText('We couldn’t read that photo as a receipt. Try again in better light with the whole receipt in view, or type the total.');
+  await expect(card.getByRole('button', { name: 'Try another photo' })).toBeVisible();
+  await expect(rs.locator('[data-rs-photo-kept]')).toContainText('Kept with this receipt');   // the photo stays kept
+  mode = 'offline';
+  await photoInput(rs).setInputFiles(PHOTO);
+  await expect(card).toContainText('Reading needs a connection. Photos aren’t read later, so type the total now.');
+  await totalOf(rs).fill('33.10');
+  await expect(save(rs)).toBeEnabled();
+  await tapTargets(page, '[data-receipt-sheet]', '.hpr-file');
+});
+
+test('RP7 · RP8: Your money leads with the one total she saved; removing the photo is only set until Save, and Undo brings it back', async ({ page }) => {
+  await mocks(page);
+  const rs = await boot(page, { width: 390, height: 844 });
+  await photoInput(rs).setInputFiles(PHOTO);
+  await expect(totalOf(rs)).toHaveValue('55.40');
+  await rs.getByRole('switch', { name: /wasn’t for the party/ }).click();
+  await rs.getByLabel('Not for the party', { exact: true }).fill('10');
+  await save(rs).click();
+  // ASSUMPTION (owner item 3): the toast names the one total she confirmed, not the party share.
+  await expect(page.locator('.toast')).toContainText('Receipt $55.40 saved');
+  await expect(page.locator('.toast')).not.toContainText('$45.40');
+  for (let i = 0; i < 3 && await page.locator('.sheet[role="dialog"], [data-parts-kit]').count(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
+  await openSectionByName(page, 'Your money', { settle: 700 });
+  const kit = page.locator('[data-parts-kit="money"]');
+  const fold = kit.locator('[data-path-fold] button');
+  if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  await kit.locator('[data-step="spent"]').click();
+  const money = page.locator('.sheet[role="dialog"]').last();
+  const card = money.locator('[data-receipt-card]');
+  await expect(card).toContainText('$55.40');
+  await expect(card).toContainText('$10.00 wasn’t for the party · $45.40 for the party');
+  await expect(money.locator('[data-neu-rc-spent]')).toContainText('Spent on food, from receipts');
+  await expect(money.locator('[data-neu-rc-spent]')).toContainText('$45.40');
+  // RP8: edit the saved receipt, take the photo off
+  await card.getByRole('button', { name: /Edit the .* receipt/ }).click();
+  const edit = page.locator('[data-receipt-sheet]');
+  await edit.locator('[data-rs-photo-remove]').click();
+  const pending = edit.locator('[data-neu-rs-pending]');
+  await expect(pending).toContainText('Photo will be removed when you save');
+  await expect(pending).toContainText('Attaching a new photo takes its place. The old one is deleted at least 7 days after the plan’s last edit, so Undo works until then.');
+  await pending.locator('[data-neu-rs-undo]').click();
+  await expect(edit.locator('[data-rs-photo-kept]')).toBeVisible();
+  await expect(pending).toHaveCount(0);
+  await edit.locator('[data-rs-photo-remove]').click();
+  await expect(pending).toBeVisible();
+  await save(edit).click();
+  expect('photo' in (await stored(page)).foodReceipts[0]).toBe(false);
+});
+
+for (const [name, size] of [['RP-IP iPad portrait 820', { width: 820, height: 1180 }], ['RP-D desktop 1440', { width: 1440, height: 900 }]]) {
+  test(name + ': the photo large beside the fields, retention said with the number the backend uses', async ({ page }) => {
+    await mocks(page);
+    const rs = await boot(page, size);
+    await photoInput(rs).setInputFiles(PHOTO);
+    await expect(rs.locator('[data-rs-photo-kept]')).toBeVisible();
+    const side = rs.locator('[data-neu-rs-side]');
+    await expect(side).toBeVisible();
+    await expect(side.locator('[data-neu-rs-big] img')).toBeVisible();
+    await expect(side.locator('[data-neu-rs-retention]')).toContainText('deleted at least 7 days after the plan’s last edit, so Undo works until then.');
+    await expect(side.locator('[data-neu-rs-retention]')).toContainText('If you delete a plan, its photos go at the next nightly sweep.');
+    await expect(side.locator('[data-neu-rs-retention]')).toContainText('If you delete your account, your photos are removed at once.');
+    const g = await page.evaluate(() => { const a = document.querySelector('[data-neu-rs-side]').getBoundingClientRect(); const b = document.querySelector('[data-receipt-sheet] label.rs-field').getBoundingClientRect(); return { aRight: a.right, bLeft: b.left }; });
+    expect(g.aRight, JSON.stringify(g)).toBeLessThanOrEqual(g.bLeft + 1);       // side by side, not stacked
+    await tapTargets(page, '[data-receipt-sheet]', '.hpr-file'); await noSideScroll(page);
+  });
+}
+
+test('with ?neu=1 off, none of this exists', async ({ page }) => {
+  await mocks(page);
+  const rs = await boot(page, { width: 390, height: 844 }, { neu: false });
+  await photoInput(rs).setInputFiles(PHOTO);
+  await expect(rs.locator('[data-rs-photo-kept]')).toBeVisible();
+  await expect(rs.locator('[data-neu-rs-draft], [data-neu-rs-sends], [data-neu-rs-keptacts], [data-neu-rs-side], [data-neu-rs-hint]')).toHaveCount(0);
+  await expect(rs.getByRole('heading', { name: 'Your split, by your estimates' })).toHaveCount(0);
+});
