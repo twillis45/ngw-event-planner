@@ -120,8 +120,11 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
     if (next !== opts) { setOpts(next); save({ options: next }, 'Added to your fares.'); }
     go('compare');
   };
+  // Several lines are pasted results, unless an address with a readable flight route is in them (a phone's Copy link
+  // copies the page title above the address): then it is a link.
+  const isResultsText = looksLikeResults(pasted) && !readFlightLink(pasted, linkPlaceLookup(event));
   const readPasted = async () => {
-    if (looksLikeResults(pasted)) { readResults(); return; }
+    if (isResultsText) { readResults(); return; }
     await loadWorldAirports();   // a link may name a city; the world list is what resolves it
     const r = readFlightLink(pasted, linkPlaceLookup(event));
     if (!r) { setLinkSaid({ bad: true }); go('link'); return; }
@@ -222,7 +225,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       <label className="neu-fl-f"><span className="neu-fl-lab">Paste a flight link, or the results text</span>
         <textarea className="field neu-fl-in" rows={2} placeholder="A link from Google Flights, Kayak or Skyscanner, or the results list copied from Kayak or Skyscanner" value={pasted}
           onChange={(e) => { setPasted(e.target.value); setLinkSaid(null); }} aria-label="Paste a flight link or results" /></label>
-      <button type="button" className="neu-fl-key" disabled={!pasted.trim()} onClick={readPasted}>{looksLikeResults(pasted) ? 'Read these results' : 'Read this link'}</button>
+      <button type="button" className="neu-fl-key" disabled={!pasted.trim()} onClick={readPasted}>{isResultsText ? 'Read these results' : 'Read this link'}</button>
       <p className="neu-fl-note" data-paste-private>Results text is read on this device. Nothing is sent anywhere.</p>
     </div>);
   const doors = door && (
