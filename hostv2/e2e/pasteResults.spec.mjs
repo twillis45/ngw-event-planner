@@ -190,3 +190,97 @@ test('a single option read says it is the only one, and the old Skyscanner copy 
   await expect(fl.locator('[data-draft-rank-reason]').first()).toHaveText(/^Suggested: .+ of 3/);
   await expect(fl.locator('[data-draft-flag]').filter({ hasText: 'Arrives next day' })).toHaveCount(1);
 });
+
+// ─── airline marks (owner 12/13/2026): a neutral IATA-code tile, never a logo, and nothing fetched ───
+test('each draft shows a neutral code tile beside the airline name; two airlines show two tiles; an unknown airline shows its first letter', async ({ page }) => {
+  const fl = await open(page, 390, 844);
+  const outside = [];
+  page.on('request', (r) => { const u = new URL(r.url()); if (!/^(localhost|127\.0\.0\.1)$/.test(u.hostname) && !/^(data|blob):/.test(r.url()) && u.hostname !== 'e2e-mock.invalid') outside.push(r.url()); });
+  await paste(page, KAYAK.replace(/Aeromexico/g, 'Flybondi'));
+  const two = fl.locator('[data-paste-draft]').filter({ hasText: 'Frontier and JetBlue' });
+  await expect(two.locator('[data-mark]')).toHaveText(['F9', 'B6']);
+  const unk = fl.locator('[data-paste-draft]').filter({ hasText: 'Flybondi' });
+  await expect(unk.locator('[data-mark]')).toHaveText('F');
+  await expect(unk.locator('[data-mark]')).toHaveAttribute('data-mark-known', 'no');
+  await expect(unk.locator('[data-mark]')).toHaveAttribute('aria-label', 'Flybondi');
+  await expect(fl.locator('[data-airline-marks]').first()).toHaveAttribute('aria-hidden', 'true');
+  const size = await fl.locator('[data-mark]').first().evaluate((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+  expect(size).toEqual([32, 32]);
+  expect(await fl.locator('[data-paste-drafts] img, [data-paste-drafts] svg image').count()).toBe(0);   // no logo is drawn
+  expect(outside).toEqual([]);                                                                          // nothing left the device
+  await fl.getByRole('button', { name: 'Find a fare' }).click(); await page.waitForTimeout(300);   // back to the paste field
+  await paste(page, REAL);
+  await expect(fl.locator('[data-paste-draft]').filter({ hasText: 'United Airlines' }).first().locator('[data-mark]')).toHaveText('UA');
+  await expect(fl.locator('[data-paste-draft]').filter({ hasText: 'American Airlines' }).first().locator('[data-mark]')).toHaveText('AA');
+  expect(outside).toEqual([]);
+});
+
+// ─── traveler filters (owner 12/13/2026): from what was read, counted from the data, ranked after filtering ───
+const showing = (fl) => fl.locator('[data-draft-showing]').innerText();
+for (const [w, h] of [[390, 844], [1194, 834]]) {
+  test(`stops chips carry counts from the data and filter the drafts at ${w}x${h}; Clear brings them back`, async ({ page }) => {
+    const fl = await open(page, w, h);
+    await paste(page, KAYAK);                                                // stops by worse leg: 1, 2, 1
+    const counts = await fl.locator('[data-filter-stops]').evaluateAll((els) => els.map((e) => e.textContent.trim()));
+    expect(counts).toEqual(['Any 3', 'Nonstop 0', '1 stop or fewer 2', '2+ stops 1']);
+    await expect(fl.locator('[data-filter-stops="0"]')).toBeDisabled();       // none read, so the chip is off
+    await expect(fl.locator('[data-draft-showing]')).toHaveText('Showing 3 of 3 read.');
+    await fl.locator('[data-filter-stops="2+"]').click();
+    await expect(fl.locator('[data-paste-draft]')).toHaveCount(1);
+    await expect(fl.locator('[data-draft-showing]')).toContainText('Showing 1 of 3 read');
+    await expect(fl.locator('[data-draft-rank-reason]')).toHaveText('Only option shown, 3 read.');
+    await tapTargets(page, '[data-neu-flights]'); await noSideScroll(page);
+    await fl.locator('[data-filters-clear]').click();
+    await expect(fl.locator('[data-paste-draft]')).toHaveCount(3);
+    await expect(fl.locator('[data-filters-clear]')).toHaveCount(0);
+    expect((await saved(page)).flights.options || []).toEqual([]);            // filters save nothing
+  });
+}
+test('airline, price and time filters, the panel at both sizes, rank wording over what is shown, and a zero result that names real counts', async ({ page }) => {
+  for (const [w, h] of [[390, 844], [1194, 834]]) {
+    const fl = await open(page, w, h);
+    await paste(page, REAL);
+    if (w < 900) await fl.locator('[data-filters-toggle]').click();           // phones open the sheet; wide screens already show it
+    await expect(fl.locator('[data-filters-panel]')).toBeVisible();
+    const aa = fl.locator('[data-filter-airline="American Airlines"]');
+    await expect(aa.locator('[data-mark]')).toHaveText('AA');
+    await expect(aa).toContainText('from $655');
+    await tapTargets(page, '[data-neu-flights]'); await noSideScroll(page);
+    await aa.getByRole('button', { name: 'Only' }).click();
+    await expect(fl.locator('[data-draft-showing]')).toContainText('Showing 5 of 10 read');
+    await expect(fl.locator('[data-paste-draft]')).toHaveCount(5);
+    await expect(fl.locator('[data-draft-rank-reason]').first()).toContainText('of 5 shown, 10 read');
+    await fl.locator('[data-sort="cheapest"]').click();
+    expect(await firstNums(fl)).toEqual([655, 670, 670, 670, 670]);
+    // a leaving-time window: 6:00 am is "Early" (before 8), all five American cards leave then
+    await fl.locator('[data-filter-band="leaves:early"]').click();
+    await expect(fl.locator('[data-paste-draft]')).toHaveCount(5);            // all five American cards leave at 6:00 am
+    await fl.locator('[data-filter-band="leaves:morning"]').click();         // Early and Morning together: still the same five
+    await expect(fl.locator('[data-paste-draft]')).toHaveCount(5);
+    await fl.locator('[data-filter-band="leaves:morning"]').click();
+    await fl.locator('[data-filter-band="leaves:early"]').click();
+    // a zero result: the lowest price step with United only
+    await fl.getByRole('button', { name: 'Clear airlines' }).click();
+    await fl.locator('[data-filter-airline="United Airlines"]').getByRole('button', { name: 'Only' }).click();
+    await fl.locator('[data-filter-price]').first().click();
+    await expect(fl.locator('[data-paste-draft]')).toHaveCount(0);
+    await expect(fl.locator('[data-draft-zero]')).toHaveText(/^No options with up to \$\d+ and the chosen airlines\. Without “up to \$\d+”, 1 shows; Without “the chosen airlines”, 1 shows\.$/);
+    await fl.locator('[data-filters-clear]').click();
+    await expect(fl.locator('[data-paste-draft]')).toHaveCount(10);
+    // the rows that cannot be read are off, with the reason in words
+    await expect(fl.locator('[data-filter-overnight]')).toBeDisabled();
+    await expect(fl.locator('[data-filters-panel]')).toContainText('not when it starts');
+    await expect(fl.locator('[data-filters-panel]')).toContainText('Based on the fare class on the page');
+    await expect(fl.locator('[data-filter-airport]')).toHaveCount(0);        // one origin and one destination: no airport chips
+  }
+});
+test('a fare that was kept stays in Compare whatever the filters say', async ({ page }) => {
+  const fl = await open(page, 390, 844);
+  await paste(page, KAYAK);
+  await fl.getByRole('button', { name: /^Keep this one/ }).first().click(); await page.waitForTimeout(300);
+  await expect(fl).toHaveAttribute('data-flights-stage', 'compare');
+  await fl.locator('[data-back-to-drafts]').click();
+  await fl.locator('[data-filter-stops="2+"]').click();
+  await expect(fl.locator('[data-draft-showing]')).toContainText('Showing');
+  expect((await saved(page)).flights.options).toHaveLength(1);
+});

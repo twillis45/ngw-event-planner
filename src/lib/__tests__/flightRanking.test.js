@@ -110,3 +110,15 @@ describe('on the real copies', () => {
     expect(r.ordered.some((x) => x.flags.includes('Return arrives next day'))).toBe(true);
   });
 });
+
+describe('ranking over what is shown names the unfiltered count', () => {
+  const d = [mk('A', 300, 700), mk('B', 400, 300), mk('C', 350, 500)];
+  test('"of 3 shown, 12 read" in every order', () => {
+    for (const m of RANK_MODES) for (const x of rankDrafts(d, m.key, { read: 12 }).ordered) expect(x.reason).toMatch(/of 3 shown, 12 read/);
+  });
+  test('the rank is over the shown ones only, and nothing changes when none are hidden', () => {
+    expect(rankDrafts(d, 'cheapest', { read: 12 }).ordered[0].reason).toMatch(/^Cheapest of 3 shown, 12 read/);
+    expect(rankDrafts(d, 'cheapest', { read: 3 }).ordered[0].reason).toBe('Cheapest of 3 · 6h 40m longer than the quickest');
+    expect(rankDrafts([mk('A', 300, 700)], 'suggested', { read: 12 }).ordered[0].reason).toBe('Only option shown, 12 read.');
+  });
+});

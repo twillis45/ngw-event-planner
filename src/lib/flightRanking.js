@@ -40,9 +40,11 @@ export function draftFlags(d) {
 }
 
 /** rankDrafts(drafts, mode) -> { count, ordered: [{ draft, reason, flags, priceRank, timeRank, noTimes }] }. Does not change `drafts`. */
-export function rankDrafts(drafts, mode = 'suggested') {
+export function rankDrafts(drafts, mode = 'suggested', { read } = {}) {
   const list = Array.isArray(drafts) ? drafts.filter((d) => d && num(d.total) > 0) : [];
   const n = list.length;
+  // ASSUMPTION: when the list was narrowed by filters, ranks count over what is SHOWN and the wording names the unfiltered count ("of 6 shown, 12 read").
+  const ofN = n + (read > n ? ' shown, ' + read + ' read' : '');
   const totals = list.map((d) => Number(d.total));
   const times = list.map(travelOf); const knownTimes = times.filter((t) => t != null);
   const stops = list.map(stopsOf);
@@ -69,12 +71,12 @@ export function rankDrafts(drafts, mode = 'suggested') {
   const moreThanCheapest = (r) => (r.total > minTotal ? dollars(Math.round((r.total - minTotal) * 100) / 100) + ' more than the cheapest' : 'the cheapest price');
   const longerThanQuickest = (r) => (r.time == null ? 'no times read' : r.time > minTime ? minutesText(r.time - minTime) + ' longer than the quickest' : 'quickest');
   const reason = (r) => {
-    if (n === 1) return 'Only option read.';
-    if (mode === 'cheapest') return cap(cheapWord(r)) + ' of ' + n + ' · ' + longerThanQuickest(r);
-    if (mode === 'fastest') return r.time == null ? 'No times read · ' + cheapWord(r) + ' of ' + n : cap(quickWord(r)) + ' of ' + (knownTimes.length < n ? knownTimes.length + ' with times' : n) + ' · ' + moreThanCheapest(r);
-    if (mode === 'stops') return r.stops == null ? 'Stops not read · ' + cheapWord(r) + ' of ' + n
-      : r.stops + (r.stops === 1 ? ' stop' : ' stops') + ' in all · ' + (r.stops === Math.min(...rows.map((x) => x.stops ?? big)) ? 'fewest of ' + n : 'more than the fewest') + ' · ' + moreThanCheapest(r);
-    return 'Suggested: ' + cheapWord(r) + ' of ' + n + (r.timeRank == null ? ' · no times read, ranked on price only'
+    if (n === 1) return read > 1 ? 'Only option shown, ' + read + ' read.' : 'Only option read.';
+    if (mode === 'cheapest') return cap(cheapWord(r)) + ' of ' + ofN + ' · ' + longerThanQuickest(r);
+    if (mode === 'fastest') return r.time == null ? 'No times read · ' + cheapWord(r) + ' of ' + ofN : cap(quickWord(r)) + ' of ' + (knownTimes.length < n ? knownTimes.length + ' with times' : ofN) + ' · ' + moreThanCheapest(r);
+    if (mode === 'stops') return r.stops == null ? 'Stops not read · ' + cheapWord(r) + ' of ' + ofN
+      : r.stops + (r.stops === 1 ? ' stop' : ' stops') + ' in all · ' + (r.stops === Math.min(...rows.map((x) => x.stops ?? big)) ? 'fewest of ' + ofN : 'more than the fewest') + ' · ' + moreThanCheapest(r);
+    return 'Suggested: ' + cheapWord(r) + ' of ' + ofN + (r.timeRank == null ? ' · no times read, ranked on price only'
       : ' and ' + quickWord(r) + (knownTimes.length < n ? ' of ' + knownTimes.length + ' with times' : ''));
   };
   return { count: n, ordered: sorted.map((r) => ({ draft: r.draft, reason: reason(r), flags: draftFlags(r.draft), priceRank: r.priceRank, timeRank: r.timeRank, noTimes: r.timeRank == null })) };
