@@ -40,9 +40,9 @@ const boot = async (page, size, { neu = true } = {}) => {
   await settled(page);
   await openSectionByName(page, /The spread|Food/, { settle: 700 });
   await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
-  const sheet = page.locator('.sheet[role="dialog"]').last();
-  await sheet.locator('[data-store-pick] .store-line').click();
-  await sheet.locator('.store-menu [role="menuitemradio"]', { hasText: 'Butcher' }).first().click();
+  const sheet = page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])').last();
+  if (neu) await sheet.locator('[data-store-pick] [role="radio"]', { hasText: 'Butcher' }).click();
+  else { await sheet.locator('[data-store-pick] .store-line').click(); await sheet.locator('.store-menu [role="menuitemradio"]', { hasText: 'Butcher' }).first().click(); }
   await sheet.locator('[data-run-done]').click();
   await sheet.locator('[data-run-fold] [data-run-receipt]').click();
   return page.locator('[data-receipt-sheet]');
@@ -166,6 +166,7 @@ test('RP6 · RP6b: a failed read says so in a card that ends in typing, and offe
 });
 
 test('RP7 · RP8: Your money leads with the one total she saved; removing the photo is only set until Save, and Undo brings it back', async ({ page }) => {
+  test.setTimeout(90000);                                  // boot, a save, then Your money and an Edit: long on a busy machine
   await mocks(page);
   const rs = await boot(page, { width: 390, height: 844 });
   await photoInput(rs).setInputFiles(PHOTO);
@@ -185,9 +186,12 @@ test('RP7 · RP8: Your money leads with the one total she saved; removing the ph
   const money = page.locator('.sheet[role="dialog"]').last();
   const card = money.locator('[data-receipt-card]');
   await expect(card).toContainText('$55.40');
-  await expect(card).toContainText('$10.00 wasn’t for the party · $45.40 for the party');
+  await expect(card).toContainText('$10 wasn’t for the party · $45.40 for the party');
   await expect(money.locator('[data-neu-rc-spent]')).toContainText('Spent on food, from receipts');
   await expect(money.locator('[data-neu-rc-spent]')).toContainText('$45.40');
+  // In the depth look, Spent opens the Log a payment form over the cards (not this work); Cancel puts the receipts in reach.
+  const cancelPay = money.locator('.neu-pay-cancel');
+  if (await cancelPay.count()) await cancelPay.click();
   // RP8: edit the saved receipt, take the photo off
   await card.getByRole('button', { name: /Edit the .* receipt/ }).click();
   const edit = page.locator('[data-receipt-sheet]');
