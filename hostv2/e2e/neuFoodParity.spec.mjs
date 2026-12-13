@@ -300,8 +300,24 @@ test('F8: with no kitchen the page says why there is no list and offers Who brin
   await expect(card.locator('[data-nk-door="caterer"]')).toContainText('Hire a caterer');
   await expect(card.locator('[data-nk-door="caterer"]')).toContainText('People you’re hiring');
   await expect(page.locator('[data-parts-kit="food"] [data-part-rows="groups"]')).toHaveCount(0);
+  // no kitchen means no list at all: no rows, no shopping key
+  await expect(page.locator('[data-parts-kit="food"]').getByRole('button', { name: /Shop the list|Find it on Instacart/ })).toHaveCount(0);
   await card.locator('[data-nk-door="caterer"]').click();
-  await expect(page.locator('.sheet[role="dialog"], [data-parts-kit="vendors"]').last()).toBeVisible();
+  const dlg = page.locator('.sheet[role="dialog"], [data-parts-kit="vendors"]').last();
+  await expect(dlg).toBeVisible();
+  await expect(dlg).toContainText(/^People you’re hiring/);
+  await expect(dlg).not.toContainText('Who’s bringing what');
+});
+
+test('F8: the Who brings what door opens Bringing (not the vendors sheet)', async ({ page }) => {
+  const plan = { ...PLAN, id: 'no-kitchen-b', name: 'Mom’s 80th', type: 'Birthday', date: '2027-06-17', endDate: '2027-06-21', isDestination: true, venueCity: 'Santa Fe', state: 'NM',
+    guestCount: 10, totalBudget: 4000, foodChoices: { food_style: 'Drop-off catering', alcohol: 'Beer + wine', dest_lodging: 'A room block I guarantee fills' } };
+  await boot(page, '&neu=1', plan, false);
+  await page.locator('[data-parts-kit="food"] [data-no-kitchen] [data-nk-door="bring"]').click();
+  const dlg = page.locator('.sheet[role="dialog"], [data-parts-kit="bringing"]').last();
+  await expect(dlg).toBeVisible();
+  await expect(dlg).toContainText(/bring/i);
+  await expect(dlg).not.toContainText('People you’re hiring');
 });
 
 // SH10 · Where this number came from: two inset cards (the amount with its sum, the price with when it was checked), the sources under a label,
