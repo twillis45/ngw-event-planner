@@ -1,0 +1,125 @@
+// The "Price you found, per lb" box on a pound line (neu, ?neu=1). Asked 12/12/2026: does it work on a pound line?
+// The host types what ONE pound costs; the line counts that price x the pounds on the list, in whole dollars.
+import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
+
+const PLAN = { id: 'price-found', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
+  guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707' };
+
+const boot = async (page) => {
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, PLAN);
+  await page.goto('?elegant=1&parts=new&shell=new&neu=1');
+  await settled(page);
+  await openSectionByName(page, /The spread|Food/, { settle: 700 });
+};
+
+test('a price typed per pound counts price x pounds, in whole dollars', async ({ page }) => {
+  await boot(page);
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  const sheet = page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])');
+  await sheet.getByRole('button', { name: /^Open Chicken wings/ }).first().click();
+  const item = page.locator('[data-shop-item-sheet]');
+  const qtyText = (await item.locator('[data-qty-edit]').innerText()).trim();           // e.g. "18 lbs"
+  const m = qtyText.match(/^([\d.]+)\s*(\S+)/);
+  expect(m, 'the line shows an amount and a unit: ' + qtyText).toBeTruthy();
+  const qty = Number(m[1]); const unit = m[2];
+  expect(unit, 'wings are sold by the pound').toMatch(/^lbs?$/);
+  const form = item.locator('[data-store-found]');
+  await form.scrollIntoViewIfNeeded();
+  await expect(form.locator('label')).toContainText('per lb');
+  if (qty > 1) await expect(form.locator('label')).toContainText('× ' + qty);
+  await form.locator('input[name="found"]').fill('$4.50');
+  await form.getByRole('button', { name: 'Use it' }).click();
+  const expected = Math.round(4.5 * qty);
+  const saved = () => page.evaluate(() => { const e = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1); return Object.values(e.foodLocked || {}); });
+  await expect.poll(saved).toContain(expected);
+  await expect(page.getByText('counted at $' + expected)).toBeVisible();
+});
+
+test('a price that is not a number changes nothing', async ({ page }) => {
+  await boot(page);
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  await page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])').getByRole('button', { name: /^Open Chicken wings/ }).first().click();
+  const form = page.locator('[data-shop-item-sheet] [data-store-found]');
+  await form.scrollIntoViewIfNeeded();
+  await form.locator('input[name="found"]').fill('abc');
+  await form.getByRole('button', { name: 'Use it' }).click();
+  const n = await page.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1) || {}).foodLocked || {}).length);
+  expect(n).toBe(0);
+});
+
+// ── Owner bug 12/12/2026: "price you found per pound, use it, hit enter and it disappears" ──
+const openWings = async (page) => {
+  await boot(page);
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  await page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])').getByRole('button', { name: /^Open Chicken wings/ }).first().click();
+  const item = page.locator('[data-shop-item-sheet]');
+  const qty = Number(((await item.locator('[data-qty-edit]').innerText()).trim().match(/^([\d.]+)/) || [])[1]);
+  const form = item.locator('[data-store-found]');
+  await form.scrollIntoViewIfNeeded();
+  return { item, form, qty };
+};
+for (const how of ['the Use it key', 'Enter']) {
+  test(`after ${how}: the field keeps what was typed, and the sheet says what is counted, in words, persistently`, async ({ page }) => {
+    const { item, form, qty } = await openWings(page);
+    const input = form.locator('input[name="found"]');
+    await input.fill('$4.50');
+    if (how === 'Enter') await input.press('Enter'); else await form.getByRole('button', { name: 'Use it' }).click();
+    const total = Math.round(4.5 * qty);
+    await expect(input).toHaveValue('$4.50');
+    await expect(form.locator('[data-found-readout]')).toHaveText(`Counting $${total} ($4.50 a lb × ${qty})`);
+    // persistent: still there well after a toast would have gone
+    await page.waitForTimeout(5000);
+    await expect(form.locator('[data-found-readout]')).toBeVisible();
+    // the keys row says the amount
+    await expect(item.locator('[data-ni-caps]')).toContainText(`Your price · $${total}`);
+    // Back to the estimate returns, and the readout and the typed price go
+    await item.getByRole('button', { name: 'Back to the estimate' }).click();
+    await expect(form.locator('[data-found-readout]')).toHaveCount(0);
+    await expect(item.locator('[data-ni-caps]')).not.toContainText('Your price');
+    await expect(input).toHaveValue('');
+    const locked = await page.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1) || {}).foodLocked || {}).length);
+    expect(locked).toBe(0);
+  });
+}
+test('a price that is not a number changes nothing, keeps what was typed, and says why in words', async ({ page }) => {
+  const { form } = await openWings(page);
+  const input = form.locator('input[name="found"]');
+  await input.fill('abc');
+  await input.press('Enter');
+  await expect(form.locator('[data-found-error]')).toHaveText('Type a price as a number, like 4.50 for one lb.');
+  await expect(input).toHaveValue('abc');
+  await expect(form.locator('[data-found-readout]')).toHaveCount(0);
+  const n = await page.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1) || {}).foodLocked || {}).length);
+  expect(n).toBe(0);
+  await input.fill('4');
+  await expect(form.locator('[data-found-error]')).toHaveCount(0);
+});
+for (const theme of ['dark', 'light']) {
+  test(`no key's text overflows its box in the cost keys row, ${theme} theme`, async ({ page }, info) => {
+    if (info.project.name === 'mobile') await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => { try { localStorage.setItem('ngw-theme', '' + (window.__t || '')); } catch (e) { /* none */ } });
+    const { item, form } = await openWings(page);
+    await page.evaluate((t) => { localStorage.setItem('ngw-theme', t); }, theme);
+    await page.goto(page.url().replace(/&theme=\w+/, '') + '&theme=' + theme);
+    await settled(page);
+    await openSectionByName(page, /The spread|Food/, { settle: 700 });
+    await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+    await page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])').getByRole('button', { name: /^Open Chicken wings/ }).first().click();
+    const f = page.locator('[data-shop-item-sheet] [data-store-found]');
+    await f.scrollIntoViewIfNeeded();
+    await f.locator('input[name="found"]').fill('4.5');
+    await f.locator('input[name="found"]').press('Enter');
+    const it2 = page.locator('[data-shop-item-sheet]');
+    const r = await it2.locator('[data-cost-ends]').evaluate((row) => [...row.querySelectorAll('button')].map((b) => {
+      const box = b.getBoundingClientRect(); const rg = document.createRange(); rg.selectNodeContents(b); const t = rg.getBoundingClientRect();
+      return { label: b.textContent, overflowX: Math.max(0, Math.round(box.left - t.left), Math.round(t.right - box.right)), scroll: b.scrollWidth - b.clientWidth, h: Math.round(box.height), rowRight: Math.round(row.getBoundingClientRect().right - box.right) };
+    }));
+    console.log('MEASURE-KEYS ' + info.project.name + ' ' + theme + ' ' + JSON.stringify(r));
+    for (const k of r) { expect(k.overflowX, k.label).toBe(0); expect(k.scroll, k.label).toBeLessThanOrEqual(0); expect(k.rowRight, k.label).toBeGreaterThanOrEqual(0); }
+    expect(r.some((k) => /Back to the estimate/.test(k.label))).toBe(true);
+  });
+}

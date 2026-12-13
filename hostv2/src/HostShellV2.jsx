@@ -4050,6 +4050,9 @@ export default function HostShellV2() {
   // option C, 2026-09-26). Collapsed by default; holds the meal counts and the
   // pricing provenance, which used to run as two grey lines under the band.
   const [estOpen, setEstOpen] = useState(false);
+  // 'Price you found': what the host typed per unit, kept in the field (not reset), and why a non-number did nothing, by line.
+  const [foundTyped, setFoundTyped] = useState({});
+  const [foundErr, setFoundErr] = useState({});
   const [showMoreDiets, setShowMoreDiets] = useState(false); // dietary "other" fold (parity: App.js:10850)
   const [showMoreMoments, setShowMoreMoments] = useState(false); // heart-moments fold — the board leads with one
   const [dietOtherOpen, setDietOtherOpen] = useState(false); // "+ Other" custom-diet name entry
@@ -27472,6 +27475,7 @@ export default function HostShellV2() {
                                     <button type="button" className="mini" onClick={() => {
                                       const m = { ...(event.foodLocked || {}) }; delete m[it.id];
                                       const rm = { ...(event.foodReal || {}) }; delete rm[it.id];
+                                      setFoundTyped((t) => { const k = { ...t }; delete k[it.id]; return k; });
                                       patchEvent({ foodLocked: m, foodReal: rm, foodPaidFrom: paidFromTyped(event, it.id) }, name + ' back to the estimate range.');
                                     }}>Back to the estimate</button>
                                   )}
@@ -27809,7 +27813,7 @@ export default function HostShellV2() {
                               {(!real && ((!it.added && foodPlan.hasRealCount && (Number(it.low) || Number(it.high))) || it.locked != null)) ? (
                                 <div className="ni-capline" data-ni-caps>
                                   <span>Counts in your total</span>
-                                  {(() => { const src = pv ? (pv.kind === 'cited' ? (pv.sources.length ? 'From cited sources' : null) : pv.label) : null; /* names live in the where-from disclosure; one here truncates */ return src ? <span className="ni-capsrc">{src}</span> : null; })()}
+                                  {(() => { const src = pv ? (pv.kind === 'cited' ? (pv.sources.length ? 'From cited sources' : null) : pv.label) : null; /* names live in the where-from disclosure; one here truncates */ const lab = it.locked != null ? 'Your price · ' + fmt(it.locked) : src; return lab ? <span className="ni-capsrc">{lab}</span> : null; })()}
                                 </div>
                               ) : null}
                               {endsEl}
@@ -27842,13 +27846,13 @@ export default function HostShellV2() {
                                 return (
                                   <form className="ni-found" data-store-found onSubmit={(e) => {
                                     e.preventDefault();
-                                    const v = String(e.currentTarget.elements.found.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
+                                    const v = String(foundTyped[it.id] != null ? foundTyped[it.id] : e.currentTarget.elements.found.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
                                     const per = parseFloat(v);
-                                    if (!(per >= 0)) return;
+                                    if (!(per >= 0)) { setFoundErr((m) => ({ ...m, [it.id]: 'Type a price as a number, like 4.50 for one ' + unit + '.' })); return; }
+                                    setFoundErr((m) => { const k = { ...m }; delete k[it.id]; return k; });
                                     const n = Math.max(0, Math.round(per * qty));
                                     patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false }, foodPaidFrom: paidFromTyped(event, it.id) },
                                       name + ' — counted at ' + fmt(n) + ', the price you found.');
-                                    e.currentTarget.reset();
                                   }}>
                                     <span className="ni-cap">Check a price · opens their site</span>
                                     <span className="ni-found-stores" data-store-search>
@@ -27856,9 +27860,18 @@ export default function HostShellV2() {
                                     </span>
                                     <label className="fo-cap" htmlFor={'found-' + it.id}>Price you found, per {unit}{qty > 1 ? ' · we count it × ' + qty : ''}</label>
                                     <span style={{ display: 'flex', gap: 8 }}>
-                                      <input id={'found-' + it.id} name="found" className="field" inputMode="decimal" placeholder="$ a price" style={{ flex: 1 }} />
+                                      <input id={'found-' + it.id} name="found" className="field" inputMode="decimal" placeholder="$ a price" style={{ flex: 1 }}
+                                        value={foundTyped[it.id] != null ? foundTyped[it.id] : ''}
+                                        onChange={(e) => { const t = e.target.value; setFoundTyped((m) => ({ ...m, [it.id]: t })); setFoundErr((m) => { if (!m[it.id]) return m; const k = { ...m }; delete k[it.id]; return k; }); }} />
                                       <button type="submit" className="mini">Use it</button>
                                     </span>
+                                    {foundErr[it.id] ? <p className="fine f-warn" role="alert" data-found-error>{foundErr[it.id]}</p> : null}
+                                    {it.locked != null && !real ? (() => {
+                                      // what is counted, in words: the typed unit price when she typed one, else the price per unit the total works out to
+                                      const typed = parseFloat(String(foundTyped[it.id] || '').replace(/^\$/, '').replace(/,/g, ''));
+                                      const per = Number.isFinite(typed) && typed >= 0 ? typed : (qty > 1 ? it.locked / qty : null);
+                                      return <p className="fine" data-found-readout>Counting {fmt(it.locked)}{per != null && qty > 1 ? ' (' + (Number.isFinite(typed) && typed >= 0 ? '' : 'about ') + '$' + per.toFixed(2) + ' a ' + unit + ' × ' + qty + ')' : ''}</p>;
+                                    })() : null}
                                   </form>
                                 );
                               })()}
