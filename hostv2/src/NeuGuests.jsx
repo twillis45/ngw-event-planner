@@ -17,6 +17,7 @@ import { guestCountFor } from '@app/lib/guestCountFor';
 import { rsvpState } from '@app/lib/rsvp';
 import { households, findGuests, FIND_FROM } from '@app/lib/guestRows';
 import { questionsWaitingLine } from '@app/lib/guestInbox';
+import { daysSinceNudge, nudgedRecently, NUDGE_GAP_DAYS } from '@app/lib/replyNudge';
 
 const SEATS_SHOWN = 12;
 const shortDay = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return ''; } };
@@ -164,10 +165,10 @@ export function GuestSentence({ ev, qs, count, setCount, save }) {
 }
 
 // One round token: her initials on a raised key, her first name under it. `state` is her reply once replies matter.
-export function Token({ g, label, ini, state, onOpen, plus }) {
+export function Token({ g, label, ini, state, onOpen, plus, ring }) {
   return (
     <button type="button" className={'neu-g-tok' + (plus ? ' is-plus' : '')} data-tok={g.id} data-state={state || undefined} onClick={onOpen} aria-label={(plus ? 'Plus one of ' : '') + (g.name || 'Guest') + (state ? ', ' + ({ yes: 'coming', maybe: 'maybe', no: 'can’t make it', pending: 'no reply' }[state] || '') : '')}>
-      <span className={'neu-g-disc' + (state ? ' r-' + state : '')} aria-hidden="true">{ini}</span>
+      <span className={'neu-g-disc' + (state ? ' r-' + state : '') + (ring != null ? ' is-nudged' : '')} style={ring != null ? { '--neu-nudge': Math.round(ring * 360) + 'deg' } : undefined} data-nudge-ring={ring != null ? '' : undefined} aria-hidden="true">{ini}</span>
       <span className="neu-g-toklab">{label}</span>
     </button>
   );
@@ -175,12 +176,13 @@ export function Token({ g, label, ini, state, onOpen, plus }) {
 
 /** The room (GI2/GI3/GI7): one token per guest, households as trays, an empty ring for each seat still open. */
 export function GuestRoom({ guests, planned, showReplies, openGuest, find }) {
+  const ringOf = (g) => { if (!showReplies || rsvpState(g) !== 'pending' || !nudgedRecently(g)) return null; return Math.max(0.12, daysSinceNudge(g) / NUDGE_GAP_DAYS); };
   const shown = find ? findGuests(guests, find) : guests;
   const tok = (g) => {
     const st = showReplies ? rsvpState(g) : null;
     const plus = String(g.plusOne || '').trim();
     return [
-      <Token key={g.id || g.name} g={g} ini={initials(g.name)} label={tokLabel(g.name)} state={st} onOpen={() => openGuest(g)} />,
+      <Token key={g.id || g.name} g={g} ini={initials(g.name)} label={tokLabel(g.name)} state={st} ring={ringOf(g)} onOpen={() => openGuest(g)} />,
       plus ? <Token key={(g.id || g.name) + '+1'} g={g} plus ini="+1" label={firstOf(plus) || 'Their +1'} state={st} onOpen={() => openGuest(g)} /> : null,
     ];
   };
@@ -204,6 +206,24 @@ export function GuestRoom({ guests, planned, showReplies, openGuest, find }) {
       </div>
       {more > 0 && <p className="neu-g-fine neu-g-more">+{more} more seats open</p>}
       {find && !shown.length && <p className="neu-g-fine">No one here matches.</p>}
+    </div>
+  );
+}
+
+/** GI8: everyone still out was nudged inside the 3-day gap, so there is nothing to press; the blue rings say when they can be nudged again. */
+function nudgedWord(guests) {
+  const out = guests.filter((g) => rsvpState(g) === 'pending');
+  if (!out.length || !out.every((g) => nudgedRecently(g))) return null;
+  const names = out.map((g) => firstOf(g.name));
+  const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
+  const allToday = out.every((g) => daysSinceNudge(g) === 0);
+  const last = Math.max(...out.map((g) => Date.parse(g.nudgedAt)));
+  const again = shortDay(new Date(last + NUDGE_GAP_DAYS * 86400000).toISOString().slice(0, 10));
+  return (
+    <div className="neu-g-note neu-g-nudged" data-nudged-note>
+      <b>{allToday ? 'Everyone still out was nudged today.' : 'Everyone still out was nudged recently.'}</b>
+      <p>{'The blue ring around ' + list + ' fills over ' + NUDGE_GAP_DAYS + ' days. Full, they can be nudged again (from ' + again + ').'}</p>
+      <p className="neu-g-nothing">Nothing to press. Replies will come to you.</p>
     </div>
   );
 }
@@ -239,6 +259,7 @@ export default function NeuGuestsBody({ p }) {
   const [find, setFind] = useState('');
   const showReplies = trackReplies && (ps.sent || guests.some((g) => rsvpState(g) !== 'pending'));
   const asking = qs.length > 0;
+  const nudgedNote = showReplies ? nudgedWord(guests) : null;
   return (
     <div className="neu-g" data-neu-guests>
       <GuestStepLights steps={steps} />
@@ -252,6 +273,7 @@ export default function NeuGuestsBody({ p }) {
           <GuestCounts ev={ev} ps={ps} planned={planned} named={named} counts={counts} showReplies={showReplies} />
           {named >= FIND_FROM && <input className="neu-g-find" type="search" placeholder="Find someone on the list" aria-label="Find someone on the list" value={find} onChange={(e) => setFind(e.target.value)} />}
           <GuestRoom guests={guests} planned={planned} showReplies={showReplies} openGuest={openGuest} find={find.trim()} />
+          {nudgedNote}
           {showReplies && named > 0 && <p className="neu-g-fine" data-neu-g-legend>Raised = coming · Sunken = no reply · Outline = can’t make it · Amber light = maybe</p>}
           {canAdd && (
             <div className="neu-g-add">

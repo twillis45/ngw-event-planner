@@ -95,3 +95,10 @@
 [data-neu] .neu-g-plain.is-danger{ color:var(--neu-c-danger); }
 [data-neu] .neu-g-row .gk-chev{ flex:none; width:14px; height:14px; color:var(--neu-c-ink2); }
 [data-neu][data-neu] .gk .neu-g-addin{ background:transparent; box-shadow:none; border-radius:0; padding:0; min-height:0; }
+
+/* GI8: the 3-day ring around a nudged token (blue = the lit signal's blue, filling clockwise) and the note under the room */
+[data-neu] .neu-g-disc.is-nudged::before{ content:''; position:absolute; inset:-4px; border-radius:50%; background:conic-gradient(var(--neu-status-now) var(--neu-nudge, 0deg), transparent 0); -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask:radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); pointer-events:none; }
+[data-neu] .neu-g-nudged{ display:flex; flex-direction:column; gap:4px; padding:14px 16px; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-g-nudged b{ font-size:15px; font-weight:600; color:var(--neu-c-ink); }
+[data-neu] .neu-g-nudged p{ margin:0; font-size:13px; line-height:1.4; color:var(--neu-c-ink2); }
+[data-neu] .neu-g-nudged .neu-g-nothing{ margin-top:6px; color:var(--neu-c-ink); }
