@@ -357,6 +357,9 @@ import { shoppingLight } from './shoppingLight';
 import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
 import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
 import './shoppingList.css';
+import './neu-rail.css';
+// The depth look's menu tiles say one word (canvas MN-D): "Your money" is Money, "Food, drinks & supplies" is Food. The full label stays the row's accessible name.
+const railShort = (l) => String(l || '').replace(/^(Your|The) /, '').split(/[ ,&]/)[0];
 import './neu-pop.css';
 import { isStorePricesConfigured, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
 import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost } from '@app/lib/vendorAccountability/derive';
@@ -13610,6 +13613,7 @@ export default function HostShellV2() {
                   aria-labelledby={'side-l-part-' + p.id + (shellLooseState(p) ? ' side-comma side-st-part-' + p.id : '')} title={areaLabelFor(p.id, event)} onClick={() => { setShellMenu(false); openPart(p); }}>
                   {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
                   <span className="srail-l" id={'side-l-part-' + p.id}>{areaLabelFor(p.id, event)}</span>
+                  <span className="srail-l" id={'side-l-part-' + p.id} data-short={railShort(areaLabelFor(p.id))}>{areaLabelFor(p.id)}</span>
                   {shellStateTag(shellLooseState(p), 'side-st-part-' + p.id)}
                 </button>
               ))}
@@ -13628,7 +13632,7 @@ export default function HostShellV2() {
                     aria-label={shellOn ? undefined : (r.k === 'pass' ? r.label + ' · ' + passNote() : r.label)} title={r.label}
                     onClick={() => { setShellMenu(false); goToSection(r.k); }}>
                     {sectionIcon(r.k)}
-                    <span className="srail-l" id={shellOn ? 'side-l-' + r.k : undefined}>{r.label}
+                    <span className="srail-l" id={shellOn ? 'side-l-' + r.k : undefined} data-short={railShort(r.label)}>{r.label}
                       {/* The ☰ menu's pass row said where this event stands
                           (passNote). The rail is the menu on every wide layout
                           (owner, 11/23 and 11/24/2026: every menu item stays
