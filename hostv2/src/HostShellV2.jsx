@@ -18021,6 +18021,7 @@ export default function HostShellV2() {
               choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); },
               diet: over({ kind: 'food', focus: 'diet' }),
               bring: legacy('bringing'),
+              bringDish: (id) => legacy('bringing', { focus: id })(),
               add: () => { setFoodAddOpen(true); legacy('food')(); },
               sourcing: () => { setFoodSect(m => ({ ...m, sourced: true })); legacy('food')(); },
               everything: legacy('food'),
