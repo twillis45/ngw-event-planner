@@ -227,7 +227,7 @@ test('shopping cue routes to the FIRST unbought line, never the food-plan sectio
 test('dietary cue routes to the allergies & diets gate, not the food plan top', () => {
   const p = deriveEventPhaseProgress(withMenuPicked(base({ type: 'bbq', date: '2026-08-20', rainPlan: 'Carport' })), NOW);
   expect(p.nextCue).toBeTruthy();
-  expect(p.nextCue.label).toMatch(/dietary/i);
+  expect(p.nextCue.label).toMatch(/allerg/i);
   expect(p.nextCue.route).toEqual({ tab: 'Planning', focusField: 'fp-diet-e-pp' });
 });
 

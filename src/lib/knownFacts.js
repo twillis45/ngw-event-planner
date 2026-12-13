@@ -26,7 +26,7 @@
 import { guestCountFor, SOURCE_PLAYBOOK_TYPICAL } from './guestCountFor';
 import { venueFor, isHomeVenueName } from './venueFor';
 import { parseStartMinutes, eventClock } from './eventWhen';
-import { dietTagFor } from './dietRows';
+import { dietTagFor, ALLERGY_TAGS } from './dietRows';
 
 const opts = (d) => (d && Array.isArray(d.options) ? d.options.map(String) : []);
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
@@ -475,10 +475,13 @@ const chipTags = (event) => {
   const fc = (event && event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
   const out = [];
   for (const [k, v] of Object.entries(fc)) {
-    if (!/^dietary(_|$)/.test(k)) continue;
+    const isAllergyKey = /^(allergy|allergies)(_|$)/.test(k);
+    if (!isAllergyKey && !/^dietary(_|$)/.test(k)) continue;
     for (const x of (Array.isArray(v) ? v : String(v == null ? '' : v).split(','))) {
       const t = dietTagFor(x);
-      if (t && !out.includes(t)) out.push(t);
+      // An allergy question names allergies: a diet ticked on `dietary` never joins it. A tag an
+      // older record stored on `dietary` (Nut allergy) still counts, by its class.
+      if (t && (isAllergyKey || ALLERGY_TAGS.includes(t)) && !out.includes(t)) out.push(t);
     }
   }
   return out;

@@ -10,3 +10,10 @@
 export const MEALS = Object.freeze(['Standard', 'Vegetarian', 'Vegan', 'Pescatarian']);
 export const ALLERGENS = Object.freeze(['Peanut', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Soy', 'Wheat / gluten', 'Sesame']);
 export const DIET_RULES = Object.freeze(['Gluten-free', 'Dairy-free', 'Halal', 'Kosher', 'No alcohol']);
+
+// The allergy chips a playbook's Allergies decision offers (owner, 12/13/2026:
+// "Dietary needs aren't allergies"). Every string is a DIET_KEYWORDS key, so a
+// tick flags the lines it affects; 'Celiac' is the medical gluten need and
+// 'Milk allergy' the dairy allergy, both distinct from the diet choices
+// Gluten-free and Dairy-free, which are preferences.
+export const ALLERGY_OPTIONS = Object.freeze(['Nut allergy', 'Shellfish', 'Egg allergy', 'Milk allergy', 'Soy allergy', 'Fish allergy', 'Sesame allergy', 'Celiac']);

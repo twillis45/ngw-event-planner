@@ -115,7 +115,7 @@ describe('the Game Night reproduction — a shopping line is not a decision', ()
 describe('completed decisions cannot become the active one', () => {
   test('a settled decision on its OWN action reports settled, and renders no panel', () => {
     const ev = gameNightEvent();
-    const settledFoodAction = { id: 'phase:food', title: 'Note dietary needs on the food plan', route: { tab: 'Planning' } };
+    const settledFoodAction = { id: 'phase:food', title: 'Note food allergies on the plan', route: { tab: 'Planning' } };
     const sel = resolveSelection(settledFoodAction, resolversFor(ev));
     expect(sel.completionState).toBe('settled');
     expect(sel.selectedOption).toBe('host cooks');

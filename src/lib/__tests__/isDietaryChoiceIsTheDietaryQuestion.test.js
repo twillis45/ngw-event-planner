@@ -28,6 +28,12 @@ const DIETARY = [
   ['Bridal Shower', 'dietary'],
   ['Brunch', 'dietary'],
   ['Crab Feast', 'dietary'],
+  ['Dinner Party', 'allergies'],
+  ['Birthday', 'allergies'],
+  ['Baby Shower', 'allergies'],
+  ['Bridal Shower', 'allergies'],
+  ['Brunch', 'allergies'],
+  ['Crab Feast', 'allergies'],
   ['Thanksgiving Hosting', 'dietary_table'],
   ['Friendsgiving', 'dietary_table'],
 ];

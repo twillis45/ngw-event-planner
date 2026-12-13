@@ -135,9 +135,9 @@ describe('record-keyed ids — the count moves, the id stays', () => {
     })).toBe('decision:t-9');
     // Tier 6.4 shape (the blocker's own decision key):
     expect(_topActionId({
-      category: 'decision', title: 'Collect dietary restrictions & allergies',
-      decision: 'dietary', primaryRoute: { tab: 'Planning', focusField: 'food-plan' },
-    })).toBe('decision:dietary');
+      category: 'decision', title: 'Collect food allergies',
+      decision: 'allergies', primaryRoute: { tab: 'Planning', focusField: 'food-plan' },
+    })).toBe('decision:allergies');
     // Non-decision categories keep the wave-5 form.
     expect(_topActionId({ category: 'vendor', title: 'Confirm X.', primaryRoute: { tab: 'Vendors', vendorId: 'v9' } }))
       .toBe('top:vendor:v9');
@@ -146,7 +146,7 @@ describe('record-keyed ids — the count moves, the id stays', () => {
   // WAVE-7 SEAM FIX (2026-07-15): tier 6.4's re-wrap in _selectEventNextActionInner
   // DROPPED topPlaybookDecision's `decision` field, so the live ladder card slugged
   // ('top:decision:collect-dietary-…') while the registry child keyed
-  // 'decision:dietary' — the SAME record billed twice (ladder card + child of
+  // 'decision:allergies' — the SAME record billed twice (ladder card + child of
   // bundle:decisions) and a snooze written on either id detached from the other.
   // The re-wrap now carries the record through; this pins it END-TO-END on the
   // live lateFeast fixture (tier 6.4 dietary blocker + decisions-surface raise).
@@ -158,23 +158,23 @@ describe('record-keyed ids — the count moves, the id stays', () => {
       .filter(Boolean);
     // Exactly one appearance of the record — the ladder card won; the registry
     // child collapsed out of bundle:decisions instead of double-billing.
-    expect(allIds.filter((id) => id === 'decision:dietary')).toHaveLength(1);
-    const card = plan.nextActions.find((a) => a.id === 'decision:dietary');
+    expect(allIds.filter((id) => id === 'decision:allergies')).toHaveLength(1);
+    const card = plan.nextActions.find((a) => a.id === 'decision:allergies');
     expect(card).toBeTruthy();
     expect(card.source).toBe('ladder');                     // tier 6.4's rich copy
-    expect(String(card.title)).toMatch(/dietary/i);
+    expect(String(card.title)).toMatch(/allerg/i);
     const bundle = plan.nextActions.find((a) => a.id === 'bundle:decisions');
-    expect(bundle && bundle.items.some((i) => i.id === 'decision:dietary')).toBe(false);
+    expect(bundle && bundle.items.some((i) => i.id === 'decision:allergies')).toBe(false);
 
     // A snooze on the canonical id follows the debt across producers: gone from
     // the ranked list (card AND any bundle child), set aside exactly once.
-    const ev2 = { ...ev, snoozed: { 'decision:dietary': iso(2) } };
+    const ev2 = { ...ev, snoozed: { 'decision:allergies': iso(2) } };
     const plan2 = eventPlan(ev2);
     const ids2 = plan2.nextActions
       .flatMap((a) => [a.id, ...((a.items || []).map((i) => i.id))])
       .filter(Boolean);
-    expect(ids2).not.toContain('decision:dietary');
-    const aside = plan2.setAside.filter((a) => a.id === 'decision:dietary');
+    expect(ids2).not.toContain('decision:allergies');
+    const aside = plan2.setAside.filter((a) => a.id === 'decision:allergies');
     expect(aside).toHaveLength(1);
     expect(aside[0].snoozedUntil).toBe(iso(2));
   });

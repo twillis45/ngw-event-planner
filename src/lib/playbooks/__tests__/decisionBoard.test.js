@@ -248,7 +248,7 @@ describe('Wave-2a prioritization recovery (DECISION_SCHEMA_SPEC §4.A/§6)', () 
     expect(idx(b.open, 'steam_vs_order')).toBeLessThan(idx(b.open, 'sides'));
     expect(idx(b.open, 'crab_size')).toBeLessThan(idx(b.open, 'drinks'));
     // high-weight dietary (allergy safety) leads them all.
-    expect(idx(b.open, 'dietary')).toBe(0);
+    expect(idx(b.open, 'allergies')).toBe(0);
   });
 
   // (2) GUARDED CROSS-BAND HEART-FLOAT — retirement mixed band (event 15 days out).

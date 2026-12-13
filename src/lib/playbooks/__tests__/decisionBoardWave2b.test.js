@@ -38,9 +38,9 @@ describe('Wave-2b horizon — same type at 3d vs 90d differs in partition + orde
   test('SHORT runway (3d, rush): every crab decision is ACTIVE — nothing deferred', () => {
     expect(crab3.deferred).toEqual([]);
     // dietary (the allergy gate) leads the active board.
-    expect(crab3.open[0].id).toBe('dietary');
+    expect(crab3.open[0].id).toBe('allergies');
     expect(crab3.open.map((r) => r.id)).toEqual(
-      expect.arrayContaining(['dietary', 'steam_vs_order', 'crab_size', 'where_buy', 'sides', 'drinks']),
+      expect.arrayContaining(['allergies', 'steam_vs_order', 'crab_size', 'where_buy', 'sides', 'drinks']),
     );
   });
 
@@ -51,8 +51,8 @@ describe('Wave-2b horizon — same type at 3d vs 90d differs in partition + orde
     expect(deferredIds).toEqual(expect.arrayContaining(['steam_vs_order', 'crab_size', 'where_buy', 'sides', 'drinks']));
     // Wave-2b.1 ANCHOR: `dietary` is HIGH-weight (an ER-risk allergy gate) — the one call a
     // planner surfaces EARLY (put it in the invite), so it stays ACTIVE even far out, never parked.
-    expect(crab90.open.map((r) => r.id)).toContain('dietary');
-    expect(deferredIds).not.toContain('dietary');
+    expect(crab90.open.map((r) => r.id)).toContain('allergies');
+    expect(deferredIds).not.toContain('allergies');
     // Deferred rows are honestly labelled "comes up closer to the date".
     for (const r of crab90.deferred) {
       expect(r.horizon).toBe('later');
@@ -92,13 +92,13 @@ describe('Wave-2b derived importance — Birthday no longer collapses to a due-d
 
   test('"Confirm guest count" and the allergy/dietary row rank ABOVE "Pick a theme/vibe"', () => {
     expect(idxOf(bd.open, 'headcount')).toBeGreaterThanOrEqual(0);
-    expect(idxOf(bd.open, 'dietary')).toBeGreaterThanOrEqual(0);
+    expect(idxOf(bd.open, 'allergies')).toBeGreaterThanOrEqual(0);
     expect(idxOf(bd.open, 'theme')).toBeGreaterThanOrEqual(0);
     // A due-date sort ranks theme first (it is soonest-due) — derived importance must not.
     expect(idxOf(bd.open, 'headcount')).toBeLessThan(idxOf(bd.open, 'theme'));
-    expect(idxOf(bd.open, 'dietary')).toBeLessThan(idxOf(bd.open, 'theme'));
+    expect(idxOf(bd.open, 'allergies')).toBeLessThan(idxOf(bd.open, 'theme'));
     // The dietary/allergy safety row leads the whole board.
-    expect(bd.open[0].id).toBe('dietary');
+    expect(bd.open[0].id).toBe('allergies');
   });
 
   // NOTE (fleet-wide priority-axis authoring): every one of the 39 playbooks now carries an
@@ -108,7 +108,7 @@ describe('Wave-2b derived importance — Birthday no longer collapses to a due-d
   // verified DIRECTLY here with synthetic decisions, decoupled from any playbook's authoring.
   test('Birthday rows are now AUTHORED (theme still sinks, via authored weight not derived)', () => {
     const theme = bd.open.find((r) => r.id === 'theme');
-    const dietary = bd.open.find((r) => r.id === 'dietary');
+    const dietary = bd.open.find((r) => r.id === 'allergies');
     expect(theme.importanceBasis).toBe('authored');
     expect(dietary.importanceBasis).toBe('authored');
     // authored rationale surfaces as the rankReason (the show-your-work honesty path).
@@ -137,10 +137,10 @@ describe('Wave-2b — the 2 authored playbooks are byte-identical to Wave-2a', (
     // Wave-2a exact scenario: event today (dte=0) — rush, nothing deferred.
     const b = playbookDecisionBoard({ id: 'e', type: 'Crab Feast', date: '2026-01-15', guestMode: 'count', guestCount: 20 }, '2026-01-15');
     expect(b.deferred).toEqual([]);
-    expect(idxOf(b.open, 'dietary')).toBe(0);
+    expect(idxOf(b.open, 'allergies')).toBe(0);
     // authored, never derived — the flagship keeps its authored weight + rationale.
-    expect(b.open.find((r) => r.id === 'dietary').importanceBasis).toBe('authored');
-    expect(b.open.find((r) => r.id === 'dietary').rankReason).toMatch(/ER risk/);
+    expect(b.open.find((r) => r.id === 'allergies').importanceBasis).toBe('authored');
+    expect(b.open.find((r) => r.id === 'allergies').rankReason).toMatch(/ER risk/);
     // reversibility axis still participates (Wave-2a assertion).
     expect(idxOf(b.open, 'steam_vs_order')).toBeLessThan(idxOf(b.open, 'where_buy'));
     expect(idxOf(b.open, 'steam_vs_order')).toBeLessThan(idxOf(b.open, 'sides'));

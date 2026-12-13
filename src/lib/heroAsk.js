@@ -51,6 +51,7 @@ export const ASK_KINDS = Object.freeze({
   'food-provider': 'Decide who provides the food.',
   'food-service': 'Choose how the food is served.',
   'food-dietary': 'Note the dietary needs.',
+  'food-allergy': 'Note the food allergies.',
   menu: 'Decide the menu.',
   'get-food': 'Get the food.',
   // A buy that is not food (a bug-spray kit, plates, ice-chest supplies) is

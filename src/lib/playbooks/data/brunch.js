@@ -49,6 +49,7 @@ import repast from './repast';
 
 // A line another playbook already prices, read from it (never retyped), with
 // this playbook's own quantity, name and note laid over it.
+import { ALLERGY_OPTIONS } from '../../dietOptions';
 const reuse = (pb, id, over = {}) => {
   const src = (pb.purchases || []).find((p) => p.id === id);
   if (!src) throw new Error(`brunch: ${pb.type} has no purchase ${id}`);
@@ -134,10 +135,8 @@ const brunch = {
       when: 'T-14d', blocks: ['beverage_purchases'], weight: 'med', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'can-derive',
       priorityBasis: { rationale: 'It sets the bottles and glassware, and it is easy to change at the store.', tier: 'reasoned' },
       why: 'Coffee, tea and juice are on the list whatever you pick. A mimosa bar adds sparkling wine; a Bloody Mary bar adds vodka, mix and garnish.' },
-    { id: 'dietary', ask: 'Any allergies, vegetarians, or diets to cook around?', label: 'Dietary needs and allergies', timingCategory: 'invitation', options: ['Vegetarian', 'Vegan', 'Pescatarian', 'Gluten-free', 'Nut allergy', 'Dairy-free', 'Shellfish', 'Halal', 'Kosher', 'Alcohol-free'], default: null,
-      when: 'T-14d', blocks: ['menu'], weight: 'high', reversibility: 'costly', emotionalWeight: 'med', difmCapable: 'needs-host',
-      priorityBasis: { rationale: 'Eggs, dairy and wheat are in most brunch dishes, so an allergy has to be known before the menu locks.', tier: 'reasoned' },
-      why: 'Eggs, milk and wheat are three of the nine major allergens and most brunch dishes carry all three. Ask with the invite and label every dish card.' },
+    { id: 'allergies', ask: 'Does anyone have a food allergy?', label: 'Allergies', decisionType: 'multi', timingCategory: 'invitation', options: [...ALLERGY_OPTIONS], default: null, when: 'T-14d', blocks: ['menu'], weight: 'high', reversibility: 'costly', emotionalWeight: 'med', difmCapable: 'needs-host', priorityBasis: { rationale: 'Eggs, dairy and wheat are in most brunch dishes, so an allergy has to be known before the menu locks.', tier: 'reasoned' }, why: 'Eggs, milk and wheat are three of the nine major allergens and most brunch dishes carry all three. Ask with the invite and label every dish card.' },
+    { id: 'dietary', ask: 'Any vegetarians or diets to cook around?', label: 'Diets and preferences', decisionType: 'multi', timingCategory: 'invitation', options: ['Vegetarian', 'Vegan', 'Pescatarian', 'Dairy-free', 'Halal', 'Kosher', 'Alcohol-free'], default: null, when: 'T-14d', blocks: ['menu'], weight: 'med', reversibility: 'costly', emotionalWeight: 'low', difmCapable: 'needs-host', priorityBasis: { rationale: 'A diet is a preference, not a danger, but a table with no main for a guest is a failed menu; ask before it locks.', tier: 'reasoned' }, why: 'A vegetarian, vegan, halal or kosher guest needs a main they can eat, not just the sides. Ask with the invite, and plan that dish before the menu locks.' },
   ],
 
   milestones: [

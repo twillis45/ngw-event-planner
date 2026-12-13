@@ -296,7 +296,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
       }
       : !dietaryDone
         ? {
-          label: 'Note dietary needs on the food plan',
+          label: 'Note food allergies on the plan',
           route: { tab: 'Planning', focusField: `fp-diet-${ev.id}` },
           // Its own question, the one the allergy step asks (owner's iPad,
           // 11/21/2026): under the food domain the hero otherwise read
@@ -305,7 +305,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
           // gate's debt ("Collect dietary restrictions & allergies"), so it
           // declares that record and every tier keys it 'decision:dietary' —
           // set aside here or there, it is set aside in both.
-          extra: { ask: allergyAsk(ev), decision: 'dietary' },
+          extra: { ask: allergyAsk(ev), decision: 'allergies' },
         }
         : { label: null, route: null, extra: null };
   // THE SHOP CLOCK, read once for both rows below (issue #100 D-11): the

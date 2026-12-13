@@ -1,14 +1,14 @@
 // ─── ONE ALLERGY STEP (owner ruling 2, 11/21/2026) ───────────────────────────
 //
 // The allergy was asked by two producers: the decision-first gate
-// ("Collect dietary restrictions & allergies", playbooks.topPlaybookDecision,
-// keyed 'decision:dietary') and the food area's cue ("Note dietary needs on the
+// ("Collect food allergies", playbooks.topPlaybookDecision,
+// keyed 'decision:allergies') and the food area's cue ("Note dietary needs on the
 // food plan", phaseProgress, keyed 'phase:food'). Both asked "Who has a food
 // allergy?", both could be on the list at once, and setting one aside left the
 // other standing — the 'phase:food' snooze did not even name the allergy, it
 // named the whole food area.
 //
-// One rule now: the allergy step is ONE debt with ONE id, 'decision:dietary',
+// One rule now: the allergy step is ONE debt with ONE id, 'decision:allergies',
 // whichever producer raises it. Answering (dietaryNoted, the shared rule) clears
 // both; setting either aside sets the step aside; and a set-aside is not a
 // handled food area. (A third tier adopted the cue too: the readiness ladder
@@ -43,7 +43,7 @@ const owed = (type, extra) => {
   return ev;
 };
 const plan = (ev) => eventPlan(ev, buildExperienceContext(ev, null, 1)) || {};
-const isAllergyAsk = (a) => !!a && /food allergy|dietary (needs|restrictions)/i.test(`${a.ask || ''} ${a.title || ''}`);
+const isAllergyAsk = (a) => !!a && /food allerg|dietary (needs|restrictions)/i.test(`${a.ask || ''} ${a.title || ''}`);
 const allergyAsks = (ev) => (plan(ev).nextActions || []).filter(isAllergyAsk);
 const setAsideAsks = (ev) => (plan(ev).setAside || []).filter(isAllergyAsk);
 const snooze = (ev, id) => ({ ...ev, snoozed: { ...(ev.snoozed || {}), [id]: daysFromNow(3) } });
@@ -56,23 +56,23 @@ describe.each([['Thanksgiving Hosting'], ['Birthday']])('%s', (type) => {
 
   test('it is asked once, under one id', () => {
     const asks = allergyAsks(owed(type));
-    expect(asks.map((a) => a.id)).toEqual(['decision:dietary']);
+    expect(asks.map((a) => a.id)).toEqual(['decision:allergies']);
   });
 
-  test('setting aside "Collect dietary restrictions & allergies" sets aside the food-plan cue too', () => {
-    const ev = snooze(owed(type), 'decision:dietary');
+  test('setting aside "Collect food allergies" sets aside the food-plan cue too', () => {
+    const ev = snooze(owed(type), 'decision:allergies');
     expect(allergyAsks(ev)).toEqual([]);
     // It is in the set-aside pile once, and comes back on its own.
-    expect(setAsideAsks(ev).map((a) => a.id)).toEqual(['decision:dietary']);
+    expect(setAsideAsks(ev).map((a) => a.id)).toEqual(['decision:allergies']);
   });
 
-  test('the reverse: setting aside the food-plan cue sets aside "Collect dietary restrictions & allergies"', () => {
+  test('the reverse: setting aside the food-plan cue sets aside "Collect food allergies"', () => {
     // A month out no food buy is in its window, so the gate is quiet and the
     // food-plan cue is the only producer. Set aside whatever id that card
     // carries — exactly what the shell writes — then let the buy window open.
     const far = owed(type, { date: daysFromNow(30) });
     const cue = (plan(far).nextActions || []).find(isAllergyAsk);
-    expect(cue && cue.title).toMatch(/^Note dietary needs on the food plan/);
+    expect(cue && cue.title).toMatch(/^Note food allergies on the plan/);
     const near = { ...snooze(far, cue.id), date: daysFromNow(6) };
     expect(allergyAsks(near)).toEqual([]);
     // Setting the allergy aside does not set aside the rest of the food area.
@@ -80,7 +80,7 @@ describe.each([['Thanksgiving Hosting'], ['Birthday']])('%s', (type) => {
   });
 
   test('set aside is not handled: the food area still counts it open', () => {
-    expect(foodArea(snooze(owed(type), 'decision:dietary')).handled).toBe(false);
+    expect(foodArea(snooze(owed(type), 'decision:allergies')).handled).toBe(false);
   });
 
   test('answering in either place clears both, and the checklist step with them', () => {

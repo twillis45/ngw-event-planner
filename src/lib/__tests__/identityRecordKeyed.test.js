@@ -330,10 +330,10 @@ describe('a snooze follows the seating debt across a count mutation', () => {
 // A decision debt keyed `decision:<id>` must appear exactly ONCE whether the ladder
 // tier or the registry surfaces it — no double-bill across the summary and the row.
 describe('the canonical decision id is not double-billed across producers', () => {
-  test('decision:dietary appears exactly once across ladder + registry bundle', () => {
+  test('decision:allergies appears exactly once across ladder + registry bundle', () => {
     const plan = eventPlan(overdueBundle());
     const ids = allProducedActions(plan).map((a) => a.id).filter(Boolean);
-    expect(ids.filter((id) => id === 'decision:dietary')).toHaveLength(1);
+    expect(ids.filter((id) => id === 'decision:allergies')).toHaveLength(1);
   });
 
   test('no produced id appears twice anywhere in the plan', () => {
