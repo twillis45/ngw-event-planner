@@ -1,0 +1,425 @@
+// FlightsCockpit — the flights, one stage at a time, in the depth look (canvas FLC1–FLC11, FLC3-D, FLC4-D, FLC3-IP).
+// Same pattern as the stay (LodgingCockpit): one dominant thing per view, picking writes the fare as 'chosen' and fills
+// the Flights line in Your money in the same patch. Fares come two ways: typed (or a pasted link's route and dates) and,
+// only when the app has a configured fare service, looked up when the host taps "Find fares". A looked-up figure always
+// carries its source and search time; a typed one says "typed by you". Booking happens on the airline's own site.
+import { useRef, useState } from 'react';
+import CityField from './CityField.jsx';
+import { airportPicks } from '@app/lib/airports';
+import { withTripRow, tripPrepaid, tripMoney } from '@app/lib/tripBudget';
+import { tripInsuranceRange } from '@app/lib/budgetEstimator';
+import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
+import { formatCurrency } from '@app/lib/currency';
+import { flightSearchLink, flightSearchChoices } from '@app/lib/flightSearch';
+import { readFlightLink } from '@app/lib/flightLink';
+import { addFare, chooseFare, chosenFare, addFoundFares, retypeFare } from '@app/lib/flightFares';
+import { fareSearchFrom, fareTotals, travelerCount, normalizeFareResponse, isExpired, clockTime, localClock, legsLine, FARE_SOURCE } from '@app/lib/fareLookup';
+import { airlineSite } from '@app/lib/contactLinks';
+import { isFareServiceConfigured, findFares as defaultFindFares } from './fareService.js';
+import './neu-flights.css';
+
+const AIRLINES = ['American', 'Delta', 'United', 'Southwest', 'JetBlue', 'Spirit', 'Frontier', 'Alaska'];
+const STEPS = ['Find a fare', 'Bring it back', 'Compare', 'Choose', 'Booked'];
+const VIEW = { // step number (1-5) and the step's own word
+  find: [1, 'Find a fare'], empty: [1, 'Find a fare'], link: [2, 'Bring it back'], searching: [2, 'Searching'], results: [2, 'Results'],
+  none: [2, 'No results'], unreachable: [2, 'Not reached'], compare: [3, 'Compare'], expired: [3, 'Compare'], choose: [4, 'Choose'], booked: [5, 'Booked'],
+};
+const BACK = { link: ['find', 'Find a fare'], searching: ['find', 'Find a fare'], results: ['find', 'Find a fare'], none: ['find', 'Find a fare'], unreachable: ['find', 'Find a fare'],
+  compare: ['find', 'Find a fare'], expired: ['compare', 'Compare'], choose: ['compare', 'Compare'], booked: ['choose', 'Choose'] };
+const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const forWord = (n) => (n === 1 ? 'for you' : n === 2 ? 'for two' : 'for ' + n);
+const money = (n) => formatCurrency(n);
+const SRC = FARE_SOURCE.duffel;
+
+const lookedUp = (o) => !!(o && o.source === 'duffel');
+const sourceLine = (o) => (lookedUp(o) ? SRC + ' · ' + clockTime(o.searchedAt) + (o.typedTotal != null ? ' · edited by you' : '') : 'typed by you');
+
+function Badge({ o }) {
+  return <span className="neu-fl-src" data-fare-source={lookedUp(o) ? 'duffel' : 'typed'}>{sourceLine(o)}</span>;
+}
+
+function Steps({ view, back, goBack }) {
+  const [n, word] = VIEW[view];
+  return (
+    <div className="neu-fl-steps" data-neu-fl-steps>
+      {back && <button type="button" className="neu-fl-back" onClick={goBack}>{back}</button>}
+      <span className="neu-lc-dots" aria-hidden="true">{STEPS.map((s, i) => <span key={s} className={'neu-fl-dot' + (i + 1 === n ? ' is-on' : i + 1 < n ? ' is-done' : '')} />)}</span>
+      <span className="neu-fl-step-t">{word}</span>
+      <span className="neu-fl-step-n">{n} of {STEPS.length}</span>
+    </div>
+  );
+}
+
+function Head({ kicker, title }) {
+  return <div className="neu-fl-head"><span className="neu-fl-kicker">{kicker}</span><h2 className="neu-fl-h1">{title}</h2></div>;
+}
+
+export default function FlightsCockpit({ event, patch, findFares = defaultFindFares, serviceOn = isFareServiceConfigured() }) {
+  const f = (event.flights && typeof event.flights === 'object') ? event.flights : {};
+  const [from, setFrom] = useState(f.from || '');
+  const [opts, setOpts] = useState(Array.isArray(f.options) ? f.options.filter((o) => o && tripMoney(o.total) != null) : []);
+  const [code, setCode] = useState(f.confirmation || '');
+  const [note, setNote] = useState(f.note || '');
+  const [pasted, setPasted] = useState('');
+  const [linkSaid, setLinkSaid] = useState(null);
+  const [newAir, setNewAir] = useState('');
+  const [newTot, setNewTot] = useState('');
+  const [answer, setAnswer] = useState(null);
+  const [started, setStarted] = useState(null);
+  const [picked, setPicked] = useState([]);
+  const [retype, setRetype] = useState('');
+  const [nav, setNav] = useState(null);
+  const token = useRef(0);
+
+  const chosen = chosenFare(opts);
+  const evFlights = { ...event, flights: { ...f, from } };
+  const door = flightSearchLink(evFlights);
+  const choices = flightSearchChoices(evFlights);
+  const search = fareSearchFrom(evFlights);
+  const travelers = travelerCount(event);
+  const hasFrom = !!from.trim();
+  const expiredNow = (o) => isExpired(o, Date.now());
+
+  // Where the host is: what they last asked for, else what the plan already holds.
+  const rest = !hasFrom ? 'empty' : f.confirmation && chosen ? 'booked' : chosen ? (expiredNow(chosen) ? 'expired' : 'choose') : opts.length ? 'compare' : 'find';
+  const view = (nav === 'choose' || nav === 'booked') && !chosen ? rest : nav || rest;
+  const go = (v) => setNav(v);
+  const [back, backLabel] = BACK[view] || [null, null];
+
+  const save = (p, msg) => patch({ flights: { ...f, ...p } }, msg);
+  const saveFrom = () => { const v = from.trim(); if (v !== String(f.from || '')) save({ from: v }); };
+  const totalsOf = (o) => fareTotals(o.total, travelers);
+
+  const readPasted = () => {
+    const r = readFlightLink(pasted);
+    if (!r) { setLinkSaid({ bad: true }); go('link'); return; }
+    const air = Array.isArray(f.airports) ? f.airports : [];
+    const hasTo = air.some((x) => x && String(x.code || '').toUpperCase() === r.to);
+    setFrom(r.from);
+    patch({ flights: { ...f, from: r.from, link: pasted.trim(), airports: hasTo ? air : [...air, { code: r.to, name: '' }] } }, 'Read ' + r.from + ' to ' + r.to + ' from the link.');
+    setLinkSaid({ r, differs: !!(event && event.date && String(event.date).slice(0, 10) !== r.depart) });
+    go('link');
+  };
+
+  const addTyped = () => {
+    const t = tripMoney(newTot);
+    if (t == null) return;
+    const next = addFare(opts, { airline: newAir, total: t, link: linkSaid && linkSaid.r ? pasted : '' });
+    setOpts(next); setNewAir(''); setNewTot('');
+    save({ options: next }, 'Added to your fares.');
+    go('compare');
+  };
+  const dropOpt = (i) => {
+    const next = opts.filter((_, j) => j !== i);
+    setOpts(next);
+    save({ options: next });
+    if (!next.length) go('find');
+  };
+
+  // Choosing is saved, like picking a stay: the fare is marked chosen and its trip total lands in Your money.
+  const choose = (i) => {
+    const o = opts[i];
+    const next = chooseFare(opts, i);
+    const now = next[i] && next[i].status === 'chosen';
+    const air = o.airline === 'Another airline' ? '' : o.airline;
+    const trip = totalsOf(o).forTrip;
+    setOpts(next);
+    patch({
+      ...(now ? withTripRow(event, 'flights', String(trip)) : null),
+      flights: { ...f, options: next, ...(now ? { totalCost: trip, airline: air } : null) },
+    }, now ? 'Chosen: ' + o.airline + '. It is the Flights line in Your money.' : 'Let go.');
+    go(now ? 'choose' : 'compare');
+  };
+
+  const typeOver = (i) => {
+    const t = tripMoney(retype);
+    if (t == null) return;
+    const next = retypeFare(opts, i, t);
+    const trip = fareTotals(t, travelers).forTrip;
+    const was = opts[i] && opts[i].status === 'chosen';
+    setOpts(next); setRetype('');
+    patch({ ...(was ? withTripRow(event, 'flights', String(trip)) : null), flights: { ...f, options: next, ...(was ? { totalCost: trip } : null) } }, 'Typed in place of the expired fare.');
+    go(was ? 'choose' : 'compare');
+  };
+
+  const runSearch = async () => {
+    if (!search) return;
+    const id = ++token.current;
+    setStarted(new Date()); go('searching');
+    let r;
+    try { r = normalizeFareResponse(await findFares(search)); } catch (e) { r = { status: 'unreachable', searchedAt: null, offers: [] }; }
+    if (token.current !== id) return;
+    setAnswer(r); setPicked([]);
+    go(r.status === 'ok' ? 'results' : r.status);
+  };
+  const cancelSearch = () => { token.current += 1; go('find'); };
+  const takePicked = () => {
+    if (!answer || !picked.length) return;
+    const next = addFoundFares(opts, answer.offers.filter((o) => picked.includes(o.id)), answer.searchedAt);
+    setOpts(next); save({ options: next }, 'Added to your fares.'); go('compare');
+  };
+
+  const saveCode = () => save({ confirmation: code.trim(), note: note.trim() }, code.trim() ? 'Confirmation saved.' : 'Saved.');
+
+  const tripish = /trip|couple/i.test(String((event && event.type) || '')) || !!String((event && event.venueCountry) || '').trim();
+  const lowest = opts.length > 1 ? Math.min(...opts.map((o) => tripMoney(o.total))) : null;
+  const found = opts.filter(lookedUp); const typed = opts.length - found.length;
+  const latest = found.map((o) => o.searchedAt).sort().pop();
+  const compareKicker = [found.length && (WORDS[found.length] || found.length) + ' found', typed && (found.length ? (WORDS[typed] || typed).toLowerCase() : (WORDS[typed] || typed)) + ' typed'].filter(Boolean).join(', ') || 'Nothing yet';
+
+  const fromField = (
+    <label className="neu-fl-f"><span className="neu-fl-lab">Flying from</span>
+      <span onBlur={saveFrom}><CityField placeholder="Your airport or city, like IAD or Lisbon" value={from} ariaLabel="Airport or city you fly from"
+        suggest={(q) => airportPicks(q, 'code')} onChange={setFrom} /></span></label>);
+  const pasteRow = (
+    <div className="neu-fl-paste" data-flight-paste>
+      <label className="neu-fl-f"><span className="neu-fl-lab">Paste a flight link</span>
+        <input className="field neu-fl-in" placeholder="From Google Flights, Kayak or Skyscanner" value={pasted}
+          onChange={(e) => { setPasted(e.target.value); setLinkSaid(null); }} aria-label="Paste a flight link" /></label>
+      <button type="button" className="neu-fl-key" disabled={!pasted.trim()} onClick={readPasted}>Read this link</button>
+    </div>);
+  const doors = door && (
+    <div className="neu-fl-doors" data-flight-door>
+      {choices.map((c) => <a key={c.name} className="neu-fl-key neu-fl-door" data-flight-choice={c.name} href={c.href} target="_blank" rel="noopener noreferrer">
+        <span>{choices.length > 1 ? 'Search on ' + c.name.replace(' Flights', '') : 'Search flights on Google'}</span></a>)}
+      <p className="neu-fl-note">Opens with {door.said.join(', ')} already in it. Fares are {choices.length > 1 ? 'theirs' : 'Google’s'}, not ours; type the ones you find.</p>
+    </div>);
+  const typeForm = (
+    <div className="neu-fl-type" data-flight-options>
+      <label className="neu-fl-f"><span className="neu-fl-lab">Airline</span>
+        <select className="field neu-fl-in" value={newAir} aria-label="Airline for this fare" onChange={(e) => setNewAir(e.target.value)}>
+          <option value="">Airline</option>{AIRLINES.map((a) => <option key={a} value={a}>{a}</option>)}<option value="Another airline">Another airline</option>
+        </select></label>
+      <label className="neu-fl-f"><span className="neu-fl-lab">Total, per person</span>
+        <input className="field neu-fl-in" inputMode="decimal" placeholder="Per person, in dollars" value={newTot} onChange={(e) => setNewTot(e.target.value)} aria-label="Total for this fare" /></label>
+      <button type="button" className="neu-fl-key" disabled={tripMoney(newTot) == null} onClick={addTyped}>Add to my fares</button>
+    </div>);
+  const sites = (
+    <div className="neu-fl-doors" data-flight-alt>
+      <button type="button" className="neu-fl-key" onClick={() => { setLinkSaid(null); go('link'); }}>Type a total</button>
+      {choices[0] && <a className="neu-fl-key" href={choices[0].href} target="_blank" rel="noopener noreferrer">Google</a>}
+    </div>);
+
+  let body = null;
+  if (view === 'empty') {
+    body = (<>
+      <Head kicker="Flights" title="Not yet" />
+      <div className="neu-fl-panel" data-flights-empty>
+        <p className="neu-fl-lead">Nothing to search yet</p>
+        <p className="neu-fl-sub">Add where you’re flying from.</p>
+        <p className="neu-fl-note">Find fares and the search sites open on your airport and your dates. We don’t guess either one.</p>
+        <dl className="neu-fl-facts"><div><dt>Flying from</dt><dd>not added</dd></div><div><dt>Dates</dt><dd>{search || (door && door.said[1]) ? 'in your plan' : 'not in your plan'}</dd></div></dl>
+        {fromField}
+        <p className="neu-fl-note">With an airport but no dates: Google can open. Find fares, Kayak and Skyscanner wait for a start date. No fares are listed until you search or type one.</p>
+      </div>
+      <div className="neu-fl-panel">{pasteRow}{linkSaid && linkSaid.bad && <p className="neu-fl-note" data-flight-link-bad role="alert">I could not read a route from that link. Type the airports instead.</p>}</div>
+    </>);
+  } else if (view === 'find') {
+    body = (<>
+      <Head kicker="Flights" title="Go look" />
+      <div className="neu-fl-panel" data-flights-find>
+        <span className="neu-fl-tag"><i className="neu-lc-led" aria-hidden="true" /> Read from your plan</span>
+        <p className="neu-fl-lead" data-flight-plan>{door ? door.said.join(', ') + (travelers > 1 ? ', for ' + travelers + '.' : '.') : 'Add the dates to your plan.'}</p>
+        {fromField}
+        {serviceOn && search && <button type="button" className="neu-fl-key is-lit" data-find-fares onClick={runSearch}>Find fares</button>}
+        {serviceOn && search && <p className="neu-fl-note">Starts only when you tap it. Asks {SRC}, a licensed fare service.</p>}
+        {serviceOn && !search && <p className="neu-fl-note">Find fares waits for both airports and a start date.</p>}
+        {doors}
+        {pasteRow}
+        {linkSaid && linkSaid.bad && <p className="neu-fl-note" data-flight-link-bad role="alert">I could not read a route from that link. Type the airports instead.</p>}
+      </div>
+      <div className="neu-fl-panel" data-flight-options>
+        <span className="neu-fl-lab">Fares you are comparing</span>
+        {opts.length ? <>
+          <ul className="neu-fl-list">{opts.map((o, i) => <li key={i} data-fare-row>{o.airline} · {money(totalsOf(o).perPerson)} per person · <Badge o={o} /></li>)}</ul>
+          <button type="button" className="neu-fl-key" onClick={() => go('compare')}>Compare {opts.length === 1 ? 'this fare' : 'these ' + opts.length}</button></>
+          : <p className="neu-fl-note">None yet. Found fares and totals you type show here.</p>}
+        {!opts.length && <button type="button" className="neu-fl-key" onClick={() => { setLinkSaid(null); go('link'); }}>Type a total</button>}
+      </div>
+      <p className="neu-fl-note">Google, Kayak and Skyscanner open their own sites. A fare you find there, you type in.</p>
+    </>);
+  } else if (view === 'link') {
+    const r = linkSaid && linkSaid.r;
+    body = (<>
+      <Head kicker={r ? 'From the link' : linkSaid && linkSaid.bad ? 'From the link' : 'You found it elsewhere'} title={r ? 'Read it' : linkSaid && linkSaid.bad ? 'Not read' : 'Type it'} />
+      {r && <div className="neu-fl-panel" data-flight-link-said role="status">
+        <span className="neu-fl-tag"><i className="neu-lc-led" aria-hidden="true" /> Link read</span>
+        <p className="neu-fl-note">{pasted.trim().replace(/^https?:\/\/(www\.)?/, '').slice(0, 40)}…</p>
+        <p className="neu-fl-lead">Read {r.from} → {r.to}, {r.depart}{r.back ? ' to ' + r.back : ''} from the link</p>
+        {linkSaid.differs && <p className="neu-fl-note">These dates are not your plan’s dates.</p>}
+        {fromField}
+        <p className="neu-fl-note">A link has no fare, so type the total.</p>
+      </div>}
+      {linkSaid && linkSaid.bad && <div className="neu-fl-panel" data-flight-link-bad role="alert">
+        <p className="neu-fl-lead">This address has no route we can read.</p>
+        <p className="neu-fl-note">Open the search, copy the address from the address bar, and paste it again.{serviceOn && search ? ' Or use Find fares, or type the airline and total.' : ' Or type the airline and total.'}</p>
+        {choices[0] && <a className="neu-fl-key" href={choices[0].href} target="_blank" rel="noopener noreferrer">Open Google</a>}
+        <button type="button" className="neu-fl-key" onClick={() => { setLinkSaid(null); setPasted(''); go('find'); }}>Paste again</button>
+      </div>}
+      {!(linkSaid && linkSaid.bad) && <div className="neu-fl-panel">{typeForm}</div>}
+      {r && doors}
+    </>);
+  } else if (view === 'searching') {
+    body = (<>
+      <Head kicker="Fares" title="Searching" />
+      <div className="neu-fl-panel" data-flights-searching role="status">
+        <p className="neu-fl-lead">Asking {SRC}</p>
+        <p className="neu-fl-sub">{door ? door.said.join(', ') + (travelers > 1 ? ', for ' + travelers + '.' : '.') : ''}</p>
+        <p className="neu-fl-note">Started {clockTime(started)}. Nothing is listed until the service answers. You can stop at any time.</p>
+        <button type="button" className="neu-fl-key" onClick={cancelSearch}>Cancel<small>stops the search</small></button>
+      </div>
+      <div className="neu-fl-panel"><span className="neu-fl-lab">Rather not wait</span>
+        <p className="neu-fl-note">Type a total you already found, or open Google, Kayak or Skyscanner.</p>{sites}</div>
+    </>);
+  } else if (view === 'results') {
+    const list = (answer && answer.offers) || [];
+    body = (<>
+      <Head kicker="Fares found" title="Results" />
+      <p className="neu-fl-note" data-flights-sourceline>Fares from {SRC}, searched {clockTime(answer && answer.searchedAt)}. Prices can change before booking. Times are local to each airport.</p>
+      <ul className="neu-fl-offers" data-flights-results>
+        {list.map((o) => { const on = picked.includes(o.id); return (
+          <li key={o.id}><button type="button" className="neu-fl-offer" aria-pressed={on} data-offer={o.id} onClick={() => setPicked(on ? picked.filter((x) => x !== o.id) : [...picked, o.id])}>
+            <span className="neu-fl-air">{o.airline}</span>
+            <span className="neu-fl-times">{o.departAt && o.arriveAt ? localClock(o.departAt) + ' → ' + localClock(o.arriveAt) : ''}</span>
+            <span className="neu-fl-legs">{legsLine(o)}</span>
+            <span className="neu-fl-price">{money(o.total)}<small>per person</small></span>
+          </button></li>); })}
+      </ul>
+      <p className="neu-fl-note">Listed by total, lowest first. That is the only order.</p>
+      <button type="button" className="neu-fl-key is-lit" disabled={!picked.length} data-compare-these onClick={takePicked}>{picked.length ? 'Compare these ' + picked.length : 'Pick fares to compare'}</button>
+    </>);
+  } else if (view === 'none') {
+    body = (<>
+      <Head kicker="Fares" title="None found" />
+      <div className="neu-fl-panel" data-flights-none>
+        <span className="neu-fl-tag">{SRC}, searched {clockTime(answer && answer.searchedAt)}</span>
+        <p className="neu-fl-lead">No fares came back for {door ? door.said.join(', ') : 'these dates'}.</p>
+        <p className="neu-fl-note">That is the service’s answer for these dates. Try other dates, or look on a site and type what you find.</p>
+        {sites}{choices.slice(1).map((c) => <a key={c.name} className="neu-fl-key" href={c.href} target="_blank" rel="noopener noreferrer">{c.name}<small>Search on</small></a>)}
+      </div>
+    </>);
+  } else if (view === 'unreachable') {
+    body = (<>
+      <Head kicker="Fares" title="Not reached" />
+      <div className="neu-fl-panel" data-flights-unreachable role="alert">
+        {typeof navigator !== 'undefined' && navigator.onLine === false && <span className="neu-fl-tag">Offline</span>}
+        <p className="neu-fl-lead">Couldn’t reach the fare service</p>
+        <p className="neu-fl-sub">No fares were looked up.</p>
+        <p className="neu-fl-note">You may be offline, or the service is down. Nothing was saved and nothing changed.</p>
+        <button type="button" className="neu-fl-key" onClick={() => { setLinkSaid(null); go('link'); }}>Type a total instead</button>
+        <button type="button" className="neu-fl-key is-lit" onClick={runSearch}>Try again<small>asks again</small></button>
+        {choices[0] && <a className="neu-fl-key" href={choices[0].href} target="_blank" rel="noopener noreferrer">Google<small>Search on</small></a>}
+        <p className="neu-fl-note">Fares you already added stay as they were. A found fare keeps the time it was searched.</p>
+      </div>
+    </>);
+  } else if (view === 'compare' || view === 'expired') {
+    body = (<>
+      {view === 'expired' && chosen ? <Head kicker={chosen.airline + ' offer'} title="Expired" /> : <Head kicker={compareKicker} title="Compare" />}
+      {found.length > 0 && <p className="neu-fl-note" data-flights-sourceline>Fares from {SRC}, searched {clockTime(latest)}. Prices can change before booking. Times are local to each airport.</p>}
+      <div className="neu-fl-compare">
+        <div className="neu-fl-cards">
+          {opts.map((o, i) => {
+            const t = totalsOf(o); const isChosen = o.status === 'chosen';
+            if (expiredNow(o)) return (
+              <div key={i} className="neu-fl-card is-expired" data-fare-row data-expired>
+                <div className="neu-fl-cardtop"><span className="neu-fl-air">{o.airline}</span><Badge o={o} /></div>
+                <p className="neu-fl-lead">Price changed or expired, search again.</p>
+                <p className="neu-fl-times">{o.departAt && o.arriveAt ? localClock(o.departAt) + ' → ' + localClock(o.arriveAt) + ' · ' + legsLine(o) : ''}</p>
+                <p className="neu-fl-note">Last seen at {clockTime(o.searchedAt)} · {money(t.forTrip)} {forWord(travelers)}. Fares are only held for a while. This one may no longer be offered at this price.</p>
+                {serviceOn && search && <button type="button" className="neu-fl-key is-lit" onClick={runSearch}>Search again</button>}
+                <label className="neu-fl-f"><span className="neu-fl-lab">Total, per person</span>
+                  <input className="field neu-fl-in" inputMode="decimal" placeholder="Per person, in dollars" value={retype} onChange={(e) => setRetype(e.target.value)} aria-label="Type a total for this fare" /></label>
+                <button type="button" className="neu-fl-key" disabled={tripMoney(retype) == null} onClick={() => typeOver(i)}>Type a total instead</button>
+                <button type="button" className="neu-fl-key" aria-label={'Remove ' + o.airline} onClick={() => dropOpt(i)}>Remove</button>
+              </div>);
+            return (
+              <div key={i} className="neu-fl-card" data-fare-row data-chosen={isChosen ? '' : undefined}>
+                <div className="neu-fl-cardtop"><span className="neu-fl-air">{o.airline}</span>
+                  {lowest != null && tripMoney(o.total) === lowest && <span className="neu-fl-chip">Lowest total</span>}
+                  <Badge o={o} /></div>
+                {o.departAt && o.arriveAt && <div className="neu-fl-times">{localClock(o.departAt)} → {localClock(o.arriveAt)}<span className="neu-fl-legs">{legsLine(o)}</span></div>}
+                <div className="neu-fl-totals">
+                  <div><span className="neu-fl-lab">Per person</span><span className="neu-fl-price">{money(t.perPerson)}</span></div>
+                  {travelers > 1 && <div><span className="neu-fl-lab">For {travelers} travelers</span><span className="neu-fl-price">{money(t.forTrip)}</span></div>}
+                </div>
+                {o.link && <a className="neu-fl-note" href={o.link} target="_blank" rel="noopener noreferrer">the link</a>}
+                <button type="button" className={'neu-fl-key' + (isChosen ? '' : ' is-pick')} aria-pressed={isChosen} onClick={() => choose(i)}>{isChosen ? 'Chosen' : 'Use this one · Flights becomes ' + money(t.forTrip)}</button>
+                <button type="button" className="neu-fl-key" aria-label={'Remove ' + o.airline} onClick={() => dropOpt(i)}>Remove</button>
+              </div>);
+          })}
+          <div className="neu-fl-card"><button type="button" className="neu-fl-key" onClick={() => { setLinkSaid(null); go('link'); }}>Type another total</button>
+            {serviceOn && search && <button type="button" className="neu-fl-key" onClick={runSearch}>Find fares</button>}</div>
+        </div>
+        <aside className="neu-fl-side" data-flights-changes>
+          <span className="neu-fl-lab">What choosing changes</span>
+          {opts.filter((o) => !expiredNow(o)).map((o, i) => (
+            <div key={i} className="neu-fl-change"><span>If you choose {o.airline}</span><span className="neu-fl-lab">Flights line in Your money</span>
+              <b>{money(totalsOf(o).forTrip)} {forWord(travelers)}</b></div>))}
+          {travelers > 1 && <p className="neu-fl-note">“For {travelers === 2 ? 'two' : travelers}” is the per-person total times {travelers}.</p>}
+        </aside>
+      </div>
+    </>);
+  } else if (view === 'choose' && chosen) {
+    const t = totalsOf(chosen); const site = airlineSite(chosen.airline);
+    const insure = tripish ? tripInsuranceRange(tripPrepaid(event, 'flights', String(t.forTrip))) : null;
+    const mark = insure ? (moneyDisclosure(insure.provenanceKeys).marker || 'est.') : '';
+    const others = opts.filter((o) => o !== chosen);
+    body = (<>
+      <Head kicker="One fare kept" title={chosen.airline} />
+      <div className="neu-fl-compare">
+        <div className="neu-fl-panel" data-flights-chosen>
+          <span className="neu-fl-chip">Chosen</span>
+          <p className="neu-fl-air">{chosen.airline}</p>
+          <p className="neu-fl-bigprice">{money(t.forTrip)}</p>
+          <p className="neu-fl-sub">{forWord(travelers)}{travelers > 1 ? ' · ' + money(t.perPerson) + ' each' : ''}</p>
+          {(chosen.departAt && chosen.arriveAt) && <p className="neu-fl-times">{localClock(chosen.departAt)} → {localClock(chosen.arriveAt)} · {legsLine(chosen)}</p>}
+          <p className="neu-fl-note"><Badge o={chosen} /> {lookedUp(chosen) ? 'Prices can change before booking.' : ''}</p>
+          {site && <a className="neu-fl-note" href={site.href} target="_blank" rel="noopener noreferrer">{chosen.airline}’s own site</a>}
+          <p className="neu-fl-lead">This is the Flights line in Your money: <b>{money(t.forTrip)} {forWord(travelers)}</b>.</p>
+          {insure && <p className="neu-fl-note" role="note">Travel insurance, if you want it, usually runs 4–10% of what is prepaid: {formatCurrency(insure.low)}–{formatCurrency(insure.high)} ({mark}). Source: Squaremouth, 2026.</p>}
+        </div>
+        <aside className="neu-fl-side is-always">
+          {others.length > 0 && <><span className="neu-fl-lab">Not chosen</span>
+            {others.map((o, i) => <p key={i} className="neu-fl-change" data-not-chosen>{o.airline}, {lookedUp(o) ? money(totalsOf(o).forTrip) + ' ' + forWord(travelers) : 'typed by you'}</p>)}</>}
+        </aside>
+      </div>
+      <div className="neu-fl-actions">
+        <button type="button" className="neu-fl-key" onClick={() => go('compare')}>Undo<small>back to comparing</small></button>
+        <button type="button" className="neu-fl-key" aria-pressed="true" onClick={() => choose(opts.indexOf(chosen))}>Use this one again<small>lets it go</small></button>
+        <button type="button" className="neu-fl-key is-lit" onClick={() => go('booked')}>I booked it · add my code</button>
+      </div>
+      <p className="neu-fl-note">You book on the airline’s site, not here. Then come back and add your code.</p>
+    </>);
+  } else if (view === 'booked') {
+    const t = chosen ? totalsOf(chosen) : null; const site = chosen && airlineSite(chosen.airline);
+    const said = door ? door.said : [];
+    body = (<>
+      <Head kicker="Your record" title="Booked" />
+      <div className="neu-fl-panel" data-flights-booked>
+        <label className="neu-fl-f"><span className="neu-fl-lab">Confirmation</span>
+          <input className="field neu-fl-in" placeholder="Confirmation number" value={code} onChange={(e) => setCode(e.target.value)} aria-label="Flight confirmation number" /></label>
+        <label className="neu-fl-f"><span className="neu-fl-lab">Note</span>
+          <input className="field neu-fl-in" placeholder="Who is on which booking" value={note} onChange={(e) => setNote(e.target.value)} aria-label="Flight booking note" /></label>
+        <span className="neu-fl-note">typed by you</span>
+        <button type="button" className="neu-fl-key is-lit" disabled={!code.trim() && !note.trim()} onClick={saveCode}>Save my code</button>
+        <dl className="neu-fl-facts">
+          {said[0] && <div><dt>Route</dt><dd>{said[0]}</dd></div>}
+          {said[1] && <div><dt>Dates</dt><dd>{said[1]}</dd></div>}
+          {chosen && <div><dt>Airline</dt><dd>{chosen.airline} · {travelers} {travelers === 1 ? 'traveler' : 'travelers'}</dd></div>}
+          {chosen && <div><dt>Fare you chose</dt><dd>{money(t.forTrip)} {forWord(travelers)} <Badge o={chosen} /></dd></div>}
+        </dl>
+        {site && <a className="neu-fl-key" href={site.href} target="_blank" rel="noopener noreferrer" data-change-or-cancel>Change or cancel · opens {chosen.airline}’s site</a>}
+        <p className="neu-fl-note">The airline or the booking service handles changes and refunds. We can’t change or cancel a booking, and we didn’t take payment.</p>
+        {chosen && <p className="neu-fl-lead">Your money · Flights · {money(t.forTrip)} {forWord(travelers)}</p>}
+      </div>
+    </>);
+  }
+
+  return (
+    <section className="neu-fl" data-trip-flights data-neu-flights data-flights-stage={view}>
+      <Steps view={view} back={back ? backLabel : null} goBack={() => go(back)} />
+      {body}
+      <p className="neu-fl-note">Names, times and amounts come from you{serviceOn ? ' or the fare service' : ''}. Booking happens on the airline’s site.</p>
+    </section>
+  );
+}

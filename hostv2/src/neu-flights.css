@@ -1,0 +1,67 @@
+/* ─── THE FLIGHTS, ONE STAGE AT A TIME IN THE DEPTH LOOK (canvas FLC1–FLC11, FLC3-D, FLC4-D, FLC3-IP) ───
+   Same grammar as the stay: five lights, one headline, raised panels, a carved well for fields, one lit key per view.
+   Every control is 44px or more; a fare's source is plain ink, never a color alone. Tokens only. ── */
+[data-neu] .neu-fl{ display:flex; flex-direction:column; gap:14px; margin:0 0 var(--sp-4, 20px); color:var(--neu-c-ink); }
+[data-neu] .neu-fl-steps{ display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+[data-neu][data-neu] .neu-fl-back{ min-height:44px; padding:0 16px; border:0; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; font-weight:600; cursor:pointer; }
+[data-neu] .neu-fl-dot{ display:inline-block; width:8px; height:8px; margin:8px 6px; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-fl-dot.is-done{ background:var(--neu-status-done); }
+[data-neu] .neu-fl-dot.is-on{ background:var(--neu-status-now); box-shadow:0 0 8px 2px color-mix(in srgb, var(--neu-status-now) 55%, transparent); }
+[data-neu] .neu-fl-step-t{ font-size:15px; color:var(--neu-c-ink2); }
+[data-neu] .neu-fl-step-n{ margin-left:auto; font-size:14px; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-fl-head{ display:flex; flex-direction:column; gap:2px; margin-top:6px; }
+[data-neu] .neu-fl-kicker{ font-size:14px; color:var(--neu-c-ink2); }
+[data-neu] .neu-fl-h1{ margin:0; font-size:34px; line-height:1.1; font-weight:800; letter-spacing:-.02em; color:var(--neu-c-ink); }
+[data-neu] .neu-fl-panel, [data-neu] .neu-fl-card{ display:flex; flex-direction:column; gap:10px; padding:16px; border-radius:24px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-fl-card.is-expired{ box-shadow:var(--neu-press); }
+[data-neu] .neu-fl-tag{ display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--neu-c-ink2); }
+[data-neu] .neu-fl-lead{ margin:0; font-size:17px; font-weight:600; color:var(--neu-c-ink); overflow-wrap:anywhere; }
+[data-neu] .neu-fl-sub{ margin:0; font-size:15px; color:var(--neu-c-ink2); }
+[data-neu] .neu-fl-note{ margin:0; font-size:13.5px; line-height:1.4; color:var(--neu-c-ink2); overflow-wrap:anywhere; }
+[data-neu] a.neu-fl-note{ display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:3px; color:var(--neu-c-ink); }
+[data-neu] .neu-fl-lab{ font-size:12.5px; font-weight:600; color:var(--neu-c-muted); }
+[data-neu] .neu-fl-f{ display:flex; flex-direction:column; gap:6px; }
+[data-neu][data-neu] .neu-fl-in, [data-neu][data-neu] .neu-fl .field{ min-height:44px; padding:0 14px; border:0; border-radius:12px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font:inherit; font-size:16px; width:100%; box-sizing:border-box; }
+[data-neu][data-neu] .neu-fl-key{ display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:44px; min-width:44px; padding:8px 18px; border:0; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; font-weight:600; text-decoration:none; text-align:center; cursor:pointer; box-sizing:border-box; }
+[data-neu][data-neu] .neu-fl-key small{ font-size:12px; font-weight:500; color:var(--neu-c-ink2); }
+[data-neu][data-neu] .neu-fl-key.is-lit{ box-shadow:var(--neu-lit); }
+[data-neu][data-neu] .neu-fl-key[aria-pressed="true"]{ box-shadow:var(--neu-press); }
+[data-neu][data-neu] .neu-fl-key:disabled{ opacity:.6; cursor:default; }
+[data-neu] .neu-fl-key:focus-visible, [data-neu] .neu-fl-back:focus-visible, [data-neu] .neu-fl-offer:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:3px; }
+[data-neu] .neu-fl-doors, [data-neu] .neu-fl-actions{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+[data-neu] .neu-fl-doors .neu-fl-note{ flex-basis:100%; }
+[data-neu] .neu-fl-paste, [data-neu] .neu-fl-type{ display:flex; flex-direction:column; gap:10px; }
+[data-neu] .neu-fl-list{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px; font-size:15px; }
+[data-neu] .neu-fl-src{ font-size:12.5px; color:var(--neu-c-ink2); }
+[data-neu] .neu-fl-chip{ display:inline-flex; align-items:center; min-height:24px; padding:0 10px; border-radius:12px; background:var(--neu-c-well); box-shadow:var(--neu-carve); font-size:12.5px; font-weight:600; color:var(--neu-c-ink); align-self:flex-start; }
+[data-neu] .neu-fl-cardtop{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+[data-neu] .neu-fl-air{ margin:0; font-size:18px; font-weight:700; }
+[data-neu] .neu-fl-times{ margin:0; font-size:15px; color:var(--neu-c-ink2); display:flex; flex-wrap:wrap; gap:4px 12px; }
+[data-neu] .neu-fl-totals{ display:flex; gap:24px; flex-wrap:wrap; }
+[data-neu] .neu-fl-totals > div{ display:flex; flex-direction:column; }
+[data-neu] .neu-fl-price{ font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-fl-price small{ display:block; font-size:12.5px; font-weight:500; color:var(--neu-c-ink2); }
+[data-neu] .neu-fl-bigprice{ margin:0; font-size:44px; line-height:1; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-fl-cards, [data-neu] .neu-fl-offers{ display:flex; flex-direction:column; gap:14px; margin:0; padding:0; list-style:none; }
+[data-neu][data-neu] .neu-fl-offer{ display:grid; grid-template-columns:1fr auto; gap:2px 12px; width:100%; min-height:44px; padding:14px 16px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; box-sizing:border-box; }
+[data-neu][data-neu] .neu-fl-offer[aria-pressed="true"]{ box-shadow:var(--neu-press), 0 0 0 2px var(--neu-status-now); }
+[data-neu] .neu-fl-offer .neu-fl-price{ grid-column:2; grid-row:1 / span 3; align-self:center; text-align:right; }
+[data-neu] .neu-fl-legs{ font-size:14px; color:var(--neu-c-ink2); }
+[data-neu] .neu-fl-facts{ margin:0; display:flex; flex-direction:column; }
+[data-neu] .neu-fl-facts > div{ display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--neu-c-line); }
+[data-neu] .neu-fl-facts dt{ color:var(--neu-c-muted); font-size:14px; }
+[data-neu] .neu-fl-facts dd{ margin:0; font-size:15px; text-align:right; }
+[data-neu] .neu-fl-side{ display:none; flex-direction:column; gap:12px; padding:16px; border-radius:24px; background:var(--neu-c-well); box-shadow:var(--neu-press); }
+[data-neu] .neu-fl-side.is-always{ display:flex; }
+[data-neu] .neu-fl-side.is-always:empty{ display:none; }
+[data-neu] .neu-fl-change{ margin:0; display:flex; flex-direction:column; gap:2px; font-size:14px; color:var(--neu-c-ink2); }
+[data-neu] .neu-fl-change b{ font-size:18px; color:var(--neu-c-ink); }
+/* iPad and desktop (FLC3-IP, FLC3-D, FLC4-D): the cards on the left, what choosing changes (or the fares not chosen) beside them */
+@media (min-width:720px){
+  [data-neu] .neu-fl-compare{ display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:20px; align-items:start; }
+  [data-neu] .neu-fl-side{ display:flex; }
+  [data-neu] .neu-fl-cards{ gap:16px; }
+}
+@media (min-width:1100px){
+  [data-neu] .neu-fl-cards{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); }
+}
