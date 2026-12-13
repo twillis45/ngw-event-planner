@@ -225,7 +225,7 @@
     "calmGapIL": 32,
     "calmGapIP": 39,
     "calmGapW": 54,
-    "stack": 18,
+    "stack": 18, "gapWays": 16,
     "panePad": 22,
     "paneGap": 14,
     "stage": 36,

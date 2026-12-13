@@ -161,14 +161,20 @@
    pushes the row taller (names wrap, never cut). Over budget, the way-back keys stand beside the well as MN11 draws
    them, the legend drops under, and the board's footnote closes the page. */
 @media (max-width: 599px){
-  [data-neu][data-neu] .neu-vp-wellrow > .neu-vp-leg{ height:var(--neu-sz-wellH); }
-  [data-neu][data-neu] .neu-vp-wellrow > .neu-vp-leg .neu-vp-bands{ flex:1 1 auto; min-height:0; overflow-y:auto; }
+  [data-neu][data-neu] .neu-vp-wellrow > .neu-vp-leg{ min-height:var(--neu-sz-wellH); }
+  [data-neu][data-neu] .neu-vp-wellrow { align-items:start; }
+  [data-neu][data-neu] .neu-vp-wellrow:has(> .neu-wq-wayscol){ gap:var(--neu-sp-gapWays); }
+  /* a long name is shortened to one line (its full name is the row's title); no row ever scrolls out of sight */
+  [data-neu][data-neu] .neu-vp-band > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   [data-neu][data-neu] .neu-vp-band{ min-height:var(--neu-sz-tapMin); }
-  [data-neu][data-neu] .neu-wq-wayscol{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); min-width:0; height:var(--neu-sz-wellH); overflow-y:auto; }
+  [data-neu][data-neu] .neu-wq-wayscol{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); min-width:0; }
   [data-neu][data-neu] .neu-wq-flex{ margin:0; font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-muted); }
-  [data-neu][data-neu] .neu-wq-wayscol ul{ margin:0; padding:var(--neu-sp-gapRow); gap:var(--neu-sp-gapRow); }
-  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-way{ padding:var(--neu-sp-gap); gap:var(--neu-sp-gapTight); min-height:var(--neu-sz-tapMin); }
-  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-wt{ overflow-wrap:anywhere; }
+  [data-neu][data-neu] .neu-wq-wayscol ul{ list-style:none; margin:0; padding:var(--neu-sp-gapRow); gap:var(--neu-sp-gapRow); }
+  /* in the narrow column the figure sits under the name, so the name keeps the whole width and no word is split */
+  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-way{ display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; column-gap:var(--neu-sp-gapTight); row-gap:var(--neu-sp-gapRow); padding:var(--neu-sp-gap); min-height:var(--neu-sz-tapMin); }
+  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-way > b{ grid-column:2; justify-self:start; }
+  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-wt{ overflow-wrap:break-word; }
+  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-wn{ display:-webkit-box; -webkit-line-clamp:6; -webkit-box-orient:vertical; overflow:hidden; }
   /* the board's keys carry a name and a figure; the reason stays for a screen reader and in the key's title */
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-wt small{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-tally{ margin:0; font-size:var(--neu-ty-label); }

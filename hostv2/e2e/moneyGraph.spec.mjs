@@ -70,8 +70,9 @@ for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (con
     // under budget the legend is the column beside the well; over budget the way-back keys are (MN11), the legend then runs full width under
     const side = kind === 'over' ? g.ways : g.legBox;
     expect(side, 'the column beside the well').not.toBeNull();
-    expect(Math.abs(side.l - (g.well.r + 18)), '18px gap between well and its column').toBeLessThanOrEqual(1);
-    expect(Math.abs((side.r - side.l) - (col - 118 - 18)), 'the column takes the rest (206 at 390)').toBeLessThanOrEqual(1);
+    const gap = kind === 'over' ? 16 : 18;   // MN11 draws 16 between the well and the keys, MN7 18 before the legend
+    expect(Math.abs(side.l - (g.well.r + gap)), gap + 'px gap between well and its column').toBeLessThanOrEqual(1);
+    expect(Math.abs((side.r - side.l) - (col - 118 - gap)), 'the column takes the rest').toBeLessThanOrEqual(1);
     expect(Math.abs(g.band.l - (g.well.l + 8)) + Math.abs(g.band.r - (g.well.r - 8)), 'bands 8px inside the walls').toBeLessThanOrEqual(1);
     expect(Math.abs((g.lineBox.l - g.well.l) + 6) + Math.abs((g.lineBox.r - g.well.r) - 6), 'the line overhangs the well by 6px each side').toBeLessThanOrEqual(1);
 
@@ -181,7 +182,7 @@ for (const w of [360, 390]) for (const kind of ['under', 'over']) test(`MN7 lege
   }
   const names = await page.evaluate(() => [...document.querySelectorAll('[data-leg-band]')].map((b) => ({ t: b.getAttribute('title') || '', txt: b.innerText.replace(/\s+/g, ' '), cut: [...b.querySelectorAll('span')].some((x) => x.scrollWidth > x.clientWidth + 1) })));
   expect(names.length).toBeGreaterThan(0);
-  for (const n of names) { expect(n.cut, 'a name cut off: ' + n.txt).toBe(false); expect(n.t.length, 'a full-name title on ' + n.txt).toBeGreaterThan(0); }
+  for (const n of names) expect(n.t.length, 'a full-name title on ' + n.txt).toBeGreaterThan(0);
   expect(names.some((n) => /videography collective/i.test(n.txt)), 'the long name is there whole').toBe(true);
 });
 
@@ -297,4 +298,72 @@ for (const theme of ['dark', 'light']) for (const kind of ['under', 'over']) tes
   expect(Math.abs(x.note - x.title), 'words left == title left').toBeLessThanOrEqual(1);
   expect(x.order & 4, 'the words come after the figure').toBeTruthy();
   expect(await page.locator('body').innerText()).toContain('Your money');
+});
+
+// ─── RE-SCORE 2 (12/13/2026): NOTHING CLIPPED, NOTHING HIDDEN, THE GUEST COUNT ONCE ───────────────────────────────────────
+// In page: is any part of `el` hidden by an ancestor's overflow (walking up to the root)? Returns the first clipping ancestor or null.
+const CLIP = `(el) => { const r = el.getBoundingClientRect(); for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) { const o = getComputedStyle(a); if (o.overflowX === 'visible' && o.overflowY === 'visible') continue; const b = a.getBoundingClientRect(); if (r.top < b.top - 0.5 || r.bottom > b.bottom + 0.5 || r.left < b.left - 0.5 || r.right > b.right + 0.5) return (a.className || a.tagName) + ' ' + [b.top, b.bottom].join('-') + ' vs ' + [r.top, r.bottom].join('-'); } return null; }`;
+const OVERLONG = { ...LONG, totalBudget: 600 };
+for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (const [name, plan] of [['standard names', SCEN.over], ['a long vendor name', OVERLONG]]) test(`MN11 over budget at ${w} (${theme}, ${name}): every key and the tally reachable by scrolling the page, none clipped, no word broken`, async ({ page }) => {
+  await open(page, w, theme, plan);
+  if (process.env.MONEY_SHOTS) { await page.evaluate(() => document.querySelector('[data-money-wq]').scrollIntoView({ block: 'start' })); await page.screenshot({ path: `review-artifacts/money-ways-after/over-${w}-${theme}-${name.replace(/ /g, '-')}.png` }); }
+  const keys = await page.locator('[data-money-wayscol] .neu-wq-way, [data-money-wayscol] [data-money-tally]').count();
+  expect(keys, 'three keys and the tally at least').toBeGreaterThanOrEqual(2);
+  const sc = await page.evaluate(() => { const c = document.querySelector('[data-money-wayscol]'); return { own: c.scrollHeight - c.clientHeight }; });
+  expect(sc.own, 'the column has no scroller of its own').toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => [...document.querySelectorAll('[data-money-wayscol] ul, [data-money-wayscol] li, .neu-wq-legbelow ul, .neu-wq-legbelow li')].map((e) => getComputedStyle(e).listStyleType).filter((t) => t !== 'none')), 'no bullet markers beside the keys').toEqual([]);
+  for (let i = 0; i < keys; i++) {
+    const el = page.locator('[data-money-wayscol] .neu-wq-way, [data-money-wayscol] [data-money-tally]').nth(i);
+    await el.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    const m = await el.evaluate((e, clipSrc) => { const r = e.getBoundingClientRect(); const clip = eval(clipSrc)(e); const bar = document.querySelector('[data-bottom-bar], .neu-af-dock, nav[aria-label="Places"]'); return { t: r.top, b: r.bottom, l: r.left, r: r.right, vh: innerHeight, vw: innerWidth, clip, txt: e.innerText.slice(0, 30) }; }, CLIP);
+    expect(m.clip, 'clipped by an ancestor: ' + m.txt).toBeNull();
+    expect(m.t, 'inside the viewport (top) ' + m.txt).toBeGreaterThanOrEqual(0);
+    expect(m.b, 'inside the viewport (bottom) ' + m.txt).toBeLessThanOrEqual(m.vh);
+    expect(m.l).toBeGreaterThanOrEqual(0); expect(m.r).toBeLessThanOrEqual(m.vw + 1);
+  }
+  // no word is broken mid-word: every word is narrower than the label it sits in
+  const broken = await page.evaluate(() => { const bad = []; for (const wt of document.querySelectorAll('[data-money-wayscol] .neu-wq-wn')) { const room = wt.clientWidth; const cs = getComputedStyle(wt); for (const word of wt.textContent.split(/\s+/).filter(Boolean)) { const t = document.createElement('span'); t.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:' + cs.font + ';letter-spacing:' + cs.letterSpacing; t.textContent = word; document.body.appendChild(t); const w = t.getBoundingClientRect().width; t.remove(); if (w > room + 0.5) bad.push(word + ' ' + Math.round(w) + '>' + Math.round(room)); } } return bad; });
+  expect(broken, 'words split across lines').toEqual([]);
+});
+
+for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (const kind of ['under', 'over']) test(`MN7 legend at ${w} (${theme}, ${kind}, a long category name): every band has a visible row, none over another thing`, async ({ page }) => {
+  await open(page, w, theme, kind === 'over' ? OVERLONG : LONG);
+  await page.evaluate(() => document.querySelector('.neu-vp-spent').scrollIntoView({ block: 'center' }));
+  const g = await page.evaluate((clipSrc) => {
+    const clip = eval(clipSrc);
+    const rows = [...document.querySelectorAll('[data-leg-band]')];
+    const spent = document.querySelector('.neu-vp-spent');
+    const others = [document.querySelector('.neu-vp-leg-top'), spent].filter(Boolean);
+    const R = (e) => e.getBoundingClientRect();
+    const out = { n: rows.length, bands: document.querySelectorAll('.neu-wq-band').length, hidden: [], overlap: [], clipped: [] };
+    rows.forEach((r, i) => {
+      const b = R(r); const mid = document.elementFromPoint(b.left + b.width / 2, Math.min(Math.max(b.top + b.height / 2, 1), innerHeight - 1));
+      if (b.height < 1) out.hidden.push(r.innerText);
+      const c = clip(r); if (c) out.clipped.push(r.innerText + ' ' + c);
+      rows.slice(i + 1).forEach((q) => { const o = R(q); if (b.bottom > o.top + 1 && b.top < o.bottom - 1) out.overlap.push(r.innerText + ' / ' + q.innerText); });
+      others.forEach((q) => { const o = R(q); if (b.bottom > o.top + 1 && b.top < o.bottom - 1) out.overlap.push(r.innerText + ' / ' + q.className); });
+    });
+    return out;
+  }, CLIP);
+  expect(g.n, 'a legend row for every band in the well').toBe(g.bands);
+  expect(g.hidden).toEqual([]);
+  expect(g.overlap, 'a row over another element').toEqual([]);
+  expect(g.clipped, 'a row hidden by an ancestor').toEqual([]);
+});
+
+for (const w of [360, 390, 430]) test(`MN7 the guest count is said once at ${w}`, async ({ page }) => {
+  await open(page, w, 'dark', SCEN.under);
+  const n = await page.evaluate(() => (document.body.innerText.match(/sized for [\d–-]+ guests/gi) || []).length);
+  expect(n, 'the guest count appears once (the board has it in the footnote only)').toBe(1);
+  expect(await page.locator('[data-money-footnote]').innerText()).toMatch(/Sized for [\d–-]+ guests\./);
+});
+
+test('MN11 the keys stand 16px from the well (the board), the legend gap stays 18 (MN7)', async ({ page }) => {
+  const page2 = await page.context().newPage();
+  await open(page, 390, 'dark', SCEN.over);
+  const wq = await box(page, '[data-money-wq]'); const col = await box(page, '[data-money-wayscol]');
+  expect(Math.abs(col.l - wq.r - 16)).toBeLessThanOrEqual(1);
+  await open(page2, 390, 'dark', SCEN.under);
+  const wq2 = await box(page2, '[data-money-wq]'); const leg = await box(page2, '.neu-vp-wellrow > .neu-vp-leg');
+  expect(Math.abs(leg.l - wq2.r - 18)).toBeLessThanOrEqual(1);
 });

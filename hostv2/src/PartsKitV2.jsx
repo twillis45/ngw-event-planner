@@ -345,7 +345,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null }) {
             <li key={c.id}>
               <button type="button" className="neu-wq-way" onClick={() => pickWay(c)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={chosen.includes(c.id)}>
                 <i className="neu-wq-wled" aria-hidden="true" />
-                <span className="neu-wq-wt">{c.label}<small>{c.why}</small></span>
+                <span className="neu-wq-wt"><span className="neu-wq-wn">{c.label}</span><small>{c.why}</small></span>
                 <b>{c.estimatedSavings > 0 ? '−' + formatMoney(Math.round(c.estimatedSavings)) : ''}</b>
               </button>
             </li>
@@ -482,7 +482,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   const neu = neuIsOn();
   const well = (costRows || []).some((r) => Number(r.est) > 0);
   const lead = !q && (<>
-    {s.isSet && sized && <p className="fine" data-money-sized>This budget is sized for {sized} guests.</p>}
+    {s.isSet && sized && !(neu && mb && well) && <p className="fine" data-money-sized>This budget is sized for {sized} guests.</p>}
     {neu && mb && well && <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} foot={(sized ? 'Sized for ' + sized + ' guests. ' : '') + 'Every band is an estimate until something is booked.'} />}
     {mb && bar.length > 0 && !(neu && well) && <div className="hbar partbar" data-money-bar role="img" aria-label={mb.key}>
       {bar.map(([k, n]) => <i key={k} className={k} style={{ flex: n / mb.scale }} />)}
