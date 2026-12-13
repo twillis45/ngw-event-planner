@@ -101,3 +101,16 @@ export function legsLine(o) {
   const d = x.durationMin > 0 ? Math.floor(x.durationMin / 60) + 'h' + (x.durationMin % 60 ? ' ' + (x.durationMin % 60) + 'm' : '') : '';
   return [stops, d].filter(Boolean).join(' · ');
 }
+
+/** Where to search and where to ask if the backend is set up: an explicit address, else the backend the app already uses. */
+export function fareEndpoints(explicit, apiBase) {
+  const http = (u) => /^https?:\/\//i.test(String(u || '').trim());
+  const e = String(explicit || '').trim();
+  if (http(e)) return { search: e, status: e.replace(/\/search\/?$/, '/status') };
+  const b = String(apiBase || '').trim().replace(/\/+$/, '');
+  if (!http(b) || /\.invalid$/i.test(b.replace(/^https?:\/\//i, '').split('/')[0])) return null;
+  return { search: b + '/api/fares/search', status: b + '/api/fares/status' };
+}
+
+/** What the backend is sent: the route and the dates. Never the traveler count, a name or anything else. */
+export const fareRequestBody = (s) => ({ origin: s.from, destination: s.to, depart: s.depart, back: s.back || null });

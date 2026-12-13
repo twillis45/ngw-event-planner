@@ -15,7 +15,7 @@ import { readFlightLink } from '@app/lib/flightLink';
 import { addFare, chooseFare, chosenFare, addFoundFares, retypeFare } from '@app/lib/flightFares';
 import { fareSearchFrom, fareTotals, travelerCount, normalizeFareResponse, isExpired, clockTime, localClock, legsLine, FARE_SOURCE } from '@app/lib/fareLookup';
 import { airlineSite } from '@app/lib/contactLinks';
-import { isFareServiceConfigured, findFares as defaultFindFares } from './fareService.js';
+import { useFareServiceOn, findFares as defaultFindFares } from './fareService.js';
 import './neu-flights.css';
 
 const AIRLINES = ['American', 'Delta', 'United', 'Southwest', 'JetBlue', 'Spirit', 'Frontier', 'Alaska'];
@@ -54,7 +54,9 @@ function Head({ kicker, title }) {
   return <div className="neu-fl-head"><span className="neu-fl-kicker">{kicker}</span><h2 className="neu-fl-h1">{title}</h2></div>;
 }
 
-export default function FlightsCockpit({ event, patch, findFares = defaultFindFares, serviceOn = isFareServiceConfigured() }) {
+export default function FlightsCockpit({ event, patch, findFares = defaultFindFares, serviceOn: serviceOnProp }) {
+  const serviceNow = useFareServiceOn();
+  const serviceOn = serviceOnProp === undefined ? serviceNow : serviceOnProp;
   const f = (event.flights && typeof event.flights === 'object') ? event.flights : {};
   const [from, setFrom] = useState(f.from || '');
   const [opts, setOpts] = useState(Array.isArray(f.options) ? f.options.filter((o) => o && tripMoney(o.total) != null) : []);
