@@ -56,6 +56,8 @@ export const FIELDS = [
   { key: 'staff_count',         field: 'staffCount',        label: 'Staff count',       type: 'int' },
   { key: 'passenger_count',     field: 'passengerCount',    label: 'Passenger count',   type: 'int' },
   { key: 'guard_count',         field: 'guardCount',        label: 'Guard count',       type: 'int' },
+  // HR10: what the reply says that the card has no field for ("2 canopies, 20 chairs"). A verbatim line, kept as a note on the card.
+  { key: 'extra_note',          field: 'replyNote',         label: 'Note',              type: 'text' },
 ];
 
 const BY_KEY = FIELDS.reduce((m, f) => { m[f.key] = f; return m; }, {});
@@ -185,6 +187,7 @@ export function buildReplyDiff(extracted, vendor, replyText = '') {
   for (const key of Object.keys(extracted)) {
     const spec = BY_KEY[key];
     if (!spec) continue; // ignore anything outside the shared schema
+    if (key === 'extra_note') continue; // the paste sheet's own line (classifyReply); the classic diff never proposed it
 
     const entry = extracted[key];
     const rawValue = entry && typeof entry === 'object' && 'value' in entry ? entry.value : entry;
@@ -223,6 +226,47 @@ export function buildReplyDiff(extracted, vendor, replyText = '') {
     });
   }
 
+  return rows;
+}
+
+// HR10 (canvas HR10): what they said against the card, kept whole. buildReplyDiff drops a value the card already holds
+// (nothing to apply); the paste sheet wants to SAY it ("matches your card"), so this keeps it. state: 'match' (the card
+// holds it), 'differs' (the card holds another, `was`), 'new' (the card has none), 'note' (a line for the card's note).
+// The confirmation is not a row: pressing "They confirmed the details" is the host's own act.
+const CLOCK = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); if (!m) return String(t || ''); const h = Number(m[1]); return (h % 12 === 0 ? 12 : h % 12) + ':' + m[2] + ' ' + (h >= 12 ? 'PM' : 'AM'); };
+const SAY = {
+  arrival_time: (v) => 'Arrives ' + CLOCK(v), coverage_start: (v) => 'Starts ' + CLOCK(v), coverage_end: (v) => 'Ends ' + CLOCK(v),
+  delivery_time: (v) => 'Delivers ' + CLOCK(v), setup_start: (v) => 'Sets up from ' + CLOCK(v), setup_end: (v) => 'Sets up until ' + CLOCK(v),
+  cost: (v) => 'Total $' + v, deposit_amount: (v) => 'Deposit $' + v, deposit_paid: () => 'Deposit received', balance_paid: () => 'Balance paid',
+  final_guest_count: (v) => v + (v === 1 ? ' guest' : ' guests'), extra_note: (v) => String(v),
+};
+export function classifyReply(extracted, vendor, replyText = '') {
+  if (!extracted || typeof extracted !== 'object') return [];
+  const v = vendor || {};
+  const haystack = squashWs(replyText);
+  const rows = [];
+  for (const key of Object.keys(extracted)) {
+    const spec = BY_KEY[key];
+    if (!spec || key === 'reconfirmed') continue;
+    const entry = extracted[key];
+    const raw = entry && typeof entry === 'object' && 'value' in entry ? entry.value : entry;
+    const evidence = String((entry && typeof entry === 'object' && entry.evidence) || '').trim();
+    const proposed = coerceValue(spec.type, raw);
+    if (proposed === null) continue;
+    const cur = norm(spec.type, v[spec.field]);
+    const fmt = (x) => (spec.type === 'money' ? '$' + x : spec.type === 'time' ? CLOCK(x) : String(x));
+    let state;
+    if (key === 'extra_note') state = 'note';
+    else if (spec.type === 'bool') { if (proposed !== true) continue; state = cur === true ? 'match' : 'new'; }
+    else if (cur === null) state = 'new';
+    else state = String(cur) === String(proposed) ? 'match' : 'differs';
+    rows.push({
+      key, field: spec.field, label: spec.label, type: spec.type, state, proposed,
+      text: (SAY[key] || ((x) => spec.label + ' ' + fmt(x)))(proposed),
+      was: state === 'differs' ? fmt(v[spec.field]) : null,
+      evidence, evidenceVerified: evidence !== '' && haystack !== '' && haystack.includes(squashWs(evidence)),
+    });
+  }
   return rows;
 }
 

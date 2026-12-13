@@ -337,3 +337,39 @@ describe('hostile reply (2026-07-14 parser audit F9)', () => {
     expect(buildPatch(unchecked)).toEqual({});
   });
 });
+
+// HR10 (?neu=1, canvas HR10): the paste sheet says, for each thing the reply states, whether it already matches the card,
+// would change it, or goes on it. buildReplyDiff drops the matches (nothing to apply); this keeps them so they can be said.
+describe('classifyReply (HR10: what they said against the card)', () => {
+  const { classifyReply } = require('../vendorReplyParse');
+  const vendor = { id: 'v1', arrivalTime: '12:00', cost: 320, depositAmt: 100 };
+  const reply = 'Hey Todd, we are good for noon Saturday. 2 canopies, 20 chairs.';
+  const fields = {
+    arrival_time: { value: '12:00', evidence: 'noon Saturday' },
+    cost: { value: 350, evidence: 'noon Saturday' },
+    extra_note: { value: '2 canopies, 20 chairs', evidence: '2 canopies, 20 chairs' },
+    reconfirmed: { value: true, evidence: 'we are good' },
+    email: { value: null, evidence: null },
+  };
+  test('a stated value equal to the card is a match, a different one differs, a new one goes on the card', () => {
+    const rows = classifyReply(fields, vendor, reply);
+    const by = Object.fromEntries(rows.map((r) => [r.key, r]));
+    expect(by.arrival_time.state).toBe('match');
+    expect(by.arrival_time.text).toBe('Arrives 12:00 PM');
+    expect(by.cost.state).toBe('differs');
+    expect(by.cost.was).toBe('$320');
+    expect(by.extra_note.state).toBe('note');
+    expect(by.extra_note.text).toBe('2 canopies, 20 chairs');
+  });
+  test('the confirmation is not a row (it is the host\'s key), and an unstated field is nothing', () => {
+    const rows = classifyReply(fields, vendor, reply);
+    expect(rows.map((r) => r.key)).toEqual(['arrival_time', 'cost', 'extra_note']);
+  });
+  test('a row whose quote is not in the reply is not counted as said', () => {
+    const rows = classifyReply({ cost: { value: 350, evidence: 'a quote the reply never made' } }, vendor, reply);
+    expect(rows[0].evidenceVerified).toBe(false);
+  });
+  test('the note is a field of the shared schema so the server is asked for it', () => {
+    expect(EXTRACT_KEYS).toContain('extra_note');
+  });
+});

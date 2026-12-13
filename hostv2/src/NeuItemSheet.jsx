@@ -9,7 +9,7 @@ import { useEffect, useRef } from 'react';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import { Glyph } from './glyphs';
 
-export default function NeuItemSheet({ title, onClose, children, foot, onPrev = null, onNext = null, pos = null }) {
+export default function NeuItemSheet({ title, onClose, children, foot, onPrev = null, onNext = null, pos = null, doneLabel = 'Done' }) {
   const root = useRef(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -80,7 +80,7 @@ export default function NeuItemSheet({ title, onClose, children, foot, onPrev = 
                 <button type="button" className="ni-step-k" aria-label="The next item" disabled={!onNext} onClick={() => onNext && onNext()}><Glyph name="chevron" /></button>
               </span>
             ) : null}
-            <button type="button" className="sheet-done" onClick={() => close.current()}>Done</button>
+            <button type="button" className="sheet-done" onClick={() => close.current()}>{doneLabel}</button>
           </div>
           {children}
         </div>

@@ -18184,6 +18184,8 @@ export default function HostShellV2() {
               logContact: (id, source) => logVendorContact(id, source),
               // "Paste their email or text": the card, with its paste box already open.
               pasteReply: (id) => { setVendorReplyOpen(id); legacy('vendors', { focus: id })(); },
+              // HR10 (?neu=1): the paste sheet is the hiring page's own; it writes through the card's writer and says whether reading needs an account.
+              writeVendor, replyEventName: event && event.name, replyNeedsSignIn: isSupabaseConfigured() && !session, signIn: () => setSheet({ kind: 'settings' }),
               openDay: () => { try { closeSheet(); goShellTab('day'); } catch { /* the tab bar is not here */ } },
               // Calls to make: a call's own card; the whole sheet; settle in place.
               openCall: (id, extra) => legacy('decisions', { focus: id, ...(extra || {}) })(),

@@ -7,7 +7,11 @@
 //   suggest  HR11  People this kind of event usually needs, for this type.
 // Nothing here is new data. Roles are the shell's own buildVendorPlan (`a.vendorPlan`); steps are VENDORS_PART via
 // partPathFor; money is the vendor's own fields. The DIY choice is `event.vendorDiy`, written by the shell (`a.setDiy`).
+import { useState } from 'react';
 import HoldToConfirm from './HoldToConfirm.jsx';
+import NeuItemSheet from './NeuItemSheet.jsx';
+import { parseVendorReply, isAiProxyConfigured } from '@app/lib/aiProxy';
+import { classifyReply } from '@app/lib/vendorReplyParse';
 import { contactHref } from './ContactLink.jsx';
 
 const money = (n) => '$' + Math.round(Math.abs(Number(n) || 0)).toLocaleString('en-US');
@@ -123,7 +127,7 @@ function Reach({ v }) {
 }
 
 /** HR2–HR4: the one card for the vendor the lit step is about. `step` is the step key, or 'done'. */
-export function HiringFocus({ v, step, row, a, said, onBack, strip, owed }) {
+export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPaste = null }) {
   const name = String(v.name || v.category || 'This vendor').trim();
   const cost = Number(v.cost) || 0;
   const dep = Number(v.depositAmt) || 0;
@@ -140,7 +144,8 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed }) {
     // HR2: the deposit owed, the agreed price and what is left, the playbook's range; the hold marks it paid.
     const left = Math.max(0, cost - dep);
     const range = row && Number.isFinite(row.estimateLow) && Number.isFinite(row.estimateHigh) ? 'The playbook’s range is ' + money(row.estimateLow) + (row.estimateHigh !== row.estimateLow ? '–' + money(row.estimateHigh).slice(1) : '') + '.' : '';
-    const due = v.payDueDate ? ' due ' + dayWords(v.payDueDate) : '';
+    // The board (HR2) says "due on the day" where the card holds no date: a balance is paid when they arrive unless the card says otherwise.
+    const due = v.payDueDate ? ' due ' + dayWords(v.payDueDate) : ' due on the day';
     const line = [cost > 0 ? 'Agreed ' + money(cost) + (left > 0 ? ' · balance ' + money(left) + due : '') + '.' : '', range].filter(Boolean).join(' ');
     card = (
       <div className="neu-hr-card" data-hr-card-kind="deposit">
@@ -190,7 +195,9 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed }) {
       <div className="neu-hr-card is-done" data-hr-card-kind="confirmed">
         <span className="neu-hr-donemark" aria-hidden="true" />
         <span className="neu-hr-donetxt"><span className="neu-hr-title">Confirmed for the day.</span>
-          {left > 0 && <span className="neu-hr-fine">Balance {money(left)} still to pay.</span>}</span>
+          {/* HR4: what they said (HR10 keeps it on the card as a note), then the balance, said the way the card holds it. */}
+          {String(v.replyNote || '').trim() && <span className="neu-hr-fine" data-hr-replied>They replied: {String(v.replyNote).trim().replace(/\.$/, '')}.</span>}
+          {left > 0 && <span className="neu-hr-fine" data-hr-balance>Balance {money(left)}{v.payDueDate ? ' due ' + dayWords(v.payDueDate) : ' on arrival'}.</span>}</span>
       </div>
     );
   } else {
@@ -216,7 +223,7 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed }) {
     {card}
     {step === 'done'
       ? (v.arrivalTime ? <button type="button" className="neu-hr-link" data-hr-day onClick={a.openDay}>On the day: they show up on your dial</button> : null)
-      : <button type="button" className="neu-hr-link" data-hr-paste onClick={() => a.pasteReply(v.id)}>Paste their email or text</button>}
+      : <button type="button" className="neu-hr-link" data-hr-paste onClick={() => (onPaste ? onPaste(v.id) : a.pasteReply(v.id))}>Paste their email or text</button>}
   </div>);
 }
 
@@ -235,4 +242,67 @@ export function HiringSuggest({ rows, type, a, onBack }) {
     </div>
     <p className="neu-hr-foot">From the {type} playbook. Prices follow your market — ⋯ Which market you’re in.</p>
   </>);
+}
+
+// ─── HR10: paste their email or text ────────────────────────────────────────────────────────────────────────
+// A sheet over the hiring page: the message in a carved well, then what it says against the card, one row each
+// ("matches your card" green, what is new goes on the card, a different figure says what the card held), and the one lit key,
+// "They confirmed the details". Reading is the server's (parseVendorReply, an account); nothing is written until that key,
+// and only the lines whose quote is in what was pasted. The key writes through the card's own writer (a.writeVendor).
+const SAID_SUB = { match: 'matches your card', new: 'goes on the card', note: 'goes on the card as a note' };
+export function NeuPasteReply({ v, a, onClose }) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [rows, setRows] = useState(null);
+  const name = String(v.name || v.category || 'them').trim();
+  const configured = isAiProxyConfigured();
+  const needsSignIn = configured && a.replyNeedsSignIn;
+  const read = async () => {
+    if (busy || !text.trim()) return;
+    setBusy(true); setErr(''); setRows(null);
+    try {
+      const data = await parseVendorReply(text, { vendorName: v.name, vendorCategory: v.category, eventName: a.replyEventName });
+      setRows(classifyReply(data.fields, v, text).filter((r) => r.evidenceVerified));
+    } catch (e) {
+      const m = (e && e.message) || '';
+      setErr(/sign in/i.test(m) ? 'Sign in to have it read the message. Nothing was saved, and what you pasted is still here.' : (m || 'Could not read that message. Try again.'));
+    } finally { setBusy(false); }
+  };
+  const confirm = () => {
+    const patch = { reconfirmed72: true };
+    (rows || []).forEach((r) => { if (r.state !== 'match') patch[r.field] = r.proposed; });
+    a.writeVendor(v.id, patch, 'Marked ' + name + ' confirmed. What they said is on their card.');
+    onClose();
+  };
+  return (
+    <NeuItemSheet title="Paste their email or text" doneLabel="Cancel" onClose={onClose}>
+      <div className="neu-hr-paste" data-hr-paste-sheet>
+        {!configured ? <p className="neu-hr-fine" data-hr-paste-off>Reading a message isn’t turned on here. Nothing was saved.</p>
+          : needsSignIn ? (<>
+            <p className="neu-hr-fine" data-hr-paste-signin>Sign in to have it read the message. It pulls out times, counts and payment for you to check. Nothing is saved until you say so.</p>
+            <button type="button" className="neu-hr-lit" onClick={() => { onClose(); a.signIn(); }}>Sign in</button></>)
+          : (<>
+            <textarea className="neu-hr-well neu-hr-textarea" data-hr-paste-text rows={5} aria-label={'Paste what ' + name + ' wrote'} placeholder="Paste what they wrote" value={text}
+              onChange={(e) => { setText(e.target.value); if (rows) setRows(null); }} />
+            {err && <p className="neu-hr-fine" role="alert" data-hr-paste-err>{err}</p>}
+            {rows === null && <button type="button" className="neu-hr-lit" data-hr-paste-read disabled={busy || !text.trim()} aria-busy={busy || undefined} onClick={read}>{busy ? 'Reading…' : 'Read what they said'}</button>}
+            {rows !== null && (<>
+              <span className="neu-hr-lbl">What they said</span>
+              {rows.length === 0 ? <p className="neu-hr-fine" data-hr-said-none>Nothing in it the card can use.</p> : (
+                <div className="neu-hr-said" data-hr-said>
+                  {rows.map((r) => (
+                    <div key={r.key} className="neu-hr-sugrow" data-hr-said-row={r.key} data-state={r.state}>
+                      <span className={'neu-hr-light' + (r.state === 'match' ? ' is-ok' : r.state === 'differs' ? ' is-needs' : '')} aria-hidden="true" />
+                      <span className="neu-hr-rolename"><span className="neu-hr-t">{r.text}</span><small>{r.state === 'differs' ? 'was ' + r.was + ' on your card; goes on the card instead' : SAID_SUB[r.state]}</small></span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <button type="button" className="neu-hr-lit" data-hr-paste-confirm onClick={confirm}>They confirmed the details</button>
+            </>)}
+          </>)}
+      </div>
+    </NeuItemSheet>
+  );
 }
