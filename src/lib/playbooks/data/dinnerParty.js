@@ -186,7 +186,7 @@ const dinnerParty = {
 
   // Risks (canonical dinner-party.playbook.json — Sprint 55K parity backfill).
   risks: [
-    { id: 'r_dietary', hazard: 'allergy', target: 'diet', trigger: 'Menu locked before allergies collected', severity: 'critical', mitigation: 'Collect dietary/allergy with the invite; confirm again at RSVP close; always plate one safe vegetarian main.' },
+    { id: 'r_dietary', hazard: 'allergy', target: 'diet', trigger: 'Menu locked before allergies collected', severity: 'critical', mitigation: 'Collect allergies and diets with the invite, as two separate asks; confirm again at RSVP close; always plate one vegetarian main.' },
     { id: 'r_overcook', target: 'food', trigger: 'Too many à-la-minute dishes', severity: 'high', mitigation: 'Design the menu so ≥2 of 3 courses are make-ahead; the host should plate, not cook, once guests arrive.' },
     { id: 'r_capacity', target: 'seating', trigger: 'More RSVPs than chairs/place settings', severity: 'med', mitigation: 'Confirm seating + serveware capacity at a week out; secure a borrow/rent source before invites over-fill.' },
   ],
@@ -209,7 +209,7 @@ const dinnerParty = {
   // event.safetyChecked[id].
   dayOfChecklist: [
     { id: 'food', label: 'Food safety', detail: 'Cold dishes kept cold, hot dishes held warm, nothing perishable sitting out more than ~2 hours. Cook proteins to safe internal temps.', severity: 'high' },
-    { id: 'allergies', label: 'Allergy / dietary check', detail: "Confirm every guest's allergy or dietary need is covered, and you know which dish is which before you serve. Keep one safe vegetarian plate ready.", severity: 'high' },
+    { id: 'allergies', label: 'Allergy check', detail: "Know every guest's allergies and which dish holds each allergen before you serve, and ask the guest; a label never clears a dish. Keep one vegetarian plate ready for guests who eat that way.", severity: 'high' },
     { id: 'kitchen', label: 'Kitchen + stove safety', detail: 'Pot handles turned in, nothing flammable near burners, oven timers set so nothing burns while you host.', severity: 'med' },
     { id: 'cleanup', label: 'Cleanup ready', detail: 'Dish soap, towels, an empty dishwasher and a bus tub staged so the kitchen never traps you mid-evening.', severity: 'low' },
     { id: 'emergency', label: 'Emergency basics', detail: 'First-aid kit on hand; know the nearest ER; phones charged.', severity: 'low' },

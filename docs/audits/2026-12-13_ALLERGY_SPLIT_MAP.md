@@ -62,6 +62,28 @@ Invite (the model, left as is): `src/lib/dietOptions.js` (ALLERGENS big-9, DIET_
 
 `CI=true npx react-scripts test --watchAll=false --testPathPattern src/lib` before the change: 20 failed suites of 1156, 22 failed tests (all pre-existing; list in the report).
 
+## 5. Single-value places (owner: a guest and a dish can hold several)
+
+Found, and what changed in Stage 3 (commit eef3a35ae):
+
+| Place | Held one value | Now |
+|---|---|---|
+| `dietRows.dietTagFor` (`directTagFor || phraseTags[0]`), used by `knownFacts.chipTags` | the first tag of a phrase ("nut allergy and vegetarian" lost one) | new `dietTagsFor` returns every tag; `chipTags` reads all. `dietTagFor` kept for its other callers. |
+| Host guest quick-add `<input placeholder="Dietary needs, if any">` (`HostShellV2`) | one free-text box into `g.needs` | two entries, "Allergies" and "Diets", each several, writing `g.allergens` and `g.diets` (the arrays the invite writes). An older `needs` note shows only when one exists. The +1's single note box is unchanged (see "Not changed"). |
+| Guest row `g.meal` + one merged `[...allergens, ...diets]` list | meal, then everything merged, cut to two | `guestNeedsLine`: every allergy always named (first, "Allergies: ..."), then meal and diets; `GuestNeedLists` shows two labeled lists. |
+| `personOf` | an allergen word such as Dairy became the diet Dairy-free | allergens are allergy-class by origin (Dairy is the Milk allergy). |
+| CSV import: "Allergies" column | folded into `dietary_restrictions` | its own `allergies` field into `g.allergens` (split on `, ; and`); export has an Allergies column; a merge keeps allergens already on the row. |
+| Seating "Veg N" / "GF N" chips | read meal, diets and +1 fields only, not the guest's note | also read the note through `personNeeds`; three D-11 known-findings now agree. |
+| `itemDietaryFlags` (dish flags) | checked: already returns an array, so a dish with several flags and a nut-allergic vegetarian work | test added, no code change. |
+
+Meal type stays ONE (owner ruling): the invite chip and `g.meal` are unchanged.
+
+## 6. Stage 4 copy sweep
+
+Changed: Brunch checklist "Allergy / dietary check" is now "Allergy cards on every dish" (a card flags, never clears); Dinner Party checklist is "Allergy check" with no "covered" or "safe"; its risk line asks allergies and diets as two asks and says "a vegetarian main", not "safe"; Client Dinner checklist item split into "Allergy list confirmed" and "Diet list confirmed"; Birthday risk (all three copies) no longer says "keep a safe option on the table"; Holiday Party risk no longer says "allergy-safe"; Friendsgiving buffet task no longer says "allergy-safe dishes"; the dietaryContext guideline no longer says "allergy-safe plate". New test `noAllergyCopyImpliesSafe.test.js` (red first on 4 lines plus the label rule).
+
+Left, on purpose: Friendsgiving `dietary_table` OPTION strings ("plan a safe plate") are stored answers; renaming orphans saved events. Milestone names "Send invites + ask dietary/allergy + RSVP" (dinner, brunch, retirement) are task titles pinned across the planner; they name both asks as one invite step, not a decision. The dietaryContext source title "Allergy Safe Bash" is a verbatim citation. Thanksgiving `dietary_table` has no allergy counterpart.
+
 ## Result
 
-Filled in per stage at the bottom of this file as each stage lands.
+Stage 1 3eab67392, Stage 2 735b8e1f0, Stage 3 eef3a35ae, Stage 4 in the commit after it. Jest `src/lib` failing set equals the baseline (20 suites, 22 tests) after every stage.

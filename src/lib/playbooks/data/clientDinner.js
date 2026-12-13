@@ -199,7 +199,8 @@ const clientDinner = {
   // cooking, no fire, no weather, no load-in — so those items are correctly
   // absent. What is here is what actually carries risk on this particular night.
   dayOfChecklist: [
-    { id: 'dietary', label: 'Dietary and allergy list confirmed', detail: 'The restaurant has the written list and the server knows which plate is which. Nobody should have to negotiate their own meal at the table.', severity: 'high' },
+    { id: 'allergies', label: 'Allergy list confirmed', detail: 'The restaurant has the written allergy list and the server has heard each allergy read back. Nobody should have to negotiate their own meal at the table.', severity: 'high' },
+    { id: 'dietary', label: 'Diet list confirmed', detail: 'The restaurant has the written list of diets, and the server knows which plate is which.', severity: 'high' },
     { id: 'check', label: 'The check is arranged', detail: 'Card on file, gratuity agreed with the manager, and nothing reaching the table. Confirm it before your first guest walks in.', severity: 'high' },
     { id: 'room', label: 'The room works for the conversation', detail: 'Quiet enough to talk, music down, no table pushed against the bar or the kitchen door. Ask to move now, not after the mains.', severity: 'high' },
     { id: 'access', label: 'Access checked', detail: 'Step-free entry, an accessible restroom, and a seat that works for anyone with mobility or hearing needs — checked by you, not asked for by your guest.', severity: 'med' },
