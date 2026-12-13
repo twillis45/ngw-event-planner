@@ -159,8 +159,15 @@ function VenuePage({ event, save, engine, a, common, onBack = null }) {
   const unpark = () => save({ patch: unparkVenuePatch(event), msg: 'The venue is back on your list.' });
   const after = (<>
     <EngineBlock engine={engine} />
-    {s.place.items.length > 0 && vf.display && <><h2 className="psh">The space</h2>
-      <PartRows data="space" rows={s.place.items.map((x) => ({ key: 'space-' + x, label: x, val: 'To check', go: a.space }))} /></>}
+    {s.place.items.length > 0 && vf.display && (neuIsOn()
+      // THE SPACE FOLDS (owner 12/10, "what about collapsible like with neumorphism?"): one raised
+      // row says how many are left to check; it opens to the rows in place.
+      ? <details className="neu-fold" data-fold="space">
+          <summary className="neu-fold-h"><span>The space</span><span className="neu-fold-n">{s.place.items.length} to check</span></summary>
+          <PartRows data="space" rows={s.place.items.map((x, i) => ({ key: 'space-' + x, label: x, val: 'To check', go: () => a.space((s.place.keys || [])[i]) }))} />
+        </details>
+      : <><h2 className="psh">The space</h2>
+      <PartRows data="space" rows={s.place.items.map((x, i) => ({ key: 'space-' + x, label: x, val: 'To check', go: () => a.space((s.place.keys || [])[i]) }))} /></>)}
     {/* G63 (owner ruling 11/19/2026): the row says what its tap opens. Locked,
         it opens the Pass sheet and says so; open, it names the search. */}
     {a.stay && <PartRows data="stay" rows={[{ key: 'stay', label: a.stayLocked ? 'Where everyone stays — with the Pass' : 'Where everyone stays',

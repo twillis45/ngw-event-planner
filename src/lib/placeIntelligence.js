@@ -232,6 +232,8 @@ export function derivePlaceIntelligence(event = {}) {
 
   const open = sections.filter((x) => x.state === PLACE_STATES.NEEDS || x.state === PLACE_STATES.RISK);
   const missingItems = open.map((x) => x.label);
+  // Each open item's key, in the same order, so a row can land on its own editor.
+  const missingKeys = open.map((x) => x.key);
   const risks = sections.filter((x) => x.state === PLACE_STATES.RISK).map((x) => x.detail);
   const actions = open.map((x) => x.action).filter(Boolean);
 
@@ -266,6 +268,6 @@ export function derivePlaceIntelligence(event = {}) {
     summary: open.length > 0
       ? `${open.length} location detail${open.length === 1 ? '' : 's'} need${open.length === 1 ? 's' : ''} attention`
       : 'Location looks handled',
-    sections, missingItems, risks, actions, notes,
+    sections, missingItems, missingKeys, risks, actions, notes,
   };
 }
