@@ -209,3 +209,40 @@ test('F4: "What\'s in the estimate" lists the six biggest lines, biggest first, 
   await expect(rows.first().locator('.est-n')).toContainText(/·/);
   await expect(box.locator('[data-est-note]')).toContainText(/^The biggest lines shown\. Each is the playbook’s per-guest amount times \d+ guests?/);
 });
+
+// W4, W6, W9 (phone boards): the step is the page's Next-step plate: kicker, the step as the title, its sentence, and the one lit key inside the plate.
+// The sticky bottom key is gone (one lit key per screen). W9's plate carries the bought bar; W6's carries the dish tokens.
+const PLATE = '[data-parts-kit="food"] [data-vp-step]';
+test('W4 plate: at 390 the step is a Next-step plate holding its title, its sentence and the one key', async ({ page }) => {
+  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 boards W4, W6, W9)');
+  const diet = { ...PLAN, id: 'plate-diet', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS,
+    guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', needs: 'nut allergy' }, { id: 'b', name: 'Kim', rsvp: 'yes' }] };
+  await boot(page, '&neu=1', diet, false);
+  let plate = page.locator(PLATE);
+  await expect(plate).toBeVisible();
+  await expect(plate.locator('.neu-vp-kick')).toHaveText('Next step');
+  await expect(plate.locator('.neu-vp-title')).toHaveText('Note dietary needs.');
+  await expect(plate.locator('[data-step-why]')).toHaveText(/^1 nut allergy so far/);
+  await expect(plate.locator('[data-vp-key]')).toHaveText('Note dietary needs');
+  await expect(page.locator('[data-parts-kit="food"] [data-part-action], [data-parts-kit="food"] [data-vp-key]')).toHaveCount(1);
+});
+test('W9 plate: at 390 the list step is a plate with the bought bar inside it', async ({ page }) => {
+  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 board W9)');
+  const list = { ...PLAN, id: 'plate-list', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true };
+  await boot(page, '&neu=1', list, false);
+  const plate = page.locator(PLATE);
+  await expect(plate.locator('.neu-vp-title')).toHaveText('Shop the list.');
+  await expect(plate.locator('[data-bought-bar] [role="progressbar"]')).toHaveAttribute('aria-valuenow', '0');
+  await expect(plate.locator('[data-bought-bar]')).toContainText(/^0 of \d+ bought/);
+});
+test('W6 plate: at 390 the dish tokens sit inside the plate, raised when named and sunken when not', async ({ page }) => {
+  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 board W6)');
+  const plan = { ...PLAN, id: 'plate-bring', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true };
+  await boot(page, '&neu=1', plan, false);
+  const plate = page.locator(PLATE);
+  await expect(plate.locator('.neu-vp-title')).toHaveText(/^Name who brings \d+ dishes\.$/);
+  await expect(plate.locator('[data-bring-tokens] [data-bring]').first()).toBeVisible();
+  expect(await plate.locator('[data-bring-tokens] [data-bring]').count()).toBeLessThanOrEqual(5);
+  await expect(plate.locator('[data-bring-tokens] .is-open').first()).toBeVisible();
+  await expect(plate.locator('[data-vp-key]')).toHaveText(/^Name who brings \d+ dishes$/);
+});

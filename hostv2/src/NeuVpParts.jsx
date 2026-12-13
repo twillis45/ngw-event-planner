@@ -8,13 +8,14 @@ import { Glyph } from './glyphs.jsx';
 const initials = (name) => String(name || '').trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('');
 
 /** The step the path is on, as the page's one lit key: where it sits, what to do, why, and the key itself. */
-export function NeuStepCard({ kicker, title, why, keyLabel, onKey }) {
+export function NeuStepCard({ kicker, title, why, keyLabel, onKey, partAction, children }) {
   return (
     <section className="neu-vp-step" aria-label="The next step" data-vp-step>
       <p className="neu-vp-kick">{kicker}</p>
       <h2 className="neu-vp-title">{title}</h2>
       {why ? <p className="neu-vp-why" data-step-why>{why}</p> : null}
-      <button type="button" className="neu-af-cta" data-vp-key onClick={onKey}><i className="neu-light is-now" aria-hidden="true" />{keyLabel}</button>
+      {children}
+      <button type="button" className="neu-af-cta" data-vp-key data-part-action={partAction || undefined} onClick={onKey}><i className="neu-light is-now" aria-hidden="true" />{keyLabel}</button>
     </section>
   );
 }
