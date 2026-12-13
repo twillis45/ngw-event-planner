@@ -40,7 +40,7 @@ const read = () => {
   for (const sc of scopes) { const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT); for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const e = n.parentElement; if (!n.textContent.trim() || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden' || e.clientWidth <= 2) continue;   // a 1px visually-hidden line is read, not seen
     const r = document.createRange(); r.selectNodeContents(n); const cs = getComputedStyle(e);
-    texts.push({ t: n.textContent.trim().slice(0, 30), boxes: [...r.getClientRects()].filter((q) => q.width > 0).map((q) => ({ l: q.left, r: q.right, tp: q.top, bt: q.bottom })), fs: parseFloat(cs.fontSize), ratio: ratio(px(cs.color), bgOf(e)), inWell: wq.contains(e), cl: e.scrollWidth > e.clientWidth + 1 });
+    texts.push({ t: n.textContent.trim().slice(0, 30), boxes: [...r.getClientRects()].filter((q) => q.width > 0).map((q) => ({ l: q.left, r: q.right, tp: q.top, bt: q.bottom })), fs: parseFloat(cs.fontSize), ratio: ratio(px(cs.color), bgOf(e)), inWell: wq.contains(e) && !e.closest('[data-money-linelbl]'), cl: e.scrollWidth > e.clientWidth + 1 });
   } }
   const leg = document.querySelector('[data-money-leg]');
   const legRows = leg ? [...leg.querySelectorAll('[data-leg-band]')].map((b) => ({ name: b.querySelector('span:not(.neu-vp-swatch)').textContent.trim(), amt: b.querySelector('b').textContent.trim(), sw: b.querySelector('.neu-vp-swatch') ? b.querySelector('.neu-vp-swatch').getBoundingClientRect().width : 0 })) : null;
@@ -92,7 +92,7 @@ for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (con
     expect(g.legText).toMatch(/Spent so far · \$[\d,]+(\.\d\d)?\s*$/);   // the board's line says the spent figure and nothing after it
 
     // 3. no text inside the picture (names live in the legend), so nothing in the well can collide with the lines
-    expect(g.texts.filter((t) => t.inWell && t.t !== 'your budget').map((t) => t.t), 'text inside the well (only the budget line\'s own label)').toEqual([]);
+    expect(g.texts.filter((t) => t.inWell).map((t) => t.t), 'text inside the well (the budget line\'s label hangs in the gutter)').toEqual([]);
 
     // 4. nothing clipped, nothing wider than the screen
     expect(g.card.l).toBeGreaterThanOrEqual(0); expect(g.card.r).toBeLessThanOrEqual(g.vw);
@@ -375,6 +375,14 @@ for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (con
   await open(page, w, theme, SCEN[kind]);
   const g = await page.evaluate((b) => { const hero = document.querySelector('.parthero'); const lbls = [...hero.querySelectorAll('.lbl')]; const basis = lbls.filter((e) => e.textContent.trim() === b); const wq = document.querySelector('[data-money-wq]'); const fig = hero.querySelector('.fig'); return { n: (document.body.innerText.split(b).length - 1), inHero: basis.length, order: basis[0] ? [fig.compareDocumentPosition(lbls[0]) & 4, lbls[0].compareDocumentPosition(basis[0]) & 4] : null, colors: lbls.map((e) => getComputedStyle(e).color), wellTop: wq.getBoundingClientRect().top, basisBottom: basis[0] ? basis[0].getBoundingClientRect().bottom : null, vh: innerHeight }; }, BASIS);
   if (process.env.MONEY_SHOTS && w === 360) { console.log('MEAS', kind, theme, 'wellTop', Math.round(g.wellTop), 'basisBottom', Math.round(g.basisBottom)); await page.screenshot({ path: `review-artifacts/money-basis-after/${kind}-${theme}-360.png` }); }
+  const ty = await page.evaluate((b) => { const hero = document.querySelector('.parthero'); const basis = [...hero.querySelectorAll('.lbl')].find((e) => e.textContent.trim() === b); const words = basis.previousElementSibling; const cb = getComputedStyle(basis), cw = getComputedStyle(words); return { fsB: parseFloat(cb.fontSize), fsW: parseFloat(cw.fontSize), wtB: Number(cb.fontWeight), wtW: Number(cw.fontWeight), gap: basis.getBoundingClientRect().top - words.getBoundingClientRect().bottom, colorB: cb.color, colorW: cw.color }; }, BASIS);
+  expect(ty.fsB, 'a caption, smaller than the words above it').toBeLessThan(ty.fsW);
+  expect(ty.fsB).toBeGreaterThanOrEqual(11);
+  expect(ty.wtB, 'lighter than the words above it').toBeLessThan(ty.wtW);
+  expect(ty.wtB).toBeLessThan(600);
+  expect(ty.gap, 'a clear gap above the caption').toBeGreaterThanOrEqual(6);
+  expect(ty.colorB, 'same colour tier').toBe(ty.colorW);
+  if (w === 360 && theme === 'dark') { console.log('MEAS360', kind, 'wellTop', Math.round(g.wellTop)); expect(g.wellTop, 'well top at 360x780').toBeLessThanOrEqual(468); }
   expect(g.n, 'the sentence appears once on the page').toBe(1);
   expect(g.inHero, 'and sits in the headline block').toBe(1);
   expect(g.order && g.order.every(Boolean), 'figure, then its words, then the basis').toBe(true);
@@ -388,32 +396,54 @@ test('the money headline has no basis line without a budget (the old wording sta
   expect(await page.evaluate(() => document.body.innerText.includes('Based on what everything should cost'))).toBe(false);
 });
 
-for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (const kind of ['under', 'over']) test(`the budget line is labelled at the line at ${w} (${kind}, ${theme}): placed, clear, readable, silent for a screen reader`, async ({ page }) => {
+for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (const kind of ['under', 'over']) test(`the budget line is labelled at the line at ${w} (${kind}, ${theme}): the figure on the first screen, in the gutter, clear of everything`, async ({ page }) => {
   await open(page, w, theme, SCEN[kind]);
-  await page.locator('[data-money-wq]').scrollIntoViewIfNeeded();
-  const g = await page.evaluate((rsrc) => {
+  const g = await page.evaluate(([rsrc, kind]) => {
     const ratio = eval(rsrc); const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
     const lbl = document.querySelector('[data-money-linelbl]'); if (!lbl) return { none: true };
     const bgOf = (e) => { for (let a = e; a; a = a.parentElement) { const c = getComputedStyle(a).backgroundColor; if (!/rgba?\(.*, 0\)$|transparent/.test(c)) return c; } return 'rgb(255,255,255)'; };
     const title = [...document.querySelectorAll('h1, [role="heading"]')].find((e) => /^Your money$/.test(e.textContent.trim()));
-    const others = { line: document.querySelector('.neu-wq-line'), title, hero: document.querySelector('.parthero'), switch: document.querySelector('.neu-wv') && document.querySelector('.neu-wv').parentElement, legend: document.querySelector('[data-money-leg]'), ways: document.querySelector('[data-money-wayscol]') };
-    const l = R(lbl); const hits = [];
-    for (const [k, e] of Object.entries(others)) if (e) { const o = R(e); if (l.l < o.r - 0.5 && o.l < l.r - 0.5 && l.t < o.b - 0.5 && o.t < l.b - 0.5) hits.push(k); }
-    const bandHits = [...document.querySelectorAll('.neu-wq-band')].filter((e) => { const o = R(e); return l.l < o.r - 0.5 && o.l < l.r - 0.5 && l.t < o.b - 0.5 && o.t < l.b - 0.5; }).length;
+    const others = { line: document.querySelector('.neu-wq-line'), title, hero: document.querySelector('.parthero'), switch: document.querySelector('.neu-wv') && document.querySelector('.neu-wv').parentElement, legend: document.querySelector('[data-money-leg]'), ways: document.querySelector('[data-money-wayscol]'), past: document.querySelector('[data-money-past]'), more: document.querySelector('button[aria-label="More"]') };
+    const l = R(lbl); const x = (o) => l.l < o.r - 0.5 && o.l < l.r - 0.5 && l.t < o.b - 0.5 && o.t < l.b - 0.5;
+    const hits = []; for (const [k, e] of Object.entries(others)) if (e && x(R(e))) hits.push(k);
+    const bandHits = [...document.querySelectorAll('.neu-wq-band')].filter((e) => x(R(e))).length;
+    const texts = []; const walker = document.createTreeWalker(document.querySelector('.view') || document.body, NodeFilter.SHOW_TEXT); for (let n = walker.nextNode(); n; n = walker.nextNode()) { const e = n.parentElement; if (e === lbl || !n.textContent.trim() || !e.getClientRects().length || e.clientWidth <= 2) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width > 0 && x({ l: q.left, r: q.right, t: q.top, b: q.bottom })) texts.push(n.textContent.trim().slice(0, 24)); }
     const cs = getComputedStyle(lbl); let hid = false; for (let a = lbl; a; a = a.parentElement) if (a.getAttribute && a.getAttribute('aria-hidden') === 'true') hid = true;
+    let clip = null; for (let a = lbl.parentElement; a && a !== document.documentElement; a = a.parentElement) { const o = getComputedStyle(a); if (o.overflowX === 'visible' && o.overflowY === 'visible') continue; const b = a.getBoundingClientRect(); if (l.l < b.left - 0.5 || l.r > b.right + 0.5 || l.t < b.top - 0.5 || l.b > b.bottom + 0.5) { if (!a.matches('.view')) clip = a.className; } }
     const note = document.querySelector('.parthero .lbl');
-    return { none: false, box: l, wq: R(document.querySelector('[data-money-wq]')), line: R(others.line), hits, bandHits, txt: lbl.textContent.trim(), fs: parseFloat(cs.fontSize), ratio: ratio(cs.color, bgOf(lbl)), hid, vw: innerWidth, vh: innerHeight, sameTier: cs.color === getComputedStyle(note).color };
-  }, ratioOf);
+    const legBox = document.querySelector('[data-money-leg]') ? R(document.querySelector('[data-money-leg]')) : null;
+    const waysBox = document.querySelector('[data-money-wayscol]') ? R(document.querySelector('[data-money-wayscol]')) : null;
+    return { none: false, box: l, wq: R(document.querySelector('[data-money-wq]')), line: R(others.line), side: (kind === 'over' ? waysBox : legBox), hits, bandHits, texts, txt: lbl.textContent.trim(), fs: parseFloat(cs.fontSize), ratio: ratio(cs.color, bgOf(lbl)), hid, vw: innerWidth, vh: innerHeight, clip, sameTier: cs.color === getComputedStyle(note).color, planned: document.querySelector('.neu-vp-leg-v, [data-money-leg] b') && document.querySelector('.neu-vp-leg-v').textContent.trim() };
+  }, [ratioOf, kind]);
+  if (process.env.MONEY_SHOTS) await page.screenshot({ path: `review-artifacts/money-label-after/${kind}-${theme}-${w}.png` });
   expect(g.none, 'a label at the line').toBe(false);
-  expect(g.txt).toBe('your budget');
+  expect(g.txt, 'the label carries the budget figure').toBe('your budget ' + g.planned);
   expect(g.hid, 'hidden from a screen reader (the legend says it)').toBe(true);
-  expect(g.box.l).toBeGreaterThanOrEqual(0); expect(g.box.r).toBeLessThanOrEqual(g.vw); expect(g.box.t).toBeGreaterThanOrEqual(0); expect(g.box.b).toBeLessThanOrEqual(g.vh);
-  expect(g.box.l, 'inside the well').toBeGreaterThanOrEqual(g.wq.l - 0.5); expect(g.box.r).toBeLessThanOrEqual(g.wq.r + 0.5);
-  expect(g.box.t, 'inside the well (top)').toBeGreaterThanOrEqual(g.wq.t - 0.5); expect(g.box.b).toBeLessThanOrEqual(g.wq.b + 0.5);
-  expect(g.hits, 'overlaps the line, title, headline, switch or legend').toEqual([]);
-  expect(Math.min(Math.abs(g.box.b - g.line.t), Math.abs(g.box.t - g.line.b)), 'attached: it rests on the line').toBeLessThanOrEqual(10);
-  if (kind === 'under') expect(g.bandHits, 'under budget the label sits in the empty top of the well, over no band').toBe(0);
+  expect(g.box.l).toBeGreaterThanOrEqual(0); expect(g.box.r).toBeLessThanOrEqual(g.vw); expect(g.box.t).toBeGreaterThanOrEqual(0);
+  expect(g.box.b, 'on the first screen, no scrolling').toBeLessThanOrEqual(g.vh);
+  expect(g.box.l, 'in the gutter, outside the well').toBeGreaterThanOrEqual(g.wq.r - 0.5);
+  expect(g.box.r, 'and short of the column beside the well').toBeLessThanOrEqual(g.side.l + 0.5);
+  expect(g.clip, 'clipped by an ancestor').toBeNull();
+  expect(g.hits, 'overlaps the line, title, headline, switch, hatch, legend or keys').toEqual([]);
+  expect(g.bandHits, 'overlaps a band').toBe(0);
+  expect(g.texts, 'overlaps text').toEqual([]);
+  const gapToLine = g.box.t >= g.line.b ? g.box.t - g.line.b : g.line.t - g.box.b;
+  expect(gapToLine, 'clear of the line, and attached to it (within 14px)').toBeGreaterThanOrEqual(2); expect(gapToLine).toBeLessThanOrEqual(14);
   expect(g.fs).toBeGreaterThanOrEqual(11);
   expect(g.ratio, 'contrast').toBeGreaterThanOrEqual(4.5);
   expect(g.sameTier, 'the existing secondary tier').toBe(true);
+});
+
+// The picked tally (re-score 3): a pick moves the tally by that key's saving, from the page's own figures.
+for (const theme of ['dark', 'light']) test(`MN11 the picked tally says what is picked and what is still over (${theme})`, async ({ page }) => {
+  await open(page, 390, theme, SCEN.over);
+  const legend = await page.evaluate(() => document.querySelector('[data-money-leg]').innerText);
+  const over = money(/should cost: (\$[\d,]+)/.exec(legend)[1]) - SCEN.over.totalBudget;
+  const key = page.locator('[data-money-wayscol] .neu-wq-way').first();
+  const saving = money(await key.locator('b').innerText());
+  await key.click();
+  const t = await page.evaluate(() => { const e = document.querySelector('[data-money-tally]'); const c = document.querySelector('[data-money-wayscol]').getBoundingClientRect(); const b = e.getBoundingClientRect(); return { txt: e.innerText.trim(), inCol: b.left >= c.left - 0.5 && b.right <= c.right + 0.5 }; });
+  const f = (n) => '$' + Math.abs(n).toLocaleString('en-US');
+  expect(t.txt).toBe(`Picked: \u2212${f(saving)} \u00b7 still ${f(over - saving)} over`);
+  expect(t.inCol, 'inside the keys column').toBe(true);
 });
