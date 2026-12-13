@@ -19,7 +19,9 @@ export function noAimLine(it) {
 
 export function portionMeter(it, guests, opts) {
   if (!it) return null;
-  const g = num(it.forGuests) || num(guests);
+  // The headcount the host planned for is the one she knows: the list is sized to the top of the band (14 for 12),
+  // and her sentence says 12. A line sized for a part of the party (forGuests) says that part.
+  const g = num(it.forGuests) || (opts && num(opts.planned) > 0 ? num(opts.planned) : num(guests));
   const qty = num(it.qty);
   const base = num(it.baseQty);
   const unit = String(it.unit || '').trim().replace(/^lbs$/i, 'lb');
@@ -34,7 +36,7 @@ export function portionMeter(it, guests, opts) {
     fill: qty / max,
     notch: base / max,
     aim: 'aim ' + amountWords(base) + ' ' + unit,
-    line: 'About ' + say(qty / g) + ' ' + unit + ' a guest. The aim is ' + say(base / g) + ' ' + unit + ' a guest for ' + g + (opts && Number(opts.planned) > 0 && Number(opts.planned) < g ? ' (planned for ' + Number(opts.planned) + ', sized to the high end)' : '') + ', so ' + verdict + '.'
+    line: 'About ' + say(qty / g) + ' ' + unit + ' a guest. The aim is ' + say(base / g) + ' ' + unit + ' a guest for ' + g + ', so ' + verdict + '.'
       + (it.qtyOverridden ? ' That’s yours to keep: you set it.' : ''),
   };
 }
