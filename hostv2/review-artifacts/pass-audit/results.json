@@ -1,0 +1,2965 @@
+[
+ {
+  "label": "A-trip-sheet",
+  "vp": "phone390",
+  "file": "review-artifacts/pass-audit/A-trip-sheet-phone390.jpg",
+  "vw": 390,
+  "vh": 844,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "bottom": 844
+  },
+  "sheetScroll": {
+   "scrollHeight": 844,
+   "clientHeight": 844,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": {
+   "text": "Get the pass \u2014 $39",
+   "rect": {
+    "x": 20,
+    "y": 646,
+    "w": 350,
+    "h": 46,
+    "bottom": 692
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "BUTTON.cta",
+   "fontPx": 15
+  },
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 20,
+    "y": 128,
+    "w": 350,
+    "h": 40,
+    "bottom": 167
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": {
+   "text": "Changed your mind? If you haven\u2019t sent the details to another vendor yet, get all $39 back",
+   "rect": {
+    "x": 20,
+    "y": 587,
+    "w": 350,
+    "h": 51,
+    "bottom": 638
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 20,
+    "y": 171,
+    "w": 350,
+    "h": 51,
+    "bottom": 222
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": {
+   "text": "Secure checkout on Stripe. We never see your card.",
+   "rect": {
+    "x": 20,
+    "y": 700,
+    "w": 350,
+    "h": 17,
+    "bottom": 717
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "support": {
+   "text": "Questions about the pass or a charge? events@noguessworksystems.com",
+   "rect": {
+    "x": 20,
+    "y": 721,
+    "w": 350,
+    "h": 34,
+    "bottom": 755
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "policies": {
+   "text": "Privacy",
+   "rect": {
+    "x": 61,
+    "y": 813,
+    "w": 57,
+    "h": 46,
+    "bottom": 859
+   },
+   "inFirstViewport": false,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "A.",
+   "fontPx": 14
+  },
+  "close": null,
+  "under44": [],
+  "reach": {
+   "afterScrollHit": true,
+   "y": 603,
+   "bottom": 649,
+   "vh": 844
+  }
+ },
+ {
+  "label": "A-trip-sheet",
+  "vp": "phone360",
+  "file": "review-artifacts/pass-audit/A-trip-sheet-phone360.jpg",
+  "vw": 360,
+  "vh": 780,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "bottom": 780
+  },
+  "sheetScroll": {
+   "scrollHeight": 780,
+   "clientHeight": 780,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": {
+   "text": "Get the pass \u2014 $39",
+   "rect": {
+    "x": 20,
+    "y": 663,
+    "w": 320,
+    "h": 46,
+    "bottom": 709
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "BUTTON.cta",
+   "fontPx": 15
+  },
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 20,
+    "y": 128,
+    "w": 320,
+    "h": 40,
+    "bottom": 167
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": {
+   "text": "Changed your mind? If you haven\u2019t sent the details to another vendor yet, get all $39 back",
+   "rect": {
+    "x": 20,
+    "y": 604,
+    "w": 320,
+    "h": 51,
+    "bottom": 655
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 20,
+    "y": 171,
+    "w": 320,
+    "h": 51,
+    "bottom": 222
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": {
+   "text": "Secure checkout on Stripe. We never see your card.",
+   "rect": {
+    "x": 20,
+    "y": 717,
+    "w": 320,
+    "h": 34,
+    "bottom": 751
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "support": {
+   "text": "Questions about the pass or a charge? events@noguessworksystems.com",
+   "rect": {
+    "x": 20,
+    "y": 755,
+    "w": 320,
+    "h": 34,
+    "bottom": 789
+   },
+   "inFirstViewport": false,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "policies": {
+   "text": "Privacy",
+   "rect": {
+    "x": 46,
+    "y": 847,
+    "w": 57,
+    "h": 46,
+    "bottom": 893
+   },
+   "inFirstViewport": false,
+   "contrast": 9.91,
+   "hit": false,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "close": null,
+  "under44": [],
+  "reach": {
+   "afterScrollHit": true,
+   "y": 522,
+   "bottom": 568,
+   "vh": 780
+  }
+ },
+ {
+  "label": "A-trip-sheet",
+  "vp": "ipadP820",
+  "file": "review-artifacts/pass-audit/A-trip-sheet-ipadP820.jpg",
+  "vw": 820,
+  "vh": 1180,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 70,
+   "y": 210,
+   "w": 680,
+   "h": 760,
+   "bottom": 970
+  },
+  "sheetScroll": {
+   "scrollHeight": 760,
+   "clientHeight": 760,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": {
+   "text": "Get the pass \u2014 $39",
+   "rect": {
+    "x": 90,
+    "y": 754,
+    "w": 640,
+    "h": 46,
+    "bottom": 800
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "BUTTON.cta",
+   "fontPx": 15
+  },
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 90,
+    "y": 338,
+    "w": 640,
+    "h": 40,
+    "bottom": 377
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": {
+   "text": "Changed your mind? If you haven\u2019t sent the details to another vendor yet, get all $39 back",
+   "rect": {
+    "x": 90,
+    "y": 712,
+    "w": 640,
+    "h": 34,
+    "bottom": 746
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 90,
+    "y": 381,
+    "w": 640,
+    "h": 34,
+    "bottom": 415
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": {
+   "text": "Secure checkout on Stripe. We never see your card.",
+   "rect": {
+    "x": 90,
+    "y": 808,
+    "w": 640,
+    "h": 17,
+    "bottom": 825
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "support": {
+   "text": "Questions about the pass or a charge? events@noguessworksystems.com",
+   "rect": {
+    "x": 90,
+    "y": 829,
+    "w": 640,
+    "h": 17,
+    "bottom": 846
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "policies": {
+   "text": "Privacy",
+   "rect": {
+    "x": 276,
+    "y": 904,
+    "w": 57,
+    "h": 46,
+    "bottom": 950
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "A.",
+   "fontPx": 14
+  },
+  "close": null,
+  "under44": [],
+  "reach": {
+   "afterScrollHit": true,
+   "y": 746,
+   "bottom": 792,
+   "vh": 1180
+  }
+ },
+ {
+  "label": "A-trip-sheet-rotated",
+  "vp": "ipadP820-to-1180x820",
+  "file": "review-artifacts/pass-audit/A-trip-sheet-rotated-ipadP820-to-1180x820.jpg",
+  "vw": 1180,
+  "vh": 820,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 261,
+   "y": 1,
+   "w": 918,
+   "h": 818,
+   "bottom": 819
+  },
+  "sheetScroll": {
+   "scrollHeight": 818,
+   "clientHeight": 818,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": {
+   "text": "Get the pass \u2014 $39",
+   "rect": {
+    "x": 281,
+    "y": 453,
+    "w": 878,
+    "h": 46,
+    "bottom": 499
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "BUTTON.cta",
+   "fontPx": 15
+  },
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 281,
+    "y": 122,
+    "w": 878,
+    "h": 40,
+    "bottom": 161
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": {
+   "text": "Changed your mind? If you haven\u2019t sent the details to another vendor yet, get all $39 back",
+   "rect": {
+    "x": 281,
+    "y": 428,
+    "w": 878,
+    "h": 17,
+    "bottom": 445
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 281,
+    "y": 165,
+    "w": 878,
+    "h": 17,
+    "bottom": 182
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": {
+   "text": "Secure checkout on Stripe. We never see your card.",
+   "rect": {
+    "x": 281,
+    "y": 507,
+    "w": 878,
+    "h": 17,
+    "bottom": 524
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "support": {
+   "text": "Questions about the pass or a charge? events@noguessworksystems.com",
+   "rect": {
+    "x": 281,
+    "y": 528,
+    "w": 878,
+    "h": 17,
+    "bottom": 545
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "policies": {
+   "text": "Privacy",
+   "rect": {
+    "x": 586,
+    "y": 603,
+    "w": 57,
+    "h": 46,
+    "bottom": 649
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "A.",
+   "fontPx": 14
+  },
+  "close": null,
+  "under44": [],
+  "reach": {
+   "afterScrollHit": true,
+   "y": 453,
+   "bottom": 499,
+   "vh": 820
+  }
+ },
+ {
+  "label": "A-trip-sheet-rotated-back",
+  "vp": "ipadP820",
+  "file": "review-artifacts/pass-audit/A-trip-sheet-rotated-back-ipadP820.jpg",
+  "vw": 820,
+  "vh": 1180,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 70,
+   "y": 210,
+   "w": 680,
+   "h": 760,
+   "bottom": 970
+  },
+  "sheetScroll": {
+   "scrollHeight": 760,
+   "clientHeight": 760,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": {
+   "text": "Get the pass \u2014 $39",
+   "rect": {
+    "x": 90,
+    "y": 754,
+    "w": 640,
+    "h": 46,
+    "bottom": 800
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "BUTTON.cta",
+   "fontPx": 15
+  },
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 90,
+    "y": 338,
+    "w": 640,
+    "h": 40,
+    "bottom": 377
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": {
+   "text": "Changed your mind? If you haven\u2019t sent the details to another vendor yet, get all $39 back",
+   "rect": {
+    "x": 90,
+    "y": 712,
+    "w": 640,
+    "h": 34,
+    "bottom": 746
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 90,
+    "y": 381,
+    "w": 640,
+    "h": 34,
+    "bottom": 415
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": {
+   "text": "Secure checkout on Stripe. We never see your card.",
+   "rect": {
+    "x": 90,
+    "y": 808,
+    "w": 640,
+    "h": 17,
+    "bottom": 825
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "support": {
+   "text": "Questions about the pass or a charge? events@noguessworksystems.com",
+   "rect": {
+    "x": 90,
+    "y": 829,
+    "w": 640,
+    "h": 17,
+    "bottom": 846
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "policies": {
+   "text": "Privacy",
+   "rect": {
+    "x": 276,
+    "y": 904,
+    "w": 57,
+    "h": 46,
+    "bottom": 950
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "A.",
+   "fontPx": 14
+  },
+  "close": null,
+  "under44": [],
+  "reach": {
+   "afterScrollHit": true,
+   "y": 746,
+   "bottom": 792,
+   "vh": 1180
+  }
+ },
+ {
+  "label": "A-trip-sheet",
+  "vp": "ipadL1180",
+  "file": "review-artifacts/pass-audit/A-trip-sheet-ipadL1180.jpg",
+  "vw": 1180,
+  "vh": 820,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 261,
+   "y": 1,
+   "w": 918,
+   "h": 818,
+   "bottom": 819
+  },
+  "sheetScroll": {
+   "scrollHeight": 818,
+   "clientHeight": 818,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": {
+   "text": "Get the pass \u2014 $39",
+   "rect": {
+    "x": 281,
+    "y": 453,
+    "w": 878,
+    "h": 46,
+    "bottom": 499
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "BUTTON.cta",
+   "fontPx": 15
+  },
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 281,
+    "y": 122,
+    "w": 878,
+    "h": 40,
+    "bottom": 161
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": {
+   "text": "Changed your mind? If you haven\u2019t sent the details to another vendor yet, get all $39 back",
+   "rect": {
+    "x": 281,
+    "y": 428,
+    "w": 878,
+    "h": 17,
+    "bottom": 445
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 281,
+    "y": 165,
+    "w": 878,
+    "h": 17,
+    "bottom": 182
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": {
+   "text": "Secure checkout on Stripe. We never see your card.",
+   "rect": {
+    "x": 281,
+    "y": 507,
+    "w": 878,
+    "h": 17,
+    "bottom": 524
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "support": {
+   "text": "Questions about the pass or a charge? events@noguessworksystems.com",
+   "rect": {
+    "x": 281,
+    "y": 528,
+    "w": 878,
+    "h": 17,
+    "bottom": 545
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "policies": {
+   "text": "Privacy",
+   "rect": {
+    "x": 586,
+    "y": 603,
+    "w": 57,
+    "h": 46,
+    "bottom": 649
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "A.",
+   "fontPx": 14
+  },
+  "close": null,
+  "under44": [],
+  "reach": {
+   "afterScrollHit": true,
+   "y": 453,
+   "bottom": 499,
+   "vh": 820
+  }
+ },
+ {
+  "label": "A-trip-sheet-rotated",
+  "vp": "ipadL1180-to-820x1180",
+  "file": "review-artifacts/pass-audit/A-trip-sheet-rotated-ipadL1180-to-820x1180.jpg",
+  "vw": 820,
+  "vh": 1180,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 70,
+   "y": 210,
+   "w": 680,
+   "h": 760,
+   "bottom": 970
+  },
+  "sheetScroll": {
+   "scrollHeight": 760,
+   "clientHeight": 760,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": {
+   "text": "Get the pass \u2014 $39",
+   "rect": {
+    "x": 90,
+    "y": 754,
+    "w": 640,
+    "h": 46,
+    "bottom": 800
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "BUTTON.cta",
+   "fontPx": 15
+  },
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 90,
+    "y": 338,
+    "w": 640,
+    "h": 40,
+    "bottom": 377
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": {
+   "text": "Changed your mind? If you haven\u2019t sent the details to another vendor yet, get all $39 back",
+   "rect": {
+    "x": 90,
+    "y": 712,
+    "w": 640,
+    "h": 34,
+    "bottom": 746
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 90,
+    "y": 381,
+    "w": 640,
+    "h": 34,
+    "bottom": 415
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": {
+   "text": "Secure checkout on Stripe. We never see your card.",
+   "rect": {
+    "x": 90,
+    "y": 808,
+    "w": 640,
+    "h": 17,
+    "bottom": 825
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "support": {
+   "text": "Questions about the pass or a charge? events@noguessworksystems.com",
+   "rect": {
+    "x": 90,
+    "y": 829,
+    "w": 640,
+    "h": 17,
+    "bottom": 846
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "policies": {
+   "text": "Privacy",
+   "rect": {
+    "x": 276,
+    "y": 904,
+    "w": 57,
+    "h": 46,
+    "bottom": 950
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "A.",
+   "fontPx": 14
+  },
+  "close": null,
+  "under44": [],
+  "reach": {
+   "afterScrollHit": true,
+   "y": 746,
+   "bottom": 792,
+   "vh": 1180
+  }
+ },
+ {
+  "label": "A-trip-sheet-rotated-back",
+  "vp": "ipadL1180",
+  "file": "review-artifacts/pass-audit/A-trip-sheet-rotated-back-ipadL1180.jpg",
+  "vw": 1180,
+  "vh": 820,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 261,
+   "y": 1,
+   "w": 918,
+   "h": 818,
+   "bottom": 819
+  },
+  "sheetScroll": {
+   "scrollHeight": 818,
+   "clientHeight": 818,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": {
+   "text": "Get the pass \u2014 $39",
+   "rect": {
+    "x": 281,
+    "y": 453,
+    "w": 878,
+    "h": 46,
+    "bottom": 499
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "BUTTON.cta",
+   "fontPx": 15
+  },
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 281,
+    "y": 122,
+    "w": 878,
+    "h": 40,
+    "bottom": 161
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": {
+   "text": "Changed your mind? If you haven\u2019t sent the details to another vendor yet, get all $39 back",
+   "rect": {
+    "x": 281,
+    "y": 428,
+    "w": 878,
+    "h": 17,
+    "bottom": 445
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 281,
+    "y": 165,
+    "w": 878,
+    "h": 17,
+    "bottom": 182
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": {
+   "text": "Secure checkout on Stripe. We never see your card.",
+   "rect": {
+    "x": 281,
+    "y": 507,
+    "w": 878,
+    "h": 17,
+    "bottom": 524
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "support": {
+   "text": "Questions about the pass or a charge? events@noguessworksystems.com",
+   "rect": {
+    "x": 281,
+    "y": 528,
+    "w": 878,
+    "h": 17,
+    "bottom": 545
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "policies": {
+   "text": "Privacy",
+   "rect": {
+    "x": 586,
+    "y": 603,
+    "w": 57,
+    "h": 46,
+    "bottom": 649
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "A.",
+   "fontPx": 14
+  },
+  "close": null,
+  "under44": [],
+  "reach": {
+   "afterScrollHit": true,
+   "y": 453,
+   "bottom": 499,
+   "vh": 820
+  }
+ },
+ {
+  "label": "A-trip-sheet",
+  "vp": "desk1440",
+  "file": "review-artifacts/pass-audit/A-trip-sheet-desk1440.jpg",
+  "vw": 1440,
+  "vh": 900,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 285,
+   "y": 21,
+   "w": 1130,
+   "h": 838,
+   "bottom": 859
+  },
+  "sheetScroll": {
+   "scrollHeight": 838,
+   "clientHeight": 838,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": {
+   "text": "Get the pass \u2014 $39",
+   "rect": {
+    "x": 305,
+    "y": 490,
+    "w": 820,
+    "h": 46,
+    "bottom": 536
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "BUTTON.cta",
+   "fontPx": 15
+  },
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 305,
+    "y": 142,
+    "w": 820,
+    "h": 40,
+    "bottom": 181
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": {
+   "text": "Changed your mind? If you haven\u2019t sent the details to another vendor yet, get all $39 back",
+   "rect": {
+    "x": 305,
+    "y": 465,
+    "w": 820,
+    "h": 17,
+    "bottom": 482
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 305,
+    "y": 185,
+    "w": 820,
+    "h": 17,
+    "bottom": 202
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": {
+   "text": "Secure checkout on Stripe. We never see your card.",
+   "rect": {
+    "x": 305,
+    "y": 544,
+    "w": 820,
+    "h": 17,
+    "bottom": 561
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "support": {
+   "text": "Questions about the pass or a charge? events@noguessworksystems.com",
+   "rect": {
+    "x": 305,
+    "y": 565,
+    "w": 820,
+    "h": 17,
+    "bottom": 582
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "policies": {
+   "text": "Privacy",
+   "rect": {
+    "x": 597,
+    "y": 640,
+    "w": 49,
+    "h": 17,
+    "bottom": 657
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "A.",
+   "fontPx": 14
+  },
+  "close": null,
+  "under44": [
+   {
+    "t": "Privacy",
+    "r": {
+     "x": 597,
+     "y": 640,
+     "w": 49,
+     "h": 17,
+     "bottom": 657
+    }
+   },
+   {
+    "t": "Terms",
+    "r": {
+     "x": 658,
+     "y": 640,
+     "w": 41,
+     "h": 17,
+     "bottom": 657
+    }
+   },
+   {
+    "t": "Refunds",
+    "r": {
+     "x": 711,
+     "y": 640,
+     "w": 55,
+     "h": 17,
+     "bottom": 657
+    }
+   },
+   {
+    "t": "Security",
+    "r": {
+     "x": 777,
+     "y": 640,
+     "w": 56,
+     "h": 17,
+     "bottom": 657
+    }
+   }
+  ],
+  "reach": {
+   "afterScrollHit": true,
+   "y": 490,
+   "bottom": 536,
+   "vh": 900
+  }
+ },
+ {
+  "label": "B-free-event-sheet",
+  "vp": "phone390",
+  "file": "review-artifacts/pass-audit/B-free-event-sheet-phone390.jpg",
+  "vw": 390,
+  "vh": 844,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "bottom": 844
+  },
+  "sheetScroll": {
+   "scrollHeight": 844,
+   "clientHeight": 844,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": {
+   "text": "Get the pass \u2014 $39",
+   "rect": {
+    "x": 20,
+    "y": 533,
+    "w": 350,
+    "h": 46,
+    "bottom": 579
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "BUTTON.cta",
+   "fontPx": 15
+  },
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 20,
+    "y": 128,
+    "w": 350,
+    "h": 40,
+    "bottom": 167
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": {
+   "text": "Changed your mind? If you haven\u2019t sent the details to another vendor yet, get all $39 back",
+   "rect": {
+    "x": 20,
+    "y": 474,
+    "w": 350,
+    "h": 51,
+    "bottom": 525
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 20,
+    "y": 171,
+    "w": 350,
+    "h": 34,
+    "bottom": 205
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": {
+   "text": "Secure checkout on Stripe. We never see your card.",
+   "rect": {
+    "x": 20,
+    "y": 587,
+    "w": 350,
+    "h": 17,
+    "bottom": 604
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "support": {
+   "text": "Questions about the pass or a charge? events@noguessworksystems.com",
+   "rect": {
+    "x": 20,
+    "y": 608,
+    "w": 350,
+    "h": 34,
+    "bottom": 642
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "policies": {
+   "text": "Privacy",
+   "rect": {
+    "x": 61,
+    "y": 700,
+    "w": 57,
+    "h": 46,
+    "bottom": 746
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "A.",
+   "fontPx": 14
+  },
+  "close": null,
+  "under44": [],
+  "reach": {
+   "afterScrollHit": true,
+   "y": 533,
+   "bottom": 579,
+   "vh": 844
+  }
+ },
+ {
+  "label": "B-free-event-sheet",
+  "vp": "ipadP820",
+  "file": "review-artifacts/pass-audit/B-free-event-sheet-ipadP820.jpg",
+  "vw": 820,
+  "vh": 1180,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 70,
+   "y": 254,
+   "w": 680,
+   "h": 672,
+   "bottom": 926
+  },
+  "sheetScroll": {
+   "scrollHeight": 672,
+   "clientHeight": 672,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": {
+   "text": "Get the pass \u2014 $39",
+   "rect": {
+    "x": 90,
+    "y": 702,
+    "w": 640,
+    "h": 46,
+    "bottom": 748
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "BUTTON.cta",
+   "fontPx": 15
+  },
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 90,
+    "y": 381,
+    "w": 640,
+    "h": 40,
+    "bottom": 421
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": {
+   "text": "Changed your mind? If you haven\u2019t sent the details to another vendor yet, get all $39 back",
+   "rect": {
+    "x": 90,
+    "y": 660,
+    "w": 640,
+    "h": 34,
+    "bottom": 694
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 90,
+    "y": 425,
+    "w": 640,
+    "h": 17,
+    "bottom": 442
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": {
+   "text": "Secure checkout on Stripe. We never see your card.",
+   "rect": {
+    "x": 90,
+    "y": 756,
+    "w": 640,
+    "h": 17,
+    "bottom": 773
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "support": {
+   "text": "Questions about the pass or a charge? events@noguessworksystems.com",
+   "rect": {
+    "x": 90,
+    "y": 777,
+    "w": 640,
+    "h": 17,
+    "bottom": 794
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "policies": {
+   "text": "Privacy",
+   "rect": {
+    "x": 276,
+    "y": 852,
+    "w": 57,
+    "h": 46,
+    "bottom": 898
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "A.",
+   "fontPx": 14
+  },
+  "close": null,
+  "under44": [],
+  "reach": {
+   "afterScrollHit": true,
+   "y": 702,
+   "bottom": 748,
+   "vh": 1180
+  }
+ },
+ {
+  "label": "B-free-event-sheet",
+  "vp": "desk1440",
+  "file": "review-artifacts/pass-audit/B-free-event-sheet-desk1440.jpg",
+  "vw": 1440,
+  "vh": 900,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 285,
+   "y": 21,
+   "w": 1130,
+   "h": 838,
+   "bottom": 859
+  },
+  "sheetScroll": {
+   "scrollHeight": 838,
+   "clientHeight": 838,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": {
+   "text": "Get the pass \u2014 $39",
+   "rect": {
+    "x": 305,
+    "y": 428,
+    "w": 820,
+    "h": 46,
+    "bottom": 474
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "BUTTON.cta",
+   "fontPx": 15
+  },
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 305,
+    "y": 142,
+    "w": 820,
+    "h": 40,
+    "bottom": 181
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": {
+   "text": "Changed your mind? If you haven\u2019t sent the details to another vendor yet, get all $39 back",
+   "rect": {
+    "x": 305,
+    "y": 403,
+    "w": 820,
+    "h": 17,
+    "bottom": 420
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 305,
+    "y": 185,
+    "w": 820,
+    "h": 17,
+    "bottom": 202
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": {
+   "text": "Secure checkout on Stripe. We never see your card.",
+   "rect": {
+    "x": 305,
+    "y": 482,
+    "w": 820,
+    "h": 17,
+    "bottom": 499
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "support": {
+   "text": "Questions about the pass or a charge? events@noguessworksystems.com",
+   "rect": {
+    "x": 305,
+    "y": 503,
+    "w": 820,
+    "h": 17,
+    "bottom": 520
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "policies": {
+   "text": "Privacy",
+   "rect": {
+    "x": 597,
+    "y": 578,
+    "w": 49,
+    "h": 17,
+    "bottom": 595
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "A.",
+   "fontPx": 14
+  },
+  "close": null,
+  "under44": [
+   {
+    "t": "Privacy",
+    "r": {
+     "x": 597,
+     "y": 578,
+     "w": 49,
+     "h": 17,
+     "bottom": 595
+    }
+   },
+   {
+    "t": "Terms",
+    "r": {
+     "x": 658,
+     "y": 578,
+     "w": 41,
+     "h": 17,
+     "bottom": 595
+    }
+   },
+   {
+    "t": "Refunds",
+    "r": {
+     "x": 711,
+     "y": 578,
+     "w": 55,
+     "h": 17,
+     "bottom": 595
+    }
+   },
+   {
+    "t": "Security",
+    "r": {
+     "x": 777,
+     "y": 578,
+     "w": 56,
+     "h": 17,
+     "bottom": 595
+    }
+   }
+  ],
+  "reach": {
+   "afterScrollHit": true,
+   "y": 428,
+   "bottom": 474,
+   "vh": 900
+  }
+ },
+ {
+  "label": "C-held",
+  "vp": "phone390",
+  "file": "review-artifacts/pass-audit/C-held-phone390.jpg",
+  "vw": 390,
+  "vh": 844,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "bottom": 844
+  },
+  "sheetScroll": {
+   "scrollHeight": 844,
+   "clientHeight": 844,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": null,
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 20,
+    "y": 128,
+    "w": 350,
+    "h": 40,
+    "bottom": 167
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": null,
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 20,
+    "y": 171,
+    "w": 350,
+    "h": 51,
+    "bottom": 222
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": null,
+  "support": null,
+  "policies": null,
+  "close": null,
+  "under44": [],
+  "reach": null,
+  "sheetText": "\u2039 Sections\nThe One-Event Pass\nDone\nOne event \u00b7 one price\n$39\n\nPlanning stays free. Pay $39 once to send the details to all your vendors, not just the first, and get trip tools.\n\nYour vendors pay us nothing \u2014 no lead fees, no pay-to-play placement, nothing baked into their quotes. That\u2019s why the pass exists.\n\nSend every vendor the details\n\nPlan every event free, including sending one vendor the details with a free account. The pass lets you send the details to every vendor on this event \u2014 each gets the same clean, honest text and link.\n\nThe full destination toolkit\n\nLodging coordination, group travel, and the multi-day program \u2014 the deep end of the planner, included.\n\nOne event, one price\n\nA single $39 for this event. No monthly fee, no auto-renew, nothing to cancel.\n\nThis event has the pass\n\nSending the details to every vendor and the full destination toolkit are unlocked here. Nothing more to pay on this event \u2014 the pass covers it."
+ },
+ {
+  "label": "C-paused",
+  "vp": "phone390",
+  "file": "review-artifacts/pass-audit/C-paused-phone390.jpg",
+  "vw": 390,
+  "vh": 844,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "bottom": 844
+  },
+  "sheetScroll": {
+   "scrollHeight": 844,
+   "clientHeight": 844,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": null,
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 20,
+    "y": 128,
+    "w": 350,
+    "h": 40,
+    "bottom": 167
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": null,
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 20,
+    "y": 171,
+    "w": 350,
+    "h": 51,
+    "bottom": 222
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": null,
+  "support": null,
+  "policies": null,
+  "close": null,
+  "under44": [],
+  "reach": null,
+  "sheetText": "\u2039 Sections\nThe One-Event Pass\nDone\nOne event \u00b7 one price\n$39\n\nPlanning stays free. Pay $39 once to send the details to all your vendors, not just the first, and get trip tools.\n\nYour vendors pay us nothing \u2014 no lead fees, no pay-to-play placement, nothing baked into their quotes. That\u2019s why the pass exists.\n\nSend every vendor the details\n\nPlan every event free, including sending one vendor the details with a free account. The pass lets you send the details to every vendor on this event \u2014 each gets the same clean, honest text and link.\n\nThe full destination toolkit\n\nLodging coordination, group travel, and the multi-day program \u2014 the deep end of the planner, included.\n\nOne event, one price\n\nA single $39 for this event. No monthly fee, no auto-renew, nothing to cancel.\n\nPass sales are paused right now\n\nNothing can be charged at the moment. Questions: events@noguessworksystems.com\n\nEmail"
+ },
+ {
+  "label": "C-cannot-honour",
+  "vp": "phone390",
+  "file": "review-artifacts/pass-audit/C-cannot-honour-phone390.jpg",
+  "vw": 390,
+  "vh": 844,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "bottom": 844
+  },
+  "sheetScroll": {
+   "scrollHeight": 844,
+   "clientHeight": 844,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": null,
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 20,
+    "y": 128,
+    "w": 350,
+    "h": 40,
+    "bottom": 167
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": null,
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 20,
+    "y": 171,
+    "w": 350,
+    "h": 51,
+    "bottom": 222
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": null,
+  "support": null,
+  "policies": null,
+  "close": null,
+  "under44": [],
+  "reach": null,
+  "sheetText": "\u2039 Sections\nThe One-Event Pass\nDone\nOne event \u00b7 one price\n$39\n\nPlanning stays free. Pay $39 once to send the details to all your vendors, not just the first, and get trip tools.\n\nYour vendors pay us nothing \u2014 no lead fees, no pay-to-play placement, nothing baked into their quotes. That\u2019s why the pass exists.\n\nSend every vendor the details\n\nPlan every event free, including sending one vendor the details with a free account. The pass lets you send the details to every vendor on this event \u2014 each gets the same clean, honest text and link.\n\nThe full destination toolkit\n\nLodging coordination, group travel, and the multi-day program \u2014 the deep end of the planner, included.\n\nOne event, one price\n\nA single $39 for this event. No monthly fee, no auto-renew, nothing to cancel.\n\nFree while No Guesswork Events is in preview\n\nThis event is fully unlocked right now \u2014 nothing to pay. When we launch, planning stays free, and the one-time $39 pass is for sharing with more than one vendor or for a destination or multi-day event. We\u2019ll tell you before anything changes."
+ },
+ {
+  "label": "C-sample-event",
+  "vp": "phone390",
+  "file": "review-artifacts/pass-audit/C-sample-event-phone390.jpg",
+  "vw": 390,
+  "vh": 844,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "bottom": 844
+  },
+  "sheetScroll": {
+   "scrollHeight": 844,
+   "clientHeight": 844,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": null,
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 20,
+    "y": 128,
+    "w": 350,
+    "h": 40,
+    "bottom": 167
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": null,
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 20,
+    "y": 171,
+    "w": 350,
+    "h": 34,
+    "bottom": 205
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": null,
+  "support": null,
+  "policies": null,
+  "close": null,
+  "under44": [],
+  "reach": null,
+  "sheetText": "\u2039 Sections\nThe One-Event Pass\nDone\nOne event \u00b7 one price\n$39\n\nPlanning stays free. Pay $39 once to send the details to all your vendors, not just the first.\n\nYour vendors pay us nothing \u2014 no lead fees, no pay-to-play placement, nothing baked into their quotes. That\u2019s why the pass exists.\n\nSend every vendor the details\n\nPlan every event free, including sending one vendor the details with a free account. The pass lets you send the details to every vendor on this event \u2014 each gets the same clean, honest text and link.\n\nOne event, one price\n\nA single $39 for this event. No monthly fee, no auto-renew, nothing to cancel.\n\nThis is a sample event\n\nThe pass is for an event of your own. Start yours, and you can get the pass there.\n\nStart your own event"
+ },
+ {
+  "label": "C-capabilities-unknown",
+  "vp": "phone390",
+  "file": "review-artifacts/pass-audit/C-capabilities-unknown-phone390.jpg",
+  "vw": 390,
+  "vh": 844,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "bottom": 844
+  },
+  "sheetScroll": {
+   "scrollHeight": 844,
+   "clientHeight": 844,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": {
+   "text": "Get the pass",
+   "rect": {
+    "x": 20,
+    "y": 629,
+    "w": 350,
+    "h": 46,
+    "bottom": 675
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "BUTTON.cta",
+   "fontPx": 15
+  },
+  "price": {
+   "text": "",
+   "rect": {
+    "x": 20,
+    "y": 128,
+    "w": 350,
+    "h": 40,
+    "bottom": 167
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": {
+   "text": "Changed your mind? If you haven\u2019t sent the details to another vendor yet, get your money b",
+   "rect": {
+    "x": 20,
+    "y": 570,
+    "w": 350,
+    "h": 51,
+    "bottom": 621
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "beforePaying": {
+   "text": "Planning stays free. Pay once to send the details to all your vendors, not just the first,",
+   "rect": {
+    "x": 20,
+    "y": 171,
+    "w": 350,
+    "h": 34,
+    "bottom": 205
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": {
+   "text": "Secure checkout on Stripe. We never see your card.",
+   "rect": {
+    "x": 20,
+    "y": 683,
+    "w": 350,
+    "h": 17,
+    "bottom": 700
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "support": {
+   "text": "Questions about the pass or a charge? events@noguessworksystems.com",
+   "rect": {
+    "x": 20,
+    "y": 704,
+    "w": 350,
+    "h": 34,
+    "bottom": 738
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "policies": {
+   "text": "Privacy",
+   "rect": {
+    "x": 61,
+    "y": 796,
+    "w": 57,
+    "h": 46,
+    "bottom": 842
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "A.",
+   "fontPx": 14
+  },
+  "close": null,
+  "under44": [],
+  "reach": {
+   "afterScrollHit": true,
+   "y": 603,
+   "bottom": 649,
+   "vh": 844
+  },
+  "sheetText": "\u2039 Sections\nThe One-Event Pass\nDone\nOne event \u00b7 one price\n\u00a0\n\nPlanning stays free. Pay once to send the details to all your vendors, not just the first, and get trip tools.\n\nYour vendors pay us nothing \u2014 no lead fees, no pay-to-play placement, nothing baked into their quotes. That\u2019s why the pass exists.\n\nSend every vendor the details\n\nPlan every event free, including sending one vendor the details with a free account. The pass lets you send the details to every vendor on this event \u2014 each gets the same clean, honest text and link.\n\nThe full destination toolkit\n\nLodging coordination, group travel, and the multi-day program \u2014 the deep end of the planner, included.\n\nOne event, one price\n\nA single price for this event. No monthly fee, no auto-renew, nothing to cancel.\n\nChanged your mind? If you haven\u2019t sent the details to another vendor yet, get your money back within 14 days.\n\nGet the pass\n\nSecure checkout on Stripe. We never see your card.\n\nQuestions about the pass or a charge? events@noguessworksystems.com\n\nEmail\n\nPrivacy \u00b7 Terms \u00b7 Refunds \u00b7 Security"
+ },
+ {
+  "label": "C-price-test-49",
+  "vp": "phone390",
+  "file": "review-artifacts/pass-audit/C-price-test-49-phone390.jpg",
+  "vw": 390,
+  "vh": 844,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "bottom": 844
+  },
+  "sheetScroll": {
+   "scrollHeight": 844,
+   "clientHeight": 844,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": {
+   "text": "Get the pass \u2014 $49",
+   "rect": {
+    "x": 20,
+    "y": 646,
+    "w": 350,
+    "h": 46,
+    "bottom": 692
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "BUTTON.cta",
+   "fontPx": 15
+  },
+  "price": {
+   "text": "$49",
+   "rect": {
+    "x": 20,
+    "y": 128,
+    "w": 350,
+    "h": 40,
+    "bottom": 167
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": {
+   "text": "Changed your mind? If you haven\u2019t sent the details to another vendor yet, get all $49 back",
+   "rect": {
+    "x": 20,
+    "y": 587,
+    "w": 350,
+    "h": 51,
+    "bottom": 638
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "beforePaying": {
+   "text": "Planning stays free. Pay $49 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 20,
+    "y": 171,
+    "w": 350,
+    "h": 51,
+    "bottom": 222
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": {
+   "text": "Secure checkout on Stripe. We never see your card.",
+   "rect": {
+    "x": 20,
+    "y": 700,
+    "w": 350,
+    "h": 17,
+    "bottom": 717
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "support": {
+   "text": "Questions about the pass or a charge? events@noguessworksystems.com",
+   "rect": {
+    "x": 20,
+    "y": 721,
+    "w": 350,
+    "h": 34,
+    "bottom": 755
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "policies": {
+   "text": "Privacy",
+   "rect": {
+    "x": 61,
+    "y": 813,
+    "w": 57,
+    "h": 46,
+    "bottom": 859
+   },
+   "inFirstViewport": false,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "A.",
+   "fontPx": 14
+  },
+  "close": null,
+  "under44": [],
+  "reach": {
+   "afterScrollHit": true,
+   "y": 603,
+   "bottom": 649,
+   "vh": 844
+  },
+  "sheetText": "\u2039 Sections\nThe One-Event Pass\nDone\nOne event \u00b7 one price\n$49\n\nPlanning stays free. Pay $49 once to send the details to all your vendors, not just the first, and get trip tools.\n\nYour vendors pay us nothing \u2014 no lead fees, no pay-to-play placement, nothing baked into their quotes. That\u2019s why the pass exists.\n\nSend every vendor the details\n\nPlan every event free, including sending one vendor the details with a free account. The pass lets you send the details to every vendor on this event \u2014 each gets the same clean, honest text and link.\n\nThe full destination toolkit\n\nLodging coordination, group travel, and the multi-day program \u2014 the deep end of the planner, included.\n\nOne event, one price\n\nA single $49 for this event. No monthly fee, no auto-renew, nothing to cancel.\n\nChanged your mind? If you haven\u2019t sent the details to another vendor yet, get all $49 back within 14 days.\n\nGet the pass \u2014 $49\n\nSecure checkout on Stripe. We never see your card.\n\nQuestions about the pass or a charge? events@noguessworksystems.com\n\nEmail\n\nPrivacy \u00b7 Terms \u00b7 Refunds \u00b7 Security"
+ },
+ {
+  "label": "C-held",
+  "vp": "ipadP820",
+  "file": "review-artifacts/pass-audit/C-held-ipadP820.jpg",
+  "vw": 820,
+  "vh": 1180,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 70,
+   "y": 286,
+   "w": 680,
+   "h": 608,
+   "bottom": 894
+  },
+  "sheetScroll": {
+   "scrollHeight": 608,
+   "clientHeight": 608,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": null,
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 90,
+    "y": 413,
+    "w": 640,
+    "h": 40,
+    "bottom": 453
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": null,
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 90,
+    "y": 457,
+    "w": 640,
+    "h": 34,
+    "bottom": 491
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": null,
+  "support": null,
+  "policies": null,
+  "close": null,
+  "under44": [],
+  "reach": null,
+  "sheetText": "\u2039 Sections\nThe One-Event Pass\nDone\nOne event \u00b7 one price\n$39\n\nPlanning stays free. Pay $39 once to send the details to all your vendors, not just the first, and get trip tools.\n\nYour vendors pay us nothing \u2014 no lead fees, no pay-to-play placement, nothing baked into their quotes. That\u2019s why the pass exists.\n\nSend every vendor the details\n\nPlan every event free, including sending one vendor the details with a free account. The pass lets you send the details to every vendor on this event \u2014 each gets the same clean, honest text and link.\n\nThe full destination toolkit\n\nLodging coordination, group travel, and the multi-day program \u2014 the deep end of the planner, included.\n\nOne event, one price\n\nA single $39 for this event. No monthly fee, no auto-renew, nothing to cancel.\n\nThis event has the pass\n\nSending the details to every vendor and the full destination toolkit are unlocked here. Nothing more to pay on this event \u2014 the pass covers it."
+ },
+ {
+  "label": "C-paused",
+  "vp": "ipadP820",
+  "file": "review-artifacts/pass-audit/C-paused-ipadP820.jpg",
+  "vw": 820,
+  "vh": 1180,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 70,
+   "y": 267,
+   "w": 680,
+   "h": 645,
+   "bottom": 913
+  },
+  "sheetScroll": {
+   "scrollHeight": 645,
+   "clientHeight": 645,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": null,
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 90,
+    "y": 395,
+    "w": 640,
+    "h": 40,
+    "bottom": 435
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": null,
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 90,
+    "y": 439,
+    "w": 640,
+    "h": 34,
+    "bottom": 473
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": null,
+  "support": null,
+  "policies": null,
+  "close": null,
+  "under44": [],
+  "reach": null,
+  "sheetText": "\u2039 Sections\nThe One-Event Pass\nDone\nOne event \u00b7 one price\n$39\n\nPlanning stays free. Pay $39 once to send the details to all your vendors, not just the first, and get trip tools.\n\nYour vendors pay us nothing \u2014 no lead fees, no pay-to-play placement, nothing baked into their quotes. That\u2019s why the pass exists.\n\nSend every vendor the details\n\nPlan every event free, including sending one vendor the details with a free account. The pass lets you send the details to every vendor on this event \u2014 each gets the same clean, honest text and link.\n\nThe full destination toolkit\n\nLodging coordination, group travel, and the multi-day program \u2014 the deep end of the planner, included.\n\nOne event, one price\n\nA single $39 for this event. No monthly fee, no auto-renew, nothing to cancel.\n\nPass sales are paused right now\n\nNothing can be charged at the moment. Questions: events@noguessworksystems.com\n\nEmail"
+ },
+ {
+  "label": "C-cannot-honour",
+  "vp": "ipadP820",
+  "file": "review-artifacts/pass-audit/C-cannot-honour-ipadP820.jpg",
+  "vw": 820,
+  "vh": 1180,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 70,
+   "y": 277,
+   "w": 680,
+   "h": 625,
+   "bottom": 903
+  },
+  "sheetScroll": {
+   "scrollHeight": 625,
+   "clientHeight": 625,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": null,
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 90,
+    "y": 405,
+    "w": 640,
+    "h": 40,
+    "bottom": 445
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": null,
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 90,
+    "y": 449,
+    "w": 640,
+    "h": 34,
+    "bottom": 483
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": null,
+  "support": null,
+  "policies": null,
+  "close": null,
+  "under44": [],
+  "reach": null,
+  "sheetText": "\u2039 Sections\nThe One-Event Pass\nDone\nOne event \u00b7 one price\n$39\n\nPlanning stays free. Pay $39 once to send the details to all your vendors, not just the first, and get trip tools.\n\nYour vendors pay us nothing \u2014 no lead fees, no pay-to-play placement, nothing baked into their quotes. That\u2019s why the pass exists.\n\nSend every vendor the details\n\nPlan every event free, including sending one vendor the details with a free account. The pass lets you send the details to every vendor on this event \u2014 each gets the same clean, honest text and link.\n\nThe full destination toolkit\n\nLodging coordination, group travel, and the multi-day program \u2014 the deep end of the planner, included.\n\nOne event, one price\n\nA single $39 for this event. No monthly fee, no auto-renew, nothing to cancel.\n\nFree while No Guesswork Events is in preview\n\nThis event is fully unlocked right now \u2014 nothing to pay. When we launch, planning stays free, and the one-time $39 pass is for sharing with more than one vendor or for a destination or multi-day event. We\u2019ll tell you before anything changes."
+ },
+ {
+  "label": "C-sample-event",
+  "vp": "ipadP820",
+  "file": "review-artifacts/pass-audit/C-sample-event-ipadP820.jpg",
+  "vw": 820,
+  "vh": 1180,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 70,
+   "y": 313,
+   "w": 680,
+   "h": 553,
+   "bottom": 867
+  },
+  "sheetScroll": {
+   "scrollHeight": 553,
+   "clientHeight": 553,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": null,
+  "price": {
+   "text": "$39",
+   "rect": {
+    "x": 90,
+    "y": 441,
+    "w": 640,
+    "h": 40,
+    "bottom": 481
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": null,
+  "beforePaying": {
+   "text": "Planning stays free. Pay $39 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 90,
+    "y": 485,
+    "w": 640,
+    "h": 17,
+    "bottom": 502
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": null,
+  "support": null,
+  "policies": null,
+  "close": null,
+  "under44": [],
+  "reach": null,
+  "sheetText": "\u2039 Sections\nThe One-Event Pass\nDone\nOne event \u00b7 one price\n$39\n\nPlanning stays free. Pay $39 once to send the details to all your vendors, not just the first.\n\nYour vendors pay us nothing \u2014 no lead fees, no pay-to-play placement, nothing baked into their quotes. That\u2019s why the pass exists.\n\nSend every vendor the details\n\nPlan every event free, including sending one vendor the details with a free account. The pass lets you send the details to every vendor on this event \u2014 each gets the same clean, honest text and link.\n\nOne event, one price\n\nA single $39 for this event. No monthly fee, no auto-renew, nothing to cancel.\n\nThis is a sample event\n\nThe pass is for an event of your own. Start yours, and you can get the pass there.\n\nStart your own event"
+ },
+ {
+  "label": "C-capabilities-unknown",
+  "vp": "ipadP820",
+  "file": "review-artifacts/pass-audit/C-capabilities-unknown-ipadP820.jpg",
+  "vw": 820,
+  "vh": 1180,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 70,
+   "y": 210,
+   "w": 680,
+   "h": 760,
+   "bottom": 970
+  },
+  "sheetScroll": {
+   "scrollHeight": 760,
+   "clientHeight": 760,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": {
+   "text": "Get the pass",
+   "rect": {
+    "x": 90,
+    "y": 754,
+    "w": 640,
+    "h": 46,
+    "bottom": 800
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "BUTTON.cta",
+   "fontPx": 15
+  },
+  "price": {
+   "text": "",
+   "rect": {
+    "x": 90,
+    "y": 338,
+    "w": 640,
+    "h": 40,
+    "bottom": 377
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": {
+   "text": "Changed your mind? If you haven\u2019t sent the details to another vendor yet, get your money b",
+   "rect": {
+    "x": 90,
+    "y": 712,
+    "w": 640,
+    "h": 34,
+    "bottom": 746
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "beforePaying": {
+   "text": "Planning stays free. Pay once to send the details to all your vendors, not just the first,",
+   "rect": {
+    "x": 90,
+    "y": 381,
+    "w": 640,
+    "h": 34,
+    "bottom": 415
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": {
+   "text": "Secure checkout on Stripe. We never see your card.",
+   "rect": {
+    "x": 90,
+    "y": 808,
+    "w": 640,
+    "h": 17,
+    "bottom": 825
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "support": {
+   "text": "Questions about the pass or a charge? events@noguessworksystems.com",
+   "rect": {
+    "x": 90,
+    "y": 829,
+    "w": 640,
+    "h": 17,
+    "bottom": 846
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "policies": {
+   "text": "Privacy",
+   "rect": {
+    "x": 276,
+    "y": 904,
+    "w": 57,
+    "h": 46,
+    "bottom": 950
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "A.",
+   "fontPx": 14
+  },
+  "close": null,
+  "under44": [],
+  "reach": {
+   "afterScrollHit": true,
+   "y": 746,
+   "bottom": 792,
+   "vh": 1180
+  },
+  "sheetText": "\u2039 Sections\nThe One-Event Pass\nDone\nOne event \u00b7 one price\n\u00a0\n\nPlanning stays free. Pay once to send the details to all your vendors, not just the first, and get trip tools.\n\nYour vendors pay us nothing \u2014 no lead fees, no pay-to-play placement, nothing baked into their quotes. That\u2019s why the pass exists.\n\nSend every vendor the details\n\nPlan every event free, including sending one vendor the details with a free account. The pass lets you send the details to every vendor on this event \u2014 each gets the same clean, honest text and link.\n\nThe full destination toolkit\n\nLodging coordination, group travel, and the multi-day program \u2014 the deep end of the planner, included.\n\nOne event, one price\n\nA single price for this event. No monthly fee, no auto-renew, nothing to cancel.\n\nChanged your mind? If you haven\u2019t sent the details to another vendor yet, get your money back within 14 days.\n\nGet the pass\n\nSecure checkout on Stripe. We never see your card.\n\nQuestions about the pass or a charge? events@noguessworksystems.com\n\nEmail\n\nPrivacy \u00b7 Terms \u00b7 Refunds \u00b7 Security"
+ },
+ {
+  "label": "C-price-test-49",
+  "vp": "ipadP820",
+  "file": "review-artifacts/pass-audit/C-price-test-49-ipadP820.jpg",
+  "vw": 820,
+  "vh": 1180,
+  "title": "The One-Event Pass",
+  "sheet": {
+   "x": 70,
+   "y": 210,
+   "w": 680,
+   "h": 760,
+   "bottom": 970
+  },
+  "sheetScroll": {
+   "scrollHeight": 760,
+   "clientHeight": 760,
+   "scrollTop": 0
+  },
+  "docOverflowX": false,
+  "cta": {
+   "text": "Get the pass \u2014 $49",
+   "rect": {
+    "x": 90,
+    "y": 754,
+    "w": 640,
+    "h": 46,
+    "bottom": 800
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "BUTTON.cta",
+   "fontPx": 15
+  },
+  "price": {
+   "text": "$49",
+   "rect": {
+    "x": 90,
+    "y": 338,
+    "w": 640,
+    "h": 40,
+    "bottom": 377
+   },
+   "inFirstViewport": true,
+   "contrast": 16,
+   "hit": true,
+   "hitTag": "DIV.",
+   "fontPx": 38
+  },
+  "refund": {
+   "text": "Changed your mind? If you haven\u2019t sent the details to another vendor yet, get all $49 back",
+   "rect": {
+    "x": 90,
+    "y": 712,
+    "w": 640,
+    "h": 34,
+    "bottom": 746
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "beforePaying": {
+   "text": "Planning stays free. Pay $49 once to send the details to all your vendors, not just the fi",
+   "rect": {
+    "x": 90,
+    "y": 381,
+    "w": 640,
+    "h": 34,
+    "bottom": 415
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "secure": {
+   "text": "Secure checkout on Stripe. We never see your card.",
+   "rect": {
+    "x": 90,
+    "y": 808,
+    "w": 640,
+    "h": 17,
+    "bottom": 825
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "support": {
+   "text": "Questions about the pass or a charge? events@noguessworksystems.com",
+   "rect": {
+    "x": 90,
+    "y": 829,
+    "w": 640,
+    "h": 17,
+    "bottom": 846
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "P.grounding",
+   "fontPx": 14
+  },
+  "policies": {
+   "text": "Privacy",
+   "rect": {
+    "x": 276,
+    "y": 904,
+    "w": 57,
+    "h": 46,
+    "bottom": 950
+   },
+   "inFirstViewport": true,
+   "contrast": 9.91,
+   "hit": true,
+   "hitTag": "A.",
+   "fontPx": 14
+  },
+  "close": null,
+  "under44": [],
+  "reach": {
+   "afterScrollHit": true,
+   "y": 746,
+   "bottom": 792,
+   "vh": 1180
+  },
+  "sheetText": "\u2039 Sections\nThe One-Event Pass\nDone\nOne event \u00b7 one price\n$49\n\nPlanning stays free. Pay $49 once to send the details to all your vendors, not just the first, and get trip tools.\n\nYour vendors pay us nothing \u2014 no lead fees, no pay-to-play placement, nothing baked into their quotes. That\u2019s why the pass exists.\n\nSend every vendor the details\n\nPlan every event free, including sending one vendor the details with a free account. The pass lets you send the details to every vendor on this event \u2014 each gets the same clean, honest text and link.\n\nThe full destination toolkit\n\nLodging coordination, group travel, and the multi-day program \u2014 the deep end of the planner, included.\n\nOne event, one price\n\nA single $49 for this event. No monthly fee, no auto-renew, nothing to cancel.\n\nChanged your mind? If you haven\u2019t sent the details to another vendor yet, get all $49 back within 14 days.\n\nGet the pass \u2014 $49\n\nSecure checkout on Stripe. We never see your card.\n\nQuestions about the pass or a charge? events@noguessworksystems.com\n\nEmail\n\nPrivacy \u00b7 Terms \u00b7 Refunds \u00b7 Security"
+ },
+ {
+  "label": "D-ok-redirects",
+  "vp": "phone390",
+  "file": "review-artifacts/pass-audit/D-ok-redirects-phone390.jpg",
+  "toast": "",
+  "btnState": null,
+  "url": "stub-stripe-checkout.html",
+  "createPosts": 1
+ },
+ {
+  "label": "D-401-signed-out",
+  "vp": "phone390",
+  "file": "review-artifacts/pass-audit/D-401-signed-out-phone390.jpg",
+  "toast": "You\u2019re not signed in on this browser \u2014 sign in, then get the pass. Nothing was charged.\nSign in | You\u2019re not signed in on this browser \u2014 sign in, then get the pass. Nothing was charged.",
+  "btnState": {
+   "text": "Get the pass \u2014 $39",
+   "disabled": false
+  },
+  "url": "",
+  "createPosts": 1
+ },
+ {
+  "label": "D-409-recorded",
+  "vp": "phone390",
+  "file": "review-artifacts/pass-audit/D-409-recorded-phone390.jpg",
+  "toast": "This event already has a recorded pass purchase. If it was refunded, the pass can\u2019t be bought again here \u2014 email events@noguessworksystems.com and we\u2019ll sort it out. Nothing was charged.\nEmail us | This event already has a recorded pass purchase. If it was refunded, the pass can\u2019t be bought again here \u2014 email events@noguessworksystems.com and we\u2019ll sort it out. Nothing was charged.",
+  "btnState": {
+   "text": "Get the pass \u2014 $39",
+   "disabled": false
+  },
+  "url": "",
+  "createPosts": 1
+ },
+ {
+  "label": "D-409-not-synced",
+  "vp": "phone390",
+  "file": "review-artifacts/pass-audit/D-409-not-synced-phone390.jpg",
+  "toast": "This event is still saving to your account. Give it a moment and try again. | This event is still saving to your account. Give it a moment and try again.",
+  "btnState": {
+   "text": "Get the pass \u2014 $39",
+   "disabled": false
+  },
+  "url": "",
+  "createPosts": 1
+ },
+ {
+  "label": "D-503-paused",
+  "vp": "phone390",
+  "file": "review-artifacts/pass-audit/D-503-paused-phone390.jpg",
+  "toast": "Pass sales are paused right now. Nothing was charged. Questions: events@noguessworksystems.com | Pass sales are paused right now. Nothing was charged. Questions: events@noguessworksystems.com",
+  "btnState": {
+   "text": "Get the pass \u2014 $39",
+   "disabled": false
+  },
+  "url": "",
+  "createPosts": 1
+ },
+ {
+  "label": "D-500-server",
+  "vp": "phone390",
+  "file": "review-artifacts/pass-audit/D-500-server-phone390.jpg",
+  "toast": "Checkout isn\u2019t available right now. | Checkout isn\u2019t available right now.",
+  "btnState": {
+   "text": "Get the pass \u2014 $39",
+   "disabled": false
+  },
+  "url": "",
+  "createPosts": 1
+ },
+ {
+  "label": "D-offline",
+  "vp": "phone390",
+  "file": "review-artifacts/pass-audit/D-offline-phone390.jpg",
+  "toast": "Checkout isn\u2019t available right now. | Checkout isn\u2019t available right now.",
+  "btnState": {
+   "text": "Get the pass \u2014 $39",
+   "disabled": false
+  },
+  "url": "",
+  "createPosts": 1
+ },
+ {
+  "label": "D-no-url",
+  "vp": "phone390",
+  "file": "review-artifacts/pass-audit/D-no-url-phone390.jpg",
+  "toast": "Couldn\u2019t open checkout. Try again. | Couldn\u2019t open checkout. Try again.",
+  "btnState": {
+   "text": "Get the pass \u2014 $39",
+   "disabled": false
+  },
+  "url": "",
+  "createPosts": 1
+ },
+ {
+  "label": "D-double-tap",
+  "vp": "phone390",
+  "midState": [
+   {
+    "t": "0.0s",
+    "text": "Opening checkout\u2026",
+    "disabled": true,
+    "busy": "true"
+   },
+   {
+    "t": "0.4s",
+    "text": "Opening checkout\u2026",
+    "disabled": true,
+    "busy": "true"
+   },
+   {
+    "t": "1.4s",
+    "text": "Opening checkout\u2026",
+    "disabled": true,
+    "busy": "true"
+   }
+  ],
+  "createPosts": 1,
+  "file": ""
+ },
+ {
+  "label": "E-paid-held",
+  "vp": "phone390",
+  "toast": "The One-Event Pass is yours for this event \u2014 you can send every vendor the details, and the trip tools are unlocked.\nGot it | The One-Event Pass is yours for this event \u2014 you can send every vendor the details, and the trip tools are unlocked.",
+  "sheet": null,
+  "urlAfter": "?pass_paid=1&event_id=cust-pass-audit&session_id=cs_stub",
+  "file": ""
+ },
+ {
+  "label": "E-paid-webhook-late",
+  "vp": "phone390",
+  "toast": "The pass hasn\u2019t reached this event yet. If you checked out, it usually lands within seconds; reopen the event to check. Your Stripe receipt email has the details.\nGot it | The pass hasn\u2019t reached this event yet. If you checked out, it usually lands within seconds; reopen the event to check. Your Stripe receipt email has the details.",
+  "sheet": null,
+  "urlAfter": "?pass_paid=1&event_id=cust-pass-audit&session_id=cs_stub",
+  "file": ""
+ },
+ {
+  "label": "E-paid-other-device-event-unknown",
+  "vp": "phone390",
+  "toast": "The pass hasn\u2019t reached this event yet. If you checked out, it usually lands within seconds; reopen the event to check. Your Stripe receipt email has the details.\nGot it | The pass hasn\u2019t reached this event yet. If you checked out, it usually lands within seconds; reopen the event to check. Your Stripe receipt email has the details.",
+  "sheet": null,
+  "urlAfter": "?pass_paid=1&event_id=cust-someone-else&session_id=cs_stub",
+  "file": ""
+ },
+ {
+  "label": "E-cancel",
+  "vp": "phone390",
+  "toast": "Checkout closed \u2014 nothing was charged. The pass is here whenever you want it. | Checkout closed \u2014 nothing was charged. The pass is here whenever you want it.",
+  "sheet": null,
+  "urlAfter": "",
+  "file": ""
+ },
+ {
+  "label": "E-expired-or-bad-session",
+  "vp": "phone390",
+  "toast": "The pass hasn\u2019t reached this event yet. If you checked out, it usually lands within seconds; reopen the event to check. Your Stripe receipt email has the details.\nGot it | The pass hasn\u2019t reached this event yet. If you checked out, it usually lands within seconds; reopen the event to check. Your Stripe receipt email has the details.",
+  "sheet": null,
+  "urlAfter": "?pass_paid=1&event_id=cust-pass-audit",
+  "file": ""
+ },
+ {
+  "label": "F-board-pill",
+  "vp": "phone390",
+  "pill": {
+   "text": "This event takes the One-Event Pass \u2014 $39",
+   "x": 20,
+   "y": 197,
+   "w": 317,
+   "h": 46,
+   "inFirstViewport": true,
+   "hit": true
+  },
+  "file": ""
+ },
+ {
+  "label": "F-board-pill",
+  "vp": "phone360",
+  "pill": {
+   "text": "This event takes the One-Event Pass \u2014 $39",
+   "x": 20,
+   "y": 197,
+   "w": 317,
+   "h": 46,
+   "inFirstViewport": true,
+   "hit": true
+  },
+  "file": ""
+ },
+ {
+  "label": "F-board-pill",
+  "vp": "ipadP820",
+  "pill": {
+   "text": "This event takes the One-Event Pass \u2014 $39",
+   "x": 48,
+   "y": 380,
+   "w": 317,
+   "h": 46,
+   "inFirstViewport": true,
+   "hit": true
+  },
+  "file": ""
+ },
+ {
+  "label": "F-board-pill",
+  "vp": "ipadL1180",
+  "pill": {
+   "text": "This event takes the One-Event Pass \u2014 $39",
+   "x": 301,
+   "y": 205,
+   "w": 317,
+   "h": 46,
+   "inFirstViewport": true,
+   "hit": true
+  },
+  "file": ""
+ },
+ {
+  "label": "F-board-pill",
+  "vp": "desk1440",
+  "pill": {
+   "text": "This event takes the One-Event Pass \u2014 $39",
+   "x": 325,
+   "y": 237,
+   "w": 317,
+   "h": 26,
+   "inFirstViewport": true,
+   "hit": true
+  },
+  "file": ""
+ },
+ {
+  "label": "G-create-disclosure",
+  "vp": "phone390",
+  "error": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('textarea').first()\u001b[22m\n",
+  "file": ""
+ },
+ {
+  "label": "G-create-disclosure",
+  "vp": "phone360",
+  "error": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('textarea').first()\u001b[22m\n",
+  "file": ""
+ },
+ {
+  "label": "G-create-disclosure",
+  "vp": "ipadP820",
+  "error": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('textarea').first()\u001b[22m\n",
+  "file": ""
+ },
+ {
+  "label": "G-create-disclosure",
+  "vp": "desk1440",
+  "error": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('textarea').first()\u001b[22m\n",
+  "file": ""
+ }
+]
