@@ -55,6 +55,7 @@ test('W15: an opened line draws the portion meter, a notch at the aim and a fill
     const notch = el.querySelector('.ni-meter-notch').getBoundingClientRect();
     return { bar: bar.width, fill: fill.width, notchIn: notch.left >= bar.left - 1 && notch.right <= bar.right + 1, fillIn: fill.right <= bar.right + 1, h: bar.height };
   });
+  await expect(meter.locator('.ni-meter-aim')).toHaveText(/^aim \S+/);
   expect(g.bar).toBeGreaterThan(100);
   expect(g.fill).toBeGreaterThan(0);
   expect(g.fillIn && g.notchIn).toBe(true);
