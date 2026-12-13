@@ -463,6 +463,20 @@ for (const [w, h] of [[820, 1180], [768, 1024], [834, 1194], [1024, 1366], [390,
     await expect(item.locator('.ni-qty-edit input')).toBeVisible();
   });
 }
+const W6_PLAN = { ...PLAN, id: 'bring-named', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true, foodOwner: { p_mac: 'Aunt May', p_greens: 'Ray Walker' } };
+test('W6 plate: at 390 the dish tokens sit inside the plate: raised with initials when named, sunken when not, clear of the sentence', async ({ page }) => {
+  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 board W6)');
+  await boot(page, '&neu=1', W6_PLAN, false);
+  const plate = page.locator(PLATE);
+  // two of seven are named, so five are still to name
+  await expect(plate.locator('.neu-vp-title')).toHaveText('Name who brings 5 dishes.');
+  const toks = plate.locator('[data-bring-tokens] [data-bring]');
+  expect(await toks.count()).toBeLessThanOrEqual(5);
+  await expect(plate.locator('[data-bring="p_mac"] .nb-tok')).not.toHaveClass(/is-open/);
+  await expect(plate.locator('[data-bring="p_mac"] .nb-who')).toHaveText('AM');
+  await expect(plate.locator('[data-bring="p_greens"] .nb-who')).toHaveText('RW');
+  await expect(plate.locator('[data-bring="p_beans"] .nb-tok')).toHaveClass(/is-open/);
+  await expect(plate.locator('[data-bring="p_beans"] .nb-who')).toHaveCount(0);
   await expect(plate.locator('[data-vp-key]')).toHaveText('Name who brings 5 dishes');
   // measured: the raised token fits its badge, the row is a 44px target, and the first row clears the sentence
   const g = await plate.evaluate((el) => {
