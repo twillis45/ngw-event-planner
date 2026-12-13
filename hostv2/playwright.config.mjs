@@ -9,62 +9,8 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
-  // Pinned to 390x844 (a brunch typed in one sentence is a Brunch, and its food list is a brunch one; ?neu=1, owner 12/12/2026).
-  '**/aBrunchIsItsOwnPlan.spec.mjs',
-  // Its own viewports, 820x1180, 834x1194 and 1024x1366 (the iPad held upright in the depth look: Next step, Your plan, Food, The Day, the Calendar, Money and the flows, canvas NV1-IP, YP1-IP, FD-IP, TD5-IP, QE-IP, ?neu=1, owner 12/12/2026).
-  '**/theIpadHeldUpright.spec.mjs',
-  // Its own viewports, 820x1180, 834x1194 and 1024x1366 (the part pages, After and the Calendar on an upright iPad follow their boards, not a stretched phone column; ?neu=1, round-4 review 12/12/2026).
-  '**/theIpadPartsFollowTheirBoards.spec.mjs',
-  // Its own viewports, 1440x900, 1180x820 and 390x844 (After, Your money and Your plan on a desktop: one head, plates that fill the fold, one lit signal, the clipped thank-you label; canvas BX-after-D, MN-D, YP1-D, ?neu=1, owner 12/12/2026).
-  '**/deskAfterMoneyAndPlan.spec.mjs',
-  // Its own phone viewports, 390x844 to 195x422, dark and light (the phone sweep's measured defects: the thank-you keys, tap targets, the toast; ?neu=1, owner 12/12/2026).
-  '**/thePhoneFixes.spec.mjs',
-  // Its own phone viewports (the measured phone survey of every screen; skipped unless PHONE_SWEEP_REPORT=1 or PHONE_SWEEP_STRICT=1).
-  '**/thePhoneSweep.spec.mjs',
-  // Its own viewports, 820x1180, 1180x820, 1440x900 and 1920x1080 (the shell, Next step, Your plan and the calm entry at iPad and desktop widths, ?neu=1, owner 12/12/2026).
-  '**/theShellAtIpadAndDesktopWidths.spec.mjs',
-  // Its own viewports, 1440x900, 1180x820 and the phone for contrast (Your plan as master and detail: the keys and the open section's plate, ?neu=1, canvas YP1-D / YP1-IL, owner 12/12/2026).
-  '**/yourPlanIsMasterAndDetail.spec.mjs',
-  // Its own viewports, 1440x900, 1180x820 and the phone for contrast (Next step and the sidebar as canvas NV1-D / NV1-IL: the parts bar, one plate, the waiting tile, "Then, in order"; ?neu=1, owner 12/12/2026).
-  '**/theDesktopNextStep.spec.mjs',
-  // Its own viewports, 1440x900, 1180x820, 820x1180 and the phone (money and food on a tablet and a laptop, ?neu=1, canvas MN-D, MN-IL, FD-D, FD-IL, FD-IP, owner 12/12/2026).
-  '**/moneyAndFoodOnABigScreen.spec.mjs',
-  // Its own viewports, 1440x900 and 1180x820 (Food asking its question, Food past it, and Guests before the invites go, as their canvas boards FD-D / FD-IL / BX-guests-D / BX-guests-IL; ?neu=1, owner 12/12/2026).
-  '**/foodAndGuestsAsTheirBoards.spec.mjs',
-  // Its own viewports, 1440x900, 1180x820, 820x1180 and the phone for contrast (The Day on an iPad or a desktop in the depth look, ?neu=1, owner 12/12/2026).
-  '**/theDayAtIpadAndDesktop.spec.mjs',
-  // Its own viewports, 1440x900 and 1180x820 and the phone for contrast (the Calendar's month and rail on two plates, ?neu=1, owner 12/12/2026).
-  '**/theCalendarAtIpadAndDesktop.spec.mjs',
-  // Its own viewports, 1440x900 and 1180x820 (two-pane Hiring, Risks, Seats, Space and Venue in the depth look, canvas BX-*, ?neu=1, owner 12/12/2026).
-  '**/twoPaneFlowsB.spec.mjs',
-  // Its own viewports, 1440x900 and 1180x820 (Calendar and Hiring keep the stage's padding, Next step's plate is one plate at both; ?neu=1, owner 12/12/2026).
-  '**/theDesktopScreensFollowTheirBoards.spec.mjs',
-  // Its own viewports, 390x844 to 1440x900 (Next step once the plan is done, in the depth look, ?neu=1, owner 12/12/2026).
-  '**/theWrappedNextStep.spec.mjs',
-  // Its own viewports, 390x844, 375x667 and 430x932 (the dock as frosted glass over a full-height board, ?neu=1, owner 12/12/2026).
-  '**/theDockIsGlass.spec.mjs',
-  '**/aFinishedStepFliesIntoThePlan.spec.mjs',
-  // Its own viewport, 390x844 (After in the depth look, canvas AF0-AF6, ?neu=1, owner 12/12/2026).
-  '**/afterInTheDepthLook.spec.mjs',
-  // Its own viewports, 390x844 and 1440x900 (After: one-tap recap, swipe, Sent it?, a count that can be corrected, gift copy, ?neu=1, owner 12/12/2026).
-  '**/afterClicks.spec.mjs',
-  // Their own viewports, 188x333 to 1440x900, light and dark (focus rings, the Day dial, the live region, Mark all, 200 guests, the calm entry, the dock, titles; ?neu=1, reviewer 12/12/2026).
-  '**/theDepthLookIsAccessible.spec.mjs',
-  '**/theDepthLookReadsAloud.spec.mjs',
-  '**/theDepthLookFitsSmallScreens.spec.mjs',
-  // Their own viewports, 188x333 to 1440x900, light and dark (round two: double-tap settle, 200% zoom reflow, focus that never drops, rings, small-text ink, dial touch reach; ?neu=1, reviewer 12/12/2026).
-  '**/a11yFix2Taps.spec.mjs',
-  '**/a11yFix2Zoom.spec.mjs',
-  '**/a11yFix2Focus.spec.mjs',
-  '**/a11yFix2Ring.spec.mjs',
-  '**/a11yFix2Ink.spec.mjs',
-  '**/a11yFix2Reach.spec.mjs',
-  // Their own viewports, 195x422 to 1440x900, light and dark (round four, independent measure of 36f63adc5: ink, targets, the dock, long names, the plate look, desktop boards; ?neu=1, owner 12/12/2026).
-  '**/roundFour*.spec.mjs',
-  // Their own viewports, 1440x900 and 1180x820 (two-pane flows A, ?neu=1, canvas BX-after / BX-calls / BX-checklist / BX-guests, owner 12/12/2026).
-  '**/bxaAfter.spec.mjs',
-  '**/bxaCallsChecklist.spec.mjs',
-  '**/bxaGuests.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834 (a receipt can be read from a photo, owner approved 12/8/2026).
+  '**/aReceiptCanBeReadFromAPhoto.spec.mjs',
   // Its own viewport, 390x844 at 2x, light and dark (a stock is drawn from its own tile, owner-approved study 12/10/2026).
   '**/aStockIsDrawnFromItsTile.spec.mjs',
   // Its own viewport, 390x844 (the store header and the cart line, ?neu=1, SH1 12/10/2026).
@@ -380,7 +326,6 @@ const SELF_PINNED = [
   '**/anOpenedItemSpeaksPlainly.spec.mjs',
   '**/whatsSpentHasOneSource.spec.mjs',
   '**/whatYouPaidHasOneEntry.spec.mjs',
-  '**/thePaidPriceSavesAndMovesOn.spec.mjs',
   // Its own viewports, 390 and 1194 (the bundle hero answers its own question, owner 11/30/2026).
   '**/aBundleHeroAnswersItsQuestion.spec.mjs',
   // Its own viewports, 390 and 1194, both shells (Wave 2 group A pages, 11/30/2026).
@@ -401,8 +346,6 @@ const SELF_PINNED = [
   '**/theBudgetNumbersAgree.spec.mjs',
   // Its own viewports, 1194x834, 834x1194 and 390x844, dark and light (the month lists the picked day, owner option C, 12/6/2026).
   '**/theMonthListsThePickedDay.spec.mjs',
-  // Its own viewport, 390x844, classic and ?neu=1 (the Dietary answer: meal types apart from allergies, "How many?", owner 12/12/2026).
-  '**/theDietaryAnswerAsksHowMany.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,

@@ -50,11 +50,8 @@ function TableFigure({ tb, pick, onTap, onSeat }) {
   );
 }
 
-// `pickId` and `setPickId` may be handed in so a neighbor (the two-pane floor plan, NeuBxB) shares the chosen name.
-export default function NeuSeats({ sp, n, a, countWhy, basis, confirmed, pickId: pickIn, setPickId: setPickIn }) {
-  const [ownPick, setOwnPick] = useState(null);
-  const pickId = pickIn !== undefined ? pickIn : ownPick;
-  const setPickId = setPickIn || setOwnPick;
+export default function NeuSeats({ sp, n, a, countWhy, basis, confirmed }) {
+  const [pickId, setPickId] = useState(null);
   const guests = sp.confirmed || [];
   const pick = pickId != null ? guests.find((g) => g.id === pickId) || null : null;
   const tables = sp.tables || [];

@@ -543,11 +543,6 @@ export function applyStudioMatte(override) {
   set('--neu-c-sh-light', NEU.shLight);
   set('--neu-c-sh-deep', NEU.shDeep);
   set('--neu-c-sh-light2', NEU.shLight2);
-  // The parts bar and the plate of Next step on a desktop (canvas NV1-D): done and open segments, the plate's shadow, the brightest ink.
-  set('--neu-c-seg-open', NEU.segOpen);
-  set('--neu-c-seg-done', NEU.segDone);
-  set('--neu-c-sh-hero', NEU.shHero);
-  set('--neu-c-ink-hi', NEU.inkHi);
   set('--neu-c-edge', NEU.edge);
   set('--neu-c-edge-hi', NEU.edgeHi);
   // The specular point on a light's lens (owner 12/10, "still not real"): white in both themes.
@@ -569,9 +564,8 @@ export function applyStudioMatte(override) {
   set('--neu-c-accent', NEU.accent);
   // Words on a filled accent pill (owner 12/11 pop-up card): deep ink, 7:1 on the accent.
   set('--neu-c-on-accent', NEU.onAccent);
-  // Focus rings draw in the focus token itself: ONE colour, so the ring that renders is the one the 3:1 gate (theDepthLookIsAccessible) measures.
-  // (Light's old #087FFF ring measured 2.56 to 3.0 on the lit key, dock tab, tokens, Search and Mark all, 12/12.)
-  set('--neu-c-focus-ring', NEU.focus);
+  // Focus rings: dark's blue, deepened in light only as far as the 3:1 floor needs (owner 12/11).
+  set('--neu-c-focus-ring', NEU.focusRing || NEU.accent);
   set('--neu-c-accent-40', `rgba(${NEU.accentRgb},.4)`);
   set('--neu-c-accent-80', `rgba(${NEU.accentRgb},.8)`);
   set('--neu-c-accent-30', `rgba(${NEU.accentRgb},.3)`);
@@ -635,14 +629,6 @@ export function applyStudioMatte(override) {
   // GLYPH WEIGHT (canvas Glyphs board: 16 grid, 1.3 stroke): one token, read by `.gl` under [data-neu] (neu.css).
   set('--neu-gl-stroke', String(NEU_TOKENS.glyph.stroke.key));
   set('--neu-gl-stroke-mark', String(NEU_TOKENS.glyph.stroke.mark));
-  // RADII, TYPE, SPACE AND CONTROL SIZES, ONE LOOP (neuTokens.radius / .type / .space / .size; owner 12/12 01:33,
-  // "always systematic, one source, tokenize"). --neu-r-key, --neu-ty-body, --neu-sp-gap, --neu-sz-cta, … : a new
-  // token in the JSON needs no code here. 999 is the pill, written as 999px.
-  for (const [group, prefix] of [['radius', 'r'], ['type', 'ty'], ['space', 'sp'], ['size', 'sz']]) {
-    for (const [k, v] of Object.entries(NEU_TOKENS[group] || {})) if (typeof v === 'number') set(`--neu-${prefix}-${k}`, v + 'px');
-  }
-  // The dock's frosted glass (neuTokens.glass): the plate's alpha, the blur behind it and how vivid it keeps what it frosts.
-  { const G = NEU_TOKENS.glass; set('--neu-glass-alpha', G.alpha + '%'); set('--neu-glass-blur', G.blur + 'px'); set('--neu-glass-sat', G.saturate + '%'); }
   // THE LIGHTS ARE LIGHTS, NOT TEXT (owner screenshot, 12/9 7:41 AM, light):
   // the plan's dots wore the text inks (--ok #0A562C, --warn #532B04), built
   // for words on linen, so "needs you" read as a brown dot. The canvas's lights:

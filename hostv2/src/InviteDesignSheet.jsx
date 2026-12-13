@@ -23,7 +23,6 @@ import ContactInput from './ContactInput.jsx';
 import { contactForStore } from '@app/lib/contactFormat';
 import { INVITE_PALETTES, INVITE_DEEP, INVITE_WINES, INVITE_GOLD, INVITE_STOCK_FAMILIES, parseInviteStyle, formatInviteStyle, formatPaper, inviteStyleLabel, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey, paperByKey } from '@app/lib/inviteTone';
 import { lookFoils, lookFinishes } from '@app/lib/inviteLooks';
-import { NEW_INVITE_COLORS, NEW_INVITE_TEXTURES } from '@app/lib/inviteNewLooks';
 
 const InviteV2 = lazy(() => import('./InviteV2.jsx'));
 
@@ -130,8 +129,7 @@ export default function InviteDesignSheet({
           </div>
           {/* DEEP AND BRIGHT, WINES AND NEUTRALS and GOLD FOIL (owner, 12/8/2026): grounds in their
               own groups (lib/inviteTone INVITE_DEEP, INVITE_WINES, INVITE_GOLD). Each is one stored value: a paper. */}
-          {(NEW_INVITE_COLORS || NEW_INVITE_TEXTURES) && (<>
-          {[['Deep and bright', INVITE_DEEP, 'data-invite-deep', NEW_INVITE_COLORS], ['Wines and neutrals', INVITE_WINES, 'data-invite-wines', NEW_INVITE_COLORS], ['Gold foil', INVITE_GOLD, 'data-invite-gold', NEW_INVITE_TEXTURES]].filter((g) => g[3]).map(([label, list, attr]) => (
+          {[['Deep and bright', INVITE_DEEP, 'data-invite-deep'], ['Wines and neutrals', INVITE_WINES, 'data-invite-wines'], ['Gold foil', INVITE_GOLD, 'data-invite-gold']].map(([label, list, attr]) => (
             <div key={label} className="ivd-group">
               <div className="ivd-lab ivd-gap">{label}</div>
               <div className="ivd-colors" role="radiogroup" aria-label={label} {...{ [attr]: '' }}>
@@ -145,7 +143,6 @@ export default function InviteDesignSheet({
               </div>
             </div>
           ))}
-          </>)}
           <p className="grounding ivd-note">
             {style.kind === 'legacy' ? `Now: ${LEGACY_LABEL[style.value] || 'Today’s cream'}, the invite’s original paper.`
               : style.kind === 'auto' ? 'Picked for your occasion and its month. Change the date or the type and it follows.'
@@ -172,7 +169,6 @@ export default function InviteDesignSheet({
           {/* THE STOCK (owner-approved texture study, 12/10/2026): a textured ground for the paper,
               chosen beside the colors. It rides the paper's one stored value (lib/inviteTone),
               so foil and finish are its own two rows; a pick of "Plain paper" goes back to the colors. */}
-          {NEW_INVITE_TEXTURES && (<>
           <div className="ivd-lab ivd-gap">Stock</div>
           <div className="ivd-colors" role="radiogroup" aria-label="Stock" data-invite-stocks>
             <button type="button" role="radio" aria-checked={!stock} className={'ivd-col' + (!stock ? ' on' : '')} data-stock-pick="plain"
@@ -192,7 +188,6 @@ export default function InviteDesignSheet({
               </Fragment>
             ))}
           </div>
-          </>)}
           {stock && (
             <>
               <div className="ivd-lab ivd-gap">Foil</div>

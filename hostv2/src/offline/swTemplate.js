@@ -40,15 +40,7 @@ const KILL_URL = new URL('__BASE__sw-kill.txt', self.location.href).href;
 // opens a cache. The check and the open sit in one synchronous step, so an
 // open that began before the flag is queued ahead of the page's delete.
 let KILLED = false;
-// ── TAKING OVER, ONLY WHEN THE HOST TAPS "Update now" (12/12/2026) ──────────
-// A reload does not hand control to a waiting worker, so "Update now" used to
-// need several taps (measured). The page now asks, by message, and reloads the
-// moment this worker is in charge. That keeps the rule in 'install' intact:
-// nothing takes over mid-session on its own; the swap happens at the host's tap,
-// with a reload right behind it, so no running page is left holding half-swapped
-// chunks. One message handler, one place the word skipWaiting is called.
 self.addEventListener('message', (e) => {
-  if (e.data && e.data.type === 'ngw-skip-waiting') { self.skipWaiting(); return; }
   if (!e.data || e.data.type !== 'ngw-kill') return;
   KILLED = true;
   if (e.ports && e.ports[0]) e.ports[0].postMessage('killed');
@@ -60,10 +52,9 @@ self.addEventListener('install', (e) => {
     // Individually, so ONE 404 cannot fail the whole install and leave a
     // worker registered with an empty cache — which is worse than no worker.
     await Promise.all(PRECACHE.map((u) => c.add(u).catch(() => {})));
-    // No skipWaiting HERE: a new worker taking over mid-session can hand a
+    // No skipWaiting: a new worker taking over mid-session can hand a
     // half-swapped set of chunks to a running app. It activates on the next
-    // load, which is the tested update path, or when the host taps "Update now"
-    // (the message handler above, followed by a reload).
+    // load, which is the tested update path.
   })());
 });
 

@@ -15,13 +15,7 @@ import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath } from '@app/lib/partPath';
 import { shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
-import NeuBringTokens from './NeuBringTokens.jsx';
-import { foodStepWhy } from '@app/lib/foodStepWhy';
-import NeuNoKitchen from './NeuNoKitchen.jsx';
-import NeuDietReopen from './NeuDietReopen.jsx';
-import { dietReopen } from '@app/lib/dietReopen';
-import NeuMenuCalls, { menuCallsOf, menuCallsKeyLabel, settleAllPatch } from './NeuMenuCalls.jsx';
-import { moneyFigures, moneyBar, moneyText, headroomLabel } from '@app/lib/moneyFigures';
+import { moneyFigures, moneyBar, moneyText } from '@app/lib/moneyFigures';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
 import { allInTotal, perHeadLine } from '@app/lib/planCosts';
@@ -42,11 +36,9 @@ import { engineGo } from './partsEngine.js';
 import { partPathFor, pathStatus } from './partPathFor.js';
 import DoneCard, { neuIsOn } from './DoneCard.jsx';
 import { neuOn } from './neuMode.js';
-import { useBx } from './NeuBx.jsx';
 import { Glyph } from './glyphs.jsx';
 import { foodDoneCopy, venueDoneCopy, moneyDoneCopy } from './partDone.js';
 import NeuVenuePage from './NeuVenuePage.jsx';
-import { NeuStepCard, NeuQuestionPlate, NeuStartToFinish, NeuListWell, NeuBringing, NeuWellLegend } from './NeuVpParts.jsx';
 import { bringingRows } from '@app/lib/foodBringing';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
@@ -64,7 +56,6 @@ const SOURCE = { vendor: 'Booked price', budget: 'Added by you', estimate: '', p
 
 // ── FOOD, DRINKS & SUPPLIES ──────────────────────────────────────────────────
 function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, common, hero, onBack = null }) {
-  const layout = useLayout();
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
   const { s, path } = partPathFor('food', { event, foodPlan, noKitchen, engine });
   const fp = foodPlan || {};
@@ -73,9 +64,10 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   // The engine's pick for the call, lit, with its reason beside it (boardDecisionND).
   const choice = call ? engineChoice(event, call.id) : null;
   const proposed = choice && choice.proposed ? choice.proposed.value : null;
-  const qOptions = s.qs[0] === 'approach' && call ? ((choice && choice.options) || call.options || []).map((o) => ({ label: shortPick(o), sub: shortPick(o) !== o ? o : '', on: o === proposed, pick: o === proposed, onPick: () => pick(o) })) : null;
-  const qWhy = choice && choice.proposed ? choice.proposed.why : null;
-  const questionEl = qOptions ? <ChoiceQuestion q="How is the food happening?" fine="You can change this later." why={qWhy} options={qOptions} /> : null;
+  const questionEl = s.qs[0] === 'approach' && call ? (
+    <ChoiceQuestion q="How is the food happening?" fine="You can change this later." why={choice && choice.proposed ? choice.proposed.why : null}
+      options={((choice && choice.options) || call.options || []).map((o) => ({ label: shortPick(o), sub: shortPick(o) !== o ? o : '', on: o === proposed, pick: o === proposed, onPick: () => pick(o) }))} />
+  ) : null;
   const questionAction = s.qs[0] === 'approach' && proposed ? { label: goWithLabel(shortPick(proposed)), go: () => pick(proposed) } : null;
   // The list, by group (the sheet's own count: what she buys, skipped lines aside).
   const items = (fp.list || []).filter((it) => it && !(it.broughtByCommunity && !it.skipped));
@@ -88,14 +80,6 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
     const what = /suppl/i.test(g) ? 'Decor, cleanup and rentals · ' : '';
     return { key: 'group-' + g, label: g, sub: what + (lo || hi ? 'about ' + range(lo, hi) : ''), val: act.filter((it) => got[it.id]).length + ' of ' + act.length, go: a.list };
   });
-  // W3 (canvas, ?neu=1, phone): two or three open menu calls sit together on the page, and the lit key takes every pick.
-  // Nothing else on the page moves: the path, the list and Bringing stay, and the menu step still opens the sheet.
-  // C24 (canvas, ?neu=1): a reply that adds a need after Dietary needs was noted says so, at the head of the page.
-  const reopen = neuIsOn() && !s.qs.length ? dietReopen(event) : null;
-  const menuCalls = neuIsOn() && layout === 'phone' && !noKitchen && !s.qs.length && path.current === 'menu' ? menuCallsOf(event, s.menuOpen, fp) : null;
-  // W4, W9 (canvas, ?neu=1, phone): the next step says what is true now, under the page's lead.
-  const stepWhy = neuIsOn() && layout === 'phone' && !noKitchen && !s.qs.length && !menuCalls
-    ? foodStepWhy(path.current, s, items.map((it) => ({ item: it.item, low: it.low, high: it.high, skipped: it.skipped, got: !!got[it.id] }))) : null;
   const est = fp.hasRealCount ? (() => { try { return allInTotal(fp, capacity); } catch { return null; } })() : null;
   const lead = !s.qs.length && (
     <p className="fine" data-part-lead>
@@ -109,62 +93,19 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   const doneCopy = neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? foodDoneCopy({ s, rows: bringingRows(fp), lead: engine && (engine.lead || engine.planNext) }) : null;
   const handoff = doneCopy ? <DoneCard copy={doneCopy} part="food" onBack={onBack} /> : null;
   const tier = (fp.sourcingTiers || []).length ? (() => { try { return sourcingTier(event.sourcing); } catch { return null; } })() : null;
-  const sourcingEl = tier && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />;
-  const tapMap = { approach: a.choices, menu: a.choices, diet: a.diet, bring: a.bring, list: a.list, bought: a.list };
-  const goMap = { menu: a.choices, diet: a.diet, bring: a.bring, add: a.add, shop: a.list, ...engineGo(engine) };
-  // PAST 600PX (canvas FD-D, FD-IL, FD-IP): the next step as one lit key with the path under it; the list and who is bringing what beside it.
-  const stepGo = path.action ? goMap[path.action.kind] : null;
-  // The question, past 600px (FD-D, FD-IL), is the same composition: the question on the step plate with its answers and the one lit key inside it.
-  const wideQ = neuIsOn() && layout !== 'phone' && !!qOptions && !noKitchen;
-  const wide = wideQ || (neuIsOn() && layout !== 'phone' && !s.qs.length && !doneCopy && !noKitchen && !!stepGo);
-  const wideAfter = wide ? (() => {
-    const now = path.steps.find((x) => x.state === 'now');
-    const eLead = engine && engine.lead && (!engine.lead.step || engine.lead.step === path.current) ? engine.lead : null;
-    const why = (eLead && eLead.reason) || (now && [now.val, now.sub].filter(Boolean).join(' · ')) || null;
-    const bring = bringingRows(fp);
-    const acts = items.filter((it) => !it.skipped);
-    const first = (fp.groups || []).find((g) => acts.some((it) => (it.group || 'Other') === g && !got[it.id]));
-    const lines = {};
-    if (first) lines['group-' + first] = acts.filter((it) => (it.group || 'Other') === first && !got[it.id]).slice(0, 3)
-      .map((it) => ({ id: it.id, item: it.item, sub: [it.qty, it.unit].filter(Boolean).join(' ') || null, price: it.locked != null ? usd(it.locked) : (Number(it.low) || Number(it.high)) ? 'about ' + range(Number(it.low) || 0, Number(it.high) || 0) : null }));
-    return (
-      <div className="neu-vp-cols" data-vp="food">
-        <div className="neu-vp-col neu-vp-a">
-          {wideQ
-            ? <NeuQuestionPlate kicker={PART_TITLE.food + (now ? ' · ' + now.label : '')} q="How is the food happening?" options={qOptions} why={qWhy} fine="You can change this later." keyLabel={questionAction ? questionAction.label : null} onKey={questionAction ? questionAction.go : null} />
-            : <NeuStepCard kicker={PART_TITLE.food + (now ? ' · ' + now.label : '')} title={path.action.label} why={why} keyLabel={path.action.label} onKey={stepGo} />}
-          <NeuStartToFinish steps={path.steps} tap={tapMap} heading="Your food, start to finish" />
-        </div>
-        <div className="neu-vp-col neu-vp-b">
-          {reopen ? <NeuDietReopen copy={reopen} /> : null}
-          <div className="neu-vp-est">
-            {hero ? <p className="neu-vp-fig" data-part-hero role="heading" aria-level={2}>{hero.figure}</p> : null}
-            {lead || null}
-          </div>
-          {sourcingEl}
-          <NeuListWell groups={groupRows.filter(Boolean)} lines={lines} bought={acts.filter((it) => got[it.id]).length} total={acts.length} onOpen={a.list} />
-          <NeuBringing rows={bring} named={bring.filter((r) => r.broughtBy).length} onOpen={a.bring} />
-          {a.trip && <PartRows data="trip" rows={[{ key: 'trip', label: 'Food across the trip', go: a.trip }]} />}
-        </div>
-      </div>
-    );
-  })() : null;
   const after = (<>
     <EngineBlock engine={engine} path={path} />
     {tier && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />}
-    {noKitchen && (neuIsOn()
-      ? <NeuNoKitchen onBring={a.bring} onCaterer={a.vendors} />
-      : <p className="fine" data-no-kitchen>No shopping list here: no kitchen on this trip, so meals are eaten out.</p>)}
+    {noKitchen && <p className="fine" data-no-kitchen>No shopping list here: no kitchen on this trip, so meals are eaten out.</p>}
     {groupRows.some(Boolean) && <><h2 className="psh">The list</h2><PartRows rows={groupRows} data="groups" /></>}
     {a.trip && <PartRows data="trip" rows={[{ key: 'trip', label: 'Food across the trip', go: a.trip }]} />}
   </>);
   return (
-    <PartPage {...common} pathAside={wide ? false : common.pathAside} actionOff={wide || common.actionOff} hidePath={wide} part="food" sub={wide ? '' : 'Menu, shopping list and who brings what'} question={wideQ ? null : s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={wide ? null : hero}
-      lead={wide ? null : menuCalls ? <>{reopen && <NeuDietReopen copy={reopen} />}<NeuMenuCalls event={event} calls={menuCalls} save={save} onOpen={a.choices} />{lead}</> : reopen ? <><NeuDietReopen copy={reopen} />{handoff || lead}{stepWhy && <p className="fine" data-step-why>{stepWhy}</p>}</> : handoff || (stepWhy ? <>{lead}<p className="fine" data-step-why>{stepWhy}</p>{path.current === 'bring' ? <NeuBringTokens rows={bringingRows(fp)} onOpen={a.bring} /> : null}</> : lead)} heading="Your food, start to finish"
-      path={menuCalls ? { ...path, action: { ...path.action, kind: 'menu-all', label: menuCallsKeyLabel(menuCalls.length) } } : path}
-      tap={tapMap}
-      go={menuCalls ? { ...goMap, 'menu-all': () => save({ patch: settleAllPatch(event, menuCalls), msg: 'Food: ' + menuCalls.map((c) => shortPick(c.proposed)).join(' and ') + '.' }) } : goMap}
-      after={wide ? wideAfter : after} moreTitle={PART_TITLE.food}
+    <PartPage {...common} part="food" sub="Menu, shopping list and who brings what" question={s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={hero}
+      lead={handoff || lead} heading="Your food, start to finish" path={path}
+      tap={{ approach: a.choices, menu: a.choices, diet: a.diet, bring: a.bring, list: a.list, bought: a.list }}
+      go={{ menu: a.choices, diet: a.diet, bring: a.bring, add: a.add, shop: a.list, ...engineGo(engine) }}
+      after={after} moreTitle={PART_TITLE.food}
       more={[
         noKitchen ? [] : [
           { key: 'copy', label: 'Copy the shopping list', go: a.copyList },
@@ -182,7 +123,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
 }
 
 // ── VENUE ────────────────────────────────────────────────────────────────────
-function VenuePage({ event, save, engine, a, common, onBack = null, risks = null }) {
+function VenuePage({ event, save, engine, a, common, onBack = null }) {
   const { s, path } = partPathFor('venue', { event, engine });
   const vDone = neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? venueDoneCopy({ s, lead: engine && (engine.lead || engine.planNext) }) : null;
   const vf = s.vf;
@@ -206,7 +147,7 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
     { key: 'everything', label: 'Everything on one page', go: a.venue },
   ]];
   // THE DEPTH LOOK (?neu=1, canvas VN1-VN7, HO1): its own page; the path, the writes and the sheets are this page's.
-  if (neuIsOn()) return <NeuVenuePage event={event} save={save} engine={engine} a={a} common={common} s={s} path={path} onBack={onBack} unpark={unpark} vDone={vDone} more={venueMore} risks={risks} />;
+  if (neuIsOn()) return <NeuVenuePage event={event} save={save} engine={engine} a={a} common={common} s={s} path={path} onBack={onBack} unpark={unpark} vDone={vDone} more={venueMore} />;
   const after = (<>
     <EngineBlock engine={engine} />
     {s.place.items.length > 0 && vf.display && (neuIsOn()
@@ -259,8 +200,6 @@ const wellBands = (rows) => {
 };
 const chevron = <Glyph name="chevron" size={12} className="neu-wr-chev" />;
 function MoneyWell({ mf, rows, owed, a }) {
-  const wide = useLayout() !== 'phone';   // past 600px the well is narrow and tall with its legend beside it (canvas MN-D, MN-IL); the legend's rows are its controls, so the picture's bands are not 10px buttons
-  const Band = wide ? 'span' : 'button';
   const bands = wellBands(rows);
   // FILTER AND SWITCH (owner 12/10 8:31, "should be able to filter and switch views"):
   // tap a band or its legend row to pick it (the rest step back, and its own row
@@ -314,7 +253,6 @@ function MoneyWell({ mf, rows, owed, a }) {
       {tray}
       {/* THE WELL, OPTION Q (owner 12/10 9:41 PM): as wide as the card, the fill meets the walls and sits inside,
           greys deep at the bottom (the biggest line) and lighter as they rise, each layer named inside itself. */}
-      {(() => { const wq = (
       <div className="neu-wq" role="img" aria-label={'Your budget ' + moneyText(mf, 'planned') + '; ' + moneyText(mf, 'expected') + ' expected; ' + moneyText(mf, 'spent') + ' spent'} data-money-wq>
         <div className="neu-wq-in">
           {sorted.map((b, i) => {
@@ -324,10 +262,10 @@ function MoneyWell({ mf, rows, owed, a }) {
             const at = mf.planned > from && mf.planned < from + b.est ? (mf.planned - from) / b.est : null;
             const low = at !== null && at > 0.45;
             return (
-              <Band key={b.label} {...(wide ? {} : { type: 'button', 'aria-pressed': picked === b })} className={'neu-wq-band' + (low ? ' is-low' : '') + ((sorted.length > 1 ? i / (sorted.length - 1) : 0) < 0.5 ? ' is-deep' : '') + (picked ? (picked === b ? ' is-picked' : ' is-dim') : '')}
-                style={{ height: h + '%', '--k': sorted.length > 1 ? i / (sorted.length - 1) : 0 }} onClick={() => toggle(b.label)}>
+              <button key={b.label} type="button" className={'neu-wq-band' + (low ? ' is-low' : '') + ((sorted.length > 1 ? i / (sorted.length - 1) : 0) < 0.5 ? ' is-deep' : '') + (picked ? (picked === b ? ' is-picked' : ' is-dim') : '')}
+                style={{ height: h + '%', '--k': sorted.length > 1 ? i / (sorted.length - 1) : 0 }} aria-pressed={picked === b} onClick={() => toggle(b.label)}>
                 {h >= 12 ? <><span>{b.label}</span><b>{formatMoney(b.est)}</b></> : null}
-              </Band>
+              </button>
             );
           })}
         </div>
@@ -335,8 +273,6 @@ function MoneyWell({ mf, rows, owed, a }) {
         {mf.spent > 0 && <span className="neu-wq-spent" style={{ bottom: pct(mf.spent) + '%' }} />}
         <span className="neu-wq-shade" aria-hidden="true" />
       </div>
-      ); return wide ? <div className="neu-vp-wellrow">{wq}<NeuWellLegend planned={moneyText(mf, 'planned')} expected={moneyText(mf, 'expected')} spent={mf.spent > 0 ? moneyText(mf, 'spent') : formatMoney(0)} toPay={formatMoney(Math.max(0, mf.expected - mf.spent))}
-        bands={sorted.map((b) => ({ label: b.label, amount: formatMoney(b.est) }))} picked={pick} onPick={toggle} /></div> : wq; })()}
       {picked ? (
         <div className="neu-wq-stats is-pick" data-money-pick>
           <span className="neu-wq-cell"><small>{picked.label}</small><b>{formatMoney(picked.est)}</b></span>
@@ -345,14 +281,14 @@ function MoneyWell({ mf, rows, owed, a }) {
             ? <button type="button" className="neu-wq-open" onClick={picked.go}>Open {picked.label.toLowerCase()}{chevron}</button>
             : <span className="neu-wq-cell"><small>{picked.members.map((m) => cap(m.label)).join(', ')}</small></span>}
         </div>
-      ) : wide ? null : (
+      ) : (
         <div className="neu-wq-stats" data-money-stats>
           <span className="neu-wq-cell"><small><i className="neu-wq-k-line" aria-hidden="true" />Budget</small><b>{moneyText(mf, 'planned')}</b></span>
           <span className="neu-wq-cell"><small><i className="neu-wq-k-spent" aria-hidden="true" />Spent</small><b>{mf.spent > 0 ? moneyText(mf, 'spent') : formatMoney(0)}</b></span>
           <span className="neu-wq-cell"><small>Still to pay</small><b>{formatMoney(Math.max(0, mf.expected - mf.spent))}</b></span>
         </div>
       )}
-      {!wide && sorted.some((b) => pct(b.est) < 12) && (
+      {sorted.some((b) => pct(b.est) < 12) && (
         <ul className="neu-wq-small" data-money-legend aria-label="Also in the well">
           {sorted.filter((b) => pct(b.est) < 12).map((b) => (
             <li key={b.label}><button type="button" aria-pressed={picked === b} onClick={() => toggle(b.label)}><span>{b.label}</span><b>{formatMoney(b.est)}</b></button></li>
@@ -382,34 +318,8 @@ function MoneyWell({ mf, rows, owed, a }) {
   </div>);
 }
 
-// ── YOUR MONEY, AS THE DETAIL PLATE ON YOUR PLAN (?neu=1, 1180 and 1440 wide; canvas YP1-D "Money open") ─────────────────────────────────
-// The page's own figures and its own well, drawn small: the room left (or over), the well with its legend, the sizing line and the two
-// payment rows. Null when no cost is priced yet (there is no well to draw), so the plate falls back to the path's steps. Called as a
-// function by the shell (it holds no hooks of its own), so that null reaches the plate as nothing rather than as an empty element.
-export function NeuMoneyPlateBody({ event, spend, costRows, a }) {
-  const { s } = partPathFor('money', { event, spend, engine: null });
-  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent });
-  const mb = moneyBar(mf);
-  if (!(mb && (costRows || []).some((r) => Number(r.est) > 0))) return null;
-  const sized = (() => { try { const r = sizingRange(event); return r && (r.spread || r.plannedOverRoster) ? r.label : null; } catch { return null; } })();
-  const left = mf.headroom;
-  return (
-    <div className="neu-vp-cols neu-dp-cols" data-dp-money>
-      <div className="neu-vp-col">
-        {left == null ? null : (
-          <div className="neu-vp-head"><span className="neu-vp-head-l">{headroomLabel(mf) + (spend && spend.expectedEstimated > 0 ? ' (est.)' : '')}</span>
-            <b className="neu-vp-fig" data-dp-fig role="heading" aria-level={3}>{moneyText(mf, 'headroom')}</b></div>
-        )}
-        <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} />
-        {s.isSet && sized ? <p className="neu-vp-fine" data-money-sized>This budget is sized for {sized} guests.</p> : null}
-      </div>
-    </div>
-  );
-}
-
 // ── YOUR MONEY ───────────────────────────────────────────────────────────────
 function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = null }) {
-  const layout = useLayout();
   const { s, path } = partPathFor('money', { event, spend, engine });
   const mDone = neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? moneyDoneCopy({ s, lead: engine && (engine.lead || engine.planNext) }) : null;
   const q = s.qs[0] || null;
@@ -443,13 +353,10 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   </>);
   const disagree = ((spend && spend.moneyDiscrepancies) || []).length > 0;
   const sponsors = (() => { try { return sponsorsOf(event).length > 0 || SPONSOR_TYPES.includes(event.type); } catch { return false; } })();
-  // PAST 600PX (canvas MN-D, MN-IL): the well and what it is made of on the left, Expected costs on the right, the path under them.
-  const wide = neu && layout !== 'phone' && !q && !mDone && !!mb && well;
-  const engineEl = <EngineBlock engine={engine} path={path} />;
-  const disagreeEl = disagree && <p className="fine warn" data-money-disagree>Your payment records disagree. <button className="link" onClick={a.vendors}>Review vendor payments</button></p>;
-  const costsEl = neu && (costRows || []).length > 0 && (<>{wide
-    ? <div className="neu-vp-chead"><h2 className="psh">Expected costs</h2><p className="neu-vp-sub" data-vp-sub>What’s booked, plus estimates for the rest.</p></div>
-    : <h2 className="psh">Expected costs</h2>}
+  const after = (<>
+    <EngineBlock engine={engine} path={path} />
+    {disagree && <p className="fine warn" data-money-disagree>Your payment records disagree. <button className="link" onClick={a.vendors}>Review vendor payments</button></p>}
+    {neu && (costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
       <div className="neu-costcard" data-part-rows="costs">
         {costRows.map((r, i) => {
           const est = r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind);
@@ -460,47 +367,17 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
         })}
       </div>
       {mf.expected > 0 && <div className="neu-costtotal" data-money-total><span>What it should cost</span><b>{moneyText(mf, 'expected')}</b></div>}
-      {spend && spend.optionalLines > 0 && spend.optionalHigh > 0 && <p className="neu-niceline" data-money-nice>Nice-to-haves, not in this total: {formatMoney(spend.optionalLow)}–{formatMoney(spend.optionalHigh)} for {spend.optionalLines} {spend.optionalLines === 1 ? 'line' : 'lines'}.</p>}</>);
-  const sponsorsEl = sponsors && <PartRows data="sponsors" rows={[{ key: 'sponsors', label: 'Sponsors', go: a.sponsors }]} />;
-  const after = (<>
-    {engineEl}
-    {disagreeEl}
-    {costsEl}
+      {spend && spend.optionalLines > 0 && spend.optionalHigh > 0 && <p className="neu-niceline" data-money-nice>Nice-to-haves, not in this total: {formatMoney(spend.optionalLow)}–{formatMoney(spend.optionalHigh)} for {spend.optionalLines} {spend.optionalLines === 1 ? 'line' : 'lines'}.</p>}</>}
     {!neu && (costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
       <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: r.fromList ? 'From your shopping list' : SOURCE[r.source] || '', val: formatMoney(r.est, { estimate: r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) }) + (r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? ' est.' : ''), go: r.go || a.budget }))} /></>}
-    {sponsorsEl}
+    {sponsors && <PartRows data="sponsors" rows={[{ key: 'sponsors', label: 'Sponsors', go: a.sponsors }]} />}
   </>);
-  const tap = { budget: a.budget, cost: a.budget, spent: a.pay, owed: a.vendors };
-  // The page's one lit key, on a wide screen, lives IN the left plate (the kit floats it above the content, in the pane's bar).
-  const goMap = { budget: a.budget, recover: a.budget, pay: a.pay, vendors: a.vendors, ...engineGo(engine) };
-  const plateAct = wide && !questionEl && path.action && goMap[path.action.kind] ? { label: path.action.label, kind: path.action.kind, go: goMap[path.action.kind] } : null;
-  const wideAfter = wide ? (
-    <div className="neu-vp-cols" data-vp="money">
-      <div className="neu-vp-col neu-vp-a">
-        {hero ? <div className="neu-vp-head" data-part-hero><span className="neu-vp-head-l">{hero.label}</span><b className={'neu-vp-fig' + (hero.tone === 'warn' ? ' is-warn' : '')} role="heading" aria-level={2}>{hero.figure}</b></div> : null}
-        {plateAct ? <button type="button" className="neu-af-cta neu-am-act" data-part-action={plateAct.kind} onClick={plateAct.go}><i className="neu-light is-now" aria-hidden="true" />{plateAct.label}</button> : null}
-        <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} />
-        {s.isSet && sized && <p className="neu-vp-fine" data-money-sized>This budget is sized for {sized} guests.</p>}
-        <p className="neu-vp-fine" data-part-lead>
-          {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> expected{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : null}<button className="link" data-how onClick={a.budget}>How we got this</button>
-        </p>
-      </div>
-      <div className="neu-vp-col neu-vp-b">
-        {engineEl}
-        {disagreeEl}
-        {costsEl}
-        {sponsorsEl}
-        <NeuStartToFinish steps={path.steps} tap={tap} heading="Your money, start to finish" />
-      </div>
-    </div>
-  ) : null;
   return (
-    <PartPage {...common} pathAside={wide ? false : common.pathAside} part="money" sub="" question={q} questionEl={questionEl} hero={wide ? null : hero}
-      lead={wide ? null : mDone ? <DoneCard copy={mDone} part="money" onBack={onBack} /> : lead} heading="Your money, start to finish" path={path}
-      hidePath={wide}
-      tap={tap}
-      go={goMap} actionOff={!!plateAct}
-      after={wide ? wideAfter : after} moreTitle={PART_TITLE.money}
+    <PartPage {...common} part="money" sub="" question={q} questionEl={questionEl} hero={hero}
+      lead={mDone ? <DoneCard copy={mDone} part="money" onBack={onBack} /> : lead} heading="Your money, start to finish" path={path}
+      tap={{ budget: a.budget, cost: a.budget, spent: a.pay, owed: a.vendors }}
+      go={{ budget: a.budget, recover: a.budget, pay: a.pay, vendors: a.vendors, ...engineGo(engine) }}
+      after={after} moreTitle={PART_TITLE.money}
       more={[[
         { key: 'pay', label: 'Log a payment', sub: neu ? 'a receipt, a deposit' : undefined, go: a.pay },
         { key: 'vendors', label: 'Review vendor payments', sub: neu ? 'deposits and balances' : undefined, go: a.vendors },
@@ -588,14 +465,6 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
   // suggestions) hands the shell's own navbar Back a label and a step, instead of drawing a second Back of its own.
   const [inner, setInner] = useState(null);
   useEffect(() => { setInner(null); }, [page]);
-  // A MODAL PAGE TAKES THE KEYBOARD IN AND GIVES IT BACK (reviewer 12/12: aria-modal, but focus stayed on the row behind it). Once, on arrival,
-  // and only when the page is modal (not docked beside a card, not under one): focus goes to the page itself; on close it returns to what opened it.
-  useEffect(() => {
-    const el = ref.current, opener = document.activeElement;
-    if (!el || beside || under) return undefined;
-    if (!el.contains(opener)) el.focus({ preventScroll: true });
-    return () => { if (opener && opener !== document.body && document.contains(opener) && typeof opener.focus === 'function') opener.focus({ preventScroll: true }); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const line = status ? (
     <p className={status.ok ? 'done' : 'fine'} role="status" aria-live="polite" data-done>
       {status.msg}{status.action && <> <button className="link" onClick={status.onAction}>{status.action}</button></>}{status.dismiss && <> <button className="link" onClick={status.dismiss}>Got it</button></>}
@@ -611,35 +480,31 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
   // column (PartPage pathAside); People you're hiring and Calls to make have
   // their card column there instead.
   // A docked step card owns the step's action (live check of #393): the page shows none.
-  // TWO PLATES (?neu=1, canvas BX-calls / BX-checklist): from 1024 with no card docked beside the page, Calls and Your checklist draw
-  // two plates across the whole frame instead of a list with an old sheet beside it, so the lead item is not opened beside (auto).
-  const wideBx = useBx();
-  const pair = neuIsOn() && wideBx && !beside && !under && ['calls', 'checklist'].includes(page);
-  const common = { pair, nav, status: line, actionOff: !!(beside && cardOwnsAction), pathAside: wide1440 && layout !== 'phone' && !beside && !under && ['food', 'venue', 'money', 'date', 'space', 'seating', 'meaning'].includes(page) };
+  const common = { nav, status: line, actionOff: !!(beside && cardOwnsAction), pathAside: wide1440 && layout !== 'phone' && !beside && !under && ['food', 'venue', 'money', 'date', 'space', 'seating', 'meaning'].includes(page) };
   const body = (
     <div className="gk-app pushed" key={page}>
       {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} onBack={onBack} />}
-      {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} onBack={onBack} risks={risks} />}
+      {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} onBack={onBack} />}
       {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} onBack={onBack} />}
       {page === 'vendors' && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} auto={auto} onBack={onBack} setInnerBack={setInner} />}
       {page === 'date' && <DatePartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} />}
-      {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} onBack={onBack} save={save} />}
-      {page === 'seating' && <SeatingPartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} save={save} />}
-      {page === 'checklist' && <ChecklistPartPage key={event.id} event={event} dinnerIds={dinnerIds} a={a} common={common} auto={auto && !pair} split={!!((auto && !pair) || beside)} />}
+      {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} onBack={onBack} />}
+      {page === 'seating' && <SeatingPartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} />}
+      {page === 'checklist' && <ChecklistPartPage key={event.id} event={event} dinnerIds={dinnerIds} a={a} common={common} auto={auto} split={!!(auto || beside)} />}
       {page === 'meaning' && <MeaningPartPage key={event.id} event={event} a={a} common={common} save={save} />}
       {page === 'risks' && <RisksPartPage key={event.id} risks={risks} a={a} common={common} auto={auto} split={!!(auto || beside)} />}
-      {page === 'calls' && <CallsPartPage key={event.id} event={event} board={calls && calls.board} ordered={calls && calls.ordered} ndFor={calls && calls.ndFor} engine={engine} a={a} common={common} auto={auto && !pair} />}
+      {page === 'calls' && <CallsPartPage key={event.id} event={event} board={calls && calls.board} ordered={calls && calls.ordered} ndFor={calls && calls.ndFor} engine={engine} a={a} common={common} auto={auto} />}
     </div>
   );
   return (
-    <div ref={ref} className="gk gk-v2 gk-part" data-parts-kit={page} data-beside={beside ? '' : undefined} data-inner={inner ? '' : undefined} data-pair={pair ? '' : undefined}
+    <div ref={ref} className="gk gk-v2 gk-part" data-parts-kit={page} data-beside={beside ? '' : undefined}
       // THE RISE PLAYS ONCE PER ARRIVAL (final re-measure, 12/3/2026): when it
       // ends, or a card opens over it, the page is risen, and a card closing
       // over it later is not an arrival (eachPartHasItsPage, holds still).
       onAnimationEnd={risen}
       // Under a card opened over it: there, but out of reach until the card closes.
       data-under={under ? '' : undefined} inert={under ? true : undefined} aria-hidden={under ? 'true' : undefined}
-      role="dialog" aria-modal={beside || under ? 'false' : 'true'} aria-label={PART_TITLE[page]} tabIndex={-1} data-neu-ax-focus
+      role="dialog" aria-modal={beside || under ? 'false' : 'true'} aria-label={PART_TITLE[page]}
       style={beside ? { ...(box || {}), right: 'auto', width: 'var(--parts-list-w)' } : (box || undefined)}>
       {layout === 'phone' ? body : <div className={'tablet compact'} data-layout={layout}>{body}</div>}
     </div>

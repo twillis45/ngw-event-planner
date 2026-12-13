@@ -277,34 +277,12 @@ export function reopenCountEdit() {
 // older plans, CSV imports and the seating tally still hold as a meal.
 export const MEAL_CHOICES = ['—', ...MEALS, 'Gluten-Free'];
 
-// Thanked and skipped are one state, never two (reviewer 12/12/2026: Enter on a skipped token left both true): a write that
-// thanks a guest clears skipped, and one that skips clears thanked, unless the write already says both.
-const thanksExclusive = (fields) => {
-  const f = fields || {};
-  if (f.thankYouSent === true && f.thankYouSkipped === undefined) return { ...f, thankYouSkipped: false };
-  if (f.thankYouSkipped === true && f.thankYouSent === undefined) return { ...f, thankYouSent: false };
-  return f;
-};
-
 /**
  * One field (or several) on one guest. The kids count is the engine's portion
  * knob (kids eat lighter), so it follows the roster on every write.
  */
 export function guestFieldEdit(event, i, fields, msg) {
-  const f = thanksExclusive(fields);
-  const gs = ((event && event.guests) || []).map((g, ix) => (ix === i ? { ...g, ...f } : g));
-  return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg };
-}
-
-/**
- * The same fields on SEVERAL guests in ONE patch ("Mark all thanked", owner 12/12/2026: too many clicks for the whole list).
- * Calling guestFieldEdit once per guest would each start from the same roster, so the last write would win; this is one pass.
- * An index not on the roster is ignored. One guest through here is guestFieldEdit exactly.
- */
-export function guestsFieldEdit(event, indices, fields, msg) {
-  const on = new Set(indices);
-  const f = thanksExclusive(fields);
-  const gs = ((event && event.guests) || []).map((g, ix) => (on.has(ix) ? { ...g, ...f } : g));
+  const gs = ((event && event.guests) || []).map((g, ix) => (ix === i ? { ...g, ...fields } : g));
   return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg };
 }
 

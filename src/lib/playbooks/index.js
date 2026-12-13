@@ -34,8 +34,8 @@ import { answerText, answerList } from '../decisionType';
 import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
-import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds, mealTagFor } from '../dietRows';
-import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, forGuestsLabel, dietAlternatives, isProteinLine } from '../dietAlternatives';
+import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds } from '../dietRows';
+import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, dietAlternatives, isProteinLine } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
 import { lodgingKitchen } from '../lodgingIntel';
@@ -83,7 +83,6 @@ import clientDinner from './data/clientDinner';
 import fundraiserGala from './data/fundraiserGala';
 import thanksgivingHosting from './data/thanksgivingHosting';
 import friendsgiving from './data/friendsgiving';
-import brunch from './data/brunch';
 import groupTrip from './data/groupTrip';
 import couplesTrip from './data/couplesTrip';
 import halloweenParty from './data/halloweenParty';
@@ -323,7 +322,7 @@ export function injectedDecisionsFor(event, pb) {
 // playbooks. backyardBbq is registered under the canonical 'Get-Together' type
 // (BBQ / cookout / backyard all resolve there via the taxonomy).
 const norm = (s) => String(s || '').trim().toLowerCase();
-export const ALL_PLAYBOOKS = [dinnerParty, birthday, babyShower, backyardBbq, graduation, watchParty, gameNight, housewarming, bridalShower, genderReveal, engagementParty, anniversary, holidayParty, sweet16, retirementParty, reunion, bacheloretteParty, bachelorParty, vowRenewal, theCookout, fishFry, cardParty, sundayDinner, dayParty, juneteenthCookout, crabFeast, crawfishBoil, lowCountryBoil, pupusaGathering, ethiopianCoffeeCeremony, wedding, elopement, quinceanera, surpriseProposal, repast, kwanzaaGathering, boardMeeting, conference, teamRetreat, clientDinner, fundraiserGala, thanksgivingHosting, friendsgiving, brunch, halloweenParty, newYearsEveParty, ptaBoosterFundraiser, groupTrip, couplesTrip];
+export const ALL_PLAYBOOKS = [dinnerParty, birthday, babyShower, backyardBbq, graduation, watchParty, gameNight, housewarming, bridalShower, genderReveal, engagementParty, anniversary, holidayParty, sweet16, retirementParty, reunion, bacheloretteParty, bachelorParty, vowRenewal, theCookout, fishFry, cardParty, sundayDinner, dayParty, juneteenthCookout, crabFeast, crawfishBoil, lowCountryBoil, pupusaGathering, ethiopianCoffeeCeremony, wedding, elopement, quinceanera, surpriseProposal, repast, kwanzaaGathering, boardMeeting, conference, teamRetreat, clientDinner, fundraiserGala, thanksgivingHosting, friendsgiving, halloweenParty, newYearsEveParty, ptaBoosterFundraiser, groupTrip, couplesTrip];
 const REGISTRY = {};
 for (const pb of ALL_PLAYBOOKS) REGISTRY[norm(pb.type)] = pb;
 
@@ -5812,22 +5811,6 @@ export function vendorRateFor(vendor, pick) {
   return { costRange: Array.isArray(vendor.costRange) ? vendor.costRange : null, costProvenance: vendor.costProvenance || vendor.provenance || null };
 }
 
-// HOW MANY? (owner ruling, 12/12/2026). A Dietary DECISION answer says a meal
-// type is coming, never how many guests, so it adds no dish on its own (the
-// chip reading below keeps it a flag). The app asks "How many?" for each meal
-// type ticked that nothing has counted yet: not the host's own count (0
-// included: that is her answer) and not a guest on the list. The answer is
-// written to `dietCounts`, the one count the plan already sizes from.
-const COUNTED_MEAL_TYPES = ['Vegetarian', 'Vegan', 'Pescatarian'];
-/** The meal types the Dietary answer names that still need a count, in the answer's order. */
-export function dietaryCountsToAsk(event) {
-  const ev = event || {};
-  const host = (ev.dietCounts && typeof ev.dietCounts === 'object') ? ev.dietCounts : {};
-  const fromGuests = guestDietCounts(ev);
-  return [...new Set(answerList((ev.foodChoices || {}).dietary).map((s) => String(s).trim()))]
-    .filter((t) => COUNTED_MEAL_TYPES.includes(t) && !(t in host) && !(fromGuests[t] > 0));
-}
-
 export function playbookFoodPlan(event, opts = {}) {
   if (!event) return null;
   const pf = Number(opts.priceFactor) > 0 ? Number(opts.priceFactor) : 1;
@@ -6656,7 +6639,7 @@ export function playbookFoodPlan(event, opts = {}) {
     // vegan mark.
     const [vegMainDish, vegSideDish] = vegDish.split(/\s+(?:\+|plus)\s+/i).map((s) => s.trim()).filter(Boolean)
       .reduce((acc, s, i) => (i === 0 ? [s] : [acc[0], acc[1] ? `${acc[1]} + ${s}` : s]), []);
-    const forN = forGuestsLabel(mainN, _joiners.groups);
+    const forN = `(for ${mainN} ${mainN === 1 ? 'guest' : 'guests'})`;
     list.push({
       id: 'diet-veg', group: 'Food', item: `${vegMainDish} ${forN}`,
       short: `${vegMainDish} · ${mainN}`, owner: '', qty: mainN, unit: 'servings', essential: true, where: ['Grocery'],
@@ -6691,16 +6674,13 @@ export function playbookFoodPlan(event, opts = {}) {
   // the Fish Fry playbook's researched fish row, read from that row.
   const fishN = _joiners.fishN || 0;
   if (fishN > 0 && !_foodOffPlate) {
-    // A playbook may author its own fish main (`fishMain`, same row shape and
-    // its own cited band): a brunch plates salmon, not a fish fry fillet.
-    const src = (playbook && playbook.fishMain) || FISH_MAIN_SOURCE;
-    const fishName = (playbook && playbook.fishMain && playbook.fishMain.item) || FISH_MAIN_NAME;
+    const src = FISH_MAIN_SOURCE;
     const fishQty = Math.round(fishN * src.qtyPerGuest * 100) / 100;
     const [ucl, uch] = src.unitCostRange;
-    const forN = forGuestsLabel(fishN, ['pescatarian']);
+    const forN = `(for ${fishN} ${fishN === 1 ? 'guest' : 'guests'})`;
     list.push({
-      id: 'diet-fish', group: 'Food', item: `${fishName} ${forN}`,
-      short: `${fishName} · ${fishN}`, owner: '', qty: fishQty, unit: src.unit, essential: true, where: src.where,
+      id: 'diet-fish', group: 'Food', item: `${FISH_MAIN_NAME} ${forN}`,
+      short: `${FISH_MAIN_NAME} · ${fishN}`, owner: '', qty: fishQty, unit: src.unit, essential: true, where: src.where,
       qtyOverridden: false, baseQty: fishQty, perGuest: src.qtyPerGuest, forGuests: fishN,
       low: Math.round(fishQty * ucl * pf), high: Math.round(fishQty * uch * pf), units: fishQty, unitBase: src.unit,
       perUnitLow: roundCurrency(ucl * pf), perUnitHigh: roundCurrency(uch * pf),
@@ -6725,8 +6705,7 @@ export function playbookFoodPlan(event, opts = {}) {
     // personNeeds reads the structured arrays, the meal and the typed note for the
     // guest AND the plus-one (a second person), so a diet flags wherever it was recorded.
     for (const person of personNeeds(g)) {
-    // The meal joins only when it names a diet (mealTagFor): a meal of "Fish" is the dish she chose.
-    const need = [person.text, mealTagFor(person.meal) ? person.meal : '', ...person.items].join(' ').toLowerCase();
+    const need = [person.text, person.meal, ...person.items].join(' ').toLowerCase();
     if (!need.trim()) continue;
     if (/\bvegan\b/.test(need)) rosterDiets.add('Vegan');
     if (/vegetarian|veggie/.test(need) && !/\bvegan\b/.test(need)) rosterDiets.add('Vegetarian');
@@ -6772,9 +6751,7 @@ export function playbookFoodPlan(event, opts = {}) {
   const activeDiets = [...new Set([...specialDiets.map((d) => d.diet), ...rosterDiets, ...chipDiets])];
   if (activeDiets.length) {
     for (const it of list) {
-      // A diet main's name says who it is for ("for 1 shellfish-allergic
-      // guest"); that is not what is in the dish, so its flags read the dish.
-      const flags = itemDietaryFlags((it.dietDerived && it.short) || it.item || it.short, activeDiets);
+      const flags = itemDietaryFlags(it.item || it.short, activeDiets);
       if (flags.length) it.dietFlags = flags;
     }
   }

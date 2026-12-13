@@ -148,12 +148,6 @@
 [data-neu] .ni-amount{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
 [data-neu] .ni-qty{ min-height:44px; padding:0; border:0; background:none; font:inherit; font-size:17px; font-weight:600; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; text-decoration:underline dotted; text-underline-offset:5px; cursor:pointer; }
 [data-neu] .ni-of{ font-size:14px; color:var(--neu-c-muted); }
-/* W15 · is it enough? The amount drawn against the plan's aim: a carved track, the fill raised in the ink tier, a notch at the aim. */
-[data-neu] .ni-meter{ display:flex; flex-direction:column; gap:8px; }
-[data-neu] .ni-meter-bar{ position:relative; height:12px; border-radius:6px; background:var(--neu-c-well); box-shadow:var(--neu-carve); overflow:hidden; }
-[data-neu] .ni-meter-fill{ position:absolute; left:0; top:0; bottom:0; border-radius:6px; background:var(--neu-c-ink2); }
-[data-neu] .ni-meter-notch{ position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--neu-c-ink); }
-[data-neu] .ni-meter-line{ margin:0; font-size:13px; line-height:1.5; color:var(--neu-c-ink2); }
 [data-neu] .ni-link{ min-height:44px; padding:0; border:0; background:none; font:inherit; font-size:13px; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 [data-neu] .ni-qty-edit{ display:inline-flex; align-items:center; gap:8px; }
 [data-neu] .ni-qty-edit input{ width:96px; min-height:44px; padding:0 12px; border:0; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font:inherit; font-size:17px; font-variant-numeric:tabular-nums; }
@@ -184,6 +178,7 @@
 [data-neu] .ni-foot .fo-remove{ flex:0 0 auto; min-height:56px; border-radius:20px; border-color:transparent; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-danger); }
 
 /* SH1: flat rows. Unbought lines first; a hairline, then the bought ones, quieter. The only count is "N of M" by the title. */
+[data-neu] .fgroup.neu-flat .fg-items{ display:block; }
 [data-neu] .frow.first-got{ margin-top:var(--sp-3); border-top:1px solid var(--neu-c-line); border-radius:0 0 16px 16px; padding-top:var(--sp-2); }
 [data-neu] .frow.got .f-name{ color:var(--neu-c-muted); }
 /* SH3: the caption pair above Low end / High end. */
@@ -222,64 +217,3 @@
 .food-row .f-amt > .f-kind{ display:block; }
 .food-row .f-amt > .f-buynow{ display:inline; }
 .food-row .f-amt > .f-buynow.is-after::before{ content:' · '; white-space:pre; }
-
-/* THE LIST HAS CATEGORIES (owner 12/12/2026: "Food list shouldn't be flat, we need categories").
-   Each category is a raised plate; its head is one 44px+ key that folds it: the name, its own
-   "N of M" and its money. Every size, radius, space and colour is a neuTokens.json token. */
-[data-neu] .fgroup.neu-cat{ background:var(--neu-c-page); border-radius:var(--neu-r-group); box-shadow:var(--neu-raise-sm); padding:var(--neu-sp-gapRow) var(--neu-sp-gapTight); margin:0 0 var(--neu-sp-gap); overflow:visible; }
-[data-neu] .neu-cat-head{ width:100%; min-height:var(--neu-sz-tap); display:flex; flex-wrap:wrap; align-items:center; gap:2px var(--neu-sp-gapTight); padding:0 var(--neu-sp-gapTight); border:0; border-radius:var(--neu-r-row); background:transparent; color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
-[data-neu] .neu-cat-head:active{ box-shadow:var(--neu-press); }
-[data-neu] .neu-cat-head:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
-[data-neu] .neu-cat-head .nch-name{ font-size:var(--neu-ty-stat); font-weight:650; color:var(--neu-c-ink); white-space:nowrap; }
-[data-neu] .neu-cat-head .nch-count{ font-size:var(--neu-ty-sub); color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; white-space:nowrap; }
-[data-neu] .neu-cat-head .nch-end{ margin-left:auto; display:inline-flex; align-items:center; gap:var(--neu-sp-gapTight); }
-[data-neu] .neu-cat-head .nch-money{ font-size:var(--neu-ty-sub); color:var(--neu-c-muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
-[data-neu] .neu-cat-head .nch-chev{ flex-shrink:0; color:var(--neu-c-muted); transition:transform var(--ms-base) var(--ease-out); }
-[data-neu] .neu-cat-head[aria-expanded="true"] .nch-chev{ transform:rotate(90deg); }
-[data-neu] .fgroup.neu-cat .fg-items{ display:block; }
-
-/* The Dietary answer's "How many?" (owner 12/12/2026): the stepper's keys are raised plates, the number sits in a carved well. */
-[data-neu] .dm-count{ min-height:var(--neu-sz-tap); padding:0 var(--neu-sp-gapTight); border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
-[data-neu] .dm-count.dm-ask{ box-shadow:var(--neu-lit); }
-[data-neu] .dm-count .dm-q{ color:var(--neu-c-ink); font-size:var(--neu-ty-body); }
-[data-neu] .dm-step .dm-key{ min-width:var(--neu-sz-tap); min-height:var(--neu-sz-tap); border:0; border-radius:var(--neu-r-key); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
-[data-neu] .dm-step .dm-key:active{ box-shadow:var(--neu-press); }
-[data-neu] .dm-step .dm-key:disabled{ box-shadow:none; color:var(--neu-c-faint); }
-[data-neu] .dm-step .dm-n{ min-width:var(--neu-sz-tokenSm); min-height:var(--neu-sz-tokenSm); display:inline-flex; align-items:center; justify-content:center; border-radius:var(--neu-r-field); background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
-[data-neu] .dm-allergies{ color:var(--neu-c-muted); }
-[data-neu] .dm-allergies b{ color:var(--neu-c-ink); }
-
-/* C24 · a reply reopens Dietary needs: a raised card, its lit edge the one warning, chips for what is noted and what is new. */
-[data-neu] .neu-reopen{ display:flex; flex-direction:column; gap:10px; padding:18px; border-radius:24px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm), inset 0 -2px 0 var(--neu-c-warn); }
-[data-neu] .nr-kicker{ margin:0; font-size:12px; font-weight:600; color:var(--neu-c-warn-light); }
-[data-neu] .nr-title{ margin:0; font-size:24px; font-weight:700; letter-spacing:-.02em; line-height:1.15; color:var(--neu-c-ink); }
-[data-neu] .nr-line{ margin:0; font-size:14px; line-height:1.45; color:var(--neu-c-ink2); }
-[data-neu] .nr-chips{ display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
-[data-neu] .nr-chip{ font-size:12px; padding:4px 10px; border-radius:10px; border:1px solid var(--neu-c-edge, currentColor); color:var(--neu-c-ink2); }
-[data-neu] .nr-chip[data-chip-new]{ border-color:var(--neu-c-warn); color:var(--neu-c-warn-light); font-weight:600; }
-
-/* SH8 · two prices: each price one raised key, the amount large, what keeping it means under it. */
-[data-neu] .nc-keys{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-[data-neu] .nc-key{ min-height:96px; padding:10px; border:0; border-radius:22px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; cursor:pointer; }
-[data-neu] .nc-key:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
-[data-neu] .nc-amt{ font-size:24px; font-weight:600; font-variant-numeric:tabular-nums; }
-[data-neu] .nc-keep{ font-size:12px; color:var(--neu-c-ink2); }
-
-/* W6 · who brings what: a dish is a token, raised with initials when someone is bringing it, sunken with a ring when no one is. */
-[data-neu] .nb-list{ display:flex; flex-direction:column; gap:8px; }
-[data-neu] .nb-row{ display:flex; align-items:center; gap:14px; min-height:56px; padding:0 14px; border:0; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
-[data-neu] .nb-row:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
-[data-neu] .nb-tok{ width:36px; height:36px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:12px; font-weight:600; background:var(--neu-c-page); box-shadow:var(--neu-raise-xs); color:var(--neu-c-ink); }
-[data-neu] .nb-tok.is-open{ background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-muted); }
-[data-neu] .nb-name{ flex:1; display:flex; flex-direction:column; gap:2px; font-size:15px; }
-[data-neu] .nb-name small{ font-size:12px; color:var(--neu-c-muted); }
-
-/* F8 · no kitchen: an inset card says why there is no list; two raised doors offer what the day needs. */
-[data-neu] .neu-nokitchen{ display:flex; flex-direction:column; gap:12px; padding:18px; border-radius:24px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
-[data-neu] .nk-title{ margin:0; font-size:20px; font-weight:700; letter-spacing:-.02em; color:var(--neu-c-ink); }
-[data-neu] .nk-line{ margin:0; font-size:14px; line-height:1.45; color:var(--neu-c-ink2); }
-[data-neu] .nk-doors{ display:flex; flex-direction:column; gap:8px; }
-[data-neu] .nk-door{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px; padding:8px 14px; border:0; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
-[data-neu] .nk-door:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
-[data-neu] .nk-dt{ display:flex; flex-direction:column; gap:2px; font-size:15px; }
-[data-neu] .nk-dt small{ font-size:12px; color:var(--neu-c-ink2); }

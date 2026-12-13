@@ -21,40 +21,6 @@
 @import './neu-seats.css';
 @import './neu-polish.css';
 @import './neu-ask.css';
-@import './neu-select.css';
-@import './neu-after.css';
-@import './neu-dock.css';
-@import './neu-wrapped.css';
-@import './neu-toast.css';
-@import './neu-ax.css';   /* accessibility fixes (live region, calm-entry reach, ...) */
-@import './neu-a2.css';   /* round two: zoom reflow, focus ring, ink, dial reach (reviewer 12/12/2026) */
-/* THE SHELL AT IPAD AND DESKTOP WIDTHS (canvas NV1 / YP1; owner 12/12/2026): sidebar card, Calendar rail column, master and detail, the dock held upright. An @import after any rule is dropped by the build, so it sits with the others. */
-@import './neu-vp-shell.css';
-/* money and food on a tablet and a laptop (canvas MN-D, MN-IL, FD-D, FD-IL, FD-IP; branch neu-vp-money). Last of the import block: an @import after a rule is ignored. */
-@import './neu-vp-money.css';
-/* TWO-PANE FLOWS A (After, Calls, Checklist, Guests; canvas BX boards, wide screens) */
-@import './neu-vp-bxa.css';
-@import './neu-vp-day.css';   /* The Day and the calendar on an iPad or a desktop (canvas TD5-D/IL/IP, BG1-BG4, CL-D/CL-IL) */
-/* Two-pane flows B: Risks, Seats, Space, Venue and Hiring at 1100 wide and up (canvas BX-risks, BX-seats, BX-space, BX-venue, BX-hiring).
-   Here with the other imports, not at the end of the file: an @import after a rule is dropped (checked in the built CSS). */
-@import './neu-vp-bxb.css';
-/* Your plan as master and detail at 1440 and 1180 (canvas YP1-D / YP1-IL). In the top import block: an @import after a rule is dropped. */
-@import './neu-dp.css';
-/* Next step and the sidebar on a desktop and an iPad held sideways (canvas NV1-D, NV1-IL): the parts bar, one plate, the waiting tile, "Then, in order".
-   Last of the imports and here, in the top block: an @import after a rule is dropped. */
-@import './neu-dn.css';
-/* Food's question as the board's composition and Guests' one lit key on a wide screen (canvas FD-D, FD-IL, BX-guests-D, BX-guests-IL). In the top block: an @import after a rule is dropped. */
-@import './neu-fg.css';
-/* The Calendar as a screen on the stage, and the Next step plate the same at 1440 and 1180 (canvas CL-D, NV1-D). In the top block: an @import after a rule is dropped. */
-@import './neu-vp-ch.css';
-/* The iPad held upright (canvas NV1-IP, YP1-IP, FD-IP, TD5-IP; 768 to 1023, the dock stays). In the top block: an @import after a rule is dropped. */
-@import './neu-ip.css';
-/* After, Your money and Your plan on a desktop: one head, plates that run to the fold, one lit key (canvas BX-after-D, MN-D, YP1-D). In the top import block: an @import after a rule is dropped. */
-@import './neu-am.css';
-/* The phone sweep's fixes (<= 600px): the thank-you run's keys, tap targets, the toast. Last of the imports, in the top block. */
-@import './neu-ph.css';
-/* Round four (independent measure of 36f63adc5): ink, targets, the dock's clearance, long names, the plate look. Last of the imports, in the top block. */
-@import './neu-r4.css';
 /* ─── THE DEPTH LOOK (?neu=1 only; owner 12/8/2026) ────────────────────────────
    Every rule here is scoped to a neu-* class that only renders behind the flag,
    so the app without ?neu=1 is untouched. Depth is built from the theme's own
@@ -288,8 +254,8 @@
    four tabs are one raised key floating off the page edge, not a full-width
    bar. Where you are: a small pressed well around the icon, and the label in
    ink at 600, never the accent. The rest sit back: icon at .62, label muted. */
-/* its size, glass and place are neu-dock.css's (12/12/2026) */
-[data-neu] .shell-tabs{ border-top:0; align-items:center; }
+[data-neu] .shell-tabs{ background:var(--neu-c-page); box-shadow:var(--neu-raise); border-top:0;
+  height:72px; margin:4px 20px calc(12px + env(safe-area-inset-bottom,0px)); padding:0 8px; border-radius:26px; align-items:center; }
 [data-neu] .shell-tab{ gap:3px; color:var(--neu-c-muted); font-size:11px; font-weight:400; min-height:56px; }
 [data-neu] .shell-tab svg{ box-sizing:border-box; width:46px; height:34px; padding:6px 12px; border-radius:12px; stroke-width:1.6; color:var(--neu-c-ink); opacity:.62; }
 [data-neu] .shell-tab.on{ color:var(--neu-c-ink); font-weight:600; }
@@ -1043,8 +1009,8 @@
 [data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus, [data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus-visible{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px color-mix(in srgb, var(--neu-status-now) 70%, transparent); }
 /* ONE BLUE IN BOTH THEMES (owner 12/11, markup on the Ask sheet: "light theme blue same as dark").
    The light theme's lights, LEDs, lit lips and glows now take dark's accent (neuTokens.json), and every
-   focus ring draws in --neu-c-focus-ring, which IS --neu-c-focus (dark #4DA3FF, light #1762B7): a ring is measured against the
-   pixel outside it (theDepthLookIsAccessible), and light's old #087FFF read 2.56 to 3.0 there. Link and
+   focus ring draws in --neu-c-focus-ring: dark's #4DA3FF, and in light the same hue deepened to #087FFF, the
+   lightest that clears 3:1 on the plate (3.1) and the keys (3.5); #4DA3FF there read 2.2. Link and
    label TEXT keeps --neu-c-accent-ink: the bright blue as text reads 2.2:1 on the light plate. */
 [data-neu][data-neu] :focus-visible,
 [data-neu][data-neu] :focus-within{ outline-color: var(--neu-c-focus-ring, var(--neu-c-accent)); }
@@ -1099,4 +1065,3 @@
 [data-neu][data-neu][data-neu][data-neu] .pulse-rw[data-runway-near] > .pulse-track,
 [data-neu][data-neu][data-neu][data-neu] .pulse-rw[data-runway-near] > .pulse-ends{ display:none; }
 [data-neu][data-neu] .pulse-rw > .pulse-line::after{ content:''; display:inline-block; width:6px; height:6px; margin-left:10px; vertical-align:middle; border:solid currentColor; border-width:1.5px 1.5px 0 0; transform:translateY(-1px) rotate(45deg); }
-

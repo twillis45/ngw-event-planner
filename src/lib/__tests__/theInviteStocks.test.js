@@ -11,9 +11,6 @@ import {
 } from '../inviteTone';
 import { inviteLooks, lookFoils, lookFinishes, lookIndexFor, lookColors, sameLook } from '../inviteLooks';
 import { inviteCardModel } from '../inviteCard';
-import { NEW_INVITE_TEXTURES } from '../inviteNewLooks';
-// Off since 12/12/2026: no stock is dealt in the deck (theInviteOffersTheOldOptionsForNow in hostv2/test pins that).
-const itWhenStocksAreDealt = NEW_INVITE_TEXTURES ? it : it.skip;
 
 const ev = (inviteStyle, over = {}) => ({ id: 'e1', name: 'Sample Dinner', type: 'Dinner', date: '2027-03-06', inviteStyle, ...over });
 const KEYS = ['linen-brown', 'linen-navy', 'linen-cream', 'pebble-oxblood', 'pebble-navy', 'heavy-ivory'];
@@ -117,7 +114,7 @@ describe('nothing saved before changes', () => {
     expect(paperFoils('plum-suede').map((f) => f.name)).toEqual(['Gold', 'Silver', 'Rose gold']);
     expect(formatPaper('plum-suede', true, 'gold', 'embossed')).toBe('plum-suede');
   });
-  itWhenStocksAreDealt('the deck keeps every earlier look in its earlier order; the stocks come after the papers', () => {
+  it('the deck keeps every earlier look in its earlier order; the stocks come after the papers', () => {
     const before = inviteLooks(ev('')).map((l) => l.value).filter((v) => !KEYS.includes(v));
     const all = inviteLooks(ev('')).map((l) => l.value);
     expect(all.indexOf('ivory-paper')).toBeLessThan(all.indexOf('linen-brown'));
