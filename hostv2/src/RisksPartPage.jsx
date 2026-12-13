@@ -67,6 +67,8 @@ export default function RisksPartPage({ risks, a, common, auto = false, split = 
       <p className="lbl">{lead.tierLabel}</p>
       <h3 className="gk-q sec">{lead.title}</h3>
       {lead.mitigation && <p className="fine">{lead.mitigation}</p>}
+      {/* canvas RK1 / RK2: the card carries its own constructive act beside "I've covered this" */}
+      {neu && (lead.route ? a.planRisk : a.addRisk) ? <button type="button" className="neu-key neu-rk-act" data-rk-act onClick={() => (lead.route ? a.planRisk(lead) : a.addRisk(lead))}>{lead.route ? 'Plan for this' : 'Add to checklist'}</button> : null}
       {lead.id && <button className={neu ? 'neu-key neu-rk-covered' : 'link'} onClick={() => a.coverRisk(lead.id)}>I’ve covered this</button>}
     </div>
   ) : null;
