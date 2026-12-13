@@ -14807,7 +14807,11 @@ export default function HostShellV2() {
                   // THE DEPTH LOOK (?neu=1): the same headline, the same statusNode, the same count line, names and expiry, as one
                   // headline, one carved plate and one lit key (NeuCalmTop). The old branch below is untouched with the flag off.
                   if (neuMode) {
-                    const hideProg = !!(ttHead && tallRibbon);
+                    // THE COUNT IS SAID ONCE, AT EVERY WIDTH (re-score 12/13/2026): where the desktop strip above the card says "Plan parts · N of M"
+                    // (an iPad or a laptop on Next step) the plate leaves the count and the beads to it; where nothing does (the phone: the neu
+                    // look hides the old "N of M handled" line) the plate says it. The strip's own condition, read here.
+                    const stripSaysIt = !!((shellSide || ipadP) && planView === 'next' && shellRibbon && shellRibbon.parts && shellRibbon.parts.length);
+                    const plateCounts = cpTotal > 0 && !stripSaysIt;
                     return (
                       <NeuCalmTop
                         head={planHorizonShort
@@ -14815,9 +14819,9 @@ export default function HostShellV2() {
                           : 'Nothing needs you today.'}
                         status={statusNode}
                         receipt={calmReceipt}
-                        segments={cpTotal > 0 && !hideProg && orient ? orient.segments : []}
-                        line={cpTotal > 0 && !hideProg ? (hairlineLabel(orient, { calm: true }) || `${cpDone} of ${cpTotal} plan parts handled`) : null}
-                        names={cpTotal > 0 && !hideProg ? partNames : null}
+                        segments={plateCounts && orient ? orient.segments : []}
+                        line={plateCounts ? (hairlineLabel(orient, { calm: true }) || `${cpDone} of ${cpTotal} plan parts handled`) : null}
+                        names={cpTotal > 0 ? partNames : null}
                         expiry={cpTotal > 0 && ledgerExpiry && ledgerExpiryShort && !(tallTablet && tallRibbon) ? `${ledgerExpiryShort} is when ${ledgerExpiry.what}.` : null}
                         onLook={lookAround} />
                     );

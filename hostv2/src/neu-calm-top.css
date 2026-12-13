@@ -4,7 +4,7 @@
    Behind the flag only (every selector starts [data-neu]). */
 [data-neu] .neu-cm{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); max-width:var(--neu-sz-measure); color:var(--neu-c-ink); text-align:left; }
 [data-neu] .neu-cm-head{ margin:0; font-size:var(--neu-ty-heroTitle); font-weight:800; letter-spacing:-.025em; line-height:1.1; text-wrap:balance; color:var(--neu-c-ink); }
-[data-neu] .neu-cm .verdict{ margin:0; font-size:var(--neu-ty-sub); line-height:1.45; font-weight:400; color:var(--neu-c-ink2); }
+[data-neu] .neu-cm .verdict{ margin:0; font-size:var(--neu-ty-lead) !important; line-height:1.45; font-weight:400; color:var(--neu-c-ink2); }
 [data-neu] .neu-cm-plate{
   display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); padding:var(--neu-sp-gap);
   border-radius:var(--neu-r-keyBig); background:var(--neu-c-well); box-shadow:var(--neu-carve);
@@ -14,5 +14,6 @@
 [data-neu] .neu-cm-dot.is-done{ background:var(--neu-c-muted); box-shadow:none; }
 [data-neu] .neu-cm-line{ margin:0; font-size:var(--neu-ty-sub); line-height:1.4; color:var(--neu-c-ink2); }
 [data-neu] .neu-cm-names{ margin:0; font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-muted); }
-[data-neu] .neu-cm-fine{ margin:0; font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-faint); }
+[data-neu] .neu-cm-fine{ margin:0; font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-muted); }
 [data-neu] .neu-cm .receipt{ margin:0; }
+[data-neu] .neu-cm-look{ color:var(--neu-c-ink); }   /* the key's label is ink: three text tiers in the block (ink, ink2, muted), not four */
