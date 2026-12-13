@@ -1,0 +1,131 @@
+[
+ {
+  "screen": "food-item-sheet light",
+  "tag": "input",
+  "type": "",
+  "cls": "field ex-ph",
+  "name": "For example: Elm Court Hall, or 42 Elm Ct",
+  "disabled": false,
+  "in": "page",
+  "rest": {
+   "h": 48,
+   "w": 227,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "bg": "rgb(230, 233, 237)",
+   "shadow": "rgb(195, 201, 211) 4px 4px 9px 0px inset, rgb(255, 255, 255) -4px -4px 9px 0px inset, rgb(120, 126, 135) 1px 1px 0px 0px inset",
+   "pad": "13px 16px",
+   "fs": "17px",
+   "color": "rgb(22, 24, 28)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(85, 91, 100)",
+  "hasPh": true,
+  "carve": "rgb(195, 201, 211) 4px 4px 9px 0px inset, rgb(255, 255, 255) -4px -4px 9px 0px inset, rgb(120, 126, 135) 1px 1px 0px 0px inset",
+  "focusColor": "rgb(23, 98, 183)",
+  "focus": {
+   "shadow": "rgb(195, 201, 211) 4px 4px 9px 0px inset, rgb(255, 255, 255) -4px -4px 9px 0px inset, rgb(120, 126, 135) 1px 1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "1px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "food-item-sheet light",
+  "tag": "input",
+  "type": "text",
+  "cls": "field fo-paid",
+  "name": "What you paid for Chicken wings",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 48,
+   "w": 350,
+   "radius": {
+    "tl": "18px",
+    "tr": "18px",
+    "br": "18px",
+    "bl": "18px"
+   },
+   "border": "0px none rgba(0, 0, 0, 0)",
+   "bg": "rgb(223, 226, 231)",
+   "shadow": "rgb(195, 201, 211) 4px 4px 9px 0px inset, rgb(255, 255, 255) -4px -4px 9px 0px inset, rgb(120, 126, 135) 1px 1px 0px 0px inset",
+   "pad": "13px 16px",
+   "fs": "17px",
+   "color": "rgb(22, 24, 28)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(85, 91, 100)",
+  "hasPh": true,
+  "carve": "rgb(195, 201, 211) 4px 4px 9px 0px inset, rgb(255, 255, 255) -4px -4px 9px 0px inset, rgb(120, 126, 135) 1px 1px 0px 0px inset",
+  "focusColor": "rgb(23, 98, 183)",
+  "focus": {
+   "shadow": "rgb(195, 201, 211) 4px 4px 9px 0px inset, rgb(255, 255, 255) -4px -4px 9px 0px inset, rgb(120, 126, 135) 1px 1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "0px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(23, 98, 183)",
+    "width": 2,
+    "offset": 2
+   },
+   "focused": true,
+   "vv": true
+  }
+ },
+ {
+  "screen": "food-item-sheet light",
+  "tag": "input",
+  "type": "",
+  "cls": "field",
+  "name": "$ a price",
+  "disabled": false,
+  "in": "dialog",
+  "rest": {
+   "h": 48,
+   "w": 278,
+   "radius": {
+    "tl": "12px",
+    "tr": "12px",
+    "br": "12px",
+    "bl": "12px"
+   },
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "bg": "rgb(230, 233, 237)",
+   "shadow": "rgb(195, 201, 211) 4px 4px 9px 0px inset, rgb(255, 255, 255) -4px -4px 9px 0px inset, rgb(120, 126, 135) 1px 1px 0px 0px inset",
+   "pad": "13px 16px",
+   "fs": "17px",
+   "color": "rgb(22, 24, 28)",
+   "outline": "none"
+  },
+  "placeholder": "rgb(85, 91, 100)",
+  "hasPh": true,
+  "carve": "rgb(195, 201, 211) 4px 4px 9px 0px inset, rgb(255, 255, 255) -4px -4px 9px 0px inset, rgb(120, 126, 135) 1px 1px 0px 0px inset",
+  "focusColor": "rgb(23, 98, 183)",
+  "focus": {
+   "shadow": "rgb(195, 201, 211) 4px 4px 9px 0px inset, rgb(255, 255, 255) -4px -4px 9px 0px inset, rgb(120, 126, 135) 1px 1px 0px 0px inset",
+   "border": "rgba(0, 0, 0, 0)",
+   "borderW": "1px",
+   "halo": {
+    "kind": "outline",
+    "color": "rgb(77, 163, 255)",
+    "width": 2,
+    "offset": -2
+   },
+   "focused": true,
+   "vv": true
+  }
+ }
+]

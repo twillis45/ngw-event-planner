@@ -38,6 +38,7 @@
 /* Two-pane flows B: Risks, Seats, Space, Venue and Hiring at 1100 wide and up (canvas BX-risks, BX-seats, BX-space, BX-venue, BX-hiring).
    Here with the other imports, not at the end of the file: an @import after a rule is dropped (checked in the built CSS). */
 @import './neu-vp-bxb.css';
+@import './neu-fields.css';   /* ONE text field everywhere (radius, well, height, halo), keyed on the element: owner 12/12/2026 */
 /* Your plan as master and detail at 1440 and 1180 (canvas YP1-D / YP1-IL). In the top import block: an @import after a rule is dropped. */
 @import './neu-dp.css';
 /* Next step and the sidebar on a desktop and an iPad held sideways (canvas NV1-D, NV1-IL): the parts bar, one plate, the waiting tile, "Then, in order".

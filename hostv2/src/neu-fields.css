@@ -1,0 +1,30 @@
+/* ─── ONE TEXT FIELD, EVERYWHERE (?neu=1; owner 12/12/2026: "$ paid" and "$ a price" had different corner rounding and a different focus halo) ───
+   The spec, from the tokens and not from any one screen. Measured first: 216+ fields already wore the base .field (12px, a carved well, a 2px
+   ring); the outliers were 16, 18, 20 and 10px corners, an 8px search, a ring drawn from --neu-now (the pale blue, 2.2:1 on the light well)
+   where the gate measures --neu-c-focus, and wells with no carve at all.
+     radius   --neu-r-field, all four corners      face     --neu-c-well + --neu-carve (an inset well)      height   at least --neu-sz-tap
+     halo     2px in --neu-c-focus, inside the edge (ONE colour: the one theDepthLookIsAccessible and a11yFix2Ring measure)
+   Keyed on the element, not on a class, so a field added tomorrow gets it. Checks, radio, range, file and buttons are not text fields.
+   Left to their own rules, by design: a native <select> (neu-select.css, owner 12/12 01:33: keypad radius, one recipe for the 14), and a compound
+   control whose WELL is its wrapper (Ask's question bar, the search palette): the input inside is borderless and the wrapper takes the carve and halo.
+   Specificity: four [data-neu] out-rank the screen rules that set a one-off radius (the venue, shop and day fields, the sheets' 16 and 18px). */
+[data-neu][data-neu][data-neu][data-neu] :is(input, textarea):where(:not([type=checkbox], [type=radio], [type=range], [type=file], [type=color], [type=hidden], [type=button], [type=submit], [type=image], .neu-ak-in, .palette-input)){
+  border:0; border-radius:var(--neu-r-field); background-color:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink);
+}
+/* the height is a FLOOR, so it sits at the lowest specificity: a screen that asks for taller (the Day's time, the venue) keeps it */
+[data-neu] :where(input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=color], [type=hidden], [type=button], [type=submit], [type=image], .neu-ak-in, .palette-input), textarea){
+  min-height:var(--neu-sz-tap);
+}
+[data-neu][data-neu][data-neu][data-neu] :is(input, textarea):where(:not([type=checkbox], [type=radio], [type=range], [type=file], [type=color], [type=hidden], [type=button], [type=submit], [type=image], .neu-ak-in, .palette-input)):focus,
+[data-neu][data-neu][data-neu][data-neu] :is(input, textarea):where(:not([type=checkbox], [type=radio], [type=range], [type=file], [type=color], [type=hidden], [type=button], [type=submit], [type=image], .neu-ak-in, .palette-input)):focus-visible{
+  outline:2px solid var(--neu-c-focus); outline-offset:-2px; box-shadow:var(--neu-carve);
+}
+[data-neu][data-neu][data-neu][data-neu] :is(input, textarea)::placeholder{ color:var(--neu-c-hint); opacity:1; }   /* the hint token: >= 4.5:1 on the well in both themes (the base --faint was 3.5:1 on the textarea) */
+/* the compound wells: the wrapper is the field */
+[data-neu][data-neu] .palette-scrim .palette-field{ background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .palette-scrim .palette-field:focus-within{ outline:2px solid var(--neu-c-focus); outline-offset:-2px; }
+[data-neu][data-neu] .palette-scrim .palette-input, [data-neu][data-neu] .palette-scrim .palette-input:focus{ outline:0; box-shadow:none; background:transparent; }
+[data-neu][data-neu] .neu-ak-q:focus-within{ outline:2px solid var(--neu-c-focus); outline-offset:-2px; }
+/* the payment readout: a big amount typed from the keypad, in its own carved well; the well takes the halo, the input inside draws none */
+[data-neu][data-neu][data-neu] .neu-pay-read:focus-within{ outline:2px solid var(--neu-c-focus); outline-offset:-2px; }
+[data-neu][data-neu][data-neu] .neu-pay-in:focus, [data-neu][data-neu][data-neu] .neu-pay-in:focus-visible{ outline:0; }
