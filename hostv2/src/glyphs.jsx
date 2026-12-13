@@ -170,15 +170,8 @@ const MARKS = {
   // Opens or folds in place. Points down; `open` turns it up.
   caret:     <path d="M3.6 6l4.4 4.4L12.4 6" />,
   close:     <path d="M4 4l8 8M12 4l-8 8" />,
-  plus:      <path d="M8 3.2v9.6M3.2 8h9.6" />,
-  // The Return key, on the calm entry's "opens it" hint.
-  enter:     <path d="M12.6 3.4v4.2a1.4 1.4 0 0 1-1.4 1.4H3.6M6 6.4L3.2 9 6 11.6" />,
   pencil:    <path d="M10.6 2.6l2.8 2.8-7.8 7.8-3.5.7.7-3.5z" />,
   more:      <path d="M3.5 8h.01M8 8h.01M12.5 8h.01" />,
-  // The Day on a big screen (canvas TD5-D): the key that stands the day up as a board (its Return hint is the shell's `enter`).
-  board:     <><rect x="1.8" y="2.4" width="12.4" height="8.6" rx="1.3" /><path d="M8 11v2.6M5 13.6h6" /></>,
-  // The honoree's mark (the two-pane screens: the floor plan); the add mark is `plus`, above.
-  star:      <path d="M8 1.9l1.9 3.9 4.2.6-3.1 3 .8 4.2L8 11.5l-3.8 2.1.8-4.2-3.1-3 4.2-.6z" />,
   // The rail's "Icons only" toggle: a panel with its side column. It was drawn
   // inline in HostShellV2 on this same grid; here so it is one of the family.
   railToggle: <><rect x="1.8" y="2.6" width="12.4" height="10.8" rx="1.4" /><path d="M6.2 2.6v10.8" /></>,
@@ -190,8 +183,7 @@ const MARKS = {
   text:      <path d="M3.5 2.5h9a1.5 1.5 0 0 1 1.5 1.5v5.5a1.5 1.5 0 0 1-1.5 1.5H7l-3.5 3v-3a1.5 1.5 0 0 1-1.5-1.5V4a1.5 1.5 0 0 1 1.5-1.5z" />,
   email:     <><rect x="2" y="3.5" width="12" height="9" rx="1.5" /><path d="m2.6 5 5.4 4 5.4-4" /></>,
   web:       <><circle cx="8" cy="8" r="6" /><path d="M2 8h12" /><path d="M8 2c1.8 1.7 2.7 3.7 2.7 6S9.8 12.3 8 14c-1.8-1.7-2.7-3.7-2.7-6S6.2 3.7 8 2z" /></>,
-  map:       <><path d="M8 14.5s4.5-3.9 4.5-7.5a4.5 4.5 0 0 0-9 0c0 3.6 4.5 7.5 4.5 7.5z" /><circle cx="8" cy="7" r="1.6" /></>,  // After (canvas AF2): a gift on a guest's token. The canvas drew it as an emoji, which is not one of the family, so it is a mark here.
-  gift:      <><rect x="2.2" y="6.2" width="11.6" height="7.4" rx="1.2" /><path d="M1.8 6.2h12.4M8 6.2v7.4" /><path d="M8 6.2C6.6 6.2 5.2 5.5 5.2 4.4S6.3 2.9 8 6.2zM8 6.2c1.4 0 2.8-.7 2.8-1.8S9.7 2.9 8 6.2z" /></>,
+  map:       <><path d="M8 14.5s4.5-3.9 4.5-7.5a4.5 4.5 0 0 0-9 0c0 3.6 4.5 7.5 4.5 7.5z" /><circle cx="8" cy="7" r="1.6" /></>,
 };
 
 /** The new marks, for the test that every one of them is drawn. */

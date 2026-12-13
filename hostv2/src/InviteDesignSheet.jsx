@@ -21,7 +21,7 @@ import { hostNameFor } from '@app/lib/hostNameFor';
 import { storedInviteMessage, inviteDesignEdit } from '@app/lib/inviteDesign';
 import ContactInput from './ContactInput.jsx';
 import { contactForStore } from '@app/lib/contactFormat';
-import { INVITE_PALETTES, INVITE_DEEP, INVITE_WINES, INVITE_GOLD, parseInviteStyle, formatInviteStyle, inviteStyleLabel, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey, INVITE_STOCK_FAMILIES, formatPaper, paperByKey } from '@app/lib/inviteTone';
+import { INVITE_PALETTES, INVITE_DEEP, INVITE_WINES, INVITE_GOLD, INVITE_STOCK_FAMILIES, parseInviteStyle, formatInviteStyle, formatPaper, inviteStyleLabel, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey, paperByKey } from '@app/lib/inviteTone';
 import { lookFoils, lookFinishes } from '@app/lib/inviteLooks';
 
 const InviteV2 = lazy(() => import('./InviteV2.jsx'));
@@ -146,6 +146,7 @@ export default function InviteDesignSheet({
           <p className="grounding ivd-note">
             {style.kind === 'legacy' ? `Now: ${LEGACY_LABEL[style.value] || 'Today’s cream'}, the invite’s original paper.`
               : style.kind === 'auto' ? 'Picked for your occasion and its month. Change the date or the type and it follows.'
+              : style.kind === 'paper' && paperByKey(style.key).group ? `${inviteStyleLabel(paper)}. One ground, one set of words and one accent.`
               : style.kind === 'paper' ? `${inviteStyleLabel(paper)}. One ground, one set of words and one accent.`
               : style.kind === 'paper' ? `${paperByKey(style.key).name}, with its own foil and finish below.`
               : `${paletteByKey(style.key).name}. Swap which color is the paper, the words and the accent below.`}

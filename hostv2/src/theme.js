@@ -543,13 +543,13 @@ export function applyStudioMatte(override) {
   set('--neu-c-sh-light', NEU.shLight);
   set('--neu-c-sh-deep', NEU.shDeep);
   set('--neu-c-sh-light2', NEU.shLight2);
-  // The parts bar and the plate of Next step on a desktop (canvas NV1-D): done and open segments, the plate's shadow, the brightest ink.
-  set('--neu-c-seg-open', NEU.segOpen);
-  set('--neu-c-seg-done', NEU.segDone);
-  set('--neu-c-sh-hero', NEU.shHero);
-  set('--neu-c-ink-hi', NEU.inkHi);
   set('--neu-c-edge', NEU.edge);
   set('--neu-c-edge-hi', NEU.edgeHi);
+  // The specular point on a light's lens (owner 12/10, "still not real"): white in both themes.
+  set('--neu-c-spec', NEU.spec || NEU.edgeHi);
+  // THE LOWER RIM (owner 12/10 5:34 AM, canvas C1 light: "more dimension on edge"): in light a raised key has a dark
+  // 1px rim on its lower right as well as the white one on its upper left; dark has only the upper one.
+  set('--neu-c-rim-lo', isLight ? NEU.edge : 'transparent');
   // THE RIMS (neuTokens.json rim): which side of a plate or a well carries the 1px line, per theme.
   { const R = NEU_TOKENS.rim[isLight ? 'light' : 'dark'];
     const rim = (list) => list.map(([d, c]) => `inset ${d}px ${d}px 0 ${NEU[c]}`).join(', ');
@@ -562,6 +562,8 @@ export function applyStudioMatte(override) {
   set('--neu-c-muted', NEU.muted);
   set('--neu-c-faint', NEU.faint);
   set('--neu-c-accent', NEU.accent);
+  // Words on a filled accent pill (owner 12/11 pop-up card): deep ink, 7:1 on the accent.
+  set('--neu-c-on-accent', NEU.onAccent);
   // Focus rings: dark's blue, deepened in light only as far as the 3:1 floor needs (owner 12/11).
   set('--neu-c-focus-ring', NEU.focusRing || NEU.accent);
   set('--neu-c-accent-40', `rgba(${NEU.accentRgb},.4)`);
@@ -622,6 +624,8 @@ export function applyStudioMatte(override) {
   set('--neu-c-dim', NEU.dim);
   set('--neu-c-hint', NEU.hint);
   set('--neu-c-accent-ink', NEU.accentInk);
+  // Focus rings and selected edges (3:1 on page and well, both themes); never the accent light.
+  set('--neu-c-focus', NEU.focus);
   // GLYPH WEIGHT (canvas Glyphs board: 16 grid, 1.3 stroke): one token, read by `.gl` under [data-neu] (neu.css).
   set('--neu-gl-stroke', String(NEU_TOKENS.glyph.stroke.key));
   set('--neu-gl-stroke-mark', String(NEU_TOKENS.glyph.stroke.mark));

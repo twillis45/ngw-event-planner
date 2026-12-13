@@ -49,8 +49,6 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, lead 
       </div>
       <div className="neu-calm-foot">
         <button type="button" className="neu-calm-go" ref={key} data-neu-calm-go onClick={onOpen}><i className="neu-led" aria-hidden="true" />Open the plan</button>
-        {/* The keyboard's way in, said where there is a keyboard (1024 and up; neu.css hides it below). */}
-        <p className="neu-calm-enter" aria-hidden="true"><span className="neu-calm-kbd"><Glyph name="enter" /></span>opens it</p>
         <p className="neu-calm-wait">Everything else can wait.</p>
       </div>
       </div>

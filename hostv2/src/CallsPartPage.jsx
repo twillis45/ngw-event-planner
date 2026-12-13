@@ -85,9 +85,9 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
     ...engineGo(engine),
   };
   return (
-    <PartPage {...common} part="calls" sub={pair ? null : 'Open choices the plan is waiting on'} question={null}
+    <PartPage {...common} part="calls" sub="Open choices the plan is waiting on" question={null}
       // The old sheet's own guide sentence (HostShellV2, the Calls hero sub line).
-      guide={pair ? null : (() => {
+      guide={(() => {
         const open = (board && board.open) || [];
         const od = open.filter((r) => r && r.status === 'overdue');
         const blocked = od.filter((r) => !r.assurance).length;

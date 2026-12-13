@@ -122,20 +122,12 @@ describe('THE SAFETY CASE — navigation is network-first', () => {
 
   test('it never caches anything that could be a plan or a price', () => {
     expect(SW_TEMPLATE).toMatch(/\(api\|unfurl\|results\)/);
-    // No skipWaiting on its own: a worker taking over mid-session can hand a
-    // running app a half-swapped set of chunks. Matched on the invocation, not
-    // the word: the template explains in a comment why it is absent, and the
-    // first version of this test failed on its own explanation.
-    // NARROWED 12/12/2026 (owner: "Update now" took several taps, because a reload
-    // never promotes a waiting worker): ONE call is allowed, inside the 'message'
-    // handler, on the page's explicit 'ngw-skip-waiting', which the host's tap sends
-    // and which is followed by a reload. install, activate and fetch never call it.
-    const calls = SW_TEMPLATE.match(/[^.\w]skipWaiting\s*\(|\bself\.skipWaiting\s*\(/g) || [];
-    expect(calls).toHaveLength(1);
-    const handler = SW_TEMPLATE.slice(SW_TEMPLATE.indexOf("addEventListener('message'"), SW_TEMPLATE.indexOf("addEventListener('install'"));
-    expect(handler).toMatch(/type === 'ngw-skip-waiting'\) \{ self\.skipWaiting\(\)/);
-    const rest = SW_TEMPLATE.slice(SW_TEMPLATE.indexOf("addEventListener('install'"));
-    expect(rest).not.toMatch(/skipWaiting\s*\(/);
+    // No skipWaiting CALL: a worker taking over mid-session can hand a
+    // running app a half-swapped set of chunks. Matched on the invocation,
+    // not the word — the template explains in a comment why it is absent,
+    // and the first version of this test failed on its own explanation.
+    expect(SW_TEMPLATE).not.toMatch(/\bself\.skipWaiting\s*\(/);
+    expect(SW_TEMPLATE).not.toMatch(/[^.\w]skipWaiting\s*\(/);
   });
 
   test('one bad asset cannot fail the whole install', () => {
