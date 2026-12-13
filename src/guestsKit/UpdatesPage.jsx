@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from 'react';
 import { isAnnouncementsApiConfigured } from '@app/lib/api/announcements';
 import { isGuestMessagesApiConfigured, fetchInviteOpens } from '@app/lib/api/guestMessages';
 import { openedLine, openDayLine } from '@app/lib/guestInbox';
-import { draftGuestBrief } from '@app/lib/doItForMe';
+import { draftGuestBrief, draftGuestUpdate } from '@app/lib/doItForMe';
 import { getLastSyncTime } from '@app/lib/api/syncState';
 import {
   useGuestUpdates, useGuestQuestions, questionBusyLine, updatesRoom, updatesReachLine, updatesLimitLine, updatesFailedLine,
@@ -75,6 +75,13 @@ function Updates({ ev, save }) {
     const no = () => setCopied('Couldn’t copy here. Select the words and copy them.');
     try { navigator.clipboard.writeText(text).then(ok, no); } catch { no(); }
   };
+  // THE DEPTH LOOK (canvas SD8): what kind of news it is. Each key writes that kind's note from the plan; General is the plan's own.
+  const [kind, setKind] = useState('general');
+  const pickKind = (k, type) => {
+    let body = '';
+    try { body = draftGuestUpdate(ev, { type }, readProfile()).body || ''; } catch { body = ''; }
+    setKind(k); setDraft(body); setWhole(true); setNews(''); setCopied(''); u.setConfirm(false);
+  };
   const openWhole = () => { setDraft(news.trim() ? joinNews(parts, news) : fromPlan); setWhole(true); u.setConfirm(false); };
   if (!isAnnouncementsApiConfigured()) return <p className="fine">Updates to everyone aren’t switched on yet.</p>;
   if (u.st === undefined) return <p className="fine" role="status">Loading updates…</p>;
@@ -87,6 +94,13 @@ function Updates({ ev, save }) {
     <div className="gk-upd" data-update-compose data-ready={ready ? 'true' : 'false'}>
       <p className="gk-upd-to" data-updates-reach>{updatesReachLine(u.emailN)}</p>
       {canPost ? (<>
+        {Hold && (
+          <div className="gk-upd-kinds" role="group" aria-label="What kind of update" data-update-kinds>
+            {[['general', 'General', 'general'], ['time', 'Time', 'time'], ['place', 'Place', 'location'], ['parking', 'Parking', 'parking'], ['rain', 'Rain', 'rain']].map(([k, label, type]) => (
+              <button key={k} type="button" className="gk-upd-kind" aria-pressed={kind === k} data-update-kind={k} onClick={() => pickKind(k, type)}>{label}</button>
+            ))}
+          </div>
+        )}
         {!whole ? (<>
           {parts.lead && <p className="gk-upd-plan" data-update-lead>{parts.lead}</p>}
           <textarea className="gk-field gk-upd-news" rows={3} maxLength={1000} value={news}
@@ -164,10 +178,21 @@ function ThreadSheet({ q, onDone }) {
 
 function Questions({ eventId }) {
   const q = useGuestQuestions(eventId);
+  const kh = useKitHost();
   if (!isGuestMessagesApiConfigured()) return <p className="fine">Guest questions aren’t switched on yet.</p>;
   if (q.rows === undefined) return <p className="fine" role="status">Loading guests’ questions…</p>;
   if (q.rows.failed) return <p className="fine" data-questions-failed>{inboxWhy(q.rows.failed, 'guests’ questions')}</p>;
   return (<>
+    {kh && kh.neuHold && (() => {
+      // THE DEPTH LOOK (canvas GA10): the question waiting longest is quoted, with a field to answer it; the field opens the conversation.
+      const t = q.rows.find((r) => r.unanswered && !r.blocked);
+      return t ? (
+        <div className="gk-ans" data-answer-first>
+          <p className="gk-ans-q"><span>“{t.last_body}”</span> — {firstName(t.guest_name)}</p>
+          <button type="button" className="gk-ans-field" data-answer-open onClick={() => q.openThread(t.id)}>Answer {firstName(t.guest_name)}</button>
+        </div>
+      ) : null;
+    })()}
     {!q.rows.length ? <p className="fine">No questions yet. Guests can ask you one from their invite link; it lands here.</p> : (
       <div className="grp" data-questions>
         {q.rows.map((t) => (
@@ -183,7 +208,11 @@ function Questions({ eventId }) {
   </>);
 }
 
+const initialsOf = (n) => String(n || '').trim().split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase() || '?';
+
 function Opens({ eventId }) {
+  const kh = useKitHost();
+  const neu = !!(kh && kh.neuHold);
   const [data, setData] = useState(undefined);
   useEffect(() => {
     if (!isGuestMessagesApiConfigured() || !eventId) return undefined;
@@ -199,6 +228,11 @@ function Opens({ eventId }) {
     <section data-invite-opens>
       <h3 className="sh">Who opened the invite</h3>
       {!named.length && !days.length ? <p className="fine">No one has opened the invite link yet.</p> : (<>
+        {neu && data.guests.some((g) => openedLine(g)) && (
+          <div className="gk-opens" data-opened-tokens>
+            {data.guests.filter((g) => openedLine(g)).map((g, i) => <span key={i} className="gk-opentok" data-opened-token title={openedLine(g)} role="img" aria-label={openedLine(g)}>{initialsOf(g.guest_name)}</span>)}
+          </div>
+        )}
         {named.length > 0 && <div className="grp">{named.map((l, i) => <div className="row" key={i} data-opened-guest>{l}</div>)}</div>}
         {days.length > 0 && <><p className="fine">Everyone, by day (not named):</p><div className="grp">{days.map((l, i) => <div className="row" key={i} data-opened-day>{l}</div>)}</div></>}
         <p className="fine">A name shows only after that guest replied or asked a question. Opening isn’t reading.</p>
