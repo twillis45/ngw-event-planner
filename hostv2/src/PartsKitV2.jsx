@@ -380,6 +380,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null }) {
         {/* the lines and the hatch stand on the same 8px-inset floor as the bands (canvas MN7: line at 314 of 360, bands from 8), so a figure reads at one scale */}
         <span className="neu-wq-ov" aria-hidden="true">
           <span className="neu-wq-line" style={{ bottom: pct(mf.planned) + '%' }} />
+          {mf.planned > 0 && <span className={'neu-wq-linelbl' + (pct(mf.planned) > 82 ? ' is-below' : '')} data-money-linelbl style={pct(mf.planned) > 82 ? { top: (100 - pct(mf.planned)) + '%' } : { bottom: pct(mf.planned) + '%' }}>your budget</span>}
           {mf.planned > 0 && mf.expected > mf.planned && <span className="neu-wq-past" data-money-past aria-hidden="true" style={{ bottom: pct(mf.planned) + '%', height: Math.max(0, pct(Math.max(total, mf.expected)) - pct(mf.planned)) + '%' }} />}
           {mf.spent > 0 && <span className="neu-wq-spent" style={{ bottom: pct(mf.spent) + '%' }} />}
         </span>

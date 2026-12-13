@@ -186,3 +186,7 @@
 /* the over-budget headline carries an amber lamp in both themes: in the light, where a warning is never coloured text (plain ink, the depth look's rule), the lamp is how the state shows */
 [data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn{ position:relative; }
 [data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn::before{ content:''; position:absolute; right:100%; top:50%; transform:translateY(-50%); width:var(--neu-led-size); height:var(--neu-led-size); margin-right:var(--neu-sp-gapTight); border-radius:50%; background:var(--neu-c-led-warn-ring); box-shadow:0 0 0 2px color-mix(in srgb, var(--neu-c-led-warn-ring) 35%, transparent); }
+
+/* the budget line's own label (owner 12/13/2026, leaders label the line at the line): a small chip resting on the line, right-aligned inside the well; aria-hidden with its wrapper because the legend's first row says the same */
+[data-neu][data-neu] .neu-wq-ov .neu-wq-linelbl{ position:absolute; right:0; margin-bottom:var(--neu-sp-gapTight); padding:0 var(--neu-sp-gapRow); border-radius:var(--neu-sz-bandR); font-size:var(--neu-ty-label); line-height:1.4; white-space:nowrap; color:var(--ink-3); background:var(--neu-c-page); z-index:5; }
+[data-neu][data-neu] .neu-wq-ov .neu-wq-linelbl.is-below{ margin-bottom:0; margin-top:var(--neu-sp-gapTight); }

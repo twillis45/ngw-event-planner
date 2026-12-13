@@ -92,7 +92,7 @@ for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (con
     expect(g.legText).toMatch(/Spent so far · \$[\d,]+(\.\d\d)?\s*$/);   // the board's line says the spent figure and nothing after it
 
     // 3. no text inside the picture (names live in the legend), so nothing in the well can collide with the lines
-    expect(g.texts.filter((t) => t.inWell).map((t) => t.t), 'text inside the well').toEqual([]);
+    expect(g.texts.filter((t) => t.inWell && t.t !== 'your budget').map((t) => t.t), 'text inside the well (only the budget line\'s own label)').toEqual([]);
 
     // 4. nothing clipped, nothing wider than the screen
     expect(g.card.l).toBeGreaterThanOrEqual(0); expect(g.card.r).toBeLessThanOrEqual(g.vw);
@@ -288,7 +288,7 @@ for (const theme of ['dark', 'light']) for (const kind of ['under', 'over']) tes
   const f = (n) => '$' + Math.abs(n).toLocaleString('en-US');
   // the same shape in both states: the figure first, its words beneath (so the headline does not jump when a plan crosses its budget)
   const want = kind === 'under' ? `${f(budget - expected)} left of your ${f(budget)} budget` : `${f(expected - budget)} over your ${f(budget)} budget`;
-  expect(h).toBe(want);
+  expect(h).toBe(want + ' Based on what everything should cost, not what you\u2019ve paid yet.');
   if (process.env.MONEY_SHOTS) await page.screenshot({ path: `review-artifacts/money-headline-after/${kind}-${theme}-390.png` });
   expect(h).not.toContain('(est.)');
   // the figure's left edge is the title's left edge (a lamp hangs outside the column, it never pushes the figure in)
@@ -366,4 +366,54 @@ test('MN11 the keys stand 16px from the well (the board), the legend gap stays 1
   await open(page2, 390, 'dark', SCEN.under);
   const wq2 = await box(page2, '[data-money-wq]'); const leg = await box(page2, '.neu-vp-wellrow > .neu-vp-leg');
   expect(Math.abs(leg.l - wq2.r - 18)).toBeLessThanOrEqual(1);
+});
+
+// ─── EST. HONESTY AND THE LINE'S OWN LABEL (owner "go" 12/13/2026) ───────────────────────────────────────────────────────
+const BASIS = 'Based on what everything should cost, not what you\u2019ve paid yet.';
+const ratioOf = `(fg, bg) => { const lum = (c) => { const m = c.match(/[\\d.]+/g).map(Number); const f = m.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; }; const a = lum(fg), b = lum(bg); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }`;
+for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (const kind of ['under', 'over']) test(`the money headline carries its basis line at ${w} (${kind}, ${theme}): once, under the words, in the secondary tier`, async ({ page }) => {
+  await open(page, w, theme, SCEN[kind]);
+  const g = await page.evaluate((b) => { const hero = document.querySelector('.parthero'); const lbls = [...hero.querySelectorAll('.lbl')]; const basis = lbls.filter((e) => e.textContent.trim() === b); const wq = document.querySelector('[data-money-wq]'); const fig = hero.querySelector('.fig'); return { n: (document.body.innerText.split(b).length - 1), inHero: basis.length, order: basis[0] ? [fig.compareDocumentPosition(lbls[0]) & 4, lbls[0].compareDocumentPosition(basis[0]) & 4] : null, colors: lbls.map((e) => getComputedStyle(e).color), wellTop: wq.getBoundingClientRect().top, basisBottom: basis[0] ? basis[0].getBoundingClientRect().bottom : null, vh: innerHeight }; }, BASIS);
+  if (process.env.MONEY_SHOTS && w === 360) { console.log('MEAS', kind, theme, 'wellTop', Math.round(g.wellTop), 'basisBottom', Math.round(g.basisBottom)); await page.screenshot({ path: `review-artifacts/money-basis-after/${kind}-${theme}-360.png` }); }
+  expect(g.n, 'the sentence appears once on the page').toBe(1);
+  expect(g.inHero, 'and sits in the headline block').toBe(1);
+  expect(g.order && g.order.every(Boolean), 'figure, then its words, then the basis').toBe(true);
+  expect(new Set(g.colors).size, 'the same secondary text colour as the words (no new tier)').toBe(1);
+  expect(g.basisBottom, 'above the well').toBeLessThanOrEqual(g.wellTop);
+  expect(g.wellTop, 'the well still starts in the first 60% of the screen').toBeLessThanOrEqual(g.vh * 0.6);
+});
+
+test('the money headline has no basis line without a budget (the old wording stays)', async ({ page }) => {
+  await open(page, 390, 'dark', ZERO);
+  expect(await page.evaluate(() => document.body.innerText.includes('Based on what everything should cost'))).toBe(false);
+});
+
+for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (const kind of ['under', 'over']) test(`the budget line is labelled at the line at ${w} (${kind}, ${theme}): placed, clear, readable, silent for a screen reader`, async ({ page }) => {
+  await open(page, w, theme, SCEN[kind]);
+  await page.locator('[data-money-wq]').scrollIntoViewIfNeeded();
+  const g = await page.evaluate((rsrc) => {
+    const ratio = eval(rsrc); const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
+    const lbl = document.querySelector('[data-money-linelbl]'); if (!lbl) return { none: true };
+    const bgOf = (e) => { for (let a = e; a; a = a.parentElement) { const c = getComputedStyle(a).backgroundColor; if (!/rgba?\(.*, 0\)$|transparent/.test(c)) return c; } return 'rgb(255,255,255)'; };
+    const title = [...document.querySelectorAll('h1, [role="heading"]')].find((e) => /^Your money$/.test(e.textContent.trim()));
+    const others = { line: document.querySelector('.neu-wq-line'), title, hero: document.querySelector('.parthero'), switch: document.querySelector('.neu-wv') && document.querySelector('.neu-wv').parentElement, legend: document.querySelector('[data-money-leg]'), ways: document.querySelector('[data-money-wayscol]') };
+    const l = R(lbl); const hits = [];
+    for (const [k, e] of Object.entries(others)) if (e) { const o = R(e); if (l.l < o.r - 0.5 && o.l < l.r - 0.5 && l.t < o.b - 0.5 && o.t < l.b - 0.5) hits.push(k); }
+    const bandHits = [...document.querySelectorAll('.neu-wq-band')].filter((e) => { const o = R(e); return l.l < o.r - 0.5 && o.l < l.r - 0.5 && l.t < o.b - 0.5 && o.t < l.b - 0.5; }).length;
+    const cs = getComputedStyle(lbl); let hid = false; for (let a = lbl; a; a = a.parentElement) if (a.getAttribute && a.getAttribute('aria-hidden') === 'true') hid = true;
+    const note = document.querySelector('.parthero .lbl');
+    return { none: false, box: l, wq: R(document.querySelector('[data-money-wq]')), line: R(others.line), hits, bandHits, txt: lbl.textContent.trim(), fs: parseFloat(cs.fontSize), ratio: ratio(cs.color, bgOf(lbl)), hid, vw: innerWidth, vh: innerHeight, sameTier: cs.color === getComputedStyle(note).color };
+  }, ratioOf);
+  expect(g.none, 'a label at the line').toBe(false);
+  expect(g.txt).toBe('your budget');
+  expect(g.hid, 'hidden from a screen reader (the legend says it)').toBe(true);
+  expect(g.box.l).toBeGreaterThanOrEqual(0); expect(g.box.r).toBeLessThanOrEqual(g.vw); expect(g.box.t).toBeGreaterThanOrEqual(0); expect(g.box.b).toBeLessThanOrEqual(g.vh);
+  expect(g.box.l, 'inside the well').toBeGreaterThanOrEqual(g.wq.l - 0.5); expect(g.box.r).toBeLessThanOrEqual(g.wq.r + 0.5);
+  expect(g.box.t, 'inside the well (top)').toBeGreaterThanOrEqual(g.wq.t - 0.5); expect(g.box.b).toBeLessThanOrEqual(g.wq.b + 0.5);
+  expect(g.hits, 'overlaps the line, title, headline, switch or legend').toEqual([]);
+  expect(Math.min(Math.abs(g.box.b - g.line.t), Math.abs(g.box.t - g.line.b)), 'attached: it rests on the line').toBeLessThanOrEqual(10);
+  if (kind === 'under') expect(g.bandHits, 'under budget the label sits in the empty top of the well, over no band').toBe(0);
+  expect(g.fs).toBeGreaterThanOrEqual(11);
+  expect(g.ratio, 'contrast').toBeGreaterThanOrEqual(4.5);
+  expect(g.sameTier, 'the existing secondary tier').toBe(true);
 });

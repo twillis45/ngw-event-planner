@@ -173,6 +173,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
               {hero.label && <p className="lbl">{hero.label}</p>}
               <p className={'fig' + (hero.tone === 'warn' ? ' warn' : '')} role="heading" aria-level={2}>{hero.figure}</p>
               {hero.note && <p className="lbl">{hero.note}</p>}
+              {hero.basis && <p className="lbl" data-money-basis>{hero.basis}</p>}
             </div>
           )}
           {/* The one sentence under it: what the figure means and where it comes from. */}

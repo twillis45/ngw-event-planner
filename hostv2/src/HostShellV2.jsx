@@ -18100,11 +18100,13 @@ export default function HostShellV2() {
                 // owner ruling on cents, 12/5/2026).
                 const mf = moneyFigures(money);
                 const left = mf.headroom;
+                // The headline's figure is the budget less what everything should cost, not less what is paid (owner 12/13/2026): said once, under it, in the depth look.
+                const BASIS_LINE = 'Based on what everything should cost, not what you\u2019ve paid yet.';
                 // THE DEPTH LOOK'S HEADLINE (owner 12/13/2026, "go with recommendation"): the answer and its budget, from the page's own figures.
                 // Under: "$623 left of your $2,000 budget"; over: "Over your $600 budget by $777". No budget priced: today's wording, never a made-up denominator.
                 if (left != null && neuOn(window.location.search) && mf.planned > 0) {
                   const budget = moneyText(mf, 'planned');
-                  return left < 0 ? { label: '', figure: moneyText(mf, 'headroom'), note: 'over your ' + budget + ' budget', tone: 'warn' } : { label: '', figure: moneyText(mf, 'headroom'), note: 'left of your ' + budget + ' budget' };
+                  return left < 0 ? { label: '', figure: moneyText(mf, 'headroom'), note: 'over your ' + budget + ' budget', basis: BASIS_LINE, tone: 'warn' } : { label: '', figure: moneyText(mf, 'headroom'), note: 'left of your ' + budget + ' budget', basis: BASIS_LINE };
                 }
                 return left == null ? null : { label: headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : ''), figure: moneyText(mf, 'headroom'), tone: left < 0 ? 'warn' : null };
               })(),
