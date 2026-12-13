@@ -72,7 +72,7 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
     {conflicts > 0 && <PartRows data="conflicts" rows={[{ key: 'conflicts', label: 'Between your vendors', val: conflicts + (conflicts === 1 ? ' conflict' : ' conflicts'), warn: true, go: a.vendors }]} />}
     {hired.length > 0 && <PartRows data="vendors" rows={hired.map(row)} />}
     {helping.length > 0 && <><h2 className="psh">Helping, not hired</h2><PartRows data="helping" rows={helping.map(row)} /></>}
-    <PartRows data="suggest" rows={[{ key: 'suggest', label: 'People this kind of event usually needs', go: a.vendors }]} />
+    <PartRows data="suggest" rows={[{ key: 'suggest', label: 'People this kind of event usually needs', go: a.vendorsSuggest || a.vendors }]} />
   </>);
   return (
     <PartPage {...common} part="vendors" sub="Bookings, deposits, day-of arrival" question={null}
@@ -97,7 +97,7 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
       more={[[
         { key: 'everyone', label: 'Everyone, card by card', sub: 'Status, contact, the day, money and paperwork', go: a.vendors },
         { key: 'market', label: 'Which market you’re in', sub: 'Sets the price ranges', go: a.vendors },
-        { key: 'suggest', label: 'People this kind of event usually needs', go: a.vendors },
+        { key: 'suggest', label: 'People this kind of event usually needs', go: a.vendorsSuggest || a.vendors },
         { key: 'csv', label: 'Download the vendor list as a spreadsheet', go: a.exportCsv },
       ]]} />
   );
