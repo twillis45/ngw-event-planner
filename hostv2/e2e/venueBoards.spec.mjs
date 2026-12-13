@@ -1,7 +1,7 @@
 // ─── VENUE, THE BOARDS: VN1 Where, VN6 a venue, VN5 parked (?neu=1) ──────────────────────────────────────────────
 // The venue page's first question in the depth look: the two kinds as keys, the field, the way to sort it later,
 // every control 44px, text 4.5:1, nothing covered; "I'll sort this" parks the part and "Put it back" restores it.
-// Made-up plan with no venue. Phone and desktop projects. NOT red-proofed yet. VN2, VN3, VN4 (address, space, set) are not covered here.
+// Made-up plan with no venue. Phone and desktop projects. NOT red-proofed yet. VN2, VN3, VN4 are in venueAddressSpaceSet.spec.mjs.
 import { test, expect, quietDateIn } from './fixtures.mjs';
 import { bootNeu, tapTargets, noSideScroll, inkAndLight } from './neuBoardMeasure.mjs';
 
