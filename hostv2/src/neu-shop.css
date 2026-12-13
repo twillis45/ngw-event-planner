@@ -200,6 +200,8 @@
 [data-neu] .ni-found a.ni-row{ text-decoration:none; color:var(--neu-c-ink); }
 [data-neu] .ni-found-stores{ display:flex; flex-wrap:wrap; gap:8px; }
 [data-neu] .ni-found-stores a{ text-decoration:none; }
+/* tap targets: the cost keys and the store chips were 33 and 32px past the phone (checker 2) */
+[data-neu] .ni [data-cost-ends] > .mini, [data-neu] .ni-found-stores a.mini{ min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
 /* The opened item steps to its neighbours (owner 12/10): ‹ n of m › beside Done; a sideways swipe does the same. */
 [data-neu] .ni-step{ display:inline-flex; align-items:center; gap:4px; margin-left:auto; margin-right:8px; }
 [data-neu] .ni-step-k{ width:44px; height:44px; display:inline-grid; place-items:center; border:0; border-radius:50%; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); cursor:pointer; }
@@ -262,13 +264,13 @@
 [data-neu] .nr-chips{ display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
 [data-neu] .nr-chip{ font-size:12px; padding:4px 10px; border-radius:10px; border:1px solid var(--neu-c-edge, currentColor); color:var(--neu-c-ink2); }
 [data-neu] .nr-chip[data-chip-new]{ border-color:var(--neu-c-led-warn-ring); color:var(--neu-c-warn); font-weight:600; }
-
-/* SH8 · two prices: each price one raised key, the amount large, what keeping it means under it. */
 /* C24: what the new need touches, two inset rows under the card (On your menu, Dishes guests bring). */
 [data-neu] .nr-rows{ list-style:none; margin:12px 0 0; padding:4px 16px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu] .nr-row{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; min-height:44px; padding:10px 0; font-size:14px; color:var(--neu-c-ink); }
 [data-neu] .nr-row + .nr-row{ border-top:1px solid var(--neu-c-edge, rgba(128,128,128,.25)); }
 [data-neu] .nr-v{ text-align:right; font-size:13px; color:var(--neu-c-ink2); }
+
+/* SH8 · two prices: each price one raised key, the amount large, what keeping it means under it. */
 [data-neu] .nc-keys{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 [data-neu] .nc-key{ min-height:96px; padding:10px; border:0; border-radius:22px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; cursor:pointer; }
 [data-neu] .nc-key:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }

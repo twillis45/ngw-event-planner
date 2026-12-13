@@ -163,3 +163,13 @@ test('what you paid is not re-priced when the amount changes', async ({ page }) 
   await page.waitForTimeout(400);
   expect(await savedLock(page), 'a price she paid is a fact, not a per-pound rate').toBe(50);
 });
+
+// Checker 2: the cost keys were 33px and the store chips 32px at tablet and desktop. Every key on the price sheet is a 44px target.
+test('the cost keys and the store chips are 44px targets', async ({ page }) => {
+  const { item, form } = await openWings(page);
+  await form.locator('input[name="found"]').fill('4.5');
+  await form.locator('input[name="found"]').press('Enter');
+  const hs = await item.evaluate((el) => [...el.querySelectorAll('[data-cost-ends] > .mini, .ni-found-stores a')].map((b) => ({ t: b.textContent.trim(), h: Math.round(b.getBoundingClientRect().height) })));
+  expect(hs.length).toBeGreaterThanOrEqual(4);
+  for (const k of hs) expect(k.h, k.t).toBeGreaterThanOrEqual(44);
+});
