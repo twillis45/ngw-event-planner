@@ -35,7 +35,8 @@ describe('a part hands over when it is done', () => {
     expect(KIT).toContain("neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? venueDoneCopy(");
     expect(KIT).toContain("neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? moneyDoneCopy(");
     expect(KIT).toContain('lead={handoff || lead}');
-    expect(KIT).toContain('>Back to your next step</button>');
+    // The card lives in DoneCard.jsx (#587).
+    expect(fs.readFileSync(path.join(__dirname, '..', 'src', 'DoneCard.jsx'), 'utf8')).toContain('>Back to your next step</button>');
   });
   it('one light: the key back is the lit one; the dot blooms once and is still under reduced motion', () => {
     expect(NEU).toContain('.neu-handoff-go{');
