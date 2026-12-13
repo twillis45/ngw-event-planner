@@ -1,0 +1,22 @@
+/* THE EVENT'S TAG IN THE DEPTH LOOK (?neu=1; canvas SO8): offered, never pushed. Keys are raised, the chosen one is pressed; no lit signal here. */
+[data-neu] .neu-tag{ display:flex; flex-direction:column; gap:10px; }
+[data-neu] .neu-tag-eyebrow{ margin:0; font-size:13px; color:var(--neu-c-ink2); }
+[data-neu] .neu-tag-title{ margin:0; font-size:28px; font-weight:800; letter-spacing:-.02em; color:var(--neu-c-ink); }
+[data-neu] .neu-tag-cur{ margin:0; font-size:13px; line-height:1.4; color:var(--neu-c-ink2); }
+[data-neu] .neu-tag-keys{ display:flex; flex-direction:column; gap:12px; }
+[data-neu] .neu-tag-key{ display:flex; flex-direction:column; gap:2px; justify-content:center; min-height:48px; padding:10px 14px; border:0; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font:inherit; text-align:left; color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] .neu-tag-key b{ font-size:15px; font-weight:600; }
+[data-neu] .neu-tag-key small{ font-size:12px; color:var(--neu-c-ink2); }
+[data-neu] .neu-tag-key[aria-pressed="true"]{ box-shadow:var(--neu-press); }
+[data-neu] .neu-tag-own{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+[data-neu] .neu-tag-own .field{ flex:1 1 180px; min-width:0; }
+[data-neu] .neu-tag-use{ min-height:46px; padding:0 16px; border:0; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font:inherit; font-size:14px; font-weight:600; color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] .neu-tag-use:disabled{ color:var(--neu-c-muted); box-shadow:none; cursor:default; }
+[data-neu] .neu-tag-line{ display:flex; flex-direction:column; gap:4px; padding:12px 14px; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-tag-line b{ font-size:14px; font-weight:600; color:var(--neu-c-ink); }
+[data-neu] .neu-tag-line small{ font-size:12.5px; line-height:1.4; color:var(--neu-c-ink2); }
+[data-neu] .neu-tag-link{ min-height:44px; display:inline-flex; align-items:center; font-size:13px; color:var(--neu-c-ink); text-decoration:underline; text-underline-offset:3px; }
+
+/* SO3: the host's one-photo review. "Let it show" is the one lit key on the card; "Not this one" is a plain key beside it. */
+[data-neu] .neu-ph-show{ display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:52px; padding:0 20px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-lit-hi, var(--neu-key-raised)); font:inherit; font-size:15px; font-weight:600; color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] .neu-ph-show:disabled{ opacity:.6; cursor:default; }
