@@ -32,8 +32,12 @@ export function readFlightLink(raw) {
     const tfs = u.searchParams.get('tfs');
     if (tfs) return fromTfs(tfs);
     const q = u.searchParams.get('q') || '';
-    const m = q.match(/from ([A-Za-z]{3})\b.*?\bto ([A-Za-z]{3})\b.*?\bon (\d{4}-\d{2}-\d{2})(?:.*?returning (\d{4}-\d{2}-\d{2}))?/i);
-    return m ? done('Google Flights', m[1], m[2], m[3], m[4]) : null;
+    const when = q.match(/\bon (\d{4}-\d{2}-\d{2})(?:.*?(?:returning|through|until|to) (\d{4}-\d{2}-\d{2}))?/i);
+    // Google reads the route in either order: "from IAD to CUN" or "to CUN from IAD".
+    const fwd = q.match(/\bfrom ([A-Za-z]{3})\b.*?\bto ([A-Za-z]{3})\b/i);
+    const rev = q.match(/\bto ([A-Za-z]{3})\b.*?\bfrom ([A-Za-z]{3})\b/i);
+    const [from, to] = fwd ? [fwd[1], fwd[2]] : rev ? [rev[2], rev[1]] : [];
+    return from && when ? done('Google Flights', from, to, when[1], when[2]) : null;
   }
   if (host.endsWith('kayak.com') && parts[0] === 'flights') {
     const r = (parts[1] || '').split('-');

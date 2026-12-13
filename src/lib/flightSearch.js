@@ -30,3 +30,26 @@ export function flightSearchLink(event) {
     roundTrip: !!(start && end),
   };
 }
+
+const IATA = /^[A-Z]{3}$/;
+const compact = (d) => d.slice(2, 4) + d.slice(5, 7) + d.slice(8, 10);
+
+/** The search choices the host can open: Google whenever there is a place; Kayak and Skyscanner only with both airport codes and a start date. */
+export function flightSearchChoices(event) {
+  const g = flightSearchLink(event);
+  if (!g) return [];
+  const out = [{ name: 'Google Flights', href: g.href }];
+  const ev = event || {};
+  const f = (ev.flights && typeof ev.flights === 'object') ? ev.flights : {};
+  const air = (Array.isArray(f.airports) ? f.airports : []).find((a) => a && String(a.code || '').trim());
+  const to = air ? String(air.code).trim().toUpperCase() : '';
+  const from = String(f.from || '').trim().toUpperCase();
+  const start = iso(ev.date);
+  const endRaw = iso(spanEnd(ev));
+  const end = start && endRaw && endRaw !== start ? endRaw : null;
+  if (IATA.test(from) && IATA.test(to) && start) {
+    out.push({ name: 'Kayak', href: 'https://www.kayak.com/flights/' + from + '-' + to + '/' + start + (end ? '/' + end : '') });
+    out.push({ name: 'Skyscanner', href: 'https://www.skyscanner.com/transport/flights/' + from.toLowerCase() + '/' + to.toLowerCase() + '/' + compact(start) + '/' + (end ? compact(end) + '/' : '') });
+  }
+  return out;
+}

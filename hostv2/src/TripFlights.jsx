@@ -10,7 +10,7 @@ import { withTripRow, tripPrepaid, tripMoney } from '@app/lib/tripBudget';
 import { tripInsuranceRange } from '@app/lib/budgetEstimator';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { formatCurrency } from '@app/lib/currency';
-import { flightSearchLink } from '@app/lib/flightSearch';
+import { flightSearchLink, flightSearchChoices } from '@app/lib/flightSearch';
 import { readFlightLink } from '@app/lib/flightLink';
 import { addFare, chooseFare } from '@app/lib/flightFares';
 
@@ -38,6 +38,7 @@ export default function TripFlights({ event, patch }) {
     setLinkSaid({ r, differs: !!(event && event.date && String(event.date).slice(0, 10) !== r.depart) });
   };
   const door = flightSearchLink({ ...event, flights: { ...f, from } });
+  const choices = flightSearchChoices({ ...event, flights: { ...f, from } });
   const n = tripMoney(total);
   const [otherAir, setOtherAir] = useState(!!f.airline && !AIRLINES.includes(f.airline));
   const empty = n == null && !from.trim() && !code.trim() && !note.trim() && !airline.trim();
@@ -90,8 +91,8 @@ export default function TripFlights({ event, patch }) {
         {linkSaid && linkSaid.bad && <p className="grounding" data-flight-link-bad role="alert" style={{ gridColumn: '1 / -1', margin: 0 }}>I could not read a route from that link. Type the airports instead.</p>}
       </div>
       {door && <div data-flight-door style={{ margin: 'var(--sp-2) 0 var(--sp-3)' }}>
-        <a className="mini" href={door.href} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block' }}>Search flights on Google</a>
-        <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>Opens with {door.said.join(', ')} already in it. Fares are Google’s, not ours; add the ones you find below.</p>
+        {choices.map((c) => <a key={c.name} className="mini" data-flight-choice={c.name} href={c.href} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', marginRight: 'var(--sp-2)', marginBottom: 'var(--sp-2)' }}>{choices.length > 1 ? 'Search on ' + c.name.replace(' Flights', '') : 'Search flights on Google'}</a>)}
+        <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>Opens with {door.said.join(', ')} already in it. Fares are {choices.length > 1 ? 'theirs' : 'Google’s'}, not ours; add the ones you find below.</p>
       </div>}
       <div className="lodge-form" data-flight-options>
         <span className="of" style={{ gridColumn: '1 / -1' }}>Fares you are comparing</span>
