@@ -115,6 +115,8 @@ for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (con
     const planned = money(/The line · your budget\s+(\$[\d,]+)/.exec(g.legText)[1]);
     const lineFromBase = g.inner.b - g.lineY;
     expect(Math.abs(lineFromBase / perDollar[0] - planned) / planned, 'the line stands at the budget on the same scale').toBeLessThan(0.03);
+    expect(g.lineY, 'the budget line is inside the well, not off its top').toBeGreaterThanOrEqual(g.inner.t - 1);
+    expect(g.lineY, 'the budget line is inside the well').toBeLessThanOrEqual(g.inner.b);
     const spentAmt = money(/Spent so far · (\$[\d,]+)/.exec(g.legText)[1]);
     expect(Math.abs((g.inner.b - g.spentY) / perDollar[0] - spentAmt) / spentAmt, 'the spent line stands at the spent figure').toBeLessThan(0.05);
 
