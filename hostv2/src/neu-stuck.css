@@ -1,0 +1,19 @@
+/* Feeling stuck? (canvas HP1). ?neu=1 only: every class is new. */
+[data-neu] .neu-stuck{ display:flex; flex-direction:column; gap:14px; }
+[data-neu] .neu-stuck-lead{ margin:0; font-size:13.5px; line-height:1.5; color:var(--neu-c-ink2); }
+[data-neu] .neu-stuck-plate{ display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; padding:18px; border-radius:26px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu] .neu-stuck-k{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--neu-c-muted); }
+[data-neu] .neu-stuck-h{ margin:0; font-size:28px; font-weight:700; letter-spacing:-.02em; line-height:1.15; color:var(--neu-c-ink); text-wrap:balance; }
+[data-neu] .neu-stuck-go{ align-self:stretch; position:relative; min-height:58px; border:0; border-radius:20px; background:var(--neu-c-key-face); color:var(--neu-c-ink); font:inherit; font-size:15px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:12px; cursor:pointer; box-shadow:var(--neu-lit); }
+[data-neu] .neu-stuck-line{ margin:0; padding:0 4px; font-size:12px; color:var(--neu-c-muted); }
+[data-neu] .neu-stuck-how{ border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu] .neu-stuck-how summary{ min-height:52px; display:flex; align-items:center; gap:12px; padding:0 14px; cursor:pointer; list-style:none; }
+[data-neu] .neu-stuck-how summary::-webkit-details-marker{ display:none; }
+[data-neu] .neu-stuck-howt{ flex:1; display:flex; flex-direction:column; gap:2px; font-size:15px; color:var(--neu-c-ink); }
+[data-neu] .neu-stuck-howt small{ font-size:11.5px; color:var(--neu-c-muted); }
+[data-neu] .neu-stuck-how[open] .chev{ transform:rotate(90deg); }
+[data-neu] .neu-stuck-howb{ padding:0 14px 14px; display:flex; flex-direction:column; gap:8px; }
+[data-neu] .neu-stuck-howb p{ margin:0; font-size:13px; line-height:1.5; color:var(--neu-c-ink2); }
+[data-neu] .neu-stuck-row{ min-height:52px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 14px; border:0; border-radius:18px; background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; font-size:15px; text-align:left; cursor:pointer; box-shadow:var(--neu-raise); }
+[data-neu] .neu-stuck-ask{ min-height:52px; padding:0 16px; border:0; border-radius:18px; background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; font-size:13.5px; cursor:pointer; box-shadow:var(--neu-raise); }
+[data-neu] .neu-stuck-go:focus-visible, [data-neu] .neu-stuck-row:focus-visible, [data-neu] .neu-stuck-ask:focus-visible, [data-neu] .neu-stuck-how summary:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:3px; }
