@@ -25,7 +25,7 @@ export function PartRows({ rows, data }) {
       {shown.map((r) => {
         const inner = (<>
           <span className="nm">{r.label}{r.sub && <small>{r.sub}</small>}</span>
-          {r.val && <span className={'val' + (r.warn ? ' warn' : '')}>{r.val}</span>}
+          {r.val && <span className={'val' + (r.warn ? ' warn' : r.tone ? ' ' + r.tone : '')}>{r.val}</span>}
           {(r.go || r.href) && chev}
         </>);
         if (r.href) return <a key={r.key} className="row gk-go" data-row={r.key} href={r.href} target="_blank" rel="noopener noreferrer">{inner}</a>;
