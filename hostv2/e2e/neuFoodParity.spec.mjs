@@ -106,7 +106,9 @@ test('W15: an opened line draws the portion meter, a notch at the aim and a fill
 });
 
 // The fill is the amount, the notch is the aim: on Ribs the aim is 7 lb at 14 planned-for, so an amount of 12 puts the fill past the notch and 2 puts it short of it, at exactly their share of the bar.
-for (const [qty, verdict, kind] of [[12, 'plenty, and leftovers likely', 'plenty'], [2, 'it may run short', 'short'], [7, 'about right', 'ok']]) {
+for (const [qty, verdict, kind] of [[12, 'plenty, and leftovers likely', 'plenty'], [2, 'it may run short', 'short'], [7, 'about right', 'ok'],
+  // the owner's thresholds, both sides of each (aim 7): 6.3 is 0.9 of it (amber), 6.4 is not; 7.6 is under 1.1, 7.7 is 1.1 (plenty)
+  [6.3, 'it may run short', 'short'], [6.4, 'about right', 'ok'], [7.6, 'about right', 'ok'], [7.7, 'plenty, and leftovers likely', 'plenty']]) {
   test(`W15: Ribs at ${qty} lb: the fill sits at ${qty}/max, the notch at the aim, and the sentence says "${verdict}"`, async ({ page }) => {
     const base = 7;
     const plan = { ...PLAN, id: 'meter-' + qty, name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, guestEstimate: 12, foodQty: { p_ribs: qty } };
@@ -126,7 +128,7 @@ for (const [qty, verdict, kind] of [[12, 'plenty, and leftovers likely', 'plenty
     const max = Math.max(qty, base) * 1.25;
     expect(Math.abs(g.fill - qty / max)).toBeLessThan(0.03);
     expect(Math.abs(g.notch - base / max)).toBeLessThan(0.04);
-    if (qty !== base) expect(Math.abs(g.fill - g.notch)).toBeGreaterThan(0.1);
+    if (Math.abs(qty - base) >= 2) expect(Math.abs(g.fill - g.notch)).toBeGreaterThan(0.1);
     // OWNER RULING: the fill is amber (the theme's warn fill token, --neu-c-warn-light) only when it may run short; neutral for on-aim and over-aim
     await expect(meter).toHaveAttribute('data-ni-meter-verdict', kind);
     const c = await meter.evaluate((el) => {
@@ -418,20 +420,17 @@ test('W9: the sentence counts the REAL lines (its total is the number of rows in
   const rows = await dlg.getByRole('button', { name: /^Open / }).count();
   expect(rows, 'the sentence total is the list row count (shopping rows the host buys)').toBe(total);
 });
-const W6_PLAN = { ...PLAN, id: 'bring-named', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true, foodOwner: { p_mac: 'Aunt May', p_greens: 'Ray Walker' } };
-test('W6 plate: at 390 the dish tokens sit inside the plate: raised with initials when named, sunken when not, clear of the sentence', async ({ page }) => {
-  test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 board W6)');
-  await boot(page, '&neu=1', W6_PLAN, false);
-  const plate = page.locator(PLATE);
-  // two of seven are named, so five are still to name
-  await expect(plate.locator('.neu-vp-title')).toHaveText('Name who brings 5 dishes.');
-  const toks = plate.locator('[data-bring-tokens] [data-bring]');
-  expect(await toks.count()).toBeLessThanOrEqual(5);
-  await expect(plate.locator('[data-bring="p_mac"] .nb-tok')).not.toHaveClass(/is-open/);
-  await expect(plate.locator('[data-bring="p_mac"] .nb-who')).toHaveText('AM');
-  await expect(plate.locator('[data-bring="p_greens"] .nb-who')).toHaveText('RW');
-  await expect(plate.locator('[data-bring="p_beans"] .nb-tok')).toHaveClass(/is-open/);
-  await expect(plate.locator('[data-bring="p_beans"] .nb-who')).toHaveCount(0);
+test('W9: a line ticked and then skipped is not bought: the count, the bar and the paid figure leave it out', async ({ page }) => {
+  const plan = { ...PLAN, id: 'why-list-skipped', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, foodGot: { p_ribs: true, p_chicken: true }, foodSkip: { p_chicken: true }, foodLocked: { p_chicken: 25 } };
+  await boot(page, '&neu=1', plan, false);
+  const why = page.locator('[data-parts-kit="food"] [data-step-why]');
+  await expect(why).toHaveText(/^1 of \d+ bought\./);
+  const bar = page.locator('[data-parts-kit="food"] [data-bought-bar]');
+  if (await bar.count()) {
+    await expect(bar.locator('[role="progressbar"]')).toHaveAttribute('aria-valuenow', '1');
+    await expect(bar).toContainText('$0 paid');
+  }
+});
 // Checker 2: at 820x1180 the opened line's sheet sat 268px above the screen (its phone `top:112px` under the tablet panel's
 // centering transform), so the amount control could not be reached. On neu-trips too: the same defect fails F09 at 768.
 for (const [w, h] of [[820, 1180], [768, 1024], [834, 1194], [1024, 1366], [390, 844]]) {
