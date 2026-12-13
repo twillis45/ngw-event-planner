@@ -13,6 +13,7 @@ import { useState } from 'react';
 import PartPage, { EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { DATE_PART } from '@app/lib/partPathsB';
 import { startTimeFieldWords } from '@app/lib/eventWhen';
+import { arrivalWords } from '@app/lib/arrivalWords';
 import { daysUntil, localISO } from '@app/lib/dates';
 import { engineGo } from './partsEngine.js';
 import { partPathFor, pathStatus } from './partPathFor.js';
@@ -80,7 +81,7 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
     const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
     const hasDay = !!String(event.date || '').trim();
     const hasTime = !!String(event.startTime || '').trim();
-    const timeWord = /^dinner/i.test(words.label) ? 'Dinner' : 'Doors';
+    const timeWord = /^dinner/i.test(words.label) ? 'Dinner' : arrivalWords(event).time;   // a trip says who arrives, never Doors
     const t12 = twelveOf(event.startTime);
     const committedEnd = (event.endDate && String(event.endDate) > String(event.date || '')) ? String(event.endDate).slice(0, 10) : '';
     // Our reason, its first clause only (the card's head already says "We set this one, not you"), then what the hour gates.

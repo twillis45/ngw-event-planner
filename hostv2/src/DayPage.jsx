@@ -11,7 +11,7 @@ import NeuDayDial from './NeuDayDial.jsx';
 import { announce } from './neuAnnounce.js';
 import NeuScreenOff from './NeuScreenOff.jsx';
 import { NeuBoard, NeuDayList, useMatch } from './NeuVpDay.jsx';
-import { neuOn, railBeads } from './neuMode.js';
+import { neuOn, railBeads, TRIP_PHASE_LABEL } from './neuMode.js';
 import { calendarItems, leadWords } from '@app/lib/planCalendar';
 import { localISO, getToday } from '@app/lib/dates';
 import { Glyph } from './glyphs';
@@ -30,6 +30,7 @@ import { hostRosRows, playbookDuringCues, rosSuggestions, withheldPlaybookBeats 
 import { incidentPlanFor } from '@app/lib/knowledge/incidentContext';
 import { parseMin } from '@app/lib/dayAlerts';
 import { parseStartMinutes, startTimeFieldWords } from '@app/lib/eventWhen';
+import { arrivalWords } from '@app/lib/arrivalWords';
 import { proposeStartTime, startTimeIsConfirmed } from '@app/lib/startTime';
 import { startTimeReading } from '@app/lib/startTimeFieldsToPersist';
 import { suggestableMoments } from '@app/lib/momentLibrary';
@@ -258,7 +259,7 @@ export default function DayPage(props) {
                   <div className="card dayof-card">
                     <button type="button" className="frow got" data-dayof-collapsed onClick={() => setDayofSettledOpen(true)}>
                       <span className="fcheck" aria-hidden="true" />
-                      <span className="f-main"><span className="f-name">{DAY_OF_LIST_LABEL}</span><span className="f-sub">All {rc.items.length} confirmed{hasMoment ? ' · 1 suggestion' : ''}</span></span>
+                      <span className="f-main"><span className="f-name">{arrivalWords(event).dayList}</span><span className="f-sub">All {rc.items.length} confirmed{hasMoment ? ' · 1 suggestion' : ''}</span></span>
                       <Glyph name="chevron" size={12} />
                     </button>
                   </div>
@@ -271,7 +272,7 @@ export default function DayPage(props) {
                   // completion should go to the next"): The Day is a place, so she stays
                   // on it. Before the day nothing else on it can be done yet, and the line says so.
                   const finishes = partsNew && it && !it.checked && done === rc.items.length - 1;
-                  patchEvent(ed.patch, finishes ? '✓ ' + DAY_OF_LIST_LABEL + ' is done.' + (liveDay ? '' : ' The rest of the day opens on the day.') : ed.msg);
+                  patchEvent(ed.patch, finishes ? '✓ ' + arrivalWords(event).dayList + ' is done.' + (liveDay ? '' : ' The rest of the day opens on the day.') : ed.msg);
                 };
                 if (neuDay) {
                   // THE LIST AS A CARVED WELL (canvas TD4): the title and its count in one line, then each check as a
@@ -280,12 +281,12 @@ export default function DayPage(props) {
                   return (
                     <div className="neu-day-list" data-neu-day-list>
                       <div className="neu-day-lh">
-                        <h3 className="neu-day-lt">{partsNew ? DAY_OF_LIST_LABEL : eyebrow}</h3>
+                        <h3 className="neu-day-lt">{partsNew ? arrivalWords(event).dayList : eyebrow}</h3>
                         <span className="neu-day-lc">{done} of {rc.items.length}</span>
                         {/* Opened from its one-line "All 9 confirmed", a finished list folds back the same way (owner
                             12/11 04:38, "Can this minimize?"). */}
                         {partsNew && done === rc.items.length && dayofSettledOpen && (
-                          <button type="button" className="neu-day-fold" data-neu-day-fold aria-label={'Fold ' + DAY_OF_LIST_LABEL} onClick={() => setDayofSettledOpen(false)}>
+                          <button type="button" className="neu-day-fold" data-neu-day-fold aria-label={'Fold ' + arrivalWords(event).dayList} onClick={() => setDayofSettledOpen(false)}>
                             <Glyph name="caret" open />
                           </button>
                         )}
@@ -312,7 +313,7 @@ export default function DayPage(props) {
                 return (
                   <div className="card dayof-card">
                     <SheetHero
-                      eyebrow={partsNew ? DAY_OF_LIST_LABEL : eyebrow}
+                      eyebrow={partsNew ? arrivalWords(event).dayList : eyebrow}
                       star={`${done} of ${rc.items.length}`}
                       tone={done === rc.items.length ? 'ok' : undefined}
                       sub={done === rc.items.length
@@ -843,7 +844,7 @@ export default function DayPage(props) {
               )}
               {neuMorning && !morningOpen && <button type="button" className="neu-key neu-live-more" aria-expanded={neuMore} data-neu-live-more onClick={() => setNeuMore((v) => !v)}>{neuMore ? 'Less' : 'More for today'}</button>}
               {foldDay && !pathLitsTheList && dayPathEl}
-              {foldDay && doorsOpen && listAfterDoors && dayOfCard(DAY_OF_LIST_LABEL)}
+              {foldDay && doorsOpen && listAfterDoors && dayOfCard(arrivalWords(event).dayList)}
               {cuesAfterNow.length > 0 && !neuShut && (
                 <div className="then">
                   {/* Bridges the Happening Now bounding box straight into the
@@ -1476,7 +1477,9 @@ export default function DayPage(props) {
                     // For everyone, flag or not (owner, 12/2/2026: "Approve the spine
                     // for everyone").
                     if (neuDay) return null;   // the depth look walks the day on the dial; the phases are Start to finish below
-                    const { phases, programme } = (() => { try { return daySpine(event, ros); } catch { return { phases: [], programme: [] }; } })();
+                    const { phases: rawPhases, programme } = (() => { try { return daySpine(event, ros); } catch { return { phases: [], programme: [] }; } })();
+                    // A trip has no doors: its phases read "You arrive", "Your day" (the dial's own words), never "Doors done".
+                    const phases = arrivalWords(event).time === 'Doors' ? rawPhases : rawPhases.map(p => ({ ...p, label: TRIP_PHASE_LABEL[p.id] || p.label }));
                     const manyDays = programme.length > 1;
                     if (!manyDays && phases.length < 2) return null;   // one phase is not a spine
                     if (manyDays) {

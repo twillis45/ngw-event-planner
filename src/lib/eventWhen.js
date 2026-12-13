@@ -1,3 +1,4 @@
+import { arrivalWords } from './arrivalWords';
 // ─── eventWhen — the ONE reader for "when does this event start?" ────────────
 //
 // The run-of-show engine already answered this: a precise `event.startTime`
@@ -148,5 +149,5 @@ export function eventTimeLine(event) {
 export function startTimeFieldWords(event) {
   return eventClock(event).means === TIME_MEANS.SERVE
     ? { label: 'dinner on the table:', aria: 'What time dinner hits the table' }
-    : { label: 'guests arrive:', aria: 'What time guests arrive' };
+    : { label: arrivalWords(event).field, aria: arrivalWords(event).aria };
 }
