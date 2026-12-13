@@ -340,3 +340,4 @@
 [data-neu] .gk.gk-v2 [data-menu-calls] h2.gk-q{ margin-top:14px; margin-bottom:8px; }
 [data-neu] [data-menu-calls] [data-engine-why]{ margin:8px 0 0; font-size:12.5px; line-height:1.4; color:var(--neu-c-muted); }
 [data-neu] [data-paid-conflict] .nc-keys, [data-neu] [data-paid-conflict] .ni-capline{ padding-left:var(--sp-3,12px); padding-right:var(--sp-3,12px); }
+[data-neu] [data-swaps] [data-swap-back]{ margin-top:12px; }
