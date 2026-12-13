@@ -65,7 +65,10 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
   const clashRef = useRef(null);
   const errRef = useRef(null);
   const [readOk, setReadOk] = useState(false); // the server says it can read a photo (one /api/ai/status per session)
-  const modeRef = useRef('read');
+  // F-2 (reviewer 12/13/2026): no mode until a labeled button sets one, so the bare file input can never start a read. One chosen file serves one tap.
+  const modeRef = useRef(null);
+  const againRef = useRef(false);   // F-1: Read again is opening the kept photo; a second tap before the read starts is ignored
+  const genRef = useRef(0);         // F-4: counts photo removals; a Read again begun before one is dropped
   const [readErr, setReadErr] = useState('');
   const fileRef = useRef(null);
   const abortRef = useRef(null);
@@ -109,7 +112,9 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
   const addPhoto = (e) => {
     const file = e.target.files && e.target.files[0];
     e.target.value = ''; // the same photo can be chosen again
-    if (file) processPhoto(file, modeRef.current);
+    const mode = modeRef.current;
+    modeRef.current = null;
+    if (file && mode) processPhoto(file, mode);
   };
   // mode: 'read' (a model reads it), 'keep' (kept as it is) or 'again' (the photo already kept is read once more; nothing new is kept).
   const processPhoto = async (file, mode) => {
@@ -151,11 +156,15 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
   };
   // RP3 "Read again": the kept photo is fetched through its signed link and read once more. Only on her tap.
   const readAgain = async () => {
-    if (!shot.url) return;
+    if (!shot.url || againRef.current || abortRef.current) return;   // F-1: the guard is set before the first await
+    againRef.current = true;
+    const gen = genRef.current;
     let file;
     try {
       file = await photoFileFromUrl(shot.url);
-    } catch { setReadErr('We couldn’t open the kept photo to read it again. Replace the photo, or type the total.'); return; }
+    } catch { againRef.current = false; if (gen === genRef.current) setReadErr('We couldn’t open the kept photo to read it again. Replace the photo, or type the total.'); return; }
+    againRef.current = false;
+    if (gen !== genRef.current) return;                              // F-4: the photo was removed while it was being opened
     processPhoto(file, 'again');
   };
   const stopReading = () => { if (abortRef.current) abortRef.current.abort(); abortRef.current = null; setReading(false); };
@@ -171,6 +180,8 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
   const removePhoto = async () => {
     const path = draft.photo;
     if (!path) return;
+    genRef.current += 1;                                  // F-4: a read of this photo that is still out is dropped, not applied
+    if (reading === 'read' || reading === 'again') stopReading();
     setKeepErr('');
     if (path !== draft.photoSaved && !(await removeReceiptPhoto(eventId, path))) { setKeepErr('We couldn’t remove the photo. Try again.'); return; }
     setViewing(false); onChange({ photo: null });
@@ -188,8 +199,9 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
   );
   const kept = scope.kept;
   // ASSUMPTION (owner item, default): a receipt that is already saved is not "Draft, not saved"; it says what is true of a reading.
-  const draftTag = draft.receiptId ? 'Read from the photo, check it' : 'Draft, not saved';
+  // F-3 (reviewer 12/13/2026): "Read from the photo" only when a photo was read in this draft; a saved receipt does not keep a reading, so a reopened one just says it is saved.
   const seen = draft.read || null;
+  const draftTag = draft.receiptId ? (seen ? 'Read from the photo, check it' : 'Saved receipt') : 'Draft, not saved';
   const tstate = photoTotalState(draft.total, seen);
   const cNote = checkNote(seen);
   // RP3: where the total in the field came from. A reading that filled it is "the photo's total"; only her own typing is "the total you typed".
@@ -300,7 +312,7 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
   const photo = canAsk && !r.empty ? (
     <div className="rs-photo" data-rs-photo>
       <input ref={fileRef} type="file" accept="image/*" className="hpr-file"
-        aria-label="Choose a photo of the receipt" tabIndex={-1} onChange={addPhoto} />
+        aria-hidden="true" tabIndex={-1} onChange={addPhoto} />
       {reading ? (
         <div className="rs-reading" role="status" data-rs-reading>
           <span>{reading === 'keep' ? 'Keeping your photo…' : 'Reading your receipt…'}</span>
@@ -314,7 +326,12 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
               <button type="button" className="mini rs-read" data-rs-read onClick={() => choose('read')}>Read from a photo</button>
               <span className="rs-est" data-neu-rs-sends>Sends the photo to Anthropic’s AI</span>
             </div>
-          ) : <button type="button" className="mini rs-read" data-rs-read onClick={() => choose('read')}>Read from a photo</button>) : null}
+          ) : (
+            <div className="neu-rs-act">
+              <button type="button" className="mini rs-read" data-rs-read onClick={() => choose('read')}>Read from a photo</button>
+              <span className="rs-est" data-rs-sends>Sends the photo to Anthropic’s AI</span>
+            </div>
+          )) : null}
           {!draft.photo && (keepOn || !readOk) ? <button type="button" className="mini rs-read" data-rs-keep-only onClick={() => choose('keep')}>{readOk ? 'Keep a photo only' : 'Keep a photo'}</button> : null}
         </div>
       )}
