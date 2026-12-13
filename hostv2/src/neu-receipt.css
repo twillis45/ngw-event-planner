@@ -22,7 +22,7 @@
 .neu-rs-cols{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:16px; }
 .neu-rs-col-h{ color:var(--neu-c-ink); }
 .neu-rs-big{ display:block; width:100%; padding:0; border:0; border-radius:24px; overflow:hidden; background:var(--neu-c-well); box-shadow:var(--neu-carve); cursor:pointer; }
-.neu-rs-big img{ display:block; width:100%; max-height:70vh; object-fit:contain; }
+.neu-rs-big img{ display:block; width:100%; max-height:min(70vh, max(240px, calc(100vh - 440px))); object-fit:contain; }   /* the photo and the retention text under it fit above the pinned Save bar */
 .neu-rs-side{ display:grid; gap:12px; align-content:start; }
 .neu-rs-wide{ grid-template-columns:minmax(0, 1fr); }
 .neu-rs-side{ display:none; }                       /* a phone shows the small thumbnail; the large photo is for the wide frames */
@@ -32,6 +32,17 @@
   .neu-rs-wide > .neu-rs-side{ display:grid; grid-column:1; grid-row:1 / span 8; position:sticky; top:0; }
   .neu-rs-wide > :not(.neu-rs-side){ grid-column:2; }
   .neu-rs-wide .rs-kept .rs-thumb{ display:none; }
+  /* RP-D: Cancel beside Save on the wide sheet (owner item, default: add it at 760px and wider) */
+  [data-neu] .rs-foot{ display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; gap:0 12px; }
+  [data-neu] .rs-foot .neu-rs-hint{ grid-column:1 / -1; }
+  [data-neu][data-neu] .neu-rs-cancel{ display:block; min-height:44px; padding:0 20px; border:0; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
 }
 .neu-rc-spent{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px; margin-top:12px; padding:0 16px; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
 .neu-rs-hint{ margin:8px 0 0; text-align:center; color:var(--neu-c-ink2); }
+/* reviewers 12/13/2026: .rs-fine carries a negative top margin that won over the hint's 8px, so the hint sat 8px up under Save (and a heading overlapped its note by 4px) */
+[data-neu] .rs-foot .neu-rs-hint, [data-neu] .rs-pane > .neu-rs-hint{ margin:8px 0 0; }
+[data-neu] .rs-sec > .rs-fine{ margin:0; }
+/* the two first actions share a top and a height: the Keep button must not stretch to the height of the Read button's note */
+[data-neu] .rs-photo-acts{ align-items:flex-start; }
+.neu-rs-cancel{ display:none; }
+.neu-rc-photo{ min-height:44px; padding:0 16px; border:0; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }

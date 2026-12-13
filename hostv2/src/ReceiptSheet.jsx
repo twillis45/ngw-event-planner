@@ -33,7 +33,7 @@ import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import { receiptSplit, receiptLines, shoppingLineCost } from '@app/lib/shoppingSpent';
 import { formatCurrency as fmt } from '@app/lib/currency';
 import { parseReceiptPhoto, isAiProxyConfigured, receiptReadAvailable } from '@app/lib/aiProxy';
-import { shrinkPhoto, readingFrom, applyReceiptRead, readNote, photoTotalState, checkNote, linesDisagree, totalText, photoFileFromUrl } from '@app/lib/receiptPhoto';
+import { shrinkPhoto, readingFrom, applyReceiptRead, holdClashingTotal, readNote, photoTotalState, checkNote, linesDisagree, totalText, photoFileFromUrl } from '@app/lib/receiptPhoto';
 import { graceSentence } from '@app/lib/receiptRetention';
 import { neuOn } from './neuMode.js';
 import { keepReceiptPhoto, receiptPhotoUrl, removeReceiptPhoto } from '@app/lib/receiptPhotoKeep';
@@ -43,6 +43,11 @@ const NEU_WORDS = {
   'We couldn’t reach the reader. Check your connection, or type the total.': 'Reading needs a connection. Photos aren’t read later, so type the total now.',
   'You’re going a bit fast. Wait a moment and try again.': 'You’re going a bit fast. Wait a moment and try again, or type the total.',
 };
+// ASSUMPTION (reviewers 12/13/2026; OWNER RULING open): the screen says what the backend does. backend/app/routers/receipt_photos.py
+// lets the plan's studio members and a claimed co-host of this plan view the photo (test_who_can_read_it_is_who_can_read_the_plan);
+// the owner rule says only the people hosting it. This is the copy made true; who can see it was NOT changed.
+const WHO_SEES_NEU_PHRASE = 'the people hosting this plan and your studio’s members';
+const WHO_SEES_NEU = 'The people hosting this plan and your studio’s members can see it.';
 const nameOf = (it) => (it && (it.short || it.item)) || 'Item';
 const items = (n) => n + (n === 1 ? ' item' : ' items');
 
@@ -55,6 +60,10 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
   const [keepErr, setKeepErr] = useState('');
   const [shot, setShot] = useState({ path: null, url: null, err: '' }); // the signed URL of draft.photo
   const [viewing, setViewing] = useState(false);
+  const [pick, setPick] = useState(null);       // RP5: 'mine' or 'photo', only once she taps (or types) after a clashing reading
+  const [mineHint, setMineHint] = useState(false); // Keep mine tapped with the field blank
+  const clashRef = useRef(null);
+  const errRef = useRef(null);
   const [readOk, setReadOk] = useState(false); // the server says it can read a photo (one /api/ai/status per session)
   const modeRef = useRef('read');
   const [readErr, setReadErr] = useState('');
@@ -88,6 +97,10 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
     return () => window.removeEventListener('keydown', onKey, true);
   }, [pane, onCancel, onDone]);
 
+  // The clash card and the failed-read card are the point of a read that needs her; bring each into view above the pinned Save bar when it appears.
+  const clashKey = neu && draft.read && linesDisagree(draft.read) ? draft.read : null;
+  useEffect(() => { if (clashKey && clashRef.current && clashRef.current.scrollIntoView) clashRef.current.scrollIntoView({ block: 'start' }); }, [clashKey]);
+  useEffect(() => { if (readErr && errRef.current && errRef.current.scrollIntoView) errRef.current.scrollIntoView({ block: 'start' }); }, [readErr]);
   useEffect(() => { let live = true; receiptReadAvailable().then((v) => { if (live) setReadOk(v === true); }); return () => { live = false; }; }, []);
   // Closing the sheet stops a read in flight; the draft stays.
   useEffect(() => () => { if (abortRef.current) abortRef.current.abort(); }, []);
@@ -121,7 +134,13 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
       if (ctl.signal.aborted) return;
       if (r && r.data) {
         const found = readingFrom(r.data);
-        if (found) onChange(applyReceiptRead({ ...draftRef.current }, found).patch);
+        if (found) {
+          const applied = applyReceiptRead({ ...draftRef.current }, found);
+          // ASSUMPTION (reviewers 12/13/2026, RP5): in the depth look a reading whose lines disagree with its total is
+          // not put into a blank Total; the clash card shows both figures and she picks. Her typed total is untouched either way.
+          onChange(neu ? holdClashingTotal(draftRef.current, applied.patch, found) : applied.patch);
+          setPick(null); setMineHint(false);
+        }
         else setReadErr('We couldn’t read a total from that photo. You can still type the total.');
       } else if (r && r.err && r.err.name !== 'AbortError') setReadErr(r.err.message || 'We couldn’t read that photo. You can still type the total.');
     } catch (err) {
@@ -157,18 +176,30 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
     setViewing(false); onChange({ photo: null });
   };
   const set = (k) => (e) => onChange({ [k]: e.target.value });
+  // Typing a total while the photo's figures disagree is her pick of her own (or, if it equals the photo's, of the photo's).
+  const typeTotal = (e) => {
+    const v = e.target.value;
+    onChange({ total: v });
+    if (neu && seen && linesDisagree(seen)) { const st = photoTotalState(v, seen); setPick(st === 'blank' ? null : st === 'same' ? 'photo' : 'mine'); setMineHint(false); }
+  };
   const enter = (e) => { if (e.key === 'Enter') { e.preventDefault(); setTouched(true); e.currentTarget.blur(); } };
   const save = (
     <button type="button" className="cta rs-save" disabled={!ok} onClick={onSave}>Save receipt</button>
   );
   const kept = scope.kept;
+  // ASSUMPTION (owner item, default): a receipt that is already saved is not "Draft, not saved"; it says what is true of a reading.
+  const draftTag = draft.receiptId ? 'Read from the photo, check it' : 'Draft, not saved';
   const seen = draft.read || null;
   const tstate = photoTotalState(draft.total, seen);
   const cNote = checkNote(seen);
+  // RP3: where the total in the field came from. A reading that filled it is "the photo's total"; only her own typing is "the total you typed".
+  // ASSUMPTION: the board's line says "Matches the total you typed." even when the read filled it; changed in the depth look.
+  const fromRead = !!(seen && seen.filled && seen.filled.total != null && String(draft.total) === String(seen.filled.total));
   const canAsk = isAiProxyConfigured();
   // RP5: the photo's own lines and total disagree. Both are shown with the party shares each would give; she picks.
   // ASSUMPTION (owner item 1, RP8 precedence): her typed or confirmed total always wins. Nothing here changes the field
-  // unless she taps "Use the photo’s total"; the read value is a draft shown beside hers.
+  // unless she taps "Use the photo’s total"; the read value is a draft shown beside hers. With a blank field the reading's
+  // total is not filled in at all (holdClashingTotal), so Save stays unlit until she picks one.
   const clash = neu && seen ? linesDisagree(seen) : null;
   const shareOf = (amt) => { const x = receiptSplit(event, plan, amt, opts); return x.ids.length ? x : null; };
   const mine = clash && tstate !== 'blank' ? shareOf(draft.total) : null;
@@ -182,15 +213,18 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
         <div className="rs-row" key={id}><span className="rs-n">{nameOf(it)}</span><span className="rs-amt">{fmt(x.patch.foodLocked[id])}</span></div>) : null; })}
     </div>
   );
+  const minePressed = pick === 'mine';
+  const photoPressed = pick === 'photo' || (pick == null && tstate === 'same');   // before she picks, only a field that already equals the photo's shows it
   const clashCard = clash ? (
-    <section className="neu-rs-clash" data-neu-rs-clash>
+    <section className="neu-rs-clash" data-neu-rs-clash ref={clashRef}>
       <p className="rs-note rs-differs">{'The photo’s lines add up to ' + fmt(clash.lines) + ', but its total says ' + fmt(clash.total) + '.'}</p>
       <div className="neu-rs-picks">
-        <button type="button" className="mini rs-read" data-neu-rs-keep-mine aria-pressed={tstate !== 'same' ? 'true' : 'false'} disabled={tstate === 'blank'}
-          onClick={() => {}}>Keep mine</button>
-        <button type="button" className="mini rs-read" data-neu-rs-use-photo aria-pressed={tstate === 'same' ? 'true' : 'false'}
-          onClick={() => onChange({ total: totalText(seen.total) })}>Use the photo’s total</button>
+        <button type="button" className="mini rs-read" data-neu-rs-keep-mine aria-pressed={minePressed ? 'true' : 'false'}
+          onClick={() => { if (tstate === 'blank') setMineHint(true); else { setPick('mine'); setMineHint(false); } }}>Keep mine</button>
+        <button type="button" className="mini rs-read" data-neu-rs-use-photo aria-pressed={photoPressed ? 'true' : 'false'}
+          onClick={() => { onChange({ total: totalText(seen.total) }); setPick('photo'); setMineHint(false); }}>Use the photo’s total</button>
       </div>
+      {mineHint && tstate === 'blank' ? <p className="rs-note" role="status" data-neu-rs-mine-hint>Type the total to keep yours</p> : null}
       <div className="neu-rs-cols">
         {mine && tstate !== 'same' ? shareCol('Mine', mine, mine.total) : null}
         {theirs ? shareCol('Photo’s', theirs, seen.total) : null}
@@ -207,20 +241,23 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
       </button>
       <span className="rs-kept-t">
         <b>Kept with this receipt</b>
-        <span className="rs-est">{shot.err || 'Only the people hosting this plan can see it.'}</span>
+        <span className="rs-est">{shot.err || (neu ? WHO_SEES_NEU : 'Only the people hosting this plan can see it.')}</span>
       </span>
       <button type="button" className="mini rs-read" data-rs-photo-remove onClick={removePhoto}>Remove photo</button>
       {neu ? (
         <div className="neu-rs-keptacts" data-neu-rs-keptacts>
           {readOk ? (
-            <div className="neu-rs-act">
+            <div className="neu-rs-act" data-neu-rs-act-again>
               <button type="button" className="mini rs-read" data-neu-rs-again disabled={!shot.url || !!reading} onClick={readAgain}>Read again</button>
-              <span className="rs-est">Sends the photo to the AI again. It replaces the total it filled, not one you typed.</span>
+              {/* ASSUMPTION: the board's "It replaces the filled total." is reworded to say whose total it may replace (never one she typed) and to say who gets the photo; with a clash open it also says it clears Keep mine (RP5: "and discards Keep mine"). */}
+              <span className="rs-est">{'Sends the photo to Anthropic’s AI again. It replaces the total it filled, not one you typed' + (clash ? ', and clears your Keep mine pick.' : '.')}</span>
             </div>
           ) : null}
-          <div className="neu-rs-act">
-            <button type="button" className="mini rs-read" data-neu-rs-replace disabled={!!reading} onClick={() => choose(readOk ? 'read' : 'keep')}>Replace photo</button>
-            <span className="rs-est">{'Swaps in a new photo. The old one is ' + (draft.photo === draft.photoSaved ? graceSentence() : 'deleted') + '.'}</span>
+          <div className="neu-rs-act" data-neu-rs-act-replace>
+            {/* Replace photo only keeps the new photo. A photo goes to the reader only on a tap that says so ("Read again"). */}
+            <button type="button" className="mini rs-read" data-neu-rs-replace disabled={!!reading} onClick={() => choose('keep')}>Replace photo</button>
+            {/* ASSUMPTION: "Not read." added so the note says the new photo is not sent anywhere. */}
+            <span className="rs-est">{'Swaps in a new photo. Not read. The old one is ' + (draft.photo === draft.photoSaved ? graceSentence() : 'deleted') + '.'}</span>
           </div>
         </div>
       ) : null}
@@ -238,10 +275,15 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
     <>
       {keepErr ? <p className="rs-note" role="alert" data-rs-keep-err>{keepErr}</p> : null}
       {readErr && neu ? (
-        <div className="neu-rs-err" role="alert" data-neu-rs-err>
+        <div className="neu-rs-err" role="alert" data-neu-rs-err ref={errRef}>
           <b>Couldn’t read the photo</b>
           <p className="rs-note" data-rs-read-err>{NEU_WORDS[readErr] || readErr}</p>
-          {readOk ? <button type="button" className="mini rs-read" data-neu-rs-another onClick={() => choose('read')}>Try another photo</button> : null}
+          {readOk ? (
+            <div className="neu-rs-act">
+              <button type="button" className="mini rs-read" data-neu-rs-another onClick={() => choose('read')}>Try another photo</button>
+              <span className="rs-est" data-neu-rs-sends-again>Sends the photo to Anthropic’s AI</span>
+            </div>
+          ) : null}
         </div>
       ) : readErr ? <p className="rs-note" role="alert" data-rs-read-err>{readErr}</p> : null}
       {viewing && shot.url ? (
@@ -250,11 +292,11 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
       ) : null}
     </>
   );
-  const keptTail = draft.photo ? '' : keepOn ? ' A kept photo is private to the people hosting this plan, and you can remove it any time.' : ' The photo won’t be kept.';
+  const keptTail = draft.photo ? '' : keepOn ? (neu ? ' A kept photo can be seen by ' + WHO_SEES_NEU_PHRASE + ', and you can remove it any time.' : ' A kept photo is private to the people hosting this plan, and you can remove it any time.') : ' The photo won’t be kept.';
   // Said before the first photo goes anywhere: reading sends it to Anthropic; we keep it only if she keeps it.
   const fine = readOk
     ? 'Reading sends the photo to Anthropic, the company behind the reader. We don’t keep it unless you keep it with this receipt. It fills in what it can, and nothing saves until you tap Save receipt.' + keptTail
-    : (draft.photo ? '' : 'A kept photo is private to the people hosting this plan, and you can remove it any time.');
+    : (draft.photo ? '' : neu ? 'A kept photo can be seen by ' + WHO_SEES_NEU_PHRASE + ', and you can remove it any time.' : 'A kept photo is private to the people hosting this plan, and you can remove it any time.');
   const photo = canAsk && !r.empty ? (
     <div className="rs-photo" data-rs-photo>
       <input ref={fileRef} type="file" accept="image/*" className="hpr-file"
@@ -318,7 +360,7 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
         <span className="f-paid-box rs-box">$
           <input type="text" inputMode="decimal" enterKeyHint="done" autoComplete="off" aria-label="Total on the receipt"
             autoFocus placeholder={est > 0 ? String(Math.round(est + scope.typed)) : ''}
-            value={draft.total} onChange={set('total')} onKeyDown={enter} onBlur={() => setTouched(true)} />
+            value={draft.total} onChange={typeTotal} onKeyDown={enter} onBlur={() => setTouched(true)} />
         </span>
       </label>
       <p className="fine rs-fine">Includes tax and any coupons.</p>
@@ -326,11 +368,13 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
         <>
           <p className={'rs-note' + (tstate === 'differs' ? ' rs-differs' : '')} role="status" data-rs-photo-total data-state={tstate}>
             Total on the photo <b>{fmt(seen.total)}</b>
-            {tstate === 'differs' ? ' · This doesn’t match the total you typed. Check which one is right.' : tstate === 'same' ? ' · Matches the total you typed.' : ''}
+            {tstate === 'differs' ? ' · This doesn’t match the total you typed. Check which one is right.' : tstate === 'same' ? (neu && fromRead ? ' · Matches the photo’s total.' : ' · Matches the total you typed.') : ''}
           </p>
           {clashCard}
           {cNote && !clash ? <p className="rs-note rs-differs" data-rs-check-note>{cNote}</p> : null}
-          <p className="rs-note" data-rs-read-note>{readNote(seen.justFilled)}</p>
+          <p className="rs-note" data-rs-read-note>{clash && tstate === 'blank'
+            ? 'Read from your photo by a model. The total isn’t filled in because the photo’s figures disagree. Check it against the receipt.'   // ASSUMPTION: new line for a held total
+            : readNote(seen.justFilled)}</p>
           <label className="rs-field">
             <span className="rs-l">Store</span>
             <span className="f-paid-box rs-box rs-store">
@@ -406,7 +450,7 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
     return (
       <div className="fopen fo-pane rs-pane" role="region" aria-label={title} data-receipt-sheet data-rs-pane ref={root}>
         <div className="fo-bar fo-pane-bar rs-bar" data-rs-bar>
-          <span className="fo-name">{title}{neu ? <span className="neu-rs-draft" data-neu-rs-draft>Draft, not saved</span> : null}</span>
+          <span className="fo-name">{title}{neu ? <span className="neu-rs-draft" data-neu-rs-draft>{draftTag}</span> : null}</span>
           <span className="rs-bar-acts">
             <button type="button" className="mini" onClick={onCancel}>Cancel</button>
             {r.empty ? null : save}
@@ -423,11 +467,11 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
       <div className="rsheet" role="dialog" aria-modal="true" aria-label={title} data-receipt-sheet ref={root} {...swipe}>
         <div className="rs-grabber" data-rs-grabber aria-hidden="true" />
         <div className="rs-head">
-          <strong className="rs-title">{title}{neu ? <span className="neu-rs-draft" data-neu-rs-draft>Draft, not saved</span> : null}</strong>
+          <strong className="rs-title">{title}{neu ? <span className="neu-rs-draft" data-neu-rs-draft>{draftTag}</span> : null}</strong>
           <button type="button" className="sheet-done" onClick={onDone}>Done</button>
         </div>
         <div className="rs-scroll">{body}</div>
-        {r.empty ? null : <div className="rs-foot">{save}{neu && !ok ? <p className="fine rs-fine neu-rs-hint" data-neu-rs-hint>Enter the total to save</p> : null}</div>}
+        {r.empty ? null : <div className="rs-foot">{neu ? <button type="button" className="mini neu-rs-cancel" data-neu-rs-cancel onClick={onCancel}>Cancel</button> : null}{save}{neu && !ok ? <p className="fine rs-fine neu-rs-hint" data-neu-rs-hint>Enter the total to save</p> : null}</div>}
       </div>
     </div>
   );

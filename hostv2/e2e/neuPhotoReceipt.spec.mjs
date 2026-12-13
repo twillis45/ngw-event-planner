@@ -3,6 +3,7 @@
 // Not red-proofed until the report says so. Owner items still open are marked ASSUMPTION in the code.
 import { test, expect, settled, openSectionByName, quietDateIn, contrastOf, layoutSettled } from './fixtures.mjs';
 import { tapTargets, noSideScroll } from './neuBoardMeasure.mjs';
+import { deflateSync } from 'node:zlib';
 
 const PLAN = { id: 'receipt-neu', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
   guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707',
@@ -197,6 +198,7 @@ test('RP7 · RP8: Your money leads with the one total she saved; removing the ph
   // RP8: edit the saved receipt, take the photo off
   await card.getByRole('button', { name: /Edit the .* receipt/ }).click();
   const edit = page.locator('[data-receipt-sheet]');
+  await expect(edit.locator('[data-neu-rs-draft]')).toHaveText('Read from the photo, check it');   // ASSUMPTION (owner item): a saved receipt is not "Draft, not saved"
   await edit.locator('[data-rs-photo-remove]').click();
   const pending = edit.locator('[data-neu-rs-pending]');
   await expect(pending).toContainText('Photo will be removed when you save');
@@ -240,6 +242,18 @@ test('with ?neu=1 off, none of this exists', async ({ page }) => {
 
 // ─── FIXES AFTER THE TWO INDEPENDENT REVIEWS (12/13/2026): rule break, clash, layout, saved mark, wording ───
 const box = (page, sel) => page.evaluate((q) => { const el = document.querySelector(q); if (!el) return null; const b = el.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, height: b.height, width: b.width }; }, sel);
+// a real receipt photo is tall; the 1x1 mock photo is not, so the wide layout is measured with a portrait one
+const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcTable[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+const chunk = (type, data) => { const t = Buffer.concat([Buffer.from(type), data]); const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const c = Buffer.alloc(4); c.writeUInt32BE(crc(t)); return Buffer.concat([len, t, c]); };
+const portraitPng = (w, h) => {
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 0;
+  const raw = Buffer.alloc((w + 1) * h, 200);
+  for (let y = 0; y < h; y++) raw[y * (w + 1)] = 0;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+};
+// the sheet rises in over 320ms; geometry is read once it has stopped
+const still = (page) => page.waitForFunction(() => document.getAnimations().filter((a) => a.animationName === 'rs-rise').every((a) => a.playState !== 'running'));
 const SIZES = [['390', { width: 390, height: 844 }], ['820', { width: 820, height: 1180 }], ['1440', { width: 1440, height: 900 }]];
 
 test('RULE: Replace photo keeps the new photo and never calls the reader; Read again says it sends, even with details hidden', async ({ page }) => {
@@ -316,13 +330,14 @@ for (const [name, size] of SIZES) {
   test('LAYOUT ' + name + ': the hint clears Save and stays on screen; the split heading clears its note; the empty-state buttons align', async ({ page }) => {
     await mocks(page);
     const rs = await boot(page, size);
-    await expect(rs.locator('[data-neu-rs-hint]')).toBeVisible();
+    await expect(rs.locator('[data-neu-rs-hint]')).toBeVisible(); await still(page);
     const hint = await box(page, '[data-neu-rs-hint]'); const sv = await box(page, '.rs-save');
     expect(hint.top, 'hint top ' + hint.top + ' vs Save bottom ' + sv.bottom).toBeGreaterThanOrEqual(sv.bottom - 0.5);
     expect(hint.bottom, 'hint bottom vs viewport').toBeLessThanOrEqual(size.height);
     const a = await box(page, '[data-rs-read]'); const b = await box(page, '[data-rs-keep-only]');
-    expect(Math.abs(a.top - b.top), 'Read vs Keep tops ' + a.top + '/' + b.top).toBeLessThanOrEqual(2);
     expect(Math.abs(a.height - b.height), 'heights ' + a.height + '/' + b.height).toBeLessThanOrEqual(2);
+    if (size.width >= 760) expect(Math.abs(a.top - b.top), 'Read vs Keep tops ' + a.top + '/' + b.top).toBeLessThanOrEqual(2);   // side by side
+    else expect(Math.abs(a.left - b.left), 'Read vs Keep left edges ' + a.left + '/' + b.left).toBeLessThanOrEqual(2);          // stacked on a phone
     // a read adds the split section; its heading must clear the line under it
     await photoInput(rs).setInputFiles(PHOTO);
     await expect(rs.locator('[data-neu-rs-unmatched]')).toBeVisible();
@@ -332,10 +347,13 @@ for (const [name, size] of SIZES) {
 
   if (size.width >= 760) test('LAYOUT ' + name + ': the kept photo’s retention text is not under Save at rest', async ({ page }) => {
     await mocks(page);
+    const tall = portraitPng(400, 600);
+    await page.route('https://e2e-mock.invalid/receipt-photo.png', (route) => route.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: tall }));
     const rs = await boot(page, size);
     await photoInput(rs).setInputFiles(PHOTO);
     await expect(rs.locator('[data-neu-rs-retention]')).toBeVisible();
-    await page.waitForTimeout(300);
+    await expect(rs.locator('[data-neu-rs-big] img')).toHaveJSProperty('complete', true);
+    await page.waitForTimeout(300); await still(page);
     const sv = await box(page, '.rs-save'); const ret = await box(page, '[data-neu-rs-retention]');
     expect(ret.bottom, 'retention bottom ' + ret.bottom + ' vs Save top ' + sv.top).toBeLessThanOrEqual(sv.top + 0.5);
   });
@@ -346,7 +364,7 @@ for (const [name, size] of SIZES) {
     await totalOf(rs).fill('60');
     await photoInput(rs).setInputFiles(PHOTO);
     await expect(rs.locator('[data-neu-rs-clash]')).toBeVisible();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(400); await still(page);
     const sv = await box(page, '.rs-save'); const card = await box(page, '[data-neu-rs-clash]');
     expect(card.top, 'clash card top ' + card.top + ' vs Save top ' + sv.top).toBeLessThanOrEqual(sv.top - 120);
     // a failed read
@@ -354,7 +372,7 @@ for (const [name, size] of SIZES) {
     await page.route('**/api/ai/parse-receipt', (route) => route.fulfill({ status: 422, json: { reason: 'We couldn’t read that photo as a receipt. Type the total.' } }));
     await photoInput(rs).setInputFiles(PHOTO);
     await expect(rs.locator('[data-neu-rs-err]')).toBeVisible();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(400); await still(page);
     const sv2 = await box(page, '.rs-save'); const err = await box(page, '[data-neu-rs-err]'); const btn = await box(page, '[data-neu-rs-another]');
     expect(err.top, 'error card top ' + err.top + ' vs Save top ' + sv2.top).toBeLessThanOrEqual(sv2.top - 120);
     expect(btn.bottom, 'Try another bottom ' + btn.bottom + ' vs Save top ' + sv2.top).toBeLessThanOrEqual(sv2.top + 0.5);
@@ -363,7 +381,7 @@ for (const [name, size] of SIZES) {
 
 test('RP-D: on a wide screen Cancel sits beside Save; on a phone it is not there', async ({ page }) => {
   await mocks(page);
-  const wide = await boot(page, { width: 1440, height: 900 });
+  const wide = await boot(page, { width: 1440, height: 900 }); await still(page);
   const cancel = wide.locator('[data-neu-rs-cancel]');
   await expect(cancel).toBeVisible();
   const c = await box(page, '[data-neu-rs-cancel]'); const sv = await box(page, '.rs-save');
@@ -375,7 +393,7 @@ test('RP-D: no Cancel in the phone sheet', async ({ page }) => {
   await expect(rs.locator('[data-neu-rs-cancel]')).toBeHidden();
 });
 
-test('RP8b: a saved receipt with a photo says "Photo kept" and opens the viewer; one without says nothing', async ({ page }) => {
+test('RP8b: a saved receipt with a photo says "Photo kept" and opens the viewer', async ({ page }) => {
   test.setTimeout(90000);
   await mocks(page);
   const rs = await boot(page, { width: 390, height: 844 });
@@ -389,6 +407,8 @@ test('RP8b: a saved receipt with a photo says "Photo kept" and opens the viewer;
   if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
   await kit.locator('[data-step="spent"]').click();
   const money = page.locator('.sheet[role="dialog"]').last();
+  const cancelPay = money.locator('.neu-pay-cancel');                  // the depth look opens Log a payment over the cards; Cancel puts the receipts in reach
+  if (await cancelPay.count()) await cancelPay.click();
   const card = money.locator('[data-receipt-card]');
   const mark = card.locator('[data-neu-rc-photo]');
   await expect(mark).toContainText('Photo kept');

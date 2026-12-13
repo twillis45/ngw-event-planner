@@ -252,6 +252,7 @@ import CostSplitSheet, { splitRowSub } from './CostSplitSheet.jsx';
 import { PayKeypad, PayCats, CutRows } from './NeuMoneySheets.jsx';
 import TripFlights from './TripFlights.jsx';
 import ReceiptSheet from './ReceiptSheet.jsx';
+import ReceiptCardPhoto from './ReceiptCardPhoto.jsx';
 import { removeReceiptPhoto } from '@app/lib/receiptPhotoKeep';
 import FamilyLinkSheet from './FamilyLinkSheet.jsx';
 import CalendarSheet from './CalendarSheet.jsx';
@@ -10038,6 +10039,7 @@ export default function HostShellV2() {
               <p className="rc-sub">{[day, rec.notForParty > 0 ? fmt(rec.notForParty) + ' wasn’t for the party · ' + fmt(receiptParty(rec)) + ' for the party' : null].filter(Boolean).join(' · ')}</p>
               <p className="rc-sub">Covered {receiptCovers(rec)}{names.length ? ': ' + names.join(', ') : ''}</p>
               <div className="rc-acts">
+                {neuOn(window.location.search) && rec.photo ? <ReceiptCardPhoto eventId={event.id} path={rec.photo} /> : null}
                 <button type="button" className="mini" aria-label={'Edit the ' + store + ' receipt'}
                   onClick={() => openReceipt({ key: 'edit:' + rec.id, from: 'money', store: rec.store, lineIds: rec.lineIds, rec })}>Edit</button>
                 <button type="button" className="mini" aria-label={'Delete the ' + store + ' receipt'} onClick={() => deleteReceipt(rec)}>Delete</button>

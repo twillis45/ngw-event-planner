@@ -118,6 +118,19 @@ export function applyReceiptRead(draft, reading) {
   return { patch, filled };
 }
 
+/**
+ * holdClashingTotal(draft, patch, reading) → patch. When the reading's own lines disagree with its total (linesDisagree) and the
+ * reading was about to fill the Total, the total is left blank instead: both figures are shown and she picks. The store, her typed
+ * total and everything else in the patch are as applyReceiptRead made them. (Depth look only.)
+ */
+export function holdClashingTotal(draft, patch, reading) {
+  if (!patch || patch.total == null || !linesDisagree(reading)) return patch;
+  const { total, ...rest } = patch;
+  const was = (draft && draft.read && draft.read.filled) || {};
+  return { ...rest, read: { ...patch.read, justFilled: (patch.read.justFilled || []).filter((f) => f !== 'total'),
+    filled: { ...patch.read.filled, total: was.total != null ? was.total : null } } };
+}
+
 /** The one line under the fields after a reading: what was filled, what was left. */
 export function readNote(filled) {
   const f = filled || [];
