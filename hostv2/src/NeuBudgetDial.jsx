@@ -28,7 +28,7 @@ export const budgetLean = (amount, typical) => {
   return 'on';
 };
 
-export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave, takeFocus }) {
+export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave, takeFocus, sizedFor, choices, how, onCancel }) {
   const t = Number(cost) > 0 ? Math.round(Number(cost)) : 0;   // what it should cost: the plan's expected total
   const start = Number(current) > 0 ? Number(current) : t;
   const [amount, setAmount] = useState(snap(start));
@@ -136,7 +136,20 @@ export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave, takeF
         <div className="neu-bd-line"><span>What it should cost</span>
           <span className="neu-bd-fig">{fmt(t)}</span></div>
       )}
-      <button type="button" className="cta big neu-bd-save" disabled={!(amount > 0)} onClick={() => onSave(amount)}>Save it</button>
+      {/* canvas MN8: who it is sized for, the sizes as keys (each sets the dial), how we got them, then the one lit act */}
+      {sizedFor ? <p className="neu-bd-sized" data-bd-sized>Sized for {sizedFor}.</p> : null}
+      {Array.isArray(choices) && choices.length > 0 && (
+        <div className="neu-bd-sizes" role="group" aria-label="Sizes" data-bd-sizes>
+          {choices.map((c) => (
+            <button key={c.key} type="button" className="neu-key neu-bd-size" aria-pressed={snap(amount) === snap(c.amount)} onClick={() => setAmount(snap(c.amount))}>
+              <span>{c.label}</span><span className="neu-bd-size-n">{fmt(c.amount)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {how ? <details className="neu-bd-how" data-bd-how><summary>How we got these</summary><p>{how}</p></details> : null}
+      <button type="button" className="cta big neu-bd-save" disabled={!(amount > 0)} onClick={() => onSave(amount)}>{sizedFor || choices ? 'Plan with ' + fmt(amount) : 'Save it'}</button>
+      {onCancel ? <button type="button" className="neu-key neu-bd-cancel" onClick={onCancel}>Cancel</button> : null}
     </div>
   );
 }
