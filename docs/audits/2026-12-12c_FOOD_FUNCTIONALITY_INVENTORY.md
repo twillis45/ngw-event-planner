@@ -21,7 +21,7 @@ How it was built: every food-related spec under `hostv2/e2e`, every unit test un
 | F11 | Two prices for one item ask which to keep | `conflictEl` 27359 | twoPricesAskWhichToKeep; characterizeFoodParity F11 (?neu=1 pick saves and clears) | SH8 (two raised keys, "Counting now" line); same pick, same patch |
 | F12 | Low end, High end, Back to the estimate | `setEnd` 27061 | theStoreHeaderAndTheCart (Low end and High end carry the range) | no |
 | F13 | Buy it at: store tray with a range per store, repricing the line | `pickStore` 27302 | theStoreHeaderAndTheCart (a protein line shows each store's range) | no |
-| F14 | "Where this number came from": sources, checked date, confidence | ?neu=1 sheet, `src/lib/priceSourceView` | theStoreHeaderAndTheCart | no |
+| F14 | "Where this number came from": sources, checked date, confidence | ?neu=1 sheet, `src/lib/priceSourceView` | theStoreHeaderAndTheCart; neuFoodParity SH10 (cards, sources, footnote) | SH10 (two inset cards, Sources list, no-source line; same facts) |
 | F15 | Or buy instead: pick a swap, the line re-prices at its own or this line's price; one tap goes back | `swapChips` 27437; ?neu=1 `[data-swaps]` | theStoreHeaderAndTheCart (a swap says why); swap apply and back: **NONE** (characterization test, F15) | **SH9** |
 | F16 | Find it on Instacart: the app's own per-item search, new tab or same tab on Apple touch | 10134 `openInstacart`, `src/lib/instacart.js` | theStoreHeaderAndTheCart; instacartStepsTheList | no |
 | F17 | The list-level Instacart stepper: first item, then Next, a sticky notice, "The list" has it too | 10216 to 10344 | instacartStepsTheList | no |
@@ -49,7 +49,7 @@ How it was built: every food-related spec under `hostv2/e2e`, every unit test un
 | id | What it does | Where | Test | Touched |
 |---|---|---|---|---|
 | F40 | The approach question ("How is the food happening?") with our pick lit, and "Go with <pick>" | PartsKitV2.jsx 63 to 75, `src/lib/partPaths.js` `goWithLabel` | eachPartHasItsPage; theCallButtonReadsAsASentence.test.js; theFoodAskSaysItOnce | no |
-| F41 | Open menu calls: one is the lit step ("Make the N menu calls"), opens the choices sheet; the hero rolls to the next question | PartsKitV2 `goMap`, `partPaths.js` 77; `a.choices` | theMenuHeroRollsToTheNextQuestion; decideTheMenuBeforeTheShop; oneFoodPageNoTabs (a menu question open) | **W3** |
+| F41 | Open menu calls: one is the lit step ("Make the N menu calls"), opens the choices sheet; the hero rolls to the next question | PartsKitV2 `goMap`, `partPaths.js` 77; `a.choices` | theMenuHeroRollsToTheNextQuestion; decideTheMenuBeforeTheShop; oneFoodPageNoTabs (a menu question open) | W3 (also past 600px; tiles, one key takes every pick) |
 | F42 | Settling a call writes `foodChoices` and its source; Undo brings the ask back | `settleChoicePatch` (`src/lib/choiceProvenance.js`) | anUndoBringsTheAskBack.test; oneUndoAndAnHonestQuiet | W3 |
 | F43 | The bar counts what is bought, shows "Choices set", and is the one exit from a drill-in | `PartPage` | theBarIsOnEveryFoodTab; nothingRestsUnderTheBottomBar; nothingShowsAroundAPinnedBar | no |
 | F44 | Sourcing tier row ("How it's sourced"): grocery by default, butcher when picked | PartsKitV2 `sourcingEl` | foodDefaultsToTheGroceryStore | no |
@@ -57,8 +57,10 @@ How it was built: every food-related spec under `hostv2/e2e`, every unit test un
 | F46 | A finished food part says what that means and hands over | `partDone.js` `foodDoneCopy` | aPartHandsOver.test.mjs | no |
 | F47 | Dietary needs recorded on the food page; meal types ask how many; two restrictions at once; a mis-tap is correctable | `a.diet` | dietaryHoldsTwo; theDietaryAnswerAsksHowMany; characterizeFoodParity F47 (new need keeps the diet step open) | C24 (reopen card above the page), W4 (step sentence); no change to what reopens the step |
 | F48 | Food spend: Your money's Food row, trim mode, budget reads local prices | `trimMode`, 4041 | trimModeBringsTheListInside; theBudgetPartReadsTheLocalPrices; everyFoodDoorAsksTheRule | no |
-| F49 | The wide food page (tablet, desktop): question plate, step card, list well, Bringing | PartsKitV2 `wideAfter` | moneyAndFoodOnABigScreen; foodAndGuestsAsTheirBoards; theDepthLookMoneyFoodBigScreens.test | no |
+| F49 | The wide food page (tablet, desktop): question plate, step card, list well, Bringing | PartsKitV2 `wideAfter` | moneyAndFoodOnABigScreen; foodAndGuestsAsTheirBoards; theDepthLookMoneyFoodBigScreens.test | W3, W4, W6, W9 (step sentence in the step card; Bringing marked as the tokens) |
 | F50 | Portion meter: the amount against the plan's aim, with one sentence (new, W15) | `src/lib/portionMeter.js` | thePortionMeterIsEnough.test.mjs; neuFoodParity.spec.mjs W15 | W15 |
+| F51 | "What's in the estimate" toggles and holds the meal counts the guests gave (and, new, the six biggest lines) | HostShellV2 `estOpen` | characterizeFoodParity F51 (passes on origin/neu-trips); neuFoodParity F4 | F4 (adds the biggest lines; the toggle and the Meals line are unchanged) |
+| F52 | On the phone the step's one lit key is `data-part-action` (the docked key) | `PartPage` action, PartsKitV2 `plate` | eachPartHasItsPage; decideTheMenuBeforeTheShop; theMenuHeroRollsToTheNextQuestion; neuFoodParity plate tests | W4, W6, W9 (the key moves into the Next-step plate and keeps `data-part-action`; the docked key is off for those steps) |
 
 ## Not covered, and why
 
