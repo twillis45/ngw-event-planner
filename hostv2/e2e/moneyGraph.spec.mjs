@@ -285,8 +285,16 @@ for (const theme of ['dark', 'light']) for (const kind of ['under', 'over']) tes
   const expected = money(/should cost: (\$[\d,]+)/.exec(legend)[1]);
   const budget = SCEN[kind].totalBudget;
   const f = (n) => '$' + Math.abs(n).toLocaleString('en-US');
-  const want = kind === 'under' ? `${f(budget - expected)} left of your ${f(budget)} budget` : `Over your ${f(budget)} budget by ${f(expected - budget)}`;
+  // the same shape in both states: the figure first, its words beneath (so the headline does not jump when a plan crosses its budget)
+  const want = kind === 'under' ? `${f(budget - expected)} left of your ${f(budget)} budget` : `${f(expected - budget)} over your ${f(budget)} budget`;
   expect(h).toBe(want);
+  if (process.env.MONEY_SHOTS) await page.screenshot({ path: `review-artifacts/money-headline-after/${kind}-${theme}-390.png` });
   expect(h).not.toContain('(est.)');
+  // the figure's left edge is the title's left edge (a lamp hangs outside the column, it never pushes the figure in)
+  const x = await page.evaluate(() => { const L = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().left; }; const fig = document.querySelector('.parthero .fig'); const note = document.querySelector('.parthero .lbl'); const t = [...document.querySelectorAll('h1, [role="heading"]')].find((e) => /^Your money$/.test(e.textContent.trim())); return { fig: L(fig), note: L(note), title: t ? L(t) : null, order: fig.compareDocumentPosition(note) }; });
+  expect(x.title, 'the page title').not.toBeNull();
+  expect(Math.abs(x.fig - x.title), 'figure left == title left').toBeLessThanOrEqual(1);
+  expect(Math.abs(x.note - x.title), 'words left == title left').toBeLessThanOrEqual(1);
+  expect(x.order & 4, 'the words come after the figure').toBeTruthy();
   expect(await page.locator('body').innerText()).toContain('Your money');
 });
