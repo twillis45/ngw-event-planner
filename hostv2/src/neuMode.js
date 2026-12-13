@@ -18,6 +18,9 @@ export function neuOn(search) {
 /** How long a hold takes to confirm, in ms (P1: 1.2 s). */
 export const HOLD_MS = 1200;
 
+/** How long the invite's Send key holds, in ms (SD2: a send is a hold, lighter than money's 1.2 s). */
+export const SEND_HOLD_MS = 600;
+
 /** How far a hold has filled, 0..1, after `elapsed` ms. */
 export function holdProgress(elapsed, ms = HOLD_MS) {
   const e = Number(elapsed);

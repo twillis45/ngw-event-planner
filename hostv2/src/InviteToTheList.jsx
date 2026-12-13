@@ -16,6 +16,8 @@
 // and Text wherever they have that contact, and how they were already invited.
 // The rules (who, how, nobody twice) are in lib/inviteBatch.js.
 import { useEffect, useState } from 'react';
+import { neuOn } from './neuMode.js';
+import HoldToSend from './HoldToSend.jsx';
 import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, sendFailedLine, reachReason, invitedRowLine } from '@app/lib/inviteBatch';
 
 // ONE LIT BUTTON (11/21/2026, UX_05 "maximum ONE primary"): this block's lit
@@ -133,9 +135,15 @@ export default function InviteToTheList({ guests, told, textBody, canEmail, send
       )}
       {emailShown && (
         <div className="si-actions">
-          <button className={'si-wide ' + (queueOn ? 'mini' : 'cta')} data-invite-email-go disabled={disabled} onClick={run}>
-            Send to {emailCount} by email
-          </button>
+          {neuOn(typeof window !== 'undefined' ? window.location.search : '') ? (
+            <HoldToSend className={'si-wide ' + (queueOn ? 'mini' : 'cta')} disabled={disabled} onSend={run}>
+              Send to {emailCount} by email
+            </HoldToSend>
+          ) : (
+            <button className={'si-wide ' + (queueOn ? 'mini' : 'cta')} data-invite-email-go disabled={disabled} onClick={run}>
+              Send to {emailCount} by email
+            </button>
+          )}
         </div>
       )}
       {step === 'sending' && (
