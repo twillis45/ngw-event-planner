@@ -178,4 +178,5 @@
 [data-neu][data-neu] .neu-wq-note{ margin:var(--neu-sp-gap) 0 0; font-size:var(--neu-ty-label); line-height:1.45; color:var(--neu-c-muted); }
 [data-neu][data-neu] .neu-wq-waysfoot{ margin-top:var(--neu-sp-gap); }
 /* the over-budget headline carries an amber lamp in both themes: in the light, where a warning is never coloured text (plain ink, the depth look's rule), the lamp is how the state shows */
-[data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:var(--neu-sp-gapTight); vertical-align:middle; border-radius:50%; background:var(--neu-c-led-warn-ring); box-shadow:0 0 0 2px color-mix(in srgb, var(--neu-c-led-warn-ring) 35%, transparent); }
+[data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn{ position:relative; }
+[data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn::before{ content:''; position:absolute; right:100%; top:50%; transform:translateY(-50%); width:var(--neu-led-size); height:var(--neu-led-size); margin-right:var(--neu-sp-gapTight); border-radius:50%; background:var(--neu-c-led-warn-ring); box-shadow:0 0 0 2px color-mix(in srgb, var(--neu-c-led-warn-ring) 35%, transparent); }
