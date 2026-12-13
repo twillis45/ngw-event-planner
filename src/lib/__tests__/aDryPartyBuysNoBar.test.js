@@ -37,7 +37,7 @@ test('the dry picks are the ones measured on 11/21/2026', () => {
   // rules (A7), both 11/21/2026: the rest were read from the wrong decision, or
   // priced by a factor that bought the alcohol at 20-70%.
   expect(DRY.map(([type, , o]) => `${type}: ${o}`).sort()).toEqual([
-    'Anniversary: Zero-proof / dry', 'Birthday: No alcohol', 'Client Dinner: No alcohol',
+    'Anniversary: Zero-proof / dry', 'Birthday: No alcohol', 'Brunch: No alcohol (coffee, tea and juice)', 'Client Dinner: No alcohol',
     'Crab Feast: Dry / family-friendly', 'Dinner Party: Zero-proof / dry', 'Fish Fry: Family-friendly / dry',
     'Fundraiser / Gala: Dry', 'Gender Reveal: Mocktails + soft drinks only', 'Get-Together: Dry / family-friendly',
     'Graduation: No alcohol', 'Halloween Party: Zero-proof only', 'Holiday Party: Zero-proof / dry',

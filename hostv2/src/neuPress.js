@@ -37,8 +37,14 @@ export function setPressPref(which, on) {
   write(which === 'keys' ? KEY_SOUND : HAPTICS, on ? '1' : '0');
 }
 
-// ── The click: 18 ms of noise through a band-pass, falling fast. Reads as a
-// soft key, not a beep. One shared context, resumed inside the press itself.
+// ── The click: a thunk, not a tick (owner 12/12/2026: "less treble, less
+// staccato, more of a thick thunk"). Two parts, both low:
+//   • the body: a sine that falls from 170 Hz to 70 Hz over ~90 ms, eased in
+//     over 4 ms so it has no hard edge and out over ~120 ms so it rings;
+//   • the contact: 25 ms of noise through a 500 Hz low-pass, so there is a felt
+//     "knock" at the start with nothing above the mids.
+// Phone speakers give up below ~150 Hz, so the body starts at 170, not 60.
+// One shared context, resumed inside the press itself.
 let ac = null;
 let noise = null;
 function ctx() {
@@ -47,10 +53,10 @@ function ctx() {
   if (!AC) return null;
   try {
     ac = new AC();
-    const n = Math.floor(ac.sampleRate * 0.018);
+    const n = Math.floor(ac.sampleRate * 0.025);
     noise = ac.createBuffer(1, n, ac.sampleRate);
     const d = noise.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
   } catch { ac = null; }
   return ac;
 }
@@ -61,16 +67,30 @@ export function keyClick() {
   if (!a || !noise) return;
   try {
     if (a.state === 'suspended') a.resume();
+    const t = a.currentTime;
+    // The body.
+    const osc = a.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(170, t);
+    osc.frequency.exponentialRampToValueAtTime(70, t + 0.09);
+    const body = a.createGain();
+    body.gain.setValueAtTime(0.0001, t);
+    body.gain.linearRampToValueAtTime(0.55, t + 0.004);
+    body.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    osc.connect(body).connect(a.destination);
+    osc.start(t);
+    osc.stop(t + 0.13);
+    // The contact.
     const src = a.createBufferSource();
     src.buffer = noise;
-    const bp = a.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.value = 2600;
-    bp.Q.value = 1.1;
+    const lp = a.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 500;
+    lp.Q.value = 0.7;
     const g = a.createGain();
-    g.gain.value = 0.32;
-    src.connect(bp).connect(g).connect(a.destination);
-    src.start();
+    g.gain.value = 0.3;
+    src.connect(lp).connect(g).connect(a.destination);
+    src.start(t);
   } catch { /* sound is never critical */ }
 }
 

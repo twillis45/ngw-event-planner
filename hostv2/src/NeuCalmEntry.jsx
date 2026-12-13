@@ -10,7 +10,7 @@ import { Glyph } from './glyphs';
 
 export const CALM_SEEN_KEY = 'ngw-neu-calm-seen';
 
-export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, lead = null, then = [] }) {
+export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, lead = null, then = [], parts = null, partsLine = null }) {
   const num = useRef(null);
   const key = useRef(null);
   useEffect(() => {
@@ -45,10 +45,22 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, lead 
         )}
         <h1 className="neu-calm-name">{name}</h1>
         {dateLabel && <p className="neu-calm-date">{dateLabel}</p>}
+        {/* WHERE THE PLAN STANDS (canvas QE-D / QE-IL / QE-IP / QE-W): one bead per plan part, the way the ribbon counts them: handled
+            is filled, the part that is next is lit, the rest are carved in. The line under them says it in words. Only what the plan holds. */}
+        {parts && parts.length > 0 && (
+          <div className="neu-calm-parts" data-neu-calm-parts>
+            <div className="neu-calm-dots" role="img" aria-label={partsLine || undefined}>
+              {parts.map((st, i) => <span key={i} className={'neu-calm-dot is-' + st} aria-hidden="true" />)}
+            </div>
+            {partsLine && <p className="neu-calm-line">{partsLine}</p>}
+          </div>
+        )}
         {ask && <p className="neu-calm-ask">One thing first: {ask.replace(/^./, (c) => c.toLowerCase()).replace(/[^.?!]$/, (c) => c + '.')}</p>}
       </div>
       <div className="neu-calm-foot">
         <button type="button" className="neu-calm-go" ref={key} data-neu-calm-go onClick={onOpen}><i className="neu-led" aria-hidden="true" />Open the plan</button>
+        {/* The keyboard's way in, said where there is a keyboard (1024 and up; neu.css hides it below). */}
+        <p className="neu-calm-enter" aria-hidden="true"><span className="neu-calm-kbd"><Glyph name="enter" /></span>opens it</p>
         <p className="neu-calm-wait">Everything else can wait.</p>
       </div>
       </div>

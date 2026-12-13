@@ -78,6 +78,18 @@ const directTagFor = (s) => {
 };
 export const dietTagFor = (s) => directTagFor(s) || phraseTags(s)[0] || null;
 
+// A meal pick's tag, or null. A meal is a dish or a meal type, never an
+// allergy by prefix (owner, 12/12/2026): the meal "Fish" read as "Fish
+// allergy" because the tag starts with the word. An allergy tags a meal only
+// when the meal is its exact name.
+export const mealTagFor = (meal) => {
+  const m = String(meal || '').trim();
+  if (!m || m === '—') return null;
+  const tag = directTagFor(m);
+  if (tag && ALLERGY_TAGS.includes(tag) && tag.toLowerCase() !== m.toLowerCase()) return null;
+  return tag;
+};
+
 // ─── ONE READER OF "WHAT DOES THIS PERSON NEED TO AVOID" ─────────────────────
 // Every capture field a guest's needs can live in (needs, allergens, diets,
 // meal) and a plus-one's (plusOneNeeds, plusOneMeal), read once. A guest and
@@ -94,9 +106,9 @@ const personOf = (who, name, noteParts, structured, meal, text) => {
     tagsOfPart(p).forEach((t) => tags.add(t));
   }
   const m = String(meal || '').trim();
-  // A meal is a dish she chose, not a need: only an exact diet name tags it
+  // A meal is a dish she chose, not a need: only a diet name tags it
   // ("Vegetarian"); "Shrimp pasta" is not a shellfish allergy.
-  const mealTag = m && m !== '—' ? directTagFor(m) : null;
+  const mealTag = mealTagFor(m);
   const mealTags = mealTag ? [mealTag] : [];
   mealTags.forEach((t) => tags.add(t));
   const all = [...tags].sort((a, b) => DIET_TAGS.indexOf(a) - DIET_TAGS.indexOf(b));
@@ -134,6 +146,17 @@ export function guestDietCounts(event) {
     for (const p of personNeeds(g)) for (const tag of p.tags) out[tag] = (out[tag] || 0) + 1;
   }
   return out;
+}
+
+/** Guests who are coming (or have not answered) and have given no dietary word at all: no notes, no chips, no meal (the diet step's "3 haven't said"). */
+export function guestsSilentOnDiet(event) {
+  let n = 0;
+  for (const g of (Array.isArray(event && event.guests) ? event.guests : [])) {
+    if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
+    const people = personNeeds(g);
+    if (people.every((p) => !p.items.length && !p.meal && !p.tags.length)) n += 1;
+  }
+  return n;
 }
 
 // The allergies: a reported one is a safety fact, not a preference. Gluten-free

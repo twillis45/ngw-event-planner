@@ -103,7 +103,7 @@ describe('timing category resolver', () => {
     // timingProvenance citing avantstay-anniversary-2026 (decide at six months out), and
     // Birthday's `surprise` decision authors one too (Paperless Post and Punchbowl, which
     // disagree): authored grounding, not resolver reach.
-    expect(grounded).toBeLessThan(46); // still conservative — no over-reach into choice decisions
+    expect(grounded).toBeLessThan(47); // 47 on 12/12/2026: Brunch joined (its dietary decision is an invitation-timed ask) // still conservative — no over-reach into choice decisions
   });
 });
 

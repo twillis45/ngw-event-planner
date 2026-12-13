@@ -9,7 +9,7 @@
 // for a phone); Month is a grid whose days open their list below it.
 import NeuCalendarRail from './NeuCalendarRail.jsx';
 import { neuOn } from './neuMode.js';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Sheet from '@app/guestsKit/Sheet';
 import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
 import { localISO, getToday } from '@app/lib/dates';
@@ -396,6 +396,23 @@ function Subscribe({ event, signedIn, onSave, onLine, onSignIn }) {
   );
 }
 
+// True from 1024px up. Module-level, so a resize never remounts the sheet.
+function useWide(q = '(min-width:1024px)') {
+  const ok = typeof window !== 'undefined' && typeof window.matchMedia === 'function';
+  const [on, setOn] = useState(() => (ok ? window.matchMedia(q).matches : false));
+  useEffect(() => {
+    if (!ok) return undefined;
+    const m = window.matchMedia(q);
+    const f = () => setOn(m.matches);
+    f(); m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, [q, ok]);
+  return on;
+}
+// A plate on a big screen (the rail's, the month's); on a phone, or off the flag, it is not there and its children stand as before.
+function Cols({ on, children }) { return on ? <div className="neu-cal-cols" data-neu-cal-cols>{children}</div> : <>{children}</>; }
+function Plate({ on, cls, children, ...rest }) { return on ? <div className={'neu-cal-plate ' + cls} {...rest}>{children}</div> : <>{children}</>; }
+
 export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program = null, questionsWaiting = 0, onOpenGuests }) {
   const today = localISO(getToday());
   const { items, undatedItems } = useMemo(() => calendarItems(event), [event]);
@@ -405,7 +422,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
     for (const it of items) (m[it.date] = m[it.date] || []).push(it);
     return m;
   }, [items]);
-  const [view, setView] = useState(readView);
+  const [viewPick, setView] = useState(readView);
   // A calendar step is a checklist row: its index in the plan's timeline.
   const [opened, setOpened] = useState(null);
   const [adding, setAdding] = useState(false);
@@ -414,6 +431,10 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   // Past due folds in the depth look (owner screenshot 12/9 13:09: "collapse"): the count and a key, the list on tap.
   const [lateOpen, setLateOpen] = useState(false);
   const neuCal = neuOn(typeof window !== 'undefined' ? window.location.search : '');
+  // ON A LAPTOP OR A LANDSCAPE IPAD (canvas CL-D / CL-IL) the month and the rail stand side by side, so there is no "Show the
+  // month" key to find and no Today / Week / Month switch: the month is always there. The phone keeps its own switch.
+  const wide = useWide();
+  const view = neuCal && wide ? 'month' : viewPick;
   const step = onToggleStep ? {
     of: (it) => (it && it.kind === 'task' ? (event.timeline || []).findIndex((t) => t && 'task-' + (t.id || t.task) === it.id) : -1),
     toggle: (it) => { const i = step.of(it); if (i >= 0) onToggleStep(i); },
@@ -435,7 +456,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   const late = useMemo(() => items.filter((it) => it.overdue && !it.done).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)), [items]);
 
   return (
-    <div data-calendar data-month-grid={neuCal && monthGrid ? '' : undefined}>
+    <div data-calendar data-month-grid={neuCal && (monthGrid || wide) ? '' : undefined}>
       {/* THE STRONG HEADLINE (owner, 11/29/2026; UX_12 §4): late, else due today,
           else this week, from calendarToday (the Today view's own groups). */}
       {(() => { const h = calendarHeadline(event); return (
@@ -447,6 +468,13 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       ); })()}
       {/* THE CALENDAR RAIL (P3 = concept C4, owner-approved 12/8; ?neu=1): one
           rail, distance is time; a bead opens its day in the Month view. */}
+      <Cols on={neuCal && wide}>
+      <Plate on={neuCal && wide} cls="is-rail" data-neu-cal-rail-plate>
+      {neuCal && wide && (
+        <div className="neu-cal-ph">
+          <div className="neu-cal-pt"><h2 className="neu-cal-h">Your plan by date</h2><p className="neu-cal-s">Nearer days get more room</p></div>
+        </div>
+      )}
       {neuOn(typeof window !== 'undefined' ? window.location.search : '') && (
         <NeuCalendarRail items={items} today={today} eventDate={event.date || null} dayName={dayName}
           startLabel={(() => { const m = /^(\d{1,2}):(\d{2})/.exec(String(event.startTime || '')); if (!m) return null; const h = +m[1]; return (h % 12 || 12) + (m[2] !== '00' ? ':' + m[2] : '') + (h < 12 ? ' AM' : ' PM'); })()}
@@ -464,6 +492,8 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
         {neuCal && <button type="button" className="mini neu-cal-grid" data-cal-grid aria-pressed={monthGrid} onClick={() => { setMonthGrid((v) => !v); pick('month'); }}>{monthGrid ? 'Hide the month' : 'Show the month'}</button>}
         {onSave && <button className={'mini' + (neuCal ? ' neu-cal-add' : '')} data-cal-add aria-label={neuCal ? 'Add a date' : undefined} onClick={() => setAdding(true)}>{neuCal ? '+' : '+ Add a date'}</button>}
       </div>
+      </Plate>
+      <Plate on={neuCal && wide} cls="is-month" data-neu-cal-month-plate>
       {/* NO DATE YET (gaps 8 and 11): the steps are named, in order, with their
           lead, and each opens its step. With no event date, she is asked for
           one first: every step's day counts back from it. */}
@@ -523,6 +553,12 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
         <strong className="cal-range" data-cal-range aria-live="polite">{rangeLabel(anchor, view)}</strong>
         <button className="mini" aria-label={view === 'month' ? 'Next month' : 'Next week'} onClick={() => move(1)}><Glyph name="chevron" size={GLYPH_SIZES.lead} /></button>
       </div>
+      {neuCal && wide && (
+        <p className="neu-cal-s neu-cal-today" data-neu-cal-today>
+          Today · {dayName(today, { weekday: 'short', month: 'short', day: 'numeric' })}
+          {event.date && event.date > today ? ' · ' + Math.round((Date.parse(event.date + 'T12:00:00') - Date.parse(today + 'T12:00:00')) / 86400000) + ' days' : ''}
+        </p>
+      )}
 
       {late.length > 0 && (
         <div className="cal-late" data-cal-late>
@@ -611,6 +647,9 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
         </>
       )}
       </>}
+      {neuCal && wide && <p className="neu-cal-legend" data-neu-cal-legend>A dot is a step due that day; a ring is one that is late. Tap a day to see its steps.</p>}
+      </Plate>
+      </Cols>
 
       {/* THE DEPTH LOOK'S FOOT (owner 12/10, "how can we improve workflow"):
           one way out, the one that stays true. Subscribing keeps her calendar

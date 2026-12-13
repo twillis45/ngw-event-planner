@@ -11,17 +11,16 @@ import InvitePage from '@app/guestsKit/InvitePage.jsx';
 import InviteDesignPage from '@app/guestsKit/InviteDesignPage.jsx';
 import NeuInviteDesign from './NeuInviteDesign.jsx';
 import NeuGuestsBody from './NeuGuests.jsx';
+import NeuGuestsPair from './NeuGuestsPair.jsx';
 import InviteMessagePage from '@app/guestsKit/InviteMessagePage.jsx';
 import InviteRulesPage from '@app/guestsKit/InviteRulesPage.jsx';
 import UpdatesPage from '@app/guestsKit/UpdatesPage.jsx';
-import UpdatesSummary from '@app/guestsKit/UpdatesSummary.jsx';
 import QrSheet from '@app/guestsKit/QrSheet.jsx';
 import { useEffect, useState } from 'react';
 import { useLayout } from '@app/guestsKit/layout.js';
 import { KitHostContext } from '@app/guestsKit/kitHost.js';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
-import './neu-updates.css';
 import { Glyph } from './glyphs';
 
 const TITLE = { guests: 'Guests', invite: 'Your invite', 'invite-design': 'Design your invite', 'invite-message': 'Message', 'invite-rules': 'Rules', updates: 'Updates and questions' };
@@ -95,17 +94,12 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
       {page === 'invite-design' && <InviteDesignPage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-design'])} status={line} backRow={backRow} onBack={onBack} backTo={backTo} />}
       {page === 'invite-message' && <InviteMessagePage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-message'])} status={line} />}
       {page === 'invite-rules' && <InviteRulesPage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-rules'])} status={line} />}
-      {page === 'updates' && (layout === 'split'
-        ? <div className="gk-ga-split" data-ga-split>
-            <UpdatesSummary ev={event} save={save} onOpenGuests={onBack} />
-            <UpdatesPage key={event.id} ev={event} save={save} nav={navbar(TITLE.updates)} status={line} openSheet={openSheet} />
-          </div>
-        : <UpdatesPage key={event.id} ev={event} save={save} nav={navbar(TITLE.updates)} status={line} openSheet={openSheet} />)}
+      {page === 'updates' && <UpdatesPage key={event.id} ev={event} save={save} nav={navbar(TITLE.updates)} status={line} openSheet={openSheet} />}
     </div>
   );
   // `sample` rides in the host context so every send sheet reads it from one place (owner, 12/8/2026).
   return (
-    <KitHostContext.Provider value={actions ? { ...actions, sample: !!sample, ...(neu ? { neuInvite: NeuInviteDesign, neuGuests: NeuGuestsBody } : null) } : null}>
+    <KitHostContext.Provider value={actions ? { ...actions, sample: !!sample, ...(neu ? { neuInvite: NeuInviteDesign, neuGuests: NeuGuestsBody, neuGuestsPair: NeuGuestsPair } : null) } : null}>
       <div className="gk gk-v2" data-guests-kit={page} role="dialog" aria-modal="true" aria-label={TITLE[page]} style={box || undefined}>
         {/* ONE FRAME AT EVERY LAYOUT (12/4/2026). The phone used to render the
             page bare and a tablet wrapped it, so turning a phone on its side (or

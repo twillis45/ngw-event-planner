@@ -56,7 +56,7 @@ describe('every step declares where its work is done', () => {
       }
     }
     expect(bad).toEqual([]);
-    expect(pbm.ALL_PLAYBOOKS.length).toBe(48);
+    expect(pbm.ALL_PLAYBOOKS.length).toBe(49); // 49 on 12/12/2026: Brunch
     expect(n).toBeGreaterThan(1500);
   });
 
@@ -88,7 +88,7 @@ describe('every step declares where its work is done', () => {
       }
     }
     expect(wrong.slice(0, 40)).toEqual([]);
-    expect(playbooks.size).toBe(48);
+    expect(playbooks.size).toBe(49); // 49 on 12/12/2026: Brunch
     expect(rows).toBeGreaterThan(5000);
   });
 
@@ -582,7 +582,7 @@ describe('when she cooks, only a step that is purely catering drops', () => {
 
   test('every step whose caterer comes out when she cooks is classified', () => {
     const bad = [];
-    expect(HOST.length).toBe(45);
+    expect(HOST.length).toBe(46); // 46 on 12/12/2026: Brunch
     expect(HOST.some((pb) => pb.type === 'Board Meeting')).toBe(false);
     for (const pb of HOST) {
       for (const s of stepsOf(pb)) {
@@ -762,7 +762,7 @@ describe('each host-shell playbook’s shop clock is its real grocery run', () =
     'Pupusa Gathering': ['t_source'], 'Ethiopian Coffee Ceremony': ['t_pantry', 't_freshpickup'], Repast: ['t_supplies'],
     'Kwanzaa Gathering': ['t_nonperish_shop', 't_fresh_shop'], 'Thanksgiving Hosting': ['t_shop'],
     Friendsgiving: ['t_shop', 't_shop_basics'], 'Halloween Party': ['t_shop_food'], "New Year's Eve Party": ['t_shop'],
-    'PTA / Booster Fundraiser': ['t_shop'],
+    'PTA / Booster Fundraiser': ['t_shop'], Brunch: ['t_shop'],
   };
   // The host-shell playbooks with no grocery run of their own, and why.
   const NO_RUN = {

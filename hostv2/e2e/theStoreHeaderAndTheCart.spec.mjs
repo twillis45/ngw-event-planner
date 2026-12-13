@@ -125,7 +125,7 @@ test('without ?neu=1 the list keeps its price line, store menu, group bar, "Chec
 // price opens to where it came from; Chips have no per-store data, so no ranges.
 const GROCERY_PLAN = { ...PLAN, id: 'item-neu', sourcing: undefined };
 const openRow = async (sheet, name) => {
-  // ?neu=1 has no groups: every line is already in the flat list.
+  // ?neu=1: every category starts open, so every line is already on screen.
   await sheet.getByRole('button', { name: new RegExp('^Open ' + name) }).first().click();
   return sheet.page().locator('[data-shop-item-sheet]');
 };
@@ -281,21 +281,27 @@ test('?neu=1: a line that carries a diet flag shows it in the sheet as one quiet
   await expect(row.locator('[data-word], .f-amt2, .f-store, [data-store-math]')).toHaveCount(0);
   await expect(row.locator('[data-amount-line] b')).toHaveCount(1);
 });
-test('?neu=1: the list is flat rows with no group header; bought lines sit last under one hairline, and carry no Paid field', async ({ page }) => {
+// CATEGORIES, NOT ONE FLAT LIST (owner, 12/12/2026: "Food list shouldn't be flat, we
+// need categories"). Each category is a plate with its own head; inside one, bought
+// lines still sit last under one hairline.
+test('?neu=1: the list is in category plates, each with its own head; bought lines sit last in their plate, and carry no Paid field', async ({ page }) => {
   const sheet = await boot(page, '&neu=1', GROCERY_PLAN);
   const food = sheet.locator('[data-food-row]');
   expect(await food.count()).toBeGreaterThan(2);
-  await expect(sheet.locator('.fg-head, .fg-badge, .fg-label, .fg-sub, .fg-track, .f-paid-row')).toHaveCount(0);
-  await expect(sheet.locator('.fgroup')).toHaveCount(1);
+  await expect(sheet.locator('.fg-head, .fg-badge, .fg-track, .f-paid-row')).toHaveCount(0);
+  const cats = sheet.locator('.fgroup.neu-cat');
+  expect(await cats.count()).toBeGreaterThan(1);
+  expect(await sheet.locator('.neu-cat-head').count()).toBe(await cats.count());
+  const mains = sheet.locator('[data-shop-cat]', { has: page.getByRole('button', { name: /^Open Chicken wings/ }) });
+  await expect(mains.locator('.neu-cat-head')).toHaveAttribute('aria-expanded', 'true');
   const open = await openRow(sheet, 'Chicken wings');
   await open.getByRole('button', { name: /^Got it/ }).click();
   await expect(page.locator('[data-shop-item-sheet]')).toHaveCount(0);
-  const rows = await sheet.locator('[data-food-row]').evaluateAll((els) => els.map((e) => ({ got: e.classList.contains('got'), first: e.classList.contains('first-got') })));
+  const rows = await mains.locator('[data-food-row]').evaluateAll((els) => els.map((e) => ({ got: e.classList.contains('got'), first: e.classList.contains('first-got') })));
   const firstGot = rows.findIndex((r) => r.got);
-  expect(firstGot).toBeGreaterThan(0);
+  expect(firstGot).toBeGreaterThanOrEqual(0);
   expect(rows.slice(firstGot).every((r) => r.got), 'every bought line is after every unbought one').toBe(true);
-  expect(rows.filter((r) => r.first)).toHaveLength(1);
-  expect(rows[firstGot].first).toBe(true);
+  expect(rows.filter((r) => r.first)).toHaveLength(firstGot > 0 ? 1 : 0);
   await expect(sheet.locator('.f-paid-row, [data-paid-row]')).toHaveCount(0);
   const reopened = await openRow(sheet, 'Chicken wings');
   await expect(reopened.getByText('What you paid')).toBeVisible();

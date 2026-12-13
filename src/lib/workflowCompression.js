@@ -71,6 +71,7 @@ export const STANDARD_LEAD_DAYS = {
   'Client Dinner':      21, // 3 weeks
   'Crab Feast':         42, // 6 weeks — casual backyard gathering (see provenance)
   Friendsgiving:        21, // 3 weeks — the casual-dinner invite window (see provenance)
+  Brunch:               21, // 3 weeks — the casual-party invite window (see provenance)
   'Group Trip':        120, // 4 months — headcount and deposits before booking (see provenance)
   Other:                91, // 3 months default
 };
@@ -130,6 +131,9 @@ export const STANDARD_LEAD_PROVENANCE = {
   // planned the day the What to Bring list goes out. Without this row it fell
   // to the 91-day default and a host six days out read as 85 days behind.
   Friendsgiving:      { tier: 'researched', sources: ['paperlesspost-invites'], verificationStatus: 'researched', claim: 'Casual dinner invitations go out 2–4 weeks ahead; 21d = 3 weeks, the middle of the sourced range.' },
+  // 12/12/2026: Brunch (its own type now) is a casual party on the same invite
+  // window; without this row it fell to the 91-day default.
+  Brunch:             { tier: 'researched', sources: ['paperlesspost-invites'], verificationStatus: 'researched', claim: 'Casual party invitations go out 2–4 weeks ahead; 21d = 3 weeks, the middle of the sourced range.' },
   // 11/19/2026 (G61): a group trip starts when the headcount and deposits are
   // locked — 4-6 months out for a golf group, ahead of the lodging that books
   // 3-4 months out; AvantStay calls three months out "slim pickings".

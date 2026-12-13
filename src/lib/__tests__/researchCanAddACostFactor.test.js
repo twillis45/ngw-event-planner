@@ -63,13 +63,13 @@ describe('(premise) the gap is real and has a real denominator', () => {
     }
     // 11/15/2026: the Friendsgiving playbook joined the corpus (46 types, 6 decisions); this count moved with it.
     // 11/19/2026 (G61): the Group Trip playbook joined the corpus (47 types, 4 decisions); this count moved with it.
-    expect(candidates).toBe(164); // 12/10/2026: Couples Trip joined (48 types); 3 of its decisions touch the budget and are noCostEffect by design.
+    expect(candidates).toBe(169); // 12/12/2026: Brunch joined (49 types, 5 decisions). // 12/10/2026: Couples Trip joined (48 types); 3 of its decisions touch the budget and are noCostEffect by design.
     // // +1: Thanksgiving's drinks question (owner, 11/26/2026)
     // 108 -> 155 on 11/21/2026 (owner ruling "Apply all but leave crab"): 47
     // decisions' factors became line rules (costViaLines) or were removed as
     // dead or unsourced; only Crab Feast's four and NYE's cited toast remain.
     // The research path this file proves still adds a factor to any of them.
-    expect(without).toBe(159); // +3 on 12/10/2026: Couples Trip (budget-touching, noCostEffect by design)   // +1 on 11/26/2026: Thanksgiving's drinks question   // +2 on 11/19/2026: Group Trip's money_plan and split_rule touch the budget and are noCostEffect by design (no sourced multiplier);
+    expect(without).toBe(164); // +5 on 12/12/2026: Brunch // +3 on 12/10/2026: Couples Trip (budget-touching, noCostEffect by design)   // +1 on 11/26/2026: Thanksgiving's drinks question   // +2 on 11/19/2026: Group Trip's money_plan and split_rule touch the budget and are noCostEffect by design (no sourced multiplier);
   });
 });
 
@@ -78,7 +78,7 @@ describe('the picker can now aim at them', () => {
     let offered = 0;
     for (const pb of ALL_PLAYBOOKS) offered += getFieldPaths(pb).filter((p) => p.kind === 'cost-factor').length;
     // 11/19/2026 (G61): the Group Trip playbook joined the corpus (47 types, 4 decisions); this count moved with it.
-    expect(offered).toBe(164); // +1: Thanksgiving's drinks question (owner, 11/26/2026)
+    expect(offered).toBe(169); // 12/12/2026: Brunch joined (49 types, 5 decisions). // +1: Thanksgiving's drinks question (owner, 11/26/2026)
   });
 
   test('and a target with nothing yet says so in its label', () => {

@@ -11,7 +11,7 @@ const NEU = read('neu.css');
 describe('the live day, behind ?neu=1, is TD5', () => {
   it('only once the doors are open and a moment is on, behind the flag', () => {
     expect(DAY).toContain('const neuLive = neuDay && !!liveDay && !!doorsOpen && !!nowCue && !dayAllDone;');
-    expect(DAY).toContain('{neuLive && neuLiveEl()}');
+    expect(DAY).toContain('{neuLiveEl()}');   // now inside the stage (neuLive only: if (!neuLive) return the plain head), canvas TD5-D/IL/IP
   });
   it('the dial opens on the moment that is on and turns to look; Done is the now card’s own write', () => {
     expect(DAY).toContain('<NeuDayDial ros={ros} dayIdx={shown} setDayIdx={setLiveIdx}');

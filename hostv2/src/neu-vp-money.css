@@ -1,0 +1,138 @@
+/* ─── MONEY AND FOOD ON A TABLET AND A LAPTOP (NeuVpParts.jsx; canvas MN-D, MN-IL, FD-D, FD-IL, FD-IP; owner 12/12/2026:
+   "parity is not name only, the new screens are not copies of the current layout, they need to be improved and redesigned") ──
+   Past 600px the two part pages are laid out the way the boards draw them, not the phone's list stretched wide:
+     Your money   1024 up: two plates side by side. The left holds the figure, the narrow tall well with its legend beside it and
+                  the payment rows; the right holds Expected costs and the path. Under 1024: the same two plates, stacked.
+     Food         1024 up: two columns. The left is the next step as one lit key, with Start to finish under it; the right is
+                  the estimate, the list (what is still to buy, in place) and who is bringing what. 600 to 1023: the step, then
+                  the path beside who is bringing what, then the list.
+   ONE SOURCE (owner 12/12 01:33): every radius, size, gap and type size is a --neu-r-* / --neu-sz-* / --neu-sp-* / --neu-ty-* token
+   set by theme.js from neuTokens.json; every colour is a --neu-c-* token. The only literal sizes are the 1px and 2px of an edge.
+   Every selector starts [data-neu]; nothing here renders without the flag. */
+
+/* The kit's box is read once, when the page mounts. On a portrait tablet the rail is open while the page opens and tucks away
+   after, so the page kept a 300px strip of the screen behind it. Under 1024 the places are a menu, never a column: the page is the screen. */
+@media (max-width:1023px){ [data-neu] .gk.gk-part{ left:0 !important; } }
+
+@media (min-width:768px){
+  /* The page's own title becomes the small line it is (the figure and the step are the headline). */
+  [data-neu][data-neu] .gk.gk-v2.gk-part .view:has(.neu-vp-cols) .ltrow .lt{ font-size:var(--neu-ty-body) !important; font-weight:500 !important; letter-spacing:0 !important; color:var(--neu-c-ink2); }
+  [data-neu][data-neu] .gk.gk-part .tablet .view:has(.neu-vp-cols) > .ltrow{ max-width:none; }
+  [data-neu] .gk.gk-part .tablet .view > .partpage:has(.neu-vp-cols){ max-width:none; display:block; }
+  [data-neu] .gk.gk-part .tablet.compact .view:has(.neu-vp-cols) > .navbar{ left:var(--neu-sp-pad); }
+}
+
+/* ── the two columns ── */
+[data-neu] .neu-vp-cols{ display:flex; flex-direction:column; gap:var(--neu-sp-stack); color:var(--neu-c-ink); }
+[data-neu] .neu-vp-col{ display:flex; flex-direction:column; gap:var(--neu-sp-stack); min-width:0; }
+@media (min-width:1024px){
+  [data-neu] .neu-vp-cols{ display:grid; grid-template-columns:var(--neu-sz-colMainIl) minmax(0, 1fr); gap:var(--neu-sp-gapWide); align-items:start; }
+  [data-neu] .neu-vp-cols[data-vp="money"]{ align-items:stretch; }
+}
+@media (min-width:1280px){ [data-neu] .neu-vp-cols{ grid-template-columns:var(--neu-sz-colMain) minmax(0, 1fr); } }
+
+/* ── YOUR MONEY: each column is a raised plate (MN-D, MN-IL) ── */
+[data-neu] .neu-vp-cols[data-vp="money"] > .neu-vp-col{ padding:var(--neu-sp-pad); border-radius:var(--neu-r-hero); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu] .neu-vp-head{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
+[data-neu] .neu-vp-head-l{ font-size:var(--neu-ty-sub); color:var(--neu-c-muted); }
+[data-neu] .neu-vp-fig{ margin:0; font-size:var(--neu-ty-heroPhone); font-weight:800; line-height:1; letter-spacing:-.025em; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
+[data-neu] .neu-vp-fig.is-warn{ color:var(--neu-c-ink); }
+[data-neu] .neu-vp-fine{ margin:0; font-size:var(--neu-ty-label); line-height:1.45; color:var(--neu-c-muted); }
+[data-neu] .neu-vp-fine b{ color:var(--neu-c-ink2); font-weight:600; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-vp-chead{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
+[data-neu] .neu-vp-sub{ margin:0; font-size:var(--neu-ty-label); color:var(--neu-c-muted); }
+
+/* the card that held the well on the phone gives way to the plate; the tray that switches the view stays */
+[data-neu][data-neu] .neu-vp-cols .neu-wq-card{ margin:0; padding:0; border-radius:0; background:none; box-shadow:none; }
+[data-neu] .neu-vp-cols .neu-moneywell{ margin:0; gap:var(--neu-sp-stack); }
+[data-neu] .neu-vp-cols .neu-well-views{ margin:0 0 var(--neu-sp-gap); }
+[data-neu] .neu-vp-wellrow{ display:grid; grid-template-columns:var(--neu-sz-wellW) minmax(0, 1fr); gap:var(--neu-sp-stack); align-items:stretch; }
+[data-neu][data-neu] .neu-vp-wellrow .neu-wq{ width:var(--neu-sz-wellW); height:var(--neu-sz-wellH); border-radius:var(--neu-r-tray); }
+[data-neu][data-neu] .neu-vp-wellrow .neu-wq-in, [data-neu][data-neu] .neu-vp-wellrow .neu-wq-shade{ border-radius:var(--neu-r-tray); }
+[data-neu] .neu-vp-cols .neu-well-views .neu-wv{ min-height:var(--neu-sz-tap); }
+[data-neu] .neu-vp-wellrow span.neu-wq-band{ cursor:pointer; }
+/* the names live in the legend; the well is the picture */
+[data-neu] .neu-vp-wellrow .neu-wq-band > span, [data-neu] .neu-vp-wellrow .neu-wq-band > b{ display:none; }
+
+[data-neu] .neu-vp-leg{ display:flex; flex-direction:column; justify-content:space-between; gap:var(--neu-sp-gap); min-width:0; }
+[data-neu] .neu-vp-leg-top{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
+[data-neu] .neu-vp-leg-l{ font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-muted); }
+[data-neu] .neu-vp-leg-v{ font-size:var(--neu-ty-readout); font-weight:700; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
+[data-neu] .neu-vp-bands{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+[data-neu] .neu-vp-band{
+  display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; min-height:var(--neu-sz-tap); padding:0; border:0; background:none;
+  font:inherit; font-size:var(--neu-ty-body); color:var(--neu-c-ink); text-align:left; cursor:pointer;
+}
+[data-neu] .neu-vp-band > span{ flex:1 1 0; min-width:0; }
+[data-neu] .neu-vp-band > b{ font-size:var(--neu-ty-body); font-weight:600; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-vp-band.is-dim{ opacity:.5; }
+[data-neu] .neu-vp-band:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; border-radius:var(--neu-r-row); }
+[data-neu] .neu-vp-swatch{
+  flex:none; width:var(--neu-sz-swatch); height:var(--neu-sz-swatch); border-radius:var(--neu-r-swatch);
+  background:color-mix(in srgb, var(--neu-c-ink) calc(var(--neu-well-ink-from) + (var(--neu-well-ink-to) - var(--neu-well-ink-from)) * var(--k)), var(--neu-c-page));
+  box-shadow:inset 0 0 0 1px var(--neu-c-line);
+}
+[data-neu] .neu-vp-spent{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); margin:0; font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-vp-spent > i{ flex:none; width:var(--neu-sp-stack); border-top:2px dashed var(--neu-status-done); }
+
+/* the payment rows and the costs, as plates inside the plate */
+[data-neu] .neu-vp-cols .neu-wellrows{ border-radius:var(--neu-r-keyBig); padding:var(--neu-sp-gapTight); }
+[data-neu] .neu-vp-cols .neu-costcard{ border-radius:var(--neu-r-keyBig); padding:var(--neu-sp-gapRow); }
+[data-neu] .neu-vp-cols .neu-costtotal{ margin-top:0; border-radius:var(--neu-r-key); min-height:var(--neu-sz-tap); }
+[data-neu][data-neu] .neu-vp-cols .psh{ margin:0; font-size:var(--neu-ty-title); font-weight:800; letter-spacing:-.025em; line-height:1.1; color:var(--neu-c-ink); text-transform:none; }
+[data-neu] .neu-vp-cols .neu-niceline{ margin:0; font-size:var(--neu-ty-label); color:var(--neu-c-muted); }
+
+/* ── FOOD: the step plate, the carved wells ── */
+[data-neu] .neu-vp-step{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu] .neu-vp-kick{ margin:0; font-size:var(--neu-ty-note); color:var(--neu-c-muted); }
+[data-neu] .neu-vp-title{ margin:0; font-size:var(--neu-ty-heroTitle); font-weight:800; letter-spacing:-.025em; line-height:1.1; color:var(--neu-c-ink); text-wrap:balance; }
+[data-neu] .neu-vp-why{ margin:0; font-size:var(--neu-ty-body); line-height:1.5; color:var(--neu-c-ink2); }
+[data-neu] .neu-vp-step .neu-af-cta{ gap:var(--neu-sp-gap); }
+
+[data-neu] .neu-vp-path, [data-neu] .neu-vp-list, [data-neu] .neu-vp-bring{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); min-width:0; }
+[data-neu] .neu-vp-psh{ margin:0; padding:0 var(--neu-sp-gapTight); font-size:var(--neu-ty-note); font-weight:500; color:var(--neu-c-muted); text-transform:none; letter-spacing:0; }
+[data-neu] .neu-vp-well{ display:flex; flex-direction:column; padding:var(--neu-sp-gap) var(--neu-sp-heroPad); border-radius:var(--neu-r-group); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-vp-row{
+  display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; box-sizing:border-box; min-height:var(--neu-sz-tap); padding:var(--neu-sp-gapRow) 0; border:0; background:none;
+  font:inherit; color:var(--neu-c-ink2); text-align:left;
+}
+[data-neu] button.neu-vp-row{ cursor:pointer; }
+[data-neu] .neu-vp-row + .neu-vp-row, [data-neu] .neu-vp-grp + .neu-vp-grp{ border-top:1px solid var(--neu-c-line); }
+[data-neu] .neu-vp-grp > .neu-vp-row + .neu-vp-row{ border-top:1px solid var(--neu-c-line); }
+[data-neu] .neu-vp-row:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; border-radius:var(--neu-r-row); }
+[data-neu] .neu-vp-rt{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); flex:1 1 0; min-width:0; }
+[data-neu] .neu-vp-rn{ font-size:var(--neu-ty-body); line-height:1.3; color:var(--neu-c-ink2); }
+[data-neu] .neu-vp-rn.is-now{ font-weight:600; color:var(--neu-c-ink); }
+[data-neu] .neu-vp-rt small{ font-size:var(--neu-ty-note); line-height:1.35; color:var(--neu-c-muted); }
+[data-neu] .neu-vp-val{ flex:none; font-size:var(--neu-ty-label); color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-vp-chev{ flex:none; color:var(--neu-c-faint); }
+[data-neu] .neu-vp-grow .neu-vp-rn{ font-weight:600; color:var(--neu-c-ink); }
+[data-neu] .neu-vp-line{ padding-left:0; }
+
+/* a step's light: a carved round mark; done takes the tick, the step it is on takes the blue light */
+[data-neu] .neu-vp-mark{ flex:none; display:flex; align-items:center; justify-content:center; width:var(--neu-sz-stepMark); height:var(--neu-sz-stepMark); border-radius:var(--neu-r-pill); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-vp-mark.is-done{ color:var(--neu-status-done); }
+[data-neu] .neu-vp-box{ flex:none; width:var(--neu-sz-box); height:var(--neu-sz-box); border-radius:var(--neu-r-chip); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-vp-tok{ flex:none; display:flex; align-items:center; justify-content:center; width:var(--neu-sz-avatar); height:var(--neu-sz-avatar); border-radius:var(--neu-r-pill); font-size:var(--neu-ty-note); font-weight:600; color:var(--neu-c-ink2); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-vp-tok.is-open{ background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-muted); }
+[data-neu] .neu-vp-more{ margin:0; padding:var(--neu-sp-gapRow) 0 var(--neu-sp-gapTight); font-size:var(--neu-ty-note); color:var(--neu-c-muted); }
+[data-neu] .neu-vp-est{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); padding:0 var(--neu-sp-gapTight); }
+[data-neu] .neu-vp-est .neu-vp-fig{ font-size:var(--neu-ty-title); }
+[data-neu] .neu-vp-est .fine{ margin:0; font-size:var(--neu-ty-label); line-height:1.45; color:var(--neu-c-muted); }
+[data-neu] .neu-vp-est .fine b{ color:var(--neu-c-ink2); }
+[data-neu] .neu-vp-cols .neu-vp-col [data-part-rows="sourcing"], [data-neu] .neu-vp-cols [data-part-rows="trip"]{ margin:0; }
+
+/* FOOD under 1024 (FD-IP): the step across the top, the path beside who is bringing what, then the estimate and the list */
+@media (max-width:1023px){
+  [data-neu] .neu-vp-cols[data-vp="food"]{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--neu-sp-stack) var(--neu-sp-gap); align-items:start; }
+  [data-neu] .neu-vp-cols[data-vp="food"] > .neu-vp-col{ display:contents; }
+  [data-neu] .neu-vp-cols[data-vp="food"] .neu-vp-step{ grid-column:1 / -1; order:1; }
+  [data-neu] .neu-vp-cols[data-vp="food"] .neu-vp-path{ order:2; }
+  [data-neu] .neu-vp-cols[data-vp="food"] .neu-vp-bring{ order:2; }
+  [data-neu] .neu-vp-cols[data-vp="food"]:not(:has(.neu-vp-bring)) .neu-vp-path{ grid-column:1 / -1; }
+  [data-neu] .neu-vp-cols[data-vp="food"] .neu-vp-est{ grid-column:1 / -1; order:3; }
+  [data-neu] .neu-vp-cols[data-vp="food"] [data-part-rows="sourcing"]{ grid-column:1 / -1; order:4; }
+  [data-neu] .neu-vp-cols[data-vp="food"] .neu-vp-list{ grid-column:1 / -1; order:5; }
+  [data-neu] .neu-vp-cols[data-vp="food"] [data-part-rows="trip"]{ grid-column:1 / -1; order:6; }
+}
+@media (prefers-reduced-motion:reduce){ [data-neu] .neu-vp-band, [data-neu] .neu-vp-row{ transition:none; } }

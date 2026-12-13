@@ -30,7 +30,7 @@ describe('every playbook declares what the time she types means', () => {
       }
     }
     expect(bad).toEqual([]);
-    expect(pbm.ALL_PLAYBOOKS.length).toBe(48);
+    expect(pbm.ALL_PLAYBOOKS.length).toBe(49); // 49 on 12/12/2026: Brunch
   });
 
   test('run of show, invite and drafts agree with the meaning, on every playbook', () => {

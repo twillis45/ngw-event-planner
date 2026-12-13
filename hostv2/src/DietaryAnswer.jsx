@@ -1,0 +1,74 @@
+// DietaryAnswer — the Dietary decision in two groups (owner, 12/12/2026).
+//
+// "Allergy separate from meal etc in food." A meal type (what a guest eats:
+// Vegetarian, Vegan, Pescatarian) and an allergy or restriction (nuts,
+// shellfish, gluten …) were one row of chips. They are two groups now, each
+// with its own job:
+//   - a meal type asks "How many?" and, once answered, the plan adds the
+//     real, priced dish (the count is written to `dietCounts`, the one count
+//     the plan sizes from; owner ruling 12/12/2026: never an invented count);
+//   - an allergy names the lines on the list it affects, so they get checked.
+// Ticking one never changes the other: the answer list keeps both
+// (settleChoicePatch accumulates a multi answer) and the counts are separate keys.
+import { MEALS } from '@app/lib/dietOptions';
+import { dietaryCountsToAsk, itemDietaryFlags } from '@app/lib/playbooks';
+import { dietCountsFor } from '@app/lib/dietRows';
+import { answerList } from '@app/lib/decisionType';
+
+/** The meal types a Dietary answer can name ("Standard" is no answer here). */
+export const MEAL_TYPE_OPTIONS = Object.freeze(MEALS.filter((m) => m !== 'Standard'));
+
+/** A Dietary decision's options, split: meal types, then allergies and restrictions. */
+export function splitDietaryOptions(options) {
+  const all = Array.isArray(options) ? options : [];
+  return { meal: all.filter((o) => MEAL_TYPE_OPTIONS.includes(o)), allergy: all.filter((o) => !MEAL_TYPE_OPTIONS.includes(o)) };
+}
+
+/** "How many?" for each meal type ticked: one stepper each, written to dietCounts. */
+export function MealTypeCounts({ event, onCount }) {
+  const ticked = answerList((event.foodChoices || {}).dietary).filter((o) => MEAL_TYPE_OPTIONS.includes(o));
+  if (!ticked.length) return null;
+  const ask = new Set(dietaryCountsToAsk(event));
+  const counts = dietCountsFor(event);
+  return (
+    <div className="dm-counts" data-dietary-counts>
+      {ticked.map((k) => {
+        const open = ask.has(k);
+        const n = Number(counts[k]) || 0;
+        const word = k.toLowerCase();
+        return (
+          <div key={k} className={'dm-count' + (open ? ' dm-ask' : '')} data-meal-count={k}>
+            <span className="dm-q">{open ? 'How many ' + word + ' guests?' : k + ' guests'}</span>
+            <span className="dm-step">
+              <button type="button" className="mini dm-key" aria-label={'Fewer ' + word + ' guests'}
+                disabled={open || n <= 0} onClick={() => onCount(k, n - 1)}>−</button>
+              <output className="dm-n" aria-live="polite">{open ? '—' : n}</output>
+              <button type="button" className="mini dm-key" aria-label={'More ' + word + ' guests'}
+                onClick={() => onCount(k, open ? 1 : n + 1)}>+</button>
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Each allergy (those ticked on the answer, or `tags`), with the lines on the list it flags. */
+export function AllergyLines({ event, list, tags }) {
+  const ticked = (tags || answerList((event.foodChoices || {}).dietary)).filter((o) => !MEAL_TYPE_OPTIONS.includes(o));
+  if (!ticked.length) return null;
+  const live = (Array.isArray(list) ? list : []).filter((it) => it && !it.skipped);
+  return (
+    <ul className="dm-allergies" data-dietary-allergies>
+      {ticked.map((k) => {
+        const lines = live.filter((it) => itemDietaryFlags((it.dietDerived && it.short) || it.item || it.short, [k]).length)
+          .map((it) => it.short || it.item);
+        return (
+          <li key={k} data-allergy={k}>
+            <b>{k}</b>{' · '}{lines.length ? 'check ' + lines.join(', ') : 'no line on the list flags it'}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

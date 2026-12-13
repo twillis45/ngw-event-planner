@@ -32,7 +32,7 @@
   --neu-lip-needs: inset 0 calc(-1 * var(--neu-lip-w)) 0 color-mix(in srgb, var(--neu-status-needs) var(--neu-lip-mix), transparent), 0 var(--neu-lip-glow-y) var(--neu-lip-glow-blur) -10px color-mix(in srgb, var(--neu-status-needs) var(--neu-lip-glow-mix), transparent);
   --neu-lip-now: inset 0 calc(-1 * var(--neu-lip-w)) 0 color-mix(in srgb, var(--neu-status-now) var(--neu-lip-mix), transparent), 0 var(--neu-lip-glow-y) var(--neu-lip-glow-blur) -10px color-mix(in srgb, var(--neu-status-now) var(--neu-lip-glow-mix), transparent);
   --neu-lip-done: inset 0 calc(-1 * var(--neu-lip-w)) 0 color-mix(in srgb, var(--neu-status-done) var(--neu-lip-mix), transparent);
-  --neu-r-key: 18px; --neu-r-card: 24px; --neu-r-row: 16px; --neu-r-field: 12px; --neu-r-pill: 999px;
+  /* radii are neuTokens.json's, set by theme.js (--neu-r-*); defining one here put a second value on the same name (12/12/2026) */
   /* the app's own tokens, re-pointed: link words are ink; a selection's mark is the blue light */
   --steel-soft: var(--neu-c-ink);
   --sel-line: var(--neu-status-now);

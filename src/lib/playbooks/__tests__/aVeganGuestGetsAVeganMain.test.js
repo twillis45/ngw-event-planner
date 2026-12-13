@@ -41,7 +41,7 @@ const vegLine = (ev) => (playbookFoodPlan(ev).list || []).find((l) => l.id === '
 
 describe('every host-shell playbook declares a vegan main', () => {
   test('premise: the host shell offers 44 playbooks', () => {
-    expect(HOST.length).toBe(45);
+    expect(HOST.length).toBe(46); // 46 on 12/12/2026: Brunch
   });
 
   test('each declares `vegMainVegan`, a named dish', () => {

@@ -8,6 +8,8 @@ import { confirmVenue } from '@app/lib/venueFor';
 import DoneCard from './DoneCard.jsx';
 import { NeuDateRows } from './NeuDatePage.jsx';
 import { engineGo } from './partsEngine.js';
+import { NeuBxVenue, useBxWide } from './NeuBxB.jsx';
+import { risksModel } from './RisksPartPage.jsx';
 
 const light = (st) => <i className={'neu-light ' + (st === 'done' ? 'is-done' : st === 'needs' ? 'is-needs' : st === 'now' ? 'is-now' : 'is-open')} aria-hidden="true" />;
 const lightOf = (st) => (st === 'done' ? 'done' : st === 'now' ? 'now' : 'open');
@@ -72,7 +74,8 @@ export function NeuVenueChecks({ items, keys, go }) {
 
 const KIND_DONE = (vf, trip) => (trip ? (vf.isHome ? 'Staying with people' : 'A hotel or rental') : (vf.isHome ? 'A private home' : 'A venue'));
 
-export default function NeuVenuePage({ event, save, engine, a, common, s, path, onBack, unpark, vDone, more }) {
+export default function NeuVenuePage({ event, save, engine, a, common, s, path, onBack, unpark, vDone, more, risks = null }) {
+  const bx = useBxWide();
   const vf = s.vf;
   const trip = isTripEvent(event);
   const q = s.qs[0] || null;
@@ -134,10 +137,13 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     {rows && s.place.items.length > 0 && vf.display && (ask || !vDone) && cur !== 'address' ? <NeuVenueChecks items={s.place.items} keys={s.place.keys} go={a.space} /> : null}
     {rows && ask && cur === 'booked' ? <NeuDateRows rows={[...stepRows, stayRow]} /> : rows && ask && stayRow ? <NeuDateRows rows={[stayRow]} /> : null}
   </>);
-  return (
+  const page = (
     <PartPage {...common} part="venue" sub="" question={null} kicker={<NeuVenueKick steps={steps} label={kickLabel} />} hero={hero} guide={guide}
       actionOff={!!ask || !!q} pathAside={false} hidePath heading="Your venue, start to finish" path={parkedView ? { ...path, action: { step: null, kind: 'unpark', label: 'Put it back' } } : path}
       tap={{}} go={{ unpark, kind: () => pickKind('home'), where: a.venue, address: a.venue, space: a.space, book: a.vendors, ...engineGo(engine) }}
       after={after} moreTitle="Venue" more={more} />
   );
+  // TWO PANES (?neu=1, 1100 and wider; canvas BX-venue): the venue page beside the risks about the place (the rain plan).
+  // One lit key a screen: the risk's "Plan for this" is lit only when this page has no lit key of its own (an ask or a next step).
+  return bx ? <NeuBxVenue page={page} rows={risksModel(risks).rows} a={a} calm={!ask && !q && !path.action} /> : page;
 }

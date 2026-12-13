@@ -104,8 +104,9 @@ export default function CostSplitSheet({ event, plan, onSave, onLine, neu = fals
           {h.sub ? <GuideLine>{h.sub}</GuideLine> : null}
         </div>
       ); })()}
+      {/* The headline's guide line already says what to add; say it once (round four, owner 12/12/2026). */}
       <p className="grounding" style={{ margin: '2px 0 var(--sp-4)' }}>
-        Add who’s splitting and what each person paid. The app works out who pays whom — no money moves through the app; you settle up however you like.
+        {splitHeadline(event, plan).sub ? '' : 'Add who’s splitting and what each person paid. '}The app works out who pays whom — no money moves through the app; you settle up however you like.
       </p>
 
       {/* The answer leads: it is why the host opened the sheet. */}

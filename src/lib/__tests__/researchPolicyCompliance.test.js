@@ -51,8 +51,12 @@ import { RESEARCH_POLICIES } from '../knowledge/researchPolicies';
 // FLAGGED FOR A HUMAN RULING rather than quietly absorbed: this file says never
 // raise, and this raise is recorded here so it can be argued with. Splitting
 // another bundled line whose provenance is undated will move these again.
-const BASELINE_UNCORROBORATED = 37;
-const BASELINE_UNDATED = 41;
+// 12/12/2026 (Brunch): +4 and +2. Brunch's eggs (BLS alone) and its salmon
+// fishMain (salmon-retail-2026 alone) are single-source prices; it reuses Bridal
+// Shower's sparkling and ice lines, whose quantity claims rest on bar-provision-2026
+// alone and are undated, so each counts once more where it appears.
+const BASELINE_UNCORROBORATED = 41;
+const BASELINE_UNDATED = 43;
 
 const claimsResearch = (p) => p && typeof p === 'object'
   && (p.verificationStatus === 'cited' || p.verificationStatus === 'researched');

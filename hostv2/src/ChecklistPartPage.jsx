@@ -114,13 +114,15 @@ export default function ChecklistPartPage({ event, dinnerIds = null, a, common, 
   // THE DEPTH LOOK (?neu=1; canvas CK1-CK6): the phases are keys with their lights, the open phase's
   // steps are rows with lights, the step up next is the lit one. The path's own list steps aside.
   const neu = neuIsOn() && phases.length > 0;
-  const after = neu ? <>{borrowed}<NeuChecklist phases={phases} path={path} next={next} isOpen={isOpen} open={open} /></>
+  // TWO PLATES (canvas BX-checklist): PartsKitV2 sets common.pair from 1024 with nothing docked beside; the count and the lit key move onto the plates.
+  const pair = !!(neu && common && common.pair && next && prog.total);
+  const after = neu ? <>{borrowed}<NeuChecklist phases={phases} path={path} next={next} isOpen={isOpen} open={open} pair={pair} prog={prog} check={next ? () => a.checkTask(next.t.id) : null} /></>
     : borrowed || upNext ? <>{borrowed}{upNext}</> : null;
   return (
     <PartPage {...common} pathAside={false} pathInline={!neu} hideEmptyPath={neu} part="checklist" sub="" question={null}
-      hero={prog.total ? { label: 'Checked off', figure: prog.done + ' of ' + prog.total } : (({ label, figure }) => ({ label, figure }))(tasksEmptyHeadline())}
-      guide={guide} heading="Your checklist, start to finish" path={neu ? { ...path, steps: [] } : path} tap={tap}
-      go={{ check: next ? () => a.checkTask(next.t.id) : null, draft: a.draftTasks }}
+      hero={pair ? null : prog.total ? { label: 'Checked off', figure: prog.done + ' of ' + prog.total } : (({ label, figure }) => ({ label, figure }))(tasksEmptyHeadline())}
+      guide={pair ? null : guide} heading="Your checklist, start to finish" path={neu ? { ...path, steps: [] } : path} tap={tap}
+      go={{ check: next && !pair ? () => a.checkTask(next.t.id) : null, draft: a.draftTasks }}
       after={after} moreTitle={CHECKLIST_TITLE}
       more={[[{ key: 'all', label: 'Every step on one page', go: a.tasks },
         retired ? { key: 'retired', label: 'Steps no longer needed', val: String(retired), go: a.tasks } : null]]} />

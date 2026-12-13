@@ -1,0 +1,41 @@
+/* ─── ACCESSIBILITY FIXES IN THE DEPTH LOOK (independent reviewer, 12/12/2026) ─────────────────────────────────────────────
+   Measured by theDepthLookIsAccessible and theDepthLookReadsAloud. Tokens only; the only hand values are 1px and 2px. */
+
+/* The one polite live region (neuAnnounce.js): in the page for a screen reader, nowhere on screen. */
+.neu-ax-live, .neu-ax-h1{ position:fixed; left:0; top:0; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+
+/* Mark all, once used: it stays so the keyboard stays on it, and reads as spent (aria-disabled, so it keeps focus; a disabled button drops it). */
+[data-neu][data-neu][data-neu] .neu-af-key[aria-disabled="true"]{ box-shadow:var(--neu-carve); color:var(--neu-c-muted); cursor:default; }
+
+/* THE CALM ENTRY ALWAYS REACHES ITS KEY (reviewer 12/12: "Open the plan" was off screen with no scroll at 320x568 with a long name, and at
+   188x333, 200% zoom of 375). The gate scrolls when it is taller than the screen, and on a short screen it tightens (padding, gaps, the
+   ring, the name) so the key is on screen as it opens at 320x568. Specificity [data-neu-calm].neu-calm out-ranks the base rules. */
+[data-neu-calm].neu-calm{ overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; }
+@media (max-width:360px){
+  [data-neu-calm].neu-calm{ padding-left:var(--neu-sp-gap); padding-right:var(--neu-sp-gap); }
+  [data-neu-calm] .neu-calm-name{ overflow-wrap:anywhere; }
+}
+@media (max-height:640px){
+  [data-neu-calm].neu-calm{ padding-top:max(var(--neu-sp-pad), env(safe-area-inset-top)); padding-bottom:max(var(--neu-sp-gap), env(safe-area-inset-bottom)); }
+  [data-neu-calm] .neu-calm-mid{ gap:var(--neu-sp-gapRow); }
+  [data-neu-calm] .neu-calm-ring{ width:calc(var(--neu-sz-display) + var(--neu-sz-tap)); height:calc(var(--neu-sz-display) + var(--neu-sz-tap)); margin-bottom:var(--neu-sp-gapRow); }
+  [data-neu-calm] .neu-calm-well{ width:var(--neu-sz-doneMark); height:var(--neu-sz-doneMark); }
+  [data-neu-calm] .neu-calm-n{ font-size:var(--neu-ty-count); }
+  [data-neu-calm] .neu-calm-name{ font-size:var(--neu-ty-readout); }
+  [data-neu-calm] .neu-calm-ask{ margin-top:var(--neu-sp-gapTight); font-size:var(--neu-ty-lead); }
+  [data-neu-calm] .neu-calm-foot{ gap:var(--neu-sp-gapTight); }
+}
+
+/* THE DOCK AT 200% ZOOM (reviewer 12/12: the After tab clipped and the page scrolled sideways 17px at 188 to 195px). Four tabs at the
+   44px floor are 176px, so below 240px the island's side insets and padding give way, and a label that does not fit is cut, not spilled. */
+@media (max-width:240px){
+  [data-neu][data-neu][data-shell="new"] > .shell-tabs{ left:var(--neu-sp-gapRow); right:var(--neu-sp-gapRow); padding:0; }
+  [data-neu][data-neu][data-shell="new"] > .shell-tabs .shell-tab{ min-width:0; overflow:hidden; }
+  [data-neu][data-neu][data-shell="new"] > .shell-tabs .shell-tab > span{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+}
+
+/* THE DAY'S MENU BUTTON IS A TAP TARGET (reviewer 12/12: 66 x 37 at 1440). The tap token is its floor, both ways. */
+[data-neu][data-neu] button.ev-eyebrow{ min-height:var(--neu-sz-tap); min-width:var(--neu-sz-tap); }
+
+/* A heading or a step that the keyboard is sent to when the control it was on has gone is a place, not a control: no ring on it. */
+[data-neu-ax-focus]:focus{ outline:0; }

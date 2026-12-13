@@ -14,6 +14,7 @@ import { useEffect } from 'react';
 import PartPage, { PartRows } from '@app/guestsKit/PartPage.jsx';
 import { partPath } from '@app/lib/partPath';
 import { neuIsOn } from './DoneCard.jsx';
+import { NeuBxRisks, useBxWide } from './NeuBxB.jsx';
 import { normalizeRiskSeverity, riskSeverityLabel } from '@app/lib/riskSeverity';
 
 export const RISKS_TITLE = 'What could go wrong';
@@ -51,10 +52,13 @@ export function risksModel(risks) {
 
 export default function RisksPartPage({ risks, a, common, auto = false, split = false }) {
   const { rows, lead, path } = risksModel(risks);
+  const bx = useBxWide();
   const leadId = lead ? lead.focusKey : null;
   // From 1024 beside the sidebar the lead risk opens beside the list.
-  useEffect(() => { if (auto && leadId != null) a.openRisk(leadId, { lead: true }); }, [auto, leadId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (auto && !bx && leadId != null) a.openRisk(leadId, { lead: true }); }, [auto, leadId]); // eslint-disable-line react-hooks/exhaustive-deps
   const neu = neuIsOn();
+  // TWO PANES (?neu=1, 1100 and wider; canvas BX-risks): the lead risk and the rest beside the tiers.
+  if (bx) return <NeuBxRisks rows={rows} a={a} />;
   const first = (n) => rows.find((r) => TIER[r.sev] === n);
   const tap = Object.fromEntries([['safety', 0], ['now', 1], ['rest', 2]].map(([k, n]) => [k, first(n) ? () => a.openRisk(first(n).focusKey) : a.risksAll]));
   // On one column the lead risk is a card above the rows; beside the list it is the card.

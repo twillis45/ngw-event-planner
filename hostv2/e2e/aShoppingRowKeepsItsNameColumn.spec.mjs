@@ -71,11 +71,13 @@ const measure = (group) => group.locator('.frow.food-row').evaluateAll((rows) =>
   const n = r(name); const p = r(price);
   const overlap = !(n.right <= p.left + 0.5 || p.right <= n.left + 0.5 || n.bottom <= p.top + 0.5 || p.bottom <= n.top + 0.5);
   // A part of the amount line that breaks inside itself (each part is one word group).
+  // The item's kind ("whole bird, or breast for a small table", 12/10) is a sentence, not an
+  // amount part: it may run to a second line.
   const amt = row.querySelector('[data-amount-line]');
   // Lines are counted on the text itself (a Range's line boxes), so a part set
   // inline-block that wraps inside its own box is still caught.
   const lines = (el) => { const rg = document.createRange(); rg.selectNodeContents(el); return new Set([...rg.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size; };
-  const broken = amt ? [...amt.querySelectorAll(':scope > b, :scope > span')].filter((el) => lines(el) > 1).map((el) => el.textContent) : [];
+  const broken = amt ? [...amt.querySelectorAll(':scope > b, :scope > span:not([data-item-kind])')].filter((el) => lines(el) > 1).map((el) => el.textContent) : [];
   return { id: row.getAttribute('data-food-row'), text, nameW: Math.round(n.width * 10) / 10, widest: Math.round(widest * 10) / 10, overlap, broken,
     price: price.innerText.replace(/\s+/g, ' ').trim() };
 }).filter(Boolean));

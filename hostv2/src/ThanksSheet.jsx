@@ -5,8 +5,10 @@
 import { thankYouGiftLine, withGiftLine } from '@app/lib/giftLog';
 import { draftThankYou } from '@app/lib/doItForMe';
 import ContactLink from './ContactLink.jsx';
+import { neuOn } from './neuMode.js';
+import NeuThanksRun from './NeuThanksRun.jsx';
 
-export default function ThanksSheet({ event, profile, SheetHero, openDraft, writeGuest, toast }) {
+export default function ThanksSheet({ event, profile, SheetHero, openDraft, writeGuest, writeGuests, toast }) {
   const yes = (event.guests || []).map((g, i) => ({ g, i })).filter(x => x.g && x.g.rsvp === 'Yes');
   // `sent` counts ONLY real thank-yous. `queue` also drops the skipped,
   // so the run does not re-offer someone the host deliberately passed —
@@ -23,6 +25,15 @@ export default function ThanksSheet({ event, profile, SheetHero, openDraft, writ
     const gift = thankYouGiftLine(g);   // names the gift when the log says what it was (11/21/2026)
     return withGiftLine(first + ' — ' + String(base.body || 'Thank you for celebrating with us.').replace(/^\s*(hi|hey|hello)[^,\n]*,?\s*/i, ''), gift);
   };
+  // The two writes of the run, one place for both renders (the old sheet and the depth look's deck): their words are the record.
+  const markThanked = (g, i) => writeGuest(i, { thankYouSent: true }, queue.length > 1 ? g.name.split(' ')[0] + ' thanked — next up.' : (skipped ? 'That was the last in the queue — ' + skipped + ' skipped and still unthanked.' : 'That was the last one — every yes is thanked.'));
+  const skip = (i) => writeGuest(i, { thankYouSkipped: true }, 'Skipped — left unthanked, and the count says so.');
+  // The depth look (?neu=1): the run as a deck (NeuThanksRun). Same facts, same writes.
+  if (neuOn(typeof window !== 'undefined' ? window.location.search : '')) {
+    return <NeuThanksRun yes={yes} sent={sent} skipped={skipped} queue={queue} noteFor={noteFor} toast={toast}
+      onGroupNote={() => openDraft('The thank-you', draftThankYou(event, profile))} markThanked={markThanked} skip={skip}
+      markAll={() => writeGuests(queue.map((x) => x.i), { thankYouSent: true }, 'Marked ' + queue.length + ' thanked.')} />;
+  }
   return (
     <>
       {/* Hero copy (host request 2026-07-11): the thanked count is
@@ -66,7 +77,7 @@ export default function ThanksSheet({ event, profile, SheetHero, openDraft, writ
               <ContactLink kind="text" value={phone} body={body} />
               <ContactLink kind="email" value={g.email} subject="Thank you" body={body} />
               <button className="mini" onClick={() => { try { navigator.clipboard.writeText(body); toast('Copied.'); } catch { /* nothing */ } }}>Copy</button>
-              <button className="cta" onClick={() => writeGuest(i, { thankYouSent: true }, queue.length > 1 ? g.name.split(' ')[0] + ' thanked — next up.' : (skipped ? 'That was the last in the queue — ' + skipped + ' skipped and still unthanked.' : 'That was the last one — every yes is thanked.'))}>Mark thanked</button>
+              <button className="cta" onClick={() => markThanked(g, i)}>Mark thanked</button>
               {/* SKIP IS NOT THANKED (audit finding, 2026-09-18). This wrote
                   `thankYouSent: true` — byte-identical to "Mark thanked" one
                   line up — so a host who skipped four guests to thank in
@@ -76,7 +87,7 @@ export default function ThanksSheet({ event, profile, SheetHero, openDraft, writ
                   difference. `thankYouSkipped` keeps the queue moving without
                   claiming the note was sent; the count below reads only
                   `thankYouSent`, so the tally is now true. */}
-              <button className="mini" onClick={() => writeGuest(i, { thankYouSkipped: true }, 'Skipped — left unthanked, and the count says so.')}>Skip</button>
+              <button className="mini" onClick={() => skip(i)}>Skip</button>
             </div>
           </div>
         );

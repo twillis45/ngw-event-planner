@@ -48,7 +48,7 @@ describe('a dietary label is copy again', () => {
     // this ever fails, the label has become load-bearing again.
     const declared = dietaryDecisions().filter(({ d }) => d.timingCategory);
     expect(declared.map(({ pb }) => pb).sort()).toEqual([
-      'Baby Shower', 'Birthday', 'Bridal Shower', 'Crab Feast', 'Dinner Party',
+      'Baby Shower', 'Birthday', 'Bridal Shower', 'Brunch', 'Crab Feast', 'Dinner Party',
     ]);
     for (const { pb, d } of declared) {
       const before = detectTimingCategory(d);
@@ -67,6 +67,7 @@ describe('a dietary label is copy again', () => {
       'Baby Shower': 'Dietary needs and pregnancy-safe foods',
       Birthday: 'Allergies and dietary needs',
       'Bridal Shower': 'Dietary needs and allergies',
+      Brunch: 'Dietary needs and allergies',
       'Crab Feast': 'Shellfish allergies and dietary needs',
       'Dinner Party': 'Dietary needs and allergies',
     });
@@ -100,6 +101,6 @@ describe('a dietary label is copy again', () => {
     for (const pb of ALL_PLAYBOOKS) {
       for (const d of (pb.decisions || [])) if (d && d.timingCategory) all.push(`${pb.type}/${d.id}`);
     }
-    expect(all.length).toBe(5);
+    expect(all.length).toBe(6); // 6 on 12/12/2026: Brunch's dietary decision
   });
 });

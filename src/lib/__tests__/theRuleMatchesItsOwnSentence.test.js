@@ -132,10 +132,11 @@ describe('a derived rule matches its own sentence', () => {
     // 11/15/2026: the Friendsgiving playbook joined the corpus (46 types, 6 decisions); this count moved with it.
     // +2 on 11/18/2026: Friendsgiving and Thanksgiving Hosting gained `service_style` (sit-down or buffet).
     // 11/19/2026 (G61): the Group Trip playbook joined the corpus (47 types, 4 decisions); this count moved with it.
-    expect(canDerive).toBe(136); // +1: Thanksgiving's drinks question (owner, 11/26/2026)
+    expect(canDerive).toBe(140); // +4 on 12/12/2026: Brunch's can-derive decisions // +1: Thanksgiving's drinks question (owner, 11/26/2026)
     expect(`${moved.length} of ${canDerive} move: ${moved.sort().join(', ')}`).toBe(
-      `7 of 136 move: ${[
-        'Anniversary/help', 'Get-Together/food_style', 'Day Party/food',
+      // 8 of 140 on 12/12/2026: Brunch's format reads the headcount (recommendedWhen).
+      `8 of 140 move: ${[
+        'Anniversary/help', 'Brunch/format', 'Get-Together/food_style', 'Day Party/food',
         'Dinner Party/seating', 'Engagement Party/help', 'Holiday Party/food_format',
         'Retirement Party/help',
       ].sort().join(', ')}`,

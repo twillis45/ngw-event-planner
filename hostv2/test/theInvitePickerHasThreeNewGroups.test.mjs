@@ -7,6 +7,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import InviteDesignSheet from '../src/InviteDesignSheet.jsx';
 import { INVITE_DEEP, INVITE_WINES, INVITE_GOLD } from '../../src/lib/inviteTone.js';
+import { NEW_INVITE_TEXTURES } from '../../src/lib/inviteNewLooks.js';
 
 const html = (inviteStyle) => renderToStaticMarkup(createElement(InviteDesignSheet, {
   event: { id: 'e1', name: 'Sample Dinner', type: 'Dinner Party', date: '2027-03-06', inviteStyle, rsvpCode: 'c1' },
@@ -19,7 +20,10 @@ const group = (markup, label) => {
   return m ? (m[1].match(/role="radio"/g) || []).length : -1;
 };
 
-describe('the Invite page sheet’s color picker', () => {
+// Gold foil rides the textures switch (lib/inviteNewLooks), off since 12/12/2026; Deep and bright and Wines and
+// neutrals are on. theInviteOffersTheOldOptionsForNow pins today's state; this pins all three groups, in order,
+// the day the textures are turned on.
+describe.skipIf(!NEW_INVITE_TEXTURES)('the Invite page sheet’s color picker', () => {
   const markup = html('auto');
   it('has the three new groups with 16, 10 and 11 swatches, after the older Colors grid', () => {
     expect(group(markup, 'Deep and bright')).toBe(16);

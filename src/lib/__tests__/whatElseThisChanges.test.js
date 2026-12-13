@@ -108,8 +108,8 @@ describe('COVERAGE — measured, not targeted', () => {
     // 11/15/2026: the Friendsgiving playbook joined the corpus (46 types, 6 decisions); this count moved with it.
     // +2 on 11/18/2026: Friendsgiving and Thanksgiving Hosting gained `service_style` (sit-down or buffet).
     // 11/19/2026 (G61): the Group Trip playbook joined the corpus (47 types, 4 decisions); this count moved with it.
-    expect(total).toBe(285); // +9 on 12/10/2026: Couples Trip (9 decisions); +2: Birthday's age_band and surprise // +1: Thanksgiving's drinks question (owner, 11/26/2026)
-    expect(withImpacts).toBe(244) // +3 on 12/10/2026: Couples Trip budget blocks have an impact; +2: Birthday's age_band and surprise block logistics;   // +1 on 11/26/2026: Thanksgiving's drinks question;   // +2 on 11/19/2026: Group Trip's money_plan and split_rule block the budget
+    expect(total).toBe(290); // 12/12/2026: Brunch joined (49 types, 5 decisions). // +9 on 12/10/2026: Couples Trip (9 decisions); +2: Birthday's age_band and surprise // +1: Thanksgiving's drinks question (owner, 11/26/2026)
+    expect(withImpacts).toBe(249) // +5 on 12/12/2026: Brunch // +3 on 12/10/2026: Couples Trip budget blocks have an impact; +2: Birthday's age_band and surprise block logistics;   // +1 on 11/26/2026: Thanksgiving's drinks question;   // +2 on 11/19/2026: Group Trip's money_plan and split_rule block the budget
   });
 
   test('81% of block uses are placed, and 77 targets are deliberately not', () => {
@@ -122,8 +122,8 @@ describe('COVERAGE — measured, not targeted', () => {
     }
     // +2 on 11/18/2026: Friendsgiving and Thanksgiving Hosting gained `service_style` (sit-down or buffet).
     // 11/19/2026 (G61): the Group Trip playbook joined the corpus (47 types, 4 decisions); this count moved with it.
-    expect(uses).toBe(489); // +3 on 12/10/2026: Couples Trip; +2: Birthday's age_band and surprise each block logistics // +1: Thanksgiving's drinks question (owner, 11/26/2026)
-    expect(placed).toBe(397) // +3 on 12/10/2026: Couples Trip; +2: Birthday's two logistics blocks;   // +1 on 11/26/2026: Thanksgiving's drinks question;   // +2 on 11/19/2026: those two budget blocks are placed
+    expect(uses).toBe(497); // 12/12/2026: Brunch joined (49 types, 5 decisions). // +3 on 12/10/2026: Couples Trip; +2: Birthday's age_band and surprise each block logistics // +1: Thanksgiving's drinks question (owner, 11/26/2026)
+    expect(placed).toBe(404) // +7 on 12/12/2026: Brunch // +3 on 12/10/2026: Couples Trip; +2: Birthday's two logistics blocks;   // +1 on 11/26/2026: Thanksgiving's drinks question;   // +2 on 11/19/2026: those two budget blocks are placed
     expect(unmapped.size).toBe(77);
   });
 });

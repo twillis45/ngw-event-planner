@@ -52,6 +52,8 @@ const RULES = [
 
 // [type, option, class, why the words alone misread it]
 const READS_AS = [
+  ['Brunch', 'Mimosa bar', 'beerWine', 'Sparkling wine cut with juice (p_bubbly); a mimosa pours no spirits.'],
+  ['Brunch', 'Mimosa + Bloody Mary bar', 'spirits', 'The Bloody Mary bar pours vodka (p_bloody_vodka, priced with p_bloody\'s cited batch), with its mixer and celery garnish.'],
   ['Day Party', 'Self-serve punch + beer/wine', 'spirits', 'The punch pours from the playbook\'s spirits line (p_liquor, "Spirits for signature cocktail + punch").'],
   ['Card Party', 'Add a signature punch', 'either', 'The punch\'s spirit is optional (p_punch, "optional spirit").'],
   ['Gender Reveal', 'Pink/blue punch bar', 'beerWine', 'The punch bar is the zero-proof mocktail line; the beer and wine stay.'],

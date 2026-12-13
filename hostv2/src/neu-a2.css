@@ -1,0 +1,48 @@
+/* ─── ACCESSIBILITY AND ROBUSTNESS, ROUND TWO (independent reviewer, 12/12/2026; measured by e2e/a11yFix2*.spec.mjs) ──────────────
+   Tokens only (neuTokens.json, read by theme.js into --neu-*); the only hand values are 1px, 2px and the media queries, which cannot read
+   a variable. Class prefix neu-a2-. Imported in the top block of neu.css, right after neu-ax.css. */
+
+/* ZOOM: YOUR PLAN'S KEYS REFLOW (reviewer: at 195 and 188 wide the keys overlapped and read "Mo ney"). Never more than four across, and a
+   column is dropped as soon as a key would be narrower than size.keyMin; a label wraps at its spaces and is never broken inside a word;
+   a key grows to hold its label instead of spilling it. Phone widths only: the master list on a wide screen has its own keys. */
+@media (max-width:600px){
+  [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-panel{
+    grid-template-columns:repeat(auto-fit, minmax(max(var(--neu-sz-keyMin), calc((100% - 3 * var(--neu-sp-gap)) / 4)), 1fr)); gap:var(--neu-sp-gap);
+  }
+  [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row{ min-height:auto; min-width:0; }
+  [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-key{ overflow-wrap:normal; word-break:normal; hyphens:manual; }
+}
+
+/* ZOOM: THE DOCK'S LABELS WRAP (they were cut with an ellipsis, "Next s…"). Four tabs are about 44px each at 188 wide, so a two-word
+   label stands on two lines inside the dock's own height. */
+@media (max-width:240px){
+  [data-neu][data-neu][data-shell="new"] > .shell-tabs .shell-tab > span{ max-width:100%; overflow:visible; text-overflow:clip; white-space:normal; overflow-wrap:normal; text-align:center; font-size:var(--neu-ty-small); line-height:1.1; }
+  [data-neu][data-neu][data-shell="new"] > .shell-tabs .shell-tab{ gap:0; height:100%; min-height:0; justify-content:center; }
+  [data-neu][data-neu][data-shell="new"] > .shell-tabs .shell-tab svg{ width:var(--neu-sp-pad); height:var(--neu-sp-pad); padding:2px; }
+  /* and a key's label drops to the small type, so the longest word ("Guesswork") fits a key two across */
+  [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-key{ font-size:var(--neu-ty-small); }
+}
+
+/* ZOOM: THE COUNT FIELD KEEPS ITS WIDTH (it fell to 11px, then 4px, between two 46px keys). It never goes under size.countMin; where the
+   row cannot hold the keys and the field, the field takes its own line and the two keys sit beneath it. */
+[data-neu] .neu-af-count{ min-width:var(--neu-sz-countMin); }
+@media (max-width:260px){
+  [data-neu] .neu-af-stepper{ grid-template-columns:1fr 1fr; }
+  [data-neu] .neu-af-stepper .neu-af-count{ grid-column:1 / -1; grid-row:1; }
+  [data-neu] .neu-af-stepper .neu-af-key.is-round{ justify-self:center; grid-row:2; }
+}
+
+/* FOCUS RINGS ON A PAGE-COLOURED HALO (reviewer: the top of "Plan parts" was 1.16:1 against the blue progress segment above it, the bottom of
+   "Plan with $700" 1.79 against its own glow, a step row's bottom edge 1.98). The ring is the focus token; the halo is the page, size.focusHalo
+   wide (the ring's offset, its width, and 3px more), so the pixel beside the ring is the page and never a neighbour. */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .neu-dn-line:focus-visible{ box-shadow:0 0 0 var(--neu-sz-focusHalo) var(--neu-c-page); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .cta.big:focus-visible{ box-shadow:var(--neu-lit), 0 0 0 var(--neu-sz-focusHalo) var(--neu-c-page); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .neu-af-row:focus-visible{ box-shadow:var(--neu-raise-sm), 0 0 0 var(--neu-sz-focusHalo) var(--neu-c-page); }
+
+/* THE DAY DIAL'S FACE wore the accent (the dark theme's blue, 2.11:1 on the pale light surface); it wears the focus token, which adapts. */
+[data-neu][data-neu][data-neu] .neu-dial-well[role=button]:focus-visible{ outline-color:var(--neu-c-focus); }
+
+/* THE DAY'S ALERT WORDS ARE INK ON THE AMBER FILL (reviewer: "Knock them out or let them go" was 3.24:1 in dark, "11 steps past their window" 3.43). The
+   alert sits on the status wash (a 30% amber fill, owner 12/10 "ink still reads on it"), so inside it the muted grey and the amber word are ink and ink2
+   (the page's own inline styles read these two variables). */
+[data-neu][data-neu][data-neu] [data-day-alert] > button{ --carbon-muted:var(--neu-c-ink2); --warn:var(--neu-c-ink); }

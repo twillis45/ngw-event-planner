@@ -122,6 +122,33 @@ function watchForWaitingWorker(reg, onUpdateWaiting) {
 }
 
 /**
+ * "Update now": ask the waiting worker to take over, reload when it has.
+ *
+ * A bare reload does not do this. The worker has no skipWaiting of its own, so
+ * a reload left the new worker waiting, and the host tapped again and again
+ * (measured in Chromium, 12/12/2026: four reloads, still waiting). The reload
+ * waits for the worker to be in charge, or for `timeoutMs`, so a worker that
+ * never answers cannot strand the button; it fires once either way.
+ * @returns {Promise<'activating'|'reloaded'>}
+ */
+export async function applyWaitingUpdate({ timeoutMs = 3000, reload = () => window.location.reload() } = {}) {
+  const go = (() => { let done = false; return () => { if (done) return; done = true; try { reload(); } catch (_) { /* nothing to do */ } }; })();
+  try {
+    const sw = typeof navigator !== 'undefined' && navigator.serviceWorker;
+    const reg = sw && (await sw.getRegistration());
+    const waiting = reg && reg.waiting;
+    if (!waiting) { go(); return 'reloaded'; }
+    sw.addEventListener('controllerchange', go, { once: true });
+    setTimeout(go, timeoutMs);
+    waiting.postMessage({ type: 'ngw-skip-waiting' });
+    return 'activating';
+  } catch (_) {
+    go();
+    return 'reloaded';
+  }
+}
+
+/**
  * @param {string} swUrl  where the built worker lives
  * @param {Location} loc
  * @param {() => void} [onUpdateWaiting]  called when a newer shell is installed

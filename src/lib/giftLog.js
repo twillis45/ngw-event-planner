@@ -49,7 +49,8 @@ export function withGiftLine(body, gift) {
 /** The thank-you note's gift line: names the gift when the host wrote it down. */
 export function thankYouGiftLine(g) {
   if (!g || !g.giftReceived) return '';
-  const what = String(g.giftWhat || '').trim();
+  // she types it the way she says it ("A bottle of wine"); the line supplies its own "the"
+  const what = String(g.giftWhat || '').trim().replace(/^(?:a|an|the|some)\s+/i, '');
   if (what) return ` And thank you for the ${what} — it meant a lot.`;
   if (cashOf(g) > 0) return ' And thank you for your generous gift — it meant a lot.';
   return ' And thank you for the gift — it meant a lot.';
