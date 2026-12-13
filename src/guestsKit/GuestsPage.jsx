@@ -269,6 +269,9 @@ function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, s
       </div>
       <button ref={ref} className="row guest" data-guest={g.id} aria-selected={selected || undefined} onClick={tap} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { st.current = null; set(rest, true); }}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}>
+        {/* A GUEST IS A TOKEN (canvas GI3/GI8, ?neu=1 only; kit.css keeps it hidden off the flag): her initials on a
+            raised round key (drawn from data-ini, so the row's text is still only her name); the reply's own state lights it (coming, maybe) or leaves it dark (no reply). */}
+        <i className={'tok r-' + (r || 'none')} data-tok aria-hidden="true" data-ini={String(g.name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()} />
         <span className="nm"><span>{g.name}</span>{tags && tags.length > 0 && <small data-tags>{tags.join(' · ')}</small>}{g.repliedAs && <small data-replied-as>{repliedAsLine(g.repliedAs)}</small>}{reach && <small data-reach className={'reach ' + reach.kind}>{reach.text}</small>}</span>{replies && <span className={'val' + (r === 'yes' ? ' ok' : '')}>{REPLY[r]}</span>}
       </button>
     </div>
