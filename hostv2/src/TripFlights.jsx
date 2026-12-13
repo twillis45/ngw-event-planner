@@ -9,6 +9,7 @@ import { tripInsuranceRange } from '@app/lib/budgetEstimator';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { formatCurrency } from '@app/lib/currency';
 import { flightSearchLink } from '@app/lib/flightSearch';
+import { readFlightLink } from '@app/lib/flightLink';
 
 export default function TripFlights({ event, patch }) {
   const f = (event.flights && typeof event.flights === 'object') ? event.flights : {};
@@ -21,6 +22,18 @@ export default function TripFlights({ event, patch }) {
   const [opts, setOpts] = useState(Array.isArray(f.options) ? f.options.filter((o) => o && tripMoney(o.total) != null) : []);
   const [newAir, setNewAir] = useState('');
   const [newTot, setNewTot] = useState('');
+  // A pasted link is read by its ADDRESS only (lib/flightLink): route and dates. Never fetched, and a fare is never guessed.
+  const [pasted, setPasted] = useState('');
+  const [linkSaid, setLinkSaid] = useState(null);
+  const readPasted = () => {
+    const r = readFlightLink(pasted);
+    if (!r) { setLinkSaid({ bad: true }); return; }
+    const air = Array.isArray(f.airports) ? f.airports : [];
+    const hasTo = air.some((x) => x && String(x.code || '').toUpperCase() === r.to);
+    setFrom(r.from);
+    patch({ flights: { ...f, from: r.from, link: pasted.trim(), airports: hasTo ? air : [...air, { code: r.to, name: '' }] } }, 'Read ' + r.from + ' to ' + r.to + ' from the link.');
+    setLinkSaid({ r, differs: !!(event && event.date && String(event.date).slice(0, 10) !== r.depart) });
+  };
   const door = flightSearchLink({ ...event, flights: { ...f, from } });
   const n = tripMoney(total);
   const [otherAir, setOtherAir] = useState(!!f.airline && !AIRLINES.includes(f.airline));
@@ -50,6 +63,16 @@ export default function TripFlights({ event, patch }) {
         <label className="lodge-f full"><span className="of">Flying from</span>
           <input className="field" placeholder="Your airport or city, like IAD" value={from}
             onChange={(e) => setFrom(e.target.value)} aria-label="Airport or city you fly from" /></label>
+      </div>
+      <div className="lodge-form" data-flight-paste>
+        <label className="lodge-f full"><span className="of">Paste a flight link</span>
+          <input className="field" placeholder="From Google Flights, Kayak or Skyscanner" value={pasted}
+            onChange={(e) => { setPasted(e.target.value); setLinkSaid(null); }} aria-label="Paste a flight link" /></label>
+        <button type="button" className="mini" disabled={!pasted.trim()} onClick={readPasted}>Read this link</button>
+        {linkSaid && linkSaid.r && <p className="grounding" data-flight-link-said role="status" style={{ gridColumn: '1 / -1', margin: 0 }}>
+          Read from the link: {linkSaid.r.from} → {linkSaid.r.to}, {linkSaid.r.depart}{linkSaid.r.back ? ' to ' + linkSaid.r.back : ''}. A link has no fare, so type the total below.
+          {linkSaid.differs ? ' These dates are not your plan’s dates.' : ''}</p>}
+        {linkSaid && linkSaid.bad && <p className="grounding" data-flight-link-bad role="alert" style={{ gridColumn: '1 / -1', margin: 0 }}>I could not read a route from that link. Type the airports instead.</p>}
       </div>
       {door && <div data-flight-door style={{ margin: 'var(--sp-2) 0 var(--sp-3)' }}>
         <a className="mini" href={door.href} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block' }}>Search flights on Google</a>
