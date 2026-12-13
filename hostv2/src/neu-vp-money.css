@@ -148,10 +148,10 @@
   [data-neu][data-neu] .partpage[data-part="money"] > .guide{ margin-left:0; margin-right:0; }
   [data-neu][data-neu] .partpage[data-part="money"] .neu-wq-card{ padding:0; background:none; box-shadow:none; border-radius:0; }
 }
-[data-neu][data-neu] .neu-vp-wellrow .neu-wq-in{ inset:8px; border-radius:0; overflow:visible; background:none; }
-[data-neu][data-neu] .neu-vp-wellrow .neu-wq-band{ border-radius:4px; padding:0; }
-[data-neu][data-neu] .neu-vp-wellrow .neu-wq-band:first-child{ border-radius:0 0 calc(var(--neu-r-tray) - 8px) calc(var(--neu-r-tray) - 8px); }
-[data-neu] .neu-wq-ov{ position:absolute; inset:8px; z-index:4; pointer-events:none; }
-[data-neu][data-neu] .neu-wq-ov .neu-wq-line{ left:-14px; right:-14px; }
+[data-neu][data-neu] .neu-vp-wellrow .neu-wq-in{ inset:var(--neu-sz-wellInset); border-radius:0; overflow:visible; background:none; }
+[data-neu][data-neu] .neu-vp-wellrow .neu-wq-band{ border-radius:var(--neu-sz-bandR); padding:0; }
+[data-neu][data-neu] .neu-vp-wellrow .neu-wq-band:first-child{ border-radius:0 0 calc(var(--neu-r-tray) - var(--neu-sz-wellInset)) calc(var(--neu-r-tray) - var(--neu-sz-wellInset)); }
+[data-neu] .neu-wq-ov{ position:absolute; inset:var(--neu-sz-wellInset); z-index:4; pointer-events:none; }
+[data-neu][data-neu] .neu-wq-ov .neu-wq-line{ left:calc(-1 * (var(--neu-sz-wellInset) + var(--neu-sz-lineOver))); right:calc(-1 * (var(--neu-sz-wellInset) + var(--neu-sz-lineOver))); }
 [data-neu][data-neu] .neu-wq-ov .neu-wq-spent{ left:0; right:0; }
 [data-neu][data-neu] .neu-wq-ov .neu-wq-past{ left:0; right:0; }
