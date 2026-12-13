@@ -35,6 +35,17 @@ function reopenRows(fresh, fp) {
   return rows;
 }
 
+/** The board's footnote and "Tell the N bringers" key: only when guests bring dishes. The draft names the need, never the guest (their words stay on the page). */
+function tellOf(fresh, fp) {
+  const n = bringingRows(fp).length;
+  if (!n) return { tell: null, foot: null };
+  const needs = fresh.map(lower).join(' and ');
+  return {
+    tell: { count: n, text: 'Heads up for the food: a guest coming needs ' + needs + '. Please check what you’re bringing and let me know if anything has it.' },
+    foot: 'Their words, as they wrote them, stay on this page. Bringers aren’t told unless you send it.',
+  };
+}
+
 /** { title, line, chips: [{ label, isNew }], rows: [{ label, value }] } or null when no reported need is waiting to be noted. */
 export function dietReopen(event, fp) {
   const ev = event || {};
@@ -56,5 +67,6 @@ export function dietReopen(event, fp) {
     chips: [...noted.map((t) => ({ label: label(t), isNew: false, allergy: ALLERGY_TAGS.includes(t) })), ...fresh.map((t) => ({ label: label(t), isNew: true, allergy: ALLERGY_TAGS.includes(t) }))]
       .sort((a, b) => b.allergy - a.allergy),
     rows: reopenRows(fresh, fp),
+    ...tellOf(fresh, fp),
   };
 }

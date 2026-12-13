@@ -50,4 +50,14 @@ describe('dietReopen', () => {
   it('has no rows when the page gives it no plan', () => {
     expect(dietReopen({ guests, ...noted }).rows).toEqual([]);
   });
+  // C24 board: the footnote and the key "Tell the 5 bringers" exist only when someone brings a dish; the draft names the need, never the guest.
+  it("offers to tell the bringers (count, footnote, draft) only when guests bring dishes, and the draft never names the guest", () => {
+    const r = dietReopen({ guests, ...noted }, fp(line("Ribs"), line("Mac", { broughtByCommunity: true }), line("Greens", { broughtByCommunity: true })));
+    expect(r.tell.count).toBe(2);
+    expect(r.tell.text).toMatch(/shellfish allergy/i);
+    expect(r.tell.text).not.toMatch(/Kim/);
+    expect(r.foot).toBe("Their words, as they wrote them, stay on this page. Bringers aren’t told unless you send it.");
+    const none = dietReopen({ guests, ...noted }, fp(line("Ribs")));
+    expect(none.tell).toBeNull(); expect(none.foot).toBeNull();
+  });
 });

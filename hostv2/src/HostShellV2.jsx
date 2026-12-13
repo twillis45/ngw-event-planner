@@ -310,6 +310,7 @@ import { confirmedCovers, coversWithWord } from '@app/lib/confirmedCovers';
 import { shoppingHint } from '@app/lib/shoppableUnit';
 import { itemHostVoice, priceLayerPhrase, priceBasisPhrase } from '@app/lib/itemHostVoice';
 import { portionMeter, noAimLine } from '@app/lib/portionMeter';
+import { priceLine } from '@app/lib/priceLine';
 import { markSignal, lastSignalNote } from './offline/lastSignal';
 import { applyWaitingUpdate } from './offline/register';
 import { buildReturnSnapshot, readReturnSnapshot, writeReturnSnapshot, deriveReturnNarration, narrationDuplicatesTelling } from '@app/lib/returnNarration';
@@ -27206,7 +27207,7 @@ export default function HostShellV2() {
                           if (v === '' || !(parseFloat(v) >= 0)) return;
                           const n = Math.max(0, roundCurrency(parseFloat(v) || 0));
                           if (real && n === Number(it.locked)) return;
-                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id) },
+                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id), ...(Number(it.qty) > 0 ? { foodPaidQty: { ...(event.foodPaidQty || {}), [it.id]: { qty: Number(it.qty), total: n } } } : {}) },
                             name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
                         };
                         // Prev (-1) or next (+1) line in the list's order, keeping what was typed first.
@@ -27220,7 +27221,7 @@ export default function HostShellV2() {
                           if (tuneCost === '' || !(parseFloat(tuneCost) >= 0)) return;
                           const n = Math.max(0, roundCurrency(parseFloat(tuneCost) || 0));   // cents kept: $42.50, not $43
                           if (real && n === Number(it.locked)) return;   // the box opens holding what she paid
-                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id) },
+                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id), ...(Number(it.qty) > 0 ? { foodPaidQty: { ...(event.foodPaidQty || {}), [it.id]: { qty: Number(it.qty), total: n } } } : {}) },
                             name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
                           setTuneCost(paidText(n));   // the box keeps showing what she paid
                         };
@@ -27890,6 +27891,29 @@ export default function HostShellV2() {
                                   </div>
                                 ) : noAim ? <p className="ni-meter-line" data-ni-meter-none>{noAim}</p> : null;
                               })()}
+                              {(() => {
+                                // ONE PRICE LINE under the amount and its meter (owner asked 12/13; no board draws it).
+                                // ASSUMPTION: per-unit figures are said only for weight units (lb, oz, kg, g) on a line with an amount.
+                                // ASSUMPTION: "found" = a per-unit price typed in the found form this session that still makes the counted total;
+                                //   "typed" = a counted total with no such price (an end of the range, or after a reload); the per-unit price then reads "about".
+                                // ASSUMPTION: the amount and total at the moment of paying are kept (event.foodPaidQty) so a later amount change can be said; a receipt-paid line has none and says nothing.
+                                const typedPer = parseFloat(String(foundTyped[it.id] || '').replace(/^\$/, '').replace(/,/g, ''));
+                                const pl = priceLine(it, { real, perTyped: Number.isFinite(typedPer) ? typedPer : null, paidAt: (event.foodPaidQty || {})[it.id] || null });
+                                if (!pl || (pl.src === 'estimate' && !foodPlan.hasRealCount)) return null;
+                                const target = (real ? 'paid-' : 'found-') + it.id;   // the one editable price figure: the per-unit price, or once paid the paid total
+                                const inner = (
+                                  <>
+                                    <span className="ni-price-line" data-ni-price-line>{pl.text}</span>
+                                    <span className="ni-price-tag" data-ni-price-tag>{pl.src}</span>
+                                  </>
+                                );
+                                return (
+                                  <div className="ni-price" data-ni-price data-ni-price-src={pl.src} {...(pl.src === 'found' || pl.src === 'typed' ? { 'data-found-readout': '' } : {})}>
+                                    <label className="ni-price-edit" htmlFor={target}>{inner}</label>
+                                    {pl.note ? <p className="ni-price-note" data-ni-price-note>{pl.note}</p> : null}
+                                  </div>
+                                );
+                              })()}
                               {(voice.say || voice.sum || voice.changes || voice.basedOn || pv) ? (
                                 <details className="neu-from" data-where-from>
                                   <summary>Where this number came from</summary>
@@ -27953,12 +27977,6 @@ export default function HostShellV2() {
                                   </div>
                                 </>
                               ) : null}
-                              {(!real && ((!it.added && foodPlan.hasRealCount && (Number(it.low) || Number(it.high))) || it.locked != null)) ? (
-                                <div className="ni-capline" data-ni-caps>
-                                  <span>Counts in your total</span>
-                                  {(() => { const src = pv ? (pv.kind === 'cited' ? (pv.sources.length ? 'From cited sources' : null) : pv.label) : null; /* names live in the where-from disclosure; one here truncates */ const lab = it.locked != null ? 'Your price · ' + fmt(it.locked) : src; return lab ? <span className="ni-capsrc">{lab}</span> : null; })()}
-                                </div>
-                              ) : null}
                               {endsEl}
                               {conflictEl}
                               {paidEl}
@@ -28009,14 +28027,6 @@ export default function HostShellV2() {
                                       <button type="submit" className="mini">Use it</button>
                                     </span>
                                     {foundErr[it.id] ? <p className="fine f-warn" role="alert" data-found-error>{foundErr[it.id]}</p> : null}
-                                    {it.locked != null && !real ? (() => {
-                                      // what is counted, in words: the typed unit price when she typed one, else the price per unit the total works out to
-                                      const typed = parseFloat(String(foundTyped[it.id] || '').replace(/^\$/, '').replace(/,/g, ''));
-                                      // the typed price is shown only while price x amount is what is counted; otherwise the price the count works out to
-                                      const exact = Number.isFinite(typed) && typed >= 0 && Math.round(typed * qty) === it.locked;
-                                      const per = exact ? typed : (qty > 1 ? it.locked / qty : null);
-                                      return <p className="fine" data-found-readout>Counting {fmt(it.locked)}{per != null && qty > 1 ? ' (' + (exact ? '' : 'about ') + '$' + per.toFixed(2) + ' a ' + unit + ' × ' + qty + ')' : ''}</p>;
-                                    })() : null}
                                   </form>
                                 );
                               })()}

@@ -34,9 +34,12 @@ for (const [theme, qty, verdict] of [['dark', 2, 'short'], ['light', 2, 'short']
       const bs = getComputedStyle(el.querySelector('.ni-meter-notch')).boxShadow;
       const well = bs && bs !== 'none' ? px((bs.match(/rgba?\([^)]*\)/) || ['#000'])[0]) : null;
       const ringVsTrack = +cr(ring, track).toFixed(2); const notchVsKeyline = well ? +cr(notch, well).toFixed(2) : 0; const keylineVsFill = well ? +cr(well, fill).toFixed(2) : 0;
-      return { ringVsTrack, notchVsKeyline, keylineVsFill, theme: document.documentElement.getAttribute('data-theme') || th, fill, track, notch, fillVsTrack: +cr(fill, track).toFixed(2), notchVsFill: +cr(notch, fill).toFixed(2) };
+      const notchVsTrack = +cr(notch, track).toFixed(2);
+      return { notchVsTrack, ringVsTrack, notchVsKeyline, keylineVsFill, theme: document.documentElement.getAttribute('data-theme') || th, fill, track, notch, fillVsTrack: +cr(fill, track).toFixed(2), notchVsFill: +cr(notch, fill).toFixed(2) };
     }, theme);
     console.log('MEASURE-METER ' + verdict + ' ' + info.project.name + ' ' + theme + ' ' + JSON.stringify(r));
+    // the notch itself stands off the track, in both themes (checker: notch and fill meet 3:1 against the track)
+    expect(r.notchVsTrack).toBeGreaterThanOrEqual(3);
     // the amber fill (with its ring) stands off the track, and the notch stands off the amber (directly, or by its keyline)
     expect(Math.max(r.fillVsTrack, r.ringVsTrack)).toBeGreaterThanOrEqual(3);
     expect(Math.max(r.notchVsFill, Math.min(r.notchVsKeyline, r.keylineVsFill))).toBeGreaterThanOrEqual(3);
