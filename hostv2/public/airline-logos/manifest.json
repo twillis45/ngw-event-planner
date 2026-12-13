@@ -1,0 +1,1432 @@
+{
+ "note": "Owner-supplied artwork (12/13/2026). See README.md before using. byIata omits SL (two airlines share it).",
+ "entries": [
+  {
+   "slug": "aegean-airlines",
+   "name": "Aegean Airlines",
+   "iata": "A3",
+   "variant": "icon"
+  },
+  {
+   "slug": "aer-lingus",
+   "name": "Aer Lingus",
+   "iata": "EI",
+   "variant": "icon"
+  },
+  {
+   "slug": "aerolineas-argentinas",
+   "name": "Aerolíneas Argentinas",
+   "iata": "AR",
+   "variant": "icon"
+  },
+  {
+   "slug": "aeromexico",
+   "name": "Aeroméxico",
+   "iata": "AM",
+   "variant": "icon"
+  },
+  {
+   "slug": "afriqiyah-airways",
+   "name": "Afriqiyah Airways",
+   "iata": "8U",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-algerie",
+   "name": "Air Algérie",
+   "iata": "AH",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-arabia",
+   "name": "Air Arabia",
+   "iata": "G9",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-arabia-abu-dhabi",
+   "name": "Air Arabia Abu Dhabi",
+   "iata": "3L",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-arabia-egypt",
+   "name": "Air Arabia Egypt",
+   "iata": "E5",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-arabia-maroc",
+   "name": "Air Arabia Maroc",
+   "iata": "3O",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-astana",
+   "name": "Air Astana",
+   "iata": "KC",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-botswana",
+   "name": "Air Botswana",
+   "iata": "BP",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-burkina",
+   "name": "Air Burkina",
+   "iata": "2J",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-busan",
+   "name": "Air Busan",
+   "iata": "BX",
+   "variant": "logo"
+  },
+  {
+   "slug": "air-canada",
+   "name": "Air Canada",
+   "iata": "AC",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-china",
+   "name": "Air China",
+   "iata": "CA",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-dolomiti",
+   "name": "Air Dolomiti",
+   "iata": "EN",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-europa",
+   "name": "Air Europa",
+   "iata": "UX",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-france",
+   "name": "Air France",
+   "iata": "AF",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-greenland",
+   "name": "Air Greenland",
+   "iata": "GL",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-india",
+   "name": "Air India",
+   "iata": "AI",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-macau",
+   "name": "Air Macau",
+   "iata": "NX",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-madagascar",
+   "name": "Air Madagascar",
+   "iata": "MD",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-mauritius",
+   "name": "Air Mauritius",
+   "iata": "MK",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-mozambique",
+   "name": "Air Mozambique",
+   "iata": "TM",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-new-zealand",
+   "name": "Air New Zealand",
+   "iata": "NZ",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-niugini",
+   "name": "Air Niugini",
+   "iata": "PX",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-seoul",
+   "name": "Air Seoul",
+   "iata": "RS",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-serbia",
+   "name": "Air Serbia",
+   "iata": "JU",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-tahiti-nui",
+   "name": "Air Tahiti Nui",
+   "iata": "TN",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-tanzania",
+   "name": "Air Tanzania",
+   "iata": "TC",
+   "variant": "icon"
+  },
+  {
+   "slug": "air-transat",
+   "name": "Air Transat",
+   "iata": "TS",
+   "variant": "icon"
+  },
+  {
+   "slug": "airasia",
+   "name": "AirAsia",
+   "iata": "AK",
+   "variant": "logo"
+  },
+  {
+   "slug": "airasia-cambodia",
+   "name": "AirAsia Cambodia",
+   "iata": "KT",
+   "variant": "logo"
+  },
+  {
+   "slug": "airbaltic",
+   "name": "airBaltic",
+   "iata": "BT",
+   "variant": "logo"
+  },
+  {
+   "slug": "akasa-air",
+   "name": "Akasa Air",
+   "iata": "QP",
+   "variant": "icon"
+  },
+  {
+   "slug": "alaska-airlines",
+   "name": "Alaska Airlines",
+   "iata": "AS",
+   "variant": "logo"
+  },
+  {
+   "slug": "all-nippon-airways",
+   "name": "All Nippon Airways",
+   "iata": "NH",
+   "variant": "logo"
+  },
+  {
+   "slug": "allegiant-air",
+   "name": "Allegiant Air",
+   "iata": "G4",
+   "variant": "icon"
+  },
+  {
+   "slug": "american-airlines",
+   "name": "American Airlines",
+   "iata": "AA",
+   "variant": "icon"
+  },
+  {
+   "slug": "ariana-afghan-airlines",
+   "name": "Ariana Afghan Airlines",
+   "iata": "FG",
+   "variant": "icon"
+  },
+  {
+   "slug": "asiana-airlines",
+   "name": "Asiana Airlines",
+   "iata": "OZ",
+   "variant": "icon"
+  },
+  {
+   "slug": "atlantic-airways",
+   "name": "Atlantic Airways",
+   "iata": "RC",
+   "variant": "icon"
+  },
+  {
+   "slug": "aurigny-air-services",
+   "name": "Aurigny Air Services",
+   "iata": "GR",
+   "variant": "logo"
+  },
+  {
+   "slug": "austrian-airlines",
+   "name": "Austrian Airlines",
+   "iata": "OS",
+   "variant": "icon"
+  },
+  {
+   "slug": "avianca",
+   "name": "Avianca",
+   "iata": "AV",
+   "variant": "icon"
+  },
+  {
+   "slug": "avianca-costa-rica",
+   "name": "Avianca Costa Rica",
+   "iata": "LR",
+   "variant": "icon"
+  },
+  {
+   "slug": "avianca-ecuador",
+   "name": "Avianca Ecuador",
+   "iata": "2K",
+   "variant": "icon"
+  },
+  {
+   "slug": "avianca-el-salvador",
+   "name": "Avianca El Salvador",
+   "iata": "AV",
+   "variant": "icon"
+  },
+  {
+   "slug": "azerbaijan-airlines",
+   "name": "Azerbaijan Airlines",
+   "iata": "J2",
+   "variant": "icon"
+  },
+  {
+   "slug": "azul-brazilian-airlines",
+   "name": "Azul Brazilian Airlines",
+   "iata": "AD",
+   "variant": "icon"
+  },
+  {
+   "slug": "bahamasair",
+   "name": "Bahamasair",
+   "iata": "UP",
+   "variant": "logo"
+  },
+  {
+   "slug": "bamboo-airways",
+   "name": "Bamboo Airways",
+   "iata": "QH",
+   "variant": "icon"
+  },
+  {
+   "slug": "bangkok-airways",
+   "name": "Bangkok Airways",
+   "iata": "PG",
+   "variant": "icon"
+  },
+  {
+   "slug": "belavia",
+   "name": "Belavia",
+   "iata": "B2",
+   "variant": "icon"
+  },
+  {
+   "slug": "bermudair",
+   "name": "BermudAir",
+   "iata": "2T",
+   "variant": "icon"
+  },
+  {
+   "slug": "biman-bangladesh-airlines",
+   "name": "Biman Bangladesh Airlines",
+   "iata": "BG",
+   "variant": "icon"
+  },
+  {
+   "slug": "binter-canarias",
+   "name": "Binter Canarias",
+   "iata": "NT",
+   "variant": "logo"
+  },
+  {
+   "slug": "boliviana-de-aviacion",
+   "name": "Boliviana de Aviación",
+   "iata": "OB",
+   "variant": "icon"
+  },
+  {
+   "slug": "breeze-airways",
+   "name": "Breeze Airways",
+   "iata": "MX",
+   "variant": "icon"
+  },
+  {
+   "slug": "british-airways",
+   "name": "British Airways",
+   "iata": "BA",
+   "variant": "icon"
+  },
+  {
+   "slug": "brussels-airlines",
+   "name": "Brussels Airlines",
+   "iata": "SN",
+   "variant": "icon"
+  },
+  {
+   "slug": "bulgaria-air",
+   "name": "Bulgaria Air",
+   "iata": "FB",
+   "variant": "icon"
+  },
+  {
+   "slug": "cabo-verde-airlines",
+   "name": "Cabo Verde Airlines",
+   "iata": "VR",
+   "variant": "logo"
+  },
+  {
+   "slug": "cathay-pacific",
+   "name": "Cathay Pacific",
+   "iata": "CX",
+   "variant": "icon"
+  },
+  {
+   "slug": "cebu-pacific",
+   "name": "Cebu Pacific",
+   "iata": "5J",
+   "variant": "icon"
+  },
+  {
+   "slug": "ceiba-intercontinental",
+   "name": "CEIBA Intercontinental",
+   "iata": "C2",
+   "variant": "icon"
+  },
+  {
+   "slug": "china-airlines",
+   "name": "China Airlines",
+   "iata": "CI",
+   "variant": "icon"
+  },
+  {
+   "slug": "china-eastern-airlines",
+   "name": "China Eastern Airlines",
+   "iata": "MU",
+   "variant": "icon"
+  },
+  {
+   "slug": "china-southern-airlines",
+   "name": "China Southern Airlines",
+   "iata": "CZ",
+   "variant": "icon"
+  },
+  {
+   "slug": "condor",
+   "name": "Condor",
+   "iata": "DE",
+   "variant": "icon"
+  },
+  {
+   "slug": "copa-airlines",
+   "name": "Copa Airlines",
+   "iata": "CM",
+   "variant": "icon"
+  },
+  {
+   "slug": "cubana-de-aviacion",
+   "name": "Cubana de Aviación",
+   "iata": "CU",
+   "variant": "icon"
+  },
+  {
+   "slug": "cyprus-airways",
+   "name": "Cyprus Airways",
+   "iata": "CY",
+   "variant": "icon"
+  },
+  {
+   "slug": "delta-air-lines",
+   "name": "Delta Air Lines",
+   "iata": "DL",
+   "variant": "icon"
+  },
+  {
+   "slug": "easyjet",
+   "name": "easyJet",
+   "iata": "U2",
+   "variant": "icon"
+  },
+  {
+   "slug": "egyptair",
+   "name": "EgyptAir",
+   "iata": "MS",
+   "variant": "icon"
+  },
+  {
+   "slug": "el-al",
+   "name": "El Al",
+   "iata": "LY",
+   "variant": "icon"
+  },
+  {
+   "slug": "emirates",
+   "name": "Emirates",
+   "iata": "EK",
+   "variant": "icon"
+  },
+  {
+   "slug": "ethiopian-airlines",
+   "name": "Ethiopian Airlines",
+   "iata": "ET",
+   "variant": "icon"
+  },
+  {
+   "slug": "etihad-airways",
+   "name": "Etihad Airways",
+   "iata": "EY",
+   "variant": "logo"
+  },
+  {
+   "slug": "eurowings",
+   "name": "Eurowings",
+   "iata": "EW",
+   "variant": "icon"
+  },
+  {
+   "slug": "eva-air",
+   "name": "EVA Air",
+   "iata": "BR",
+   "variant": "icon"
+  },
+  {
+   "slug": "ewa-air",
+   "name": "Ewa Air",
+   "iata": "ZD",
+   "variant": "logo"
+  },
+  {
+   "slug": "fiji-airways",
+   "name": "Fiji Airways",
+   "iata": "FJ",
+   "variant": "icon"
+  },
+  {
+   "slug": "finnair",
+   "name": "Finnair",
+   "iata": "AY",
+   "variant": "icon"
+  },
+  {
+   "slug": "firefly",
+   "name": "Firefly",
+   "iata": "FY",
+   "variant": "icon"
+  },
+  {
+   "slug": "flydubai",
+   "name": "flydubai",
+   "iata": "FZ",
+   "variant": "logo"
+  },
+  {
+   "slug": "flynas",
+   "name": "flynas",
+   "iata": "XY",
+   "variant": "icon"
+  },
+  {
+   "slug": "frontier-airlines",
+   "name": "Frontier Airlines",
+   "iata": "F9",
+   "variant": "icon"
+  },
+  {
+   "slug": "garuda-indonesia",
+   "name": "Garuda Indonesia",
+   "iata": "GA",
+   "variant": "icon"
+  },
+  {
+   "slug": "georgian-airways",
+   "name": "Georgian Airways",
+   "iata": "A9",
+   "variant": "icon"
+  },
+  {
+   "slug": "gol-linhas-aereas",
+   "name": "Gol Linhas Aéreas",
+   "iata": "G3",
+   "variant": "icon"
+  },
+  {
+   "slug": "gulf-air",
+   "name": "Gulf Air",
+   "iata": "GF",
+   "variant": "icon"
+  },
+  {
+   "slug": "hainan-airlines",
+   "name": "Hainan Airlines",
+   "iata": "HU",
+   "variant": "icon"
+  },
+  {
+   "slug": "hawaiian-airlines",
+   "name": "Hawaiian Airlines",
+   "iata": "HA",
+   "variant": "icon"
+  },
+  {
+   "slug": "hk-express",
+   "name": "HK Express",
+   "iata": "UO",
+   "variant": "icon"
+  },
+  {
+   "slug": "iberia",
+   "name": "Iberia",
+   "iata": "IB",
+   "variant": "icon"
+  },
+  {
+   "slug": "icelandair",
+   "name": "Icelandair",
+   "iata": "FI",
+   "variant": "icon"
+  },
+  {
+   "slug": "indigo",
+   "name": "IndiGo",
+   "iata": "6E",
+   "variant": "icon"
+  },
+  {
+   "slug": "indonesia-airasia",
+   "name": "Indonesia AirAsia",
+   "iata": "QZ",
+   "variant": "logo"
+  },
+  {
+   "slug": "ita-airways",
+   "name": "ITA Airways",
+   "iata": "AZ",
+   "variant": "logo"
+  },
+  {
+   "slug": "japan-airlines",
+   "name": "Japan Airlines",
+   "iata": "JL",
+   "variant": "icon"
+  },
+  {
+   "slug": "jazeera-airways",
+   "name": "Jazeera Airways",
+   "iata": "J9",
+   "variant": "logo"
+  },
+  {
+   "slug": "jeju-air",
+   "name": "Jeju Air",
+   "iata": "7C",
+   "variant": "logo"
+  },
+  {
+   "slug": "jet2com",
+   "name": "Jet2.com",
+   "iata": "LS",
+   "variant": "icon"
+  },
+  {
+   "slug": "jetblue-airways",
+   "name": "JetBlue Airways",
+   "iata": "B6",
+   "variant": "logo"
+  },
+  {
+   "slug": "jetstar",
+   "name": "Jetstar",
+   "iata": "JQ",
+   "variant": "icon"
+  },
+  {
+   "slug": "jetstar-japan",
+   "name": "Jetstar Japan",
+   "iata": "GK",
+   "variant": "icon"
+  },
+  {
+   "slug": "jin-air",
+   "name": "Jin Air",
+   "iata": "LJ",
+   "variant": "icon"
+  },
+  {
+   "slug": "juneyao-air",
+   "name": "Juneyao Air",
+   "iata": "HO",
+   "variant": "icon"
+  },
+  {
+   "slug": "kenya-airways",
+   "name": "Kenya Airways",
+   "iata": "KQ",
+   "variant": "icon"
+  },
+  {
+   "slug": "klm",
+   "name": "KLM",
+   "iata": "KL",
+   "variant": "icon"
+  },
+  {
+   "slug": "km-malta-airlines",
+   "name": "KM Malta Airlines",
+   "iata": "KM",
+   "variant": "icon"
+  },
+  {
+   "slug": "korean-air",
+   "name": "Korean Air",
+   "iata": "KE",
+   "variant": "icon"
+  },
+  {
+   "slug": "kuwait-airways",
+   "name": "Kuwait Airways",
+   "iata": "KU",
+   "variant": "icon"
+  },
+  {
+   "slug": "latam-airlines-brasil",
+   "name": "LATAM Airlines Brasil",
+   "iata": "JJ",
+   "variant": "icon"
+  },
+  {
+   "slug": "latam-airlines-chile",
+   "name": "LATAM Airlines Chile",
+   "iata": "LA",
+   "variant": "icon"
+  },
+  {
+   "slug": "latam-airlines-colombia",
+   "name": "LATAM Airlines Colombia",
+   "iata": "4C",
+   "variant": "icon"
+  },
+  {
+   "slug": "latam-airlines-ecuador",
+   "name": "LATAM Airlines Ecuador",
+   "iata": "XL",
+   "variant": "icon"
+  },
+  {
+   "slug": "latam-airlines-paraguay",
+   "name": "LATAM Airlines Paraguay",
+   "iata": "PZ",
+   "variant": "icon"
+  },
+  {
+   "slug": "latam-airlines-peru",
+   "name": "LATAM Airlines Perú",
+   "iata": "LP",
+   "variant": "icon"
+  },
+  {
+   "slug": "level",
+   "name": "Level",
+   "iata": "LL",
+   "variant": "icon"
+  },
+  {
+   "slug": "lion-air",
+   "name": "Lion Air",
+   "iata": "JT",
+   "variant": "icon"
+  },
+  {
+   "slug": "lot-polish-airlines",
+   "name": "LOT Polish Airlines",
+   "iata": "LO",
+   "variant": "icon"
+  },
+  {
+   "slug": "lufthansa",
+   "name": "Lufthansa",
+   "iata": "LH",
+   "variant": "icon"
+  },
+  {
+   "slug": "luxair",
+   "name": "Luxair",
+   "iata": "LG",
+   "variant": "icon"
+  },
+  {
+   "slug": "malaysia-airlines",
+   "name": "Malaysia Airlines",
+   "iata": "MH",
+   "variant": "icon"
+  },
+  {
+   "slug": "middle-east-airlines",
+   "name": "Middle East Airlines",
+   "iata": "ME",
+   "variant": "icon"
+  },
+  {
+   "slug": "myanmar-national-airlines",
+   "name": "Myanmar National Airlines",
+   "iata": "UB",
+   "variant": "icon"
+  },
+  {
+   "slug": "nordwind-airlines",
+   "name": "Nordwind Airlines",
+   "iata": "N4",
+   "variant": "icon"
+  },
+  {
+   "slug": "norwegian-air-shuttle",
+   "name": "Norwegian Air Shuttle",
+   "iata": "DY",
+   "variant": "icon"
+  },
+  {
+   "slug": "norwegian-air-sweden",
+   "name": "Norwegian Air Sweden",
+   "iata": "D8",
+   "variant": "icon"
+  },
+  {
+   "slug": "olympic-air",
+   "name": "Olympic Air",
+   "iata": "OA",
+   "variant": "icon"
+  },
+  {
+   "slug": "oman-air",
+   "name": "Oman Air",
+   "iata": "WY",
+   "variant": "icon"
+  },
+  {
+   "slug": "pacific-airlines",
+   "name": "Pacific Airlines",
+   "iata": "BL",
+   "variant": "icon"
+  },
+  {
+   "slug": "pakistan-international-airlines",
+   "name": "Pakistan International Airlines",
+   "iata": "PK",
+   "variant": "icon"
+  },
+  {
+   "slug": "paranair",
+   "name": "Paranair",
+   "iata": "ZP",
+   "variant": "icon"
+  },
+  {
+   "slug": "parata-air",
+   "name": "Parata Air",
+   "iata": "WE",
+   "variant": "icon"
+  },
+  {
+   "slug": "peach-aviation",
+   "name": "Peach Aviation",
+   "iata": "MM",
+   "variant": "logo"
+  },
+  {
+   "slug": "pegasus-airlines",
+   "name": "Pegasus Airlines",
+   "iata": "PC",
+   "variant": "icon"
+  },
+  {
+   "slug": "philippine-airlines",
+   "name": "Philippine Airlines",
+   "iata": "PR",
+   "variant": "icon"
+  },
+  {
+   "slug": "philippines-airasia",
+   "name": "Philippines AirAsia",
+   "iata": "Z2",
+   "variant": "logo"
+  },
+  {
+   "slug": "qantas",
+   "name": "Qantas",
+   "iata": "QF",
+   "variant": "icon"
+  },
+  {
+   "slug": "qatar-airways",
+   "name": "Qatar Airways",
+   "iata": "QR",
+   "variant": "icon"
+  },
+  {
+   "slug": "riyadh-air",
+   "name": "Riyadh Air",
+   "iata": "RX",
+   "variant": "icon"
+  },
+  {
+   "slug": "royal-air-maroc",
+   "name": "Royal Air Maroc",
+   "iata": "AT",
+   "variant": "icon"
+  },
+  {
+   "slug": "royal-brunei-airlines",
+   "name": "Royal Brunei Airlines",
+   "iata": "BI",
+   "variant": "logo"
+  },
+  {
+   "slug": "rwandair",
+   "name": "RwandAir",
+   "iata": "WB",
+   "variant": "icon"
+  },
+  {
+   "slug": "ryanair",
+   "name": "Ryanair",
+   "iata": "FR",
+   "variant": "icon"
+  },
+  {
+   "slug": "s7-airlines",
+   "name": "S7 Airlines",
+   "iata": "S7",
+   "variant": "icon"
+  },
+  {
+   "slug": "sas-connect",
+   "name": "SAS Connect",
+   "iata": "SL",
+   "variant": "logo"
+  },
+  {
+   "slug": "saudia",
+   "name": "Saudia",
+   "iata": "SV",
+   "variant": "icon"
+  },
+  {
+   "slug": "scandinavian-airlines",
+   "name": "Scandinavian Airlines",
+   "iata": "SK",
+   "variant": "logo"
+  },
+  {
+   "slug": "scoot",
+   "name": "Scoot",
+   "iata": "TR",
+   "variant": "logo"
+  },
+  {
+   "slug": "shandong-airlines",
+   "name": "Shandong Airlines",
+   "iata": "SC",
+   "variant": "icon"
+  },
+  {
+   "slug": "shenzhen-airlines",
+   "name": "Shenzhen Airlines",
+   "iata": "ZH",
+   "variant": "icon"
+  },
+  {
+   "slug": "sichuan-airlines",
+   "name": "Sichuan Airlines",
+   "iata": "3U",
+   "variant": "icon"
+  },
+  {
+   "slug": "singapore-airlines",
+   "name": "Singapore Airlines",
+   "iata": "SQ",
+   "variant": "icon"
+  },
+  {
+   "slug": "solomon-airlines",
+   "name": "Solomon Airlines",
+   "iata": "IE",
+   "variant": "icon"
+  },
+  {
+   "slug": "somon-air",
+   "name": "Somon Air",
+   "iata": "SZ",
+   "variant": "icon"
+  },
+  {
+   "slug": "south-african-airways",
+   "name": "South African Airways",
+   "iata": "SA",
+   "variant": "logo"
+  },
+  {
+   "slug": "southwest-airlines",
+   "name": "Southwest Airlines",
+   "iata": "WN",
+   "variant": "icon"
+  },
+  {
+   "slug": "spicejet",
+   "name": "SpiceJet",
+   "iata": "SG",
+   "variant": "icon"
+  },
+  {
+   "slug": "srilankan-airlines",
+   "name": "SriLankan Airlines",
+   "iata": "UL",
+   "variant": "icon"
+  },
+  {
+   "slug": "starlux-airlines",
+   "name": "Starlux Airlines",
+   "iata": "JX",
+   "variant": "icon"
+  },
+  {
+   "slug": "sun-phuquoc-airways",
+   "name": "Sun PhuQuoc Airways",
+   "iata": "9G",
+   "variant": "icon"
+  },
+  {
+   "slug": "surinam-airways",
+   "name": "Surinam Airways",
+   "iata": "PY",
+   "variant": "icon"
+  },
+  {
+   "slug": "swiss-international-air-lines",
+   "name": "Swiss International Air Lines",
+   "iata": "LX",
+   "variant": "icon"
+  },
+  {
+   "slug": "syrian-airlines",
+   "name": "Syrian Airlines",
+   "iata": "RB",
+   "variant": "icon"
+  },
+  {
+   "slug": "taag-angola-airlines",
+   "name": "TAAG Angola Airlines",
+   "iata": "DT",
+   "variant": "icon"
+  },
+  {
+   "slug": "tap-air-portugal",
+   "name": "TAP Air Portugal",
+   "iata": "TP",
+   "variant": "icon"
+  },
+  {
+   "slug": "tarom",
+   "name": "TAROM",
+   "iata": "RO",
+   "variant": "icon"
+  },
+  {
+   "slug": "thai-airasia",
+   "name": "Thai AirAsia",
+   "iata": "FD",
+   "variant": "logo"
+  },
+  {
+   "slug": "thai-airways-international",
+   "name": "Thai Airways International",
+   "iata": "TG",
+   "variant": "icon"
+  },
+  {
+   "slug": "thai-lion-air",
+   "name": "Thai Lion Air",
+   "iata": "SL",
+   "variant": "icon"
+  },
+  {
+   "slug": "transavia",
+   "name": "Transavia",
+   "iata": "HV",
+   "variant": "icon"
+  },
+  {
+   "slug": "trinity-airways",
+   "name": "Trinity Airways",
+   "iata": "TW",
+   "variant": "icon"
+  },
+  {
+   "slug": "tui-airways",
+   "name": "TUI Airways",
+   "iata": "BY",
+   "variant": "icon"
+  },
+  {
+   "slug": "tui-fly-belgium",
+   "name": "TUI fly Belgium",
+   "iata": "TB",
+   "variant": "icon"
+  },
+  {
+   "slug": "tui-fly-deutschland",
+   "name": "TUI fly Deutschland",
+   "iata": "X3",
+   "variant": "icon"
+  },
+  {
+   "slug": "tui-fly-netherlands",
+   "name": "TUI fly Netherlands",
+   "iata": "OR",
+   "variant": "icon"
+  },
+  {
+   "slug": "tui-fly-nordic",
+   "name": "TUI fly Nordic",
+   "iata": "6B",
+   "variant": "icon"
+  },
+  {
+   "slug": "tunisair",
+   "name": "Tunisair",
+   "iata": "TU",
+   "variant": "icon"
+  },
+  {
+   "slug": "turkish-airlines",
+   "name": "Turkish Airlines",
+   "iata": "TK",
+   "variant": "icon"
+  },
+  {
+   "slug": "turkmenistan-airlines",
+   "name": "Turkmenistan Airlines",
+   "iata": "T5",
+   "variant": "icon"
+  },
+  {
+   "slug": "united-airlines",
+   "name": "United Airlines",
+   "iata": "UA",
+   "variant": "icon"
+  },
+  {
+   "slug": "uzbekistan-airways",
+   "name": "Uzbekistan Airways",
+   "iata": "HY",
+   "variant": "icon"
+  },
+  {
+   "slug": "vietjet-air",
+   "name": "VietJet Air",
+   "iata": "VJ",
+   "variant": "logo"
+  },
+  {
+   "slug": "vietnam-airlines",
+   "name": "Vietnam Airlines",
+   "iata": "VN",
+   "variant": "icon"
+  },
+  {
+   "slug": "vietravel-airlines",
+   "name": "Vietravel Airlines",
+   "iata": "VU",
+   "variant": "icon"
+  },
+  {
+   "slug": "virgin-atlantic",
+   "name": "Virgin Atlantic",
+   "iata": "VS",
+   "variant": "icon"
+  },
+  {
+   "slug": "virgin-australia",
+   "name": "Virgin Australia",
+   "iata": "VA",
+   "variant": "icon"
+  },
+  {
+   "slug": "viva",
+   "name": "Viva",
+   "iata": "VB",
+   "variant": "icon"
+  },
+  {
+   "slug": "volaris",
+   "name": "Volaris",
+   "iata": "Y4",
+   "variant": "icon"
+  },
+  {
+   "slug": "volaris-costa-rica",
+   "name": "Volaris Costa Rica",
+   "iata": "Q6",
+   "variant": "icon"
+  },
+  {
+   "slug": "volaris-el-salvador",
+   "name": "Volaris El Salvador",
+   "iata": "N3",
+   "variant": "icon"
+  },
+  {
+   "slug": "volotea",
+   "name": "Volotea",
+   "iata": "V7",
+   "variant": "icon"
+  },
+  {
+   "slug": "vueling",
+   "name": "Vueling",
+   "iata": "VY",
+   "variant": "logo"
+  },
+  {
+   "slug": "westjet",
+   "name": "WestJet",
+   "iata": "WS",
+   "variant": "icon"
+  },
+  {
+   "slug": "winair",
+   "name": "Winair",
+   "iata": "WM",
+   "variant": "logo"
+  },
+  {
+   "slug": "wizz-air",
+   "name": "Wizz Air",
+   "iata": "W6",
+   "variant": "logo"
+  },
+  {
+   "slug": "wizz-air-uk",
+   "name": "Wizz Air UK",
+   "iata": "W9",
+   "variant": "logo"
+  },
+  {
+   "slug": "xiamenair",
+   "name": "XiamenAir",
+   "iata": "MF",
+   "variant": "icon"
+  }
+ ],
+ "byIata": {
+  "A3": "aegean-airlines",
+  "EI": "aer-lingus",
+  "AR": "aerolineas-argentinas",
+  "AM": "aeromexico",
+  "8U": "afriqiyah-airways",
+  "AH": "air-algerie",
+  "G9": "air-arabia",
+  "3L": "air-arabia-abu-dhabi",
+  "E5": "air-arabia-egypt",
+  "3O": "air-arabia-maroc",
+  "KC": "air-astana",
+  "BP": "air-botswana",
+  "2J": "air-burkina",
+  "BX": "air-busan",
+  "AC": "air-canada",
+  "CA": "air-china",
+  "EN": "air-dolomiti",
+  "UX": "air-europa",
+  "AF": "air-france",
+  "GL": "air-greenland",
+  "AI": "air-india",
+  "NX": "air-macau",
+  "MD": "air-madagascar",
+  "MK": "air-mauritius",
+  "TM": "air-mozambique",
+  "NZ": "air-new-zealand",
+  "PX": "air-niugini",
+  "RS": "air-seoul",
+  "JU": "air-serbia",
+  "TN": "air-tahiti-nui",
+  "TC": "air-tanzania",
+  "TS": "air-transat",
+  "AK": "airasia",
+  "KT": "airasia-cambodia",
+  "BT": "airbaltic",
+  "QP": "akasa-air",
+  "AS": "alaska-airlines",
+  "NH": "all-nippon-airways",
+  "G4": "allegiant-air",
+  "AA": "american-airlines",
+  "FG": "ariana-afghan-airlines",
+  "OZ": "asiana-airlines",
+  "RC": "atlantic-airways",
+  "GR": "aurigny-air-services",
+  "OS": "austrian-airlines",
+  "AV": "avianca",
+  "LR": "avianca-costa-rica",
+  "2K": "avianca-ecuador",
+  "J2": "azerbaijan-airlines",
+  "AD": "azul-brazilian-airlines",
+  "UP": "bahamasair",
+  "QH": "bamboo-airways",
+  "PG": "bangkok-airways",
+  "B2": "belavia",
+  "2T": "bermudair",
+  "BG": "biman-bangladesh-airlines",
+  "NT": "binter-canarias",
+  "OB": "boliviana-de-aviacion",
+  "MX": "breeze-airways",
+  "BA": "british-airways",
+  "SN": "brussels-airlines",
+  "FB": "bulgaria-air",
+  "VR": "cabo-verde-airlines",
+  "CX": "cathay-pacific",
+  "5J": "cebu-pacific",
+  "C2": "ceiba-intercontinental",
+  "CI": "china-airlines",
+  "MU": "china-eastern-airlines",
+  "CZ": "china-southern-airlines",
+  "DE": "condor",
+  "CM": "copa-airlines",
+  "CU": "cubana-de-aviacion",
+  "CY": "cyprus-airways",
+  "DL": "delta-air-lines",
+  "U2": "easyjet",
+  "MS": "egyptair",
+  "LY": "el-al",
+  "EK": "emirates",
+  "ET": "ethiopian-airlines",
+  "EY": "etihad-airways",
+  "EW": "eurowings",
+  "BR": "eva-air",
+  "ZD": "ewa-air",
+  "FJ": "fiji-airways",
+  "AY": "finnair",
+  "FY": "firefly",
+  "FZ": "flydubai",
+  "XY": "flynas",
+  "F9": "frontier-airlines",
+  "GA": "garuda-indonesia",
+  "A9": "georgian-airways",
+  "G3": "gol-linhas-aereas",
+  "GF": "gulf-air",
+  "HU": "hainan-airlines",
+  "HA": "hawaiian-airlines",
+  "UO": "hk-express",
+  "IB": "iberia",
+  "FI": "icelandair",
+  "6E": "indigo",
+  "QZ": "indonesia-airasia",
+  "AZ": "ita-airways",
+  "JL": "japan-airlines",
+  "J9": "jazeera-airways",
+  "7C": "jeju-air",
+  "LS": "jet2com",
+  "B6": "jetblue-airways",
+  "JQ": "jetstar",
+  "GK": "jetstar-japan",
+  "LJ": "jin-air",
+  "HO": "juneyao-air",
+  "KQ": "kenya-airways",
+  "KL": "klm",
+  "KM": "km-malta-airlines",
+  "KE": "korean-air",
+  "KU": "kuwait-airways",
+  "JJ": "latam-airlines-brasil",
+  "LA": "latam-airlines-chile",
+  "4C": "latam-airlines-colombia",
+  "XL": "latam-airlines-ecuador",
+  "PZ": "latam-airlines-paraguay",
+  "LP": "latam-airlines-peru",
+  "LL": "level",
+  "JT": "lion-air",
+  "LO": "lot-polish-airlines",
+  "LH": "lufthansa",
+  "LG": "luxair",
+  "MH": "malaysia-airlines",
+  "ME": "middle-east-airlines",
+  "UB": "myanmar-national-airlines",
+  "N4": "nordwind-airlines",
+  "DY": "norwegian-air-shuttle",
+  "D8": "norwegian-air-sweden",
+  "OA": "olympic-air",
+  "WY": "oman-air",
+  "BL": "pacific-airlines",
+  "PK": "pakistan-international-airlines",
+  "ZP": "paranair",
+  "WE": "parata-air",
+  "MM": "peach-aviation",
+  "PC": "pegasus-airlines",
+  "PR": "philippine-airlines",
+  "Z2": "philippines-airasia",
+  "QF": "qantas",
+  "QR": "qatar-airways",
+  "RX": "riyadh-air",
+  "AT": "royal-air-maroc",
+  "BI": "royal-brunei-airlines",
+  "WB": "rwandair",
+  "FR": "ryanair",
+  "S7": "s7-airlines",
+  "SV": "saudia",
+  "SK": "scandinavian-airlines",
+  "TR": "scoot",
+  "SC": "shandong-airlines",
+  "ZH": "shenzhen-airlines",
+  "3U": "sichuan-airlines",
+  "SQ": "singapore-airlines",
+  "IE": "solomon-airlines",
+  "SZ": "somon-air",
+  "SA": "south-african-airways",
+  "WN": "southwest-airlines",
+  "SG": "spicejet",
+  "UL": "srilankan-airlines",
+  "JX": "starlux-airlines",
+  "9G": "sun-phuquoc-airways",
+  "PY": "surinam-airways",
+  "LX": "swiss-international-air-lines",
+  "RB": "syrian-airlines",
+  "DT": "taag-angola-airlines",
+  "TP": "tap-air-portugal",
+  "RO": "tarom",
+  "FD": "thai-airasia",
+  "TG": "thai-airways-international",
+  "HV": "transavia",
+  "TW": "trinity-airways",
+  "BY": "tui-airways",
+  "TB": "tui-fly-belgium",
+  "X3": "tui-fly-deutschland",
+  "OR": "tui-fly-netherlands",
+  "6B": "tui-fly-nordic",
+  "TU": "tunisair",
+  "TK": "turkish-airlines",
+  "T5": "turkmenistan-airlines",
+  "UA": "united-airlines",
+  "HY": "uzbekistan-airways",
+  "VJ": "vietjet-air",
+  "VN": "vietnam-airlines",
+  "VU": "vietravel-airlines",
+  "VS": "virgin-atlantic",
+  "VA": "virgin-australia",
+  "VB": "viva",
+  "Y4": "volaris",
+  "Q6": "volaris-costa-rica",
+  "N3": "volaris-el-salvador",
+  "V7": "volotea",
+  "VY": "vueling",
+  "WS": "westjet",
+  "WM": "winair",
+  "W6": "wizz-air",
+  "W9": "wizz-air-uk",
+  "MF": "xiamenair"
+ }
+}
