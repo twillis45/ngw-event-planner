@@ -300,7 +300,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       <div className="neu-fl-panel" data-flight-options>
         <span className="neu-fl-lab">Fares you are comparing</span>
         {opts.length ? <>
-          <ul className="neu-fl-list">{opts.map((o, i) => <li key={i} data-fare-row>{o.airline} · {money(totalsOf(o).perPerson)} per person · <Badge o={o} /></li>)}</ul>
+          <ul className="neu-fl-list">{opts.map((o, i) => <li key={i} data-fare-row><span className="neu-fl-airline"><AirlineMarks airline={o.airline} /><span>{o.airline}</span></span> · {money(totalsOf(o).perPerson)} per person · <Badge o={o} /></li>)}</ul>
           <button type="button" className="neu-fl-key" onClick={() => go('compare')}>Compare {opts.length === 1 ? 'this fare' : 'these ' + opts.length}</button></>
           : <p className="neu-fl-note">None yet. Found fares and totals you type show here.</p>}
         {!opts.length && <button type="button" className="neu-fl-key" onClick={() => { setLinkSaid(null); go('link'); }}>Type a total</button>}
@@ -450,7 +450,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       <ul className="neu-fl-offers" data-flights-results>
         {list.map((o) => { const on = picked.includes(o.id); return (
           <li key={o.id}><button type="button" className="neu-fl-offer" aria-pressed={on} data-offer={o.id} onClick={() => setPicked(on ? picked.filter((x) => x !== o.id) : [...picked, o.id])}>
-            <span className="neu-fl-air">{o.airline}</span>
+            <span className="neu-fl-airline"><AirlineMarks airline={o.airline} /><span className="neu-fl-air">{o.airline}</span></span>
             <span className="neu-fl-times">{o.departAt && o.arriveAt ? localClock(o.departAt) + ' → ' + localClock(o.arriveAt) : ''}</span>
             <span className="neu-fl-legs">{legsLine(o)}</span>
             {backLine(o) && <span className="neu-fl-legs neu-fl-return" data-return-leg>{backLine(o)}</span>}
@@ -497,7 +497,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
             const t = totalsOf(o); const isChosen = o.status === 'chosen';
             if (expiredNow(o)) return (
               <div key={i} className="neu-fl-card is-expired" data-fare-row data-expired>
-                <div className="neu-fl-cardtop"><span className="neu-fl-air">{o.airline}</span><Badge o={o} /></div>
+                <div className="neu-fl-cardtop"><AirlineMarks airline={o.airline} /><span className="neu-fl-air">{o.airline}</span><Badge o={o} /></div>
                 <p className="neu-fl-lead">Price changed or expired, search again.</p>
                 <p className="neu-fl-times">{o.departAt && o.arriveAt ? localClock(o.departAt) + ' → ' + localClock(o.arriveAt) + ' · ' + legsLine(o) : ''}</p>
                 {backLine(o) && <p className="neu-fl-times neu-fl-return" data-return-leg>{backLine(o)}</p>}
@@ -510,7 +510,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
               </div>);
             return (
               <div key={i} className="neu-fl-card" data-fare-row data-chosen={isChosen ? '' : undefined}>
-                <div className="neu-fl-cardtop">{isPasted(o) && <AirlineMarks airline={o.airline} />}<span className="neu-fl-air">{o.airline}</span>
+                <div className="neu-fl-cardtop"><AirlineMarks airline={o.airline} /><span className="neu-fl-air">{o.airline}</span>
                   {lowest != null && tripMoney(o.total) === lowest && <span className="neu-fl-chip">Lowest total</span>}
                   <Badge o={o} /></div>
                 {o.departAt && o.arriveAt && <div className="neu-fl-times">{localClock(o.departAt)} → {localClock(o.arriveAt)}{o.arriveDayOffset ? ' ' + dayMark(o.arriveDayOffset) : ''}<span className="neu-fl-legs">{legsLine(o)}{o.via && o.via.length ? ' · via ' + o.via.join(', ') : ''}</span></div>}
@@ -532,7 +532,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
         <aside className="neu-fl-side" data-flights-changes>
           <span className="neu-fl-lab">What choosing changes</span>
           {opts.filter((o) => !expiredNow(o)).map((o, i) => (
-            <div key={i} className="neu-fl-change"><span>If you choose {o.airline}</span><span className="neu-fl-lab">Flights line in Your money</span>
+            <div key={i} className="neu-fl-change"><span className="neu-fl-airline"><AirlineMarks airline={o.airline} /><span>If you choose {o.airline}</span></span><span className="neu-fl-lab">Flights line in Your money</span>
               <b>{money(totalsOf(o).forTrip)} {forWord(travelers)}</b></div>))}
           {travelers > 1 && <p className="neu-fl-note">“For {travelers === 2 ? 'two' : travelers}” is the per-person total times {travelers}.</p>}
         </aside>
@@ -548,7 +548,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       <div className="neu-fl-compare">
         <div className="neu-fl-panel" data-flights-chosen>
           <span className="neu-fl-chip">Chosen</span>
-          <p className="neu-fl-air">{chosen.airline}</p>
+          <p className="neu-fl-airline"><AirlineMarks airline={chosen.airline} /><span className="neu-fl-air">{chosen.airline}</span></p>
           <p className="neu-fl-bigprice">{money(t.forTrip)}</p>
           <p className="neu-fl-sub">{forWord(travelers)}{travelers > 1 ? ' · ' + money(t.perPerson) + ' each' : ''}</p>
           {(chosen.departAt && chosen.arriveAt) && <p className="neu-fl-times">{localClock(chosen.departAt)} → {localClock(chosen.arriveAt)}{chosen.arriveDayOffset ? ' ' + dayMark(chosen.arriveDayOffset) : ''} · {legsLine(chosen)}</p>}
@@ -560,7 +560,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
         </div>
         <aside className="neu-fl-side is-always">
           {others.length > 0 && <><span className="neu-fl-lab">Not chosen</span>
-            {others.map((o, i) => <p key={i} className="neu-fl-change" data-not-chosen>{o.airline}, {lookedUp(o) || isPasted(o) ? money(totalsOf(o).forTrip) + ' ' + forWord(travelers) : 'typed by you'}</p>)}</>}
+            {others.map((o, i) => <p key={i} className="neu-fl-change" data-not-chosen><AirlineMarks airline={o.airline} /> {o.airline}, {lookedUp(o) || isPasted(o) ? money(totalsOf(o).forTrip) + ' ' + forWord(travelers) : 'typed by you'}</p>)}</>}
         </aside>
       </div>
       <div className="neu-fl-actions">
@@ -585,7 +585,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
         <dl className="neu-fl-facts">
           {said[0] && <div><dt>Route</dt><dd>{said[0]}</dd></div>}
           {said[1] && <div><dt>Dates</dt><dd>{said[1]}</dd></div>}
-          {chosen && <div><dt>Airline</dt><dd>{chosen.airline} · {travelers} {travelers === 1 ? 'traveler' : 'travelers'}</dd></div>}
+          {chosen && <div><dt>Airline</dt><dd><AirlineMarks airline={chosen.airline} /> {chosen.airline} · {travelers} {travelers === 1 ? 'traveler' : 'travelers'}</dd></div>}
           {chosen && <div><dt>Fare you chose</dt><dd>{money(t.forTrip)} {forWord(travelers)} <Badge o={chosen} /></dd></div>}
         </dl>
         {site && <a className="neu-fl-key" href={site.href} target="_blank" rel="noopener noreferrer" data-change-or-cancel>Change or cancel · opens {chosen.airline}’s site</a>}

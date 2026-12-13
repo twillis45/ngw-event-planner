@@ -83,3 +83,5 @@
 [data-neu] .neu-fl-airrow > .neu-fl-chip-key{ flex-direction:row; justify-content:flex-start; flex:1 1 auto; min-width:0; }
 @media (min-width:900px){ [data-neu] .neu-fl-chiprow{ flex-wrap:wrap; overflow-x:visible; } }
 [data-neu] .neu-fl-source-tag{ font-size:12px; color:var(--neu-c-ink2); font-style:italic; }
+[data-neu] .neu-fl-airline{ display:inline-flex; align-items:center; gap:8px; margin:0; }
+[data-neu] [data-not-chosen]{ display:flex; align-items:center; gap:8px; }

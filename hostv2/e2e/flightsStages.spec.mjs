@@ -247,7 +247,8 @@ for (const [tag, w, h] of [['FLC4 phone', 390, 844], ['FLC4-D desktop', 1440, 90
     await expect(fl).toHaveAttribute('data-flights-stage', 'choose');
     const t = await fl.innerText();
     expect(t).toMatch(/One fare kept/); expect(t).toMatch(/Chosen/); expect(t).toMatch(/Undo/); expect(t).toMatch(/Use this one again/); expect(t).toMatch(/lets it go/);
-    expect(await fl.locator('[data-not-chosen]').allInnerTexts()).toEqual(['United, $1,180 for two', 'JetBlue, typed by you']);
+    // each row now starts with its airline tile (decorative, aria-hidden); the sentence after it is what this checks
+    expect((await fl.locator('[data-not-chosen]').allInnerTexts()).map((x) => x.replace(/^[A-Z0-9]{1,2}\s+/, ''))).toEqual(['United, $1,180 for two', 'JetBlue, typed by you']);
     await expect(fl.locator('[data-not-chosen]').first()).toBeVisible();     // on the phone too, not only beside the card
     await tapTargets(page, '[data-neu-flights]'); await noSideScroll(page);
     await inkAndLight(page, '[data-neu-flights]');
