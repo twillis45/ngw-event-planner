@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { portionMeter } from '../../src/lib/portionMeter.js';
+import { portionMeter, noAimLine } from '../../src/lib/portionMeter.js';
 
 const ribs = { qty: 10, baseQty: 6, unit: 'lbs', qtyOverridden: true };
 
@@ -27,6 +27,15 @@ describe('portionMeter', () => {
   it('says about right when within a tenth of the aim', () => {
     expect(portionMeter({ qty: 6, baseQty: 6, unit: 'lbs' }, 12).line).toMatch(/so about right\.$/);
   });
+  it('says what the count is when the list is sized above the headcount planned (14 for 12 planned)', () => {
+    const m = portionMeter(ribs, 14, { planned: 12 });
+    expect(m.line).toMatch(/a guest for 14 \(planned for 12, sized to the high end\)/);
+    expect(portionMeter(ribs, 12, { planned: 12 }).line).toMatch(/a guest for 12, so/);
+  });
+  it('a line with an amount and no aim says so instead of drawing', () => {
+    expect(noAimLine({ ...ribs, baseQty: null })).toBe('10 lbs · no per-guest aim for this one yet');
+    expect(noAimLine(ribs)).toBeNull();
+  });
   it('draws nothing without a count, an aim, an amount or a unit', () => {
     expect(portionMeter(ribs, 0)).toBeNull();
     expect(portionMeter({ ...ribs, baseQty: null }, 12)).toBeNull();
@@ -35,7 +44,8 @@ describe('portionMeter', () => {
   });
   it('is drawn by the opened line sheet, behind ?neu=1 only', () => {
     const shell = fs.readFileSync(path.join(__dirname, '..', 'src', 'HostShellV2.jsx'), 'utf8');
-    expect(shell).toMatch(/portionMeter\(it, foodPlan\.guests\)/);
+    expect(shell).toMatch(/portionMeter\(it, foodPlan\.guests, /);
+    expect(shell).toMatch(/data-ni-meter-none/);
     expect(shell).toMatch(/data-ni-meter/);
   });
 });
