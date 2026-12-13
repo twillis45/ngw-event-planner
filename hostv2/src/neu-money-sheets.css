@@ -1,0 +1,82 @@
+/* ─── THE MONEY SHEETS, IN THE DEPTH LOOK (canvas MN3 log a payment, MN4/MN11 over budget, MN5 split the costs;
+   owner 12/10/2026 6:01 AM: "parity with MN section"). Its own file so the other money screens built beside it
+   do not collide. Tokens only (neu-states.css: --neu-raise/-press/-lift, --neu-lip-*, --neu-now/-done, --neu-glow-*,
+   --neu-led-size, --neu-r-*). Words stay ink; a pick is the blue light, a tradeoff the amber one beside ink words.
+   Every selector starts [data-neu] or .neu-; the elements below are only rendered behind the flag. ── */
+
+/* ── MN3 · Log a payment: a sheet of its own over Your money ── */
+[data-neu][data-neu] .paid-entry{ position:fixed; inset:0; z-index:60; display:flex; flex-direction:column; gap:var(--sp-3); overflow:auto; background:var(--neu-c-page); padding:var(--sp-5) var(--sp-5) var(--sp-6); }
+[data-neu][data-neu] .paid-entry > .neu-payform{ order:-1; display:flex; flex-direction:column; gap:var(--sp-3); max-width:none; }
+[data-neu][data-neu] .paid-entry > .pe-h{ display:none; }
+[data-neu][data-neu] .neu-pay-head{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); }
+[data-neu][data-neu] .neu-pay-head strong{ font-size:var(--t-h2, 24px); font-weight:800; color:var(--neu-c-ink); }
+[data-neu][data-neu] .neu-pay-cancel{ border:0; background:none; font:inherit; color:var(--neu-c-ink2); min-height:var(--tap-min); padding:0 var(--sp-2); cursor:pointer; }
+[data-neu][data-neu] .neu-payform .neu-pay-off{ display:none; }
+[data-neu][data-neu] .neu-payform .neu-pay-note{ order:9; text-align:center; color:var(--neu-c-muted); margin:0; }
+/* the amount reads big in a carved well; it is still the field, so a keyboard types into it */
+[data-neu][data-neu] .neu-pay-read{ display:flex; align-items:baseline; justify-content:center; gap:var(--sp-2); padding:var(--sp-3) var(--sp-4); border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .neu-pay-cur{ font-size:var(--t-h2, 24px); font-weight:700; color:var(--neu-c-ink2); }
+[data-neu][data-neu][data-neu][data-neu] .neu-pay-in{ width:auto; min-width:0; flex:0 1 auto; max-width:60%; border:0; background:none; box-shadow:none; padding:0; text-align:left; font-size:var(--t-display, 44px); font-weight:800; line-height:1.1; color:var(--neu-c-ink); field-sizing:content; }
+[data-neu][data-neu] .neu-pay-in::placeholder{ color:var(--neu-c-faint); }
+[data-neu][data-neu] .neu-pay-in:focus-visible{ outline:2px solid var(--neu-now); outline-offset:var(--sp-2); border-radius:var(--neu-r-field); }
+/* category: raised keys; the picked one is pressed in and carries the blue light */
+[data-neu][data-neu] .neu-cats{ display:flex; flex-wrap:wrap; gap:var(--sp-3); }
+[data-neu][data-neu] .neu-cat{ min-height:var(--tap-min); padding:0 var(--sp-4); border-radius:var(--neu-r-key); box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] .neu-cat[aria-checked="true"]{ box-shadow:var(--neu-press); font-weight:700; }
+[data-neu][data-neu] .neu-cat[aria-checked="true"]::before{ content:''; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+/* the 3×4 keypad */
+[data-neu][data-neu] .neu-keypad{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--sp-3); }
+[data-neu][data-neu] .neu-pad-key{ min-height:56px; border-radius:var(--neu-r-key); font-size:var(--t-h2, 24px); font-weight:500; box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] .neu-pad-key:active{ box-shadow:var(--neu-press); }
+/* Record payment: the one lit key */
+[data-neu][data-neu] .neu-payform .payform-acts{ display:block; }
+[data-neu][data-neu] .neu-pay-go{ display:flex; align-items:center; justify-content:center; gap:var(--sp-3); width:100%; min-height:58px; border:0; border-radius:var(--neu-r-card); background:var(--neu-c-page); color:var(--neu-c-ink); font-size:var(--t-cta-big, 17px); font-weight:700; box-shadow:var(--neu-lit-hi); cursor:pointer; }
+[data-neu][data-neu] .neu-pay-go::before{ content:''; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu] .neu-pay-go:active{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
+[data-neu][data-neu] .neu-pay-go:disabled{ opacity:.55; box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] .neu-pay-go:disabled::before{ background:var(--neu-c-faint); box-shadow:none; }
+
+/* ── MN4 / MN11 · Over budget: Find a way back under ── */
+[data-neu][data-neu] .neu-cut-list{ list-style:none; margin:var(--sp-3) 0 0; padding:0; display:flex; flex-direction:column; gap:var(--sp-3); }
+[data-neu][data-neu] .neu-cut{ display:flex; flex-direction:column; gap:var(--sp-2); }
+[data-neu][data-neu] .neu-cut-pick{ display:flex; align-items:flex-start; gap:var(--sp-3); width:100%; padding:var(--sp-4); border:0; border-radius:var(--neu-r-card); background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; text-align:left; box-shadow:var(--neu-raise-sm); cursor:pointer; }
+[data-neu][data-neu] .neu-cut-pick:disabled{ cursor:default; }
+[data-neu][data-neu] .neu-cut.is-picked .neu-cut-pick{ box-shadow:var(--neu-press); }
+/* the pick's well: carved; the blue light when picked */
+[data-neu][data-neu] .neu-cut-dot{ flex:none; width:var(--sp-3); height:var(--sp-3); margin-top:2px; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .neu-cut.is-picked .neu-cut-dot{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu] .neu-cut-pick:disabled .neu-cut-dot{ visibility:hidden; }
+[data-neu][data-neu] .neu-cut-body{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:var(--sp-1); }
+[data-neu][data-neu] .neu-cut-t{ font-weight:650; color:var(--neu-c-ink); }
+[data-neu][data-neu] .neu-cut-why{ font-size:var(--t-note, 12px); color:var(--neu-c-ink2); }
+[data-neu][data-neu] .neu-cut-amt{ flex:none; font-weight:700; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
+/* a tradeoff: an amber light before ink words (amber is never the colour of words) */
+[data-neu][data-neu] .neu-cut-warn{ display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:var(--sp-2); vertical-align:middle; border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent); }
+[data-neu][data-neu] .neu-cut-go{ align-self:flex-start; margin-left:var(--sp-4); }
+[data-neu][data-neu] .neu-cut-run{ margin:var(--sp-3) 0 0; font-weight:650; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; }
+[data-neu][data-neu] .neu-cut-note{ margin:var(--sp-2) 0 0; font-size:var(--t-note, 12px); color:var(--neu-c-muted); }
+
+/* ── MN5 · Split the costs ── */
+/* who's splitting: initials tokens on a raised tray */
+[data-neu][data-neu] .neu-toks{ display:flex; flex-wrap:wrap; gap:var(--sp-4); padding:var(--sp-4); margin:0 0 var(--sp-3); border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .neu-tok-cell{ display:flex; flex-direction:column; align-items:center; gap:var(--sp-2); min-width:var(--sp-7); }
+[data-neu][data-neu] .neu-tok-n{ font-size:var(--t-note, 12px); color:var(--neu-c-ink2); }
+[data-neu][data-neu] .neu-tok{ display:inline-flex; align-items:center; justify-content:center; width:var(--tap-min); height:var(--tap-min); padding:0; border:0; border-radius:var(--neu-r-pill); background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; font-weight:700; box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] .neu-tok-btn{ cursor:pointer; }
+[data-neu][data-neu] .neu-tok-btn[aria-pressed="true"]{ box-shadow:var(--neu-press), var(--neu-ring-pick); }
+[data-neu][data-neu] .neu-tok-i{ font-size:var(--t-meta, 14px); letter-spacing:.02em; }
+[data-neu][data-neu] .neu-tok-add .neu-tok-i{ font-size:var(--t-h2, 24px); font-weight:400; }
+[data-neu][data-neu] .neu-tok-rm{ margin:0 0 var(--sp-3); }
+/* what people paid: raised rows; who pays whom: a carved well of rows */
+[data-neu][data-neu] .neu-split .split-expenses{ gap:var(--sp-3); }
+[data-neu][data-neu] .neu-split .split-expenses li{ gap:var(--sp-3); padding:var(--sp-3) var(--sp-4); border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); border:0; }
+[data-neu][data-neu] .neu-ex-t{ flex:1 1 auto; min-width:0; color:var(--neu-c-ink); }
+[data-neu][data-neu] .neu-ex-a, [data-neu][data-neu] .neu-pays-a{ flex:none; font-weight:650; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
+[data-neu][data-neu] .neu-split .split-transfers{ padding:var(--sp-3) var(--sp-4); border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-carve); gap:var(--sp-3); }
+[data-neu][data-neu] .neu-pays{ display:flex; align-items:center; gap:var(--sp-3); }
+[data-neu][data-neu] .neu-pays .neu-tok{ width:var(--sp-7); height:var(--sp-7); }
+[data-neu][data-neu] .neu-pays-w{ color:var(--neu-c-ink2); font-weight:400; }
+[data-neu][data-neu] .neu-pays-a{ margin-left:auto; }
+/* Copy for the group chat: a raised key with the blue light */
+[data-neu][data-neu] .neu-copy{ display:flex; width:100%; min-height:var(--tap-min); border-radius:var(--neu-r-card); box-shadow:var(--neu-raise-sm); gap:var(--sp-3); }
+[data-neu][data-neu] .neu-copy::before{ content:''; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
