@@ -283,3 +283,12 @@
 [data-neu] .nk-door:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
 [data-neu] .nk-dt{ display:flex; flex-direction:column; gap:2px; font-size:15px; }
 [data-neu] .nk-dt small{ font-size:12px; color:var(--neu-c-ink2); }
+
+/* SH10 · where this number came from: the amount and the price each an inset card; Sources under a label. */
+[data-neu] .nf-card{ display:flex; flex-direction:column; gap:6px; margin:8px 0; padding:14px 16px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .nf-l{ font-size:13px; color:var(--neu-c-muted); }
+[data-neu] .nf-big{ font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
+[data-neu] .nf-mid{ font-size:16px; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
+[data-neu] .nf-sub{ font-size:13px; line-height:1.45; color:var(--neu-c-ink2); }
+[data-neu] .nf-sh{ display:block; margin:8px 4px 4px; font-size:13px; color:var(--neu-c-muted); }
+[data-neu] .nf-foot{ text-align:center; margin-top:10px; }
