@@ -24,3 +24,13 @@ export function foodStepWhy(step, s, items = []) {
   }
   return null;
 }
+
+/** W9: the money under the bought bar. `paid` is what the host entered (a locked price) on lines still on the list; `left` is the middle of the range of each line not yet bought that has no price entered. null when no line has any price. */
+export function boughtMoney(items = []) {
+  const live = (items || []).filter((it) => it && !it.skipped);
+  const priced = live.some((it) => it.locked != null || Number(it.low) || Number(it.high));
+  if (!priced) return null;
+  const paid = live.reduce((t, it) => t + (it.locked != null ? Number(it.locked) || 0 : 0), 0);
+  const left = live.filter((it) => !it.got && it.locked == null).reduce((t, it) => t + ((Number(it.low) || 0) + (Number(it.high) || 0)) / 2, 0);
+  return { paid: Math.round(paid * 100) / 100, left: Math.round(left * 100) / 100 };
+}
