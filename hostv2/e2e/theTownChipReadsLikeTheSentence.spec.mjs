@@ -26,7 +26,7 @@ const typeTheTown = async (page, town) => {
   await page.getByPlaceholder(/crab feast/i).first().fill(TEXT);
   await page.locator('[data-heard-row="city"]').click();   // Town · Add (rows, owner 12/1/2026)
   const field = page.getByLabel('Town or ZIP');
-  await expect(field).toHaveAttribute('placeholder', 'Street, city, state — or a city or ZIP');
+  await expect(field).toHaveAttribute('placeholder', 'Street, city, state — a ZIP, or City, Country');
   await field.fill(town);
   await field.press('Enter');
   // The Town row shows what she typed as settled, and asks for nothing.

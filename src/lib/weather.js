@@ -45,7 +45,8 @@ export async function geocodeVenue(venue) {
       // A "City, ST" (or "City, ST, US") query names its state, so the server
       // keeps only a match in that state (limit=1 put Abbeville, LA in Alabama).
       const m = /,\s*([A-Z]{2})\s*(,\s*US)?\s*$/.exec(String(venue));
-      const st = m ? `&state=${m[1]}` : '';
+      // "City,,CC" is outside the US (eventGeoQuery abroadQuery): its two letters are a country, never a state.
+      const st = m && !/,,/.test(String(venue)) ? `&state=${m[1]}` : '';
       const res = await fetch(`${PROXY}/api/weather/geocode?q=${encodeURIComponent(venue)}${st}`);
       if (!res.ok) return null;
       const data = await res.json();

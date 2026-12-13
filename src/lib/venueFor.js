@@ -12,7 +12,8 @@
 // raw field reads outside this module are the bug class venueSourceProof exists
 // to catch. (App.js is freeze-exempt until CRA deletion — its raw reads are
 // grandfathered, not sanctioned.)
-import { isPlausibleCityText, parseVenueLocation, readState, splitTrailingPlace } from './cityText';
+import { isPlausibleCityText, parseAnyLocation, readState, splitTrailingPlace } from './cityText';
+import { countryName as nameOfCountry } from './abroadPlace';
 import { placeZip } from './placeZip';
 
 const STREET_LINE = /^\d{1,6}[a-z]?\s+(?:[a-z0-9.'-]+\s+){0,4}(st|street|rd|road|ave|avenue|blvd|boulevard|ln|lane|dr|drive|way|ct|court|pl|place|pkwy|parkway|hwy|highway|cir|circle|ter|terrace|trl|trail|pike|sq|square)\b\.?/i;
@@ -42,7 +43,7 @@ export function venueFor(event) {
   const rawName = String(ev.venue || '').trim();
   const nameIsPlace = (() => {
     if (!rawName) return null;
-    try { return parseVenueLocation(rawName) || null; } catch { return null; }
+    try { return parseAnyLocation(rawName) || null; } catch { return null; }
   })();
   // ── "VENUE, CITY, ST" IS A TOWN TOO (2026-08-06, board, mobile seat) ──────
   // parseVenueLocation is strict on purpose and reads the WHOLE string, so it
@@ -74,7 +75,7 @@ export function venueFor(event) {
     if (nameIsPlace || !rawName) return null;
     const parts = rawName.split(',').map((p) => p.trim()).filter(Boolean);
     if (parts.length < 3) return null;
-    try { return parseVenueLocation(parts.slice(-2).join(', ')) || null; } catch { return null; }
+    try { return parseAnyLocation(parts.slice(-2).join(', ')) || null; } catch { return null; }
   })();
   // "VENUE — CITY, ST" TOO (owner's demo, 11/15/2026): the seeded "VFW Post
   // 3150 — Alexandria, VA" separates the town with a dash, not a comma, so no
@@ -235,7 +236,11 @@ export function venueFor(event) {
   // `confirmed`: the host said so, as opposed to the plan having been told.
   const display = name || address;
   const confirmed = !!ev.venueConfirmed;
-  return { name, kind, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed };
+  // Outside the US (lib/abroadPlace via parseAnyLocation): the ISO code saved or read off the venue line, and its name.
+  // A US state or ZIP on the record is the newer answer: a country left from an earlier place outside the US is not read.
+  const usPlace = !!(state && readState(state, { position: 'whole' })) || !!zip;
+  const country = usPlace ? '' : String(ev.venueCountry || (placeFromName && placeFromName.country) || '').trim().toUpperCase();
+  return { name, kind, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country: country === 'US' ? '' : country, countryName: country && country !== 'US' ? nameOfCountry(country) : '' };
 }
 
 // ─── venueGeoQuery — what the geocoder is asked for this place ───────────────
@@ -246,6 +251,7 @@ export function venueFor(event) {
 export function venueGeoQuery(event) {
   const vf = venueFor(event);
   if (vf.zip) return vf.zip;
+  if (vf.city && vf.country) return `${vf.city},,${vf.country}`;   // OpenWeather's city,,COUNTRY (eventGeoQuery abroadQuery)
   return vf.city && vf.state ? `${vf.city}, ${vf.state}, US` : vf.city;
 }
 
@@ -374,7 +380,7 @@ export function setVenue(current, { name, locationText, resolved, typed } = {}) 
   if (resolved && String(resolved.street || '').trim()) return resolvedVenuePatch(cur, resolved, typed);
   const v = String(name || '').trim();
   const parsed = locationText
-    ? (() => { try { return parseVenueLocation(String(locationText)); } catch { return null; } })()
+    ? (() => { try { return parseAnyLocation(String(locationText)); } catch { return null; } })()
     : null;
   return {
     venue: v,
@@ -387,7 +393,7 @@ export function setVenue(current, { name, locationText, resolved, typed } = {}) 
     ...(cur.venueStreet || cur.venueZip || cur.venueAddress || cur.venueLat != null
       ? { venueStreet: '', venueZip: '', venueAddress: '', venueLat: null, venueLon: null } : {}),
     ...(parsed
-      ? (parsed.zip ? { venueCity: parsed.zip, venueZip: parsed.zip } : { venueCity: parsed.city, venueState: parsed.state })
+      ? (parsed.zip ? { venueCity: parsed.zip, venueZip: parsed.zip } : { venueCity: parsed.city, venueState: parsed.state, ...(parsed.country ? { venueCountry: parsed.country } : {}) })
       : {}),
   };
 }
