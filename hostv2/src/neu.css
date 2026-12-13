@@ -1102,3 +1102,13 @@
 [data-neu][data-neu][data-neu][data-neu] .pulse-rw[data-runway-near] > .pulse-ends{ display:none; }
 [data-neu][data-neu] .pulse-rw > .pulse-line::after{ content:''; display:inline-block; width:6px; height:6px; margin-left:10px; vertical-align:middle; border:solid currentColor; border-width:1.5px 1.5px 0 0; transform:translateY(-1px) rotate(45deg); }
 
+
+/* MN8: the budget editor's sizes, source and cancel, around the dial. Carved and raised from tokens. */
+[data-neu] .neu-bd-sized{ margin:0; text-align:center; font-size:14.5px; color:var(--neu-c-ink2); }
+[data-neu] .neu-bd-sizes{ display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
+[data-neu] .neu-bd-size{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:var(--neu-sz-tap, 46px); padding:10px 8px; color:var(--neu-c-ink); font-size:14px; }
+[data-neu] .neu-bd-size[aria-pressed="true"]{ box-shadow:var(--neu-carve); font-weight:700; }
+[data-neu] .neu-bd-size-n{ font-variant-numeric:tabular-nums; color:var(--neu-c-ink2); }
+[data-neu] .neu-bd-how{ font-size:14px; color:var(--neu-c-ink2); }
+[data-neu] .neu-bd-how summary{ min-height:var(--neu-sz-tap, 46px); display:flex; align-items:center; cursor:pointer; color:var(--neu-c-ink); }
+[data-neu] .neu-bd-cancel{ width:100%; min-height:var(--neu-sz-tap, 46px); }

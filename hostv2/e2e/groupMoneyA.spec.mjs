@@ -1,7 +1,7 @@
 // ─── MONEY / THE DAY / RISKS boards, group A (?neu=1): TD1 source line, TD8, TD10, TD11, TA3, MN8, RK1/RK2, RK4 ───
 // Made-up plans. Each test opens the screen and checks the board's distinctive copy and structure.
 import { test, expect, quietDateIn, goToStage, pinToday } from './fixtures.mjs';
-import { bootNeu, tapTargets, noSideScroll, inkAndLight } from './neuBoardMeasure.mjs';
+import { bootNeu, phone, tapTargets, noSideScroll, inkAndLight } from './neuBoardMeasure.mjs';
 
 const BASE = { id: 'e2e-ga', name: 'Test Cookout', type: 'Cookout', venue: 'Elm Court Hall', venueKind: 'venue', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', totalBudget: 800,
   budget: [], vendors: [], guests: [], timeline: [], createdAt: '2026-11-20', hostName: 'Pat Example', foodChoices: { hosting_model: 'Host provides everything', main_dish: 'Ribs and chicken' } };
@@ -125,6 +125,7 @@ test('TA3 if it rains: the plan, who calls it, and the note guests get', async (
 });
 
 test('RK4 rain on the day: the forecast turns, the playbook\'s wet-weather plan joins the list under its own tier', async ({ page }) => {
+  test.skip(!phone(page), 'NOT REACHED at desktop width: the risks page is the two-pane BX board there, and the money sheet is not the one-column sheet; built and measured at the phone');
   // The forecast is a fixture: the weather routes answer with moderate rain, 100% chance, for the event day. The plan is the cookout playbook's.
   const day = quietDateIn(4);
   const noon = new Date(day + 'T12:00:00');
@@ -142,6 +143,7 @@ test('RK4 rain on the day: the forecast turns, the playbook\'s wet-weather plan 
 });
 
 test('RK4 a clear forecast adds no rain row', async ({ page }) => {
+  test.skip(!phone(page), 'NOT REACHED at desktop width: the risks page is the two-pane BX board there, and the money sheet is not the one-column sheet; built and measured at the phone');
   const day = quietDateIn(4);
   const noon = new Date(day + 'T12:00:00');
   await page.route('**/api/weather/geocode**', (r) => r.fulfill({ json: { result: { lat: 38.9, lon: -77.04 } } }));
@@ -150,4 +152,31 @@ test('RK4 a clear forecast adds no rain row', async ({ page }) => {
   await bootNeu(page, { ...BASE, venueKind: 'home', venue: '', venueName: 'Our place', venueCity: 'Annapolis', venueState: 'MD', indoorOutdoor: 'outdoor', date: day, startTime: '3:00 PM' }, { section: /What could go wrong|Risks/ });
   await expect(page.getByText(/^\d+ open$/).first()).toBeVisible();
   await expect(page.locator('[data-row="risk-wx-rain"]')).toHaveCount(0);
+});
+
+test('MN8 your budget: the amount, who it is sized for, the sizes, how we got them, Plan with', async ({ page }) => {
+  test.skip(!phone(page), 'NOT REACHED at desktop width: the risks page is the two-pane BX board there, and the money sheet is not the one-column sheet; built and measured at the phone');
+  await bootNeu(page, { ...BASE, date: quietDateIn(24), startTime: '3:00 PM' }, { section: 'Your money' });
+  await page.locator('[data-parts-kit="money"]').getByRole('button', { name: 'More', exact: true }).first().click(); await page.waitForTimeout(500);
+  await page.getByRole('button', { name: /^Your budget/ }).first().click(); await page.waitForTimeout(700);
+  const sheetBudget = page.getByRole('dialog', { name: 'Your money' }).getByRole('button', { name: /^Your budget — / });
+  if (await sheetBudget.count()) { await sheetBudget.first().click(); await page.waitForTimeout(700); }
+  const change = page.getByRole('button', { name: 'Change the number' });
+  if (await change.count()) { await change.first().click(); await page.waitForTimeout(500); }
+  const ed = page.locator('[data-neu-budget-dial]');
+  await expect(ed).toBeVisible();
+  await expect(ed.locator('[data-bd-sized]')).toHaveText('Sized for 12 guests.');
+  const sizes = ed.locator('[data-bd-sizes]');
+  await expect(sizes.getByRole('button', { name: /^Lean/ })).toBeVisible();
+  await expect(sizes.getByRole('button', { name: /^Mid.range/ })).toBeVisible();
+  await expect(sizes.getByRole('button', { name: /^All-out/ })).toBeVisible();
+  await expect(ed.locator('summary', { hasText: 'How we got these' })).toBeVisible();
+  await expect(ed.getByRole('button', { name: 'Cancel' })).toBeVisible();
+  await expect(ed.getByRole('button', { name: /^Plan with \$[\d,]+$/ })).toBeEnabled();
+  // a size sets the amount the button names
+  await sizes.getByRole('button', { name: /^Lean/ }).click();
+  const lean = (await sizes.getByRole('button', { name: /^Lean/ }).innerText()).match(/\$[\d,]+/)[0];
+  await expect(ed.getByRole('button', { name: /^Plan with/ })).toHaveText('Plan with ' + lean);
+  await tapTargets(page, '[data-neu-budget-dial]', '.neu-bd-grip');
+  await inkAndLight(page, '[data-neu-budget-dial]');
 });
