@@ -154,6 +154,8 @@ export function dayStartQuestion(event, proposal) {
   return {
     k: 'start-time',
     ask: 'Is ' + (use ? s.proposal.label : s.time) + ' right?',
+    label: use ? s.proposal.label : s.time,
+    proposed: use,
     // A read hour ("at 5", stored 5:00 PM) says what she said and what we made
     // of it, the approved sentence (startTimeReading), not a silent guess.
     why: use ? s.proposal.why || '' : ((() => { try { const r = startTimeReading(e); return r ? r.line : ''; } catch { return ''; } })() || String(e.startTimeWhy || '')),
