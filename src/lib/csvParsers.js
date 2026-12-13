@@ -19,6 +19,7 @@ export const PLATFORMS = {
       plus_one_name:        'plus_one_name',
       table_number:         'table_number',
       dietary_restrictions: 'dietary_restrictions',
+      allergies:            'allergies',
       notes:                'notes',
       // A HOST'S OWN SPREADSHEET (run 3, R3-7): "Name, RSVP, Email" read 0 of 3
       // rows here. The column names people actually type, beside the template's.
@@ -30,7 +31,9 @@ export const PLATFORMS = {
       Party: 'group', Household: 'group',
       Meal: 'meal_preference', 'Plus One': 'plus_one_name', Guest: 'plus_one_name',
       Table: 'table_number',
-      Dietary: 'dietary_restrictions', 'Dietary Needs': 'dietary_restrictions', Allergies: 'dietary_restrictions',
+      Dietary: 'dietary_restrictions', 'Dietary Needs': 'dietary_restrictions',
+      // ALLERGIES ARE NOT DIETARY (owner, 12/13/2026): their own column, their own field.
+      Allergies: 'allergies', Allergy: 'allergies', 'Food Allergies': 'allergies',
       Note: 'notes', Comments: 'notes',
     },
     rsvpMap: {
@@ -321,6 +324,14 @@ export function computeMergeSummary(existing, incoming, mode) {
   };
 }
 
+// A merge never drops an allergy a guest reported: the list in the file joins the list on the row.
+function keptAllergens(g, incoming) {
+  const a = Array.isArray(g.allergens) ? g.allergens : [];
+  const b = Array.isArray(incoming.allergens) ? incoming.allergens : [];
+  if (!a.length) return {};
+  return { allergens: [...a, ...b.filter((x) => !a.some((y) => String(y).toLowerCase() === String(x).toLowerCase()))] };
+}
+
 export function applyMerge(existing, incoming, mode, batchId) {
   const valid = incoming
     .filter(r => r._valid)
@@ -350,7 +361,7 @@ export function applyMerge(existing, incoming, mode, batchId) {
       const match = valid.find(r => r.email && normEmail(r.email) === normEmail(g.email));
       if (match) {
         matchedExistingIds.add(g.id);
-        return { ...g, ...match, id: g.id };
+        return { ...g, ...match, id: g.id, ...keptAllergens(g, match) };
       }
     }
     // Fallback: name match (only when guest has no email or email didn't match)
@@ -361,7 +372,7 @@ export function applyMerge(existing, incoming, mode, batchId) {
     if (nameMatch) {
       matchedExistingIds.add(g.id);
       // Matched by her old name: the name she has now stays.
-      return { ...g, ...nameMatch, id: g.id, ...(normName(nameMatch.name) === normName(g.name) ? {} : { name: g.name }) };
+      return { ...g, ...nameMatch, id: g.id, ...keptAllergens(g, nameMatch), ...(normName(nameMatch.name) === normName(g.name) ? {} : { name: g.name }) };
     }
     return g;
   });
@@ -644,6 +655,7 @@ export const COLUMNS = {
     { key: 'plus_one_name',        label: '+1 Name' },
     { key: 'table_number',         label: 'Table' },
     { key: 'dietary_restrictions', label: 'Dietary' },
+    { key: 'allergies',            label: 'Allergies' },
     { key: 'notes',                label: 'Notes' },
   ],
   // plannerNotes and privateRiskFlags are intentionally excluded from this export

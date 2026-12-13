@@ -361,3 +361,5 @@
 [data-neu] .dm-allergy-note{ color:var(--neu-c-ink); font-weight:600; }
 [data-neu] .dm-diets{ color:var(--neu-c-muted); }
 [data-neu] .dm-diets b{ color:var(--neu-c-ink); }
+[data-neu] .gm-list-label{ color:var(--neu-c-muted); }
+[data-neu] .gm-allergy .gm-list-label{ color:var(--neu-c-warn); }

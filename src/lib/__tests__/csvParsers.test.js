@@ -221,25 +221,27 @@ test('guest export → re-import round-trip preserves every column value', () =>
   const guests = [{
     name: 'Ada Byron', email: 'ada@example.com', phone: '555-0100', group: 'Family',
     rsvp_status: 'Yes', meal_preference: 'Vegetarian', plus_one_name: 'Charles B',
-    table_number: '4', dietary_restrictions: 'nut allergy', notes: 'VIP, front row',
+    table_number: '4', dietary_restrictions: 'kosher', allergies: 'Peanut; Shellfish', notes: 'VIP, front row',
   }];
   const csv = toCSV(guests, COLUMNS.guests);
   const [back] = Papa.parse(csv, { header: true, skipEmptyLines: true }).data;
   expect(back).toEqual({
     Name: 'Ada Byron', Email: 'ada@example.com', Phone: '555-0100', Group: 'Family',
     RSVP: 'Yes', Meal: 'Vegetarian', '+1 Name': 'Charles B', Table: '4',
-    Dietary: 'nut allergy', Notes: 'VIP, front row',
-  });
+    Dietary: 'kosher', Allergies: 'Peanut; Shellfish', Notes: 'VIP, front row',
+  });  // Allergies is its own column since 12/13/2026, never folded into Dietary
   // and the NGW template re-imports its own export losslessly
   const [row] = validateRows(transformRows(
     Papa.parse(csv, { header: true, skipEmptyLines: true }).data.map(r => ({
       name: r.Name, email: r.Email, phone: r.Phone, group: r.Group,
       rsvp_status: r.RSVP, meal_preference: r.Meal, plus_one_name: r['+1 Name'],
-      table_number: r.Table, dietary_restrictions: r.Dietary, notes: r.Notes,
+      table_number: r.Table, dietary_restrictions: r.Dietary, allergies: r.Allergies, notes: r.Notes,
     })), 'ngw'));
   expect(row._valid).toBe(true);
   expect(row.name).toBe('Ada Byron');
   expect(row.rsvp_status).toBe('Yes');
+  expect(row.allergies).toBe('Peanut; Shellfish');
+  expect(row.dietary_restrictions).toBe('kosher');
 });
 
 test('exportFileSlug slugs event names and never returns empty', () => {

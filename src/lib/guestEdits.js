@@ -356,6 +356,7 @@ export function guestListCsv(event) {
     rsvp_status: g.rsvp || 'Pending', // '' means no reply: canonical 'Pending' (the import maps it back)
     meal_preference: g.meal || '', plus_one_name: g.plusOne || '',
     table_number: g.table ?? '', dietary_restrictions: g.needs || '',
+    allergies: (Array.isArray(g.allergens) ? g.allergens : []).join('; '),
     notes: g.partyNotes || '',
   }));
   return {

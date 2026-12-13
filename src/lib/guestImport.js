@@ -24,7 +24,10 @@ export function importRows(rows, platform, ts = Date.now()) {
     rsvp: r.rsvp_status === 'Pending' ? '' : (r.rsvp_status || ''),
     meal: r.meal_preference || '—', table: r.table_number ?? null,
     plusOne: r.plus_one_name || '', plusOneMeal: '—', kids: 0,
-    needs: r.dietary_restrictions || '', email: r.email || '', phone: r.phone || '',
+    needs: r.dietary_restrictions || '',
+    // An Allergies column is its own list, never folded into Dietary; absent column, absent key (a merge keeps what the row has).
+    ...(r.allergies ? { allergens: String(r.allergies).split(/[;,\n]|\band\b/i).map((x) => x.trim()).filter(Boolean) } : {}),
+    email: r.email || '', phone: r.phone || '',
     partyNotes: r.notes || '', giftReceived: false, thankYouSent: false,
     _valid: r._valid, _errors: r._errors, _warnings: r._warnings,
   }));

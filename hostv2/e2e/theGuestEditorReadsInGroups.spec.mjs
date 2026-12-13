@@ -131,7 +131,8 @@ for (const size of SIZES) {
       await expect(coming.locator('[data-ged-person]')).toHaveCount(2);
       const me = coming.locator('[data-ged-person="guest"]');
       await expect(me.getByRole('combobox', { name: /Meal for Linda/ })).toBeVisible();
-      await expect(me.getByRole('textbox', { name: /Dietary needs/ })).toBeVisible();
+      await expect(me.getByRole('textbox', { name: /Allergies for Linda/ })).toBeVisible();
+      await expect(me.getByRole('textbox', { name: /Diets for Linda/ })).toBeVisible();
       const plus = coming.locator('[data-ged-person="plusone"]');
       await expect(plus.getByRole('textbox', { name: 'Plus one name' })).toHaveValue('Sam Okafor');
       // The +1's own meal and dietary need (owner, 11/24/2026): replies store

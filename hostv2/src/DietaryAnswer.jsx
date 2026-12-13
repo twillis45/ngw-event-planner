@@ -12,7 +12,7 @@
 // (settleChoicePatch accumulates a multi answer) and the counts are separate keys.
 import { MEALS } from '@app/lib/dietOptions';
 import { dietaryCountsToAsk, itemDietaryFlags } from '@app/lib/playbooks';
-import { dietCountsFor, allergyChoicesOf, dietChoicesOf, isAllergyChoice } from '@app/lib/dietRows';
+import { dietCountsFor, allergyChoicesOf, dietChoicesOf, isAllergyChoice, guestNeedLists } from '@app/lib/dietRows';
 import { answerList } from '@app/lib/decisionType';
 
 /** The meal types a Dietary answer can name ("Standard" is no answer here). */
@@ -101,5 +101,58 @@ function FlagLines({ ticked, list, className, dataKey, itemKey }) {
         );
       })}
     </ul>
+  );
+}
+
+/** A guest's allergies, then diets, as a compact row line: every allergy is always named (never folded into "+N more"). */
+export function guestNeedsLine(g, mealShort) {
+  const l = guestNeedLists(g);
+  const note = l.note && ![...l.allergies, ...l.diets].some((x) => l.note.toLowerCase() === x.toLowerCase()) ? l.note : null;
+  const rest = [
+    l.meal ? ((mealShort && mealShort[l.meal]) || l.meal) : null,
+    l.diets.length ? 'Diets: ' + l.diets.join(', ') : null,
+    note,
+  ].filter(Boolean);
+  const allergy = l.allergies.length ? 'Allergies: ' + l.allergies.join(', ') : null;
+  const shown = rest.slice(0, allergy ? 1 : 2);
+  const more = rest.length - shown.length;
+  return { allergy, shown, more };
+}
+
+/** The guest's allergies and diets as TWO labeled lists, allergies first and marked. */
+export function GuestNeedLists({ g }) {
+  const l = guestNeedLists(g);
+  const note = l.note && ![...l.allergies, ...l.diets].some((x) => l.note.toLowerCase().includes(x.toLowerCase())) ? l.note : '';
+  if (!l.allergies.length && !l.diets.length && !note) return null;
+  return (
+    <>
+      {l.allergies.length > 0 && (
+        <span className="gm-allergy" data-guest-allergies>
+          <b className="gm-list-label">Allergies</b>
+          {l.allergies.map((x) => <span key={x} className="tag plan">{x}</span>)}
+        </span>
+      )}
+      {(l.diets.length > 0 || note) && (
+        <span className="gm-dietlist" data-guest-diets>
+          <b className="gm-list-label">Diets</b>
+          {l.diets.map((x) => <span key={x} className="tag plan">{x}</span>)}
+          {note ? <span className="tag plan">{note}</span> : null}
+        </span>
+      )}
+    </>
+  );
+}
+
+/** Several entries in one box, written on blur or Enter as a list (commas, semicolons or "and" separate them). */
+export function ListField({ values, onCommit, placeholder, label }) {
+  const shown = (Array.isArray(values) ? values : []).join(', ');
+  const commit = (raw) => {
+    const next = String(raw || '').split(/[;,\n]|\band\b/i).map((x) => x.trim()).filter(Boolean)
+      .filter((x, i, a) => a.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i);
+    if (next.join('|') !== (Array.isArray(values) ? values : []).join('|')) onCommit(next);
+  };
+  return (
+    <input className="field ged-field" placeholder={placeholder} aria-label={label} key={shown} defaultValue={shown}
+      onBlur={(e) => commit(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(e.target.value); } }} />
   );
 }

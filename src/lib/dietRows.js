@@ -61,6 +61,10 @@ const PHRASE_TAGS = Object.freeze([
   ['Egg allergy', /\beggs?\b/i],
   ['Soy allergy', /\b(soya?|tofu|edamame)\b/i],
   ['Sesame allergy', /\b(sesame|tahini)\b/i],
+  ['Vegan', /\bvegan\b/i],
+  ['Vegetarian', /\b(vegetarian|veggie)\b/i],
+  ['Pescatarian', /\b(pescatarian|pescetarian)\b/i],
+  ['Alcohol-free', /\b(no alcohol|alcohol[- ]free|teetotal)\b/i],
   ['Halal', /\bhalal\b/i],
   ['Kosher', /\bkosher\b/i],
 ]);
@@ -80,6 +84,8 @@ const directTagFor = (s) => {
   }) || null;
 };
 export const dietTagFor = (s) => directTagFor(s) || phraseTags(s)[0] || null;
+/** EVERY tag a phrase names ("nut allergy and vegetarian" is two), where dietTagFor keeps one. */
+export const dietTagsFor = (s) => [...new Set([directTagFor(s), ...phraseTags(s)].filter(Boolean))];
 
 // A meal pick's tag, or null. A meal is a dish or a meal type, never an
 // allergy by prefix (owner, 12/12/2026): the meal "Fish" read as "Fish
@@ -101,12 +107,17 @@ export const mealTagFor = (meal) => {
 // anyone who said no: whether that matters is each reader's call.
 // A short answer ("Peanut", "Veg") is one tag; a phrase may name several.
 const tagsOfPart = (p) => [...new Set([directTagFor(p), ...phraseTags(p)].filter(Boolean))];
-const personOf = (who, name, noteParts, structured, meal, text) => {
+// What a word means when the guest gave it AS an allergen: "Dairy" and "Milk" are the Milk allergy there,
+// never the diet Dairy-free (owner, 12/13/2026).
+const allergenTag = (t) => (t === 'Dairy-free' ? 'Milk allergy' : t);
+const personOf = (who, name, noteParts, structured, meal, text, allergenParts = []) => {
   const tags = new Set();
+  const asAllergy = new Set();
   const items = [];
-  for (const p of [...noteParts, ...structured].map((x) => String(x || '').trim()).filter(Boolean)) {
+  for (const p of [...noteParts, ...structured, ...allergenParts].map((x) => String(x || '').trim()).filter(Boolean)) {
     if (!items.some((i) => i.toLowerCase() === p.toLowerCase())) items.push(p);
-    tagsOfPart(p).forEach((t) => tags.add(t));
+    if (allergenParts.includes(p)) tagsOfPart(p).map(allergenTag).forEach((t) => { tags.add(t); asAllergy.add(t); });
+    else tagsOfPart(p).forEach((t) => tags.add(t));
   }
   const m = String(meal || '').trim();
   // A meal is a dish she chose, not a need: only a diet name tags it
@@ -115,7 +126,7 @@ const personOf = (who, name, noteParts, structured, meal, text) => {
   const mealTags = mealTag ? [mealTag] : [];
   mealTags.forEach((t) => tags.add(t));
   const all = [...tags].sort((a, b) => DIET_TAGS.indexOf(a) - DIET_TAGS.indexOf(b));
-  return { who, name, tags: all, allergies: all.filter((t) => ALLERGY_TAGS.includes(t)), text, items, meal: m };
+  return { who, name, tags: all, allergies: all.filter((t) => ALLERGY_TAGS.includes(t) || asAllergy.has(t)), text, items, meal: m };
 };
 /**
  * The people a guest row stands for, each with the DIET_TAGS they need
@@ -127,7 +138,7 @@ export function personNeeds(guest) {
   const g = guest || {};
   const name = String(g.name || '').trim();
   const list = (a) => (Array.isArray(a) ? a : []);
-  const out = [personOf('guest', name, String(g.needs || '').split(','), [...list(g.diets), ...list(g.allergens)], g.meal, String(g.needs || '').trim())];
+  const out = [personOf('guest', name, String(g.needs || '').split(','), list(g.diets), g.meal, String(g.needs || '').trim(), list(g.allergens))];
   const po = String(g.plusOneNeeds || '').trim();
   const poMeal = String(g.plusOneMeal || '').trim();
   if (po || (poMeal && poMeal !== '—')) {
@@ -315,4 +326,22 @@ export function tableNeeds(event) {
     }
   }
   return [...by.values()];
+}
+
+// ─── WHAT A GUEST ROW SAYS, AS LISTS (owner, 12/13/2026) ─────────────────────
+// One meal type (the single chip), then every allergy, then every diet: three
+// things, never one merged list. A free-text note that only repeats a chip is
+// not listed twice. Allergies are read from the structured allergens the invite
+// and the quick-add write; the note stays what the host typed.
+export function guestNeedLists(guest) {
+  const g = guest || {};
+  const list = (a) => (Array.isArray(a) ? a.map((x) => String(x || '').trim()).filter(Boolean) : []);
+  const uniq = (xs) => xs.filter((x, i) => xs.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i);
+  const meal = String(g.meal || '').trim();
+  return {
+    meal: meal && meal !== '—' ? meal : null,
+    allergies: uniq(list(g.allergens)),
+    diets: uniq(list(g.diets)),
+    note: String(g.needs || '').trim(),
+  };
 }

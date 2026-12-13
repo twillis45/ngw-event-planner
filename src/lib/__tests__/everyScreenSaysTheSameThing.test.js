@@ -507,7 +507,7 @@ agree('diet · guest rows that name a diet close the allergy ask', {}, (ev) => {
 // "Vegetarian, Vegan" row once where vegCount counts it twice (HANDOFF open).
 const D11 = 'D-11 seating chip has its own diet reader';
 agree('diet · seating "Veg N" chip = the estimate\'s vegetarian count (Yes rows)', {
-  'var-headcount-rows': D11, 'var-roster': D11, 'var-roster-all-replied': D11, 'var-veg-and-vegan': D11,
+  'var-veg-and-vegan': D11, // the other three D-11 rows agree since 12/13/2026: the chip reads the guest's own note
 }, (ev) => {
   const yes = confirmedGuests(ev.guests);
   if (!yes.length) return;

@@ -360,7 +360,7 @@ import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsN
 import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, shareBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
 import { rowWords, amountLine } from './shoppingRowWords';
 import { shopCategories, shopCategoryOf } from './shopCategories';
-import { MealTypeCounts, AllergyLines, DietLines, AllergyCheckLine, splitDietaryOptions, allergiesFirst, MEAL_TYPE_OPTIONS } from './DietaryAnswer';
+import { MealTypeCounts, AllergyLines, DietLines, AllergyCheckLine, splitDietaryOptions, allergiesFirst, GuestNeedLists, ListField, guestNeedsLine, MEAL_TYPE_OPTIONS } from './DietaryAnswer';
 import { shoppingLight } from './shoppingLight';
 import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
 import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
@@ -30856,8 +30856,16 @@ export default function HostShellV2() {
                           }}>
                           {meals.map((m) => <option key={m} value={m}>{m === '—' ? 'Meal not answered' : m}</option>)}
                         </select>
-                        <input className="field ged-field" placeholder="Dietary needs, if any" aria-label="Dietary needs"
-                          value={g.needs || ''} onChange={e => writeGuest(i, { needs: e.target.value }, null)} />
+                        {/* ALLERGIES AND DIETS ARE TWO ENTRIES, EACH TAKES SEVERAL (owner, 12/13/2026).
+                            Allergies write the same `allergens` list the invite writes, diets the same `diets`. */}
+                        <ListField label={'Allergies for ' + (name || 'guest')} placeholder="Allergies, if any (nuts, shellfish …)"
+                          values={g.allergens} onCommit={(next) => writeGuest(i, { allergens: next }, null)} />
+                        <ListField label={'Diets for ' + (name || 'guest')} placeholder="Diets, if any (kosher, halal …)"
+                          values={g.diets} onCommit={(next) => writeGuest(i, { diets: next }, null)} />
+                        {String(g.needs || '').trim() ? (
+                          <input className="field ged-field" placeholder="Older note" aria-label="Older dietary note"
+                            value={g.needs || ''} onChange={e => writeGuest(i, { needs: e.target.value }, null)} />
+                        ) : null}
                       </div>
                       {/* The +1 is one text field on the row: a name, or a count
                           as written ("+3 (Nia + 2 boys)"). THE +1'S MEAL AND NEED
@@ -31396,15 +31404,11 @@ export default function HostShellV2() {
                                 plusOneLabel(g) || null,
                                 Number(g.kids) > 0 ? g.kids + ' kid' + (Number(g.kids) === 1 ? '' : 's') : null,
                               ].filter(Boolean);
-                              const meal = String(g.meal || '').trim();
-                              const needs = [
-                                meal && meal !== '—' ? (MEAL_SHORT[meal] || meal) : null,
-                                String(g.needs || '').trim() || null,
-                                ...[...(Array.isArray(g.allergens) ? g.allergens : []), ...(Array.isArray(g.diets) ? g.diets : [])]
-                                  .filter((x) => x && !String(g.needs || '').toLowerCase().includes(String(x).toLowerCase())),
-                              ].filter(Boolean);
-                              const shown = needs.slice(0, 2);
-                              const rest = needs.length - shown.length;
+                              // ALLERGIES FIRST AND NEVER FOLDED (owner, 12/13/2026): every allergy is named on the
+                              // row; only the meal, diets and note fold into "+N more".
+                              const nl = guestNeedsLine(g, MEAL_SHORT);
+                              const shown = [...(nl.allergy ? [nl.allergy] : []), ...nl.shown];
+                              const rest = nl.more;
                               return (
                                 <>
                                   {/* IDENTITY AND STATE ON ONE LINE, which is where
@@ -31483,10 +31487,7 @@ export default function HostShellV2() {
                                   reach the LIST itself (host ask 2026-07-27) — deduped
                                   against the free-text needs tag so nothing double-chips. */}
                               <span className="gm-diet">
-                                {String(g.needs || '').trim() ? <span className="tag plan">{g.needs}</span> : null}
-                                {[...(Array.isArray(g.allergens) ? g.allergens : []), ...(Array.isArray(g.diets) ? g.diets : [])]
-                                  .filter((x) => x && !String(g.needs || '').toLowerCase().includes(String(x).toLowerCase()))
-                                  .map((x) => <span key={x} className="tag plan">{x}</span>)}
+                                <GuestNeedLists g={g} />
                               </span>
                             </span>
                             </>)}
