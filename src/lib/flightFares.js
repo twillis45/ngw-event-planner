@@ -32,11 +32,13 @@ export function addFoundFares(opts, offers, searchedAt) {
   return add.length ? [...list, ...add] : list;
 }
 
-/** A pasted draft the host kept becomes a fare record: its site and paste time travel with it, and it is never marked as a lookup. */
+/** A pasted draft the host kept becomes a fare record: its site and paste time travel with it, and it is never marked as a lookup.
+ *  `draft.total` is already per person (see withTravelers); a draft with no traveler count is not kept, because the app never guesses one. */
 export function addPastedFare(opts, draft, site, pastedAt) {
   const list = Array.isArray(opts) ? opts : [];
   const total = Number(draft && draft.total);
   if (!draft || !draft.id || !draft.airline || !Number.isFinite(total) || total <= 0) return list;
+  if (!Number.isInteger(draft.travelers) || draft.travelers < 1) return list;
   if (list.some((o) => o && o.offerId === draft.id)) return list;
   const { id, currency, from, to, ...rest } = draft;
   return [...list, { ...rest, total, source: 'paste', site, searchedAt: pastedAt, offerId: id, expiresAt: null }];

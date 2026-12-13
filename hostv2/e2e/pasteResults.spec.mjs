@@ -60,6 +60,13 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
       expect(page.__hits).toEqual([]);                                           // no request ever went to either site
       // keep the first one
       const firstAir = await fl.locator('[data-paste-draft] .neu-fl-air').first().innerText();
+      // these two copies carry no traveler count: prices are as listed and Keep waits for the host's own answer
+      await expect(fl.locator('[data-paste-basis]')).toContainText('did not say how many travelers');
+      await expect(fl.getByRole('button', { name: /^Keep this one/ }).first()).toBeDisabled();
+      await expect(fl.locator('[data-travelers][aria-pressed="true"]')).toHaveCount(0);   // nothing is preselected
+      await expect(fl.locator('[data-paste-draft] .neu-fl-price small').first()).toHaveText('as listed');
+      await fl.locator('[data-travelers="1"]').click();
+      await expect(fl.getByRole('button', { name: /^Keep this one/ }).first()).toBeEnabled();
       await fl.getByRole('button', { name: /^Keep this one/ }).first().click(); await page.waitForTimeout(400);
       await expect(fl).toHaveAttribute('data-flights-stage', 'compare');
       const opts = (await saved(page)).flights.options;
@@ -277,10 +284,60 @@ test('airline, price and time filters, the panel at both sizes, rank wording ove
 test('a fare that was kept stays in Compare whatever the filters say', async ({ page }) => {
   const fl = await open(page, 390, 844);
   await paste(page, KAYAK);
+  await fl.locator('[data-travelers="1"]').click();
   await fl.getByRole('button', { name: /^Keep this one/ }).first().click(); await page.waitForTimeout(300);
   await expect(fl).toHaveAttribute('data-flights-stage', 'compare');
   await fl.locator('[data-back-to-drafts]').click();
   await fl.locator('[data-filter-stops="2+"]').click();
   await expect(fl.locator('[data-draft-showing]')).toContainText('Showing');
   expect((await saved(page)).flights.options).toHaveLength(1);
+});
+
+// ─── the price basis (owner ruling 12/13/2026): the traveler count is read when the page says it, asked when it does not ───
+test('the real Kayak copy says "1 adult": the count is read, said in words, and nothing is asked', async ({ page }) => {
+  const fl = await open(page, 390, 844);
+  await paste(page, REAL);
+  await expect(fl.locator('[data-paste-travelers]')).toHaveCount(0);
+  await expect(fl.locator('[data-paste-basis]')).toHaveText('Kayak listed these for 1 traveler, as the page says. Counted per person from 1 traveler.');
+  await expect(fl.locator('[data-paste-draft] .neu-fl-price small').first()).toHaveText(/^per person · listed \$[\d,]+ for 1 traveler$/);
+});
+test('SYNTHETIC "2 adults" copy (the real copy with the count edited): per person is the listed total over 2, and the kept fare says so', async ({ page }) => {
+  const fl = await open(page, 390, 844);
+  await paste(page, REAL.replace(/1 adult/g, '2 adults'));
+  await expect(fl.locator('[data-paste-basis]')).toHaveText('Kayak listed these for 2 travelers, as the page says. Counted per person from 2 travelers.');
+  const card = fl.locator('[data-paste-draft]').filter({ hasText: 'Frontier and JetBlue' });
+  await expect(card.locator('.neu-fl-price')).toContainText('$267');            // $534 listed over 2
+  await expect(card.locator('.neu-fl-price small')).toHaveText('per person · listed $534 for 2 travelers');
+  await card.getByRole('button', { name: /^Keep this one/ }).click(); await page.waitForTimeout(300);
+  const o = (await saved(page)).flights.options[0];
+  expect(o).toMatchObject({ total: 267, listedTotal: 534, travelers: 2, source: 'paste', site: 'Kayak' });
+  await expect(fl.locator('[data-fare-row] [data-paste-basis]')).toHaveText('Listed $534 for 2 travelers; counted per person from 2.');
+});
+test('a paste with no count blocks Keep until the host chooses one, and the choice is the host\'s', async ({ page }) => {
+  const fl = await open(page, 390, 844);
+  await paste(page, SKY);
+  await expect(fl.locator('[data-paste-travelers]')).toBeVisible();
+  const keeps = fl.getByRole('button', { name: /^Keep this one/ });
+  for (let i = 0; i < 3; i += 1) await expect(keeps.nth(i)).toBeDisabled();
+  expect((await saved(page)).flights.options || []).toEqual([]);
+  await tapTargets(page, '[data-neu-flights]');
+  await fl.locator('[data-travelers="2"]').click();
+  await expect(fl.locator('[data-paste-basis]')).toHaveText('Skyscanner listed these for 2 travelers, as you chose. Counted per person from 2 travelers.');
+  const cheapest = fl.locator('[data-paste-draft]').filter({ hasText: 'Frontier Airlines and jetBlue' });
+  await expect(cheapest.locator('.neu-fl-price')).toContainText('$226');         // $452 listed over 2
+  await cheapest.getByRole('button', { name: /^Keep this one/ }).click(); await page.waitForTimeout(300);
+  expect((await saved(page)).flights.options[0]).toMatchObject({ total: 226, listedTotal: 452, travelers: 2 });
+});
+test('Kayak\'s own label is a small source tag, apart from our reason line, and the layover chip says "4h or less"', async ({ page }) => {
+  const fl = await open(page, 390, 844);
+  await paste(page, REAL);
+  const tag = fl.locator('[data-source-label]').filter({ hasText: 'Kayak marks it Cheapest' });
+  await expect(tag).toHaveCount(1);
+  await expect(tag.locator('xpath=ancestor::li').locator('[data-draft-rank-reason]')).not.toContainText('Kayak');
+  expect((await fl.locator('[data-draft-rank-reason]').allInnerTexts()).join(' ')).not.toMatch(/marks it/);
+  expect(await fl.locator('[data-sort]').count()).toBe(4);                           // no chip for a site label
+  await fl.locator('[data-filters-toggle]').click();
+  await expect(fl.locator('[data-filter-nolong]')).toHaveText('Layovers 4h or less');
+  await fl.locator('[data-filter-nolong]').click();
+  await expect(fl.locator('[data-draft-showing]')).toContainText('layovers of 4h or less');
 });
