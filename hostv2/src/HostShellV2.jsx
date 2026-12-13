@@ -44,6 +44,7 @@ const areaLabelFor = (id, ev) => (id === 'lodging' && ev && isPairEvent(ev) ? ST
 // the production engines: eventPlan() (CommandCenter.jsx), identityStatement()
 // (lib/eventIdentity), real sample events, real budget + run-of-show data.
 // Nothing invented — where data is missing, the UI says so.
+import { useBxWide } from './NeuBxB.jsx';
 import { reportFailure, recordPassFunnel } from '@app/lib/failureTelemetry';
 import { Fragment, useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore, cloneElement, createElement } from 'react';
 import { createPortal } from 'react-dom';
