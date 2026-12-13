@@ -14,6 +14,7 @@ import NeuGuestsBody from './NeuGuests.jsx';
 import InviteMessagePage from '@app/guestsKit/InviteMessagePage.jsx';
 import InviteRulesPage from '@app/guestsKit/InviteRulesPage.jsx';
 import UpdatesPage from '@app/guestsKit/UpdatesPage.jsx';
+import UpdatesSummary from '@app/guestsKit/UpdatesSummary.jsx';
 import QrSheet from '@app/guestsKit/QrSheet.jsx';
 import { useEffect, useState } from 'react';
 import { useLayout } from '@app/guestsKit/layout.js';
@@ -94,7 +95,12 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
       {page === 'invite-design' && <InviteDesignPage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-design'])} status={line} backRow={backRow} onBack={onBack} backTo={backTo} />}
       {page === 'invite-message' && <InviteMessagePage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-message'])} status={line} />}
       {page === 'invite-rules' && <InviteRulesPage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-rules'])} status={line} />}
-      {page === 'updates' && <UpdatesPage key={event.id} ev={event} save={save} nav={navbar(TITLE.updates)} status={line} openSheet={openSheet} />}
+      {page === 'updates' && (layout === 'split'
+        ? <div className="gk-ga-split" data-ga-split>
+            <UpdatesSummary ev={event} save={save} onOpenGuests={onBack} />
+            <UpdatesPage key={event.id} ev={event} save={save} nav={navbar(TITLE.updates)} status={line} openSheet={openSheet} />
+          </div>
+        : <UpdatesPage key={event.id} ev={event} save={save} nav={navbar(TITLE.updates)} status={line} openSheet={openSheet} />)}
     </div>
   );
   // `sample` rides in the host context so every send sheet reads it from one place (owner, 12/8/2026).
