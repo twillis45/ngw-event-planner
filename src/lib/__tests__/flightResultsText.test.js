@@ -77,13 +77,13 @@ describe('Kayak (line-structured)', () => {
     expect(o.total).toBe(556);
     expect(o.fareClass).toBe('Basic + Main Base');
     expect([o.departAt, o.arriveAt, o.arriveDayOffset, o.stops, o.via, o.durationMin]).toEqual(['T21:25:00', 'T10:05:00', 1, 1, ['ATL'], 760]);
-    expect(o.back).toEqual({ departAt: 'T13:05:00', arriveAt: 'T21:27:00', arriveDayOffset: 0, stops: 1, via: ['FLL'], durationMin: 502 });
+    expect(o.back).toEqual({ departAt: 'T13:05:00', arriveAt: 'T21:27:00', arriveDayOffset: 0, stops: 1, via: ['FLL'], durationMin: 502, layovers: [219] });
     expect([o.from, o.to]).toEqual(['BWI', 'CUN']);
   });
   test('card 2: the two-stop return, with both layover codes and a +1 arrival', () => {
     const o = r.options[1];
     expect([o.airline, o.total, o.fareClass]).toEqual(['Frontier', 461, 'Basic']);
-    expect(o.back).toEqual({ departAt: 'T11:35:00', arriveAt: 'T00:39:00', arriveDayOffset: 1, stops: 2, via: ['ORD', 'MCO'], durationMin: 784 });
+    expect(o.back).toEqual({ departAt: 'T11:35:00', arriveAt: 'T00:39:00', arriveDayOffset: 1, stops: 2, via: ['ORD', 'MCO'], durationMin: 784, layovers: [142, 60] });
   });
   test('card 3: $1,011 reads as 1011, and the bag counts between the legs and the price are not a price', () => {
     const o = r.options[2];
@@ -185,5 +185,63 @@ describe('the return line carries a next-day arrival', () => {
   test('"+1" shows after the arrival clock when the page said it, and not otherwise', () => {
     expect(backLine({ back: { departAt: 'T11:35:00', arriveAt: 'T00:39:00', arriveDayOffset: 1, stops: 2, durationMin: 784 } })).toBe('Back 11:35a → 12:39a +1 · 2 stops · 13h 4m');
     expect(backLine({ back: { departAt: 'T13:05:00', arriveAt: 'T21:27:00', arriveDayOffset: 0, stops: 1, durationMin: 502 } })).toBe('Back 1:05p → 9:27p · 1 stop · 8h 22m');
+  });
+});
+
+// ─── THE OWNER'S REAL KAYAK COPY (12/13/2026, 1 adult), a second layout from the same site ───
+// Each leg starts with a bare airline line, then the time range, then the airline again; the layover is one line
+// ("CLT 1h 19m layover, Charlotte Douglas"); bag counts and a fare class follow the legs; ads and promos are mixed in.
+describe('Kayak, the owner\'s real copy (second layout)', () => {
+  const REAL = fx('kayak-real-owner-paste-1adult.txt');
+  const r = parseFlightResults(REAL);
+  const by = (airline, total) => r.options.filter((o) => o.airline === airline && o.total === total);
+  test('reads ten organic cards and counts four ads, and the site is Kayak', () => {
+    expect(r.site).toBe('Kayak');
+    expect(r.options).toHaveLength(10);
+    expect(r.skipped).toBe(4);   // Expedia card, JustFly promo, Puerto Rico promo, CheapTicketsDeal promo: ad blocks, not lines
+    expect(r.reason).toBe('');
+  });
+  test('the first organic card: American, out 6:00 am to 12:19 pm via CLT, back 5:15 pm to 11:15 pm via CLT, $670 Basic Economy', () => {
+    const o = r.options[0];
+    expect([o.airline, o.total, o.fareClass, o.label]).toEqual(['American Airlines', 670, 'Basic Economy', 'Best']);
+    expect([o.departAt, o.arriveAt, o.stops, o.via, o.durationMin]).toEqual(['T06:00:00', 'T12:19:00', 1, ['CLT'], 379]);
+    expect(o.back).toEqual({ departAt: 'T17:15:00', arriveAt: 'T23:15:00', arriveDayOffset: 0, stops: 1, via: ['CLT'], durationMin: 360, layovers: [100] });
+    expect([o.from, o.to]).toEqual(['BWI', 'CUN']);
+  });
+  test('the "Cheapest" card: Frontier and JetBlue, $534, back through FLL', () => {
+    const o = r.options[1];
+    expect([o.airline, o.total, o.fareClass, o.label]).toEqual(['Frontier and JetBlue', 534, 'Basic + Main Base', 'Cheapest']);
+    expect(o.back).toMatchObject({ departAt: 'T17:20:00', arriveAt: 'T23:50:00', via: ['FLL'], durationMin: 390 });
+  });
+  test('United $674, Southwest $737 Basic, JetBlue $933 Main Base: bag counts are not fares or fare classes', () => {
+    expect(by('United Airlines', 674)[0]).toMatchObject({ fareClass: 'Basic Economy', via: ['IAH'] });
+    expect(by('Southwest', 737)[0].fareClass).toBe('Basic');
+    expect(by('JetBlue', 933)[0]).toMatchObject({ fareClass: 'Main Base', departAt: 'T08:00:00' });
+    for (const o of r.options) expect(['0', '1']).not.toContain(o.fareClass);
+  });
+  test('a next-day return and a two-airport name are read', () => {
+    const o = r.options.find((x) => x.back.via[0] === 'ORD');
+    expect(o.back).toMatchObject({ departAt: 'T16:07:00', arriveAt: 'T00:15:00', arriveDayOffset: 1 });
+  });
+  test('ads and promos are never fares: Expedia $556, JustFly $401, CheapTicketsDeal $944', () => {
+    const totals = r.options.map((o) => o.total);
+    for (const bad of [556, 401, 944]) expect(totals).not.toContain(bad);
+    expect(r.options.every((o) => o.airline !== 'Expedia' && o.airline !== 'JustFly')).toBe(true);
+  });
+  test('header filters ("Fri 1:00 AM / 11:00 PM", price-by-airline) and hotel cards ($365 / night) are not fares', () => {
+    const totals = r.options.map((o) => o.total);
+    for (const bad of [365, 165, 801, 380, 678, 687, 45]) expect(totals).not.toContain(bad);
+    expect(totals.sort((a, b) => a - b)).toEqual([534, 655, 670, 670, 670, 670, 674, 683, 737, 933]);
+  });
+  test('the old Kayak and Skyscanner copies still read as before', () => {
+    expect(parseFlightResults(KAYAK).options.map((o) => o.total)).toEqual([556, 461, 1011]);
+    expect(parseFlightResults(SKY).options.map((o) => o.total)).toEqual([670, 452, 684]);
+  });
+  test('long text that reads nothing says how many lines it read, not that it skipped them', () => {
+    const lost = REAL.replace(/ – /g, ' to ');
+    const x = parseFlightResults(lost);
+    expect(x.options).toEqual([]);
+    expect(x.reason).toMatch(/Read 0 of \d+ lines; the page layout may differ/);
+    expect(x.skipped).toBe(0);
   });
 });

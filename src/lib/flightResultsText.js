@@ -79,16 +79,21 @@ function skyscanner(all) {
 const K_TIME = /^(\d{1,2}:\d{2} ?[ap]m) ?[–—-] ?(\d{1,2}:\d{2} ?[ap]m)(?: ?\+(\d))?$/i;
 const K_DUR = /^(?:(\d+)h)?(?: ?(\d+)m)?$/;
 const K_PRICE = /^\$([\d,]+(?:\.\d{1,2})?)$/;
-const K_ADS = /book on|sponsored|\bad\b|\bdeals?\b|view deal/i;
+const K_AD = /^Ad$/i;                       // Kayak's own "Ad" line, on its own
+const K_ADWORDS = /book on|sponsored|view deal/i;
+const K_LABEL = /^(Best|Cheapest|Quickest)$/i;
 
 function kayakLeg(L, i, end) {
   const t = K_TIME.exec(L[i]);
   const air = L[i + 1]; const st = /^(?:(Nonstop)|(\d+) stops?)$/i.exec(L[i + 2] || '');
   if (!t || !air || !st || i + 2 >= end) return null;
-  let j = i + 3; const via = [];
+  let j = i + 3; const via = []; const layovers = [];
   while (j < end && !(K_DUR.test(L[j]) && L[j])) {
-    const code = /^,? ?([A-Z]{3})$/.exec(L[j]);
+    // two layouts seen: a code on its own line then "7h 28m layover, Atlanta ...", or one line "CLT 1h 19m layover, Charlotte Douglas"
+    const code = /^,? ?([A-Z]{3})(?: .*layover.*)?$/.exec(L[j]);
     if (code) via.push(code[1]); else if (!/layover/i.test(L[j])) return null;
+    const lay = /(?:(\d+)h)?(?: ?(\d+)m)? layover/i.exec(L[j]);   // "7h 28m layover", "1h 00m layover", "45m layover"
+    if (lay && (lay[1] || lay[2])) layovers.push((lay[1] ? Number(lay[1]) * 60 : 0) + (lay[2] ? Number(lay[2]) : 0));
     j += 1;
   }
   const from = L[j + 1]; const dash = L[j + 2]; const to = L[j + 3];
@@ -97,52 +102,68 @@ function kayakLeg(L, i, end) {
   const d = K_DUR.exec(L[j]); const mins = (d[1] ? Number(d[1]) * 60 : 0) + (d[2] ? Number(d[2]) : 0);
   const dep = to24(t[1].replace(/ ?([ap]m)/i, ' $1')); const arr = to24(t[2].replace(/ ?([ap]m)/i, ' $1'));
   if (!dep || !arr) return null;
-  return { next: j + 4, from, to, airline: air, leg: { departAt: dep, arriveAt: arr, arriveDayOffset: t[3] ? Number(t[3]) : 0, stops: st[1] ? 0 : Number(st[2]), via, durationMin: mins > 0 ? mins : null } };
+  return { next: j + 4, from, to, airline: air, leg: { departAt: dep, arriveAt: arr, arriveDayOffset: t[3] ? Number(t[3]) : 0, stops: st[1] ? 0 : Number(st[2]), via, durationMin: mins > 0 ? mins : null, layovers } };
 }
 
 function kayak(L) {
   const starts = L.map((l, i) => (K_TIME.test(l) ? i : -1)).filter((i) => i >= 0);
   const legs = starts.map((s, k) => ({ s, ...kayakLeg(L, s, starts[k + 1] == null ? L.length : starts[k + 1]) })).map((x) => (x.leg ? x : { s: x.s, bad: true }));
   const used = new Set(); const options = []; let skipped = 0;
-  // the price that belongs to a card: within four lines after it, with nothing that is an ad or another flight between
+  // What follows a card: bag counts, then its price, within five lines. An "Ad" line first means it is an ad; another flight or
+  // anything that is not a price ends the look. Returns null when no price is there.
   const priceAfter = (from, stop) => {
-    for (let p = from; p < Math.min(from + 4, stop); p += 1) {
+    let ad = false;
+    for (let p = from; p < Math.min(from + 5, stop); p += 1) {
+      if (K_AD.test(L[p])) { ad = true; used.add(p); continue; }
       const m = K_PRICE.exec(L[p]);
-      if (m) return { p, total: money(m[1]) };
-      if (K_ADS.test(L[p]) || K_TIME.test(L[p])) return null;
+      if (m) return { p, total: money(m[1]), ad };
+      if (K_TIME.test(L[p])) return null;
+      if (K_ADWORDS.test(L[p])) ad = true;
     }
     return null;
   };
   for (let k = 0; k < legs.length; k += 1) {
     const a = legs[k]; const b = legs[k + 1];
     const stopAt = (n) => (legs[n + 1] ? legs[n + 1].s : L.length);
-    const paired = !a.bad && b && !b.bad && a.next === b.s && b.from === a.to && b.to === a.from;
+    // the return leg may start with the airline's name again (second layout); nothing else may sit between the legs
+    const gap = !a.bad && b && !b.bad ? b.s - a.next : -1;
+    const paired = gap >= 0 && gap <= 1 && (gap === 0 || L[a.next] === b.airline) && b.from === a.to && b.to === a.from;
     const endOf = paired ? b.next : a.bad ? a.s + 1 : a.next;
     const pr = priceAfter(endOf, paired ? stopAt(k + 1) : stopAt(k));
     if (pr) used.add(pr.p);
-    if (paired && pr && pr.total) {
-      const fc = L[pr.p + 1] && !/^(select|go to)/i.test(L[pr.p + 1]) ? L[pr.p + 1] : null;
+    if (paired && pr && pr.total && !pr.ad) {
+      const fc = L[pr.p + 1] && !/^(select|go to|compare)/i.test(L[pr.p + 1]) ? L[pr.p + 1] : null;
+      // a "Best", "Cheapest" or "Quickest" label sits just before the card (before the airline's bare name, in the second layout)
+      const before = L[a.s - 1] === a.airline ? L[a.s - 2] : L[a.s - 1];
+      const label = before && K_LABEL.test(before) ? before : null;
       options.push({
         id: '', airline: airlines(a.airline, b.airline), total: pr.total, currency: 'USD', from: a.from, to: a.to, ...a.leg, back: b.leg,
-        ...(fc ? { fareClass: fc } : null),
+        ...(fc ? { fareClass: fc } : null), ...(label ? { label } : null),
       });
     } else skipped += 1;
     if (paired) k += 1;
   }
-  // a price on its own, right after an ad-looking line, is an ad row that never had flights
-  L.forEach((l, i) => { if (K_PRICE.test(l) && !used.has(i) && L.slice(Math.max(0, i - 3), i).some((x) => K_ADS.test(x))) skipped += 1; });
+  // an "Ad" line no card claimed is a promo block with no flights; each is one skipped ad, not one per line
+  L.forEach((l, i) => { if (K_AD.test(l) && !used.has(i)) { skipped += 1; used.add(i); } });
+  // the older ad row: a price on its own right after "Book on ..." or "Sponsored", with no "Ad" line near
+  L.forEach((l, i) => {
+    if (K_PRICE.test(l) && !used.has(i) && L.slice(Math.max(0, i - 3), i).some((x) => K_ADWORDS.test(x))
+      && !L.slice(Math.max(0, i - 6), i + 7).some((x) => K_AD.test(x))) skipped += 1;
+  });
   return { options, skipped };
 }
 
 export function parseFlightResults(text) {
   const L = lines(text);
   const empty = (reason) => ({ site: null, options: [], skipped: 0, reason });
+  // Long text that yields nothing is a layout we do not know, not a pile of skipped ads: say how much was read.
+  const none = () => (/[€£]\s?\d/.test(L.join(' ')) ? NOT_DOLLARS : NOTHING_READ) + (L.length >= 10 ? ' Read 0 of ' + L.length + ' lines; the page layout may differ.' : '');
   if (!L.length) return empty(NOTHING_READ);
   const site = L.some((l) => /^Flight option \d+:/i.test(l)) ? 'Skyscanner' : L.some((l) => K_TIME.test(l)) ? 'Kayak' : null;
-  if (!site) return empty(/[€£]\s?\d/.test(L.join(' ')) ? NOT_DOLLARS : NOTHING_READ);
+  if (!site) return empty(none());
   const r = site === 'Skyscanner' ? skyscanner(L) : kayak(L);
   const options = r.options.map((o, i) => ({ ...o, id: ['paste', site.toLowerCase(), i + 1, o.total, o.departAt, o.back.departAt].join('-') }));
-  const reason = options.length ? '' : /[€£]\s?\d/.test(L.join(' ')) ? NOT_DOLLARS : NOTHING_READ;
+  const reason = options.length ? '' : none();
   return { site, options, skipped: r.skipped, reason };
 }
 
