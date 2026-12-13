@@ -4,6 +4,7 @@
 export default function NeuDietReopen({ copy }) {
   if (!copy) return null;
   return (
+    <>
     <section className="neu-reopen" data-diet-reopen aria-label="New from a reply">
       <p className="nr-kicker">New from a reply</p>
       <h2 className="nr-title">{copy.title}</h2>
@@ -12,5 +13,11 @@ export default function NeuDietReopen({ copy }) {
         {copy.chips.map((c) => <li key={c.label} className="nr-chip" data-chip {...(c.isNew ? { 'data-chip-new': '' } : {})}>{c.label}{c.isNew ? ' · new' : ''}</li>)}
       </ul>
     </section>
+    {copy.rows && copy.rows.length ? (
+      <ul className="nr-rows" data-reopen-rows aria-label="What this touches">
+        {copy.rows.map((r) => <li key={r.label} className="nr-row" data-reopen-row><span>{r.label}</span><span className="nr-v">{r.value}</span></li>)}
+      </ul>
+    ) : null}
+    </>
   );
 }

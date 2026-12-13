@@ -92,7 +92,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   // W3 (canvas, ?neu=1, phone): two or three open menu calls sit together on the page, and the lit key takes every pick.
   // Nothing else on the page moves: the path, the list and Bringing stay, and the menu step still opens the sheet.
   // C24 (canvas, ?neu=1): a reply that adds a need after Dietary needs was noted says so, at the head of the page.
-  const reopen = neuIsOn() && !s.qs.length ? dietReopen(event) : null;
+  const reopen = neuIsOn() && !s.qs.length ? dietReopen(event, fp) : null;
   const menuCalls = neuIsOn() && !noKitchen && !s.qs.length && path.current === 'menu' ? menuCallsOf(event, s.menuOpen, fp) : null;
   // W4, W9 (canvas, ?neu=1, phone): the next step says what is true now, under the page's lead.
   const stepWhy = neuIsOn() && !noKitchen && !s.qs.length && !menuCalls

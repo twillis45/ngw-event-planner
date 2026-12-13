@@ -226,6 +226,18 @@ test('C24: a reply that adds an allergy after Dietary needs was noted says so on
   await expect(card).toContainText('Dietary needs was done. It’s open again until you note this one.');
   await expect(card.locator('[data-chip-new]')).toHaveText('Shellfish allergy · new');
   await expect(card.locator('[data-chip]:not([data-chip-new])')).toHaveText(['Vegetarian']);
+  // the board's row under the card: the host buys no shellfish on this menu, and nobody brings dishes here
+  const rows = page.locator('[data-parts-kit="food"] [data-reopen-rows] [data-reopen-row]');
+  await expect(rows).toHaveText(['On your menunothing with shellfish']);
+});
+test('C24: the rows under the card say what the menu holds for the new need and how many dishes guests bring', async ({ page }) => {
+  const plan = { ...PLAN, id: 'diet-reopen-bring', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true, dietaryNotedTags: ['Vegetarian'],
+    guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', diets: ['Vegetarian'] }, { id: 'b', name: 'Kim', rsvp: 'yes', needs: 'shellfish allergy' }] };
+  await boot(page, '&neu=1', plan, false);
+  const rows = page.locator('[data-parts-kit="food"] [data-reopen-rows] [data-reopen-row]');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText('On your menu');
+  await expect(rows.nth(1)).toHaveText(/^Dishes guests bring\d+ · ask them$/);
 });
 test('C24 control: with every reported need noted there is no reopen card', async ({ page }) => {
   const plan = { ...PLAN, id: 'diet-noted', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, dietaryNotedTags: ['Vegetarian', 'Shellfish'],
