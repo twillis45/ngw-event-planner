@@ -1,5 +1,5 @@
 /* WHO'S GOING on a trip for two (owner 12/13/2026): two raised plates, each with its facts; allergies get their own warning heading, apart from diets. Tokens only. */
-[data-neu] .pt{ display:flex; flex-direction:column; gap:var(--neu-sp-gap, 14px); padding-bottom:24px; }
+[data-neu] .pt{ display:flex; flex-direction:column; gap:var(--neu-sp-gap, 14px); padding:0 18px 24px; }
 [data-neu] .pt-sub{ margin:0; font-size:13.5px; color:var(--neu-c-muted); }
 [data-neu] .pt-gaps{ margin:0; padding:12px 14px; list-style:none; border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink2); font-size:13.5px; display:flex; flex-direction:column; gap:6px; }
 [data-neu] .pt-gaps b{ color:var(--neu-c-warn); }

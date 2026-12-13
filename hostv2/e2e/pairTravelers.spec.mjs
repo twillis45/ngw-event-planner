@@ -41,6 +41,10 @@ for (const [tag, w, h] of [['phone', 390, 844], ['desktop', 1440, 900]]) {
     // abroad: the second name is still missing, so the page says so, and never asks for a number
     await expect(pt.locator('[data-traveler-gaps]')).toContainText('name as it is on their passport');
     expect(await pt.innerText()).not.toMatch(/passport number|ID number/i);
+    // the plates sit inside the screen, not against its edge (the walk caught them flush at 390)
+    const pb = await first.boundingBox();
+    expect(pb.x).toBeGreaterThanOrEqual(14);
+    expect(pb.x + pb.width).toBeLessThanOrEqual(w - 14);
     // tap targets
     const box = await first.getByRole('button', { name: 'Vegan' }).boundingBox();
     expect(box.height).toBeGreaterThanOrEqual(44);
