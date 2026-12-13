@@ -10,6 +10,7 @@
 import { daysUntil } from './dates';
 import { timelineStepResolved } from './taskEngine';
 import { taskDueInDays, taskWindowClosed, taskWasReachable, planningStepAfterTheDay } from './taskLead';
+import { slidWords } from './nextStepWords';
 
 const WEEK = 7;
 
@@ -49,12 +50,21 @@ export function planRunway(event, now) {
   return { days, marks, late: count('late'), soon: count('soon'), later: count('later'), undated, open: open.length };
 }
 
-/** "2 past their window · 3 this week · 9 later" — only the parts that are non-zero. */
+/**
+ * "Five things slid. Here’s a calmer order. 3 this week · 9 later" — only the
+ * parts that are non-zero. WM5 (owner YES 12/10/2026): a step past its window is
+ * said like a friend would, not counted at the host. "Here’s a calmer order" is
+ * said only when there IS an order to show: two or more slid, and the strip opens
+ * the checklist at the step due first (the checklist's own due-date order).
+ * Nothing slid: the line is the same plain counts as before.
+ */
 export function planRunwayLine(r) {
   if (!r) return '';
   const parts = [];
-  if (r.late) parts.push(`${r.late} past ${r.late === 1 ? 'its' : 'their'} window`);
   if (r.soon) parts.push(`${r.soon} this week`);
   if (r.later) parts.push(`${r.later} later`);
-  return parts.join(' · ');
+  const rest = parts.join(' · ');
+  if (!r.late) return rest;
+  const slid = slidWords(r.late) + (r.late > 1 ? ' Here’s a calmer order.' : '');
+  return rest ? `${slid} ${rest}` : slid;
 }

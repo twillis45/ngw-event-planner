@@ -72,9 +72,9 @@ describe('the status line under the hero', () => {
     expect(r.text).toBe('Spending is $244 over your budget.');
     expect(r.text).not.toMatch(/Mostly on course|Worth a look/);
   });
-  test('late decisions and a close date, in plain words', () => {
-    expect(heroStatusLine({ overdueDecisions: 3, compressed: true }).text).toBe('A few decisions are late, and the date is close.');
-    expect(heroStatusLine({ overdueDecisions: 1 }).text).toBe('One decision is late.');
+  test('late decisions and a close date, in plain words (WM5 wording, 12/10/2026: "slid past", not "are late")', () => {
+    expect(heroStatusLine({ overdueDecisions: 3, compressed: true }).text).toBe('A few decisions slid past their dates, and the date is close.');
+    expect(heroStatusLine({ overdueDecisions: 1 }).text).toBe('One decision slid past its date.');
   });
   test('a late-step hero withholds the line even with nothing to suppress (no calm line under it)', () => {
     expect(heroStatusLine({ heroIsLateStep: true })).toEqual({ text: null });

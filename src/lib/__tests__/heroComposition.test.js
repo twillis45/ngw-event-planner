@@ -112,7 +112,7 @@ describe('ruling B — the overdue scold is said once, not twice', () => {
     expect(src).toMatch(/heroStatusLine\(\{[\s\S]{0,400}heroSpeaksThisOverdue[\s\S]{0,400}overdueDecisions: od[\s\S]{0,200}solemn/);
     expect(heroStatusLine({ overdueDecisions: 3, heroSpeaksThisOverdue: true })).toBeNull();
     expect(heroStatusLine({ overdueDecisions: 3, solemn: true })).toBeNull();
-    expect(heroStatusLine({ overdueDecisions: 3 }).text).toBe('A few decisions are late.');
+    expect(heroStatusLine({ overdueDecisions: 3 }).text).toBe('A few decisions slid past their dates.');
   });
 
   // GATE RE-POINTED (PR #70, 2026-07-31) — and, like the widening below, not a
