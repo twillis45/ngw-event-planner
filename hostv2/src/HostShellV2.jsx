@@ -18104,7 +18104,7 @@ export default function HostShellV2() {
                 // Under: "$623 left of your $2,000 budget"; over: "Over your $600 budget by $777". No budget priced: today's wording, never a made-up denominator.
                 if (left != null && neuOn(window.location.search) && mf.planned > 0) {
                   const budget = moneyText(mf, 'planned');
-                  return left < 0 ? { label: 'Over your ' + budget + ' budget by', figure: moneyText(mf, 'headroom'), tone: 'warn' } : { label: '', figure: moneyText(mf, 'headroom'), note: 'left of your ' + budget + ' budget' };
+                  return left < 0 ? { label: '', figure: moneyText(mf, 'headroom'), note: 'over your ' + budget + ' budget', tone: 'warn' } : { label: '', figure: moneyText(mf, 'headroom'), note: 'left of your ' + budget + ' budget' };
                 }
                 return left == null ? null : { label: headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : ''), figure: moneyText(mf, 'headroom'), tone: left < 0 ? 'warn' : null };
               })(),
