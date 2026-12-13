@@ -532,6 +532,21 @@ export function applyStudioMatte(override) {
   set('--neu-c-accent-80', `rgba(${NEU.accentRgb},.8)`);
   set('--neu-c-accent-30', `rgba(${NEU.accentRgb},.3)`);
   set('--neu-c-accent-70', `rgba(${NEU.accentRgb},.7)`);
+  // THE ONE LIT KEY, from the tokens (neuTokens.json lit + motion.dur.litBreath; owner 12/9 7:59 PM "needs tokenized").
+  const LIT = NEU_TOKENS.lit;
+  set('--neu-lit-breath', NEU_TOKENS.motion.dur.litBreath + 'ms');
+  set('--neu-led-size', LIT.led.size + 'px');
+  set('--neu-led-glow-min', LIT.led.glowMin + 'px');
+  set('--neu-led-glow-max', LIT.led.glowMax + 'px');
+  set('--neu-led-op-min', String(LIT.led.opacityMin));
+  set('--neu-glow-op-min', String(LIT.glow.opacityMin));
+  set('--neu-glow-op-max', String(LIT.glow.opacityMax));
+  set('--neu-glow-blur', LIT.glow.blur + 'px');
+  set('--neu-glow-h', LIT.glow.height + 'px');
+  set('--neu-glow-inset', LIT.glow.inset);
+  set('--neu-glow-drop', '-' + LIT.glow.drop + 'px');
+  set('--neu-rm-op-min', String(LIT.reducedMotion.opacityMin));
+  set('--neu-rm-op-max', String(LIT.reducedMotion.opacityMax));
   set('--neu-c-ok', NEU.ok);
   set('--neu-c-warn', NEU.warn);
   set('--neu-c-warn-light', NEU.warnLight);
@@ -540,6 +555,31 @@ export function applyStudioMatte(override) {
   // SCREEN OFF IS BLACK IN BOTH THEMES (canvas 07 Screensaver; NeuScreenOff.jsx): the dark canvas's night and inks,
   // whatever the theme, because the screen is "off" on the table.
   set('--neu-c-off', NEU_DARK.night);
+  // THE CARBON STAGE IS DARK IN BOTH THEMES (owner screenshot 12/9 10:25 PM, light theme: the creation reveal's keys
+  // were light-plate keys on the dark stage, words gone). The dark canvas tokens, always, as --neu-d-*; neu.css points
+  // the stage's own --neu-c-* at them, so a key on the stage is a dark-plate key whatever the theme.
+  set('--neu-d-page', NEU_DARK.page);
+  set('--neu-d-well', NEU_DARK.well);
+  set('--neu-d-night', NEU_DARK.night);
+  set('--neu-d-sh-dark', NEU_DARK.shDark);
+  set('--neu-d-sh-light', NEU_DARK.shLight);
+  set('--neu-d-sh-deep', NEU_DARK.shDeep);
+  set('--neu-d-sh-light2', NEU_DARK.shLight2);
+  set('--neu-d-edge', NEU_DARK.edge);
+  set('--neu-d-edge-hi', NEU_DARK.edgeHi);
+  set('--neu-d-line', NEU_DARK.line);
+  set('--neu-d-ink', NEU_DARK.ink);
+  set('--neu-d-ink2', NEU_DARK.ink2);
+  set('--neu-d-muted', NEU_DARK.muted);
+  set('--neu-d-faint', NEU_DARK.faint);
+  set('--neu-d-dim', NEU_DARK.dim);
+  set('--neu-d-hint', NEU_DARK.hint);
+  set('--neu-d-accent', NEU_DARK.accent);
+  set('--neu-d-accent-ink', NEU_DARK.accentInk);
+  set('--neu-d-accent-40', `rgba(${NEU_DARK.accentRgb},.4)`);
+  set('--neu-d-accent-80', `rgba(${NEU_DARK.accentRgb},.8)`);
+  set('--neu-d-accent-30', `rgba(${NEU_DARK.accentRgb},.3)`);
+  set('--neu-d-accent-70', `rgba(${NEU_DARK.accentRgb},.7)`);
   set('--neu-c-off-ink', NEU_DARK.ink);
   set('--neu-c-off-muted', NEU_DARK.muted);
   set('--neu-c-off-line', NEU_DARK.line);
@@ -553,6 +593,14 @@ export function applyStudioMatte(override) {
   set('--neu-c-led-ok', NEU.ok);
   set('--neu-c-led-warn', NEU.warnLight);
   set('--neu-c-led-danger', NEU.danger);
+  // STATUS, FROM ONE PLACE (neuTokens.status): done, needs you and now, each one token; the tints are the same hue
+  // washed (status.tintPct) for fills behind ink words.
+  const ST = NEU_TOKENS.status;
+  set('--neu-status-done', NEU[ST.done]);
+  set('--neu-status-needs', NEU[ST.needs]);
+  set('--neu-status-now', NEU[ST.now]);
+  set('--neu-status-done-tint', `color-mix(in srgb, ${NEU[ST.done]} ${ST.tintPct}%, transparent)`);
+  set('--neu-status-needs-tint', `color-mix(in srgb, ${NEU[ST.needs]} ${ST.tintPct}%, transparent)`);
   // The fixed carbon stage the welcome, the creation reveal and the error
   // screen sit on, and the reveal's two quiet text tiers on it (the tier the
   // color audit T1 kept as a locked brand surface: named, not changed).
