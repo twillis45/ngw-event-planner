@@ -20,3 +20,13 @@
 /* SO3: the host's one-photo review. "Let it show" is the one lit key on the card; "Not this one" is a plain key beside it. */
 [data-neu] .neu-ph-show{ display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:52px; padding:0 20px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-lit-hi, var(--neu-key-raised)); font:inherit; font-size:15px; font-weight:600; color:var(--neu-c-ink); cursor:pointer; }
 [data-neu] .neu-ph-show:disabled{ opacity:.6; cursor:default; }
+
+/* SD1 (canvas Messages): the filter is a row of keys (the chosen one pressed in), each message a raised card with its true status beside a light, newest first. */
+[data-neu] .neu-msgs .actions-row{ gap:10px; }
+[data-neu] .neu-msg-tab{ min-height:44px; padding:0 16px; border:0; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font:inherit; font-size:14px; color:var(--neu-c-ink2); cursor:pointer; }
+[data-neu] .neu-msg-tab.on{ box-shadow:var(--neu-press); color:var(--neu-c-ink); font-weight:700; }
+[data-neu] .neu-msg-sort{ margin:4px 4px 8px; font-size:13px; color:var(--neu-c-ink2); }
+[data-neu] .neu-msgs [data-messages-list]{ display:flex; flex-direction:column; gap:12px; padding:0; list-style:none; }
+[data-neu] .neu-msgs [data-messages-list] > li{ padding:12px 16px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-msgs [data-message-status]::before{ content:''; display:inline-block; width:var(--neu-led-size, 8px); height:var(--neu-led-size, 8px); margin-right:8px; border-radius:50%; background:currentColor; vertical-align:middle; }
+[data-neu] .neu-msg-legend{ margin:12px 4px 0; font-size:12px; text-align:center; color:var(--neu-c-ink2); }

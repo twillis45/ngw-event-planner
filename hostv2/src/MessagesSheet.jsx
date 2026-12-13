@@ -11,6 +11,8 @@ import { listSentMessages } from '@app/lib/commApi';
 import { buildMessageTimeline, filterTimeline, groupsPresent, EMPTY_LINE, EMPTY_EYEBROW, EMPTY_STAR, NOTE_TITLE } from '@app/lib/messageTimeline';
 import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
 import { trackMessagesViewOpened } from '@app/lib/flowAnalytics';
+import { neuIsOn } from './DoneCard.jsx';
+import './neu-tag.css';
 
 const TONE = {
   ok: { color: 'var(--ok)' },
@@ -46,8 +48,9 @@ export default function MessagesSheet({ event, helpers, helperAnswers, onOpenGue
     trackMessagesViewOpened(entries, entry, signedIn);
   }, [server.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const neu = neuIsOn();
   return (
-    <div data-messages>
+    <div data-messages className={neu ? 'neu-msgs' : undefined}>
       {server.status === 'loading' && <p className="grounding" style={{ margin: '2px 0 var(--sp-3)' }}>Loading what the app sent…</p>}
       {/* Nothing listed: the hero says so and what will be listed (cohesion G
           #27). A load failure is its own row below it, never a pointer to a
@@ -75,10 +78,11 @@ export default function MessagesSheet({ event, helpers, helperAnswers, onOpenGue
         <div className="actions-row" role="radiogroup" aria-label="Show" style={{ flexWrap: 'wrap', marginBottom: 'var(--sp-3)' }}>
           {groups.map(([k, label]) => (
             <button key={k} type="button" role="radio" aria-checked={group === k} data-messages-filter={k}
-              className={'mini' + (group === k ? ' on' : '')} onClick={() => setGroup(k)}>{label}</button>
+              className={(neu ? 'neu-msg-tab' : 'mini') + (group === k ? ' on' : '')} onClick={() => setGroup(k)}>{label}</button>
           ))}
         </div>
       )}
+      {neu && shown.length > 0 && <p className="neu-msg-sort" data-msg-sort>Newest first</p>}
       {shown.length > 0 && (
         <ul className="split-people" data-messages-list style={{ marginTop: 0 }}>
           {shown.map((e) => (
@@ -99,6 +103,7 @@ export default function MessagesSheet({ event, helpers, helperAnswers, onOpenGue
           ))}
         </ul>
       )}
+      {neu && shown.length > 0 && <p className="neu-msg-legend" data-msg-legend>Raised: waiting on you. Pressed in: gone, with its true status.</p>}
     </div>
   );
 }
