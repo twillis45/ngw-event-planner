@@ -302,10 +302,10 @@ const birthday = {
     // negative. `kidsTrigger` restores the sharper wording when kids are
     // actually coming, read through the same `eventHasKids` predicate the
     // decisions and checklist already use.
-    { id: 'r_allergy', hazard: 'allergy', target: 'diet', trigger: 'Guest food allergies not collected', kidsTrigger: 'Kid food allergies not collected', severity: 'critical', mitigation: 'Ask allergies with the invite; label nut-free options; keep a safe option on the table.',
+    { id: 'r_allergy', hazard: 'allergy', target: 'diet', trigger: 'Guest food allergies not collected', kidsTrigger: 'Kid food allergies not collected', severity: 'critical', mitigation: 'Ask allergies with the invite; label nut-free options as a flag to check, not a clearance; ask the guest or parent about every dish.',
       copyByAnswer: { mitigation: { age_band: {
-        [FIRST]: "Ask parents to list their child's food allergies when they RSVP (Kids Eat Right); label nut-free options; keep a safe option on the table.",
-        [CHILD]: "Ask parents to list their child's food allergies when they RSVP (Kids Eat Right); label nut-free options; keep a safe option on the table.",
+        [FIRST]: "Ask parents to list their child's food allergies when they RSVP (Kids Eat Right); label nut-free options as a flag to check, not a clearance; ask the guest or parent about every dish.",
+        [CHILD]: "Ask parents to list their child's food allergies when they RSVP (Kids Eat Right); label nut-free options as a flag to check, not a clearance; ask the guest or parent about every dish.",
       } } } },
 
     // BY AGE BAND (same gate and `sources` rule as the tasks)

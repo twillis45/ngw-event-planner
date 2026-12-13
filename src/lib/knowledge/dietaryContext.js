@@ -41,7 +41,7 @@ const DIETARY_CATEGORIES = [
     pattern: /allerg|dietary|diet(ary)? (restriction|need|check|ask)|shellfish|nut ?allergy|gluten|\bkosher\b|\bhalal\b|\bvegan\b|vegetarian|pregnancy-safe|epi.?pen|food safety.*(allerg|diet)/i,
     antiPattern: /dietary supplement/i,
     factor: 'Dietary & allergy safety',
-    guideline: 'Collect allergies and dietary/religious needs (kosher, halal, vegan) BEFORE the menu locks — the FDA\'s nine major allergens (milk, egg, fish, shellfish, tree nut, peanut, wheat, soy, sesame) cause most severe reactions. Keep any allergy-safe plate physically separated from the allergen through prep and serving; when in doubt, ask the guest directly.',
+    guideline: 'Collect allergies and dietary/religious needs (kosher, halal, vegan) BEFORE the menu locks — the FDA\'s nine major allergens (milk, egg, fish, shellfish, tree nut, peanut, wheat, soy, sesame) cause most severe reactions. Keep a separate plate for a guest with an allergy physically apart from the allergen through prep and serving, and never call a dish safe from a label alone; when in doubt, ask the guest directly.',
     tier: 'fda-standard',
     sources: ['fda-allergens'],
   },

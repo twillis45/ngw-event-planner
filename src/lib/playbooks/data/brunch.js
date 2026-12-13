@@ -292,7 +292,7 @@ const brunch = {
 
   dayOfChecklist: [
     { id: 'food', label: 'Food safety', detail: 'Hot dishes at 140°F or above, cold ones on ice, nothing perishable out more than two hours.', severity: 'high' },
-    { id: 'allergies', label: 'Allergy / dietary check', detail: 'A card on every dish naming its eggs, dairy, wheat and nuts; the vegetarian main ready.', severity: 'high' },
+    { id: 'allergies', label: 'Allergy cards on every dish', detail: 'A card on every dish naming its eggs, dairy, wheat and nuts. Guests with an allergy ask before they eat; a card flags a dish to check and never clears it. Have the vegetarian main ready for guests who eat that way.', severity: 'high' },
     { id: 'kitchen', label: 'Oven plan', detail: 'The egg dish, the ham and the sweet bake fit the oven in the order you planned.', severity: 'med' },
     { id: 'cleanup', label: 'Cleanup ready', detail: 'An empty dishwasher and a bin for the platters coming back.', severity: 'low' },
   ],
