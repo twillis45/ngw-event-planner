@@ -14,11 +14,13 @@ import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { SPACE_PART } from '@app/lib/partPathsB';
 import { formatCurrency } from '@app/lib/currency';
 import { engineGo } from './partsEngine.js';
-import { partPathFor } from './partPathFor.js';
+import { partPathFor, pathStatus } from './partPathFor.js';
+import DoneCard, { neuIsOn } from './DoneCard.jsx';
+import { spaceDoneCopy } from './partDone.js';
 
 export const SPACE_TITLE = 'Space, seats & helpers';
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
-export default function SpacePartPage({ event, capacity, engine, a, common }) {
+export default function SpacePartPage({ event, capacity, engine, a, common, onBack = null }) {
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
   const { s, path } = partPathFor('space', { event, capacity, engine, a });
   const bringOpen = (key) => () => a.openBring(key);
@@ -54,6 +56,8 @@ export default function SpacePartPage({ event, capacity, engine, a, common }) {
     ]} />
     {!s.bring.total && !s.helpers.total && <p className="fine" data-space-empty>Nothing to set up or borrow for this one.</p>}
   </>);
+  // SPACE HANDS OVER (?neu=1; canvas HO4; partDone.spaceDoneCopy).
+  const spDone = neuIsOn() && pathStatus(path) === 'done' ? spaceDoneCopy({ helpers: a.helpers, borrowed: s.borrowed, lead: engine && (engine.lead || engine.planNext) }) : null;
   const left = s.bring.left;
   return (
     <PartPage {...common} part="space" sub="What to bring, what’s borrowed and who’s helping" question={null}
@@ -62,6 +66,7 @@ export default function SpacePartPage({ event, capacity, engine, a, common }) {
       // … / What to bring". The figure stands alone; the list below names them.
       hero={s.bring.total ? { figure: left ? left + ' still to get' : 'All covered' }
         : s.helpers.total ? { label: 'Who’s helping', figure: s.helpers.confirmed + ' of ' + s.helpers.total + ' confirmed' } : null}
+      guide={spDone ? <DoneCard copy={spDone} part="space" onBack={onBack} /> : null}
       heading="Your space, start to finish" path={path}
       tap={{ place: a.venuePage, tables: a.seatingPage, bring: a.space, borrowed: a.borrowed, helpers: a.helpersSheet }}
       go={{ place: a.venuePage, tables: a.seatingPage, bring: () => path.action && a.openBring(path.action.key),
