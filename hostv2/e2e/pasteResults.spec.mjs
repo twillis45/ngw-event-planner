@@ -11,6 +11,7 @@ import { tapTargets, noSideScroll } from './neuBoardMeasure.mjs';
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' });
 const FX = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'lib', '__tests__', 'fixtures');
 const read = (n) => fs.readFileSync(path.join(FX, n), 'utf8');
+const REAL = read('kayak-real-owner-paste-1adult.txt');
 const KAYAK = read('kayak-bwi-cun.txt'); const SKY = read('skyscanner-bwi-cun.txt');
 const NOTHING = 'Couldn’t read any fares from that text. Paste the results list from Kayak or Skyscanner.';
 
@@ -102,4 +103,35 @@ test('a pasted address still goes to the link reader, not the results reader', a
   await paste(page, 'https://www.kayak.com/flights/IAD-CUN/2027-03-13/2027-03-18');
   await expect(fl).toHaveAttribute('data-flights-stage', 'link');
   expect((await saved(page)).flights.from).toBe('IAD');
+});
+
+test('the owner\'s real Kayak copy at 390x844: ten drafts, four ads skipped, and none of the ads or hotels is a draft', async ({ page }) => {
+  const fl = await open(page, 390, 844);
+  await paste(page, REAL);
+  await expect(fl).toHaveAttribute('data-flights-stage', 'pasted');
+  await expect(fl.locator('[data-paste-count]')).toHaveText('Read 10 options. Skipped 4 that were ads or incomplete.');
+  await expect(fl.locator('[data-paste-draft]')).toHaveCount(10);
+  const first = fl.locator('[data-paste-draft]').first();
+  await expect(first).toContainText('American Airlines');
+  await expect(first).toContainText('$670');
+  await expect(first).toContainText('Basic Economy');
+  await expect(first).toContainText('6:00a → 12:19p');
+  await expect(first).toContainText('via CLT');
+  await expect(fl.locator('[data-paste-draft]').nth(1)).toContainText('Frontier and JetBlue');
+  await expect(fl.locator('[data-paste-draft]').nth(1)).toContainText('Kayak marks it Cheapest');
+  const text = await fl.locator('[data-paste-drafts]').innerText();
+  for (const bad of ['$556', '$401', '$944', '$365']) expect(text).not.toContain(bad);
+  expect((await saved(page)).flights.options || []).toEqual([]);
+  await tapTargets(page, '[data-neu-flights]'); await noSideScroll(page);
+  await fl.locator('[data-paste-draft]').first().getByRole('button', { name: /^Keep this one/ }).click(); await page.waitForTimeout(400);
+  await expect(fl).toHaveAttribute('data-flights-stage', 'compare');
+  expect((await saved(page)).flights.options[0]).toMatchObject({ airline: 'American Airlines', total: 670, source: 'paste', site: 'Kayak', fareClass: 'Basic Economy' });
+});
+
+test('long text in a layout the reader does not know says how many lines it read, not that it skipped them', async ({ page }) => {
+  const fl = await open(page, 390, 844);
+  await paste(page, REAL.replace(/ – /g, ' to '));
+  await expect(fl.locator('[data-paste-none]')).toContainText(/Read 0 of \d+ lines; the page layout may differ/);
+  await expect(fl.locator('[data-paste-none]')).not.toContainText('Skipped');
+  expect((await saved(page)).flights.options || []).toEqual([]);
 });

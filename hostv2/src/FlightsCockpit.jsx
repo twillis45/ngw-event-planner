@@ -331,7 +331,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
                 <span className="neu-fl-src" data-fare-source="paste">{pasteSourceLine({ site: ps.site, searchedAt: ps.at })}</span></div>
               <span className="neu-fl-times">{legSay(d)}</span>
               {d.back && <span className="neu-fl-times neu-fl-return" data-return-leg>Back {legSay(d.back)}</span>}
-              {d.fareClass && <span className="neu-fl-note">{d.fareClass}</span>}
+              {(d.fareClass || d.label) && <span className="neu-fl-note">{[d.fareClass, d.label && ps.site + ' marks it ' + d.label].filter(Boolean).join(' · ')}</span>}
               {d.note && <span className="neu-fl-note">{d.note}</span>}
               <span className="neu-fl-price">{money(d.total)}<small>as shown, {basisWord}</small></span>
               <button type="button" className="neu-fl-key is-pick" aria-label={'Keep this one: ' + d.airline + ' ' + money(d.total)} onClick={() => keepDraft(d)}>Keep this one</button>
