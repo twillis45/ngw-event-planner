@@ -48,6 +48,7 @@ import NeuVenuePage from './NeuVenuePage.jsx';
 import { bringingRows } from '@app/lib/foodBringing';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
+import { useBx } from './NeuBx.jsx';
 
 export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE, meaning: MEANING_TITLE };
 const back = <Glyph name="chevron" back size={20} />;

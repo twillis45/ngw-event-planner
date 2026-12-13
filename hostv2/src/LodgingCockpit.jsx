@@ -67,6 +67,7 @@ import { saveEvent as cloudSaveEvent } from '@app/lib/api/events';
 import { recordSaveResult, getEventSyncStatus, SYNC_STATUS_LABEL } from '@app/lib/api/syncState';
 import { randomId } from '@app/lib/eventIds';
 import { Glyph } from './glyphs';
+import { neuOn } from './neuMode.js';
 
 // ─── THE WORKED EXAMPLE (2026-08-04) ───────────────────────────────────────
 // A fresh device has an empty store (localStorage is per origin), so a phone on

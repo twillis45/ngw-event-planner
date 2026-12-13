@@ -15,6 +15,8 @@ import { whenLabel } from './shellLists.js';
 import { planStatus } from '@app/lib/planStatus';
 import './shellLists.css';
 import { Glyph } from './glyphs';
+import './shellLists.css';
+import { planDial, neuOn } from './neuMode.js';
 
 export default function PlanSwitcherSheet({
   eventId, realEvents, hydratedEvents, customs, roster, crabSample, appCrab,

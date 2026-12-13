@@ -552,6 +552,15 @@ import NeuInviteStep from './NeuInviteStep.jsx';
 import NeuBudgetDial from './NeuBudgetDial.jsx';
 import HoldToConfirm, { PlanLights } from './HoldToConfirm.jsx';
 import NeuItemSheet from './NeuItemSheet.jsx';
+import { announce, ensureLiveRegion } from './neuAnnounce.js';
+import { PayKeypad, PayCats, CutRows } from './NeuMoneySheets.jsx';
+import { MealTypeCounts, AllergyLines, splitDietaryOptions, MEAL_TYPE_OPTIONS } from './DietaryAnswer';
+import NeuShellRail from './NeuShellRail.jsx';
+import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
+import { calendarItems } from '@app/lib/planCalendar';
+import { useIpadP } from './NeuIpadP.jsx';
+import { installPress, pressPrefs, setPressPref, keyClick, buzz, reduceMotion } from './neuPress.js';
+import NeuMoneyHead from './NeuMoneyHead.jsx';
 
 
 const fmt = formatCurrency;

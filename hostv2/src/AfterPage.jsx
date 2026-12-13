@@ -20,6 +20,8 @@ import { AFTER_PART, afterPathState, afterStepFor } from '@app/lib/afterPart';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 import { Glyph } from './glyphs';
+import { neuOn } from './neuMode.js';
+import NeuAfterPage from './NeuAfterPage.jsx';
 
 // A money row is an estimate when the plan priced it (not a vendor, her own
 // line, a priced crab order or a chosen stay).
