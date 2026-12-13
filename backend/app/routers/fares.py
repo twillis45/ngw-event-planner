@@ -59,6 +59,17 @@ def _allow(ip: str) -> bool:
     return True
 
 
+def _why(r) -> str:
+    """The status, plus Duffel's own error type and code when it sent them. Never its message text, never the key."""
+    out = f"http_{r.status_code}"
+    try:
+        e = ((r.json() or {}).get("errors") or [{}])[0]
+        bits = [str(e.get(k))[:60] for k in ("type", "code") if re.match(r"^[a-z0-9_]+$", str(e.get(k) or ""))]
+        return out + (":" + ":".join(bits) if bits else "")
+    except Exception:
+        return out + ":not_json"   # e.g. a gateway's HTML page: something in front of Duffel answered
+
+
 def _configured() -> bool:
     return bool(DUFFEL_API_KEY)
 
@@ -154,10 +165,10 @@ async def fares_search(req: FareSearch, request: Request):
                 "Accept": "application/json", "Content-Type": "application/json"})
     except Exception as e:  # network down, timeout: the app falls back to a typed total
         log.warning("duffel unreachable: %s", type(e).__name__)
-        return {"status": "unreachable", "searchedAt": searched_at, "offers": []}
+        return {"status": "unreachable", "searchedAt": searched_at, "offers": [], "reason": type(e).__name__}
     if r.status_code not in (200, 201):
         log.warning("duffel answered %s", r.status_code)   # status only: never the body, never the key
-        return {"status": "unreachable", "searchedAt": searched_at, "offers": []}
+        return {"status": "unreachable", "searchedAt": searched_at, "offers": [], "reason": _why(r)}
     try:
         offers = _pick(((r.json() or {}).get("data") or {}).get("offers"))
     except Exception:

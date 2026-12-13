@@ -137,6 +137,10 @@ def test_no_offers_is_none_and_an_error_or_outage_is_unreachable(monkeypatch):
     c, _ = _client(monkeypatch, _Resp(500, {"errors": [{"message": "secret detail"}]}))
     r = c.post("/api/fares/search", json=GOOD).json()
     assert r["status"] == "unreachable" and r["offers"] == [] and "secret" not in str(r)
+    assert r["reason"] == "http_500"                                   # the status code only, so a bad token is diagnosable
+    c, _ = _client(monkeypatch, _Resp(403, {"errors": [{"type": "authentication_error", "code": "access_token_not_found", "message": "secret detail"}]}))
+    r = c.post("/api/fares/search", json=GOOD).json()
+    assert r["reason"] == "http_403:authentication_error:access_token_not_found" and "secret" not in str(r)
     c, _ = _client(monkeypatch, boom=True)
     assert c.post("/api/fares/search", json=GOOD).json()["status"] == "unreachable"
 
