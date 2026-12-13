@@ -27720,24 +27720,44 @@ export default function HostShellV2() {
                                 <details className="neu-from" data-where-from>
                                   <summary>Where this number came from</summary>
                                   {voice.say ? <p className="v-meta" data-host-say>{voice.say}</p> : null}
-                                  {voice.sum ? <p className="v-meta">{voice.sum}.</p> : null}
-                                  {voice.changes ? <p className="v-meta">{voice.changes}</p> : null}
-                                  {voice.basedOn ? <p className="v-meta">{voice.basedOn}.</p> : null}
+                                  {/* SH10 (canvas): the amount and the price each in an inset card, then the sources, then what a line with no source says. */}
+                                  {voice.sum ? (
+                                    <div className="nf-card" data-from-card="amount">
+                                      <span className="nf-l">The amount</span>
+                                      <span className="nf-big">{voice.sum}.</span>
+                                      {voice.changes ? <span className="nf-sub">{voice.changes}</span> : null}
+                                      {voice.basedOn ? <span className="nf-sub">{voice.basedOn}.</span> : null}
+                                    </div>
+                                  ) : (voice.changes || voice.basedOn) ? (
+                                    <div className="nf-card" data-from-card="amount">
+                                      <span className="nf-l">The amount</span>
+                                      {voice.changes ? <span className="nf-sub">{voice.changes}</span> : null}
+                                      {voice.basedOn ? <span className="nf-sub">{voice.basedOn}.</span> : null}
+                                    </div>
+                                  ) : null}
                                   {pv ? (
                                     // SH10: the price's own provenance, read-only (lib/priceSourceView); no source, the estimate label only.
                                     <div className="npf" data-price-from>
-                                      {pv.kind === 'cited' ? (
+                                      <div className="nf-card" data-from-card="price">
+                                        <span className="nf-l">The price</span>
+                                        {foodPlan.hasRealCount && perUnitBand(it.perUnitLow, it.perUnitHigh, it.unitBase) ? <span className="nf-mid">{perUnitBand(it.perUnitLow, it.perUnitHigh, it.unitBase).replace('/', ' a ')}</span> : null}
+                                        {pv.kind === 'cited'
+                                          ? ((pv.checked || pv.confidence) ? <span className="nf-sub">{[pv.checked ? 'Checked ' + pv.checked : null, pv.confidence ? pv.confidence + ' confidence' : null].filter(Boolean).join(' · ')}</span> : null)
+                                          : <span className="nf-sub">{pv.label}</span>}
+                                      </div>
+                                      {pv.kind === 'cited' && pv.sources.length ? (
                                         <>
-                                          {(pv.checked || pv.confidence) ? <p className="v-meta">{[pv.checked ? 'Checked ' + pv.checked : null, pv.confidence ? pv.confidence + ' confidence' : null].filter(Boolean).join(' · ')}</p> : null}
+                                          <span className="nf-sh">Sources</span>
                                           <ul className="npf-src">
                                             {pv.sources.map((x) => (
                                               <li key={x.org}>{x.url ? <a href={x.url} target="_blank" rel="noopener noreferrer">{x.org}</a> : x.org}</li>
                                             ))}
                                           </ul>
                                         </>
-                                      ) : <p className="v-meta">{pv.label}</p>}
+                                      ) : null}
                                     </div>
                                   ) : null}
+                                  {pv ? <p className="v-meta nf-foot" data-from-foot>A line with no source says “Estimate — no price source yet”.</p> : null}
                                 </details>
                               ) : null}
                               {quiet ? <p className="ni-quiet" data-ni-quiet>{quiet}</p> : null}

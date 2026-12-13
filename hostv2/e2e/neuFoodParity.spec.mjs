@@ -172,3 +172,22 @@ test('F8: with no kitchen the page says why there is no list and offers Who brin
   await card.locator('[data-nk-door="caterer"]').click();
   await expect(page.locator('.sheet[role="dialog"], [data-parts-kit="vendors"]').last()).toBeVisible();
 });
+
+// SH10 · Where this number came from: two inset cards (the amount with its sum, the price with when it was checked), the sources under a label,
+// and the one-line promise for a line with no source. Same facts as before, in the board's order.
+test('SH10: "Where this number came from" is an amount card, a price card with its check date, a Sources list and the no-source line', async ({ page }) => {
+  const plan = { ...PLAN, id: 'where-from', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, guestEstimate: 12 };
+  const sheet = await boot(page, '&neu=1', plan);
+  const item = await openRow(sheet, 'Ribs');
+  await item.locator('details[data-where-from] summary').click();
+  const from = item.locator('details[data-where-from]');
+  const amount = from.locator('[data-from-card="amount"]');
+  await expect(amount.locator('.nf-l')).toHaveText('The amount');
+  await expect(amount.locator('.nf-big')).toHaveText(/× \d+ guests = [\d.]+ lbs\./);
+  const price = from.locator('[data-price-from] [data-from-card="price"]');
+  await expect(price.locator('.nf-l')).toHaveText('The price');
+  await expect(price).toContainText(/Checked [A-Z][a-z]+ \d{4} · \w+ confidence/);
+  await expect(from.locator('[data-price-from] .nf-sh')).toHaveText('Sources');
+  await expect(from.locator('[data-price-from] li').first()).toBeVisible();
+  await expect(from.locator('[data-from-foot]')).toHaveText('A line with no source says “Estimate — no price source yet”.');
+});
