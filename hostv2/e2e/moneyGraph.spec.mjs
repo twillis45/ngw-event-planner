@@ -34,13 +34,20 @@ const read = () => {
   const spentRatio = spent ? ratio(px(getComputedStyle(spent).borderTopColor), wellBg) : null;
   const past = wq.querySelector('[data-money-past]');
   // text boxes: every element in the card that directly holds text
-  const texts = [...card.querySelectorAll('*')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
-    .map((e) => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); const cs = getComputedStyle(e); return { t: e.textContent.trim().slice(0, 30), l: b.left, r: b.right, tp: b.top, bt: b.bottom, fs: parseFloat(cs.fontSize), ratio: ratio(px(cs.color), bgOf(e)), inWell: wq.contains(e), cl: e.scrollWidth > e.clientWidth + 1 }; });
+  // text boxes: every text node in the card or the way-back column, measured as its own range (a parent that also holds a child's text is not a second box)
+  const scopes = [card];   // the way-back column stands inside the card
+  const texts = [];
+  for (const sc of scopes) { const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT); for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const e = n.parentElement; if (!n.textContent.trim() || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden' || e.clientWidth <= 2) continue;   // a 1px visually-hidden line is read, not seen
+    const r = document.createRange(); r.selectNodeContents(n); const cs = getComputedStyle(e);
+    texts.push({ t: n.textContent.trim().slice(0, 30), boxes: [...r.getClientRects()].filter((q) => q.width > 0).map((q) => ({ l: q.left, r: q.right, tp: q.top, bt: q.bottom })), fs: parseFloat(cs.fontSize), ratio: ratio(px(cs.color), bgOf(e)), inWell: wq.contains(e), cl: e.scrollWidth > e.clientWidth + 1 });
+  } }
   const leg = document.querySelector('[data-money-leg]');
   const legRows = leg ? [...leg.querySelectorAll('[data-leg-band]')].map((b) => ({ name: b.querySelector('span:not(.neu-vp-swatch)').textContent.trim(), amt: b.querySelector('b').textContent.trim(), sw: b.querySelector('.neu-vp-swatch') ? b.querySelector('.neu-vp-swatch').getBoundingClientRect().width : 0 })) : null;
   const rowsEl = document.querySelector('[data-money-rows]'); const rr = rowsEl && rowsEl.getBoundingClientRect(); const firstBand = wq.querySelector('.neu-wq-band'); const fb = firstBand.getBoundingClientRect();
   const cr = card.getBoundingClientRect();
-  return { rows: rr && { l: rr.left, w: rr.width }, band: { l: fb.left, r: fb.right }, lineBox: { l: lr.left, r: lr.right }, vw: innerWidth, well: { l: w.left, r: w.right, t: w.top, b: w.bottom, w: w.width, h: w.height }, inner: { t: inner.top, b: inner.bottom, h: inner.height }, bands, lineY: lr.top + lr.height / 2, spentY: sr ? sr.top : null, lineRatio, spentRatio, hatched: !!past, texts, legRows, legText: leg ? leg.innerText : null, card: { l: cr.left, r: cr.right }, legBox: leg ? (() => { const b = leg.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; })() : null };
+  const wc = document.querySelector('[data-money-wayscol]'); const wcb = wc && wc.getBoundingClientRect();
+  return { ways: wcb && { l: wcb.left, r: wcb.right, t: wcb.top, b: wcb.bottom }, rows: rr && { l: rr.left, w: rr.width }, band: { l: fb.left, r: fb.right }, lineBox: { l: lr.left, r: lr.right }, vw: innerWidth, well: { l: w.left, r: w.right, t: w.top, b: w.bottom, w: w.width, h: w.height }, inner: { t: inner.top, b: inner.bottom, h: inner.height }, bands, lineY: lr.top + lr.height / 2, spentY: sr ? sr.top : null, lineRatio, spentRatio, hatched: !!past, texts, legRows, legText: leg ? leg.innerText : null, card: { l: cr.left, r: cr.right }, legBox: leg ? (() => { const b = leg.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; })() : null };
 };
 
 for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (const [kind, plan] of Object.entries(SCEN)) {
@@ -60,8 +67,11 @@ for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (con
     expect(Math.abs(g.well.l - 24), 'well starts at the 24px screen padding').toBeLessThanOrEqual(1);
     expect(Math.abs(g.card.l - 24) + Math.abs(g.card.r - (g.vw - 24)), 'the picture spans the column').toBeLessThanOrEqual(2);
     expect(Math.abs(g.rows.l - 24) + Math.abs(g.rows.w - col), 'the rows span the column ' + col).toBeLessThanOrEqual(2);
-    expect(Math.abs(g.legBox.l - (g.well.r + 18)), '18px gap between well and legend').toBeLessThanOrEqual(1);
-    expect(Math.abs((g.legBox.r - g.legBox.l) - (col - 118 - 18)), 'legend column takes the rest (206 at 390)').toBeLessThanOrEqual(1);
+    // under budget the legend is the column beside the well; over budget the way-back keys are (MN11), the legend then runs full width under
+    const side = kind === 'over' ? g.ways : g.legBox;
+    expect(side, 'the column beside the well').not.toBeNull();
+    expect(Math.abs(side.l - (g.well.r + 18)), '18px gap between well and its column').toBeLessThanOrEqual(1);
+    expect(Math.abs((side.r - side.l) - (col - 118 - 18)), 'the column takes the rest (206 at 390)').toBeLessThanOrEqual(1);
     expect(Math.abs(g.band.l - (g.well.l + 8)) + Math.abs(g.band.r - (g.well.r - 8)), 'bands 8px inside the walls').toBeLessThanOrEqual(1);
     expect(Math.abs((g.lineBox.l - g.well.l) + 6) + Math.abs((g.lineBox.r - g.well.r) - 6), 'the line overhangs the well by 6px each side').toBeLessThanOrEqual(1);
 
@@ -69,8 +79,8 @@ for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (con
     expect(Math.round(g.well.w), 'well width (canvas 118)').toBe(118);
     expect(Math.round(g.well.h), 'well height (canvas 360)').toBe(360);
     expect(g.legRows, 'a legend beside the well').not.toBeNull();
-    expect(g.legBox.l).toBeGreaterThanOrEqual(g.well.r);
-    expect(g.legBox.t).toBeLessThan(g.well.b);
+    if (kind === 'over') expect(g.legBox.t, 'over budget the legend sits under the well row').toBeGreaterThanOrEqual(g.well.b - 1);
+    else { expect(g.legBox.l).toBeGreaterThanOrEqual(g.well.r); expect(g.legBox.t).toBeLessThan(g.well.b); }
 
     // 2. every band is named in the legend with its figure and a swatch; no band is left unnamed
     expect(g.legRows.length).toBe(g.bands.length);
@@ -78,7 +88,7 @@ for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (con
     // the legend says what the line is, what the well fills to, and what is spent
     expect(g.legText).toMatch(/The line · your budget\s+\$[\d,]+/);
     expect(g.legText).toMatch(/The well fills to what it should cost: \$[\d,]+/);
-    expect(g.legText).toMatch(/Spent so far · \$[\d,]+/);
+    expect(g.legText).toMatch(/Spent so far · \$[\d,]+(\.\d\d)?\s*$/);   // the board's line says the spent figure and nothing after it
 
     // 3. no text inside the picture (names live in the legend), so nothing in the well can collide with the lines
     expect(g.texts.filter((t) => t.inWell).map((t) => t.t), 'text inside the well').toEqual([]);
@@ -93,7 +103,7 @@ for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (con
     const hits = [];
     for (let i = 0; i < g.texts.length; i++) for (let j = i + 1; j < g.texts.length; j++) {
       const a = g.texts[i], b = g.texts[j];
-      if (a.l < b.r - 1 && b.l < a.r - 1 && a.tp < b.bt - 1 && b.tp < a.bt - 1) hits.push(a.t + ' | ' + b.t);
+      if (a.boxes.some((x) => b.boxes.some((y) => x.l < y.r - 1 && y.l < x.r - 1 && x.tp < y.bt - 1 && y.tp < x.bt - 1))) hits.push(a.t + ' | ' + b.t);
     }
     expect(hits, 'overlapping text').toEqual([]);
 
@@ -117,7 +127,7 @@ for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (con
     expect(Math.abs(lineFromBase / perDollar[0] - planned) / planned, 'the line stands at the budget on the same scale').toBeLessThan(0.03);
     expect(g.lineY, 'the budget line is inside the well, not off its top').toBeGreaterThanOrEqual(g.inner.t - 1);
     expect(g.lineY, 'the budget line is inside the well').toBeLessThanOrEqual(g.inner.b);
-    const spentAmt = money(/Spent so far · (\$[\d,]+)/.exec(g.legText)[1]);
+    const spentAmt = money(/Spent so far · (\$[\d,]+(?:\.\d\d)?)/.exec(g.legText)[1]);
     expect(Math.abs((g.inner.b - g.spentY) / perDollar[0] - spentAmt) / spentAmt, 'the spent line stands at the spent figure').toBeLessThan(0.05);
 
     // 9. over budget is visibly different from under: hatched past the line only when expected is past it
@@ -132,3 +142,134 @@ for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (con
     await tapTargets(page, '[data-money-card]', '.neu-wv, .neu-wq-cell');
   });
 }
+
+// ─── THE BOARD'S OWN ELEMENTS (MN7 and MN11, re-score 12/13/2026: the first spec passed while six board elements were missing) ────
+// Each assert below is the board's copy or placement, read from project/MN7.dc.html and MN11.dc.html. The page headline
+// ("Your money · left $73", "Over your $400 budget by $327") is NOT asserted: which number leads is the owner's ruling.
+const CENTS = { ...base, totalBudget: 2000, vendors: [{ id: 'v1', name: 'Sam Example Photo', category: 'Photographer', status: 'Booked', cost: 250, depositPaid: true, depositAmt: 124.3 }, { id: 'v2', name: 'DJ Example', category: 'DJ', status: 'Booked', cost: 400, depositPaid: true, depositAmt: 250 }] };
+const LONG = { ...base, totalBudget: 2000, vendors: [{ id: 'v1', name: 'Hartwell Lakeside Wedding Photography and Videography Collective', category: 'Wedding photography and videography collective', status: 'Booked', cost: 250, depositPaid: true, depositAmt: 100 }, { id: 'v2', name: 'DJ Example', category: 'DJ', status: 'Booked', cost: 400, depositPaid: true, depositAmt: 200 }] };
+const SPARSE = { ...base, totalBudget: 300, guestEstimate: 2, vendors: [], foodChoices: undefined };
+const ZERO = { ...base, totalBudget: 0, vendors: V };
+const open = async (page, w, theme, plan, h = null) => {
+  await page.setViewportSize({ width: w, height: h || { 360: 780, 390: 844, 430: 932 }[w] });
+  await bootNeu(page, plan, { section: 'Your money', query: '&neu=1&theme=' + theme });
+  await page.waitForTimeout(400);
+};
+const box = (page, sel) => page.evaluate((q) => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, h: r.height, sw: e.scrollWidth, cw: e.clientWidth, txt: e.innerText }; }, sel);
+
+for (const w of [360, 390, 430]) test(`MN7 footnote at ${w}: the board's closing line, with the plan's own sizing`, async ({ page }) => {
+  await open(page, w, 'dark', SCEN.under);
+  const f = await box(page, '[data-money-footnote]');
+  expect(f, 'a footnote under the rows').not.toBeNull();
+  expect(f.txt.trim()).toMatch(/^(Sized for [\d–-]+ guests\. )?Every band is an estimate until something is booked\.$/);
+  const sizedLine = await box(page, '[data-money-sized]');
+  const n = (/sized for ([\d–-]+) guests/.exec(sizedLine ? sizedLine.txt : '') || [])[1];
+  if (n) expect(f.txt, 'the guest count is the one the page already states, from the sizing engine').toContain('Sized for ' + n + ' guests.');
+  const rows = await box(page, '[data-money-rows]');
+  expect(f.t, 'under the rows').toBeGreaterThanOrEqual(rows.b - 1);
+  expect(f.r, 'inside the column').toBeLessThanOrEqual(w - 24 + 1);
+});
+
+for (const w of [360, 390]) for (const kind of ['under', 'over']) test(`MN7 legend is never taller than the well, and a long name wraps whole at ${w} (${kind})`, async ({ page }) => {
+  await open(page, w, 'dark', kind === 'over' ? { ...LONG, totalBudget: 600 } : LONG);
+  const wq = await box(page, '[data-money-wq]');
+  const leg = await box(page, '.neu-vp-wellrow > .neu-vp-leg');
+  if (kind === 'under') {
+    expect(leg, 'the legend beside the well').not.toBeNull();
+    expect(leg.h, 'legend height at most the well').toBeLessThanOrEqual(wq.h + 1);
+    expect(leg.sw, 'no sideways clipping in the legend').toBeLessThanOrEqual(leg.cw + 1);
+  }
+  const names = await page.evaluate(() => [...document.querySelectorAll('[data-leg-band]')].map((b) => ({ t: b.getAttribute('title') || '', txt: b.innerText.replace(/\s+/g, ' '), cut: [...b.querySelectorAll('span')].some((x) => x.scrollWidth > x.clientWidth + 1) })));
+  expect(names.length).toBeGreaterThan(0);
+  for (const n of names) { expect(n.cut, 'a name cut off: ' + n.txt).toBe(false); expect(n.t.length, 'a full-name title on ' + n.txt).toBeGreaterThan(0); }
+  expect(names.some((n) => /videography collective/i.test(n.txt)), 'the long name is there whole').toBe(true);
+});
+
+test('MN7 the spent line keeps its cents, and says only the spent figure', async ({ page }) => {
+  await open(page, 390, 'dark', CENTS);
+  const t = (await box(page, '.neu-vp-spent')).txt;
+  expect(t.trim()).toMatch(/^Spent so far · \$[\d,]+\.\d\d$/);
+  expect(t).toContain('$374.30');
+});
+
+test('MN11 over budget: the flexible line and the way-back keys stand beside the well, the legend under', async ({ page }) => {
+  await open(page, 390, 'dark', SCEN.over);
+  const wq = await box(page, '[data-money-wq]');
+  const flex = await box(page, '[data-money-flex]');
+  expect(flex, 'the flexible line').not.toBeNull();
+  expect(flex.txt.trim()).toBe('Start with what’s still flexible.');
+  const col = await box(page, '[data-money-wayscol]');
+  expect(col.l, 'keys beside the well, not under it').toBeGreaterThanOrEqual(wq.r);
+  expect(col.t, 'level with the top of the well').toBeLessThan(wq.t + 40);
+  expect(col.b, 'no taller than the well').toBeLessThanOrEqual(wq.b + 1);
+  const keys = await page.evaluate(() => [...document.querySelectorAll('[data-money-wayscol] .neu-wq-way')].map((k) => { const r = k.getBoundingClientRect(); return { l: r.left, r: r.right, h: r.height, t: k.getAttribute('title') }; }));
+  expect(keys.length).toBeGreaterThan(0);
+  for (const k of keys) { expect(k.h, 'a key is a 44px target').toBeGreaterThanOrEqual(44); expect(k.t, 'a key carries its full name').toBeTruthy(); }
+  expect(await box(page, '[data-money-tally]'), 'the tally is with the keys').not.toBeNull();
+  const tally = await page.evaluate(() => document.querySelector('[data-money-wayscol] [data-money-tally]') !== null);
+  expect(tally).toBe(true);
+  const hint = await box(page, '[data-money-waysfoot]');
+  expect(hint.txt).toContain('Open the list');
+  expect(hint.txt).toContain('Hatched: the part past your line.');
+});
+
+for (const theme of ['dark', 'light']) test(`over budget has its own tone in ${theme}, and the hatch is a mark that reads 3:1`, async ({ page }) => {
+  const tone = async (plan) => { const p = await page.context().newPage(); await open(p, 390, theme, plan); const r = await p.evaluate(read2); await p.close(); return r; };   // a fresh page each: the seed runs once per page
+  const under = await tone(SCEN.under);
+  const over = await tone(SCEN.over);
+  expect(over.figColor, 'over headline differs from under').not.toBe(under.figColor);
+  // the state shows as amber text (dark) or, where light never colours text, an amber lamp beside it
+  expect(Math.max(over.warm, over.lampWarm), 'over headline is amber: its text or its lamp').toBeGreaterThan(60);
+  expect(Math.max(under.warm, under.lampWarm), 'under headline is not').toBeLessThan(30);
+  if (over.lampWarm > 60) expect(over.lampRatio, 'the lamp reads 3:1 on the page').toBeGreaterThanOrEqual(3);
+  expect(over.figRatio, 'over headline text 4.5:1 on the page').toBeGreaterThanOrEqual(4.5);
+  expect(over.hatchRatio, 'hatch stripe against the well 3:1').toBeGreaterThanOrEqual(3);
+});
+function read2() {
+  const px = (c) => { const k = document.createElement('canvas'); k.width = k.height = 1; const x = k.getContext('2d', { willReadFrequently: true }); x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const bgOf = (el) => { let acc = [255, 255, 255]; const st = []; for (let e = el; e; e = e.parentElement) st.push(e); for (const e of st.reverse()) { const c = px(getComputedStyle(e).backgroundColor); if (c[3] > 0) acc = [0, 1, 2].map((i) => c[i] * c[3] + acc[i] * (1 - c[3])); } return acc; };
+  const fig = document.querySelector('.parthero .fig'); const fc = px(getComputedStyle(fig).color);
+  const wellBg = bgOf(document.querySelector('.neu-wq-in'));
+  const past = document.querySelector('[data-money-past]');
+  let hatchRatio = null;
+  if (past) {
+    // the stripe is the needs colour at 34% over whatever band sits under it; read both from the page's own tokens
+    // the stripe colour is read from the hatch's own gradient (alpha included), not assumed
+    const gi = getComputedStyle(past).backgroundImage; const m = /color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/.exec(gi) || [];
+    const needs = m.length ? [m[1] * 255, m[2] * 255, m[3] * 255, m[4] === undefined ? 1 : Number(m[4])] : [227, 165, 74, 0.34];
+    const band = px(getComputedStyle(document.querySelector('.neu-wq-band:last-child')).backgroundColor);
+    const bandOn = [0, 1, 2].map((i) => band[i] * band[3] + wellBg[i] * (1 - band[3]));
+    const stripe = [0, 1, 2].map((i) => needs[i] * needs[3] + bandOn[i] * (1 - needs[3]));
+    hatchRatio = ratio(stripe, wellBg);
+  }
+  const lampStyle = getComputedStyle(fig, '::before'); const lamp = lampStyle.content !== 'none' && lampStyle.content !== 'normal' ? px(lampStyle.backgroundColor) : null;
+  return { warm: fc[0] - fc[2], lampWarm: lamp ? lamp[0] - lamp[2] : 0, lampRatio: lamp ? ratio(lamp, bgOf(fig)) : null, figColor: getComputedStyle(fig).color, figRatio: ratio(fc, bgOf(fig)), hatchRatio };
+}
+
+test('MN7 first views: both rows can be scrolled clear of the fixed bar (390x844, 360x780)', async ({ page }) => {
+  for (const [w, h] of [[390, 844], [360, 780]]) {
+    await open(page, w, 'dark', SCEN.under, h);
+    const r = await page.evaluate(async () => {
+      const btn = [...document.querySelectorAll('button')].find((b) => /Review vendor payments|Open your money/.test(b.textContent));
+      const owed = document.querySelector('[data-row="owed"]'); const foot = document.querySelector('[data-money-footnote]');
+      let sc = owed; while (sc && !(sc.scrollHeight > sc.clientHeight + 5 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+      const out = {};
+      for (const [k, el] of [['owed', owed], ['footnote', foot]]) { el.scrollIntoView({ block: 'end' }); await new Promise((r) => setTimeout(r, 200)); out[k] = el.getBoundingClientRect().bottom; }
+      out.barTop = btn.getBoundingClientRect().top;
+      return out;
+    });
+    expect(r.owed, `the Owed row ends above the bar at ${w}`).toBeLessThanOrEqual(r.barTop + 0.5);
+    expect(r.footnote, `the footnote ends above the bar at ${w}`).toBeLessThanOrEqual(r.barTop + 0.5);
+  }
+});
+
+test('edge plans: a sparse plan and a $0 budget leave no broken graph', async ({ page }) => {
+  for (const [name, plan] of [['sparse', SPARSE], ['zero', ZERO]]) {
+    await open(page, 390, 'dark', plan);
+    const g = await page.evaluate(() => { const wq = document.querySelector('[data-money-wq]'); if (!wq) return { none: true, sw: document.documentElement.scrollWidth, vw: innerWidth }; const bands = [...wq.querySelectorAll('.neu-wq-band')]; const leg = [...document.querySelectorAll('[data-leg-band]')]; const w = wq.getBoundingClientRect(); const line = wq.querySelector('.neu-wq-line').getBoundingClientRect(); return { none: false, n: bands.length, leg: leg.length, well: [w.width, w.height], lineIn: line.top >= w.top - 1 && line.bottom <= w.bottom + 1, nan: bands.some((b) => !isFinite(b.getBoundingClientRect().height)), sw: document.documentElement.scrollWidth, vw: innerWidth }; });
+    expect(g.sw, name + ' no sideways scroll').toBeLessThanOrEqual(g.vw + 1);
+    if (!g.none) { expect(g.n, name + ': a name for every band').toBe(g.leg); expect(g.nan).toBe(false); expect(g.well).toEqual([118, 360]); if (name === 'sparse') expect(g.lineIn, 'the line inside the well').toBe(true); }
+  }
+});

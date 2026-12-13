@@ -260,6 +260,7 @@
   "size": {
     "$comment": "Control sizes of the depth look, one source (owner 12/12 01:33, 'always systematic, one source, tokenize'). Read by theme.js into --neu-sz-*; neu-select.css and neu-after.css use nothing else for a height, width or inset. Canvas: AF1 keypad 46, lit CTA 58, token 50 / 34, select 46.",
     "tap": 46,
+    "tapMin": 44,
     "cta": 58,
     "token": 50,
     "tokenSm": 34,
@@ -572,12 +573,12 @@
     "$why": "The money well, option Q (owner 12/10 9:41 PM): greys from the ink, deep at the bottom and lighter as it rises; the fill meets the walls and sits inside. inkFrom is the bottom layer's share of ink in the page, inkTo the top layer's.",
     "light": {
       "inkFrom": 88,
-      "inkTo": 54,
+      "inkTo": 62,
       "deepLabel": "page"
     },
     "dark": {
       "inkFrom": 72,
-      "inkTo": 44,
+      "inkTo": 52,
       "deepLabel": "ink"
     },
     "height": 190,

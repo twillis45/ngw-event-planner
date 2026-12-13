@@ -10,8 +10,8 @@ const mine = CSS.slice(CSS.indexOf("YOUR MONEY, THE WELL"));
 
 describe('Your money is a well that fills to what it should cost (behind ?neu=1)', () => {
   it('draws the well from the real figures, and only under the flag', () => {
-    expect(JSX).toContain('function MoneyWell({ mf, rows, owed, a })');
-    expect(JSX).toContain('{neu && mb && well && <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} />}');
+    expect(JSX).toContain('function MoneyWell({ mf, rows, owed, a, foot = null })');
+    expect(JSX).toContain('{neu && mb && well && <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} foot={');
     expect(JSX).toContain('!(neu && well) && <div className="hbar partbar"');   // the flat bar stays off-flag
     expect(JSX).toContain('moneyText(mf, \'planned\')');
     expect(read('styles.css')).toContain('.neu-moneywell, .neu-costcard, .neu-costtotal, .neu-niceline{ display:none; }');
