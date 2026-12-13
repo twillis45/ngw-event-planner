@@ -273,3 +273,20 @@ test('edge plans: a sparse plan and a $0 budget leave no broken graph', async ({
     if (!g.none) { expect(g.n, name + ': a name for every band').toBe(g.leg); expect(g.nan).toBe(false); expect(g.well).toEqual([118, 360]); if (name === 'sparse') expect(g.lineIn, 'the line inside the well').toBe(true); }
   }
 });
+
+// ─── THE HEADLINE LEADS WITH THE ANSWER AND ITS DENOMINATOR (owner 12/13/2026, "go with recommendation for headline") ───────
+// Under budget "$623 left of your $2,000 budget"; over "Over your $600 budget by $777". The budget is the plan's own (the seed),
+// the expected cost is the page's own figure (the legend's "fills to what it should cost"), and the headline figure is their
+// difference, computed here, never typed. No "(est.)" in the headline: the footnote says every band is an estimate.
+for (const theme of ['dark', 'light']) for (const kind of ['under', 'over']) test(`the money headline at 390 (${kind}, ${theme}): the answer and its budget`, async ({ page }) => {
+  await open(page, 390, theme, SCEN[kind]);
+  const h = await page.evaluate(() => { const e = document.querySelector('.parthero'); return e ? e.innerText.replace(/\s+/g, ' ').trim() : null; });
+  const legend = await page.evaluate(() => document.querySelector('[data-money-leg]').innerText);
+  const expected = money(/should cost: (\$[\d,]+)/.exec(legend)[1]);
+  const budget = SCEN[kind].totalBudget;
+  const f = (n) => '$' + Math.abs(n).toLocaleString('en-US');
+  const want = kind === 'under' ? `${f(budget - expected)} left of your ${f(budget)} budget` : `Over your ${f(budget)} budget by ${f(expected - budget)}`;
+  expect(h).toBe(want);
+  expect(h).not.toContain('(est.)');
+  expect(await page.locator('body').innerText()).toContain('Your money');
+});

@@ -18100,6 +18100,12 @@ export default function HostShellV2() {
                 // owner ruling on cents, 12/5/2026).
                 const mf = moneyFigures(money);
                 const left = mf.headroom;
+                // THE DEPTH LOOK'S HEADLINE (owner 12/13/2026, "go with recommendation"): the answer and its budget, from the page's own figures.
+                // Under: "$623 left of your $2,000 budget"; over: "Over your $600 budget by $777". No budget priced: today's wording, never a made-up denominator.
+                if (left != null && neuOn(window.location.search) && mf.planned > 0) {
+                  const budget = moneyText(mf, 'planned');
+                  return left < 0 ? { label: 'Over your ' + budget + ' budget by', figure: moneyText(mf, 'headroom'), tone: 'warn' } : { label: '', figure: moneyText(mf, 'headroom'), note: 'left of your ' + budget + ' budget' };
+                }
                 return left == null ? null : { label: headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : ''), figure: moneyText(mf, 'headroom'), tone: left < 0 ? 'warn' : null };
               })(),
             }}
