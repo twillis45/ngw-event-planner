@@ -1,0 +1,22 @@
+PROBE F8 toast undo {"count":1,"inert":true}
+PROBE F8 after closing sheet {"count":1,"inert":false}
+PROBE F8 after undo {}
+PROBE F8 toast undo {"count":1,"inert":true}
+PROBE F8 after closing sheet {"count":1,"inert":false}
+PROBE F8 after undo {}
+PROBE F8 toast undo {"count":1,"inert":true}
+PROBE F8 after closing sheet {"count":1,"inert":false}
+PROBE F8 after undo {}
+PROBE F8 toast undo {"count":1,"inert":true}
+PROBE F8 after closing sheet {"count":1,"inert":false}
+PROBE F8 after undo {}
+PROBE F8 toast undo {"count":1,"inert":true}
+PROBE F8 after closing sheet {"count":1,"inert":false}
+PROBE F8 after undo {}
+PROBE F8 toast undo {"count":1,"inert":true}
+PROBE F8 after closing sheet {"count":1,"inert":false}
+PROBE F8 after undo {}
+PROBE F8 toast undo {"count":1,"inert":true}
+PROBE F8 after closing sheet {"count":1,"inert":false}
+PROBE F8 after undo {}
+  7 passed (1.1m)

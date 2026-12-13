@@ -1,0 +1,212 @@
+// INDEPENDENT SCORE PROBES (throwaway): photo receipts. Prints PROBE lines.
+import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
+const SHOTS = 'review-artifacts/score-receipts-food/';
+const PLAN = { id: 'receipt-neu', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
+  guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707', sourcing: 'butcher' };
+const READ = { ok: true, receipt: { store: 'Made-up Market', date: '2026-12-05', subtotal: 52.1, tax: 3.3, total: 55.4, lines_truncated: false, checks_out: true,
+  lines: [{ name: 'Chicken wings', qty: 2, amount: 24 }, { name: 'Tortilla chips', qty: null, amount: 4.5 }] } };
+const CLASH = { ok: true, receipt: { store: 'Made-up Market', total: 55.4, subtotal: null, tax: null, lines_truncated: false, checks_out: false,
+  lines: [{ name: 'Chicken wings', qty: 2, amount: 30 }, { name: 'Tortilla chips', qty: null, amount: 22.1 }] } };
+const PHOTO = { name: 'receipt.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') };
+let KEPT = 'receipts/receipt-neu/00000000-0000-4000-8000-0000000000aa.jpg';
+const P = (k, v) => console.log('PROBE ' + k + ' ' + JSON.stringify(v));
+const mocks = async (page, { parse = (route) => route.fulfill({ status: 200, json: READ }), status = true } = {}) => {
+  const seen = { parses: 0, posts: 0, deletes: [], n: 0 };
+  await page.route('**/api/ai/status', (route) => route.fulfill({ status: 200, json: { ok: true, receipt_parse: status } }));
+  await page.route('**/api/ai/parse-receipt', async (route) => { seen.parses += 1; await parse(route); });
+  await page.route('**/api/events/*/receipt-photos**', async (route) => {
+    const req = route.request();
+    if (req.method() === 'POST') { seen.posts += 1; seen.n += 1; return route.fulfill({ status: 200, json: { ok: true, path: KEPT.replace('aa', 'a' + seen.n), bytes: 1234 } }); }
+    if (req.method() === 'DELETE') { seen.deletes.push(new URL(req.url()).searchParams.get('path')); return route.fulfill({ status: 200, json: { ok: true } }); }
+    return route.fulfill({ status: 200, json: { ok: true, url: 'https://e2e-mock.invalid/receipt-photo.png', expires_in: 300 } });
+  });
+  await page.route('https://e2e-mock.invalid/receipt-photo.png', (route) => route.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: PHOTO.buffer }));
+  return seen;
+};
+const boot = async (page, size, { neu = true } = {}) => {
+  await page.setViewportSize(size);
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, PLAN);
+  await page.goto('?elegant=1&parts=new&shell=new' + (neu ? '&neu=1' : ''));
+  await settled(page);
+  await openSectionByName(page, /The spread|Food/, { settle: 700 });
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  const sheet = page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])').last();
+  if (neu) await sheet.locator('[data-store-pick] [role="radio"]', { hasText: 'Butcher' }).click();
+  else { await sheet.locator('[data-store-pick] .store-line').click(); await sheet.locator('.store-menu [role="menuitemradio"]', { hasText: 'Butcher' }).first().click(); }
+  await sheet.locator('[data-run-done]').click();
+  await sheet.locator('[data-run-fold] [data-run-receipt]').click();
+  await page.waitForTimeout(500);
+  return page.locator('[data-receipt-sheet]');
+};
+const photoInput = (rs) => rs.locator('[data-rs-photo] input[type="file"]');
+const totalOf = (rs) => rs.getByLabel('Total on the receipt', { exact: true });
+const save = (rs) => rs.getByRole('button', { name: 'Save receipt', exact: true });
+const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
+const rect = (page, sel) => page.evaluate((q) => { const el = document.querySelector(q); if (!el) return null; const b = el.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), left: Math.round(b.left), right: Math.round(b.right), h: Math.round(b.height) }; }, sel);
+const geo = async (page, tag) => {
+  const g = { vh: await page.evaluate(() => innerHeight), save: await rect(page, '.rs-save'), hint: await rect(page, '[data-neu-rs-hint]'), clash: await rect(page, '[data-neu-rs-clash]'),
+    err: await rect(page, '[data-neu-rs-err]'), ret: await rect(page, '[data-neu-rs-retention]'), read: await rect(page, '[data-rs-read]'), keep: await rect(page, '[data-rs-keep-only]'),
+    thumb: await rect(page, '[data-rs-thumb]'), big: await rect(page, '[data-neu-rs-big]') };
+  P('GEO ' + tag, g); return g;
+};
+// every button in the sheet that opens a file chooser, and the text beside it
+const choosers = async (page, rs) => {
+  const out = [];
+  for (const sel of ['[data-rs-read]', '[data-rs-keep-only]', '[data-neu-rs-replace]', '[data-neu-rs-another]']) {
+    const b = rs.locator(sel); if (!(await b.count())) continue;
+    const near = await b.first().evaluate((el) => (el.closest('.neu-rs-act') || el.parentElement).innerText.replace(/\s+/g, ' '));
+    out.push({ sel, label: (await b.first().innerText()).trim(), near });
+  }
+  return out;
+};
+
+for (const [w, h] of [[390, 844], [820, 1180], [1440, 900]]) {
+  test(`R-A at ${w}: states and geometry`, async ({ page }) => {
+    const seen = await mocks(page, { parse: (route) => route.fulfill({ status: 200, json: CLASH }) });
+    const rs = await boot(page, { width: w, height: h });
+    await geo(page, w + ' empty'); await page.screenshot({ path: SHOTS + `rcpt-${w}-1-empty.png` });
+    P('R-A choosers empty ' + w, await choosers(page, rs));
+    // blank field + clash
+    await photoInput(rs).setInputFiles(PHOTO);
+    await expect(rs.locator('[data-neu-rs-clash]')).toBeVisible(); await page.waitForTimeout(500);
+    P('R-A clash blank ' + w, { field: await totalOf(rs).inputValue(), saveDisabled: await save(rs).isDisabled(), parses: seen.parses,
+      minePressed: await rs.locator('[data-neu-rs-keep-mine]').getAttribute('aria-pressed'), photoPressed: await rs.locator('[data-neu-rs-use-photo]').getAttribute('aria-pressed') });
+    await geo(page, w + ' clash blank'); await page.screenshot({ path: SHOTS + `rcpt-${w}-2-clash-blank.png` });
+    await rs.locator('[data-neu-rs-keep-mine]').click();
+    P('R-A keep-mine blank ' + w, { hint: await rs.locator('[data-neu-rs-mine-hint]').count(), saveDisabled: await save(rs).isDisabled(), field: await totalOf(rs).inputValue() });
+    await rs.locator('[data-neu-rs-use-photo]').click();
+    P('R-A use photo ' + w, { field: await totalOf(rs).inputValue(), saveDisabled: await save(rs).isDisabled() });
+    P('R-A choosers kept ' + w, await choosers(page, rs));
+    await geo(page, w + ' kept'); await page.screenshot({ path: SHOTS + `rcpt-${w}-3-kept.png` });
+    // hide details then check what is on screen about sending
+    await rs.locator('[data-neu-rs-hide]').click();
+    P('R-A hidden details sends-text ' + w, { fine: await rs.locator('[data-rs-photo-fine]').count(), again: await rs.locator('[data-neu-rs-act-again]').innerText().catch(() => null) });
+    // overlap measures
+    const ov = await page.evaluate(() => { const r = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
+      const h3 = [...document.querySelectorAll('.rs-h')].find((x) => /Your split/.test(x.textContent)); const note = r('[data-neu-rs-unmatched]'); const hb = h3 ? h3.getBoundingClientRect() : null;
+      return { headingNoteOverlap: hb && note ? Math.round(hb.bottom - note.top) : null }; });
+    P('R-A overlaps ' + w, ov);
+  });
+}
+
+test('R-B no read without an explicit tap: idle after every state, hide details, reopen saved receipt', async ({ page }) => {
+  const seen = await mocks(page);
+  const rs = await boot(page, { width: 390, height: 844 });
+  await rs.locator('[data-neu-rs-hide]').click();
+  P('R-B hidden: Read button beside text', await choosers(page, rs));
+  await page.waitForTimeout(1500); P('R-B idle empty parses', seen.parses);
+  // Replace / Keep only: choose a file, parses must stay 0
+  const [fc] = await Promise.all([page.waitForEvent('filechooser'), rs.locator('[data-rs-keep-only]').click()]);
+  await fc.setFiles(PHOTO); await expect(rs.locator('[data-rs-photo-kept]')).toBeVisible();
+  P('R-B after Keep only', { parses: seen.parses, posts: seen.posts, field: await totalOf(rs).inputValue() });
+  const [fc2] = await Promise.all([page.waitForEvent('filechooser'), rs.locator('[data-neu-rs-replace]').click()]);
+  await fc2.setFiles(PHOTO); await page.waitForTimeout(1200);
+  P('R-B after Replace', { parses: seen.parses, posts: seen.posts, deletes: seen.deletes, field: await totalOf(rs).inputValue() });
+  await totalOf(rs).fill('55.4'); await save(rs).click(); await page.waitForTimeout(600);
+  P('R-B saved', { parses: seen.parses, receipts: ((await stored(page)).foodReceipts || []).map((x) => ({ total: x.total, photo: x.photo })) });
+});
+
+test('R-C Remove photo, second photo, and a read racing a Remove', async ({ page }) => {
+  const seen = await mocks(page, { parse: async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.fulfill({ status: 200, json: READ }); } });
+  const rs = await boot(page, { width: 390, height: 844 });
+  await photoInput(rs).setInputFiles(PHOTO);
+  await expect(rs.locator('[data-rs-reading]')).toBeVisible();
+  P('R-C during read: controls', { removeVisible: await rs.locator('[data-rs-photo-remove]').count(), readAgainDisabled: await rs.locator('[data-neu-rs-again]').isDisabled().catch(() => 'n/a'), replaceDisabled: await rs.locator('[data-neu-rs-replace]').isDisabled().catch(() => 'n/a') });
+  if (await rs.locator('[data-rs-photo-remove]').count()) { await rs.locator('[data-rs-photo-remove]').click().catch(() => {}); }
+  await page.waitForTimeout(2500);
+  P('R-C after racing Remove', { field: await totalOf(rs).inputValue(), photoKept: await rs.locator('[data-rs-photo-kept]').count(), seenBlock: await rs.locator('[data-rs-seen]').count(), deletes: seen.deletes, posts: seen.posts, parses: seen.parses });
+  await page.screenshot({ path: SHOTS + 'rcpt-390-R-C-race.png' });
+  const st = await stored(page); P('R-C draft not saved', { receipts: (st.foodReceipts || []).length });
+});
+
+test('R-D offline: read, keep, read again, replace, save', async ({ page, context }) => {
+  const seen = await mocks(page);
+  const rs = await boot(page, { width: 390, height: 844 });
+  await photoInput(rs).setInputFiles(PHOTO); await expect(totalOf(rs)).toHaveValue('55.40');
+  await context.setOffline(true);
+  await page.route('**/api/**', (route) => route.abort('internetdisconnected'), { times: 0 });
+  await rs.locator('[data-neu-rs-again]').click(); await page.waitForTimeout(1500);
+  P('R-D offline read again', { err: await rs.locator('[data-rs-read-err]').innerText().catch(() => null), field: await totalOf(rs).inputValue(), photo: await rs.locator('[data-rs-photo-kept]').count() });
+  await page.screenshot({ path: SHOTS + 'rcpt-390-R-D-offline.png' });
+  await totalOf(rs).fill('50'); await save(rs).click(); await page.waitForTimeout(600);
+  P('R-D offline save', { receipts: ((await stored(page)).foodReceipts || []).map((x) => ({ total: x.total, photo: x.photo })) });
+  await context.setOffline(false);
+});
+
+test('R-E saved card: Photo kept opens viewer; Edit reopen does not read; clash after typed', async ({ page }) => {
+  const seen = await mocks(page);
+  const rs = await boot(page, { width: 390, height: 844 });
+  await photoInput(rs).setInputFiles(PHOTO); await expect(totalOf(rs)).toHaveValue('55.40');
+  await save(rs).click();
+  for (let i = 0; i < 3 && await page.locator('.sheet[role="dialog"], [data-parts-kit]').count(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
+  await openSectionByName(page, 'Your money', { settle: 700 });
+  const kit = page.locator('[data-parts-kit="money"]');
+  const fold = kit.locator('[data-path-fold] button');
+  if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  await kit.locator('[data-step="spent"]').click();
+  const money = page.locator('.sheet[role="dialog"]').last();
+  const cancelPay = money.locator('.neu-pay-cancel'); if (await cancelPay.count()) await cancelPay.click();
+  const card = money.locator('[data-receipt-card]');
+  await page.screenshot({ path: SHOTS + 'rcpt-390-R-E-card.png' });
+  P('R-E card', { text: (await card.innerText()).replace(/\s+/g, ' ') });
+  const pk = card.getByRole('button', { name: /photo/i });
+  P('R-E photo buttons', await pk.allInnerTexts());
+  if (await pk.count()) { await pk.first().click(); await page.waitForTimeout(500); P('R-E viewer', { open: await page.locator('[data-photo-viewer]').count() }); await page.screenshot({ path: SHOTS + 'rcpt-390-R-E-viewer.png' }); await page.keyboard.press('Escape'); }
+  await card.getByRole('button', { name: /Edit the .* receipt/ }).click();
+  await page.waitForTimeout(1500);
+  const edit = page.locator('[data-receipt-sheet]');
+  P('R-E edit reopen', { parses: seen.parses, tag: await edit.locator('[data-neu-rs-draft]').innerText(), kept: await edit.locator('[data-rs-photo-kept]').innerText() });
+  await geo(page, 'edit-saved-390'); await page.screenshot({ path: SHOTS + 'rcpt-390-R-E-edit.png' });
+  await edit.locator('[data-rs-photo-remove]').click();
+  P('R-E pending', { text: (await edit.locator('[data-neu-rs-pending]').innerText()).replace(/\s+/g, ' ') });
+  await page.screenshot({ path: SHOTS + 'rcpt-390-R-E-pending.png' });
+});
+
+test('R-F non-neu (default look): what discloses a send, and does anything read unasked', async ({ page }) => {
+  const seen = await mocks(page);
+  const rs = await boot(page, { width: 390, height: 844 }, { neu: false });
+  P('R-F non-neu empty', { buttons: await rs.locator('[data-rs-photo] button').allInnerTexts(), fine: await rs.locator('[data-rs-photo-fine]').innerText().catch(() => null) });
+  await page.screenshot({ path: SHOTS + 'rcpt-390-R-F-nonneu.png' });
+  await page.waitForTimeout(1200); P('R-F idle parses', seen.parses);
+});
+
+test('R-G keyboard/Enter on Replace and double-tap Read', async ({ page }) => {
+  const seen = await mocks(page, { parse: async (route) => { await new Promise((r) => setTimeout(r, 800)); await route.fulfill({ status: 200, json: READ }); } });
+  const rs = await boot(page, { width: 390, height: 844 });
+  const [fc] = await Promise.all([page.waitForEvent('filechooser'), rs.locator('[data-rs-read]').dblclick()]);
+  await fc.setFiles(PHOTO); await page.waitForTimeout(2500);
+  P('R-G dbl read', { parses: seen.parses, posts: seen.posts, deletes: seen.deletes });
+  const again = rs.locator('[data-neu-rs-again]');
+  await again.dblclick().catch(() => {}); await page.waitForTimeout(2500);
+  P('R-G dbl read again', { parses: seen.parses, posts: seen.posts });
+});
+
+test('R-H a typed receipt with no photo, reopened: which tag does it carry; keep-only receipt too', async ({ page }) => {
+  const seen = await mocks(page);
+  const rs = await boot(page, { width: 390, height: 844 });
+  await totalOf(rs).fill('40'); await save(rs).click(); await page.waitForTimeout(600);
+  for (let i = 0; i < 3 && await page.locator('.sheet[role="dialog"], [data-parts-kit]').count(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
+  await openSectionByName(page, 'Your money', { settle: 700 });
+  const kit = page.locator('[data-parts-kit="money"]');
+  const fold = kit.locator('[data-path-fold] button');
+  if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  await kit.locator('[data-step="spent"]').click();
+  const money = page.locator('.sheet[role="dialog"]').last();
+  const cancelPay = money.locator('.neu-pay-cancel'); if (await cancelPay.count()) await cancelPay.click();
+  await money.locator('[data-receipt-card]').getByRole('button', { name: /Edit the .* receipt/ }).click();
+  await page.waitForTimeout(800);
+  P('R-H typed receipt edit tag', { tag: await page.locator('[data-neu-rs-draft]').innerText(), photo: await page.locator('[data-rs-photo-kept]').count(), parses: seen.parses });
+  await page.screenshot({ path: SHOTS + 'rcpt-390-R-H-typed-edit.png' });
+});
+test('R-I a direct activation of the hidden file input reads with no button tapped', async ({ page }) => {
+  const seen = await mocks(page);
+  const rs = await boot(page, { width: 390, height: 844 });
+  const inp = photoInput(rs);
+  P('R-I input', { aria: await inp.getAttribute('aria-label'), tab: await inp.getAttribute('tabindex'), display: await inp.evaluate((e) => getComputedStyle(e).display + '/' + getComputedStyle(e).visibility + '/' + getComputedStyle(e).width) });
+  await inp.setInputFiles(PHOTO); await page.waitForTimeout(1200);
+  P('R-I parses after direct input', seen.parses);
+});

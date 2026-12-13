@@ -1,0 +1,28 @@
+PROBE F1 start {"text":"$45–$89","tag":"estimate","note":null,"qty":"14 lbs"}
+PROBE F1 4.99 x 3 {"text":"$4.99 a lb × 3 lb = $15","tag":"found","note":null,"qty":"3 lbs","arith":{"per":4.99,"q":3,"tot":15,"product":14.97,"ok":false}}
+PROBE F1 4.50 x 7 {"text":"$4.50 a lb × 7 lb = $32","tag":"found","note":null,"qty":"7 lbs","arith":{"per":4.5,"q":7,"tot":32,"product":31.5,"ok":false}}
+PROBE F1 4.50 x 11 {"text":"$4.50 a lb × 11 lb = $50","tag":"found","note":null,"qty":"11 lbs","arith":{"per":4.5,"q":11,"tot":50,"product":49.5,"ok":false}}
+PROBE F1 3.33 x 9 {"text":"$3.33 a lb × 9 lb = $30","tag":"found","note":null,"qty":"9 lbs","arith":{"per":3.33,"q":9,"tot":30,"product":29.97,"ok":false}}
+PROBE F2 found 4.50x10 {"text":"$4.50 a lb × 10 lb = $45","tag":"found","note":null,"qty":"10 lbs"}
+PROBE F2 amount 7 {"text":"$4.50 a lb × 7 lb = $32","tag":"found","note":null,"qty":"7 lbs","st":[32]}
+PROBE F2 back to 10 {"text":"about $4.60 a lb × 10 lb = $46","tag":"typed","note":null,"qty":"10 lbs"}
+PROBE F2 amount 0 {"text":"$46","tag":"typed","note":null,"qty":"0 lbs","meter":0}
+PROBE F2 back from 0 {"text":"about $4.60 a lb × 10 lb = $46","tag":"typed","note":null,"qty":"10 lbs"}
+PROBE F3 paid {"text":"$42.50 paid · about $4.25 a lb","tag":"paid","note":null,"qty":"10 lbs"}
+PROBE F3 amount 12 after paid {"text":"$42.50 paid","tag":"paid","note":"The amount no longer matches what was paid.","qty":"12 lbs","locked":[42.5],"paidQty":{"p_wings":{"qty":10,"total":42.5}}}
+PROBE F3 after reload {"text":"$42.50 paid","tag":"paid","note":"The amount no longer matches what was paid.","qty":"12 lbs"}
+PROBE F3 reload then amount 14 {"text":"$42.50 paid","tag":"paid","note":"The amount no longer matches what was paid.","qty":"14 lbs","locked":[42.5]}
+PROBE F3 reload then back to 10 {"text":"$42.50 paid · about $4.25 a lb","tag":"paid","note":null,"qty":"10 lbs"}
+PROBE F4 found {"text":"$4.50 a lb × 10 lb = $45","tag":"found","note":null,"qty":"10 lbs"}
+PROBE F4 after reload {"text":"about $4.50 a lb × 10 lb = $45","tag":"typed","note":null,"qty":"10 lbs"}
+PROBE F5 huge {"text":"$319199997–$638399994","tag":"estimate","note":null,"qty":"99999999 lbs"}
+PROBE F5 huge found {"text":"$4.50 a lb × 99999999 lb = $449999996","tag":"found","note":null,"qty":"99999999 lbs"}
+PROBE F5 overflow {"sheetScroll":0,"page":0}
+PROBE F5 negative {"text":"about $4.50 a lb × 10 lb = $45","tag":"typed","note":null,"qty":"10 lbs","err":1}
+PROBE F5 abc {"text":"about $4.50 a lb × 10 lb = $45","tag":"typed","note":null,"qty":"10 lbs","err":1}
+PROBE F5 zero price {"text":"$0.00 a lb × 10 lb = $0","tag":"found","note":null,"qty":"10 lbs"}
+PROBE F6 dbl {"text":"$4.50 a lb × 10 lb = $45","tag":"found","note":null,"qty":"10 lbs","n":[45]}
+PROBE F6 undo buttons 1
+PROBE F7 lines [{"n":"Chicken wings","text":"$45–$89","tag":"estimate","note":null,"qty":"14 lbs","meter":1,"none":0},{"n":"Chips","text":"$10–$21","tag":"estimate","note":null,"qty":"14 servings","meter":1,"none":0},{"n":"Dips","text":"$11–$21","tag":"estimate","note":null,"qty":"14 servings","meter":1,"none":0},{"n":"Cookies","text":"$5–$14","tag":"estimate","note":null,"qty":"14 servings","meter":1,"none":0},{"n":"Snack mix","text":"$5–$14","tag":"estimate","note":null,"qty":"14 servings","meter":1,"none":0},{"n":"Ice","text":"$4–$8","tag":"estimate","note":null,"qty":"21 lbs","meter":1,"none":0},{"n":"Brownies","text":"$4–$14","tag":"estimate","note":null,"qty":"14 servings","meter":1,"none":0},{"n":"Paper plates","text":"$1–$16","tag":"estimate","note":null,"qty":"28 sets","meter":1,"none":0},{"n":"Napkins","text":"$2–$18","tag":"estimate","note":null,"qty":"28 sets","meter":1,"none":0},{"n":"Cups","text":"$2–$18","tag":"estimate","note":null,"qty":"28 sets","meter":1,"none":0},{"n":"Plastic cutlery","text":"$2–$18","tag":"estimate","note":null,"qty":"28 sets","meter":1,"none":0},{"n":"Trash and recycling bags","text":"$3–$9","tag":"estimate","note":null,"qty":"1 kit","meter":1,"none":0},{"n":"Paper towels","text":"$4–$9","tag":"estimate","note":null,"qty":"1 kit","meter":1,"none":0}]
+  1 failed
+  6 passed (1.6m)

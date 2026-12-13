@@ -1,0 +1,4 @@
+PROBE R-H typed receipt edit tag {"tag":"Read from the photo, check it","photo":0,"parses":0}
+PROBE R-I input {"aria":"Choose a photo of the receipt","tab":"-1","display":"block/visible/1px"}
+PROBE R-I parses after direct input 1
+  2 passed (38.9s)

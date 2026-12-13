@@ -1,0 +1,148 @@
+// INDEPENDENT SCORE PROBES (throwaway): food price chain. Prints PROBE lines; asserts only where a rule is stated.
+import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
+const SHOTS = 'review-artifacts/score-receipts-food/';
+const PLAN = { id: 'price-chain', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
+  guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707' };
+const seed = async (page, plan = PLAN) => page.addInitScript((e) => {
+  if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+  localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+  localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+}, plan);
+const open = async (page, name = 'Chicken wings') => {
+  await seed(page);
+  await page.goto('?elegant=1&parts=new&shell=new&neu=1');
+  await settled(page);
+  await openSectionByName(page, /The spread|Food/, { settle: 700 });
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  await page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])').getByRole('button', { name: new RegExp('^Open ' + name) }).first().click();
+  const item = page.locator('[data-shop-item-sheet]');
+  return item;
+};
+const reopen = async (page, name = 'Chicken wings') => {
+  await page.reload(); await settled(page);
+  await openSectionByName(page, /The spread|Food/, { settle: 700 });
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  await page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])').getByRole('button', { name: new RegExp('^Open ' + name) }).first().click();
+  return page.locator('[data-shop-item-sheet]');
+};
+const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1) || {});
+const changeAmount = async (item, to) => { await item.locator('[data-qty-edit]').click(); const b = item.locator('.ni-qty-edit input'); await b.fill(String(to)); await b.press('Enter'); };
+const useFound = async (item, v) => { const f = item.locator('[data-store-found]'); await f.scrollIntoViewIfNeeded(); await f.locator('input[name="found"]').fill(v); await f.locator('input[name="found"]').press('Enter'); };
+const payTotal = async (item, v) => { const p = item.getByLabel(/^What you paid for/); await p.scrollIntoViewIfNeeded(); await p.fill(v); await p.press('Enter'); };
+const line = async (item) => ({ text: (await item.locator('[data-ni-price-line]').count()) ? await item.locator('[data-ni-price-line]').innerText() : null,
+  tag: (await item.locator('[data-ni-price-tag]').count()) ? await item.locator('[data-ni-price-tag]').innerText() : null,
+  note: (await item.locator('[data-ni-price-note]').count()) ? await item.locator('[data-ni-price-note]').innerText() : null,
+  qty: (await item.locator('[data-qty-edit]').count()) ? (await item.locator('[data-qty-edit]').innerText()).trim() : null });
+const P = (k, v) => console.log('PROBE ' + k + ' ' + JSON.stringify(v));
+// does "$A a lb × N lb = $T" multiply out?
+const arith = (t) => { const m = /\$([\d.,]+) a (\w+) × ([\d.]+) \w+ = \$([\d.,]+)/.exec(t || ''); if (!m) return null; const per = +m[1].replace(/,/g, ''), q = +m[3], tot = +m[4].replace(/,/g, ''); return { per, q, tot, product: +(per * q).toFixed(2), ok: Math.abs(per * q - tot) < 0.005 }; };
+
+test('F1 odd amount x per-unit price: does the one price line multiply out?', async ({ page }) => {
+  const item = await open(page);
+  P('F1 start', await line(item));
+  for (const [per, q] of [['4.99', 3], ['4.50', 7], ['4.50', 11], ['3.33', 9]]) {
+    await changeAmount(item, q);
+    await useFound(item, per);
+    const l = await line(item);
+    P('F1 ' + per + ' x ' + q, { ...l, arith: arith(l.text) });
+  }
+  await page.screenshot({ path: SHOTS + 'food-F1-found-390.png' });
+});
+
+test('F2 found, then change amount (not paid): what does the total do', async ({ page }) => {
+  const item = await open(page);
+  await changeAmount(item, 10); await useFound(item, '4.50');
+  P('F2 found 4.50x10', await line(item));
+  await changeAmount(item, 7); P('F2 amount 7', { ...(await line(item)), st: Object.values((await stored(page)).foodLocked || {}) });
+  await changeAmount(item, 10); P('F2 back to 10', await line(item));
+  await changeAmount(item, 0); P('F2 amount 0', { ...(await line(item)), meter: await item.locator('[data-ni-meter],[data-ni-meter-none]').count() });
+  await page.screenshot({ path: SHOTS + 'food-F2-zero-390.png' });
+  await changeAmount(item, 10); P('F2 back from 0', await line(item));
+});
+
+test('F3 paid, then change amount, reload, change again', async ({ page }) => {
+  const item = await open(page);
+  await changeAmount(item, 10);
+  await payTotal(item, '42.50');
+  await expect.poll(async () => Object.values((await stored(page)).foodLocked || {})[0]).toBe(42.5);
+  P('F3 paid', await line(item));
+  await changeAmount(item, 12);
+  P('F3 amount 12 after paid', { ...(await line(item)), locked: Object.values((await stored(page)).foodLocked || {}), paidQty: (await stored(page)).foodPaidQty });
+  await page.screenshot({ path: SHOTS + 'food-F3-paid-mismatch-390.png' });
+  await item.getByRole('button', { name: /^Done|Close|Back/ }).first().click().catch(() => {});
+  const again = await reopen(page);
+  P('F3 after reload', await line(again));
+  await changeAmount(again, 14);
+  P('F3 reload then amount 14', { ...(await line(again)), locked: Object.values((await stored(page)).foodLocked || {}) });
+  await changeAmount(again, 10);
+  P('F3 reload then back to 10', await line(again));
+});
+
+test('F4 found price, reload: what the user sees', async ({ page }) => {
+  const item = await open(page);
+  await changeAmount(item, 10); await useFound(item, '4.50');
+  P('F4 found', await line(item));
+  await item.getByRole('button', { name: /^Done|Close|Back/ }).first().click().catch(() => {});
+  const again = await reopen(page);
+  P('F4 after reload', await line(again));
+  await page.screenshot({ path: SHOTS + 'food-F4-reload-390.png' });
+});
+
+test('F5 huge amount, and a price typed nonsense', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const item = await open(page);
+  await changeAmount(item, 99999999);
+  P('F5 huge', await line(item));
+  await useFound(item, '4.50');
+  const l = await line(item); P('F5 huge found', l);
+  const over = await item.evaluate((el) => { const s = el.closest('.sheet') || el; return { sheetScroll: s.scrollWidth - s.clientWidth, page: document.documentElement.scrollWidth - innerWidth }; });
+  P('F5 overflow', over);
+  await page.screenshot({ path: SHOTS + 'food-F5-huge-390.png' });
+  await changeAmount(item, 10);
+  await useFound(item, '-3'); P('F5 negative', { ...(await line(item)), err: await item.locator('[data-found-error]').count() });
+  await useFound(item, 'abc'); P('F5 abc', { ...(await line(item)), err: await item.locator('[data-found-error]').count() });
+  await useFound(item, '0'); P('F5 zero price', await line(item));
+});
+
+test('F6 double tap and undo', async ({ page }) => {
+  const item = await open(page);
+  await changeAmount(item, 10);
+  const f = item.locator('[data-store-found]'); await f.scrollIntoViewIfNeeded();
+  await f.locator('input[name="found"]').fill('4.50');
+  await f.getByRole('button', { name: 'Use it' }).dblclick();
+  P('F6 dbl', { ...(await line(item)), n: Object.values((await stored(page)).foodLocked || {}) });
+  const undo = page.getByRole('button', { name: /^Undo/ });
+  P('F6 undo buttons', await undo.count());
+  if (await undo.count()) { await undo.first().click(); await page.waitForTimeout(300); P('F6 after undo', { ...(await line(item)), n: Object.values((await stored(page)).foodLocked || {}) }); }
+  await payTotal(item, '50');
+  P('F6 paid', await line(item));
+  const undo2 = page.getByRole('button', { name: /^Undo/ });
+  if (await undo2.count()) { await undo2.first().click(); await page.waitForTimeout(300); P('F6 paid undo', { ...(await line(item)), real: (await stored(page)).foodReal, pq: (await stored(page)).foodPaidQty }); }
+});
+
+test('F7 line with no weight unit and swap to a different unit', async ({ page }) => {
+  const item = await open(page);
+  await item.getByRole('button', { name: /^Done|Close|Back/ }).first().click().catch(() => {});
+  const sheet = page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])');
+  const names = await sheet.locator('[data-food-row] .f-name').allInnerTexts();
+  const out = [];
+  for (const n of names.slice(0, 14)) {
+    await sheet.getByRole('button', { name: new RegExp('^Open ' + n.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).first().click();
+    const it = page.locator('[data-shop-item-sheet]');
+    out.push({ n: n.trim(), ...(await line(it)), meter: await it.locator('[data-ni-meter]').count(), none: await it.locator('[data-ni-meter-none]').count() });
+    await it.getByRole('button', { name: /^Done|Close|Back/ }).first().click().catch(() => {});
+  }
+  P('F7 lines', out);
+});
+
+test('F8 undo of a found price: sheet open vs closed', async ({ page }) => {
+  const item = await open(page);
+  await changeAmount(item, 10); await useFound(item, '4.50');
+  const undo = page.locator('.toast-undo');
+  P('F8 toast undo', { count: await undo.count(), inert: await undo.first().evaluate((e) => !!e.closest('[inert]')).catch(() => null) });
+  await item.getByRole('button', { name: /^Done|Close|Back/ }).first().click().catch(() => {});
+  await page.waitForTimeout(400);
+  const u2 = page.locator('.toast-undo');
+  P('F8 after closing sheet', { count: await u2.count(), inert: await u2.first().evaluate((e) => !!e.closest('[inert]')).catch(() => null) });
+  if (await u2.count()) { await u2.first().click({ timeout: 4000 }).catch((e) => P('F8 click failed', String(e).slice(0, 120))); await page.waitForTimeout(400); const st = await stored(page); P('F8 after undo', { locked: st.foodLocked, real: st.foodReal }); }
+});

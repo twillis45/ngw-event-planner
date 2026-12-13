@@ -1,0 +1,51 @@
+PROBE GEO 390 empty {"vh":844,"save":{"top":756,"bottom":802,"left":20,"right":370,"h":46},"hint":{"top":810,"bottom":828,"left":20,"right":370,"h":18},"clash":null,"err":null,"ret":null,"read":{"top":144,"bottom":188,"left":20,"right":173,"h":44},"keep":{"top":216,"bottom":260,"left":20,"right":170,"h":44},"thumb":null,"big":null}
+PROBE R-A choosers empty 390 [{"sel":"[data-rs-read]","label":"Read from a photo","near":"Read from a photo Sends the photo to Anthropic’s AI"},{"sel":"[data-rs-keep-only]","label":"Keep a photo only","near":"Read from a photo Sends the photo to Anthropic’s AI Keep a photo only"}]
+PROBE R-A clash blank 390 {"field":"","saveDisabled":true,"parses":1,"minePressed":"false","photoPressed":"false"}
+PROBE GEO 390 clash blank {"vh":844,"save":{"top":688,"bottom":734,"left":20,"right":370,"h":46},"hint":{"top":742,"bottom":760,"left":20,"right":370,"h":18},"clash":{"top":19,"bottom":367,"left":20,"right":370,"h":348},"err":null,"ret":{"top":0,"bottom":0,"left":0,"right":0,"h":0},"read":null,"keep":null,"thumb":{"top":-525,"bottom":-461,"left":36,"right":100,"h":64},"big":{"top":0,"bottom":0,"left":0,"right":0,"h":0}}
+PROBE R-A keep-mine blank 390 {"hint":1,"saveDisabled":true,"field":""}
+PROBE R-A use photo 390 {"field":"55.40","saveDisabled":false}
+PROBE R-A choosers kept 390 [{"sel":"[data-neu-rs-replace]","label":"Replace photo","near":"Replace photo Swaps in a new photo. Not read. The old one is deleted."}]
+PROBE GEO 390 kept {"vh":844,"save":{"top":782,"bottom":828,"left":20,"right":370,"h":46},"hint":null,"clash":{"top":349,"bottom":697,"left":20,"right":370,"h":348},"err":null,"ret":{"top":0,"bottom":0,"left":0,"right":0,"h":0},"read":null,"keep":null,"thumb":{"top":-211,"bottom":-147,"left":36,"right":100,"h":64},"big":{"top":0,"bottom":0,"left":0,"right":0,"h":0}}
+PROBE R-A hidden details sends-text 390 {"fine":0,"again":"Read again\nSends the photo to Anthropic’s AI again. It replaces the total it filled, not one you typed, and clears your Keep mine pick."}
+PROBE R-A overlaps 390 {"headingNoteOverlap":-4}
+PROBE GEO 820 empty {"vh":1180,"save":{"top":882,"bottom":928,"left":203,"right":714,"h":46},"hint":{"top":936,"bottom":954,"left":106,"right":714,"h":18},"clash":null,"err":null,"ret":null,"read":{"top":376,"bottom":420,"left":106,"right":259,"h":44},"keep":{"top":376,"bottom":420,"left":329,"right":479,"h":44},"thumb":null,"big":null}
+PROBE R-A choosers empty 820 [{"sel":"[data-rs-read]","label":"Read from a photo","near":"Read from a photo Sends the photo to Anthropic’s AI"},{"sel":"[data-rs-keep-only]","label":"Keep a photo only","near":"Read from a photo Sends the photo to Anthropic’s AI Keep a photo only"}]
+PROBE R-A clash blank 820 {"field":"","saveDisabled":true,"parses":1,"minePressed":"false","photoPressed":"false"}
+PROBE GEO 820 clash blank {"vh":1180,"save":{"top":810,"bottom":856,"left":203,"right":714,"h":46},"hint":{"top":864,"bottom":882,"left":106,"right":714,"h":18},"clash":{"top":224,"bottom":572,"left":389,"right":714,"h":348},"err":null,"ret":{"top":499,"bottom":625,"left":106,"right":377,"h":126},"read":null,"keep":null,"thumb":{"top":0,"bottom":0,"left":0,"right":0,"h":0},"big":{"top":224,"bottom":495,"left":106,"right":377,"h":271}}
+PROBE R-A keep-mine blank 820 {"hint":1,"saveDisabled":true,"field":""}
+PROBE R-A use photo 820 {"field":"55.40","saveDisabled":false}
+PROBE R-A choosers kept 820 [{"sel":"[data-neu-rs-replace]","label":"Replace photo","near":"Replace photo Swaps in a new photo. Not read. The old one is deleted."}]
+PROBE GEO 820 kept {"vh":1180,"save":{"top":908,"bottom":954,"left":203,"right":714,"h":46},"hint":null,"clash":{"top":516,"bottom":864,"left":389,"right":714,"h":348},"err":null,"ret":{"top":571,"bottom":697,"left":106,"right":377,"h":126},"read":null,"keep":null,"thumb":{"top":0,"bottom":0,"left":0,"right":0,"h":0},"big":{"top":296,"bottom":567,"left":106,"right":377,"h":271}}
+PROBE R-A hidden details sends-text 820 {"fine":0,"again":"Read again\nSends the photo to Anthropic’s AI again. It replaces the total it filled, not one you typed, and clears your Keep mine pick."}
+PROBE R-A overlaps 820 {"headingNoteOverlap":-4}
+PROBE GEO 1440 empty {"vh":900,"save":{"top":752,"bottom":798,"left":513,"right":1404,"h":46},"hint":{"top":806,"bottom":824,"left":416,"right":1404,"h":18},"clash":null,"err":null,"ret":null,"read":{"top":264,"bottom":308,"left":416,"right":569,"h":44},"keep":{"top":264,"bottom":308,"left":639,"right":789,"h":44},"thumb":null,"big":null}
+PROBE R-A choosers empty 1440 [{"sel":"[data-rs-read]","label":"Read from a photo","near":"Read from a photo Sends the photo to Anthropic’s AI"},{"sel":"[data-rs-keep-only]","label":"Keep a photo only","near":"Read from a photo Sends the photo to Anthropic’s AI Keep a photo only"}]
+PROBE R-A clash blank 1440 {"field":"","saveDisabled":true,"parses":1,"minePressed":"false","photoPressed":"false"}
+PROBE GEO 1440 clash blank {"vh":900,"save":{"top":752,"bottom":798,"left":513,"right":1404,"h":46},"hint":{"top":806,"bottom":824,"left":416,"right":1404,"h":18},"clash":{"top":87,"bottom":401,"left":872,"right":1404,"h":314},"err":null,"ret":{"top":535,"bottom":607,"left":416,"right":860,"h":72},"read":null,"keep":null,"thumb":{"top":0,"bottom":0,"left":0,"right":0,"h":0},"big":{"top":87,"bottom":531,"left":416,"right":860,"h":444}}
+PROBE R-A keep-mine blank 1440 {"hint":1,"saveDisabled":true,"field":""}
+PROBE R-A use photo 1440 {"field":"55.40","saveDisabled":false}
+PROBE R-A choosers kept 1440 [{"sel":"[data-neu-rs-replace]","label":"Replace photo","near":"Replace photo Swaps in a new photo. Not read. The old one is deleted."}]
+PROBE GEO 1440 kept {"vh":900,"save":{"top":778,"bottom":824,"left":513,"right":1404,"h":46},"hint":null,"clash":{"top":87,"bottom":401,"left":872,"right":1404,"h":314},"err":null,"ret":{"top":535,"bottom":607,"left":416,"right":860,"h":72},"read":null,"keep":null,"thumb":{"top":0,"bottom":0,"left":0,"right":0,"h":0},"big":{"top":87,"bottom":531,"left":416,"right":860,"h":444}}
+PROBE R-A hidden details sends-text 1440 {"fine":0,"again":"Read again\nSends the photo to Anthropic’s AI again. It replaces the total it filled, not one you typed, and clears your Keep mine pick."}
+PROBE R-A overlaps 1440 {"headingNoteOverlap":-4}
+PROBE R-B hidden: Read button beside text [{"sel":"[data-rs-read]","label":"Read from a photo","near":"Read from a photo Sends the photo to Anthropic’s AI"},{"sel":"[data-rs-keep-only]","label":"Keep a photo only","near":"Read from a photo Sends the photo to Anthropic’s AI Keep a photo only"}]
+PROBE R-B idle empty parses 0
+PROBE R-B after Keep only {"parses":0,"posts":1,"field":""}
+PROBE R-B after Replace {"parses":0,"posts":2,"deletes":["receipts/receipt-neu/00000000-0000-4000-8000-0000000000a1.jpg"],"field":""}
+PROBE R-B saved {"parses":0,"receipts":[{"total":55.4,"photo":"receipts/receipt-neu/00000000-0000-4000-8000-0000000000a2.jpg"}]}
+PROBE R-C during read: controls {"removeVisible":0,"readAgainDisabled":true,"replaceDisabled":true}
+PROBE R-C after racing Remove {"field":"55.40","photoKept":0,"seenBlock":1,"deletes":["receipts/receipt-neu/00000000-0000-4000-8000-0000000000a1.jpg"],"posts":1,"parses":1}
+PROBE R-C draft not saved {"receipts":0}
+PROBE R-D offline read again {"err":"Reading needs a connection. Photos aren’t read later, so type the total now.","field":"55.40","photo":1}
+PROBE R-D offline save {"receipts":[{"total":50,"photo":"receipts/receipt-neu/00000000-0000-4000-8000-0000000000a1.jpg"}]}
+PROBE R-E card {"text":"Butcher $55.40 Sun, Dec 13 Covered 1 item: Chicken wings Photo kept Edit Delete"}
+PROBE R-E photo buttons ["Photo kept"]
+PROBE R-E viewer {"open":1}
+PROBE R-E edit reopen {"parses":1,"tag":"Read from the photo, check it","kept":"Kept with this receipt\nThe people hosting this plan and your studio’s members can see it.\nRemove photo\nRead again\nSends the photo to Anthropic’s AI again. It replaces the total it filled, not one you typed.\nReplace photo\nSwaps in a new photo. Not read. The old one is deleted at least 7 days after the plan’s last edit, so Undo works until then."}
+PROBE GEO edit-saved-390 {"vh":844,"save":{"top":782,"bottom":828,"left":20,"right":370,"h":46},"hint":null,"clash":null,"err":null,"ret":{"top":0,"bottom":0,"left":0,"right":0,"h":0},"read":null,"keep":null,"thumb":{"top":271,"bottom":335,"left":36,"right":100,"h":64},"big":{"top":0,"bottom":0,"left":0,"right":0,"h":0}}
+PROBE R-E pending {"text":"Photo will be removed when you save Attaching a new photo takes its place. The old one is deleted at least 7 days after the plan’s last edit, so Undo works until then. Undo"}
+PROBE R-F non-neu empty {"buttons":["Read from a photo","Keep a photo only","Keep the photo with this receipt"],"fine":"Reading sends the photo to Anthropic, the company behind the reader. We don’t keep it unless you keep it with this receipt. It fills in what it can, and nothing saves until you tap Save receipt. A kept photo is private to the people hosting this plan, and you can remove it any time."}
+PROBE R-F idle parses 0
+PROBE R-G dbl read {"parses":1,"posts":1,"deletes":[]}
+PROBE R-G dbl read again {"parses":3,"posts":1}
+  9 passed (1.4m)

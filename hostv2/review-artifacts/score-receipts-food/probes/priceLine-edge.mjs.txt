@@ -1,0 +1,18 @@
+import { priceLine as p } from './priceLine.mjs';
+const lb = (o) => ({ qty: 10, unit: 'lb', ...o });
+const show = (k, v) => console.log(k.padEnd(52), JSON.stringify(v && { src: v.src, text: v.text, note: v.note }));
+show('paid via receipt (no paidAt), amount 10', p(lb({ locked: 42.5 }), { real: true }));
+show('paid via receipt (no paidAt), amount now 12', p(lb({ qty: 12, locked: 42.5 }), { real: true }));
+show('paid, paidAt 10, amount 12', p(lb({ qty: 12, locked: 42.5 }), { real: true, paidAt: { qty: 10, total: 42.5 } }));
+show('unit oz, paid', p({ qty: 16, unit: 'oz', locked: 20 }, { real: true }));
+show('unit lb->oz same qty (10 oz)', p({ qty: 10, unit: 'oz', locked: 45 }, { real: false, perTyped: 4.5 }));
+show('qty 0 found', p({ qty: 0, unit: 'lb', locked: 45 }, { real: false, perTyped: 4.5 }));
+show('qty 0 paid', p({ qty: 0, unit: 'lb', locked: 45 }, { real: true }));
+show('huge qty found', p({ qty: 99999999, unit: 'lb', locked: 449999996 }, { real: false, perTyped: 4.5 }));
+show('no unit, locked', p({ qty: 10, locked: 45 }, { real: false }));
+show('typed 4.55 x 10, locked rounded 46', p(lb({ locked: 46 }), { real: false, perTyped: 4.55 }));
+show('typed 4.99 x 3, locked 15', p({ qty: 3, unit: 'lb', locked: 15 }, { real: false, perTyped: 4.99 }));
+show('typed 4.50 x 7, lock rescaled 32', p({ qty: 7, unit: 'lb', locked: 32 }, { real: false, perTyped: 4.5 }));
+show('locked 0 (typed 0)', p(lb({ locked: 0 }), { real: false, perTyped: 0 }));
+show('lbs unit plural 1 lb', p({ qty: 1, unit: 'lbs', locked: 5 }, { real: false, perTyped: 5 }));
+show('estimate low only', p(lb({ low: 35 }), { real: false }));
