@@ -26,9 +26,11 @@ export function portionMeter(it, guests, opts) {
   if (!g || g <= 0 || !qty || qty <= 0 || !base || base <= 0 || !unit) return null;
   const say = (n) => { const w = amountWords(n); return /^[\d.]+$/.test(w) ? round2(n) : w; };
   const ratio = qty / base;
-  const verdict = ratio >= 1.1 ? 'plenty, and leftovers likely' : ratio <= 0.9 ? 'it may run short' : 'about right';
+  const kind = ratio >= 1.1 ? 'plenty' : ratio <= 0.9 ? 'short' : 'ok';
+  const verdict = { plenty: 'plenty, and leftovers likely', short: 'it may run short', ok: 'about right' }[kind];
   const max = Math.max(qty, base) * 1.25;
   return {
+    verdict: kind,
     fill: qty / max,
     notch: base / max,
     aim: 'aim ' + amountWords(base) + ' ' + unit,

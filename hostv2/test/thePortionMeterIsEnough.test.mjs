@@ -36,6 +36,16 @@ describe('portionMeter', () => {
     expect(noAimLine({ ...ribs, baseQty: null })).toBe('10 lbs · no per-guest aim for this one yet');
     expect(noAimLine(ribs)).toBeNull();
   });
+  it('names the verdict (short | ok | plenty) at the 0.9 and 1.1 thresholds, both sides of each', () => {
+    const v = (q) => portionMeter({ qty: q, baseQty: 10, unit: 'lbs' }, 12).verdict;
+    expect(v(8.9)).toBe('short');
+    expect(v(9)).toBe('short');
+    expect(v(9.1)).toBe('ok');
+    expect(v(10)).toBe('ok');
+    expect(v(10.9)).toBe('ok');
+    expect(v(11)).toBe('plenty');
+    expect(v(11.1)).toBe('plenty');
+  });
   it('draws nothing without a count, an aim, an amount or a unit', () => {
     expect(portionMeter(ribs, 0)).toBeNull();
     expect(portionMeter({ ...ribs, baseQty: null }, 12)).toBeNull();

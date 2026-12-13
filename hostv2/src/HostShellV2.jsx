@@ -27733,7 +27733,7 @@ export default function HostShellV2() {
                                 const pm = hasAmount ? portionMeter(it, foodPlan.guests, { planned: (() => { try { return attendanceBand(event).planned; } catch { return 0; } })() }) : null;
                                 const noAim = hasAmount && !pm ? noAimLine(it) : null;
                                 return pm ? (
-                                  <div className="ni-meter" data-ni-meter>
+                                  <div className="ni-meter" data-ni-meter data-ni-meter-verdict={pm.verdict}>
                                     <div className="ni-meter-bar" role="img" aria-label={pm.aim + '. ' + it.qty + ' ' + it.unit + ' is yours.'}>
                                       <span className="ni-meter-fill" style={{ width: (pm.fill * 100).toFixed(1) + '%' }} />
                                       <span className="ni-meter-notch" style={{ left: (pm.notch * 100).toFixed(1) + '%' }} />

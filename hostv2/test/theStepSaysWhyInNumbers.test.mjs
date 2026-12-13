@@ -2,7 +2,7 @@
 // The next step says what is true now, from the page's own counts: what is noted and who has not said, or how much
 // is bought and what is left. Pure; the phone food page draws what this returns.
 import { describe, it, expect } from 'vitest';
-import { foodStepWhy } from '../../src/lib/foodStepWhy.js';
+import { foodStepWhy, boughtMoney } from '../../src/lib/foodStepWhy.js';
 
 const list = (...xs) => xs.map(([item, high, got], i) => ({ id: 'x' + i, item, low: high - 5, high, got: !!got }));
 
@@ -30,5 +30,22 @@ describe('foodStepWhy', () => {
   it('says nothing for a step it has nothing true to add to', () => {
     expect(foodStepWhy('menu', { lines: 4, bought: 1 })).toBeNull();
     expect(foodStepWhy('list', { lines: 0, bought: 0 })).toBeNull();
+  });
+});
+
+describe('boughtMoney (W9: "$310.30 paid / about $60 still estimated")', () => {
+  const items = [
+    { item: 'Ribs', low: 40, high: 80, got: true, locked: 64.65 },
+    { item: 'Buns', low: 10, high: 20, got: true },
+    { item: 'Slaw', low: 10, high: 30, got: false },
+    { item: 'Chips', low: 4, high: 6, got: false, locked: 5.5 },
+    { item: 'Napkins', low: 3, high: 5, got: false, skipped: true },
+  ];
+  it('paid is what was entered (locked) on lines that are not skipped; still estimated is the middle of each unbought line with no price entered', () => {
+    expect(boughtMoney(items)).toEqual({ paid: 70.15, left: 20 });
+  });
+  it('is null when no line has a price at all', () => {
+    expect(boughtMoney([{ item: 'A', got: false }])).toBeNull();
+    expect(boughtMoney([])).toBeNull();
   });
 });

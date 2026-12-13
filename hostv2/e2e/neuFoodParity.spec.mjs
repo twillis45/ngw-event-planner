@@ -106,7 +106,7 @@ test('W15: an opened line draws the portion meter, a notch at the aim and a fill
 });
 
 // The fill is the amount, the notch is the aim: on Ribs the aim is 7 lb at 14 planned-for, so an amount of 12 puts the fill past the notch and 2 puts it short of it, at exactly their share of the bar.
-for (const [qty, verdict] of [[12, 'plenty, and leftovers likely'], [2, 'it may run short']]) {
+for (const [qty, verdict, kind] of [[12, 'plenty, and leftovers likely', 'plenty'], [2, 'it may run short', 'short'], [7, 'about right', 'ok']]) {
   test(`W15: Ribs at ${qty} lb: the fill sits at ${qty}/max, the notch at the aim, and the sentence says "${verdict}"`, async ({ page }) => {
     const base = 7;
     const plan = { ...PLAN, id: 'meter-' + qty, name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, guestEstimate: 12, foodQty: { p_ribs: qty } };
@@ -125,7 +125,20 @@ for (const [qty, verdict] of [[12, 'plenty, and leftovers likely'], [2, 'it may 
     const max = Math.max(qty, base) * 1.25;
     expect(Math.abs(g.fill - qty / max)).toBeLessThan(0.03);
     expect(Math.abs(g.notch - base / max)).toBeLessThan(0.04);
-    expect(Math.abs(g.fill - g.notch)).toBeGreaterThan(0.1);
+    if (qty !== base) expect(Math.abs(g.fill - g.notch)).toBeGreaterThan(0.1);
+    // OWNER RULING: the fill is amber (the theme's warn fill token, --neu-c-warn-light) only when it may run short; neutral for on-aim and over-aim
+    await expect(meter).toHaveAttribute('data-ni-meter-verdict', kind);
+    const c = await meter.evaluate((el) => {
+      const rgb = (v) => { const e = document.createElement('i'); e.style.color = v; document.body.appendChild(e); const o = getComputedStyle(e).color; e.remove(); return o; };
+      const fill = el.querySelector('.ni-meter-fill'); const notch = el.querySelector('.ni-meter-notch');
+      const z = (e) => { const v = getComputedStyle(e).zIndex; return v === 'auto' ? 0 : Number(v); };
+      // painted above the fill: later in the document, and no lower a z-index, both absolutely placed in the same track
+      const above = !!(fill.compareDocumentPosition(notch) & Node.DOCUMENT_POSITION_FOLLOWING) && z(notch) >= z(fill) && getComputedStyle(notch).position === getComputedStyle(fill).position;
+      return { bg: getComputedStyle(fill).backgroundColor, warn: rgb('var(--neu-c-warn-light)'), neutral: rgb('var(--neu-c-ink2)'), notchOnTop: above, topIs: '' };
+    });
+    expect(c.warn).not.toBe(c.neutral);
+    if (kind === 'short') expect(c.bg).toBe(c.warn); else { expect(c.bg).not.toBe(c.warn); expect(c.bg).toBe(c.neutral); }
+    expect(c.notchOnTop, c.topIs).toBe(true);
   });
 }
 // W3 · The menu calls: with how-it-is-cooked answered, two or three open menu calls sit on one plate (our pick lit in each,
