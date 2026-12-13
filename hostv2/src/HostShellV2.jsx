@@ -13695,7 +13695,7 @@ export default function HostShellV2() {
                   aria-labelledby={'side-l-part-' + p.id + (shellLooseState(p) ? ' side-comma side-st-part-' + p.id : '')} title={areaLabelFor(p.id, event)} onClick={() => { setShellMenu(false); openPart(p); }}>
                   {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
                   <span className="srail-l" id={'side-l-part-' + p.id}>{areaLabelFor(p.id, event)}</span>
-                  {neuMode && <span className="neu-yp-key" aria-hidden="true">{keyWord(areaLabelFor(p.id))}</span>}
+                  {neuMode && <span className="neu-yp-key" aria-hidden="true">{keyWord(areaLabelFor(p.id)).split(' & ')[0]}</span>}
                   {shellStateTag(shellLooseState(p), 'side-st-part-' + p.id)}
                 </button>
               ))}
@@ -13722,7 +13722,7 @@ export default function HostShellV2() {
                           its pass row says it on every rail. */}
                       {r.k === 'pass' && <span className="srail-note" data-pass-note>{' · ' + passNote()}</span>}
                     </span>
-                    {neuMode && shellOn && <span className="neu-yp-key" aria-hidden="true">{keyWord(r.label)}</span>}
+                    {neuMode && shellOn && <span className="neu-yp-key" aria-hidden="true">{keyWord(r.label).split(' & ')[0]}</span>}
                     {shellOn && shellStateTag(shellRowState(r.k), 'side-st-' + r.k)}
                   </button>
                 );
