@@ -26,11 +26,13 @@ async function open(page, w, h, trip = TRIP, fake = null) {
   await page.addInitScript(([ev, fk, offers, at]) => {
     if (fk) {
       window.__fareCalls = [];
+      if (fk.testMode) window.__ngwFareMode = 'test';
       window.__ngwFindFares = (s) => {
         window.__fareCalls.push(s);
         if (fk.mode === 'ok') return Promise.resolve({ status: 'ok', searchedAt: at, offers });
         if (fk.mode === 'none') return Promise.resolve({ status: 'none', searchedAt: at, offers: [] });
         if (fk.mode === 'unreachable') return Promise.reject(new Error('down'));
+        if (fk.mode === 'refused') return Promise.resolve({ status: 'unreachable', searchedAt: null, offers: [], reason: 'http_403:authentication_error:insufficient_permissions' });
         return new Promise((res) => { window.__release = () => res({ status: 'ok', searchedAt: at, offers }); });
       };
     }
@@ -331,4 +333,32 @@ test('a town with two airports names the town and asks which, and never picks on
 test('a plan with no place says so, and invents none', async ({ page }) => {
   const fl = await open(page, 390, 844, { ...TRIP, venueCity: '', venueCountry: '', flights: { from: 'IAD' } }, { mode: 'ok' });
   await expect(fl.locator('[data-flying-to]')).toContainText('not in your plan');
+});
+
+// ─── A FAILED SEARCH SAYS WHY; TEST FARES SAY THEY ARE TEST FARES (owner 12/13/2026: "didn't bring back results. if error the app should say") ───
+test('a refused search says it was refused, in words, with no code', async ({ page }) => {
+  const fl = await open(page, 390, 844, TRIP, { mode: 'refused' });
+  await fl.locator('[data-find-fares]').click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'unreachable');
+  const why = fl.locator('[data-fare-why]');
+  await expect(why).toContainText('The fare service refused the request');
+  expect(await why.innerText()).not.toMatch(/http_|403|authentication_error/);
+});
+test('a search that cannot connect says the connection dropped', async ({ page }) => {
+  const fl = await open(page, 390, 844, TRIP, { mode: 'unreachable' });
+  await fl.locator('[data-find-fares]').click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'unreachable');
+  await expect(fl.locator('[data-fare-why]')).toContainText(/connection|did not answer|didn.t say why/i);
+});
+test('in test mode the results say they are sandbox fares, not real prices; in live mode nothing is said', async ({ page }) => {
+  const fl = await open(page, 390, 844, TRIP, { mode: 'ok', testMode: true });
+  await fl.locator('[data-find-fares]').click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'results');
+  await expect(fl.locator('[data-fare-test-mode]')).toContainText(/Test mode.*sandbox.*not real/is);
+});
+test('with no test mode set, the results carry no test banner', async ({ page }) => {
+  const fl = await open(page, 390, 844, TRIP, { mode: 'ok' });
+  await fl.locator('[data-find-fares]').click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'results');
+  expect(await fl.locator('[data-fare-test-mode]').count()).toBe(0);
 });

@@ -14,9 +14,9 @@ import { flightSearchLink, flightSearchChoices, flightSearchMissing, destination
 import { readFlightLink, linkPlaceLookup } from '@app/lib/flightLink';
 import { loadWorldAirports } from '@app/lib/airports';
 import { addFare, chooseFare, chosenFare, addFoundFares, retypeFare } from '@app/lib/flightFares';
-import { fareSearchFrom, fareTotals, travelerCount, normalizeFareResponse, isExpired, clockTime, localClock, legsLine, backLine, FARE_SOURCE } from '@app/lib/fareLookup';
+import { fareSearchFrom, fareTotals, travelerCount, normalizeFareResponse, isExpired, clockTime, localClock, legsLine, backLine, whyNotReached, fareModeNote, FARE_SOURCE } from '@app/lib/fareLookup';
 import { airlineSite } from '@app/lib/contactLinks';
-import { useFareServiceOn, findFares as defaultFindFares } from './fareService.js';
+import { useFareServiceOn, useFareMode, findFares as defaultFindFares } from './fareService.js';
 import useWorldAirports from './useWorldAirports.js';
 import './neu-flights.css';
 
@@ -58,6 +58,8 @@ function Head({ kicker, title }) {
 
 export default function FlightsCockpit({ event, patch, findFares = defaultFindFares, serviceOn: serviceOnProp }) {
   const serviceNow = useFareServiceOn();
+  const modeNote = fareModeNote(useFareMode());   // 'Test mode: …' only when the service is on Duffel's sandbox
+  const testBanner = modeNote ? <p className="neu-fl-note" data-fare-test-mode role="note">{modeNote}</p> : null;
   const serviceOn = serviceOnProp === undefined ? serviceNow : serviceOnProp;
   const f = (event.flights && typeof event.flights === 'object') ? event.flights : {};
   const [from, setFrom] = useState(f.from || '');
@@ -164,7 +166,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
     const id = ++token.current;
     setStarted(new Date()); go('searching');
     let r;
-    try { r = normalizeFareResponse(await findFares(want)); } catch (e) { r = { status: 'unreachable', searchedAt: null, offers: [] }; }
+    try { r = normalizeFareResponse(await findFares(want)); } catch (e) { r = { status: 'unreachable', searchedAt: null, offers: [], reason: 'network' }; }
     if (token.current !== id) return;
     setAnswer(r); setPicked([]);
     go(r.status === 'ok' ? 'results' : r.status);
@@ -300,6 +302,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
     body = (<>
       <Head kicker="Fares found" title="Results" />
       <p className="neu-fl-note" data-flights-sourceline>Fares from {SRC}, searched {clockTime(answer && answer.searchedAt)}. Prices can change before booking. Times are local to each airport.</p>
+      {testBanner}
       <ul className="neu-fl-offers" data-flights-results>
         {list.map((o) => { const on = picked.includes(o.id); return (
           <li key={o.id}><button type="button" className="neu-fl-offer" aria-pressed={on} data-offer={o.id} onClick={() => setPicked(on ? picked.filter((x) => x !== o.id) : [...picked, o.id])}>
@@ -330,7 +333,8 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
         {typeof navigator !== 'undefined' && navigator.onLine === false && <span className="neu-fl-tag">Offline</span>}
         <p className="neu-fl-lead">Couldn’t reach the fare service</p>
         <p className="neu-fl-sub">No fares were looked up.</p>
-        <p className="neu-fl-note">You may be offline, or the service is down. Nothing was saved and nothing changed.</p>
+        <p className="neu-fl-note" data-fare-why>{whyNotReached(answer && answer.reason)}</p>
+        <p className="neu-fl-note">Nothing was saved and nothing changed.</p>
         <button type="button" className="neu-fl-key" onClick={() => { setLinkSaid(null); go('link'); }}>Type a total instead</button>
         <button type="button" className="neu-fl-key is-lit" onClick={runSearch}>Try again<small>asks again</small></button>
         {choices[0] && <a className="neu-fl-key" href={choices[0].href} target="_blank" rel="noopener noreferrer">Google<small>Search on</small></a>}
@@ -341,6 +345,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
     body = (<>
       {view === 'expired' && chosen ? <Head kicker={chosen.airline + ' offer'} title="Expired" /> : <Head kicker={compareKicker} title="Compare" />}
       {found.length > 0 && <p className="neu-fl-note" data-flights-sourceline>Fares from {SRC}, searched {clockTime(latest)}. Prices can change before booking. Times are local to each airport.</p>}
+      {found.length > 0 && testBanner}
       <div className="neu-fl-compare">
         <div className="neu-fl-cards">
           {opts.map((o, i) => {
