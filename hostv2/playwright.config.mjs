@@ -1,8 +1,12 @@
 // ─── LAYER-2 HARNESS — the scripted browser matrix (process ask, 2026-07-22) ──
 // Runs the BUILT bundle under vite preview on its own port (never the dev
 // server), one fresh browser context per test — the user's real browser and
-// localStorage are never touched. Requires Node ≥ 18 on PATH (the repo default
-// shell resolves v16 first):  PATH="$(brew --prefix node)/bin:$PATH" npm run test:e2e
+// localStorage are never touched. Requires Node ≥ 18 on PATH: check `node -v`
+// first. If the default is older, put a newer one first, e.g.
+// PATH="$(brew --prefix node@20)/bin:$PATH" npm run test:e2e
+// (2026-12-12: do not use `brew --prefix node` blindly. It can point at a Node
+// that fails to launch with "Library not loaded: libsimdjson"; a default Node 20
+// worked on that machine.)
 import { defineConfig } from '@playwright/test';
 import { previewUrl } from './deployBase.mjs';
 
