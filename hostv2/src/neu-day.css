@@ -24,6 +24,7 @@
 [data-neu] .neu-day-ask-e{ display:flex; align-items:center; gap:10px; margin:0; font-size:13px; color:var(--neu-c-ink2); }
 [data-neu] .neu-day-ask-q{ margin:0; font-size:26px; font-weight:800; letter-spacing:-.02em; line-height:1.15; color:var(--neu-c-ink); }
 [data-neu] .neu-day-ask-w{ margin:0; font-size:14.5px; line-height:1.5; color:var(--neu-c-ink2); }
+[data-neu] .neu-day-sample{ display:inline-block; padding:0 8px; margin:0 2px; border-radius:10px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font-size:12px; font-weight:700; line-height:20px; }
 [data-neu][data-neu] .neu-day-ask .neu-key.is-big{ box-shadow:var(--neu-lit-hi); }
 [data-neu] [data-neu-day-preview] > [data-day-offer]{ padding:var(--sp-5); border:0; border-radius:28px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
 
