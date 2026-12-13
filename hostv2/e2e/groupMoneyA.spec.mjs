@@ -123,3 +123,31 @@ test('TA3 if it rains: the plan, who calls it, and the note guests get', async (
   await tapTargets(page, '[data-neu-rain]');
   await inkAndLight(page, '[data-neu-rain]');
 });
+
+test('RK4 rain on the day: the forecast turns, the playbook\'s wet-weather plan joins the list under its own tier', async ({ page }) => {
+  // The forecast is a fixture: the weather routes answer with moderate rain, 100% chance, for the event day. The plan is the cookout playbook's.
+  const day = quietDateIn(4);
+  const noon = new Date(day + 'T12:00:00');
+  await page.route('**/api/weather/geocode**', (r) => r.fulfill({ json: { result: { lat: 38.9, lon: -77.04 } } }));
+  await page.route('**/api/weather/onecall**', (r) => r.fulfill({ json: { timezone_offset: -noon.getTimezoneOffset() * 60, hourly: [],
+    daily: [{ dt: Math.floor(noon.getTime() / 1000), pop: 1, weather: [{ main: 'Rain', description: 'moderate rain', icon: '10d' }], temp: { min: 48, max: 54 } }] } }));
+  await bootNeu(page, { ...BASE, venueKind: 'home', venue: '', venueName: 'Our place', venueCity: 'Annapolis', venueState: 'MD', indoorOutdoor: 'outdoor', date: day, startTime: '3:00 PM' }, { section: /What could go wrong|Risks/ });
+  const row = page.locator('[data-row="risk-wx-rain"]');
+  await row.scrollIntoViewIfNeeded();
+  await expect(row).toContainText('Rain on the day.');
+  await expect(row).toContainText('If the forecast turns');
+  // the lead card carries the forecast line once the rows above it are covered; the row itself says the plan when opened
+  await row.click(); await page.waitForTimeout(600);
+  await expect(page.getByText('Pop the canopies or move the spread to the garage/indoors; grill under cover; notify the family the morning of — the function still happens.').first()).toBeVisible();
+});
+
+test('RK4 a clear forecast adds no rain row', async ({ page }) => {
+  const day = quietDateIn(4);
+  const noon = new Date(day + 'T12:00:00');
+  await page.route('**/api/weather/geocode**', (r) => r.fulfill({ json: { result: { lat: 38.9, lon: -77.04 } } }));
+  await page.route('**/api/weather/onecall**', (r) => r.fulfill({ json: { timezone_offset: -noon.getTimezoneOffset() * 60, hourly: [],
+    daily: [{ dt: Math.floor(noon.getTime() / 1000), pop: 0, weather: [{ main: 'Clear', description: 'clear sky', icon: '01d' }], temp: { min: 60, max: 75 } }] } }));
+  await bootNeu(page, { ...BASE, venueKind: 'home', venue: '', venueName: 'Our place', venueCity: 'Annapolis', venueState: 'MD', indoorOutdoor: 'outdoor', date: day, startTime: '3:00 PM' }, { section: /What could go wrong|Risks/ });
+  await expect(page.getByText(/^\d+ open$/).first()).toBeVisible();
+  await expect(page.locator('[data-row="risk-wx-rain"]')).toHaveCount(0);
+});
