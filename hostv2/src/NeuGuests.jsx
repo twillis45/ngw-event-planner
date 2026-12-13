@@ -254,7 +254,7 @@ function AddingNotes({ rows }) {
 }
 
 /** The counts header (GI2, GI7): the number that matters left, the rest said short on the right. */
-export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onList }) {
+export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onList, late }) {
   const open = Math.max(0, (planned || 0) - named);
   let left; let right;
   if (onList) { left = ['On the list', named]; right = planned ? ['of ' + planned + ' planned', open > 0 ? open + ' open ' + (open === 1 ? 'seat' : 'seats') : ''].filter(Boolean) : []; }
@@ -264,6 +264,8 @@ export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onLis
     left = ['Coming, of ' + of, counts.yes];
     right = [counts.maybe ? counts.maybe + ' maybe' : '', counts.pending ? counts.pending + ' no reply' : '', counts.no ? counts.no + ' can’t make it' : ''].filter(Boolean);
     right = [right.join(' · '), counts.pending && ev.rsvpDeadline && !ps.replyByPassed ? 'replies by ' + shortDay(ev.rsvpDeadline) : ''].filter(Boolean);
+    // GA11: someone added after the invite went out is the news, so the two lines say how many are on the list and who hasn't had it.
+    if (late && late.count > 0) right = [named + ' on the list', late.count + (late.count === 1 ? ' hasn’t' : ' haven’t') + ' had the invite'];
   } else if (planned) {
     left = ['Planning for', planned];
     right = [named + ' named', open > 0 ? open + ' open ' + (open === 1 ? 'seat' : 'seats') : ''].filter(Boolean);
@@ -298,7 +300,7 @@ export default function NeuGuestsBody({ p }) {
         ) : (<>
           {preview && preview.count > 0
             ? <GuestCounts ev={ev} ps={{ ...ps, locked: 0 }} planned={planned} named={named + preview.count} counts={counts} showReplies={false} onList />
-            : <GuestCounts ev={ev} ps={ps} planned={planned} named={named} counts={counts} showReplies={showReplies} />}
+            : <GuestCounts ev={ev} ps={ps} planned={planned} named={named} counts={counts} showReplies={showReplies} late={late} />}
           {named >= FIND_FROM && <input className="neu-g-find" type="search" placeholder="Find someone on the list" aria-label="Find someone on the list" value={find} onChange={(e) => setFind(e.target.value)} />}
           <GuestRoom guests={guests} planned={planned} showReplies={showReplies} openGuest={openGuest} find={find.trim()} adding={preview && preview.count > 0 ? preview.rows : null} />
           {preview && preview.count > 0 && <AddingNotes rows={preview.rows} />}

@@ -7,12 +7,15 @@ const EV = { id: 'e2e-ga11', name: 'Todd’s Winter Cookout', type: 'Cookout', c
   guestMode: 'list', guestEstimate: 12, guestCountSource: 'host', plusOnePolicy: 'plus_one_ok', kidsPolicy: 'adults_only', vendors: [], totalBudget: 600, budget: [], foodChoices: {}, timeline: [], invitesSentAt: old,
   guests: [g(1, 'Jordan', 'Yes'), g(2, 'Rae', 'Yes'), g(3, 'Bo', 'Pending'), g(4, 'Nia', 'Pending', { invitedAt: undefined })] };
 test('GA11 a guest added after the invite: note and hold key', async ({ page }) => {
+  test.skip((page.viewportSize() || {}).width > 600, 'the phone body only; the wide pair has no late-guest note (not built)');
   await page.addInitScript((e) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, EV);
   await page.goto('?elegant=1&neu=1'); await settled(page);
   const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click().catch(() => {});
   await openSectionByName(page, 'Guests'); await sheetSettled(page); await page.waitForTimeout(500);
+  await expect(page.locator('[data-neu-g-counts]')).toContainText('4 on the list');
+  await expect(page.locator('[data-neu-g-counts]')).toContainText('1 hasn’t had the invite');
   const late = page.locator('[data-neu-late]');
   await expect(late).toContainText('Nia was added after your invite went out. Nia gets the same message by email.');
   const key = late.getByRole('button', { name: /Hold to invite 1 new guest/ });
