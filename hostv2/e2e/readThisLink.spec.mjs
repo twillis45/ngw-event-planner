@@ -10,6 +10,8 @@ const LINKS = [
   ['Kayak', 'https://www.kayak.com/flights/IAD-CUN/2027-03-13/2027-03-18', 'IAD'],
   ['Google ?q=', 'https://www.google.com/travel/flights?q=Flights%20to%20CUN%20from%20BWI%20on%202027-03-13%20through%202027-03-18', 'BWI'],
   ['Skyscanner', 'https://www.skyscanner.com/transport/flights/dca/cun/270313/270318/', 'DCA'],
+  // the owner's own paste (12/13/2026): a city name, not a code, and Google's trailing session parameters
+  ['Google ?q= naming a city', 'https://www.google.com/travel/flights?q=Flights+from+BWI+to+Cancun+on+2027-01-15+returning+2027-01-20&sei=iGYea9zBA7GX4O0PqsqWCQ&sgst=1797154440_AeR99zmUvjKj0DaetksnxAqKxHIwG0b1eSM6zzOcjCn_9zXrLg', 'BWI'],
 ];
 
 for (const [name, url, from] of LINKS) {
@@ -54,3 +56,26 @@ test('a link that is not a flight search says so and saves nothing', async ({ pa
   const ev = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events')).find((e) => e.id === 'c-link'));
   expect((ev.flights || {}).link).toBeUndefined();
 });
+
+// owner 12/13/2026: "screen doesn't have kayak or skyscanner" — a trip with only a town said nothing about why
+for (const [tag, town, flights, expectNames, expectMissing] of [
+  ['a town with two airports: Google alone, and it says what is missing', 'New York', { from: 'BWI' }, ['Google Flights'], /Add the airport you are flying into to search Kayak and Skyscanner too/],
+  ['home airport typed, the town gives the destination', 'Cancún', { from: 'BWI' }, ['Google Flights', 'Kayak', 'Skyscanner'], null],
+]) {
+  test('Kayak and Skyscanner on a trip with only a town: ' + tag, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
+    await page.addInitScript((ev) => {
+      if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([ev])); localStorage.setItem('ngw-hostv2-last-event', ev.id);
+      localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+    }, { ...TRIP, id: 'c-town', venueCity: town, flights });
+    await page.goto('./?neu=1&noanalytics=1'); await settled(page);
+    if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+    await openSectionByName(page, 'Bookings'); await page.waitForTimeout(1500);
+    const names = await page.locator('[data-flight-choice]').evaluateAll((els) => els.map((e) => e.getAttribute('data-flight-choice')));
+    expect(names).toEqual(expectNames);
+    if (expectMissing) await expect(page.locator('[data-flight-missing]')).toHaveText(expectMissing);
+    else await expect(page.locator('[data-flight-missing]')).toHaveCount(0);
+  });
+}

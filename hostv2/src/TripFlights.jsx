@@ -10,8 +10,10 @@ import { withTripRow, tripPrepaid, tripMoney } from '@app/lib/tripBudget';
 import { tripInsuranceRange } from '@app/lib/budgetEstimator';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { formatCurrency } from '@app/lib/currency';
-import { flightSearchLink, flightSearchChoices } from '@app/lib/flightSearch';
-import { readFlightLink } from '@app/lib/flightLink';
+import { flightSearchLink, flightSearchChoices, flightSearchMissing } from '@app/lib/flightSearch';
+import useWorldAirports from './useWorldAirports.js';
+import { readFlightLink, linkPlaceLookup } from '@app/lib/flightLink';
+import { loadWorldAirports } from '@app/lib/airports';
 import { addFare, chooseFare } from '@app/lib/flightFares';
 import FlightsCockpit from './FlightsCockpit.jsx';
 import { neuOn } from './neuMode.js';
@@ -36,8 +38,9 @@ function TripFlightsCard({ event, patch }) {
   // A pasted link is read by its ADDRESS only (lib/flightLink): route and dates. Never fetched, and a fare is never guessed.
   const [pasted, setPasted] = useState('');
   const [linkSaid, setLinkSaid] = useState(null);
-  const readPasted = () => {
-    const r = readFlightLink(pasted);
+  const readPasted = async () => {
+    await loadWorldAirports();   // a link may name a city; the world list is what resolves it
+    const r = readFlightLink(pasted, linkPlaceLookup(event));
     if (!r) { setLinkSaid({ bad: true }); return; }
     const air = Array.isArray(f.airports) ? f.airports : [];
     const hasTo = air.some((x) => x && String(x.code || '').toUpperCase() === r.to);
@@ -46,7 +49,10 @@ function TripFlightsCard({ event, patch }) {
     setLinkSaid({ r, differs: !!(event && event.date && String(event.date).slice(0, 10) !== r.depart) });
   };
   const door = flightSearchLink({ ...event, flights: { ...f, from } });
-  const choices = flightSearchChoices({ ...event, flights: { ...f, from } });
+  useWorldAirports();
+  const evFlights = { ...event, flights: { ...f, from } };
+  const choices = flightSearchChoices(evFlights);
+  const missing = flightSearchMissing(evFlights);
   const n = tripMoney(total);
   const [otherAir, setOtherAir] = useState(!!f.airline && !AIRLINES.includes(f.airline));
   const empty = n == null && !from.trim() && !code.trim() && !note.trim() && !airline.trim();
@@ -101,6 +107,7 @@ function TripFlightsCard({ event, patch }) {
       {door && <div data-flight-door style={{ margin: 'var(--sp-2) 0 var(--sp-3)' }}>
         {choices.map((c) => <a key={c.name} className="mini" data-flight-choice={c.name} href={c.href} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', marginRight: 'var(--sp-2)', marginBottom: 'var(--sp-2)' }}>{choices.length > 1 ? 'Search on ' + c.name.replace(' Flights', '') : 'Search flights on Google'}</a>)}
         <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>Opens with {door.said.join(', ')} already in it. Fares are {choices.length > 1 ? 'theirs' : 'Google’s'}, not ours; add the ones you find below.</p>
+        {missing.length > 0 && <p className="grounding" data-flight-missing style={{ margin: 'var(--sp-2) 0 0' }}>Add {missing.join(' and ')} to search Kayak and Skyscanner too.</p>}
       </div>}
       <div className="lodge-form" data-flight-options>
         <span className="of" style={{ gridColumn: '1 / -1' }}>Fares you are comparing</span>

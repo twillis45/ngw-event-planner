@@ -10,12 +10,14 @@ import { withTripRow, tripPrepaid, tripMoney } from '@app/lib/tripBudget';
 import { tripInsuranceRange } from '@app/lib/budgetEstimator';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { formatCurrency } from '@app/lib/currency';
-import { flightSearchLink, flightSearchChoices } from '@app/lib/flightSearch';
-import { readFlightLink } from '@app/lib/flightLink';
+import { flightSearchLink, flightSearchChoices, flightSearchMissing } from '@app/lib/flightSearch';
+import { readFlightLink, linkPlaceLookup } from '@app/lib/flightLink';
+import { loadWorldAirports } from '@app/lib/airports';
 import { addFare, chooseFare, chosenFare, addFoundFares, retypeFare } from '@app/lib/flightFares';
 import { fareSearchFrom, fareTotals, travelerCount, normalizeFareResponse, isExpired, clockTime, localClock, legsLine, FARE_SOURCE } from '@app/lib/fareLookup';
 import { airlineSite } from '@app/lib/contactLinks';
 import { useFareServiceOn, findFares as defaultFindFares } from './fareService.js';
+import useWorldAirports from './useWorldAirports.js';
 import './neu-flights.css';
 
 const AIRLINES = ['American', 'Delta', 'United', 'Southwest', 'JetBlue', 'Spirit', 'Frontier', 'Alaska'];
@@ -76,7 +78,9 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   const chosen = chosenFare(opts);
   const evFlights = { ...event, flights: { ...f, from } };
   const door = flightSearchLink(evFlights);
+  useWorldAirports();
   const choices = flightSearchChoices(evFlights);
+  const missing = flightSearchMissing(evFlights);
   const search = fareSearchFrom(evFlights);
   const travelers = travelerCount(event);
   const hasFrom = !!from.trim();
@@ -92,8 +96,9 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   const saveFrom = () => { const v = from.trim(); if (v !== String(f.from || '')) save({ from: v }); };
   const totalsOf = (o) => fareTotals(o.total, travelers);
 
-  const readPasted = () => {
-    const r = readFlightLink(pasted);
+  const readPasted = async () => {
+    await loadWorldAirports();   // a link may name a city; the world list is what resolves it
+    const r = readFlightLink(pasted, linkPlaceLookup(event));
     if (!r) { setLinkSaid({ bad: true }); go('link'); return; }
     const air = Array.isArray(f.airports) ? f.airports : [];
     const hasTo = air.some((x) => x && String(x.code || '').toUpperCase() === r.to);
@@ -185,6 +190,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       {choices.map((c) => <a key={c.name} className="neu-fl-key neu-fl-door" data-flight-choice={c.name} href={c.href} target="_blank" rel="noopener noreferrer">
         <span>{choices.length > 1 ? 'Search on ' + c.name.replace(' Flights', '') : 'Search flights on Google'}</span></a>)}
       <p className="neu-fl-note">Opens with {door.said.join(', ')} already in it. Fares are {choices.length > 1 ? 'theirs' : 'Google’s'}, not ours; type the ones you find.</p>
+      {missing.length > 0 && <p className="neu-fl-note" data-flight-missing>Add {missing.join(' and ')} to search Kayak and Skyscanner too.</p>}
     </div>);
   const typeForm = (
     <div className="neu-fl-type" data-flight-options>

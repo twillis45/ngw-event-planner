@@ -2,6 +2,8 @@
 // Google's terms forbid automated reads of its pages and it has no public fare API, so nothing here is fetched.
 // An address carries the route and dates and nothing else: no fare, no times. Those are never invented.
 // readFlightLink(url) -> { from, to, depart, back, source } | null
+import { airportSearch } from './airports';
+
 const CODE = /^[A-Za-z]{3}$/;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const yymmdd = (s) => (/^\d{6}$/.test(s) ? '20' + s.slice(0, 2) + '-' + s.slice(2, 4) + '-' + s.slice(4, 6) : null);
@@ -23,7 +25,27 @@ function fromTfs(tfs) {
   return done('Google Flights', codes[0], codes[1], dates[0], dates[1] && dates[1] !== dates[0] ? dates[1] : null);
 }
 
-export function readFlightLink(raw) {
+// A place named in words ("Cancun") becomes a code only when exactly one airport we hold matches it. Never a guess.
+const fold = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+function placeToCode(token, lookup) {
+  const t = String(token || '').trim();
+  if (CODE.test(t)) return t;
+  if (!t || typeof lookup !== 'function') return null;
+  const codes = [...new Set((lookup(t) || []).filter((a) => a && a.code && (fold(a.city) === fold(t) || fold(a.name).startsWith(fold(t)))).map((a) => String(a.code).toUpperCase()))];
+  return codes.length === 1 ? codes[0] : null;
+}
+
+/** The airports a link's place names may resolve to: the trip's own first, then the reference list. */
+export function linkPlaceLookup(event) {
+  const own = ((event && event.flights && event.flights.airports) || []).filter((a) => a && a.code);
+  return (name) => {
+    const f = fold(name);
+    const mine = own.filter((a) => fold(a.name).includes(f) || fold(a.city).includes(f));
+    return mine.length ? mine : airportSearch(name, 8);
+  };
+}
+
+export function readFlightLink(raw, lookup) {
   let u;
   try { u = new URL(String(raw || '').trim()); } catch (e) { return null; }
   const host = u.hostname.replace(/^www\./, '');
@@ -34,10 +56,13 @@ export function readFlightLink(raw) {
     const q = u.searchParams.get('q') || '';
     const when = q.match(/\bon (\d{4}-\d{2}-\d{2})(?:.*?(?:returning|through|until|to) (\d{4}-\d{2}-\d{2}))?/i);
     // Google reads the route in either order: "from IAD to CUN" or "to CUN from IAD".
-    const fwd = q.match(/\bfrom ([A-Za-z]{3})\b.*?\bto ([A-Za-z]{3})\b/i);
-    const rev = q.match(/\bto ([A-Za-z]{3})\b.*?\bfrom ([A-Za-z]{3})\b/i);
-    const [from, to] = fwd ? [fwd[1], fwd[2]] : rev ? [rev[2], rev[1]] : [];
-    return from && when ? done('Google Flights', from, to, when[1], when[2]) : null;
+    // Each end is a code or a place name, up to the next keyword.
+    const END = "([A-Za-z][A-Za-z .'-]*?)";
+    const fwd = q.match(new RegExp('\\bfrom ' + END + ' to ' + END + '(?= on \\d|$)', 'i'));
+    const rev = q.match(new RegExp('\\bto ' + END + ' from ' + END + '(?= on \\d|$)', 'i'));
+    const [a, b] = fwd ? [fwd[1], fwd[2]] : rev ? [rev[2], rev[1]] : [];
+    const from = placeToCode(a, lookup), to = placeToCode(b, lookup);
+    return from && to && when ? done('Google Flights', from, to, when[1], when[2]) : null;
   }
   if (host.endsWith('kayak.com') && parts[0] === 'flights') {
     const r = (parts[1] || '').split('-');
