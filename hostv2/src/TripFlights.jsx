@@ -13,8 +13,16 @@ import { formatCurrency } from '@app/lib/currency';
 import { flightSearchLink, flightSearchChoices } from '@app/lib/flightSearch';
 import { readFlightLink } from '@app/lib/flightLink';
 import { addFare, chooseFare } from '@app/lib/flightFares';
+import FlightsCockpit from './FlightsCockpit.jsx';
+import { neuOn } from './neuMode.js';
 
-export default function TripFlights({ event, patch }) {
+// The depth look (?neu=1) is the staged flow (canvas FLC1–FLC11); every link without it keeps the one card below.
+export default function TripFlights(props) {
+  const neu = (() => { try { return neuOn(window.location.search); } catch { return false; } })();
+  return neu ? <FlightsCockpit {...props} /> : <TripFlightsCard {...props} />;
+}
+
+function TripFlightsCard({ event, patch }) {
   const f = (event.flights && typeof event.flights === 'object') ? event.flights : {};
   const [total, setTotal] = useState(f.totalCost ? String(f.totalCost) : '');
   const AIRLINES = ['American', 'Delta', 'United', 'Southwest', 'JetBlue', 'Spirit', 'Frontier', 'Alaska'];
