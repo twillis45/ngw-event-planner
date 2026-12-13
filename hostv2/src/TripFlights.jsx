@@ -4,6 +4,8 @@
 // the same row the stay writes (lib/tripBudget). No fare is looked up or
 // estimated: an empty field stays empty, and nothing is sent anywhere.
 import { useState } from 'react';
+import CityField from './CityField.jsx';
+import { airportPicks } from '@app/lib/airports';
 import { withTripRow, tripPrepaid, tripMoney } from '@app/lib/tripBudget';
 import { tripInsuranceRange } from '@app/lib/budgetEstimator';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
@@ -73,8 +75,9 @@ export default function TripFlights({ event, patch }) {
       <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>{/couple/i.test(String((event && event.type) || '')) ? 'You book your own flights. Keep what was paid in total and the confirmation.' : 'Everyone books their own flight. Keep what was paid in total and the confirmation.'}{' '}It stays on this plan; nothing here is sent anywhere.</p>
       <div className="lodge-form">
         <label className="lodge-f full"><span className="of">Flying from</span>
-          <input className="field" placeholder="Your airport or city, like IAD" value={from}
-            onChange={(e) => setFrom(e.target.value)} aria-label="Airport or city you fly from" /></label>
+          {/* The world's airports, by city or code (lib/airports loads them on demand). A pick writes the three letters. */}
+          <CityField placeholder="Your airport or city, like IAD or Lisbon" value={from} ariaLabel="Airport or city you fly from"
+            suggest={(q) => airportPicks(q, 'code')} onChange={setFrom} /></label>
       </div>
       <div className="lodge-form" data-flight-paste>
         <label className="lodge-f full"><span className="of">Paste a flight link</span>
