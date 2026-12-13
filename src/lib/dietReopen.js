@@ -25,7 +25,10 @@ function reopenRows(fresh, fp) {
   const checkable = fresh.length > 0 && fresh.every((t) => THING[t] && DIET_KEYWORD_KEYS.includes(t));
   if (checkable) {
     const hit = mine.filter((i) => fresh.some((t) => itemDietaryFlags(i.item, [t]).length)).map((i) => i.short || i.item);
-    rows.push({ label: 'On your menu', value: hit.length ? 'check ' + joinNames(hit) : 'nothing with ' + fresh.map((t) => THING[t]).join(' or ') });
+    // An ALLERGY is never given an all-clear: matching dish NAMES cannot see a sauce, a hidden ingredient or cross-contact (owner 12/13).
+  const allergic = fresh.some((t) => ALLERGY_TAGS.includes(t));
+  const things = fresh.map((t) => THING[t]).join(' or ');
+  rows.push({ label: 'On your menu', value: hit.length ? 'check ' + joinNames(hit) : allergic ? 'no dish name says ' + things + ' · read the labels' : 'nothing with ' + things });
   }
   const bring = bringingRows(fp).length;
   if (bring > 0) rows.push({ label: 'Dishes guests bring', value: bring + ' · ask them' });

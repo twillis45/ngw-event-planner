@@ -228,7 +228,7 @@ test('C24: a reply that adds an allergy after Dietary needs was noted says so on
   await expect(card.locator('[data-chip]:not([data-chip-new])')).toHaveText(['Vegetarian']);
   // the board's row under the card: the host buys no shellfish on this menu, and nobody brings dishes here
   const rows = page.locator('[data-parts-kit="food"] [data-reopen-rows] [data-reopen-row]');
-  await expect(rows).toHaveText(['On your menunothing with shellfish']);
+  await expect(rows).toHaveText(['On your menuno dish name says shellfish · read the labels']);
 });
 test('C24: the rows under the card say what the menu holds for the new need and how many dishes guests bring', async ({ page }) => {
   const plan = { ...PLAN, id: 'diet-reopen-bring', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true, dietaryNotedTags: ['Vegetarian'],
