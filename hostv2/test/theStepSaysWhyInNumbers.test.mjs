@@ -10,6 +10,10 @@ describe('foodStepWhy', () => {
   it('diet: what is noted so far and who has not said', () => {
     expect(foodStepWhy('diet', { dietLine: '1 nut allergy', mealsOpen: 3 })).toBe('1 nut allergy so far; 3 guests haven’t picked a meal.');
     expect(foodStepWhy('diet', { dietLine: '1 nut allergy', mealsOpen: 0 })).toBe('1 nut allergy so far.');
+    // W4 (canvas): "1 nut allergy so far; 3 haven't said."
+    expect(foodStepWhy('diet', { dietLine: '1 nut allergy', dietSilent: 3 })).toBe('1 nut allergy so far; 3 haven’t said.');
+    expect(foodStepWhy('diet', { dietLine: '1 nut allergy', dietSilent: 1 })).toBe('1 nut allergy so far; 1 hasn’t said.');
+    expect(foodStepWhy('diet', { dietLine: '', dietSilent: 2, mealsOpen: 2 })).toBe('2 haven’t said; 2 guests haven’t picked a meal.');
     expect(foodStepWhy('diet', { dietLine: '', mealsOpen: 0 })).toBe('Nothing noted yet.');
   });
   it('shopping: the count, then what is left by name when three or fewer remain', () => {

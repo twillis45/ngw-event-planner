@@ -8,7 +8,8 @@ const join = (xs) => (xs.length > 1 ? xs.slice(0, -1).join(', ') + ' and ' + xs[
 export function foodStepWhy(step, s, items = []) {
   const st = s || {};
   if (step === 'diet') {
-    const parts = [st.dietLine ? st.dietLine + ' so far' : null, mealsOpenLine(st.mealsOpen) || null].filter(Boolean);
+    const quiet = Number(st.dietSilent) || 0;
+    const parts = [st.dietLine ? st.dietLine + ' so far' : null, quiet > 0 ? quiet + (quiet === 1 ? ' hasn’t said' : ' haven’t said') : null, mealsOpenLine(st.mealsOpen) || null].filter(Boolean);
     return parts.length ? parts.join('; ') + '.' : 'Nothing noted yet.';
   }
   if (step === 'bring') return 'Raised: someone’s bringing it. Sunken: no one yet.';
