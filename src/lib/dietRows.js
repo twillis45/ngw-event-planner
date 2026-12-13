@@ -148,6 +148,17 @@ export function guestDietCounts(event) {
   return out;
 }
 
+/** Guests who are coming (or have not answered) and have given no dietary word at all: no notes, no chips, no meal (the diet step's "3 haven't said"). */
+export function guestsSilentOnDiet(event) {
+  let n = 0;
+  for (const g of (Array.isArray(event && event.guests) ? event.guests : [])) {
+    if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
+    const people = personNeeds(g);
+    if (people.every((p) => !p.items.length && !p.meal && !p.tags.length)) n += 1;
+  }
+  return n;
+}
+
 // The allergies: a reported one is a safety fact, not a preference. Gluten-free
 // is one (owner, 12/6/2026: "add celiac"): a celiac guest is not a preference.
 export const ALLERGY_TAGS = Object.freeze(['Nut allergy', 'Shellfish', 'Egg allergy', 'Soy allergy', 'Fish allergy', 'Sesame allergy', 'Gluten-free']);

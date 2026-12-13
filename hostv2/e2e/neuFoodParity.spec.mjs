@@ -209,9 +209,10 @@ test('C24 control: with every reported need noted there is no reopen card', asyn
 // W4 · dietary needs lit, W9 · Bought lit: the next step says what is true now under its title, on the phone page.
 test('W4: with the menu settled and nothing noted, the diet step says what is noted so far and who has not said', async ({ page }) => {
   const plan = { ...PLAN, id: 'why-diet', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS,
-    guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', needs: 'nut allergy' }, { id: 'b', name: 'Kim', rsvp: 'yes' }] };
+    guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', needs: 'nut allergy' }, { id: 'b', name: 'Kim', rsvp: 'yes' }, { id: 'c', name: 'Lee', rsvp: 'yes' }, { id: 'd', name: 'Ann', rsvp: 'maybe' }, { id: 'e', name: 'Bo', rsvp: 'no' }] };
   await boot(page, '&neu=1', plan, false);
-  await expect(page.locator('[data-parts-kit="food"] [data-step-why]')).toHaveText(/^1 nut allergy so far/);
+  // three coming guests have said nothing (the one who declined is not counted, nor is the one who named an allergy)
+  await expect(page.locator('[data-parts-kit="food"] [data-step-why]')).toHaveText('1 nut allergy so far; 3 haven’t said.');
 });
 test('W9: with the menu and diet done, the list step says how much is bought and what is biggest to buy', async ({ page }) => {
   const plan = { ...PLAN, id: 'why-list', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true };

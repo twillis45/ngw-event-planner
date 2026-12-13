@@ -12,7 +12,7 @@ import { decisionIdentityFor } from './selectedAction';
 import { actionRoute } from './taskRoute';
 import { resolveRoute } from './routeResolver';
 import { bringingTally } from './foodBringing';
-import { dietCountsFor, mealTally, mealsOpenLine, unnotedGuestNeeds } from './dietRows';
+import { dietCountsFor, guestsSilentOnDiet, mealTally, mealsOpenLine, unnotedGuestNeeds } from './dietRows';
 import { venueFor } from './venueFor';
 import { venueParked } from './venuePark';
 import { derivePlaceIntelligence } from './placeIntelligence';
@@ -111,6 +111,7 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     dietPicked: Object.keys(picks).filter((id) => safe(() => isDietaryChoice({ id }), false) && Array.isArray(picks[id]))
       .flatMap((id) => picks[id])
       .map((x) => String(x || '').trim()).filter((x) => x && !/^\s*(nobody|no one|none)\b/i.test(x)).join(', '),
+    dietSilent: safe(() => guestsSilentOnDiet(ev), 0),
     mealsOpen: safe(() => mealTally(ev).unanswered, 0),
     bring: safe(() => bringingTally(plan), { named: 0, total: 0 }),
     lines: Number(plan && plan.shoppingCount) || 0,
