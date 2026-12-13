@@ -122,3 +122,17 @@ test('F33 (?neu=1, phone): the Who brings what step opens Bringing', async ({ pa
   await expect(sheet).toBeVisible();
   await expect(sheet).toContainText(/Bringing|Who brings/i);
 });
+
+// F51 (?neu=1): "What's in the estimate" opens and closes, and holds the meal counts guests have given.
+test('F51 (?neu=1): What’s in the estimate toggles, and shows the meal counts the guests gave', async ({ page }) => {
+  const plan = { ...PLAN, id: 'f51', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS,
+    guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', meal: 'Vegetarian' }, { id: 'b', name: 'Kim', rsvp: 'yes', meal: 'Standard' }, { id: 'c', name: 'Lee', rsvp: 'yes', meal: 'Standard' }] };
+  await bootFood(page, '&neu=1', plan);
+  const sheet = page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])');
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  await sheet.getByRole('button', { name: /^What’s in the estimate$/ }).click();
+  await expect(sheet.getByRole('button', { name: /^Hide what’s in the estimate$/ })).toBeVisible();
+  await expect(sheet).toContainText(/Meals: .*Standard.2/);
+  await sheet.getByRole('button', { name: /^Hide what’s in the estimate$/ }).click();
+  await expect(sheet.getByRole('button', { name: /^What’s in the estimate$/ })).toBeVisible();
+});
