@@ -51,7 +51,7 @@ describe('no restriction is assumed', () => {
   test('(premise) the restriction lists are really here', () => {
     // Every assertion below is vacuous over an empty sweep.
     const all = dietaryDecisions();
-    expect(all.map((x) => x.type).sort()).toEqual(['Bridal Shower', 'Brunch', 'Crab Feast', 'Dinner Party']); // Brunch on 12/12/2026
+    expect(all.map((x) => `${x.type}/${x.d.id}`).sort()).toEqual(['Birthday/allergies', 'Bridal Shower/allergies', 'Bridal Shower/dietary', 'Brunch/allergies', 'Brunch/dietary', 'Crab Feast/allergies', 'Crab Feast/dietary', 'Dinner Party/allergies', 'Dinner Party/dietary', 'Baby Shower/allergies'].sort()); // split into allergies + diets 12/13/2026 (Baby Shower's diets stays pick-one: its authored pregnancy-safe pick)
   });
 
   test('THE FIX: no restriction list authors a default', () => {
@@ -64,20 +64,20 @@ describe('no restriction is assumed', () => {
     // The effective read, not the authored field — `choicePickFor` is what the
     // spread, the budget and the task list actually call, and it falls back
     // through `proposedPickFor` as well as the literal default.
-    for (const { type } of dietaryDecisions()) {
-      expect(`${type}: ${JSON.stringify(choicePickFor(untouched(type), 'dietary'))}`).toBe(`${type}: null`);
+    for (const { type, d } of dietaryDecisions()) {
+      expect(`${type}/${d.id}: ${JSON.stringify(choicePickFor(untouched(type), d.id))}`).toBe(`${type}/${d.id}: null`);
     }
   });
 
   test('and the picker presses nothing before the host has spoken', () => {
     // This is the host-visible half. `chosen` is what the chips read for
     // aria-pressed; anything non-null here is the app claiming an answer.
-    for (const { type } of dietaryDecisions()) {
-      const opts = playbookDecisionOptions(untouched(type), 'dietary');
-      expect(`${type}: ${JSON.stringify(opts.chosen)}`).toBe(`${type}: null`);
+    for (const { type, d } of dietaryDecisions()) {
+      const opts = playbookDecisionOptions(untouched(type), d.id);
+      expect(`${type}/${d.id}: ${JSON.stringify(opts.chosen)}`).toBe(`${type}/${d.id}: null`);
       // The options themselves are untouched — this is not a decision that lost
       // its content, only its assumption.
-      expect(opts.options.length).toBeGreaterThanOrEqual(5);
+      expect(opts.options.length).toBeGreaterThanOrEqual(3);
     }
   });
 

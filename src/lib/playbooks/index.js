@@ -1069,7 +1069,7 @@ const authoredOption = (d, v) => !!(d && Array.isArray(d.options) && d.options.i
 // + RSVP + dietary/allergy ask", "Confirm guest count + collect dietary…" and
 // Bachelorette's "Drinking mix + dietary/no-alcohol needs" are other questions
 // (11/21/2026; isDietaryChoiceIsTheDietaryQuestion.test.js lists them).
-const isDietaryChoice = (c) => /^dietary(_|$)/.test(String((c && c.id) || ''));
+const isDietaryChoice = (c) => /^(dietary|allergy|allergies)(_|$)/.test(String((c && c.id) || ''));
 export function openFoodChoices(event, plan) {
   const p = plan !== undefined ? plan : (() => { try { return playbookFoodPlan(event); } catch (_e) { return null; } })();
   if (!p) return null;
@@ -2639,11 +2639,11 @@ export function topPlaybookDecision(event, asOf) {
 
   if (blocksDietary) {
     return {
-      id: `pb-decision-${event.id}-dietary`,
+      id: `pb-decision-${event.id}-allergies`,
       kind: 'decision',
       category: 'decision',
-      decision: 'dietary',
-      title: 'Collect dietary restrictions & allergies',
+      decision: 'allergies',
+      title: 'Collect food allergies',
       // The hero ask, authored (2026-08-17). The title is 40 characters and
       // heroAskFor's cutoff is 26, so this item showed the host "Your next
       // step." — the last of the placeholder cases in the T-3 census, and the
@@ -2656,7 +2656,7 @@ export function topPlaybookDecision(event, asOf) {
       ask: allergyAsk(event),
       consequence: 'Lock the menu only after allergies are in — one unflagged allergy is a safety issue, not a courtesy. Collect from your guest list before buying food.',
       level: 'attention',
-      primaryCta: 'Collect dietary needs',
+      primaryCta: 'Collect allergies',
       // A host notes allergies inline on the food plan (count-based; guests self-report
       // the rest via RSVP) — routing them to the roster dead-ends on a faces list with
       // no allergy field. A planner collects per-guest on the roster. Route per persona.
@@ -2665,7 +2665,7 @@ export function topPlaybookDecision(event, asOf) {
         : { eventId: event.id, tab: 'Guests', focusField: 'guest-roster' },
       eventId: event.id,
       owner: 'host',
-      provenance: { source: `${playbook.type} playbook`, rule: 'decision-first: dietary before menu/food' },
+      provenance: { source: `${playbook.type} playbook`, rule: 'decision-first: allergies before menu/food' },
     };
   }
 
@@ -4594,7 +4594,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
   const depMet = (depId) => {
     if (lockedIds.has(depId)) return true;
     if (knownParts.has(depId) && knownParts.get(depId).metDependents) return true;
-    if (depId === 'dietary' && di.resolved) return true;
+    if ((depId === 'dietary' || depId === 'allergies') && di.resolved) return true;
     if (depId === 'headcount' || depId === 'count') return gc.resolved;
     return false;
   };
@@ -5610,6 +5610,10 @@ const DIET_KEYWORDS = {
   // stored data and new data at once, with no migration.
   // Gated by dietVocabularyResolves.test.js, which enumerates every vocabulary
   // in the tree rather than naming files.
+  // The Allergies decision's own labels (owner, 12/13/2026): a milk allergy and celiac
+  // flag the same lines as Dairy-free and Gluten-free, but are named as allergies.
+  'Milk allergy':      { re: /\b(cheese|butter|cream|milk|yogurt|ranch|custard|ice cream|mac (&|and) cheese)\b/i, label: 'dairy' },
+  'Celiac':            { re: /\b(bread|rolls?|buns?|cornbread|crackers?|pasta|noodle|flour|cake|pie|cookie|biscuit|wheat|pretzel|crust|breaded|stuffing|cobbler|pudding|tortilla|bun)\b/i, label: 'gluten' },
   'Egg allergy':       { re: /\b(eggs?|mayo|mayonnaise|aioli|custard|meringue|quiche|frittata|omelet)\b/i, label: 'egg' },
   'Soy allergy':       { re: /\b(soy|soya|tofu|edamame|miso|tempeh|tamari|soybean)\b/i, label: 'soy' },
   'Shellfish allergy': { re: /\b(shrimp|crabs?|lobster|clams?|oysters?|mussels?|scallops?|crawfish|shellfish|prawn)\b/i, label: 'shellfish' },
@@ -6766,7 +6770,7 @@ export function playbookFoodPlan(event, opts = {}) {
   // how many guests have them, so they do not join `specialDiets` (counts) and
   // do not set `dietaryResolved` (which means resolved PER GUEST). The honest
   // tiering between the three stores is preserved, not flattened.
-  const chipDiets = answerList((event.foodChoices || {}).dietary)
+  const chipDiets = [...answerList((event.foodChoices || {}).allergies), ...answerList((event.foodChoices || {}).dietary)]
     .map((s) => String(s).trim())
     .filter((s) => s && Object.prototype.hasOwnProperty.call(DIET_KEYWORDS, s));
   const activeDiets = [...new Set([...specialDiets.map((d) => d.diet), ...rosterDiets, ...chipDiets])];

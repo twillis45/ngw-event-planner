@@ -139,7 +139,7 @@ describe('the plan an untouched Birthday had before the bands', () => {
     const b = plan(ev({})).board.flat();
     expect(b).toEqual(expect.arrayContaining(['age_band', 'surprise']));
     const wasBoard = ['dietary', 'headcount', 'cake', 'food_style', 'alcohol', 'theme', 'f-date', 'f-venue', 'f-headcount'];
-    expect(b.filter((id) => !wasBoard.includes(id)).sort()).toEqual(['age_band', 'surprise']);
+    expect(b.filter((id) => !wasBoard.includes(id)).sort()).toEqual(['age_band', 'allergies', 'surprise']); // allergies: Birthday's allergy call has chips since the 12/13/2026 split
   });
 });
 

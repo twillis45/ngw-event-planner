@@ -193,7 +193,7 @@ describe('decisionIntelligence — priority-tier scoring', () => {
     expect(scoreDecision(allLow, 'planner', 'planning', [])).toBe(base);
     // A genuinely high-tier authored decision (crab dietary: weight 'high') DOES get a
     // fractional boost → proves the term fires for modelled importance, not for blanks.
-    const dietary = crab.decisions.find((d) => d.id === 'dietary');
+    const dietary = crab.decisions.find((d) => d.id === 'allergies');
     expect(dietary.weight).toBe('high');
     expect(Number.isInteger(scoreDecision(dietary, 'planner', 'planning', []))).toBe(false);
   });

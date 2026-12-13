@@ -26,7 +26,7 @@ describe('Wave-2e structural tiebreak', () => {
     // Crab Feast (Wave-2a scenario): dietary (high) still leads; steam floats over where_buy.
     const b = playbookDecisionBoard({ id: 'e', type: 'Crab Feast', date: dateN(0), guestMode: 'count', guestCount: 20 }, asOf);
     const ids = b.open.map((r) => r.id);
-    expect(ids.indexOf('dietary')).toBe(0);
+    expect(ids.indexOf('allergies')).toBe(0);
     expect(ids.indexOf('steam_vs_order')).toBeLessThan(ids.indexOf('where_buy'));
     // every structural tiebreak value is bounded to [0, 0.2] — never a full importance step.
     for (const r of b.open) {

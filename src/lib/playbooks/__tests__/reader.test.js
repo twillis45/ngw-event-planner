@@ -253,8 +253,8 @@ describe('55G decision-first gate', () => {
   test('dietary unresolved (count locked, no meal/needs) → surface "Collect dietary", block food', () => {
     const ev = dp({ guests: guests((i) => ({ meal: 'Standard', needs: '' })) }); // all Yes, nothing recorded
     const d = topPlaybookDecision(ev, ASOF);
-    expect(d && d.decision).toBe('dietary');
-    expect(d.title).toMatch(/dietary/i);
+    expect(d && d.decision).toBe('allergies');
+    expect(d.title).toMatch(/allerg/i);
     const tasks = playbookTasks(ev, ASOF);
     expect(tasks.some((t) => t.phase === 'food')).toBe(false);
   });

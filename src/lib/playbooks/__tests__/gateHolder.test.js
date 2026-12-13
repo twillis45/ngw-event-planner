@@ -50,9 +50,9 @@ describe('dependency-driven ordering (gate-holders lead)', () => {
     const asof = '2026-07-14';
     const dOut = (n) => { const x = new Date('2026-07-14T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
     const b = playbookDecisionBoard({ id: 'bd', type: 'Birthday', date: dOut(30), guestMode: 'count', guestCount: 30 }, asof);
-    const dietary = b.open.find((r) => r.id === 'dietary');
+    const dietary = b.open.find((r) => r.id === 'allergies');
     if (dietary) {
-      expect(b.open[0].id).toBe('dietary');                        // safety leads outright
+      expect(b.open[0].id).toBe('allergies');                        // safety leads outright
       const hc = b.open.find((r) => r.id === 'headcount');
       if (hc && hc.gateHolder) expect(b.open.indexOf(hc)).toBeGreaterThan(0); // the high-weight gate sits below it
     }

@@ -39,10 +39,11 @@ const apply = (ev, patch) => ({
 });
 
 describe('the type is derived where the shape is unmistakable', () => {
-  test('a ten-option dietary list is MULTI', () => {
-    const d = decisionOf('Dinner Party', 'dietary');
-    expect(d.options.length).toBeGreaterThanOrEqual(9);
+  test('an eight-option allergy list and a seven-option diet list are MULTI', () => {
+    const d = decisionOf('Dinner Party', 'allergies');
+    expect(d.options.length).toBeGreaterThanOrEqual(8);
     expect(decisionTypeFor(d)).toBe('multi');
+    expect(decisionTypeFor(decisionOf('Dinner Party', 'dietary'))).toBe('multi');
   });
 
   test('Crab Feast dietary too', () => {
@@ -155,7 +156,7 @@ describe('a gate reading a multi answer matches on intersection', () => {
     for (const pb of ALL_PLAYBOOKS) {
       for (const d of (pb.decisions || [])) if (d && isMultiDecision(d)) multi.add(d.id);
     }
-    expect([...multi].sort()).toEqual(['dietary']);
+    expect([...multi].sort()).toEqual(['allergies', 'dietary']);
     const targets = new Set();
     const walk = (o, depth) => {
       if (!o || depth > 8 || typeof o !== 'object') return;

@@ -174,7 +174,7 @@ const friendsgiving = {
     },
     {
       id: 'dietary_table',
-      label: 'Who has an allergy or dietary need to plan around?',
+      label: 'Who has a food allergy to plan around?',
       options: ['Nobody at this table', 'One or two needs — label dishes and plan a safe plate', 'Several — plan dishes everyone can eat'],
       default: 'One or two needs — label dishes and plan a safe plate',
       when: 'T-14d',

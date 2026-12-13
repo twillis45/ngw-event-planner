@@ -38,7 +38,7 @@ export const DIET_TAGS = Object.freeze([
 // or "No alcohol" counted toward nothing.
 const ANSWER_TAGS = Object.freeze({
   peanut: 'Nut allergy', peanuts: 'Nut allergy', 'tree nuts': 'Nut allergy', 'tree nut': 'Nut allergy',
-  milk: 'Dairy-free', 'wheat / gluten': 'Gluten-free', wheat: 'Gluten-free', gluten: 'Gluten-free',
+  milk: 'Dairy-free', 'milk allergy': 'Dairy-free', 'wheat / gluten': 'Gluten-free', wheat: 'Gluten-free', gluten: 'Gluten-free',
   'no alcohol': 'Alcohol-free',
   celiac: 'Gluten-free', coeliac: 'Gluten-free', 'celiac disease': 'Gluten-free',
 });

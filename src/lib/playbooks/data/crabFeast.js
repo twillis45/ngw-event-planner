@@ -16,6 +16,7 @@
 // (see `knowledge`), authored honestly and labeled `synthesized` until a
 // foreground verification pass attaches citations. ESM default export.
 
+import { ALLERGY_OPTIONS } from '../../dietOptions';
 import { CRAB_SERVING_GUIDE } from '../../crabServing.js';
 
 const crabFeast = {
@@ -98,7 +99,8 @@ const crabFeast = {
     // is no researched factor for it. The contract's sanctioned marker for "this
     // decision does not drive the cost model" is the honest answer; inventing a cost
     // factor to satisfy a test would be fabricating data.
-    { id: 'dietary', ask: 'Who can’t eat shellfish — and what will they eat instead?', label: 'Shellfish allergies and dietary needs', timingCategory: 'dietary_collection', weight: 'high', reversibility: 'costly', emotionalWeight: 'med', difmCapable: 'needs-host', priorityBasis: { rationale: 'An allergy is an ER risk and has to be known before the crabs are ordered.', tier: 'reasoned' }, options: ['Shellfish', 'Nut allergy', 'Gluten-free', 'Dairy-free', 'Vegetarian', 'Vegan', 'Halal', 'Kosher', 'Alcohol-free'], default: null, when: 'T-10d', blocks: ['food'], noCostEffect: true, why: 'The whole menu is shellfish. A guest with an allergy needs a separate plate kept away from the crab steam and tools, and you need to know before you order the crabs; your invite asks every guest.' },
+    { id: 'allergies', ask: 'Does anyone have a shellfish or other food allergy?', label: 'Allergies', decisionType: 'multi', timingCategory: 'dietary_collection', options: [...ALLERGY_OPTIONS], default: null, when: 'T-10d', blocks: ['food'], noCostEffect: true, weight: 'high', reversibility: 'costly', emotionalWeight: 'med', difmCapable: 'needs-host', priorityBasis: { rationale: 'An allergy is an ER risk and has to be known before the crabs are ordered.', tier: 'reasoned' }, why: 'The whole menu is shellfish. A guest with an allergy needs a separate plate kept away from the crab steam and tools, and you need to know before you order the crabs; your invite asks every guest.' },
+    { id: 'dietary', ask: 'Any vegetarians or diets to cook around, besides the crab?', label: 'Diets and preferences', decisionType: 'multi', timingCategory: 'dietary_collection', options: ['Vegetarian', 'Vegan', 'Dairy-free', 'Halal', 'Kosher', 'Alcohol-free'], default: null, when: 'T-10d', blocks: ['food'], noCostEffect: true, weight: 'med', reversibility: 'costly', emotionalWeight: 'low', difmCapable: 'needs-host', priorityBasis: { rationale: 'A guest who skips the crab by choice still needs a plate; ask before the crabs are ordered.', tier: 'reasoned' }, why: 'Guests who do not eat crab for a reason of diet, not allergy, still need something on the table. Ask with the invite so there is a plate for them.' },
     // THE FEAST'S OWN FOOD CALL (audit 2 lane A P1-5, lane C P0-7). `foodCall`
     // makes this the hero's food ask in place of the generic cook / cater /
     // potluck trio, which proposed "A caterer handles it" over a run of show

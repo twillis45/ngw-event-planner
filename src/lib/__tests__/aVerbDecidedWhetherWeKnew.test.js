@@ -61,8 +61,8 @@ describe('the same act grounds however the label words it', () => {
     //
     // So the grounding is IDENTICAL and its cause is better. Asserted on the
     // declaration, because that is what carries it now.
-    const d = decisionOf('Crab Feast', 'dietary');
-    expect(d.label).toBe('Shellfish allergies and dietary needs');
+    const d = decisionOf('Crab Feast', 'allergies');
+    expect(d.label).toBe('Allergies');
     expect(d.timingCategory).toBe('dietary_collection');
     const cat = detectTimingCategory(d);
     expect(cat && cat.category).toBe('dietary_collection');
@@ -103,9 +103,13 @@ describe('the same act grounds however the label words it', () => {
       return cat && cat.category === 'dietary_collection';
     });
     expect(collectors.map(({ pb, d }) => `${pb}/${d.id}`).sort()).toEqual([
+      'Baby Shower/allergies',
       'Baby Shower/dietary',
+      'Birthday/allergies',
       'Birthday/dietary',
+      'Bridal Shower/allergies',
       'Bridal Shower/dietary',
+      'Crab Feast/allergies',
       'Crab Feast/dietary',
     ]);
     // Dinner Party still grounds — on the invitation cadence, not this one.

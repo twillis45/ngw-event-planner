@@ -19,11 +19,15 @@ const foodCue = (e) => {
 // A tag names a need without saying that's everyone, so the allergy step stays
 // owed (theChipsReachTheSpread NEGATIVE CONTROL) — but it is asked as the
 // follow-up about everyone else, never as the same question again.
-describe('a pick on the authored diet call is heard by the allergy ask', () => {
+describe('a pick on the authored allergy call is heard by the allergy ask; a diet pick is not', () => {
   for (const type of ['Crab Feast', 'Dinner Party']) {
+    test(type + ': a diet pick is no allergy', () => {
+      const d = (getPlaybook(type).decisions || []).find((x) => x.id === 'dietary');
+      expect(allergyAsk(ev(type, { foodChoices: { dietary: [d.options[0]] } }))).toBe('Who has a food allergy?');
+    });
     test(type, () => {
       const pb = getPlaybook(type);
-      const d = (pb.decisions || []).find((x) => /^dietary(_|$)/.test(x.id));
+      const d = (pb.decisions || []).find((x) => x.id === 'allergies');
       expect(d).toBeTruthy();
       const pick = d.options.find((o) => !/^\s*(nobody|no one|none)\b/i.test(o));
       const e = ev(type, { foodChoices: { [d.id]: pick } });
