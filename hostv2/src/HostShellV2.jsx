@@ -157,6 +157,7 @@ import DoneCard from './DoneCard.jsx';
 import { guestsDoneCopy } from './partDone.js';
 import { guestPathState, inviteSentLabel } from '@app/lib/guestPath';
 import NeuCalmEntry, { CALM_SEEN_KEY } from './NeuCalmEntry.jsx';
+import NeuOneAtATime from './NeuOneAtATime.jsx';
 import { keepHouseholds } from './neuKeepHouseholds.js';
 import { useNeuPhoto, PhotoSwitch, NeuAtmosphere } from './NeuHostPhoto.jsx';
 import { announce, ensureLiveRegion } from './neuAnnounce.js';
@@ -2465,6 +2466,7 @@ export default function HostShellV2() {
   // instead of the app. The initialiser depends on nothing in component scope,
   // and hook ORDER stays consistent across renders, so hoisting is safe.
   const [profile, setProfileState] = useState(() => { try { return JSON.parse(localStorage.getItem('ngw-profile')) || null; } catch { return null; } });
+  const [oaaOpen, setOaaOpen] = useState(false); // S1/S6: the shopping run one at a time (?neu=1)
   const neuPhoto = useNeuPhoto(profile); // FB1/FB2: her photo in the calm entry and under Next step (?neu=1)
 
   // HOME AREA IN (destination detection): "is this a destination?" is a relation
@@ -27996,12 +27998,18 @@ export default function HostShellV2() {
                         // only count on the list.
                         const rc = storeRunCount(items, event, null, () => true);
                         if (!rc.total) return null;
-                        return (
+                        // S1 / S6: the lines still to buy on this run, in the list's own order; a tap buys through the list's own check-off.
+                        const oaaLines = runLines(items, event, null).map((it) => ({ id: it.id, it, name: it.short || it.item, amount: it.qty && it.unit ? it.qty + ' ' + it.unit : '' }));
+                        const oaaCost = (it) => (it.locked != null ? Number(it.locked) : ((Number(it.low) || 0) + (Number(it.high) || 0)) / 2);
+                        return (<>
                           <div className="neu-store-head" {...(shopStore ? { 'data-store-head': '' } : { 'data-list-head': '' })}>
                             <h2 className="nsh-name">{shopStore ? runName : 'The list'}</h2>
                             <span className="nsh-count">{rc.bought} of {rc.total}</span>
                           </div>
-                        );
+                          {rc.bought < rc.total && <button type="button" className="neu-oaat-open" data-oaat-open onClick={() => setOaaOpen(true)}>One at a time</button>}
+                          {oaaOpen && <NeuOneAtATime title={shopStore ? runName : 'The list'} lines={oaaLines} bought={rc.bought} total={rc.total}
+                            onBought={(id) => { const l = oaaLines.find((x) => x.id === id); if (l) toggleGot(l.it, oaaCost(l.it)); }} onClose={() => setOaaOpen(false)} />}
+                        </>);
                       })()}
                       {(stores.length > 1 || priceStore) && (() => {
                         // ── ONE LINE, NOT A CHIP RAIL (round 7, approved 12/4/2026) ──
