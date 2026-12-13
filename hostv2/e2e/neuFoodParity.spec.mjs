@@ -42,6 +42,50 @@ test('SH9: the swaps open with the board\'s sentence; a swapped line says what i
   await expect(sw.locator('[data-swap-now]')).toHaveCount(0);
 });
 
+test('SH9: Back goes back for THIS line only (a second swapped line keeps its swap), sits clear of the reasons, and the swap is counted at the right price', async ({ page }) => {
+  const sheet = await boot(page);
+  const swapOne = async (name) => {
+    const rowText = await sheet.getByRole('button', { name: new RegExp('^Open ' + name) }).first().innerText();
+    const item = await openRow(sheet, name);
+    const sw = item.locator('[data-swaps]');
+    if (!(await sw.count())) return null;
+    await sw.locator('summary').click();
+    const before = rowText.match(/\$[\d,]+(?:\.\d+)?–\$[\d,]+(?:\.\d+)?/);
+    await sw.locator('.chips .chip').first().click();
+    await expect(item.locator('[data-swap-now]')).toBeVisible();
+    return { item, before: before && before[0] };
+  };
+  const first = await swapOne('Chicken wings');
+  // the price the list counts the swap at is the line's own range when the swap has no price of its own
+  const counted = await first.item.locator('[data-swap-now]').innerText();
+  const ownPrice = /Counts at its own price/.test(await first.item.locator('[data-swaps]').innerText());
+  if (!ownPrice && first.before) expect(counted).toContain(first.before);
+  // Back sits clear of the last reason
+  const gap = await first.item.locator('[data-swaps]').evaluate((el) => {
+    const b = el.querySelector('[data-swap-back]').getBoundingClientRect(); const l = [...el.querySelectorAll('.neu-swaps li')].pop().getBoundingClientRect();
+    return b.top - l.bottom;
+  });
+  expect(gap).toBeGreaterThanOrEqual(8);
+  const w = await first.item.locator('[data-swap-intro]').evaluate((e) => getComputedStyle(e).fontWeight);
+  expect(Number(w)).toBeLessThanOrEqual(400);
+  await page.keyboard.press('Escape');
+  // a second line, swapped too
+  const names = await sheet.getByRole('button', { name: /^Open / }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || e.textContent).slice(0, 12));
+  let second = null; let secondName = null;
+  for (const n of names) {
+    const short = String(n).replace(/^Open\s+/, '').split(/[,·.]/)[0].trim();
+    if (!short || /^Chicken/.test(short)) continue;
+    second = await swapOne(short);
+    if (second) { secondName = short; break; }
+    await page.keyboard.press('Escape');
+  }
+  expect(second, 'a second line that has swaps').toBeTruthy();
+  await second.item.locator('[data-swap-back]').click();
+  await expect(second.item.locator('[data-swap-now]')).toHaveCount(0);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
+  expect(Object.keys(saved.foodSwap || {}).length, 'the first line keeps its swap (' + secondName + ' went back)').toBe(1);
+});
+
 // W15 · Is it enough?: the opened line draws its amount against the aim and says what a guest gets.
 test('W15: an opened line draws the portion meter, a notch at the aim and a fill inside the track, with the sentence under it', async ({ page }) => {
   const sheet = await boot(page);
