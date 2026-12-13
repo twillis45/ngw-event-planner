@@ -1,5 +1,6 @@
 // flightFares — the fares a host is comparing, as a shortlist with one chosen (owner 12/13/2026). PURE.
 // Fares are typed or taken from a pasted link's address; nothing here looks a price up.
+import { fareFromOffer } from './fareLookup';
 const clean = (s) => String(s || '').trim();
 
 export function addFare(opts, fare) {
@@ -22,3 +23,28 @@ export function chooseFare(opts, i) {
 }
 
 export const chosenFare = (opts) => (Array.isArray(opts) ? opts.find((o) => o && o.status === 'chosen') : null) || null;
+
+/** Found offers join the shortlist as fare records (source, search time, offer id and expiry kept). The same offer is never added twice. */
+export function addFoundFares(opts, offers, searchedAt) {
+  const list = Array.isArray(opts) ? opts : [];
+  const have = new Set(list.map((o) => o && o.offerId).filter(Boolean));
+  const add = (Array.isArray(offers) ? offers : []).filter((o) => o && o.id && !have.has(o.id)).map((o) => fareFromOffer(o, searchedAt));
+  return add.length ? [...list, ...add] : list;
+}
+
+/** The host types a total in place of a fare: it becomes a typed fare, with no source, time or expiry left on it. */
+export function retypeFare(opts, i, total) {
+  const list = Array.isArray(opts) ? opts : [];
+  const t = Number(total);
+  if (!(i >= 0 && i < list.length) || !Number.isFinite(t) || t <= 0) return list;
+  const { airline, status, link } = list[i];
+  return list.map((o, j) => (j === i ? { airline, total: t, ...(link ? { link } : null), ...(status ? { status } : null) } : o));
+}
+
+/** The host edits a found fare's total: the typed figure is kept beside it, and the source stays on the record. */
+export function overrideFare(opts, i, total) {
+  const list = Array.isArray(opts) ? opts : [];
+  const t = Number(total);
+  if (!(i >= 0 && i < list.length) || !Number.isFinite(t) || t <= 0) return list;
+  return list.map((o, j) => (j === i ? { ...o, total: t, typedTotal: t } : o));
+}
