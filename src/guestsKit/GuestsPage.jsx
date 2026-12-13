@@ -802,7 +802,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const neuBundle = NeuBody ? {
     ev, save, ps, steps: path.steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest,
     text, setText, add: () => { const ed = addNamesEdit(ev, addLines, { splitCouples: true }); if (!ed) return; const split = addLines.some((l) => detectCoupleNames(guestLine(l).name)); if (save(ed)) { setText(''); setContact(''); setCouple(split ? { lines: addLines, before: guests } : null); } },
-    couple, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, onInvite, late: ev.invitesSentAt ? lateInvite(ev) : null, onInviteLate, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
+    couple, coupleName: couple ? ((couple.lines || []).map((l) => guestLine(l).name).find((n) => detectCoupleNames(n)) || '') : '', preview: addPreviewNow, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, onInvite, late: ev.invitesSentAt ? lateInvite(ev) : null, onInviteLate, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
     canAdd: byName && !locked,
   } : null;
   const listPane = (<>

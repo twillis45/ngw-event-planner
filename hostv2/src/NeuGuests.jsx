@@ -176,7 +176,7 @@ export function Token({ g, label, ini, state, onOpen, plus, ring }) {
 }
 
 /** The room (GI2/GI3/GI7): one token per guest, households as trays, an empty ring for each seat still open. */
-export function GuestRoom({ guests, planned, showReplies, openGuest, find }) {
+export function GuestRoom({ guests, planned, showReplies, openGuest, find, adding }) {
   const ringOf = (g) => { if (!showReplies || rsvpState(g) !== 'pending' || !nudgedRecently(g)) return null; return Math.max(0.12, daysSinceNudge(g) / NUDGE_GAP_DAYS); };
   const shown = find ? findGuests(guests, find) : guests;
   const tok = (g) => {
@@ -190,7 +190,16 @@ export function GuestRoom({ guests, planned, showReplies, openGuest, find }) {
   // A household is a tray when two or more share it; one on their own is a token on the plate.
   const raw = households(shown);
   const hh = raw ? (() => { const trays = raw.filter((x) => x.group && x.guests.length > 1); const rest = raw.filter((x) => !(x.group && x.guests.length > 1)).flatMap((x) => x.guests); return trays.length ? [...trays, { group: '', guests: rest }] : null; })() : null;
-  const open = find ? 0 : Math.max(0, (planned || 0) - guests.length);
+  // The names being typed rise as tokens (GI3): a couple (two lines that point at each other) sits in one tray.
+  const trays = []; const loose = [];
+  for (let i = 0; adding && i < adding.length; i++) {
+    const r = adding[i], nx = adding[i + 1];
+    if (nx && r.line.startsWith('with ' + firstOf(nx.name)) && nx.line.startsWith('with ' + firstOf(r.name))) {
+      const last = String(nx.name).trim().split(/\s+/).slice(-1)[0];
+      trays.push({ label: last + ' household · a couple counts as two', rows: [r, nx] }); i += 1;
+    } else loose.push(r);
+  }
+  const open = find ? 0 : Math.max(0, (planned || 0) - guests.length - (adding ? adding.length : 0));
   const seats = Math.max(0, Math.min(open, SEATS_SHOWN - Math.min(guests.length, SEATS_SHOWN)));
   const more = open - seats;
   return (
@@ -201,8 +210,15 @@ export function GuestRoom({ guests, planned, showReplies, openGuest, find }) {
           <div className="neu-g-toks">{x.guests.map(tok)}</div>
         </div>
       )) : null}
+      {trays.map((t) => (
+        <div className="neu-g-tray" key={t.label} data-tray-new={t.label}>
+          <p className="neu-g-traylab">{t.label}</p>
+          <div className="neu-g-toks">{t.rows.map((r, k) => <Token key={k} g={{ id: 'new-' + t.label + k, name: r.name }} ini={initials(r.name)} label={tokLabel(r.name)} onOpen={() => {}} />)}</div>
+        </div>
+      ))}
       <div className="neu-g-toks is-free">
         {(hh ? (hh.find((x) => !x.group) || { guests: [] }).guests : shown).map(tok)}
+        {loose.map((r, k) => <Token key={'new' + k} g={{ id: 'new-' + k, name: r.name }} ini={initials(r.name)} label={tokLabel(r.name)} onOpen={() => {}} />)}
         {Array.from({ length: seats }, (_, k) => <span key={'seat' + k} className="neu-g-seat" aria-hidden="true" />)}
       </div>
       {more > 0 && <p className="neu-g-fine neu-g-more">+{more} more seats open</p>}
@@ -229,11 +245,20 @@ function nudgedWord(guests) {
   );
 }
 
+/** GI3: a line under the room for each name typed with no way to reach it. */
+function AddingNotes({ rows }) {
+  const none = rows.filter((r) => r.line === 'no email or phone yet');
+  if (!none.length) return null;
+  const line = none.length === 1 ? firstOf(none[0].name) + ' has no email or phone yet.' : none.length + ' guests have no email or phone yet.';
+  return <p className="neu-g-fine neu-g-warnline" data-adding-note><i className="neu-g-dot" aria-hidden="true" />{line}</p>;
+}
+
 /** The counts header (GI2, GI7): the number that matters left, the rest said short on the right. */
-export function GuestCounts({ ev, ps, planned, named, counts, showReplies }) {
+export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onList }) {
   const open = Math.max(0, (planned || 0) - named);
   let left; let right;
-  if (ps.locked) { left = ['Locked at', ps.locked]; right = [named + ' named']; }
+  if (onList) { left = ['On the list', named]; right = planned ? ['of ' + planned + ' planned', open > 0 ? open + ' open ' + (open === 1 ? 'seat' : 'seats') : ''].filter(Boolean) : []; }
+  else if (ps.locked) { left = ['Locked at', ps.locked]; right = [named + ' named']; }
   else if (showReplies) {
     const of = planned || named;
     left = ['Coming, of ' + of, counts.yes];
@@ -256,7 +281,7 @@ export function GuestCounts({ ev, ps, planned, named, counts, showReplies }) {
  * (nothing here reads the plan another way): the plan, its saver, the path, the questions, the add box's state.
  */
 export default function NeuGuestsBody({ p }) {
-  const { ev, save, ps, steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest, text, setText, add, couple, keepAsWritten, hint, answersLine, openAnswers, onUpdates, waiting, canAdd, onInvite, inviteVal, late, onInviteLate, openLock } = p;
+  const { ev, save, ps, steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest, text, setText, add, couple, coupleName, preview, keepAsWritten, hint, answersLine, openAnswers, onUpdates, waiting, canAdd, onInvite, inviteVal, late, onInviteLate, openLock } = p;
   const [find, setFind] = useState('');
   const showReplies = trackReplies && (ps.sent || guests.some((g) => rsvpState(g) !== 'pending'));
   const asking = qs.length > 0;
@@ -271,9 +296,12 @@ export default function NeuGuestsBody({ p }) {
             <div className="neu-g-cr"><button type="button" className="neu-g-link" onClick={() => save(modeEdit('list'))}>Switch to a list of names</button></div>
           </div>
         ) : (<>
-          <GuestCounts ev={ev} ps={ps} planned={planned} named={named} counts={counts} showReplies={showReplies} />
+          {preview && preview.count > 0
+            ? <GuestCounts ev={ev} ps={{ ...ps, locked: 0 }} planned={planned} named={named + preview.count} counts={counts} showReplies={false} onList />
+            : <GuestCounts ev={ev} ps={ps} planned={planned} named={named} counts={counts} showReplies={showReplies} />}
           {named >= FIND_FROM && <input className="neu-g-find" type="search" placeholder="Find someone on the list" aria-label="Find someone on the list" value={find} onChange={(e) => setFind(e.target.value)} />}
-          <GuestRoom guests={guests} planned={planned} showReplies={showReplies} openGuest={openGuest} find={find.trim()} />
+          <GuestRoom guests={guests} planned={planned} showReplies={showReplies} openGuest={openGuest} find={find.trim()} adding={preview && preview.count > 0 ? preview.rows : null} />
+          {preview && preview.count > 0 && <AddingNotes rows={preview.rows} />}
           {ps.locked > 0 && openLock && <p className="neu-g-fine" data-locked-note>{'Food and seats size to ' + ps.locked + '. A late reply? '}<button type="button" className="neu-g-link" onClick={openLock}>Reopen it</button></p>}
           {late && onInviteLate && (<div className="neu-g-late" data-neu-late>
             <p className="neu-g-fine">{late.line}</p>
@@ -290,7 +318,7 @@ export default function NeuGuestsBody({ p }) {
           )}
           {canAdd && <p className="neu-g-fine">{named ? 'Paste a whole list: one guest per line. A name alone is enough.' : 'Paste a whole list: one guest per line. Email or phone is how the invite reaches them; a name alone is enough.'}</p>}
           {hint && <p className="neu-g-fine" data-couples-hint>{hint}</p>}
-          {couple && <p className="neu-g-note" data-couple>Couples count as two people. <button type="button" className="neu-g-link" onClick={keepAsWritten}>Keep as written</button></p>}
+          {couple && <p className="neu-g-note" data-couple>{coupleName ? '“' + coupleName + '” became two guests.' : 'Couples count as two people.'} <button type="button" className="neu-g-link" onClick={keepAsWritten}>Keep as written</button></p>}
         </>)}
         <button type="button" className="neu-g-row" data-neu-g-answers onClick={openAnswers}><span className="neu-g-rowl">Your answers<small>{answersLine}</small></span>{chev}</button>
       </>)}

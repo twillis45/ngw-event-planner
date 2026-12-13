@@ -106,3 +106,7 @@
 /* GA11: a guest added after the invite went out: who, how she hears, and one hold key (the page's lit signal) */
 [data-neu] .neu-g-late{ display:flex; flex-direction:column; gap:10px; }
 [data-neu] .neu-g-late .neu-g-fine{ margin:0; font-size:14px; color:var(--neu-c-ink); }
+
+/* GI3: a name typed with no way to reach it gets an amber dot and one line under the room */
+[data-neu] .neu-g-warnline{ display:flex; align-items:center; gap:10px; margin:0; font-size:14px; color:var(--neu-c-ink); }
+[data-neu] .neu-g-dot{ flex:none; width:var(--neu-led-size, 9px); height:var(--neu-led-size, 9px); border-radius:50%; background:var(--neu-status-needs); box-shadow:var(--neu-led-real-needs, 0 0 6px 1px var(--neu-status-needs)); }
