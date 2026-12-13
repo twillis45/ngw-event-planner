@@ -1,0 +1,87 @@
+{
+ "state": "S1-empty",
+ "width": 390,
+ "overflowX": {
+  "scrollW": 390,
+  "innerW": 390,
+  "over": false
+ },
+ "smallTargets": [
+  {
+   "who": "Choose a photo of the receipt",
+   "tag": "INPUT",
+   "w": 1,
+   "h": 1
+  }
+ ],
+ "contrast": {
+  "draftTag": {
+   "ratio": 10.21,
+   "need": 4.5,
+   "size": 13
+  },
+  "sends": {
+   "ratio": 10.21,
+   "need": 4.5,
+   "size": 13.5
+  },
+  "hint": {
+   "ratio": 10.21,
+   "need": 4.5,
+   "size": 16
+  },
+  "fine": {
+   "ratio": 10.21,
+   "need": 4.5,
+   "size": 16
+  }
+ },
+ "audit": [
+  "R7 covered by BUTTON: Choose a photo of the receipt"
+ ],
+ "attention": {
+  "distinctTextColors": 3,
+  "colors": {
+   "rgb(232, 234, 237)": 11,
+   "rgb(201, 205, 210)": 6,
+   "rgb(154, 160, 168)": 1
+  },
+  "biggest": {
+   "size": 16,
+   "text": "Butcher receiptDraft, not save"
+  },
+  "lit": [
+   "Save receipt"
+  ],
+  "buttons": [
+   {
+    "t": "Done",
+    "bg": "rgb(30, 32, 36)"
+   },
+   {
+    "t": "Read from a photo",
+    "bg": "rgb(30, 32, 36)"
+   },
+   {
+    "t": "Keep a photo only",
+    "bg": "rgb(30, 32, 36)"
+   },
+   {
+    "t": "Keep the photo with this rec",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "t": "Hide photo details",
+    "bg": "rgb(30, 32, 36)"
+   },
+   {
+    "t": "Some of this wasn’t for the ",
+    "bg": "rgba(0, 0, 0, 0)"
+   },
+   {
+    "t": "Save receipt",
+    "bg": "rgb(30, 32, 36)"
+   }
+  ]
+ }
+}

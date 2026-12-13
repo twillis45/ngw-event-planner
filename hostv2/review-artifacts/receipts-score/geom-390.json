@@ -1,0 +1,60 @@
+{
+ "width": 390,
+ "emptyHintVsSave": {
+  "hint": {
+   "t": 834,
+   "b": 852
+  },
+  "save": {
+   "t": 796,
+   "b": 842
+  },
+  "vh": 844,
+  "overlap": 8
+ },
+ "emptyFirstViewport": {
+  "read": "in view",
+  "sends": "in view",
+  "total": "in view",
+  "hint": "below fold (top 834)"
+ },
+ "clash": {
+  "vh": 844,
+  "totalTop": 644,
+  "clashTop": 788,
+  "clashBottom": 1136,
+  "clashHeight": 348,
+  "saveTop": 789,
+  "clashVisibleAtRest": true,
+  "distanceFromTotalToClash": 78,
+  "differsNoteTop": 744
+ },
+ "clashCopy": "The photo’s lines add up to $52.10, but its total says $55.40.\n\nKeep mine\nUse the photo’s total\nMine\nTotal\n$60\nParty\n$60\nChicken wings\n$60\nPhoto’s\nTotal\n$55.40\nParty\n$55.40\nChicken wings\n$55.40\n\nThese are party shares by your estimates, not the photo’s lines. Save uses the total in the field above.",
+ "headingVsUnmatched": {
+  "unmatched": [
+   1402,
+   1420
+  ],
+  "prev": [
+   1390,
+   1406
+  ],
+  "prevText": "Your split, by your estimates",
+  "overlapPx": 4
+ },
+ "retentionClip": {
+  "top": 0,
+  "bottom": 0,
+  "saveTop": 789,
+  "hiddenUnderSave": false,
+  "scroller": "rs-scroll",
+  "scrollerCanScroll": true
+ },
+ "thumb": {
+  "w": 0,
+  "h": 0
+ },
+ "dom": {
+  "viewerHasStoreOrDate": false
+ }
+}
