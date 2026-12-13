@@ -49,6 +49,7 @@ import { useBx } from './NeuBx.jsx';
 import { Glyph } from './glyphs.jsx';
 import { foodDoneCopy, venueDoneCopy, moneyDoneCopy } from './partDone.js';
 import NeuVenuePage from './NeuVenuePage.jsx';
+import NeuNotInTotal from './NeuNotInTotal.jsx';
 import { NeuStepCard, NeuQuestionPlate, NeuStartToFinish, NeuListWell, NeuBringing, NeuWellLegend } from './NeuVpParts.jsx';
 import { bringingRows } from '@app/lib/foodBringing';
 import '@app/guestsKit/kit.css';
@@ -481,7 +482,8 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
         })}
       </div>
       {mf.expected > 0 && <div className="neu-costtotal" data-money-total><span>What it should cost</span><b>{moneyText(mf, 'expected')}</b></div>}
-      {spend && spend.optionalLines > 0 && spend.optionalHigh > 0 && <p className="neu-niceline" data-money-nice>Nice-to-haves, not in this total: {formatMoney(spend.optionalLow)}–{formatMoney(spend.optionalHigh)} for {spend.optionalLines} {spend.optionalLines === 1 ? 'line' : 'lines'}.</p>}</>);
+      {spend && spend.optionalLines > 0 && spend.optionalHigh > 0 && <p className="neu-niceline" data-money-nice>Nice-to-haves, not in this total: {formatMoney(spend.optionalLow)}–{formatMoney(spend.optionalHigh)} for {spend.optionalLines} {spend.optionalLines === 1 ? 'line' : 'lines'}.</p>}
+      <NeuNotInTotal spend={spend} go={{ budget: a.budget, food: a.list || a.budget }} /></>);
   const sponsorsEl = sponsors && <PartRows data="sponsors" rows={[{ key: 'sponsors', label: 'Sponsors', go: a.sponsors }]} />;
   const after = (<>
     {engineEl}
