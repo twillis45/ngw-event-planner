@@ -76,3 +76,34 @@ test('TD8 everyone\'s part: the source line, the brief by owner, one hold that t
   await inkAndLight(page, '[data-neu-helper-part]');
   await noSideScroll(page);
 });
+
+test('TD11 as it ran: what ran all through the day with its tick count, and where the run of show came from', async ({ page }) => {
+  const ros = [
+    { id: 'r1', time: '14:30', segment: 'Foil pans warm', owner: 'Rae', generated: true, source: 'playbook' },
+    { id: 'r2', time: '15:00', segment: 'Doors: drinks on ice', owner: 'Rae' },
+    { id: 'r3', time: '15:45', segment: 'First plates off the grill', owner: 'Jordan' },
+  ];
+  await pinToday(page, '2026-12-20');
+  await bootNeu(page, { ...BASE, ros, rosDone: { r1: true, r2: true, r3: true, 'pb-during-e2e-ga-cleanup-0': true }, rosTicks: { 'pb-during-e2e-ga-cleanup-0': 3 }, date: '2026-12-19', startTime: '3:00 PM' });
+  await goToStage(page, 'The Day'); await page.waitForTimeout(1200);
+  const past = page.locator('[data-neu-as-it-ran]');
+  await expect(past).toContainText('3 of 3');
+  const through = past.locator('[data-neu-ran-through]');
+  await expect(through.getByText('All through the day')).toBeVisible();
+  await expect(through.locator('[data-ran-ticks]').first()).toHaveText('ticked 3 times');
+  await expect(past.locator('[data-neu-ran-source]')).toContainText('Where the run of show came from');
+  await expect(past.locator('[data-neu-ran-source]')).toContainText('The cookout playbook, timed back from doors at 3:00 PM');
+  await tapTargets(page, '[data-neu-as-it-ran]');
+  await inkAndLight(page, '[data-neu-as-it-ran]');
+  await noSideScroll(page);
+});
+
+test('a through-the-day tick is counted', async ({ page }) => {
+  await pinToday(page, '2026-12-19');
+  await bootNeu(page, { ...BASE, ros: [{ id: 'r1', time: '14:30', segment: 'Foil pans warm', owner: 'Rae' }], date: '2026-12-26', startTime: '8:00 AM' });
+  await goToStage(page, 'The Day'); await page.waitForTimeout(1200);
+  const row = page.getByRole('button', { name: /Keep cold sides on ice/ }).first();
+  await row.scrollIntoViewIfNeeded(); await row.click(); await page.waitForTimeout(500);
+  const ticks = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].rosTicks);
+  expect(ticks).toEqual({ 'pb-during-e2e-ga-cleanup-0': 1 });
+});

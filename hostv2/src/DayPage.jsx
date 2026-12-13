@@ -35,6 +35,7 @@ import { proposeStartTime, startTimeIsConfirmed } from '@app/lib/startTime';
 import { startTimeReading } from '@app/lib/startTimeFieldsToPersist';
 import { suggestableMoments } from '@app/lib/momentLibrary';
 import { partPath } from '@app/lib/partPath';
+import { runOfShowSource } from '@app/lib/runOfShowSource';
 import NeuIncidentPlan from './NeuIncidentPlan.jsx';
 import { DAY_PART, DAY_OF_LIST_LABEL, dayPathState, cueDoneLabel, dayStartQuestion, daySpine } from '@app/lib/partPathsDay';
 
@@ -619,6 +620,34 @@ export default function DayPage(props) {
       <div className="neu-live neu-past" data-neu-as-it-ran>
         <p className="neu-past-fig">{ran} of {n}</p>
         <p className="neu-clear-t">{ran === n ? 'Every moment ran. After is waiting when you are.' : (n - ran) + (n - ran === 1 ? ' moment wasn’t' : ' moments weren’t') + ' checked off. After is waiting when you are.'}</p>
+        {(() => {
+          // canvas TD11: what runs all through the day, with how often she ticked it; and where the day came from.
+          const during = (() => { try { return playbookDuringCues(event) || []; } catch { return []; } })();
+          const ticks = event.rosTicks || {};
+          const src = (() => { try { return runOfShowSource(event); } catch { return null; } })();
+          return (<>
+            {during.length > 0 && (
+              <div className="neu-ran-block" data-neu-ran-through>
+                <p className="neu-ran-h">All through the day</p>
+                {during.map((c) => {
+                  const n = ticks[c.id] || ((event.rosDone || {})[c.id] ? 1 : 0);
+                  return (
+                    <div className="neu-ran-row" key={c.id}>
+                      <span className="neu-ran-what">{c.segment}</span>
+                      <span className="neu-ran-ticks" data-ran-ticks>{n === 0 ? 'not ticked' : n === 1 ? 'ticked once' : 'ticked ' + n + ' times'}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {src && (
+              <div className="neu-ran-block" data-neu-ran-source>
+                <p className="neu-ran-h">Where the run of show came from</p>
+                <p className="neu-ran-what">{src.text}</p>
+              </div>
+            )}
+          </>);
+        })()}
         {typeof goAfter === 'function' && <button type="button" className="cta neu-live-done" data-neu-how-it-landed onClick={goAfter}>How it landed</button>}
       </div>
     );
@@ -1456,7 +1485,7 @@ export default function DayPage(props) {
                           <button key={c.id} className={'then-row' + (done[c.id] ? ' is-done' : '')}
                             style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', borderBottom: '1px solid var(--carbon-line)', color: 'inherit', font: 'inherit', cursor: 'pointer' }}
                             aria-pressed={!!done[c.id]}
-                            onClick={() => patchEvent({ rosDone: { ...done, [c.id]: !done[c.id] } },
+                            onClick={() => patchEvent({ rosDone: { ...done, [c.id]: !done[c.id] }, ...(done[c.id] ? {} : { rosTicks: { ...(event.rosTicks || {}), [c.id]: ((event.rosTicks || {})[c.id] || 0) + 1 } }) },
                               done[c.id] ? null : 'Handled: ' + String(c.segment || '').slice(0, 46) + '…')}>
                             <span className="dot" aria-hidden="true" />
                             <span className="d" style={{ minWidth: 54, color: 'var(--carbon-muted)' }}>ongoing</span>

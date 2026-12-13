@@ -220,3 +220,10 @@
 [data-neu] .neu-day-note-w{ margin:0; font-size:14.5px; line-height:1.5; color:var(--neu-c-ink2); }
 [data-neu] .neu-day-picks{ display:flex; flex-wrap:wrap; gap:8px; }
 [data-neu] .neu-day-picks .neu-key{ min-height:var(--neu-sz-tap, 46px); }
+
+/* AS IT RAN (TD11): what ran all through the day, and where the day came from: two carved blocks of ink on the plate. */
+[data-neu] .neu-ran-block{ display:flex; flex-direction:column; gap:8px; padding:14px 16px; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); text-align:left; }
+[data-neu] .neu-ran-h{ margin:0; font-size:13px; font-weight:700; letter-spacing:.02em; color:var(--neu-c-ink2); }
+[data-neu] .neu-ran-row{ display:flex; flex-direction:column; gap:2px; }
+[data-neu] .neu-ran-what{ margin:0; font-size:15px; line-height:1.4; color:var(--neu-c-ink); }
+[data-neu] .neu-ran-ticks{ font-size:13.5px; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }
