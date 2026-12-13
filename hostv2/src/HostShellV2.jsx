@@ -263,6 +263,7 @@ import MessagesSheet from './MessagesSheet.jsx';
 import { AfterStage } from './AfterPage.jsx';
 import ThanksSheet from './ThanksSheet.jsx';
 import NeuWrapped from './NeuWrapped.jsx';
+import NeuCalmTop from './NeuCalmTop.jsx';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import DeviceNotificationsRow from './DeviceNotificationsRow.jsx';
 import { claimCohostInvites, myCohostRoles } from '@app/lib/api/cohosts';
@@ -14784,6 +14785,42 @@ export default function HostShellV2() {
                   // which is open, via the same helper the ask hairline uses.
                   const partNames = (orient && orient.segments.length)
                     ? orient.segments.filter(s => s.handled).map(s => s.label).join(' · ') : null;
+                  const lookAround = () => { if (shellOn) { goShellTab('plan'); return; } try {
+                      // The below-fold scrolls the .app container, which silently ignores
+                      // scrollTo({behavior:'smooth'}) here — only a direct scrollTop assignment
+                      // actually moves it. Try smooth first (harmless where honored), then set
+                      // scrollTop directly so the reveal always lands (audit 2026-07-21).
+                      const anchor = document.querySelector('.efold, .then-fold') || [...document.querySelectorAll('.sect,.eyebrow,.shelf-label')].find(n => /worth keeping|coming up|where you stand|the rest/i.test(n.textContent || ''));
+                      const sc = (anchor && anchor.closest('.app')) || document.querySelector('.app') || document.scrollingElement;
+                      if (!sc) return;
+                      const target = anchor
+                        ? Math.max(0, anchor.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 12)
+                        : sc.scrollTop + Math.round((sc.clientHeight || 700) * 0.82);
+                      try { sc.scrollTo({ top: target, behavior: 'smooth' }); } catch {}
+                      sc.scrollTop = target;
+                    {/* ▸ not › — this handler sets scrollTop, it does not route. A
+                        navigation glyph on an in-place reveal is the fake affordance the
+                        shell's own rule forbids, and "anyway" argued against the click
+                        before the host made it. Say where it goes. */}
+                    } catch { /* no target */ } };
+                  // THE DEPTH LOOK (?neu=1): the same headline, the same statusNode, the same count line, names and expiry, as one
+                  // headline, one carved plate and one lit key (NeuCalmTop). The old branch below is untouched with the flag off.
+                  if (neuMode) {
+                    const hideProg = !!(ttHead && tallRibbon);
+                    return (
+                      <NeuCalmTop
+                        head={planHorizonShort
+                          ? (horizonIsTheDay ? 'Nothing more until the day.' : `Quiet until ${planHorizonShort}.`)
+                          : 'Nothing needs you today.'}
+                        status={statusNode}
+                        receipt={calmReceipt}
+                        segments={cpTotal > 0 && !hideProg && orient ? orient.segments : []}
+                        line={cpTotal > 0 && !hideProg ? (hairlineLabel(orient, { calm: true }) || `${cpDone} of ${cpTotal} plan parts handled`) : null}
+                        names={cpTotal > 0 && !hideProg ? partNames : null}
+                        expiry={cpTotal > 0 && ledgerExpiry && ledgerExpiryShort && !(tallTablet && tallRibbon) ? `${ledgerExpiryShort} is when ${ledgerExpiry.what}.` : null}
+                        onLook={lookAround} />
+                    );
+                  }
                   return (<>
                     {/* "ALL QUIET" deleted — it said the same word as the verdict line
                         40px below it ("All quiet — you're genuinely set for now"), and
@@ -14807,24 +14844,7 @@ export default function HostShellV2() {
                         and misled a design review. */}
                     {statusNode}
                     {calmReceipt}
-                    <button className="cp-look" onClick={() => { if (shellOn) { goShellTab('plan'); return; } try {
-                      // The below-fold scrolls the .app container, which silently ignores
-                      // scrollTo({behavior:'smooth'}) here — only a direct scrollTop assignment
-                      // actually moves it. Try smooth first (harmless where honored), then set
-                      // scrollTop directly so the reveal always lands (audit 2026-07-21).
-                      const anchor = document.querySelector('.efold, .then-fold') || [...document.querySelectorAll('.sect,.eyebrow,.shelf-label')].find(n => /worth keeping|coming up|where you stand|the rest/i.test(n.textContent || ''));
-                      const sc = (anchor && anchor.closest('.app')) || document.querySelector('.app') || document.scrollingElement;
-                      if (!sc) return;
-                      const target = anchor
-                        ? Math.max(0, anchor.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 12)
-                        : sc.scrollTop + Math.round((sc.clientHeight || 700) * 0.82);
-                      try { sc.scrollTo({ top: target, behavior: 'smooth' }); } catch {}
-                      sc.scrollTop = target;
-                    {/* ▸ not › — this handler sets scrollTop, it does not route. A
-                        navigation glyph on an in-place reveal is the fake affordance the
-                        shell's own rule forbids, and "anyway" argued against the click
-                        before the host made it. Say where it goes. */}
-                    } catch { /* no target */ } }}>See what’s below  ▸</button>
+                    <button className="cp-look" onClick={lookAround}>See what’s below  ▸</button>
                     {cpTotal > 0 && (
                       <>
                         {/* "on track" is a PACE word. The engine knows handled-or-open per
