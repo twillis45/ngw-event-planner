@@ -15,6 +15,7 @@ import { readFlightLink, linkPlaceLookup } from '@app/lib/flightLink';
 import { loadWorldAirports } from '@app/lib/airports';
 import { addFare, chooseFare, chosenFare, addFoundFares, retypeFare, addPastedFare } from '@app/lib/flightFares';
 import { rankDrafts, RANK_MODES } from '@app/lib/flightRanking';
+import { marksFor } from '@app/lib/airlineMarks';
 import { parseFlightResults, looksLikeResults, pasteSourceLine, dayMark } from '@app/lib/flightResultsText';
 import { FARE_BASIS, fareSearchFrom, fareTotals, travelerCount, normalizeFareResponse, isExpired, clockTime, localClock, legsLine, backLine, whyNotReached, fareModeNote, FARE_SOURCE } from '@app/lib/fareLookup';
 import { airlineSite } from '@app/lib/contactLinks';
@@ -43,6 +44,15 @@ const legSay = (l) => localClock(l.departAt) + ' → ' + localClock(l.arriveAt) 
   + (legsLine(l) ? ' · ' + legsLine(l) : '') + (l.via && l.via.length ? ' · via ' + l.via.join(', ') : '');
 // ASSUMPTION: the sites total for the travelers the host searched there, which this app cannot see; the count rule is FARE_BASIS, said in words.
 const basisWord = FARE_BASIS === 'for_trip' ? 'counted here as the total for the whole trip' : 'counted here as per person';
+
+// A neutral tile per airline: its IATA code, the same size and tone for everyone. No logo is drawn, fetched or linked.
+// The name is always written beside it, so the tile is decorative; an unknown airline shows its first letter.
+function AirlineMarks({ airline }) {
+  const marks = marksFor(airline);
+  if (!marks.length) return null;
+  return <span className="neu-fl-marks" aria-hidden="true" data-airline-marks>
+    {marks.map((m, i) => <span key={i} className="neu-fl-mark" data-mark={m.code} data-mark-known={m.known ? 'yes' : 'no'} aria-label={m.name}>{m.code}</span>)}</span>;
+}
 
 function Badge({ o }) {
   return <span className="neu-fl-src" data-fare-source={lookedUp(o) ? 'duffel' : isPasted(o) ? 'paste' : 'typed'}>{sourceLine(o)}</span>;
@@ -334,7 +344,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
         <ul className="neu-fl-offers" data-paste-drafts>
           {ranked.map(({ draft: d, reason, flags }) => (
             <li key={d.id} className="neu-fl-card" data-paste-draft>
-              <div className="neu-fl-cardtop"><span className="neu-fl-air">{d.airline}</span>
+              <div className="neu-fl-cardtop"><AirlineMarks airline={d.airline} /><span className="neu-fl-air">{d.airline}</span>
                 <span className="neu-fl-src" data-fare-source="paste">{pasteSourceLine({ site: ps.site, searchedAt: ps.at })}</span></div>
               <span className="neu-fl-times">{legSay(d)}</span>
               {d.back && <span className="neu-fl-times neu-fl-return" data-return-leg>Back {legSay(d.back)}</span>}
@@ -430,7 +440,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
               </div>);
             return (
               <div key={i} className="neu-fl-card" data-fare-row data-chosen={isChosen ? '' : undefined}>
-                <div className="neu-fl-cardtop"><span className="neu-fl-air">{o.airline}</span>
+                <div className="neu-fl-cardtop">{isPasted(o) && <AirlineMarks airline={o.airline} />}<span className="neu-fl-air">{o.airline}</span>
                   {lowest != null && tripMoney(o.total) === lowest && <span className="neu-fl-chip">Lowest total</span>}
                   <Badge o={o} /></div>
                 {o.departAt && o.arriveAt && <div className="neu-fl-times">{localClock(o.departAt)} → {localClock(o.arriveAt)}{o.arriveDayOffset ? ' ' + dayMark(o.arriveDayOffset) : ''}<span className="neu-fl-legs">{legsLine(o)}{o.via && o.via.length ? ' · via ' + o.via.join(', ') : ''}</span></div>}
