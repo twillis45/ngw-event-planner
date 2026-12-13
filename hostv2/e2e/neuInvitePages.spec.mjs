@@ -30,7 +30,7 @@ test('GA2, IV2, GA3 on the invite pages', async ({ page }) => {
   // IV2
   await kit.getByRole('button', { name: /^Design/ }).first().click();
   await page.getByRole('button', { name: 'Your words' }).first().click();
-  const count = page.locator('[data-msg-count]');
+  const count = page.locator('[data-message-count]');
   const len = await page.getByRole('textbox', { name: 'Your message' }).evaluate((el) => el.value.length);
   await expect(count).toHaveText(len + ' / 200');
   await page.getByRole('textbox', { name: 'Your message' }).fill('Bring a chair and an appetite');
