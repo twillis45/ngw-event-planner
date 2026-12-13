@@ -478,6 +478,7 @@ import { heartPlaceholders, heartFieldsFor } from '@app/lib/heartPrompts';
 import { useBreakpoint, useWideScreen, usePortrait } from '@app/lib/viewport';
 import { sectionGroups, nextOpenSection, ASK_LABEL, lodgingLabelFor, LODGING_LABEL, vendorsLabelFor, rowVoice } from '@app/lib/sectionDirectory';
 import { sectionIcon } from './sectionIcons';
+import { hostPacingLines } from '@app/lib/hostPacing';
 import { Glyph } from './glyphs';
 import PlanSwitcherSheet from './PlanSwitcherSheet.jsx';
 import SearchPalette from './SearchPalette.jsx';
@@ -24285,6 +24286,7 @@ export default function HostShellV2() {
                       { hostExperience: (profile && profile.hostExperience) === v ? null : v },
                       (profile && profile.hostExperience) === v ? 'Cleared.' : 'Noted — I will pace it to that.')}
                   />
+                  {(() => { const pl = hostPacingLines(profile, ((helperData && helperData.helpers) || []).length); return pl.experience ? <p className="grounding" data-pacing-line="experience" style={{ margin: '6px 0 0' }}>{pl.experience}</p> : null; })()}
                   <OptionList ariaLabel="Who is helping" style={{ marginTop: 'var(--sp-2)' }}
                     value={(profile && profile.hostCapacity) || null}
                     options={[
@@ -24295,6 +24297,7 @@ export default function HostShellV2() {
                       { hostCapacity: (profile && profile.hostCapacity) === v ? null : v },
                       (profile && profile.hostCapacity) === v ? 'Cleared.' : 'Noted.')}
                   />
+                  {(() => { const pl = hostPacingLines(profile, ((helperData && helperData.helpers) || []).length); return pl.capacity ? <p className="grounding" data-pacing-line="capacity" style={{ margin: '6px 0 0' }}>{pl.capacity}</p> : null; })()}
                   </>)}
 
                   {show('account') && (<>
