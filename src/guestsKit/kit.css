@@ -536,3 +536,22 @@
 .gk .tq-sent { flex: 0 0 auto; color: var(--ok); font-weight: 600; }
 .gk .tq-pick { display: flex; gap: 20px; padding: 0 14px 6px; background: var(--raised); }
 .gk .swipe.tq[data-mark] .tq-name > span:first-child { color: var(--ink-2); }
+
+/* UPDATES AND QUESTIONS, THE BOARD'S ORDER (canvas GA10, owner 12/12): questions, the post, the day's details, who opened.
+   The kit's own plain look; the depth look (?neu=1) is hostv2/src/neu-updates.css. */
+.gk .gk-ga-card { background: var(--raised); border: 1px solid var(--hair); border-radius: 16px; padding: 14px; margin: 0 0 14px; display: flex; flex-direction: column; gap: 10px; }
+.gk .gk-ga-eyebrow { display: flex; align-items: center; gap: 8px; font-size: .8125rem; color: var(--ink-3); }
+.gk .gk-ga-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.gk .gk-ga-dot.is-waiting { background: var(--next, var(--ink)); }
+.gk .gk-ga-ask { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
+.gk .gk-ga-by { color: var(--ink-3); }
+.gk .gk-ga-well { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 12px; background: none; color: var(--ink-3); font: inherit; font-size: .9375rem; text-align: left; cursor: pointer; }
+.gk .gk-ga-h { font-size: .9375rem; font-weight: 600; }
+.gk .gk-ga-fine { font-size: .8125rem; line-height: 1.4; color: var(--ink-3); }
+.gk .gk-ga-key { min-height: 48px; padding: 0 18px; border: 1px solid var(--hair); border-radius: 999px; background: none; color: var(--ink); font: 600 .9375rem var(--sans); cursor: pointer; }
+.gk .gk-ga-opens { display: flex; align-items: center; gap: 12px; padding: 0 4px; margin: 4px 0 10px; }
+.gk .gk-ga-opens-t { flex: 1; font-size: .8125rem; color: var(--ink-3); }
+.gk .gk-ga-chips { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.gk .gk-ga-chip { width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--hair); font-size: .6875rem; font-weight: 600; color: var(--ink); }
+.gk .gk-ga-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.gk .gk-ga-card .row.gk-ga-q { padding-left: 0; padding-right: 0; }

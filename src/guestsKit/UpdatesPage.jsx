@@ -134,11 +134,20 @@ function Questions({ eventId }) {
   if (!isGuestMessagesApiConfigured()) return <p className="fine">Guest questions aren’t switched on yet.</p>;
   if (q.rows === undefined) return <p className="fine" role="status">Loading guests’ questions…</p>;
   if (q.rows.failed) return <p className="fine" data-questions-failed>{inboxWhy(q.rows.failed, 'guests’ questions')}</p>;
+  // THE BOARD'S ORDER (canvas GA10, owner 12/12): questions come first, as one raised card. A waiting question is
+  // read in full with a sunken "Answer {name}" field under it; the field opens the same conversation sheet.
+  const waiting = q.rows.filter((t) => t.unanswered && !t.blocked);
+  const first = waiting[0];
   return (<>
-    {!q.rows.length ? <p className="fine">No questions yet. Guests can ask you one from their invite link; it lands here.</p> : (
-      <div className="grp" data-questions>
-        {q.rows.map((t) => (
-          <button className="row gk-go" key={t.id} data-thread={t.id} data-unanswered={t.unanswered && !t.blocked ? 'true' : 'false'} onClick={() => q.openThread(t.id)}>
+    {!q.rows.length ? <p className="fine" data-questions-none>No questions yet. Guests can ask you one from their invite link; it lands here.</p> : (
+      <div className="gk-ga-card" data-questions data-waiting={waiting.length}>
+        <span className="gk-ga-eyebrow"><i className={'gk-ga-dot' + (waiting.length ? ' is-waiting' : '')} aria-hidden="true" />Questions · {waiting.length ? waiting.length + ' waiting' : 'all answered'}</span>
+        {first && (<>
+          <p className="gk-ga-ask" data-first-question>{first.last_body ? '“' + first.last_body + '”' : 'A question'} <span className="gk-ga-by">— {firstName(first.guest_name)}</span></p>
+          <button className="gk-ga-well" data-thread={first.id} data-unanswered="true" onClick={() => q.openThread(first.id)}>{'Answer ' + firstName(first.guest_name)}</button>
+        </>)}
+        {q.rows.filter((t) => t !== first).map((t) => (
+          <button className="row gk-go gk-ga-q" key={t.id} data-thread={t.id} data-unanswered={t.unanswered && !t.blocked ? 'true' : 'false'} onClick={() => q.openThread(t.id)}>
             <span className="nm">{t.guest_name}<small>{t.last_body ? (t.last_author === 'host' ? 'You: ' : '') + t.last_body : ''}</small></span>
             <span className={'val' + (t.unanswered && !t.blocked ? ' next' : '')}>{t.blocked ? 'Blocked' : t.unanswered ? 'Waiting' : 'Answered'}</span>{chev}
           </button>
@@ -150,6 +159,8 @@ function Questions({ eventId }) {
   </>);
 }
 
+const initials = (name) => String(name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '·';
+
 function Opens({ eventId }) {
   const [data, setData] = useState(undefined);
   useEffect(() => {
@@ -160,13 +171,20 @@ function Opens({ eventId }) {
   }, [eventId]);
   if (!isGuestMessagesApiConfigured() || data === undefined) return null;
   if (!data.ok) return <p className="fine" data-invite-opens>{inboxWhy(data.reason, 'when guests opened the invite')}</p>;
-  const named = data.guests.map((g) => openedLine(g)).filter(Boolean);
+  const named = data.guests.map((g) => ({ g, line: openedLine(g) })).filter((x) => x.line);
   const days = data.days.slice(0, 7).map(openDayLine).filter(Boolean);
+  // THE BOARD'S ROW (canvas GA10): "Who opened the invite", one raised round chip per named guest, initials only,
+  // each labelled with the full line. A guest who has not opened it is not drawn sunken: the server names a guest
+  // only after a reply or a question, so the app has no honest "not yet" list to draw.
   return (
     <section data-invite-opens>
-      <h3 className="sh">Who opened the invite</h3>
       {!named.length && !days.length ? <p className="fine">No one has opened the invite link yet.</p> : (<>
-        {named.length > 0 && <div className="grp">{named.map((l, i) => <div className="row" key={i} data-opened-guest>{l}</div>)}</div>}
+        {named.length > 0 && (
+          <div className="gk-ga-opens">
+            <span className="gk-ga-opens-t">Who opened the invite</span>
+            <span className="gk-ga-chips">{named.map((x, i) => <span key={i} className="gk-ga-chip" title={x.line}><span aria-hidden="true">{initials(x.g.guest_name)}</span><span className="gk-ga-sr" data-opened-guest>{x.line}</span></span>)}</span>
+          </div>
+        )}
         {days.length > 0 && <><p className="fine">Everyone, by day (not named):</p><div className="grp">{days.map((l, i) => <div className="row" key={i} data-opened-day>{l}</div>)}</div></>}
         <p className="fine">A name shows only after that guest replied or asked a question. Opening isn’t reading.</p>
       </>)}
@@ -330,17 +348,16 @@ export default function UpdatesPage({ ev, save, nav, status, openSheet = null })
     );
   }
   return (
-    <main className="view" data-view="updates">
+    <main className="view gk-ga" data-view="updates">
       {nav}
       {status}
+      <Questions eventId={ev.id} />
       <h3 className="sh">Post an update</h3>
       <Updates ev={ev} save={save} />
-      <h3 className="sh">Questions</h3>
-      <Questions eventId={ev.id} />
-      <Opens eventId={ev.id} />
-      <WentOut ev={ev} startOn={openSheet === 'everyone' ? 'all' : 'guests'} />
-      <div className="grp" data-day-rows>
-        <button className="row gk-go" data-send-details onClick={() => setDetails(true)}><span className="nm">Send the day’s details<small>Parking, what to wear, what to bring</small></span>{chev}</button>
+      <div className="gk-ga-card gk-ga-details" data-day-rows>
+        <span className="gk-ga-h">Send the day’s details</span>
+        <span className="gk-ga-fine">Written from your plan. Edit it before it goes. You copy it or text it yourself; nothing is emailed from here.</span>
+        <button className="gk-ga-key" data-send-details onClick={() => setDetails(true)}>Write the day’s details</button>
         {photosOn && (
           <button className="row gk-go" data-photos-waiting onClick={host.photosPanel ? () => setPhotosUp(true) : host.photos}>
             <span className="nm">Photos from guests</span>
@@ -348,6 +365,8 @@ export default function UpdatesPage({ ev, save, nav, status, openSheet = null })
           </button>
         )}
       </div>
+      <Opens eventId={ev.id} />
+      <WentOut ev={ev} startOn={openSheet === 'everyone' ? 'all' : 'guests'} />
       {details && <DetailsSheet ev={ev} save={save} onDone={() => setDetails(false)} />}
       {photosUp && host && host.photosPanel && (
         <Sheet label="Photos from guests" onDone={() => setPhotosUp(false)} data-photos-sheet>
