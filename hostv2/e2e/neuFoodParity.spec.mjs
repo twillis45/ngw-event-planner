@@ -532,3 +532,24 @@ test('C24: with nobody bringing a dish there is no "Tell the bringers" key and n
   await expect(kit.locator('[data-reopen-foot]')).toHaveCount(0);
 });
 
+// W3 · at 860x430 the places rail was drawn over the page column and ate the taps on the third call. Hit-tested, not eyeballed:
+// the point a thumb lands on at the centre of EVERY option of EVERY call, after scrolling it into view, must be that option.
+test('W3: every option of every menu call is the element a tap lands on (no rail or bar over it)', async ({ page }) => {
+  await boot(page, '&neu=1', W3_PLAN, false);
+  const groups = page.locator('[data-parts-kit="food"] [data-menu-calls] [role="radiogroup"]');
+  const n = await groups.count();
+  expect(n).toBeGreaterThanOrEqual(3);
+  for (let g = 0; g < n; g++) {
+    const opts = groups.nth(g).locator('[role="radio"]');
+    for (let o = 0; o < await opts.count(); o++) {
+      const opt = opts.nth(o);
+      await opt.scrollIntoViewIfNeeded();
+      const hit = await opt.evaluate((el) => {
+        const r = el.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + r.height / 2;
+        const top = document.elementFromPoint(x, y);
+        return { ok: !!top && (top === el || el.contains(top)), over: top ? (top.className || top.tagName) + '' : null, x: Math.round(x), y: Math.round(y), vw: innerWidth, vh: innerHeight };
+      });
+      expect(hit.ok, `call ${g} option ${o} is covered by ${hit.over} at ${hit.x},${hit.y} of ${hit.vw}x${hit.vh}`).toBe(true);
+    }
+  }
+});
