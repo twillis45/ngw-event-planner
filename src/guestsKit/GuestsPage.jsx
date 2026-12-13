@@ -20,7 +20,7 @@ import { guestCountFor } from '@app/lib/guestCountFor';
 import { confirmedRsvpCovers } from '@app/lib/confirmedCovers';
 import { rsvpState } from '@app/lib/rsvp';
 import { guestTally } from '@app/lib/guestTally';
-import { guestRowTags, guestReachTag, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet, couplesHint } from '@app/lib/guestRows';
+import { lateInvite, guestRowTags, guestReachTag, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet, couplesHint } from '@app/lib/guestRows';
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
 import { nudgeRowLine, nudgeDeliveryFor, wasInvited } from '@app/lib/replyNudge';
@@ -554,7 +554,7 @@ function GuestSheet({ ev, g, i, save, onDone, onNudge }) {
   );
 }
 
-export default function GuestsPage({ ev, save, sample, nav, status, onInvite, onUpdates, layout = 'phone', openSheet = null, handoff = null }) {
+export default function GuestsPage({ ev, save, sample, nav, status, onInvite, onInviteLate, onUpdates, layout = 'phone', openSheet = null, handoff = null }) {
   const host = useKitHost();
   const qs = guestQuestions(ev);
   const [count, setCount] = useState(() => Number(ev.guestEstimate) || Number(guestCountFor(ev).count) || 20);
@@ -802,7 +802,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const neuBundle = NeuBody ? {
     ev, save, ps, steps: path.steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest,
     text, setText, add: () => { const ed = addNamesEdit(ev, addLines, { splitCouples: true }); if (!ed) return; const split = addLines.some((l) => detectCoupleNames(guestLine(l).name)); if (save(ed)) { setText(''); setContact(''); setCouple(split ? { lines: addLines, before: guests } : null); } },
-    couple, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, onInvite, inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
+    couple, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, onInvite, late: ev.invitesSentAt ? lateInvite(ev) : null, onInviteLate, inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
     canAdd: byName && !locked,
   } : null;
   const listPane = (<>

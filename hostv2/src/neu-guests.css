@@ -102,3 +102,7 @@
 [data-neu] .neu-g-nudged b{ font-size:15px; font-weight:600; color:var(--neu-c-ink); }
 [data-neu] .neu-g-nudged p{ margin:0; font-size:13px; line-height:1.4; color:var(--neu-c-ink2); }
 [data-neu] .neu-g-nudged .neu-g-nothing{ margin-top:6px; color:var(--neu-c-ink); }
+
+/* GA11: a guest added after the invite went out: who, how she hears, and one hold key (the page's lit signal) */
+[data-neu] .neu-g-late{ display:flex; flex-direction:column; gap:10px; }
+[data-neu] .neu-g-late .neu-g-fine{ margin:0; font-size:14px; color:var(--neu-c-ink); }

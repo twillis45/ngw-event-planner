@@ -91,7 +91,7 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
   </>);
   const body = (
     <div className="gk-app pushed" key={page}>
-      {page === 'guests' && <GuestsPage key={event.id} ev={event} save={save} sample={sample} nav={(acts) => navbar(TITLE.guests, acts)} status={line} onInvite={() => push('invite')} onUpdates={() => push('updates')} layout={layout} openSheet={openSheet} handoff={handoff} />}
+      {page === 'guests' && <GuestsPage key={event.id} ev={event} save={save} sample={sample} nav={(acts) => navbar(TITLE.guests, acts)} status={line} onInvite={() => push('invite')} onInviteLate={() => push('invite', 'send')} onUpdates={() => push('updates')} layout={layout} openSheet={openSheet} handoff={handoff} />}
       {page === 'invite' && <InvitePage key={event.id} ev={event} save={save} nav={navbar(TITLE.invite)} status={line} onDesign={() => push('invite-design')} onMessage={() => push('invite-message')} onRules={() => push('invite-rules')} openSheet={openSheet} />}
       {page === 'invite-design' && <InviteDesignPage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-design'])} status={line} backRow={backRow} onBack={onBack} backTo={backTo} />}
       {page === 'invite-message' && <InviteMessagePage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-message'])} status={line} />}

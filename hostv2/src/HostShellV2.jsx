@@ -17861,7 +17861,7 @@ export default function HostShellV2() {
             return <DoneCard copy={guestsDoneCopy({ ev: event, locked, lead })} part="guests" onBack={closeSheet} />;
           })() : null}
           status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
-          push={(pg) => setSheet((s) => ({ kind: 'guests-kit', page: pg, from: s && s.kind === 'guests' ? { kind: 'guests-kit', page: 'guests', from: s.from } : s }))}
+          push={(pg, open) => setSheet((s) => ({ kind: 'guests-kit', page: pg, ...(open ? { open } : null), from: s && s.kind === 'guests' ? { kind: 'guests-kit', page: 'guests', from: s.from } : s }))}
           openSheet={kitSheetForDoor(sheet)}
           qr={sheet.kind === 'guests-kit' && sheet.qr && qrDataUrl ? { dataUrl: qrDataUrl, onShare: shareInviteLink, onDone: closeSheet } : null}
           actions={(() => {

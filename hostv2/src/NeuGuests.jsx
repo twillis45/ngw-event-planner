@@ -11,6 +11,7 @@
 // untouched. The invite, sending and nudging stay in the kit: this page links to
 // them (the page's own bottom key, "Updates and questions").
 import { useState } from 'react';
+import HoldToSend from './HoldToSend.jsx';
 import { modeEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, kidsCountEdit } from '@app/lib/guestEdits';
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { guestCountFor } from '@app/lib/guestCountFor';
@@ -255,7 +256,7 @@ export function GuestCounts({ ev, ps, planned, named, counts, showReplies }) {
  * (nothing here reads the plan another way): the plan, its saver, the path, the questions, the add box's state.
  */
 export default function NeuGuestsBody({ p }) {
-  const { ev, save, ps, steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest, text, setText, add, couple, keepAsWritten, hint, answersLine, openAnswers, onUpdates, waiting, canAdd, onInvite, inviteVal } = p;
+  const { ev, save, ps, steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest, text, setText, add, couple, keepAsWritten, hint, answersLine, openAnswers, onUpdates, waiting, canAdd, onInvite, inviteVal, late, onInviteLate } = p;
   const [find, setFind] = useState('');
   const showReplies = trackReplies && (ps.sent || guests.some((g) => rsvpState(g) !== 'pending'));
   const asking = qs.length > 0;
@@ -273,6 +274,10 @@ export default function NeuGuestsBody({ p }) {
           <GuestCounts ev={ev} ps={ps} planned={planned} named={named} counts={counts} showReplies={showReplies} />
           {named >= FIND_FROM && <input className="neu-g-find" type="search" placeholder="Find someone on the list" aria-label="Find someone on the list" value={find} onChange={(e) => setFind(e.target.value)} />}
           <GuestRoom guests={guests} planned={planned} showReplies={showReplies} openGuest={openGuest} find={find.trim()} />
+          {late && onInviteLate && (<div className="neu-g-late" data-neu-late>
+            <p className="neu-g-fine">{late.line}</p>
+            <HoldToSend className="neu-ivstep-send neu-g-latesend" onSend={onInviteLate}>{'Hold to ' + late.label.toLowerCase()}</HoldToSend>
+          </div>)}
           {nudgedNote}
           {showReplies && named > 0 && <p className="neu-g-fine" data-neu-g-legend>Raised = coming · Sunken = no reply · Outline = can’t make it · Amber light = maybe</p>}
           {canAdd && (
