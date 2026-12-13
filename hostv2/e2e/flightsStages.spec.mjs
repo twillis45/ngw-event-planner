@@ -10,8 +10,8 @@ test.use({ timezoneId: 'America/New_York', locale: 'en-US' });
 
 const AT = '2026-12-13T20:42:00Z'; // 3:42 PM in New York
 const OFFERS = [
-  { id: 'o-united', airline: 'United', departAt: '2027-03-13T06:10:00', arriveAt: '2027-03-13T13:45:00', stops: 1, durationMin: 515, total: 590, currency: 'USD', expiresAt: '2099-01-01T00:00:00Z' },
-  { id: 'o-delta', airline: 'Delta', departAt: '2027-03-13T07:05:00', arriveAt: '2027-03-13T09:20:00', stops: 0, durationMin: 195, total: 640, currency: 'USD', expiresAt: '2099-01-01T00:00:00Z' },
+  { id: 'o-united', airline: 'United', departAt: '2027-03-13T06:10:00', arriveAt: '2027-03-13T13:45:00', stops: 1, durationMin: 515, back: { departAt: '2027-03-18T05:48:00', arriveAt: '2027-03-18T15:20:00', stops: 1, durationMin: 512 }, total: 590, currency: 'USD', expiresAt: '2099-01-01T00:00:00Z' },
+  { id: 'o-delta', airline: 'Delta', departAt: '2027-03-13T07:05:00', arriveAt: '2027-03-13T09:20:00', stops: 0, durationMin: 195, back: { departAt: '2027-03-18T13:09:00', arriveAt: '2027-03-18T17:38:00', stops: 0, durationMin: 209 }, total: 640, currency: 'USD', expiresAt: '2099-01-01T00:00:00Z' },
   { id: 'o-jb', airline: 'JetBlue', departAt: '2027-03-13T08:30:00', arriveAt: '2027-03-13T10:50:00', stops: 0, durationMin: 200, total: 655, currency: 'USD', expiresAt: '2099-01-01T00:00:00Z' },
 ];
 const TRIP = { id: 'c-fl', name: 'Anniversary in Cancún', type: 'Couples Trip', date: '2027-03-13', endDate: '2027-03-18',
@@ -256,3 +256,22 @@ for (const [tag, w, h] of [['FLC4 phone', 390, 844], ['FLC4-D desktop', 1440, 90
     expect((await saved(page)).flights.options.filter((o) => o.status === 'chosen')).toHaveLength(0);
   });
 }
+
+// owner 12/13/2026, live check: look-alike outbound cards could not be told apart. The return leg is on every card and kept with the fare.
+test('the return leg shows on results, compare and the chosen fare, and is saved; a card with no return shows none', async ({ page }) => {
+  const fl = await open(page, 390, 844, TRIP, { mode: 'ok' });
+  await fl.locator('[data-find-fares]').click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'results');
+  const rl = (id) => fl.locator('[data-offer="' + id + '"] [data-return-leg]');
+  await expect(rl('o-delta')).toHaveText('Back 1:09p → 5:38p · Nonstop · 3h 29m');
+  await expect(rl('o-united')).toHaveText('Back 5:48a → 3:20p · 1 stop · 8h 32m');
+  await expect(rl('o-jb')).toHaveCount(0);                                  // no return leg given: nothing drawn, nothing guessed
+  await fl.locator('[data-offer="o-united"]').click(); await fl.locator('[data-offer="o-delta"]').click();
+  await fl.getByRole('button', { name: 'Compare these 2' }).click();
+  await expect(fl.locator('[data-return-leg]')).toHaveCount(2);
+  await fl.getByRole('button', { name: /Use this one · Flights becomes \$1,280/ }).click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'choose');
+  await expect(fl.locator('[data-return-leg]').first()).toContainText('Back 1:09p → 5:38p');
+  const ev = await saved(page);
+  expect(ev.flights.options.find((o) => o.status === 'chosen').back).toMatchObject({ departAt: '2027-03-18T13:09:00', arriveAt: '2027-03-18T17:38:00' });
+});

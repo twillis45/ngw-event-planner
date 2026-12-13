@@ -45,8 +45,9 @@
 [data-neu] .neu-fl-cards, [data-neu] .neu-fl-offers{ display:flex; flex-direction:column; gap:14px; margin:0; padding:0; list-style:none; }
 [data-neu][data-neu] .neu-fl-offer{ display:grid; grid-template-columns:1fr auto; gap:2px 12px; width:100%; min-height:44px; padding:14px 16px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; box-sizing:border-box; }
 [data-neu][data-neu] .neu-fl-offer[aria-pressed="true"]{ box-shadow:var(--neu-press), 0 0 0 2px var(--neu-status-now); }
-[data-neu] .neu-fl-offer .neu-fl-price{ grid-column:2; grid-row:1 / span 3; align-self:center; text-align:right; }
+[data-neu] .neu-fl-offer .neu-fl-price{ grid-column:2; grid-row:1 / span 4; align-self:center; text-align:right; }
 [data-neu] .neu-fl-legs{ font-size:14px; color:var(--neu-c-ink2); }
+[data-neu] .neu-fl-return{ grid-column:1; }
 [data-neu] .neu-fl-facts{ margin:0; display:flex; flex-direction:column; }
 [data-neu] .neu-fl-facts > div{ display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--neu-c-line); }
 [data-neu] .neu-fl-facts dt{ color:var(--neu-c-muted); font-size:14px; }

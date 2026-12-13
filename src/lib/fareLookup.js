@@ -54,7 +54,10 @@ function cleanOffer(o) {
   if (!id || !airline || !(total > 0)) return null;
   if (String(o.currency || 'USD').trim().toUpperCase() !== 'USD') return null; // never show a figure in the wrong money
   const stops = num(o.stops); const dur = num(o.durationMin);
+  const bk = o.back && typeof o.back === 'object' && o.back.departAt && o.back.arriveAt ? o.back : null;
+  const bStops = bk ? num(bk.stops) : NaN; const bDur = bk ? num(bk.durationMin) : NaN;
   return {
+    ...(bk ? { back: { departAt: String(bk.departAt), arriveAt: String(bk.arriveAt), stops: Number.isInteger(bStops) && bStops >= 0 ? bStops : null, durationMin: bDur > 0 ? Math.round(bDur) : null } } : null),
     id, airline, total: cents(total), currency: 'USD',
     departAt: o.departAt ? String(o.departAt) : null, arriveAt: o.arriveAt ? String(o.arriveAt) : null,
     stops: Number.isInteger(stops) && stops >= 0 ? stops : null, durationMin: dur > 0 ? Math.round(dur) : null,
@@ -76,6 +79,7 @@ export function normalizeFareResponse(raw, now = new Date()) {
 export const fareFromOffer = (offer, searchedAt) => ({
   airline: offer.airline, total: offer.total, source: 'duffel', searchedAt, offerId: offer.id, expiresAt: offer.expiresAt || null,
   departAt: offer.departAt || null, arriveAt: offer.arriveAt || null, stops: offer.stops == null ? null : offer.stops, durationMin: offer.durationMin || null,
+  ...(offer.back ? { back: offer.back } : null),
 });
 
 /** A found fare past its expiry. A typed fare, or one with no expiry, never expires. */
@@ -100,6 +104,13 @@ export function legsLine(o) {
   const stops = x.stops == null ? '' : x.stops === 0 ? 'Nonstop' : x.stops + (x.stops === 1 ? ' stop' : ' stops');
   const d = x.durationMin > 0 ? Math.floor(x.durationMin / 60) + 'h' + (x.durationMin % 60 ? ' ' + (x.durationMin % 60) + 'm' : '') : '';
   return [stops, d].filter(Boolean).join(' · ');
+}
+
+/** "Back 6:00p → 2:10p · 1 stop · 19h 10m": the return leg in each airport's own clock. Empty for a one-way or typed fare. */
+export function backLine(o) {
+  const b = o && o.back;
+  if (!b || !b.departAt || !b.arriveAt) return '';
+  return 'Back ' + localClock(b.departAt) + ' → ' + localClock(b.arriveAt) + (legsLine(b) ? ' · ' + legsLine(b) : '');
 }
 
 /** Where to search and where to ask if the backend is set up: an explicit address, else the backend the app already uses. */

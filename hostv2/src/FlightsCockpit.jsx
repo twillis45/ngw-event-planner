@@ -14,7 +14,7 @@ import { flightSearchLink, flightSearchChoices, flightSearchMissing } from '@app
 import { readFlightLink, linkPlaceLookup } from '@app/lib/flightLink';
 import { loadWorldAirports } from '@app/lib/airports';
 import { addFare, chooseFare, chosenFare, addFoundFares, retypeFare } from '@app/lib/flightFares';
-import { fareSearchFrom, fareTotals, travelerCount, normalizeFareResponse, isExpired, clockTime, localClock, legsLine, FARE_SOURCE } from '@app/lib/fareLookup';
+import { fareSearchFrom, fareTotals, travelerCount, normalizeFareResponse, isExpired, clockTime, localClock, legsLine, backLine, FARE_SOURCE } from '@app/lib/fareLookup';
 import { airlineSite } from '@app/lib/contactLinks';
 import { useFareServiceOn, findFares as defaultFindFares } from './fareService.js';
 import useWorldAirports from './useWorldAirports.js';
@@ -290,6 +290,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
             <span className="neu-fl-air">{o.airline}</span>
             <span className="neu-fl-times">{o.departAt && o.arriveAt ? localClock(o.departAt) + ' → ' + localClock(o.arriveAt) : ''}</span>
             <span className="neu-fl-legs">{legsLine(o)}</span>
+            {backLine(o) && <span className="neu-fl-legs neu-fl-return" data-return-leg>{backLine(o)}</span>}
             <span className="neu-fl-price">{money(o.total)}<small>per person</small></span>
           </button></li>); })}
       </ul>
@@ -333,6 +334,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
                 <div className="neu-fl-cardtop"><span className="neu-fl-air">{o.airline}</span><Badge o={o} /></div>
                 <p className="neu-fl-lead">Price changed or expired, search again.</p>
                 <p className="neu-fl-times">{o.departAt && o.arriveAt ? localClock(o.departAt) + ' → ' + localClock(o.arriveAt) + ' · ' + legsLine(o) : ''}</p>
+                {backLine(o) && <p className="neu-fl-times neu-fl-return" data-return-leg>{backLine(o)}</p>}
                 <p className="neu-fl-note">Last seen at {clockTime(o.searchedAt)} · {money(t.forTrip)} {forWord(travelers)}. Fares are only held for a while. This one may no longer be offered at this price.</p>
                 {serviceOn && search && <button type="button" className="neu-fl-key is-lit" onClick={runSearch}>Search again</button>}
                 <label className="neu-fl-f"><span className="neu-fl-lab">Total, per person</span>
@@ -346,6 +348,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
                   {lowest != null && tripMoney(o.total) === lowest && <span className="neu-fl-chip">Lowest total</span>}
                   <Badge o={o} /></div>
                 {o.departAt && o.arriveAt && <div className="neu-fl-times">{localClock(o.departAt)} → {localClock(o.arriveAt)}<span className="neu-fl-legs">{legsLine(o)}</span></div>}
+                {backLine(o) && <div className="neu-fl-times neu-fl-return" data-return-leg>{backLine(o)}</div>}
                 <div className="neu-fl-totals">
                   <div><span className="neu-fl-lab">Per person</span><span className="neu-fl-price">{money(t.perPerson)}</span></div>
                   {travelers > 1 && <div><span className="neu-fl-lab">For {travelers} travelers</span><span className="neu-fl-price">{money(t.forTrip)}</span></div>}
@@ -381,6 +384,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
           <p className="neu-fl-bigprice">{money(t.forTrip)}</p>
           <p className="neu-fl-sub">{forWord(travelers)}{travelers > 1 ? ' · ' + money(t.perPerson) + ' each' : ''}</p>
           {(chosen.departAt && chosen.arriveAt) && <p className="neu-fl-times">{localClock(chosen.departAt)} → {localClock(chosen.arriveAt)} · {legsLine(chosen)}</p>}
+          {backLine(chosen) && <p className="neu-fl-times neu-fl-return" data-return-leg>{backLine(chosen)}</p>}
           <p className="neu-fl-note"><Badge o={chosen} /> {lookedUp(chosen) ? 'Prices can change before booking.' : ''}</p>
           {site && <a className="neu-fl-note" href={site.href} target="_blank" rel="noopener noreferrer">{chosen.airline}’s own site</a>}
           <p className="neu-fl-lead">This is the Flights line in Your money: <b>{money(t.forTrip)} {forWord(travelers)}</b>.</p>
