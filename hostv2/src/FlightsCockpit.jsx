@@ -362,7 +362,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       {ps.count > 0 && <>
         <p className="neu-fl-note" data-paste-count role="status">{said}</p>
         <p className="neu-fl-note" data-paste-note>These are drafts: none counts toward your total until you keep it. Times are each airport’s own clock. Check each one against the page.</p>
-        {!needCount && <p className="neu-fl-note" data-paste-basis>{ps.site} listed these for {dview[0].travelers} {dview[0].travelers === 1 ? 'traveler' : 'travelers'}{drafts[0].travelers != null ? ', as the page says' : ', as you chose'}. Counted from {dview[0].travelers} {dview[0].travelers === 1 ? 'traveler' : 'travelers'}.</p>}
+        {!needCount && <p className="neu-fl-note" data-paste-basis>{ps.site} listed these for {dview[0].travelers} {dview[0].travelers === 1 ? 'traveler' : 'travelers'}{drafts[0].travelers != null ? ', as the page says' : ', as you chose'}. Counted per person from {dview[0].travelers} {dview[0].travelers === 1 ? 'traveler' : 'travelers'}.</p>}
         {needCount && <div className="neu-fl-fgroup" role="group" aria-label="How many travelers was this search for?" data-paste-travelers>
           <p className="neu-fl-note" data-paste-basis>The page did not say how many travelers this search was for, so prices are shown as listed. Choose the count to keep one.</p>
           <div className="neu-fl-chiprow">{[1, 2, 3, 4, 5, 6].map((n) => <button key={n} type="button" className="neu-fl-key neu-fl-chip-key" aria-pressed={pickedTravelers === n} data-travelers={n} onClick={() => setPickedTravelers(n)}>{n} {n === 1 ? 'traveler' : 'travelers'}</button>)}</div></div>}
@@ -391,7 +391,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
                 {ARRIVE_BY.map((h) => <Chip key={h} on={filt.arriveBy === h} data-filter-by={h} onClick={() => setF('arriveBy', filt.arriveBy === h ? null : h)}>By {h % 12 || 12} {h < 12 ? 'am' : 'pm'}</Chip>)}</div></div>
             <div className="neu-fl-fgroup" role="group" aria-label="Layovers"><span className="neu-fl-lab">Layovers</span>
               <div className="neu-fl-chiprow">
-                <Chip on={filt.noLong} off={!fopt.layovers.enabled} data-filter-nolong onClick={() => setF('noLong', !filt.noLong)}>No long layovers</Chip>
+                <Chip on={filt.noLong} off={!fopt.layovers.enabled} data-filter-nolong onClick={() => setF('noLong', !filt.noLong)}>Layovers 4h or less</Chip>
                 <Chip on={false} off data-filter-overnight>No overnight layovers</Chip></div>
               {!fopt.layovers.enabled && <p className="neu-fl-note">{fopt.layovers.reason}</p>}
               <p className="neu-fl-note">{fopt.overnight.reason}</p></div>
@@ -423,7 +423,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
               <span className="neu-fl-note" data-draft-rank-reason>{reason}</span>
               {flags.length > 0 && <span className="neu-fl-flags">{flags.map((f) => <span key={f} className="neu-fl-flag" data-draft-flag>{f}</span>)}</span>}
               <span className="neu-fl-price">{money(d.total)}<small>{d.travelers != null ? 'per person · listed ' + money(d.listedTotal) + ' for ' + d.travelers + (d.travelers === 1 ? ' traveler' : ' travelers') : 'as listed'}</small></span>
-              <button type="button" className="neu-fl-key is-pick" aria-label={'Keep this one: ' + d.airline + ' ' + money(d.total)} onClick={() => keepDraft(d)}>Keep this one</button>
+              <button type="button" className="neu-fl-key is-pick" aria-label={'Keep this one: ' + d.airline + ' ' + money(d.total)} disabled={d.travelers == null} onClick={() => keepDraft(d)}>Keep this one</button>
             </li>))}
         </ul>
         {ranked.length === 0 && <p className="neu-fl-note">Every pasted option was kept.</p>}
