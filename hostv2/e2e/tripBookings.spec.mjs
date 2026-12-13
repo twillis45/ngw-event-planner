@@ -4,7 +4,7 @@ import { settled, dateIn, openSectionByName } from './fixtures.mjs';
 
 const TRIP = { id: 'c-book', name: 'Anniversary in Cancún', type: 'Couples Trip', date: dateIn(90), endDate: dateIn(95),
   createdAt: new Date(Date.now() - 30 * 864e5).toISOString(), venueCity: 'Cancún', venueState: '', venueCountry: 'MX', venue: 'Nizuc Resort and Spa',
-  guestMode: 'count', guestEstimate: 2, guestCountSource: 'host', guests: [], vendors: [{ id: 'v1', name: 'Dinner at Le Blanc', category: 'Restaurant', status: 'Confirmed' }], budget: [], timeline: [],
+  guestMode: 'count', guestEstimate: 2, guestCountSource: 'host', guests: [], vendors: [{ id: 'v1', name: 'Dinner at Le Blanc', category: 'Restaurant', status: 'Confirmed', website: 'leblanc.example.com', phone: '555-010-2030' }, { id: 'v2', name: 'Snorkel tour', status: 'Contracted' }], budget: [], timeline: [],
   flights: { from: 'IAD', airports: [{ code: 'CUN', name: 'Cancún Intl' }], options: [{ airline: 'Delta', total: 640, status: 'chosen' }, { airline: 'United', total: 590 }] } };
 
 for (const [tag, w, h] of [['phone', 390, 844], ['desktop', 1440, 900]]) {
@@ -23,10 +23,18 @@ for (const [tag, w, h] of [['phone', 390, 844], ['desktop', 1440, 900]]) {
     const text = await root.innerText();
     expect(text).not.toMatch(/People you.re hiring|No one hired|Who you need/i);
     expect(text).toMatch(/Booked so far/);
-    expect(text).toMatch(/3 of 3/);                       // flight chosen, stay named, one reservation confirmed
+    expect(text).toMatch(/3 of 4/);                       // flight chosen, stay named, one of two reservations confirmed
     expect(text).toMatch(/Delta/);
-    await expect(root.getByText('Dinner at Le Blanc')).toBeVisible();
-    await expect(root.getByText('Nizuc Resort and Spa')).toBeVisible();
+    await expect(root.locator('[data-part-rows="bookings"]').getByText('Dinner at Le Blanc')).toBeVisible();
+    await expect(root.locator('[data-part-rows="stay"]').getByText('Nizuc Resort and Spa')).toBeVisible();
+    // who to reach: the airline's own site, a saved website and phone as links, and an honest "add" where nothing is saved
+    const c = page.locator('[data-trip-contacts]');
+    await expect(c.locator('[data-contact="airline"] a[href="https://www.delta.com"]')).toBeVisible();
+    await expect(c.locator('[data-contact="v-v1"] a[href="https://leblanc.example.com"]')).toBeVisible();
+    await expect(c.locator('[data-contact="v-v1"] a[href="tel:5550102030"]')).toBeVisible();
+    await expect(c.locator('[data-contact="v-v2"]').getByRole('button', { name: 'Add a phone or website' })).toBeVisible();
+    const lb = await c.locator('[data-contact="v-v1"] a').first().boundingBox();
+    expect(lb.height).toBeGreaterThanOrEqual(44);
     await page.screenshot({ path: `review-artifacts/couples-walk/bookings-${tag}.png`, fullPage: true });
   });
 }
