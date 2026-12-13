@@ -83,11 +83,11 @@
 [data-neu] .neu-vp-cols .neu-niceline{ margin:0; font-size:var(--neu-ty-label); color:var(--neu-c-muted); }
 
 /* ── FOOD: the step plate, the carved wells ── */
-[data-neu] .neu-vp-step{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu] .neu-vp-step, [data-neu] .neu-pl{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
 [data-neu] .neu-vp-kick{ margin:0; font-size:var(--neu-ty-note); color:var(--neu-c-muted); }
 [data-neu] .neu-vp-title{ margin:0; font-size:var(--neu-ty-heroTitle); font-weight:800; letter-spacing:-.025em; line-height:1.1; color:var(--neu-c-ink); text-wrap:balance; }
 [data-neu] .neu-vp-why{ margin:0; font-size:var(--neu-ty-body); line-height:1.5; color:var(--neu-c-ink2); }
-[data-neu] .neu-vp-step .neu-af-cta{ gap:var(--neu-sp-gap); }
+[data-neu] .neu-vp-step .neu-af-cta, [data-neu] .neu-pl .neu-af-cta{ gap:var(--neu-sp-gap); }
 
 [data-neu] .neu-vp-path, [data-neu] .neu-vp-list, [data-neu] .neu-vp-bring{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); min-width:0; }
 [data-neu] .neu-vp-psh{ margin:0; padding:0 var(--neu-sp-gapTight); font-size:var(--neu-ty-note); font-weight:500; color:var(--neu-c-muted); text-transform:none; letter-spacing:0; }

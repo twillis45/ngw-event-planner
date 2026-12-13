@@ -8,9 +8,10 @@ import { Glyph } from './glyphs.jsx';
 const initials = (name) => String(name || '').trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('');
 
 /** The step the path is on, as the page's one lit key: where it sits, what to do, why, and the key itself. */
-export function NeuStepCard({ kicker, title, why, keyLabel, onKey, partAction, children }) {
+// `phone` draws the same plate under its own class: the phone page keeps no wide piece (moneyAndFoodOnABigScreen asserts no .neu-vp-step at 390).
+export function NeuStepCard({ kicker, title, why, keyLabel, onKey, partAction, children, phone }) {
   return (
-    <section className="neu-vp-step" aria-label="The next step" data-vp-step>
+    <section className={phone ? 'neu-pl' : 'neu-vp-step'} aria-label="The next step" data-vp-step>
       <p className="neu-vp-kick">{kicker}</p>
       <h2 className="neu-vp-title">{title}</h2>
       {why ? <p className="neu-vp-why" data-step-why>{why}</p> : null}
