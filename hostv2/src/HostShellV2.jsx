@@ -27736,6 +27736,7 @@ export default function HostShellV2() {
                                       <span className="ni-meter-fill" style={{ width: (pm.fill * 100).toFixed(1) + '%' }} />
                                       <span className="ni-meter-notch" style={{ left: (pm.notch * 100).toFixed(1) + '%' }} />
                                     </div>
+                                    <div className="ni-meter-scale" aria-hidden="true"><span className="ni-meter-aim" style={{ left: (pm.notch * 100).toFixed(1) + '%' }}>{pm.aim}</span></div>
                                     <p className="ni-meter-line" data-ni-meter-line>{pm.line}</p>
                                   </div>
                                 ) : null;

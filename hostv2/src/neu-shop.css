@@ -334,3 +334,5 @@
 
 /* W15 · the fill is green, as on the board; the aim is named under the notch. */
 [data-neu] .ni-meter-fill{ background:linear-gradient(90deg,#3f9d6d,#5DBE8A); }
+[data-neu] .ni-meter-scale{ position:relative; height:16px; margin-top:4px; }
+[data-neu] .ni-meter-aim{ position:absolute; top:0; transform:translateX(-50%); font-size:11px; color:var(--neu-c-muted); white-space:nowrap; }
