@@ -107,3 +107,19 @@ test('a through-the-day tick is counted', async ({ page }) => {
   const ticks = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].rosTicks);
   expect(ticks).toEqual({ 'pb-during-e2e-ga-cleanup-0': 1 });
 });
+
+test('TA3 if it rains: the plan, who calls it, and the note guests get', async ({ page }) => {
+  await bootNeu(page, { ...BASE, rainPlan: 'Into the garage; canopies over the grill', date: quietDateIn(4), startTime: '3:00 PM' });
+  await goToStage(page, 'The Day'); await page.waitForTimeout(900);
+  const all = page.locator('[data-neu-day-list-all]').first();
+  await all.scrollIntoViewIfNeeded(); await all.click(); await page.waitForTimeout(400);
+  const row = page.locator('[data-dayof-item="weather"]').first();
+  await row.scrollIntoViewIfNeeded(); await row.click(); await page.waitForTimeout(600);
+  const sheet = page.locator('[data-neu-rain]');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('[data-neu-rain-intro]')).toHaveText('Your rain plan for the cookout: what moves, who calls it, and the note guests get.');
+  await expect(page.getByText('A note to guests about the weather')).toBeVisible();
+  await expect(sheet.locator('[data-neu-rain-call]')).toHaveText(/^The \d{1,2}:\d\d [AP]M moment makes the rain call; this is what it opens\.$/);
+  await tapTargets(page, '[data-neu-rain]');
+  await inkAndLight(page, '[data-neu-rain]');
+});
