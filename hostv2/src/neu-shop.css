@@ -142,6 +142,11 @@
 [data-neu] .sheet-scrim.neu-item-scrim{ z-index:55; }
 [data-neu] .sheet.neu-item-sheet{ z-index:60; top:112px; border-radius:32px 32px 0 0; background:var(--neu-c-page); box-shadow:0 -10px 24px var(--neu-dark); }
 [data-neu] .neu-item-sheet .sheet-body{ padding-bottom:var(--sp-4); }
+/* 640-1023 (and 700+ tall) every sheet is a centered panel (top:50% with a -50% shift); the phone's top:112px above made it sit 268px off the top of the screen at 820x1180, its amount unreachable. */
+@media (min-width:640px) and (max-width:1023px) and (min-height:700px){
+  [data-neu] .sheet.neu-item-sheet{ top:50%; border-radius:20px; }
+}
+
 [data-neu] .neu-item-sheet .sheet-head strong{ color:var(--neu-c-ink); }
 [data-neu] .neu-item-sheet .sheet-done{ color:var(--neu-c-ink2); }
 [data-neu] .ni{ display:flex; flex-direction:column; gap:var(--sp-2); }

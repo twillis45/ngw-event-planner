@@ -432,6 +432,26 @@ test('W6 plate: at 390 the dish tokens sit inside the plate: raised with initial
   await expect(plate.locator('[data-bring="p_greens"] .nb-who')).toHaveText('RW');
   await expect(plate.locator('[data-bring="p_beans"] .nb-tok')).toHaveClass(/is-open/);
   await expect(plate.locator('[data-bring="p_beans"] .nb-who')).toHaveCount(0);
+// Checker 2: at 820x1180 the opened line's sheet sat 268px above the screen (its phone `top:112px` under the tablet panel's
+// centering transform), so the amount control could not be reached. On neu-trips too: the same defect fails F09 at 768.
+for (const [w, h] of [[820, 1180], [768, 1024], [834, 1194], [1024, 1366], [390, 844]]) {
+  test(`the opened line's sheet is on the screen and its amount can be tapped, at ${w}x${h}`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    const sheet = await boot(page);
+    const item = await openRow(sheet, 'Chicken wings');
+    const box = await item.evaluate((el) => { const b = el.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), left: Math.round(b.left), right: Math.round(b.right), vh: innerHeight, vw: innerWidth }; });
+    expect(box.top, 'sheet top is on the screen').toBeGreaterThanOrEqual(0);
+    expect(box.bottom, 'sheet bottom is on the screen').toBeLessThanOrEqual(box.vh);
+    expect(box.left).toBeGreaterThanOrEqual(0);
+    expect(box.right).toBeLessThanOrEqual(box.vw);
+    const qty = item.locator('[data-qty-edit]');
+    const q = await qty.boundingBox();
+    expect(q.y, 'the amount control is on the screen').toBeGreaterThanOrEqual(0);
+    expect(q.y + q.height).toBeLessThanOrEqual(h);
+    await qty.click({ timeout: 4000 });
+    await expect(item.locator('.ni-qty-edit input')).toBeVisible();
+  });
+}
   await expect(plate.locator('[data-vp-key]')).toHaveText('Name who brings 5 dishes');
   // measured: the raised token fits its badge, the row is a 44px target, and the first row clears the sentence
   const g = await plate.evaluate((el) => {
