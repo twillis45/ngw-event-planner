@@ -265,14 +265,6 @@
 [data-neu] .nc-amt{ font-size:24px; font-weight:600; font-variant-numeric:tabular-nums; }
 [data-neu] .nc-keep{ font-size:12px; color:var(--neu-c-ink2); }
 
-/* W6 · who brings what: a dish is a token, raised with initials when someone is bringing it, sunken with a ring when no one is. */
-[data-neu] .nb-list{ display:flex; flex-direction:column; gap:8px; }
-[data-neu] .nb-row{ display:flex; align-items:center; gap:14px; min-height:56px; padding:0 14px; border:0; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
-[data-neu] .nb-row:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
-[data-neu] .nb-tok{ width:36px; height:36px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:12px; font-weight:600; background:var(--neu-c-page); box-shadow:var(--neu-raise-xs); color:var(--neu-c-ink); }
-[data-neu] .nb-tok.is-open{ background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-muted); }
-[data-neu] .nb-name{ flex:1; display:flex; flex-direction:column; gap:2px; font-size:15px; }
-[data-neu] .nb-name small{ font-size:12px; color:var(--neu-c-muted); }
 
 /* F8 · no kitchen: an inset card says why there is no list; two raised doors offer what the day needs. */
 [data-neu] .neu-nokitchen{ display:flex; flex-direction:column; gap:12px; padding:18px; border-radius:24px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
@@ -304,3 +296,41 @@
 [data-neu] .neu-from .npf-src{ padding-left:0; list-style:none; }
 /* SH9 · the swap chips and the way back are touch targets on a tablet too. */
 [data-neu] [data-swaps] .chip, [data-neu] [data-swaps] [data-swap-back]{ min-height:44px; }
+
+/* W6 · who brings what, in the Next-step plate: a dish is a token, raised with initials when someone is bringing it, sunken when no one is. */
+[data-neu] .nb-list{ display:flex; flex-wrap:wrap; gap:10px 8px; align-items:flex-start; }
+[data-neu] .nb-row{ width:64px; display:flex; flex-direction:column; align-items:center; gap:6px; padding:4px 0; border:0; background:none; color:var(--neu-c-ink2); font:inherit; cursor:pointer; min-height:44px; }
+[data-neu] .nb-row:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; border-radius:14px; }
+[data-neu] .nb-tok{ position:relative; width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center; background:var(--neu-c-page); box-shadow:var(--neu-raise-xs); color:var(--neu-c-ink); }
+[data-neu] .nb-tok.is-open{ background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-muted); }
+[data-neu] .nb-who{ position:absolute; right:-6px; bottom:-6px; width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:600; background:var(--neu-c-page); box-shadow:var(--neu-raise-xs); color:var(--neu-c-ink); }
+[data-neu] .nb-name{ display:flex; flex-direction:column; align-items:center; gap:1px; font-size:11px; line-height:1.25; text-align:center; word-break:break-word; }
+[data-neu] .nb-name small{ font-size:10px; color:var(--neu-c-muted); }
+[data-neu] .nb-more{ align-self:center; font-size:12px; color:var(--neu-c-muted); }
+
+/* W9 · the bought bar: a green fill in a carved track, the count under it. */
+[data-neu] .nbb{ display:flex; flex-direction:column; gap:6px; }
+[data-neu] .nbb-track{ height:14px; border-radius:8px; background:var(--neu-c-well); box-shadow:var(--neu-carve); overflow:hidden; }
+[data-neu] .nbb-fill{ display:block; height:100%; border-radius:8px; background:linear-gradient(90deg,#3f9d6d,#5DBE8A); }
+[data-neu] .nbb-cap{ display:flex; justify-content:space-between; margin:0; font-size:12px; color:var(--neu-c-ink2); }
+
+/* W3 · the menu calls: a call is a row of tiles, our pick sunken with its blue dot, the heading sized as on the board. */
+[data-neu] .gk.gk-v2 [data-menu-calls] h2.gk-q{ margin:0; font-size:16px; font-weight:700; letter-spacing:-.01em; line-height:1.25; }
+[data-neu] .gk.gk-v2 [data-menu-calls] > h2.gk-q:first-child{ font-size:24px; font-weight:700; letter-spacing:-.02em; }
+[data-neu] [data-menu-calls] .grp{ display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:8px; }
+[data-neu] [data-menu-calls] .row.choice{ flex-direction:column; align-items:flex-start; justify-content:flex-end; gap:6px; min-height:88px; padding:12px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); text-align:left; }
+[data-neu] [data-menu-calls] .row.choice[aria-checked="true"]{ background:var(--neu-c-well); box-shadow:var(--neu-carve); font-weight:600; }
+[data-neu] [data-menu-calls] .row.choice .nm{ font-size:13px; line-height:1.25; }
+[data-neu] [data-menu-calls] .row.choice .nm small{ display:block; margin-top:2px; font-size:11px; font-weight:400; color:var(--neu-c-muted); }
+[data-neu] [data-menu-calls] .row.choice .ourpick{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* C24 · air between the reopen card and what is above it. */
+[data-neu] .neu-reopen{ margin-top:12px; }
+
+/* SH10 · sources as plain rows, the no-source line a quiet footnote; F4 and SH9 sentences are notes, not headings. */
+[data-neu] .neu-from .npf-src a{ color:var(--neu-c-ink2); text-decoration:none; }
+[data-neu] .neu-from .nf-foot{ font-size:12px; font-weight:400; color:var(--neu-c-muted); }
+[data-neu] .neu-est .v-meta, [data-neu] [data-swap-intro]{ font-size:12px; font-weight:400; color:var(--neu-c-muted); }
+
+/* W15 · the fill is green, as on the board; the aim is named under the notch. */
+[data-neu] .ni-meter-fill{ background:linear-gradient(90deg,#3f9d6d,#5DBE8A); }
