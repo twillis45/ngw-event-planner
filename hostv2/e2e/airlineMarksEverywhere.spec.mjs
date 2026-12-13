@@ -42,7 +42,8 @@ async function open(page, w, h, trip = TRIP) {
   page.__outside = outside;
   return page.locator('[data-neu-flights]');
 }
-const marksOf = (loc) => loc.locator('[data-mark]').allInnerTexts();
+// the code is read from data-mark, not the text: an airline with a bundled logo draws an image, not letters
+const marksOf = (loc) => loc.locator('[data-mark]').evaluateAll((els) => els.map((e) => e.getAttribute('data-mark')));
 
 for (const [w, h] of [[390, 844], [1194, 834]]) {
   test(`Compare, the side list, the chosen panel and the booked record carry the tile at ${w}x${h}`, async ({ page }) => {

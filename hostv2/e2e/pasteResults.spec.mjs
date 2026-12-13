@@ -205,20 +205,20 @@ test('each draft shows a neutral code tile beside the airline name; two airlines
   page.on('request', (r) => { const u = new URL(r.url()); if (!/^(localhost|127\.0\.0\.1)$/.test(u.hostname) && !/^(data|blob):/.test(r.url()) && u.hostname !== 'e2e-mock.invalid') outside.push(r.url()); });
   await paste(page, KAYAK.replace(/Aeromexico/g, 'Flybondi'));
   const two = fl.locator('[data-paste-draft]').filter({ hasText: 'Frontier and JetBlue' });
-  await expect(two.locator('[data-mark]')).toHaveText(['F9', 'B6']);
+  expect(await two.locator('[data-mark]').evaluateAll((els) => els.map((e) => e.getAttribute('data-mark')))).toEqual(['F9', 'B6']);   // by attribute: a bundled logo draws an image, not letters
   const unk = fl.locator('[data-paste-draft]').filter({ hasText: 'Flybondi' });
-  await expect(unk.locator('[data-mark]')).toHaveText('F');
+  await expect(unk.locator('[data-mark]')).toHaveAttribute('data-mark', 'F');
   await expect(unk.locator('[data-mark]')).toHaveAttribute('data-mark-known', 'no');
   await expect(unk.locator('[data-mark]')).toHaveAttribute('aria-label', 'Flybondi');
   await expect(fl.locator('[data-airline-marks]').first()).toHaveAttribute('aria-hidden', 'true');
-  const size = await fl.locator('[data-mark]').first().evaluate((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
-  expect(size).toEqual([32, 32]);
-  expect(await fl.locator('[data-paste-drafts] img, [data-paste-drafts] svg image').count()).toBe(0);   // no logo is drawn
+  const sizes = await fl.locator('[data-mark]').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+  expect(sizes.every(([w, h]) => h === 32 && w >= 32 && w <= 64)).toBe(true);   // 32px tall; a wide wordmark may be up to 64px wide
+  expect(await fl.locator('[data-paste-drafts] img').evaluateAll((els) => els.every((i) => new URL(i.src).origin === location.origin))).toBe(true);   // any logo is the app's own file
   expect(outside).toEqual([]);                                                                          // nothing left the device
   await fl.getByRole('button', { name: 'Find a fare' }).click(); await page.waitForTimeout(300);   // back to the paste field
   await paste(page, REAL);
-  await expect(fl.locator('[data-paste-draft]').filter({ hasText: 'United Airlines' }).first().locator('[data-mark]')).toHaveText('UA');
-  await expect(fl.locator('[data-paste-draft]').filter({ hasText: 'American Airlines' }).first().locator('[data-mark]')).toHaveText('AA');
+  await expect(fl.locator('[data-paste-draft]').filter({ hasText: 'United Airlines' }).first().locator('[data-mark]')).toHaveAttribute('data-mark', 'UA');
+  await expect(fl.locator('[data-paste-draft]').filter({ hasText: 'American Airlines' }).first().locator('[data-mark]')).toHaveAttribute('data-mark', 'AA');
   expect(outside).toEqual([]);
 });
 
@@ -250,7 +250,7 @@ test('airline, price and time filters, the panel at both sizes, rank wording ove
     if (w < 900) await fl.locator('[data-filters-toggle]').click();           // phones open the sheet; wide screens already show it
     await expect(fl.locator('[data-filters-panel]')).toBeVisible();
     const aa = fl.locator('[data-filter-airline="American Airlines"]');
-    await expect(aa.locator('[data-mark]')).toHaveText('AA');
+    await expect(aa.locator('[data-mark]')).toHaveAttribute('data-mark', 'AA');
     await expect(aa).toContainText('from $655');
     await tapTargets(page, '[data-neu-flights]'); await noSideScroll(page);
     await aa.getByRole('button', { name: 'Only' }).click();

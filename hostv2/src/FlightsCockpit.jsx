@@ -16,7 +16,7 @@ import { loadWorldAirports } from '@app/lib/airports';
 import { addFare, chooseFare, chosenFare, addFoundFares, retypeFare, addPastedFare } from '@app/lib/flightFares';
 import { rankDrafts, rankKept, RANK_MODES } from '@app/lib/flightRanking';
 import { marksFor } from '@app/lib/airlineMarks';
-import { emptyFilters, applyFilters, filterOptions, filterWords, emptyMessage, activeKeys, BANDS, ARRIVE_BY } from '@app/lib/flightFilters';
+import { logoFor, logoUrl } from '@app/lib/airlineLogos';import { emptyFilters, applyFilters, filterOptions, filterWords, emptyMessage, activeKeys, BANDS, ARRIVE_BY } from '@app/lib/flightFilters';
 import { parseFlightResults, looksLikeResults, pasteSourceLine, dayMark, withTravelers } from '@app/lib/flightResultsText';
 import { fareSearchFrom, fareTotals, travelerCount, normalizeFareResponse, isExpired, clockTime, localClock, legsLine, backLine, whyNotReached, fareModeNote, FARE_SOURCE } from '@app/lib/fareLookup';
 import { airlineSite } from '@app/lib/contactLinks';
@@ -44,13 +44,21 @@ const sourceLine = (o) => (lookedUp(o) ? SRC + ' · ' + clockTime(o.searchedAt) 
 const legSay = (l) => localClock(l.departAt) + ' → ' + localClock(l.arriveAt) + (l.arriveDayOffset ? ' ' + dayMark(l.arriveDayOffset) : '')
   + (legsLine(l) ? ' · ' + legsLine(l) : '') + (l.via && l.via.length ? ' · via ' + l.via.join(', ') : '');
 
-// A neutral tile per airline: its IATA code, the same size and tone for everyone. No logo is drawn, fetched or linked.
+// A tile per airline: the owner-supplied logo in full color when the app bundles one (src/lib/airlineLogos.js), else its IATA code,
+// a neutral tile the same size and tone for everyone. Nothing is fetched from a third party.
 // The name is always written beside it, so the tile is decorative; an unknown airline shows its first letter.
 function AirlineMarks({ airline }) {
   const marks = marksFor(airline);
   if (!marks.length) return null;
   return <span className="neu-fl-marks" aria-hidden="true" data-airline-marks>
-    {marks.map((m, i) => <span key={i} className="neu-fl-mark" data-mark={m.code} data-mark-known={m.known ? 'yes' : 'no'} aria-label={m.name}>{m.code}</span>)}</span>;
+    {marks.map((m, i) => {
+      // Owner-supplied full-color logo from the app's own bundle when the manifest lists one; otherwise the neutral code tile.
+      const logo = m.known ? logoFor(m.code) : null;
+      return logo
+        ? <span key={i} className={'neu-fl-mark has-logo' + (logo.variant === 'logo' ? ' is-wide' : '')} data-mark={m.code} data-mark-known="yes" data-mark-logo={logo.slug} data-logo-variant={logo.variant} aria-label={m.name}>
+          <img src={logoUrl(logo.slug, import.meta.env.BASE_URL)} alt="" width="32" height="32" draggable="false" /></span>
+        : <span key={i} className="neu-fl-mark" data-mark={m.code} data-mark-known={m.known ? 'yes' : 'no'} aria-label={m.name}>{m.code}</span>;
+    })}</span>;
 }
 
 function Badge({ o }) {
