@@ -35,27 +35,35 @@ describe('the reader is reached only from a tap the screen labels', () => {
   it('processPhoto is called only from addPhoto (her chosen file) and readAgain', () => {
     const calls = all(sheet, /processPhoto\(/g).filter((i) => sheet.slice(i - 12, i) !== 'const ');
     expect(calls).toHaveLength(2);
-    expect(fnBody('addPhoto')).toContain('processPhoto(file, modeRef.current)');
+    expect(fnBody('addPhoto')).toContain('processPhoto(file, mode)');
     expect(fnBody('readAgain')).toContain("processPhoto(file, 'again')");
   });
   it('a read mode is set only by choose(), and choose is called only from a button onClick', () => {
-    expect(all(sheet, /modeRef\.current = /g)).toHaveLength(1);
+    expect(all(sheet, /modeRef\.current = (?!null)/g)).toHaveLength(1);
     const calls = all(sheet, /\bchoose\(/g).filter((i) => sheet.slice(i - 12, i) !== 'const ');
     expect(calls.length).toBeGreaterThanOrEqual(4);
     for (const i of calls) expect(sheet.slice(i - 10, i), 'choose( must follow onClick={() => ').toMatch(/=> $/);
   });
-  it('every depth-look control that starts a read names the send beside it', () => {
+  it('the hidden file input starts no read of its own: no mode until a button sets one, and it is not a second control for assistive tech', () => {
+    expect(sheet).toMatch(/const modeRef = useRef\(null\)/);
+    const add = fnBody('addPhoto');
+    expect(add).toMatch(/const mode = modeRef\.current;\s*modeRef\.current = null;/);   // one chosen file serves one tap
+    expect(add).toMatch(/if \(file && mode\) processPhoto/);
+    const at = sheet.indexOf('<input ref={fileRef}');
+    const input = sheet.slice(at, sheet.indexOf('/>', at));
+    expect(input).toContain('aria-hidden="true"');
+    expect(input).not.toContain('aria-label');
+  });
+  it('every control that starts a read names the send beside it, in both looks', () => {
     const reads = all(sheet, /choose\('read'\)/g);
     expect(reads.length).toBeGreaterThanOrEqual(3);
     let named = 0;
     for (const i of reads) {
       const around = sheet.slice(i, i + 520);
-      if (around.includes(SENDS)) { named++; continue; }
-      // the one exception is the sheet as it was (?neu=1 off): its button is covered by the always-shown paragraph that says reading sends the photo
-      expect(around, 'unlabeled read control near ' + i).toMatch(/Read from a photo<\/button>\) : null/);
-      expect(sheet).toContain('Reading sends the photo to Anthropic, the company behind the reader.');
+      expect(around, 'unlabeled read control near ' + i).toContain(SENDS);   // reviewer 12/13/2026 F-5: the sheet as it was has its own line too
+      named++;
     }
-    expect(named).toBeGreaterThanOrEqual(2);
+    expect(named).toBeGreaterThanOrEqual(3);
   });
   it('the send line is never inside the hideable details', () => {
     const fineAt = sheet.indexOf('const fine = ');
@@ -70,6 +78,30 @@ describe('the reader is reached only from a tap the screen labels', () => {
     const btn = sheet.slice(at, sheet.indexOf('</button>', at));
     expect(btn).toContain("choose('keep')");
     expect(btn).not.toMatch(/'read'|readOk \?/);
+  });
+});
+
+describe('Read again names the send, and sends once per tap', () => {
+  it('the note beside Read again says it sends the photo to Anthropic’s AI again', () => {
+    const at = sheet.indexOf('data-neu-rs-again');
+    expect(at).toBeGreaterThan(-1);
+    const row = sheet.slice(at, sheet.indexOf('data-neu-rs-act-replace', at));
+    expect(row, 'Read again lost its send line').toContain('Sends the photo to Anthropic’s AI again');
+  });
+  it('readAgain sets its in-flight guard before the first await, and drops itself when the photo was removed', () => {
+    const body = fnBody('readAgain');
+    const firstAwait = body.indexOf('await ');
+    expect(firstAwait).toBeGreaterThan(-1);
+    const guard = body.indexOf('againRef.current = true');
+    expect(guard, 'guard must be set').toBeGreaterThan(-1);
+    expect(guard, 'guard must come before the first await').toBeLessThan(firstAwait);
+    expect(body).toMatch(/againRef\.current \|\| abortRef\.current\) return/);
+    expect(body).toMatch(/gen !== genRef\.current\) return/);
+  });
+  it('removing the photo stops a read in flight', () => {
+    const body = fnBody('removePhoto');
+    expect(body).toContain('genRef.current += 1');
+    expect(body).toMatch(/stopReading\(\)/);
   });
 });
 
