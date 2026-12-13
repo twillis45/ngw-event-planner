@@ -154,10 +154,10 @@ async def fares_search(req: FareSearch, request: Request):
                 "Accept": "application/json", "Content-Type": "application/json"})
     except Exception as e:  # network down, timeout: the app falls back to a typed total
         log.warning("duffel unreachable: %s", type(e).__name__)
-        return {"status": "unreachable", "searchedAt": searched_at, "offers": []}
+        return {"status": "unreachable", "searchedAt": searched_at, "offers": [], "reason": type(e).__name__}
     if r.status_code not in (200, 201):
         log.warning("duffel answered %s", r.status_code)   # status only: never the body, never the key
-        return {"status": "unreachable", "searchedAt": searched_at, "offers": []}
+        return {"status": "unreachable", "searchedAt": searched_at, "offers": [], "reason": f"http_{r.status_code}"}
     try:
         offers = _pick(((r.json() or {}).get("data") or {}).get("offers"))
     except Exception:
