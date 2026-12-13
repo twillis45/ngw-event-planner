@@ -657,7 +657,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const opened = open != null ? guests.find((g) => g.id === open) : null;
   const tablet = layout !== 'phone';
   // THE DEPTH LOOK'S BODY (hostv2 ?neu=1, phone; canvas GI/GA): the shell hands it in through the kit host, so off the flag this is null and nothing below changes.
-  let NeuBody = host && host.neuGuests && !tablet ? host.neuGuests : null;
+  // An empty list on a wider screen gets the room too (GI2): the pair and the split detail pane need names to show.
+  let NeuBody = host && host.neuGuests && (!tablet || (!guests.length && !qs.length)) ? host.neuGuests : null;
   // SPLIT (UX_13): the detail pane always shows someone once there are names.
   const shownGuest = layout === 'split' && !qs.length && byName ? (opened || shown[0] || null) : null;
   const selectedId = layout === 'split' ? (shownGuest && shownGuest.id) : open;
