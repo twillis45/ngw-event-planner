@@ -1,15 +1,15 @@
 # Text-field parity: status log (12/13/2026)
 
 Branch `neu-field-on-preview` (head after this log), one build commit `a974944a1` on `neu-preview` `7f21e490d`.
-Not merged. **No independent check has completed** (the checker was stopped before it wrote anything).
+On `neu-preview` since `ee81f9340` (owner: ship now, test later). **No independent check has completed** (the checker was stopped before it wrote anything).
 
 ## Owner decisions
 - **Halo:** one color for every text field, `--neu-c-focus`, a 2px outline inside the edge. (Owner, 12/13: "focus".)
   The old base field used `--neu-now` (#4DA3FF), 2.16:1 on the light field, so the halo nearly vanished in light;
   `--neu-c-focus` is #1762B7 light (4.97:1) and #4DA3FF dark (6.21:1). Dark theme showed no difference.
-- **Native selects:** 12px, to match the text fields (owner, 12/13: "go with recommended"). **Not built yet.**
-  The branch leaves selects at 15px. Follow-up: set selects to `--neu-r-field`, with a check that a select's radius
-  equals a text field's, red-proofed against 15px.
+- **Native selects:** stay 15px, the keypad radius (owner, 12/13: "15"). This keeps the 12/12 01:33 ruling in `neu-select.css`
+  (one recipe for the 14) and supersedes a brief "12px" approval earlier on 12/13 that was given without that ruling in view.
+  Selects are the one intended difference from text fields; nothing to build.
 
 ## What the build claims (builder's report, not independently verified)
 - New `hostv2/src/neu-fields.css`, one `@import` in `neu.css`, no JSX changed. Every input/textarea: radius 12px
@@ -29,5 +29,4 @@ Not merged. **No independent check has completed** (the checker was stopped befo
 ## To finish
 1. Independent check: own measurement on the unmeasured screens, fault-test the guard (4px radius, old halo, removed
    `@import`, 40px floor), geometry suites vs baseline `7f21e490d`, zoomed "$ paid" next to "$ a price", dark and light.
-2. Select radius to 12px (above).
-3. Merge onto `neu-preview` only after 1 passes.
+2. (Owner, 12/13) Pushed to `neu-preview` at `ee81f9340` before the check, "test later"; the check above still stands.
