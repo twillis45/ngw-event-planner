@@ -123,3 +123,50 @@ test('a line with no weight unit says no per-pound figure, whatever the price', 
   }
   expect(checked, 'the plan has a line sold by something other than weight').toBe(1);
 });
+
+// ── Re-score 12/13: false arithmetic, a drifting found price, one per-guest figure, no zero amount ──
+const lineOf = (item) => item.locator('[data-ni-price-line]');
+const parse = (t) => { const m = t.match(/^\$([\d.]+) a lb × ([\d.]+) lb = \$([\d.]+)$/); return m ? { per: Number(m[1]), q: Number(m[2]), total: Number(m[3]) } : null; };
+test('the line never prints a product that is not the product: $4.99 x 3 lb is $14.97, $4.50 x 7 lb is $31.50 (and 20 more pairs are true to half a cent)', async ({ page }) => {
+  const { item } = await open(page);
+  await changeAmount(item, 3); await useFound(item, '4.99');
+  await expect(lineOf(item)).toHaveText('$4.99 a lb × 3 lb = $14.97');
+  await changeAmount(item, 7); await useFound(item, '4.50');
+  await expect(lineOf(item)).toHaveText('$4.50 a lb × 7 lb = $31.50');
+  let seed = 11; const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  for (let i = 0; i < 20; i++) {
+    const per = (Math.round((0.5 + rnd() * 20) * 100) / 100).toFixed(2); const q = Math.round(1 + rnd() * 30);
+    await changeAmount(item, q); await useFound(item, per);
+    await expect(lineOf(item)).toContainText('= $');
+    const p = parse((await lineOf(item).innerText()).trim());
+    expect(p, 'the line parses').toBeTruthy();
+    expect(Math.abs(p.per * p.q - p.total), `${per} x ${q}`).toBeLessThan(0.005 + 1e-9);
+  }
+});
+test('a found price survives changing the amount and changing it back: the same line, the same tag', async ({ page }) => {
+  const { item, qty } = await open(page);
+  await useFound(item, '4.50');
+  const price = item.locator('[data-ni-price]');
+  const first = (await lineOf(item).innerText()).trim();
+  await changeAmount(item, 7);
+  await expect(lineOf(item)).toHaveText('$4.50 a lb × 7 lb = $31.50');
+  await changeAmount(item, qty);
+  await expect(lineOf(item)).toHaveText(first);
+  await expect(price).toHaveAttribute('data-ni-price-src', 'found');
+});
+test('the opened line has ONE source of per-guest figures (the meter sentence) and ONE head count, the planned 12', async ({ page }) => {
+  const { item } = await open(page);
+  await expect(item.locator('[data-ni-of]')).toHaveCount(0);
+  const t = await item.locator('[data-ni-amount], [data-ni-meter]').allInnerTexts();
+  const all = t.join(' ');
+  const outside = (await item.locator('[data-ni-amount]').innerText()) + ' ' + ((await item.locator('[data-ni-meter]').innerText()).replace(await item.locator('[data-ni-meter-line]').innerText(), ''));
+  expect(outside, 'no per-guest figure outside the meter sentence').not.toMatch(/guest/);
+  expect([...all.matchAll(/(\d+) guests/g)].map((m) => m[1]).concat([...all.matchAll(/for (\d+)/g)].map((m) => m[1]))).toEqual(['12']);
+});
+test('an amount of 0 is refused with a reason, and the amount stays', async ({ page }) => {
+  const { item, qty } = await open(page);
+  await changeAmount(item, 0);
+  await expect(page.getByText('An amount of 0 isn’t kept. To drop this line, use Skip.')).toBeVisible();
+  await expect(item.locator('[data-qty-edit]')).toContainText(String(qty));
+  expect(((await stored(page)).foodQty || {})).toEqual({});
+});

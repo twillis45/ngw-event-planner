@@ -147,6 +147,12 @@ export function receiptLines(event, plan, opts) {
   return { lines: all.filter((it) => splittable(it, ev, got)), kept, typed: typedC / 100, ev };
 }
 
+/** The amount and total at the moment a line was paid, so a later change of amount can be said (the price line). `{}` when the line has no amount. */
+export function paidQtyPatch(event, it, total) {
+  const q = Number(it && it.qty);
+  return q > 0 ? { foodPaidQty: { ...((event && event.foodPaidQty) || {}), [it.id]: { qty: q, total } } } : {};
+}
+
 /**
  * receiptSplit(event, plan, amount, opts) — ONE RECEIPT TOTAL FOR A STORE RUN
  * (owner, 12/2/2026). The amount is the WHOLE receipt. The part that wasn't for
@@ -195,8 +201,9 @@ export function receiptSplit(event, plan, amount, opts) {
   const shares = weights.map((w) => Math.floor((restC * w) / sum));
   const big = weights.indexOf(Math.max(...weights));
   shares[big] += restC - shares.reduce((a, b) => a + b, 0);
-  lines.forEach((it, i) => { locked[it.id] = shares[i] / 100; real[it.id] = true; from[it.id] = 'receipt'; });
-  return { ...base, ids: lines.map((it) => it.id), patch: { foodLocked: locked, foodReal: real, foodPaidFrom: from } };
+  let paidQty = { ...(ev.foodPaidQty || {}) };
+  lines.forEach((it, i) => { locked[it.id] = shares[i] / 100; real[it.id] = true; from[it.id] = 'receipt'; paidQty = paidQtyPatch({ foodPaidQty: paidQty }, it, shares[i] / 100).foodPaidQty || paidQty; });
+  return { ...base, ids: lines.map((it) => it.id), patch: { foodLocked: locked, foodReal: real, foodPaidFrom: from, foodPaidQty: paidQty } };
 }
 
 /**

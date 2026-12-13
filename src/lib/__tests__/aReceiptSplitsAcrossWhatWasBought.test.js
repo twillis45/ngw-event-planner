@@ -16,6 +16,14 @@ describe('receiptSplit', () => {
 
   // The receipt is the whole run (12/4/2026): the $20 she typed is on it, so
   // $30 of the $50 is shared, never the whole $50 (aReceiptCountsATypedLineOnce).
+  // The price line's "the amount no longer matches" note needs the amount at the time of paying, for a receipt too.
+  test('a receipt writes the amount and the total it paid for each line it priced', () => {
+    const r = receiptSplit(ticked, plan, 50);
+    for (const id of r.ids) {
+      const it = plan.list.find((i) => i.id === id);
+      expect(r.patch.foodPaidQty[id]).toEqual({ qty: Number(it.qty), total: r.patch.foodLocked[id] });
+    }
+  });
   test('shares what the typed lines leave across the ticked lines still at an estimate, by their estimates, to the cent', () => {
     const r = receiptSplit(ticked, plan, 50);
     expect(r.ids.sort()).toEqual([a.id, b.id].sort());
