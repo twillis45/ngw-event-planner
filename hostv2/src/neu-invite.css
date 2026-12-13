@@ -55,7 +55,7 @@
 
 /* ── under the card ── */
 [data-neu] .neu-iv-dotsrow{ display:flex; align-items:center; justify-content:center; gap:4px; flex:0 0 auto; }
-[data-neu] .neu-iv-step{ width:44px; height:44px; border:0; background:none; color:var(--neu-c-ink2); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; border-radius:50%; }
+[data-neu] .neu-iv-step{ flex:none; width:44px; height:44px; border:0; background:none; color:var(--neu-c-ink2); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; border-radius:50%; }
 [data-neu] .neu-iv-step:disabled{ opacity:.3; cursor:default; }
 [data-neu] .neu-iv-step:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:-2px; }
 [data-neu] .neu-iv-dots{ display:inline-flex; align-items:center; gap:6px; padding:6px 8px; border-radius:999px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
@@ -175,4 +175,23 @@
 [data-neu] .gk .lk-dot{ width:8px; height:8px; background:var(--neu-c-well); box-shadow:var(--neu-carve); opacity:1; }
 [data-neu] .gk .lk-dot.on{ width:20px; border-radius:6px; background:var(--neu-c-ink2); box-shadow:none; }
 [data-neu] .gk .ms .msg{ background:var(--neu-c-page); border:0; border-radius:var(--neu-r-card, 24px); box-shadow:var(--neu-raise-sm); }
-[data-neu] .neu-iv-count{ float:right; font-variant-numeric:tabular-nums; color:var(--neu-c-ink2); }
+
+/* SD5 (canvas Scan to RSVP): the code sits on a raised plate. The code itself stays dark on white with its quiet zone, so a phone can read it;
+   Save image is the one lit key, "Share the link instead" a raised one beside it. */
+[data-neu] .gk [data-qr-sheet] .qrcard{ border-radius:var(--neu-r-card, 24px); box-shadow:var(--neu-raise); padding:22px; }
+[data-neu] .gk [data-qr-sheet] .grp{ display:grid; grid-template-columns:1fr 1fr; align-items:stretch; gap:12px; background:none; box-shadow:none; border:0; padding:0; }
+[data-neu][data-neu] .gk [data-qr-sheet] .grp > .row{ flex:1; margin:0; align-self:stretch; min-height:72px !important; height:72px !important; box-sizing:border-box; margin:0 !important; display:flex; align-items:center; line-height:1.25; justify-content:center; min-height:var(--neu-sz-tap,46px); border:0; border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-weight:650; text-align:center; }
+[data-neu] .gk [data-qr-sheet] .grp .row:active{ box-shadow:var(--neu-press); }
+[data-neu] .gk [data-qr-sheet] [data-qr-save]::before{ content:''; flex:none; width:var(--neu-led-size,9px); height:var(--neu-led-size,9px); margin-right:10px; border-radius:50%; background:var(--neu-status-now); box-shadow:0 0 8px var(--neu-status-now); }
+
+/* SD8 (canvas Update everyone): the kind of update is a row of five keys, the chosen one pressed in. */
+[data-neu] .gk .gk-upd-kinds{ display:flex; gap:10px; margin:0 0 14px; }
+[data-neu] .gk .gk-upd-kind{ flex:1; min-width:0; min-height:56px; padding:0 4px; border:0; border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink2); font:inherit; font-size:13.5px; cursor:pointer; }
+[data-neu] .gk .gk-upd-kind[aria-pressed="true"]{ box-shadow:var(--neu-press); color:var(--neu-c-ink); font-weight:700; }
+
+/* GA10 (canvas Updates and questions): the longest-waiting question is quoted over a field that opens its conversation; guests who opened the invite are raised initial tokens. */
+[data-neu] .gk .gk-ans{ margin:0 0 14px; padding:14px; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .gk .gk-ans-q{ margin:0 0 10px; font-size:15px; color:var(--neu-c-ink); }
+[data-neu] .gk .gk-ans-field{ display:block; width:100%; min-height:var(--neu-sz-tap,46px); padding:0 14px; border:0; border-radius:var(--neu-r-row); background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink2); font:inherit; text-align:left; cursor:pointer; }
+[data-neu] .gk .gk-opens{ display:flex; flex-wrap:wrap; gap:10px; margin:0 0 12px; }
+[data-neu] .gk .gk-opentok{ display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font-size:13px; font-weight:700; color:var(--neu-c-ink); }
