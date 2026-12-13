@@ -21,6 +21,9 @@ import { foodStepWhy, boughtMoney } from '@app/lib/foodStepWhy';
 import NeuNoKitchen from './NeuNoKitchen.jsx';
 import NeuDietReopen from './NeuDietReopen.jsx';
 import { dietReopen } from '@app/lib/dietReopen';
+import { notedDietaryPatch } from '@app/lib/dietRows';
+import { dietaryNotedReceipt } from '@app/lib/playbooks';
+import { contactHref } from './ContactLink.jsx';
 import NeuMenuCalls, { menuCallsOf, menuCallsKeyLabel, settleAllPatch, pickedCalls, tidyPick } from './NeuMenuCalls.jsx';
 import { moneyFigures, moneyBar, moneyText, headroomLabel } from '@app/lib/moneyFigures';
 import { sourcingTier } from '@app/lib/sourcing';
@@ -127,6 +130,17 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   // The question, past 600px (FD-D, FD-IL), is the same composition: the question on the step plate with its answers and the one lit key inside it.
   const wideQ = neuIsOn() && layout !== 'phone' && !!qOptions && !noKitchen;
   const wide = wideQ || (neuIsOn() && layout !== 'phone' && !s.qs.length && !doneCopy && !noKitchen && !!stepGo);
+  // C24 (canvas, ?neu=1, phone): the page's two keys under the card are "Tell the N bringers" and the one lit "Noted", so the docked key goes.
+  // ASSUMPTION: "Noted" writes the same patch as "That's everyone, noted"; "Tell the N" hands a draft (the need, never the guest's name) to the share sheet or Messages and sends nothing itself.
+  const reopenKeys = !!reopen && !wide && !menuCalls;
+  const tellBringers = () => {
+    if (!reopen || !reopen.tell) return;
+    const text = reopen.tell.text;
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') navigator.share({ text }).catch(() => {});
+      else window.location.href = contactHref('text', '', { anyone: true, body: text });
+    } catch { /* the draft stays on the page */ }
+  };
   const wideAfter = wide ? (() => {
     const now = path.steps.find((x) => x.state === 'now');
     const eLead = engine && engine.lead && (!engine.lead.step || engine.lead.step === path.current) ? engine.lead : null;
@@ -171,8 +185,8 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
     {a.trip && <PartRows data="trip" rows={[{ key: 'trip', label: 'Food across the trip', go: a.trip }]} />}
   </>);
   return (
-    <PartPage {...common} pathAside={wide ? false : common.pathAside} actionOff={wide || plate || common.actionOff} hidePath={wide} part="food" sub={wide ? '' : 'Menu, shopping list and who brings what'} question={wideQ ? null : s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={wide ? null : hero}
-      lead={wide ? null : menuCalls ? <>{reopen && <NeuDietReopen copy={reopen} />}<NeuMenuCalls event={event} calls={menuCalls} save={save} onOpen={a.choices} />{lead}</> : reopen ? <><NeuDietReopen copy={reopen} />{handoff || lead}{stepWhy && <p className="fine" data-step-why>{stepWhy}</p>}</> : handoff || (plate ? <>{lead}<NeuStepCard phone kicker="Next step" title={path.action.label + '.'} why={stepWhy} keyLabel={path.action.label} partAction={path.action.kind} onKey={stepGo}>{path.current === 'bring' ? <NeuBringTokens rows={bringingRows(fp)} onOpen={a.bringDish || a.bring} /> : (path.current === 'list' || path.current === 'bought') ? <NeuBoughtBar bought={s.bought} total={s.lines} money={boughtCash} /> : null}</NeuStepCard></> : lead)} heading="Your food, start to finish"
+    <PartPage {...common} pathAside={wide ? false : common.pathAside} actionOff={wide || plate || reopenKeys || common.actionOff} hidePath={wide} part="food" sub={wide ? '' : 'Menu, shopping list and who brings what'} question={wideQ ? null : s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={wide ? null : hero}
+      lead={wide ? null : menuCalls ? <>{reopen && <NeuDietReopen copy={reopen} />}<NeuMenuCalls event={event} calls={menuCalls} save={save} onOpen={a.choices} />{lead}</> : reopen ? <><NeuDietReopen copy={reopen} {...(reopenKeys ? { onNoted: () => save({ patch: notedDietaryPatch(event), msg: dietaryNotedReceipt(event) }), onTell: tellBringers } : {})} />{handoff || lead}{stepWhy && <p className="fine" data-step-why>{stepWhy}</p>}</> : handoff || (plate ? <>{lead}<NeuStepCard phone kicker="Next step" title={path.action.label + '.'} why={stepWhy} keyLabel={path.action.label} partAction={path.action.kind} onKey={stepGo}>{path.current === 'bring' ? <NeuBringTokens rows={bringingRows(fp)} onOpen={a.bringDish || a.bring} /> : (path.current === 'list' || path.current === 'bought') ? <NeuBoughtBar bought={s.bought} total={s.lines} money={boughtCash} /> : null}</NeuStepCard></> : lead)} heading="Your food, start to finish"
       path={pathX}
       tap={tapMap}
       go={goX}

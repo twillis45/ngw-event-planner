@@ -268,6 +268,10 @@
 [data-neu] .nr-rows{ list-style:none; margin:12px 0 0; padding:4px 16px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu] .nr-row{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; min-height:44px; padding:10px 0; font-size:14px; color:var(--neu-c-ink); }
 [data-neu] .nr-row + .nr-row{ border-top:1px solid var(--neu-c-edge, rgba(128,128,128,.25)); }
+[data-neu] .nr-foot{ margin:10px 4px 0; font-size:12px; line-height:1.5; color:var(--neu-c-muted); }
+[data-neu] .nr-keys{ display:flex; flex-direction:column; gap:12px; margin-top:16px; }
+[data-neu] .nr-keys .neu-key{ width:100%; min-height:52px; border-radius:18px; }
+[data-neu] .nr-keys .nr-noted{ min-height:58px; border-radius:20px; }
 [data-neu] .nr-v{ text-align:right; font-size:13px; color:var(--neu-c-ink2); }
 
 /* SH8 · two prices: each price one raised key, the amount large, what keeping it means under it. */
