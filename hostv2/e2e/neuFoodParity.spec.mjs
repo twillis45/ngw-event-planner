@@ -92,7 +92,7 @@ test('W15: an opened line draws the portion meter, a notch at the aim and a fill
   const item = await openRow(sheet, 'Chicken wings');
   const meter = item.locator('[data-ni-meter]');
   await expect(meter).toBeVisible();
-  await expect(meter.locator('[data-ni-meter-line]')).toHaveText(/^About .+ a guest\. The aim is .+ a guest for \d+(?: \(planned for \d+, sized to the high end\))?, so (plenty, and leftovers likely|it may run short|about right)\./);
+  await expect(meter.locator('[data-ni-meter-line]')).toHaveText(/^About .+ a guest\. The aim is .+ a guest for \d+, so (plenty, and leftovers likely|it may run short|about right)\./);
   const g = await meter.evaluate((el) => {
     const bar = el.querySelector('.ni-meter-bar').getBoundingClientRect();
     const fill = el.querySelector('.ni-meter-fill').getBoundingClientRect();
@@ -115,7 +115,8 @@ for (const [qty, verdict, kind] of [[12, 'plenty, and leftovers likely', 'plenty
     const meter = item.locator('[data-ni-meter]');
     await expect(meter).toBeVisible();
     await expect(meter.locator('[data-ni-meter-line]')).toContainText(verdict);
-    await expect(meter.locator('[data-ni-meter-line]')).toContainText('for 14 (planned for 12, sized to the high end)');
+    await expect(meter.locator('[data-ni-meter-line]')).toContainText('a guest for 12, so');
+    await expect(meter.locator('[data-ni-meter-line]')).not.toContainText('14');
     const g = await meter.evaluate((el) => {
       const bar = el.querySelector('.ni-meter-bar').getBoundingClientRect();
       const fill = el.querySelector('.ni-meter-fill').getBoundingClientRect();
