@@ -94,7 +94,7 @@ export default function SeatingPartPage({ event, engine, a, common, onBack = nul
       more={[[
         { key: 'list', label: 'Seat people, table by table', sub: 'Tap a name, then a table, or drag', go: a.seating },
         { key: 'floor', label: 'The floor plan', sub: 'Move the tables, mark the door and the honoree', go: a.floorPlan },
-        s.canSpread ? { key: 'spread', label: 'Spread everyone across tables', sub: 'Balances the room evenly; it won’t keep groups together', go: a.spread } : null,
+        s.canSpread ? { key: 'spread', label: 'Spread everyone across tables', sub: neuIsOn() ? 'Balances the room evenly and keeps each household at one table' : 'Balances the room evenly; it won’t keep groups together', go: a.spread } : null,
       ]]} />
   );
 }

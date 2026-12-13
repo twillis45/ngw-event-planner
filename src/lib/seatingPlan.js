@@ -463,6 +463,53 @@ export function autoAssignByGroup(guests, tableCount) {
 }
 
 /**
+ * SE6 (the depth look only; autoAssignByGroup above is left as it shipped):
+ * spread every confirmed, unseated guest evenly across the tables and keep a
+ * household together. A household is one group (Guests, C15) or one linked
+ * couple; a row's heads are the guest plus the people their plus-one brings.
+ * Biggest household first onto the table with the fewest heads; a household
+ * bigger than an even table is split into even pieces rather than overfilling.
+ * Heads already seated count toward each table. keep=false spreads every row on its own.
+ * @returns {{guests:Array, placed:number, heads:number[]}} heads per table, 1..N
+ */
+export function spreadKeepingHouseholds(guests, tableCount, keep = true) {
+  const all = Array.isArray(guests) ? guests : [];
+  const count = clampTableCount(tableCount);
+  const headsOf = (g) => 1 + plusOneCount(g);
+  const load = Array(count).fill(0);
+  all.forEach(g => { if (g && g.rsvp === 'Yes' && g.table >= 1 && g.table <= count) load[g.table - 1] += headsOf(g); });
+  const open = all.filter(g => g && g.rsvp === 'Yes' && !g.table);
+  const total = load.reduce((a, b) => a + b, 0) + open.reduce((a, g) => a + headsOf(g), 0);
+  const cap = Math.max(1, Math.ceil(total / count));
+  const units = new Map();
+  open.forEach(g => {
+    const key = !keep ? 'i:' + g.id : g.group ? 'g:' + String(g.group).trim().toLowerCase() : g.coupleId ? 'c:' + g.coupleId : 'i:' + g.id;
+    if (!units.has(key)) units.set(key, []);
+    units.get(key).push(g);
+  });
+  // a couple inside a group stays with the group; a couple with no group is its own unit (key above)
+  const pieces = [];
+  units.forEach(rows => {
+    let piece = []; let n = 0;
+    rows.forEach(g => {
+      if (piece.length && n + headsOf(g) > cap) { pieces.push(piece); piece = []; n = 0; }
+      piece.push(g); n += headsOf(g);
+    });
+    if (piece.length) pieces.push(piece);
+  });
+  const size = (p) => p.reduce((a, g) => a + headsOf(g), 0);
+  pieces.sort((a, b) => size(b) - size(a));
+  const updates = {};
+  pieces.forEach(p => {
+    let t = 0;
+    for (let i = 1; i < count; i++) if (load[i] < load[t]) t = i;
+    p.forEach(g => { updates[g.id] = t + 1; });
+    load[t] += size(p);
+  });
+  return { guests: all.map(g => (g && updates[g.id] ? { ...g, table: updates[g.id] } : g)), placed: open.length, heads: load };
+}
+
+/**
  * Next tableNames array with one table renamed (trimmed, as the legacy
  * rename-on-blur wrote it; '' clears back to the default "Table N" label).
  * @param {string[]|null|undefined} tableNames current event.tableNames

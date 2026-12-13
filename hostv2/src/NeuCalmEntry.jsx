@@ -7,10 +7,12 @@
 import { useEffect, useRef } from 'react';
 import './neu.css';
 import { Glyph } from './glyphs';
+import './neu-photo.css';
+import { PhotoSwitch } from './NeuHostPhoto.jsx';
 
 export const CALM_SEEN_KEY = 'ngw-neu-calm-seen';
 
-export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, lead = null, then = [], parts = null, partsLine = null }) {
+export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, lead = null, then = [], parts = null, partsLine = null, photo = null }) {
   const num = useRef(null);
   const key = useRef(null);
   useEffect(() => {
@@ -33,6 +35,12 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, lead 
   const ringWord = days === 0 ? 'today' : days === 1 ? 'day' : 'days';
   return (
     <div className="neu-calm" data-neu-calm role="dialog" aria-modal="true" aria-label={`${name}. ${ask ? 'One thing first: ' + ask : ''}`}>
+      {/* FB1: her photo fades into the top; the switch is only there when there is a photo. */}
+      {photo && photo.url && photo.on && (<>
+        <div className="neu-calm-photo" data-neu-calm-photo style={{ backgroundImage: `url(${photo.url})` }} aria-hidden="true" />
+        <div className="neu-calm-photo-fade" aria-hidden="true" />
+      </>)}
+      {photo && photo.url && <PhotoSwitch className="neu-calm-photosw" on={photo.on} onChange={photo.set} />}
       <div className="neu-calm-main">
       <div className="neu-calm-mid">
         {days != null && days >= 0 && (

@@ -12,6 +12,7 @@
 // The writes are the shell's own (a.stepTables, a.keepTables, a.seatGuest,
 // a.unseatGuest), the ones the sheet uses.
 import { useState } from 'react';
+import { keepHouseholds, setKeepHouseholds } from './neuKeepHouseholds.js';
 import { plusOneCount } from '@app/lib/plusOneCount';
 import { Token, initials, tokLabel, firstOf } from './NeuGuests.jsx';
 
@@ -51,6 +52,17 @@ function TableFigure({ tb, pick, onTap, onSeat }) {
 }
 
 // `pickId` and `setPickId` may be handed in so a neighbor (the two-pane floor plan, NeuBxB) shares the chosen name.
+// SE6: the households switch, on unless she turns it off. Said only while someone still needs a seat.
+function KeepHouseholds() {
+  const [on, setOn] = useState(keepHouseholds);
+  return (
+    <div className="neu-s-keep" data-seat-keep>
+      <span className="neu-s-keept"><span>Keep households together</span><small>Each group and each couple stay at one table</small></span>
+      <button type="button" role="switch" aria-checked={on} aria-label="Keep households together" className="neu-s-sw" onClick={() => { setKeepHouseholds(!on); setOn(!on); }}><span className="neu-s-kn" aria-hidden="true" /></button>
+    </div>
+  );
+}
+
 export default function NeuSeats({ sp, n, a, countWhy, basis, confirmed, pickId: pickIn, setPickId: setPickIn }) {
   const [ownPick, setOwnPick] = useState(null);
   const pickId = pickIn !== undefined ? pickIn : ownPick;
@@ -105,6 +117,7 @@ export default function NeuSeats({ sp, n, a, countWhy, basis, confirmed, pickId:
             </div>
           </div>
         )}
+        {open > 0 && <KeepHouseholds />}
         <p className="neu-s-fine neu-s-hint" data-seat-hint aria-live="polite">{hint}</p>
         {pick && pick.table ? <button type="button" className="neu-g-wide" data-seat-unseat onClick={() => { a.unseatGuest(pick.id); setPickId(null); }}>Put {firstOf(pick.name) || 'them'} back in the tray</button> : null}
       </>)}

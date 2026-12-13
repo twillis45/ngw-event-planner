@@ -1,0 +1,13 @@
+/* The host's photo (canvas FB1 calm entry, FB2 atmosphere). ?neu=1 only: every selector is a new class. */
+.neu-calm-photo{ position:absolute; left:0; right:0; top:0; height:420px; background-position:center 45%; background-size:cover; background-repeat:no-repeat; pointer-events:none; }
+.neu-calm-photo-fade{ position:absolute; left:0; right:0; top:150px; height:272px; background:linear-gradient(180deg,transparent,var(--neu-c-page) 85%); pointer-events:none; }
+.neu-calm > .neu-calm-main, .neu-calm > .neu-calm-side{ position:relative; }
+.neu-photo-sw{ display:flex; align-items:center; gap:10px; min-height:46px; padding:8px 10px 8px 14px; border-radius:999px; border:0; background:var(--neu-c-page); color:var(--neu-c-ink); font:600 13px/1 inherit; font-family:inherit; cursor:pointer;
+  box-shadow:var(--neu-raise); }
+.neu-photo-sw .tr{ width:44px; height:26px; border-radius:13px; background:var(--neu-c-page); box-shadow:var(--neu-carve); position:relative; flex:none; }
+.neu-photo-sw .kn{ position:absolute; top:3px; left:21px; width:20px; height:20px; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-raise); transition:left .24s cubic-bezier(.2,.8,.2,1); }
+.neu-photo-sw[aria-checked="false"] .kn{ left:3px; box-shadow:var(--neu-carve); }
+.neu-photo-sw:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:3px; }
+.neu-calm-photosw{ position:absolute; top:max(18px, env(safe-area-inset-top)); right:18px; z-index:5; }
+.neu-atmos{ position:fixed; inset:-40px; z-index:0; background-position:center 45%; background-size:cover; background-repeat:no-repeat; filter:blur(36px) saturate(.6); opacity:.16; pointer-events:none; }
+@media (prefers-reduced-motion:reduce){ .neu-photo-sw .kn{ transition:none; } }

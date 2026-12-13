@@ -139,7 +139,7 @@ function rankReasonForV2(row) {
 // low|simple|light as easy, where this copy called all five moderate — a divergence waiting
 // for the first playbook to use one of those words. The surface now reads the engine.
 import { buildTravelPlan, nextLodgingStatus, LODGING_STATUS_LABEL, rideStatusOf, nextRideStatus, rideFieldsFor, RIDE_STATUS_LABEL, arrivalClusters } from '@app/lib/travelPlan';
-import { buildSeatingPlan, seatingClaim, assignGuestToTable, unassignGuest, autoAssignByGroup, renameTable, clampTableCount, tableCountBasis, MEAL_SHORT } from '@app/lib/seatingPlan';
+import { buildSeatingPlan, seatingClaim, assignGuestToTable, unassignGuest, autoAssignByGroup, spreadKeepingHouseholds, renameTable, clampTableCount, tableCountBasis, MEAL_SHORT } from '@app/lib/seatingPlan';
 import { costSharingSummary } from '@app/lib/costSharing';
 import { answerPlanQuestion } from '@app/lib/askPlan';
 import { askExchange, appendAskExchange, attachBroaderLook } from '@app/lib/askHistory';
@@ -157,6 +157,8 @@ import DoneCard from './DoneCard.jsx';
 import { guestsDoneCopy } from './partDone.js';
 import { guestPathState, inviteSentLabel } from '@app/lib/guestPath';
 import NeuCalmEntry, { CALM_SEEN_KEY } from './NeuCalmEntry.jsx';
+import { keepHouseholds } from './neuKeepHouseholds.js';
+import { useNeuPhoto, PhotoSwitch, NeuAtmosphere } from './NeuHostPhoto.jsx';
 import { announce, ensureLiveRegion } from './neuAnnounce.js';
 import NeuRoundTwo, { NeuRoundTwoNote } from './NeuRoundTwo.jsx'; // round 2: the first view of a Run it again copy (canvas WM4)
 import { roundTwoFacts, comesWithYou, roundTwoLine, roundTwoTitle, roundTwoOf, roundTwoWelcomeOpen, roundTwoNoteOpen } from '@app/lib/roundTwo';
@@ -2462,6 +2464,7 @@ export default function HostShellV2() {
   // instead of the app. The initialiser depends on nothing in component scope,
   // and hook ORDER stays consistent across renders, so hoisting is safe.
   const [profile, setProfileState] = useState(() => { try { return JSON.parse(localStorage.getItem('ngw-profile')) || null; } catch { return null; } });
+  const neuPhoto = useNeuPhoto(profile); // FB1/FB2: her photo in the calm entry and under Next step (?neu=1)
 
   // HOME AREA IN (destination detection): "is this a destination?" is a relation
   // between two places, and the parser only ever saw one — so a bare "in
@@ -8057,6 +8060,13 @@ export default function HostShellV2() {
     setTableNameDraft(null);
   };
   const autoSeatByGroup = () => {
+    // SE6 (?neu=1, approved 12/8): everyone, evenly, each household at one table.
+    if (neuMode) {
+      const r = spreadKeepingHouseholds(event.guests || [], seating.tableCount, keepHouseholds());
+      if (!r.placed) { toast('No one waiting for a seat.'); return; }
+      patchEvent({ guests: r.guests }, 'Spread evenly — ' + r.heads.join(' and ') + (keepHouseholds() ? ', households kept.' : '.'));
+      return;
+    }
     const stillOpen = (gs) => gs.filter(g => g && g.rsvp === 'Yes' && !g.table).length;
     const before = stillOpen(event.guests || []);
     const gs = autoAssignByGroup(event.guests || [], seating.tableCount);
@@ -17829,11 +17839,12 @@ export default function HostShellV2() {
           onLater={() => patchEvent({ roundTwo: { ...roundTwoOf(event), welcomed: true } })} />
       )}
       {/* A plan that is over has no "N days to go" to greet: the welcome gate is for the plans ahead (owner 12/12/2026, fewer taps). */}
+      {neuMode && !calmOpen && stage === 'plan' && (!shellTabs || shellView === 'next') && neuPhoto.url && neuPhoto.on && <NeuAtmosphere url={neuPhoto.url} />}
       {neuMode && calmOpen && !isPast && stage === 'plan' && event && event.date && (
         <NeuCalmEntry name={event.name || 'Your event'}
           dateLabel={(() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; } })()}
           days={(() => { try { const d = daysUntil(event.date); return Number.isFinite(d) ? d : null; } catch { return null; } })()}
-          ask={heroAskText || null} onOpen={closeCalm}
+          ask={heroAskText || null} onOpen={closeCalm} photo={neuPhoto}
           // Where the plan stands (canvas QE boards): a bead per plan part and the count in words, from the ribbon's own reader.
           parts={shellRibbon && shellRibbon.parts && shellRibbon.parts.length ? shellRibbon.parts.map((p) => (p.handled ? 'done' : p.now ? 'now' : 'open')) : null}
           partsLine={(() => { try { if (!shellRibbon || !shellRibbon.total) return null; const nx = (shellRibbon.parts || []).find((p) => p.now) || (shellRibbon.parts || []).find((p) => !p.handled);
@@ -23968,6 +23979,12 @@ export default function HostShellV2() {
                       {hapticsOn ? 'On' : 'Off'}
                     </button>
                   </div>
+                  {neuPhoto.url && (
+                    <div className="later-row" data-set-row="photo">
+                      <span className="t">Your photo<small className="of">{neuPhoto.on ? 'Tints the Next step room and opens the plan' : 'Not shown in the plan'}</small></span>
+                      <PhotoSwitch on={neuPhoto.on} onChange={neuPhoto.set} />
+                    </div>
+                  )}
                   {reduceMotion() && (
                     <p className="v-meta" style={{ margin: '8px 0 0' }} data-set-calm>Your phone is set to reduce motion, so clicks and taps stay off.</p>
                   )}

@@ -13,6 +13,7 @@ import {
   assignGuestToTable,
   unassignGuest,
   autoAssignByGroup,
+  spreadKeepingHouseholds,
   renameTable,
   tableLabel,
   tableCountOf,
@@ -214,4 +215,42 @@ test('MEAL_SHORT keeps the exact legacy pill labels', () => {
   // Pescatarian added 11/25/2026: a guest can pick it (lib/dietOptions MEALS),
   // so its pill needs a label; the legacy labels are unchanged.
   expect(MEAL_SHORT).toEqual({ Standard: 'Std', Vegetarian: 'Veg', Vegan: 'Vgn', Pescatarian: 'Pesc', 'Gluten-Free': 'GF', '—': '' });
+});
+
+// ── SE6: spread everyone, households kept (neu only; autoAssignByGroup unchanged) ──
+
+test('SE6: a household (same group, or a couple) lands at one table and the room stays even', () => {
+  const guests = [
+    g('j1', { group: 'Lee', plusOne: 'Jordan Lee' }),           // 2 heads
+    g('r1', { group: 'Reed' }), g('r2', { group: 'Reed' }),     // 2 heads
+    g('a'), g('b'), g('c'), g('d'), g('e'), g('f'), g('h'), g('i'), // 8 singles
+  ];
+  const { guests: next, heads } = spreadKeepingHouseholds(guests, 2);
+  const at = (id) => next.find(x => x.id === id).table;
+  expect(at('r1')).toBe(at('r2'));
+  expect(next.every(x => x.table === 1 || x.table === 2)).toBe(true);
+  expect(Math.abs(heads[0] - heads[1])).toBeLessThanOrEqual(1);
+  expect(heads[0] + heads[1]).toBe(12);
+});
+
+test('SE6: a household bigger than an even table is split rather than overfilling it; seated and non-confirmed stay put', () => {
+  const big = Array.from({ length: 8 }, (_, i) => g('f' + i, { group: 'Family' }));
+  const guests = [...big, g('s', { table: 2 }), g('m', { rsvp: 'Maybe' })];
+  const { guests: next, heads } = spreadKeepingHouseholds(guests, 2);
+  expect(next.find(x => x.id === 's').table).toBe(2);
+  expect(next.find(x => x.id === 'm').table).toBeNull();
+  expect(Math.max(...heads) - Math.min(...heads)).toBeLessThanOrEqual(1);
+});
+
+test('SE6: a coupleId pair sits together; nobody waiting returns placed 0', () => {
+  const guests = [g('p1', { coupleId: 'c1' }), g('p2', { coupleId: 'c1' }), g('x'), g('y'), g('z')];
+  const { guests: next } = spreadKeepingHouseholds(guests, 3);
+  expect(next.find(x => x.id === 'p1').table).toBe(next.find(x => x.id === 'p2').table);
+  expect(spreadKeepingHouseholds([g('q', { table: 1 })], 3).placed).toBe(0);
+});
+
+test('SE6: with households not kept, the same room is spread row by row and still even', () => {
+  const guests = [g('r1', { group: 'Reed' }), g('r2', { group: 'Reed' }), g('r3', { group: 'Reed' }), g('r4', { group: 'Reed' })];
+  const { heads } = spreadKeepingHouseholds(guests, 2, false);
+  expect(heads).toEqual([2, 2]);
 });
