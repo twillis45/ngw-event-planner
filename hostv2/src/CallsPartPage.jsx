@@ -103,7 +103,12 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
       heading="Your calls, start to finish" hideEmptyPath={neu} path={neu ? { ...path, steps: [], action: leadRow || selRow ? null : path.action } : path}
       tap={{ now: leadRow ? openCall(leadRow.id) : a.calls, soon: a.calls, settled: a.calls }}
       go={go} after={after} moreTitle={CALLS_TITLE}
-      more={[[
+      // canvas CL5 (?neu=1): the board's order, each row with what it does
+      more={[neu ? [
+        { key: 'pin', label: 'Pin a call to the top', sub: 'it leads until it’s settled', go: a.calls },
+        { key: 'why', label: 'Note why you chose', sub: 'on any settled call', go: a.calls },
+        { key: 'everything', label: 'Every call on one page', sub: 'open, closer to the date, settled', go: a.calls },
+      ] : [
         { key: 'everything', label: 'Every call on one page', go: a.calls },
         { key: 'pin', label: 'Pin a call to the top', go: a.calls },
         { key: 'why', label: 'Note why you chose', go: a.calls },
