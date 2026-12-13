@@ -48,7 +48,7 @@ import { plusOneCount } from './plusOneCount';
 import { playbookCapacity, eventSizing } from './playbooks';
 import { seatsForTable, tableTypeOf } from './tableTypes';
 import { guestNeedsStepFree } from './accessNeeds';
-import { guestCountFor } from './guestCountFor';
+import { personNeeds } from './dietRows';import { guestCountFor } from './guestCountFor';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
@@ -228,20 +228,23 @@ const dietHayOf = (g) => [String((g && g.meal) || ''),
   ...(Array.isArray(g && g.diets) ? g.diets : [])].join(' ');
 const isVeg = (hay) => /veg(etarian|an)?/i.test(hay);
 const isGf = (hay) => /gluten|^gf$/i.test(hay);
+// A need the host typed in the guest's note ("nut allergy and vegetarian") counts too, read by the one
+// reader every other screen uses (dietRows personNeeds), so the seating chip and the estimate agree.
+const noteTags = (g) => { try { return personNeeds(g).flatMap((p) => p.tags); } catch (_e) { return []; } };
+const hasVeg = (g) => isVeg(dietHayOf(g)) || noteTags(g).some((t) => t === 'Vegetarian' || t === 'Vegan');
+const hasGf = (g) => isGf(dietHayOf(g)) || noteTags(g).includes('Gluten-free');
 
 /** A confirmed guest the diet chips count (vegetarian, vegan or gluten-free). */
 export function guestHasDietNeed(g) {
-  const hay = dietHayOf(g);
-  return isVeg(hay) || isGf(hay);
+  return hasVeg(g) || hasGf(g);
 }
 
 export function dietChipsFor(confirmed) {
   if (!Array.isArray(confirmed) || !confirmed.length) return [];
   let veg = 0, gf = 0, kids = 0, wheel = 0;
   for (const g of confirmed) {
-    const dietHay = dietHayOf(g);
-    if (isVeg(dietHay)) veg++;
-    if (isGf(dietHay)) gf++;
+    if (hasVeg(g)) veg++;
+    if (hasGf(g)) gf++;
     if (g && g.kids) kids += Number(g.kids) || 0;
     if (guestNeedsAccessibleSeat(g)) wheel++;
   }

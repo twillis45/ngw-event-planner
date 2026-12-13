@@ -11002,3 +11002,7 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .dm-allergy-note{ margin:var(--sp-1) 0 0; color:var(--ink); font-weight:600; }
 .dm-diets{ list-style:none; margin:var(--sp-2) 0 0; padding:0; display:grid; gap:var(--sp-1); color:var(--muted); font-size:var(--t-row-sub); }
 .dm-diets b{ color:var(--ink); font-weight:600; }
+.gm-allergy,.gm-dietlist{ display:inline-flex; flex-wrap:wrap; align-items:center; gap:var(--sp-1); }
+.gm-list-label{ font-size:var(--t-row-sub); color:var(--muted); font-weight:600; }
+.gm-allergy .gm-list-label{ color:var(--danger-text, var(--danger)); }
+.gm-allergy .tag{ color:var(--danger); background:var(--danger-tint); }

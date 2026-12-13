@@ -15398,7 +15398,9 @@ function ClientPortal({ client, events, onClose, onUpdateGuests }) {
             const phone = col(row, 'phone', 'phonenumber', 'mobile', 'cell');
             const group = col(row, 'group', 'party', 'side');
             const meal  = col(row, 'meal', 'mealchoice', 'entree', 'food');
-            const needs = col(row, 'needs', 'dietary', 'restrictions', 'allergies');
+            const needs = col(row, 'needs', 'dietary', 'restrictions');
+            // Allergies are their own list, never folded into the dietary note (owner, 12/13/2026).
+            const allergens = String(col(row, 'allergies', 'allergy', 'foodallergies') || '').split(/[;,\n]|\band\b/i).map(x => x.trim()).filter(Boolean);
             const existing = next.find(g => g.name.toLowerCase() === name.toLowerCase());
             if (existing) {
               next = next.map(g => g.id === existing.id ? {
@@ -15409,10 +15411,12 @@ function ClientPortal({ client, events, onClose, onUpdateGuests }) {
                 ...(group && { group }),
                 ...(meal  && { meal }),
                 ...(needs && { needs }),
+                // a re-import never drops an allergy the row already has
+                ...(allergens.length && { allergens: [...(g.allergens || []), ...allergens.filter(x => !(g.allergens || []).some(y => String(y).toLowerCase() === x.toLowerCase()))] }),
               } : g);
               updated++;
             } else {
-              next.push({ id: uid(), name, group: group || 'Friends', rsvp: normRsvp(rsvp), meal: meal || '—', needs: needs || '', email: email || '', phone: phone || '', address: '', table: null, plusOne: '', plusOneMeal: '—', kids: 0, giftReceived: false, thankYouSent: false, partyNotes: '' });
+              next.push({ id: uid(), name, group: group || 'Friends', rsvp: normRsvp(rsvp), meal: meal || '—', needs: needs || '', ...(allergens.length ? { allergens } : {}), email: email || '', phone: phone || '', address: '', table: null, plusOne: '', plusOneMeal: '—', kids: 0, giftReceived: false, thankYouSent: false, partyNotes: '' });
               added++;
             }
           });
@@ -31954,6 +31958,7 @@ function Guests({ guests = [], setGuests, event = {}, profile, setGuestCount = (
     plusOneMeal:  '—',
     kids:         0,
     needs:        r.dietary_restrictions || '',
+    ...(r.allergies ? { allergens: String(r.allergies).split(/[;,\n]|\band\b/i).map(x => x.trim()).filter(Boolean) } : {}),
     email:        r.email  || '',
     phone:        r.phone  || '',
     address:      '',
