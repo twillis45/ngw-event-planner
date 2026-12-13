@@ -9,6 +9,7 @@
 [data-neu] .view[data-view="venue"] .partpage .guide{ margin:0 2px 16px; font-size:14.5px; line-height:1.45; color:var(--neu-c-ink2); }
 [data-neu] .view[data-view="venue"] .partpage .guide .neu-handoff{ margin-top:6px; }
 [data-neu] .view[data-view="venue"] .neu-vn-psh{ margin:22px 2px 10px; font-size:13px; font-weight:500; color:var(--neu-c-ink2); text-transform:none; letter-spacing:0; }
+[data-neu] .view[data-view="venue"] .neu-vn-nh{ margin:22px 2px 10px; font-size:13px; font-weight:500; color:var(--neu-c-ink2); text-transform:none; letter-spacing:0; }
 [data-neu] .view[data-view="venue"] .neu-dt-rows + .neu-dt-rows, [data-neu] .view[data-view="venue"] .neu-vn-ask + .neu-dt-rows{ margin-top:16px; }
 
 /* WHERE IS IT (VN1, VN6): two keys; the one answered sits in, with its blue light. */

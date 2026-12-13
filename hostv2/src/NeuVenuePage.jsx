@@ -72,6 +72,24 @@ export function NeuVenueChecks({ items, keys, go }) {
   );
 }
 
+/** VN4: what the host wrote about the place: parking and house rules, each its own row, only the ones there. */
+export function NeuVenueNotes({ event, go }) {
+  const rows = [['parking', 'Parking', event && event.parkingNotes], ['rules', 'House rules', event && event.houseRules]].filter((r) => String(r[2] || '').trim());
+  if (!rows.length) return null;
+  return (
+    <>
+      <h2 className="psh neu-vn-nh">The place notes</h2>
+      <div className="neu-dt-rows neu-vn-notes" data-vn-notes>
+        {rows.map(([k, t, v]) => (
+          <button key={k} type="button" className="neu-dt-row" data-vn-note-row={k} onClick={() => go()}>
+            <span className="neu-dt-row-w"><span className="neu-dt-row-t">{t}</span><small>{String(v).trim()}</small></span>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
 const KIND_DONE = (vf, trip) => (trip ? (vf.isHome ? 'Staying with people' : 'A hotel or rental') : (vf.isHome ? 'A private home' : 'A venue'));
 
 export default function NeuVenuePage({ event, save, engine, a, common, s, path, onBack, unpark, vDone, more, risks = null }) {
@@ -115,17 +133,25 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     if (!vDone && cur === 'address') {
       ask = (
         <NeuVenueAsk kicker="The address" q={vf.needsCityForWeather ? 'Which town?' : 'What’s the address?'} why="Prices, weather and the rain plan read from it.">
-          <div className="partcapture neu-vn-cap" data-venue-capture>{a.capture}</div>
+          <div className="partcapture neu-vn-cap" data-venue-capture>{vf.needsCityForWeather && a.captureTown ? a.captureTown : a.capture}</div>
         </NeuVenueAsk>
       );
     } else if (!vDone && cur === 'space') {
-      ask = <NeuVenueAsk kicker="The space and access" q="Check the space." why={s.place.items.length ? s.place.items.join(', ') + '.' : null} keyLabel="Check the space" onKey={() => a.space()} />;
+      ask = <NeuVenueAsk kicker="The space and access" q="Check the space." why={vf.isHome && !trip ? 'Parking, the path to the yard, the step-free way in for the elders.' : s.place.items.length ? s.place.items.join(', ') + '.' : null} keyLabel="Check the space" onKey={() => a.space()} />;
     } else if (!vDone && cur === 'booked' && !vf.isHome) {
       ask = <NeuVenueAsk kicker="Booked" q="Is it booked?" why={trip ? 'A hotel or rental may want a deposit. Keep the confirmation where you can find it.' : 'A venue may want a booking and a deposit. Booking is in the people you’re hiring.'} keyLabel={trip ? 'Book the stay' : 'Book the venue'} onKey={a.vendors} />;
     }
   }
-  const stepRows = steps.map((st) => {
-    const sub = st.k === 'where' ? [vf.display ? KIND_DONE(vf, trip) : null, st.val].filter(Boolean).join(' · ') : [st.val, st.sub].filter(Boolean).join(' · ');
+  // VN2–VN4 count "N of 3" for a home: the two keys answer whether it is the host's own place, so "Confirmed" is not a step of its own there.
+  // The board's address step is the town (VN2: "Which town?"), so a home's address step is done once the town is set.
+  const kickSteps = vf.isHome && !trip ? steps.filter((st) => st.k !== 'booked').map((st) => (st.k === 'address' && vf.display && !vf.needsCityForWeather ? { ...st, state: 'done' } : st)) : steps;
+  const stepRows = kickSteps.map((st) => {
+    // VN4: a finished home's rows say what each one settled, in the board's words.
+    const homeDone = vf.isHome && !trip && st.state === 'done';
+    const sub = st.k === 'where' ? [vf.display ? KIND_DONE(vf, trip) : null, st.val].filter(Boolean).join(' · ')
+      : homeDone && st.k === 'address' ? 'Town set — prices, weather and the rain plan read from it'
+      : homeDone && st.k === 'space' ? 'Parking, the path to the yard, the step-free way in'
+      : [st.val, st.sub].filter(Boolean).join(' · ');
     const go = st.k === 'booked' ? (vf.isHome ? a.venue : a.vendors) : st.k === 'space' ? () => a.space() : a.venue;
     return { key: st.k, st: lightOf(st.state), t: st.label, sub, go };
   });
@@ -134,11 +160,12 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     {body}
     {ask}
     {rows && !ask && <NeuDateRows rows={[...stepRows, stayRow]} />}
-    {rows && s.place.items.length > 0 && vf.display && (ask || !vDone) && cur !== 'address' ? <NeuVenueChecks items={s.place.items} keys={s.place.keys} go={a.space} /> : null}
+    {rows && s.place.items.length > 0 && vf.display && (ask || !vDone) && cur !== 'address' && !(ask && cur === 'space' && vf.isHome && !trip) ? <NeuVenueChecks items={s.place.items} keys={s.place.keys} go={a.space} /> : null}
+    {rows && !ask && vf.isHome && !trip ? <NeuVenueNotes event={event} go={a.space} /> : null}
     {rows && ask && cur === 'booked' ? <NeuDateRows rows={[...stepRows, stayRow]} /> : rows && ask && stayRow ? <NeuDateRows rows={[stayRow]} /> : null}
   </>);
   const page = (
-    <PartPage {...common} part="venue" sub="" question={null} kicker={<NeuVenueKick steps={steps} label={kickLabel} />} hero={hero} guide={guide}
+    <PartPage {...common} part="venue" sub="" question={null} kicker={<NeuVenueKick steps={kickSteps} label={kickLabel} />} hero={hero} guide={guide}
       actionOff={!!ask || !!q} pathAside={false} hidePath heading="Your venue, start to finish" path={parkedView ? { ...path, action: { step: null, kind: 'unpark', label: 'Put it back' } } : path}
       tap={{}} go={{ unpark, kind: () => pickKind('home'), where: a.venue, address: a.venue, space: a.space, book: a.vendors, ...engineGo(engine) }}
       after={after} moreTitle="Venue" more={more} />

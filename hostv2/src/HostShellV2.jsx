@@ -2145,17 +2145,17 @@ export default function HostShellV2() {
       'Parked — the plan will stop leading with the venue.')}
     >I’ll sort this</button>
   );
-  const renderVenueCapture = ({ ctaClass = 'cta', wrapStyle = { display: 'flex', gap: 'var(--sp-2)', marginTop: 10, alignItems: 'flex-end' }, wrapClass, autoFocus = false, placeOnly = false } = {}) => (
+  const renderVenueCapture = ({ ctaClass = 'cta', wrapStyle = { display: 'flex', gap: 'var(--sp-2)', marginTop: 10, alignItems: 'flex-end' }, wrapClass, autoFocus = false, placeOnly = false, town = false } = {}) => (
     <>
       <div className={wrapClass} style={wrapStyle}>
         {/* Labeled, with an example (cohesion G): it was named only by its placeholder. */}
         <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>
-          <span className="field-label">{venueFor(event).needsCityForWeather ? 'Your street, city and state' : 'The place’s name or street address'}</span>
-          <input className="field ex-ph" data-venue-field style={{ maxWidth: 'none', width: '100%' }} placeholder={venueFor(event).needsCityForWeather ? 'For example: 42 Elm Ct, Springfield, VA' : 'For example: Elm Court Hall, or 42 Elm Ct'}
+          <span className={town ? 'field-label sr-only' : 'field-label'}>{venueFor(event).needsCityForWeather ? 'Your street, city and state' : 'The place’s name or street address'}</span>
+          <input className="field ex-ph" data-venue-field style={{ maxWidth: 'none', width: '100%' }} placeholder={town ? 'Town, state' : venueFor(event).needsCityForWeather ? 'For example: 42 Elm Ct, Springfield, VA' : 'For example: Elm Court Hall, or 42 Elm Ct'}
             value={venueDraft} onChange={e => { setVenueDraft(e.target.value); setVenueErr(null); setPendingCity(''); setPendingPick(p => keepPickAfterEdit(p, e.target.value)); fetchAddrSugs(e.target.value); }} autoFocus={autoFocus} />
         </label>
         {/* Not lit while there is nothing to save (Wanda audit P1-2). */}
-        <button className={ctaClass} onClick={saveVenue} disabled={!String(venueDraft || '').trim()}>Save</button>
+        <button className={ctaClass} onClick={saveVenue} disabled={!String(venueDraft || '').trim()}>{town ? 'Add the town' : 'Save'}</button>
       </div>
       {addrFailed && addrSugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
       {!addrFailed && addrEmpty && addrSugs.length === 0 && <p className="grounding" data-lookup-empty style={{ margin: 'var(--sp-1) 0 0' }}>No match on the map yet. Add the town, or Save keeps it as you typed it.</p>}
@@ -18067,6 +18067,8 @@ export default function HostShellV2() {
               // Venue
               venue: legacy('venue'),
               capture: renderVenueCapture(),
+              // VN2 (?neu=1): the town asked as the board draws it, a Town, state field and one key, "Add the town".
+              captureTown: renderVenueCapture({ town: true }),
               // Venue owns the place checks (spec §7), and they are edited on
               // the Space sheet's place rows: one tap down, not Space's page.
               // A row of "The space" lands on its own editor (owner 12/10: "should scroll to and
