@@ -142,7 +142,10 @@ test('the phone keeps its own money and food screens (390x844): none of the wide
   for (const area of ['Your money', 'Food']) {
     await boot(page, { name: '390x844', width: 390, height: 844 }, area);
     await expect(page.locator('[data-vp]')).toHaveCount(0);
-    await expect(page.locator('.neu-vp-step, .neu-vp-leg')).toHaveCount(0);
+    await expect(page.locator('.neu-vp-step')).toHaveCount(0);
+    // owner 12/13/2026 (MN7 "back to canvas width"): the phone's well now draws its legend beside it, as the board does.
+    // The legend is the money page's only wide piece allowed at 390; Food keeps none.
+    await expect(page.locator('.neu-vp-leg')).toHaveCount(area === 'Your money' ? 1 : 0);
     await page.keyboard.press('Escape');
   }
 });
