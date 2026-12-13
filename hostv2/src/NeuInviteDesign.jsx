@@ -470,7 +470,7 @@ export default function NeuInviteDesign({ ev, save, status, backRow, onBack, bac
           </div>
           <textarea className="neu-iv-field" rows={3} aria-label="Your message" maxLength={INVITE_MESSAGE_MAX} value={message} autoFocus
             onChange={(e) => setMessage(e.target.value)} onBlur={() => put({ message })} placeholder={suggestion} />
-          <p className="neu-iv-fine">The first thing guests read, under your event’s name.</p>
+          <p className="neu-iv-fine">The first thing guests read, under your event’s name. <span className="neu-iv-count" data-msg-count>{message.length} / {INVITE_MESSAGE_MAX}</span></p>
         </div>
       )}
 
