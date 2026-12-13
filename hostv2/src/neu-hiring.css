@@ -107,3 +107,15 @@
 [data-neu][data-neu] .neu-hr-chip{ flex:none; min-height:36px; padding:0 14px; border:0; border-radius:999px; background:var(--neu-c-page); box-shadow:var(--neu-raise); color:var(--neu-c-ink); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
 [data-neu][data-neu] .neu-hr-chip:disabled{ opacity:.6; cursor:default; }
 [data-neu][data-neu] .neu-hr-chip:focus-visible{ outline:2px solid var(--neu-c-focus-ring, currentColor); outline-offset:2px; }
+
+/* HR10: paste their email or text (a sheet over the page): the message in a carved well, what they said as one raised list */
+[data-neu][data-neu] .neu-hr-paste{ display:flex; flex-direction:column; gap:14px; padding:6px 4px 20px; }
+[data-neu][data-neu] .neu-hr-textarea{ width:100%; min-height:132px; box-sizing:border-box; padding:14px; border:0; border-radius:18px; resize:vertical; font:inherit; font-size:16px; line-height:1.5; white-space:pre-wrap; }
+[data-neu][data-neu] .neu-hr-textarea::placeholder{ color:var(--neu-c-muted); }
+[data-neu][data-neu] .neu-hr-said{ padding:4px 8px; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu][data-neu] .neu-hr-said .neu-hr-sugrow{ min-height:54px; }
+[data-neu][data-neu] .neu-hr-lit:disabled{ box-shadow:var(--neu-carve); color:var(--neu-c-ink2); cursor:default; }
+[data-neu][data-neu] .neu-hr-lit:disabled::before{ background:var(--neu-c-line, currentColor); box-shadow:none; }
+
+/* SS2/SS4 (What to bring): the price or the prompt at the end of a row */
+[data-neu][data-neu] .neu-sp-val{ flex:none; color:var(--neu-c-ink2); font-size:13px; font-variant-numeric:tabular-nums; }

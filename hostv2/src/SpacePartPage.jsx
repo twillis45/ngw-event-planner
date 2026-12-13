@@ -18,12 +18,18 @@ import { engineGo } from './partsEngine.js';
 import { partPathFor, pathStatus } from './partPathFor.js';
 import DoneCard, { neuIsOn } from './DoneCard.jsx';
 import { spaceDoneCopy } from './partDone.js';
+import { useState } from 'react';
+import { BringDoor, BringList, BringItem, useBringBack } from './NeuSpaceBring.jsx';
 import { NeuBxSpace, useBxWide } from './NeuBxB.jsx';
 
 export const SPACE_TITLE = 'Space, seats & helpers';
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
-export default function SpacePartPage({ event, capacity, engine, a, common, onBack = null, save = null }) {
+export default function SpacePartPage({ event, capacity, engine, a, common, onBack = null, save = null, setInnerBack = null }) {
   const bx = useBxWide();
+  // SS2 / SS4 (?neu=1): the list of what to bring, and one item of it. null is the page itself.
+  const [bringView, setBringView] = useState(null);
+  const neuBring = neuIsOn() && !bx;
+  useBringBack(setInnerBack, neuBring && bringView, SPACE_TITLE, () => setBringView(bringView && bringView.item ? { list: true } : null));
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
   const { s, path } = partPathFor('space', { event, capacity, engine, a });
   const bringOpen = (key) => () => a.openBring(key);
@@ -35,7 +41,8 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
   const helperVal = (h) => (h.status === 'handled' ? 'Brought it' : h.status === 'confirmed' ? 'Covered' : 'Not confirmed');
   const after = (<>
     <EngineBlock engine={engine} path={path} />
-    {s.bring.total > 0 && <><h2 className="psh">What to bring</h2>
+    {s.bring.total > 0 && neuBring && <BringDoor left={s.bring.left} onOpen={() => setBringView({ list: true })} />}
+    {s.bring.total > 0 && !neuBring && <><h2 className="psh">What to bring</h2>
       <PartRows data="bring" rows={s.bring.rows.map((r) => ({
         key: 'bring-' + r.key, label: (r.verb ? r.verb + ' ' : '') + r.label, sub: 'Need ' + r.need + (r.have ? ' · you have ' + r.have : ''),
         val: bringVal(r), warn: r.remaining > 0 && !(r.costLow || r.costHigh), go: bringOpen(r.key),
@@ -66,6 +73,21 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
     : s.helpers.total ? { label: 'Who’s helping', figure: s.helpers.confirmed + ' of ' + s.helpers.total + ' confirmed' } : null;
   // TWO PANES (?neu=1, 1100 and wider; canvas BX-space): the space and what to bring beside who is helping.
   if (bx && save) return <NeuBxSpace event={event} s={s} a={a} hero={heroFig} save={save} buffetFor={a.serviceStyle === 'buffet' && a.guestCount ? a.guestCount : null} spDone={spDone ? <DoneCard copy={spDone} part="space" onBack={onBack} /> : null} />;
+  // SS2 / SS4: the page's own view in place of its hub: the list, or one item of it with the four ways to cover it.
+  const item = neuBring && bringView && bringView.item ? s.bring.rows.find((r) => r.key === bringView.item) : null;
+  const viewBody = !neuBring || !bringView ? null : item ? (
+    <BringItem r={item}
+      onHave={() => { const h = item.need; save && save({ patch: { capacityHave: { ...(event.capacityHave || {}), [item.key]: h }, capacityQty: { ...(event.capacityQty || {}), [item.key]: 0 }, capacityOwned: { ...(event.capacityOwned || {}), [item.key]: true } }, msg: item.label + ' fully covered — the plan stops pricing it.' }); setBringView({ list: true }); }}
+      onHelper={a.helpersSheet} onRentals={() => a.openBring(item.key)} onList={a.decor || null} />
+  ) : <BringList rows={s.bring.rows} guests={a.guestCount} type={event.type} onItem={(key) => setBringView({ item: key })} />;
+  if (viewBody) {
+    return (
+      <PartPage {...common} part="space" sub={null} question={null} status={common && common.status}
+        hero={item ? { label: 'What to bring · ' + item.label, figure: item.remaining ? 'Still need ' + item.remaining : 'Covered' } : { label: 'What to bring', figure: s.bring.left ? s.bring.left + ' still needed' : 'All covered' }}
+        guide={null} hideEmptyPath actionOff heading="Your space, start to finish" path={{ steps: [], current: null, action: null }}
+        after={viewBody} moreTitle={SPACE_TITLE} more={[]} />
+    );
+  }
   return (
     <PartPage {...common} part="space" sub="What to bring, what’s borrowed and who’s helping" question={null}
       // No eyebrow and no guide sentence over What to bring (owner's iPad review,
