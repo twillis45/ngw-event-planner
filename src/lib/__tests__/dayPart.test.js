@@ -174,7 +174,8 @@ describe('dayStartQuestion: asked only while the start time is ours', () => {
   test('no time yet, with a proposal: "Is 6:00 PM right?" and "Use 6:00 PM"', () => {
     const q = dayStartQuestion(base, { hhmm: '18:00', label: '6:00 PM', why: 'Evening, as you said.' });
     expect(q).toEqual({ k: 'start-time', ask: 'Is 6:00 PM right?', why: 'Evening, as you said.',
-      action: { step: 'time', kind: 'use-time', label: 'Use 6:00 PM' }, hhmm: '18:00' });
+      action: { step: 'time', kind: 'use-time', label: 'Use 6:00 PM' }, hhmm: '18:00',
+      label: '6:00 PM', proposed: true }); // label + proposed feed the source line (TD1)
   });
   test('our derived time: "Is 3:00 PM right?" and "Yes, 3:00 PM is right"', () => {
     const q = dayStartQuestion({ ...base, startTime: '15:00', startTimeSource: 'derived', startTimeWhy: 'From your “afternoon”.' }, null);
