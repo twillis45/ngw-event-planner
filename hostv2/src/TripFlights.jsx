@@ -10,6 +10,7 @@ import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { formatCurrency } from '@app/lib/currency';
 import { flightSearchLink } from '@app/lib/flightSearch';
 import { readFlightLink } from '@app/lib/flightLink';
+import { addFare, chooseFare } from '@app/lib/flightFares';
 
 export default function TripFlights({ event, patch }) {
   const f = (event.flights && typeof event.flights === 'object') ? event.flights : {};
@@ -44,12 +45,23 @@ export default function TripFlights({ event, patch }) {
   const addOpt = () => {
     const t = tripMoney(newTot);
     if (t == null) return;
-    const next = [...opts, { airline: newAir || 'Another airline', total: t }];
+    const next = addFare(opts, { airline: newAir, total: t, link: linkSaid && linkSaid.r ? pasted : '' });
     setOpts(next); setNewAir(''); setNewTot('');
     patch({ flights: { ...f, options: next } });
   };
   const dropOpt = (i) => { const next = opts.filter((_, j) => j !== i); setOpts(next); patch({ flights: { ...f, options: next } }); };
-  const useOpt = (o) => { setTotal(String(o.total)); setOtherAir(!AIRLINES.includes(o.airline) && o.airline !== 'Another airline'); setAirline(o.airline === 'Another airline' ? '' : o.airline); };
+  // Choosing is saved, like picking a stay: the fare is marked chosen, and its airline and total land in Your money.
+  const useOpt = (o, i) => {
+    const next = chooseFare(opts, i);
+    const now = next[i] && next[i].status === 'chosen';
+    const air = o.airline === 'Another airline' ? '' : o.airline;
+    setOpts(next);
+    if (now) { setTotal(String(o.total)); setOtherAir(!AIRLINES.includes(o.airline) && o.airline !== 'Another airline'); setAirline(air); }
+    patch({
+      ...(now ? withTripRow(event, 'flights', String(o.total)) : null),
+      flights: { ...f, options: next, ...(now ? { totalCost: o.total, airline: air } : null) },
+    }, now ? 'Chosen: ' + o.airline + '. It is the Flights line in Your money.' : 'Let go.');
+  };
   const lowest = opts.length > 1 ? Math.min(...opts.map((o) => tripMoney(o.total))) : null;
   const save = () => patch({
     ...withTripRow(event, 'flights', total),
@@ -82,8 +94,9 @@ export default function TripFlights({ event, patch }) {
         <span className="of" style={{ gridColumn: '1 / -1' }}>Fares you are comparing</span>
         {opts.map((o, i) => (
           <div key={i} className="optrow" style={{ gridColumn: '1 / -1', display: 'flex', gap: 'var(--sp-2)', alignItems: 'center' }}>
-            <span style={{ flex: 1 }}>{o.airline} · {formatCurrency(tripMoney(o.total))}{lowest != null && tripMoney(o.total) === lowest ? ' · lowest' : ''}</span>
-            <button type="button" className="mini" onClick={() => useOpt(o)}>Use this one</button>
+            <span style={{ flex: 1 }} data-fare-row data-chosen={o.status === 'chosen' ? '' : undefined}>{o.airline} · {formatCurrency(tripMoney(o.total))}{lowest != null && tripMoney(o.total) === lowest ? ' · lowest' : ''}{o.status === 'chosen' ? ' · chosen' : ''}
+              {o.link && <> · <a href={o.link} target="_blank" rel="noopener noreferrer">the link</a></>}</span>
+            <button type="button" className="mini" aria-pressed={o.status === 'chosen'} onClick={() => useOpt(o, i)}>{o.status === 'chosen' ? 'Chosen' : 'Use this one'}</button>
             <button type="button" className="mini" aria-label={'Remove ' + o.airline} onClick={() => dropOpt(i)}>Remove</button>
           </div>))}
         <select className="field" value={newAir} aria-label="Airline for this fare" onChange={(e) => setNewAir(e.target.value)}>
