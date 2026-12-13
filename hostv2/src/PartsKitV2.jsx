@@ -285,8 +285,8 @@ const wellBands = (rows) => {
 };
 const chevron = <Glyph name="chevron" size={12} className="neu-wr-chev" />;
 function MoneyWell({ mf, rows, owed, a }) {
-  const wide = useLayout() !== 'phone';   // past 600px the well is narrow and tall with its legend beside it (canvas MN-D, MN-IL); the legend's rows are its controls, so the picture's bands are not 10px buttons
-  const Band = wide ? 'span' : 'button';
+  // The well is narrow and tall with its legend beside it at every width (canvas MN7 at 390, MN-D and MN-IL wider); the legend's rows are its controls, so the picture's bands are not 10px buttons, and no name is laid over a band (owner 12/13/2026: the phone's money graph was not presented well).
+  const Band = 'span';
   const bands = wellBands(rows);
   // FILTER AND SWITCH (owner 12/10 8:31, "should be able to filter and switch views"):
   // tap a band or its legend row to pick it (the rest step back, and its own row
@@ -355,20 +355,23 @@ function MoneyWell({ mf, rows, owed, a }) {
             const at = mf.planned > from && mf.planned < from + b.est ? (mf.planned - from) / b.est : null;
             const low = at !== null && at > 0.45;
             return (
-              <Band key={b.label} {...(wide ? {} : { type: 'button', 'aria-pressed': picked === b })} className={'neu-wq-band' + (low ? ' is-low' : '') + ((sorted.length > 1 ? i / (sorted.length - 1) : 0) < 0.5 ? ' is-deep' : '') + (picked ? (picked === b ? ' is-picked' : ' is-dim') : '')}
+              <Band key={b.label} className={'neu-wq-band' + (low ? ' is-low' : '') + ((sorted.length > 1 ? i / (sorted.length - 1) : 0) < 0.5 ? ' is-deep' : '') + (picked ? (picked === b ? ' is-picked' : ' is-dim') : '')}
                 style={{ height: h + '%', '--k': sorted.length > 1 ? i / (sorted.length - 1) : 0 }} onClick={() => toggle(b.label)}>
                 {h >= 12 ? <><span>{b.label}</span><b>{formatMoney(b.est)}</b></> : null}
               </Band>
             );
           })}
         </div>
-        <span className="neu-wq-line" style={{ bottom: pct(mf.planned) + '%' }} />
-        {mf.planned > 0 && mf.expected > mf.planned && <span className="neu-wq-past" data-money-past aria-hidden="true" style={{ bottom: pct(mf.planned) + '%', height: Math.max(0, pct(Math.max(total, mf.expected)) - pct(mf.planned)) + '%' }} />}
-        {mf.spent > 0 && <span className="neu-wq-spent" style={{ bottom: pct(mf.spent) + '%' }} />}
+        {/* the lines and the hatch stand on the same 8px-inset floor as the bands (canvas MN7: line at 314 of 360, bands from 8), so a figure reads at one scale */}
+        <span className="neu-wq-ov" aria-hidden="true">
+          <span className="neu-wq-line" style={{ bottom: pct(mf.planned) + '%' }} />
+          {mf.planned > 0 && mf.expected > mf.planned && <span className="neu-wq-past" data-money-past aria-hidden="true" style={{ bottom: pct(mf.planned) + '%', height: Math.max(0, pct(Math.max(total, mf.expected)) - pct(mf.planned)) + '%' }} />}
+          {mf.spent > 0 && <span className="neu-wq-spent" style={{ bottom: pct(mf.spent) + '%' }} />}
+        </span>
         <span className="neu-wq-shade" aria-hidden="true" />
       </div>
-      ); return wide ? <div className="neu-vp-wellrow">{wq}<NeuWellLegend planned={moneyText(mf, 'planned')} expected={moneyText(mf, 'expected')} spent={mf.spent > 0 ? moneyText(mf, 'spent') : formatMoney(0)} toPay={formatMoney(Math.max(0, mf.expected - mf.spent))}
-        bands={sorted.map((b) => ({ label: b.label, amount: formatMoney(b.est) }))} picked={pick} onPick={toggle} /></div> : wq; })()}
+      ); return <div className="neu-vp-wellrow">{wq}<NeuWellLegend planned={moneyText(mf, 'planned')} expected={moneyText(mf, 'expected')} spent={mf.spent > 0 ? moneyText(mf, 'spent') : formatMoney(0)} toPay={formatMoney(Math.max(0, mf.expected - mf.spent))}
+        bands={sorted.map((b) => ({ label: b.label, amount: formatMoney(b.est) }))} picked={pick} onPick={toggle} /></div>; })()}
       {picked ? (
         <div className="neu-wq-stats is-pick" data-money-pick>
           <span className="neu-wq-cell"><small>{picked.label}</small><b>{formatMoney(picked.est)}</b></span>
@@ -377,20 +380,7 @@ function MoneyWell({ mf, rows, owed, a }) {
             ? <button type="button" className="neu-wq-open" onClick={picked.go}>Open {picked.label.toLowerCase()}{chevron}</button>
             : <span className="neu-wq-cell"><small>{picked.members.map((m) => cap(m.label)).join(', ')}</small></span>}
         </div>
-      ) : wide ? null : (
-        <div className="neu-wq-stats" data-money-stats>
-          <span className="neu-wq-cell"><small><i className="neu-wq-k-line" aria-hidden="true" />Budget</small><b>{moneyText(mf, 'planned')}</b></span>
-          <span className="neu-wq-cell"><small><i className="neu-wq-k-spent" aria-hidden="true" />Spent</small><b>{mf.spent > 0 ? moneyText(mf, 'spent') : formatMoney(0)}</b></span>
-          <span className="neu-wq-cell"><small>Still to pay</small><b>{formatMoney(Math.max(0, mf.expected - mf.spent))}</b></span>
-        </div>
-      )}
-      {!wide && sorted.some((b) => pct(b.est) < 12) && (
-        <ul className="neu-wq-small" data-money-legend aria-label="Also in the well">
-          {sorted.filter((b) => pct(b.est) < 12).map((b) => (
-            <li key={b.label}><button type="button" aria-pressed={picked === b} onClick={() => toggle(b.label)}><span>{b.label}</span><b>{formatMoney(b.est)}</b></button></li>
-          ))}
-        </ul>
-      )}
+      ) : null}
     </section>
     {ways.length > 0 && (
       <div className="neu-wq-ways" data-money-ways>
