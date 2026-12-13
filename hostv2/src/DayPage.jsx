@@ -35,6 +35,7 @@ import { proposeStartTime, startTimeIsConfirmed } from '@app/lib/startTime';
 import { startTimeReading } from '@app/lib/startTimeFieldsToPersist';
 import { suggestableMoments } from '@app/lib/momentLibrary';
 import { partPath } from '@app/lib/partPath';
+import NeuIncidentPlan from './NeuIncidentPlan.jsx';
 import { DAY_PART, DAY_OF_LIST_LABEL, dayPathState, cueDoneLabel, dayStartQuestion, daySpine } from '@app/lib/partPathsDay';
 
 export default function DayPage(props) {
@@ -939,6 +940,7 @@ export default function DayPage(props) {
                 let ip = null;
                 try { ip = incidentPlanFor(event); } catch { ip = null; }
                 if (!ip || !ip.lines || !ip.lines.length) return null;
+                if (neuDay) return <NeuIncidentPlan plan={ip} />;
                 return (
                   <details className="latercard" style={{ marginTop: 'var(--sp-3)' }}>
                     <summary style={{ cursor: 'pointer', fontWeight: 650 }}>If something goes wrong</summary>
