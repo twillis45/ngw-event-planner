@@ -300,3 +300,7 @@
 [data-neu] .est-row{ min-height:40px; display:flex; align-items:center; gap:12px; padding:0 4px; }
 [data-neu] .est-n{ flex:1; min-width:0; font-size:14px; color:var(--neu-c-ink); }
 [data-neu] .est-v{ font-size:13px; font-variant-numeric:tabular-nums; color:var(--neu-c-ink2); white-space:nowrap; }
+[data-neu] .neu-from .npf-src a{ display:inline-flex; align-items:center; min-height:44px; }
+[data-neu] .neu-from .npf-src{ padding-left:0; list-style:none; }
+/* SH9 · the swap chips and the way back are touch targets on a tablet too. */
+[data-neu] [data-swaps] .chip, [data-neu] [data-swaps] [data-swap-back]{ min-height:44px; }
