@@ -9984,7 +9984,9 @@ export default function HostShellV2() {
   const receiptCovers = (rec) => itemsWord(rec.lineIds.length);
   const writeReceipt = ({ id, store, total, notForParty, lineIds, photo }) => {
     const r = receiptSave(event, foodPlan, { id: id || 'rc-' + randomId(8), store: store || null, at: new Date().toISOString(), total, notForParty: notForParty || 0, lineIds, photo });
-    if (r.ok) patchEvent(r.patch, 'Receipt ' + fmt(r.forParty) + ' saved · ' + receiptCovers(r.record));
+    // ASSUMPTION (owner item 3, RC4 vs RP7): in the depth look the toast says the one number she confirmed (the receipt total she
+    // saved), the same one the receipt's card leads with; the party share is a labeled line on the card, never a second headline.
+    if (r.ok) patchEvent(r.patch, 'Receipt ' + fmt(neuOn(window.location.search) ? Number(r.record.total) : r.forParty) + ' saved · ' + receiptCovers(r.record));
     return r;
   };
   const openReceipt = ({ key, from, store, lineIds, rec }) => {
@@ -10043,6 +10045,12 @@ export default function HostShellV2() {
             </div>
           );
         })}
+        {neuOn(window.location.search) ? (
+          <div className="neu-rc-spent" data-neu-rc-spent>
+            <span>Spent on food, from receipts</span>
+            <b>{fmt(roundCurrency(list.reduce((t, rec) => t + receiptParty(rec), 0)))}</b>
+          </div>
+        ) : null}
       </section>
     );
   };
