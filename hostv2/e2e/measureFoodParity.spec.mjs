@@ -17,7 +17,7 @@ const boot = async (page, plan) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, plan);
-  await page.goto('?elegant=1&parts=new&shell=new&neu=1');
+  await page.goto('?elegant=1&parts=new&shell=new&neu=1' + (process.env.FOOD_THEME ? '&theme=' + process.env.FOOD_THEME : ''));
   await settled(page);
   await openSectionByName(page, /The spread|Food/, { settle: 700 });
 };
