@@ -213,3 +213,10 @@
 [data-neu] .neu-day-scr .t{ font-size:14px; font-weight:600; line-height:1.2; }
 [data-neu] .neu-day-scr .s{ font-size:12px; line-height:1.3; color:var(--neu-c-ink2); }
 @media (max-width:360px){ [data-neu] .neu-day-screen{ grid-template-columns:1fr; } }
+
+/* THE DAY'S TWO NOTES (TD8, TD10): one raised column, the words in a carved well, the picks as keys, one lit key. */
+[data-neu] .neu-day-note{ display:flex; flex-direction:column; gap:var(--sp-3, 12px); }
+[data-neu] .neu-day-note-text{ width:100%; box-sizing:border-box; padding:14px 16px; border:0; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font:inherit; font-size:15px; line-height:1.5; resize:vertical; }
+[data-neu] .neu-day-note-w{ margin:0; font-size:14.5px; line-height:1.5; color:var(--neu-c-ink2); }
+[data-neu] .neu-day-picks{ display:flex; flex-wrap:wrap; gap:8px; }
+[data-neu] .neu-day-picks .neu-key{ min-height:var(--neu-sz-tap, 46px); }

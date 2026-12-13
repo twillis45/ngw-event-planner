@@ -922,12 +922,12 @@ export default function DayPage(props) {
                     {/* One name for one thing (rules 4 and 8, 11/24/2026): the
                         button said "helper brief", the draft it opens is titled
                         "Everyone’s part today". It now says what it opens. */}
-                    <button className="cta soft" style={{ width: '100%' }} onClick={() => { try { openDraft('Everyone’s part today', draftHelperBrief(event, profile, { ros })); } catch { toast('Couldn’t draft it.'); } }}>
+                    <button className="cta soft" style={{ width: '100%' }} onClick={() => { try { openDraft('Everyone’s part today', draftHelperBrief(event, profile, { ros }), null, neuDay ? { neuDraft: 'helpers' } : undefined); } catch { toast('Couldn’t draft it.'); } }}>
                       Draft everyone’s part today
                     </button>
                     <div className="pill-grid" style={{ marginTop: 'var(--gap-chip)' }}>
                       <button className="mini" onClick={() => window.print()}>Print the day sheet</button>
-                      {(vf.name || vf.city) && <button className="mini" onClick={() => { try { openDraft('Parking instructions', draftParkingInstructions(event)); } catch { toast('Couldn’t draft it.'); } }}>Parking note</button>}
+                      {(vf.name || vf.city) && <button className="mini" onClick={() => { try { openDraft('Parking instructions', draftParkingInstructions(event), null, neuDay ? { neuDraft: 'parking', heading: 'Parking note' } : undefined); } catch { toast('Couldn’t draft it.'); } }}>Parking note</button>}
                     </div>
                   </div>
                 </div>
@@ -1579,7 +1579,7 @@ export default function DayPage(props) {
                   <div className="actions-row" style={{ marginTop: 'var(--sp-5)', alignItems: 'center', gap: 'var(--sp-3)' }}>
                     {!neuDay && <span className="of">{ros.filter(r => r && r.done).length} of {ros.length} done</span>}
                     <button className="mini" onClick={() => window.print()}>Print the day sheet</button>
-                    {(vf.name || vf.city) && <button className="mini" onClick={() => { try { openDraft('Parking instructions', draftParkingInstructions(event)); } catch { toast('Couldn’t draft it.'); } }}>Parking note</button>}
+                    {(vf.name || vf.city) && <button className="mini" onClick={() => { try { openDraft('Parking instructions', draftParkingInstructions(event), null, neuDay ? { neuDraft: 'parking', heading: 'Parking note' } : undefined); } catch { toast('Couldn’t draft it.'); } }}>Parking note</button>}
                   </div>
                   {neuDay && (
                     <div className="neu-day-screen" data-neu-screen-keys role="group" aria-label="The screen">
