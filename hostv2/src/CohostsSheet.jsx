@@ -95,6 +95,7 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
   const [warn, setWarn] = useState('');
   const [confirm, setConfirm] = useState('');
   const [err, setErr] = useState('');
+  const [sentTo, setSentTo] = useState('');
 
   const load = async () => {
     const r = await listCohosts(event.id);
@@ -157,6 +158,7 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
     // A half-success stays on screen (attention audit 11/18/2026): the invite
     // exists but the email did not go, and the host has to tell them.
     if (!r.already_invited && !r.emailed) setWarn(`Invited, but the invite email didn’t go out — tell ${v.toLowerCase()} to sign in with that email.`);
+    if (r.emailed && !r.already_invited) setSentTo(v.toLowerCase());
     onLine(r.already_invited ? 'They’re already invited.'
       : r.emailed ? `Invite sent to ${v.toLowerCase()}.`
         : `Invited — tell ${v.toLowerCase()} to sign in with that email. (The invite email didn’t go out.)`);
@@ -177,8 +179,9 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
     if (r.ok) { onLine(`${c.email} can’t open this event anymore.`); load(); } else setErr('That didn’t go through. Try again.');
   };
 
+  const neu = neuIsOn();
   return (
-    <div data-cohosts data-role="host">
+    <div data-cohosts data-role="host" className={neu ? 'neu-cohost-host' : undefined}>
       <Headline h={cohostsHeadline({ cohosts: state && state.cohosts ? state.cohosts : null })} />
       <p className="grounding" style={{ margin: '2px 0 var(--sp-3)' }}>
         Invite someone to plan this event with you. When they sign in with that email, they can see and change this plan — not your other events, and they can’t delete it or invite others.
@@ -200,6 +203,7 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
           </div>
           {busy === 'invite' && <BusyLine>Inviting {email.trim()}, and emailing them the link…</BusyLine>}
           {err && <p className="grounding" role="alert" style={{ margin: 'var(--sp-2) 0 0', color: 'var(--danger)' }}>{err}</p>}
+          {neu && sentTo && !warn && <p className="neu-co-sent" role="status" data-cohost-sent>Invite sent to {sentTo}.</p>}
           {warn && <p className="grounding warn-note" role="status" data-cohost-warn style={{ margin: 'var(--sp-2) 0 0' }}>{warn}</p>}
           {state === undefined ? <p className="grounding" style={{ margin: 'var(--sp-3) 0 0' }}>Loading co-hosts…</p>
             : state.error ? <p className="grounding" style={{ margin: 'var(--sp-3) 0 0' }}>{state.error === 'unavailable' ? 'Co-hosts didn’t load. Check your connection.' : state.error}</p>
@@ -207,6 +211,7 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
                 <ul className="split-people" data-cohost-list style={{ marginTop: 'var(--sp-3)' }}>
                   {state.cohosts.map((c) => (
                     <li key={c.id} data-status={c.status} style={c.roles ? { flexWrap: 'wrap' } : undefined}>
+                      {neu && <i className="neu-co-ava" aria-hidden="true">{(c.email[0] || '?').toUpperCase()}</i>}
                       <span>{c.email}<span className="fam-sub"> · {c.status === 'joined' ? 'Joined' : 'Invited — not signed in yet'}</span></span>
                       {confirm === c.id && neuIsOn() ? (
                         // THE DEPTH LOOK (canvas OM2): removing a co-host is a hold, because they lose the plan at once.
@@ -225,6 +230,7 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
                   ))}
                 </ul>
               )}
+          {neu && state && state.cohosts && state.cohosts.length > 0 && <p className="neu-co-fine" data-cohost-fine>Remove is a hold: they lose the plan at once.</p>}
         </>
       )}
     </div>
