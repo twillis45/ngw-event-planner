@@ -275,3 +275,60 @@ test('the return leg shows on results, compare and the chosen fare, and is saved
   const ev = await saved(page);
   expect(ev.flights.options.find((o) => o.status === 'chosen').back).toMatchObject({ departAt: '2027-03-18T13:09:00', arriveAt: '2027-03-18T17:38:00' });
 });
+
+// ─── PASTING A LINK BUILDS THE OPTIONS (owner 12/13/2026: "paste flight link should work like the Airbnb functionality and build our options in the app") ───
+test('a pasted link asks the fare service for the LINK\'s route and dates, with no further tap, and lands on the results', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, flights: {} }, { mode: 'ok' });
+  await fl.getByLabel('Paste a flight link').fill('https://www.kayak.com/flights/BWI-CUN/2027-01-15/2027-01-20?sort=bestflight_a');
+  await fl.getByRole('button', { name: 'Read this link' }).click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'results');
+  const calls = await page.evaluate(() => window.__fareCalls);
+  expect(calls).toEqual([{ from: 'BWI', to: 'CUN', depart: '2027-01-15', back: '2027-01-20', travelers: 2 }]);   // the link's dates, not the plan's 3/13
+  expect(await fl.locator('[data-offer]').count()).toBe(3);
+  expect((await saved(page)).flights.from).toBe('BWI');
+});
+test('a pasted one-way link searches one way', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, flights: {} }, { mode: 'ok' });
+  await fl.getByLabel('Paste a flight link').fill('https://www.kayak.com/flights/BWI-CUN/2027-01-15');
+  await fl.getByRole('button', { name: 'Read this link' }).click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'results');
+  expect((await page.evaluate(() => window.__fareCalls))[0]).toEqual({ from: 'BWI', to: 'CUN', depart: '2027-01-15', back: null, travelers: 2 });
+});
+test('a pasted link whose date has passed asks nothing and stays on the typed path', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, flights: {} }, { mode: 'ok' });
+  await fl.getByLabel('Paste a flight link').fill('https://www.kayak.com/flights/BWI-CUN/2020-01-15/2020-01-20');
+  await fl.getByRole('button', { name: 'Read this link' }).click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'link');
+  expect(await page.evaluate(() => window.__fareCalls.length)).toBe(0);
+});
+test('a pasted link with no fare service stays on the typed path (as it was)', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, flights: {} });
+  await fl.getByLabel('Paste a flight link').fill('https://www.kayak.com/flights/BWI-CUN/2027-01-15/2027-01-20');
+  await fl.getByRole('button', { name: 'Read this link' }).click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'link');
+});
+
+// ─── THE FLIGHT PAGE KNOWS WHERE THE TRIP GOES (owner 12/13/2026: "we've input the location elsewhere in app") ───
+test('with no airport saved, the page says where the plan is flying to and Find fares uses it', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, flights: { from: 'IAD' } }, { mode: 'ok' });
+  await expect(fl.locator('[data-flying-to]')).toHaveText(/Flying to\s*Cancún \(CUN\)/);
+  await expect(fl.locator('[data-flying-to]')).toContainText('from your plan');
+  await fl.locator('[data-find-fares]').click();
+  await expect(fl).toHaveAttribute('data-flights-stage', 'results');
+  expect((await page.evaluate(() => window.__fareCalls))[0]).toEqual({ from: 'IAD', to: 'CUN', depart: '2027-03-13', back: '2027-03-18', travelers: 2 });
+});
+test('the empty page (no home airport yet) still says where the plan is flying to', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, flights: {} }, { mode: 'ok' });
+  await expect(fl).toHaveAttribute('data-flights-stage', 'empty');
+  await expect(fl.locator('[data-flying-to]')).toHaveText(/Flying to\s*Cancún \(CUN\)/);
+});
+test('a town with two airports names the town and asks which, and never picks one', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, venueCity: 'Orlando', venueState: 'FL', venueCountry: 'US', flights: { from: 'IAD' } }, { mode: 'ok' });
+  await expect(fl.locator('[data-flying-to]')).toContainText('Orlando');
+  await expect(fl.locator('[data-flying-to]')).toContainText(/which airport/i);
+  expect(await fl.locator('[data-find-fares]').count()).toBe(0);
+});
+test('a plan with no place says so, and invents none', async ({ page }) => {
+  const fl = await open(page, 390, 844, { ...TRIP, venueCity: '', venueCountry: '', flights: { from: 'IAD' } }, { mode: 'ok' });
+  await expect(fl.locator('[data-flying-to]')).toContainText('not in your plan');
+});

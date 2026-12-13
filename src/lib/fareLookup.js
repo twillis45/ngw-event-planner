@@ -31,12 +31,12 @@ export function fareTotals(total, travelers, basis = FARE_BASIS) {
 }
 
 /** The search the app may ask for: both airport codes and a start date, or nothing. Never a guess. */
-export function fareSearchFrom(event) {
+export function fareSearchFrom(event, planTo = '') {
   const ev = event || {};
   const f = (ev.flights && typeof ev.flights === 'object') ? ev.flights : {};
   const from = String(f.from || '').trim().toUpperCase();
   const air = (Array.isArray(f.airports) ? f.airports : []).find((a) => a && IATA.test(String(a.code || '').trim().toUpperCase()));
-  const to = air ? String(air.code).trim().toUpperCase() : '';
+  const to = air ? String(air.code).trim().toUpperCase() : (IATA.test(String(planTo || '').trim().toUpperCase()) ? String(planTo).trim().toUpperCase() : '');   // a saved airport wins; else the plan's own town
   const depart = iso(ev.date);
   if (!IATA.test(from) || !to || !depart) return null;
   const endRaw = iso(spanEnd(ev));

@@ -10,7 +10,7 @@ import { withTripRow, tripPrepaid, tripMoney } from '@app/lib/tripBudget';
 import { tripInsuranceRange } from '@app/lib/budgetEstimator';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { formatCurrency } from '@app/lib/currency';
-import { flightSearchLink, flightSearchChoices, flightSearchMissing } from '@app/lib/flightSearch';
+import { flightSearchLink, flightSearchChoices, flightSearchMissing, destinationPlace } from '@app/lib/flightSearch';
 import { readFlightLink, linkPlaceLookup } from '@app/lib/flightLink';
 import { loadWorldAirports } from '@app/lib/airports';
 import { addFare, chooseFare, chosenFare, addFoundFares, retypeFare } from '@app/lib/flightFares';
@@ -81,7 +81,8 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   useWorldAirports();
   const choices = flightSearchChoices(evFlights);
   const missing = flightSearchMissing(evFlights);
-  const search = fareSearchFrom(evFlights);
+  const place = destinationPlace(evFlights);
+  const search = fareSearchFrom(evFlights, place.code);
   const travelers = travelerCount(event);
   const hasFrom = !!from.trim();
   const expiredNow = (o) => isExpired(o, Date.now());
@@ -106,6 +107,13 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
     patch({ flights: { ...f, from: r.from, link: pasted.trim(), airports: hasTo ? air : [...air, { code: r.to, name: '' }] } }, 'Read ' + r.from + ' to ' + r.to + ' from the link.');
     setLinkSaid({ r, differs: !!(event && event.date && String(event.date).slice(0, 10) !== r.depart) });
     go('link');
+    // ASSUMPTION (owner 12/13/2026, "paste flight link should work like the Airbnb functionality and build our options"):
+    // pasting is the host's action, so a link whose trip is still ahead asks the licensed fare service for the LINK's route
+    // and dates (not the plan's), and lands on the results. A link carries no fare, so nothing is read from the site it came from.
+    const today = new Date().toISOString().slice(0, 10);
+    if (serviceOn && r.from && r.to && r.depart && r.depart >= today) {
+      runSearch({ from: r.from, to: r.to, depart: r.depart, back: r.back && r.back !== r.depart ? r.back : null, travelers });
+    }
   };
 
   const addTyped = () => {
@@ -149,12 +157,14 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
     go(was ? 'choose' : 'compare');
   };
 
-  const runSearch = async () => {
-    if (!search) return;
+  // `ask` is a request read from a pasted link; otherwise the plan's own route and dates.
+  const runSearch = async (ask) => {
+    const want = ask && ask.depart ? ask : search;
+    if (!want) return;
     const id = ++token.current;
     setStarted(new Date()); go('searching');
     let r;
-    try { r = normalizeFareResponse(await findFares(search)); } catch (e) { r = { status: 'unreachable', searchedAt: null, offers: [] }; }
+    try { r = normalizeFareResponse(await findFares(want)); } catch (e) { r = { status: 'unreachable', searchedAt: null, offers: [] }; }
     if (token.current !== id) return;
     setAnswer(r); setPicked([]);
     go(r.status === 'ok' ? 'results' : r.status);
@@ -174,6 +184,10 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   const latest = found.map((o) => o.searchedAt).sort().pop();
   const compareKicker = [found.length && (WORDS[found.length] || found.length) + ' found', typed && (found.length ? (WORDS[typed] || typed).toLowerCase() : (WORDS[typed] || typed)) + ' typed'].filter(Boolean).join(', ') || 'Nothing yet';
 
+  // Where the plan is going, read from the place already in the plan. Never a guess: two airports in one town ask which.
+  const flyingTo = (
+    <p className="neu-fl-note" data-flying-to><b>Flying to</b> {place.code ? (place.city || place.code) + ' (' + place.code + ') · from your plan'
+      : place.city ? place.city + ' · which airport? Add one under Airports worth flying into.' : 'not in your plan'}</p>);
   const fromField = (
     <label className="neu-fl-f"><span className="neu-fl-lab">Flying from</span>
       <span onBlur={saveFrom}><CityField placeholder="Your airport or city, like IAD or Lisbon" value={from} ariaLabel="Airport or city you fly from"
@@ -216,6 +230,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
         <p className="neu-fl-lead">Nothing to search yet</p>
         <p className="neu-fl-sub">Add where you’re flying from.</p>
         <p className="neu-fl-note">Find fares and the search sites open on your airport and your dates. We don’t guess either one.</p>
+        {flyingTo}
         <dl className="neu-fl-facts"><div><dt>Flying from</dt><dd>not added</dd></div><div><dt>Dates</dt><dd>{search || (door && door.said[1]) ? 'in your plan' : 'not in your plan'}</dd></div></dl>
         {fromField}
         <p className="neu-fl-note">With an airport but no dates: Google can open. Find fares, Kayak and Skyscanner wait for a start date. No fares are listed until you search or type one.</p>
@@ -228,6 +243,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       <div className="neu-fl-panel" data-flights-find>
         <span className="neu-fl-tag"><i className="neu-lc-led" aria-hidden="true" /> Read from your plan</span>
         <p className="neu-fl-lead" data-flight-plan>{door ? door.said.join(', ') + (travelers > 1 ? ', for ' + travelers + '.' : '.') : 'Add the dates to your plan.'}</p>
+        {flyingTo}
         {fromField}
         {serviceOn && search && <button type="button" className="neu-fl-key is-lit" data-find-fares onClick={runSearch}>Find fares</button>}
         {serviceOn && search && <p className="neu-fl-note">Starts only when you tap it. Asks {SRC}, a licensed fare service.</p>}
