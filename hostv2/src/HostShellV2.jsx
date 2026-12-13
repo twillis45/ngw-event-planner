@@ -13006,6 +13006,13 @@ export default function HostShellV2() {
       {sectionIcon('search')}
     </button>
   );
+  // The phone's Settings key beside Search (owner 12/13): one tap, the same round look, never lit.
+  const phoneSettingsBtn = (
+    <button type="button" className="phone-search phone-settings" data-settings-key aria-label="Settings" title="Settings"
+      onClick={() => { setSheet({ kind: 'settings' }); }}>
+      {sectionIcon('settings')}
+    </button>
+  );
   const keepAskRow = keepAskEvent ? (
     <div className="keep-ask" data-keep-ask data-move-notice={MOVE_NOTICE ? '' : undefined}>
       <p className="keep-ask-t">{MOVE_NOTICE || <b>Not saved yet.</b>}</p>
@@ -13763,6 +13770,11 @@ export default function HostShellV2() {
               {sectionIcon('help')}
               <span className="srail-l">Feeling stuck?</span>
             </button>
+            {/* Settings, one tap (owner 12/13: the header's "You and settings" lives in an app bar this shell hides, so Settings was reachable only through Search). */}
+            <button className="srail-row" data-settings-key data-shell-row={shellOn ? '' : undefined} aria-label="Settings" title="Settings" onClick={() => { setShellMenu(false); setSheet({ kind: 'settings' }); }}>
+              {sectionIcon('settings')}
+              <span className="srail-l">Settings</span>
+            </button>
           </div>
         </nav>
       )}
@@ -13847,7 +13859,7 @@ export default function HostShellV2() {
                   it cost 56px and pushed the budget question's last answer under
                   the bottom bar. The move notice's long line stays in the page. */}
               {keepAskInSlot && keepAskRow}
-              {smallTitle ? <span className="phone-search phone-search-ph" aria-hidden="true" /> : phoneSearchBtn}
+              {smallTitle ? <span className="phone-search phone-search-ph" aria-hidden="true" /> : <>{phoneSettingsBtn}{phoneSearchBtn}</>}
             </div>
           )}
           {/* Persistent, not a toast: she is still typing when it fails, and a
@@ -17814,7 +17826,7 @@ export default function HostShellV2() {
             onClick={() => { const a = appRef.current; if (a) a.scrollTo({ top: 0, behavior: 'smooth' }); }}>
             <span className="shell-ctitle-t">{event.name || 'This event'}</span>
           </button>
-          {smallTitle && phoneSearchBtn}
+          {smallTitle && <>{phoneSettingsBtn}{phoneSearchBtn}</>}
         </div>
       )}
       {/* ONE h1 PER PLACE (reviewer 12/12): Next step, Your plan and The Day had none; After draws its own ("How it'll land."). Quiet, for a screen reader's headings list. */}
