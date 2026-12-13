@@ -418,6 +418,7 @@ import { recordSaveResult, flushPendingEvents as flushSync, installOnlineFlush, 
 import { signInCode } from '@app/lib/signInCode';
 import { buildVendorBriefPayload } from '@app/lib/vendorBrief';
 import { NeuParkingNote, NeuHelperPart } from './NeuDayDrafts.jsx';
+import { rainCallMoment } from '@app/lib/rainCall';
 import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref, detailsLinkSentence, hostSignName } from '@app/lib/vendorDetailsMessage';
 import { polishMessage } from '@app/lib/polishMessage';
 import { summarizeWhoIsConfirmed, whoIsConfirmedLines, whoIsConfirmedGroups } from '@app/lib/whoIsConfirmed';
@@ -24622,6 +24623,16 @@ export default function HostShellV2() {
             })()}
             {sheet.kind === 'rain' && (
               <>
+                {neuMode && (() => {
+                  // canvas TA3: what the sheet is for, in one line, and who calls it (the run of show's own moment, when it has one)
+                  const call = (() => { try { return rainCallMoment(ros); } catch { return null; } })();
+                  return (
+                    <div data-neu-rain style={{ padding: '2px 2px 10px' }}>
+                      <p className="grounding" data-neu-rain-intro style={{ margin: 0 }}>Your rain plan for the {String(event.type || 'event').toLowerCase()}: what moves, who calls it, and the note guests get.</p>
+                      {call ? <p className="grounding" data-neu-rain-call style={{ margin: '6px 0 0' }}>The {call.time} moment makes the rain call; this is what it opens.</p> : null}
+                    </div>
+                  );
+                })()}
                 {event.rainPlan ? (
                   <div className="v-meta" style={{ padding: '2px 2px 10px' }}>Your backup: {event.rainPlan}</div>
                 ) : (
@@ -24630,7 +24641,7 @@ export default function HostShellV2() {
                 {rainEditorBlock()}
                 {event.rainPlan && (
                   <>
-                    <div className="shelf-label" style={{ margin: '14px 0 6px' }}>Written for you — every audience</div>
+                    <div className="shelf-label" style={{ margin: '14px 0 6px' }}>{neuMode ? 'A note to guests about the weather' : 'Written for you — every audience'}</div>
                     <div className="pill-grid">
                       <button className="mini" onClick={() => { try { openDraft('Rain note to guests', guestRainMessage(event, wx || null)); } catch { toast('Couldn’t draft the note.'); } }}>Guest note</button>
                       <button className="mini" onClick={() => openDraft('Heads-up for your helpers', rainNoteFor('helpers'))}>Helper heads-up</button>
