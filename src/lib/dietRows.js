@@ -1,3 +1,5 @@
+import { answerList } from './decisionType';
+import { ALLERGY_OPTIONS } from './dietOptions';
 // ─── THIRTEEN STEPPERS, OR TWO AND A DOOR ────────────────────────────────────
 //
 // The same dietary control renders on two surfaces, and until now they disagreed
@@ -29,7 +31,7 @@
 export const DIET_TAGS = Object.freeze([
   'Vegetarian', 'Vegan', 'Pescatarian', 'Gluten-free', 'Dairy-free', 'Nut allergy',
   'Shellfish', 'Halal', 'Kosher', 'Alcohol-free', 'Egg allergy', 'Soy allergy',
-  'Fish allergy', 'Sesame allergy',
+  'Fish allergy', 'Sesame allergy', 'Milk allergy',
   'Diabetic-friendly',
 ]);
 
@@ -38,7 +40,7 @@ export const DIET_TAGS = Object.freeze([
 // or "No alcohol" counted toward nothing.
 const ANSWER_TAGS = Object.freeze({
   peanut: 'Nut allergy', peanuts: 'Nut allergy', 'tree nuts': 'Nut allergy', 'tree nut': 'Nut allergy',
-  milk: 'Dairy-free', 'milk allergy': 'Dairy-free', 'wheat / gluten': 'Gluten-free', wheat: 'Gluten-free', gluten: 'Gluten-free',
+  milk: 'Milk allergy', 'milk allergy': 'Milk allergy', 'wheat / gluten': 'Gluten-free', wheat: 'Gluten-free', gluten: 'Gluten-free',
   'no alcohol': 'Alcohol-free',
   celiac: 'Gluten-free', coeliac: 'Gluten-free', 'celiac disease': 'Gluten-free',
 });
@@ -54,6 +56,7 @@ const PHRASE_TAGS = Object.freeze([
   ['Shellfish', /\b(shellfish|shrimps?|crabs?|lobsters?|clams?|oysters?|mussels?|scallops?|prawns?)\b/i],
   ['Fish allergy', /\bfish\b/i],
   ['Gluten-free', /\b(gluten|celiac|coeliac|wheat)\b/i],
+  ['Milk allergy', /\b(milk allergy|dairy allergy|allergic to (milk|dairy))\b/i],
   ['Dairy-free', /\b(dairy|lactose)\b/i],
   ['Egg allergy', /\beggs?\b/i],
   ['Soy allergy', /\b(soya?|tofu|edamame)\b/i],
@@ -161,7 +164,18 @@ export function guestsSilentOnDiet(event) {
 
 // The allergies: a reported one is a safety fact, not a preference. Gluten-free
 // is one (owner, 12/6/2026: "add celiac"): a celiac guest is not a preference.
-export const ALLERGY_TAGS = Object.freeze(['Nut allergy', 'Shellfish', 'Egg allergy', 'Soy allergy', 'Fish allergy', 'Sesame allergy', 'Gluten-free']);
+export const ALLERGY_TAGS = Object.freeze(['Nut allergy', 'Shellfish', 'Egg allergy', 'Soy allergy', 'Fish allergy', 'Sesame allergy', 'Milk allergy', 'Gluten-free']);
+
+// ─── TWO LISTS, NEVER ONE (owner, 12/13/2026) ────────────────────────────────
+// The food step's answers: the Allergies decision's list, and the Diets list.
+// An allergy an older event stored on the combined `dietary` answer is still an
+// allergy by its name (ALLERGY_TAGS, the Allergies decision's own chips).
+export const isAllergyChoice = (o) => ALLERGY_TAGS.includes(String(o)) || ALLERGY_OPTIONS.includes(String(o));
+const _fc = (event) => ((event && event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {});
+/** Every allergy the host ticked, in order, from the Allergies answer and any allergy kept on the old combined answer. */
+export const allergyChoicesOf = (event) => [...answerList(_fc(event).allergies), ...answerList(_fc(event).dietary).filter(isAllergyChoice)];
+/** Every diet or meal type the host ticked: the Dietary answer without its allergies. */
+export const dietChoicesOf = (event) => answerList(_fc(event).dietary).filter((o) => !isAllergyChoice(o));
 /**
  * The ONE dietary count every surface reads: the host's own tally wins for any
  * tag she has given a number to (zero included: she can correct a guest who

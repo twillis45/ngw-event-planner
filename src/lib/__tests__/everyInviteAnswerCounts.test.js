@@ -11,7 +11,7 @@ import { playbookFoodPlan, DIET_KEYWORD_KEYS } from '../playbooks/index';
 import { localISO } from '../dates';
 
 const EXPECT = {
-  Peanut: 'Nut allergy', 'Tree nuts': 'Nut allergy', Milk: 'Dairy-free',
+  Peanut: 'Nut allergy', 'Tree nuts': 'Nut allergy', Milk: 'Milk allergy',
   'Wheat / gluten': 'Gluten-free', Sesame: 'Sesame allergy', Fish: 'Fish allergy',
   'No alcohol': 'Alcohol-free', Egg: 'Egg allergy', Soy: 'Soy allergy', Shellfish: 'Shellfish',
   'Gluten-free': 'Gluten-free', 'Dairy-free': 'Dairy-free', Halal: 'Halal', Kosher: 'Kosher',
@@ -34,7 +34,7 @@ describe('every answer the invite offers resolves to a diet tag', () => {
   });
 
   test('every resolved tag flags lines, or is declared flag-free', () => {
-    for (const tag of ['Nut allergy', 'Dairy-free', 'Gluten-free', 'Sesame allergy', 'Fish allergy', 'Alcohol-free']) {
+    for (const tag of ['Nut allergy', 'Dairy-free', 'Milk allergy', 'Gluten-free', 'Sesame allergy', 'Fish allergy', 'Alcohol-free']) {
       expect(DIET_KEYWORD_KEYS).toContain(tag);
     }
   });
@@ -50,7 +50,7 @@ describe('a reply with those answers moves the count', () => {
 
   test('each guest counts once per tag; a no counts nothing', () => {
     expect(guestDietCounts({ guests })).toEqual({
-      'Nut allergy': 1, 'Dairy-free': 1, 'Fish allergy': 1, 'Alcohol-free': 1, 'Gluten-free': 1, 'Sesame allergy': 1,
+      'Nut allergy': 1, 'Milk allergy': 1, 'Fish allergy': 1, 'Alcohol-free': 1, 'Gluten-free': 1, 'Sesame allergy': 1,
     });
   });
 

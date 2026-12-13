@@ -223,7 +223,7 @@ test('C24: a reply that adds an allergy after Dietary needs was noted says so on
   const card = page.locator('[data-parts-kit="food"] [data-diet-reopen]');
   await expect(card).toBeVisible();
   await expect(card.getByRole('heading', { level: 2 })).toHaveText('Kim has a shellfish allergy.');
-  await expect(card).toContainText('Dietary needs was done. It’s open again until you note this one.');
+  await expect(card).toContainText('Allergies were noted. It’s open again until you note this one.');
   await expect(card.locator('[data-chip-new]')).toHaveText('Shellfish allergy · new');
   await expect(card.locator('[data-chip]:not([data-chip-new])')).toHaveText(['Vegetarian']);
   // the board's row under the card: the host buys no shellfish on this menu, and nobody brings dishes here

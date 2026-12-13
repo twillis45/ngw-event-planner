@@ -354,3 +354,10 @@
 [data-neu] [data-swaps] [data-swap-back]{ margin-top:12px; }
 /* OWNER RULING (W15): amber only when it may run short. The theme's warn FILL token (--neu-c-warn-light; --neu-c-warn is the warn TEXT ink, dark gray in the light theme), ringed in the warn ring so the fill holds 3:1 on the track in both themes, and the notch keeps a keyline so it stays visible on the amber. */
 [data-neu] [data-ni-meter-verdict="short"] .ni-meter-fill{ background:var(--neu-c-warn-light); box-shadow:inset 0 0 0 1.5px var(--neu-c-led-warn-ring); }
+
+/* ALLERGIES ARE NOT DIETS (owner, 12/13/2026): the allergy group is a raised plate with the one warning, a lit warn edge, apart from meal types and diets. */
+[data-neu] .dm-allergy{ padding:var(--neu-sp-gapTight); border-left:0; border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm), inset 0 -2px 0 var(--neu-c-warn); }
+[data-neu] .dm-allergy-head{ color:var(--neu-c-warn); font-weight:600; }
+[data-neu] .dm-allergy-note{ color:var(--neu-c-ink); font-weight:600; }
+[data-neu] .dm-diets{ color:var(--neu-c-muted); }
+[data-neu] .dm-diets b{ color:var(--neu-c-ink); }

@@ -10,7 +10,7 @@ export default function NeuDietReopen({ copy }) {
       <h2 className="nr-title">{copy.title}</h2>
       <p className="nr-line">{copy.line}</p>
       <ul className="nr-chips">
-        {copy.chips.map((c) => <li key={c.label} className="nr-chip" data-chip {...(c.isNew ? { 'data-chip-new': '' } : {})}>{c.label}{c.isNew ? ' · new' : ''}</li>)}
+        {copy.chips.map((c) => <li key={c.label} className="nr-chip" data-chip {...(c.allergy ? { "data-chip-allergy": "" } : {})} {...(c.isNew ? { 'data-chip-new': '' } : {})}>{c.label}{c.isNew ? ' · new' : ''}</li>)}
       </ul>
     </section>
     {copy.rows && copy.rows.length ? (

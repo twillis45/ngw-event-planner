@@ -269,7 +269,7 @@ import { expectedFromPlanned } from '@app/lib/attendanceModel';
 import { notIncludedFor } from '@app/lib/budgetEstimator';
 import { venueParked, parkVenuePatch, unparkVenuePatch } from '@app/lib/venuePark';
 import { venueLeadsStay } from '@app/lib/venueLeadsStay'; // owner ruling 11/20/2026: the venue leads the stay
-import { dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine, notedDietaryPatch } from '@app/lib/dietRows';
+import { isAllergyChoice, dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine, notedDietaryPatch } from '@app/lib/dietRows';
 import { rosBasisNote } from '@app/lib/rosBasis';
 import { parseStartMinutes, startTimeFieldWords } from '@app/lib/eventWhen';
 import { BRAND } from '@app/lib/brand';
@@ -360,7 +360,7 @@ import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsN
 import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, shareBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
 import { rowWords, amountLine } from './shoppingRowWords';
 import { shopCategories, shopCategoryOf } from './shopCategories';
-import { MealTypeCounts, AllergyLines, splitDietaryOptions, MEAL_TYPE_OPTIONS } from './DietaryAnswer';
+import { MealTypeCounts, AllergyLines, DietLines, AllergyCheckLine, splitDietaryOptions, allergiesFirst, MEAL_TYPE_OPTIONS } from './DietaryAnswer';
 import { shoppingLight } from './shoppingLight';
 import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
 import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
@@ -26200,8 +26200,13 @@ export default function HostShellV2() {
                   // from meal etc in food"). The meal types are their own group, always
                   // shown; the allergies and restrictions keep the two-and-a-door fold.
                   const isMealType = (k) => MEAL_TYPE_OPTIONS.includes(k);
-                  const active = _dr.active.filter(k => !isMealType(k));
-                  const inactiveA = [..._dr.quick, ..._dr.rest].filter(k => !isMealType(k));
+                  // ALLERGIES ARE THEIR OWN GROUP (owner, 12/13/2026: "Allergies are dangerous"):
+                  // every allergy is always listed, first, never behind a fold; the diets
+                  // below keep the two-and-a-door fold.
+                  const allergyKeys = [...new Set([..._dr.active, ..._dr.quick, ..._dr.rest].filter(isAllergyChoice))];
+                  const activeAllergies = allergyKeys.filter(k => _dr.active.includes(k));
+                  const active = _dr.active.filter(k => !isMealType(k) && !isAllergyChoice(k));
+                  const inactiveA = [..._dr.quick, ..._dr.rest].filter(k => !isMealType(k) && !isAllergyChoice(k));
                   const otherQuick = showMoreDiets ? inactiveA : inactiveA.slice(0, 2);
                   const rest = showMoreDiets ? [] : inactiveA.slice(2);
                   const totalActive = _dr.totalActive;
@@ -26238,16 +26243,22 @@ export default function HostShellV2() {
                         Dietary needs {anyDiet ? '' : '— none counted yet'}
                         {!barIsExit && <button className="mini" style={{ marginLeft: 'var(--sp-2)' }} onClick={closeDiet}>Done</button>}
                       </div>
+                      <div className="dm-allergy" data-diet-group="Allergies" role="group" aria-label="Allergies">
+                        <div className="v-meta dm-group dm-allergy-head">Allergies</div>
+                        {allergyKeys.map(stepper)}
+                        <AllergyLines event={event} list={foodPlan.list} tags={activeAllergies} />
+                        <AllergyCheckLine />
+                      </div>
                       <div data-diet-group="Meal types">
                         <div className="v-meta dm-group">Meal types{totalActive > 0 ? ' — ' + totalActive + (totalActive === 1 ? ' guest' : ' guests') + ' counted' : ''}</div>
                         {MEAL_TYPE_OPTIONS.map(stepper)}
                       </div>
-                      <div data-diet-group="Allergies and restrictions">
-                      <div className="v-meta dm-group">Allergies and restrictions</div>
+                      <div data-diet-group="Diets and preferences">
+                      <div className="v-meta dm-group">Diets and preferences</div>
                       {active.length > 0 && (
                         <>
                           {active.map(stepper)}
-                          <AllergyLines event={event} list={foodPlan.list} tags={active} />
+                          <DietLines event={event} list={foodPlan.list} tags={active} />
                         </>
                       )}
                       {otherQuick.length > 0 && (
@@ -26294,7 +26305,7 @@ export default function HostShellV2() {
                           line under the note, so the explanation explains and
                           the act is a thing you press. */}
                       <p className="grounding" style={{ margin: '10px 0 0' }}>
-                        A meal type’s count adds a real, priced main to the list; an allergy flags the lines to double-check.
+                        A meal type’s count adds a real, priced main to the list; an allergy or a diet flags the lines to double-check.
                       </p>
                       {!dietaryNoted(event) && (
                         <button className="mini" style={{ marginTop: 'var(--sp-2)' }}
@@ -26364,13 +26375,14 @@ export default function HostShellV2() {
                         green for done), so the eye lands on the next act without
                         being told twice. */}
                     {(() => { void 0; })()}
-                    {choicesTally.shown.map((d, _ci) => {
+                    {allergiesFirst(choicesTally.shown).map((d, _ci) => {
                       // AUTO-COLLAPSE (host request): a made choice folds to its
                       // settled line; when the LAST one lands the whole section
                       // closes itself — done work never keeps the room.
                       const picked = (event.foodChoices || {})[d.id];
                       // A Dietary answer that still asks "How many?" stays open (owner, 12/12/2026).
                       const isDietary = d.id === 'dietary';
+                      const isAllergy = d.id === 'allergies';
                       if (picked && choiceOpen !== d.id && !(isDietary && dietaryCountsToAsk(event).length)) {
                         return (
                           <div key={d.id} className="line" style={{ alignItems: 'center' }}>
@@ -26380,7 +26392,7 @@ export default function HostShellV2() {
                                   React renders an array by concatenation, so two recorded
                                   restrictions read "VegetarianNut allergy". answerText is the
                                   one display form for both shapes. */}
-                              <span className="of" style={{ color: 'var(--ok)', fontWeight: 600 }}>{answerText(picked)}</span>
+                              <span className="of" style={{ color: isAllergy ? 'var(--ink)' : 'var(--ok)', fontWeight: 600 }}>{answerText(picked)}</span>
                               <button className="mini" onClick={() => setChoiceOpen(d.id)}>Change</button>
                             </span>
                           </div>
@@ -26389,11 +26401,11 @@ export default function HostShellV2() {
                       const firstOpenId = (choicesTally.open[0] || {}).id;
                       const isNext = d.id === firstOpenId;
                       return (
-                        <div key={d.id} className={isNext ? 'choice-next' : undefined} style={{ marginBottom: 'var(--sp-3)' }}>
+                        <div key={d.id} className={(isNext ? 'choice-next' : '') + (isAllergy ? ' dm-allergy' : '') || undefined} {...(isAllergy ? { 'data-allergy-decision': true } : {})} style={{ marginBottom: 'var(--sp-3)' }}>
                           <div className="f-name" style={{ marginBottom: 6 }}>{d.label}</div>
                           {/* THE DIETARY DECISION IN TWO GROUPS (owner, 12/12/2026): meal
                               types, then allergies and restrictions, each its own control. */}
-                          {(isDietary ? (() => { const sp = splitDietaryOptions(d.options); return [['Meal types', sp.meal], ['Allergies and restrictions', sp.allergy]].filter(([, o]) => o.length); })() : [[null, d.options || []]]).map(([groupLabel, groupOpts]) => (
+                          {(isDietary ? (() => { const sp = splitDietaryOptions(d.options); return [['Meal types', sp.meal], ['Other diets', sp.diet], ['Allergies', sp.allergy]].filter(([, o]) => o.length); })() : [[null, d.options || []]]).map(([groupLabel, groupOpts]) => (
                           <div key={groupLabel || 'all'} {...(groupLabel ? { 'data-dietary-group': groupLabel } : {})}>
                           {groupLabel && <div className="v-meta dm-group">{groupLabel}</div>}
                           <div className="chips">
@@ -26436,9 +26448,14 @@ export default function HostShellV2() {
                             <MealTypeCounts event={event} onCount={(k, n) => patchEvent({ dietCounts: { ...(event.dietCounts || {}), [k]: Math.max(0, n) } },
                               k + ': ' + Math.max(0, n) + (Math.max(0, n) === 1 ? ' guest' : ' guests') + ' — the menu adjusted.')} />
                           )}
-                          {groupLabel === 'Allergies and restrictions' && <AllergyLines event={event} list={foodPlan.list} />}
+                          {groupLabel === 'Other diets' && <DietLines event={event} list={foodPlan.list} />}
+                          {groupLabel === 'Allergies' && <AllergyLines event={event} list={foodPlan.list} />}
                           </div>
                           ))}
+                          {isAllergy && <>
+                            <AllergyLines event={event} list={foodPlan.list} />
+                            <AllergyCheckLine />
+                          </>}
                           {d.why && <p className="grounding" style={{ marginTop: 5 }}>{d.why}</p>}
                         </div>
                       );

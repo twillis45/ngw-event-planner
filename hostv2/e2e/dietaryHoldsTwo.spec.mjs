@@ -72,7 +72,7 @@ const storedDietary = (page) => page.evaluate(() => {
     if (!raw.includes('dietary')) continue;
     try {
       const j = JSON.parse(raw);
-      if (j && j.foodChoices && 'dietary' in j.foodChoices) return j.foodChoices.dietary;
+      if (j && j.foodChoices && ('dietary' in j.foodChoices || 'allergies' in j.foodChoices)) return { dietary: j.foodChoices.dietary, allergies: j.foodChoices.allergies };
     } catch (_e) { /* not ours */ }
   }
   return null;
@@ -93,7 +93,7 @@ test('a table with a vegetarian AND a nut allergy can say both', async ({ page }
   await chip(sheet, 'Nut allergy').click();
   await settled(page);
 
-  expect(await storedDietary(page)).toEqual(['Vegetarian', 'Nut allergy']);
+  expect(await storedDietary(page)).toEqual({ dietary: ['Vegetarian'], allergies: ['Nut allergy'] }); // two lists, never one (12/13/2026)
   // Both still read as on, so the host can see what they have recorded.
   await expect(chip(sheet, 'Vegetarian')).toHaveAttribute('aria-pressed', 'true');
   await expect(chip(sheet, 'Nut allergy')).toHaveAttribute('aria-pressed', 'true');
@@ -115,7 +115,8 @@ test('the folded line prints the list with a space, never bare', async ({ page }
   await chip(sheet, 'Order steamed for pickup').click();
   await settled(page);
 
-  await expect(sheet.getByText('Vegetarian, Nut allergy', { exact: false })).toBeVisible();
+  await expect(sheet.getByText('Vegetarian', { exact: false }).first()).toBeVisible();
+  await expect(sheet.getByText('Nut allergy', { exact: false }).first()).toBeVisible();
 });
 
 test('a mis-tap is correctable, and an emptied list claims nothing', async ({ page }) => {
@@ -128,7 +129,7 @@ test('a mis-tap is correctable, and an emptied list claims nothing', async ({ pa
   // Stored as '' and not [] — `[]` is TRUTHY, and this value is read by ~80
   // `if (foodChoices[id])` gates across the tree. A host who took their only
   // restriction back off would have read as ANSWERED at every one of them.
-  expect(await storedDietary(page)).toBe('');
+  expect(await storedDietary(page)).toEqual({ dietary: '' });
   await expect(chip(sheet, 'Vegetarian')).toHaveAttribute('aria-pressed', 'false');
 });
 
@@ -192,7 +193,7 @@ test('part pages: what the table needs reads on the food page, not behind a tap'
   await settled(page);
   await chip(sheet, 'Nut allergy').click();
   await settled(page);
-  expect(await storedDietary(page)).toEqual(['Vegetarian', 'Nut allergy']);
+  expect(await storedDietary(page)).toEqual({ dietary: ['Vegetarian'], allergies: ['Nut allergy'] }); // two lists, never one (12/13/2026)
   // Back to the page, the way the part-page specs return from a sheet.
   await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
   await page.keyboard.press('Escape');
