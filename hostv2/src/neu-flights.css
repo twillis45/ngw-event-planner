@@ -62,6 +62,10 @@
   [data-neu] .neu-fl-compare{ display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:20px; align-items:start; }
   [data-neu] .neu-fl-side{ display:flex; }
   [data-neu] .neu-fl-cards{ gap:16px; }
+  /* the order chips sit above the side panel, so the cards column does not grow taller */
+  [data-neu] .neu-fl-compare:has(> [data-compare-sort]) > [data-compare-sort]{ grid-column:2; grid-row:1; }
+  [data-neu] .neu-fl-compare:has(> [data-compare-sort]) > .neu-fl-cards{ grid-column:1; grid-row:1 / span 2; }
+  [data-neu] .neu-fl-compare:has(> [data-compare-sort]) > .neu-fl-side{ grid-column:2; grid-row:2; }
 }
 @media (min-width:1100px){
   [data-neu] .neu-fl-cards{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); }

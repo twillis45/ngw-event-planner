@@ -81,3 +81,20 @@ export function rankDrafts(drafts, mode = 'suggested', { read } = {}) {
   };
   return { count: n, ordered: sorted.map((r) => ({ draft: r.draft, reason: reason(r), flags: draftFlags(r.draft), priceRank: r.priceRank, timeRank: r.timeRank, noTimes: r.timeRank == null })) };
 }
+
+/** The adapter from kept fare records (typed, pasted or found) into the ranker above, so Compare reuses it instead of forking it.
+ *  Returns { count, ordered: [{ index, reason, flags }] } where `index` is the fare's place in `opts`; every fare comes back once.
+ *  ASSUMPTION: a kept fare needs both its outbound and return durations to earn a time rank; a typed fare, or a one-way found fare,
+ *  ranks on price alone and says "no times read". Only price, durations and stops are passed on: a site label or source never is. */
+export function rankKept(opts, mode = 'suggested') {
+  const list = Array.isArray(opts) ? opts : [];
+  const input = list.map((o, i) => ({
+    id: 'kept-' + i, total: o && o.total, durationMin: o && o.durationMin, stops: o && o.stops,
+    back: o && o.back ? { durationMin: o.back.durationMin, stops: o.back.stops } : undefined,
+  }));
+  const r = rankDrafts(input, mode);
+  const seen = new Set();
+  const ordered = r.ordered.map((x) => { const index = Number(x.draft.id.slice(5)); seen.add(index); return { index, reason: x.reason, flags: [] }; });
+  list.forEach((_, i) => { if (!seen.has(i)) ordered.push({ index: i, reason: '', flags: [] }); });
+  return { count: r.count, ordered };
+}

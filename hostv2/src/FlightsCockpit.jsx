@@ -14,7 +14,7 @@ import { flightSearchLink, flightSearchChoices, flightSearchMissing, destination
 import { readFlightLink, linkPlaceLookup } from '@app/lib/flightLink';
 import { loadWorldAirports } from '@app/lib/airports';
 import { addFare, chooseFare, chosenFare, addFoundFares, retypeFare, addPastedFare } from '@app/lib/flightFares';
-import { rankDrafts, RANK_MODES } from '@app/lib/flightRanking';
+import { rankDrafts, rankKept, RANK_MODES } from '@app/lib/flightRanking';
 import { marksFor } from '@app/lib/airlineMarks';
 import { emptyFilters, applyFilters, filterOptions, filterWords, emptyMessage, activeKeys, BANDS, ARRIVE_BY } from '@app/lib/flightFilters';
 import { parseFlightResults, looksLikeResults, pasteSourceLine, dayMark, withTravelers } from '@app/lib/flightResultsText';
@@ -89,6 +89,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   const [filt, setFilt] = useState(emptyFilters);          // traveler filters on the drafts: this session only, never saved to the plan
   const [filtOpen, setFiltOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900);   // wide screens show them inline
   const [pickedTravelers, setPickedTravelers] = useState(null);   // the host's own answer when the page did not say how many travelers; never preselected
+  const [compareSort, setCompareSort] = useState(null);   // view-only order of the kept fares in Compare; null is the order they were added
   const [sortMode, setSortMode] = useState('suggested');   // how the drafts are ordered; never saved, never changes a total
   const [pasteSaid, setPasteSaid] = useState(null); // { site, skipped, reason, count, at } for the last results paste
   const [newAir, setNewAir] = useState('');
@@ -115,7 +116,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   // Where the host is: what they last asked for, else what the plan already holds.
   const rest = !hasFrom ? 'empty' : f.confirmation && chosen ? 'booked' : chosen ? (expiredNow(chosen) ? 'expired' : 'choose') : opts.length ? 'compare' : 'find';
   const view = (nav === 'choose' || nav === 'booked') && !chosen ? rest : nav || rest;
-  const go = (v) => setNav(v);
+  const go = (v) => { setNav(v); if (v !== 'compare' && v !== 'expired') setCompareSort(null); };   // leaving Compare puts the order back
   const [back, backLabel] = BACK[view] || [null, null];
 
   const save = (p, msg) => patch({ flights: { ...f, ...p } }, msg);
@@ -220,6 +221,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
 
   const saveCode = () => save({ confirmation: code.trim(), note: note.trim() }, code.trim() ? 'Confirmation saved.' : 'Saved.');
 
+  const compareList = compareSort && opts.length >= 3 ? rankKept(opts, compareSort).ordered.map((x) => ({ o: opts[x.index], i: x.index, reason: x.reason })) : opts.map((o, i) => ({ o, i, reason: null }));
   const remainingDrafts = drafts.filter((d) => !opts.some((o) => o.offerId === d.id)).length;
   const tripish = /trip|couple/i.test(String((event && event.type) || '')) || !!String((event && event.venueCountry) || '').trim();
   const lowest = opts.length > 1 ? Math.min(...opts.map((o) => tripMoney(o.total))) : null;
@@ -492,12 +494,18 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       {found.length > 0 && testBanner}
       {pastedKept.length > 0 && <p className="neu-fl-note" data-paste-sourceline>Pasted fares are copied from {[...new Set(pastedKept.map((o) => o.site))].join(' and ')} as that page showed them when you pasted. Prices can change before booking. Times are local to each airport.</p>}
       <div className="neu-fl-compare">
+      {/* ASSUMPTION (owner 12/13/2026, "go" on Compare sort chips): the order chips show only from 3 kept fares up; with 2 they are clutter.
+              They only reorder the cards: nothing is saved, hidden or changed, and the "Lowest total" chip and the chosen fare stay as they are. */}
+      {opts.length >= 3 && <div className="neu-fl-sort" role="group" aria-label="Order the kept fares" data-compare-sort>
+            {RANK_MODES.map((m) => <button key={m.key} type="button" className="neu-fl-key neu-fl-chip-key" aria-pressed={compareSort === m.key} data-compare-sort-key={m.key} onClick={() => setCompareSort(compareSort === m.key ? null : m.key)}>{m.label}</button>)}
+          </div>}
         <div className="neu-fl-cards">
-          {opts.map((o, i) => {
+          {compareList.map(({ o, i, reason }) => {
             const t = totalsOf(o); const isChosen = o.status === 'chosen';
             if (expiredNow(o)) return (
               <div key={i} className="neu-fl-card is-expired" data-fare-row data-expired>
                 <div className="neu-fl-cardtop"><AirlineMarks airline={o.airline} /><span className="neu-fl-air">{o.airline}</span><Badge o={o} /></div>
+                {reason && <span className="neu-fl-note" data-compare-rank-reason>{reason}</span>}
                 <p className="neu-fl-lead">Price changed or expired, search again.</p>
                 <p className="neu-fl-times">{o.departAt && o.arriveAt ? localClock(o.departAt) + ' → ' + localClock(o.arriveAt) + ' · ' + legsLine(o) : ''}</p>
                 {backLine(o) && <p className="neu-fl-times neu-fl-return" data-return-leg>{backLine(o)}</p>}
@@ -513,6 +521,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
                 <div className="neu-fl-cardtop"><AirlineMarks airline={o.airline} /><span className="neu-fl-air">{o.airline}</span>
                   {lowest != null && tripMoney(o.total) === lowest && <span className="neu-fl-chip">Lowest total</span>}
                   <Badge o={o} /></div>
+                {reason && <span className="neu-fl-note" data-compare-rank-reason>{reason}</span>}
                 {o.departAt && o.arriveAt && <div className="neu-fl-times">{localClock(o.departAt)} → {localClock(o.arriveAt)}{o.arriveDayOffset ? ' ' + dayMark(o.arriveDayOffset) : ''}<span className="neu-fl-legs">{legsLine(o)}{o.via && o.via.length ? ' · via ' + o.via.join(', ') : ''}</span></div>}
                 {backLine(o) && <div className="neu-fl-times neu-fl-return" data-return-leg>{backLine(o)}</div>}
                 <div className="neu-fl-totals">

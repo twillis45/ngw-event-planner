@@ -122,3 +122,43 @@ describe('ranking over what is shown names the unfiltered count', () => {
     expect(rankDrafts([mk('A', 300, 700)], 'suggested', { read: 12 }).ordered[0].reason).toBe('Only option shown, 12 read.');
   });
 });
+
+// ─── the Compare order for fares already kept (owner 12/13/2026): one adapter into the same ranker ───
+describe('rankKept', () => {
+  const { rankKept } = require('../flightRanking');
+  const kept = [
+    { airline: 'Frontier', total: 461, stops: 1, durationMin: 760, back: { stops: 2, durationMin: 784 }, source: 'paste', label: 'Cheapest' },
+    { airline: 'American', total: 670, stops: 1, durationMin: 379, back: { stops: 1, durationMin: 360 }, source: 'paste' },
+    { airline: 'United', total: 590, stops: 1, durationMin: 515, back: { stops: 1, durationMin: 512 }, source: 'duffel' },
+    { airline: 'Flybondi', total: 500 },                                   // typed: no times, no stops
+    { airline: 'JetBlue', total: 933, stops: 0, durationMin: 360, back: { stops: 0, durationMin: 390 } },
+  ];
+  const order = (mode) => rankKept(kept, mode).ordered.map((x) => kept[x.index].airline);
+  test('every kept fare comes back exactly once, in each order, and the input is untouched', () => {
+    const copy = JSON.stringify(kept);
+    for (const m of RANK_MODES) expect([...order(m.key)].sort()).toEqual(kept.map((k) => k.airline).sort());
+    expect(JSON.stringify(kept)).toBe(copy);
+  });
+  test('the orders follow price, travel time and stops from the fares themselves', () => {
+    expect(order('cheapest')).toEqual(['Frontier', 'Flybondi', 'United', 'American', 'JetBlue']);
+    expect(order('fastest')).toEqual(['American', 'JetBlue', 'United', 'Frontier', 'Flybondi']);
+    expect(order('stops')).toEqual(['JetBlue', 'United', 'American', 'Frontier', 'Flybondi']);
+    expect(order('suggested')).toEqual(['Flybondi', 'American', 'Frontier', 'United', 'JetBlue']);
+  });
+  test('a fare with no times is ranked on price and says so; the others give real numbers', () => {
+    const r = rankKept(kept, 'suggested').ordered;
+    expect(r.find((x) => kept[x.index].airline === 'Flybondi').reason).toBe('Suggested: 2nd cheapest of 5 · no times read, ranked on price only');
+    expect(r.find((x) => kept[x.index].airline === 'American').reason).toBe('Suggested: 4th cheapest of 5 and quickest of 4 with times');
+    for (const m of RANK_MODES) for (const x of rankKept(kept, m.key).ordered) expect(x.reason).not.toMatch(/best|recommend|top pick|score|\/10/i);
+  });
+  test('a site label on a kept fare never changes the order', () => {
+    const bare = kept.map(({ label, ...rest }) => rest);
+    expect(rankKept(bare, 'suggested').ordered.map((x) => x.index)).toEqual(rankKept(kept, 'suggested').ordered.map((x) => x.index));
+  });
+  test('a fare the ranker cannot read is still returned (nothing is hidden), at the end', () => {
+    const odd = [...kept, { airline: 'Odd', total: 0 }];
+    const r = rankKept(odd, 'cheapest').ordered;
+    expect(r).toHaveLength(6);
+    expect(r[5]).toMatchObject({ index: 5, reason: '' });
+  });
+});
