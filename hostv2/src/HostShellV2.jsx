@@ -27320,10 +27320,15 @@ export default function HostShellV2() {
                         const hasWhere = (shelf && shelf.product) || where.length > 1 || alts.length > 0 || !!it.swappedFrom;
                         // The writes the opened item makes, named once: the list's own opened row (flag off)
                         // and the item sheet (?neu=1) both call these, so neither forks the logic.
-                        const setQty = (q) => patchEvent({ foodQty: { ...(event.foodQty || {}), [it.id]: q } }, 'Sized to ' + q + ' ' + (it.unit || '') + ' — cost updated.');
+                        // A count she chose (a price found, a typical-price lock) is a price for the amount on the list:
+                        // when the amount changes the count follows it, so "$4.50 a lb × 20" is never counted as $63.
+                        // What she paid is a fact about a purchase and does not move.
+                        const lockFor = (q) => (it.locked != null && !real && Number(it.qty) > 0 && q > 0
+                          ? { foodLocked: { ...(event.foodLocked || {}), [it.id]: Math.max(0, Math.round(it.locked / Number(it.qty) * q)) } } : {});
+                        const setQty = (q) => patchEvent({ foodQty: { ...(event.foodQty || {}), [it.id]: q }, ...lockFor(q) }, 'Sized to ' + q + ' ' + (it.unit || '') + ' — cost updated.');
                         const resetQty = () => {
                           const m = { ...(event.foodQty || {}) }; delete m[it.id];
-                          patchEvent({ foodQty: m }, name + ' back to the recommended ' + it.baseQty + ' ' + (it.unit || '') + '.');
+                          patchEvent({ foodQty: m, ...lockFor(Number(it.baseQty)) }, name + ' back to the recommended ' + it.baseQty + ' ' + (it.unit || '') + '.');
                         };
                         // A store pick re-prices this line's estimate to that channel when there is
                         // cited data for it; never a "paid" price (that is foodLocked).
@@ -27869,8 +27874,10 @@ export default function HostShellV2() {
                                     {it.locked != null && !real ? (() => {
                                       // what is counted, in words: the typed unit price when she typed one, else the price per unit the total works out to
                                       const typed = parseFloat(String(foundTyped[it.id] || '').replace(/^\$/, '').replace(/,/g, ''));
-                                      const per = Number.isFinite(typed) && typed >= 0 ? typed : (qty > 1 ? it.locked / qty : null);
-                                      return <p className="fine" data-found-readout>Counting {fmt(it.locked)}{per != null && qty > 1 ? ' (' + (Number.isFinite(typed) && typed >= 0 ? '' : 'about ') + '$' + per.toFixed(2) + ' a ' + unit + ' × ' + qty + ')' : ''}</p>;
+                                      // the typed price is shown only while price x amount is what is counted; otherwise the price the count works out to
+                                      const exact = Number.isFinite(typed) && typed >= 0 && Math.round(typed * qty) === it.locked;
+                                      const per = exact ? typed : (qty > 1 ? it.locked / qty : null);
+                                      return <p className="fine" data-found-readout>Counting {fmt(it.locked)}{per != null && qty > 1 ? ' (' + (exact ? '' : 'about ') + '$' + per.toFixed(2) + ' a ' + unit + ' × ' + qty + ')' : ''}</p>;
                                     })() : null}
                                   </form>
                                 );
