@@ -909,7 +909,16 @@ function Looking({ event, patch }) {
         : detailPage
           ? 'That’s one hotel’s page — go back to the list of hotels and copy that instead. It reads every hotel on it at once.'
           : hotelsPage
-            ? 'I couldn’t find any hotels on that page — copy the whole list (⌘A then ⌘C) and paste it again.'
+            // A LINK TO THE RESULTS IS NOT THE RESULTS (owner 12/9 10:35 PM: a Google Hotels link for a Cancún trip
+            // read "couldn't find any hotels"). Nothing leaves the phone, so a link is never opened; the page's own
+            // words are what get read. Say that, in the phone's steps on a phone.
+            ? (/^https?:\/\/\S+$/.test(String(src || '').trim())
+              ? (touch
+                ? 'That’s the link to the hotels, not the hotels — I don’t open links. Open it, press and hold on the list, tap Select all, then Copy, and paste here.'
+                : 'That’s the link to the hotels, not the hotels — I don’t open links. Open it, press ⌘A then ⌘C on the list, and paste here.')
+              : (touch
+                ? 'I couldn’t find any hotels on that page — press and hold on the list, tap Select all, then Copy, and paste it again.'
+                : 'I couldn’t find any hotels on that page — copy the whole list (⌘A then ⌘C) and paste it again.'))
             : touch
               ? 'That didn’t have a link I could read — tap Share, then Copy Link, and try again.'
               : 'Nothing I could read on that — copy the listing page itself (⌘A then ⌘C) and paste it here.');
