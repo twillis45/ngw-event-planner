@@ -123,3 +123,43 @@ for (const theme of ['dark', 'light']) {
     expect(r.some((k) => /Back to the estimate/.test(k.label))).toBe(true);
   });
 }
+
+// ── Checker 2: "after Use it, changing the amount leaves the readout at ×20 while the lock stays $63" ──
+// The line counts the price found x the amount on the list. Change the amount and the count follows it,
+// so the readout (price x amount = what is counted) is never a sum that does not add up.
+const savedLock = (page) => page.evaluate(() => Object.values((JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1) || {}).foodLocked || {})[0]);
+const changeAmount = async (item, to) => {
+  await item.locator('[data-qty-edit]').click();
+  const box = item.locator('.ni-qty-edit input');
+  await box.fill(String(to));
+  await box.press('Enter');
+};
+test('changing the amount after Use it: the count follows the amount and the readout adds up', async ({ page }) => {
+  const { item, form, qty } = await openWings(page);
+  const input = form.locator('input[name="found"]');
+  await input.fill('$4.50');
+  await input.press('Enter');
+  await expect.poll(() => savedLock(page)).toBe(Math.round(4.5 * qty));
+  const to = qty + 6;
+  await changeAmount(item, to);
+  const total = Math.round(4.5 * to);
+  await expect.poll(() => savedLock(page), 'the count follows the amount').toBe(total);
+  await form.scrollIntoViewIfNeeded();
+  await expect(form.locator('[data-found-readout]')).toHaveText(`Counting $${total} ($4.50 a lb × ${to})`);
+  await expect(item.locator('[data-ni-caps]')).toContainText(`Your price · $${total}`);
+  // the amount back to the plan's own: the count follows again
+  await item.getByRole('button', { name: new RegExp('^Back to ' + qty + '$') }).click();
+  await expect.poll(() => savedLock(page)).toBe(Math.round(4.5 * qty));
+  await expect(form.locator('[data-found-readout]')).toHaveText(`Counting $${Math.round(4.5 * qty)} ($4.50 a lb × ${qty})`);
+});
+test('what you paid is not re-priced when the amount changes', async ({ page }) => {
+  const { item, qty } = await openWings(page);
+  const paid = item.getByLabel(/^What you paid for Chicken wings/);
+  await paid.scrollIntoViewIfNeeded();
+  await paid.fill('50');
+  await paid.press('Enter');
+  await expect.poll(() => savedLock(page)).toBe(50);
+  await changeAmount(item, qty + 6);
+  await page.waitForTimeout(400);
+  expect(await savedLock(page), 'a price she paid is a fact, not a per-pound rate').toBe(50);
+});
