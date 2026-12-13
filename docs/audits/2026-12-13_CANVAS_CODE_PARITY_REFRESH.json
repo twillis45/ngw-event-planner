@@ -1,0 +1,1699 @@
+{
+ "meta": {
+  "audit": "canvas-to-code parity refresh, boards the 12/12 ledger could not decide",
+  "date": "2026-12-13",
+  "audited_ref": "origin/neu-preview",
+  "audited_commit": "ebc5640e1",
+  "canvas_artifact": "Xs2NMYKQ9LpKQv4iwF2nUv",
+  "boards_in_scope": 120,
+  "counts": {
+   "unknown": 15,
+   "built": 63,
+   "partly": 38,
+   "not built": 4
+  },
+  "merged_counts": {
+   "unknown": 16,
+   "built": 176,
+   "partly": 193,
+   "not built": 8
+  },
+  "merged_caveat": "Rows not re-measured are carried from 12/12; the other auditor's rows (TD1, TD8, TD10, TD11, TA3, RK1, RK2, RK4, MN8, VN2-VN4, SE2-SE5, SS2, SS4, HR2, HR4, HR7, HR8, HR10, CL3, FLC*) are not included.",
+  "read_only": true
+ },
+ "rows": [
+  {
+   "id": "AF0",
+   "title": "AF0 · After (read me first)",
+   "status": "unknown",
+   "confidence": "low",
+   "evidence": [],
+   "note": "Index or read-me board, not a screen. Status of its children is in the 12/12 ledger; no code target of its own.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "CL0",
+   "title": "CL0 · Calls (read me first)",
+   "status": "unknown",
+   "confidence": "low",
+   "evidence": [],
+   "note": "Index or read-me board, not a screen. Status of its children is in the 12/12 ledger; no code target of its own.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "GI0",
+   "title": "GI0 · Guests & invite (read me first)",
+   "status": "unknown",
+   "confidence": "low",
+   "evidence": [],
+   "note": "Index or read-me board, not a screen. Status of its children is in the 12/12 ledger; no code target of its own.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "HR0",
+   "title": "HR0 · Hiring (read me first)",
+   "status": "unknown",
+   "confidence": "low",
+   "evidence": [],
+   "note": "Index or read-me board, not a screen. Status of its children is in the 12/12 ledger; no code target of its own.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "HX0",
+   "title": "HX0 · Read me · the friction and the spine",
+   "status": "unknown",
+   "confidence": "low",
+   "evidence": [],
+   "note": "Index or read-me board, not a screen. Status of its children is in the 12/12 ledger; no code target of its own.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "IV0",
+   "title": "IV0 · Read me · today vs the rethink",
+   "status": "unknown",
+   "confidence": "low",
+   "evidence": [],
+   "note": "Index or read-me board, not a screen. Status of its children is in the 12/12 ledger; no code target of its own.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "MN0",
+   "title": "MN0 · Money (read me first)",
+   "status": "unknown",
+   "confidence": "low",
+   "evidence": [],
+   "note": "Index or read-me board, not a screen. Status of its children is in the 12/12 ledger; no code target of its own.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "RK0",
+   "title": "RK0 · Risks (read me first)",
+   "status": "unknown",
+   "confidence": "low",
+   "evidence": [],
+   "note": "Index or read-me board, not a screen. Status of its children is in the 12/12 ledger; no code target of its own.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "SD0",
+   "title": "SD0 · Sending (read me first)",
+   "status": "unknown",
+   "confidence": "low",
+   "evidence": [],
+   "note": "Index or read-me board, not a screen. Status of its children is in the 12/12 ledger; no code target of its own.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "SO0",
+   "title": "SO0 · Read me · the roll",
+   "status": "unknown",
+   "confidence": "low",
+   "evidence": [],
+   "note": "Index or read-me board, not a screen. Status of its children is in the 12/12 ledger; no code target of its own.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "TD0",
+   "title": "TD0 · The Day (read me first)",
+   "status": "unknown",
+   "confidence": "low",
+   "evidence": [],
+   "note": "Index or read-me board, not a screen. Status of its children is in the 12/12 ledger; no code target of its own.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "W0",
+   "title": "The Food workflow (read me first)",
+   "status": "unknown",
+   "confidence": "low",
+   "evidence": [],
+   "note": "Index or read-me board, not a screen. Status of its children is in the 12/12 ledger; no code target of its own.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "F10",
+   "title": "F10 · Every Food feature, mapped",
+   "status": "unknown",
+   "confidence": "low",
+   "evidence": [],
+   "note": "Index or read-me board, not a screen. Status of its children is in the 12/12 ledger; no code target of its own.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "Glyphs",
+   "title": "08 · Glyphs & controls",
+   "status": "unknown",
+   "confidence": "low",
+   "evidence": [
+    "hostv2/src/glyphs.jsx:1",
+    "hostv2/e2e/neumorphismStandards.mjs"
+   ],
+   "note": "Design-system spec (button states, palette, glyph grid), not a screen. Tokens exist in neuTokens.json and e2e/neumorphismStandards.mjs enforces some rules, but no side-by-side diff of the board against them was made.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "Rules",
+   "title": "16 · Shared rules",
+   "status": "unknown",
+   "confidence": "low",
+   "evidence": [
+    "hostv2/src/neu.css:83",
+    "hostv2/src/neu.css:238",
+    "hostv2/e2e/neumorphismStandards.mjs"
+   ],
+   "note": "Shared-rules board (three heights, status lights, one toast shape, 2px focus ring). Focus ring and raised/sunken parts are in code (neu.css:83, NeuSurface.jsx) and enforced by neumorphismStandards.mjs, but the board is a rulebook; not diffed rule by rule.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-after-D",
+   "title": "BX · After · desktop (1440) · AF6 beside AF5",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuAfterPage.jsx:325",
+    "hostv2/src/NeuAfterPage.jsx:344",
+    "hostv2/src/NeuAfterPage.jsx:383",
+    "hostv2/src/NeuBx.jsx:1",
+    "hostv2/e2e/bxaAfter.spec.mjs"
+   ],
+   "note": "Two-pane After: \"on your invite link\", \"What would you do differently?\", \"Take the recap down\" in NeuAfterPage; two panes in NeuBx. Spec names a 1440 run; spec not executed by me unless the run section says so.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-after-IL",
+   "title": "BX · After · iPad landscape (1180) · AF6 beside AF5",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuAfterPage.jsx:325",
+    "hostv2/src/NeuAfterPage.jsx:344",
+    "hostv2/src/NeuAfterPage.jsx:383",
+    "hostv2/src/NeuBx.jsx:1",
+    "hostv2/e2e/bxaAfter.spec.mjs"
+   ],
+   "note": "Two-pane After: \"on your invite link\", \"What would you do differently?\", \"Take the recap down\" in NeuAfterPage; two panes in NeuBx. Same code as -D; the spec carries a 1180x820 run.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-calls-D",
+   "title": "BX · Calls to make · desktop (1440) · CL1 beside CL2",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuCalls.jsx:12",
+    "hostv2/src/NeuCalls.jsx:79",
+    "hostv2/src/NeuBx.jsx:1",
+    "hostv2/e2e/bxaCallsChecklist.spec.mjs"
+   ],
+   "note": "Calls beside the open call: \"costly to change\", \"The lit one is our pick. Tap an answer to settle it.\" Spec names a 1440 run; spec not executed by me unless the run section says so.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-calls-IL",
+   "title": "BX · Calls to make · iPad landscape (1180) · CL1 beside CL2",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuCalls.jsx:12",
+    "hostv2/src/NeuCalls.jsx:79",
+    "hostv2/src/NeuBx.jsx:1",
+    "hostv2/e2e/bxaCallsChecklist.spec.mjs"
+   ],
+   "note": "Calls beside the open call: \"costly to change\", \"The lit one is our pick. Tap an answer to settle it.\" Same code as -D; the spec carries a 1180x820 run.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-checklist-D",
+   "title": "BX · Your checklist · desktop (1440) · CK1 beside CK3",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuChecklist.jsx:19",
+    "hostv2/src/NeuChecklist.jsx:98",
+    "hostv2/src/NeuBx.jsx:1",
+    "hostv2/e2e/bxaCallsChecklist.spec.mjs"
+   ],
+   "note": "Checklist phases beside the open phase: \"Your checklist · checked off\", \"Start to finish · checked off\". Spec names a 1440 run; spec not executed by me unless the run section says so.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-checklist-IL",
+   "title": "BX · Your checklist · iPad landscape (1180) · CK1 beside CK3",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuChecklist.jsx:19",
+    "hostv2/src/NeuChecklist.jsx:98",
+    "hostv2/src/NeuBx.jsx:1",
+    "hostv2/e2e/bxaCallsChecklist.spec.mjs"
+   ],
+   "note": "Checklist phases beside the open phase: \"Your checklist · checked off\", \"Start to finish · checked off\". Same code as -D; the spec carries a 1180x820 run.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-guests-D",
+   "title": "BX · Guests · desktop (1440) · GI13 beside GA10",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuGuestsPair.jsx:1",
+    "hostv2/src/NeuGuestsPair.jsx:80",
+    "src/guestsKit/UpdatesPage.jsx:312",
+    "hostv2/e2e/bxaGuests.spec.mjs"
+   ],
+   "note": "Replies ring beside Updates and questions (NeuGuestsPair); \"Send the day's details\", \"Post an update\". Spec names a 1440 run; spec not executed by me unless the run section says so.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-guests-IL",
+   "title": "BX · Guests · iPad landscape (1180) · GI13 beside GA10",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuGuestsPair.jsx:1",
+    "hostv2/src/NeuGuestsPair.jsx:80",
+    "src/guestsKit/UpdatesPage.jsx:312",
+    "hostv2/e2e/bxaGuests.spec.mjs"
+   ],
+   "note": "Replies ring beside Updates and questions (NeuGuestsPair); \"Send the day's details\", \"Post an update\". Same code as -D; the spec carries a 1180x820 run.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-hiring-D",
+   "title": "BX · People you’re hiring · desktop (1440) · HR5 beside HR4",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuHiring.jsx:155",
+    "hostv2/src/NeuHiring.jsx:197",
+    "hostv2/src/NeuHiring.jsx:225",
+    "hostv2/src/HostShellV2.jsx:28989",
+    "hostv2/e2e/twoPaneFlowsB.spec.mjs",
+    "hostv2/e2e/theDesktopScreensFollowTheirBoards.spec.mjs"
+   ],
+   "note": "Hiring list beside the docked vendor card (\"Confirmed for the day.\", \"On the day: they show up on your dial\", \"I reached out\"). Spec names a 1440 run; spec not executed by me unless the run section says so.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-hiring-IL",
+   "title": "BX · People you’re hiring · iPad landscape (1180) · HR5 beside HR4",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuHiring.jsx:155",
+    "hostv2/src/NeuHiring.jsx:197",
+    "hostv2/src/NeuHiring.jsx:225",
+    "hostv2/src/HostShellV2.jsx:28989",
+    "hostv2/e2e/twoPaneFlowsB.spec.mjs",
+    "hostv2/e2e/theDesktopScreensFollowTheirBoards.spec.mjs"
+   ],
+   "note": "Hiring list beside the docked vendor card (\"Confirmed for the day.\", \"On the day: they show up on your dial\", \"I reached out\"). Same code as -D; the spec carries a 1180x820 run.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-risks-D",
+   "title": "BX · What could go wrong · desktop (1440) · RK1 beside RK5",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuBxB.jsx:70",
+    "hostv2/src/NeuBxB.jsx:84",
+    "hostv2/src/NeuBxB.jsx:99",
+    "hostv2/e2e/twoPaneFlowsB.spec.mjs",
+    "hostv2/e2e/riskBoards.spec.mjs"
+   ],
+   "note": "Risks tiers beside the open risk (\"Safety — plan this first\", \"I've covered this\", \"worth a plan\"). Spec names a 1440 run; spec not executed by me unless the run section says so.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-risks-IL",
+   "title": "BX · What could go wrong · iPad landscape (1180) · RK1 beside RK5",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuBxB.jsx:70",
+    "hostv2/src/NeuBxB.jsx:84",
+    "hostv2/src/NeuBxB.jsx:99",
+    "hostv2/e2e/twoPaneFlowsB.spec.mjs",
+    "hostv2/e2e/riskBoards.spec.mjs"
+   ],
+   "note": "Risks tiers beside the open risk (\"Safety — plan this first\", \"I've covered this\", \"worth a plan\"). Same code as -D; the spec carries a 1180x820 run.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-seats-D",
+   "title": "BX · Who sits where · desktop (1440) · SE1 beside SE4",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuBxB.jsx:219",
+    "hostv2/src/NeuBxB.jsx:224",
+    "hostv2/src/NeuBxB.jsx:226",
+    "hostv2/e2e/twoPaneFlowsB.spec.mjs"
+   ],
+   "note": "Seats: tray beside the floor (\"seated so far\", \"Spread everyone across tables\", \"The floor plan\"). Spec names a 1440 run; spec not executed by me unless the run section says so.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-seats-IL",
+   "title": "BX · Who sits where · iPad landscape (1180) · SE1 beside SE4",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuBxB.jsx:219",
+    "hostv2/src/NeuBxB.jsx:224",
+    "hostv2/src/NeuBxB.jsx:226",
+    "hostv2/e2e/twoPaneFlowsB.spec.mjs"
+   ],
+   "note": "Seats: tray beside the floor (\"seated so far\", \"Spread everyone across tables\", \"The floor plan\"). Same code as -D; the spec carries a 1180x820 run.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-space-D",
+   "title": "BX · Space, seats & helpers · desktop (1440) · SS1 beside SS3",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuBxB.jsx:265",
+    "hostv2/src/NeuBxB.jsx:274",
+    "hostv2/src/NeuBxB.jsx:285",
+    "hostv2/src/NeuBxB.jsx:308",
+    "hostv2/e2e/twoPaneFlowsB.spec.mjs"
+   ],
+   "note": "Space: \"A buffet needs a seat for each guest...\", \"Add a helper\", \"Mark returned\", \"Draft helper messages\". Spec names a 1440 run; spec not executed by me unless the run section says so.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-space-IL",
+   "title": "BX · Space, seats & helpers · iPad landscape (1180) · SS1 beside SS3",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuBxB.jsx:265",
+    "hostv2/src/NeuBxB.jsx:274",
+    "hostv2/src/NeuBxB.jsx:285",
+    "hostv2/src/NeuBxB.jsx:308",
+    "hostv2/e2e/twoPaneFlowsB.spec.mjs"
+   ],
+   "note": "Space: \"A buffet needs a seat for each guest...\", \"Add a helper\", \"Mark returned\", \"Draft helper messages\". Same code as -D; the spec carries a 1180x820 run.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-venue-D",
+   "title": "BX · Venue · desktop (1440) · VN4 beside RK4",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuVenuePage.jsx:135",
+    "hostv2/src/NeuVenuePage.jsx:140",
+    "hostv2/src/NeuVenuePage.jsx:152",
+    "hostv2/src/NeuBxB.jsx:328",
+    "hostv2/e2e/twoPaneFlowsB.spec.mjs",
+    "hostv2/e2e/venueBoards.spec.mjs"
+   ],
+   "note": "Venue beside What could go wrong (\"The space and access\", \"Town set - prices, weather and the rain plan read from it\", \"If the forecast turns\"). Spec names a 1440 run; spec not executed by me unless the run section says so.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "BX-venue-IL",
+   "title": "BX · Venue · iPad landscape (1180) · VN4 beside RK4",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuVenuePage.jsx:135",
+    "hostv2/src/NeuVenuePage.jsx:140",
+    "hostv2/src/NeuVenuePage.jsx:152",
+    "hostv2/src/NeuBxB.jsx:328",
+    "hostv2/e2e/twoPaneFlowsB.spec.mjs",
+    "hostv2/e2e/venueBoards.spec.mjs"
+   ],
+   "note": "Venue beside What could go wrong (\"The space and access\", \"Town set - prices, weather and the rain plan read from it\", \"If the forecast turns\"). Same code as -D; the spec carries a 1180x820 run.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "CL-D",
+   "title": "CL · Calendar · desktop · the month, the rail standing beside it",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/CalendarSheet.jsx:434",
+    "hostv2/src/CalendarSheet.jsx:475",
+    "hostv2/src/neu-vp-day.css:187",
+    "hostv2/e2e/theCalendarAtIpadAndDesktop.spec.mjs"
+   ],
+   "note": "Calendar as a screen with the rail (\"Nearer days get more room\"); spec at 1440.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "CL-IL",
+   "title": "CL · Calendar · iPad landscape · the month, the rail beside it",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/CalendarSheet.jsx:434",
+    "hostv2/src/CalendarSheet.jsx:475",
+    "hostv2/e2e/theCalendarAtIpadAndDesktop.spec.mjs"
+   ],
+   "note": "Same code; spec carries 1180.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "NV1-D",
+   "title": "NV1 · desktop (1440) · three columns, ↵ does it",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuDeskNext.jsx:25",
+    "hostv2/src/NeuDeskNext.jsx:93",
+    "hostv2/src/NeuShellRail.jsx:1",
+    "hostv2/src/HostShellV2.jsx:6873",
+    "hostv2/e2e/theDesktopNextStep.spec.mjs",
+    "hostv2/e2e/theDesktopScreensFollowTheirBoards.spec.mjs"
+   ],
+   "note": "Next step wide: \"What's counted\", \"Today's session\", \"Waiting on others\", the calendar rail beside it (1440).",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "YP1-D",
+   "title": "YP1 · desktop · master and detail, Money open",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuDeskPlan.jsx:1",
+    "hostv2/src/NeuVpParts.jsx:131",
+    "hostv2/e2e/yourPlanIsMasterAndDetail.spec.mjs"
+   ],
+   "note": "Your plan as master and detail (1440); \"The line · your budget\" at NeuVpParts.jsx:131.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "NV1-IL",
+   "title": "NV1 · iPad landscape (1180) · sidebar, step, the rail standing, then in order",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuDeskNext.jsx:25",
+    "hostv2/src/NeuDeskNext.jsx:93",
+    "hostv2/src/NeuShellRail.jsx:1",
+    "hostv2/src/HostShellV2.jsx:6873",
+    "hostv2/e2e/theDesktopNextStep.spec.mjs",
+    "hostv2/e2e/theDesktopScreensFollowTheirBoards.spec.mjs"
+   ],
+   "note": "Next step wide: \"What's counted\", \"Today's session\", \"Waiting on others\", the calendar rail beside it (1180).",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "YP1-IL",
+   "title": "YP1 · iPad landscape · keypad and the open part side by side",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuDeskPlan.jsx:1",
+    "hostv2/src/NeuVpParts.jsx:131",
+    "hostv2/e2e/yourPlanIsMasterAndDetail.spec.mjs"
+   ],
+   "note": "Your plan as master and detail (1180); \"The line · your budget\" at NeuVpParts.jsx:131.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "NV1-IP",
+   "title": "NV1 · iPad portrait (820) · dock stays, the rail beside Then",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuDeskNext.jsx:25",
+    "hostv2/src/NeuDeskNext.jsx:93",
+    "hostv2/src/NeuShellRail.jsx:1",
+    "hostv2/src/HostShellV2.jsx:6873",
+    "hostv2/e2e/theDesktopNextStep.spec.mjs",
+    "hostv2/e2e/theDesktopScreensFollowTheirBoards.spec.mjs",
+    "hostv2/e2e/theIpadHeldUpright.spec.mjs"
+   ],
+   "note": "Next step wide: \"What's counted\", \"Today's session\", \"Waiting on others\", the calendar rail beside it (820 tall).",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "YP1-IP",
+   "title": "YP1 · iPad portrait · the keypad over the open part",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuDeskPlan.jsx:1",
+    "hostv2/src/NeuVpParts.jsx:131",
+    "hostv2/e2e/yourPlanIsMasterAndDetail.spec.mjs",
+    "hostv2/e2e/theIpadPartsFollowTheirBoards.spec.mjs"
+   ],
+   "note": "Your plan as master and detail (820 tall); \"The line · your budget\" at NeuVpParts.jsx:131.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "FD-D",
+   "title": "FD · Food · desktop · three columns, ↵ shops",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuVpParts.jsx:1",
+    "hostv2/src/NeuVpParts.jsx:109",
+    "src/lib/partPaths.js:81",
+    "hostv2/e2e/moneyAndFoodOnABigScreen.spec.mjs"
+   ],
+   "note": "Food wide: lit next step \"Shop the list\", path of steps, who is bringing what (1440). Board figures ($310.30, 42 of 45) are samples.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "FD-IL",
+   "title": "FD · Food · iPad landscape · sidebar, step and path, the list and the people",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuVpParts.jsx:1",
+    "hostv2/src/NeuVpParts.jsx:109",
+    "src/lib/partPaths.js:81",
+    "hostv2/e2e/moneyAndFoodOnABigScreen.spec.mjs"
+   ],
+   "note": "Food wide: lit next step \"Shop the list\", path of steps, who is bringing what (1180). Board figures ($310.30, 42 of 45) are samples.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "FD-IP",
+   "title": "FD · Food · iPad portrait · the step over the path and the people, the list under",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuVpParts.jsx:1",
+    "hostv2/src/NeuVpParts.jsx:109",
+    "src/lib/partPaths.js:81",
+    "hostv2/e2e/moneyAndFoodOnABigScreen.spec.mjs",
+    "hostv2/e2e/theIpadPartsFollowTheirBoards.spec.mjs"
+   ],
+   "note": "Food wide: lit next step \"Shop the list\", path of steps, who is bringing what (820 tall). Board figures ($310.30, 42 of 45) are samples.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "MN-D",
+   "title": "MN · Your money · desktop · the well, and every expected cost in view",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuVpParts.jsx:131",
+    "hostv2/src/PartsKitV2.jsx:401",
+    "hostv2/src/PartsKitV2.jsx:468",
+    "hostv2/e2e/moneyAndFoodOnABigScreen.spec.mjs"
+   ],
+   "note": "Money wide (1440): \"The line · your budget\", \"Log a payment\", \"Owed to vendors\", \"Expected costs\".",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "MN-IL",
+   "title": "MN · Your money · iPad landscape · the well beside what it should cost",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuVpParts.jsx:131",
+    "hostv2/src/PartsKitV2.jsx:401",
+    "hostv2/src/PartsKitV2.jsx:468",
+    "hostv2/e2e/moneyAndFoodOnABigScreen.spec.mjs"
+   ],
+   "note": "Money wide (1180): \"The line · your budget\", \"Log a payment\", \"Owed to vendors\", \"Expected costs\".",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "C5",
+   "title": "C5 · Start a plan · keys rise",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/CreatePage.jsx:289",
+    "hostv2/e2e/createReadsAsRows.spec.mjs"
+   ],
+   "note": "Start-a-plan exists (\"Build my plan\") and reads as rows; the board's sentence-as-keys (\"Each thing you say becomes a key\", \"Two things would help\") is not in code.",
+   "old_look_only": true,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "CP1",
+   "title": "CP1 · Start a plan (C5)",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/CreatePage.jsx:289",
+    "hostv2/e2e/createReadsAsRows.spec.mjs"
+   ],
+   "note": "Same as C5 (cookout variant); sentence-as-keys structure not found. CreatePage has no neuOn.",
+   "old_look_only": true,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "C8",
+   "title": "C8 · Calls · switches",
+   "status": "not built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuCalls.jsx:5"
+   ],
+   "note": "Concept \"Calls as switches\" (\"Flick a switch to decide. Centered means still open.\"): no switch control and none of its copy anywhere. The depth look drew calls as answer keys (CL1) instead, so this concept was superseded, not built.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "C10",
+   "title": "C10 · Your plan · co-hosts",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/AllSectionsSheet.jsx:18",
+    "hostv2/src/AllSectionsSheet.jsx:21",
+    "src/lib/partOwners.js:1"
+   ],
+   "note": "Hold a door to hand a part to someone, \"Whose parts?\" dims the others (concepts C10/C11). Board copy (\"Showing Maya's parts\", \"Hold a key to hand it to someone else.\") not found; sheet is shared by both looks.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "C13",
+   "title": "C13 · The Day · co-hosts",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuDayDial.jsx:52",
+    "hostv2/src/NeuDayDial.jsx:169",
+    "hostv2/src/NeuVpDay.jsx:117"
+   ],
+   "note": "Dial shows the moment's owner with initials; lanes with \"Behind\" per person exist at wide width. \"Whoever finishes presses it. Everyone's dial moves.\" (multi-device sync) not found.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "C27",
+   "title": "C27 · Food · how you cook",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/PartsKitV2.jsx:82",
+    "hostv2/src/PartsKitV2.jsx:145",
+    "src/lib/playbooks/data/theCookout.js:75"
+   ],
+   "note": "How the food is cooked is asked first with our pick lit, but the code says \"How is the food happening?\" with the playbook's option labels, not \"How do you want to cook?\" / \"Meat + key sides / Potluck / I cook it all\" copy.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "C30",
+   "title": "C30 · Food · the whole path",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "src/lib/partPaths.js:77",
+    "src/lib/partPaths.js:81",
+    "hostv2/src/NeuDietReopen.jsx:1"
+   ],
+   "note": "The six-step Food path exists (how, menu, diet, bring, list, bought) with the reopen rule for a new allergy; board's step captions are not in code.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "CA4",
+   "title": "CA4 · Add a date · yours only",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/CalendarSheet.jsx:249",
+    "hostv2/src/CalendarSheet.jsx:165"
+   ],
+   "note": "\"Add a date\" and an own-dates list exist; the board's example placeholder and \"Yours only - it lands on this rail, not on your checklist.\" not found.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "CK2",
+   "title": "CK2 · Your checklist",
+   "status": "partly",
+   "confidence": "low",
+   "evidence": [
+    "hostv2/src/ChecklistPartPage.jsx:11"
+   ],
+   "note": "Give-a-step-to-someone exists as a per-step control kept from the old page; the board's sheet (\"Give a step to someone\", \"Hold to text Jordan the step\") not found.",
+   "old_look_only": true,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "CK3",
+   "title": "CK3 · Start to finish · the phases",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuChecklist.jsx:98",
+    "hostv2/src/neu-states.css:606",
+    "hostv2/e2e/bxaCallsChecklist.spec.mjs"
+   ],
+   "note": "Phases with dates and \"N of M\" lights; \"Start to finish · checked off\" matches.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "CL4",
+   "title": "CL4 · Settled · change or note why",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/CallsPartPage.jsx:83",
+    "hostv2/src/CallsPartPage.jsx:106",
+    "src/lib/partPaths.js:341"
+   ],
+   "note": "Settled calls list with \"Change a call or note why you chose it.\" and \"Comes up closer to the date\" (CL5 order).",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "Calendar",
+   "title": "04 · Calendar",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/CalendarSheet.jsx:2",
+    "hostv2/src/CalendarSheet.jsx:7",
+    "hostv2/src/CalendarSheet.jsx:249"
+   ],
+   "note": "Legacy Event Boss calendar board (Today / Week / Month sheet). The toggle sheet exists (Late, Rest of this week, Add a date) but the depth look replaced it with the pinch rail (CL-D \"no toggles\"), so the board is the old design.",
+   "old_look_only": true,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "CalWeek",
+   "title": "13 · Calendar · Week",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/CalendarSheet.jsx:2",
+    "hostv2/src/CalendarSheet.jsx:7",
+    "hostv2/src/CalendarSheet.jsx:249"
+   ],
+   "note": "Legacy Event Boss calendar board (Week view). The toggle sheet exists (Late, Rest of this week, Add a date) but the depth look replaced it with the pinch rail (CL-D \"no toggles\"), so the board is the old design.",
+   "old_look_only": true,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "CalMonth",
+   "title": "14 · Calendar · Month",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/CalendarSheet.jsx:2",
+    "hostv2/src/CalendarSheet.jsx:7",
+    "hostv2/src/CalendarSheet.jsx:249"
+   ],
+   "note": "Legacy Event Boss calendar board (Month view). The toggle sheet exists (Late, Rest of this week, Add a date) but the depth look replaced it with the pinch rail (CL-D \"no toggles\"), so the board is the old design.",
+   "old_look_only": true,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "Checkin",
+   "title": "03 · The Day",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "src/lib/partPathsDay.js:38",
+    "hostv2/src/DayPage.jsx:833",
+    "hostv2/src/DayPage.jsx:845"
+   ],
+   "note": "Legacy Event Boss Day board. \"Done - what's next\", Up first/Next up exist; the screen is superseded by the TD5 dial.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "DT6",
+   "title": "DT6 · ⋯ Date & time",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/DatePartPage.jsx:107",
+    "hostv2/src/DatePartPage.jsx:148",
+    "hostv2/src/NeuDatePage.jsx:1"
+   ],
+   "note": "\"Your calendar - Every step, counted back from the day\" and \"Everything on one page\".",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "F9",
+   "title": "F9 · Food across the trip",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/PartsKitV2.jsx:159",
+    "hostv2/src/HostShellV2.jsx:9412"
+   ],
+   "note": "\"Food across the trip\" row and the A money view exist; the board's two-layer view (celebration dinner plus meals by day) not confirmed.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "FB1",
+   "title": "FB1 · Your photo fading into the top (calm entry)",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuHostPhoto.jsx:1",
+    "hostv2/src/NeuCalmEntry.jsx:2",
+    "hostv2/src/NeuCalmEntry.jsx:38",
+    "hostv2/e2e/neuHostPhoto.spec.mjs"
+   ],
+   "note": "Photo fades into the calm entry; \"Everything else can wait.\" matches.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "FB2",
+   "title": "FB2 · Your photo as atmosphere (16%, blurred) under Next step",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuHostPhoto.jsx:3",
+    "hostv2/src/NeuHostPhoto.jsx:36",
+    "hostv2/e2e/neuHostPhoto.spec.mjs"
+   ],
+   "note": "Photo as atmosphere at 16%, blur 36px, with the Photo switch.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "GA7",
+   "title": "GA7 · Same person?",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "src/guestsKit/GuestsPage.jsx:847",
+    "src/guestsKit/GuestsPage.jsx:848",
+    "src/guestsKit/GuestsPage.jsx:849"
+   ],
+   "note": "Same person? exists (\"replied. Is that X?\", Same person, Different people); the token consequence line is not shown. Kit page is shared by both looks.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "GA8",
+   "title": "GA8 · Why this date",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuGuests.jsx:100",
+    "src/guestsKit/GuestsPage.jsx:194"
+   ],
+   "note": "\"Why this date\" exists; \"Use Wednesday, December 9\" button copy not found.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "GI8",
+   "title": "GI8 · Waiting",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuGuests.jsx:241",
+    "hostv2/src/NeuGuests.jsx:243",
+    "hostv2/e2e/theNudgeWaitIsSaid.spec.mjs"
+   ],
+   "note": "Waiting state: \"Everyone still out was nudged today.\" and \"Nothing to press. Replies will come to you.\"",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "GI9",
+   "title": "GI9 · Replies arrive",
+   "status": "partly",
+   "confidence": "low",
+   "evidence": [
+    "src/guestsKit/GuestsPage.jsx:928"
+   ],
+   "note": "The setting \"Tell me when someone replies\" (at most once an hour) exists; the lock-screen alert text (\"Bo is coming. Kim can't make it. 7 of 12 coming now.\") is not in the repo.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "HR1",
+   "title": "HR1 · Who you need",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuHiring.jsx:3",
+    "hostv2/src/VendorsPartPage.jsx:3",
+    "hostv2/src/VendorsPartPage.jsx:87",
+    "src/lib/playbooks/data/theCookout.js:241"
+   ],
+   "note": "Who you need: Hire / DIY per role, \"Helping, not hired\".",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "HR11",
+   "title": "HR11 · People this event usually needs",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuHiring.jsx:7",
+    "hostv2/src/VendorsPartPage.jsx:88",
+    "src/lib/playbooks/data/theCookout.js:226"
+   ],
+   "note": "\"People this kind of event usually needs\" suggestions; \"Party Rentals is on it\" line not found.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "HX5",
+   "title": "HX5 · Tomorrow · the night before",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "src/App.js:43386",
+    "hostv2/src/HoldToSend.jsx:1"
+   ],
+   "note": "Tomorrow page: only the legacy app has \"Tomorrow · Your day-before plan\"; no depth-look Tomorrow with weather, helpers and the note for guests found in hostv2.",
+   "old_look_only": true,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "HX6",
+   "title": "HX6 · Your plans as pulses",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/PlanSwitcherSheet.jsx:61",
+    "hostv2/src/neuMode.js:207"
+   ],
+   "note": "Your plans with a runway dial and a status line per plan (?neu=1).",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "HX7",
+   "title": "HX7 · Since you were here",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/HostShellV2.jsx:14969",
+    "hostv2/src/HostShellV2.jsx:14977"
+   ],
+   "note": "One-line \"N more handled since you were here\"; the board's page of three changes (reply, vendor, price) is not built.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "MK5",
+   "title": "MK5 · ⋯ Make it yours",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/MeaningPartPage.jsx:71",
+    "hostv2/src/MeaningPartPage.jsx:96"
+   ],
+   "note": "\"All five on one page\" more-tray.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "MN11",
+   "title": "MN11 · Over budget · the well with its overflow",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/PartsKitV2.jsx:383",
+    "hostv2/src/PartsKitV2.jsx:395",
+    "hostv2/src/PartsKitV2.jsx:397",
+    "hostv2/src/NeuMoneySheets.jsx:93",
+    "src/lib/budgetRecovery.js:111"
+   ],
+   "note": "Over budget, the way back: \"Picked: -$N\", \"Hatched: the part past your line.\", cut rows from budgetRecovery.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "MN9",
+   "title": "MN9 · Not in this total",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuNotInTotal.jsx:1",
+    "hostv2/src/NeuNotInTotal.jsx:3",
+    "hostv2/src/NeuNotInTotal.jsx:10",
+    "hostv2/src/NeuNotInTotal.jsx:12"
+   ],
+   "note": "\"Food per head\", \"Where prices come from\", \"National averages unless your area has a better source\".",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "NV2",
+   "title": "NV2 · Menu · four keys",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/ShellMenuSheet.jsx:42",
+    "hostv2/src/ShellMenuSheet.jsx:52",
+    "hostv2/src/ShellMenuSheet.jsx:44"
+   ],
+   "note": "Menu has Your plans, Search, Feeling stuck?, You & settings, but still \"Jump to a section\" below the rail band, and none of the board's sublabels. No depth-look treatment.",
+   "old_look_only": true,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "NV8",
+   "title": "NV8 · Your account",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/HostShellV2.jsx:24370",
+    "hostv2/src/HostShellV2.jsx:24379",
+    "hostv2/src/HostShellV2.jsx:24249",
+    "hostv2/src/neu.css:981"
+   ],
+   "note": "\"Signed in as\", \"Delete my account...\", \"Your name - it signs the notes we draft for you.\"",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "PS5",
+   "title": "PS5 · Back from checkout · what the app says",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/HostShellV2.jsx:5328",
+    "hostv2/src/neu-pass.css:1"
+   ],
+   "note": "Only the \"pass hasn't reached this event yet\" toast is there; the board's three-outcome panel (paid, not landed, gave up) is not built as a screen.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "RC3",
+   "title": "RC3 · A total that can’t be shared",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "src/lib/shoppingSpent.js:190",
+    "hostv2/src/HostShellV2.jsx:4027",
+    "hostv2/src/ReceiptSheet.jsx:5"
+   ],
+   "note": "\"$X is less than the $Y you already entered... Check the receipt total.\" is the exact copy; Save receipt refuses.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "RC4",
+   "title": "RC4 · Receipts in Your money",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/HostShellV2.jsx:10027",
+    "src/lib/shoppingSpent.js:190"
+   ],
+   "note": "A Receipts card exists in the money sheet; \"Spent on food, from receipts\" and \"Covered N items\" lines not found.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "RK3",
+   "title": "RK3 · All quiet",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/RisksPartPage.jsx:101",
+    "hostv2/src/NeuBxB.jsx:100",
+    "hostv2/src/CallsPartPage.jsx:102"
+   ],
+   "note": "All quiet: \"Everything flagged has a plan or got dismissed.\"",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "RK7",
+   "title": "RK7 · ⋯ Risks",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/RisksPartPage.jsx:105",
+    "hostv2/src/NeuBxB.jsx:115"
+   ],
+   "note": "\"Every risk on one page\" tray.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "S1",
+   "title": "S1 · Shopping · one at a time",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuOneAtATime.jsx:2",
+    "hostv2/src/NeuOneAtATime.jsx:30",
+    "hostv2/e2e/neuShopOneAtATime.spec.mjs"
+   ],
+   "note": "One round key: \"Next in the cart\", \"Tap when it's in the cart\", Skip, \"then X\", List.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "S2",
+   "title": "S2 · Shopping · quiet list",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/rowSwipe.js:4",
+    "hostv2/e2e/theStoreRunIsSwipedAndDone.spec.mjs"
+   ],
+   "note": "S5 records S2 as the chosen list: swipe right bought, swipe left skip are built (rowSwipe.js); the hint line \"Tap the circle, or swipe right. Swipe left to skip.\" not found.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "S3",
+   "title": "S3 · Shopping · chips",
+   "status": "not built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuOneAtATime.jsx:1"
+   ],
+   "note": "Unchosen alternative (\"Chips\"): code comment says S5 records the pick as S2 + S1. \"Tap a key when it's in the cart; it presses in.\" not found.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "S4",
+   "title": "S4 · Shopping · cart well",
+   "status": "not built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuOneAtATime.jsx:1"
+   ],
+   "note": "Unchosen alternative (\"Cart well\", swipe down into the cart): no such control or copy; the pick was S2 + S1.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "S5",
+   "title": "S5 · Shopping · the list (picked: S2 + S1)",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuOneAtATime.jsx:1",
+    "hostv2/src/HostShellV2.jsx:18287",
+    "hostv2/src/HostShellV2.jsx:26772",
+    "hostv2/e2e/theStoreHeaderAndTheCart.spec.mjs"
+   ],
+   "note": "Shopping list with the store header \"N of M\", Add an item, and the One at a time key.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "S6",
+   "title": "S6 · Shopping · one at a time",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuOneAtATime.jsx:30",
+    "hostv2/src/NeuOneAtATime.jsx:38",
+    "hostv2/e2e/neuShopOneAtATime.spec.mjs"
+   ],
+   "note": "Built as S1; the board's \"Undo stays for a few seconds\" and \"Back to list\" wording are not in it (the key reads \"List\"; Undo is the list's toast).",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "SD1",
+   "title": "SD1 · Messages — what you’ve sent, and what came of it",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/MessagesSheet.jsx:85",
+    "hostv2/src/HostShellV2.jsx:12438",
+    "hostv2/src/neu.css:807"
+   ],
+   "note": "Messages with \"Newest first\" and \"Written for you\"; the audience filter (Everyone/Guests/Helpers/Vendors) and the rain-note offer not confirmed.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "SD6",
+   "title": "SD6 · Reminders in your calendar",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/RemindersSheet.jsx:37",
+    "hostv2/src/RemindersSheet.jsx:39",
+    "hostv2/src/RemindersSheet.jsx:55"
+   ],
+   "note": "Reminders in your calendar: lead choice, \"Add N reminders\", grounding line. RemindersSheet has no depth-look code; copy is shared by both looks.",
+   "old_look_only": true,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "SE6",
+   "title": "SE6 · Spread everyone · households kept (approved 12/8)",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuSeats.jsx:55",
+    "hostv2/src/NeuSeats.jsx:60",
+    "hostv2/src/neuKeepHouseholds.js:1",
+    "hostv2/src/neu-seats.css:55"
+   ],
+   "note": "\"Keep households together\" now built (the board said it needed building).",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "SH3",
+   "title": "SH3 · An item opened",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuItemSheet.jsx:1",
+    "hostv2/src/HostShellV2.jsx:27600",
+    "hostv2/src/HostShellV2.jsx:27702",
+    "hostv2/src/HostShellV2.jsx:28018",
+    "hostv2/src/neu-shop.css:141"
+   ],
+   "note": "Opened item: Low end / High end, \"Where this number came from\", \"What you paid\", \"Find it on Instacart\", \"Or buy instead\".",
+   "old_look_only": false,
+   "status_12_12": "built"
+  },
+  {
+   "id": "SH4",
+   "title": "SH4 · Add items",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/HostShellV2.jsx:28269",
+    "hostv2/src/HostShellV2.jsx:28294",
+    "hostv2/src/neu-shop.css:74"
+   ],
+   "note": "Add items: one per line, Who's bringing it (optional), cost optional, \"Goes in:\", depth styling. Heading \"Add your own item\" and the \"Add N to the plan\" key differ.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "SH5",
+   "title": "SH5 · Trim to the budget",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/HostShellV2.jsx:26727",
+    "hostv2/src/HostShellV2.jsx:26938",
+    "hostv2/src/HostShellV2.jsx:27807",
+    "hostv2/src/neu-shop.css:78"
+   ],
+   "note": "Trim mode: pinned gap, biggest first, skip takes it out of the total, tap to bring it back. \"Done trimming\", \"Skip · about $58\" per-row copy not found.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "SH7",
+   "title": "SH7 · Take the list with you",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/HostShellV2.jsx:23186",
+    "hostv2/src/HostShellV2.jsx:23199",
+    "hostv2/src/HostShellV2.jsx:10017"
+   ],
+   "note": "Share sheet has Copy, Mail, Messages, Print, Search on Instacart, Send a run to a helper (?neu=1). Missing from it: \"Get it delivered\", \"Add the receipt total\" and \"Trim to the budget\" rows.",
+   "old_look_only": false,
+   "status_12_12": "partly"
+  },
+  {
+   "id": "SH9",
+   "title": "SH9 · Swapped",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/HostShellV2.jsx:27778",
+    "hostv2/src/HostShellV2.jsx:28034",
+    "hostv2/src/neu-shop.css:65",
+    "src/lib/playbooks/data/theCookout.js:172"
+   ],
+   "note": "Swaps: \"Or buy instead\", reasons per swap, \"On your list now\".",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "SO3",
+   "title": "SO3 · Let it show · one tap",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/GuestInboxHost.jsx:219",
+    "hostv2/src/GuestInboxHost.jsx:245",
+    "hostv2/src/neu-tag.css:20"
+   ],
+   "note": "Let it show / Hide / Don't allow sharing exist with depth styling; \"Showing means other guests can see it on the roll\" copy not found.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "SO8",
+   "title": "SO8 · The tag · offered, never pushed",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/EventHashtag.jsx:28",
+    "hostv2/src/EventHashtag.jsx:32",
+    "hostv2/src/EventHashtag.jsx:37",
+    "hostv2/e2e/neuEventTag.spec.mjs"
+   ],
+   "note": "\"The event's tag\", \"Type my own\", \"On the invite and the recap\".",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "SS5",
+   "title": "SS5 · Borrowed · mark returned",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuBxB.jsx:285",
+    "hostv2/src/HostShellV2.jsx:19498",
+    "hostv2/src/HostShellV2.jsx:19515",
+    "src/lib/borrowedList.js:9"
+   ],
+   "note": "Borrowed list: \"Mark returned\", \"Still to go back: N\". Seen in the wide pane and sheet; the phone depth page for it was not found.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "TD3",
+   "title": "TD3 · Full agenda",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/DayPage.jsx:215",
+    "hostv2/src/DayPage.jsx:1077",
+    "hostv2/src/DayPage.jsx:1264",
+    "hostv2/src/neu-day.css:127"
+   ],
+   "note": "Full agenda: \"Surprise?\", \"Worth a spot on the schedule\", reorder.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "TD4",
+   "title": "TD4 · The morning",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/DayPage.jsx:97",
+    "hostv2/src/DayPage.jsx:749",
+    "hostv2/src/DayPage.jsx:705",
+    "hostv2/src/neu-day.css:38"
+   ],
+   "note": "The morning: \"Today · starts soon\", \"Before guests arrive\".",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "TD6",
+   "title": "TD6 · Behind",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/DayPage.jsx:544",
+    "hostv2/src/DayPage.jsx:597",
+    "hostv2/src/DayPage.jsx:764",
+    "hostv2/src/NeuVpDay.jsx:117",
+    "hostv2/e2e/theDayAtIpadAndDesktop.spec.mjs"
+   ],
+   "note": "Behind: \"Behind · N min\", overlap line, \"They're here\".",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "TR3",
+   "title": "TR3 · Who sleeps where · draw lots",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/LodgingCockpit.jsx:3432",
+    "hostv2/src/LodgingCockpit.jsx:3464",
+    "hostv2/src/LodgingCockpit.jsx:3509",
+    "src/lib/roomPlan.js:10",
+    "hostv2/e2e/oneRoomPlanSaysWhoSleepsWhere.spec.mjs"
+   ],
+   "note": "Who sleeps where: rooms +/-, Draw lots (early risers first), \"Copy the room list\". Board says \"Draw lots again\"; code says \"Drawn again, at random.\" after the first draw.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "TR4",
+   "title": "TR4 · Care pairs · room status",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "src/lib/travelPlan.js:110",
+    "hostv2/src/LodgingCockpit.jsx:475",
+    "hostv2/src/HostShellV2.jsx:21199"
+   ],
+   "note": "\"Caregiver has no room yet\", \"Rooms booked\", \"Confirmation in hand\" exist; the care-pair row (\"You named Dana as the one who rooms with Mom\") not found.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "VN7",
+   "title": "VN7 · ⋯ Venue",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/PartsKitV2.jsx:215",
+    "hostv2/src/PartsKitV2.jsx:218",
+    "hostv2/src/NeuVenuePage.jsx:1"
+   ],
+   "note": "\"Change the place\", \"Everything on one page\".",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "W1",
+   "title": "W1 · Food · first visit",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/PartsKitV2.jsx:82",
+    "hostv2/src/PartsKitV2.jsx:145",
+    "src/lib/playbooks/data/theCookout.js:75"
+   ],
+   "note": "First visit asks how the food happens with our pick lit, but under different words (see C27).",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "W15",
+   "title": "W15 · Is it enough? · the portion meter",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/neu-shop.css:156",
+    "hostv2/src/HostShellV2.jsx:27869",
+    "src/lib/portionMeter.js:1"
+   ],
+   "note": "Is it enough: amount drawn against the plan's aim with a notch.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "W2",
+   "title": "W2 · Food · the menu lit",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "src/lib/partPaths.js:77",
+    "hostv2/src/PartsKitV2.jsx:95",
+    "hostv2/src/NeuMenuCalls.jsx:1"
+   ],
+   "note": "\"Make the N menu calls\" next step with Then rows.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "W3",
+   "title": "W3 · The menu calls",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuMenuCalls.jsx:1",
+    "hostv2/src/PartsKitV2.jsx:123",
+    "hostv2/src/neu-shop.css:329"
+   ],
+   "note": "Menu calls together, our pick lit with its reason, one key takes every pick.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "W6",
+   "title": "W6 · Food · who brings what lit",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/NeuBringTokens.jsx:1",
+    "src/lib/foodStepWhy.js:15",
+    "hostv2/src/neu-shop.css:312"
+   ],
+   "note": "Dishes as tokens: raised when someone brings it, sunken when no one yet.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "W",
+   "title": "Food · shop the list",
+   "status": "built",
+   "confidence": "medium",
+   "evidence": [
+    "src/lib/partPaths.js:81",
+    "hostv2/src/NeuBoughtBar.jsx:1",
+    "hostv2/src/neu-shop.css:156"
+   ],
+   "note": "Shop the list: bought bar and \"Shop the list.\" next step. Board figures are samples.",
+   "old_look_only": false,
+   "status_12_12": "partly"
+  },
+  {
+   "id": "WM5",
+   "title": "WM5 · The words · before and after (the wording standard)",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "src/lib/planRunway.js:54",
+    "src/lib/nextStepWords.js:15",
+    "hostv2/src/partDone.js:80"
+   ],
+   "note": "Words library (calmer-order line, slid count). Several board lines (\"Three parts done. Food is next.\") not found verbatim.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "YP2",
+   "title": "YP2 · Your plan · Jordan’s parts (C10)",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/AllSectionsSheet.jsx:18",
+    "src/lib/partOwners.js:1"
+   ],
+   "note": "Filter by person (\"Whose parts?\") exists; \"Showing Jordan's parts · 0 of 1 done\" and the Everyone/You/Jordan control not found.",
+   "old_look_only": false,
+   "status_12_12": "unknown"
+  },
+  {
+   "id": "IC1",
+   "title": "IC1 · Instacart one item at a time (works today)",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/HostShellV2.jsx:10230",
+    "hostv2/src/HostShellV2.jsx:10270",
+    "hostv2/e2e/instacartStepsTheList.spec.mjs"
+   ],
+   "note": "One-item-at-a-time Instacart exists but as a sticky toast (\"1 of N - item. Add it, then come back.\" with Next) and not as the board's screen. Shared by both looks.",
+   "old_look_only": true,
+   "status_12_12": "built"
+  },
+  {
+   "id": "IC2",
+   "title": "IC2 · The list as one Instacart cart (needs the key)",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/HostShellV2.jsx:10326",
+    "hostv2/src/HostShellV2.jsx:10328",
+    "src/lib/instacart.js:89"
+   ],
+   "note": "Whole-list cart path exists (instacartCart) but is inert without the server key, and the sheet (\"Get it delivered\", \"Send N items to Instacart\") is not built.",
+   "old_look_only": true,
+   "status_12_12": "partly"
+  },
+  {
+   "id": "AR1",
+   "title": "AR1 · Getting here · arrivals by day",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "src/lib/travelPlan.js:380",
+    "hostv2/src/HostShellV2.jsx:8522",
+    "hostv2/src/HostShellV2.jsx:21710"
+   ],
+   "note": "Engine writes \"X lands <date> - after the event starts (<day>).\" and an arrivals board exists in roster mode. The by-day stack with airports and \"Haven't said when · Lee, Mia - Ask them\" not found; no depth-look treatment.",
+   "old_look_only": true,
+   "status_12_12": "partly"
+  },
+  {
+   "id": "SO2",
+   "title": "SO2 · Before · a throwback (guest)",
+   "status": "not built",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/GuestPhotosV2.jsx:5"
+   ],
+   "note": "Guest page before the event: the roll opens to guests only at the event's end (GuestPhotosV2.jsx header), the board itself says \"Needs building\", and no \"Got an old photo of Mom?\" copy exists. Guest pages have no depth look (no neuOn in InviteV2/GuestPhotosV2).",
+   "old_look_only": false,
+   "status_12_12": "partly"
+  },
+  {
+   "id": "SO6",
+   "title": "SO6 · After · the recap (guest)",
+   "status": "partly",
+   "confidence": "medium",
+   "evidence": [
+    "hostv2/src/GuestPhotosV2.jsx:109",
+    "hostv2/src/GuestPhotosV2.jsx:157",
+    "hostv2/src/GuestPhotosV2.jsx:59",
+    "src/lib/photoShare.js:1",
+    "hostv2/src/InviteV2.jsx:1085"
+   ],
+   "note": "Guest after: the roll, Share, the tag line, \"Thank you for coming\" exist in the guest page, old look only (no depth look on guest pages). \"Add mine\" and the sample count not confirmed.",
+   "old_look_only": true,
+   "status_12_12": "partly"
+  }
+ ]
+}
