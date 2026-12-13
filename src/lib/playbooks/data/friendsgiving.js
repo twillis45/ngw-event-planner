@@ -186,6 +186,20 @@ const friendsgiving = {
       why: 'At a potluck the allergy has to reach every cook: ask on the invitation and tell each friend what to avoid. Fare advises a label on every dish naming what is in it, keeping the packaging or a photo of the ingredients, and letting the guest with the allergy serve first, from their own container with its own spoon.',
     },
     {
+      // DIETS ARE NOT ALLERGIES (owner 12/13/2026: "friendsgiving shouldnt drop diets"). The allergy ask above is the
+      // dangerous one; this is the plan-a-dish one, so a vegan, vegetarian or gluten-free friend is not left with the sides.
+      id: 'diets_table',
+      label: 'Who follows a diet to plan around?',
+      options: ['Nobody at this table', 'One or two friends — make sure each has a real dish', 'Several — plan dishes everyone can eat'],
+      default: 'One or two friends — make sure each has a real dish',
+      when: 'T-14d',
+      blocks: ['menu'],
+      noCostEffect: true,
+      weight: 'med', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'needs-host',
+      priorityBasis: { rationale: 'At a potluck the sides are all that is left for a vegan friend unless someone is asked to cook for them; asking two weeks out still leaves time.', tier: 'reasoned' },
+      why: 'Ask on the invitation, then give a vegetarian, vegan or gluten-free friend a dish by name, or ask a cook to make one that works for them. A diet is a choice about what to eat, so it shapes the menu; an allergy is a safety call and is handled above.',
+    },
+    {
       id: 'cost_split',
       label: 'How is money handled?',
       options: ['The potluck is the split — no money changes hands', 'Split shared costs evenly afterward', 'Everyone chips in a set amount up front'],
@@ -202,12 +216,12 @@ const friendsgiving = {
 
   milestones: [
     { id: 'fg_plan', name: 'Pick the date, the guest list, and who cooks what', facts: ['date-picked'], offsetDays: 21, owner: 'host', category: 'planning', risk: { ifDelayed: 'Friends fill the weekend with family plans, and the What to Bring list cannot go out', severity: 'high' } },
-    { id: 'fg_invite', name: 'Send the invitation with the What to Bring list and the allergy question', offsetDays: 21, owner: 'host', dependsOn: ['fg_plan'], category: 'guest', risk: { ifDelayed: 'Fewer yeses, and the dishes get decided by whoever answers last', severity: 'high' } },
+    { id: 'fg_invite', name: 'Send the invitation with the What to Bring list, the allergy question and the diet question', offsetDays: 21, owner: 'host', dependsOn: ['fg_plan'], category: 'guest', risk: { ifDelayed: 'Fewer yeses, and the dishes get decided by whoever answers last', severity: 'high' } },
     { id: 'fg_assign', name: 'Assign every dish by name', offsetDays: 14, owner: 'host', dependsOn: ['fg_invite'], category: 'food', risk: { ifDelayed: 'Three mac and cheeses, no green vegetable, and nothing a vegan friend can eat', severity: 'med' } },
     { id: 'fg_main', name: 'Buy or reserve the main', offsetDays: 7, owner: 'host', dependsOn: ['fg_plan'], category: 'food', whenChoice: HOST_HAS_MAIN, risk: { ifDelayed: 'A frozen bird bought too late cannot thaw in time', severity: 'high' } },
     { id: 'fg_drinks', name: 'Settle the drinks and buy the basics', offsetDays: 7, owner: 'host', dependsOn: ['fg_plan'], category: 'shopping', risk: { ifDelayed: 'Plenty of wine, no ice, and nothing for the drivers', severity: 'low' } },
     { id: 'fg_thaw', name: 'Start thawing the turkey in the refrigerator', offsetDays: 5, owner: 'host', dependsOn: ['fg_main'], category: 'food', whenChoice: HOST_HAS_BIRD, risk: { ifDelayed: 'A turkey still frozen on the morning', severity: 'high' } },
-    { id: 'fg_confirm', name: 'Confirm the headcount, every dish, and every allergy', offsetDays: 4, owner: 'host', dependsOn: ['fg_assign'], category: 'guest', risk: { ifDelayed: 'A missing dish or an unlabeled allergen discovered at the table', severity: 'high' } },
+    { id: 'fg_confirm', name: 'Confirm the headcount, every dish, every allergy and every diet', offsetDays: 4, owner: 'host', dependsOn: ['fg_assign'], category: 'guest', risk: { ifDelayed: 'A missing dish or an unlabeled allergen discovered at the table', severity: 'high' } },
     { id: 'fg_shop', name: 'Shop for the basics and any gaps', offsetDays: 2, owner: 'host', dependsOn: ['fg_confirm'], category: 'shopping', risk: { ifDelayed: 'Picked-over shelves the week of Thanksgiving', severity: 'med' } },
     { id: 'fg_setup', name: 'Set up the table, the buffet, the labels, and the cooler', offsetDays: 1, owner: 'host', dependsOn: ['fg_confirm'], category: 'setup', risk: null },
     { id: 'event', name: 'Friendsgiving', offsetDays: 0, owner: 'host', dependsOn: ['fg_setup'], category: 'event', risk: null },
@@ -221,7 +235,7 @@ const friendsgiving = {
   tasks: [
     { id: 't_model', target: 'spread', facts: ['calls-answered'], answeredBy: ['hosting_model'], milestoneId: 'fg_plan', phase: 'planning', label: 'Decide who cooks what: you make the main and friends bring dishes, everything assigned, you cook most of it, or the group orders in', when: 'T-21d' },
     { id: 't_money', target: 'money', facts: ['calls-answered'], answeredBy: ['cost_split'], milestoneId: 'fg_plan', phase: 'planning', label: 'Decide how money works, so you can say it on the invitation instead of after dinner', when: 'T-21d' },
-    { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'fg_invite', phase: 'guest', label: 'Send the invitation with the date, the arrive and eat times, the questions "What would you like to bring?" and "Any allergies or dietary needs?", and when dishes will be assigned', when: 'T-21d' },
+    { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'fg_invite', phase: 'guest', label: 'Send the invitation with the date, the arrive and eat times, the questions "What would you like to bring?", "Any food allergies?" and "Any diets, like vegetarian or vegan?", and when dishes will be assigned', when: 'T-21d' },
     { id: 't_assign', target: 'spread', facts: [], milestoneId: 'fg_assign', phase: 'food', label: 'Assign each friend a dish by name: mashed potatoes, stuffing, green bean casserole, sweet potatoes, cranberry sauce, mac and cheese, corn, a real vegan dish, rolls, dessert. Nothing twice, nothing missing', when: 'T-14d', whenChoice: { id: 'hosting_model', in: [HOST_MAIN, ALL_ASSIGNED] } },
     { id: 't_assign_main', target: 'spread', facts: [], milestoneId: 'fg_assign', phase: 'food', label: 'Ask one friend to own the main, and agree on its size and when it arrives', when: 'T-14d', whenChoice: { id: 'hosting_model', in: [ALL_ASSIGNED] } },
     { id: 't_assign_light', target: 'list', facts: [], milestoneId: 'fg_assign', phase: 'food', label: 'Ask friends to bring the drinks and the desserts, and say who brings which', when: 'T-14d', whenChoice: { id: 'hosting_model', in: [HOST_COOKS] } },
@@ -247,6 +261,8 @@ const friendsgiving = {
     { id: 't_breast_in', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Turkey breast into the oven, timed by its package so it comes out 45 minutes before dinner', when: 'T0 -2:30', whenChoice: [{ id: 'hosting_model', in: HOST_BUYS_MAIN }, { id: 'main_dish', in: [BREAST] }] },
     { id: 't_main_in', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'The main into the oven, timed by its package or recipe so it is ready for dinner', when: 'T0 -2h', whenChoice: [{ id: 'hosting_model', in: HOST_BUYS_MAIN }, { id: 'main_dish', in: [OTHER_MAIN] }] },
     { id: 't_arrivals', target: 'day', facts: [], milestoneId: 'event', phase: 'guest', label: 'Take each dish as it arrives: label it with what is in it, give it its spot (oven, refrigerator, or table), and its spoon', when: 'T0 +0:10', whenChoice: { id: 'hosting_model', in: DISHES_ARRIVE } },
+    { id: 't_diet_route', target: 'spread', facts: [], milestoneId: 'fg_assign', phase: 'food', label: 'Give the vegetarian, vegan or gluten-free friends a dish by name, or ask a cook to make one they can eat, so the table has more than sides for them', when: 'T-14d', whenChoice: { id: 'diets_table', in: ['One or two friends — make sure each has a real dish', 'Several — plan dishes everyone can eat'] } },
+
     { id: 't_safe_first', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Let the friend with the allergy fill a plate first, from the labeled dishes', when: 'T0 +1h', whenChoice: { id: 'dietary_table', in: ['One or two needs — label dishes and plan a safe plate', 'Several — plan dishes everyone can eat'] } },
     { id: 't_serve', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Dinner: everything to the buffet at once, and sit down yourself', when: 'T0 +1h' },
     { id: 't_two_hours', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Within two hours of dinner, pack leftovers into containers for friends to take home, each cook first on their own dish, and put the rest in the refrigerator', when: 'T0 +3h' },
