@@ -19,7 +19,7 @@ import { engineGo } from './partsEngine.js';
 import { partPathFor, pathStatus } from './partPathFor.js';
 import DoneCard, { neuIsOn } from './DoneCard.jsx';
 import { hiringDoneCopy } from './partDone.js';
-import { HiringStrip, HiringRoles, HiringFocus, HiringSuggest, orWords } from './NeuHiring.jsx';
+import { HiringStrip, HiringRoles, HiringFocus, HiringSuggest, NeuPasteReply, orWords } from './NeuHiring.jsx';
 
 export const VENDORS_TITLE = 'People you’re hiring';
 // "A, B and C" — the roles as the playbook names them.
@@ -35,6 +35,7 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
   const neu = neuIsOn();
   const litStep = (path.steps.find((st) => st.state === 'now') || {}).k;
   const litAct = litStep && litStep !== 'who' ? VENDORS_PART.action(s, litStep) : null;
+  const [pasteId, setPasteId] = useState(null); // HR10: the vendor whose paste sheet is open
   const [neuView, setNeuView] = useState(() => (litAct && litAct.id ? 'focus' : 'roles'));
   // THE ENGINE'S ACT, IN THIS PAGE'S WORDS (live check of #381: "Open vendors →
   // Fired Up BBQ"): the button names the vendor, worded in partPathFor.
@@ -133,7 +134,7 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
     const cover = s.roleCover && s.roleCover.roles > 0 ? s.roleCover : null;
     const strip = <HiringStrip path={path} cover={cover} onOpen={view === 'roles' && target ? () => setNeuView('focus') : null} />;
     if (view === 'suggest') return { view, strip: null, hero: null, after: <HiringSuggest rows={suggestRows} type={typeWord} a={a} onBack={toRoles} /> };
-    if (view === 'focus') return { view, strip: null, hero: null, after: <HiringFocus strip={strip} owed={vendorDepositOwed(target.v)} v={target.v} step={target.step} row={row} a={a} said={said} onBack={toRoles} /> };
+    if (view === 'focus') return { view, strip: null, hero: null, after: <HiringFocus onPaste={setPasteId} strip={strip} owed={vendorDepositOwed(target.v)} v={target.v} step={target.step} row={row} a={a} said={said} onBack={toRoles} /> };
     return {
       view, strip,
       hero: cover
@@ -150,7 +151,8 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
     setInnerBack(innerView === 'roles' ? null : { label: VENDORS_TITLE, go: () => setNeuView('roles') });
     return () => setInnerBack(null);
   }, [innerView]); // eslint-disable-line react-hooks/exhaustive-deps
-  return (
+  const pasteFor = neu && pasteId ? all.find((v) => v && v.id === pasteId) : null;
+  return (<>
     <PartPage {...common} part="vendors" sub="Bookings, deposits, day-of arrival" question={null}
       // The old sheet's own guide sentence (HostShellV2, the vendors hero), one per state.
       // The key roles the engine says are still open come first, named, so the
@@ -184,5 +186,6 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
         { key: 'suggest', label: 'People this kind of event usually needs', go: neu ? () => setNeuView('suggest') : (a.vendorsSuggest || a.vendors) },
         { key: 'csv', label: 'Download the vendor list as a spreadsheet', go: a.exportCsv },
       ]]} />
-  );
+    {pasteFor && <NeuPasteReply v={pasteFor} a={a} onClose={() => setPasteId(null)} />}
+  </>);
 }

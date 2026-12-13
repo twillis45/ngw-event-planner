@@ -669,6 +669,8 @@ VENDOR_REPLY_FIELDS = [
     ("staff_count",         "how many staff they will bring"),
     ("passenger_count",     "passenger capacity/count (transport)"),
     ("guard_count",         "number of guards/officers (security)"),
+    # HR10: what the reply says that the card has no field for ("2 canopies, 20 chairs"): one short verbatim line.
+    ("extra_note",          "one short line, copied from the message, for anything else it states that none of the fields above holds (items, quantities, instructions); null if nothing"),
 ]
 
 
