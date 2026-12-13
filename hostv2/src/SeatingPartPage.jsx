@@ -11,7 +11,7 @@
 // here. test/partFeatureMap.json maps each of them.
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { SEATING_PART } from '@app/lib/partPathsB';
-import { tableCountBasis } from '@app/lib/seatingPlan';
+import { tableCountBasis, SEATS_PER_TABLE_DEFAULT } from '@app/lib/seatingPlan';
 import { seatingEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { engineGo } from './partsEngine.js';
 import { partPathFor, pathStatus } from './partPathFor.js';
@@ -91,10 +91,22 @@ export default function SeatingPartPage({ event, engine, a, common, onBack = nul
       tap={{ tables: a.seating, seated: a.seating, needs: a.seating }}
       go={{ spread: a.spread, seat: a.seating, tables: () => { const el = document.querySelector('[data-parts-kit="seating"] [data-seat-tables] button[aria-label="One table more"]'); if (el) el.focus(); }, ...engineGo(engine) }}
       after={after} moreTitle={SEATING_TITLE}
-      more={[[
+      more={[neuIsOn() ? [
+        // canvas SE5 (?neu=1): the board's four rows in its order, each with the line it says. The count's source and the buffet
+        // line are the page's own words (countWhy, buffetFor), said where the host looks for them.
+        { key: 'floor', label: 'The floor plan', sub: 'pucks, the door, the honoree', go: a.floorPlan },
+        // The depth look's spread keeps households together and places every row (SE6), so it is offered whenever someone still needs a seat.
+        (s.canSpread || (sp.unassigned || []).length > 0) ? { key: 'spread', label: 'Spread everyone across tables evenly', sub: 'households stay together', go: a.spread } : null,
+        { key: 'basis', label: 'Where the table count came from',
+          sub: basis === 'host' ? 'your number' : basis === 'playbook' ? 'what ' + (a.occasion || 'an event') + ' this size usually needs'
+            : basis === 'headcount' ? 'seats ' + SEATS_PER_TABLE_DEFAULT + ' a table, your ' + (a.guestCount || 'guest list')
+            : 'a starting point, not a read of your room',
+          go: () => { const el = document.querySelector('[data-parts-kit="seating"] [data-table-basis]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); } },
+        { key: 'buffet', label: 'A buffet?', sub: 'a seat for each guest, not a place at a table', go: a.calls },
+      ] : [
         { key: 'list', label: 'Seat people, table by table', sub: 'Tap a name, then a table, or drag', go: a.seating },
         { key: 'floor', label: 'The floor plan', sub: 'Move the tables, mark the door and the honoree', go: a.floorPlan },
-        s.canSpread ? { key: 'spread', label: 'Spread everyone across tables', sub: neuIsOn() ? 'Balances the room evenly and keeps each household at one table' : 'Balances the room evenly; it won’t keep groups together', go: a.spread } : null,
+        s.canSpread ? { key: 'spread', label: 'Spread everyone across tables', sub: 'Balances the room evenly; it won’t keep groups together', go: a.spread } : null,
       ]]} />
   );
 }
