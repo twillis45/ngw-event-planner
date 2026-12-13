@@ -92,7 +92,7 @@ test('W15: an opened line draws the portion meter, a notch at the aim and a fill
   const item = await openRow(sheet, 'Chicken wings');
   const meter = item.locator('[data-ni-meter]');
   await expect(meter).toBeVisible();
-  await expect(meter.locator('[data-ni-meter-line]')).toHaveText(/^About .+ a guest\. The aim is .+ a guest for \d+, so (plenty, and leftovers likely|it may run short|about right)\./);
+  await expect(meter.locator('[data-ni-meter-line]')).toHaveText(/^About .+ a guest\. The aim is .+ a guest for \d+(?: \(planned for \d+, sized to the high end\))?, so (plenty, and leftovers likely|it may run short|about right)\./);
   const g = await meter.evaluate((el) => {
     const bar = el.querySelector('.ni-meter-bar').getBoundingClientRect();
     const fill = el.querySelector('.ni-meter-fill').getBoundingClientRect();
@@ -105,6 +105,29 @@ test('W15: an opened line draws the portion meter, a notch at the aim and a fill
   expect(g.fillIn && g.notchIn).toBe(true);
 });
 
+// The fill is the amount, the notch is the aim: on Ribs the aim is 7 lb at 14 planned-for, so an amount of 12 puts the fill past the notch and 2 puts it short of it, at exactly their share of the bar.
+for (const [qty, verdict] of [[12, 'plenty, and leftovers likely'], [2, 'it may run short']]) {
+  test(`W15: Ribs at ${qty} lb: the fill sits at ${qty}/max, the notch at the aim, and the sentence says "${verdict}"`, async ({ page }) => {
+    const base = 7;
+    const plan = { ...PLAN, id: 'meter-' + qty, name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, guestEstimate: 12, foodQty: { p_ribs: qty } };
+    const sheet = await boot(page, '&neu=1', plan);
+    const item = await openRow(sheet, 'Ribs');
+    const meter = item.locator('[data-ni-meter]');
+    await expect(meter).toBeVisible();
+    await expect(meter.locator('[data-ni-meter-line]')).toContainText(verdict);
+    await expect(meter.locator('[data-ni-meter-line]')).toContainText('for 14 (planned for 12, sized to the high end)');
+    const g = await meter.evaluate((el) => {
+      const bar = el.querySelector('.ni-meter-bar').getBoundingClientRect();
+      const fill = el.querySelector('.ni-meter-fill').getBoundingClientRect();
+      const notch = el.querySelector('.ni-meter-notch').getBoundingClientRect();
+      return { fill: fill.width / bar.width, notch: (notch.left + notch.width / 2 - bar.left) / bar.width };
+    });
+    const max = Math.max(qty, base) * 1.25;
+    expect(Math.abs(g.fill - qty / max)).toBeLessThan(0.03);
+    expect(Math.abs(g.notch - base / max)).toBeLessThan(0.04);
+    expect(Math.abs(g.fill - g.notch)).toBeGreaterThan(0.1);
+  });
+}
 // W3 · The menu calls: with how-it-is-cooked answered, two or three open menu calls sit on one plate (our pick lit in each,
 // its reason under it) and one key takes them all. At 390 the key is the page's lit key; past 600 (no board: ASSUMPTION, the phone design on the plate layout of FD-D/FD-IL) the calls sit above the path and the step card's key is the one.
 const W3_PLAN = { ...PLAN, id: 'menu-calls', name: 'Cookout', type: 'The Cookout', foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything' }, guestEstimate: 12 };

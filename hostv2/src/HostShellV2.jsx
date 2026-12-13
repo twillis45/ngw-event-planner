@@ -302,7 +302,7 @@ import { typeLineFor } from '@app/lib/eventMasthead';
 import { confirmedCovers, coversWithWord } from '@app/lib/confirmedCovers';
 import { shoppingHint } from '@app/lib/shoppableUnit';
 import { itemHostVoice, priceLayerPhrase, priceBasisPhrase } from '@app/lib/itemHostVoice';
-import { portionMeter } from '@app/lib/portionMeter';
+import { portionMeter, noAimLine } from '@app/lib/portionMeter';
 import { markSignal, lastSignalNote } from './offline/lastSignal';
 import { applyWaitingUpdate } from './offline/register';
 import { buildReturnSnapshot, readReturnSnapshot, writeReturnSnapshot, deriveReturnNarration, narrationDuplicatesTelling } from '@app/lib/returnNarration';
@@ -27729,7 +27729,8 @@ export default function HostShellV2() {
                               ) : null}
                               {(() => {
                                 // W15 (canvas): is it enough? The fill is her amount, the notch is the plan's aim.
-                                const pm = hasAmount ? portionMeter(it, foodPlan.guests) : null;
+                                const pm = hasAmount ? portionMeter(it, foodPlan.guests, { planned: (() => { try { return attendanceBand(event).planned; } catch { return 0; } })() }) : null;
+                                const noAim = hasAmount && !pm ? noAimLine(it) : null;
                                 return pm ? (
                                   <div className="ni-meter" data-ni-meter>
                                     <div className="ni-meter-bar" role="img" aria-label={pm.aim + '. ' + it.qty + ' ' + it.unit + ' is yours.'}>
@@ -27739,7 +27740,7 @@ export default function HostShellV2() {
                                     <div className="ni-meter-scale" aria-hidden="true"><span className="ni-meter-aim" style={{ left: (pm.notch * 100).toFixed(1) + '%' }}>{pm.aim}</span></div>
                                     <p className="ni-meter-line" data-ni-meter-line>{pm.line}</p>
                                   </div>
-                                ) : null;
+                                ) : noAim ? <p className="ni-meter-line" data-ni-meter-none>{noAim}</p> : null;
                               })()}
                               {(voice.say || voice.sum || voice.changes || voice.basedOn || pv) ? (
                                 <details className="neu-from" data-where-from>
