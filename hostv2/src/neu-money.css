@@ -52,6 +52,9 @@
 .neu-rail-dot{ width:40px; flex:none; display:flex; justify-content:center; position:relative; }
 .neu-rail-dot::before{ content:''; width:18px; height:18px; border-radius:50%; background:var(--bg); box-shadow:var(--neu-raise-sm); }
 .neu-rail-b.is-done .neu-rail-dot::before{ width:12px; height:12px; box-shadow:var(--neu-press); }
+/* A coming day is a carved, filled well, so it reads on the light plate too (owner screenshot 12/10 3:30 AM: the
+   raised same-colour beads vanished into the track). */
+.neu-rail-b.is-open .neu-rail-dot::before{ width:14px; height:14px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 .neu-rail-b.is-today .neu-rail-dot::before{ width:30px; height:30px; box-shadow:var(--neu-raise); }
 .neu-rail-b.is-today .neu-led{ position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); }
 .neu-rail-b.is-day .neu-rail-dot::before{ width:30px; height:30px; box-shadow:var(--neu-raise), var(--neu-lit-ring); }
