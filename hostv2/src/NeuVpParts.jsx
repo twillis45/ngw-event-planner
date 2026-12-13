@@ -109,7 +109,7 @@ export function NeuBringing({ rows, named, onOpen }) {
       <h2 className="neu-vp-psh">Who’s bringing what · {named} of {rows.length} named</h2>
       <div className="neu-vp-well">
         {shown.map((r) => (
-          <button key={r.id} type="button" className="neu-vp-row" data-bring={r.id} onClick={onOpen}>
+          <button key={r.id} type="button" className="neu-vp-row" data-bring={r.id} onClick={() => onOpen(r.id)}>
             <span className={'neu-vp-tok' + (r.broughtBy ? '' : ' is-open')}>{r.broughtBy ? initials(r.broughtBy) : <Glyph name="ring" size={12} />}</span>
             <span className="neu-vp-rt"><span className="neu-vp-rn">{r.item}</span><small>{r.broughtBy || 'Not named yet'}</small></span>
             <Glyph name="chevron" size={12} className="neu-vp-chev" />

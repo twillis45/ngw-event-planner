@@ -375,14 +375,40 @@ test('W9: the sentence counts the REAL lines (its total is the number of rows in
   const rows = await dlg.getByRole('button', { name: /^Open / }).count();
   expect(rows, 'the sentence total is the list row count (shopping rows the host buys)').toBe(total);
 });
-test('W6 plate: at 390 the dish tokens sit inside the plate, raised when named and sunken when not', async ({ page }) => {
+const W6_PLAN = { ...PLAN, id: 'bring-named', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true, foodOwner: { p_mac: 'Aunt May', p_greens: 'Ray Walker' } };
+test('W6 plate: at 390 the dish tokens sit inside the plate: raised with initials when named, sunken when not, clear of the sentence', async ({ page }) => {
   test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 board W6)');
-  const plan = { ...PLAN, id: 'plate-bring', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true };
-  await boot(page, '&neu=1', plan, false);
+  await boot(page, '&neu=1', W6_PLAN, false);
   const plate = page.locator(PLATE);
-  await expect(plate.locator('.neu-vp-title')).toHaveText(/^Name who brings \d+ dishes\.$/);
-  await expect(plate.locator('[data-bring-tokens] [data-bring]').first()).toBeVisible();
-  expect(await plate.locator('[data-bring-tokens] [data-bring]').count()).toBeLessThanOrEqual(5);
-  await expect(plate.locator('[data-bring-tokens] .is-open').first()).toBeVisible();
-  await expect(plate.locator('[data-vp-key]')).toHaveText(/^Name who brings \d+ dishes$/);
+  // two of seven are named, so five are still to name
+  await expect(plate.locator('.neu-vp-title')).toHaveText('Name who brings 5 dishes.');
+  const toks = plate.locator('[data-bring-tokens] [data-bring]');
+  expect(await toks.count()).toBeLessThanOrEqual(5);
+  await expect(plate.locator('[data-bring="p_mac"] .nb-tok')).not.toHaveClass(/is-open/);
+  await expect(plate.locator('[data-bring="p_mac"] .nb-who')).toHaveText('AM');
+  await expect(plate.locator('[data-bring="p_greens"] .nb-who')).toHaveText('RW');
+  await expect(plate.locator('[data-bring="p_beans"] .nb-tok')).toHaveClass(/is-open/);
+  await expect(plate.locator('[data-bring="p_beans"] .nb-who')).toHaveCount(0);
+  await expect(plate.locator('[data-vp-key]')).toHaveText('Name who brings 5 dishes');
+  // measured: the raised token fits its badge, the row is a 44px target, and the first row clears the sentence
+  const g = await plate.evaluate((el) => {
+    const why = el.querySelector('[data-step-why]').getBoundingClientRect();
+    const row = el.querySelector('[data-bring="p_mac"]').getBoundingClientRect();
+    const tok = el.querySelector('[data-bring="p_mac"] .nb-tok').getBoundingClientRect();
+    const who = el.querySelector('[data-bring="p_mac"] .nb-who').getBoundingClientRect();
+    return { gap: row.top - why.bottom, h: row.height, w: row.width, whoOut: Math.max(0, who.right - row.right) + Math.max(0, who.bottom - row.bottom), tokW: tok.width };
+  });
+  expect(g.gap).toBeGreaterThanOrEqual(8);
+  expect(g.h).toBeGreaterThanOrEqual(44); expect(g.w).toBeGreaterThanOrEqual(44);
+  expect(g.whoOut).toBeLessThanOrEqual(1);
+});
+test('W6: a token opens THAT dish in Bringing, its bringer field ready, not the generic food sheet', async ({ page }) => {
+  await boot(page, '&neu=1', W6_PLAN, false);
+  const token = page.locator('[data-parts-kit="food"] [data-bring="p_beans"]').first();
+  await expect(token).toBeVisible();
+  await token.click();
+  const dlg = page.locator('.sheet[role="dialog"]').last();
+  await expect(dlg.locator('[data-bringer-row="p_beans"]')).toBeVisible();
+  await expect(dlg.locator('[data-bringer-row="p_beans"]')).toContainText('Who is bringing it?');
+  await expect(dlg.locator('[data-bringer-row="p_mac"]')).not.toContainText('Who is bringing it?');
 });
