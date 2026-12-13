@@ -153,18 +153,36 @@ function kayak(L) {
   return { options, skipped };
 }
 
+/** How many travelers the search was for, when the page says. Only the form seen on a real copy is read ("1 adult", "2 adults");
+ *  children, infants, "travelers" and any clash between lines read as unknown. Never a guess. */
+function travelersIn(L) {
+  // ASSUMPTION: only the "N adult(s)" line was seen (Kayak, 1 adult). Anything else that names travelers makes the count unreadable.
+  const adults = [...new Set(L.map((l) => /^(\d+) adults?$/i.exec(l)).filter(Boolean).map((m) => Number(m[1])))];
+  const other = L.some((l) => /^\d+ (children|child|infants?|seniors?|students?|youths?|travell?ers?|passengers?)\b/i.test(l) || /^\d+ adults?,/i.test(l));
+  return adults.length === 1 && !other && adults[0] >= 1 ? adults[0] : null;
+}
+
+/** The draft with its total counted per person: listed total / travelers, the listed figure kept beside it. Unchanged when the count is not a whole number of at least 1. */
+export function withTravelers(d, n) {
+  const t = Number(n);
+  if (!d || !Number.isInteger(t) || t < 1) return d;
+  const listed = d.listedTotal != null ? d.listedTotal : d.total;
+  return { ...d, listedTotal: listed, total: Math.round((listed / t + Number.EPSILON) * 100) / 100, travelers: t };
+}
+
 export function parseFlightResults(text) {
   const L = lines(text);
-  const empty = (reason) => ({ site: null, options: [], skipped: 0, reason });
+  const empty = (reason) => ({ site: null, options: [], skipped: 0, reason, travelers: null });
   // Long text that yields nothing is a layout we do not know, not a pile of skipped ads: say how much was read.
   const none = () => (/[€£]\s?\d/.test(L.join(' ')) ? NOT_DOLLARS : NOTHING_READ) + (L.length >= 10 ? ' Read 0 of ' + L.length + ' lines; the page layout may differ.' : '');
   if (!L.length) return empty(NOTHING_READ);
   const site = L.some((l) => /^Flight option \d+:/i.test(l)) ? 'Skyscanner' : L.some((l) => K_TIME.test(l)) ? 'Kayak' : null;
   if (!site) return empty(none());
   const r = site === 'Skyscanner' ? skyscanner(L) : kayak(L);
-  const options = r.options.map((o, i) => ({ ...o, id: ['paste', site.toLowerCase(), i + 1, o.total, o.departAt, o.back.departAt].join('-') }));
+  const travelers = travelersIn(L);
+  const options = r.options.map((o, i) => ({ ...o, travelers, id: ['paste', site.toLowerCase(), i + 1, o.total, o.departAt, o.back.departAt].join('-') }));
   const reason = options.length ? '' : none();
-  return { site, options, skipped: r.skipped, reason };
+  return { site, options, skipped: r.skipped, reason, travelers };
 }
 
 /** The field decides: a lone address is a link; two or more lines of text are a results list. */

@@ -52,7 +52,7 @@ const WORDS = {
   airlines: () => 'the chosen airlines',
   leaves: () => 'those leaving times', returns: () => 'those return times',
   sameDay: () => 'arriving the same day', arriveBy: (f) => 'arriving by ' + (f.arriveBy % 12 || 12) + (f.arriveBy < 12 ? ' am' : ' pm'),
-  noLong: () => 'no layover over 4h', noOvernight: () => 'no overnight layover', bags: () => 'no Basic fares',
+  noLong: () => 'layovers of 4h or less', noOvernight: () => 'no overnight layover', bags: () => 'no Basic fares',
   from: () => 'those departure airports', to: () => 'those arrival airports',
 };
 export const filterWords = (f) => activeKeys(f).map((k) => ({ key: k, label: WORDS[k](f) }));

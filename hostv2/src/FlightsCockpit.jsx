@@ -17,8 +17,8 @@ import { addFare, chooseFare, chosenFare, addFoundFares, retypeFare, addPastedFa
 import { rankDrafts, RANK_MODES } from '@app/lib/flightRanking';
 import { marksFor } from '@app/lib/airlineMarks';
 import { emptyFilters, applyFilters, filterOptions, filterWords, emptyMessage, activeKeys, BANDS, ARRIVE_BY } from '@app/lib/flightFilters';
-import { parseFlightResults, looksLikeResults, pasteSourceLine, dayMark } from '@app/lib/flightResultsText';
-import { FARE_BASIS, fareSearchFrom, fareTotals, travelerCount, normalizeFareResponse, isExpired, clockTime, localClock, legsLine, backLine, whyNotReached, fareModeNote, FARE_SOURCE } from '@app/lib/fareLookup';
+import { parseFlightResults, looksLikeResults, pasteSourceLine, dayMark, withTravelers } from '@app/lib/flightResultsText';
+import { fareSearchFrom, fareTotals, travelerCount, normalizeFareResponse, isExpired, clockTime, localClock, legsLine, backLine, whyNotReached, fareModeNote, FARE_SOURCE } from '@app/lib/fareLookup';
 import { airlineSite } from '@app/lib/contactLinks';
 import { useFareServiceOn, useFareMode, findFares as defaultFindFares } from './fareService.js';
 import useWorldAirports from './useWorldAirports.js';
@@ -43,8 +43,6 @@ const sourceLine = (o) => (lookedUp(o) ? SRC + ' · ' + clockTime(o.searchedAt) 
 // "9:25p → 10:05a +1 · 1 stop · 12h 40m · via ATL": one leg, in the airport's own clock, as the pasted page said it
 const legSay = (l) => localClock(l.departAt) + ' → ' + localClock(l.arriveAt) + (l.arriveDayOffset ? ' ' + dayMark(l.arriveDayOffset) : '')
   + (legsLine(l) ? ' · ' + legsLine(l) : '') + (l.via && l.via.length ? ' · via ' + l.via.join(', ') : '');
-// ASSUMPTION: the sites total for the travelers the host searched there, which this app cannot see; the count rule is FARE_BASIS, said in words.
-const basisWord = FARE_BASIS === 'for_trip' ? 'counted here as the total for the whole trip' : 'counted here as per person';
 
 // A neutral tile per airline: its IATA code, the same size and tone for everyone. No logo is drawn, fetched or linked.
 // The name is always written beside it, so the tile is decorative; an unknown airline shows its first letter.
@@ -90,6 +88,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   const [drafts, setDrafts] = useState([]);       // pasted options not yet kept: they count toward nothing
   const [filt, setFilt] = useState(emptyFilters);          // traveler filters on the drafts: this session only, never saved to the plan
   const [filtOpen, setFiltOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900);   // wide screens show them inline
+  const [pickedTravelers, setPickedTravelers] = useState(null);   // the host's own answer when the page did not say how many travelers; never preselected
   const [sortMode, setSortMode] = useState('suggested');   // how the drafts are ordered; never saved, never changes a total
   const [pasteSaid, setPasteSaid] = useState(null); // { site, skipped, reason, count, at } for the last results paste
   const [newAir, setNewAir] = useState('');
@@ -127,10 +126,10 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   const readResults = () => {
     const r = parseFlightResults(pasted);
     setPasteSaid({ site: r.site, skipped: r.skipped, reason: r.reason, count: r.options.length, at: new Date().toISOString() });
-    setDrafts(r.options); setSortMode('suggested'); setFilt(emptyFilters()); setLinkSaid(null); go('pasted');
+    setDrafts(r.options); setSortMode('suggested'); setPickedTravelers(null); setFilt(emptyFilters()); setLinkSaid(null); go('pasted');
   };
   const keepDraft = (d) => {
-    const next = addPastedFare(opts, d, pasteSaid.site, pasteSaid.at);
+    const next = addPastedFare(opts, withTravelers(d, d.travelers != null ? d.travelers : pickedTravelers), pasteSaid.site, pasteSaid.at);
     if (next !== opts) { setOpts(next); save({ options: next }, 'Added to your fares.'); }
     go('compare');
   };
@@ -339,9 +338,12 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
     const ps = pasteSaid || { site: null, count: 0, skipped: 0, reason: '' };
     // ranked over EVERY option read, so "of 10" stays 10 when some are kept; kept ones are shown in Compare, not here
     // Filter first, then rank what is left (ranks count over what is shown); kept fares live in Compare and are never touched by a filter.
-    const fopt = filterOptions(drafts);
-    const filtered = applyFilters(drafts, filt);
-    const ranked = rankDrafts(filtered, sortMode, { read: drafts.length }).ordered.filter((x) => !opts.some((o) => o.offerId === x.draft.id));
+    // Counted per person: listed total / travelers, from the count the page said or the host chose. No count, no division: the price stays as listed.
+    const dview = drafts.map((d) => withTravelers(d, d.travelers != null ? d.travelers : pickedTravelers));
+    const needCount = dview.some((d) => d.travelers == null);
+    const fopt = filterOptions(dview);
+    const filtered = applyFilters(dview, filt);
+    const ranked = rankDrafts(filtered, sortMode, { read: dview.length }).ordered.filter((x) => !opts.some((o) => o.offerId === x.draft.id));
     const nActive = activeKeys(filt).length;
     const setF = (k, v) => setFilt({ ...filt, [k]: v });
     const toggleIn = (k, v) => setF(k, filt[k].includes(v) ? filt[k].filter((x) => x !== v) : [...filt[k], v]);
@@ -359,7 +361,11 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       </div>}
       {ps.count > 0 && <>
         <p className="neu-fl-note" data-paste-count role="status">{said}</p>
-        <p className="neu-fl-note" data-paste-note>These are drafts: none counts toward your total until you keep it. Totals are as {ps.site} showed them, for the travelers you searched there, {basisWord}. Times are each airport’s own clock. Check each one against the page.</p>
+        <p className="neu-fl-note" data-paste-note>These are drafts: none counts toward your total until you keep it. Times are each airport’s own clock. Check each one against the page.</p>
+        {!needCount && <p className="neu-fl-note" data-paste-basis>{ps.site} listed these for {dview[0].travelers} {dview[0].travelers === 1 ? 'traveler' : 'travelers'}{drafts[0].travelers != null ? ', as the page says' : ', as you chose'}. Counted per person from {dview[0].travelers} {dview[0].travelers === 1 ? 'traveler' : 'travelers'}.</p>}
+        {needCount && <div className="neu-fl-fgroup" role="group" aria-label="How many travelers was this search for?" data-paste-travelers>
+          <p className="neu-fl-note" data-paste-basis>The page did not say how many travelers this search was for, so prices are shown as listed. Choose the count to keep one.</p>
+          <div className="neu-fl-chiprow">{[1, 2, 3, 4, 5, 6].map((n) => <button key={n} type="button" className="neu-fl-key neu-fl-chip-key" aria-pressed={pickedTravelers === n} data-travelers={n} onClick={() => setPickedTravelers(n)}>{n} {n === 1 ? 'traveler' : 'travelers'}</button>)}</div></div>}
         <div className="neu-fl-filters" data-draft-filters>
           <div className="neu-fl-chiprow" role="group" aria-label="Stops">
             {[['any', 'Any'], ['0', 'Nonstop'], ['1', '1 stop or fewer'], ['2+', '2+ stops']].map(([k, label]) => (
@@ -385,7 +391,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
                 {ARRIVE_BY.map((h) => <Chip key={h} on={filt.arriveBy === h} data-filter-by={h} onClick={() => setF('arriveBy', filt.arriveBy === h ? null : h)}>By {h % 12 || 12} {h < 12 ? 'am' : 'pm'}</Chip>)}</div></div>
             <div className="neu-fl-fgroup" role="group" aria-label="Layovers"><span className="neu-fl-lab">Layovers</span>
               <div className="neu-fl-chiprow">
-                <Chip on={filt.noLong} off={!fopt.layovers.enabled} data-filter-nolong onClick={() => setF('noLong', !filt.noLong)}>No long layovers <small>4h max</small></Chip>
+                <Chip on={filt.noLong} off={!fopt.layovers.enabled} data-filter-nolong onClick={() => setF('noLong', !filt.noLong)}>Layovers 4h or less</Chip>
                 <Chip on={false} off data-filter-overnight>No overnight layovers</Chip></div>
               {!fopt.layovers.enabled && <p className="neu-fl-note">{fopt.layovers.reason}</p>}
               <p className="neu-fl-note">{fopt.overnight.reason}</p></div>
@@ -411,12 +417,13 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
                 <span className="neu-fl-src" data-fare-source="paste">{pasteSourceLine({ site: ps.site, searchedAt: ps.at })}</span></div>
               <span className="neu-fl-times">{legSay(d)}</span>
               {d.back && <span className="neu-fl-times neu-fl-return" data-return-leg>Back {legSay(d.back)}</span>}
-              {(d.fareClass || d.label) && <span className="neu-fl-note">{[d.fareClass, d.label && ps.site + ' marks it ' + d.label].filter(Boolean).join(' · ')}</span>}
+              {d.fareClass && <span className="neu-fl-note">{d.fareClass}</span>}
+              {d.label && <span className="neu-fl-source-tag" data-source-label>{ps.site} marks it {d.label}</span>}
               {d.note && <span className="neu-fl-note">{d.note}</span>}
               <span className="neu-fl-note" data-draft-rank-reason>{reason}</span>
               {flags.length > 0 && <span className="neu-fl-flags">{flags.map((f) => <span key={f} className="neu-fl-flag" data-draft-flag>{f}</span>)}</span>}
-              <span className="neu-fl-price">{money(d.total)}<small>as shown, {basisWord}</small></span>
-              <button type="button" className="neu-fl-key is-pick" aria-label={'Keep this one: ' + d.airline + ' ' + money(d.total)} onClick={() => keepDraft(d)}>Keep this one</button>
+              <span className="neu-fl-price">{money(d.total)}<small>{d.travelers != null ? 'per person · listed ' + money(d.listedTotal) + ' for ' + d.travelers + (d.travelers === 1 ? ' traveler' : ' travelers') : 'as listed'}</small></span>
+              <button type="button" className="neu-fl-key is-pick" aria-label={'Keep this one: ' + d.airline + ' ' + money(d.total)} disabled={d.travelers == null} onClick={() => keepDraft(d)}>Keep this one</button>
             </li>))}
         </ul>
         {ranked.length === 0 && <p className="neu-fl-note">Every pasted option was kept.</p>}
@@ -512,6 +519,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
                   <div><span className="neu-fl-lab">Per person</span><span className="neu-fl-price">{money(t.perPerson)}</span></div>
                   {travelers > 1 && <div><span className="neu-fl-lab">For {travelers} travelers</span><span className="neu-fl-price">{money(t.forTrip)}</span></div>}
                 </div>
+                {isPasted(o) && o.listedTotal != null && <p className="neu-fl-note" data-paste-basis>Listed {money(o.listedTotal)} for {o.travelers} {o.travelers === 1 ? 'traveler' : 'travelers'}; counted per person from {o.travelers}.</p>}
                 {o.link && <a className="neu-fl-note" href={o.link} target="_blank" rel="noopener noreferrer">the link</a>}
                 <button type="button" className={'neu-fl-key' + (isChosen ? '' : ' is-pick')} aria-pressed={isChosen} onClick={() => choose(i)}>{isChosen ? 'Chosen' : 'Use this one · Flights becomes ' + money(t.forTrip)}</button>
                 <button type="button" className="neu-fl-key" aria-label={'Remove ' + o.airline} onClick={() => dropOpt(i)}>Remove</button>

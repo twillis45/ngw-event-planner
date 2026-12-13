@@ -77,14 +77,20 @@ test('a total the host types over a found one is kept beside it, and the source 
 // ─── pasted fares: drafts become fare records only when kept (owner 12/13/2026) ───
 describe('addPastedFare', () => {
   const { addPastedFare, chosenFare } = require('../flightFares');
-  const draft = { id: 'paste-kayak-1', airline: 'Frontier', total: 461, currency: 'USD', departAt: 'T21:25:00', arriveAt: 'T10:05:00', arriveDayOffset: 1, stops: 1, via: ['ATL'], durationMin: 760, fareClass: 'Basic', back: { departAt: 'T11:35:00', arriveAt: 'T00:39:00', arriveDayOffset: 1, stops: 2, via: ['ORD', 'MCO'], durationMin: 784 } };
-  test('keeping a draft saves it with its site and paste time, as a pasted fare (never duffel)', () => {
+  const { withTravelers } = require('../flightResultsText');
+  const raw = { id: 'paste-kayak-1', airline: 'Frontier', total: 922, currency: 'USD', departAt: 'T21:25:00', arriveAt: 'T10:05:00', arriveDayOffset: 1, stops: 1, via: ['ATL'], durationMin: 760, fareClass: 'Basic', back: { departAt: 'T11:35:00', arriveAt: 'T00:39:00', arriveDayOffset: 1, stops: 2, via: ['ORD', 'MCO'], durationMin: 784 } };
+  const draft = withTravelers(raw, 2);   // $922 listed for 2 travelers is $461 a person
+  test('keeping a draft saves it per person, with the listed total, the count, its site and paste time (never duffel)', () => {
     const next = addPastedFare([], draft, 'Kayak', '2026-12-13T20:42:00Z');
     expect(next).toHaveLength(1);
-    expect(next[0]).toMatchObject({ airline: 'Frontier', total: 461, source: 'paste', site: 'Kayak', searchedAt: '2026-12-13T20:42:00Z', offerId: 'paste-kayak-1', stops: 1, fareClass: 'Basic' });
+    expect(next[0]).toMatchObject({ airline: 'Frontier', total: 461, listedTotal: 922, travelers: 2, source: 'paste', site: 'Kayak', searchedAt: '2026-12-13T20:42:00Z', offerId: 'paste-kayak-1', stops: 1, fareClass: 'Basic' });
     expect(next[0].back.via).toEqual(['ORD', 'MCO']);
     expect(next[0].expiresAt).toBeNull();
     expect(JSON.stringify(next)).not.toMatch(/duffel/i);
+  });
+  test('a draft with no traveler count cannot be kept: the app does not guess one', () => {
+    expect(addPastedFare([], raw, 'Kayak', 'x')).toEqual([]);
+    expect(addPastedFare([], { ...draft, travelers: 0 }, 'Kayak', 'x')).toEqual([]);
   });
   test('the same draft is never kept twice, and a draft with no price is not kept', () => {
     const once = addPastedFare([], draft, 'Kayak', '2026-12-13T20:42:00Z');
@@ -93,5 +99,21 @@ describe('addPastedFare', () => {
   });
   test('a kept pasted fare can be chosen like any other', () => {
     expect(chosenFare(require('../flightFares').chooseFare(addPastedFare([], draft, 'Kayak', 'x'), 0)).airline).toBe('Frontier');
+  });
+});
+
+describe('ranking never reads a site label', () => {
+  const fs = require('fs'); const path = require('path');
+  const { parseFlightResults } = require('../flightResultsText'); const { rankDrafts } = require('../flightRanking');
+  test('the order and every reason line are identical with and without Kayak\'s Best/Cheapest labels in the text', () => {
+    const text = fs.readFileSync(path.join(__dirname, 'fixtures', 'kayak-real-owner-paste-1adult.txt'), 'utf8');
+    const bare = text.split('\n').filter((l) => !/^(Best|Cheapest|Quickest)$/.test(l.trim())).join('\n');
+    const a = parseFlightResults(text).options; const b = parseFlightResults(bare).options;
+    expect(a.filter((o) => o.label)).not.toHaveLength(0);
+    expect(b.filter((o) => o.label)).toHaveLength(0);
+    for (const mode of ['suggested', 'cheapest', 'fastest', 'stops']) {
+      const ra = rankDrafts(a, mode).ordered.map((x) => [x.draft.id, x.reason, x.flags]); const rb = rankDrafts(b, mode).ordered.map((x) => [x.draft.id, x.reason, x.flags]);
+      expect(ra).toEqual(rb);
+    }
   });
 });

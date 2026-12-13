@@ -4,7 +4,7 @@
 // This is what the parser was tested against: three cards from each site, and no more.
 import fs from 'fs';
 import path from 'path';
-import { parseFlightResults, looksLikeResults, pasteSourceLine, NOTHING_READ } from '../flightResultsText';
+import { parseFlightResults, looksLikeResults, pasteSourceLine, NOTHING_READ, withTravelers } from '../flightResultsText';
 import { cleanOffer } from '../fareLookup';
 
 const fx = (n) => fs.readFileSync(path.join(__dirname, 'fixtures', n), 'utf8');
@@ -129,7 +129,7 @@ describe('what comes in', () => {
     expect(NOTHING_READ).toBe('Couldn’t read any fares from that text. Paste the results list from Kayak or Skyscanner.');
   });
   test('empty and non-text input read nothing and say why', () => {
-    for (const x of ['', '   \n  ', null, undefined, 42]) expect(parseFlightResults(x)).toEqual({ site: null, options: [], skipped: 0, reason: NOTHING_READ });
+    for (const x of ['', '   \n  ', null, undefined, 42]) expect(parseFlightResults(x)).toEqual({ site: null, options: [], skipped: 0, reason: NOTHING_READ, travelers: null });
   });
   test('prices in another money are not read as dollars, and the reason says so', () => {
     const r = parseFlightResults(KAYAK.replace(/\$/g, '€'));
@@ -243,5 +243,40 @@ describe('Kayak, the owner\'s real copy (second layout)', () => {
     expect(x.options).toEqual([]);
     expect(x.reason).toMatch(/Read 0 of \d+ lines; the page layout may differ/);
     expect(x.skipped).toBe(0);
+  });
+});
+
+// ─── HOW MANY TRAVELERS THE SEARCH WAS FOR (owner ruling 12/13/2026): read when the page says, asked when it does not ───
+describe('the traveler count', () => {
+  const REAL = fx('kayak-real-owner-paste-1adult.txt');
+  test('"1 adult" on the real Kayak copy is read, and every option carries it', () => {
+    const r = parseFlightResults(REAL);
+    expect(r.travelers).toBe(1);
+    expect(r.options.every((o) => o.travelers === 1)).toBe(true);
+  });
+  test('SYNTHETIC (not a real copy): "2 adults" is read as 2, and the per-person figure is the listed total divided by 2', () => {
+    const r = parseFlightResults(REAL.replace(/1 adult/g, '2 adults'));
+    expect(r.travelers).toBe(2);
+    const o = withTravelers(r.options[0], r.options[0].travelers);
+    expect([o.listedTotal, o.total, o.travelers]).toEqual([670, 335, 2]);
+    expect(withTravelers({ ...r.options[0], total: 1011 }, 2).total).toBe(505.5);
+  });
+  test('a count we have not seen the page write is never guessed: children, other words, a clash, or no count at all read as unknown', () => {
+    for (const swap of ['2 adults, 1 child', '1 adult, 1 child', '3 travelers', '1 passenger']) {
+      const r = parseFlightResults(REAL.replace(/1 adult/g, swap));
+      expect(r.travelers).toBeNull();
+      expect(r.options.every((o) => o.travelers === null)).toBe(true);
+    }
+    expect(parseFlightResults(REAL.replace(/1 adult\n/g, '1 adult\n1 child\n')).travelers).toBeNull();   // adults plus a child line: the count is not just adults
+    expect(parseFlightResults(REAL.replace('1 adult', '2 adults')).travelers).toBeNull();   // one line says 1, the other 2: a clash
+    expect(parseFlightResults(KAYAK).travelers).toBeNull();                                  // the first Kayak copy carries no count
+    expect(parseFlightResults(SKY).travelers).toBeNull();                                    // nor does the Skyscanner copy
+  });
+  test('withTravelers leaves a draft alone when there is no usable count, and keeps the listed total', () => {
+    const o = parseFlightResults(KAYAK).options[0];
+    expect(withTravelers(o, null)).toBe(o);
+    expect(withTravelers(o, 0)).toBe(o);
+    expect(withTravelers(o, 2.5)).toBe(o);
+    expect(withTravelers(o, 1)).toMatchObject({ total: 556, listedTotal: 556, travelers: 1 });
   });
 });

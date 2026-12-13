@@ -86,6 +86,12 @@ describe('the zero-result message uses real counts', () => {
   test('when nothing brings any back, it says so', () => { expect(emptyMessage(d, f({ maxTotal: 100, stops: '2+' }))).toBe('No options with 2 or more stops and up to $100. Loosening any one of them does not bring any back.'); });
   test('no active filter, no message', () => { expect(emptyMessage(d, emptyFilters())).toBe(''); expect(filterWords(emptyFilters())).toEqual([]); });
 });
+test('the layover rule and its words agree: 4h00m passes, 4h01m does not, and the label says "4h or less"', () => {
+  expect(filterWords(f({ noLong: true }))).toEqual([{ key: 'noLong', label: 'layovers of 4h or less' }]);
+  const d = [mk('a', 1, { layovers: [240] }), mk('b', 2, { layovers: [241] })];
+  expect(ids(d, { noLong: true })).toEqual(['a']);
+  expect(emptyMessage([d[1]], f({ noLong: true }))).toMatch(/^No options with layovers of 4h or less\./);
+});
 describe('options come from the data', () => {
   test('counts, price steps and airlines with their cheapest price', () => {
     const d = [mk('a', 305), mk('b', 640, { airline: 'United Airlines', stops: 0, back: { stops: 0, layovers: [], departAt: 'T17:00:00', arriveAt: 'T23:00:00', arriveDayOffset: 0 } }), mk('c', 420)];
