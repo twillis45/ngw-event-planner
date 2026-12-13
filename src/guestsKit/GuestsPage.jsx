@@ -433,7 +433,7 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge, neu = false
         </div>
         <Field label="Other needs" placeholder="Anything else, if any" value={g.needs} onSave={(v) => field({ needs: v })} />
       </>))}
-      {plusOk && row('plus', 'Their +1', plusName || 'Name not given', (<>
+      {plusOk && row('plus', 'Their +1', plusName || (r === 'yes' ? 'Coming · name not given' : 'Name not given'), (<>
         <Field label="Plus one name" placeholder="Their +1’s name, if any" value={g.plusOne} onSave={(v) => field({ plusOne: v })} />
         {plusName && (<>
           <MealPick label={'Meal for ' + g.plusOne} value={g.plusOneMeal} onPick={(m) => save(mealEdit(ev, i, 'plusOneMeal', m, plusName))} />
