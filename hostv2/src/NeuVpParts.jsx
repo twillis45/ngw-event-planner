@@ -13,7 +13,7 @@ export function NeuStepCard({ kicker, title, why, keyLabel, onKey }) {
     <section className="neu-vp-step" aria-label="The next step" data-vp-step>
       <p className="neu-vp-kick">{kicker}</p>
       <h2 className="neu-vp-title">{title}</h2>
-      {why ? <p className="neu-vp-why">{why}</p> : null}
+      {why ? <p className="neu-vp-why" data-step-why>{why}</p> : null}
       <button type="button" className="neu-af-cta" data-vp-key onClick={onKey}><i className="neu-light is-now" aria-hidden="true" />{keyLabel}</button>
     </section>
   );
@@ -104,7 +104,7 @@ export function NeuBringing({ rows, named, onOpen }) {
   if (!rows.length) return null;
   const shown = rows.slice(0, 4);
   return (
-    <section className="neu-vp-bring" aria-label="Who’s bringing what" data-vp-bring>
+    <section className="neu-vp-bring" aria-label="Who’s bringing what" data-vp-bring data-bring-tokens>
       <h2 className="neu-vp-psh">Who’s bringing what · {named} of {rows.length} named</h2>
       <div className="neu-vp-well">
         {shown.map((r) => (
