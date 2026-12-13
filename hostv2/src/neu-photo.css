@@ -1,7 +1,10 @@
 /* The host's photo (canvas FB1 calm entry, FB2 atmosphere). ?neu=1 only: every selector is a new class. */
-.neu-calm-photo{ position:absolute; left:0; right:0; top:0; height:420px; background-position:center 45%; background-size:cover; background-repeat:no-repeat; pointer-events:none; }
-.neu-calm-photo-fade{ position:absolute; left:0; right:0; top:150px; height:272px; background:linear-gradient(180deg,transparent,var(--neu-c-page) 85%); pointer-events:none; }
-.neu-calm > .neu-calm-main, .neu-calm > .neu-calm-side{ position:relative; }
+.neu-calm-photo{ position:absolute; left:0; right:0; top:0; height:min(420px,46vh); background-position:center 45%; background-size:cover; background-repeat:no-repeat; pointer-events:none; }
+.neu-calm-photo-fade{ position:absolute; left:0; right:0; top:calc(min(420px,46vh) - 270px); height:272px; background:linear-gradient(180deg,transparent,var(--neu-c-page) 85%); pointer-events:none; }
+.neu-calm-photo, .neu-calm-photo-fade{ z-index:0; }
+.neu-calm.has-photo .neu-calm-mid, .neu-calm.has-photo .neu-calm-foot, .neu-calm.has-photo .neu-calm-side{ position:relative; z-index:1; }
+/* her photo holds the top; the ring and the name sit below it */
+.neu-calm.has-photo .neu-calm-mid, .neu-calm.has-photo .neu-calm-main{ justify-content:flex-end; }
 .neu-photo-sw{ display:flex; align-items:center; gap:10px; min-height:46px; padding:8px 10px 8px 14px; border-radius:999px; border:0; background:var(--neu-c-page); color:var(--neu-c-ink); font:600 13px/1 inherit; font-family:inherit; cursor:pointer;
   box-shadow:var(--neu-raise); }
 .neu-photo-sw .tr{ width:44px; height:26px; border-radius:13px; background:var(--neu-c-page); box-shadow:var(--neu-carve); position:relative; flex:none; }

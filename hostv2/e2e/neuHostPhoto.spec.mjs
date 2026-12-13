@@ -28,12 +28,14 @@ test('FB1: her photo fades into the top of the calm entry; the Photo switch is a
   const g = await ph.evaluate((e) => ({ img: getComputedStyle(e).backgroundImage, h: e.getBoundingClientRect().height, top: e.getBoundingClientRect().top }));
   expect(g.img).toMatch(/^url\("blob:/);
   expect(g.top).toBe(0);
-  expect(g.h).toBeGreaterThan(300);
+  expect(g.h).toBeGreaterThan(Math.min(300, page.viewportSize().height * 0.4));
   const sw = calm.locator('[data-photo-switch]');
   await expect(sw).toHaveAttribute('aria-checked', 'true');
   const b = await sw.boundingBox();
   expect(b.height).toBeGreaterThanOrEqual(44);
-  // the name stays readable: the photo never reaches under the name's top edge without the fade
+  // the name sits below the photo, in its fade at the highest: the words are never on the bright part
+  const nm = await calm.locator('.neu-calm-name').boundingBox();
+  expect(nm.y).toBeGreaterThanOrEqual(g.h - 150);
   await sw.click();
   await expect(calm.locator('[data-neu-calm-photo]')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('ngw-neu-photo'))).toBe('0');

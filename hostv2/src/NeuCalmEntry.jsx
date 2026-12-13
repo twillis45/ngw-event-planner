@@ -34,7 +34,7 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, lead 
   }, [onOpen]);
   const ringWord = days === 0 ? 'today' : days === 1 ? 'day' : 'days';
   return (
-    <div className="neu-calm" data-neu-calm role="dialog" aria-modal="true" aria-label={`${name}. ${ask ? 'One thing first: ' + ask : ''}`}>
+    <div className={'neu-calm' + (photo && photo.url && photo.on ? ' has-photo' : '')} data-neu-calm role="dialog" aria-modal="true" aria-label={`${name}. ${ask ? 'One thing first: ' + ask : ''}`}>
       {/* FB1: her photo fades into the top; the switch is only there when there is a photo. */}
       {photo && photo.url && photo.on && (<>
         <div className="neu-calm-photo" data-neu-calm-photo style={{ backgroundImage: `url(${photo.url})` }} aria-hidden="true" />
