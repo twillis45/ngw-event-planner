@@ -1,0 +1,172 @@
+{
+ "id": "cookout-nodate-390x844 touch",
+ "meta": {
+  "plan": "cookout",
+  "state": "nodate",
+  "vp": "390x844 touch",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2026-12-14",
+  "date": null
+ },
+ "data": {
+  "expDays": null,
+  "kind": "nodate",
+  "next": {
+   "text": "No date yet Todd’s Winter Cookout Add the day. The date The date anchors every countdown, milestone, and shopping window. From To Set “From” to the first day. What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 3 of 6 parts of your plan handled Your plan, part by part Add the event date to time the plan Where it happens handled Venue address handled Guests handled Who is running the grill? · 5 open Set your budget Protect the moment: The grill master pulls the ribs and the whole yard smells right. + 5 more worth protecting Calls to make Worth a look — 8 open Checklist Not set yet — No tasks yet 12 guests Close what’s counted ▴",
+   "heroText": "No date yet Todd’s Winter Cookout Add the day. The date The date anchors every countdown, milestone, and shopping window. From To Set “From” to the first day.",
+   "ask": "Add the day.",
+   "truth": "No date yet, so nothing can be timed. Add the day and the rest of the plan falls into place.",
+   "kicker": null,
+   "heroPart": "datetime",
+   "calmHead": null,
+   "calmLine": null,
+   "calmNames": null,
+   "calmFine": null,
+   "calmDots": null,
+   "verdict": null,
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": null,
+   "segs": {
+    "done": 0,
+    "now": 0,
+    "open": 0
+   },
+   "tiles": [],
+   "then": "Then, in orderSet your budgetunblocks 1 more stepPlan the foodother steps wait on this7 confirmed guests still need seats0 of 7 confirmed guests are seated",
+   "thenRows": [],
+   "look": null,
+   "card": {
+    "h3": "The date",
+    "because": "The date anchors every countdown, milestone, and shopping window.",
+    "of": "From",
+    "cta": null,
+    "mark": null,
+    "text": "The date The date anchors every countdown, milestone, and shopping window. From To Set “From” to the first day."
+   },
+   "primary": [],
+   "heroRect": {
+    "x": 20,
+    "y": 20,
+    "w": 350,
+    "h": 796,
+    "top": 20,
+    "bottom": 816
+   }
+  },
+  "plan": null,
+  "counted": {
+   "said": [
+    3,
+    6
+   ],
+   "parts": [
+    {
+     "name": "Add the event date to time the plan",
+     "handled": false
+    },
+    {
+     "name": "Where it happens",
+     "handled": true
+    },
+    {
+     "name": "Venue address",
+     "handled": true
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "Who is running the grill? · 5 open",
+     "handled": false
+    },
+    {
+     "name": "Set your budget",
+     "handled": false
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "What’s counted list (rows)",
+    "n": 3,
+    "m": 6
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 3,
+    "m": 6
+   }
+  ],
+  "lateRows": [],
+  "primary": []
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": false,
+   "actual": false,
+   "pass": true
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "D4",
+   "what": "no date: the ask is the honest floor \"Add the day.\"",
+   "expected": "Add the day.",
+   "actual": "Add the day.",
+   "pass": true
+  },
+  {
+   "id": "D4b",
+   "what": "no date: the sub-line does not invent a count",
+   "expected": false,
+   "actual": false,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (3 of 6) equals the list beneath (What’s counted list (rows): 3 of 6)",
+   "expected": "3/6",
+   "actual": "3/6",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (3 of 6) equals the list beneath (What’s counted list (rows): 3 of 6)",
+   "expected": "3/6",
+   "actual": "3/6",
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 0,
+   "pass": false
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

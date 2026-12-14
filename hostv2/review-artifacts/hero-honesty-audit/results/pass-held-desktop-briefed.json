@@ -1,0 +1,49 @@
+{
+ "id": "pass-held-desktop-briefed",
+ "meta": {
+  "pname": "desktop",
+  "brief": true
+ },
+ "data": {
+  "panel": "This event has the pass\n\nSending the details to every vendor and the full destination toolkit are unlocked here. Nothing more to pay on this event — the pass covers it.\n\nBought December 12, 2026 for $39. Refund window ends December 26, 2026.\n\nStripe emailed your receipt when you paid. Changed your mind, or can’t find it? Email events@noguessworksystems.com, or read the refund policy.\n\nEmail\nRefund policy",
+  "refundRule": null,
+  "briefedPanelPromisesRefund": true
+ },
+ "checks": [
+  {
+   "id": "PS1",
+   "what": "a held pass: no \"needs the pass\" status on the board",
+   "expected": 0,
+   "actual": 0,
+   "pass": true
+  },
+  {
+   "id": "PS2",
+   "what": "the held panel says it",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "PS3",
+   "what": "purchase date and amount equal the server answer",
+   "expected": "Bought December 12, 2026 for $39.",
+   "actual": "Bought December 12, 2026 for $39.",
+   "pass": true
+  },
+  {
+   "id": "PS4",
+   "what": "refund window ends 14 days after the purchase",
+   "expected": "Refund window ends December 26, 2026.",
+   "actual": "Refund window ends December 26, 2026.",
+   "pass": true
+  },
+  {
+   "id": "PS5",
+   "what": "a vendor already has the details: the panel does not promise an unconditional refund",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  }
+ ]
+}

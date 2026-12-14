@@ -1,0 +1,23 @@
+{
+ "id": "money-fresh",
+ "meta": {},
+ "data": {
+  "head": ""
+ },
+ "checks": [
+  {
+   "id": "MF0",
+   "what": "the hero answer saved $700",
+   "expected": 700,
+   "actual": 1400,
+   "pass": false
+  },
+  {
+   "id": "MF1",
+   "what": "Your money now measures against $700",
+   "expected": true,
+   "actual": false,
+   "pass": false
+  }
+ ]
+}

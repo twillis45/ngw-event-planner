@@ -1,0 +1,89 @@
+{
+ "id": "land-group-ask-390x844 touch",
+ "meta": {
+  "vp": "390x844 touch",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2027-06-14",
+  "plan": "Group Trip"
+ },
+ "data": {
+  "before": {
+   "ask": "How much do you want to spend?",
+   "kicker": null,
+   "card": {
+    "h3": null,
+    "because": null,
+    "of": null,
+    "cta": "Plan with $3,200",
+    "mark": null,
+    "text": "Lean $1,600 $200 a head Mid‑range $3,200 $400 a head All-out $4,800 $600 a head A different amount How we got these · 5 things not included Plan with $3,200"
+   },
+   "prog": null,
+   "primary": [
+    {
+     "t": "Plan with $3,200",
+     "cls": "cta.big",
+     "r": {
+      "x": 38,
+      "y": 611,
+      "w": 314,
+      "h": 58,
+      "top": 611,
+      "bottom": 669
+     }
+    }
+   ]
+  },
+  "label": "Plan with $3,200",
+  "hero": "How much do you want to spend?",
+  "after": {
+   "active": {
+    "tag": "input",
+    "label": "For example: 42 Elm Ct, Springfield, VA",
+    "id": "",
+    "type": "text"
+   },
+   "sheet": "",
+   "h1": [],
+   "view": "next",
+   "sheetOpen": false,
+   "text": ""
+  },
+  "savedChange": {
+   "budget": [
+    "",
+    3200
+   ],
+   "date": [
+    "2027-06-18",
+    "2027-06-18"
+   ],
+   "done": [
+    0,
+    0
+   ]
+  },
+  "laterHero": {
+   "ask": "Add your address.",
+   "card": null,
+   "prog": null
+  }
+ },
+ "checks": [
+  {
+   "id": "X1",
+   "what": "\"Plan with $3,200\" saves that budget",
+   "expected": 3200,
+   "actual": 3200,
+   "pass": true
+  },
+  {
+   "id": "X2",
+   "what": "the hero moves on from the budget question",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  }
+ ]
+}

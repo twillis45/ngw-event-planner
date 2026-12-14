@@ -1,0 +1,177 @@
+{
+ "id": "rot-cookout-ask-IP-IL",
+ "meta": {
+  "vp": "820x1180 touch",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2026-12-14",
+  "plan": "Cookout"
+ },
+ "data": {
+  "m0": {
+   "vw": 820,
+   "vh": 1180,
+   "ask": "How much do you want to spend?",
+   "key": {
+    "text": "Plan with $400",
+    "top": 786,
+    "bottom": 844,
+    "belowFold": 0,
+    "h": 58
+   },
+   "reach": {
+    "inView": true,
+    "top": 561,
+    "bottom": 619
+   },
+   "covered": true,
+   "focusOnKey": true,
+   "active": "cta big",
+   "picked": [
+    "false",
+    "true",
+    "false",
+    "false",
+    "false"
+   ],
+   "scrollable": true,
+   "sw": 820,
+   "heroH": 0,
+   "clipped": null
+  },
+  "m1": {
+   "vw": 1180,
+   "vh": 820,
+   "ask": "How much do you want to spend?",
+   "key": {
+    "text": "Plan with $400",
+    "top": 210,
+    "bottom": 268,
+    "belowFold": 0,
+    "h": 58
+   },
+   "reach": {
+    "inView": true,
+    "top": 381,
+    "bottom": 439
+   },
+   "covered": false,
+   "focusOnKey": true,
+   "active": "cta big",
+   "picked": [
+    "false",
+    "true",
+    "false",
+    "false",
+    "false"
+   ],
+   "scrollable": true,
+   "sw": 1180,
+   "heroH": 0,
+   "clipped": null
+  },
+  "m2": {
+   "vw": 820,
+   "vh": 1180,
+   "ask": "How much do you want to spend?",
+   "key": {
+    "text": "Plan with $400",
+    "top": 467,
+    "bottom": 525,
+    "belowFold": 0,
+    "h": 58
+   },
+   "reach": {
+    "inView": true,
+    "top": 561,
+    "bottom": 619
+   },
+   "covered": true,
+   "focusOnKey": true,
+   "active": "cta big",
+   "picked": [
+    "false",
+    "true",
+    "false",
+    "false",
+    "false"
+   ],
+   "scrollable": true,
+   "sw": 820,
+   "heroH": 0,
+   "clipped": null
+  }
+ },
+ "checks": [
+  {
+   "id": "R1",
+   "what": "the same question after rotating",
+   "expected": "how much do you want to spend",
+   "actual": "how much do you want to spend",
+   "pass": true
+  },
+  {
+   "id": "R2",
+   "what": "and after rotating back",
+   "expected": "how much do you want to spend",
+   "actual": "how much do you want to spend",
+   "pass": true
+  },
+  {
+   "id": "R3",
+   "what": "the picked answer survives the rotation",
+   "expected": "[\"false\",\"true\",\"false\",\"false\",\"false\"]",
+   "actual": "[\"false\",\"true\",\"false\",\"false\",\"false\"]",
+   "pass": true
+  },
+  {
+   "id": "R4",
+   "what": "the hero key is on screen without scrolling, rotated",
+   "expected": 0,
+   "actual": 0,
+   "pass": true
+  },
+  {
+   "id": "R4b",
+   "what": "the hero key is on screen without scrolling, at the start",
+   "expected": 0,
+   "actual": 0,
+   "pass": true
+  },
+  {
+   "id": "R5",
+   "what": "the key can be scrolled into view, rotated",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "R6",
+   "what": "the key is not covered by another element, rotated",
+   "expected": false,
+   "actual": false,
+   "pass": true
+  },
+  {
+   "id": "R7",
+   "what": "no sideways scroll after rotating",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "R8",
+   "what": "focus stays on the hero key through the rotation",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "R9",
+   "what": "nothing between the key and the plate clips it (vh)",
+   "expected": null,
+   "actual": null,
+   "pass": true
+  }
+ ]
+}

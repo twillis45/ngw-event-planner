@@ -1,0 +1,89 @@
+{
+ "id": "land-wedding-ask-1440x900",
+ "meta": {
+  "vp": "1440x900",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2027-09-14",
+  "plan": "Wedding"
+ },
+ "data": {
+  "before": {
+   "ask": "How much do you want to spend?",
+   "kicker": "Budget · $30,000 suggested",
+   "card": {
+    "h3": null,
+    "because": null,
+    "of": null,
+    "cta": "Plan with $30,000",
+    "mark": null,
+    "text": "Peak wedding season prices Lean $17,100 $214 a head Mid‑range Covers your plan’s $15,799 $30,000 $375 a head All-out $42,800 $535 a head A different amount How we got these · 6 things not included Plan with $30,000"
+   },
+   "prog": "Plan parts · 1 of 6 · What’s counted ▾",
+   "primary": [
+    {
+     "t": "Plan with $30,000",
+     "cls": "cta.big",
+     "r": {
+      "x": 520,
+      "y": 691,
+      "w": 360,
+      "h": 58,
+      "top": 691,
+      "bottom": 749
+     }
+    }
+   ]
+  },
+  "label": "Plan with $30,000",
+  "hero": "How much do you want to spend?",
+  "after": {
+   "active": {
+    "tag": "input",
+    "label": "For example: 42 Elm Ct, Springfield, VA",
+    "id": "",
+    "type": "text"
+   },
+   "sheet": "",
+   "h1": [],
+   "view": "next",
+   "sheetOpen": false,
+   "text": ""
+  },
+  "savedChange": {
+   "budget": [
+    "",
+    30000
+   ],
+   "date": [
+    "2027-09-18",
+    "2027-09-18"
+   ],
+   "done": [
+    0,
+    0
+   ]
+  },
+  "laterHero": {
+   "ask": "Add your address.",
+   "card": null,
+   "prog": "Plan parts · 2 of 6 · What’s counted ▾"
+  }
+ },
+ "checks": [
+  {
+   "id": "X1",
+   "what": "\"Plan with $30,000\" saves that budget",
+   "expected": 30000,
+   "actual": 30000,
+   "pass": true
+  },
+  {
+   "id": "X2",
+   "what": "the hero moves on from the budget question",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  }
+ ]
+}

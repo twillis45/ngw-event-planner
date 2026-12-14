@@ -1,0 +1,261 @@
+{
+ "id": "wedding-ask-default-look",
+ "meta": {
+  "plan": "wedding",
+  "state": "ask",
+  "vp": "1440x900",
+  "look": "default",
+  "theme": "dark",
+  "today": "2027-09-14",
+  "date": "2027-09-18"
+ },
+ "data": {
+  "expDays": 4,
+  "kind": "future",
+  "next": {
+   "text": "Next step Plan with $30,000 Sat, Sep 18 · 4 days Wedding Name it How much do you want to spend? The date is close. $30,000 $375 a head · est. Peak wedding season prices Lean $17,100 $214 a head Mid‑range Covers your plan’s $15,799 $30,000 $375 a head All-out $42,800 $535 a head A different amount How we got these · 6 things not included 1 of 6 plan parts handled Date & time, Where it happens, Food, Shopping and Budget need you Date & time Start time not confirmed Where it happens No town yet Guests Food 4 menu choices left · diets Shopping 7 to buy Budget $30,000 suggested Then, in order 6 key vendors are still not booked late · others wait on it 6 Plan the food other steps wait on this Confirm the start time What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 1 of 6 parts of your plan handled · 1 needs unblocking Your plan, part by part Confirm the start time Add your address Guests handled Plated and seated, buffet, family-style, or stations? · 4 open Buy the remaining items · 7 left Set your budget You said this, and the plan doesn’t hold it Read from what you typed when you started. The plan won’t act on it — tap to tell me you’ve got it. “at a vineyard” Noted Protect the moment: The first look — just the two of them, before anyone else arrives. + 4 more worth protecting Calls to make Worth a look — 8 open Checklist Needs you — 10 late 80 guests Close what’s counted ▴",
+   "heroText": "Sat, Sep 18 · 4 days Wedding Name it How much do you want to spend? The date is close. $30,000 $375 a head · est. Peak wedding season prices Lean $17,100 $214 a head Mid‑range Covers your plan’s $15,799 $30,000 $375 a head All-out $42,800 $535 a head A different amount How we got these · 6 things not included 1 of 6 plan parts handled Date & time, Where it happens, Food, Shopping and Budget need you Date & time Start time not confirmed Where it happens No town yet Guests Food 4 menu choices left · diets Shopping 7 to buy Budget $30,000 suggested Then, in order 6 key vendors are still not booked late · others wait on it 6 Plan the food other steps wait on this Confirm the start time",
+   "ask": "How much do you want to spend?",
+   "truth": "4 days — Saturday, September 18",
+   "kicker": null,
+   "heroPart": null,
+   "calmHead": null,
+   "calmLine": null,
+   "calmNames": null,
+   "calmFine": null,
+   "calmDots": null,
+   "verdict": "The date is close.",
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": null,
+   "segs": {
+    "done": 0,
+    "now": 0,
+    "open": 0
+   },
+   "tiles": [],
+   "then": "1 of 6 plan parts handled Date & time, Where it happens, Food, Shopping and Budget need you Date & time Start time not confirmed Where it happens No town yet Guests Food 4 menu choices left · diets Shopping 7 to buy Budget $30,000 suggested Then, in order 6 key vendors are still not booked late · others wait on it 6 Plan the food other steps wait on this Confirm the start time",
+   "thenRows": [
+    "6 key vendors are still not booked late · others wait on it 6",
+    "Plan the food other steps wait on this",
+    "Confirm the start time"
+   ],
+   "look": null,
+   "card": {
+    "h3": null,
+    "because": null,
+    "of": null,
+    "cta": null,
+    "mark": null,
+    "text": "$30,000 $375 a head · est. Peak wedding season prices Lean $17,100 $214 a head Mid‑range Covers your plan’s $15,799 $30,000 $375 a head All-out $42,800 $535 a head A different amount How we got these · 6 things not included"
+   },
+   "primary": [
+    {
+     "t": "Plan with $30,000",
+     "cls": "cta",
+     "r": {
+      "x": 1220,
+      "y": 29,
+      "w": 175,
+      "h": 46,
+      "top": 29,
+      "bottom": 75
+     }
+    }
+   ],
+   "heroRect": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "top": 0,
+    "bottom": 0
+   }
+  },
+  "daysSaid": [
+   [
+    "truth",
+    4
+   ],
+   [
+    "eyebrow",
+    4
+   ]
+  ],
+  "longDateSaid": false,
+  "plan": null,
+  "counted": {
+   "said": [
+    1,
+    6
+   ],
+   "parts": [
+    {
+     "name": "Confirm the start time",
+     "handled": false
+    },
+    {
+     "name": "Add your address",
+     "handled": false
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "Plated and seated, buffet, family-style, or stations? · 4 open",
+     "handled": false
+    },
+    {
+     "name": "Buy the remaining items · 7 left",
+     "handled": false
+    },
+    {
+     "name": "Set your budget",
+     "handled": false
+    },
+    {
+     "name": "You said this, and the plan doesn’t hold it",
+     "handled": false
+    },
+    {
+     "name": "Read from what you typed when you started. The plan won’t act on it — tap to tell me you’ve got it.",
+     "handled": false
+    },
+    {
+     "name": "“at a vineyard”",
+     "handled": false
+    },
+    {
+     "name": "Noted",
+     "handled": false
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "What’s counted list (rows)",
+    "n": 1,
+    "m": 10
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 1,
+    "m": 6
+   }
+  ],
+  "lateRows": [
+   "6 key vendors are still not booked late · others wait on it 6"
+  ],
+  "primary": [
+   {
+    "t": "Plan with $30,000",
+    "cls": "cta",
+    "r": {
+     "x": 1220,
+     "y": 29,
+     "w": 175,
+     "h": 46,
+     "top": 29,
+     "bottom": 75
+    }
+   }
+  ],
+  "ctaBelowFold": 0,
+  "canScroll": true
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": false,
+   "actual": false,
+   "pass": true
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the truth equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the eyebrow equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (1 of 10) equals the list beneath (What’s counted list (rows): 1 of 10)",
+   "expected": "1/10",
+   "actual": "1/10",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (1 of 6) equals the list beneath (What’s counted list (rows): 1 of 10)",
+   "expected": "1/10",
+   "actual": "1/6",
+   "pass": false
+  },
+  {
+   "id": "G2",
+   "what": "\"$30,000 ... $375 a head\" is amount / 80 guests",
+   "expected": 375,
+   "actual": 375,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$17,100 ... $214 a head\" is amount / 80 guests",
+   "expected": 214,
+   "actual": 214,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$30,000 ... $375 a head\" is amount / 80 guests",
+   "expected": 375,
+   "actual": 375,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$42,800 ... $535 a head\" is amount / 80 guests",
+   "expected": 535,
+   "actual": 535,
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 1,
+   "pass": true
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

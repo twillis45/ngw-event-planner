@@ -1,0 +1,30 @@
+{
+ "id": "money-none-1440x900-dark",
+ "meta": {
+  "kind": "none",
+  "vp": "1440x900",
+  "theme": "dark",
+  "budget": null,
+  "floor": 650
+ },
+ "data": {
+  "read": {
+   "head": null,
+   "fig": null,
+   "lbl": null,
+   "legend": null,
+   "bands": [],
+   "page": "Your plan Your money ⋯ How much do you want to spend? Lean Less than your plan’s $1,377 $200 $17 a head Mid‑range Less than your plan’s $1,377 $400 $33 a head All-out Less than your plan’s $1,377 $600 $50 a head Covers your plan $1,400 $117 a head A different amount Your plan’s lines come to about $1,377, so the first three won’t cover it. How we got these · 5 things not included Plan with $1,400"
+  },
+  "planMoneyRow": null
+ },
+ "checks": [
+  {
+   "id": "M0",
+   "what": "the Your money headline is on the screen",
+   "expected": true,
+   "actual": false,
+   "pass": false
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "id": "land-birthday-ask-1440x900",
+ "meta": {
+  "vp": "1440x900",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2027-05-11",
+  "plan": "Birthday"
+ },
+ "data": {
+  "before": {
+   "ask": "How much do you want to spend?",
+   "kicker": "Budget · $2,400 suggested",
+   "card": {
+    "h3": null,
+    "because": null,
+    "of": null,
+    "cta": "Plan with $2,400",
+    "mark": null,
+    "text": "Lean $900 $60 a head Mid‑range Covers your plan’s $511 $2,400 $160 a head All-out $3,800 $253 a head A different amount How we got these · 5 things not included Plan with $2,400"
+   },
+   "prog": "Plan parts · 1 of 6 · What’s counted ▾",
+   "primary": [
+    {
+     "t": "Plan with $2,400",
+     "cls": "cta.big",
+     "r": {
+      "x": 520,
+      "y": 660,
+      "w": 360,
+      "h": 58,
+      "top": 660,
+      "bottom": 718
+     }
+    }
+   ]
+  },
+  "label": "Plan with $2,400",
+  "hero": "How much do you want to spend?",
+  "after": {
+   "active": {
+    "tag": "input",
+    "label": "For example: 42 Elm Ct, Springfield, VA",
+    "id": "",
+    "type": "text"
+   },
+   "sheet": "",
+   "h1": [],
+   "view": "next",
+   "sheetOpen": false,
+   "text": ""
+  },
+  "savedChange": {
+   "budget": [
+    "",
+    2400
+   ],
+   "date": [
+    "2027-05-15",
+    "2027-05-15"
+   ],
+   "done": [
+    0,
+    0
+   ]
+  },
+  "laterHero": {
+   "ask": "Add your address.",
+   "card": null,
+   "prog": "Plan parts · 2 of 6 · What’s counted ▾"
+  }
+ },
+ "checks": [
+  {
+   "id": "X1",
+   "what": "\"Plan with $2,400\" saves that budget",
+   "expected": 2400,
+   "actual": 2400,
+   "pass": true
+  },
+  {
+   "id": "X2",
+   "what": "the hero moves on from the budget question",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  }
+ ]
+}

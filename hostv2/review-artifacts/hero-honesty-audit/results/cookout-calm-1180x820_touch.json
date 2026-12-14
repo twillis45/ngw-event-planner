@@ -1,0 +1,313 @@
+{
+ "id": "cookout-calm-1180x820 touch",
+ "meta": {
+  "plan": "cookout",
+  "state": "calm",
+  "vp": "1180x820 touch",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2026-12-14",
+  "date": "2027-01-18"
+ },
+ "data": {
+  "expDays": 35,
+  "kind": "future",
+  "calm": {
+   "name": "Todd’s Winter Cookout",
+   "date": "Mon, Jan 18",
+   "ring": "35 days to go",
+   "ask": null,
+   "line": "7 of 8 parts handled · Food is next",
+   "dots": {
+    "done": 7,
+    "now": 0,
+    "open": 1
+   },
+   "lead": null,
+   "leadSub": null,
+   "then": [],
+   "asideShown": false,
+   "keys": 1,
+   "go": "Open the plan",
+   "goRect": {
+    "x": 410,
+    "y": 518,
+    "w": 360,
+    "h": 58,
+    "top": 518,
+    "bottom": 576
+   },
+   "text": "35 days Todd’s Winter Cookout Mon, Jan 18 7 of 8 parts handled · Food is next Open the plan opens it Everything else can wait."
+  },
+  "next": {
+   "text": "Calendar Months Today · Mon, Dec 14 Nothing due today — next is Saturday Sat, Jan 16 Send: the day’s details Mon, Jan 18 The day starts 3 PM Plan parts · 7 of 8 · What’s counted ▾ Today’s session 0 nothing due today Waiting on others 8 replies Nothing else is waiting. Quiet until Jan 11. All quiet — only the heads-ups below. Date & time · Place · Venue address · Guests · Backup plan · Budget · The moment See what’s below ▸ Jan 11 is when the shopping list opens. What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 7 of 8 parts of your plan handled Your plan, part by part Date & time handled Where it happens handled Venue address handled Guests handled Food Rain plan handled Budget handled The moment handled Protect the moment: The grill master pulls the ribs and the whole yard smells right. + 5 more worth protecting Checklist Not set yet — No tasks yet Date & time set 8 guests Budget set · $1,200 Food sourced Close what’s counted ▴",
+   "heroText": "Quiet until Jan 11. All quiet — only the heads-ups below. Date & time · Place · Venue address · Guests · Backup plan · Budget · The moment See what’s below ▸ Jan 11 is when the shopping list opens.",
+   "ask": null,
+   "truth": null,
+   "kicker": null,
+   "heroPart": null,
+   "calmHead": "Quiet until Jan 11.",
+   "calmLine": null,
+   "calmNames": "Date & time · Place · Venue address · Guests · Backup plan · Budget · The moment",
+   "calmFine": "Jan 11 is when the shopping list opens.",
+   "calmDots": {
+    "done": 0,
+    "open": 0
+   },
+   "verdict": "All quiet — only the heads-ups below.",
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": "Plan parts · 7 of 8 · What’s counted ▾",
+   "segs": {
+    "done": 7,
+    "now": 0,
+    "open": 1
+   },
+   "tiles": [
+    {
+     "k": "session",
+     "n": "0",
+     "words": "nothing due today"
+    },
+    {
+     "k": "waiting",
+     "n": "8",
+     "words": "replies"
+    }
+   ],
+   "then": null,
+   "thenRows": [],
+   "look": "See what’s below ▸",
+   "card": null,
+   "primary": [
+    {
+     "t": "See what’s below ▸",
+     "cls": "neu-af-cta.neu-cm-look",
+     "r": {
+      "x": 368,
+      "y": 284,
+      "w": 454,
+      "h": 58,
+      "top": 284,
+      "bottom": 342
+     }
+    }
+   ],
+   "heroRect": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "top": 0,
+    "bottom": 0
+   }
+  },
+  "daysSaid": [],
+  "plan": null,
+  "counted": {
+   "said": [
+    7,
+    8
+   ],
+   "parts": [
+    {
+     "name": "Date & time",
+     "handled": true
+    },
+    {
+     "name": "Where it happens",
+     "handled": true
+    },
+    {
+     "name": "Venue address",
+     "handled": true
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "Food",
+     "handled": false
+    },
+    {
+     "name": "Rain plan",
+     "handled": true
+    },
+    {
+     "name": "Budget",
+     "handled": true
+    },
+    {
+     "name": "The moment",
+     "handled": true
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "calm line",
+    "n": 7,
+    "m": 8
+   },
+   {
+    "name": "calm beads",
+    "n": 7,
+    "m": 8
+   },
+   {
+    "name": "Next-step strip",
+    "n": 7,
+    "m": 8
+   },
+   {
+    "name": "strip segments",
+    "n": 7,
+    "m": 8
+   },
+   {
+    "name": "What’s counted list (rows)",
+    "n": 7,
+    "m": 8
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 7,
+    "m": 8
+   }
+  ],
+  "calmOpenRows": [],
+  "lateRows": [],
+  "primary": [
+   {
+    "t": "See what’s below ▸",
+    "cls": "neu-af-cta.neu-cm-look",
+    "r": {
+     "x": 368,
+     "y": 284,
+     "w": 454,
+     "h": 58,
+     "top": 284,
+     "bottom": 342
+    }
+   }
+  ],
+  "ctaBelowFold": 0,
+  "canScroll": false
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "K1",
+   "what": "calm name is the plan name",
+   "expected": "Todd’s Winter Cookout",
+   "actual": "Todd’s Winter Cookout",
+   "pass": true
+  },
+  {
+   "id": "K2",
+   "what": "calm date label is the seed date",
+   "expected": "Mon, Jan 18",
+   "actual": "Mon, Jan 18",
+   "pass": true
+  },
+  {
+   "id": "K3",
+   "what": "calm ring says the days to go",
+   "expected": "35 days to go",
+   "actual": "35 days to go",
+   "pass": true
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm line\" (7 of 8) equals the list beneath (What’s counted list (rows): 7 of 8)",
+   "expected": "7/8",
+   "actual": "7/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm beads\" (7 of 8) equals the list beneath (What’s counted list (rows): 7 of 8)",
+   "expected": "7/8",
+   "actual": "7/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"Next-step strip\" (7 of 8) equals the list beneath (What’s counted list (rows): 7 of 8)",
+   "expected": "7/8",
+   "actual": "7/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"strip segments\" (7 of 8) equals the list beneath (What’s counted list (rows): 7 of 8)",
+   "expected": "7/8",
+   "actual": "7/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (7 of 8) equals the list beneath (What’s counted list (rows): 7 of 8)",
+   "expected": "7/8",
+   "actual": "7/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (7 of 8) equals the list beneath (What’s counted list (rows): 7 of 8)",
+   "expected": "7/8",
+   "actual": "7/8",
+   "pass": true
+  },
+  {
+   "id": "C1",
+   "what": "calm hero \"Quiet until Jan 11.\": no part is still open that is due now, and nothing says late",
+   "expected": 0,
+   "actual": 0,
+   "pass": true
+  },
+  {
+   "id": "G1",
+   "what": "Waiting-on-others count equals the seed guests with no answer",
+   "expected": 8,
+   "actual": 8,
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 1,
+   "pass": true
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "id": "land-couples-ask-1440x900",
+ "meta": {
+  "vp": "1440x900",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2027-06-06",
+  "plan": "Couples Trip"
+ },
+ "data": {
+  "before": {
+   "ask": "How much do you want to spend?",
+   "kicker": "Budget · Not set yet",
+   "card": {
+    "h3": null,
+    "because": null,
+    "of": null,
+    "cta": "Save it",
+    "mark": null,
+    "text": "Set your budget $0 your budget Save it Cancel"
+   },
+   "prog": "Plan parts · 2 of 5 · What’s counted ▾",
+   "primary": []
+  },
+  "label": "Save it",
+  "hero": "How much do you want to spend?"
+ },
+ "checks": []
+}

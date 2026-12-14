@@ -1,0 +1,260 @@
+{
+ "id": "cookout-ask-default-look",
+ "meta": {
+  "plan": "cookout",
+  "state": "ask",
+  "vp": "1440x900",
+  "look": "default",
+  "theme": "dark",
+  "today": "2026-12-14",
+  "date": "2026-12-18"
+ },
+ "data": {
+  "expDays": 4,
+  "kind": "future",
+  "next": {
+   "text": "Next step Plan with $700 Fri, Dec 18 · 4 days Todd’s Winter Cookout How much do you want to spend? $700 $58 a head · est. Lean Less than your plan’s $677 $200 $17 a head Mid‑range Less than your plan’s $677 $400 $33 a head All-out Less than your plan’s $677 $600 $50 a head Covers your plan $700 $58 a head A different amount How we got these · 5 things not included 4 of 8 plan parts handled Food, Shopping, Rain plan and Budget need you Date & time Where it happens Venue address Guests Food 5 menu choices left · diets Shopping 42 to buy Rain plan No backup yet Budget $700 suggested Then, in order Resolve 6 decisions 10 days late · unblocks 1 more step 6 Plan the food other steps wait on this Add a rain backup What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 4 of 8 parts of your plan handled · 6 need unblocking Your plan, part by part Date & time handled Where it happens handled Venue address handled Guests handled Who is running the grill? · 5 open Buy the remaining items · 42 left Add a rain backup Set your budget Protect the moment: The grill master pulls the ribs and the whole yard smells right. + 5 more worth protecting Calls to make Worth a look — 7 open Checklist Not set yet — No tasks yet Date & time set 12 guests Close what’s counted ▴",
+   "heroText": "Fri, Dec 18 · 4 days Todd’s Winter Cookout How much do you want to spend? $700 $58 a head · est. Lean Less than your plan’s $677 $200 $17 a head Mid‑range Less than your plan’s $677 $400 $33 a head All-out Less than your plan’s $677 $600 $50 a head Covers your plan $700 $58 a head A different amount How we got these · 5 things not included 4 of 8 plan parts handled Food, Shopping, Rain plan and Budget need you Date & time Where it happens Venue address Guests Food 5 menu choices left · diets Shopping 42 to buy Rain plan No backup yet Budget $700 suggested Then, in order Resolve 6 decisions 10 days late · unblocks 1 more step 6 Plan the food other steps wait on this Add a rain backup",
+   "ask": "How much do you want to spend?",
+   "truth": "4 days — Friday, December 18 · on track",
+   "kicker": null,
+   "heroPart": null,
+   "calmHead": null,
+   "calmLine": null,
+   "calmNames": null,
+   "calmFine": null,
+   "calmDots": null,
+   "verdict": null,
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": null,
+   "segs": {
+    "done": 0,
+    "now": 0,
+    "open": 0
+   },
+   "tiles": [],
+   "then": "4 of 8 plan parts handled Food, Shopping, Rain plan and Budget need you Date & time Where it happens Venue address Guests Food 5 menu choices left · diets Shopping 42 to buy Rain plan No backup yet Budget $700 suggested Then, in order Resolve 6 decisions 10 days late · unblocks 1 more step 6 Plan the food other steps wait on this Add a rain backup",
+   "thenRows": [
+    "Resolve 6 decisions 10 days late · unblocks 1 more step 6",
+    "Plan the food other steps wait on this",
+    "Add a rain backup"
+   ],
+   "look": null,
+   "card": {
+    "h3": null,
+    "because": null,
+    "of": null,
+    "cta": null,
+    "mark": null,
+    "text": "$700 $58 a head · est. Lean Less than your plan’s $677 $200 $17 a head Mid‑range Less than your plan’s $677 $400 $33 a head All-out Less than your plan’s $677 $600 $50 a head Covers your plan $700 $58 a head A different amount How we got these · 5 things not included"
+   },
+   "primary": [
+    {
+     "t": "Plan with $700",
+     "cls": "cta",
+     "r": {
+      "x": 1245,
+      "y": 29,
+      "w": 151,
+      "h": 46,
+      "top": 29,
+      "bottom": 75
+     }
+    }
+   ],
+   "heroRect": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "top": 0,
+    "bottom": 0
+   }
+  },
+  "daysSaid": [
+   [
+    "truth",
+    4
+   ],
+   [
+    "eyebrow",
+    4
+   ]
+  ],
+  "longDateSaid": false,
+  "plan": null,
+  "counted": {
+   "said": [
+    4,
+    8
+   ],
+   "parts": [
+    {
+     "name": "Date & time",
+     "handled": true
+    },
+    {
+     "name": "Where it happens",
+     "handled": true
+    },
+    {
+     "name": "Venue address",
+     "handled": true
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "Who is running the grill? · 5 open",
+     "handled": false
+    },
+    {
+     "name": "Buy the remaining items · 42 left",
+     "handled": false
+    },
+    {
+     "name": "Add a rain backup",
+     "handled": false
+    },
+    {
+     "name": "Set your budget",
+     "handled": false
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "What’s counted list (rows)",
+    "n": 4,
+    "m": 8
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 4,
+    "m": 8
+   }
+  ],
+  "lateRows": [
+   "Resolve 6 decisions 10 days late · unblocks 1 more step 6"
+  ],
+  "primary": [
+   {
+    "t": "Plan with $700",
+    "cls": "cta",
+    "r": {
+     "x": 1245,
+     "y": 29,
+     "w": 151,
+     "h": 46,
+     "top": 29,
+     "bottom": 75
+    }
+   }
+  ],
+  "ctaBelowFold": 0,
+  "canScroll": true
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": false,
+   "actual": false,
+   "pass": true
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the truth equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the eyebrow equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (4 of 8) equals the list beneath (What’s counted list (rows): 4 of 8)",
+   "expected": "4/8",
+   "actual": "4/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (4 of 8) equals the list beneath (What’s counted list (rows): 4 of 8)",
+   "expected": "4/8",
+   "actual": "4/8",
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$700 ... $58 a head\" is amount / 12 guests",
+   "expected": 58,
+   "actual": 58,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$200 ... $17 a head\" is amount / 12 guests",
+   "expected": 17,
+   "actual": 17,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$400 ... $33 a head\" is amount / 12 guests",
+   "expected": 33,
+   "actual": 33,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$600 ... $50 a head\" is amount / 12 guests",
+   "expected": 50,
+   "actual": 50,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$700 ... $58 a head\" is amount / 12 guests",
+   "expected": 58,
+   "actual": 58,
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 1,
+   "pass": true
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

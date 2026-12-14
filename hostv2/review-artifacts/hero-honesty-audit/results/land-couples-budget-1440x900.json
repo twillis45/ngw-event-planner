@@ -1,0 +1,78 @@
+{
+ "id": "land-couples-budget-1440x900",
+ "meta": {
+  "vp": "1440x900",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2027-06-06",
+  "plan": "Couples Trip"
+ },
+ "data": {
+  "before": {
+   "ask": "How do you set the budget?",
+   "kicker": null,
+   "card": {
+    "h3": null,
+    "because": null,
+    "of": "late",
+    "cta": "Decide the budget together first",
+    "mark": null,
+    "text": "late Decide the budget together first our pick Deciding it together, first, is the default. Vacasa: \"Deciding on a budget together will better inform the destination you pick.\" SmarterTravel: decide ahead of time on a budget that is agreeable to both of you, and stick to it. No registered source gives a number. Decide the budget together first We have already agreed on a budget"
+   },
+   "prog": "Plan parts · 3 of 5 · What’s counted ▾",
+   "primary": [
+    {
+     "t": "Decide the budget together first",
+     "cls": "cta.decopt-go",
+     "r": {
+      "x": 520,
+      "y": 478,
+      "w": 360,
+      "h": 58,
+      "top": 478,
+      "bottom": 536
+     }
+    }
+   ]
+  },
+  "label": "Decide the budget together first",
+  "hero": "How do you set the budget?",
+  "after": {
+   "active": null,
+   "sheet": "",
+   "h1": [],
+   "view": "next",
+   "sheetOpen": false,
+   "text": ""
+  },
+  "savedChange": {
+   "budget": [
+    3000,
+    3000
+   ],
+   "date": [
+    "2027-06-10",
+    "2027-06-10"
+   ],
+   "done": [
+    0,
+    0
+   ]
+  },
+  "laterHero": {
+   "ask": "What kind of trip is it?",
+   "card": null,
+   "prog": "Plan parts · 3 of 5 · What’s counted ▾"
+  },
+  "overlap": []
+ },
+ "checks": [
+  {
+   "id": "X4",
+   "what": "\"Decide the budget together first\" opens a screen that shares a word with what the hero named (\"How do you set the budget?\")",
+   "expected": true,
+   "actual": false,
+   "pass": false
+  }
+ ]
+}

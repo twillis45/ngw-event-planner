@@ -1,0 +1,152 @@
+{
+ "id": "rot-couples-ask-P-PL",
+ "meta": {
+  "vp": "390x844 touch",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2027-06-06",
+  "plan": "Couples Trip"
+ },
+ "data": {
+  "m0": {
+   "vw": 390,
+   "vh": 844,
+   "ask": "How much do you want to spend?",
+   "key": {
+    "text": "Save it",
+    "top": 525,
+    "bottom": 579,
+    "belowFold": 0,
+    "h": 54
+   },
+   "reach": {
+    "inView": true,
+    "top": 525,
+    "bottom": 579
+   },
+   "covered": true,
+   "focusOnKey": false,
+   "active": null,
+   "picked": [],
+   "scrollable": true,
+   "sw": 390,
+   "heroH": 952,
+   "clipped": null
+  },
+  "m1": {
+   "vw": 844,
+   "vh": 390,
+   "ask": "How much do you want to spend?",
+   "key": {
+    "text": "Save it",
+    "top": 703,
+    "bottom": 761,
+    "belowFold": 371,
+    "h": 58
+   },
+   "reach": {
+    "inView": true,
+    "top": 166,
+    "bottom": 224
+   },
+   "covered": true,
+   "focusOnKey": false,
+   "active": null,
+   "picked": [],
+   "scrollable": true,
+   "sw": 844,
+   "heroH": 0,
+   "clipped": null
+  },
+  "m2": {
+   "vw": 390,
+   "vh": 844,
+   "ask": "How much do you want to spend?",
+   "key": {
+    "text": "Save it",
+    "top": 697,
+    "bottom": 751,
+    "belowFold": 0,
+    "h": 54
+   },
+   "reach": {
+    "inView": true,
+    "top": 590,
+    "bottom": 644
+   },
+   "covered": true,
+   "focusOnKey": false,
+   "active": null,
+   "picked": [],
+   "scrollable": true,
+   "sw": 390,
+   "heroH": 887,
+   "clipped": null
+  }
+ },
+ "checks": [
+  {
+   "id": "R1",
+   "what": "the same question after rotating",
+   "expected": "how much do you want to spend",
+   "actual": "how much do you want to spend",
+   "pass": true
+  },
+  {
+   "id": "R2",
+   "what": "and after rotating back",
+   "expected": "how much do you want to spend",
+   "actual": "how much do you want to spend",
+   "pass": true
+  },
+  {
+   "id": "R4",
+   "what": "the hero key is on screen without scrolling, rotated",
+   "expected": 0,
+   "actual": 371,
+   "pass": false
+  },
+  {
+   "id": "R4b",
+   "what": "the hero key is on screen without scrolling, at the start",
+   "expected": 0,
+   "actual": 0,
+   "pass": true
+  },
+  {
+   "id": "R5",
+   "what": "the key can be scrolled into view, rotated",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "R6",
+   "what": "the key is not covered by another element, rotated",
+   "expected": false,
+   "actual": true,
+   "pass": false
+  },
+  {
+   "id": "R7",
+   "what": "no sideways scroll after rotating",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "R8",
+   "what": "focus stays on the hero key through the rotation",
+   "expected": true,
+   "actual": false,
+   "pass": false
+  },
+  {
+   "id": "R9",
+   "what": "nothing between the key and the plate clips it (vh)",
+   "expected": null,
+   "actual": null,
+   "pass": true
+  }
+ ]
+}

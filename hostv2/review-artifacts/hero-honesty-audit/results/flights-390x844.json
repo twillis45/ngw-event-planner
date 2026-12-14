@@ -1,0 +1,164 @@
+{
+ "id": "flights-390x844",
+ "meta": {
+  "vp": "390x844"
+ },
+ "data": {
+  "stage": "compare",
+  "compare": {
+   "text": "Find a fare Compare 3 of 5 Four found Compare Fares from Duffel, searched 3:42 PM. Prices can change before booking. Times are local to each airport. Suggested Cheapest Fastest Fewest stops Delta Duffel · 3:42 PM 7:05a → 9:20a Nonstop · 3h 15m Back 10:15a → 2:55p · Nonstop · 3h 40m Per person $683 For 2 travelers $1,366 Use this one · Flights becomes $1,366 Remove American Lowest total Duffel · 3:42 PM 6:10a → 2:10p 1 stop · 9h Back 12:30p → 8:50p · 1 stop · 7h 20m Per person $655 For 2 travelers $1,310 Use this one · Flights becomes $1,310 Remove JetBlue Duffel · 3:42 PM 8:30a → 10:35a Nonstop · 3h 5m Back 11:40a → 4:10p · Nonstop · 3h 30m Per person $703 For 2 travelers $1,406 Use this one · Flights becomes $1,406 Remove Southwest Duffel · 3:42 PM 9:15a → 3:55p 1 stop · 7h 40m Back 1:05p → 8:30p · 1 stop · 6h 25m Per person $729 For 2 travelers $1,458 Use this one · Flights becomes $1,458 Remove Type another total Names, times and amounts come from you. Booking happens on the airline’s site.",
+   "kicker": "Four found",
+   "step": "3 of 5",
+   "panel": null,
+   "panelTotal": null,
+   "panelAirline": null,
+   "rows": [
+    {
+     "air": "Delta",
+     "price": "$683",
+     "text": "Delta Duffel · 3:42 PM 7:05a → 9:20a Nonstop · 3h 15m Back 10:15a → 2:55p · Nonstop · 3h 40m Per person $683 For 2 travelers $1,366 Use this one · Flights becomes $1,366 Remove",
+     "chip": null
+    },
+    {
+     "air": "American",
+     "price": "$655",
+     "text": "American Lowest total Duffel · 3:42 PM 6:10a → 2:10p 1 stop · 9h Back 12:30p → 8:50p · 1 stop · 7h 20m Per person $655 For 2 travelers $1,310 Use this one · Flights becomes $1,310 Remove",
+     "chip": "Lowest total"
+    },
+    {
+     "air": "JetBlue",
+     "price": "$703",
+     "text": "JetBlue Duffel · 3:42 PM 8:30a → 10:35a Nonstop · 3h 5m Back 11:40a → 4:10p · Nonstop · 3h 30m Per person $703 For 2 travelers $1,406 Use this one · Flights becomes $1,406 Remove",
+     "chip": null
+    },
+    {
+     "air": "Southwest",
+     "price": "$729",
+     "text": "Southwest Duffel · 3:42 PM 9:15a → 3:55p 1 stop · 7h 40m Back 1:05p → 8:30p · 1 stop · 6h 25m Per person $729 For 2 travelers $1,458 Use this one · Flights becomes $1,458 Remove",
+     "chip": null
+    }
+   ],
+   "seeKept": null,
+   "source": "Fares from Duffel, searched 3:42 PM. Prices can change before booking. Times are local to each airport.",
+   "changes": "What choosing changesIf you choose DeltaFlights line in Your money$1,366 for twoIf you choose AmericanFlights line in Your money$1,310 for twoIf you choose JetBlueFlights line in Your money$1,406 for twoIf you choose SouthwestFlights line in Your money$1,458 for two“For two” is the per-person total times 2.",
+   "view": "compare"
+  },
+  "searchedLocal": "3:42 PM",
+  "savedFlights": [
+   [
+    "Delta",
+    "chosen"
+   ],
+   [
+    "American",
+    null
+   ],
+   [
+    "JetBlue",
+    null
+   ],
+   [
+    "Southwest",
+    null
+   ]
+  ],
+  "afterChoose": {
+   "text": "Compare Choose 4 of 5 One fare kept Delta Chosen Delta $1,366 for two · $683 each 7:05a → 9:20a · Nonstop · 3h 15m Back 10:15a → 2:55p · Nonstop · 3h 40m Duffel · 3:42 PM Prices can change before booking. Delta’s own site This is the Flights line in Your money: $1,366 for two. Travel insurance, if you want it, usually runs 4–10% of what is prepaid: $55–$137 (est.). Source: Squaremouth, 2026. Not chosen American, $1,310 for two JetBlue, $1,406 for two Southwest, $1,458 for two Undo back to comparing Use this one again lets it go I booked it · add my code You book on the airline’s site, not here. Then come back and add your code. Names, times and amounts come from you. Booking happens on the airline’s site.",
+   "kicker": "One fare kept",
+   "step": "4 of 5",
+   "panel": null,
+   "panelTotal": null,
+   "panelAirline": null,
+   "rows": [],
+   "seeKept": null,
+   "source": null,
+   "changes": null,
+   "view": "choose"
+  },
+  "money": {
+   "head": "$0\n\nleft of your $1,366 budget\n\nBased on what everything should cost, not what you’ve paid yet.",
+   "legend": "The line · your budget\n$1,366\nThe well fills to what it should cost: $1,366\nFlights\n$1,366\n\nSpent so far · $0",
+   "text": "Your plan Your money ⋯ Chosen: Delta. It is the Flights line in Your money. Undo $0 left of your $1,366 budget Based on what everything should cost, not what you’ve paid yet. The well Line by line your budget $1,366 The line · your budget $1,366 The well fills to what it should cost: $1,366 Flights $1,366 Spent so far · $0 Log a payment What’s spent — a receipt, a deposit Owed to vendors Nothing booked yet Every band is an estimate until something is booked. $1,366 expected against your $1,366 budget. How we got this Expected costs Flights Added by you $1,366 What it should cost $1,366 Start to finish 2 of 4 done Log a payment"
+  },
+  "flightsLine": "Flights line in Your money. Undo $0"
+ },
+ "checks": [
+  {
+   "id": "FL0",
+   "what": "the Compare stage is up",
+   "expected": "compare",
+   "actual": "compare",
+   "pass": true
+  },
+  {
+   "id": "FL1",
+   "what": "the number of fare rows equals the kept fares in the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "FL2",
+   "what": "the \"Lowest total\" chip is on the cheapest seeded fare",
+   "expected": "American",
+   "actual": "American",
+   "pass": true
+  },
+  {
+   "id": "FL3",
+   "what": "Delta: the row's per-person price is the seeded total $683",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "FL3",
+   "what": "American: the row's per-person price is the seeded total $655",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "FL3",
+   "what": "JetBlue: the row's per-person price is the seeded total $703",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "FL3",
+   "what": "Southwest: the row's per-person price is the seeded total $729",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "FL6",
+   "what": "the source line says when the fares were searched (the seeded time, local)",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "FL7",
+   "what": "choosing saves exactly Delta as the chosen fare",
+   "expected": "Delta",
+   "actual": "Delta",
+   "pass": true
+  },
+  {
+   "id": "FL8",
+   "what": "the Compare screen says Chosen on Delta only",
+   "expected": 1,
+   "actual": 0,
+   "pass": false
+  },
+  {
+   "id": "FL9",
+   "what": "Your money carries the chosen fare as the Flights line: Delta total x travelers",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  }
+ ]
+}

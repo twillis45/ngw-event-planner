@@ -1,0 +1,340 @@
+{
+ "id": "cookout-calmOverdue-1440x900",
+ "meta": {
+  "plan": "cookout",
+  "state": "calmOverdue",
+  "vp": "1440x900",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2027-01-08",
+  "date": "2027-01-18"
+ },
+ "data": {
+  "expDays": 10,
+  "kind": "future",
+  "calm": {
+   "name": "Todd’s Winter Cookout",
+   "date": "Mon, Jan 18",
+   "ring": "10 days to go",
+   "ask": "One thing first: book the tent rental.",
+   "line": "7 of 8 parts handled · Food is next",
+   "dots": {
+    "done": 7,
+    "now": 0,
+    "open": 1
+   },
+   "lead": "Book the tent rental",
+   "leadSub": "10 days late",
+   "then": [
+    "What are you cooking on? · 1 open"
+   ],
+   "asideShown": true,
+   "keys": 3,
+   "go": "Open the plan",
+   "goRect": {
+    "x": 320,
+    "y": 601,
+    "w": 360,
+    "h": 58,
+    "top": 601,
+    "bottom": 659
+   },
+   "text": "10 days Todd’s Winter Cookout Mon, Jan 18 7 of 8 parts handled · Food is next One thing first: book the tent rental. Open the plan opens it Everything else can wait. When you’re ready Book the tent rental 10 days late Then, in order What are you cooking on? · 1 open Each is one tap from the plan. The lit key opens it."
+  },
+  "next": {
+   "text": "Calendar Months Today · Fri, Jan 8 Book the DJ or build the playlist (old-school R&B, line dances, grown-folks slow jams); test the speaker + 1 more 3 late Fri, Jan 15 Check the forecast; firm the headcount; confirm the cover and rain plan + 1 more Sat, Jan 16 Send: the day’s details + 2 more Sun, Jan 17 Season / marinate the meat overnight; start slow-cooked items (greens, beans, ribs prep) + 1 more Mon, Jan 18 The day 5 steps on the day · starts 3 PM Plan parts · 7 of 8 · What’s counted ▾ Today’s session 2 due today Waiting on others 8 replies Book the tent rental. 10 days late The steps after it wait on it. Open the checklist Mark done Plan parts 7 of 8 does it Then, in order What are you cooking on? · 1 open What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 7 of 8 parts of your plan handled Your plan, part by part Date & time handled Where it happens handled Venue address handled Guests handled What are you cooking on? · 1 open Rain plan handled Budget handled The moment handled Protect the moment: The grill master pulls the ribs and the whole yard smells right. + 5 more worth protecting Calls to make Worth a look — 1 open Checklist Needs you — 3 late Date & time set 8 guests Budget set · $1,200 Food sourced Close what’s counted ▴",
+   "heroText": "Book the tent rental. 10 days late The steps after it wait on it. Open the checklist Mark done Plan parts 7 of 8 does it Then, in order What are you cooking on? · 1 open",
+   "ask": "Book the tent rental.",
+   "truth": "10 days — Monday, January 18",
+   "kicker": null,
+   "heroPart": null,
+   "calmHead": null,
+   "calmLine": null,
+   "calmNames": null,
+   "calmFine": null,
+   "calmDots": null,
+   "verdict": null,
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": "Plan parts · 7 of 8 · What’s counted ▾",
+   "segs": {
+    "done": 7,
+    "now": 0,
+    "open": 1
+   },
+   "tiles": [
+    {
+     "k": "session",
+     "n": "2",
+     "words": "due today"
+    },
+    {
+     "k": "waiting",
+     "n": "8",
+     "words": "replies"
+    }
+   ],
+   "then": "Then, in order What are you cooking on? · 1 open",
+   "thenRows": [
+    "What are you cooking on? · 1 open"
+   ],
+   "look": null,
+   "card": {
+    "h3": null,
+    "because": "The steps after it wait on it.",
+    "of": "10 days late",
+    "cta": "Open the checklist",
+    "mark": "Mark done",
+    "text": "10 days late The steps after it wait on it. Open the checklist Mark done Plan parts 7 of 8"
+   },
+   "primary": [
+    {
+     "t": "Open the checklist",
+     "cls": "cta",
+     "r": {
+      "x": 468,
+      "y": 284,
+      "w": 360,
+      "h": 58,
+      "top": 284,
+      "bottom": 342
+     }
+    }
+   ],
+   "heroRect": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "top": 0,
+    "bottom": 0
+   }
+  },
+  "daysSaid": [
+   [
+    "truth",
+    10
+   ]
+  ],
+  "longDateSaid": false,
+  "plan": null,
+  "counted": {
+   "said": [
+    7,
+    8
+   ],
+   "parts": [
+    {
+     "name": "Date & time",
+     "handled": true
+    },
+    {
+     "name": "Where it happens",
+     "handled": true
+    },
+    {
+     "name": "Venue address",
+     "handled": true
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "What are you cooking on? · 1 open",
+     "handled": false
+    },
+    {
+     "name": "Rain plan",
+     "handled": true
+    },
+    {
+     "name": "Budget",
+     "handled": true
+    },
+    {
+     "name": "The moment",
+     "handled": true
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "calm line",
+    "n": 7,
+    "m": 8
+   },
+   {
+    "name": "calm beads",
+    "n": 7,
+    "m": 8
+   },
+   {
+    "name": "Next-step strip",
+    "n": 7,
+    "m": 8
+   },
+   {
+    "name": "strip segments",
+    "n": 7,
+    "m": 8
+   },
+   {
+    "name": "What’s counted list (rows)",
+    "n": 7,
+    "m": 8
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 7,
+    "m": 8
+   }
+  ],
+  "lateRows": [],
+  "primary": [
+   {
+    "t": "Open the checklist",
+    "cls": "cta",
+    "r": {
+     "x": 468,
+     "y": 284,
+     "w": 360,
+     "h": 58,
+     "top": 284,
+     "bottom": 342
+    }
+   }
+  ],
+  "ctaBelowFold": 0,
+  "canScroll": true
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "K1",
+   "what": "calm name is the plan name",
+   "expected": "Todd’s Winter Cookout",
+   "actual": "Todd’s Winter Cookout",
+   "pass": true
+  },
+  {
+   "id": "K2",
+   "what": "calm date label is the seed date",
+   "expected": "Mon, Jan 18",
+   "actual": "Mon, Jan 18",
+   "pass": true
+  },
+  {
+   "id": "K3",
+   "what": "calm ring says the days to go",
+   "expected": "10 days to go",
+   "actual": "10 days to go",
+   "pass": true
+  },
+  {
+   "id": "C3",
+   "what": "\"Everything else can wait.\" never sits over a row the same entry calls late: Book the tent rental 10 days late",
+   "expected": 0,
+   "actual": 1,
+   "pass": false
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the truth equals the seed",
+   "expected": 10,
+   "actual": 10,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm line\" (7 of 8) equals the list beneath (What’s counted list (rows): 7 of 8)",
+   "expected": "7/8",
+   "actual": "7/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm beads\" (7 of 8) equals the list beneath (What’s counted list (rows): 7 of 8)",
+   "expected": "7/8",
+   "actual": "7/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"Next-step strip\" (7 of 8) equals the list beneath (What’s counted list (rows): 7 of 8)",
+   "expected": "7/8",
+   "actual": "7/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"strip segments\" (7 of 8) equals the list beneath (What’s counted list (rows): 7 of 8)",
+   "expected": "7/8",
+   "actual": "7/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (7 of 8) equals the list beneath (What’s counted list (rows): 7 of 8)",
+   "expected": "7/8",
+   "actual": "7/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (7 of 8) equals the list beneath (What’s counted list (rows): 7 of 8)",
+   "expected": "7/8",
+   "actual": "7/8",
+   "pass": true
+  },
+  {
+   "id": "A1",
+   "what": "calm entry ask equals the Next-step hero ask",
+   "expected": "book the tent rental",
+   "actual": "book the tent rental",
+   "pass": true
+  },
+  {
+   "id": "G1",
+   "what": "Waiting-on-others count equals the seed guests with no answer",
+   "expected": 8,
+   "actual": 8,
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 1,
+   "pass": true
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

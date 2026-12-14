@@ -1,0 +1,30 @@
+{
+ "id": "pass-needed-phone",
+ "meta": {},
+ "data": {
+  "sheet": "‹ Sections The One-Event Pass Done One event · one price $39 Planning stays free. Pay $39 once to send the details to all your vendors, not just the first, and get trip tools. Your vendors pay us nothing — no lead fees, no pay-to-play placement, nothing baked into their quotes. That’s why the pass exists. Send every vendor the details Plan every event free, including sending one vendor the details with a free account. The pass lets you send the details to every vendor on this event — each gets the same clean, honest text and link. The full destination toolkit Lodging coordination, group travel, and the multi-day program — the deep end of the planner, included. One event, one price A single $39 for this event. No monthly fee, no auto-renew, nothing to cancel. Changed your mind? If you haven’t sent the details to another vendor yet, get all $39 back within 14 days. Get the pass — $39 $39 t"
+ },
+ "checks": [
+  {
+   "id": "PN1",
+   "what": "an event the pass locks says so on the board",
+   "expected": 1,
+   "actual": 1,
+   "pass": true
+  },
+  {
+   "id": "PN2",
+   "what": "the sheet offers the pass at $39 (the price the server charges)",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "PN3",
+   "what": "the sheet does not say it is held",
+   "expected": false,
+   "actual": false,
+   "pass": true
+  }
+ ]
+}

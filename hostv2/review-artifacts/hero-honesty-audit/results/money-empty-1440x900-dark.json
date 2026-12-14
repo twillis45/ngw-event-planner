@@ -1,0 +1,47 @@
+{
+ "id": "money-empty-1440x900-dark",
+ "meta": {
+  "kind": "empty",
+  "vp": "1440x900",
+  "theme": "dark",
+  "budget": 2000,
+  "floor": 650
+ },
+ "data": {
+  "read": {
+   "head": null,
+   "fig": null,
+   "lbl": null,
+   "legend": "The line · your budget\n$2,000\nThe well fills to what it should cost: $727\nSupplies\n$146\nDrinks\n$146\nFood\n$204\nRentals\n$231\n\nSpent so far · $0 · $727 still to pay",
+   "bands": [
+    {
+     "name": "Supplies",
+     "amt": "$146"
+    },
+    {
+     "name": "Drinks",
+     "amt": "$146"
+    },
+    {
+     "name": "Food",
+     "amt": "$204"
+    },
+    {
+     "name": "Rentals",
+     "amt": "$231"
+    }
+   ],
+   "page": "Your plan Your money ⋯ $1,273 left of your $2,000 budget Log a payment The well Line by line your budget $2,000 The line · your budget $2,000 The well fills to what it should cost: $727 Supplies $146 Drinks $146 Food $204 Rentals $231 Spent so far · $0 · $727 still to pay Log a payment What’s spent — a receipt, a deposit Owed to vendors Nothing booked yet This budget is sized for 10–14 guests. $727 expected against your $2,000 budget. How we got this Expected costs What’s booked, plus estimates for the rest. Food estimate · from your shopping list $204 Drinks estimate · from your shopping list $146 Supplies estimate · from your shopping list $146 Rentals estimate $231 What it should cost $727 Not in this total $4–$12 Nice-to-haves 1 line — in the plan, not in the total Food per head From the food plan, at the area’s prices Real prices Where you typed one, it replaces the estimate Where prices come from National averages unless your area has a better source Start to finish · 2 of 4 done Your budget $2,000 What it should cost $727 · $1,273 left in your budget What’s spent Nothing yet Owed to vendors Nothing booked yet"
+  },
+  "planMoneyRow": null
+ },
+ "checks": [
+  {
+   "id": "M0",
+   "what": "the Your money headline is on the screen",
+   "expected": true,
+   "actual": false,
+   "pass": false
+  }
+ ]
+}

@@ -1,0 +1,239 @@
+{
+ "id": "group-ask-default-look",
+ "meta": {
+  "plan": "group",
+  "state": "ask",
+  "vp": "1440x900",
+  "look": "default",
+  "theme": "dark",
+  "today": "2027-06-14",
+  "date": "2027-06-18"
+ },
+ "data": {
+  "expDays": 4,
+  "kind": "future",
+  "next": {
+   "text": "Next step Plan with $3,200 Jun 18–Jun 21 · 4 days Group Trip Name it How much do you want to spend? The date is close. $3,200 $400 a head · est. Lean $1,600 $200 a head Mid‑range $3,200 $400 a head All-out $4,800 $600 a head A different amount How we got these · 5 things not included 1 of 5 plan parts handled Date & time, Where it happens, Where everyone stays and Budget need you Date & time Start time not confirmed Where it happens No town yet Guests Where everyone stays Rooms not held yet Budget $3,200 suggested Then, in order Sort where everyone stays other steps wait on this Confirm the start time Add your address What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 1 of 5 parts of your plan handled · 1 needs unblocking Your plan, part by part Confirm the first day’s start time Add your address Guests handled Sort where everyone stays Set your budget Protect the moment: The group chat finally turns into a booked trip. + 2 more worth protecting Calls to make Worth a look — 8 open Checklist Needs you — 18 late 8 guests Close what’s counted ▴",
+   "heroText": "Jun 18–Jun 21 · 4 days Group Trip Name it How much do you want to spend? The date is close. $3,200 $400 a head · est. Lean $1,600 $200 a head Mid‑range $3,200 $400 a head All-out $4,800 $600 a head A different amount How we got these · 5 things not included 1 of 5 plan parts handled Date & time, Where it happens, Where everyone stays and Budget need you Date & time Start time not confirmed Where it happens No town yet Guests Where everyone stays Rooms not held yet Budget $3,200 suggested Then, in order Sort where everyone stays other steps wait on this Confirm the start time Add your address",
+   "ask": "How much do you want to spend?",
+   "truth": "4 days — Friday, June 18",
+   "kicker": null,
+   "heroPart": null,
+   "calmHead": null,
+   "calmLine": null,
+   "calmNames": null,
+   "calmFine": null,
+   "calmDots": null,
+   "verdict": "The date is close.",
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": null,
+   "segs": {
+    "done": 0,
+    "now": 0,
+    "open": 0
+   },
+   "tiles": [],
+   "then": "1 of 5 plan parts handled Date & time, Where it happens, Where everyone stays and Budget need you Date & time Start time not confirmed Where it happens No town yet Guests Where everyone stays Rooms not held yet Budget $3,200 suggested Then, in order Sort where everyone stays other steps wait on this Confirm the start time Add your address",
+   "thenRows": [
+    "Sort where everyone stays other steps wait on this",
+    "Confirm the start time",
+    "Add your address"
+   ],
+   "look": null,
+   "card": {
+    "h3": null,
+    "because": null,
+    "of": null,
+    "cta": null,
+    "mark": null,
+    "text": "$3,200 $400 a head · est. Lean $1,600 $200 a head Mid‑range $3,200 $400 a head All-out $4,800 $600 a head A different amount How we got these · 5 things not included"
+   },
+   "primary": [
+    {
+     "t": "Plan with $3,200",
+     "cls": "cta",
+     "r": {
+      "x": 1230,
+      "y": 29,
+      "w": 165,
+      "h": 46,
+      "top": 29,
+      "bottom": 75
+     }
+    }
+   ],
+   "heroRect": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "top": 0,
+    "bottom": 0
+   }
+  },
+  "daysSaid": [
+   [
+    "truth",
+    4
+   ],
+   [
+    "eyebrow",
+    4
+   ]
+  ],
+  "longDateSaid": false,
+  "plan": null,
+  "counted": {
+   "said": [
+    1,
+    5
+   ],
+   "parts": [
+    {
+     "name": "Confirm the first day’s start time",
+     "handled": false
+    },
+    {
+     "name": "Add your address",
+     "handled": false
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "Sort where everyone stays",
+     "handled": false
+    },
+    {
+     "name": "Set your budget",
+     "handled": false
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "What’s counted list (rows)",
+    "n": 1,
+    "m": 5
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 1,
+    "m": 5
+   }
+  ],
+  "lateRows": [],
+  "primary": [
+   {
+    "t": "Plan with $3,200",
+    "cls": "cta",
+    "r": {
+     "x": 1230,
+     "y": 29,
+     "w": 165,
+     "h": 46,
+     "top": 29,
+     "bottom": 75
+    }
+   }
+  ],
+  "ctaBelowFold": 0,
+  "canScroll": true
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": false,
+   "actual": false,
+   "pass": true
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the truth equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the eyebrow equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (1 of 5) equals the list beneath (What’s counted list (rows): 1 of 5)",
+   "expected": "1/5",
+   "actual": "1/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (1 of 5) equals the list beneath (What’s counted list (rows): 1 of 5)",
+   "expected": "1/5",
+   "actual": "1/5",
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$3,200 ... $400 a head\" is amount / 8 guests",
+   "expected": 400,
+   "actual": 400,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$1,600 ... $200 a head\" is amount / 8 guests",
+   "expected": 200,
+   "actual": 200,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$3,200 ... $400 a head\" is amount / 8 guests",
+   "expected": 400,
+   "actual": 400,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$4,800 ... $600 a head\" is amount / 8 guests",
+   "expected": 600,
+   "actual": 600,
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 1,
+   "pass": true
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

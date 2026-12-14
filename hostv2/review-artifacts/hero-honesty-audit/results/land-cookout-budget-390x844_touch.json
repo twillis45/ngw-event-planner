@@ -1,0 +1,83 @@
+{
+ "id": "land-cookout-budget-390x844 touch",
+ "meta": {
+  "vp": "390x844 touch",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2026-12-14",
+  "plan": "Cookout"
+ },
+ "data": {
+  "before": {
+   "ask": "Who is running the grill?",
+   "kicker": null,
+   "card": {
+    "h3": null,
+    "because": "The plan uses our pick. Changing it now costs more than it did.",
+    "of": null,
+    "cta": "Go with designated grill master",
+    "mark": null,
+    "text": "The plan uses our pick. Changing it now costs more than it did. Designated grill master (uncle / family pitmaster) our pick Go with designated grill master Host grills Hire a pitmaster / caterer Calls to make (5) ›"
+   },
+   "prog": null,
+   "primary": [
+    {
+     "t": "Go with designated grill master",
+     "cls": "cta.decopt-go",
+     "r": {
+      "x": 38,
+      "y": 376,
+      "w": 314,
+      "h": 44,
+      "top": 376,
+      "bottom": 420
+     }
+    }
+   ]
+  },
+  "label": "Go with designated grill master",
+  "hero": "Who is running the grill?",
+  "after": {
+   "active": {
+    "tag": "button",
+    "label": "Go with our pick",
+    "id": "",
+    "type": "button"
+   },
+   "sheet": "",
+   "h1": [],
+   "view": "next",
+   "sheetOpen": false,
+   "text": ""
+  },
+  "savedChange": {
+   "budget": [
+    700,
+    700
+   ],
+   "date": [
+    "2026-12-18",
+    "2026-12-18"
+   ],
+   "done": [
+    0,
+    0
+   ]
+  },
+  "laterHero": {
+   "ask": "Host cooks the spread, or potluck?",
+   "card": null,
+   "prog": null
+  },
+  "overlap": []
+ },
+ "checks": [
+  {
+   "id": "X4",
+   "what": "\"Go with designated grill master\" opens a screen that shares a word with what the hero named (\"Who is running the grill?\")",
+   "expected": true,
+   "actual": false,
+   "pass": false
+  }
+ ]
+}

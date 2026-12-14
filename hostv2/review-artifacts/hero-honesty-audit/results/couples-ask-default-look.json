@@ -1,0 +1,182 @@
+{
+ "id": "couples-ask-default-look",
+ "meta": {
+  "plan": "couples",
+  "state": "ask",
+  "vp": "1440x900",
+  "look": "default",
+  "theme": "dark",
+  "today": "2027-06-06",
+  "date": "2027-06-10"
+ },
+ "data": {
+  "expDays": 4,
+  "kind": "future",
+  "next": {
+   "text": "Next step Jun 10–Jun 14 · 4 days Couples Trip Name it How much do you want to spend? The date is close. Change your budget Type the number you want to plan with. Use it 2 of 5 plan parts handled Date & time, Where you are staying and Budget need you Date & time Start time not confirmed Where it happens Guests Where you are staying Rooms not held yet Budget Not set yet Then, in order Sort where you are staying other steps wait on this Confirm the start time What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 2 of 5 parts of your plan handled Your plan, part by part Confirm the first day’s start time Where it happens handled Guests handled Sort where you are staying Set your budget Protect the moment: A place or an experience that says something true about the two of you. + 1 more worth protecting Calls to make Worth a look — 8 open Checklist Needs you — 31 late 2 guests Close what’s counted ▴",
+   "heroText": "Jun 10–Jun 14 · 4 days Couples Trip Name it How much do you want to spend? The date is close. Change your budget Type the number you want to plan with. Use it 2 of 5 plan parts handled Date & time, Where you are staying and Budget need you Date & time Start time not confirmed Where it happens Guests Where you are staying Rooms not held yet Budget Not set yet Then, in order Sort where you are staying other steps wait on this Confirm the start time",
+   "ask": "How much do you want to spend?",
+   "truth": "4 days — Thursday, June 10",
+   "kicker": null,
+   "heroPart": null,
+   "calmHead": null,
+   "calmLine": null,
+   "calmNames": null,
+   "calmFine": null,
+   "calmDots": null,
+   "verdict": "The date is close.",
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": null,
+   "segs": {
+    "done": 0,
+    "now": 0,
+    "open": 0
+   },
+   "tiles": [],
+   "then": "2 of 5 plan parts handled Date & time, Where you are staying and Budget need you Date & time Start time not confirmed Where it happens Guests Where you are staying Rooms not held yet Budget Not set yet Then, in order Sort where you are staying other steps wait on this Confirm the start time",
+   "thenRows": [
+    "Sort where you are staying other steps wait on this",
+    "Confirm the start time"
+   ],
+   "look": null,
+   "card": {
+    "h3": null,
+    "because": null,
+    "of": "Change your budget",
+    "cta": "Use it",
+    "mark": null,
+    "text": "Change your budget Type the number you want to plan with. Use it"
+   },
+   "primary": [],
+   "heroRect": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "top": 0,
+    "bottom": 0
+   }
+  },
+  "daysSaid": [
+   [
+    "truth",
+    4
+   ],
+   [
+    "eyebrow",
+    4
+   ]
+  ],
+  "longDateSaid": false,
+  "plan": null,
+  "counted": {
+   "said": [
+    2,
+    5
+   ],
+   "parts": [
+    {
+     "name": "Confirm the first day’s start time",
+     "handled": false
+    },
+    {
+     "name": "Where it happens",
+     "handled": true
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "Sort where you are staying",
+     "handled": false
+    },
+    {
+     "name": "Set your budget",
+     "handled": false
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "What’s counted list (rows)",
+    "n": 2,
+    "m": 5
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 2,
+    "m": 5
+   }
+  ],
+  "lateRows": [],
+  "primary": []
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": false,
+   "actual": false,
+   "pass": true
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the truth equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the eyebrow equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (2 of 5) equals the list beneath (What’s counted list (rows): 2 of 5)",
+   "expected": "2/5",
+   "actual": "2/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (2 of 5) equals the list beneath (What’s counted list (rows): 2 of 5)",
+   "expected": "2/5",
+   "actual": "2/5",
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 0,
+   "pass": false
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

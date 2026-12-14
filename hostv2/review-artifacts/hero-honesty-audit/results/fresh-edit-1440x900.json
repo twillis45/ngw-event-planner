@@ -1,0 +1,86 @@
+{
+ "id": "fresh-edit-1440x900",
+ "meta": {
+  "vp": "1440x900",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2026-12-14",
+  "plan": "Cookout"
+ },
+ "data": {
+  "calm": {
+   "name": "Todd’s Winter Cookout",
+   "date": "Thu, Dec 24",
+   "ring": "10 days to go",
+   "ask": "One thing first: how much do you want to spend?",
+   "line": "4 of 7 parts handled · Budget is next",
+   "dots": {
+    "done": 4,
+    "now": 1,
+    "open": 2
+   },
+   "lead": "Set your budget",
+   "leadSub": "unblocks 1 more step",
+   "then": [
+    "Resolve \"Who is running the grill\" 4 days late",
+    "Resolve \"Host cooks the spread, or potluck\" 4 days late",
+    "Plan the food"
+   ],
+   "asideShown": true,
+   "keys": 5,
+   "go": "Open the plan",
+   "goRect": {
+    "x": 320,
+    "y": 601,
+    "w": 360,
+    "h": 58,
+    "top": 601,
+    "bottom": 659
+   },
+   "text": "10 days Todd’s Winter Cookout Thu, Dec 24 4 of 7 parts handled · Budget is next One thing first: how much do you want to spend? Open the plan opens it Everything else can wait. When you’re ready Set your budget unblocks 1 more step Then, in order Resolve \"Who is running the grill\" 4 days late Resolve \"Host cooks the spread, or potluck\" 4 days late Plan the food Each is one tap from the plan. The lit key opens it."
+  },
+  "w0": "5",
+  "tiles": [
+   {
+    "k": "session",
+    "n": "0",
+    "words": "nothing due today"
+   },
+   {
+    "k": "waiting",
+    "n": "2",
+    "words": "replies"
+   }
+  ]
+ },
+ "checks": [
+  {
+   "id": "E1",
+   "what": "after the date moves to Dec 24 the calm entry counts 10 days",
+   "expected": "10 days to go",
+   "actual": "10 days to go",
+   "pass": true
+  },
+  {
+   "id": "E2",
+   "what": "and shows Thu, Dec 24",
+   "expected": "Thu, Dec 24",
+   "actual": "Thu, Dec 24",
+   "pass": true
+  },
+  {
+   "id": "E3",
+   "what": "Waiting on others drops by the 3 pending guests removed (5 to 2)",
+   "expected": "2",
+   "actual": "2",
+   "pass": true
+  },
+  {
+   "id": "E4",
+   "what": "the per-head figures follow the new count of 9",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  }
+ ]
+}

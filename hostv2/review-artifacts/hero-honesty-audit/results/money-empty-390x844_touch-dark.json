@@ -1,0 +1,84 @@
+{
+ "id": "money-empty-390x844 touch-dark",
+ "meta": {
+  "kind": "empty",
+  "vp": "390x844 touch",
+  "theme": "dark",
+  "budget": 2000,
+  "floor": 650
+ },
+ "data": {
+  "read": {
+   "head": "$1,273 left of your $2,000 budget Based on what everything should cost, not what you’ve paid yet.",
+   "fig": "$1,273",
+   "lbl": "left of your $2,000 budget",
+   "legend": "The line · your budget\n$2,000\nThe well fills to what it should cost: $727\nSupplies\n$146\nDrinks\n$146\nFood\n$204\nRentals\n$231\n\nSpent so far · $0",
+   "bands": [
+    {
+     "name": "Supplies",
+     "amt": "$146"
+    },
+    {
+     "name": "Drinks",
+     "amt": "$146"
+    },
+    {
+     "name": "Food",
+     "amt": "$204"
+    },
+    {
+     "name": "Rentals",
+     "amt": "$231"
+    }
+   ],
+   "page": "Your plan Your money ⋯ $1,273 left of your $2,000 budget Based on what everything should cost, not what you’ve paid yet. The well Line by line your budget $2,000 The line · your budget $2,000 The well fills to what it should cost: $727 Supplies $146 Drinks $146 Food $204 Rentals $231 Spent so far · $0 Log a payment What’s spent — a receipt, a deposit Owed to vendors Nothing booked yet Sized for 10–14 guests. Every band is an estimate until something is booked. $727 expected against your $2,000 budget. How we got this Expected costs Food estimate · from your shopping list $204 Drinks estimate · from your shopping list $146 Supplies estimate · from your shopping list $146 Rentals estimate $231 What it should cost $727 Not in this total $4–$12 Nice-to-haves 1 line — in the plan, not in the total Food per head From the food plan, at the area’s prices Real prices Where you typed one, it replaces the estimate Where prices come from National averages unless your area has a better source Start to finish 2 of 4 done Log a payment"
+  },
+  "exp": 727,
+  "bandSum": 727,
+  "planMoneyRow": null
+ },
+ "checks": [
+  {
+   "id": "M0",
+   "what": "the Your money headline is on the screen",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "M1",
+   "what": "expected cost is at least the seeded vendor contracts (the floor the seed alone proves)",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "M2",
+   "what": "headline names the seeded budget $2,000 as its denominator",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "M3",
+   "what": "headline sign is right: $727 expected vs $2,000 budget",
+   "expected": "left of",
+   "actual": "left of",
+   "pass": true
+  },
+  {
+   "id": "M4",
+   "what": "headline figure is |budget - expected|",
+   "expected": "$1,273",
+   "actual": "$1,273",
+   "pass": true
+  },
+  {
+   "id": "M6",
+   "what": "the legend bands add up to the expected cost (within $1)",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  }
+ ]
+}

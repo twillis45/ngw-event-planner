@@ -1,0 +1,172 @@
+// Shared by zzHeroHonesty*.spec.mjs (the hero-honesty audit, 12/14/2026). Not a spec.
+// Every expected value is computed HERE from the seeded plan and the pinned clock, never read from the page.
+import fs from 'node:fs';
+import { expect, settled } from './fixtures.mjs';
+import { newPage } from './focusLandingKit.mjs';
+
+export const SHOTS = new URL('../review-artifacts/hero-honesty-audit/', import.meta.url).pathname;
+export const RES = SHOTS + 'results/';
+fs.mkdirSync(RES, { recursive: true });
+export const CACHE = process.env.HHA_CACHE || '/private/tmp/claude-501/s/510490168880/scratchpad/';
+
+export const VP = {
+  D: { name: '1440x900', w: 1440, h: 900, touch: false },
+  IL: { name: '1180x820 touch', w: 1180, h: 820, touch: true },
+  IP: { name: '820x1180 touch', w: 820, h: 1180, touch: true },
+  P: { name: '390x844 touch', w: 390, h: 844, touch: true, mobile: true },
+  PL: { name: '844x390 touch', w: 844, h: 390, touch: true, mobile: true },
+};
+
+// ── dates, from the seed and the pinned clock ──
+const pad = (n) => String(n).padStart(2, '0');
+export const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+export const daysBetween = (fromIso, toIso) => Math.round((new Date(toIso + 'T12:00:00') - new Date(fromIso + 'T12:00:00')) / 864e5);
+export const shortDate = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+export const longDate = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+export const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
+
+// ── the plans: cookout (hand seed, the calm-top spec's own) and the six types created the way a host creates them ──
+const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
+export const COOKOUT = (over = {}) => ({ id: 'hha-cookout', name: 'Todd’s Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: '2026-12-18', startTime: '15:00', startTimeSource: 'host',
+  venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 12, guestCountSource: 'host',
+  guests: Array.from({ length: 12 }, (_, i) => g(i, i < 7 ? 'Yes' : 'Pending')), vendors: [], budget: [], timeline: [], ...over });
+// every cookout question answered, nothing to seat: the board has nothing due and goes calm (theCalmTopInTheDepthLook.spec.mjs)
+export const COOKOUT_CALM = (over = {}) => COOKOUT({ totalBudget: 1200, guestEstimate: 8, guests: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => g(n, 'Maybe')), date: '2027-01-18',
+  dietaryNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
+  foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' }, ...over });
+export const created = (k) => JSON.parse(fs.readFileSync(CACHE + 'ev-' + k + '.json', 'utf8'));
+// A plan typed the way a host types it. Team retreat: the first sentence that the app really files as a Team Retreat is kept (the cache says which).
+export const SENTENCES = {
+  couples: ['Couples trip to Cancun, Mexico for 2, June 10-14, we are flying'], wedding: ['Wedding for 80 guests on September 18 at a vineyard in Virginia'],
+  birthday: ['Birthday party for my daughter turning 8, 15 kids, May 15 at our house'], elopement: ['Elopement for two in Sedona, Arizona on June 6'], group: ['Group trip to Nashville for 8 friends, June 18-21'],
+  retreat: ['Corporate team retreat for 20 coworkers, June 25-26, in Asheville', 'Company offsite for my team of 12, two days, June 24-25', 'Team building retreat for 15 employees, June 22-23', 'Team retreat for 20 people, 2 days, in Asheville, June 25-26'],
+};
+export const ensurePlan = async (browser, k) => {
+  const f = CACHE + 'ev-' + k + '.json';
+  if (fs.existsSync(f) && (k !== 'retreat' || /retreat/i.test(JSON.parse(fs.readFileSync(f, 'utf8')).type))) return created(k);
+  let last = null;
+  for (const sentence of SENTENCES[k]) {
+    const { ctx, page } = await newPage(browser, { w: 1440, h: 900, touch: false });
+    try {
+      await page.clock.setFixedTime(new Date(CREATED_CLOCK + 'T10:00:00'));
+      await page.goto('./?elegant=1&neu=1');
+      await page.getByRole('button', { name: 'Start my event' }).first().click();
+      await page.getByPlaceholder(/crab feast/i).first().fill(sentence);
+      await page.getByRole('button', { name: /^Put my plan together$/ }).click();
+      await expect(page.getByRole('button', { name: /^Open your plan$/ })).toBeVisible({ timeout: 40_000 });
+      last = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
+    } finally { await ctx.close(); }
+    last.createdFromSentence = sentence;
+    if (k !== 'retreat' || /retreat/i.test(last.type)) break;
+  }
+  fs.writeFileSync(f, JSON.stringify(last, null, 1));
+  return last;
+};
+export const CREATED_CLOCK = '2027-04-20';   // the clock the plans were typed under
+
+// ── seeding and opening ──
+export async function open(browser, { vp, ev, today, look = 'neu', theme = 'dark', skipCalm = false }) {
+  const { ctx, page } = await newPage(browser, vp);
+  const errors = []; page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
+  await page.clock.setFixedTime(new Date(today + 'T10:00:00'));
+  await page.addInitScript(([e, th, skip]) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); if (skip) sessionStorage.setItem('ngw-neu-calm-seen', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); localStorage.setItem('ngw-theme', th);
+  }, [ev, theme, skipCalm]);
+  await page.goto('?elegant=1' + (look === 'neu' ? '&neu=1' : '') + '&theme=' + theme + '&noanalytics=1');
+  await settled(page);
+  return { ctx, page, errors };
+}
+export const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]')[0]);
+
+export const closeLayers = async (page) => { for (let i = 0; i < 3 && await page.locator('.sheet, [data-parts-kit]:not([data-under]), [data-guests-kit]').count(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(350); } };
+export const goPlace = async (page, place) => {
+  await closeLayers(page);
+  const wide = page.locator('[data-shell-place="' + place + '"]');
+  const tab = page.locator('[data-shell-tab="' + place + '"]');
+  if (await wide.count() && await wide.first().isVisible()) await wide.first().click();
+  else if (await tab.count() && await tab.first().isVisible()) await tab.first().click();
+  else { await page.getByRole('button', { name: /^(Show places|Menu)$/ }).first().click(); await page.getByRole('button', { name: place === 'plan' ? 'Your plan' : 'Next step', exact: true }).first().click(); }
+  await page.waitForTimeout(700);
+};
+export const closeCalm = async (page) => { const go = page.locator('[data-neu-calm-go]'); if (await go.count()) { await go.first().click(); await page.waitForTimeout(700); } };
+
+// ── what the screen says, read in the page (text and geometry only; no judgment here) ──
+export const SNAP = () => {
+  const vis = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !e.closest('[inert]') && +cs.opacity > 0.01; };
+  const T = (e) => (e ? e.innerText.replace(/\s+/g, ' ').trim() : null);
+  const q = (s, r = document) => r.querySelector(s);
+  const all = (s, r = document) => [...r.querySelectorAll(s)].filter(vis);
+  const rect = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
+  const out = { vw: innerWidth, vh: innerHeight, theme: document.documentElement.getAttribute('data-theme'), sw: document.documentElement.scrollWidth };
+  const calm = q('[data-neu-calm]');
+  out.calm = calm ? {
+    name: T(q('.neu-calm-name', calm)), date: T(q('.neu-calm-date', calm)), ring: (q('.neu-calm-ring', calm) || { getAttribute: () => null }).getAttribute('aria-label'),
+    ask: T(q('.neu-calm-ask', calm)), line: T(q('.neu-calm-line', calm)),
+    dots: { done: calm.querySelectorAll('.neu-calm-dot.is-done').length, now: calm.querySelectorAll('.neu-calm-dot.is-now').length, open: calm.querySelectorAll('.neu-calm-dot.is-open').length },
+    lead: vis(q('.neu-calm-lt', calm)) ? T(q('.neu-calm-lt', calm)) : null, leadSub: vis(q('.neu-calm-lead small', calm)) ? T(q('.neu-calm-lead small', calm)) : null, then: all('.neu-calm-row', calm).map(T), asideShown: vis(q('[data-neu-calm-side]', calm)), keys: all('.neu-calm-go, .neu-calm-lead, .neu-calm-row', calm).length,
+    go: T(q('[data-neu-calm-go]', calm)), goRect: rect(q('[data-neu-calm-go]', calm)), text: T(calm),
+  } : null;
+  const board = q('.board[data-shell-view="next"]');
+  const shell = q('[data-shell-view]');
+  out.view = shell ? shell.getAttribute('data-shell-view') : null;
+  if (board && vis(board)) {
+    const hero = q('.hero', board) || board;
+    const cm = q('[data-neu-cm]', board);
+    const wr = q('[data-wrapped]', board);
+    const lit = [...document.querySelectorAll('.board[data-shell-view="next"] .cta, [data-shell-cta] .cta, [data-shell-cta] button, .board[data-shell-view="next"] .neu-af-cta, .board[data-shell-view="next"] [data-wrapped-lit], .board[data-shell-view="next"] .cp-look')].filter((e) => vis(e) && !e.disabled);
+    const primary = [...new Set(lit)];
+    out.next = {
+      text: T(board).slice(0, 7000), heroText: T(hero).slice(0, 2500),
+      ask: T(q('.escreen .ask', board)), truth: T(q('.escreen .truth', board)), kicker: T(q('[data-dn-kicker]', board)), heroPart: (q('.escreen .ask', board) || { getAttribute: () => null }).getAttribute('data-hero-part'),
+      calmHead: T(q('[data-neu-cm-head], .cp-head', board)), calmLine: T(q('.neu-cm-line', board)), calmNames: T(q('.neu-cm-names', board)), calmFine: T(q('.neu-cm-fine', board)),
+      calmDots: cm ? { done: cm.querySelectorAll('.neu-cm-dot.is-done').length, open: cm.querySelectorAll('.neu-cm-dot.is-open').length } : null,
+      verdict: T(q('.verdict', board)), wrapped: wr ? T(wr) : null, wrappedTitle: wr ? T(q('.neu-wr-title', wr)) : null, wrappedOwed: wr ? T(q('[data-wrapped-owed]', wr)) : null,
+      prog: T(q('[data-dn-prog-line]', board)), segs: { done: all('[data-dn-seg][data-state="done"]', board).length, now: all('[data-dn-seg][data-state="now"]', board).length, open: all('[data-dn-seg][data-state="open"]', board).length },
+      tiles: all('[data-dn-tile]', board).map((t) => ({ k: t.getAttribute('data-dn-tile'), n: T(q('[data-dn-tile-n]', t)), words: T(q('small', t)) })),
+      then: T(q('.then-fold', board)), thenRows: all('.then-fold [data-then-step], .then-fold .row, .then-fold button', board).map(T).slice(0, 8),
+      look: T(q('[data-neu-cm-look], .cp-look', board)),
+      card: (() => { const a = q('article.hero-card', board); return a ? { h3: T(q('h3', a)), because: T(q('.because', a)), of: T(q('.of', a)), cta: T(q('.cta', a)), mark: T(q('[data-mark-step-done]', a)), text: T(a).slice(0, 600) } : null; })(),
+      primary: primary.map((e) => ({ t: T(e), cls: String(e.className).split(/\s+/).slice(0, 3).join('.'), r: rect(e) })),
+      heroRect: rect(hero),
+    };
+  } else out.next = null;
+  { const wc = document.getElementById('whats-counted'); out.counted = wc ? wc.innerText.split('\n').map((x) => x.trim()).filter(Boolean) : null; }
+  const app = q('.app');
+  out.scroll = app ? { sh: app.scrollHeight, ch: app.clientHeight, st: app.scrollTop } : null;
+  out.doc = { sh: document.documentElement.scrollHeight, ch: document.documentElement.clientHeight };
+  // the plan screen
+  const yp = q('[data-your-plan]');
+  out.plan = yp && vis(yp) ? {
+    prog: T(q('[data-yp-prog]', yp)),
+    rows: all('[data-yp-part], [data-yp-section]', yp).map((e) => ({ k: e.getAttribute('data-yp-part') || e.getAttribute('data-yp-section'), name: T(q('.yp-name', e)), state: (q('[data-yp-state]', e) || { getAttribute: () => null }).getAttribute('data-yp-state'), stateText: T(q('[data-yp-state]', e)), next: e.hasAttribute('data-yp-next') })),
+  } : null;
+  return out;
+};
+export const snap = (page) => page.evaluate(SNAP);
+// "What's counted" is the list under the hero on Next step: "N of M parts of your plan handled", then each part, handled or not
+export const countedParts = (lines) => {
+  if (!lines) return null;
+  const i = lines.findIndex((l) => /^Your plan, part by part/i.test(l)); if (i < 0) return null;
+  const parts = []; let j = i + 1;
+  for (; j < lines.length; j++) {
+    const l = lines[j];
+    if (/^(Protect the moment|Calls to make|Worth a look|Checklist|Close what)/i.test(l)) break;
+    if (/^handled$/i.test(l)) { if (parts.length) parts[parts.length - 1].handled = true; continue; }
+    if (/^\+ \d+ more/.test(l)) continue;
+    parts.push({ name: l, handled: false });
+  }
+  const m = lines.map((l) => /^(\d+) of (\d+) parts? of your plan handled/.exec(l)).find(Boolean);
+  return { said: m ? [Number(m[1]), Number(m[2])] : null, parts };
+};
+
+// ── checks: one list per cell, written to results/<cell>.json, soft-asserted so a whole matrix finishes ──
+export class Cell {
+  constructor(id, meta) { this.id = id; this.meta = meta; this.checks = []; this.data = {}; }
+  ck(id, what, expected, actual, ok) { const pass = ok === undefined ? JSON.stringify(expected) === JSON.stringify(actual) : !!ok; this.checks.push({ id, what, expected, actual, pass }); expect.soft(pass, `${this.id} ${id} ${what}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`).toBe(true); return pass; }
+  note(k, v) { this.data[k] = v; }
+  save() { fs.writeFileSync(RES + this.id.replace(/[^\w.-]+/g, '_') + '.json', JSON.stringify({ id: this.id, meta: this.meta, data: this.data, checks: this.checks }, null, 1)); }
+  get failed() { return this.checks.filter((c) => !c.pass); }
+}
+export const num = (s, re) => { const m = s && re.exec(s); return m ? Number(m[1].replace(/,/g, '')) : null; };

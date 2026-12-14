@@ -1,0 +1,294 @@
+{
+ "id": "elopement-budget-390x844 touch",
+ "meta": {
+  "plan": "elopement",
+  "state": "budget",
+  "vp": "390x844 touch",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2027-06-02",
+  "date": "2027-06-06"
+ },
+ "data": {
+  "expDays": 4,
+  "kind": "future",
+  "calm": {
+   "name": "Elopement",
+   "date": "Sun, Jun 6",
+   "ring": "4 days to go",
+   "ask": "One thing first: how are guests staying?",
+   "line": "4 of 7 parts handled · Date & time is next",
+   "dots": {
+    "done": 4,
+    "now": 0,
+    "open": 3
+   },
+   "lead": null,
+   "leadSub": null,
+   "then": [],
+   "asideShown": false,
+   "keys": 1,
+   "go": "Open the plan",
+   "goRect": {
+    "x": 28,
+    "y": 717,
+    "w": 334,
+    "h": 58,
+    "top": 717,
+    "bottom": 775
+   },
+   "text": "4 days Elopement Sun, Jun 6 4 of 7 parts handled · Date & time is next One thing first: how are guests staying? Open the plan Everything else can wait."
+  },
+  "next": {
+   "text": "Sunday, June 6 · 4 days Elopement Name it Today 4 days Four things slid. 14 steps before the day Here’s a calmer order How are guests staying? The date is close. late Guests book on their own our pick Go with “Guests book on their own” A room block, no commitment A host-arranged Airbnb What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 4 of 7 parts of your plan handled Your plan, part by part Confirm the start time Where it happens handled Guests handled Food handled Buy the remaining items · 5 left Sort where everyone stays Budget handled Protect the moment: Just the two of them, in the place they chose, saying the thing they mean. + 3 more worth protecting Calls to make Worth a look — 10 open Checklist Needs you — 14 late 2 guests Budget set · $700 Close what’s counted ▴",
+   "heroText": "Sunday, June 6 · 4 days Elopement Name it Today 4 days Four things slid. 14 steps before the day Here’s a calmer order How are guests staying? The date is close. late Guests book on their own our pick Go with “Guests book on their own” A room block, no commitment A host-arranged Airbnb",
+   "ask": "How are guests staying?",
+   "truth": "4 days — Sunday, June 6",
+   "kicker": null,
+   "heroPart": null,
+   "calmHead": null,
+   "calmLine": null,
+   "calmNames": null,
+   "calmFine": null,
+   "calmDots": null,
+   "verdict": "The date is close.",
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": null,
+   "segs": {
+    "done": 0,
+    "now": 0,
+    "open": 0
+   },
+   "tiles": [],
+   "then": "Then, in orderConfirm the ground-transport plan41 days lateSort where everyone staysother steps wait on thisConfirm the start timeBuy the remaining items · 5 left",
+   "thenRows": [],
+   "look": null,
+   "card": {
+    "h3": null,
+    "because": null,
+    "of": "late",
+    "cta": "Go with “Guests book on their own”",
+    "mark": null,
+    "text": "late Guests book on their own our pick Go with “Guests book on their own” A room block, no commitment A host-arranged Airbnb"
+   },
+   "primary": [
+    {
+     "t": "Go with “Guests book on their own”",
+     "cls": "cta.decopt-go",
+     "r": {
+      "x": 38,
+      "y": 504,
+      "w": 314,
+      "h": 56,
+      "top": 504,
+      "bottom": 560
+     }
+    }
+   ],
+   "heroRect": {
+    "x": 20,
+    "y": 20,
+    "w": 350,
+    "h": 796,
+    "top": 20,
+    "bottom": 816
+   }
+  },
+  "daysSaid": [
+   [
+    "truth",
+    4
+   ],
+   [
+    "eyebrow",
+    4
+   ]
+  ],
+  "longDateSaid": true,
+  "plan": null,
+  "counted": {
+   "said": [
+    4,
+    7
+   ],
+   "parts": [
+    {
+     "name": "Confirm the start time",
+     "handled": false
+    },
+    {
+     "name": "Where it happens",
+     "handled": true
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "Food",
+     "handled": true
+    },
+    {
+     "name": "Buy the remaining items · 5 left",
+     "handled": false
+    },
+    {
+     "name": "Sort where everyone stays",
+     "handled": false
+    },
+    {
+     "name": "Budget",
+     "handled": true
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "calm line",
+    "n": 4,
+    "m": 7
+   },
+   {
+    "name": "calm beads",
+    "n": 4,
+    "m": 7
+   },
+   {
+    "name": "What’s counted list (rows)",
+    "n": 4,
+    "m": 7
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 4,
+    "m": 7
+   }
+  ],
+  "lateRows": [],
+  "primary": [
+   {
+    "t": "Go with “Guests book on their own”",
+    "cls": "cta.decopt-go",
+    "r": {
+     "x": 38,
+     "y": 504,
+     "w": 314,
+     "h": 56,
+     "top": 504,
+     "bottom": 560
+    }
+   }
+  ],
+  "ctaBelowFold": 0,
+  "canScroll": true
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "K1",
+   "what": "calm name is the plan name",
+   "expected": "Elopement",
+   "actual": "Elopement",
+   "pass": true
+  },
+  {
+   "id": "K2",
+   "what": "calm date label is the seed date",
+   "expected": "Sun, Jun 6",
+   "actual": "Sun, Jun 6",
+   "pass": true
+  },
+  {
+   "id": "K3",
+   "what": "calm ring says the days to go",
+   "expected": "4 days to go",
+   "actual": "4 days to go",
+   "pass": true
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the truth equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the eyebrow equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm line\" (4 of 7) equals the list beneath (What’s counted list (rows): 4 of 7)",
+   "expected": "4/7",
+   "actual": "4/7",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm beads\" (4 of 7) equals the list beneath (What’s counted list (rows): 4 of 7)",
+   "expected": "4/7",
+   "actual": "4/7",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (4 of 7) equals the list beneath (What’s counted list (rows): 4 of 7)",
+   "expected": "4/7",
+   "actual": "4/7",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (4 of 7) equals the list beneath (What’s counted list (rows): 4 of 7)",
+   "expected": "4/7",
+   "actual": "4/7",
+   "pass": true
+  },
+  {
+   "id": "A1",
+   "what": "calm entry ask equals the Next-step hero ask",
+   "expected": "how are guests staying",
+   "actual": "how are guests staying",
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 1,
+   "pass": true
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "id": "rot-calm-IP-IL",
+ "meta": {
+  "vp": "820x1180 touch",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2026-12-14",
+  "plan": "Cookout"
+ },
+ "data": {
+  "a": null,
+  "b": null
+ },
+ "checks": [
+  {
+   "id": "Q0",
+   "what": "the calm entry is up",
+   "expected": true,
+   "actual": false,
+   "pass": false
+  }
+ ]
+}

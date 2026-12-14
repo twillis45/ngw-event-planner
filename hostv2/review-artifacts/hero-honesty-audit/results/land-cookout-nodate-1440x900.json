@@ -1,0 +1,35 @@
+{
+ "id": "land-cookout-nodate-1440x900",
+ "meta": {
+  "vp": "1440x900",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2026-12-14",
+  "plan": "Cookout"
+ },
+ "data": {
+  "before": {
+   "ask": "Add the day.",
+   "kicker": "Date & time · No date yet",
+   "card": {
+    "h3": "The date",
+    "because": "The date anchors every countdown, milestone, and shopping window.",
+    "of": "From",
+    "cta": null,
+    "mark": null,
+    "text": "The date The date anchors every countdown, milestone, and shopping window. From To Set “From” to the first day."
+   },
+   "prog": "Plan parts · 3 of 6 · What’s counted ▾",
+   "primary": []
+  }
+ },
+ "checks": [
+  {
+   "id": "X0",
+   "what": "a hero key exists to press",
+   "expected": true,
+   "actual": false,
+   "pass": false
+  }
+ ]
+}

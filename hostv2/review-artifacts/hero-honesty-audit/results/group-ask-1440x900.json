@@ -1,0 +1,346 @@
+{
+ "id": "group-ask-1440x900",
+ "meta": {
+  "plan": "group",
+  "state": "ask",
+  "vp": "1440x900",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2027-06-14",
+  "date": "2027-06-18"
+ },
+ "data": {
+  "expDays": 4,
+  "kind": "future",
+  "calm": {
+   "name": "Group Trip",
+   "date": "Fri, Jun 18",
+   "ring": "4 days to go",
+   "ask": "One thing first: how much do you want to spend?",
+   "line": "1 of 5 parts handled · Budget is next",
+   "dots": {
+    "done": 1,
+    "now": 1,
+    "open": 3
+   },
+   "lead": "Set your budget",
+   "leadSub": "unblocks 1 more step",
+   "then": [
+    "Sort where everyone stays",
+    "Confirm the start time",
+    "Add your address"
+   ],
+   "asideShown": true,
+   "keys": 5,
+   "go": "Open the plan",
+   "goRect": {
+    "x": 320,
+    "y": 601,
+    "w": 360,
+    "h": 58,
+    "top": 601,
+    "bottom": 659
+   },
+   "text": "4 days Group Trip Fri, Jun 18 1 of 5 parts handled · Budget is next One thing first: how much do you want to spend? Open the plan opens it Everything else can wait. When you’re ready Set your budget unblocks 1 more step Then, in order Sort where everyone stays Confirm the start time Add your address Each is one tap from the plan. The lit key opens it."
+  },
+  "next": {
+   "text": "Calendar Months Today · Mon, Jun 14 8 late Wed, Jun 16 Send: the day’s details Thu, Jun 17 Drop welcome bags at the hotel for out-of-town guests Fri, Jun 18 The day starts 3 PM Plan parts · 1 of 5 · What’s counted ▾ Today’s session 0 nothing due today Waiting on others 0 no one to wait on Budget · $3,200 suggested How much do you want to spend? The date is close. Lean $1,600 $200 a head Mid‑range $3,200 $400 a head All-out $4,800 $600 a head A different amount How we got these · 5 things not included Plan with $3,200 does it L later Then, in order Sort where everyone stays other steps wait on this Confirm the start time Add your address What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 1 of 5 parts of your plan handled · 1 needs unblocking Your plan, part by part Confirm the first day’s start time Add your address Guests handled Sort where everyone stays Set your budget Protect the moment: The group chat finally turns into a booked trip. + 2 more worth protecting Calls to make Worth a look — 8 open Checklist Needs you — 18 late 8 guests Close what’s counted ▴",
+   "heroText": "Budget · $3,200 suggested How much do you want to spend? The date is close. Lean $1,600 $200 a head Mid‑range $3,200 $400 a head All-out $4,800 $600 a head A different amount How we got these · 5 things not included Plan with $3,200 does it L later Then, in order Sort where everyone stays other steps wait on this Confirm the start time Add your address",
+   "ask": "How much do you want to spend?",
+   "truth": "4 days — Friday, June 18",
+   "kicker": "Budget · $3,200 suggested",
+   "heroPart": null,
+   "calmHead": null,
+   "calmLine": null,
+   "calmNames": null,
+   "calmFine": null,
+   "calmDots": null,
+   "verdict": "The date is close.",
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": "Plan parts · 1 of 5 · What’s counted ▾",
+   "segs": {
+    "done": 1,
+    "now": 1,
+    "open": 3
+   },
+   "tiles": [
+    {
+     "k": "session",
+     "n": "0",
+     "words": "nothing due today"
+    },
+    {
+     "k": "waiting",
+     "n": "0",
+     "words": "no one to wait on"
+    }
+   ],
+   "then": "Then, in order Sort where everyone stays other steps wait on this Confirm the start time Add your address",
+   "thenRows": [
+    "Sort where everyone stays other steps wait on this",
+    "Confirm the start time",
+    "Add your address"
+   ],
+   "look": null,
+   "card": {
+    "h3": null,
+    "because": null,
+    "of": null,
+    "cta": "Plan with $3,200",
+    "mark": null,
+    "text": "Lean $1,600 $200 a head Mid‑range $3,200 $400 a head All-out $4,800 $600 a head A different amount How we got these · 5 things not included Plan with $3,200"
+   },
+   "primary": [
+    {
+     "t": "Plan with $3,200",
+     "cls": "cta.big",
+     "r": {
+      "x": 520,
+      "y": 660,
+      "w": 360,
+      "h": 58,
+      "top": 660,
+      "bottom": 718
+     }
+    }
+   ],
+   "heroRect": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "top": 0,
+    "bottom": 0
+   }
+  },
+  "daysSaid": [
+   [
+    "truth",
+    4
+   ]
+  ],
+  "longDateSaid": false,
+  "plan": null,
+  "counted": {
+   "said": [
+    1,
+    5
+   ],
+   "parts": [
+    {
+     "name": "Confirm the first day’s start time",
+     "handled": false
+    },
+    {
+     "name": "Add your address",
+     "handled": false
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "Sort where everyone stays",
+     "handled": false
+    },
+    {
+     "name": "Set your budget",
+     "handled": false
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "calm line",
+    "n": 1,
+    "m": 5
+   },
+   {
+    "name": "calm beads",
+    "n": 1,
+    "m": 5
+   },
+   {
+    "name": "Next-step strip",
+    "n": 1,
+    "m": 5
+   },
+   {
+    "name": "strip segments",
+    "n": 1,
+    "m": 5
+   },
+   {
+    "name": "What’s counted list (rows)",
+    "n": 1,
+    "m": 5
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 1,
+    "m": 5
+   }
+  ],
+  "lateRows": [],
+  "primary": [
+   {
+    "t": "Plan with $3,200",
+    "cls": "cta.big",
+    "r": {
+     "x": 520,
+     "y": 660,
+     "w": 360,
+     "h": 58,
+     "top": 660,
+     "bottom": 718
+    }
+   }
+  ],
+  "ctaBelowFold": 0,
+  "canScroll": true
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "K1",
+   "what": "calm name is the plan name",
+   "expected": "Group Trip",
+   "actual": "Group Trip",
+   "pass": true
+  },
+  {
+   "id": "K2",
+   "what": "calm date label is the seed date",
+   "expected": "Fri, Jun 18",
+   "actual": "Fri, Jun 18",
+   "pass": true
+  },
+  {
+   "id": "K3",
+   "what": "calm ring says the days to go",
+   "expected": "4 days to go",
+   "actual": "4 days to go",
+   "pass": true
+  },
+  {
+   "id": "C3",
+   "what": "\"Everything else can wait.\" never sits over a row the same entry calls late: ",
+   "expected": 0,
+   "actual": 0,
+   "pass": true
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the truth equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm line\" (1 of 5) equals the list beneath (What’s counted list (rows): 1 of 5)",
+   "expected": "1/5",
+   "actual": "1/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm beads\" (1 of 5) equals the list beneath (What’s counted list (rows): 1 of 5)",
+   "expected": "1/5",
+   "actual": "1/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"Next-step strip\" (1 of 5) equals the list beneath (What’s counted list (rows): 1 of 5)",
+   "expected": "1/5",
+   "actual": "1/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"strip segments\" (1 of 5) equals the list beneath (What’s counted list (rows): 1 of 5)",
+   "expected": "1/5",
+   "actual": "1/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (1 of 5) equals the list beneath (What’s counted list (rows): 1 of 5)",
+   "expected": "1/5",
+   "actual": "1/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (1 of 5) equals the list beneath (What’s counted list (rows): 1 of 5)",
+   "expected": "1/5",
+   "actual": "1/5",
+   "pass": true
+  },
+  {
+   "id": "A1",
+   "what": "calm entry ask equals the Next-step hero ask",
+   "expected": "how much do you want to spend",
+   "actual": "how much do you want to spend",
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$1,600 ... $200 a head\" is amount / 8 guests",
+   "expected": 200,
+   "actual": 200,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$3,200 ... $400 a head\" is amount / 8 guests",
+   "expected": 400,
+   "actual": 400,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$4,800 ... $600 a head\" is amount / 8 guests",
+   "expected": 600,
+   "actual": 600,
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 1,
+   "pass": true
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

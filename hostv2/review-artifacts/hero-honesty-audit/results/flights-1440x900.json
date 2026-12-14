@@ -1,0 +1,179 @@
+{
+ "id": "flights-1440x900",
+ "meta": {
+  "vp": "1440x900"
+ },
+ "data": {
+  "stage": "compare",
+  "compare": {
+   "text": "Four found Compare Suggested $683 · 6h 55m Cheapest $655 · 16h 20m Fastest $703 · 6h 35m Fewest stops $683 · Nonstop Delta Duffel · 3:42 PM BWI to CUN, 7:05a → 9:20a · Nonstop · 3h 15m BWI 7:05a 9:20a CUN Nonstop · 3h 15m CUN to BWI, Back 10:15a → 2:55p · Nonstop · 3h 40m CUN 10:15a 2:55p BWI Back · Nonstop · 3h 40m $683 per person · $1,366 for 2 Use this one Remove American Lowest total Duffel · 3:42 PM BWI to CUN, 6:10a → 2:10p · 1 stop · 9h BWI 6:10a 2:10p CUN 1 stop · 9h CUN to BWI, Back 12:30p → 8:50p · 1 stop · 7h 20m CUN 12:30p 8:50p BWI Back · 1 stop · 7h 20m $655 per person · $1,310 for 2 Use this one Remove JetBlue Duffel · 3:42 PM BWI to CUN, 8:30a → 10:35a · Nonstop · 3h 5m BWI 8:30a 10:35a CUN Nonstop · 3h 5m CUN to BWI, Back 11:40a → 4:10p · Nonstop · 3h 30m CUN 11:40a 4:10p BWI Back · Nonstop · 3h 30m $703 per person · $1,406 for 2 Use this one Remove Southwest Duffel · 3:42 PM BWI to CUN, 9:15a → 3:55p · 1 stop · 7h 40m BWI 9:15a 3:55p CUN 1 stop · 7h 40m CUN to BWI, Back 1:05p → 8:30p · 1 stop · 6h 25m CUN 1:05p 8:30p BWI Back · 1 stop · 6h 25m $729 per person · $1,458 for 2 Use this one Remove Type another total Flights in Your money Delta 7:05a → 9:20a · Nonstop · 3h 15m If you use Delta, 7:05a → 9:20a, Flights becomes $1,366 $683 per person × 2 travelers Duffel · 3:42 PM Prices can change before booking. What choosing changes If you choose Delta $1,366 for two If you choose American $1,310 for two If you choose JetBlue $1,406 for two If you choose Southwest $1,458 for two “For two” is the per-person total times 2. Fares from Duffel, searched 3:42 PM. Prices can change before booking. Times are local to each airport. Names, times and amounts come from you. Booking happens on the airline’s site.",
+   "kicker": "Four found",
+   "step": null,
+   "panel": "Flights in Your money Delta 7:05a → 9:20a · Nonstop · 3h 15m If you use Delta, 7:05a → 9:20a, Flights becomes $1,366 $683 per person × 2 travelers Duffel · 3:42 PM Prices can change before booking.",
+   "panelTotal": "$1,366",
+   "panelAirline": "Delta",
+   "rows": [
+    {
+     "air": "Delta",
+     "price": "$683 per person · $1,366 for 2",
+     "text": "Delta Duffel · 3:42 PM BWI to CUN, 7:05a → 9:20a · Nonstop · 3h 15m BWI 7:05a 9:20a CUN Nonstop · 3h 15m CUN to BWI, Back 10:15a → 2:55p · Nonstop · 3h 40m CUN 10:15a 2:55p BWI Back · Nonstop · 3h 40m $683 per person · $",
+     "chip": null
+    },
+    {
+     "air": "American",
+     "price": "$655 per person · $1,310 for 2",
+     "text": "American Lowest total Duffel · 3:42 PM BWI to CUN, 6:10a → 2:10p · 1 stop · 9h BWI 6:10a 2:10p CUN 1 stop · 9h CUN to BWI, Back 12:30p → 8:50p · 1 stop · 7h 20m CUN 12:30p 8:50p BWI Back · 1 stop · 7h 20m $655 per person",
+     "chip": "Lowest total"
+    },
+    {
+     "air": "JetBlue",
+     "price": "$703 per person · $1,406 for 2",
+     "text": "JetBlue Duffel · 3:42 PM BWI to CUN, 8:30a → 10:35a · Nonstop · 3h 5m BWI 8:30a 10:35a CUN Nonstop · 3h 5m CUN to BWI, Back 11:40a → 4:10p · Nonstop · 3h 30m CUN 11:40a 4:10p BWI Back · Nonstop · 3h 30m $703 per person ·",
+     "chip": null
+    },
+    {
+     "air": "Southwest",
+     "price": "$729 per person · $1,458 for 2",
+     "text": "Southwest Duffel · 3:42 PM BWI to CUN, 9:15a → 3:55p · 1 stop · 7h 40m BWI 9:15a 3:55p CUN 1 stop · 7h 40m CUN to BWI, Back 1:05p → 8:30p · 1 stop · 6h 25m CUN 1:05p 8:30p BWI Back · 1 stop · 6h 25m $729 per person · $1,",
+     "chip": null
+    }
+   ],
+   "seeKept": null,
+   "source": "Fares from Duffel, searched 3:42 PM. Prices can change before booking. Times are local to each airport.",
+   "changes": "What choosing changes If you choose Delta $1,366 for two If you choose American $1,310 for two If you choose JetBlue $1,406 for two If you choose Southwest $1,458 for two “For two” is the per-person total times 2.",
+   "view": "compare"
+  },
+  "panelFor": "Delta",
+  "searchedLocal": "3:42 PM",
+  "savedFlights": [
+   [
+    "Delta",
+    "chosen"
+   ],
+   [
+    "American",
+    null
+   ],
+   [
+    "JetBlue",
+    null
+   ],
+   [
+    "Southwest",
+    null
+   ]
+  ],
+  "afterChoose": {
+   "text": "Compare Choose 4 of 5 One fare kept Delta Chosen Delta $1,366 for two · $683 each 7:05a → 9:20a · Nonstop · 3h 15m Back 10:15a → 2:55p · Nonstop · 3h 40m Duffel · 3:42 PM Prices can change before booking. Delta’s own site This is the Flights line in Your money: $1,366 for two. Travel insurance, if you want it, usually runs 4–10% of what is prepaid: $55–$137 (est.). Source: Squaremouth, 2026. Not chosen American, $1,310 for two JetBlue, $1,406 for two Southwest, $1,458 for two Undo back to comparing Use this one again lets it go I booked it · add my code You book on the airline’s site, not here. Then come back and add your code. Names, times and amounts come from you. Booking happens on the airline’s site.",
+   "kicker": "One fare kept",
+   "step": "4 of 5",
+   "panel": null,
+   "panelTotal": null,
+   "panelAirline": null,
+   "rows": [],
+   "seeKept": null,
+   "source": null,
+   "changes": null,
+   "view": "choose"
+  },
+  "money": {
+   "head": "",
+   "legend": "The line · your budget\n$1,366\nThe well fills to what it should cost: $1,366\nFlights\n$1,366\n\nSpent so far · $0 · $1,366 still to pay",
+   "text": "Your plan Your money ⋯ Chosen: Delta. It is the Flights line in Your money. Undo $0 left of your $1,366 budget Log a payment The well Line by line your budget $1,366 The line · your budget $1,366 The well fills to what it should cost: $1,366 Flights $1,366 Spent so far · $0 · $1,366 still to pay Log a payment What’s spent — a receipt, a deposit Owed to vendors Nothing booked yet $1,366 expected against your $1,366 budget. How we got this Expected costs What’s booked, plus estimates for the rest. Flights Added by you $1,366 What it should cost $1,366 Start to finish · 2 of 4 done Your budget $1,366 What it should cost $1,366 · $0 left in your budget What’s spent Nothing yet Owed to vendors Nothing booked yet"
+  },
+  "flightsLine": "Flights line in Your money. Undo $0"
+ },
+ "checks": [
+  {
+   "id": "FL0",
+   "what": "the Compare stage is up",
+   "expected": "compare",
+   "actual": "compare",
+   "pass": true
+  },
+  {
+   "id": "FL1",
+   "what": "the number of fare rows equals the kept fares in the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "FL2",
+   "what": "the \"Lowest total\" chip is on the cheapest seeded fare",
+   "expected": "American",
+   "actual": "American",
+   "pass": true
+  },
+  {
+   "id": "FL3",
+   "what": "Delta: the row's per-person price is the seeded total $683",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "FL3",
+   "what": "American: the row's per-person price is the seeded total $655",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "FL3",
+   "what": "JetBlue: the row's per-person price is the seeded total $703",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "FL3",
+   "what": "Southwest: the row's per-person price is the seeded total $729",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "FL4",
+   "what": "panel \"Flights becomes\" for Delta = seeded total x 2 travelers",
+   "expected": "$1,366",
+   "actual": "$1,366",
+   "pass": true
+  },
+  {
+   "id": "FL5",
+   "what": "panel per-person line equals the seeded total",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "FL6",
+   "what": "the source line says when the fares were searched (the seeded time, local)",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "FL7",
+   "what": "choosing saves exactly Delta as the chosen fare",
+   "expected": "Delta",
+   "actual": "Delta",
+   "pass": true
+  },
+  {
+   "id": "FL8",
+   "what": "the Compare screen says Chosen on Delta only",
+   "expected": 1,
+   "actual": 0,
+   "pass": false
+  },
+  {
+   "id": "FL9",
+   "what": "Your money carries the chosen fare as the Flights line: Delta total x travelers",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  }
+ ]
+}

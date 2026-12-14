@@ -1,0 +1,55 @@
+{
+ "id": "below-default-1440x900",
+ "meta": {
+  "vp": "1440x900",
+  "look": "default",
+  "theme": "dark",
+  "today": "2026-12-14",
+  "plan": "Cookout"
+ },
+ "data": {
+  "before": {
+   "head": "Quiet until Jan 11.",
+   "look": "See what’s below ▸",
+   "view": "next",
+   "scroll": {
+    "sh": 951,
+    "ch": 838,
+    "st": 0
+   }
+  },
+  "after": {
+   "view": "plan",
+   "scroll": {
+    "sh": 838,
+    "ch": 838,
+    "st": 0
+   },
+   "plan": null,
+   "nextText": null
+  }
+ },
+ "checks": [
+  {
+   "id": "B0",
+   "what": "the calm top is up with \"See what’s below\"",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "B1",
+   "what": "\"See what’s below\" goes somewhere (a place change or a scroll)",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "B2",
+   "what": "and what it shows is what is below: the plan’s sections (Your plan) or the rest of this screen",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  }
+ ]
+}

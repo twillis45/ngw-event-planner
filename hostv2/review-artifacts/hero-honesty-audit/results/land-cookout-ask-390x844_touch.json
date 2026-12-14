@@ -1,0 +1,84 @@
+{
+ "id": "land-cookout-ask-390x844 touch",
+ "meta": {
+  "vp": "390x844 touch",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2026-12-14",
+  "plan": "Cookout"
+ },
+ "data": {
+  "before": {
+   "ask": "How much do you want to spend?",
+   "kicker": null,
+   "card": {
+    "h3": null,
+    "because": null,
+    "of": null,
+    "cta": "Plan with $700",
+    "mark": null,
+    "text": "Lean Less than your plan’s $677 $200 $17 a head Mid‑range Less than your plan’s $677 $400 $33 a head All-out Less than your plan’s $677 $600 $50 a head Covers your plan $700 $58 a head A different amount Your plan’s lines come to about $677, so the first three won’t cover it. How we got these · 5 things not included Plan with $700"
+   },
+   "prog": null,
+   "primary": [
+    {
+     "t": "Plan with $700",
+     "cls": "cta.big",
+     "r": {
+      "x": 38,
+      "y": 831,
+      "w": 314,
+      "h": 58,
+      "top": 831,
+      "bottom": 889
+     }
+    }
+   ]
+  },
+  "label": "Plan with $700",
+  "hero": "How much do you want to spend?",
+  "after": {
+   "active": null,
+   "sheet": "",
+   "h1": [],
+   "view": "next",
+   "sheetOpen": false,
+   "text": ""
+  },
+  "savedChange": {
+   "budget": [
+    null,
+    700
+   ],
+   "date": [
+    "2026-12-18",
+    "2026-12-18"
+   ],
+   "done": [
+    0,
+    0
+   ]
+  },
+  "laterHero": {
+   "ask": "Who is running the grill?",
+   "card": null,
+   "prog": null
+  }
+ },
+ "checks": [
+  {
+   "id": "X1",
+   "what": "\"Plan with $700\" saves that budget",
+   "expected": 700,
+   "actual": 700,
+   "pass": true
+  },
+  {
+   "id": "X2",
+   "what": "the hero moves on from the budget question",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  }
+ ]
+}

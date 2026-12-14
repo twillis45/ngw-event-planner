@@ -1,0 +1,295 @@
+{
+ "id": "couples-ask-1180x820 touch",
+ "meta": {
+  "plan": "couples",
+  "state": "ask",
+  "vp": "1180x820 touch",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2027-06-06",
+  "date": "2027-06-10"
+ },
+ "data": {
+  "expDays": 4,
+  "kind": "future",
+  "calm": {
+   "name": "Couples Trip",
+   "date": "Thu, Jun 10",
+   "ring": "4 days to go",
+   "ask": "One thing first: how much do you want to spend?",
+   "line": "2 of 5 parts handled · Budget is next",
+   "dots": {
+    "done": 2,
+    "now": 1,
+    "open": 2
+   },
+   "lead": "Set your budget",
+   "leadSub": "unblocks 1 more step",
+   "then": [
+    "Sort where you are staying",
+    "Confirm the start time"
+   ],
+   "asideShown": true,
+   "keys": 4,
+   "go": "Open the plan",
+   "goRect": {
+    "x": 190,
+    "y": 547,
+    "w": 360,
+    "h": 58,
+    "top": 547,
+    "bottom": 605
+   },
+   "text": "4 days Couples Trip Thu, Jun 10 2 of 5 parts handled · Budget is next One thing first: how much do you want to spend? Open the plan opens it Everything else can wait. When you’re ready Set your budget unblocks 1 more step Then, in order Sort where you are staying Confirm the start time Each is one tap from the plan. The lit key opens it."
+  },
+  "next": {
+   "text": "Calendar Months Today · Sun, Jun 6 11 late Tue, Jun 8 Send: the day’s details Thu, Jun 10 The day starts 3 PM Plan parts · 2 of 5 · What’s counted ▾ Today’s session 0 nothing due today Waiting on others 0 no one to wait on Budget · Not set yet How much do you want to spend? The date is close. Set your budget $0 your budget Save it Cancel Then, in order Sort where you are staying other steps wait on this Confirm the start time What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 2 of 5 parts of your plan handled Your plan, part by part Confirm the first day’s start time Where it happens handled Guests handled Sort where you are staying Set your budget Protect the moment: A place or an experience that says something true about the two of you. + 1 more worth protecting Calls to make Worth a look — 8 open Checklist Needs you — 31 late 2 guests Close what’s counted ▴",
+   "heroText": "Budget · Not set yet How much do you want to spend? The date is close. Set your budget $0 your budget Save it Cancel Then, in order Sort where you are staying other steps wait on this Confirm the start time",
+   "ask": "How much do you want to spend?",
+   "truth": "4 days — Thursday, June 10",
+   "kicker": "Budget · Not set yet",
+   "heroPart": null,
+   "calmHead": null,
+   "calmLine": null,
+   "calmNames": null,
+   "calmFine": null,
+   "calmDots": null,
+   "verdict": "The date is close.",
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": "Plan parts · 2 of 5 · What’s counted ▾",
+   "segs": {
+    "done": 2,
+    "now": 1,
+    "open": 2
+   },
+   "tiles": [
+    {
+     "k": "session",
+     "n": "0",
+     "words": "nothing due today"
+    },
+    {
+     "k": "waiting",
+     "n": "0",
+     "words": "no one to wait on"
+    }
+   ],
+   "then": "Then, in order Sort where you are staying other steps wait on this Confirm the start time",
+   "thenRows": [
+    "Sort where you are staying other steps wait on this",
+    "Confirm the start time"
+   ],
+   "look": null,
+   "card": {
+    "h3": null,
+    "because": null,
+    "of": null,
+    "cta": "Save it",
+    "mark": null,
+    "text": "Set your budget $0 your budget Save it Cancel"
+   },
+   "primary": [],
+   "heroRect": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "top": 0,
+    "bottom": 0
+   }
+  },
+  "daysSaid": [
+   [
+    "truth",
+    4
+   ]
+  ],
+  "longDateSaid": false,
+  "plan": null,
+  "counted": {
+   "said": [
+    2,
+    5
+   ],
+   "parts": [
+    {
+     "name": "Confirm the first day’s start time",
+     "handled": false
+    },
+    {
+     "name": "Where it happens",
+     "handled": true
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "Sort where you are staying",
+     "handled": false
+    },
+    {
+     "name": "Set your budget",
+     "handled": false
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "calm line",
+    "n": 2,
+    "m": 5
+   },
+   {
+    "name": "calm beads",
+    "n": 2,
+    "m": 5
+   },
+   {
+    "name": "Next-step strip",
+    "n": 2,
+    "m": 5
+   },
+   {
+    "name": "strip segments",
+    "n": 2,
+    "m": 5
+   },
+   {
+    "name": "What’s counted list (rows)",
+    "n": 2,
+    "m": 5
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 2,
+    "m": 5
+   }
+  ],
+  "lateRows": [],
+  "primary": []
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "K1",
+   "what": "calm name is the plan name",
+   "expected": "Couples Trip",
+   "actual": "Couples Trip",
+   "pass": true
+  },
+  {
+   "id": "K2",
+   "what": "calm date label is the seed date",
+   "expected": "Thu, Jun 10",
+   "actual": "Thu, Jun 10",
+   "pass": true
+  },
+  {
+   "id": "K3",
+   "what": "calm ring says the days to go",
+   "expected": "4 days to go",
+   "actual": "4 days to go",
+   "pass": true
+  },
+  {
+   "id": "C3",
+   "what": "\"Everything else can wait.\" never sits over a row the same entry calls late: ",
+   "expected": 0,
+   "actual": 0,
+   "pass": true
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the truth equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm line\" (2 of 5) equals the list beneath (What’s counted list (rows): 2 of 5)",
+   "expected": "2/5",
+   "actual": "2/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm beads\" (2 of 5) equals the list beneath (What’s counted list (rows): 2 of 5)",
+   "expected": "2/5",
+   "actual": "2/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"Next-step strip\" (2 of 5) equals the list beneath (What’s counted list (rows): 2 of 5)",
+   "expected": "2/5",
+   "actual": "2/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"strip segments\" (2 of 5) equals the list beneath (What’s counted list (rows): 2 of 5)",
+   "expected": "2/5",
+   "actual": "2/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (2 of 5) equals the list beneath (What’s counted list (rows): 2 of 5)",
+   "expected": "2/5",
+   "actual": "2/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (2 of 5) equals the list beneath (What’s counted list (rows): 2 of 5)",
+   "expected": "2/5",
+   "actual": "2/5",
+   "pass": true
+  },
+  {
+   "id": "A1",
+   "what": "calm entry ask equals the Next-step hero ask",
+   "expected": "how much do you want to spend",
+   "actual": "how much do you want to spend",
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 0,
+   "pass": false
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

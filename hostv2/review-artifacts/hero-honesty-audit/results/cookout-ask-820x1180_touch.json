@@ -1,0 +1,383 @@
+{
+ "id": "cookout-ask-820x1180 touch",
+ "meta": {
+  "plan": "cookout",
+  "state": "ask",
+  "vp": "820x1180 touch",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2026-12-14",
+  "date": "2026-12-18"
+ },
+ "data": {
+  "expDays": 4,
+  "kind": "future",
+  "calm": {
+   "name": "Todd’s Winter Cookout",
+   "date": "Fri, Dec 18",
+   "ring": "4 days to go",
+   "ask": "One thing first: how much do you want to spend?",
+   "line": "4 of 8 parts handled · Budget is next",
+   "dots": {
+    "done": 4,
+    "now": 1,
+    "open": 3
+   },
+   "lead": null,
+   "leadSub": null,
+   "then": [],
+   "asideShown": false,
+   "keys": 1,
+   "go": "Open the plan",
+   "goRect": {
+    "x": 200,
+    "y": 782,
+    "w": 420,
+    "h": 58,
+    "top": 782,
+    "bottom": 840
+   },
+   "text": "4 days Todd’s Winter Cookout Fri, Dec 18 4 of 8 parts handled · Budget is next One thing first: how much do you want to spend? Open the plan Everything else can wait."
+  },
+  "next": {
+   "text": "Calendar Months Today · Mon, Dec 14 Nothing due today — next is Wednesday Wed, Dec 16 Send: the day’s details Fri, Dec 18 The day starts 3 PM Plan parts · 4 of 8 · What’s counted ▾ Today’s session 0 nothing due today Waiting on others 5 replies Fri, Dec 18 · 4 days Todd’s Winter Cookout Budget · $700 suggested How much do you want to spend? Lean Less than your plan’s $677 $200 $17 a head Mid‑range Less than your plan’s $677 $400 $33 a head All-out Less than your plan’s $677 $600 $50 a head Covers your plan $700 $58 a head A different amount Your plan’s lines come to about $677, so the first three won’t cover it. How we got these · 5 things not included Plan with $700 Then, in order Resolve 6 decisions 10 days late · unblocks 1 more step 6 Plan the food other steps wait on this Add a rain backup Buy the remaining items · 42 left 7 confirmed guests still need seats 0 of 7 confirmed guests are seated What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 4 of 8 parts of your plan handled · 6 need unblocking Your plan, part by part Date & time handled Where it happens handled Venue address handled Guests handled Who is running the grill? · 5 open Buy the remaining items · 42 left Add a rain backup Set your budget Protect the moment: The grill master pulls the ribs and the whole yard smells right. + 5 more worth protecting Calls to make Worth a look — 7 open Checklist Not set yet — No tasks yet Date & time set 12 guests Close what’s counted ▴",
+   "heroText": "Fri, Dec 18 · 4 days Todd’s Winter Cookout Budget · $700 suggested How much do you want to spend? Lean Less than your plan’s $677 $200 $17 a head Mid‑range Less than your plan’s $677 $400 $33 a head All-out Less than your plan’s $677 $600 $50 a head Covers your plan $700 $58 a head A different amount Your plan’s lines come to about $677, so the first three won’t cover it. How we got these · 5 things not included Plan with $700 Then, in order Resolve 6 decisions 10 days late · unblocks 1 more step 6 Plan the food other steps wait on this Add a rain backup Buy the remaining items · 42 left 7 confirmed guests still need seats 0 of 7 confirmed guests are seated",
+   "ask": "How much do you want to spend?",
+   "truth": "4 days — Friday, December 18 · on track",
+   "kicker": "Budget · $700 suggested",
+   "heroPart": "budget",
+   "calmHead": null,
+   "calmLine": null,
+   "calmNames": null,
+   "calmFine": null,
+   "calmDots": null,
+   "verdict": null,
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": "Plan parts · 4 of 8 · What’s counted ▾",
+   "segs": {
+    "done": 4,
+    "now": 1,
+    "open": 3
+   },
+   "tiles": [
+    {
+     "k": "session",
+     "n": "0",
+     "words": "nothing due today"
+    },
+    {
+     "k": "waiting",
+     "n": "5",
+     "words": "replies"
+    }
+   ],
+   "then": "Then, in order Resolve 6 decisions 10 days late · unblocks 1 more step 6 Plan the food other steps wait on this Add a rain backup Buy the remaining items · 42 left 7 confirmed guests still need seats 0 of 7 confirmed guests are seated",
+   "thenRows": [
+    "Resolve 6 decisions 10 days late · unblocks 1 more step 6",
+    "Plan the food other steps wait on this",
+    "Add a rain backup",
+    "Buy the remaining items · 42 left",
+    "7 confirmed guests still need seats 0 of 7 confirmed guests are seated"
+   ],
+   "look": null,
+   "card": {
+    "h3": null,
+    "because": null,
+    "of": null,
+    "cta": "Plan with $700",
+    "mark": null,
+    "text": "Lean Less than your plan’s $677 $200 $17 a head Mid‑range Less than your plan’s $677 $400 $33 a head All-out Less than your plan’s $677 $600 $50 a head Covers your plan $700 $58 a head A different amount Your plan’s lines come to about $677, so the first three won’t cover it. How we got these · 5 things not included Plan with $700"
+   },
+   "primary": [
+    {
+     "t": "Plan with $700",
+     "cls": "cta.big",
+     "r": {
+      "x": 230,
+      "y": 786,
+      "w": 360,
+      "h": 58,
+      "top": 786,
+      "bottom": 844
+     }
+    }
+   ],
+   "heroRect": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "top": 0,
+    "bottom": 0
+   }
+  },
+  "daysSaid": [
+   [
+    "truth",
+    4
+   ],
+   [
+    "eyebrow",
+    4
+   ]
+  ],
+  "longDateSaid": false,
+  "plan": null,
+  "counted": {
+   "said": [
+    4,
+    8
+   ],
+   "parts": [
+    {
+     "name": "Date & time",
+     "handled": true
+    },
+    {
+     "name": "Where it happens",
+     "handled": true
+    },
+    {
+     "name": "Venue address",
+     "handled": true
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "Who is running the grill? · 5 open",
+     "handled": false
+    },
+    {
+     "name": "Buy the remaining items · 42 left",
+     "handled": false
+    },
+    {
+     "name": "Add a rain backup",
+     "handled": false
+    },
+    {
+     "name": "Set your budget",
+     "handled": false
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "calm line",
+    "n": 4,
+    "m": 8
+   },
+   {
+    "name": "calm beads",
+    "n": 4,
+    "m": 8
+   },
+   {
+    "name": "Next-step strip",
+    "n": 4,
+    "m": 8
+   },
+   {
+    "name": "strip segments",
+    "n": 4,
+    "m": 8
+   },
+   {
+    "name": "What’s counted list (rows)",
+    "n": 4,
+    "m": 8
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 4,
+    "m": 8
+   }
+  ],
+  "lateRows": [
+   "Resolve 6 decisions 10 days late · unblocks 1 more step 6"
+  ],
+  "primary": [
+   {
+    "t": "Plan with $700",
+    "cls": "cta.big",
+    "r": {
+     "x": 230,
+     "y": 786,
+     "w": 360,
+     "h": 58,
+     "top": 786,
+     "bottom": 844
+    }
+   }
+  ],
+  "ctaBelowFold": 0,
+  "canScroll": true
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "K1",
+   "what": "calm name is the plan name",
+   "expected": "Todd’s Winter Cookout",
+   "actual": "Todd’s Winter Cookout",
+   "pass": true
+  },
+  {
+   "id": "K2",
+   "what": "calm date label is the seed date",
+   "expected": "Fri, Dec 18",
+   "actual": "Fri, Dec 18",
+   "pass": true
+  },
+  {
+   "id": "K3",
+   "what": "calm ring says the days to go",
+   "expected": "4 days to go",
+   "actual": "4 days to go",
+   "pass": true
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the truth equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the eyebrow equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm line\" (4 of 8) equals the list beneath (What’s counted list (rows): 4 of 8)",
+   "expected": "4/8",
+   "actual": "4/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm beads\" (4 of 8) equals the list beneath (What’s counted list (rows): 4 of 8)",
+   "expected": "4/8",
+   "actual": "4/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"Next-step strip\" (4 of 8) equals the list beneath (What’s counted list (rows): 4 of 8)",
+   "expected": "4/8",
+   "actual": "4/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"strip segments\" (4 of 8) equals the list beneath (What’s counted list (rows): 4 of 8)",
+   "expected": "4/8",
+   "actual": "4/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (4 of 8) equals the list beneath (What’s counted list (rows): 4 of 8)",
+   "expected": "4/8",
+   "actual": "4/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (4 of 8) equals the list beneath (What’s counted list (rows): 4 of 8)",
+   "expected": "4/8",
+   "actual": "4/8",
+   "pass": true
+  },
+  {
+   "id": "A1",
+   "what": "calm entry ask equals the Next-step hero ask",
+   "expected": "how much do you want to spend",
+   "actual": "how much do you want to spend",
+   "pass": true
+  },
+  {
+   "id": "L1",
+   "what": "\"nothing due today\" while the list below carries a late row: Resolve 6 decisions 10 days late · unblocks 1 more step 6",
+   "expected": 0,
+   "actual": 1,
+   "pass": false
+  },
+  {
+   "id": "G1",
+   "what": "Waiting-on-others count equals the seed guests with no answer",
+   "expected": 5,
+   "actual": 5,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$200 ... $17 a head\" is amount / 12 guests",
+   "expected": 17,
+   "actual": 17,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$400 ... $33 a head\" is amount / 12 guests",
+   "expected": 33,
+   "actual": 33,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$600 ... $50 a head\" is amount / 12 guests",
+   "expected": 50,
+   "actual": 50,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$700 ... $58 a head\" is amount / 12 guests",
+   "expected": 58,
+   "actual": 58,
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 1,
+   "pass": true
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

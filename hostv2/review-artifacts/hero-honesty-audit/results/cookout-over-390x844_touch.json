@@ -1,0 +1,302 @@
+{
+ "id": "cookout-over-390x844 touch",
+ "meta": {
+  "plan": "cookout",
+  "state": "over",
+  "vp": "390x844 touch",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2026-12-14",
+  "date": "2026-12-18"
+ },
+ "data": {
+  "expDays": 4,
+  "kind": "future",
+  "calm": {
+   "name": "Todd’s Winter Cookout",
+   "date": "Fri, Dec 18",
+   "ring": "4 days to go",
+   "ask": "One thing first: bring the plan inside your budget.",
+   "line": "5 of 9 parts handled · Budget is next",
+   "dots": {
+    "done": 5,
+    "now": 1,
+    "open": 3
+   },
+   "lead": null,
+   "leadSub": null,
+   "then": [],
+   "asideShown": false,
+   "keys": 1,
+   "go": "Open the plan",
+   "goRect": {
+    "x": 28,
+    "y": 717,
+    "w": 334,
+    "h": 58,
+    "top": 717,
+    "bottom": 775
+   },
+   "text": "4 days Todd’s Winter Cookout Fri, Dec 18 5 of 9 parts handled · Budget is next One thing first: bring the plan inside your budget. Open the plan Everything else can wait."
+  },
+  "next": {
+   "text": "Friday, December 18 · 4 days Todd’s Winter Cookout Bring the plan inside your budget. $100 budget $1,477 over Your plan adds up to $1,577 — $677 of that is estimated. Your budget is $100. Where the $1,577 is Photographer $900 Rentals · estimated $231 Food · estimated $183 Supplies · estimated $137 Drinks · estimated $126 Find a way back under Do the photographer yourself instead of Sam Example Photo More on your plate · Up to $700 not paid yet. The $200 already paid is likely gone, and your agreement may charge a fee if you change it — check it first. −$700 Skip or trim \"canopies\" Safe cut · Not bought yet and fully in your hands — skipping or reducing it changes nothing already committed. −$83 Trim \"Disposable plates\" from the supplies run Safe cut · Not bought yet and fully in your hands — a smaller run changes nothing already committed. −$50 Trim or swap \"Grown-folks section: beer\" on the menu A real tradeoff for your guests · Not bought yet. Trimming food thins the menu — a real tradeoff for your guests, so weigh it before skipping for now. −$84 Ask Sam Example Photo about the price Their price is $900, $700 still to pay. A smaller package may cost less — nothing is saved until they agree. These find $917 of the $1,477. The rest is in the parts above — open one to change it, or change the budget. Open the list Or change the budget What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 5 of 9 parts of your plan handled · 6 need unblocking Your plan, part by part Date & time handled Where it happens handled Venue address handled Guests handled Who is running the grill? · 5 open Buy the remaining items · 42 left Vendors handled Add a rain backup Expected costs are $1,477 over your budget Protect the moment: The grill master pulls the ribs and the whole yard smells right. + 5 more worth protecting Calls to make Worth a look — 7 open People Worth a look — 1 missing contract Checklist Not set yet — No tasks yet Date & time set 12 guests Budget set · $100 Food sourced Close what’s counted ▴",
+   "heroText": "Friday, December 18 · 4 days Todd’s Winter Cookout Bring the plan inside your budget. $100 budget $1,477 over Your plan adds up to $1,577 — $677 of that is estimated. Your budget is $100. Where the $1,577 is Photographer $900 Rentals · estimated $231 Food · estimated $183 Supplies · estimated $137 Drinks · estimated $126 Find a way back under Do the photographer yourself instead of Sam Example Photo More on your plate · Up to $700 not paid yet. The $200 already paid is likely gone, and your agreement may charge a fee if you change it — check it first. −$700 Skip or trim \"canopies\" Safe cut · Not bought yet and fully in your hands — skipping or reducing it changes nothing already committed. −$83 Trim \"Disposable plates\" from the supplies run Safe cut · Not bought yet and fully in your hands — a smaller run changes nothing already committed. −$50 Trim or swap \"Grown-folks section: beer\" on the menu A real tradeoff for your guests · Not bought yet. Trimming food thins the menu — a real tradeoff for your guests, so weigh it before skipping for now. −$84 Ask Sam Example Photo about the price Their price is $900, $700 still to pay. A smaller package may cost less — nothing is saved until they agree. These find $917 of the $1,477. The rest is in the parts above — open one to change it, or change the budget. Open the list Or change the budget",
+   "ask": "Bring the plan inside your budget.",
+   "truth": "4 days — Friday, December 18 · on track",
+   "kicker": null,
+   "heroPart": "budget",
+   "calmHead": null,
+   "calmLine": null,
+   "calmNames": null,
+   "calmFine": null,
+   "calmDots": null,
+   "verdict": null,
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": null,
+   "segs": {
+    "done": 0,
+    "now": 0,
+    "open": 0
+   },
+   "tiles": [],
+   "then": "Then, in orderResolve 6 decisions10 days late · unblocks 1 more step6Confirm final guest countAdd a rain backupWho is running the grill? · 1 openBuy the remaining items · 42 left7 confirmed guests still need seats0 of 7 confirmed guests are seated",
+   "thenRows": [],
+   "look": null,
+   "card": {
+    "h3": "Where the $1,577 is",
+    "because": null,
+    "of": null,
+    "cta": "Open the list",
+    "mark": null,
+    "text": "$100 budget $1,477 over Your plan adds up to $1,577 — $677 of that is estimated. Your budget is $100. Where the $1,577 is Photographer $900 Rentals · estimated $231 Food · estimated $183 Supplies · estimated $137 Drinks · estimated $126 Find a way back under Do the photographer yourself instead of Sam Example Photo More on your plate · Up to $700 not paid yet. The $200 already paid is likely gone, and your agreement may charge a fee if you change it — check it first. −$700 Skip or trim \"canopies\" Safe cut · Not bought yet and fully in your hands — skipping or reducing it changes nothing alread"
+   },
+   "primary": [
+    {
+     "t": "Open the list",
+     "cls": "cta",
+     "r": {
+      "x": 38,
+      "y": 1445,
+      "w": 314,
+      "h": 54,
+      "top": 1445,
+      "bottom": 1499
+     }
+    }
+   ],
+   "heroRect": {
+    "x": 20,
+    "y": 20,
+    "w": 350,
+    "h": 1577,
+    "top": 20,
+    "bottom": 1597
+   }
+  },
+  "daysSaid": [
+   [
+    "truth",
+    4
+   ],
+   [
+    "eyebrow",
+    4
+   ]
+  ],
+  "longDateSaid": true,
+  "plan": null,
+  "counted": {
+   "said": [
+    5,
+    9
+   ],
+   "parts": [
+    {
+     "name": "Date & time",
+     "handled": true
+    },
+    {
+     "name": "Where it happens",
+     "handled": true
+    },
+    {
+     "name": "Venue address",
+     "handled": true
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "Who is running the grill? · 5 open",
+     "handled": false
+    },
+    {
+     "name": "Buy the remaining items · 42 left",
+     "handled": false
+    },
+    {
+     "name": "Vendors",
+     "handled": true
+    },
+    {
+     "name": "Add a rain backup",
+     "handled": false
+    },
+    {
+     "name": "Expected costs are $1,477 over your budget",
+     "handled": false
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "calm line",
+    "n": 5,
+    "m": 9
+   },
+   {
+    "name": "calm beads",
+    "n": 5,
+    "m": 9
+   },
+   {
+    "name": "What’s counted list (rows)",
+    "n": 5,
+    "m": 9
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 5,
+    "m": 9
+   }
+  ],
+  "lateRows": [],
+  "primary": [
+   {
+    "t": "Open the list",
+    "cls": "cta",
+    "r": {
+     "x": 38,
+     "y": 1445,
+     "w": 314,
+     "h": 54,
+     "top": 1445,
+     "bottom": 1499
+    }
+   }
+  ],
+  "ctaBelowFold": 655,
+  "canScroll": true
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "K1",
+   "what": "calm name is the plan name",
+   "expected": "Todd’s Winter Cookout",
+   "actual": "Todd’s Winter Cookout",
+   "pass": true
+  },
+  {
+   "id": "K2",
+   "what": "calm date label is the seed date",
+   "expected": "Fri, Dec 18",
+   "actual": "Fri, Dec 18",
+   "pass": true
+  },
+  {
+   "id": "K3",
+   "what": "calm ring says the days to go",
+   "expected": "4 days to go",
+   "actual": "4 days to go",
+   "pass": true
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the truth equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the eyebrow equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm line\" (5 of 9) equals the list beneath (What’s counted list (rows): 5 of 9)",
+   "expected": "5/9",
+   "actual": "5/9",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm beads\" (5 of 9) equals the list beneath (What’s counted list (rows): 5 of 9)",
+   "expected": "5/9",
+   "actual": "5/9",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (5 of 9) equals the list beneath (What’s counted list (rows): 5 of 9)",
+   "expected": "5/9",
+   "actual": "5/9",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (5 of 9) equals the list beneath (What’s counted list (rows): 5 of 9)",
+   "expected": "5/9",
+   "actual": "5/9",
+   "pass": true
+  },
+  {
+   "id": "A1",
+   "what": "calm entry ask equals the Next-step hero ask",
+   "expected": "bring the plan inside your budget",
+   "actual": "bring the plan inside your budget",
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 1,
+   "pass": true
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

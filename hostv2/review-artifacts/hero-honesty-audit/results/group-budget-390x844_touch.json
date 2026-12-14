@@ -1,0 +1,258 @@
+{
+ "id": "group-budget-390x844 touch",
+ "meta": {
+  "plan": "group",
+  "state": "budget",
+  "vp": "390x844 touch",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2027-06-14",
+  "date": "2027-06-18"
+ },
+ "data": {
+  "expDays": 4,
+  "kind": "future",
+  "calm": {
+   "name": "Group Trip",
+   "date": "Fri, Jun 18",
+   "ring": "4 days to go",
+   "ask": "One thing first: add your address.",
+   "line": "2 of 5 parts handled · Where it happens is next",
+   "dots": {
+    "done": 2,
+    "now": 1,
+    "open": 2
+   },
+   "lead": null,
+   "leadSub": null,
+   "then": [],
+   "asideShown": false,
+   "keys": 1,
+   "go": "Open the plan",
+   "goRect": {
+    "x": 28,
+    "y": 717,
+    "w": 334,
+    "h": 58,
+    "top": 717,
+    "bottom": 775
+   },
+   "text": "4 days Group Trip Fri, Jun 18 2 of 5 parts handled · Where it happens is next One thing first: add your address. Open the plan Everything else can wait."
+  },
+  "next": {
+   "text": "Jun 18–Jun 21 · 4 days Group Trip Name it Today 4 days Eight things slid. 11 steps before the day Here’s a calmer order Add your address. The date is close. Guests, weather and shopping all use it — a city or ZIP works too. Your street, city and state Save Town: Nashville, TN? That’s it I’ll sort this What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 2 of 5 parts of your plan handled · 1 needs unblocking Your plan, part by part Confirm the first day’s start time Add your address Guests handled Sort where everyone stays Budget handled Protect the moment: The group chat finally turns into a booked trip. + 2 more worth protecting Calls to make Worth a look — 8 open Checklist Needs you — 18 late 8 guests Budget set · $700 Close what’s counted ▴",
+   "heroText": "Jun 18–Jun 21 · 4 days Group Trip Name it Today 4 days Eight things slid. 11 steps before the day Here’s a calmer order Add your address. The date is close. Guests, weather and shopping all use it — a city or ZIP works too. Your street, city and state Save Town: Nashville, TN? That’s it I’ll sort this",
+   "ask": "Add your address.",
+   "truth": "4 days — Friday, June 18",
+   "kicker": null,
+   "heroPart": "location",
+   "calmHead": null,
+   "calmLine": null,
+   "calmNames": null,
+   "calmFine": null,
+   "calmDots": null,
+   "verdict": "The date is close.",
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": null,
+   "segs": {
+    "done": 0,
+    "now": 0,
+    "open": 0
+   },
+   "tiles": [],
+   "then": "Then, in orderSort where everyone staysother steps wait on thisConfirm the start time",
+   "thenRows": [],
+   "look": null,
+   "card": {
+    "h3": null,
+    "because": "Guests, weather and shopping all use it — a city or ZIP works too.",
+    "of": null,
+    "cta": null,
+    "mark": null,
+    "text": "Guests, weather and shopping all use it — a city or ZIP works too. Your street, city and state Save Town: Nashville, TN? That’s it I’ll sort this"
+   },
+   "primary": [],
+   "heroRect": {
+    "x": 20,
+    "y": 20,
+    "w": 350,
+    "h": 796,
+    "top": 20,
+    "bottom": 816
+   }
+  },
+  "daysSaid": [
+   [
+    "truth",
+    4
+   ],
+   [
+    "eyebrow",
+    4
+   ]
+  ],
+  "longDateSaid": false,
+  "plan": null,
+  "counted": {
+   "said": [
+    2,
+    5
+   ],
+   "parts": [
+    {
+     "name": "Confirm the first day’s start time",
+     "handled": false
+    },
+    {
+     "name": "Add your address",
+     "handled": false
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "Sort where everyone stays",
+     "handled": false
+    },
+    {
+     "name": "Budget",
+     "handled": true
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "calm line",
+    "n": 2,
+    "m": 5
+   },
+   {
+    "name": "calm beads",
+    "n": 2,
+    "m": 5
+   },
+   {
+    "name": "What’s counted list (rows)",
+    "n": 2,
+    "m": 5
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 2,
+    "m": 5
+   }
+  ],
+  "lateRows": [],
+  "primary": []
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "K1",
+   "what": "calm name is the plan name",
+   "expected": "Group Trip",
+   "actual": "Group Trip",
+   "pass": true
+  },
+  {
+   "id": "K2",
+   "what": "calm date label is the seed date",
+   "expected": "Fri, Jun 18",
+   "actual": "Fri, Jun 18",
+   "pass": true
+  },
+  {
+   "id": "K3",
+   "what": "calm ring says the days to go",
+   "expected": "4 days to go",
+   "actual": "4 days to go",
+   "pass": true
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the truth equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the eyebrow equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm line\" (2 of 5) equals the list beneath (What’s counted list (rows): 2 of 5)",
+   "expected": "2/5",
+   "actual": "2/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm beads\" (2 of 5) equals the list beneath (What’s counted list (rows): 2 of 5)",
+   "expected": "2/5",
+   "actual": "2/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (2 of 5) equals the list beneath (What’s counted list (rows): 2 of 5)",
+   "expected": "2/5",
+   "actual": "2/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (2 of 5) equals the list beneath (What’s counted list (rows): 2 of 5)",
+   "expected": "2/5",
+   "actual": "2/5",
+   "pass": true
+  },
+  {
+   "id": "A1",
+   "what": "calm entry ask equals the Next-step hero ask",
+   "expected": "add your address",
+   "actual": "add your address",
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 0,
+   "pass": false
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

@@ -1,0 +1,207 @@
+{
+ "id": "birthday-nodate-1440x900",
+ "meta": {
+  "plan": "birthday",
+  "state": "nodate",
+  "vp": "1440x900",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2027-04-20",
+  "date": null
+ },
+ "data": {
+  "expDays": null,
+  "kind": "nodate",
+  "next": {
+   "text": "Calendar Plan parts · 1 of 5 · What’s counted ▾ Today’s session 0 nothing due today Waiting on others 0 no one to wait on Date & time · No date yet Add the day. The date The date anchors every countdown, milestone, and shopping window. From To Set “From” to the first day. Then, in order Set your budget other steps wait on this Add your address Cook it yourself, order trays, cater it, or potluck? · 2 open What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 1 of 5 parts of your plan handled · 1 needs unblocking Your plan, part by part Add the event date to time the plan Add your address Guests handled Cook it yourself, order trays, cater it, or potluck? · 2 open Set your budget Protect the moment: The song starts and everyone turns to them at once. + 4 more worth protecting Calls to make Worth a look — 7 open Checklist Worth a look — 0 of 27 done 15 guests Food sourced Close what’s counted ▴",
+   "heroText": "Date & time · No date yet Add the day. The date The date anchors every countdown, milestone, and shopping window. From To Set “From” to the first day. Then, in order Set your budget other steps wait on this Add your address Cook it yourself, order trays, cater it, or potluck? · 2 open",
+   "ask": "Add the day.",
+   "truth": "No date yet, so nothing can be timed. Add the day and the rest of the plan falls into place.",
+   "kicker": "Date & time · No date yet",
+   "heroPart": null,
+   "calmHead": null,
+   "calmLine": null,
+   "calmNames": null,
+   "calmFine": null,
+   "calmDots": null,
+   "verdict": null,
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": "Plan parts · 1 of 5 · What’s counted ▾",
+   "segs": {
+    "done": 1,
+    "now": 1,
+    "open": 3
+   },
+   "tiles": [
+    {
+     "k": "session",
+     "n": "0",
+     "words": "nothing due today"
+    },
+    {
+     "k": "waiting",
+     "n": "0",
+     "words": "no one to wait on"
+    }
+   ],
+   "then": "Then, in order Set your budget other steps wait on this Add your address Cook it yourself, order trays, cater it, or potluck? · 2 open",
+   "thenRows": [
+    "Set your budget other steps wait on this",
+    "Add your address",
+    "Cook it yourself, order trays, cater it, or potluck? · 2 open"
+   ],
+   "look": null,
+   "card": {
+    "h3": "The date",
+    "because": "The date anchors every countdown, milestone, and shopping window.",
+    "of": "From",
+    "cta": null,
+    "mark": null,
+    "text": "The date The date anchors every countdown, milestone, and shopping window. From To Set “From” to the first day."
+   },
+   "primary": [],
+   "heroRect": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "top": 0,
+    "bottom": 0
+   }
+  },
+  "plan": null,
+  "counted": {
+   "said": [
+    1,
+    5
+   ],
+   "parts": [
+    {
+     "name": "Add the event date to time the plan",
+     "handled": false
+    },
+    {
+     "name": "Add your address",
+     "handled": false
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "Cook it yourself, order trays, cater it, or potluck? · 2 open",
+     "handled": false
+    },
+    {
+     "name": "Set your budget",
+     "handled": false
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "Next-step strip",
+    "n": 1,
+    "m": 5
+   },
+   {
+    "name": "strip segments",
+    "n": 1,
+    "m": 5
+   },
+   {
+    "name": "What’s counted list (rows)",
+    "n": 1,
+    "m": 5
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 1,
+    "m": 5
+   }
+  ],
+  "lateRows": [],
+  "primary": []
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": false,
+   "actual": false,
+   "pass": true
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "D4",
+   "what": "no date: the ask is the honest floor \"Add the day.\"",
+   "expected": "Add the day.",
+   "actual": "Add the day.",
+   "pass": true
+  },
+  {
+   "id": "D4b",
+   "what": "no date: the sub-line does not invent a count",
+   "expected": false,
+   "actual": false,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"Next-step strip\" (1 of 5) equals the list beneath (What’s counted list (rows): 1 of 5)",
+   "expected": "1/5",
+   "actual": "1/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"strip segments\" (1 of 5) equals the list beneath (What’s counted list (rows): 1 of 5)",
+   "expected": "1/5",
+   "actual": "1/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (1 of 5) equals the list beneath (What’s counted list (rows): 1 of 5)",
+   "expected": "1/5",
+   "actual": "1/5",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (1 of 5) equals the list beneath (What’s counted list (rows): 1 of 5)",
+   "expected": "1/5",
+   "actual": "1/5",
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 0,
+   "pass": false
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

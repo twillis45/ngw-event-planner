@@ -1,0 +1,24 @@
+{
+ "id": "money-hero-vs-screen",
+ "meta": {},
+ "data": {
+  "heroText": "Calendar Months Today · Mon, Dec 14 18 late Wed, Dec 16 Send: the day’s details Fri, Dec 18 The day 1 step on the day · starts 3 PM Plan parts · 5 of 9 · What’s counted ▾ Today’s session 0 nothing due today Waiting on others 5 replies Budget · $1,400 suggested How much do you want to spend? Lean Less than your plan’s $1,327 $200 $17 a head Mid‑range Less than your plan’s $1,327 $400 $33 a head All-out Less than your plan’s $1,327 $600 $50 a head Covers your plan $1,400 $117 a head A different amount Your plan’s lines come to about $1,327, so the first three won’t cover it. How we got these · 5",
+  "legend": ""
+ },
+ "checks": [
+  {
+   "id": "S1",
+   "what": "the budget question quotes a plan cost",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "S2",
+   "what": "the budget question’s plan cost equals the Your money screen’s expected cost",
+   "expected": 0,
+   "actual": 1327,
+   "pass": false
+  }
+ ]
+}

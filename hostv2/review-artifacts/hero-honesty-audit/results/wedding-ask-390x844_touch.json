@@ -1,0 +1,327 @@
+{
+ "id": "wedding-ask-390x844 touch",
+ "meta": {
+  "plan": "wedding",
+  "state": "ask",
+  "vp": "390x844 touch",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2027-09-14",
+  "date": "2027-09-18"
+ },
+ "data": {
+  "expDays": 4,
+  "kind": "future",
+  "calm": {
+   "name": "Wedding",
+   "date": "Sat, Sep 18",
+   "ring": "4 days to go",
+   "ask": "One thing first: how much do you want to spend?",
+   "line": "1 of 6 parts handled · Budget is next",
+   "dots": {
+    "done": 1,
+    "now": 1,
+    "open": 4
+   },
+   "lead": null,
+   "leadSub": null,
+   "then": [],
+   "asideShown": false,
+   "keys": 1,
+   "go": "Open the plan",
+   "goRect": {
+    "x": 28,
+    "y": 717,
+    "w": 334,
+    "h": 58,
+    "top": 717,
+    "bottom": 775
+   },
+   "text": "4 days Wedding Sat, Sep 18 1 of 6 parts handled · Budget is next One thing first: how much do you want to spend? Open the plan Everything else can wait."
+  },
+  "next": {
+   "text": "Saturday, September 18 · 4 days Wedding Name it Today 4 days Four things slid. 8 steps before the day Here’s a calmer order How much do you want to spend? The date is close. Peak wedding season prices Lean $17,100 $214 a head Mid‑range Covers your plan’s $15,799 $30,000 $375 a head All-out $42,800 $535 a head A different amount How we got these · 6 things not included Plan with $30,000 What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 1 of 6 parts of your plan handled · 1 needs unblocking Your plan, part by part Confirm the start time Add your address Guests handled Plated and seated, buffet, family-style, or stations? · 4 open Buy the remaining items · 7 left Set your budget You said this, and the plan doesn’t hold it Read from what you typed when you started. The plan won’t act on it — tap to tell me you’ve got it. “at a vineyard” Noted Protect the moment: The first look — just the two of them, before anyone else arrives. + 4 more worth protecting Calls to make Worth a look — 8 open Checklist Needs you — 10 late 80 guests Close what’s counted ▴",
+   "heroText": "Saturday, September 18 · 4 days Wedding Name it Today 4 days Four things slid. 8 steps before the day Here’s a calmer order How much do you want to spend? The date is close. Peak wedding season prices Lean $17,100 $214 a head Mid‑range Covers your plan’s $15,799 $30,000 $375 a head All-out $42,800 $535 a head A different amount How we got these · 6 things not included Plan with $30,000",
+   "ask": "How much do you want to spend?",
+   "truth": "4 days — Saturday, September 18",
+   "kicker": null,
+   "heroPart": "budget",
+   "calmHead": null,
+   "calmLine": null,
+   "calmNames": null,
+   "calmFine": null,
+   "calmDots": null,
+   "verdict": "The date is close.",
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": null,
+   "segs": {
+    "done": 0,
+    "now": 0,
+    "open": 0
+   },
+   "tiles": [],
+   "then": "Then, in order6 key vendors are still not bookedlate · others wait on it6Plan the foodother steps wait on thisConfirm the start timeAdd your addressBuy the remaining items · 7 left",
+   "thenRows": [],
+   "look": null,
+   "card": {
+    "h3": null,
+    "because": null,
+    "of": null,
+    "cta": "Plan with $30,000",
+    "mark": null,
+    "text": "Peak wedding season prices Lean $17,100 $214 a head Mid‑range Covers your plan’s $15,799 $30,000 $375 a head All-out $42,800 $535 a head A different amount How we got these · 6 things not included Plan with $30,000"
+   },
+   "primary": [
+    {
+     "t": "Plan with $30,000",
+     "cls": "cta.big",
+     "r": {
+      "x": 38,
+      "y": 657,
+      "w": 314,
+      "h": 58,
+      "top": 657,
+      "bottom": 715
+     }
+    }
+   ],
+   "heroRect": {
+    "x": 20,
+    "y": -192,
+    "w": 350,
+    "h": 965,
+    "top": -192,
+    "bottom": 773
+   }
+  },
+  "daysSaid": [
+   [
+    "truth",
+    4
+   ],
+   [
+    "eyebrow",
+    4
+   ]
+  ],
+  "longDateSaid": true,
+  "plan": null,
+  "counted": {
+   "said": [
+    1,
+    6
+   ],
+   "parts": [
+    {
+     "name": "Confirm the start time",
+     "handled": false
+    },
+    {
+     "name": "Add your address",
+     "handled": false
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "Plated and seated, buffet, family-style, or stations? · 4 open",
+     "handled": false
+    },
+    {
+     "name": "Buy the remaining items · 7 left",
+     "handled": false
+    },
+    {
+     "name": "Set your budget",
+     "handled": false
+    },
+    {
+     "name": "You said this, and the plan doesn’t hold it",
+     "handled": false
+    },
+    {
+     "name": "Read from what you typed when you started. The plan won’t act on it — tap to tell me you’ve got it.",
+     "handled": false
+    },
+    {
+     "name": "“at a vineyard”",
+     "handled": false
+    },
+    {
+     "name": "Noted",
+     "handled": false
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "calm line",
+    "n": 1,
+    "m": 6
+   },
+   {
+    "name": "calm beads",
+    "n": 1,
+    "m": 6
+   },
+   {
+    "name": "What’s counted list (rows)",
+    "n": 1,
+    "m": 10
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 1,
+    "m": 6
+   }
+  ],
+  "lateRows": [],
+  "primary": [
+   {
+    "t": "Plan with $30,000",
+    "cls": "cta.big",
+    "r": {
+     "x": 38,
+     "y": 657,
+     "w": 314,
+     "h": 58,
+     "top": 657,
+     "bottom": 715
+    }
+   }
+  ],
+  "ctaBelowFold": 0,
+  "canScroll": true
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "K1",
+   "what": "calm name is the plan name",
+   "expected": "Wedding",
+   "actual": "Wedding",
+   "pass": true
+  },
+  {
+   "id": "K2",
+   "what": "calm date label is the seed date",
+   "expected": "Sat, Sep 18",
+   "actual": "Sat, Sep 18",
+   "pass": true
+  },
+  {
+   "id": "K3",
+   "what": "calm ring says the days to go",
+   "expected": "4 days to go",
+   "actual": "4 days to go",
+   "pass": true
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the truth equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the eyebrow equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm line\" (1 of 6) equals the list beneath (What’s counted list (rows): 1 of 10)",
+   "expected": "1/10",
+   "actual": "1/6",
+   "pass": false
+  },
+  {
+   "id": "P1",
+   "what": "\"calm beads\" (1 of 6) equals the list beneath (What’s counted list (rows): 1 of 10)",
+   "expected": "1/10",
+   "actual": "1/6",
+   "pass": false
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (1 of 10) equals the list beneath (What’s counted list (rows): 1 of 10)",
+   "expected": "1/10",
+   "actual": "1/10",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (1 of 6) equals the list beneath (What’s counted list (rows): 1 of 10)",
+   "expected": "1/10",
+   "actual": "1/6",
+   "pass": false
+  },
+  {
+   "id": "A1",
+   "what": "calm entry ask equals the Next-step hero ask",
+   "expected": "how much do you want to spend",
+   "actual": "how much do you want to spend",
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$17,100 ... $214 a head\" is amount / 80 guests",
+   "expected": 214,
+   "actual": 214,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$30,000 ... $375 a head\" is amount / 80 guests",
+   "expected": 375,
+   "actual": 375,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "what": "\"$42,800 ... $535 a head\" is amount / 80 guests",
+   "expected": 535,
+   "actual": 535,
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 1,
+   "pass": true
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

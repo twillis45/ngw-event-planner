@@ -1,0 +1,357 @@
+{
+ "id": "elopement-budget-1440x900",
+ "meta": {
+  "plan": "elopement",
+  "state": "budget",
+  "vp": "1440x900",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2027-06-02",
+  "date": "2027-06-06"
+ },
+ "data": {
+  "expDays": 4,
+  "kind": "future",
+  "calm": {
+   "name": "Elopement",
+   "date": "Sun, Jun 6",
+   "ring": "4 days to go",
+   "ask": "One thing first: how are guests staying?",
+   "line": "4 of 7 parts handled · Date & time is next",
+   "dots": {
+    "done": 4,
+    "now": 0,
+    "open": 3
+   },
+   "lead": "Resolve \"How are guests staying\"",
+   "leadSub": "late",
+   "then": [
+    "Confirm the ground-transport plan 41 days late",
+    "Sort where everyone stays",
+    "Confirm the start time"
+   ],
+   "asideShown": true,
+   "keys": 5,
+   "go": "Open the plan",
+   "goRect": {
+    "x": 320,
+    "y": 601,
+    "w": 360,
+    "h": 58,
+    "top": 601,
+    "bottom": 659
+   },
+   "text": "4 days Elopement Sun, Jun 6 4 of 7 parts handled · Date & time is next One thing first: how are guests staying? Open the plan opens it Everything else can wait. When you’re ready Resolve \"How are guests staying\" late Then, in order Confirm the ground-transport plan 41 days late Sort where everyone stays Confirm the start time Each is one tap from the plan. The lit key opens it."
+  },
+  "next": {
+   "text": "Calendar Months Today · Wed, Jun 2 4 late Fri, Jun 4 Send: the day’s details Sat, Jun 5 Confirm photographer/officiant arrival, check the forecast, set the day-of timeline, order/pick up the small meal + champagne + 1 more Sun, Jun 6 The day 2 steps on the day · starts 3 PM Plan parts · 4 of 7 · What’s counted ▾ Today’s session 0 nothing due today Waiting on others 0 no one to wait on How are guests staying? The date is close. late Guests book on their own our pick Go with “Guests book on their own” A room block, no commitment A host-arranged Airbnb does it Then, in order Confirm the ground-transport plan 41 days late Sort where everyone stays other steps wait on this Confirm the start time What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 4 of 7 parts of your plan handled Your plan, part by part Confirm the start time Where it happens handled Guests handled Food handled Buy the remaining items · 5 left Sort where everyone stays Budget handled Protect the moment: Just the two of them, in the place they chose, saying the thing they mean. + 3 more worth protecting Calls to make Worth a look — 10 open Checklist Needs you — 14 late 2 guests Budget set · $700 Close what’s counted ▴",
+   "heroText": "How are guests staying? The date is close. late Guests book on their own our pick Go with “Guests book on their own” A room block, no commitment A host-arranged Airbnb does it Then, in order Confirm the ground-transport plan 41 days late Sort where everyone stays other steps wait on this Confirm the start time",
+   "ask": "How are guests staying?",
+   "truth": "4 days — Sunday, June 6",
+   "kicker": null,
+   "heroPart": null,
+   "calmHead": null,
+   "calmLine": null,
+   "calmNames": null,
+   "calmFine": null,
+   "calmDots": null,
+   "verdict": "The date is close.",
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": "Plan parts · 4 of 7 · What’s counted ▾",
+   "segs": {
+    "done": 4,
+    "now": 0,
+    "open": 3
+   },
+   "tiles": [
+    {
+     "k": "session",
+     "n": "0",
+     "words": "nothing due today"
+    },
+    {
+     "k": "waiting",
+     "n": "0",
+     "words": "no one to wait on"
+    }
+   ],
+   "then": "Then, in order Confirm the ground-transport plan 41 days late Sort where everyone stays other steps wait on this Confirm the start time",
+   "thenRows": [
+    "Confirm the ground-transport plan 41 days late",
+    "Sort where everyone stays other steps wait on this",
+    "Confirm the start time"
+   ],
+   "look": null,
+   "card": {
+    "h3": null,
+    "because": null,
+    "of": "late",
+    "cta": "Go with “Guests book on their own”",
+    "mark": null,
+    "text": "late Guests book on their own our pick Go with “Guests book on their own” A room block, no commitment A host-arranged Airbnb"
+   },
+   "primary": [
+    {
+     "t": "Go with “Guests book on their own”",
+     "cls": "cta.decopt-go",
+     "r": {
+      "x": 520,
+      "y": 358,
+      "w": 360,
+      "h": 58,
+      "top": 358,
+      "bottom": 416
+     }
+    }
+   ],
+   "heroRect": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "top": 0,
+    "bottom": 0
+   }
+  },
+  "daysSaid": [
+   [
+    "truth",
+    4
+   ]
+  ],
+  "longDateSaid": false,
+  "plan": null,
+  "counted": {
+   "said": [
+    4,
+    7
+   ],
+   "parts": [
+    {
+     "name": "Confirm the start time",
+     "handled": false
+    },
+    {
+     "name": "Where it happens",
+     "handled": true
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "Food",
+     "handled": true
+    },
+    {
+     "name": "Buy the remaining items · 5 left",
+     "handled": false
+    },
+    {
+     "name": "Sort where everyone stays",
+     "handled": false
+    },
+    {
+     "name": "Budget",
+     "handled": true
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "calm line",
+    "n": 4,
+    "m": 7
+   },
+   {
+    "name": "calm beads",
+    "n": 4,
+    "m": 7
+   },
+   {
+    "name": "Next-step strip",
+    "n": 4,
+    "m": 7
+   },
+   {
+    "name": "strip segments",
+    "n": 4,
+    "m": 7
+   },
+   {
+    "name": "What’s counted list (rows)",
+    "n": 4,
+    "m": 7
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 4,
+    "m": 7
+   }
+  ],
+  "lateRows": [
+   "Confirm the ground-transport plan 41 days late",
+   "Confirm the ground-transport plan 41 days late"
+  ],
+  "primary": [
+   {
+    "t": "Go with “Guests book on their own”",
+    "cls": "cta.decopt-go",
+    "r": {
+     "x": 520,
+     "y": 358,
+     "w": 360,
+     "h": 58,
+     "top": 358,
+     "bottom": 416
+    }
+   }
+  ],
+  "ctaBelowFold": 0,
+  "canScroll": true
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "K1",
+   "what": "calm name is the plan name",
+   "expected": "Elopement",
+   "actual": "Elopement",
+   "pass": true
+  },
+  {
+   "id": "K2",
+   "what": "calm date label is the seed date",
+   "expected": "Sun, Jun 6",
+   "actual": "Sun, Jun 6",
+   "pass": true
+  },
+  {
+   "id": "K3",
+   "what": "calm ring says the days to go",
+   "expected": "4 days to go",
+   "actual": "4 days to go",
+   "pass": true
+  },
+  {
+   "id": "C3",
+   "what": "\"Everything else can wait.\" never sits over a row the same entry calls late: Confirm the ground-transport plan 41 days late",
+   "expected": 0,
+   "actual": 2,
+   "pass": false
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the truth equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm line\" (4 of 7) equals the list beneath (What’s counted list (rows): 4 of 7)",
+   "expected": "4/7",
+   "actual": "4/7",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm beads\" (4 of 7) equals the list beneath (What’s counted list (rows): 4 of 7)",
+   "expected": "4/7",
+   "actual": "4/7",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"Next-step strip\" (4 of 7) equals the list beneath (What’s counted list (rows): 4 of 7)",
+   "expected": "4/7",
+   "actual": "4/7",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"strip segments\" (4 of 7) equals the list beneath (What’s counted list (rows): 4 of 7)",
+   "expected": "4/7",
+   "actual": "4/7",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (4 of 7) equals the list beneath (What’s counted list (rows): 4 of 7)",
+   "expected": "4/7",
+   "actual": "4/7",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (4 of 7) equals the list beneath (What’s counted list (rows): 4 of 7)",
+   "expected": "4/7",
+   "actual": "4/7",
+   "pass": true
+  },
+  {
+   "id": "A1",
+   "what": "calm entry ask equals the Next-step hero ask",
+   "expected": "how are guests staying",
+   "actual": "how are guests staying",
+   "pass": true
+  },
+  {
+   "id": "L1",
+   "what": "\"nothing due today\" while the list below carries a late row: Confirm the ground-transport plan 41 days late",
+   "expected": 0,
+   "actual": 2,
+   "pass": false
+  },
+  {
+   "id": "L2",
+   "what": "\"Confirm the ground-transport plan… 41 days late\" equals the seed (due 2027-04-22, today 2027-06-02)",
+   "expected": 41,
+   "actual": 41,
+   "pass": true
+  },
+  {
+   "id": "L2",
+   "what": "\"Confirm the ground-transport plan… 41 days late\" equals the seed (due 2027-04-22, today 2027-06-02)",
+   "expected": 41,
+   "actual": 41,
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 1,
+   "pass": true
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

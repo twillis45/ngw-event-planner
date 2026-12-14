@@ -1,0 +1,36 @@
+{
+ "id": "later-promise",
+ "meta": {
+  "vp": "1440x900",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2026-12-14",
+  "plan": "Cookout"
+ },
+ "data": {
+  "before": {
+   "ask": "Who is running the grill?",
+   "hint": false
+  },
+  "toasts": [],
+  "after": {
+   "ask": "Who is running the grill?"
+  }
+ },
+ "checks": [
+  {
+   "id": "Z0",
+   "what": "pressing L set the step aside (a comeback date was saved)",
+   "expected": true,
+   "actual": false,
+   "pass": false
+  },
+  {
+   "id": "Z1",
+   "what": "the hero moves on from the step set aside",
+   "expected": true,
+   "actual": false,
+   "pass": false
+  }
+ ]
+}

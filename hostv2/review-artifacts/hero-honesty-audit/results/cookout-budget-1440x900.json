@@ -1,0 +1,345 @@
+{
+ "id": "cookout-budget-1440x900",
+ "meta": {
+  "plan": "cookout",
+  "state": "budget",
+  "vp": "1440x900",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2026-12-14",
+  "date": "2026-12-18"
+ },
+ "data": {
+  "expDays": 4,
+  "kind": "future",
+  "calm": {
+   "name": "Todd’s Winter Cookout",
+   "date": "Fri, Dec 18",
+   "ring": "4 days to go",
+   "ask": "One thing first: who is running the grill?",
+   "line": "5 of 8 parts handled · Food is next",
+   "dots": {
+    "done": 5,
+    "now": 0,
+    "open": 3
+   },
+   "lead": "Resolve 6 decisions",
+   "leadSub": "10 days late · unblocks 1 more step",
+   "then": [
+    "Plan the food",
+    "Confirm final guest count",
+    "Add a rain backup"
+   ],
+   "asideShown": true,
+   "keys": 5,
+   "go": "Open the plan",
+   "goRect": {
+    "x": 320,
+    "y": 601,
+    "w": 360,
+    "h": 58,
+    "top": 601,
+    "bottom": 659
+   },
+   "text": "4 days Todd’s Winter Cookout Fri, Dec 18 5 of 8 parts handled · Food is next One thing first: who is running the grill? Open the plan opens it Everything else can wait. When you’re ready Resolve 6 decisions 10 days late · unblocks 1 more step Then, in order Plan the food Confirm final guest count Add a rain backup Each is one tap from the plan. The lit key opens it."
+  },
+  "next": {
+   "text": "Calendar Months Today · Mon, Dec 14 Nothing due today — next is Wednesday Wed, Dec 16 Send: the day’s details Fri, Dec 18 The day starts 3 PM Plan parts · 5 of 8 · What’s counted ▾ Today’s session 0 nothing due today Waiting on others 5 replies Who is running the grill? The plan uses our pick. Changing it now costs more than it did. Designated grill master (uncle / family pitmaster) our pick Go with designated grill master Host grills Hire a pitmaster / caterer does it Then, in order Plan the food other steps wait on this Confirm final guest count Add a rain backup Calls to make 5 What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 5 of 8 parts of your plan handled · 6 need unblocking Your plan, part by part Date & time handled Where it happens handled Venue address handled Guests handled Who is running the grill? · 5 open Buy the remaining items · 42 left Add a rain backup Budget handled Protect the moment: The grill master pulls the ribs and the whole yard smells right. + 5 more worth protecting Calls to make Worth a look — 7 open Checklist Not set yet — No tasks yet Date & time set 12 guests Budget set · $700 Close what’s counted ▴",
+   "heroText": "Who is running the grill? The plan uses our pick. Changing it now costs more than it did. Designated grill master (uncle / family pitmaster) our pick Go with designated grill master Host grills Hire a pitmaster / caterer does it Then, in order Plan the food other steps wait on this Confirm final guest count Add a rain backup Calls to make 5",
+   "ask": "Who is running the grill?",
+   "truth": "4 days — Friday, December 18 · on track",
+   "kicker": null,
+   "heroPart": null,
+   "calmHead": null,
+   "calmLine": null,
+   "calmNames": null,
+   "calmFine": null,
+   "calmDots": null,
+   "verdict": null,
+   "wrapped": null,
+   "wrappedTitle": null,
+   "wrappedOwed": null,
+   "prog": "Plan parts · 5 of 8 · What’s counted ▾",
+   "segs": {
+    "done": 5,
+    "now": 0,
+    "open": 3
+   },
+   "tiles": [
+    {
+     "k": "session",
+     "n": "0",
+     "words": "nothing due today"
+    },
+    {
+     "k": "waiting",
+     "n": "5",
+     "words": "replies"
+    }
+   ],
+   "then": "Then, in order Plan the food other steps wait on this Confirm final guest count Add a rain backup Calls to make 5",
+   "thenRows": [
+    "Plan the food other steps wait on this",
+    "Confirm final guest count",
+    "Add a rain backup",
+    "Calls to make 5"
+   ],
+   "look": null,
+   "card": {
+    "h3": null,
+    "because": "The plan uses our pick. Changing it now costs more than it did.",
+    "of": null,
+    "cta": "Go with designated grill master",
+    "mark": null,
+    "text": "The plan uses our pick. Changing it now costs more than it did. Designated grill master (uncle / family pitmaster) our pick Go with designated grill master Host grills Hire a pitmaster / caterer"
+   },
+   "primary": [
+    {
+     "t": "Go with designated grill master",
+     "cls": "cta.decopt-go",
+     "r": {
+      "x": 520,
+      "y": 318,
+      "w": 360,
+      "h": 58,
+      "top": 318,
+      "bottom": 376
+     }
+    }
+   ],
+   "heroRect": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "top": 0,
+    "bottom": 0
+   }
+  },
+  "daysSaid": [
+   [
+    "truth",
+    4
+   ]
+  ],
+  "longDateSaid": false,
+  "plan": null,
+  "counted": {
+   "said": [
+    5,
+    8
+   ],
+   "parts": [
+    {
+     "name": "Date & time",
+     "handled": true
+    },
+    {
+     "name": "Where it happens",
+     "handled": true
+    },
+    {
+     "name": "Venue address",
+     "handled": true
+    },
+    {
+     "name": "Guests",
+     "handled": true
+    },
+    {
+     "name": "Who is running the grill? · 5 open",
+     "handled": false
+    },
+    {
+     "name": "Buy the remaining items · 42 left",
+     "handled": false
+    },
+    {
+     "name": "Add a rain backup",
+     "handled": false
+    },
+    {
+     "name": "Budget",
+     "handled": true
+    }
+   ]
+  },
+  "progSources": [
+   {
+    "name": "calm line",
+    "n": 5,
+    "m": 8
+   },
+   {
+    "name": "calm beads",
+    "n": 5,
+    "m": 8
+   },
+   {
+    "name": "Next-step strip",
+    "n": 5,
+    "m": 8
+   },
+   {
+    "name": "strip segments",
+    "n": 5,
+    "m": 8
+   },
+   {
+    "name": "What’s counted list (rows)",
+    "n": 5,
+    "m": 8
+   },
+   {
+    "name": "What’s counted headline",
+    "n": 5,
+    "m": 8
+   }
+  ],
+  "lateRows": [],
+  "primary": [
+   {
+    "t": "Go with designated grill master",
+    "cls": "cta.decopt-go",
+    "r": {
+     "x": 520,
+     "y": 318,
+     "w": 360,
+     "h": 58,
+     "top": 318,
+     "bottom": 376
+    }
+   }
+  ],
+  "ctaBelowFold": 0,
+  "canScroll": true
+ },
+ "checks": [
+  {
+   "id": "K0",
+   "what": "the calm entry shows exactly when the plan has a date that is not past",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "K1",
+   "what": "calm name is the plan name",
+   "expected": "Todd’s Winter Cookout",
+   "actual": "Todd’s Winter Cookout",
+   "pass": true
+  },
+  {
+   "id": "K2",
+   "what": "calm date label is the seed date",
+   "expected": "Fri, Dec 18",
+   "actual": "Fri, Dec 18",
+   "pass": true
+  },
+  {
+   "id": "K3",
+   "what": "calm ring says the days to go",
+   "expected": "4 days to go",
+   "actual": "4 days to go",
+   "pass": true
+  },
+  {
+   "id": "C3",
+   "what": "\"Everything else can wait.\" never sits over a row the same entry calls late: Resolve 6 decisions 10 days late · unblocks 1 more step",
+   "expected": 0,
+   "actual": 1,
+   "pass": false
+  },
+  {
+   "id": "N0",
+   "what": "the Next step screen is up after the calm entry closes",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "what": "days to go in the truth equals the seed",
+   "expected": 4,
+   "actual": 4,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm line\" (5 of 8) equals the list beneath (What’s counted list (rows): 5 of 8)",
+   "expected": "5/8",
+   "actual": "5/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"calm beads\" (5 of 8) equals the list beneath (What’s counted list (rows): 5 of 8)",
+   "expected": "5/8",
+   "actual": "5/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"Next-step strip\" (5 of 8) equals the list beneath (What’s counted list (rows): 5 of 8)",
+   "expected": "5/8",
+   "actual": "5/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"strip segments\" (5 of 8) equals the list beneath (What’s counted list (rows): 5 of 8)",
+   "expected": "5/8",
+   "actual": "5/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted list (rows)\" (5 of 8) equals the list beneath (What’s counted list (rows): 5 of 8)",
+   "expected": "5/8",
+   "actual": "5/8",
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "what": "\"What’s counted headline\" (5 of 8) equals the list beneath (What’s counted list (rows): 5 of 8)",
+   "expected": "5/8",
+   "actual": "5/8",
+   "pass": true
+  },
+  {
+   "id": "A1",
+   "what": "calm entry ask equals the Next-step hero ask",
+   "expected": "who is running the grill",
+   "actual": "who is running the grill",
+   "pass": true
+  },
+  {
+   "id": "G1",
+   "what": "Waiting-on-others count equals the seed guests with no answer",
+   "expected": 5,
+   "actual": 5,
+   "pass": true
+  },
+  {
+   "id": "H1",
+   "what": "exactly one primary hero action is emphasized on Next step",
+   "expected": 1,
+   "actual": 1,
+   "pass": true
+  },
+  {
+   "id": "V1",
+   "what": "no sideways scroll",
+   "expected": true,
+   "actual": true,
+   "pass": true
+  },
+  {
+   "id": "V2",
+   "what": "no uncaught page errors",
+   "expected": [],
+   "actual": [],
+   "pass": true
+  }
+ ]
+}

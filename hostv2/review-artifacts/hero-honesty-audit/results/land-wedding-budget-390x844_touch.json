@@ -1,0 +1,35 @@
+{
+ "id": "land-wedding-budget-390x844 touch",
+ "meta": {
+  "vp": "390x844 touch",
+  "look": "neu",
+  "theme": "dark",
+  "today": "2027-09-14",
+  "plan": "Wedding"
+ },
+ "data": {
+  "before": {
+   "ask": "Add your address.",
+   "kicker": null,
+   "card": {
+    "h3": null,
+    "because": "Guests, weather and shopping all use it — a city or ZIP works too.",
+    "of": null,
+    "cta": null,
+    "mark": null,
+    "text": "Guests, weather and shopping all use it — a city or ZIP works too. Your street, city and state Save I’ll sort this"
+   },
+   "prog": null,
+   "primary": []
+  }
+ },
+ "checks": [
+  {
+   "id": "X0",
+   "what": "a hero key exists to press",
+   "expected": true,
+   "actual": false,
+   "pass": false
+  }
+ ]
+}
