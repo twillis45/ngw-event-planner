@@ -147,6 +147,9 @@ describe('getEventSyncStatus honesty', () => {
 });
 
 describe('recordSaveResult (the shell glue replacing the swallow-everything catch)', () => {
+  test('a save that did not fit on the device is a failure, never "local only" or synced (quota fix, 12/14/2026)', () => {
+    expect(recordSaveResult({ id: 'e-full' }, { ok: false, queued: false, reason: 'local-write-failed' })).toBe(SYNC_STATUS.SYNC_FAILED);
+  });
   test('{ ok: true } → stamps a real success', () => {
     expect(recordSaveResult({ id: 'e1' }, { ok: true })).toBe(SYNC_STATUS.SYNCED);
     expect(getLastSyncTime('e1')).not.toBeNull();

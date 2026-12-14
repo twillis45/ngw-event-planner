@@ -19,6 +19,7 @@ import { mintEventId } from '../eventIds';
 import { mergePlan } from '../mergePlan';
 import { isSampleEventId, SAMPLE_REFUSED } from '../samplePlan';
 import { refusedRoleFromError } from '../cohostRoles';
+import { shedOldestBackup } from '../customEventStore';
 
 const onLine = () => (typeof navigator !== 'undefined' ? navigator.onLine : null);
 
@@ -33,7 +34,14 @@ function readLocal() {
 function writeLocal(events) {
   // Board (Majors): a swallowed write here = silent data loss (e.g. iOS Private Mode);
   // the planner still sees "autosaved". Capture it instead of dropping it silently.
-  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(events)); } catch (e) { captureError(e, { where: 'events.writeLocal', count: events?.length }); }
+  // A full device sheds its oldest backups first and retries (12/14/2026); true when
+  // the plan is on the device, false when it is not — saveEvent says so.
+  try {
+    const raw = JSON.stringify(events);
+    for (;;) {
+      try { localStorage.setItem(LOCAL_KEY, raw); return true; } catch (e) { if (!shedOldestBackup()) throw e; }
+    }
+  } catch (e) { captureError(e, { where: 'events.writeLocal', count: events?.length }); return false; }
 }
 function getPending() {
   try { return JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); } catch { return []; }
@@ -770,21 +778,24 @@ export async function loadEvents() {
  */
 export async function saveEvent(event, opts = {}) {
   const local = readLocal();
-  writeLocal(local.some((e) => e.id === event.id)
+  const kept = writeLocal(local.some((e) => e.id === event.id)
     ? local.map((e) => (e.id === event.id ? event : e))
     : [...local, event]);
+  // The device copy did not land (storage full, nothing left to shed): never
+  // answer as if it had. Only a cloud save below can still make this edit safe.
+  const LOCAL_FAILED = { ok: false, queued: false, reason: 'local-write-failed' };
 
   // A SAMPLE PLAN STAYS ON THIS DEVICE (lib/samplePlan). The device copy above
   // is kept as before; nothing is written to the account and nothing is queued.
-  if (isSampleEventId(event.id)) return { ...SAMPLE_REFUSED };
-  if (!isSupabaseConfigured() || !supabase) return { ok: false, queued: false, reason: 'not-configured' };
+  if (isSampleEventId(event.id)) return kept ? { ...SAMPLE_REFUSED } : LOCAL_FAILED;
+  if (!isSupabaseConfigured() || !supabase) return kept ? { ok: false, queued: false, reason: 'not-configured' } : LOCAL_FAILED;
   // Marked BEFORE the first await (issue #100, D-7): until the write settles the
   // event is neither queued nor re-stamped, and a pull landing in that gap read
   // it as synced and adopted the older cloud row over the edit.
   saving.set(event.id, (saving.get(event.id) || 0) + 1);
   // `opts.base`: the version this copy was built on, when the caller knows it
   // is older than the newest this device has seen (see queuedBase).
-  try { return await saveEventToCloud(event, opts && opts.base); } finally {
+  try { const r = await saveEventToCloud(event, opts && opts.base); return kept ? r : { ...r, localSaved: false }; } finally {
     const n = (saving.get(event.id) || 1) - 1;
     if (n > 0) saving.set(event.id, n); else saving.delete(event.id);
   }

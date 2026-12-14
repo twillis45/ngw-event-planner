@@ -296,6 +296,11 @@ export function recordSaveResult(event, result) {
     markEventSyncAttemptFailed(id, NOT_IN_ACCOUNT_MARKER);
     return SYNC_STATUS.NOT_IN_ACCOUNT;
   }
+  if (result && result.reason === 'local-write-failed') {
+    // The device copy did not land (storage full) and nothing reached the account.
+    markEventSyncAttemptFailed(id, 'Save didn’t fit on this device');
+    return SYNC_STATUS.SYNC_FAILED;
+  }
   if (result && result.queued) {
     // reason 'error' = the cloud attempt genuinely failed; 'no-studio' = queued
     // while waiting on account setup — that is waiting, not failure.

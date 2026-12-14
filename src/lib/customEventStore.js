@@ -81,6 +81,38 @@ export function readCustomEvents() {
   return Array.isArray(list) ? list.filter((e) => e && e.id) : [];
 }
 
+// Every backup copy on the device, indexed or not, oldest first. The index holds
+// the newest MAX_BACKUPS; a copy whose index write failed (quota) was an orphan
+// that nothing ever dropped — 11 of the owner's 21 (12/14/2026). Reading the keys
+// themselves reconciles them: they age out with the rest, oldest first.
+const stampOf = (k) => Number(String(k).slice(BACKUP_PREFIX.length)) || 0;
+const allBackupKeys = (ls, indexed) => {
+  const seen = new Set(indexed);
+  for (let i = 0; i < ls.length; i += 1) {
+    const k = ls.key(i);
+    if (k && k.startsWith(BACKUP_PREFIX)) seen.add(k);
+  }
+  return [...seen].sort((a, b) => stampOf(a) - stampOf(b));   // stable: ties keep index order
+};
+
+/**
+ * A full device: drop the OLDEST backup (indexed or orphan) to make room.
+ * Never the newest backup and never the live store. Returns true when a copy
+ * was dropped, false when nothing more may be.
+ */
+export function shedOldestBackup() {
+  const ls = store();
+  if (!ls) return false;
+  const index = readJSON(ls, LS_BACKUP_INDEX, []);
+  const prior = Array.isArray(index) ? index : [];
+  const keys = allBackupKeys(ls, prior);
+  if (keys.length <= 1) return false;
+  const drop = keys[0];
+  try { ls.removeItem(drop); } catch { return false; }
+  try { ls.setItem(LS_BACKUP_INDEX, JSON.stringify(prior.filter((k) => k !== drop))); } catch { /* the index only shrank */ }
+  return true;
+};
+
 /**
  * Snapshot the store under a timestamped key, and return that key.
  *
@@ -95,7 +127,7 @@ export function backupCustomEvents(now = Date.now()) {
   const key = `${BACKUP_PREFIX}${now}`;
   try {
     const index = readJSON(ls, LS_BACKUP_INDEX, []);
-    const prior = Array.isArray(index) ? index : [];
+    const prior = allBackupKeys(ls, Array.isArray(index) ? index : []);
     // ONE COPY PER STATE (owner's demo, 11/15/2026: Settings listed two "saved
     // copies" with the same time). A write that changes nothing would snapshot
     // the same data again; the newest copy already holds it, so it is reused.
@@ -251,9 +283,13 @@ export function saveCustomEvents(next, opts = {}) {
   }
 
   const backupKey = backupCustomEvents(opts.now || Date.now());
-  try {
-    ls.setItem(LS_CUSTOMS, JSON.stringify(list));
-  } catch (e) {
+  // A full device sheds its oldest backups and tries again before it gives up.
+  let wrote = false;
+  const raw = JSON.stringify(list);
+  for (;;) {
+    try { ls.setItem(LS_CUSTOMS, raw); wrote = true; break; } catch { if (!shedOldestBackup()) break; }
+  }
+  if (!wrote) {
     reportFailure('save', { where: 'customEventStore.save', reason: 'write-failed', eventId: opts.eventId });
     return { ok: false, wrote: false, backupKey, dropped, reason: 'write-failed' };
   }
