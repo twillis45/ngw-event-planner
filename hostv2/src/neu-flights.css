@@ -103,7 +103,7 @@
 @media (min-width:720px){
   /* the shell holds a part page to a reading measure (about 780px); rows and a side panel need more, so these stages break out of it, centred, up to 1060px and
      never past the room beside the rail (340px rail + gutters). Under 1024 there is no rail and the column is already the screen. */
-  [data-neu] .neu-fl[data-flights-stage="compare"], [data-neu] .neu-fl[data-flights-stage="expired"]{ width:max(100%, min(1060px, calc(100vw - 400px))); margin-inline-end:calc(100% - max(100%, min(1060px, calc(100vw - 400px)))); }
+  [data-neu] .neu-fl[data-flights-stage="compare"], [data-neu] .neu-fl[data-flights-stage="expired"], [data-neu] .neu-fl[data-flights-stage="pasted"]{ width:max(100%, min(1060px, calc(100vw - 400px))); margin-inline-end:calc(100% - max(100%, min(1060px, calc(100vw - 400px)))); }
   /* the page title steps back so a price is the largest type on Compare and Drafts */
   [data-neu] .neu-fl[data-flights-stage="compare"] .neu-fl-h1, [data-neu] .neu-fl[data-flights-stage="expired"] .neu-fl-h1, [data-neu] .neu-fl[data-flights-stage="pasted"] .neu-fl-h1{ font-size:24px; font-weight:700; }
   [data-neu] .neu-fl[data-flights-stage="pasted"], [data-neu] .neu-fl[data-flights-stage="compare"], [data-neu] .neu-fl[data-flights-stage="expired"]{ position:relative; gap:10px; }
@@ -223,4 +223,38 @@
   [data-neu] .neu-fl-panelx{ display:flex; position:sticky; top:12px; bottom:auto; align-self:start; padding:16px 18px; border-radius:24px; }
   [data-neu] .neu-fl-panelx .neu-fl-bigprice{ font-size:34px; }
   [data-neu][data-neu] .neu-fl-sheetact{ display:none; }
+}
+
+/* ─── THE TOP OF COMPARE AND DRAFTS (boards FD1-FD11; owner 12/14/2026, "fold only on flights") ───
+   The first fare was 273px lower than the board drew it, because the shell's part-page header wraps the cockpit. On the three stages that list fares as rows
+   (compare, expired, pasted), from 720px up, the header is pulled into ONE row and the counter folds to one line. Everything is scoped with :has() to a Bookings page
+   that is showing one of those stages, so the counter and the header of every other section (lodging, food, the other Bookings views) keep the shell's own rules,
+   and the phone (under 720px) is not touched. The words of the counter are the shell's own, unchanged; only their layout moves. */
+@media (min-width:720px){
+  /* the cockpit's own box stops being the containing block, so its step row lines up with the shell's Back row, which is positioned against the same box */
+  [data-neu] .neu-fl:is([data-flights-stage="compare"], [data-flights-stage="expired"], [data-flights-stage="pasted"]){ position:static; }
+  /* 1. the empty band under Back: the menu joins the Back row at the right instead of holding a row of its own */
+  [data-neu][data-neu] .view[data-view="vendors"]:has(.neu-fl:is([data-flights-stage="compare"], [data-flights-stage="expired"], [data-flights-stage="pasted"])) > .ltrow{ position:absolute; top:calc(6px + env(safe-area-inset-top, 0px)); right:32px; margin:0; z-index:5; }
+  /* 2. the counter, one line: the label, then the figure, on one baseline */
+  [data-neu][data-neu] .view[data-view="vendors"]:has(.neu-fl:is([data-flights-stage="compare"], [data-flights-stage="expired"], [data-flights-stage="pasted"])) .partpage .parthero{ flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:0 10px; margin:6px 2px 8px; }
+  [data-neu][data-neu] .view[data-view="vendors"]:has(.neu-fl:is([data-flights-stage="compare"], [data-flights-stage="expired"], [data-flights-stage="pasted"])) .partpage .parthero .lbl{ font-size:15px; }
+  [data-neu][data-neu] .view[data-view="vendors"]:has(.neu-fl:is([data-flights-stage="compare"], [data-flights-stage="expired"], [data-flights-stage="pasted"])) .partpage .parthero .fig{ font-size:20px; line-height:1.2; letter-spacing:-.01em; }
+  /* 3. the step row (Back, the dots, the step, "3 of 5") sits in the shell's Back row, between its Back (at most 132px) and the menu */
+  [data-neu][data-neu] .view[data-view="vendors"]:has(.neu-fl:is([data-flights-stage="compare"], [data-flights-stage="expired"], [data-flights-stage="pasted"])) > .navbar .backbtn{ max-width:132px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  [data-neu] .neu-fl:is([data-flights-stage="compare"], [data-flights-stage="expired"], [data-flights-stage="pasted"]) > .neu-fl-steps{ position:absolute; top:calc(6px + env(safe-area-inset-top, 0px)); left:168px; right:84px; flex-wrap:nowrap; z-index:5; }
+}
+/* the panel is BESIDE the rows from 1024px: what an expired fare needs (the typed total, the long note) lives in the panel, so the expired row is one short row,
+   and "What choosing changes" is two tight lines per fare (the tile beside a name over its total), not four loose ones */
+@media (min-width:1024px){
+  [data-neu] .neu-fl-row.is-expired{ grid-template-columns:minmax(0,1fr) auto auto; grid-template-areas:"who xs rm" "when xs rm"; column-gap:0; }
+  [data-neu] .neu-fl-row.is-expired .neu-fl-xs{ margin-left:12px; align-self:center; }
+  [data-neu] .neu-fl-row.is-expired .neu-fl-rm{ margin-left:12px; justify-self:end; align-self:center; }
+  [data-neu] .neu-fl-row.is-expired .neu-fl-lead{ font-size:15px; }
+  [data-neu] .neu-fl-pretype{ display:flex; flex-direction:column; gap:8px; }
+  [data-neu] .neu-fl-changes{ gap:6px; }
+  [data-neu] .neu-fl-changes .neu-fl-change{ display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:0 8px; }
+  [data-neu] .neu-fl-changes .neu-fl-change .neu-fl-airline{ display:contents; }
+  [data-neu] .neu-fl-changes .neu-fl-change .neu-fl-marks{ grid-row:1 / span 2; }
+  [data-neu] .neu-fl-changes .neu-fl-change .neu-fl-airline > span:not(.neu-fl-marks){ grid-column:2; grid-row:1; }
+  [data-neu] .neu-fl-changes .neu-fl-change > b{ grid-column:2; grid-row:2; }
 }
