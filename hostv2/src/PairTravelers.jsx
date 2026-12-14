@@ -25,8 +25,9 @@ export default function PairTravelers({ ev, save, nav }) {
     </div>
   );
   return (
-    <div className="pt" data-pair-travelers>
+    <main className="view" data-view="pair-travelers">
       {nav}
+      <div className="pt" data-pair-travelers>
       <p className="pt-sub">The two of you, and what each needs. Nothing here is sent to anyone.</p>
       {gaps.length > 0 && (
         <ul className="pt-gaps" data-traveler-gaps aria-label="Worth fixing">
@@ -46,6 +47,7 @@ export default function PairTravelers({ ev, save, nav }) {
           {field(i, 'access', 'Anything that needs planning around (mobility, a seat, medicine)')}
           {field(i, 'emergency', 'Emergency contact, a name and a phone')}
         </section>))}
-    </div>
+      </div>
+    </main>
   );
 }
