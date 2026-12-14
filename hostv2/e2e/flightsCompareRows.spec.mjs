@@ -146,5 +146,19 @@ for (const [tag, v, panelKind] of CONFIGS) {
       const rg = await geometry(row); const list = await geometry(rowsOf(fl).nth(1)); expect(rg.w).toBeGreaterThan(list.w * 0.98);
       await row.getByRole('button', { name: 'Remove Delta' }).click(); await expect(rowsOf(fl)).toHaveCount(1);
     });
+
+    test('an expired fare row keeps its controls apart and readable, and a live fare price is still on screen', async ({ page }) => {
+      const old = { ...KEPT4[0], expiresAt: '2020-01-01T00:00:00Z' };
+      const fl = await boot(page, { ...v, trip: withOptions([old, KEPT4[1], KEPT4[2]]) });
+      const row = fl.locator('[data-fare-row][data-expired]'); await expect(row).toHaveCount(1);
+      const m = await row.evaluate((el) => {
+        const bs = [...el.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => ({ t: (b.getAttribute('aria-label') || b.textContent).trim(), r: b.getBoundingClientRect(), clipped: b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1 }));
+        const hit = []; for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) { const a = bs[i].r, b = bs[j].r; if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) hit.push(bs[i].t + ' x ' + bs[j].t); }
+        const inp = el.querySelector('input'); return { hit, clipped: bs.filter((b) => b.clipped).map((b) => b.t), h: el.getBoundingClientRect().height, small: bs.filter((b) => b.r.width < 44 || b.r.height < 44).map((b) => b.t + ' ' + Math.round(b.r.width) + 'x' + Math.round(b.r.height)), inputOk: !!inp && inp.getBoundingClientRect().width >= 120 };
+      });
+      expect(m.hit, 'buttons that overlap each other').toEqual([]); expect(m.clipped, 'buttons whose text is cut off').toEqual([]); expect(m.small, 'buttons under 44px').toEqual([]);
+      expect(m.inputOk, 'the retype field is wide enough to type in').toBe(true); expect(m.h, "expired row height").toBeLessThanOrEqual(300);
+      const live = await geometry(fl.locator('[data-fare-row]:not([data-expired]) [data-row-price]').first()); expect(live.y + live.h, 'a live fare price is inside the first screen').toBeLessThanOrEqual(v.h);
+    });
   });
 }

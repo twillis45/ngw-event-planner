@@ -71,10 +71,13 @@ for (const [tag, v] of CONFIGS) {
         // WHAT COUNTS AS AN EFFECT (and what does not). Focus moving to the pressed control is NOT an effect: a click on any button moves focus, so a dead button
         // used to look alive. An effect is one of: the stage, the page address, a dialog, an aria-pressed / aria-checked / aria-expanded / checked / disabled state,
         // any text or attribute in the cockpit (excluding focus), or the saved plan (kept fares, chosen fare, removed fare, a typed total).
+        // A click on a row also FOCUSES that row (data-focused / aria-current, and the side panel or sheet that previews it). That is not the pressed control's own effect, so a
+        // dead Remove on rows 2 to 4 used to look alive. The markup compared here leaves the focus marks and the preview panel out; the saved plan and row count still count.
         const effects = () => pg.evaluate(() => {
           const root = document.querySelector('[data-neu-flights]');
+          const focusFree = (r) => { const c = r.cloneNode(true); c.querySelectorAll('[data-flights-panel]').forEach((e) => e.remove()); c.querySelectorAll('[data-focused],[aria-current]').forEach((e) => { e.removeAttribute('data-focused'); e.removeAttribute('aria-current'); }); return c.innerHTML; };
           const states = [...root.querySelectorAll('[aria-pressed],[aria-checked],[aria-expanded],input,button')].map((e) => [e.getAttribute('aria-pressed'), e.getAttribute('aria-checked'), e.getAttribute('aria-expanded'), e.checked === undefined ? '' : e.checked, e.disabled === undefined ? '' : e.disabled].join('/')).join('|');
-          return { stage: root.getAttribute('data-flights-stage'), url: location.href, dialogs: document.querySelectorAll('[role="dialog"]').length, states, markup: root.innerHTML, saved: localStorage.getItem('ngw-hostv2-custom-events') };
+          return { stage: root.getAttribute('data-flights-stage'), url: location.href, dialogs: document.querySelectorAll('[role="dialog"]').length, states, markup: focusFree(root), saved: localStorage.getItem('ngw-hostv2-custom-events') };
         });
         const changed = (x, y) => Object.keys(x).filter((k) => x[k] !== y[k]);
         // A control that is allowed to change nothing is listed here with its reason in one line. None is: the one documented no-op, a sort tab that is already on,
