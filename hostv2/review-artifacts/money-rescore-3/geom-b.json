@@ -1,0 +1,658 @@
+[
+ {
+  "k": "under",
+  "w": 360,
+  "h": 780,
+  "th": "dark",
+  "ls": [
+   {
+    "txt": "left of your $2,000 ",
+    "top": 168.2,
+    "bot": 186.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(154, 160, 168)",
+    "bg": "rgb(30, 32, 36)",
+    "ratio": 6.19,
+    "lines": 1,
+    "sh": 18,
+    "ch": 18
+   },
+   {
+    "txt": "Based on what everyt",
+    "top": 188.2,
+    "bot": 224.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(154, 160, 168)",
+    "bg": "rgb(30, 32, 36)",
+    "ratio": 6.19,
+    "lines": 2,
+    "sh": 36,
+    "ch": 36
+   }
+  ],
+  "wellTop": 324.1875,
+  "wellBot": 684.1875,
+  "footTop": 824.1875,
+  "vh": 780,
+  "figTop": 120
+ },
+ {
+  "k": "over",
+  "w": 360,
+  "h": 780,
+  "th": "dark",
+  "ls": [
+   {
+    "txt": "over your $600 budge",
+    "top": 168.2,
+    "bot": 186.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(154, 160, 168)",
+    "bg": "rgb(30, 32, 36)",
+    "ratio": 6.19,
+    "lines": 1,
+    "sh": 18,
+    "ch": 18
+   },
+   {
+    "txt": "Based on what everyt",
+    "top": 188.2,
+    "bot": 224.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(154, 160, 168)",
+    "bg": "rgb(30, 32, 36)",
+    "ratio": 6.19,
+    "lines": 2,
+    "sh": 36,
+    "ch": 36
+   }
+  ],
+  "wellTop": 324.1875,
+  "wellBot": 684.1875,
+  "footTop": 1303.1875,
+  "vh": 780,
+  "figTop": 120
+ },
+ {
+  "k": "under",
+  "w": 360,
+  "h": 780,
+  "th": "light",
+  "ls": [
+   {
+    "txt": "left of your $2,000 ",
+    "top": 168.2,
+    "bot": 186.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(78, 84, 92)",
+    "bg": "rgb(230, 233, 237)",
+    "ratio": 6.28,
+    "lines": 1,
+    "sh": 18,
+    "ch": 18
+   },
+   {
+    "txt": "Based on what everyt",
+    "top": 188.2,
+    "bot": 224.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(78, 84, 92)",
+    "bg": "rgb(230, 233, 237)",
+    "ratio": 6.28,
+    "lines": 2,
+    "sh": 36,
+    "ch": 36
+   }
+  ],
+  "wellTop": 324.1875,
+  "wellBot": 684.1875,
+  "footTop": 824.1875,
+  "vh": 780,
+  "figTop": 120
+ },
+ {
+  "k": "over",
+  "w": 360,
+  "h": 780,
+  "th": "light",
+  "ls": [
+   {
+    "txt": "over your $600 budge",
+    "top": 168.2,
+    "bot": 186.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(78, 84, 92)",
+    "bg": "rgb(230, 233, 237)",
+    "ratio": 6.28,
+    "lines": 1,
+    "sh": 18,
+    "ch": 18
+   },
+   {
+    "txt": "Based on what everyt",
+    "top": 188.2,
+    "bot": 224.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(78, 84, 92)",
+    "bg": "rgb(230, 233, 237)",
+    "ratio": 6.28,
+    "lines": 2,
+    "sh": 36,
+    "ch": 36
+   }
+  ],
+  "wellTop": 324.1875,
+  "wellBot": 684.1875,
+  "footTop": 1303.1875,
+  "vh": 780,
+  "figTop": 120
+ },
+ {
+  "k": "under",
+  "w": 390,
+  "h": 844,
+  "th": "dark",
+  "ls": [
+   {
+    "txt": "left of your $2,000 ",
+    "top": 168.2,
+    "bot": 186.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(154, 160, 168)",
+    "bg": "rgb(30, 32, 36)",
+    "ratio": 6.19,
+    "lines": 1,
+    "sh": 18,
+    "ch": 18
+   },
+   {
+    "txt": "Based on what everyt",
+    "top": 188.2,
+    "bot": 224.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(154, 160, 168)",
+    "bg": "rgb(30, 32, 36)",
+    "ratio": 6.19,
+    "lines": 2,
+    "sh": 36,
+    "ch": 36
+   }
+  ],
+  "wellTop": 324.1875,
+  "wellBot": 684.1875,
+  "footTop": 824.1875,
+  "vh": 844,
+  "figTop": 120
+ },
+ {
+  "k": "over",
+  "w": 390,
+  "h": 844,
+  "th": "dark",
+  "ls": [
+   {
+    "txt": "over your $600 budge",
+    "top": 168.2,
+    "bot": 186.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(154, 160, 168)",
+    "bg": "rgb(30, 32, 36)",
+    "ratio": 6.19,
+    "lines": 1,
+    "sh": 18,
+    "ch": 18
+   },
+   {
+    "txt": "Based on what everyt",
+    "top": 188.2,
+    "bot": 224.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(154, 160, 168)",
+    "bg": "rgb(30, 32, 36)",
+    "ratio": 6.19,
+    "lines": 2,
+    "sh": 36,
+    "ch": 36
+   }
+  ],
+  "wellTop": 324.1875,
+  "wellBot": 684.1875,
+  "footTop": 1265.6875,
+  "vh": 844,
+  "figTop": 120
+ },
+ {
+  "k": "under",
+  "w": 390,
+  "h": 844,
+  "th": "light",
+  "ls": [
+   {
+    "txt": "left of your $2,000 ",
+    "top": 168.2,
+    "bot": 186.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(78, 84, 92)",
+    "bg": "rgb(230, 233, 237)",
+    "ratio": 6.28,
+    "lines": 1,
+    "sh": 18,
+    "ch": 18
+   },
+   {
+    "txt": "Based on what everyt",
+    "top": 188.2,
+    "bot": 224.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(78, 84, 92)",
+    "bg": "rgb(230, 233, 237)",
+    "ratio": 6.28,
+    "lines": 2,
+    "sh": 36,
+    "ch": 36
+   }
+  ],
+  "wellTop": 324.1875,
+  "wellBot": 684.1875,
+  "footTop": 824.1875,
+  "vh": 844,
+  "figTop": 120
+ },
+ {
+  "k": "over",
+  "w": 390,
+  "h": 844,
+  "th": "light",
+  "ls": [
+   {
+    "txt": "over your $600 budge",
+    "top": 168.2,
+    "bot": 186.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(78, 84, 92)",
+    "bg": "rgb(230, 233, 237)",
+    "ratio": 6.28,
+    "lines": 1,
+    "sh": 18,
+    "ch": 18
+   },
+   {
+    "txt": "Based on what everyt",
+    "top": 188.2,
+    "bot": 224.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(78, 84, 92)",
+    "bg": "rgb(230, 233, 237)",
+    "ratio": 6.28,
+    "lines": 2,
+    "sh": 36,
+    "ch": 36
+   }
+  ],
+  "wellTop": 324.1875,
+  "wellBot": 684.1875,
+  "footTop": 1265.6875,
+  "vh": 844,
+  "figTop": 120
+ },
+ {
+  "k": "under",
+  "w": 375,
+  "h": 667,
+  "th": "dark",
+  "ls": [
+   {
+    "txt": "left of your $2,000 ",
+    "top": 168.2,
+    "bot": 186.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(154, 160, 168)",
+    "bg": "rgb(30, 32, 36)",
+    "ratio": 6.19,
+    "lines": 1,
+    "sh": 18,
+    "ch": 18
+   },
+   {
+    "txt": "Based on what everyt",
+    "top": 188.2,
+    "bot": 224.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(154, 160, 168)",
+    "bg": "rgb(30, 32, 36)",
+    "ratio": 6.19,
+    "lines": 2,
+    "sh": 36,
+    "ch": 36
+   }
+  ],
+  "wellTop": 324.1875,
+  "wellBot": 684.1875,
+  "footTop": 824.1875,
+  "vh": 667,
+  "figTop": 120
+ },
+ {
+  "k": "over",
+  "w": 375,
+  "h": 667,
+  "th": "dark",
+  "ls": [
+   {
+    "txt": "over your $600 budge",
+    "top": 168.2,
+    "bot": 186.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(154, 160, 168)",
+    "bg": "rgb(30, 32, 36)",
+    "ratio": 6.19,
+    "lines": 1,
+    "sh": 18,
+    "ch": 18
+   },
+   {
+    "txt": "Based on what everyt",
+    "top": 188.2,
+    "bot": 224.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(154, 160, 168)",
+    "bg": "rgb(30, 32, 36)",
+    "ratio": 6.19,
+    "lines": 2,
+    "sh": 36,
+    "ch": 36
+   }
+  ],
+  "wellTop": 324.1875,
+  "wellBot": 684.1875,
+  "footTop": 1269.1875,
+  "vh": 667,
+  "figTop": 120
+ },
+ {
+  "k": "under",
+  "w": 375,
+  "h": 667,
+  "th": "light",
+  "ls": [
+   {
+    "txt": "left of your $2,000 ",
+    "top": 168.2,
+    "bot": 186.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(78, 84, 92)",
+    "bg": "rgb(230, 233, 237)",
+    "ratio": 6.28,
+    "lines": 1,
+    "sh": 18,
+    "ch": 18
+   },
+   {
+    "txt": "Based on what everyt",
+    "top": 188.2,
+    "bot": 224.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(78, 84, 92)",
+    "bg": "rgb(230, 233, 237)",
+    "ratio": 6.28,
+    "lines": 2,
+    "sh": 36,
+    "ch": 36
+   }
+  ],
+  "wellTop": 324.1875,
+  "wellBot": 684.1875,
+  "footTop": 824.1875,
+  "vh": 667,
+  "figTop": 120
+ },
+ {
+  "k": "over",
+  "w": 375,
+  "h": 667,
+  "th": "light",
+  "ls": [
+   {
+    "txt": "over your $600 budge",
+    "top": 168.2,
+    "bot": 186.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(78, 84, 92)",
+    "bg": "rgb(230, 233, 237)",
+    "ratio": 6.28,
+    "lines": 1,
+    "sh": 18,
+    "ch": 18
+   },
+   {
+    "txt": "Based on what everyt",
+    "top": 188.2,
+    "bot": 224.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(78, 84, 92)",
+    "bg": "rgb(230, 233, 237)",
+    "ratio": 6.28,
+    "lines": 2,
+    "sh": 36,
+    "ch": 36
+   }
+  ],
+  "wellTop": 324.1875,
+  "wellBot": 684.1875,
+  "footTop": 1269.1875,
+  "vh": 667,
+  "figTop": 120
+ },
+ {
+  "k": "under",
+  "w": 360,
+  "h": 640,
+  "th": "dark",
+  "ls": [
+   {
+    "txt": "left of your $2,000 ",
+    "top": 168.2,
+    "bot": 186.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(154, 160, 168)",
+    "bg": "rgb(30, 32, 36)",
+    "ratio": 6.19,
+    "lines": 1,
+    "sh": 18,
+    "ch": 18
+   },
+   {
+    "txt": "Based on what everyt",
+    "top": 188.2,
+    "bot": 224.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(154, 160, 168)",
+    "bg": "rgb(30, 32, 36)",
+    "ratio": 6.19,
+    "lines": 2,
+    "sh": 36,
+    "ch": 36
+   }
+  ],
+  "wellTop": 324.1875,
+  "wellBot": 684.1875,
+  "footTop": 824.1875,
+  "vh": 640,
+  "figTop": 120
+ },
+ {
+  "k": "over",
+  "w": 360,
+  "h": 640,
+  "th": "dark",
+  "ls": [
+   {
+    "txt": "over your $600 budge",
+    "top": 168.2,
+    "bot": 186.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(154, 160, 168)",
+    "bg": "rgb(30, 32, 36)",
+    "ratio": 6.19,
+    "lines": 1,
+    "sh": 18,
+    "ch": 18
+   },
+   {
+    "txt": "Based on what everyt",
+    "top": 188.2,
+    "bot": 224.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(154, 160, 168)",
+    "bg": "rgb(30, 32, 36)",
+    "ratio": 6.19,
+    "lines": 2,
+    "sh": 36,
+    "ch": 36
+   }
+  ],
+  "wellTop": 324.1875,
+  "wellBot": 684.1875,
+  "footTop": 1303.1875,
+  "vh": 640,
+  "figTop": 120
+ },
+ {
+  "k": "under",
+  "w": 360,
+  "h": 640,
+  "th": "light",
+  "ls": [
+   {
+    "txt": "left of your $2,000 ",
+    "top": 168.2,
+    "bot": 186.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(78, 84, 92)",
+    "bg": "rgb(230, 233, 237)",
+    "ratio": 6.28,
+    "lines": 1,
+    "sh": 18,
+    "ch": 18
+   },
+   {
+    "txt": "Based on what everyt",
+    "top": 188.2,
+    "bot": 224.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(78, 84, 92)",
+    "bg": "rgb(230, 233, 237)",
+    "ratio": 6.28,
+    "lines": 2,
+    "sh": 36,
+    "ch": 36
+   }
+  ],
+  "wellTop": 324.1875,
+  "wellBot": 684.1875,
+  "footTop": 824.1875,
+  "vh": 640,
+  "figTop": 120
+ },
+ {
+  "k": "over",
+  "w": 360,
+  "h": 640,
+  "th": "light",
+  "ls": [
+   {
+    "txt": "over your $600 budge",
+    "top": 168.2,
+    "bot": 186.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(78, 84, 92)",
+    "bg": "rgb(230, 233, 237)",
+    "ratio": 6.28,
+    "lines": 1,
+    "sh": 18,
+    "ch": 18
+   },
+   {
+    "txt": "Based on what everyt",
+    "top": 188.2,
+    "bot": 224.2,
+    "fs": "15px",
+    "fw": "600",
+    "lh": "normal",
+    "color": "rgb(78, 84, 92)",
+    "bg": "rgb(230, 233, 237)",
+    "ratio": 6.28,
+    "lines": 2,
+    "sh": 36,
+    "ch": 36
+   }
+  ],
+  "wellTop": 324.1875,
+  "wellBot": 684.1875,
+  "footTop": 1303.1875,
+  "vh": 640,
+  "figTop": 120
+ }
+]

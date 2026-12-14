@@ -1,0 +1,664 @@
+{
+ "FD1": {
+  "nText": 84,
+  "lowc": [],
+  "minfs": 12,
+  "sw": [],
+  "outOfFrame": [],
+  "tap": [
+   {
+    "t": "Filters1",
+    "tag": "BUTTON",
+    "w": 116,
+    "h": 36
+   },
+   {
+    "t": "Reset",
+    "tag": "BUTTON",
+    "w": 46,
+    "h": 36
+   },
+   {
+    "t": "Type another total",
+    "tag": "BUTTON",
+    "w": 110,
+    "h": 36
+   },
+   {
+    "t": "See the other 3 pasted options",
+    "tag": "BUTTON",
+    "w": 187,
+    "h": 36
+   },
+   {
+    "t": "Find fares",
+    "tag": "BUTTON",
+    "w": 60,
+    "h": 36
+   },
+   {
+    "t": "Remove this fare",
+    "tag": "BUTTON",
+    "w": 101,
+    "h": 36
+   }
+  ],
+  "wrapBtn": [
+   "Reset lines2",
+   "Select lines3",
+   "Selected lines3",
+   "Select lines3",
+   "Select lines3",
+   "Use this one lines3",
+   "Remove this fare lines2"
+  ],
+  "ov": [
+   [
+    "Filters1",
+    "1",
+    18,
+    18
+   ]
+  ],
+  "sizes": [
+   "34 $1,366",
+   "28 $655",
+   "28 $683",
+   "28 $703",
+   "28 $729",
+   "24 Compare",
+   "20 Bookings",
+   "17 6:10a"
+  ],
+  "step": [
+   "12 Compare · 3 of 5"
+  ],
+  "h1": [
+   "24 Compare"
+  ],
+  "prices": [
+   "28 $655",
+   "28 $683",
+   "28 $703",
+   "28 $729",
+   "34 $1,366"
+  ],
+  "docOverflow": false,
+  "frameScroll": [
+   1440,
+   1440,
+   900,
+   900
+  ],
+  "errs": []
+ },
+ "FD2": {
+  "nText": 78,
+  "lowc": [],
+  "minfs": 12,
+  "sw": [],
+  "outOfFrame": [],
+  "tap": [
+   {
+    "t": "Filters",
+    "tag": "BUTTON",
+    "w": 90,
+    "h": 36
+   },
+   {
+    "t": "Reset",
+    "tag": "BUTTON",
+    "w": 46,
+    "h": 36
+   },
+   {
+    "t": "Keep American $641",
+    "tag": "INPUT",
+    "w": 24,
+    "h": 24
+   },
+   {
+    "t": "Delta is already kept",
+    "tag": "INPUT",
+    "w": 24,
+    "h": 24
+   },
+   {
+    "t": "Keep American $688",
+    "tag": "INPUT",
+    "w": 24,
+    "h": 24
+   },
+   {
+    "t": "Keep JetBlue $703",
+    "tag": "INPUT",
+    "w": 24,
+    "h": 24
+   },
+   {
+    "t": "Keep Southwest $729",
+    "tag": "INPUT",
+    "w": 24,
+    "h": 24
+   },
+   {
+    "t": "Pick travelers first to keep J",
+    "tag": "INPUT",
+    "w": 24,
+    "h": 24
+   }
+  ],
+  "wrapBtn": [
+   "Reset lines2",
+   "Keep 3 fares lines3"
+  ],
+  "ov": [],
+  "sizes": [
+   "28 $641",
+   "28 $683",
+   "28 $688",
+   "28 $703",
+   "28 $729",
+   "28 $1,298",
+   "24 Drafts",
+   "20 Bookings"
+  ],
+  "step": [
+   "12 Pasted · 2 of 5"
+  ],
+  "h1": [
+   "24 Drafts"
+  ],
+  "prices": [
+   "28 $641",
+   "28 $683",
+   "28 $688",
+   "28 $703",
+   "28 $729",
+   "28 $1,298"
+  ],
+  "docOverflow": false,
+  "frameScroll": [
+   1440,
+   1440,
+   900,
+   900
+  ],
+  "errs": []
+ },
+ "FD3": {
+  "nText": 111,
+  "lowc": [],
+  "minfs": 12,
+  "sw": [],
+  "outOfFrame": [],
+  "tap": [
+   {
+    "t": "Filters1",
+    "tag": "BUTTON",
+    "w": 116,
+    "h": 36
+   },
+   {
+    "t": "Reset",
+    "tag": "BUTTON",
+    "w": 46,
+    "h": 36
+   },
+   {
+    "t": "Remove this fare",
+    "tag": "BUTTON",
+    "w": 101,
+    "h": 36
+   },
+   {
+    "t": "Any",
+    "tag": "BUTTON",
+    "w": 53,
+    "h": 36
+   },
+   {
+    "t": "2h or less",
+    "tag": "BUTTON",
+    "w": 89,
+    "h": 36
+   },
+   {
+    "t": "Layovers 4h or less",
+    "tag": "BUTTON",
+    "w": 150,
+    "h": 36
+   },
+   {
+    "t": "Alaska",
+    "tag": "INPUT",
+    "w": 24,
+    "h": 24
+   },
+   {
+    "t": "Only",
+    "tag": "BUTTON",
+    "w": 36,
+    "h": 36
+   },
+   {
+    "t": "American",
+    "tag": "INPUT",
+    "w": 24,
+    "h": 24
+   },
+   {
+    "t": "Only",
+    "tag": "BUTTON",
+    "w": 36,
+    "h": 36
+   },
+   {
+    "t": "Delta",
+    "tag": "INPUT",
+    "w": 24,
+    "h": 24
+   },
+   {
+    "t": "Only",
+    "tag": "BUTTON",
+    "w": 36,
+    "h": 36
+   },
+   {
+    "t": "JetBlue",
+    "tag": "INPUT",
+    "w": 24,
+    "h": 24
+   },
+   {
+    "t": "Only",
+    "tag": "BUTTON",
+    "w": 36,
+    "h": 36
+   },
+   {
+    "t": "Southwest",
+    "tag": "INPUT",
+    "w": 24,
+    "h": 24
+   },
+   {
+    "t": "Only",
+    "tag": "BUTTON",
+    "w": 36,
+    "h": 36
+   },
+   {
+    "t": "Any",
+    "tag": "BUTTON",
+    "w": 52,
+    "h": 36
+   },
+   {
+    "t": "Nonstop",
+    "tag": "BUTTON",
+    "w": 81,
+    "h": 36
+   },
+   {
+    "t": "Up to 1 stop",
+    "tag": "BUTTON",
+    "w": 103,
+    "h": 36
+   }
+  ],
+  "wrapBtn": [
+   "Reset lines2",
+   "Select lines3",
+   "Selected lines3",
+   "Select lines3",
+   "Select lines3",
+   "Use this one lines3",
+   "Remove this fare lines2",
+   "Only lines2",
+   "Only lines2",
+   "Only lines2",
+   "Only lines2",
+   "Only lines2",
+   "Reset lines3",
+   "Done lines3"
+  ],
+  "ov": [
+   [
+    "Filters1",
+    "1",
+    18,
+    18
+   ],
+   [
+    "American",
+    "Filters",
+    23,
+    12
+   ],
+   [
+    "Duffel",
+    "Layovers",
+    68,
+    10
+   ],
+   [
+    "9h · 1 stop CLT 2h 05m",
+    "Showing 4 of 6 · 2 hidden",
+    89,
+    14
+   ],
+   [
+    "2:10p",
+    "Showing 4 of 6 · 2 hidden",
+    48,
+    13
+   ],
+   [
+    "Back 12:30p → 8:50p · 1 stop · 7h 20m",
+    "Layovers",
+    296,
+    14
+   ],
+   [
+    "Delta",
+    "Any",
+    27,
+    7
+   ],
+   [
+    "Delta",
+    "2h or less",
+    3,
+    7
+   ],
+   [
+    "Delta",
+    "Inclusive: a 4h 00m layover stays; 4h 01",
+    38,
+    3
+   ],
+   [
+    "Duffel",
+    "Inclusive: a 4h 00m layover stays; 4h 01",
+    38,
+    9
+   ],
+   [
+    "7:05a",
+    "2h or less",
+    24,
+    8
+   ],
+   [
+    "7:05a",
+    "Layovers 4h or less",
+    15,
+    8
+   ]
+  ],
+  "sizes": [
+   "34 $1,366",
+   "28 $655",
+   "28 $683",
+   "28 $703",
+   "28 $729",
+   "24 Compare",
+   "20 Bookings",
+   "17 6:10a"
+  ],
+  "step": [
+   "12 Compare · 3 of 5"
+  ],
+  "h1": [
+   "24 Compare"
+  ],
+  "prices": [
+   "28 $655",
+   "28 $683",
+   "28 $703",
+   "28 $729",
+   "34 $1,366"
+  ],
+  "docOverflow": false,
+  "frameScroll": [
+   1440,
+   1440,
+   900,
+   900
+  ],
+  "errs": []
+ },
+ "FD4": {
+  "nText": 38,
+  "lowc": [],
+  "minfs": 12,
+  "sw": [],
+  "outOfFrame": [],
+  "tap": [
+   {
+    "t": "Type another total",
+    "tag": "BUTTON",
+    "w": 110,
+    "h": 36
+   },
+   {
+    "t": "See the other 5 pasted options",
+    "tag": "BUTTON",
+    "w": 187,
+    "h": 36
+   },
+   {
+    "t": "Find fares",
+    "tag": "BUTTON",
+    "w": 60,
+    "h": 36
+   },
+   {
+    "t": "Remove this fare",
+    "tag": "BUTTON",
+    "w": 101,
+    "h": 36
+   }
+  ],
+  "wrapBtn": [
+   "Selected lines3",
+   "Use this one lines3",
+   "Remove this fare lines2"
+  ],
+  "ov": [],
+  "sizes": [
+   "34 $1,366",
+   "28 $683",
+   "24 Compare",
+   "20 Bookings",
+   "17 7:05a",
+   "17 9:20a",
+   "16 Use this one",
+   "15 Delta"
+  ],
+  "step": [
+   "12 Compare · 3 of 5"
+  ],
+  "h1": [
+   "24 Compare"
+  ],
+  "prices": [
+   "28 $683",
+   "34 $1,366"
+  ],
+  "docOverflow": false,
+  "frameScroll": [
+   1440,
+   1440,
+   900,
+   900
+  ],
+  "errs": []
+ },
+ "FD5": {
+  "nText": 83,
+  "lowc": [],
+  "minfs": 12,
+  "sw": [],
+  "outOfFrame": [],
+  "tap": [
+   {
+    "t": "Filters1",
+    "tag": "BUTTON",
+    "w": 116,
+    "h": 36
+   },
+   {
+    "t": "Reset",
+    "tag": "BUTTON",
+    "w": 46,
+    "h": 36
+   },
+   {
+    "t": "Type another total",
+    "tag": "BUTTON",
+    "w": 110,
+    "h": 36
+   },
+   {
+    "t": "See the other 3 pasted options",
+    "tag": "BUTTON",
+    "w": 187,
+    "h": 36
+   },
+   {
+    "t": "Find fares",
+    "tag": "BUTTON",
+    "w": 60,
+    "h": 36
+   },
+   {
+    "t": "Type a total for this fare",
+    "tag": "INPUT",
+    "w": 120,
+    "h": 17
+   },
+   {
+    "t": "Type a total instead",
+    "tag": "BUTTON",
+    "w": 119,
+    "h": 36
+   },
+   {
+    "t": "Remove",
+    "tag": "BUTTON",
+    "w": 48,
+    "h": 36
+   }
+  ],
+  "wrapBtn": [
+   "Reset lines2",
+   "Select lines3",
+   "Selected lines3",
+   "Select lines3",
+   "Select lines3",
+   "Search again lines3",
+   "Remove lines2"
+  ],
+  "ov": [
+   [
+    "Filters1",
+    "1",
+    18,
+    18
+   ]
+  ],
+  "sizes": [
+   "34 $1,366",
+   "28 $655",
+   "28 $683",
+   "28 $703",
+   "28 $729",
+   "24 Compare",
+   "20 Bookings",
+   "17 6:10a"
+  ],
+  "step": [
+   "12 Compare · 3 of 5"
+  ],
+  "h1": [
+   "24 Compare"
+  ],
+  "prices": [
+   "28 $655",
+   "28 $683",
+   "28 $703",
+   "28 $729",
+   "34 $1,366"
+  ],
+  "docOverflow": false,
+  "frameScroll": [
+   1440,
+   1440,
+   900,
+   900
+  ],
+  "errs": []
+ },
+ "FD6": {
+  "nText": 33,
+  "lowc": [],
+  "minfs": 12,
+  "sw": [],
+  "outOfFrame": [],
+  "tap": [
+   {
+    "t": "Filters2",
+    "tag": "BUTTON",
+    "w": 116,
+    "h": 36
+   },
+   {
+    "t": "Reset",
+    "tag": "BUTTON",
+    "w": 46,
+    "h": 36
+   }
+  ],
+  "wrapBtn": [
+   "Reset lines2",
+   "Reset filters lines3",
+   "Hidden fares still count as kept. Reset  lines2"
+  ],
+  "ov": [
+   [
+    "Filters2",
+    "2",
+    18,
+    18
+   ]
+  ],
+  "sizes": [
+   "24 Compare",
+   "20 Bookings",
+   "20 No fares match these filters",
+   "16 Reset filters",
+   "15 Nothing selected.",
+   "14 Flights",
+   "14 Where you’re staying",
+   "14 Car and rides"
+  ],
+  "step": [
+   "12 Compare · 3 of 5"
+  ],
+  "h1": [
+   "24 Compare"
+  ],
+  "prices": [],
+  "docOverflow": false,
+  "frameScroll": [
+   1440,
+   1440,
+   900,
+   900
+  ],
+  "errs": []
+ }
+}
