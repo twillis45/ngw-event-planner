@@ -60,6 +60,7 @@
 import { spanIntel } from './eventSpan';
 import { serverPassHeld } from './passEntitlement';
 import { formatPassPrice, PASS_PRICE_CENTS } from './passPrice';
+import { REFUND_WINDOW_DAYS } from './refundRule';
 import { isPairEvent } from './playbooks';
 
 // Reads env at CALL time, not import time — stripeApi captures its BASE const
@@ -251,9 +252,38 @@ export function passSheetCopy(ev, cents = PASS_PRICE_CENTS) {
     ['One event, one price', 'A single ' + (price || 'price') + ' for this event. No monthly fee, no auto-renew, nothing to cancel.'],
   ];
   return {
+    // THE LINE UNDER THE BUTTON (audit P6, 12/14/2026): what is due today, and
+    // that nothing is added to it (Terms section 4: no sales tax is added). The price is
+    // the device's, so it follows `cents`; null names none.
+    dueToday: (price ? price + ' today. ' : '') + 'No tax added.',
     beforePaying: 'Planning stays free. Pay ' + (price ? price + ' ' : '') + 'once to send the details to all your vendors, not just the first' + (trip ? ', and get trip tools.' : '.'),
     perks,
     heldLine: (trip ? 'Sending the details to every vendor and the full destination toolkit are unlocked here.' : 'Sending the details to every vendor is unlocked here.')
       + ' Nothing more to pay on this event — the pass covers it.',
+  };
+}
+
+const usDate = (ms) => new Date(ms).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+/**
+ * What a host reads on a held pass: when it was bought, for how much, and where
+ * the refund window stands (audit P4, 12/14/2026). `details` is
+ * `serverPassDetails(eventId)`. Null when there is no usable purchase date, so
+ * the caller falls back to the plain held line and never invents a date.
+ *
+ * The window is the ruled 14 days (lib/refundRule); whether a new vendor brief
+ * has been sent since is not known here, so this states the window only and
+ * the refund policy link carries the rest.
+ */
+export function passReceipt(details, now = Date.now()) {
+  const at = details && Date.parse(details.purchasedAt);
+  if (!Number.isFinite(at)) return null;
+  const price = formatPassPrice(details.amountCents);
+  const ends = at + REFUND_WINDOW_DAYS * 86400000;
+  return {
+    bought: 'Bought ' + usDate(at) + (price ? ' for ' + price : '') + '.',
+    refund: now < ends
+      ? 'Refund window ends ' + usDate(ends) + '.'
+      : 'The ' + REFUND_WINDOW_DAYS + '-day refund window ended ' + usDate(ends) + '.',
   };
 }

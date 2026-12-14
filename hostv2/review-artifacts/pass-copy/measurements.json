@@ -1,0 +1,515 @@
+{
+ "sale-360x780": {
+  "vh": 780,
+  "vw": 360,
+  "sheet": {
+   "top": 0,
+   "bottom": 780,
+   "h": 780
+  },
+  "bodyScroll": {
+   "scrollHeight": 930,
+   "clientHeight": 780
+  },
+  "refundLink": {
+   "top": 600,
+   "bottom": 651,
+   "h": 51
+  },
+  "buy": {
+   "top": 659,
+   "bottom": 705,
+   "h": 46
+  },
+  "dueToday": {
+   "top": 709,
+   "bottom": 726,
+   "h": 17
+  },
+  "policyLinks": [
+   {
+    "top": 726,
+    "bottom": 772,
+    "h": 46
+   },
+   {
+    "top": 726,
+    "bottom": 772,
+    "h": 46
+   },
+   {
+    "top": 726,
+    "bottom": 772,
+    "h": 46
+   },
+   {
+    "top": 726,
+    "bottom": 772,
+    "h": 46
+   }
+  ],
+  "horizontalOverflow": false
+ },
+ "held-360x780": {
+  "vh": 780,
+  "vw": 360,
+  "sheet": {
+   "top": 0,
+   "bottom": 780,
+   "h": 780
+  },
+  "bodyScroll": {
+   "scrollHeight": 780,
+   "clientHeight": 780
+  },
+  "refundLink": null,
+  "buy": null,
+  "dueToday": null,
+  "policyLinks": [],
+  "horizontalOverflow": false
+ },
+ "signedout-360x780": {
+  "vh": 780,
+  "vw": 360,
+  "sheet": {
+   "top": 0,
+   "bottom": 780,
+   "h": 780
+  },
+  "bodyScroll": {
+   "scrollHeight": 930,
+   "clientHeight": 780
+  },
+  "refundLink": {
+   "top": 600,
+   "bottom": 651,
+   "h": 51
+  },
+  "buy": {
+   "top": 659,
+   "bottom": 705,
+   "h": 46
+  },
+  "dueToday": {
+   "top": 709,
+   "bottom": 726,
+   "h": 17
+  },
+  "policyLinks": [
+   {
+    "top": 726,
+    "bottom": 772,
+    "h": 46
+   },
+   {
+    "top": 726,
+    "bottom": 772,
+    "h": 46
+   },
+   {
+    "top": 726,
+    "bottom": 772,
+    "h": 46
+   },
+   {
+    "top": 726,
+    "bottom": 772,
+    "h": 46
+   }
+  ],
+  "horizontalOverflow": false
+ },
+ "cancel-360x780": {
+  "vh": 780,
+  "vw": 360,
+  "sheet": {
+   "top": 0,
+   "bottom": 780,
+   "h": 780
+  },
+  "bodyScroll": {
+   "scrollHeight": 930,
+   "clientHeight": 780
+  },
+  "refundLink": {
+   "top": 600,
+   "bottom": 651,
+   "h": 51
+  },
+  "buy": {
+   "top": 659,
+   "bottom": 705,
+   "h": 46
+  },
+  "dueToday": {
+   "top": 709,
+   "bottom": 726,
+   "h": 17
+  },
+  "policyLinks": [
+   {
+    "top": 726,
+    "bottom": 772,
+    "h": 46
+   },
+   {
+    "top": 726,
+    "bottom": 772,
+    "h": 46
+   },
+   {
+    "top": 726,
+    "bottom": 772,
+    "h": 46
+   },
+   {
+    "top": 726,
+    "bottom": 772,
+    "h": 46
+   }
+  ],
+  "horizontalOverflow": false
+ },
+ "sale-820x1180": {
+  "vh": 1180,
+  "vw": 820,
+  "sheet": {
+   "top": 210,
+   "bottom": 970,
+   "h": 760
+  },
+  "bodyScroll": {
+   "scrollHeight": 789,
+   "clientHeight": 760
+  },
+  "refundLink": {
+   "top": 708,
+   "bottom": 754,
+   "h": 46
+  },
+  "buy": {
+   "top": 762,
+   "bottom": 808,
+   "h": 46
+  },
+  "dueToday": {
+   "top": 812,
+   "bottom": 829,
+   "h": 17
+  },
+  "policyLinks": [
+   {
+    "top": 829,
+    "bottom": 875,
+    "h": 46
+   },
+   {
+    "top": 829,
+    "bottom": 875,
+    "h": 46
+   },
+   {
+    "top": 829,
+    "bottom": 875,
+    "h": 46
+   },
+   {
+    "top": 829,
+    "bottom": 875,
+    "h": 46
+   }
+  ],
+  "horizontalOverflow": false
+ },
+ "held-820x1180": {
+  "vh": 1180,
+  "vw": 820,
+  "sheet": {
+   "top": 346,
+   "bottom": 834,
+   "h": 488
+  },
+  "bodyScroll": {
+   "scrollHeight": 488,
+   "clientHeight": 488
+  },
+  "refundLink": null,
+  "buy": null,
+  "dueToday": null,
+  "policyLinks": [],
+  "horizontalOverflow": false
+ },
+ "signedout-820x1180": {
+  "vh": 1180,
+  "vw": 820,
+  "sheet": {
+   "top": 210,
+   "bottom": 970,
+   "h": 760
+  },
+  "bodyScroll": {
+   "scrollHeight": 789,
+   "clientHeight": 760
+  },
+  "refundLink": {
+   "top": 708,
+   "bottom": 754,
+   "h": 46
+  },
+  "buy": {
+   "top": 762,
+   "bottom": 808,
+   "h": 46
+  },
+  "dueToday": {
+   "top": 812,
+   "bottom": 829,
+   "h": 17
+  },
+  "policyLinks": [
+   {
+    "top": 829,
+    "bottom": 875,
+    "h": 46
+   },
+   {
+    "top": 829,
+    "bottom": 875,
+    "h": 46
+   },
+   {
+    "top": 829,
+    "bottom": 875,
+    "h": 46
+   },
+   {
+    "top": 829,
+    "bottom": 875,
+    "h": 46
+   }
+  ],
+  "horizontalOverflow": false
+ },
+ "cancel-820x1180": {
+  "vh": 1180,
+  "vw": 820,
+  "sheet": {
+   "top": 210,
+   "bottom": 970,
+   "h": 760
+  },
+  "bodyScroll": {
+   "scrollHeight": 789,
+   "clientHeight": 760
+  },
+  "refundLink": {
+   "top": 708,
+   "bottom": 754,
+   "h": 46
+  },
+  "buy": {
+   "top": 762,
+   "bottom": 808,
+   "h": 46
+  },
+  "dueToday": {
+   "top": 812,
+   "bottom": 829,
+   "h": 17
+  },
+  "policyLinks": [
+   {
+    "top": 829,
+    "bottom": 875,
+    "h": 46
+   },
+   {
+    "top": 829,
+    "bottom": 875,
+    "h": 46
+   },
+   {
+    "top": 829,
+    "bottom": 875,
+    "h": 46
+   },
+   {
+    "top": 829,
+    "bottom": 875,
+    "h": 46
+   }
+  ],
+  "horizontalOverflow": false
+ },
+ "sale-1440x900": {
+  "vh": 900,
+  "vw": 1440,
+  "sheet": {
+   "top": 21,
+   "bottom": 859,
+   "h": 838
+  },
+  "bodyScroll": {
+   "scrollHeight": 838,
+   "clientHeight": 838
+  },
+  "refundLink": {
+   "top": 461,
+   "bottom": 507,
+   "h": 46
+  },
+  "buy": {
+   "top": 515,
+   "bottom": 561,
+   "h": 46
+  },
+  "dueToday": {
+   "top": 565,
+   "bottom": 582,
+   "h": 17
+  },
+  "policyLinks": [
+   {
+    "top": 582,
+    "bottom": 628,
+    "h": 46
+   },
+   {
+    "top": 582,
+    "bottom": 628,
+    "h": 46
+   },
+   {
+    "top": 582,
+    "bottom": 628,
+    "h": 46
+   },
+   {
+    "top": 582,
+    "bottom": 628,
+    "h": 46
+   }
+  ],
+  "horizontalOverflow": false
+ },
+ "held-1440x900": {
+  "vh": 900,
+  "vw": 1440,
+  "sheet": {
+   "top": 21,
+   "bottom": 859,
+   "h": 838
+  },
+  "bodyScroll": {
+   "scrollHeight": 838,
+   "clientHeight": 838
+  },
+  "refundLink": null,
+  "buy": null,
+  "dueToday": null,
+  "policyLinks": [],
+  "horizontalOverflow": false
+ },
+ "signedout-1440x900": {
+  "vh": 900,
+  "vw": 1440,
+  "sheet": {
+   "top": 21,
+   "bottom": 859,
+   "h": 838
+  },
+  "bodyScroll": {
+   "scrollHeight": 838,
+   "clientHeight": 838
+  },
+  "refundLink": {
+   "top": 461,
+   "bottom": 507,
+   "h": 46
+  },
+  "buy": {
+   "top": 515,
+   "bottom": 561,
+   "h": 46
+  },
+  "dueToday": {
+   "top": 565,
+   "bottom": 582,
+   "h": 17
+  },
+  "policyLinks": [
+   {
+    "top": 582,
+    "bottom": 628,
+    "h": 46
+   },
+   {
+    "top": 582,
+    "bottom": 628,
+    "h": 46
+   },
+   {
+    "top": 582,
+    "bottom": 628,
+    "h": 46
+   },
+   {
+    "top": 582,
+    "bottom": 628,
+    "h": 46
+   }
+  ],
+  "horizontalOverflow": false
+ },
+ "cancel-1440x900": {
+  "vh": 900,
+  "vw": 1440,
+  "sheet": {
+   "top": 21,
+   "bottom": 859,
+   "h": 838
+  },
+  "bodyScroll": {
+   "scrollHeight": 838,
+   "clientHeight": 838
+  },
+  "refundLink": {
+   "top": 461,
+   "bottom": 507,
+   "h": 46
+  },
+  "buy": {
+   "top": 515,
+   "bottom": 561,
+   "h": 46
+  },
+  "dueToday": {
+   "top": 565,
+   "bottom": 582,
+   "h": 17
+  },
+  "policyLinks": [
+   {
+    "top": 582,
+    "bottom": 628,
+    "h": 46
+   },
+   {
+    "top": 582,
+    "bottom": 628,
+    "h": 46
+   },
+   {
+    "top": 582,
+    "bottom": 628,
+    "h": 46
+   },
+   {
+    "top": 582,
+    "bottom": 628,
+    "h": 46
+   }
+  ],
+  "horizontalOverflow": false
+ }
+}

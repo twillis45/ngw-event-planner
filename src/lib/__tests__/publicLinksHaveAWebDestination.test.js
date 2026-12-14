@@ -40,7 +40,7 @@ test('actual checkout requests use the public path and keep Stripe verification 
     await api.createPassSession({ eventId: 'event one' });
     const body = JSON.parse(global.fetch.mock.calls[0][1].body);
     expect(body.success_url).toBe('https://app.example.com/hostv2/?pass_paid=1&event_id=event%20one&session_id={CHECKOUT_SESSION_ID}');
-    expect(body.cancel_url).toBe('https://app.example.com/hostv2/?pass_cancel=1');
+    expect(body.cancel_url).toBe('https://app.example.com/hostv2/?pass_cancel=1&event_id=event%20one');
     expect(body).not.toHaveProperty('amount_cents');
     process.env.REACT_APP_PUBLIC_APP_URL = 'capacitor://localhost/';
     await expect(api.createPassSession({ eventId: 'event one' })).rejects.toThrow(/public web address/i);
