@@ -67,19 +67,32 @@ for (const [tag, v] of CONFIGS) {
         const targets = () => fl.locator('button:visible:enabled, input[type="checkbox"]:visible:enabled');
         const n = await targets().count(); expect(n).toBeGreaterThan(4);
         await pg.close();
-        const snap = () => pg.evaluate(() => JSON.stringify([document.querySelector('[data-neu-flights]').innerHTML, localStorage.getItem('ngw-hostv2-custom-events'), document.activeElement && document.activeElement.className]));
+        // WHAT COUNTS AS AN EFFECT (and what does not). Focus moving to the pressed control is NOT an effect: a click on any button moves focus, so a dead button
+        // used to look alive. An effect is one of: the stage, the page address, a dialog, an aria-pressed / aria-checked / aria-expanded / checked / disabled state,
+        // any text or attribute in the cockpit (excluding focus), or the saved plan (kept fares, chosen fare, removed fare, a typed total).
+        const effects = () => pg.evaluate(() => {
+          const root = document.querySelector('[data-neu-flights]');
+          const states = [...root.querySelectorAll('[aria-pressed],[aria-checked],[aria-expanded],input,button')].map((e) => [e.getAttribute('aria-pressed'), e.getAttribute('aria-checked'), e.getAttribute('aria-expanded'), e.checked === undefined ? '' : e.checked, e.disabled === undefined ? '' : e.disabled].join('/')).join('|');
+          return { stage: root.getAttribute('data-flights-stage'), url: location.href, dialogs: document.querySelectorAll('[role="dialog"]').length, states, markup: root.innerHTML, saved: localStorage.getItem('ngw-hostv2-custom-events') };
+        });
+        const changed = (x, y) => Object.keys(x).filter((k) => x[k] !== y[k]);
+        // A control that is allowed to change nothing is listed here with its reason in one line. None is: the one documented no-op, a sort tab that is already on,
+        // is skipped above (aria-pressed="true"), so an INERT tab that is not on still has to produce an effect.
+        const ALLOWED_NO_OP = [];
         const dead = [];
         for (let i = 0; i < n; i++) {
           ({ pg, fl } = await open());
           expect(await targets().count(), 'the same controls on every fresh start').toBe(n);
           const b = targets().nth(i); const label = ((await b.getAttribute('aria-label', { timeout: 3000 })) || (await b.innerText()).trim().slice(0, 30) || (await b.getAttribute('type')) || 'control ' + i);
           if ((await b.getAttribute('aria-pressed')) !== 'true' && !(await b.getAttribute('aria-current'))) {       // the active tab: pressing it again is a no-op by design
-            const before = await snap(); await b.click({ timeout: 4000 }).catch(() => {}); await pg.waitForTimeout(150);
-            if ((await snap()) === before) dead.push(label);
+            const before = await effects(); await b.click({ timeout: 4000 }).catch(() => {}); await pg.waitForTimeout(150);
+            const what = changed(before, await effects());
+            if (!what.length && !ALLOWED_NO_OP.some(([re]) => re.test(label))) dead.push(label);
+            if (process.env.DEADLOG) console.log('DEAD-SCAN', name, i, label, what.join(',') || 'NO EFFECT');
           }
           await pg.close();
         }
-        expect(dead, 'enabled controls that did nothing').toEqual([]);
+        expect(dead, 'enabled controls that produced no observable effect: ' + dead.join(', ')).toEqual([]);
       });
     });
   }
