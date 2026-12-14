@@ -64,3 +64,11 @@ Likely cause of the two non-red scans (not yet fixed): the scan's "changed" test
 - Real iPad and iPhone Safari, real keyboards, screen readers. The rotation spec resizes the viewport; it does not rotate a device.
 - Phone 390 pixel-for-pixel (only the behavior guard ran).
 - The built app's state across a breakpoint is verified only by `flightsRotation.spec.mjs`.
+
+## Update 12/14/2026: scans proven, regression classified
+
+- The two dead-button scan red-proofs are now RED with real assertions (inert Compare Remove, inert Drafts Filters pill), and the control-count floor is RED (expected > 4, received 1). The earlier "unproven" statement no longer holds.
+- Regression run (22 failures against plain preview at 142 passed / 0 failed): real defects fixed in code (phone lost its changes aside, controls under 44px, uppercase label, iPad portrait list hidden in the sheet). Old-layout specs updated minimally: tab labels read from the first line, FLC4-D presses Undo on wide, pasteResults filter specs open and close the popover, pasteResults:44 and :151 use checkbox rows plus the Keep bar on wide, and the portrait void measure counts the changes block as content. Owner-ruling assertions were not weakened.
+- Final single batch (13 spec files, desktop and mobile): 228 passed, 88 skipped, 0 failed.
+- Phone 390 numeric compare against the old bundle: compare 0 pixels differ; drafts 83 of 329,160 (0.025%), two "1" glyph stems in "Showing 10 of 10 read." Cause not confirmed.
+- Not verified: WebKit, real devices, screen readers.

@@ -90,7 +90,7 @@ for (const [tag, v, panelKind] of CONFIGS) {
       const pg = await geometry(panel); const lg = await geometry(rowsOf(fl).first());
       if (panelKind === 'side') expect(pg.x, 'panel beside the rows').toBeGreaterThanOrEqual(lg.x + lg.w - 2);
       else {
-        const rowsBottom = (await geometry(rowsOf(fl).last())); const act = await geometry(panel.locator('button:visible'));
+        const chg = fl.locator('[data-flights-changes]:visible'); /* the change list sits between rows and sheet and is content, not a void */ const rowsBottom = (await geometry((await chg.count()) ? chg.last() : rowsOf(fl).last())); const act = await geometry(panel.locator('button:visible'));
         expect(pg.y + pg.h, 'the sheet is on screen').toBeLessThanOrEqual(v.h + 1); expect(pg.w).toBeGreaterThan(v.w * 0.8);
         expect(pg.y - (rowsBottom.y + rowsBottom.h), 'no void between the rows and the sheet').toBeLessThan(110);
         expect(act.y + act.h / 2, 'the commit is in the lower 60% of the screen (thumb zone)').toBeGreaterThanOrEqual(v.h * 0.4);

@@ -255,7 +255,7 @@ for (const [tag, w, h] of [['FLC4 phone', 390, 844], ['FLC4-D desktop', 1440, 90
     await fl.getByRole('button', { name: /Undo/ }).click();
     await expect(fl).toHaveAttribute('data-flights-stage', 'compare');
     expect((await saved(page)).flights.options.filter((o) => o.status === 'chosen')).toHaveLength(1);   // Undo only goes back; it lets nothing go
-    await fl.getByRole('button', { name: 'Chosen' }).click();                                           // pressing the chosen fare lets it go
+    await fl.getByRole('button', { name: w >= 720 ? /^Undo choosing/ : 'Chosen' }).click();             // pressing the chosen fare lets it go (wide screens: its one button reads Undo, build ruling 2)
     expect((await saved(page)).flights.options.filter((o) => o.status === 'chosen')).toHaveLength(0);
   });
 }
