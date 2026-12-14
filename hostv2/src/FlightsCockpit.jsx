@@ -4,6 +4,7 @@
 // only when the app has a configured fare service, looked up when the host taps "Find fares". A looked-up figure always
 // carries its source and search time; a typed one says "typed by you". Booking happens on the airline's own site.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import CityField from './CityField.jsx';
 import { airportPicks } from '@app/lib/airports';
 import { withTripRow, tripPrepaid, tripMoney } from '@app/lib/tripBudget';
@@ -89,11 +90,11 @@ function Badge({ o }) {
   return <span className="neu-fl-src" data-fare-source={lookedUp(o) ? 'duffel' : isPasted(o) ? 'paste' : 'typed'}>{sourceLine(o)}</span>;
 }
 
-function Steps({ view, back, goBack, inert }) {
+function Steps({ view, back, goBack, inert, onPillFocus }) {
   const [n, word] = VIEW[view];
   return (
     <div className="neu-fl-steps" data-neu-fl-steps inert={inert}>
-      {back && <button type="button" className="neu-fl-back" onClick={goBack}>{back}</button>}
+      {back && <button type="button" className="neu-fl-back" onClick={goBack} {...onPillFocus}>{back}</button>}
       <span className="neu-lc-dots" aria-hidden="true">{STEPS.map((s, i) => <span key={s} className={'neu-fl-dot' + (i + 1 === n ? ' is-on' : i + 1 < n ? ' is-done' : '')} />)}</span>
       <span className="neu-fl-step-t">{word}</span>
       <span className="neu-fl-step-n">{n} of {STEPS.length}</span>
@@ -163,6 +164,24 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   // The Filters popover (wide only) is a real modal: focus goes in, Tab and Shift+Tab wrap inside it, the page behind is inert, and Esc, Done and a click
   // outside all give focus back to the Filters pill. `inert` on the pill itself is belt and braces: the trap alone would not keep it out.
   const inertNow = wide && filtOpen && view === 'pasted';
+  // From 720px, on the stages that list fares, the step row is drawn in the shell's Back row, BETWEEN Back and the menu. It is put there in the page too
+  // (the menu's row, before the menu), so Tab goes Back, the pill, the menu: the order the header is drawn in. CSS alone only moved it on screen.
+  const secRef = useRef(null); const pillHad = useRef(false);
+  const fold = wide && (view === 'compare' || view === 'expired' || view === 'pasted');
+  const [slot, setSlot] = useState(null);
+  useLayoutEffect(() => {
+    if (!fold) return undefined;
+    const row = secRef.current && secRef.current.closest('.view') && secRef.current.closest('.view').querySelector(':scope > .ltrow');
+    if (!row) return undefined;
+    const el = document.createElement('div'); el.className = 'neu-fl-stepslot'; row.insertBefore(el, row.firstChild); setSlot(el);
+    return () => { el.remove(); setSlot(null); };
+  }, [fold]);
+  // the pill moves between the page and the slot when the stage changes; a pill that had focus keeps it
+  useLayoutEffect(() => {
+    if (!pillHad.current || document.activeElement !== document.body) return;
+    const b = secRef.current && secRef.current.closest('.view') && secRef.current.closest('.view').querySelector('.neu-fl-back');
+    if (b) b.focus({ preventScroll: true });
+  }, [slot, fold, view]);
   const closePop = () => { backToPill.current = true; setFiltOpen(false); };
   useEffect(() => { if (!filtOpen && backToPill.current) { backToPill.current = false; if (pillRef.current) pillRef.current.focus(); } }, [filtOpen]);
   useEffect(() => {
@@ -682,7 +701,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
             const rowProps = wide ? { onClick: () => setFocusRow(i), onFocus: () => setFocusRow(i), 'data-focused': focusedI === i ? '' : undefined, 'aria-current': focusedI === i ? 'true' : undefined } : {};
             if (expiredNow(o)) return (
               <div key={i} className="neu-fl-card neu-fl-row neu-fl-crow is-expired" data-fare-row data-expired {...rowProps}>
-                <div className="neu-fl-who"><div className="neu-fl-cardtop"><AirlineMarks airline={o.airline} /><span className="neu-fl-air">{o.airline}</span><Badge o={o} /></div></div>
+                <div className="neu-fl-who"><div className="neu-fl-cardtop"><AirlineMarks airline={o.airline} /><span className="neu-fl-air">{o.airline}</span><Badge o={o} />{side && <span className="neu-fl-cue" data-retype-cue>Type a total in the panel</span>}</div></div>
                 <div className="neu-fl-when">
                   {reason && <span className="neu-fl-note" data-compare-rank-reason>{reason}</span>}
                   <p className="neu-fl-lead">Price changed or expired, search again.</p>
@@ -806,8 +825,8 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   }
 
   return (
-    <section className="neu-fl" data-trip-flights data-neu-flights data-flights-stage={view}>
-      <Steps view={view} back={back ? backLabel : null} goBack={() => go(back)} inert={inertNow} />
+    <section className="neu-fl" ref={secRef} data-trip-flights data-neu-flights data-flights-stage={view}>
+      {(() => { const steps = <Steps view={view} back={back ? backLabel : null} goBack={() => go(back)} inert={inertNow} onPillFocus={{ onFocus: () => { pillHad.current = true; }, onBlur: () => { pillHad.current = false; } }} />; return fold && slot ? createPortal(steps, slot) : steps; })()}
       {body}
       <p className="neu-fl-note">Names, times and amounts come from you{serviceOn ? ' or the fare service' : ''}. Booking happens on the airline’s site.</p>
     </section>

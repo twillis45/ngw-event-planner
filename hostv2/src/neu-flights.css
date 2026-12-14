@@ -234,14 +234,15 @@
   /* the cockpit's own box stops being the containing block, so its step row lines up with the shell's Back row, which is positioned against the same box */
   [data-neu] .neu-fl:is([data-flights-stage="compare"], [data-flights-stage="expired"], [data-flights-stage="pasted"]){ position:static; }
   /* 1. the empty band under Back: the menu joins the Back row at the right instead of holding a row of its own */
-  [data-neu][data-neu] .view[data-view="vendors"]:has(.neu-fl:is([data-flights-stage="compare"], [data-flights-stage="expired"], [data-flights-stage="pasted"])) > .ltrow{ position:absolute; top:calc(6px + env(safe-area-inset-top, 0px)); right:32px; margin:0; z-index:5; }
+  [data-neu][data-neu] .view[data-view="vendors"]:has(.neu-fl:is([data-flights-stage="compare"], [data-flights-stage="expired"], [data-flights-stage="pasted"])) > .ltrow{ position:absolute; top:calc(6px + env(safe-area-inset-top, 0px)); left:168px; right:32px; margin:0; gap:12px; z-index:5; }
   /* 2. the counter, one line: the label, then the figure, on one baseline */
   [data-neu][data-neu] .view[data-view="vendors"]:has(.neu-fl:is([data-flights-stage="compare"], [data-flights-stage="expired"], [data-flights-stage="pasted"])) .partpage .parthero{ flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:0 10px; margin:6px 2px 8px; }
   [data-neu][data-neu] .view[data-view="vendors"]:has(.neu-fl:is([data-flights-stage="compare"], [data-flights-stage="expired"], [data-flights-stage="pasted"])) .partpage .parthero .lbl{ font-size:15px; }
   [data-neu][data-neu] .view[data-view="vendors"]:has(.neu-fl:is([data-flights-stage="compare"], [data-flights-stage="expired"], [data-flights-stage="pasted"])) .partpage .parthero .fig{ font-size:20px; line-height:1.2; letter-spacing:-.01em; }
-  /* 3. the step row (Back, the dots, the step, "3 of 5") sits in the shell's Back row, between its Back (at most 132px) and the menu */
+  /* 3. the step row (Back, the dots, the step, "3 of 5") sits in the shell's Back row, between its Back (at most 132px) and the menu; the cockpit puts it in the menu's row, ahead of the menu, so Tab agrees */
   [data-neu][data-neu] .view[data-view="vendors"]:has(.neu-fl:is([data-flights-stage="compare"], [data-flights-stage="expired"], [data-flights-stage="pasted"])) > .navbar .backbtn{ max-width:132px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  [data-neu] .neu-fl:is([data-flights-stage="compare"], [data-flights-stage="expired"], [data-flights-stage="pasted"]) > .neu-fl-steps{ position:absolute; top:calc(6px + env(safe-area-inset-top, 0px)); left:168px; right:84px; flex-wrap:nowrap; z-index:5; }
+  [data-neu] .neu-fl-stepslot{ flex:1 1 auto; min-width:0; }
+  [data-neu] .neu-fl-stepslot .neu-fl-steps{ flex-wrap:nowrap; }
 }
 /* the panel is BESIDE the rows from 1024px: what an expired fare needs (the typed total, the long note) lives in the panel, so the expired row is one short row,
    and "What choosing changes" is two tight lines per fare (the tile beside a name over its total), not four loose ones */
@@ -258,3 +259,5 @@
   [data-neu] .neu-fl-changes .neu-fl-change .neu-fl-airline > span:not(.neu-fl-marks){ grid-column:2; grid-row:1; }
   [data-neu] .neu-fl-changes .neu-fl-change > b{ grid-column:2; grid-row:2; }
 }
+/* the one-line pointer in an expired row, from 1024px up where the typed-total field lives in the panel */
+@media (min-width:1024px){ [data-neu] .neu-fl-cue{ font-size:13px; font-weight:400; white-space:nowrap; color:var(--neu-c-ink2); } }

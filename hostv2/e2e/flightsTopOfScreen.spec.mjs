@@ -27,7 +27,7 @@ const read = (page, firstSel) => page.evaluate((firstSel) => {
   const first = q(firstSel); const back = q('main.view > .navbar .backbtn'); const more = q('main.view .pageacts button');
   const cs = (e) => (e ? getComputedStyle(e) : null);
   return { hero: box(hero), lbl: box(hero && hero.querySelector('.lbl')), fig: box(hero && hero.querySelector('.fig')), heroDir: cs(hero).flexDirection, figFont: cs(hero.querySelector('.fig')).fontSize,
-    steps: box(steps), stepsPos: cs(steps).position, pill: box(steps.querySelector('.neu-fl-back')), stepN: box(steps.querySelector('.neu-fl-step-n')), back: box(back), more: box(more),
+    steps: box(steps), stepsPos: cs(steps).position, stepsInRow: !!steps.closest('.ltrow'), pill: box(steps.querySelector('.neu-fl-back')), stepN: box(steps.querySelector('.neu-fl-step-n')), back: box(back), more: box(more),
     first: box(first), scrollW: document.documentElement.scrollWidth, innerW: innerWidth, innerH: innerHeight };
 }, firstSel);
 const centerY = (b) => b.y + b.h / 2;
@@ -60,7 +60,7 @@ for (const [tag, v, touch] of SIZES) {
 
           test('Back, the step pill with its dots, and the menu share ONE row; no empty band under it', async ({ page }) => {
             await s.open(page, v); const m = await read(page, s.first);
-            expect(m.stepsPos, 'the step row is lifted into the Back row').toBe('absolute');
+            expect(m.stepsInRow, 'the step row is lifted into the Back row (the menu\'s row, ahead of the menu)').toBe(true);
             expect(Math.abs(centerY(m.steps) - centerY(m.back)), 'the step row and Back are centered on one line').toBeLessThanOrEqual(4);
             expect(Math.abs(centerY(m.more) - centerY(m.back)), 'the menu is on that line too').toBeLessThanOrEqual(4);
             expect(m.pill.x, 'the step pill starts after Back').toBeGreaterThanOrEqual(m.back.r);
@@ -72,7 +72,7 @@ for (const [tag, v, touch] of SIZES) {
           test('the phone is the shell\'s own header: the counter is two lines, the step row is in the page, nothing folded', async ({ page }) => {
             await s.open(page, v); const m = await read(page, s.first);
             expect(m.heroDir).toBe('column'); expect(m.figFont).toBe('44px'); expect(Math.round(m.hero.h)).toBe(66);
-            expect(m.stepsPos).toBe('static'); expect(m.hero.y).toBeGreaterThan(m.more.b - 1);
+            expect(m.stepsPos).toBe('static'); expect(m.stepsInRow).toBe(false); expect(m.hero.y).toBeGreaterThan(m.more.b - 1);
           });
         }
       });
@@ -223,4 +223,47 @@ test.describe('the iPad turns', () => {
     await fl.getByRole('button', { name: 'Type a total instead' }).tap();
     expect((await saved(page)).flights.options[0]).toEqual({ airline: 'Delta', total: 650 });
   });
+});
+
+// ─── KEYBOARD ORDER AND THE EXPIRED-ROW CUE (independent score 8.7, 12/14/2026, two "a" items) ───
+// 1. Tab must go Back, "Find a fare", then the menu: the order the header is drawn in. The step row used to sit after the menu in the page and was only moved by CSS.
+// 2. Every expired fare must say where a total is typed. At 1024px and up the field lives in the side panel, so an expired fare that was not the focused one said nothing.
+for (const [tag, v, touch] of [['1440x900', DESKTOP, false], ['1180x820 iPad landscape', IPAD_L, true], ['820x1180 iPad portrait', IPAD_P, true]]) {
+  test.describe('keyboard order, ' + tag, () => {
+    test.use({ hasTouch: touch });
+    for (const [screen, S] of Object.entries(SCREENS)) {
+      test(screen + ': Tab reaches Back, the Find a fare pill, then the menu, left to right', async ({ page }) => {
+        await S.open(page, v); await page.waitForTimeout(300);
+        await page.evaluate(() => { document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0); }); await page.mouse.click(2, 2).catch(() => {}); await page.evaluate(() => document.activeElement && document.activeElement.blur());   // Tab starts from the top of the page, not from where the paste left off
+        const stops = [];
+        for (let i = 0; i < 45; i++) {
+          await page.keyboard.press('Tab');
+          stops.push(await page.evaluate(() => { const a = document.activeElement; if (!a || a === document.body) return null; const r = a.getBoundingClientRect();
+            return { who: (a.getAttribute('aria-label') || a.textContent || a.tagName).trim().replace(/\s+/g, ' ').slice(0, 30), x: Math.round(r.x), y: Math.round(r.y), inMain: !!a.closest('main.view') }; }));
+        }
+        const head = stops.filter((s) => s && s.inMain && s.y < 70);
+        expect(head.map((s) => s.who), 'header stops in the order Tab reaches them').toEqual([expect.stringMatching(/^Back to /), 'Find a fare', "More"]);
+        const xs = head.map((s) => s.x); expect(xs, 'and left to right on the screen: ' + JSON.stringify(head)).toEqual([...xs].sort((a, b) => a - b));
+      });
+    }
+  });
+}
+for (const [tag, v] of [['1440x900', DESKTOP], ['1180x820 iPad landscape', IPAD_L]]) {
+  test.describe('expired fare cue, ' + tag, () => {
+    test.use({ hasTouch: v.w === 1180 });
+    test('an expired fare that is not the focused one says where to type a total, and one tap puts the field there', async ({ page }) => {
+      const fl = await boot(page, { ...v, trip: withOptions([KEPT4[1], EXPIRED, KEPT4[2]]) });
+      const row = fl.locator('[data-fare-row][data-expired]'); await expect(row).toHaveCount(1);
+      await expect(row.locator('input'), 'no field in the row').toHaveCount(0);
+      await expect(row, 'the row says where a total is typed').toContainText(/type a total in the panel/i);
+      expect((await geometry(row)).h, 'the cue does not bring the tall row back').toBeLessThanOrEqual(130);
+      await row.locator('.neu-fl-air').click(); await expect(fl.locator('[data-flights-panel]').getByLabel('Type a total for this fare')).toBeVisible();
+    });
+  });
+}
+test('820x1180: the field is in the expired row and the row does not point at a panel', async ({ page }) => {
+  const fl = await boot(page, { ...IPAD_P, trip: withOptions([KEPT4[1], EXPIRED, KEPT4[2]]) });
+  const row = fl.locator('[data-fare-row][data-expired]');
+  await expect(row.getByLabel('Type a total for this fare')).toHaveCount(1);
+  await expect(row).not.toContainText(/in the panel/i);
 });
