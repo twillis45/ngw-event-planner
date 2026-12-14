@@ -1848,6 +1848,10 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
 .whats-new-entry li{ margin:var(--sp-1) 0; }
 /* Published policy links (PolicyLinks.jsx): quiet, inherit the line's color. */
 .policy-links a{color:inherit}
+/* A sheet's policy links are real targets on a pointer device too (One-Event Pass
+   audit P10, 12/14/2026: 17px high at 1440x900). Touch and phone already get this
+   from the rule in the coarse-pointer block. */
+.sheet .policy-links a{display:inline-flex;align-items:center;min-height:var(--tap-min);padding-inline:var(--sp-1)}
 
 /* ── THE EXCLUSIONS FOLD ────────────────────────────────────────────────────
    The budget ask's "N things this number leaves out". It shipped as one

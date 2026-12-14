@@ -404,8 +404,9 @@ import { buildPayLink, getSuggestedPayMethod } from '@app/lib/payLinks';
 // still uses it for that) and wrong for a fixed-price product. hostv2 sells one
 // thing, and `createPassSession` is the route that prices it server-side.
 import { isStripeApiConfigured, createPassSession, verifySession, stripeCanHonourPurchases, passSalesPaused } from '@app/lib/stripeApi';
-import { isBillingLive, passVerdictAtCreation, briefAllowed, destinationLocked, isUserCreatedEvent, passHeld, passStatus, passSheetCopy, lockingReasons } from '@app/lib/passGate';
-import { refreshEventPass, subscribePassEntitlements, serverPassHeld } from '@app/lib/passEntitlement';
+import { isBillingLive, passVerdictAtCreation, briefAllowed, destinationLocked, isUserCreatedEvent, passHeld, passStatus, passSheetCopy, passReceipt, lockingReasons } from '@app/lib/passGate';
+import { refreshEventPass, subscribePassEntitlements, serverPassHeld, serverPassDetails } from '@app/lib/passEntitlement';
+import { publishedPolicies } from '@app/lib/policyLinks';
 import { withDemoSeeded, withDemoRemoved, isDemoEvent, listedSamples } from '@app/lib/demoSeed';
 import { recordHandoff, recordEmailSend, sendStateFor, sendStateLine, isVerifiedState } from '@app/lib/sendLedger';
 import { commApi, isCommApiConfigured, listSentMessages } from '@app/lib/commApi';
@@ -1225,13 +1226,18 @@ const PASS_PAID_RETURN = (() => {
 // truth is small and worth saying: nothing was charged, and the pass is still
 // there. Read once at module scope and removed from the address bar, like
 // OPEN_ON_LOAD, so a refresh does not say it again (live check 11/16: it did).
+// A DOOR BACK (audit P9, 12/14/2026): the cancel address now names the event
+// (`&event_id=`), so the sheet can reopen on the pass for it. Truthy when this
+// is a canceled-checkout return; `eventId` is null for an older link without one.
 const PASS_CANCEL_RETURN = (() => {
   try {
     const u = new URL(window.location.href);
     if (u.searchParams.get('pass_cancel') !== '1') return false;
+    const eventId = String(u.searchParams.get('event_id') || '').trim() || null;
     u.searchParams.delete('pass_cancel');
+    u.searchParams.delete('event_id');
     window.history.replaceState(null, '', u.toString());
-    return true;
+    return { eventId };
   } catch { return false; }
 })();
 
@@ -1400,7 +1406,9 @@ function useReopened(eventId) {
 function usePassEntitlement(eventId) {
   return useSyncExternalStore(
     subscribePassEntitlements,
-    () => serverPassHeld(eventId),
+    // A primitive, so a repeat read is stable. It carries the purchase details too
+    // (audit P4): the held panel reads them, and a late answer must re-render it.
+    () => { const d = serverPassDetails(eventId); return String(serverPassHeld(eventId)) + '|' + (d ? d.purchasedAt + '|' + d.amountCents : ''); },
     () => null,                       // no server snapshot: nothing is known yet
   );
 }
@@ -6714,6 +6722,18 @@ export default function HostShellV2() {
   const [sheet, setSheet] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
     : OPEN_ON_LOAD === 'trim' ? { kind: 'food', legacy: true }
     : OPEN_ON_LOAD ? { kind: OPEN_ON_LOAD } : null));   // deep-link landing: {kind, focus}
+  // BACK FROM A CANCELED CHECKOUT, A DOOR BACK TO THE PASS (audit P9, 12/14/2026).
+  // `?pass_cancel=1&event_id=…` reopens the pass sheet on that event, once, and
+  // only for one of the host's own events (an id that is not theirs opens
+  // nothing). Switches to the event first when another one is open.
+  const passCancelOpen = useRef(PASS_CANCEL_RETURN && PASS_CANCEL_RETURN.eventId ? PASS_CANCEL_RETURN.eventId : null);
+  useEffect(() => {
+    const want = passCancelOpen.current;
+    if (!want || !isOwnEvent(want, customs, hydratedEvents, REAL_EVENTS)) return;
+    if (want !== eventId) { switchEvent(want); return; }
+    passCancelOpen.current = null;
+    setSheet({ kind: 'pass' });
+  }, [customs, hydratedEvents, eventId]); // eslint-disable-line react-hooks/exhaustive-deps
   updSheetRef.current = sheet || null;   // the quiet update waits while a sheet is open
   // The receipt sheet (R2) closes with the sheet under it; its draft stays.
   useEffect(() => { setRcpt((cur) => (cur && cur.open ? { ...cur, open: false } : cur)); }, [sheet && sheet.kind]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -22666,6 +22686,24 @@ export default function HostShellV2() {
                     && passSalesPaused() === true;
                 } catch { return false; }
               })();
+              // BILLING IS LIVE BUT THE SERVER CANNOT HONOR A PURCHASE RIGHT NOW (audit
+              // P8, 12/14/2026). Not paused (that has its own panel) and not a
+              // build with billing off: the same two live gates as canCharge,
+              // with the capability answering "no". It used to fall through to
+              // "Free while … is in preview … When we launch", which is untrue on
+              // a build that has been selling since 11/7.
+              const cannotHonorNow = (() => {
+                try {
+                  return isStripeApiConfigured()
+                    && process.env.REACT_APP_BILLING_LIVE === '1'
+                    && !canCharge && !salesPaused;
+                } catch { return false; }
+              })();
+              // SIGNED OUT (audit P7, 12/14/2026): the pass belongs to the account,
+              // so checkout can only answer a signed-out buy with a 401. Say so on
+              // the button and open sign-in, instead of teaching it on the tap.
+              // Only where an account exists to sign in to (isSupabaseConfigured).
+              const signedOut = isSupabaseConfigured() && !session;
               // ── NEVER OFFER TO SELL SOMETHING THIS EVENT ALREADY OWNS ──────
               // `canCharge` answers "may this deployment take money", which is
               // not the same question as "does this host owe any". Until
@@ -22695,6 +22733,7 @@ export default function HostShellV2() {
               // gets its own line.
               const buyPass = async () => {
                 if (openingCheckout) return;
+                if (signedOut) { setSheet({ kind: 'settings' }); return; }
                 setOpeningCheckout(true);
                 recordPassFunnel('checkout_started', event.id);
                 try {
@@ -22764,6 +22803,12 @@ export default function HostShellV2() {
               //    locked, so only where $39 actually buys it (lib/passGate).
               const sheetCopy = passSheetCopy(event, devicePassPriceCents());
               const perks = sheetCopy.perks;
+              // THE HELD PANEL NAMES THE PURCHASE (audit P4, 12/14/2026): date,
+              // amount and where the refund window stands, from the server's own
+              // record. Without a purchase date it says the plain held line and
+              // nothing more — no date is ever invented.
+              const receipt = held.held ? passReceipt(serverPassDetails(event.id)) : null;
+              const refundPolicyUrl = (publishedPolicies().find(p => p.key === 'refunds') || {}).url || null;
               return (
                 <>
                   <div style={{ padding: '2px 0 8px' }}>
@@ -22772,7 +22817,8 @@ export default function HostShellV2() {
                     <p className="grounding" data-before-paying style={{ margin: 0 }}>{sheetCopy.beforePaying}</p>
                     <p className="grounding" style={{ margin: '6px 0 0' }}>Your vendors pay us nothing — no lead fees, no pay-to-play placement, nothing baked into their quotes. That’s why the pass exists.</p>
                   </div>
-                  {perks.map(([t, d], i) => (
+                  {/* A held pass is not sold again: the perks give way to the receipt (audit P4), so on a phone the date, the amount and the refund path are not below the fold. */}
+                  {!held.held && perks.map(([t, d], i) => (
                     <div key={i} className="brow" style={{ borderTop: '1px solid var(--line-soft)', padding: 'var(--sp-3) 0' }}>
                       <p className="f-name" style={{ margin: '0 0 2px' }}>{t}</p>
                       <p className="grounding" style={{ margin: 0 }}>{d}</p>
@@ -22786,6 +22832,16 @@ export default function HostShellV2() {
                           with Stripe" — when only the event's own record claims
                           it, that sentence would be inventing a confirmation. */}
                       <p className="grounding" style={{ margin: 0 }}>{sheetCopy.heldLine}</p>
+                      {receipt && (
+                        <>
+                          <p className="grounding" data-pass-bought style={{ margin: 'var(--sp-2) 0 0' }}>{receipt.bought} {receipt.refund}</p>
+                          <p className="grounding" style={{ margin: '4px 0 0' }}>Stripe emailed your receipt when you paid. Changed your mind, or can’t find it? Email {BRAND.support}{refundPolicyUrl ? ', or read the refund policy.' : '.'}</p>
+                          <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
+                            <ContactLink kind="email" value={BRAND.support} subject={'One-Event Pass — ' + (event.name || 'my event')} />
+                            {refundPolicyUrl && <a className="rowlink" href={refundPolicyUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 'var(--tap-min)', padding: '0 var(--sp-2)' }}>Refund policy</a>}
+                          </div>
+                        </>
+                      )}
                     </div>
                   ) : salesPaused ? (
                     <div className="brow neu-pass-panel" data-pass-panel style={neuMode ? undefined : { borderTop: 'none', background: 'var(--steel-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginTop: 'var(--sp-3)' }}>
@@ -22807,15 +22863,34 @@ export default function HostShellV2() {
                     <>
                       {/* THE REFUND RULE, BEFORE THE MONEY (owner ruling 11/12/2026,
                           lib/refundRule). Above the button, so it is read before paying. */}
-                      <p className="grounding" data-refund-rule style={{ margin: 'var(--sp-3) 0 0', textAlign: 'center' }}>{refundLine(devicePassPriceCents())}</p>
-                      <button className={neuMode ? 'cta big' : 'cta'} style={{ marginTop: 'var(--sp-2)', width: '100%' }} onClick={buyPass} disabled={openingCheckout} aria-busy={openingCheckout}>{openingCheckout ? 'Opening checkout…' : withPassPrice('Get the pass')}</button>
-                      <p className="grounding" style={{ margin: '8px 0 0', textAlign: 'center' }}>Secure checkout on Stripe. We never see your card.</p>
+                      {/* The sentence IS the link to the Refund policy (audit P5, 12/14/2026):
+                          the wording is the ruled line, unchanged; the whole sentence is the
+                          target, at least 44px high. */}
+                      <p className="grounding" data-refund-rule style={{ margin: 'var(--sp-2) 0 0', textAlign: 'center' }}>
+                        {refundPolicyUrl
+                          ? <a href={refundPolicyUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 'var(--tap-min)', color: 'inherit', textDecoration: 'underline' }}>{refundLine(devicePassPriceCents())}</a>
+                          : refundLine(devicePassPriceCents())}
+                      </p>
+                      <button className={neuMode ? 'cta big' : 'cta'} style={{ marginTop: 'var(--sp-2)', width: '100%' }} onClick={buyPass} disabled={openingCheckout} aria-busy={openingCheckout}>{openingCheckout ? 'Opening checkout…' : signedOut ? 'Sign in to get the pass' : withPassPrice('Get the pass')}</button>
+                      {/* What is due today, and that nothing is added (audit P6). The policy
+                          links follow at once so they sit in the first viewport on a phone. */}
+                      <p className="grounding" data-due-today style={{ margin: '4px 0 0', textAlign: 'center' }}>{sheetCopy.dueToday}</p>
+                      <PolicyLinks style={{ margin: 0, textAlign: 'center' }} />
+                      <p className="grounding" style={{ margin: '4px 0 0', textAlign: 'center' }}>Secure checkout on Stripe. We never see your card.</p>
                       {/* BEFORE THE MONEY (stage 9, 11/11/2026): a person to ask, and the
                           policies once published. */}
                       <p className="grounding" style={{ margin: '4px 0 0', textAlign: 'center' }}>Questions about the pass or a charge? {BRAND.support}</p>
                       <div className="actions-row" style={{ marginTop: 'var(--sp-2)', justifyContent: 'center' }}><ContactLink kind="email" value={BRAND.support} /></div>
-                      <PolicyLinks style={{ margin: '4px 0 0', textAlign: 'center' }} />
                     </>
+                  ) : cannotHonorNow ? (
+                    // Billing is live and sales are not paused, but the server cannot
+                    // record a purchase right now (no webhook secret, say). Never a
+                    // charge, and never "preview": this build sells (audit P8).
+                    <div className="brow neu-pass-panel" data-pass-panel style={neuMode ? undefined : { borderTop: 'none', background: 'var(--steel-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginTop: 'var(--sp-3)' }}>
+                      <p className="f-name" style={{ margin: '0 0 2px' }}>Checkout isn’t available right now</p>
+                      <p className="grounding" style={{ margin: 0 }}>Nothing can be charged at the moment, and planning stays free. Please try again soon. Questions: {BRAND.support}</p>
+                      <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}><ContactLink kind="email" value={BRAND.support} /></div>
+                    </div>
                   ) : (
                     <div className="brow neu-pass-panel" data-pass-panel style={neuMode ? undefined : { borderTop: 'none', background: 'var(--ok-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginTop: 'var(--sp-3)' }}>
                       <p className="f-name" style={{ margin: '0 0 2px', color: 'var(--ok)' }}>Free while {BRAND.full} is in preview</p>

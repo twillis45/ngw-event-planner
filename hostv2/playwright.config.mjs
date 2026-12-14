@@ -475,6 +475,11 @@ const VIEWPORT_INDEPENDENT = [
   // directly, so any project pointed at the shared preview would measure a
   // bundle with billing dormant and pass without executing the path.
   '**/thePassSurvivesTheWebhookRace.spec.mjs',
+  // ── THE PASS SHEET'S COPY IS TRUE (audit items P4-P10, 12/14/2026) ────────
+  // Sets its own viewports (360x780, 820x1180, 1440x900) and addresses 5266.
+  '**/thePassCopyIsHonest.spec.mjs',
+  // Its own viewport, 390x844, on its own 5288 bundle (a signed-out host is told before the tap, P7).
+  '**/aSignedOutHostIsToldBeforeTheyTap.spec.mjs',
   // ── FAILURE INJECTION (GOLD-10, 2026-11-02) ───────────────────────────
   // Asserts only which sentence appeared and how many times, plus that an
   // unknown event id does not white-screen. No geometry, and three of its
@@ -858,6 +863,17 @@ export default defineConfig({
       // author. AUTH_BYPASS inline for the reason the sync harness gives.
       command: 'REACT_APP_AUTH_BYPASS=false npx vite build --mode rsvpsync --outDir dist-rsvpsync && E2E_BASE=1 npx vite preview --outDir dist-rsvpsync --port 5277 --strictPort --host 127.0.0.1',
       url: previewUrl(5277),
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+    {
+      // ── THE SIGNED-OUT PASS HARNESS (audit P7, 12/14/2026) ───────────────
+      // An account configured AND billing live at once: rsvpsync has the first,
+      // passgate the second, and neither may be widened (see .env.passsignin).
+      // Fake hosts, every request intercepted, built first because
+      // dist-passsignin has no other author. AUTH_BYPASS inline, as above.
+      command: 'REACT_APP_AUTH_BYPASS=false npx vite build --mode passsignin --outDir dist-passsignin && E2E_BASE=1 npx vite preview --outDir dist-passsignin --port 5288 --strictPort --host 127.0.0.1',
+      url: previewUrl(5288),
       reuseExistingServer: false,
       timeout: 120_000,
     },

@@ -55,6 +55,12 @@ import { reportFailure } from './failureTelemetry';
 // false and must never be collapsed into it.
 const SERVER = new Map();
 
+// eventId -> { purchasedAt, amountCents }, from the same server answer, only
+// while it says held AND names the purchase. Absent is not "unknown purchase
+// price": the sheet then says the plain held line and nothing about a date.
+// In memory only, for the reason the header gives about SERVER.
+const DETAILS = new Map();
+
 // eventId -> in-flight promise. Several surfaces can gate the same event in one
 // render pass; without this they would each issue their own request.
 const INFLIGHT = new Map();
@@ -74,6 +80,17 @@ function put(key, held) {
   const before = SERVER.get(key);
   SERVER.set(key, held === true);
   if (before !== (held === true)) notify();     // no render for a repeat answer
+}
+
+function putDetails(key, out) {
+  const at = out && out.held === true && typeof out.purchased_at === 'string' ? out.purchased_at : null;
+  if (!at) { DETAILS.delete(key); return; }
+  const cents = Number.isInteger(out.amount_cents) ? out.amount_cents : null;
+  const before = DETAILS.get(key);
+  if (!before || before.purchasedAt !== at || before.amountCents !== cents) {
+    DETAILS.set(key, { purchasedAt: at, amountCents: cents });
+    notify();
+  }
 }
 
 /**
@@ -108,6 +125,17 @@ export function serverPassHeld(eventId) {
   if (!eventId) return null;
   const v = SERVER.get(String(eventId));
   return v === undefined ? null : v;
+}
+
+/**
+ * When the server says this event's pass was bought, and for how much:
+ * `{ purchasedAt, amountCents }`, or `null` when it did not say (never asked,
+ * not held, or an answer without a purchase date). Synchronous, like
+ * `serverPassHeld`, and a stable object until the answer changes.
+ */
+export function serverPassDetails(eventId) {
+  if (!eventId) return null;
+  return DETAILS.get(String(eventId)) || null;
 }
 
 /**
@@ -187,6 +215,7 @@ export async function refreshEventPass(
         // request was in flight must count.
         const retryable = rec.claimed && out.held === false && attempt < retryDelaysMs.length;
         if (!retryable) {
+          putDetails(key, out);
           put(key, out.held);
           return out;
         }
@@ -204,6 +233,7 @@ export async function refreshEventPass(
 /** Test seam. Module state that leaks between tests is its own kind of lie. */
 export function resetPassEntitlements() {
   SERVER.clear();
+  DETAILS.clear();
   INFLIGHT.clear();
   LISTENERS.clear();
 }

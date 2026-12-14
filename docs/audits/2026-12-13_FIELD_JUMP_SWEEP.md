@@ -181,12 +181,12 @@ Counts (by script): **173** route literals naming a focusField (59 distinct), **
 | focusField | Sites | First site | Label there | Lands (resolveRoute) | Expected landing element |
 |---|---|---|---|---|---|
 | `food-plan` | 24 | src/App.js:27893 | Open the food plan | legacy app (src/App.js), not the host app | the screen itself (no single field) |
-| `guests-entry` | 16 | hostv2/src/HostShellV2.jsx:22842 | Set the guest count | guests:entry | `input[aria-label="Number of guests"]` or `#guests-entry-anchor input` or `#guests-counting-anchor input` |
+| `guests-entry` | 16 | hostv2/src/HostShellV2.jsx:22917 | Set the guest count | guests:entry | `input[aria-label="Number of guests"]` or `#guests-entry-anchor input` or `#guests-counting-anchor input` |
 | `ros-now` | 16 | src/App.js:9662 | See the day plan | stage:day | the screen itself (no single field) |
-| `event-venue` | 11 | hostv2/src/HostShellV2.jsx:22841 | Add the location | venue | `input[data-venue-field]` or `[data-vn-key]` |
+| `event-venue` | 11 | hostv2/src/HostShellV2.jsx:22916 | Add the location | venue | `input[data-venue-field]` or `[data-vn-key]` |
 | `rain-plan` | 7 | src/App.js:9660 | Add rain backup | rain | the screen itself (no single field) |
 | `vendor-list` | 6 | src/lib/eventContextNudges.js:61 | Open vendors | vendors | the screen itself (no single field) |
-| `event-date` | 5 | hostv2/src/HostShellV2.jsx:22838 | Set the date | date | `[data-dt-key]` or `[data-dt-row]` |
+| `event-date` | 5 | hostv2/src/HostShellV2.jsx:22913 | Set the date | date | `[data-dt-key]` or `[data-dt-row]` |
 | `hsp-budget` | 5 | src/App.js:23484 | Budget | budget | `button[aria-label^="Budget $"]` or `input[aria-label*="budget" i]` |
 | `parking-notes` | 5 | src/App.js:9661 | Add parking details | space:parking | `[data-place-note-edit] input` |
 | `crab-plan` | 4 | src/lib/budgetRecovery.js:209 | Open the crab plan | crabs | the screen itself (no single field) |
@@ -204,7 +204,7 @@ Counts (by script): **173** route literals naming a focusField (59 distinct), **
 | `after-album` | 1 | src/lib/stepTarget.js:115 | Add the album link | stage:after:album @Photo album link | `[aria-label="Photo album link"]` |
 | `after-gifts` | 1 | src/lib/stepTarget.js:114 | Log gifts and cash | stage:after:gifts | the screen itself (no single field) |
 | `bringing` | 1 | src/lib/stepTarget.js:65 | Name who’s bringing what | bringing | the screen itself (no single field) |
-| `budget` | 1 | hostv2/src/HostShellV2.jsx:22843 | Set a budget | budget | `button[aria-label^="Budget $"]` or `input[aria-label*="budget" i]` |
+| `budget` | 1 | hostv2/src/HostShellV2.jsx:22918 | Set a budget | budget | `button[aria-label^="Budget $"]` or `input[aria-label*="budget" i]` |
 | `budget-sponsors` | 1 | src/lib/stepTarget.js:97 | Open your sponsors | budget:sponsors | `button[aria-label^="Budget $"]` or `input[aria-label*="budget" i]` |
 | `cost-split` | 1 | src/lib/stepTarget.js:99 | Split the costs | split | the screen itself (no single field) |
 | `crab-headcount` | 1 | src/lib/crabPlan.js:189 | Set crab headcount | in-sheet anchor (id="crab-headcount"), read by getElementById | `#crab-headcount` |

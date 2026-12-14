@@ -160,7 +160,7 @@ export const createPassSession = async ({ eventId }) => {
       // along — not as evidence of payment (the webhook is what grants), but so
       // the return can say something true about a session it can name.
       success_url: `${appUrl}?pass_paid=1&event_id=${encodeURIComponent(eventId)}&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url:  `${appUrl}?pass_cancel=1`,
+      cancel_url:  `${appUrl}?pass_cancel=1&event_id=${encodeURIComponent(eventId)}`,
     }),
   });
 
