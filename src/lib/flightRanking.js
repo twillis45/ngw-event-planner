@@ -82,6 +82,26 @@ export function rankDrafts(drafts, mode = 'suggested', { read } = {}) {
   return { count: n, ordered: sorted.map((r) => ({ draft: r.draft, reason: reason(r), flags: draftFlags(r.draft), priceRank: r.priceRank, timeRank: r.timeRank, noTimes: r.timeRank == null })) };
 }
 
+/** rankDraftsCounted: rankDrafts, except a draft with NO traveler count ("as listed") ranks after every counted draft, in every mode, and
+ *  is never first of anything. ASSUMPTION (flights redesign, owner item 4, ruled 12/13/2026): a price that cannot be counted per person is not
+ *  comparable with one that can, so it cannot be a "Cheapest" answer; it is ranked among its own kind after the counted ones.
+ *  With nobody or everybody counted this IS rankDrafts. */
+export function rankDraftsCounted(drafts, mode = 'suggested', opts = {}) {
+  const list = Array.isArray(drafts) ? drafts : [];
+  const has = (d) => !!d && d.travelers != null;
+  const a = list.filter(has);
+  if (!a.length || a.length === list.length) return rankDrafts(list, mode, opts);
+  const x = rankDrafts(a, mode, opts); const y = rankDrafts(list.filter((d) => !has(d)), mode, opts);
+  return { count: x.count + y.count, ordered: [...x.ordered, ...y.ordered] };
+}
+
+/** The words a sort tab puts beside its price: total travel time (out + back) for suggested, cheapest and fastest, stops in all for
+ *  "Fewest stops" ("Nonstop", "1 stop", "2 stops"). Empty when the page did not give it: nothing is guessed. Works on drafts and kept fares. */
+export function tabDetail(d, mode) {
+  if (mode === 'stops') { const s = stopsOf(d); return s == null ? '' : s === 0 ? 'Nonstop' : s + (s === 1 ? ' stop' : ' stops'); }
+  const t = travelOf(d); return t == null ? '' : minutesText(t);
+}
+
 /** The adapter from kept fare records (typed, pasted or found) into the ranker above, so Compare reuses it instead of forking it.
  *  Returns { count, ordered: [{ index, reason, flags }] } where `index` is the fare's place in `opts`; every fare comes back once.
  *  ASSUMPTION: a kept fare needs both its outbound and return durations to earn a time rank; a typed fare, or a one-way found fare,
