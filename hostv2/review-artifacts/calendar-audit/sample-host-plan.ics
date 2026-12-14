@@ -1,0 +1,395 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Guesswork//Plan Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Audit Cookout with “quotes” — plan
+BEGIN:VEVENT
+UID:cal-audit-vendor-v1-Tasting(s) complete@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261119
+DTEND;VALUE=DATE:20261120
+SUMMARY:Vendor: Bay Catering: Tasting(s) complete
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-vendor-v1-Payment terms@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261120
+DTEND;VALUE=DATE:20261121
+SUMMARY:Vendor: Bay Catering: Payment terms
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-vendor-v1-Service style (plated\, buffet\, family)@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261129
+DTEND;VALUE=DATE:20261130
+SUMMARY:Vendor: Bay Catering: Service style (plated\, buffet\, family)
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-t_grillmaster@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261129
+DTEND;VALUE=DATE:20261130
+SUMMARY:To do: Name the grill master out loud\; confirm they are in and ha
+ ve a backup
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-vendor-v1-Final menu@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261206
+DTEND;VALUE=DATE:20261207
+SUMMARY:Vendor: Bay Catering: Final menu
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-vendor-v1-Cleanup responsibility@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261206
+DTEND;VALUE=DATE:20261207
+SUMMARY:Vendor: Bay Catering: Cleanup responsibility
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-t1@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261206
+DTEND;VALUE=DATE:20261207
+SUMMARY:To do: Order the meat
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-t_spread@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261206
+DTEND;VALUE=DATE:20261207
+SUMMARY:To do: Map the spread: meat + mac & cheese\, potato salad\, baked 
+ beans\, greens\, cornbread\, slaw\, desserts — assign each to the person 
+ known for it
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-t_invite@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
+SUMMARY:To do: Spread the word (group text / flyer)\; lock who is bringing
+  what\; confirm the potato salad is claimed by the trusted hands
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-t_music@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:To do: Book the DJ or build the playlist (old-school R&B\, line da
+ nces\, grown-folks slow jams)\; test the speaker
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-t_seating@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:To do: Confirm canopies\, chairs\, tables\; reserve a shaded\, com
+ fortable spot for the elders and a dedicated spades table
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-vendor-v1-Final guest count@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261213
+DTEND;VALUE=DATE:20261214
+SUMMARY:Vendor: Bay Catering: Final guest count
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-vendor-v1-Allergy / dietary list@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261213
+DTEND;VALUE=DATE:20261214
+SUMMARY:Vendor: Bay Catering: Allergy / dietary list
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-vendor-v1-Staff count@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261213
+DTEND;VALUE=DATE:20261214
+SUMMARY:Vendor: Bay Catering: Staff count
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-vendor-v1-Kitchen / load-in access@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261213
+DTEND;VALUE=DATE:20261214
+SUMMARY:Vendor: Bay Catering: Kitchen / load-in access
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-vendor-v1-Setup location@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261213
+DTEND;VALUE=DATE:20261214
+SUMMARY:Vendor: Bay Catering: Setup location
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-t2@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261213
+DTEND;VALUE=DATE:20261214
+SUMMARY:To do: Send the details
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-fa-caterer@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261213
+DTEND;VALUE=DATE:20261214
+SUMMARY:To do: Confirm your caterer and send them the final headcount
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-deposit-v1@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:Deposit due · Bay Catering
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:Deposit due · Bay Catering
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-t_weather@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261218
+SUMMARY:To do: Check the forecast\; firm the headcount\; confirm the cover
+  and rain plan
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:To do: Check the forecast\; firm the headcount\; confirm the c
+ over and rain plan
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-t_nonperish_shop@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261218
+SUMMARY:To do: Drinks (red drink mix\, soda\, water\, grown-folks section)
+ \, fuel\, disposables\, foil pans\, to-go containers\, trash bags
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:To do: Drinks (red drink mix\, soda\, water\, grown-folks sect
+ ion)\, fuel\, disposables\, foil pans\, to-go containers\, trash bags
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-own-own-mxnefs00@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART:20261218T100000
+DTEND:20261218T110000
+SUMMARY:Cake tasting\, Sweet\; Crumb
+DESCRIPTION:Bring cash\, and ID\; ok
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-send-details@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
+SUMMARY:Send: the day’s details
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:3 things due today for Audit Cookout\, with “quotes”
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-t_meat_shop@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
+SUMMARY:To do: Grill master buys ribs\, chicken\, burgers\, dogs\, links +
+  the spread groceries
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-t_ft_charcoal_buy@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
+SUMMARY:To do: Buy the charcoal — and a chimney starter if you do not own 
+ one\; it is the difference between coals in 20 minutes and an hour of fus
+ sing
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-balance-v1@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:Balance due · Bay Catering
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:4 things due today for Audit Cookout\, with “quotes”
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-t3@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:To do: Buy ice
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-t_season@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:To do: Season / marinate the meat overnight\; start slow-cooked it
+ ems (greens\, beans\, ribs prep)
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-t_cook_spread@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:To do: Cook the make-ahead spread: baked mac & cheese\, potato sal
+ ad\, beans\, greens\, desserts
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-event-1@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART:20261220T150000
+DTEND:20261220T220000
+SUMMARY:Audit Cookout\, with “quotes”
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-t4@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261220
+DTEND;VALUE=DATE:20261221
+SUMMARY:To do: Set the tables
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:6 things due today for Audit Cookout\, with “quotes”
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-t_setup@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261220
+DTEND;VALUE=DATE:20261221
+SUMMARY:To do: Set up canopies + seating\, coolers + ice\, food + drink ta
+ bles\, spades table\, music\; light the pit early
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-t_grill@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261220
+DTEND;VALUE=DATE:20261221
+SUMMARY:To do: Grill master fires the pit and works batches all afternoon\
+ ; elders served first\; bless the food before the plates go
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-t_togo@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261220
+DTEND;VALUE=DATE:20261221
+SUMMARY:To do: Set out foil pans + to-go containers so everybody can make 
+ a plate to take home
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-t_cleanup@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261220
+DTEND;VALUE=DATE:20261221
+SUMMARY:To do: Cool + scrape the grill\, pack leftovers into to-go pans\, 
+ bag trash + recycling\, fold canopies/chairs
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-pbt-cal-audit-t_ft_charcoal@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261220
+DTEND;VALUE=DATE:20261221
+SUMMARY:To do: Light the chimney about 30 minutes before you want to cook 
+ — coals need 15-25 of that just to ash over\, and lighter fluid is faster
+  but taints the food
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-audit-task-t6@ngw-plan
+DTSTAMP:20261214T150000Z
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20261222
+SUMMARY:To do: Thank-you notes
+DESCRIPTION:From your plan for Audit Cookout\, with “quotes”.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:To do: Thank-you notes
+END:VALARM
+END:VEVENT
+END:VCALENDAR
