@@ -18,11 +18,13 @@ const nextDayCompact = (iso) => {
 
 // Fold a content line to at most 75 octets, never inside a UTF-8 character
 // (RFC 5545 3.1). Continuation lines start with one space, which counts.
+// (TextEncoder, not Node's Buffer: this runs in the browser bundle.)
+const utf8 = new TextEncoder();
 const fold = (line) => {
   const out = [];
   let cur = '', curBytes = 0, limit = 75;
   for (const ch of line) {
-    const n = Buffer.byteLength(ch, 'utf8');
+    const n = utf8.encode(ch).length;
     if (curBytes + n > limit) { out.push(cur); cur = ' '; curBytes = 1; limit = 75; }
     cur += ch; curBytes += n;
   }

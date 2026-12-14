@@ -158,6 +158,34 @@ for (const layout of ['classic', 'glance']) {
     await expect(msgHost).toHaveText('Text');
   });
 
+  // C2: the calendar entry is built in inviteCalendar.js. A node-only call there (it
+  // once used Buffer) passes vitest and white-screens the real browser bundle, so
+  // this reads the rendered links themselves.
+  test(`${layout}: the rendered Add to calendar links carry the event's own dates and time (C2)`, async ({ page }) => {
+    await openGuestInvite(page, { inviteLayout: layout });
+    await page.locator('[data-invite-calendar]').first().click();
+    const day = dateIn(12).replace(/-/g, '');
+    const google = await page.getByRole('link', { name: 'Google Calendar' }).first().getAttribute('href');
+    expect(new URL(google).searchParams.get('dates')).toBe(`${day}T180000/${day}T180000`);
+    const href = await page.getByRole('link', { name: 'Apple Calendar' }).first().getAttribute('href');
+    const ics = decodeURIComponent(href.replace('data:text/calendar;charset=utf-8,', ''));
+    expect(ics.endsWith('\r\n')).toBe(true);
+    expect(ics).toMatch(/\r\nDTSTAMP:\d{8}T\d{6}Z\r\n/);
+    expect(ics).toContain(`\r\nDTSTART:${day}T180000\r\n`);
+    expect(ics).not.toContain('DTEND');
+  });
+
+  test(`${layout}: with no confirmed time the rendered links are all-day, ending the next day (C2)`, async ({ page }) => {
+    await openGuestInvite(page, { inviteLayout: layout, startTime: '', startTimeSource: '' });
+    await page.locator('[data-invite-calendar]').first().click();
+    const day = dateIn(12).replace(/-/g, ''), next = dateIn(13).replace(/-/g, '');
+    const google = await page.getByRole('link', { name: 'Google Calendar' }).first().getAttribute('href');
+    expect(new URL(google).searchParams.get('dates')).toBe(`${day}/${next}`);
+    const href = await page.getByRole('link', { name: 'Apple Calendar' }).first().getAttribute('href');
+    const ics = decodeURIComponent(href.replace('data:text/calendar;charset=utf-8,', ''));
+    expect(ics).toContain(`\r\nDTSTART;VALUE=DATE:${day}\r\nDTEND;VALUE=DATE:${next}\r\n`);
+  });
+
   test(`${layout}: the bold rule, measured`, async ({ page }) => {
     await openGuestInvite(page, { inviteLayout: layout });
     const w = await page.evaluate(() => {
