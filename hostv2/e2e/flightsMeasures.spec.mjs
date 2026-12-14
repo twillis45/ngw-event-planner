@@ -37,7 +37,7 @@ for (const [tag, v] of CONFIGS) {
           const out = [];
           const root = document.querySelector('[data-neu-flights]');
           [...root.querySelectorAll('button:not(:disabled), select, input[type="checkbox"]:not(:disabled), .neu-fl-seg')].filter((e) => !e.matches('.neu-fl-rm, .neu-fl-link') && (!e.closest('.neu-fl-seg') || e.matches('.neu-fl-seg'))).forEach((el) => {
-            if (!el.getClientRects().length) return; const cs = getComputedStyle(el); const w = parseFloat(cs.borderTopWidth);
+            if (!el.getClientRects().length) return; const cs = getComputedStyle(el, el.type === 'checkbox' ? '::before' : null);   // a checkbox's box is drawn on its ::before inside a 44px target const w = parseFloat(cs.borderTopWidth);
             out.push({ who: el.type === 'checkbox' ? 'checkbox' : (el.getAttribute('aria-label') || el.textContent || el.className).trim().slice(0, 24), w, color: parse(cs.borderTopColor).slice(0, 3), a: parse(cs.borderTopColor)[3] ?? 1, bg: bgOf(el) });
           });
           return out; });

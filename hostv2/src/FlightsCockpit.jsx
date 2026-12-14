@@ -714,13 +714,13 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
             {/* ASSUMPTION (coordinator item 2): in the bottom sheet (an iPad held upright) the sheet carries a commit for the focused fare, in the thumb zone; beside the rows it is hidden and the panel only previews */}
             <button type="button" className="neu-fl-key neu-fl-act neu-fl-sheetact" data-panel-action aria-label={pf.status === 'chosen' ? 'Undo choosing ' + pf.airline : 'Use this one: ' + pf.airline + ', Flights becomes ' + money(pt.forTrip)} onClick={() => choose(focusedI)}>{pf.status === 'chosen' ? 'Undo' : 'Use this one'}</button></>}
           {pf && expiredNow(pf) && <p className="neu-fl-note">Expired: this fare counts for nothing until it is searched again or you type a total.</p>}
-          {liveFares.length > 1 && <div className="neu-fl-changes" data-flights-changes>
-            <span className="neu-fl-lab">What choosing changes</span>
-            {liveFares.map((o, i) => (
-              <div key={i} className="neu-fl-change"><span className="neu-fl-airline"><AirlineMarks airline={o.airline} /><span>If you choose {o.airline}</span></span><span className="neu-fl-lab">Flights line in Your money</span>
-                <b>{money(totalsOf(o).forTrip)} {forWord(travelers)}</b></div>))}
-            {travelers > 1 && <p className="neu-fl-note">“For {travelers === 2 ? 'two' : travelers}” is the per-person total times {travelers}.</p>}
-          </div>}
+        </aside>}
+        {(wide ? liveFares.length > 1 : true) && <aside className={wide ? 'neu-fl-changes' : 'neu-fl-side'} data-flights-changes>
+          <span className="neu-fl-lab">What choosing changes</span>
+          {liveFares.map((o, i) => (
+            <div key={i} className="neu-fl-change"><span className="neu-fl-airline"><AirlineMarks airline={o.airline} /><span>If you choose {o.airline}</span></span><span className="neu-fl-lab">Flights line in Your money</span>
+              <b>{money(totalsOf(o).forTrip)} {forWord(travelers)}</b></div>))}
+          {travelers > 1 && <p className="neu-fl-note">“For {travelers === 2 ? 'two' : travelers}” is the per-person total times {travelers}.</p>}
         </aside>}
       </div></div>
     </>);

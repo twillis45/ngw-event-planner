@@ -55,7 +55,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     const fl = await open(page, w, h);
     await expect(fl).toHaveAttribute('data-flights-stage', 'compare');
     await expect(fl.locator('[data-compare-sort]')).toBeVisible();
-    expect(await fl.locator('[data-compare-sort] button').allInnerTexts()).toEqual(['Suggested', 'Cheapest', 'Fastest', 'Fewest stops']);
+    expect((await fl.locator('[data-compare-sort] button').allInnerTexts()).map((t) => t.split('\n')[0])).toEqual(['Suggested', 'Cheapest', 'Fastest', 'Fewest stops']);
     await expect(fl.locator('[data-compare-sort] [aria-pressed="true"]')).toHaveCount(0);            // no chip chosen: the order they were added
     expect(await shown(fl)).toEqual(KEPT.map((o) => o.airline));
     await expect(fl.locator('[data-compare-rank-reason]')).toHaveCount(0);

@@ -151,7 +151,8 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
   test(`the sort chips reorder the real Kayak drafts at ${w}x${h}; each draft says why, in numbers, with no verdict words`, async ({ page }) => {
     const fl = await open(page, w, h);
     await paste(page, REAL);
-    const chips = await fl.locator('[data-draft-sort] button').allInnerTexts();
+    // (wide tabs carry their own best answer on a second line, so only the label line is the chip's name)
+    const chips = (await fl.locator('[data-draft-sort] button').allInnerTexts()).map((t) => t.split('\n')[0]);
     expect(chips).toEqual(['Suggested', 'Cheapest', 'Fastest', 'Fewest stops']);
     await expect(fl.locator('[data-sort="suggested"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(fl.locator('[data-draft-sort] [aria-pressed="true"]')).toHaveCount(1);
@@ -228,6 +229,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
   test(`stops chips carry counts from the data and filter the drafts at ${w}x${h}; Clear brings them back`, async ({ page }) => {
     const fl = await open(page, w, h);
     await paste(page, KAYAK);                                                // stops by worse leg: 1, 2, 1
+    if (w >= 900) await fl.locator('[data-filters-toggle]').click();          // wide screens: the stops chips live in the Filters popover (build ruling), which is open while they are used
     const counts = await fl.locator('[data-filter-stops]').evaluateAll((els) => els.map((e) => e.textContent.trim()));
     expect(counts).toEqual(['Any 3', 'Nonstop 0', '1 stop or fewer 2', '2+ stops 1']);
     await expect(fl.locator('[data-filter-stops="0"]')).toBeDisabled();       // none read, so the chip is off
@@ -237,6 +239,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     await expect(fl.locator('[data-draft-showing]')).toContainText('Showing 1 of 3 read');
     await expect(fl.locator('[data-draft-rank-reason]')).toHaveText('Only option shown, 3 read.');
     await tapTargets(page, '[data-neu-flights]'); await noSideScroll(page);
+    if (w >= 900) await fl.getByRole('button', { name: 'Done' }).click();     // the popover is modal: Done before the controls behind it
     await fl.locator('[data-filters-clear]').click();
     await expect(fl.locator('[data-paste-draft]')).toHaveCount(3);
     await expect(fl.locator('[data-filters-clear]')).toHaveCount(0);
@@ -247,7 +250,10 @@ test('airline, price and time filters, the panel at both sizes, rank wording ove
   for (const [w, h] of [[390, 844], [1194, 834]]) {
     const fl = await open(page, w, h);
     await paste(page, REAL);
-    if (w < 900) await fl.locator('[data-filters-toggle]').click();           // phones open the sheet; wide screens already show it
+    const wideScreen = w >= 900;                                              // wide screens: the panel is a modal popover (build ruling); it is closed with Done before anything behind it is used
+    const closePanel = async () => { if (wideScreen) await fl.getByRole('button', { name: 'Done' }).click(); };
+    const openPanel = async () => { if (wideScreen) await fl.locator('[data-filters-toggle]').click(); };
+    await fl.locator('[data-filters-toggle]').click();                        // phones open the sheet, wide screens the popover
     await expect(fl.locator('[data-filters-panel]')).toBeVisible();
     const aa = fl.locator('[data-filter-airline="American Airlines"]');
     await expect(aa.locator('[data-mark]')).toHaveAttribute('data-mark', 'AA');
@@ -257,8 +263,10 @@ test('airline, price and time filters, the panel at both sizes, rank wording ove
     await expect(fl.locator('[data-draft-showing]')).toContainText('Showing 5 of 10 read');
     await expect(fl.locator('[data-paste-draft]')).toHaveCount(5);
     await expect(fl.locator('[data-draft-rank-reason]').first()).toContainText('of 5 shown, 10 read');
+    await closePanel();
     await fl.locator('[data-sort="cheapest"]').click();
     expect(await firstNums(fl)).toEqual([655, 670, 670, 670, 670]);
+    await openPanel();
     // a leaving-time window: 6:00 am is "Early" (before 8), all five American cards leave then
     await fl.locator('[data-filter-band="leaves:early"]').click();
     await expect(fl.locator('[data-paste-draft]')).toHaveCount(5);            // all five American cards leave at 6:00 am
@@ -270,10 +278,12 @@ test('airline, price and time filters, the panel at both sizes, rank wording ove
     await fl.getByRole('button', { name: 'Clear airlines' }).click();
     await fl.locator('[data-filter-airline="United Airlines"]').getByRole('button', { name: 'Only' }).click();
     await fl.locator('[data-filter-price]').first().click();
+    await closePanel();
     await expect(fl.locator('[data-paste-draft]')).toHaveCount(0);
     await expect(fl.locator('[data-draft-zero]')).toHaveText(/^No options with up to \$\d+ and the chosen airlines\. Without “up to \$\d+”, 1 shows; Without “the chosen airlines”, 1 shows\.$/);
     await fl.locator('[data-filters-clear]').click();
     await expect(fl.locator('[data-paste-draft]')).toHaveCount(10);
+    await openPanel();
     // the rows that cannot be read are off, with the reason in words
     await expect(fl.locator('[data-filter-overnight]')).toBeDisabled();
     await expect(fl.locator('[data-filters-panel]')).toContainText('not when it starts');

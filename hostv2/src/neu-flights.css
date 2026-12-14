@@ -142,14 +142,17 @@
   /* expired: still a row; the message takes the middle, the retype field and the buttons sit under it */
   [data-neu] .neu-fl-row.is-expired{ grid-template-columns:minmax(150px,210px) minmax(0,1fr) auto; grid-template-areas:"who when xs" "who retype rm"; box-shadow:none; }
   [data-neu] .neu-fl-row.is-expired .neu-fl-xs{ grid-area:xs; } [data-neu] .neu-fl-row.is-expired .neu-fl-retype{ display:flex; grid-area:retype; gap:10px; align-items:flex-end; } [data-neu] .neu-fl-row.is-expired .neu-fl-rm{ grid-area:rm; }
-  [data-neu] .neu-fl-row.is-expired .neu-fl-retype .neu-fl-f{ flex:1; }
+  [data-neu] .neu-fl-row.is-expired .neu-fl-retype .neu-fl-f{ flex:1; min-width:160px; }
   /* a checkbox: a 2px border at 3:1 or better, a 44px label */
   [data-neu] .neu-fl-check{ display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; cursor:pointer; }
-  [data-neu][data-neu] .neu-fl-check input{ appearance:none; -webkit-appearance:none; width:24px; height:24px; margin:0; border-radius:8px; border:2px solid var(--neu-c-muted); background:var(--neu-c-well); box-shadow:var(--neu-carve); position:relative; cursor:pointer; flex:none; }
-  [data-neu][data-neu] .neu-fl-check input:checked{ background:var(--neu-c-accent); border-color:var(--neu-c-accent); }
-  [data-neu][data-neu] .neu-fl-check input:checked::after{ content:''; position:absolute; left:6px; top:1px; width:6px; height:12px; border:solid var(--neu-c-accent-ink, var(--neu-c-ink)); border-width:0 3px 3px 0; transform:rotate(45deg); }
-  [data-neu][data-neu] .neu-fl-check input:disabled{ cursor:not-allowed; border-style:dashed; box-shadow:none; opacity:.8; }
-  [data-neu][data-neu] .neu-fl-check input:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:3px; }
+  /* the box is drawn on ::before, 24px inside a 44px control, so the control itself is a 44px target and the drawn box keeps a 2px border at 3:1 */
+  [data-neu][data-neu] .neu-fl-check input{ appearance:none; -webkit-appearance:none; width:44px; height:44px; margin:0; border:0; border-radius:12px; background:transparent; position:relative; cursor:pointer; flex:none; }
+  [data-neu][data-neu] .neu-fl-check input::before{ content:''; position:absolute; inset:10px; border-radius:8px; border:2px solid var(--neu-c-muted); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+  [data-neu][data-neu] .neu-fl-check input:checked::before{ background:var(--neu-c-accent); border-color:var(--neu-c-accent); }
+  [data-neu][data-neu] .neu-fl-check input:checked::after{ content:''; position:absolute; left:17px; top:12px; width:6px; height:12px; border:solid var(--neu-c-accent-ink, var(--neu-c-ink)); border-width:0 3px 3px 0; transform:rotate(45deg); }
+  [data-neu][data-neu] .neu-fl-check input:disabled{ cursor:not-allowed; }
+  [data-neu][data-neu] .neu-fl-check input:disabled::before{ border-style:dashed; box-shadow:none; opacity:.8; }
+  [data-neu][data-neu] .neu-fl-check input:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:-2px; }
   /* the quiet filter row: one pill, the count, the travelers, a Clear link */
   [data-neu] .neu-fl-fbar{ position:relative; display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; min-height:44px; }
   [data-neu][data-neu] .neu-fl-pill{ display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 16px; border:0; border-radius:14px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
@@ -180,14 +183,13 @@
   [data-neu] .neu-fl-keepsay{ display:flex; flex-direction:column; flex:1 1 220px; min-width:0; }
   /* Compare: the panel at the side where the rows column keeps its room, a sheet along the bottom where it does not */
   [data-neu] .neu-fl-compare.is-rows{ container-type:inline-size; container-name:cmp; display:block; }
-  [data-neu] .neu-fl-cmpgrid{ display:grid; grid-template-columns:minmax(0,1fr); gap:10px 24px; align-items:start; grid-template-areas:"tabs" "cards" "panel"; }
-  [data-neu] .neu-fl-cmpgrid > [data-compare-sort]{ grid-area:tabs; } [data-neu] .neu-fl-cmpgrid > .neu-fl-cards{ grid-area:cards; } [data-neu] .neu-fl-cmpgrid > .neu-fl-panelx{ grid-area:panel; }
+  [data-neu] .neu-fl-cmpgrid{ display:grid; grid-template-columns:minmax(0,1fr); gap:10px 24px; align-items:start; grid-template-areas:"tabs" "cards" "changes" "panel"; }
+  [data-neu] .neu-fl-cmpgrid > [data-compare-sort]{ grid-area:tabs; } [data-neu] .neu-fl-cmpgrid > .neu-fl-cards{ grid-area:cards; } [data-neu] .neu-fl-cmpgrid > .neu-fl-panelx{ grid-area:panel; } [data-neu] .neu-fl-cmpgrid > .neu-fl-changes{ grid-area:changes; }
   [data-neu] .neu-fl-panelx{ display:flex; flex-direction:column; gap:8px; padding:16px 18px; border-radius:24px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); min-width:0; position:sticky; bottom:14px; z-index:20; }
   [data-neu] .neu-fl-panelx .neu-fl-bigprice{ font-size:34px; }
   [data-neu] .neu-fl-panelx .neu-fl-sub{ font-size:14px; }
   [data-neu] .neu-fl-sheetact{ display:none; }
-  [data-neu] .neu-fl-changes{ display:flex; flex-direction:column; gap:10px; padding-top:10px; border-top:1px solid var(--neu-c-line); }
-  [data-neu] .neu-fl-changes .neu-fl-lab:first-child{ text-transform:uppercase; letter-spacing:.06em; }
+  [data-neu] .neu-fl-changes{ display:flex; flex-direction:column; gap:10px; padding:12px 4px 4px; border-top:1px solid var(--neu-c-line); }
   [data-neu] .neu-fl-changes .neu-fl-change{ flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 10px; }
   [data-neu] .neu-fl-changes .neu-fl-change > .neu-fl-lab{ display:none; }
   [data-neu] .neu-fl-changes .neu-fl-change b{ font-size:15px; }
@@ -196,7 +198,7 @@
    the side panel's, not the sheet's, because every row already shows its own total */
 @media (min-width:720px) and (max-width:1023px){
   [data-neu] .neu-fl-panelx{ display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"air act" "line act" "tot act"; align-items:center; gap:2px 16px; padding:10px 16px; border-radius:20px; }
-  [data-neu] .neu-fl-p-lab, [data-neu] .neu-fl-p-times, [data-neu] .neu-fl-p-pp, [data-neu] .neu-fl-p-src, [data-neu] .neu-fl-panelx .neu-fl-changes{ display:none; }
+  [data-neu] .neu-fl-p-lab, [data-neu] .neu-fl-p-times, [data-neu] .neu-fl-p-pp, [data-neu] .neu-fl-p-src{ display:none; }
   [data-neu] .neu-fl-panelx .neu-fl-airline{ grid-area:air; } [data-neu] .neu-fl-p-line{ grid-area:line; margin:0; }
   [data-neu] .neu-fl-panelx .neu-fl-bigprice{ grid-area:tot; font-size:26px; margin:0; }
   [data-neu][data-neu] .neu-fl-sheetact{ display:inline-flex; grid-area:act; min-width:150px; }
@@ -211,7 +213,7 @@
   [data-neu] .neu-fl-row .neu-fl-price small{ max-width:270px; }
 }
 @media (min-width:1024px){
-  [data-neu] .neu-fl-cmpgrid{ grid-template-columns:minmax(0,1fr) 280px; grid-template-areas:"tabs panel" "cards panel"; }
+  [data-neu] .neu-fl-cmpgrid{ grid-template-columns:minmax(0,1fr) 280px; grid-template-areas:"tabs panel" "cards panel" "cards changes"; }
   [data-neu] .neu-fl-panelx{ display:flex; position:sticky; top:12px; bottom:auto; align-self:start; padding:16px 18px; border-radius:24px; }
   [data-neu] .neu-fl-panelx .neu-fl-bigprice{ font-size:34px; }
   [data-neu][data-neu] .neu-fl-sheetact{ display:none; }
