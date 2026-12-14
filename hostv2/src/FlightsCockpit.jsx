@@ -87,9 +87,10 @@ function Chip({ on, off, onClick, children, ...rest }) {
   return <button type="button" className="neu-fl-key neu-fl-chip-key" aria-pressed={!!on} disabled={!!off} onClick={onClick} {...rest}>{children}</button>;
 }
 
-// A leg drawn as a ROUTE LINE (boards FD1/FD2: times on the line, stops and duration above it; owner 12/14/2026 adds the codes and a plane that shows direction).
-// The airports keep their column on both legs (home at the left, the far end at the right), so the two codes line up down the list and the plane points the
-// way that leg travels: outbound to the right, the return to the left. Each time sits under its own airport. The screen-reader text is one plain sentence.
+// A leg drawn as a ROUTE LINE (boards FD1/FD2: times on the line, stops and duration beside it; owner 12/14/2026 adds the codes and a plane).
+// Every leg reads left to right in TIME ORDER (owner ruling, option 1, round 2): its own origin and departure time, a plane, the arrival time (with its +1 mark) and the destination.
+// The return therefore starts at the far airport and ends at home; the plane points right on both legs and the order of the codes carries the direction.
+// The screen-reader text is one plain sentence.
 const IATA3 = (v) => { const c = String(v || '').trim().toUpperCase(); return /^[A-Z]{3}$/.test(c) ? c : ''; };
 const PlaneGlyph = ({ dir }) => <Glyph name="plane" className="neu-fl-plane" data-route-plane="" data-dir={dir} />;
 function RouteLeg({ leg, home, far, dir, returning }) {
@@ -99,16 +100,16 @@ function RouteLeg({ leg, home, far, dir, returning }) {
   const via = leg.via && leg.via.length ? 'via ' + leg.via.join(', ') : '';
   const dep = localClock(leg.departAt); const arr = localClock(leg.arriveAt) + (leg.arriveDayOffset > 0 ? ' ' + dayMark(leg.arriveDayOffset) : '');
   const said = (returning ? 'Back ' : '') + dep + ' → ' + arr + (parts.length ? ' · ' + parts.join(' · ') : '') + (via ? ' · ' + via : '');
-  const [lt, rt] = returning ? [arr, dep] : [dep, arr];   // the times follow their airports: home is always the left end
+  const [origin, dest] = returning ? [far, home] : [home, far];   // each leg starts at its own origin
   return (
     <div className="neu-fl-leg" data-route-leg={dir} data-return-leg={returning ? '' : undefined}>
-      <span className="neu-fl-sr">{(home && far ? (returning ? far + ' to ' + home + ', ' : home + ' to ' + far + ', ') : '') + said}</span>
+      <span className="neu-fl-sr">{(origin && dest ? origin + ' to ' + dest + ', ' : '') + said}</span>
       <span className="neu-fl-route" aria-hidden="true">
-        <span className="neu-fl-end" data-route-end="home">{home && <b className="neu-fl-code" data-route-code="from">{home}</b>}<span className="neu-fl-clock" data-route-time>{lt}</span></span>
+        <span className="neu-fl-end" data-route-end="departure">{origin && <b className="neu-fl-code" data-route-code="from">{origin}</b>}<span className="neu-fl-clock" data-route-time>{dep}</span></span>
         <span className="neu-fl-track">
           <span className="neu-fl-wire"><PlaneGlyph dir={dir} /></span>
         </span>
-        <span className="neu-fl-end is-far" data-route-end="far">{far && <b className="neu-fl-code" data-route-code="to">{far}</b>}<span className="neu-fl-clock" data-route-time>{rt}</span></span>
+        <span className="neu-fl-end is-far" data-route-end="arrival"><span className="neu-fl-clock" data-route-time>{arr}</span>{dest && <b className="neu-fl-code" data-route-code="to">{dest}</b>}</span>
       </span>
       <span className="neu-fl-meta" aria-hidden="true">{returning && <span data-route-dir>Back · </span>}<span data-route-stops>{stops}</span>{stops && dur ? ' · ' : ''}<span data-route-duration>{dur}</span>{via && <span data-route-via>{(stops || dur ? ' · ' : '') + via}</span>}</span>
     </div>);

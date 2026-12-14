@@ -266,15 +266,15 @@
 @media (min-width:1024px){ [data-neu] .neu-fl-cue{ font-size:13px; font-weight:400; white-space:nowrap; color:var(--neu-c-ink2); } }
 
 /* ─── THE ROUTE LINE AND THE STATUS CHIP (boards FD1/FD2; owner 12/14/2026: "line for travel to from with airplane icon for direction and lowest total chip with the status dot") ───
-   One leg is ONE line: the home airport and its time, a wire with a plane on it, the far airport and its time, then the stops, duration and stopover in smaller type. The two legs keep the
-   airports in the same ends, so the return's plane points the other way (mirrored, not a second drawing). Wide screens only: the phone's cards keep their text lines. Tokens only. */
+   One leg is ONE line: the home airport and its time, a wire with a plane on it, the far airport and its time, then the stops, duration and stopover in smaller type. Every leg reads in time order, so the plane points right on both and
+   the return starts at the far airport. Wide screens only: the phone's cards keep their text lines. Tokens only. */
 [data-neu] .neu-fl-sr{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0; }
 @media (min-width:720px){
   [data-neu] .neu-fl-row .neu-fl-when{ row-gap:0; }
   [data-neu] .neu-fl-row .neu-fl-when > .neu-fl-leg{ flex:1 1 100%; min-width:0; position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:0 10px; }
   [data-neu] .neu-fl-route{ flex:1 1 max-content; min-width:0; display:grid; grid-template-columns:auto minmax(48px,1fr) auto; align-items:center; gap:0 6px; }
   [data-neu] .neu-fl-end{ display:flex; align-items:baseline; gap:6px; white-space:nowrap; }
-  [data-neu] .neu-fl-end.is-far{ flex-direction:row-reverse; justify-content:flex-end; }
+  [data-neu] .neu-fl-end.is-far{ justify-content:flex-end; }
   [data-neu] .neu-fl-code{ font-size:12.5px; font-weight:700; letter-spacing:.06em; color:var(--neu-c-ink2); }
   [data-neu] .neu-fl-clock{ font-size:16px; font-weight:700; color:var(--neu-c-ink); line-height:1.15; font-variant-numeric:tabular-nums; }
   [data-neu] .neu-fl-track{ min-width:0; }
@@ -282,7 +282,6 @@
   [data-neu] .neu-fl-wire{ display:flex; align-items:center; gap:6px; height:16px; }
   [data-neu] .neu-fl-wire::before, [data-neu] .neu-fl-wire::after{ content:''; flex:1 1 0; min-width:6px; height:2px; border-radius:1px; background:var(--neu-c-edge); }
   [data-neu] .neu-fl-plane{ display:block; flex:none; color:var(--neu-c-ink); }
-  [data-neu] .neu-fl-plane[data-dir="back"]{ transform:scaleX(-1); }
   [data-neu] .neu-fl-chip{ gap:7px; }
   [data-neu] .neu-fl-chipdot{ width:8px; height:8px; border-radius:50%; flex:none; }
   [data-neu] .neu-fl-chipdot.is-done{ background:var(--neu-status-done); }

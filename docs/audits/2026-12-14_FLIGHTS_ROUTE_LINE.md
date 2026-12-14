@@ -16,7 +16,7 @@ Read from the canvas `Xs2NMYKQ9LpKQv4iwF2nUv`, files `project/FD1.dc.html` (Comp
 ## 2. What I built
 
 One leg is ONE line: the home airport code and its time, a 2px wire with a plane on it, the far airport's time and code, then the stops, duration and stopover in 12px type. Two legs, outbound then return.
-- The airports keep their ends on both legs (home left, destination right), so the codes line up down the list. The return plane is the same drawing mirrored (`scaleX(-1)`), so it points the other way; each time sits next to its own airport, so on the return leg the arrival time is at the left. The return's meta starts with "Back".
+- Every leg reads left to right in time order (round 2, owner option 1): its own origin code and departure time, the plane, the arrival time with its +1 mark, then the destination code. The return leg therefore starts at the far airport. The plane points right on both legs; the order of the codes carries the direction. The return's meta starts with "Back".
 - Codes: a draft's own from/to when Kayak gave three letters, else the plan's search route (kept fares lose their route in `addPastedFare`, so Compare uses the plan's). No code is drawn when neither exists.
 - The plane is a new `plane` mark in `src/glyphs.jsx` (the family: 16 grid, 1.5 stroke, round, `currentColor`), used as `<Glyph name="plane" />`. No new dependency, no emoji, no new inline `<svg>` outside `glyphs.jsx`.
 - Screen readers get one sentence per leg ("BWI to CUN, 6:10a -> 2:10p · 1 stop · 9h"); the drawn parts are `aria-hidden`.
@@ -38,7 +38,7 @@ Each distinct fault was reintroduced and watched going red (build A, build B), t
 | Fault reintroduced | Check that went red |
 |---|---|
 | plane missing on the return leg | "each row draws both legs ... a plane on the back leg of Delta" (all 6 size/screen cases) |
-| return plane pointing the same way (mirror rule deleted) | same test, "return plane points left (none)" (6 cases) |
+| return leg mirrored again (times swapped plus the scaleX rule) | round 2 reading-order tests and "both planes point right" (see Round 2) |
 | chip without a dot | "words and a dot ...", the tie test, and both contrast tests on Compare |
 | truncation (clock clipped to 2.2ch with ellipsis) | "times, stops and duration ... not clipped: 7:05a" (6 cases) |
 | row too tall (leg min-height 56px) | "Compare: no row grows more than 12px" (176 against 105) and the Drafts one (148 against 95) |
@@ -72,9 +72,36 @@ Before and after, Compare and Drafts, 1440x900, 1180x820, 820x1180, 390x844, dar
 - The board has no plane and no codes; the owner asked for both. The return leg is a route line here (the board draws a text line).
 - The board's route line has the stops over the wire and a dot at the stop; here the stops sit after the line so a leg is one line high; with the stops stacked over the wire, two legs would cost about 40px more per Drafts row.
 - The chip is beside the airline, not above the price.
-- Fixed airport ends mean the return leg reads arrival time first at the left. I chose it so the codes align and the two planes visibly oppose, as asked; a reader may prefer time order. Worth a look by the owner.
+- Round 1 fixed the airports at the ends so the return read arrival time first at the left; the independent score found that fails the reading-order check on 14 of 14 return legs, and the owner ruled option 1 (time order). See Round 2.
 - Drafts show no chip, as the board draws none.
 
 ## 7. Not verified
 
 Real Safari and a real iPad (all Chromium with emulated viewports, touch emulation only); screen readers (the sentence is in the DOM, never heard); a reading test of whether the route line scans faster; the remaining screenshots listed above; Skyscanner paste codes (Skyscanner gives city names, so those rows use the plan's route); a plan with no home airport (no codes drawn, not tested); `Search again` on expired rows (not changed). The expired row is untouched and has no route line.
+
+
+## 8. Round 2: time order (December 14, 2026)
+
+Owner chose option 1 after the independent score (8.2; item 1: the mirrored return leg read the arrival time first, and a +1 row read like a next-day departure).
+
+**What changed.** Every leg, outbound and return, reads left to right in time order: departure code and time, plane, arrival time with the +1 mark after it, arrival code. The return leg is "CUN 12:15a, plane, 4:07p BWI +1", its own origin on the left. The plane points right on both legs; the `scaleX(-1)` rule is deleted and the right-hand end no longer uses `row-reverse` (the DOM order is now the visual order). The screen-reader sentence follows the same order. Nothing else moved: chip and dot, dark logo tile, airline tile, phone text lines, Choose view, Keep bar.
+
+**Tests, written first.** In `hostv2/e2e/flightsRouteLine.spec.mjs`: (1) the plane assertion that the return opposes the outbound is now "both planes point right, neither has a negative scale", and the "same codes on both legs" assertion is now "the return starts at the far airport and ends at home"; (2) new "reading order" tests, per leg of every row on Compare (4 rows) and the ten-option Drafts paste at 1440x900, 1180x820, 820x1180 and 390x844 (the phone keeps its text lines, so it asserts no route legs): the DOM order and the on-screen order (sorted by x) must each be departure code, departure time, plane, arrival time (+N), arrival code. Expected clocks and codes come from seed data (KEPT4's `departAt`/`arriveAt`, and the ten pasted options written out as a table), never from the DOM.
+- On the round 1 build: 12 of 12 round-2 tests at 3 sizes failed (6 reading order, 6 plane direction; the plane test failed with matrix(-1,0,0,1,0,0)). At 1440x900 the on-screen order was wrong on all 14 return legs (4 Compare, 10 Drafts) and right on all 14 outbound legs; the DOM order was also wrong on the outbound right-hand end (code before time).
+- After the fix: flightsRouteLine and flightsLogoTile, 47 passed, 0 failed.
+
+**Red-proof.** Reintroduced the mirror (return legs swap which time sits at which end, plus `scaleX(-1)` on the return plane): "both planes point right" at 1440x900 Compare, and the reading-order tests for Compare and Drafts at 1440x900, all went red. Restored, rebuilt, green.
+
+**Row heights (px, measured).** Round 2 changed no height; every row equals its round 1 value.
+| Screen | before F37 | now |
+|---|---|---|
+| Compare 1440x900 | 105, 105, 105, 105 | 105, 105, 105, 105 |
+| Drafts 1440x900 | 95, 74, 120, 74, 95, 120, 74, 74, 74, 74 | 79, 79, 107, 79, 92, 117, 79, 79, 79, 79 |
+| Compare 1180x820 | 106, 132, 106, 106 | 137, 148, 137, 122 |
+| Drafts 1180x820 | 108, 108, 129, 129, 108, 146, 103, 102, 129, 103 | 126, 126, 126, 126, 126, 145, 120, 120, 120, 120 |
+
+Compare at 1180x820 is taller than before F37 (+16 to +31 px per row; the row asserts only a +12 slack at 1440, and the 1180 case was a round 1 result that round 2 did not change). First fare top is 223 at 1440x900 and 1180x820, under the 330 limit.
+
+**Regression, desktop and mobile:** flightsRouteLine, flightsLogoTile, airlineMarksEverywhere, compareSort, flightsCompareRows, flightsDraftsKeep, flightsMeasures, flightsPhoneUnchanged, flightsRotation, flightsShortAndSplit, flightsStages, flightsTopOfScreen, pasteResults, theIpadPartsFollowTheirBoards, tripBookings, lodgingCockpit, lodgingReachesTheAccount, lodgingSpendGuard, lodgingWearsTheAppFrame: 407 passed, 0 failed, 203 skipped (new specs skip the mobile project).
+
+**Not verified.** No new screenshots of the round 2 layout were opened (the layout test measures positions; the earlier round 1 images show the mirrored return and are stale). No reading test with a person; real Safari or iPad; screen readers. The Compare 1180x820 growth above is not fixed here.

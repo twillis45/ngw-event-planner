@@ -50,7 +50,7 @@ for (const [tag, v, touch] of SIZES) {
         });
         if (v.w < 720) return;
 
-        test('each row draws both legs as a route line: from-code, a plane, to-code, and the two planes point opposite ways', async ({ page }) => {
+        test('each row draws both legs as a route line: from-code, a plane, to-code, both planes pointing right (round 2: time order, no mirroring)', async ({ page }) => {
           await s.open(page, v); const r = await readRoutes(page, s.row);
           const withTimes = r.filter((row) => row.legs.length);
           expect(withTimes.length, 'rows that carry times').toBeGreaterThan(0);
@@ -61,16 +61,12 @@ for (const [tag, v, touch] of SIZES) {
               expect(l.codes, 'from-code and to-code on the ' + l.dir + ' leg of ' + row.air).toHaveLength(2);
               expect(l.codes.every((c) => /^[A-Z]{3}$/.test(c))).toBe(true);
               expect(l.plane, 'a plane on the ' + l.dir + ' leg of ' + row.air).toBe(true);
-              // order on the line: first airport, then the plane, then the other airport
-              expect(l.endsBox[0].r, 'home end left of the plane').toBeLessThanOrEqual(l.planeBox.x + 1);
-              expect(l.planeBox.x + l.planeBox.w, 'plane left of the far end').toBeLessThanOrEqual(l.endsBox[1].x + 1);
+              expect(l.endsBox[0].r, 'departure end left of the plane').toBeLessThanOrEqual(l.planeBox.x + 1);
+              expect(l.planeBox.x + l.planeBox.w, 'plane left of the arrival end').toBeLessThanOrEqual(l.endsBox[1].x + 1);
+              expect(l.planeSx, 'the ' + l.dir + ' plane points right and is not mirrored (' + l.transform + ')').toBeGreaterThan(0);
             }
             expect(o.isReturn).toBe(false); expect(b.isReturn).toBe(true);
-            expect(o.codes, 'both legs keep the airports in the same columns').toEqual(b.codes);
-            expect(o.planeSx, 'outbound plane points right (' + o.transform + ')').toBeGreaterThan(0);
-            expect(b.planeSx, 'return plane points left (' + b.transform + ')').toBeLessThan(0);
-            expect(o.planeSx * b.planeSx, 'the two glyphs point opposite ways').toBeLessThan(0);
-            expect(o.planeDir).toBe('out'); expect(b.planeDir).toBe('back');
+            expect(b.codes, 'the return starts at the far airport and ends at home').toEqual([...o.codes].reverse());
           }
         });
 
@@ -200,3 +196,48 @@ test.describe('rotation', () => {
     }
   });
 });
+
+// ── round 2 (owner chose option 1, December 14, 2026): every leg reads in TIME ORDER, left to right ──
+// departure code, departure time, plane, arrival time (with its +1 mark), arrival code. Expected values come from the seed data, never from the DOM.
+const clockOf = (iso) => { const m = /T(\d{2}):(\d{2})/.exec(iso); const h = Number(m[1]); return (h % 12 || 12) + ':' + m[2] + (h < 12 ? 'a' : 'p'); };
+const markOf = (n) => (n > 0 ? ' +' + n : '');
+const expLeg = (l) => ({ dep: clockOf(l.departAt), arr: clockOf(l.arriveAt) + markOf(l.arriveDayOffset) });
+const readOrder = (page, rowSel) => page.evaluate((rowSel) => [...document.querySelectorAll(rowSel)].flatMap((row) => [...row.querySelectorAll('[data-route-leg]')].map((leg) => {
+  const parts = [...leg.querySelectorAll('[data-route-code], [data-route-time], [data-route-plane]')].map((e) => ({ k: e.hasAttribute('data-route-plane') ? 'plane' : e.hasAttribute('data-route-code') ? 'code' : 'time', t: e.textContent.trim().replace(/\s+/g, ' '), x: e.getBoundingClientRect().x }));
+  return { air: (row.querySelector('.neu-fl-air') || {}).textContent, dir: leg.getAttribute('data-route-leg'), dom: parts.map((p) => p.k + ':' + p.t), visual: [...parts].sort((a, b) => a.x - b.x).map((p) => p.k + ':' + p.t) };
+})), rowSel);
+// The ten options of the owner's paste (REAL in flightsBuildKit.mjs), read off the pasted text itself: [out depart, out arrive, +days, back depart, back arrive, +days].
+const SEED_DRAFTS = [['06:00', '12:19', 0, '17:15', '23:15', 0], ['21:25', '10:05', 1, '17:20', '23:50', 0], ['06:00', '12:57', 0, '17:15', '23:15', 0], ['06:00', '12:19', 0, '14:30', '22:44', 0], ['06:45', '12:55', 0, '13:20', '19:30', 0], ['06:00', '13:34', 0, '14:44', '22:30', 0], ['06:00', '12:19', 0, '16:07', '00:15', 1], ['06:00', '16:10', 0, '17:15', '23:15', 0], ['07:15', '13:55', 0, '09:40', '19:10', 0], ['08:00', '14:00', 0, '17:20', '23:50', 0]];
+const expectedKinds = (l, from, to) => ['code:' + from, 'time:' + l.dep, 'plane:', 'time:' + l.arr, 'code:' + to];
+for (const [tag, v, touch] of SIZES) {
+  test.describe('reading order ' + tag, () => {
+    test.use({ hasTouch: touch });
+    test('Compare: every leg of every row reads departure code, time, plane, arrival time (+ mark), code, in the DOM and on screen', async ({ page }) => {
+      await SCREENS.Compare.open(page, v); const L = await readOrder(page, SCREENS.Compare.row);
+      if (v.w < 720) { expect(L, 'the phone keeps its text lines').toHaveLength(0); return; }
+      expect(L.length, 'legs measured (four rows, two legs)').toBe(8);
+      const bad = [];
+      for (const o of KEPT4) for (const [dir, leg, from, to] of [['out', o, 'BWI', 'CUN'], ['back', o.back, 'CUN', 'BWI']]) {
+        const got = L.find((x) => x.air === o.airline && x.dir === dir); const want = expectedKinds(expLeg(leg), from, to).join(' ');
+        if (!got) { bad.push(o.airline + ' ' + dir + ': missing'); continue; }
+        if (got.dom.join(' ') !== want) bad.push(o.airline + ' ' + dir + ' DOM reads ' + got.dom.join(' ') + ' / wants ' + want);
+        if (got.visual.join(' ') !== want) bad.push(o.airline + ' ' + dir + ' screen reads ' + got.visual.join(' ') + ' / wants ' + want);
+      }
+      expect(bad, 'legs that do not read departure code, time, plane, arrival time, code').toEqual([]);
+    });
+    test('Drafts: every leg of the ten-option paste reads in time order, in the DOM and on screen', async ({ page }) => {
+      await SCREENS.Drafts.open(page, v); const L = await readOrder(page, SCREENS.Drafts.row);
+      if (v.w < 720) { expect(L).toHaveLength(0); return; }
+      const parsed = SEED_DRAFTS.map(([a, b, off, c, d, boff]) => ({ from: 'BWI', to: 'CUN', departAt: 'T' + a, arriveAt: 'T' + b, arriveDayOffset: off, back: { departAt: 'T' + c, arriveAt: 'T' + d, arriveDayOffset: boff } }));
+      expect(L.length, 'legs measured (ten rows, two legs)').toBe(20);
+      const exp = (dir) => parsed.map((d) => (dir === 'out' ? expectedKinds(expLeg(d), d.from, d.to) : expectedKinds(expLeg(d.back), d.to, d.from)).join(' ')).sort();
+      const bad = [];
+      for (const dir of ['out', 'back']) {
+        const mine = L.filter((x) => x.dir === dir);
+        const want = exp(dir); const dom = mine.map((x) => x.dom.join(' ')); const vis = mine.map((x) => x.visual.join(' '));
+        for (const w of want) { if (!dom.includes(w)) bad.push(dir + ' DOM has no leg reading ' + w); if (!vis.includes(w)) bad.push(dir + ' screen has no leg reading ' + w); }
+      }
+      expect(bad, 'pasted legs that do not read in time order').toEqual([]);
+    });
+  });
+}
