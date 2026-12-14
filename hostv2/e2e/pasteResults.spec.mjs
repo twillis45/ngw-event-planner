@@ -62,12 +62,18 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
       const firstAir = await fl.locator('[data-paste-draft] .neu-fl-air').first().innerText();
       // these two copies carry no traveler count: prices are as listed and Keep waits for the host's own answer
       await expect(fl.locator('[data-paste-basis]')).toContainText('did not say how many travelers');
-      await expect(fl.getByRole('button', { name: /^Keep this one/ }).first()).toBeDisabled();
+      // wide screens: a checkbox row and a Keep bar, several fares at once, and the host stays on Drafts (owner requirement)
+      const wide = w >= 720; const keepOne = wide ? fl.locator('[data-draft-check]').first() : fl.getByRole('button', { name: /^Keep this one/ }).first();
+      await expect(keepOne).toBeDisabled();
       await expect(fl.locator('[data-travelers][aria-pressed="true"]')).toHaveCount(0);   // nothing is preselected
       await expect(fl.locator('[data-paste-draft] .neu-fl-price small').first()).toHaveText('as listed');
       await fl.locator('[data-travelers="1"]').click();
-      await expect(fl.getByRole('button', { name: /^Keep this one/ }).first()).toBeEnabled();
-      await fl.getByRole('button', { name: /^Keep this one/ }).first().click(); await page.waitForTimeout(400);
+      await expect(keepOne).toBeEnabled();
+      if (wide) {
+        await keepOne.check(); await fl.locator('[data-keep-bar]').getByRole('button', { name: 'Keep 1 fare' }).click(); await page.waitForTimeout(400);
+        await expect(fl).toHaveAttribute('data-flights-stage', 'pasted');                 // stays on Drafts
+        await fl.locator('[data-see-kept]').click(); await page.waitForTimeout(400);
+      } else { await keepOne.click(); await page.waitForTimeout(400); }
       await expect(fl).toHaveAttribute('data-flights-stage', 'compare');
       const opts = (await saved(page)).flights.options;
       expect(opts).toHaveLength(1);
@@ -80,7 +86,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
       await tapTargets(page, '[data-neu-flights]'); await noSideScroll(page);
       // the other two are still drafts and still count for nothing
       await fl.locator('[data-back-to-drafts]').click(); await page.waitForTimeout(300);
-      await expect(fl.locator('[data-paste-draft]')).toHaveCount(2);
+      await expect(fl.locator('[data-paste-draft]')).toHaveCount(wide ? 3 : 2);        // wide Drafts keeps the kept row, marked Kept
       expect((await saved(page)).flights.options).toHaveLength(1);
     });
   }
@@ -175,9 +181,14 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     await tapTargets(page, '[data-neu-flights]'); await noSideScroll(page);
     // ranking saves nothing and keeping one does not lose the order's meaning
     expect((await saved(page)).flights.options || []).toEqual([]);
+    if (w >= 720) {   // wide: tick the row, Keep 1 fare, stay on Drafts with the kept row still listed
+      await fl.locator('[data-paste-draft]').first().locator('[data-draft-check]').check(); await fl.locator('[data-keep-bar]').getByRole('button', { name: 'Keep 1 fare' }).click(); await page.waitForTimeout(300);
+      await expect(fl.locator('[data-paste-draft]')).toHaveCount(10);
+    } else {
     await fl.locator('[data-paste-draft]').first().getByRole('button', { name: /^Keep this one/ }).click(); await page.waitForTimeout(300);
     await fl.locator('[data-back-to-drafts]').click(); await page.waitForTimeout(300);
     await expect(fl.locator('[data-paste-draft]')).toHaveCount(9);
+    }
     await expect(fl.locator('[data-draft-rank-reason]').first()).toHaveText(/of 10/);   // still ranked over the ten read
   });
 }
