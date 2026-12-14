@@ -1,0 +1,110 @@
+{
+ "rows": [
+  {
+   "air": "Delta",
+   "box": {
+    "x": 54,
+    "y": 245.4,
+    "w": 712,
+    "h": 248.8,
+    "r": 766,
+    "b": 494.2
+   },
+   "priceBox": null,
+   "price": null,
+   "airBox": {
+    "x": 104,
+    "y": 260.4,
+    "w": 40.8,
+    "h": 18,
+    "r": 144.8,
+    "b": 278.4
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "Delta Duffel · 3:42 PM Price changed or expired, search again. 7:05a → 9:20a · Nonstop · 3h 15m Back 10:15a → 2:55p · Nonstop · 3h 40m Last seen at 3:42 PM · $1,366 for two. Fares are only held for a while. This one may no longer be offered at this price. Tota",
+   "sw": 712,
+   "cw": 712,
+   "tiles": 1
+  },
+  {
+   "air": "American",
+   "box": {
+    "x": 54,
+    "y": 494.2,
+    "w": 712,
+    "h": 105,
+    "r": 766,
+    "b": 599.2
+   },
+   "priceBox": {
+    "x": 467.1,
+    "y": 508,
+    "w": 150.9,
+    "h": 43.5,
+    "r": 618,
+    "b": 551.6
+   },
+   "price": "$655per person · $1,310 for 2",
+   "airBox": {
+    "x": 104,
+    "y": 520.8,
+    "w": 74.2,
+    "h": 18,
+    "r": 178.2,
+    "b": 538.8
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "American Lowest total Duffel · 3:42 PM 6:10a → 2:10p 1 stop · 9h Back 12:30p → 8:50p · 1 stop · 7h 20m $655 per person · $1,310 for 2 Use this one Remove",
+   "sw": 712,
+   "cw": 712,
+   "tiles": 1
+  },
+  {
+   "air": "JetBlue",
+   "box": {
+    "x": 54,
+    "y": 599.2,
+    "w": 712,
+    "h": 105,
+    "r": 766,
+    "b": 704.2
+   },
+   "priceBox": {
+    "x": 467.1,
+    "y": 613,
+    "w": 150.9,
+    "h": 43.5,
+    "r": 618,
+    "b": 656.6
+   },
+   "price": "$703per person · $1,406 for 2",
+   "airBox": {
+    "x": 136,
+    "y": 625.8,
+    "w": 58.9,
+    "h": 18,
+    "r": 194.9,
+    "b": 643.8
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "JetBlue Duffel · 3:42 PM 8:30a → 10:35a Nonstop · 3h 5m Back 11:40a → 4:10p · Nonstop · 3h 30m $703 per person · $1,406 for 2 Use this one Remove",
+   "sw": 712,
+   "cw": 712,
+   "tiles": 1
+  }
+ ],
+ "docOverflow": 0,
+ "vh": 1180,
+ "stage": "compare",
+ "theme": "light",
+ "small": []
+}

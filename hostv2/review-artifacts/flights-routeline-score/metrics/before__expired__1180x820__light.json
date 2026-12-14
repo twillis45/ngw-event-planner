@@ -1,0 +1,110 @@
+{
+ "rows": [
+  {
+   "air": "Delta",
+   "box": {
+    "x": 350,
+    "y": 223.4,
+    "w": 476,
+    "h": 109,
+    "r": 826,
+    "b": 332.4
+   },
+   "priceBox": null,
+   "price": null,
+   "airBox": {
+    "x": 400,
+    "y": 238.4,
+    "w": 40.8,
+    "h": 18,
+    "r": 440.8,
+    "b": 256.4
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "Delta Duffel · 3:42 PM Type a total in the panel Price changed or expired, search again. 7:05a → 9:20a · Nonstop · 3h 15m Back 10:15a → 2:55p · Nonstop · 3h 40m Remove",
+   "sw": 476,
+   "cw": 476,
+   "tiles": 1
+  },
+  {
+   "air": "American",
+   "box": {
+    "x": 350,
+    "y": 332.4,
+    "w": 476,
+    "h": 132,
+    "r": 826,
+    "b": 464.4
+   },
+   "priceBox": {
+    "x": 527.1,
+    "y": 356.1,
+    "w": 150.9,
+    "h": 43.5,
+    "r": 678,
+    "b": 399.7
+   },
+   "price": "$655per person · $1,310 for 2",
+   "airBox": {
+    "x": 400,
+    "y": 347.4,
+    "w": 74.2,
+    "h": 18,
+    "r": 474.2,
+    "b": 365.4
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "American Lowest total Duffel · 3:42 PM 6:10a → 2:10p 1 stop · 9h Back 12:30p → 8:50p · 1 stop · 7h 20m $655 per person · $1,310 for 2 Use this one Remove",
+   "sw": 476,
+   "cw": 476,
+   "tiles": 1
+  },
+  {
+   "air": "JetBlue",
+   "box": {
+    "x": 350,
+    "y": 464.4,
+    "w": 476,
+    "h": 106,
+    "r": 826,
+    "b": 570.4
+   },
+   "priceBox": {
+    "x": 527.1,
+    "y": 475.1,
+    "w": 150.9,
+    "h": 43.5,
+    "r": 678,
+    "b": 518.7
+   },
+   "price": "$703per person · $1,406 for 2",
+   "airBox": {
+    "x": 432,
+    "y": 479.4,
+    "w": 58.9,
+    "h": 18,
+    "r": 490.9,
+    "b": 497.4
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "JetBlue Duffel · 3:42 PM 8:30a → 10:35a Nonstop · 3h 5m Back 11:40a → 4:10p · Nonstop · 3h 30m $703 per person · $1,406 for 2 Use this one Remove",
+   "sw": 476,
+   "cw": 476,
+   "tiles": 1
+  }
+ ],
+ "docOverflow": 0,
+ "vh": 820,
+ "stage": "compare",
+ "theme": "light",
+ "small": []
+}

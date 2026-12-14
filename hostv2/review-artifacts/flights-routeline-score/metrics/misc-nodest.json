@@ -1,0 +1,45 @@
+{
+ "stage": "compare",
+ "rows": [
+  {
+   "codes": [
+    "BWI",
+    "CUN",
+    "BWI",
+    "CUN"
+   ],
+   "legs": 2,
+   "h": 105
+  },
+  {
+   "codes": [
+    "BWI",
+    "CUN",
+    "BWI",
+    "CUN"
+   ],
+   "legs": 2,
+   "h": 105
+  },
+  {
+   "codes": [
+    "BWI",
+    "CUN",
+    "BWI",
+    "CUN"
+   ],
+   "legs": 2,
+   "h": 105
+  },
+  {
+   "codes": [
+    "BWI",
+    "CUN",
+    "BWI",
+    "CUN"
+   ],
+   "legs": 2,
+   "h": 105
+  }
+ ]
+}

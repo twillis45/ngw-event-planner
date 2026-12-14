@@ -1,0 +1,369 @@
+{
+ "rows": [
+  {
+   "air": "American Airlines",
+   "box": {
+    "x": 16,
+    "y": 703.8,
+    "w": 358,
+    "h": 359.8,
+    "r": 374,
+    "b": 1063.6
+   },
+   "priceBox": {
+    "x": 32,
+    "y": 952.6,
+    "w": 326,
+    "h": 41,
+    "r": 358,
+    "b": 993.6
+   },
+   "price": "$670per person · listed $670 for 1 traveler",
+   "airBox": {
+    "x": 76,
+    "y": 725.3,
+    "w": 151.7,
+    "h": 21,
+    "r": 227.7,
+    "b": 746.3
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "American Airlines From Kayak, pasted · 1:53 PM 6:00a → 12:19p · 1 stop · 6h 19m · via CLT Back 5:15p → 11:15p · 1 stop · 6h · via CLT Basic Economy Kayak marks it Best Suggested: 3rd cheapest of 10 and quickest Basic fare (bags may cost extra) $670 per person ",
+   "sw": 358,
+   "cw": 358,
+   "tiles": 1
+  },
+  {
+   "air": "American Airlines",
+   "box": {
+    "x": 16,
+    "y": 1077.6,
+    "w": 358,
+    "h": 334.8,
+    "r": 374,
+    "b": 1412.4
+   },
+   "priceBox": {
+    "x": 32,
+    "y": 1301.4,
+    "w": 326,
+    "h": 41,
+    "r": 358,
+    "b": 1342.4
+   },
+   "price": "$670per person · listed $670 for 1 traveler",
+   "airBox": {
+    "x": 76,
+    "y": 1099.1,
+    "w": 151.7,
+    "h": 21,
+    "r": 227.7,
+    "b": 1120.1
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "American Airlines From Kayak, pasted · 1:53 PM 6:00a → 12:57p · 1 stop · 6h 57m · via MIA Back 5:15p → 11:15p · 1 stop · 6h · via CLT Basic Economy Suggested: 3rd cheapest of 10 and 4th quickest Basic fare (bags may cost extra) $670 per person · listed $670 fo",
+   "sw": 358,
+   "cw": 358,
+   "tiles": 1
+  },
+  {
+   "air": "American Airlines",
+   "box": {
+    "x": 16,
+    "y": 1426.4,
+    "w": 358,
+    "h": 377.8,
+    "r": 374,
+    "b": 1804.2
+   },
+   "priceBox": {
+    "x": 32,
+    "y": 1693.2,
+    "w": 326,
+    "h": 41,
+    "r": 358,
+    "b": 1734.2
+   },
+   "price": "$670per person · listed $670 for 1 traveler",
+   "airBox": {
+    "x": 76,
+    "y": 1447.9,
+    "w": 151.7,
+    "h": 21,
+    "r": 227.7,
+    "b": 1468.9
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "American Airlines From Kayak, pasted · 1:53 PM 6:00a → 12:19p · 1 stop · 6h 19m · via CLT Back 4:07p → 12:15a +1 · 1 stop · 8h 8m · via ORD Basic Economy Suggested: 3rd cheapest of 10 and 5th quickest Basic fare (bags may cost extra) Return arrives next day $6",
+   "sw": 358,
+   "cw": 358,
+   "tiles": 1
+  },
+  {
+   "air": "American Airlines",
+   "box": {
+    "x": 16,
+    "y": 1818.2,
+    "w": 358,
+    "h": 352.8,
+    "r": 374,
+    "b": 2170.9
+   },
+   "priceBox": {
+    "x": 32,
+    "y": 2059.9,
+    "w": 326,
+    "h": 41,
+    "r": 358,
+    "b": 2100.9
+   },
+   "price": "$670per person · listed $670 for 1 traveler",
+   "airBox": {
+    "x": 76,
+    "y": 1839.7,
+    "w": 151.7,
+    "h": 21,
+    "r": 227.7,
+    "b": 1860.7
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "American Airlines From Kayak, pasted · 1:53 PM 6:00a → 12:19p · 1 stop · 6h 19m · via CLT Back 2:30p → 10:44p · 1 stop · 8h 14m · via DFW Basic Economy Suggested: 3rd cheapest of 10 and 6th quickest Basic fare (bags may cost extra) $670 per person · listed $67",
+   "sw": 358,
+   "cw": 358,
+   "tiles": 1
+  },
+  {
+   "air": "American Airlines",
+   "box": {
+    "x": 16,
+    "y": 2184.9,
+    "w": 358,
+    "h": 359.8,
+    "r": 374,
+    "b": 2544.7
+   },
+   "priceBox": {
+    "x": 32,
+    "y": 2433.7,
+    "w": 326,
+    "h": 41,
+    "r": 358,
+    "b": 2474.7
+   },
+   "price": "$655per person · listed $655 for 1 traveler",
+   "airBox": {
+    "x": 76,
+    "y": 2206.4,
+    "w": 151.7,
+    "h": 21,
+    "r": 227.7,
+    "b": 2227.4
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "American Airlines From Kayak, pasted · 1:53 PM 6:00a → 4:10p · 1 stop · 10h 10m · via CLT Back 5:15p → 11:15p · 1 stop · 6h · via CLT Basic Economy Suggested: 2nd cheapest of 10 and 8th quickest Basic fare (bags may cost extra) Long layover 5h 18m $655 per per",
+   "sw": 358,
+   "cw": 358,
+   "tiles": 1
+  },
+  {
+   "air": "Frontier and JetBlue",
+   "box": {
+    "x": 16,
+    "y": 2558.7,
+    "w": 358,
+    "h": 384.8,
+    "r": 374,
+    "b": 2943.5
+   },
+   "priceBox": {
+    "x": 32,
+    "y": 2832.5,
+    "w": 326,
+    "h": 41,
+    "r": 358,
+    "b": 2873.5
+   },
+   "price": "$534per person · listed $534 for 1 traveler",
+   "airBox": {
+    "x": 132,
+    "y": 2580.2,
+    "w": 174.1,
+    "h": 21,
+    "r": 306.1,
+    "b": 2601.2
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "Frontier and JetBlue From Kayak, pasted · 1:53 PM 9:25p → 10:05a +1 · 1 stop · 12h 40m · via ATL Back 5:20p → 11:50p · 1 stop · 6h 30m · via FLL Basic + Main Base Kayak marks it Cheapest Suggested: cheapest of 10 and 10th quickest Basic fare (bags may cost ext",
+   "sw": 358,
+   "cw": 358,
+   "tiles": 2
+  },
+  {
+   "air": "Southwest",
+   "box": {
+    "x": 16,
+    "y": 2957.5,
+    "w": 358,
+    "h": 311.8,
+    "r": 374,
+    "b": 3269.3
+   },
+   "priceBox": {
+    "x": 32,
+    "y": 3158.3,
+    "w": 326,
+    "h": 41,
+    "r": 358,
+    "b": 3199.3
+   },
+   "price": "$737per person · listed $737 for 1 traveler",
+   "airBox": {
+    "x": 76,
+    "y": 2979,
+    "w": 92,
+    "h": 21,
+    "r": 168,
+    "b": 3000
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "Southwest From Kayak, pasted · 1:53 PM 6:45a → 12:55p · 1 stop · 6h 10m · via BNA Back 1:20p → 7:30p · 1 stop · 6h 10m · via MCO Basic Suggested: 9th cheapest of 10 and 2nd quickest Basic fare (bags may cost extra) $737 per person · listed $737 for 1 traveler ",
+   "sw": 358,
+   "cw": 358,
+   "tiles": 1
+  },
+  {
+   "air": "JetBlue",
+   "box": {
+    "x": 16,
+    "y": 3283.3,
+    "w": 358,
+    "h": 305.8,
+    "r": 374,
+    "b": 3589.1
+   },
+   "priceBox": {
+    "x": 32,
+    "y": 3478.1,
+    "w": 326,
+    "h": 41,
+    "r": 358,
+    "b": 3519.1
+   },
+   "price": "$933per person · listed $933 for 1 traveler",
+   "airBox": {
+    "x": 108,
+    "y": 3304.8,
+    "w": 65.4,
+    "h": 21,
+    "r": 173.4,
+    "b": 3325.8
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "JetBlue From Kayak, pasted · 1:53 PM 8:00a → 2:00p · 1 stop · 6h · via FLL Back 5:20p → 11:50p · 1 stop · 6h 30m · via FLL Main Base Suggested: 10th cheapest of 10 and 3rd quickest $933 per person · listed $933 for 1 traveler Keep this one",
+   "sw": 358,
+   "cw": 358,
+   "tiles": 1
+  },
+  {
+   "air": "United Airlines",
+   "box": {
+    "x": 16,
+    "y": 3603.1,
+    "w": 358,
+    "h": 334.8,
+    "r": 374,
+    "b": 3937.8
+   },
+   "priceBox": {
+    "x": 32,
+    "y": 3826.8,
+    "w": 326,
+    "h": 41,
+    "r": 358,
+    "b": 3867.8
+   },
+   "price": "$674per person · listed $674 for 1 traveler",
+   "airBox": {
+    "x": 76,
+    "y": 3624.6,
+    "w": 126.4,
+    "h": 21,
+    "r": 202.4,
+    "b": 3645.6
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "United Airlines From Kayak, pasted · 1:53 PM 6:00a → 1:34p · 1 stop · 7h 34m · via IAH Back 2:44p → 10:30p · 1 stop · 7h 46m · via IAH Basic Economy Suggested: 7th cheapest of 10 and 7th quickest Basic fare (bags may cost extra) $674 per person · listed $674 f",
+   "sw": 358,
+   "cw": 358,
+   "tiles": 1
+  },
+  {
+   "air": "Southwest",
+   "box": {
+    "x": 16,
+    "y": 3951.8,
+    "w": 358,
+    "h": 311.8,
+    "r": 374,
+    "b": 4263.6
+   },
+   "priceBox": {
+    "x": 32,
+    "y": 4152.6,
+    "w": 326,
+    "h": 41,
+    "r": 358,
+    "b": 4193.6
+   },
+   "price": "$683per person · listed $683 for 1 traveler",
+   "airBox": {
+    "x": 76,
+    "y": 3973.3,
+    "w": 92,
+    "h": 21,
+    "r": 168,
+    "b": 3994.3
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "Southwest From Kayak, pasted · 1:53 PM 7:15a → 1:55p · 1 stop · 6h 40m · via HOU Back 9:40a → 7:10p · 1 stop · 9h 30m · via HOU Basic Suggested: 8th cheapest of 10 and 8th quickest Basic fare (bags may cost extra) $683 per person · listed $683 for 1 traveler K",
+   "sw": 358,
+   "cw": 358,
+   "tiles": 1
+  }
+ ],
+ "docOverflow": 0,
+ "vh": 844,
+ "stage": "pasted",
+ "theme": "dark",
+ "small": []
+}

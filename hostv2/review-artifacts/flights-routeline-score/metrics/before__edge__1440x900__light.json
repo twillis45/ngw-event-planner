@@ -1,0 +1,117 @@
+{
+ "rows": [
+  {
+   "air": "Alaska Airlines and Hawaiian Airlines Joint Service",
+   "box": {
+    "x": 372,
+    "y": 223.4,
+    "w": 736,
+    "h": 126,
+    "r": 1108,
+    "b": 349.4
+   },
+   "priceBox": {
+    "x": 809.1,
+    "y": 244.1,
+    "w": 150.9,
+    "h": 43.5,
+    "r": 960,
+    "b": 287.7
+   },
+   "price": "$801per person · $1,602 for 2",
+   "airBox": {
+    "x": 380,
+    "y": 265.4,
+    "w": 389.2,
+    "h": 18,
+    "r": 769.2,
+    "b": 283.4
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "H Alaska Airlines and Hawaiian Airlines Joint Service Duffel · 3:42 PM 6:10a → 2:10p +1 3 stops · 22h 10m · via CLT, ATL, MIA Back 12:30p → 8:50p +1 · 2 stops · 18h 45m $801 per person · $1,602 for 2 Use this one Remove",
+   "sw": 736,
+   "cw": 736,
+   "tiles": 2
+  },
+  {
+   "air": "Delta",
+   "box": {
+    "x": 372,
+    "y": 349.4,
+    "w": 736,
+    "h": 105,
+    "r": 1108,
+    "b": 454.4
+   },
+   "priceBox": {
+    "x": 809.1,
+    "y": 363.3,
+    "w": 150.9,
+    "h": 43.5,
+    "r": 960,
+    "b": 406.8
+   },
+   "price": "$683per person · $1,366 for 2",
+   "airBox": {
+    "x": 422,
+    "y": 376,
+    "w": 40.8,
+    "h": 18,
+    "r": 462.8,
+    "b": 394
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "Delta Lowest total Duffel · 3:42 PM 7:05a → 9:20a Nonstop · 3h 15m Back 10:15a → 2:55p · Nonstop · 3h 40m $683 per person · $1,366 for 2 Use this one Remove",
+   "sw": 736,
+   "cw": 736,
+   "tiles": 1
+  },
+  {
+   "air": "JetBlue",
+   "box": {
+    "x": 372,
+    "y": 454.4,
+    "w": 736,
+    "h": 105,
+    "r": 1108,
+    "b": 559.4
+   },
+   "priceBox": {
+    "x": 809.1,
+    "y": 468.3,
+    "w": 150.9,
+    "h": 43.5,
+    "r": 960,
+    "b": 511.8
+   },
+   "price": "$703per person · $1,406 for 2",
+   "airBox": {
+    "x": 454,
+    "y": 481,
+    "w": 58.9,
+    "h": 18,
+    "r": 512.9,
+    "b": 499
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "JetBlue Duffel · 3:42 PM 8:30a → 10:35a Nonstop · 3h 5m Back 11:40a → 4:10p · Nonstop · 3h 30m $703 per person · $1,406 for 2 Use this one Remove",
+   "sw": 736,
+   "cw": 736,
+   "tiles": 1
+  }
+ ],
+ "docOverflow": 0,
+ "vh": 900,
+ "stage": "compare",
+ "theme": "light",
+ "small": []
+}

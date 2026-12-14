@@ -1,0 +1,117 @@
+{
+ "rows": [
+  {
+   "air": "American Airlines",
+   "box": {
+    "x": 372,
+    "y": 329.2,
+    "w": 1040,
+    "h": 66,
+    "r": 1412,
+    "b": 395.2
+   },
+   "priceBox": {
+    "x": 1194.4,
+    "y": 338.8,
+    "w": 75.6,
+    "h": 45.6,
+    "r": 1270,
+    "b": 384.5
+   },
+   "price": "$670as listed",
+   "airBox": {
+    "x": 482,
+    "y": 344.2,
+    "w": 136.8,
+    "h": 18,
+    "r": 618.8,
+    "b": 362.2
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "American Airlines From Skyscanner, pasted · 1:57 PM 6:00a → 12:19p · 1 stop · 6h 19m · via Charlotte Douglas Back 5:15p → 11:15p · 1 stop · 6h · via Charlotte Douglas $670 as listed Pick travelers first",
+   "sw": 1040,
+   "cw": 1040,
+   "tiles": 1
+  },
+  {
+   "air": "Frontier Airlines and jetBlue",
+   "box": {
+    "x": 372,
+    "y": 395.2,
+    "w": 1040,
+    "h": 108,
+    "r": 1412,
+    "b": 503.2
+   },
+   "priceBox": {
+    "x": 1194.4,
+    "y": 425.8,
+    "w": 75.6,
+    "h": 45.6,
+    "r": 1270,
+    "b": 471.5
+   },
+   "price": "$452as listed",
+   "airBox": {
+    "x": 440,
+    "y": 439.2,
+    "w": 210,
+    "h": 36,
+    "r": 650,
+    "b": 475.2
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "Frontier Airlines and jetBlue From Skyscanner, pasted · 1:57 PM 9:25p → 10:05a +1 · 1 stop · 12h 40m · via Atlanta Hartsfield-Jackson Back 5:20p → 11:50p · 1 stop · 6h 30m · via Fort Lauderdale International Self-transfer. You may need to check in again Arrive",
+   "sw": 1040,
+   "cw": 1040,
+   "tiles": 2
+  },
+  {
+   "air": "United",
+   "box": {
+    "x": 372,
+    "y": 503.2,
+    "w": 1040,
+    "h": 87,
+    "r": 1412,
+    "b": 590.2
+   },
+   "priceBox": {
+    "x": 1194.4,
+    "y": 523.3,
+    "w": 75.6,
+    "h": 45.6,
+    "r": 1270,
+    "b": 569
+   },
+   "price": "$684as listed",
+   "airBox": {
+    "x": 482,
+    "y": 528.7,
+    "w": 51.5,
+    "h": 18,
+    "r": 533.5,
+    "b": 546.7
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "United From Skyscanner, pasted · 1:57 PM 6:00a → 1:34p · 1 stop · 7h 34m · via Houston George Bush Intercntl Back 2:44p → 10:30p · 1 stop · 7h 46m · via Houston George Bush Intercntl $684 as listed Pick travelers first",
+   "sw": 1040,
+   "cw": 1040,
+   "tiles": 1
+  }
+ ],
+ "docOverflow": 0,
+ "vh": 900,
+ "stage": "pasted",
+ "theme": "light",
+ "small": []
+}
