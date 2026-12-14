@@ -1,0 +1,399 @@
+[
+ {
+  "who": "Back to Your plan",
+  "x": 24,
+  "y": 6,
+  "w": 107,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "More",
+  "x": 744,
+  "y": 6,
+  "w": 44,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Find a fare",
+  "x": 168,
+  "y": 6,
+  "w": 113,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Suggested$683 · 6h 55m",
+  "x": 54,
+  "y": 181,
+  "w": 178,
+  "h": 54,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Cheapest$655 · 16h 20m",
+  "x": 232,
+  "y": 181,
+  "w": 178,
+  "h": 54,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Fastest$703 · 6h 35m",
+  "x": 410,
+  "y": 181,
+  "w": 178,
+  "h": 54,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Fewest stops$683 · Nonstop",
+  "x": 588,
+  "y": 181,
+  "w": 178,
+  "h": 54,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Use this one: Delta, Flights becom",
+  "x": 634,
+  "y": 253,
+  "w": 124,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Remove Delta",
+  "x": 634,
+  "y": 297,
+  "w": 124,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Use this one: American, Flights be",
+  "x": 634,
+  "y": 358,
+  "w": 124,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Remove American",
+  "x": 634,
+  "y": 402,
+  "w": 124,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Use this one: JetBlue, Flights bec",
+  "x": 634,
+  "y": 463,
+  "w": 124,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Remove JetBlue",
+  "x": 634,
+  "y": 507,
+  "w": 124,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Use this one: Southwest, Flights b",
+  "x": 634,
+  "y": 568,
+  "w": 124,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Remove Southwest",
+  "x": 634,
+  "y": 612,
+  "w": 124,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Type another total",
+  "x": 54,
+  "y": 673,
+  "w": 175,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Use this one: Southwest, Flights b",
+  "x": 600,
+  "y": 1002,
+  "w": 150,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Where you’re stayingAdd it under W",
+  "x": 62,
+  "y": 853,
+  "w": 696,
+  "h": 63,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Add a dinner table or a tour",
+  "x": 62,
+  "y": 999,
+  "w": 696,
+  "h": 52,
+  "ring": true,
+  "inMain": true
+ },
+ null,
+ {
+  "who": "Settings",
+  "x": 684,
+  "y": 20,
+  "w": 44,
+  "h": 44,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Search",
+  "x": 736,
+  "y": 20,
+  "w": 44,
+  "h": 44,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "0 of 9 sections done · amber needs",
+  "x": 40,
+  "y": 149,
+  "w": 740,
+  "h": 44,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Date & timeDateDate & timeOpen",
+  "x": 40,
+  "y": 209,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Where you’re goingThe destination,",
+  "x": 228,
+  "y": 209,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Who’s goingThe two of you, and wha",
+  "x": 416,
+  "y": 209,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Meals & groceriesWhere you eat, an",
+  "x": 604,
+  "y": 209,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Your moneyBudget, expected, and sp",
+  "x": 40,
+  "y": 292,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "BookingsStay, tables and tours: bo",
+  "x": 228,
+  "y": 295,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Calls to makeOpen choices the plan",
+  "x": 416,
+  "y": 295,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Your daysThe plan, day by dayDays",
+  "x": 604,
+  "y": 295,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Your checklistEvery step, in the o",
+  "x": 40,
+  "y": 381,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "CalendarYour steps and booking dat",
+  "x": 228,
+  "y": 381,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "What could go wrongThe risks the p",
+  "x": 40,
+  "y": 948,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "MessagesWhat you’ve sent, and what",
+  "x": 228,
+  "y": 948,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Split the costsWho paid for what, ",
+  "x": 416,
+  "y": 948,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Make it yoursThe moments that make",
+  "x": 40,
+  "y": 1068,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Share with familyA view-only link ",
+  "x": 228,
+  "y": 1068,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Co-hostsPlan this event with someo",
+  "x": 416,
+  "y": 1068,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Ask No GuessworkA question, answer",
+  "x": 604,
+  "y": 1068,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Feeling stuck?Where you stand, and",
+  "x": 40,
+  "y": 1106,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "You & settingsYour name, area, wha",
+  "x": 228,
+  "y": 1106,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "The One-Event Pass$39 · one eventP",
+  "x": 40,
+  "y": 775,
+  "w": 176,
+  "h": 74,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "If the rental listing is a scam",
+  "x": 40,
+  "y": 912,
+  "w": 740,
+  "h": 52,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "If a passport is not ready in time",
+  "x": 40,
+  "y": 964,
+  "w": 740,
+  "h": 52,
+  "ring": true,
+  "inMain": false
+ }
+]

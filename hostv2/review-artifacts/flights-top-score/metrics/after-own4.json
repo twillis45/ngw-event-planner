@@ -1,0 +1,30 @@
+{
+ "src": {
+  "y": 1190,
+  "b": 1209,
+  "text": "Read 10 options. Skipped 4 that were ads or incomplete. Kayak listed these for 1 traveler, as the page says. Counted per person from 1 traveler."
+ },
+ "count": {
+  "y": 1190,
+  "b": 1209,
+  "text": "Read 10 options. Skipped 4 that were ads or incomplete."
+ },
+ "basis": {
+  "y": 1190,
+  "b": 1209,
+  "text": "Kayak listed these for 1 traveler, as the page says. Counted per person from 1 traveler."
+ },
+ "note": {
+  "y": 159,
+  "b": 178,
+  "text": "These are drafts: none counts toward your total until you keep it. Times are each airport’s own clock. Check each one against the page."
+ },
+ "keep": {
+  "y": 790,
+  "b": 854,
+  "text": "Nothing checked You stay on these drafts. Keep 0 fares"
+ },
+ "lastB": 1180,
+ "firstY": 306,
+ "kbPos": "sticky"
+}
