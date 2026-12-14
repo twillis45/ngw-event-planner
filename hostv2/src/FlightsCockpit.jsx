@@ -3,7 +3,8 @@
 // the Flights line in Your money in the same patch. Fares come two ways: typed (or a pasted link's route and dates) and,
 // only when the app has a configured fare service, looked up when the host taps "Find fares". A looked-up figure always
 // carries its source and search time; a typed one says "typed by you". Booking happens on the airline's own site.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import CityField from './CityField.jsx';
 import { airportPicks } from '@app/lib/airports';
 import { withTripRow, tripPrepaid, tripMoney } from '@app/lib/tripBudget';
@@ -66,15 +67,17 @@ function AirlineMarks({ airline }) {
 // the Keep bar over the phone's cards and chips. The state below (focused fare, ticked drafts, traveler pick, sort, popover, typed total) is plain
 // useState in FlightsCockpit and the wrappers keep their place in the tree, so turning an iPad (820 <-> 1180, both wide) remounts nothing.
 const WIDE = '(min-width: 720px)';
-function useWide() {
-  const [wide, setWide] = useState(() => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(WIDE).matches);
+const SIDE = '(min-width: 1024px)';   // the panel sits BESIDE the rows from here (neu-flights.css); under it, on an iPad held upright, it is a sheet along the bottom
+function useMedia(q) {
+  const [on, setOn] = useState(() => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(q).matches);
   useEffect(() => {
     if (!window.matchMedia) return undefined;
-    const m = window.matchMedia(WIDE); const on = () => setWide(m.matches); on();
-    m.addEventListener('change', on); return () => m.removeEventListener('change', on);
-  }, []);
-  return wide;
+    const m = window.matchMedia(q); const upd = () => setOn(m.matches); upd();
+    m.addEventListener('change', upd); return () => m.removeEventListener('change', upd);
+  }, [q]);
+  return on;
 }
+const useWide = () => useMedia(WIDE);
 const focusables = (root) => [...root.querySelectorAll('button, input, select, textarea, a[href]')].filter((e) => !e.disabled && e.getClientRects().length);
 
 // A filter chip. Declared at module level on purpose: declared inside the render it was a NEW component type every render, so React remounted it
@@ -87,11 +90,11 @@ function Badge({ o }) {
   return <span className="neu-fl-src" data-fare-source={lookedUp(o) ? 'duffel' : isPasted(o) ? 'paste' : 'typed'}>{sourceLine(o)}</span>;
 }
 
-function Steps({ view, back, goBack, inert }) {
+function Steps({ view, back, goBack, inert, onPillFocus }) {
   const [n, word] = VIEW[view];
   return (
     <div className="neu-fl-steps" data-neu-fl-steps inert={inert}>
-      {back && <button type="button" className="neu-fl-back" onClick={goBack}>{back}</button>}
+      {back && <button type="button" className="neu-fl-back" onClick={goBack} {...onPillFocus}>{back}</button>}
       <span className="neu-lc-dots" aria-hidden="true">{STEPS.map((s, i) => <span key={s} className={'neu-fl-dot' + (i + 1 === n ? ' is-on' : i + 1 < n ? ' is-done' : '')} />)}</span>
       <span className="neu-fl-step-t">{word}</span>
       <span className="neu-fl-step-n">{n} of {STEPS.length}</span>
@@ -118,6 +121,11 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   const [drafts, setDrafts] = useState([]);       // pasted options not yet kept: they count toward nothing
   const [filt, setFilt] = useState(emptyFilters);          // traveler filters on the drafts: this session only, never saved to the plan
   const wide = useWide();
+  const side = useMedia(SIDE);
+  // the typed-total field of an expired fare lives in the panel beside the rows and in the row under 1024px: turning an iPad swaps one for the other,
+  // so a field that had focus hands it to its twin (the typed text is already shared state)
+  const retypeEl = useRef(null); const retypeHad = useRef(false);
+  useLayoutEffect(() => { const el = retypeEl.current; if (retypeHad.current && el && document.activeElement !== el) el.focus({ preventScroll: true }); }, [side]);
   // ASSUMPTION (flights redesign): filters are quiet. Closed to begin with at every width (it used to open inline from 900px up); on a wide screen
   // they are a popover under the Filters pill, on a phone the inline panel it always was.
   const [filtOpen, setFiltOpen] = useState(false);
@@ -156,6 +164,24 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   // The Filters popover (wide only) is a real modal: focus goes in, Tab and Shift+Tab wrap inside it, the page behind is inert, and Esc, Done and a click
   // outside all give focus back to the Filters pill. `inert` on the pill itself is belt and braces: the trap alone would not keep it out.
   const inertNow = wide && filtOpen && view === 'pasted';
+  // From 720px, on the stages that list fares, the step row is drawn in the shell's Back row, BETWEEN Back and the menu. It is put there in the page too
+  // (the menu's row, before the menu), so Tab goes Back, the pill, the menu: the order the header is drawn in. CSS alone only moved it on screen.
+  const secRef = useRef(null); const pillHad = useRef(false);
+  const fold = wide && (view === 'compare' || view === 'expired' || view === 'pasted');
+  const [slot, setSlot] = useState(null);
+  useLayoutEffect(() => {
+    if (!fold) return undefined;
+    const row = secRef.current && secRef.current.closest('.view') && secRef.current.closest('.view').querySelector(':scope > .ltrow');
+    if (!row) return undefined;
+    const el = document.createElement('div'); el.className = 'neu-fl-stepslot'; row.insertBefore(el, row.firstChild); setSlot(el);
+    return () => { el.remove(); setSlot(null); };
+  }, [fold]);
+  // the pill moves between the page and the slot when the stage changes; a pill that had focus keeps it
+  useLayoutEffect(() => {
+    if (!pillHad.current || document.activeElement !== document.body) return;
+    const b = secRef.current && secRef.current.closest('.view') && secRef.current.closest('.view').querySelector('.neu-fl-back');
+    if (b) b.focus({ preventScroll: true });
+  }, [slot, fold, view]);
   const closePop = () => { backToPill.current = true; setFiltOpen(false); };
   useEffect(() => { if (!filtOpen && backToPill.current) { backToPill.current = false; if (pillRef.current) pillRef.current.focus(); } }, [filtOpen]);
   useEffect(() => {
@@ -477,6 +503,8 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
             <span>{m.label}</span>{wide && <span className="neu-fl-tab-ans" data-tab-answer>{answer(m)}</span>}</button>)}
         </div>
     );
+    const countNote = <p className="neu-fl-note" data-paste-count role="status">{said}</p>;
+    const basisNote = ps.count > 0 && !needCount && <p className="neu-fl-note" data-paste-basis>{ps.site} listed these for {dview[0].travelers} {dview[0].travelers === 1 ? 'traveler' : 'travelers'}{drafts[0].travelers != null ? ', as the page says' : ', as you chose'}. Counted per person from {dview[0].travelers} {dview[0].travelers === 1 ? 'traveler' : 'travelers'}.</p>;
     body = (<>
       <Head kicker={ps.site ? 'Pasted from ' + ps.site : 'Pasted text'} title={ps.count ? 'Drafts' : 'Not read'} />
       {ps.count === 0 && <div className="neu-fl-panel" data-paste-none role="alert">
@@ -487,10 +515,12 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
         <button type="button" className="neu-fl-key" onClick={() => { setLinkSaid(null); go('link'); }}>Type a total instead</button>
       </div>}
       {ps.count > 0 && <>
+        {/* where the list was read from and how many travelers it was for are a footnote under the list from 720px up (the first fare belongs near the top of the screen);
+            "these are drafts" and the ask for a traveler count stay above it */}
         <div className="neu-fl-notes">
-          <p className="neu-fl-note" data-paste-count role="status">{said}</p>
+          {!wide && countNote}
           <p className="neu-fl-note" data-paste-note>These are drafts: none counts toward your total until you keep it. Times are each airport’s own clock. Check each one against the page.</p>
-          {!needCount && <p className="neu-fl-note" data-paste-basis>{ps.site} listed these for {dview[0].travelers} {dview[0].travelers === 1 ? 'traveler' : 'travelers'}{drafts[0].travelers != null ? ', as the page says' : ', as you chose'}. Counted per person from {dview[0].travelers} {dview[0].travelers === 1 ? 'traveler' : 'travelers'}.</p>}
+          {!wide && basisNote}
           {needCount && wide && <p className="neu-fl-note" data-paste-basis>The page did not say how many travelers this search was for, so prices are shown as listed. Choose the count to keep one.</p>}
         </div>
         {askCount && !wide && <div className="neu-fl-fgroup" role="group" aria-label="How many travelers was this search for?" data-paste-travelers>
@@ -560,6 +590,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
             </li>); })}
         </ul>
         {!wide && ranked.length === 0 && <p className="neu-fl-note">Every pasted option was kept.</p>}
+        {wide && <div className="neu-fl-notes" data-paste-source>{countNote}{basisNote}</div>}
         {wide && <div className="neu-fl-keepbar" data-keep-bar role="region" aria-label="Keep fares" inert={inertNow}>
           <div className="neu-fl-keepsay"><b>{tickedNow.length ? tickedNow.length + ' checked' : 'Nothing checked'}</b>
             <span className="neu-fl-note">{blocked > 0 ? (blocked === 1 ? '1 fare is blocked: pick travelers first.' : blocked + ' fares are blocked: pick travelers first.') : 'You stay on these drafts.'}</span></div>
@@ -639,11 +670,24 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
     };
     const liveFares = opts.filter((o) => !expiredNow(o));
     const clockSay = (o) => (o && o.departAt && o.arriveAt ? localClock(o.departAt) + ' → ' + localClock(o.arriveAt) : '');
+    // an expired fare: how long ago it was seen, and the typed-total field. Beside the rows the panel holds both (the row stays one short row); elsewhere the row does.
+    const lastSeen = (o, t) => 'Last seen at ' + clockTime(o.searchedAt) + ' · ' + money(t.forTrip) + ' ' + forWord(travelers) + '. Fares are only held for a while. This one may no longer be offered at this price.';
+    const retypeField = (i, cls = 'neu-fl-retype') => (
+      <div className={cls}>
+        <label className="neu-fl-f"><span className="neu-fl-lab">Total, per person</span>
+          <input className="field neu-fl-in" inputMode="decimal" placeholder="Per person, in dollars" value={retype} onChange={(e) => setRetype(e.target.value)} aria-label="Type a total for this fare"
+            ref={(el) => { if (i === focusedI) retypeEl.current = el; }} onFocus={() => { retypeHad.current = true; }} onBlur={() => { retypeHad.current = false; }} /></label>
+        <button type="button" className="neu-fl-key" disabled={tripMoney(retype) == null} onClick={() => typeOver(i)}>Type a total instead</button>
+      </div>);
+    // where each fare's list was read from: above the list on the phone; a footnote under it from 720px up (the first fare belongs near the top of the screen)
+    const sourceNotes = (<>
+      {found.length > 0 && <p className="neu-fl-note" data-flights-sourceline>Fares from {SRC}, searched {clockTime(latest)}. Prices can change before booking. Times are local to each airport.</p>}
+      {pastedKept.length > 0 && <p className="neu-fl-note" data-paste-sourceline>Pasted fares are copied from {[...new Set(pastedKept.map((o) => o.site))].join(' and ')} as that page showed them when you pasted. Prices can change before booking. Times are local to each airport.</p>}
+    </>);
     body = (<>
       {view === 'expired' && chosen ? <Head kicker={chosen.airline + ' offer'} title="Expired" /> : <Head kicker={compareKicker} title="Compare" />}
-      {found.length > 0 && <p className="neu-fl-note" data-flights-sourceline>Fares from {SRC}, searched {clockTime(latest)}. Prices can change before booking. Times are local to each airport.</p>}
+      {!wide && sourceNotes}
       {found.length > 0 && testBanner}
-      {pastedKept.length > 0 && <p className="neu-fl-note" data-paste-sourceline>Pasted fares are copied from {[...new Set(pastedKept.map((o) => o.site))].join(' and ')} as that page showed them when you pasted. Prices can change before booking. Times are local to each airport.</p>}
       <div className="neu-fl-compare is-rows"><div className="neu-fl-cmpgrid">
       {/* ASSUMPTION (owner 12/13/2026, "go" on Compare sort chips): the order chips show only from 3 kept fares up; with 2 they are clutter.
               They only reorder the cards: nothing is saved, hidden or changed, and the "Lowest total" chip and the chosen fare stay as they are. */}
@@ -657,20 +701,16 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
             const rowProps = wide ? { onClick: () => setFocusRow(i), onFocus: () => setFocusRow(i), 'data-focused': focusedI === i ? '' : undefined, 'aria-current': focusedI === i ? 'true' : undefined } : {};
             if (expiredNow(o)) return (
               <div key={i} className="neu-fl-card neu-fl-row neu-fl-crow is-expired" data-fare-row data-expired {...rowProps}>
-                <div className="neu-fl-who"><div className="neu-fl-cardtop"><AirlineMarks airline={o.airline} /><span className="neu-fl-air">{o.airline}</span><Badge o={o} /></div></div>
+                <div className="neu-fl-who"><div className="neu-fl-cardtop"><AirlineMarks airline={o.airline} /><span className="neu-fl-air">{o.airline}</span><Badge o={o} />{side && <span className="neu-fl-cue" data-retype-cue>Type a total in the panel</span>}</div></div>
                 <div className="neu-fl-when">
                   {reason && <span className="neu-fl-note" data-compare-rank-reason>{reason}</span>}
                   <p className="neu-fl-lead">Price changed or expired, search again.</p>
                   <p className="neu-fl-times">{o.departAt && o.arriveAt ? localClock(o.departAt) + ' → ' + localClock(o.arriveAt) + ' · ' + legsLine(o) : ''}</p>
                   {backLine(o) && <p className="neu-fl-times neu-fl-return" data-return-leg>{backLine(o)}</p>}
-                  <p className="neu-fl-note">Last seen at {clockTime(o.searchedAt)} · {money(t.forTrip)} {forWord(travelers)}. Fares are only held for a while. This one may no longer be offered at this price.</p>
+                  {!side && <p className="neu-fl-note">{lastSeen(o, t)}</p>}
                 </div>
                 {serviceOn && search && <button type="button" className="neu-fl-key is-lit neu-fl-xs" onClick={runSearch}>Search again</button>}
-                <div className="neu-fl-retype">
-                  <label className="neu-fl-f"><span className="neu-fl-lab">Total, per person</span>
-                    <input className="field neu-fl-in" inputMode="decimal" placeholder="Per person, in dollars" value={retype} onChange={(e) => setRetype(e.target.value)} aria-label="Type a total for this fare" /></label>
-                  <button type="button" className="neu-fl-key" disabled={tripMoney(retype) == null} onClick={() => typeOver(i)}>Type a total instead</button>
-                </div>
+                {!side && retypeField(i)}
                 <button type="button" className={'neu-fl-key' + (wide ? ' neu-fl-rm' : '')} aria-label={'Remove ' + o.airline} onClick={() => dropOpt(i)}>Remove</button>
               </div>);
             return (
@@ -715,6 +755,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
             {/* ASSUMPTION (coordinator item 2): in the bottom sheet (an iPad held upright) the sheet carries a commit for the focused fare, in the thumb zone; beside the rows it is hidden and the panel only previews */}
             <button type="button" className="neu-fl-key neu-fl-act neu-fl-sheetact" data-panel-action aria-label={pf.status === 'chosen' ? 'Undo choosing ' + pf.airline : 'Use this one: ' + pf.airline + ', Flights becomes ' + money(pt.forTrip)} onClick={() => choose(focusedI)}>{pf.status === 'chosen' ? 'Undo' : 'Use this one'}</button></>}
           {pf && expiredNow(pf) && <p className="neu-fl-note">Expired: this fare counts for nothing until it is searched again or you type a total.</p>}
+          {pf && expiredNow(pf) && side && <><p className="neu-fl-note">{lastSeen(pf, pt)}</p>{retypeField(focusedI, 'neu-fl-pretype')}</>}
         </aside>}
         {(wide ? liveFares.length > 1 : true) && <aside className={wide ? 'neu-fl-changes' : 'neu-fl-side'} data-flights-changes>
           <span className="neu-fl-lab">What choosing changes</span>
@@ -724,6 +765,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
           {travelers > 1 && <p className="neu-fl-note">“For {travelers === 2 ? 'two' : travelers}” is the per-person total times {travelers}.</p>}
         </aside>}
       </div></div>
+      {wide && sourceNotes}
     </>);
   } else if (view === 'choose' && chosen) {
     const t = totalsOf(chosen); const site = airlineSite(chosen.airline);
@@ -783,8 +825,8 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
   }
 
   return (
-    <section className="neu-fl" data-trip-flights data-neu-flights data-flights-stage={view}>
-      <Steps view={view} back={back ? backLabel : null} goBack={() => go(back)} inert={inertNow} />
+    <section className="neu-fl" ref={secRef} data-trip-flights data-neu-flights data-flights-stage={view}>
+      {(() => { const steps = <Steps view={view} back={back ? backLabel : null} goBack={() => go(back)} inert={inertNow} onPillFocus={{ onFocus: () => { pillHad.current = true; }, onBlur: () => { pillHad.current = false; } }} />; return fold && slot ? createPortal(steps, slot) : steps; })()}
       {body}
       <p className="neu-fl-note">Names, times and amounts come from you{serviceOn ? ' or the fare service' : ''}. Booking happens on the airline’s site.</p>
     </section>
