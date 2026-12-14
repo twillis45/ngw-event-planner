@@ -1,0 +1,131 @@
+{
+ "vh": 800,
+ "vw": 1100,
+ "scrollW": 1100,
+ "scrollH": 800,
+ "hero": {
+  "x": 352,
+  "y": 66,
+  "w": 714,
+  "h": 24,
+  "b": 90,
+  "r": 1066
+ },
+ "counterText": "Booked so far 0 of 2",
+ "figFont": "20px",
+ "first": {
+  "x": 350,
+  "y": 237,
+  "w": 414,
+  "h": 173,
+  "b": 410,
+  "r": 764
+ },
+ "firstPct": 29.7,
+ "price": {
+  "x": 465,
+  "y": 282,
+  "w": 151,
+  "h": 44,
+  "b": 325,
+  "r": 616
+ },
+ "pricePct": 40.6,
+ "priceFont": "26px",
+ "pricesInView": 2,
+ "priceCount": 2,
+ "items": {
+  "back": {
+   "x": 342,
+   "y": 6,
+   "w": 107,
+   "h": 44,
+   "b": 50,
+   "r": 449
+  },
+  "pill": {
+   "x": 486,
+   "y": 6,
+   "w": 113,
+   "h": 44,
+   "b": 50,
+   "r": 599
+  },
+  "dots": {
+   "x": 611,
+   "y": 16,
+   "w": 116,
+   "h": 24,
+   "b": 40,
+   "r": 727
+  },
+  "stepT": {
+   "x": 739,
+   "y": 19,
+   "w": 63,
+   "h": 18,
+   "b": 37,
+   "r": 802
+  },
+  "stepN": {
+   "x": 978,
+   "y": 20,
+   "w": 38,
+   "h": 17,
+   "b": 37,
+   "r": 1016
+  },
+  "more": {
+   "x": 1024,
+   "y": 6,
+   "w": 44,
+   "h": 44,
+   "b": 50,
+   "r": 1068
+  }
+ },
+ "overlaps": [],
+ "backTrunc": {
+  "scrollW": 107,
+  "clientW": 107,
+  "text": "Your plan"
+ },
+ "pillTrunc": {
+  "scrollW": 111,
+  "clientW": 111,
+  "text": "Find a fare"
+ },
+ "stepsPos": "absolute",
+ "flBox": {
+  "x": 350,
+  "y": 98,
+  "w": 718,
+  "h": 697,
+  "b": 795,
+  "r": 1068
+ },
+ "kb": null,
+ "covered": 0,
+ "fixedBars": [
+  {
+   "c": "gk gk-v2 gk-part",
+   "x": 318,
+   "y": 0,
+   "w": 782,
+   "h": 800,
+   "b": 800,
+   "r": 1100
+  },
+  {
+   "c": "neu-fl-panelx",
+   "x": 788,
+   "y": 159,
+   "w": 280,
+   "h": 269,
+   "b": 428,
+   "r": 1068
+  }
+ ],
+ "nrows": 3,
+ "small": []
+}

@@ -1,0 +1,262 @@
+{
+ "bookingsFind": {
+  "view": "vendors",
+  "title": "People you’re hiring",
+  "hero": [
+   18,
+   120,
+   354,
+   66
+  ],
+  "lbl": [
+   18,
+   120,
+   354,
+   18
+  ],
+  "fig": [
+   18,
+   140,
+   354,
+   46
+  ],
+  "figFont": "44px",
+  "dir": "column",
+  "margin": "6px 2px 14px",
+  "back": [
+   16,
+   4,
+   107,
+   44
+  ],
+  "more": [
+   330,
+   66,
+   44,
+   44
+  ],
+  "ltrow": [
+   16,
+   66,
+   358,
+   44
+  ],
+  "ltPos": "static",
+  "partpage": [
+   16,
+   114,
+   358,
+   1199
+  ]
+ },
+ "checklist": {
+  "view": "checklist",
+  "title": "Your checklist",
+  "hero": [
+   18,
+   120,
+   354,
+   66
+  ],
+  "lbl": [
+   18,
+   120,
+   354,
+   18
+  ],
+  "fig": [
+   18,
+   140,
+   354,
+   46
+  ],
+  "figFont": "44px",
+  "dir": "column",
+  "margin": "6px 2px 14px",
+  "back": [
+   16,
+   4,
+   107,
+   44
+  ],
+  "more": [
+   330,
+   66,
+   44,
+   44
+  ],
+  "ltrow": [
+   16,
+   66,
+   358,
+   44
+  ],
+  "ltPos": "static",
+  "partpage": [
+   16,
+   114,
+   358,
+   199
+  ]
+ },
+ "venue": {
+  "view": "venue",
+  "title": "Venue",
+  "hero": [
+   18,
+   142,
+   354,
+   33
+  ],
+  "lbl": null,
+  "fig": [
+   18,
+   142,
+   354,
+   33
+  ],
+  "figFont": "30px",
+  "dir": "column",
+  "margin": "2px 2px 12px",
+  "back": [
+   16,
+   4,
+   107,
+   44
+  ],
+  "more": [
+   330,
+   92,
+   44,
+   44
+  ],
+  "ltrow": [
+   16,
+   92,
+   358,
+   44
+  ],
+  "ltPos": "static",
+  "partpage": [
+   16,
+   140,
+   358,
+   356
+  ]
+ },
+ "afterChoose": {
+  "view": "vendors",
+  "title": "People you’re hiring",
+  "hero": [
+   18,
+   120,
+   354,
+   66
+  ],
+  "lbl": [
+   18,
+   120,
+   354,
+   18
+  ],
+  "fig": [
+   18,
+   140,
+   354,
+   46
+  ],
+  "figFont": "44px",
+  "dir": "column",
+  "margin": "6px 2px 14px",
+  "back": [
+   16,
+   4,
+   107,
+   44
+  ],
+  "more": [
+   330,
+   66,
+   44,
+   44
+  ],
+  "ltrow": [
+   16,
+   66,
+   358,
+   44
+  ],
+  "ltPos": "static",
+  "partpage": [
+   16,
+   114,
+   358,
+   2068
+  ]
+ },
+ "afterChooseStage": "compare",
+ "afterChooseSnap": {
+  "view": "vendors",
+  "title": "People you’re hiring",
+  "hero": [
+   18,
+   120,
+   354,
+   66
+  ],
+  "lbl": [
+   18,
+   120,
+   354,
+   18
+  ],
+  "fig": [
+   18,
+   140,
+   354,
+   46
+  ],
+  "figFont": "44px",
+  "dir": "column",
+  "margin": "6px 2px 14px",
+  "back": [
+   16,
+   4,
+   107,
+   44
+  ],
+  "more": [
+   330,
+   66,
+   44,
+   44
+  ],
+  "ltrow": [
+   16,
+   66,
+   358,
+   44
+  ],
+  "ltPos": "static",
+  "partpage": [
+   16,
+   114,
+   358,
+   2068
+  ]
+ },
+ "lodgingDemo": {
+  "view": null,
+  "hero": null,
+  "lbl": null,
+  "fig": null,
+  "figFont": null,
+  "dir": null,
+  "margin": null,
+  "back": null,
+  "more": null,
+  "ltrow": null,
+  "ltPos": null,
+  "partpage": null
+ }
+}

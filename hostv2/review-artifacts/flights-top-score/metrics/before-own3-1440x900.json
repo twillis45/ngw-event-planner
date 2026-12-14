@@ -1,0 +1,407 @@
+[
+ {
+  "who": "Anniversary in Cancún Fri, Jan 15,",
+  "x": 56,
+  "y": 54,
+  "w": 268,
+  "h": 46,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Search⌘K",
+  "x": 56,
+  "y": 708,
+  "w": 268,
+  "h": 46,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Next step",
+  "x": 56,
+  "y": 106,
+  "w": 268,
+  "h": 46,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Your plan",
+  "x": 56,
+  "y": 158,
+  "w": 268,
+  "h": 46,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "The Day",
+  "x": 56,
+  "y": 210,
+  "w": 268,
+  "h": 46,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "After",
+  "x": 56,
+  "y": 262,
+  "w": 268,
+  "h": 46,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Your plan · 0 of 9 sections done",
+  "x": 56,
+  "y": 354,
+  "w": 268,
+  "h": 46,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Date & timeDateOpen",
+  "x": 56,
+  "y": 414,
+  "w": 84,
+  "h": 66,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Where you’re goingGoingOpen",
+  "x": 148,
+  "y": 414,
+  "w": 84,
+  "h": 66,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Who’s goingWho’s goingOpen",
+  "x": 240,
+  "y": 414,
+  "w": 84,
+  "h": 66,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Meals & groceriesMealsOpen",
+  "x": 56,
+  "y": 488,
+  "w": 84,
+  "h": 66,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Your moneyMoneyNeeds you",
+  "x": 148,
+  "y": 485,
+  "w": 84,
+  "h": 66,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "BookingsBookingsOpen",
+  "x": 240,
+  "y": 488,
+  "w": 84,
+  "h": 66,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Your daysDays",
+  "x": 56,
+  "y": 562,
+  "w": 84,
+  "h": 66,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Your checklistChecklist",
+  "x": 148,
+  "y": 562,
+  "w": 84,
+  "h": 66,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "CalendarCalendar",
+  "x": 240,
+  "y": 562,
+  "w": 84,
+  "h": 66,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Calls to makeCallsOpen",
+  "x": 56,
+  "y": 636,
+  "w": 84,
+  "h": 66,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Feeling stuck?",
+  "x": 56,
+  "y": 760,
+  "w": 268,
+  "h": 46,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Settings",
+  "x": 56,
+  "y": 812,
+  "w": 268,
+  "h": 46,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Open the calendar",
+  "x": 1354,
+  "y": 40,
+  "w": 46,
+  "h": 46,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Months",
+  "x": 1070,
+  "y": 371,
+  "w": 85,
+  "h": 44,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Today · Mon, Dec 14Nothing due tod",
+  "x": 1128,
+  "y": 118,
+  "w": 272,
+  "h": 61,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Wed, Jan 13Send: the day’s details",
+  "x": 1128,
+  "y": 235,
+  "w": 272,
+  "h": 44,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Fri, Jan 15The day",
+  "x": 1128,
+  "y": 291,
+  "w": 272,
+  "h": 44,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Plan parts · 2 of 4 · What’s count",
+  "x": 380,
+  "y": 48,
+  "w": 242,
+  "h": 46,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Your budget",
+  "x": 580,
+  "y": 350,
+  "w": 240,
+  "h": 240,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Budget $0, tap to type an exact nu",
+  "x": 610,
+  "y": 440,
+  "w": 180,
+  "h": 60,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Cancel",
+  "x": 412,
+  "y": 698,
+  "w": 576,
+  "h": 46,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Plan the foodother steps wait on t",
+  "x": 398,
+  "y": 580,
+  "w": 604,
+  "h": 54,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Set the start time",
+  "x": 398,
+  "y": 634,
+  "w": 604,
+  "h": 54,
+  "ring": true,
+  "inMain": false
+ },
+ {
+  "who": "Back to Your plan",
+  "x": 364,
+  "y": 6,
+  "w": 107,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "More",
+  "x": 1108,
+  "y": 78,
+  "w": 44,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Find a fare",
+  "x": 372,
+  "y": 221,
+  "w": 113,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Suggested$683 · 6h 55m",
+  "x": 372,
+  "y": 365,
+  "w": 184,
+  "h": 54,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Cheapest$655 · 16h 20m",
+  "x": 556,
+  "y": 365,
+  "w": 184,
+  "h": 54,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Fastest$703 · 6h 35m",
+  "x": 740,
+  "y": 365,
+  "w": 184,
+  "h": 54,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Fewest stops$683 · Nonstop",
+  "x": 924,
+  "y": 365,
+  "w": 184,
+  "h": 54,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Use this one: Delta, Flights becom",
+  "x": 976,
+  "y": 437,
+  "w": 124,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Remove Delta",
+  "x": 976,
+  "y": 481,
+  "w": 124,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Use this one: American, Flights be",
+  "x": 976,
+  "y": 542,
+  "w": 124,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Remove American",
+  "x": 976,
+  "y": 586,
+  "w": 124,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Use this one: JetBlue, Flights bec",
+  "x": 976,
+  "y": 647,
+  "w": 124,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Remove JetBlue",
+  "x": 976,
+  "y": 691,
+  "w": 124,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Use this one: Southwest, Flights b",
+  "x": 976,
+  "y": 752,
+  "w": 124,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ },
+ {
+  "who": "Remove Southwest",
+  "x": 976,
+  "y": 796,
+  "w": 124,
+  "h": 44,
+  "ring": true,
+  "inMain": true
+ }
+]
