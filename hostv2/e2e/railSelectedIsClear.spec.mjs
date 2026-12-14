@@ -2,18 +2,22 @@
 // In every layout that draws the side rail (desktop, iPad landscape), the selected row (Next step, Your plan, The Day, After) and the
 // selected plan tile (Money, Date, ...) were the same ink on the same plate as their neighbors: the row's fill measured 1.04:1 against
 // the rail and its text 2.19:1 against an unselected row's, and the tile was identical to every other tile but for a weight. The fix
-// gives the selected state a non-color cue (a bar on the row's left edge, a ring on the tile) in the one accent, and a tint behind it.
+// gives the selected state ONE non-color cue, a 3px bar on the left edge of the row and of the tile, in the one accent.
+// ROUND 2 (owner, 12/14/2026, "selected state is too strong"): the first fix (a 4px bar plus a tint on the row, a 2px ring plus the same tint on
+// the tile) overshot. The tint and the ring are gone, the bar is 3px, and a NOT-TOO-LOUD ceiling (cue share of the box, fill vs the rail) keeps it
+// from drifting back. The old "the selected fill is visibly not a sibling's >= 1.15" check is RELAXED away: with no tint the cue, not the fill,
+// is what differs (indicator vs every sibling >= 3 still holds), and 1.15 would force the tint back. See docs/audits/2026-12-14_RAIL_SOFTER.md.
 //
 // HOW A RATIO IS COMPUTED (so it can be checked). Every color below is a PAINTED pixel: a viewport screenshot at device scale 1,
 // read with pngjs at a point named in the code, so a shadow, a ring, a tint or a rim is already composited by the browser. A
 // "text" color is the element's computed color, measured against the painted pixel behind it. The rail's own ground is its computed
 // opaque background. A ratio is WCAG relative luminance, (lighter + .05) / (darker + .05).
-//   row  : indicator = the pixel in the middle of the 4px bar (left edge, mid height); fill = a pixel at the right end, clear of the label.
-//   tile : indicator = the pixel in the middle of the ring's left edge (mid height);  fill = a pixel 10px in, clear of the glyph and label.
+//   row  : indicator = the pixel 2px in from the left edge (inside the 3px bar, mid height); fill = a pixel at the right end, clear of the label.
+//   tile : indicator = the pixel 1px in from the left edge, mid height (inside the 3px bar);  fill = a pixel 10px in, clear of the glyph and label.
 //   each unselected sibling is sampled at the SAME offsets, so the comparison is bar-to-whatever-sits-there.
 // Non-text indicator >= 3:1 (WCAG 1.4.11) against the rail, the selected fill and every unselected sibling; text >= 4.5:1 on its own fill.
 // Dark and light, 1440x900 (mouse), 1180x820 and 820x1180 (touch). 820x1180 draws no rail: it is asserted untouched, and rotated through.
-// Numbers are printed as "RAILSEL {json}" for the audit; shots go to review-artifacts/rail-select/ (RAIL_PHASE=before|after, default after).
+// Numbers are printed as "RAILSEL {json}" for the audit; shots go to review-artifacts/rail-softer/ (RAIL_PHASE=before|after, default after).
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import { settled, dateIn, openSectionByName, turnTo } from './fixtures.mjs';
@@ -22,7 +26,7 @@ import { PNG, ratio, rgbOf } from './a11yKit.mjs';
 test.beforeEach(({}, ti) => { test.skip(ti.project.name !== 'desktop'); });
 
 const PHASE = process.env.RAIL_PHASE || 'after';
-const SHOTS = new URL('../review-artifacts/rail-select/', import.meta.url).pathname;
+const SHOTS = new URL('../review-artifacts/rail-softer/', import.meta.url).pathname;
 fs.mkdirSync(SHOTS, { recursive: true });
 const TRIP = { id: 'c-rail-sel', name: 'Anniversary in Cancún', type: 'Couples Trip', date: dateIn(90), endDate: dateIn(95),
   createdAt: new Date(Date.now() - 30 * 864e5).toISOString(), venueCity: 'Cancún', venueState: '', venueCountry: 'MX',
@@ -76,21 +80,37 @@ const measure = (got, kind) => {
   const m = { kind, selected: sel.map((i) => i.label), count: got.list.length };
   if (sel.length !== 1) return m;
   const s = sel[0], a = at(got.png, s, kind), rail = rgbOf(got.railBg);
-  m.cueContent = s.cue.content; m.cueWidth = kind === 'row' ? s.cue.width : s.cue.bw; m.cueSolid = kind === 'row' ? solid(s.cue.bg) : s.cue.bs === 'solid' && solid(s.cue.bc);
+  // the cue is a filled bar (background) now; a ring (border) is read too, so the loud shape can be put back and watched failing
+  const filled = solid(s.cue.bg), ccss = filled ? s.cue.bg : s.cue.bc;
+  m.cueContent = s.cue.content; m.cueWidth = filled ? s.cue.width : s.cue.bw; m.cueSolid = filled || (s.cue.bs === 'solid' && solid(s.cue.bc));
   m.markVsRail = +ratio(a.mark, rail).toFixed(2);
   m.markVsFill = +ratio(a.mark, a.fill).toFixed(2);
   m.markVsSiblingsMin = +Math.min(...off.map((o) => ratio(a.mark, at(got.png, o, kind).mark))).toFixed(2);
   m.fillVsRail = +ratio(a.fill, rail).toFixed(2);
   m.fillVsSiblingsMin = +Math.min(...off.map((o) => ratio(a.fill, at(got.png, o, kind).fill))).toFixed(2);
+  // NOT TOO LOUD (12/14/2026, owner: "selected state is too strong"). markShare = the fraction of the item's own box painted in the
+  // cue's color (every pixel within 24 per channel of the cue color, read from the same screenshot; text and glyphs are ink, not that
+  // color, so they are not counted). fillVsRail (above) is the tint. Both have a ceiling in expectClear, so the mark cannot silently grow
+  // back into a block or a ring-and-tint. The ceilings are measured numbers: see MAX_* below and docs/audits/2026-12-14_RAIL_SOFTER.md.
+  const cc = rgbOf(ccss);
+  let hit = 0;
+  for (let y = Math.round(s.t); y < Math.round(s.t + s.h); y++) for (let x = Math.round(s.l); x < Math.round(s.l + s.w); x++) { const p = px(got.png, x, y); if (Math.max(Math.abs(p[0] - cc[0]), Math.abs(p[1] - cc[1]), Math.abs(p[2] - cc[2])) <= 24) hit++; }
+  m.markShare = +(hit / (Math.round(s.w) * Math.round(s.h))).toFixed(4);
   m.textVsFill = +ratio(rgbOf(s.color), a.fill).toFixed(2);
   m.textVsSibling = +ratio(rgbOf(s.color), rgbOf(off[0].color)).toFixed(2);
   m.weight = s.weight; m.siblingWeight = off[0].weight;
   return m;
 };
 
+// THE CEILINGS (measured 12/14/2026, see the audit): the quiet mark (3px bar, no tint) measures cue share row 0.0068 to 0.0071 / tile 0.0130 to 0.0135
+// and a fill 1.00 to 1.07 against the rail; the loud one (4px bar + tint, 2px ring + tint) measured 0.0089 to 0.0093 / 0.071 to 0.077 and 1.25 to 1.71.
+// Each ceiling sits 13% to 35% above the quiet mark and below the loud one, so it passes the quiet mark and fails every loud variant that was measured
+// (a 4px bar, a ring, a tint), and so does a 1px ring (0.0245 to 0.0296) or a taller bar (0.0213).
+const MAX_SHARE = { row: 0.008, tile: 0.018 }, MAX_TINT = 1.10;
+
 // every check runs (expect.soft) so one run lists everything that is wrong, not only the first
 const expectClear = (m, who) => {
-  const none = /^(none|normal)$/.test(m.cueContent || 'none'), min = m.kind === 'row' ? 3 : 2;
+  const none = /^(none|normal)$/.test(m.cueContent || 'none'), min = 3;
   const checks = [
     ['exactly one selected', m.selected.length === 1],
     ['a drawn cue, not color alone (content ' + m.cueContent + ')', !none],
@@ -99,7 +119,8 @@ const expectClear = (m, who) => {
     ['indicator vs the rail >= 3 (is ' + m.markVsRail + ')', m.markVsRail >= 3],
     ['indicator vs its own fill >= 3 (is ' + m.markVsFill + ')', m.markVsFill >= 3],
     ['indicator vs every unselected sibling >= 3 (is ' + m.markVsSiblingsMin + ')', m.markVsSiblingsMin >= 3],
-    ['the selected fill is visibly not a sibling\'s, >= 1.15 (is ' + m.fillVsSiblingsMin + ')', m.fillVsSiblingsMin >= 1.15],
+    ['the cue is not too loud: painted cue share of the box <= ' + MAX_SHARE[m.kind] + ' (is ' + m.markShare + ')', m.markShare <= MAX_SHARE[m.kind]],
+    ['the fill is not too loud: selected fill vs the rail <= ' + MAX_TINT + ' (is ' + m.fillVsRail + ')', m.fillVsRail <= MAX_TINT],
     ['selected text on its own fill >= 4.5 (is ' + m.textVsFill + ')', m.textVsFill >= 4.5],
   ];
   expect.soft(checks.filter((c) => !c[1]).map((c) => c[0]), who + ' ' + JSON.stringify(m)).toEqual([]);
