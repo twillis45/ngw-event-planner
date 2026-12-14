@@ -34,6 +34,7 @@ const SELF_PINNED = [
   // Its own viewports, 1440x900, 1180x820, 820x1180 and the phone for contrast (The Day on an iPad or a desktop in the depth look, ?neu=1, owner 12/12/2026).
   '**/theDayAtIpadAndDesktop.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 and the phone for contrast (the Calendar's month and rail on two plates, ?neu=1, owner 12/12/2026).
+  '**/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs',
   '**/theCalendarAtIpadAndDesktop.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (two-pane Hiring, Risks, Seats, Space and Venue in the depth look, canvas BX-*, ?neu=1, owner 12/12/2026).
   '**/twoPaneFlowsB.spec.mjs',

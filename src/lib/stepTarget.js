@@ -81,6 +81,9 @@ export const STEP_TARGETS = Object.freeze({
   },
   arrivals: { label: 'Open arrivals', route: { focusField: 'air' } },
   airports: { label: 'Open the airports', route: { focusField: 'air' } },
+  // Booking the flights: the flights surface lives on Getting here, so the button says flights, not airports (owner 12/13/2026, Cancun hero: a refund-rule
+  // step over "Open the airports"). The airports target stays for steps about the airports themselves.
+  flights: { label: 'Open the flights', route: { focusField: 'air' } },
   travel: { label: 'Open travel & stays', route: { tab: 'Travel' } },
   'where-staying': { label: 'Open where everyone stays', route: { tab: 'Travel' } },
   'your-days': { label: 'Open Your days', route: { focusField: 'your-days' } },

@@ -184,6 +184,24 @@ export function heroAskFor(a, event) {
     return 'Your next step.';
   } catch { return 'Your next step.'; }
 }
+
+// The first sentence of a step's words, kept to a title: cut at a clause, else at a word, past `max` (90). A step whose words are one short line is
+// returned whole. A cut never lands inside an open quotation (an example in quotes keeps its close), so that case may run to `hard` (140).
+export function shortLead(text, max = 90, hard = 140) {
+  let words = String(text || '').trim();
+  const m = /^(.+?[a-z0-9)”"'])\.\s+(?=[A-Z“"(])/.exec(words);
+  if (m) words = m[1];
+  if (words.length <= max) return words;
+  if (/[“"]/.test(words) && words.length <= hard) return words;   // a quoted example is part of its step; it stays whole
+  const inQuote = (s) => ((s.match(/["“”]/g) || []).length % 2) === 1;
+  const head = words.slice(0, max + 20);
+  let best = null;
+  for (const mm of head.matchAll(/(?:: | — |; |, | \()/g)) if (mm.index >= 24 && mm.index <= max && !inQuote(words.slice(0, mm.index)) && !/^[“"]/.test(words.slice(mm.index + mm[0].length))) best = mm.index;
+  if (best != null) return words.slice(0, best);
+  let cut = words.slice(0, max).replace(/\s+\S*$/, '').replace(/[,;:\s]+$/, '');
+  if (inQuote(cut)) return words.length <= hard ? words : words.slice(0, hard).replace(/\s+\S*$/, '') + '…';
+  return cut + '…';
+}
 // The record the panel names — only when it adds info beyond the ask (dedup:
 // the ask owns the VERB, the panel owns the NOUN).
 export function heroRecord(a, ask) {
@@ -192,7 +210,13 @@ export function heroRecord(a, ask) {
     // Strip the leading verb AND the surrounding quotes: a decision-board "call" arrives
     // titled Resolve "the label", and dropping only the verb left the bare "quoted" name
     // showing in the hero (host "why is this in quotes" 2026-07-18).
-    const bare = t.replace(/^(confirm|book|call|pay|chase|set|plan|add|decide|pick|reconfirm|nudge|ask|fix|buy|resolve|settle)\s+/i, '');
+    // THE HEADLINE IS THE STEP'S TITLE, NEVER ITS PARAGRAPH (owner 12/13/2026, Cancun hero: "With the airline directly if you can. For a ticket
+    // bought at least seven days before departure, the airline must let you cancel for a full refund…" over "Open the airports"). A playbook
+    // step carries its sources in the same string as its act, so the record is the first sentence only, kept short; and a verb is dropped
+    // only when what follows is a noun phrase ("Book the flights" -> "The flights"), never a preposition ("Book with the airline" lost its verb).
+    const lead = shortLead(t);
+    const bare = /^(?:confirm|book|call|pay|chase|set|plan|add|decide|pick|reconfirm|nudge|ask|fix|buy|resolve|settle)\s+(?!(?:with|to|on|in|for|at|by|from|up|out|off|over|about|after|before|and|or)\b)/i.test(lead)
+      ? lead.replace(/^(?:confirm|book|call|pay|chase|set|plan|add|decide|pick|reconfirm|nudge|ask|fix|buy|resolve|settle)\s+/i, '') : lead;
     // Only a WHOLLY quoted name loses its quotes. A title that ends in a quoted
     // example keeps its closing mark (owner's phone, 11/19/2026: '…someone at
     // the table is allergic' lost its close quote on the board).
