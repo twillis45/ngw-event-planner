@@ -158,6 +158,8 @@ const SECTION = {
 // says the state (empty = open, tick = done, a center = needs you, a dash =
 // maybe, a cross = no), so a state survives with the color taken away.
 const MARKS = {
+  // A plane seen from above, nose to the right (the flights route line mirrors it for the leg that flies back).
+  plane:     <path d="M14.4 8 9.3 6.5 6.6 2.4H5.1l1.3 4.2-3.1.5-1-1.1H1l.7 2L1 10h1.3l1-1.1 3.1.5-1.3 4.2h1.5l2.7-4.1z" />,
   tick:      <path d="M3.4 8.6l3 3 6.2-6.8" />,
   ring:      <circle cx="8" cy="8" r="6.2" />,
   ringDone:  <><circle cx="8" cy="8" r="6.2" /><path d="M5.1 8.2l2 2 3.8-4.2" /></>,

@@ -17,6 +17,7 @@ import { loadWorldAirports } from '@app/lib/airports';
 import { addFare, chooseFare, chosenFare, addFoundFares, retypeFare, addPastedFare } from '@app/lib/flightFares';
 import { rankDraftsCounted, rankKept, tabDetail, RANK_MODES } from '@app/lib/flightRanking';
 import { marksFor } from '@app/lib/airlineMarks';
+import { Glyph } from './glyphs';
 import { logoFor, logoUrl } from '@app/lib/airlineLogos';import { emptyFilters, applyFilters, filterOptions, filterWords, emptyMessage, activeKeys, BANDS, ARRIVE_BY } from '@app/lib/flightFilters';
 import { parseFlightResults, looksLikeResults, pasteSourceLine, dayMark, withTravelers } from '@app/lib/flightResultsText';
 import { fareSearchFrom, fareTotals, travelerCount, normalizeFareResponse, isExpired, clockTime, localClock, legsLine, backLine, whyNotReached, fareModeNote, FARE_SOURCE } from '@app/lib/fareLookup';
@@ -86,6 +87,32 @@ function Chip({ on, off, onClick, children, ...rest }) {
   return <button type="button" className="neu-fl-key neu-fl-chip-key" aria-pressed={!!on} disabled={!!off} onClick={onClick} {...rest}>{children}</button>;
 }
 
+// A leg drawn as a ROUTE LINE (boards FD1/FD2: times on the line, stops and duration above it; owner 12/14/2026 adds the codes and a plane that shows direction).
+// The airports keep their column on both legs (home at the left, the far end at the right), so the two codes line up down the list and the plane points the
+// way that leg travels: outbound to the right, the return to the left. Each time sits under its own airport. The screen-reader text is one plain sentence.
+const IATA3 = (v) => { const c = String(v || '').trim().toUpperCase(); return /^[A-Z]{3}$/.test(c) ? c : ''; };
+const PlaneGlyph = ({ dir }) => <Glyph name="plane" className="neu-fl-plane" data-route-plane="" data-dir={dir} />;
+function RouteLeg({ leg, home, far, dir, returning }) {
+  if (!leg || !leg.departAt || !leg.arriveAt) return null;
+  const parts = (legsLine(leg) || '').split(' · ').filter(Boolean);
+  const stops = parts.find((x) => /stop/i.test(x)) || ''; const dur = parts.find((x) => /^\d+[hm]/.test(x)) || '';
+  const via = leg.via && leg.via.length ? 'via ' + leg.via.join(', ') : '';
+  const dep = localClock(leg.departAt); const arr = localClock(leg.arriveAt) + (leg.arriveDayOffset > 0 ? ' ' + dayMark(leg.arriveDayOffset) : '');
+  const said = (returning ? 'Back ' : '') + dep + ' → ' + arr + (parts.length ? ' · ' + parts.join(' · ') : '') + (via ? ' · ' + via : '');
+  const [lt, rt] = returning ? [arr, dep] : [dep, arr];   // the times follow their airports: home is always the left end
+  return (
+    <div className="neu-fl-leg" data-route-leg={dir} data-return-leg={returning ? '' : undefined}>
+      <span className="neu-fl-sr">{(home && far ? (returning ? far + ' to ' + home + ', ' : home + ' to ' + far + ', ') : '') + said}</span>
+      <span className="neu-fl-route" aria-hidden="true">
+        <span className="neu-fl-end" data-route-end="home">{home && <b className="neu-fl-code" data-route-code="from">{home}</b>}<span className="neu-fl-clock" data-route-time>{lt}</span></span>
+        <span className="neu-fl-track">
+          <span className="neu-fl-wire"><PlaneGlyph dir={dir} /></span>
+        </span>
+        <span className="neu-fl-end is-far" data-route-end="far">{far && <b className="neu-fl-code" data-route-code="to">{far}</b>}<span className="neu-fl-clock" data-route-time>{rt}</span></span>
+      </span>
+      <span className="neu-fl-meta" aria-hidden="true">{returning && <span data-route-dir>Back · </span>}<span data-route-stops>{stops}</span>{stops && dur ? ' · ' : ''}<span data-route-duration>{dur}</span>{via && <span data-route-via>{(stops || dur ? ' · ' : '') + via}</span>}</span>
+    </div>);
+}
 function Badge({ o }) {
   return <span className="neu-fl-src" data-fare-source={lookedUp(o) ? 'duffel' : isPasted(o) ? 'paste' : 'typed'}>{sourceLine(o)}</span>;
 }
@@ -575,8 +602,10 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
                   <span className="neu-fl-src" data-fare-source="paste">{pasteSourceLine({ site: ps.site, searchedAt: ps.at })}</span></div>
               </div>
               <div className="neu-fl-when">
+                {wide ? <><RouteLeg leg={d} dir="out" home={IATA3(d.from) || (search ? search.from : '')} far={IATA3(d.to) || (search ? search.to : '')} />
+                  {d.back && <RouteLeg leg={d.back} dir="back" returning home={IATA3(d.from) || (search ? search.from : '')} far={IATA3(d.to) || (search ? search.to : '')} />}</> : <>
                 <span className="neu-fl-times">{legSay(d)}</span>
-                {d.back && <span className="neu-fl-times neu-fl-return" data-return-leg>Back {legSay(d.back)}</span>}
+                {d.back && <span className="neu-fl-times neu-fl-return" data-return-leg>Back {legSay(d.back)}</span>}</>}
                 {d.fareClass && <span className="neu-fl-note">{d.fareClass}</span>}
                 {d.label && <span className="neu-fl-source-tag" data-source-label>{ps.site} marks it {d.label}</span>}
                 {d.note && <span className="neu-fl-note">{d.note}</span>}
@@ -716,13 +745,15 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
             return (
               <div key={i} className="neu-fl-card neu-fl-row neu-fl-crow" data-fare-row data-chosen={isChosen ? '' : undefined} {...rowProps}>
                 <div className="neu-fl-who"><div className="neu-fl-cardtop"><AirlineMarks airline={o.airline} /><span className="neu-fl-air">{o.airline}</span>
-                  {lowest != null && tripMoney(o.total) === lowest && <span className="neu-fl-chip">Lowest total</span>}
-                  {wide && isChosen && <span className="neu-fl-chip" data-chosen-tag>Chosen</span>}
+                  {lowest != null && tripMoney(o.total) === lowest && <span className="neu-fl-chip" data-chip="lowest">{wide && <span className="neu-fl-chipdot is-done" data-chip-dot aria-hidden="true" />}Lowest total</span>}
+                  {wide && isChosen && <span className="neu-fl-chip" data-chosen-tag data-chip="chosen"><span className="neu-fl-chipdot is-now" data-chip-dot aria-hidden="true" />Chosen</span>}
                   <Badge o={o} /></div></div>
                 <div className="neu-fl-when">
                   {reason && <span className="neu-fl-note" data-compare-rank-reason>{reason}</span>}
+                  {wide ? <><RouteLeg leg={o} dir="out" home={IATA3(o.from) || (search ? search.from : '')} far={IATA3(o.to) || (search ? search.to : '')} />
+                    <RouteLeg leg={o.back} dir="back" returning home={IATA3(o.from) || (search ? search.from : '')} far={IATA3(o.to) || (search ? search.to : '')} /></> : <>
                   {o.departAt && o.arriveAt && <div className="neu-fl-times">{localClock(o.departAt)} → {localClock(o.arriveAt)}{o.arriveDayOffset ? ' ' + dayMark(o.arriveDayOffset) : ''}<span className="neu-fl-legs">{legsLine(o)}{o.via && o.via.length ? ' · via ' + o.via.join(', ') : ''}</span></div>}
-                  {backLine(o) && <div className="neu-fl-times neu-fl-return" data-return-leg>{backLine(o)}</div>}
+                  {backLine(o) && <div className="neu-fl-times neu-fl-return" data-return-leg>{backLine(o)}</div>}</>}
                   {!wide && <div className="neu-fl-totals">
                     <div><span className="neu-fl-lab">Per person</span><span className="neu-fl-price">{money(t.perPerson)}</span></div>
                     {travelers > 1 && <div><span className="neu-fl-lab">For {travelers} travelers</span><span className="neu-fl-price">{money(t.forTrip)}</span></div>}
