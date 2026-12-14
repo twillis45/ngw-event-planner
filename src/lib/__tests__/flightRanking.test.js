@@ -1,5 +1,5 @@
 // ─── A SUGGESTED ORDER FOR PASTED DRAFTS (owner 12/13/2026), explainable from the numbers read and nothing else ───
-import { rankDrafts, draftFlags, RANK_MODES } from '../flightRanking';
+import { rankDrafts, draftFlags, RANK_MODES, rankDraftsCounted, tabDetail } from '../flightRanking';
 import { parseFlightResults } from '../flightResultsText';
 import fs from 'fs';
 import path from 'path';
@@ -160,5 +160,33 @@ describe('rankKept', () => {
     const r = rankKept(odd, 'cheapest').ordered;
     expect(r).toHaveLength(6);
     expect(r[5]).toMatchObject({ index: 5, reason: '' });
+  });
+});
+
+// ─── a fare with no traveler count is "as listed": never the source of a tab answer, ranked after the counted fares (flights redesign ruling 6, 12/13/2026) ───
+describe('rankDraftsCounted: an as-listed fare ranks after counted fares and never answers a tab', () => {
+  const counted = (id, total, time, stops = 1) => mk(id, total, time, stops, { travelers: 2 });
+  const asListed = (id, total, time, stops = 1) => mk(id, total, time, stops, { travelers: null });
+  test('an as-listed fare that is cheapest, quickest and fewest-stops still comes after every counted fare in every mode', () => {
+    const d = [counted('C1', 500, 900, 2), asListed('L1', 100, 100, 0), counted('C2', 600, 800, 1)];
+    for (const m of RANK_MODES) {
+      const r = rankDraftsCounted(d, m.key).ordered.map((x) => x.draft.id);
+      expect([m.key, r.slice(0, 2).sort()]).toEqual([m.key, ['C1', 'C2']]); expect([m.key, r[2]]).toEqual([m.key, 'L1']);
+    }
+    expect(rankDraftsCounted(d, 'cheapest').ordered[0].draft.id).toBe('C1');
+  });
+  test('with nobody counted it is rankDrafts unchanged, and with everybody counted too', () => {
+    const none = [asListed('A', 300, 900), asListed('B', 200, 800)]; const all = [counted('A', 300, 900), counted('B', 200, 800)];
+    for (const m of RANK_MODES) { expect(ids(rankDraftsCounted(none, m.key))).toEqual(ids(rankDrafts(none, m.key))); expect(ids(rankDraftsCounted(all, m.key))).toEqual(ids(rankDrafts(all, m.key))); }
+  });
+});
+
+describe('tabDetail: what a tab says beside the price', () => {
+  test('travel time for suggested, cheapest and fastest; stops for fewest stops; nothing when it was not read', () => {
+    const d = mk('A', 300, 739, 1);
+    expect(tabDetail(d, 'cheapest')).toBe('12h 19m'); expect(tabDetail(d, 'fastest')).toBe('12h 19m'); expect(tabDetail(d, 'suggested')).toBe('12h 19m');
+    expect(tabDetail(d, 'stops')).toBe('2 stops'); expect(tabDetail(mk('B', 300, 600, 0), 'stops')).toBe('Nonstop'); expect(tabDetail(mk('C', 300, 600, 1), 'stops')).toBe('2 stops');
+    expect(tabDetail(mk('E', 300, null), 'fastest')).toBe('');
+    expect(tabDetail({ total: 300, stops: 1 }, 'stops')).toBe('1 stop');          // a one-way fare: one stop
   });
 });
