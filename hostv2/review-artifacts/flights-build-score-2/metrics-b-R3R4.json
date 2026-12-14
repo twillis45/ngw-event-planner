@@ -1,0 +1,48 @@
+{
+ "R": [
+  {
+   "at": "1180x820",
+   "noRemount": true,
+   "price": "$278 per person · listed $556 for 2 travelers",
+   "checked": true,
+   "pressed2": "true",
+   "controlPresent": 1
+  },
+  {
+   "at": "820x1180",
+   "noRemount": true,
+   "price": "$278 per person · listed $556 for 2 travelers",
+   "checked": true,
+   "pressed2": "true",
+   "controlPresent": 1
+  },
+  {
+   "at": "after rotation, picked 3",
+   "price": "$185.33 per person · listed $556 for 3 travelers"
+  }
+ ],
+ "T": [
+  {
+   "at": "1180x820",
+   "value": "650",
+   "airline": "Spirit",
+   "focusInField": "Total for this fare",
+   "addReachable": true,
+   "overflowPx": 0
+  },
+  {
+   "at": "820x1180",
+   "value": "650",
+   "airline": "Spirit",
+   "focusInField": "Total for this fare",
+   "addReachable": true,
+   "overflowPx": 0
+  },
+  {
+   "saved": {
+    "airline": "Spirit",
+    "total": 650
+   }
+  }
+ ]
+}

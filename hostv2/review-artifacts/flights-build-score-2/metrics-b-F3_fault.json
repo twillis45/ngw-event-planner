@@ -1,0 +1,38 @@
+{
+ "390x844": {
+  "before": 1,
+  "priceBefore": "$556as listed",
+  "after2": 0,
+  "price2": "$278per person · listed $556 for 2 travelers",
+  "pressed2": 0,
+  "err": "TimeoutError: locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-neu-flights]').locator('[data-paste-travelers] [data-traveler",
+  "ok": false
+ },
+ "820x1180": {
+  "before": 1,
+  "priceBefore": "$556as listed",
+  "after2": 0,
+  "price2": "$278per person · listed $556 for 2 travelers",
+  "pressed2": 0,
+  "err": "TimeoutError: locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-neu-flights]').locator('[data-paste-travelers] [data-traveler",
+  "ok": false
+ },
+ "1180x820": {
+  "before": 1,
+  "priceBefore": "$556as listed",
+  "after2": 0,
+  "price2": "$278per person · listed $556 for 2 travelers",
+  "pressed2": 0,
+  "err": "TimeoutError: locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-neu-flights]').locator('[data-paste-travelers] [data-traveler",
+  "ok": false
+ },
+ "1440x900": {
+  "before": 1,
+  "priceBefore": "$556as listed",
+  "after2": 0,
+  "price2": "$278per person · listed $556 for 2 travelers",
+  "pressed2": 0,
+  "err": "TimeoutError: locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-neu-flights]').locator('[data-paste-travelers] [data-traveler",
+  "ok": false
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "1440x900": [
+  {
+   "air": "Delta",
+   "before": 4,
+   "after": 4,
+   "gone": false
+  },
+  {
+   "air": "American",
+   "before": 4,
+   "after": 4,
+   "gone": false
+  },
+  {
+   "air": "JetBlue",
+   "before": 4,
+   "after": 4,
+   "gone": false
+  },
+  {
+   "air": "Southwest",
+   "before": 4,
+   "after": 4,
+   "gone": false
+  }
+ ],
+ "820x1180": [
+  {
+   "air": "Delta",
+   "before": 4,
+   "after": 4,
+   "gone": false
+  },
+  {
+   "air": "American",
+   "before": 4,
+   "after": 4,
+   "gone": false
+  },
+  {
+   "air": "JetBlue",
+   "before": 4,
+   "after": 4,
+   "gone": false
+  },
+  {
+   "air": "Southwest",
+   "before": 4,
+   "after": 4,
+   "gone": false
+  }
+ ],
+ "390x844": [
+  {
+   "air": "Delta",
+   "before": 4,
+   "after": 4,
+   "gone": false
+  },
+  {
+   "air": "American",
+   "before": 4,
+   "after": 4,
+   "gone": false
+  },
+  {
+   "air": "JetBlue",
+   "before": 4,
+   "after": 4,
+   "gone": false
+  },
+  {
+   "air": "Southwest",
+   "before": 4,
+   "after": 4,
+   "gone": false
+  }
+ ]
+}

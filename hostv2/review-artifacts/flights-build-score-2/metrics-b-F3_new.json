@@ -1,0 +1,58 @@
+{
+ "390x844": {
+  "before": 1,
+  "priceBefore": "$556as listed",
+  "after2": 1,
+  "price2": "$278per person · listed $556 for 2 travelers",
+  "pressed2": 1,
+  "after3": 1,
+  "price3": "$185.33per person · listed $556 for 3 travelers",
+  "pressed3": [
+   "3"
+  ],
+  "keepBar": null,
+  "ok": true
+ },
+ "820x1180": {
+  "before": 1,
+  "priceBefore": "$556as listed",
+  "after2": 1,
+  "price2": "$278per person · listed $556 for 2 travelers",
+  "pressed2": 1,
+  "after3": 1,
+  "price3": "$185.33per person · listed $556 for 3 travelers",
+  "pressed3": [
+   "3"
+  ],
+  "keepBar": "Nothing checked You stay on these drafts. Keep 0 fares",
+  "ok": true
+ },
+ "1180x820": {
+  "before": 1,
+  "priceBefore": "$556as listed",
+  "after2": 1,
+  "price2": "$278per person · listed $556 for 2 travelers",
+  "pressed2": 1,
+  "after3": 1,
+  "price3": "$185.33per person · listed $556 for 3 travelers",
+  "pressed3": [
+   "3"
+  ],
+  "keepBar": "Nothing checked You stay on these drafts. Keep 0 fares",
+  "ok": true
+ },
+ "1440x900": {
+  "before": 1,
+  "priceBefore": "$556as listed",
+  "after2": 1,
+  "price2": "$278per person · listed $556 for 2 travelers",
+  "pressed2": 1,
+  "after3": 1,
+  "price3": "$185.33per person · listed $556 for 3 travelers",
+  "pressed3": [
+   "3"
+  ],
+  "keepBar": "Nothing checked You stay on these drafts. Keep 0 fares",
+  "ok": true
+ }
+}

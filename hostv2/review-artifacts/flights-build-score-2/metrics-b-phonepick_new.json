@@ -1,0 +1,61 @@
+{
+ "before": 1,
+ "after": 1,
+ "afterGeom": {
+  "btns": [
+   {
+    "t": "1 traveler",
+    "x": 18,
+    "w": 106,
+    "h": 44,
+    "right": 124,
+    "pressed": "false"
+   },
+   {
+    "t": "2 travelers",
+    "x": 132,
+    "w": 116,
+    "h": 44,
+    "right": 248,
+    "pressed": "true"
+   },
+   {
+    "t": "3 travelers",
+    "x": 256,
+    "w": 117,
+    "h": 44,
+    "right": 373,
+    "pressed": "false"
+   },
+   {
+    "t": "4 travelers",
+    "x": 381,
+    "w": 117,
+    "h": 44,
+    "right": 498,
+    "pressed": "false"
+   },
+   {
+    "t": "5 travelers",
+    "x": 506,
+    "w": 117,
+    "h": 44,
+    "right": 622,
+    "pressed": "false"
+   },
+   {
+    "t": "6 travelers",
+    "x": 630,
+    "w": 117,
+    "h": 44,
+    "right": 747,
+    "pressed": "false"
+   }
+  ],
+  "chiprowScrolls": true,
+  "scrollW": 390,
+  "small": [],
+  "rowH": 56
+ },
+ "pageH": 844
+}

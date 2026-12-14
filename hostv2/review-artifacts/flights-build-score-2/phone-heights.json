@@ -1,0 +1,158 @@
+{
+ "new-nocount": {
+  "h": 1711.640625,
+  "scrollH": 866,
+  "kids": [
+   {
+    "cls": "neu-fl-steps",
+    "h": 44
+   },
+   {
+    "cls": "neu-fl-head",
+    "h": 56.4
+   },
+   {
+    "cls": "neu-fl-notes",
+    "h": 0
+   },
+   {
+    "cls": "neu-fl-fgroup",
+    "h": 120.7
+   },
+   {
+    "cls": "neu-fl-filters",
+    "h": 89.9
+   },
+   {
+    "cls": "neu-fl-sort",
+    "h": 96
+   },
+   {
+    "cls": "neu-fl-offers neu-fl-rows",
+    "h": 1073.3
+   },
+   {
+    "cls": "neu-fl-note",
+    "h": 37.8
+   }
+  ]
+ },
+ "new-real": {
+  "h": 4161.21875,
+  "scrollH": 889,
+  "kids": [
+   {
+    "cls": "neu-fl-steps",
+    "h": 44
+   },
+   {
+    "cls": "neu-fl-head",
+    "h": 56.4
+   },
+   {
+    "cls": "neu-fl-notes",
+    "h": 0
+   },
+   {
+    "cls": "neu-fl-filters",
+    "h": 89.9
+   },
+   {
+    "cls": "neu-fl-sort",
+    "h": 96
+   },
+   {
+    "cls": "neu-fl-offers neu-fl-rows",
+    "h": 3605.8
+   },
+   {
+    "cls": "neu-fl-note",
+    "h": 37.8
+   }
+  ]
+ },
+ "old-nocount": {
+  "h": 1711.640625,
+  "scrollH": 866,
+  "kids": [
+   {
+    "cls": "neu-fl-steps",
+    "h": 44
+   },
+   {
+    "cls": "neu-fl-head",
+    "h": 56.4
+   },
+   {
+    "cls": "neu-fl-note",
+    "h": 18.9
+   },
+   {
+    "cls": "neu-fl-note",
+    "h": 56.7
+   },
+   {
+    "cls": "neu-fl-fgroup",
+    "h": 120.7
+   },
+   {
+    "cls": "neu-fl-filters",
+    "h": 89.9
+   },
+   {
+    "cls": "neu-fl-sort",
+    "h": 96
+   },
+   {
+    "cls": "neu-fl-offers",
+    "h": 1073.3
+   },
+   {
+    "cls": "neu-fl-note",
+    "h": 37.8
+   }
+  ]
+ },
+ "old-real": {
+  "h": 4161.21875,
+  "scrollH": 889,
+  "kids": [
+   {
+    "cls": "neu-fl-steps",
+    "h": 44
+   },
+   {
+    "cls": "neu-fl-head",
+    "h": 56.4
+   },
+   {
+    "cls": "neu-fl-note",
+    "h": 18.9
+   },
+   {
+    "cls": "neu-fl-note",
+    "h": 56.7
+   },
+   {
+    "cls": "neu-fl-note",
+    "h": 37.8
+   },
+   {
+    "cls": "neu-fl-filters",
+    "h": 89.9
+   },
+   {
+    "cls": "neu-fl-sort",
+    "h": 96
+   },
+   {
+    "cls": "neu-fl-offers",
+    "h": 3605.8
+   },
+   {
+    "cls": "neu-fl-note",
+    "h": 37.8
+   }
+  ]
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "drafts507": {
+  "scrollW": 507,
+  "innerW": 507,
+  "clip": [
+   "Filters"
+  ],
+  "scrollers": [
+   "neu-fl-chiprow"
+  ],
+  "pass": false
+ },
+ "drafts480": {
+  "scrollW": 480,
+  "innerW": 480,
+  "clip": [
+   "2+ stops 0",
+   "Filters"
+  ],
+  "scrollers": [
+   "neu-fl-chiprow"
+  ],
+  "pass": false
+ },
+ "nocount507": {
+  "scrollW": 507,
+  "innerW": 507,
+  "clip": [
+   "4 travelers",
+   "5 travelers",
+   "6 travelers",
+   "Filters"
+  ],
+  "scrollers": [
+   "neu-fl-chiprow",
+   "neu-fl-chiprow"
+  ],
+  "pass": false
+ },
+ "nocount480": {
+  "scrollW": 480,
+  "innerW": 480,
+  "clip": [
+   "4 travelers",
+   "5 travelers",
+   "6 travelers",
+   "2+ stops 1",
+   "Filters"
+  ],
+  "scrollers": [
+   "neu-fl-chiprow",
+   "neu-fl-chiprow"
+  ],
+  "pass": false
+ },
+ "compare507": {
+  "scrollW": 507,
+  "innerW": 507,
+  "clip": [],
+  "scrollers": [],
+  "pass": true
+ },
+ "compare480": {
+  "scrollW": 480,
+  "innerW": 480,
+  "clip": [],
+  "scrollers": [],
+  "pass": true
+ }
+}

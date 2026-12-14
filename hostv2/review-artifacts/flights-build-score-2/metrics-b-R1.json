@@ -1,0 +1,81 @@
+{
+ "pre": {
+  "sortFastest": "true",
+  "focused": true,
+  "panel": "Southwest"
+ },
+ "ringBefore": {
+  "who": "Cheapest$655 · 16h 20m",
+  "ring": true
+ },
+ "R": [
+  {
+   "at": "820x1180",
+   "noRemount": true,
+   "sortFastest": "true",
+   "focusedRow": true,
+   "panelAir": "Southwest",
+   "air": "Southwest",
+   "focusedInView": true,
+   "commitReachable": true,
+   "overflowPx": 0,
+   "activeRing": {
+    "who": "Cheapest$655 · 16h 20m",
+    "ring": true
+   },
+   "sameFocus": true,
+   "scrollY": 0
+  },
+  {
+   "at": "1180x820",
+   "noRemount": true,
+   "sortFastest": "true",
+   "focusedRow": true,
+   "panelAir": "Southwest",
+   "air": "Southwest",
+   "focusedInView": true,
+   "commitReachable": true,
+   "overflowPx": 0,
+   "activeRing": {
+    "who": "Cheapest$655 · 16h 20m",
+    "ring": true
+   },
+   "sameFocus": true,
+   "scrollY": 0
+  },
+  {
+   "at": "820x1180",
+   "noRemount": true,
+   "sortFastest": "true",
+   "focusedRow": true,
+   "panelAir": "Southwest",
+   "air": "Southwest",
+   "focusedInView": true,
+   "commitReachable": true,
+   "overflowPx": 0,
+   "activeRing": {
+    "who": "Cheapest$655 · 16h 20m",
+    "ring": true
+   },
+   "sameFocus": true,
+   "scrollY": 0
+  },
+  {
+   "at": "1180x820",
+   "noRemount": true,
+   "sortFastest": "true",
+   "focusedRow": true,
+   "panelAir": "Southwest",
+   "air": "Southwest",
+   "focusedInView": true,
+   "commitReachable": true,
+   "overflowPx": 0,
+   "activeRing": {
+    "who": "Cheapest$655 · 16h 20m",
+    "ring": true
+   },
+   "sameFocus": true,
+   "scrollY": 0
+  }
+ ]
+}

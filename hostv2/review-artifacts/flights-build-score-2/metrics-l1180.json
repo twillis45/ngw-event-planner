@@ -1,0 +1,1264 @@
+{
+ "compare4": {
+  "vp": {
+   "w": 1180,
+   "h": 820
+  },
+  "scrollW": 1180,
+  "firstPrice": {
+   "x": 527,
+   "y": 440,
+   "r": 678,
+   "b": 483,
+   "w": 151,
+   "h": 44
+  },
+  "firstAction": {
+   "x": 694,
+   "y": 437,
+   "r": 818,
+   "b": 481,
+   "w": 124,
+   "h": 44
+  },
+  "firstRow": {
+   "x": 350,
+   "y": 429,
+   "r": 826,
+   "b": 535,
+   "w": 476,
+   "h": 106
+  },
+  "big": {
+   "fs": 34,
+   "t": "$1,366"
+  },
+  "actions": [
+   {
+    "t": "Use this one",
+    "words": 3,
+    "h": 44,
+    "lines": null
+   },
+   {
+    "t": "Use this one",
+    "words": 3,
+    "h": 44,
+    "lines": null
+   },
+   {
+    "t": "Use this one",
+    "words": 3,
+    "h": 44,
+    "lines": null
+   },
+   {
+    "t": "Use this one",
+    "words": 3,
+    "h": 44,
+    "lines": null
+   }
+  ],
+  "over": [],
+  "tiles": [
+   {
+    "air": "Delta",
+    "tile": "img"
+   },
+   {
+    "air": "American",
+    "tile": "img"
+   },
+   {
+    "air": "JetBlue",
+    "tile": "img"
+   },
+   {
+    "air": "Southwest",
+    "tile": "img"
+   }
+  ],
+  "tabs": [
+   {
+    "k": "suggested",
+    "a": "$683 · 6h 55m"
+   },
+   {
+    "k": "cheapest",
+    "a": "$655 · 16h 20m"
+   },
+   {
+    "k": "fastest",
+    "a": "$703 · 6h 35m"
+   },
+   {
+    "k": "stops",
+    "a": "$683 · Nonstop"
+   }
+  ],
+  "nrows": 4,
+  "pricesInView": 3,
+  "small": [],
+  "lowc": [],
+  "borders": [
+   {
+    "who": "Remove Delta",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Remove American",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Remove JetBlue",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Remove Southwest",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Type another total",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   }
+  ],
+  "halo": {
+   "tabbed": 13,
+   "noRing": []
+  },
+  "sorts": [
+   {
+    "k": "suggested",
+    "first": "Delta",
+    "firstPrice": "$683per person · $1,366 for 2",
+    "panel": "Delta",
+    "tab": "$683 · 6h 55m",
+    "order": [
+     "Delta",
+     "JetBlue",
+     "American",
+     "Southwest"
+    ]
+   },
+   {
+    "k": "cheapest",
+    "first": "American",
+    "firstPrice": "$655per person · $1,310 for 2",
+    "panel": "American",
+    "tab": "$655 · 16h 20m",
+    "order": [
+     "American",
+     "Delta",
+     "JetBlue",
+     "Southwest"
+    ]
+   },
+   {
+    "k": "fastest",
+    "first": "JetBlue",
+    "firstPrice": "$703per person · $1,406 for 2",
+    "panel": "JetBlue",
+    "tab": "$703 · 6h 35m",
+    "order": [
+     "JetBlue",
+     "Delta",
+     "Southwest",
+     "American"
+    ]
+   },
+   {
+    "k": "stops",
+    "first": "Delta",
+    "firstPrice": "$683per person · $1,366 for 2",
+    "panel": "Delta",
+    "tab": "$683 · Nonstop",
+    "order": [
+     "Delta",
+     "JetBlue",
+     "American",
+     "Southwest"
+    ]
+   }
+  ]
+ },
+ "chosen": {
+  "vp": {
+   "w": 1180,
+   "h": 820
+  },
+  "scrollW": 1180,
+  "firstPrice": {
+   "x": 527,
+   "y": 421,
+   "r": 678,
+   "b": 464,
+   "w": 151,
+   "h": 44
+  },
+  "firstAction": {
+   "x": 694,
+   "y": 418,
+   "r": 818,
+   "b": 462,
+   "w": 124,
+   "h": 44
+  },
+  "firstRow": {
+   "x": 350,
+   "y": 410,
+   "r": 826,
+   "b": 516,
+   "w": 476,
+   "h": 106
+  },
+  "big": {
+   "fs": 34,
+   "t": "$1,406"
+  },
+  "actions": [
+   {
+    "t": "Use this one",
+    "words": 3,
+    "h": 44,
+    "lines": null
+   },
+   {
+    "t": "Use this one",
+    "words": 3,
+    "h": 44,
+    "lines": null
+   },
+   {
+    "t": "Undo",
+    "words": 1,
+    "h": 44,
+    "lines": null
+   },
+   {
+    "t": "Use this one",
+    "words": 3,
+    "h": 44,
+    "lines": null
+   }
+  ],
+  "over": [],
+  "tiles": [
+   {
+    "air": "Delta",
+    "tile": "img"
+   },
+   {
+    "air": "American",
+    "tile": "img"
+   },
+   {
+    "air": "JetBlue",
+    "tile": "img"
+   },
+   {
+    "air": "Southwest",
+    "tile": "img"
+   }
+  ],
+  "tabs": [
+   {
+    "k": "suggested",
+    "a": "$683 · 6h 55m"
+   },
+   {
+    "k": "cheapest",
+    "a": "$655 · 16h 20m"
+   },
+   {
+    "k": "fastest",
+    "a": "$703 · 6h 35m"
+   },
+   {
+    "k": "stops",
+    "a": "$683 · Nonstop"
+   }
+  ],
+  "nrows": 4,
+  "pricesInView": 3,
+  "small": [],
+  "lowc": [],
+  "borders": [
+   {
+    "who": "Remove Delta",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Remove American",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Remove JetBlue",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Remove Southwest",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Type another total",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   }
+  ]
+ },
+ "compare1": {
+  "vp": {
+   "w": 1180,
+   "h": 820
+  },
+  "scrollW": 1180,
+  "firstPrice": {
+   "x": 527,
+   "y": 515,
+   "r": 678,
+   "b": 558,
+   "w": 151,
+   "h": 44
+  },
+  "firstAction": {
+   "x": 694,
+   "y": 513,
+   "r": 818,
+   "b": 557,
+   "w": 124,
+   "h": 44
+  },
+  "firstRow": {
+   "x": 350,
+   "y": 504,
+   "r": 826,
+   "b": 610,
+   "w": 476,
+   "h": 106
+  },
+  "big": {
+   "fs": 34,
+   "t": "$1,366"
+  },
+  "actions": [
+   {
+    "t": "Use this one",
+    "words": 3,
+    "h": 44,
+    "lines": null
+   }
+  ],
+  "over": [],
+  "tiles": [
+   {
+    "air": "Delta",
+    "tile": "img"
+   }
+  ],
+  "tabs": [],
+  "nrows": 1,
+  "pricesInView": 1,
+  "small": [],
+  "lowc": [],
+  "borders": [
+   {
+    "who": "Remove Delta",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Type another total",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   }
+  ]
+ },
+ "expired": {
+  "vp": {
+   "w": 1180,
+   "h": 820
+  },
+  "scrollW": 1180,
+  "firstPrice": null,
+  "firstAction": null,
+  "firstRow": {
+   "x": 350,
+   "y": 429,
+   "r": 826,
+   "b": 697,
+   "w": 476,
+   "h": 268
+  },
+  "big": {
+   "fs": 26,
+   "t": "$655"
+  },
+  "actions": [
+   {
+    "t": "Use this one",
+    "words": 3,
+    "h": 44,
+    "lines": null
+   },
+   {
+    "t": "Use this one",
+    "words": 3,
+    "h": 44,
+    "lines": null
+   }
+  ],
+  "over": [],
+  "tiles": [
+   {
+    "air": "Delta",
+    "tile": "img"
+   },
+   {
+    "air": "American",
+    "tile": "img"
+   },
+   {
+    "air": "JetBlue",
+    "tile": "img"
+   }
+  ],
+  "tabs": [
+   {
+    "k": "suggested",
+    "a": "$703 · 6h 35m"
+   },
+   {
+    "k": "cheapest",
+    "a": "$655 · 16h 20m"
+   },
+   {
+    "k": "fastest",
+    "a": "$703 · 6h 35m"
+   },
+   {
+    "k": "stops",
+    "a": "$703 · Nonstop"
+   }
+  ],
+  "nrows": 3,
+  "pricesInView": 1,
+  "small": [],
+  "lowc": [],
+  "borders": [
+   {
+    "who": "Remove Delta",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Remove American",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Remove JetBlue",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Type another total",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   }
+  ]
+ },
+ "typedView": {
+  "vp": {
+   "w": 1180,
+   "h": 820
+  },
+  "scrollW": 1180,
+  "firstPrice": null,
+  "firstAction": null,
+  "firstRow": null,
+  "big": {
+   "fs": 34,
+   "t": "Type it"
+  },
+  "actions": [],
+  "over": [],
+  "tiles": [],
+  "tabs": [],
+  "nrows": 0,
+  "pricesInView": 0,
+  "small": [],
+  "lowc": [],
+  "borders": []
+ },
+ "typedAdded": {
+  "vp": {
+   "w": 1180,
+   "h": 820
+  },
+  "scrollW": 1180,
+  "firstPrice": {
+   "x": 527,
+   "y": 383,
+   "r": 678,
+   "b": 426,
+   "w": 151,
+   "h": 44
+  },
+  "firstAction": {
+   "x": 694,
+   "y": 380,
+   "r": 818,
+   "b": 424,
+   "w": 124,
+   "h": 44
+  },
+  "firstRow": {
+   "x": 350,
+   "y": 372,
+   "r": 826,
+   "b": 478,
+   "w": 476,
+   "h": 106
+  },
+  "big": {
+   "fs": 34,
+   "t": "$1,366"
+  },
+  "actions": [
+   {
+    "t": "Use this one",
+    "words": 3,
+    "h": 44,
+    "lines": null
+   },
+   {
+    "t": "Use this one",
+    "words": 3,
+    "h": 44,
+    "lines": null
+   },
+   {
+    "t": "Use this one",
+    "words": 3,
+    "h": 44,
+    "lines": null
+   },
+   {
+    "t": "Use this one",
+    "words": 3,
+    "h": 44,
+    "lines": null
+   },
+   {
+    "t": "Use this one",
+    "words": 3,
+    "h": 44,
+    "lines": null
+   }
+  ],
+  "over": [],
+  "tiles": [
+   {
+    "air": "Delta",
+    "tile": "img"
+   },
+   {
+    "air": "American",
+    "tile": "img"
+   },
+   {
+    "air": "JetBlue",
+    "tile": "img"
+   },
+   {
+    "air": "Southwest",
+    "tile": "img"
+   },
+   {
+    "air": "United",
+    "tile": "img"
+   }
+  ],
+  "tabs": [
+   {
+    "k": "suggested",
+    "a": "$640"
+   },
+   {
+    "k": "cheapest",
+    "a": "$640"
+   },
+   {
+    "k": "fastest",
+    "a": "$703 · 6h 35m"
+   },
+   {
+    "k": "stops",
+    "a": "$683 · Nonstop"
+   }
+  ],
+  "nrows": 5,
+  "pricesInView": 4,
+  "small": [],
+  "lowc": [],
+  "borders": [
+   {
+    "who": "Remove Delta",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Remove American",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Remove JetBlue",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Remove Southwest",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Remove United",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   },
+   {
+    "who": "Type another total",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   }
+  ]
+ },
+ "draftsKayak": {
+  "vp": {
+   "w": 1180,
+   "h": 820
+  },
+  "scrollW": 1180,
+  "firstPrice": {
+   "x": 778,
+   "y": 554,
+   "r": 1002,
+   "b": 598,
+   "w": 224,
+   "h": 44
+  },
+  "firstAction": {
+   "x": 358,
+   "y": 575,
+   "r": 402,
+   "b": 619,
+   "w": 44,
+   "h": 44
+  },
+  "firstRow": {
+   "x": 350,
+   "y": 544,
+   "r": 1130,
+   "b": 652,
+   "w": 780,
+   "h": 108
+  },
+  "big": {
+   "fs": 26,
+   "t": "$670"
+  },
+  "actions": [],
+  "over": [],
+  "tiles": [
+   {
+    "air": "American Airlines",
+    "tile": "img"
+   },
+   {
+    "air": "American Airlines",
+    "tile": "img"
+   },
+   {
+    "air": "American Airlines",
+    "tile": "img"
+   },
+   {
+    "air": "American Airlines",
+    "tile": "img"
+   },
+   {
+    "air": "American Airlines",
+    "tile": "img"
+   },
+   {
+    "air": "Frontier and JetBlue",
+    "tile": "img"
+   },
+   {
+    "air": "Southwest",
+    "tile": "img"
+   },
+   {
+    "air": "JetBlue",
+    "tile": "img"
+   },
+   {
+    "air": "United Airlines",
+    "tile": "img"
+   },
+   {
+    "air": "Southwest",
+    "tile": "img"
+   }
+  ],
+  "tabs": [
+   {
+    "k": "suggested",
+    "a": "$670 · 12h 19m"
+   },
+   {
+    "k": "cheapest",
+    "a": "$534 · 19h 10m"
+   },
+   {
+    "k": "fastest",
+    "a": "$670 · 12h 19m"
+   },
+   {
+    "k": "stops",
+    "a": "$534 · 2 stops"
+   }
+  ],
+  "nrows": 10,
+  "pricesInView": 3,
+  "small": [],
+  "lowc": [],
+  "borders": [],
+  "halo": {
+   "tabbed": 15,
+   "noRing": []
+  },
+  "sorts": [
+   {
+    "k": "suggested",
+    "tab": "$670 · 12h 19m",
+    "firstTxt": "American Airlines From Kayak, pasted · 2:08 AM 6:00a → 12:19p · 1 stop · 6h 19m · via CLT Back 5:15p → 11:15p · 1 stop ·",
+    "prices": [
+     "$670per person · listed $670 for 1 traveler",
+     "$670per person · listed $670 for 1 traveler",
+     "$670per person · listed $670 for 1 traveler",
+     "$670per person · listed $670 for 1 traveler",
+     "$655per person · listed $655 for 1 traveler",
+     "$534per person · listed $534 for 1 traveler",
+     "$737per person · listed $737 for 1 traveler",
+     "$933per person · listed $933 for 1 traveler",
+     "$674per person · listed $674 for 1 traveler",
+     "$683per person · listed $683 for 1 traveler"
+    ]
+   },
+   {
+    "k": "cheapest",
+    "tab": "$534 · 19h 10m",
+    "firstTxt": "Frontier and JetBlue From Kayak, pasted · 2:08 AM 9:25p → 10:05a +1 · 1 stop · 12h 40m · via ATL Back 5:20p → 11:50p · 1",
+    "prices": [
+     "$534per person · listed $534 for 1 traveler",
+     "$655per person · listed $655 for 1 traveler",
+     "$670per person · listed $670 for 1 traveler",
+     "$670per person · listed $670 for 1 traveler",
+     "$670per person · listed $670 for 1 traveler",
+     "$670per person · listed $670 for 1 traveler",
+     "$674per person · listed $674 for 1 traveler",
+     "$683per person · listed $683 for 1 traveler",
+     "$737per person · listed $737 for 1 traveler",
+     "$933per person · listed $933 for 1 traveler"
+    ]
+   },
+   {
+    "k": "fastest",
+    "tab": "$670 · 12h 19m",
+    "firstTxt": "American Airlines From Kayak, pasted · 2:08 AM 6:00a → 12:19p · 1 stop · 6h 19m · via CLT Back 5:15p → 11:15p · 1 stop ·",
+    "prices": [
+     "$670per person · listed $670 for 1 traveler",
+     "$737per person · listed $737 for 1 traveler",
+     "$933per person · listed $933 for 1 traveler",
+     "$670per person · listed $670 for 1 traveler",
+     "$670per person · listed $670 for 1 traveler",
+     "$670per person · listed $670 for 1 traveler",
+     "$674per person · listed $674 for 1 traveler",
+     "$655per person · listed $655 for 1 traveler",
+     "$683per person · listed $683 for 1 traveler",
+     "$534per person · listed $534 for 1 traveler"
+    ]
+   },
+   {
+    "k": "stops",
+    "tab": "$534 · 2 stops",
+    "firstTxt": "Frontier and JetBlue From Kayak, pasted · 2:08 AM 9:25p → 10:05a +1 · 1 stop · 12h 40m · via ATL Back 5:20p → 11:50p · 1",
+    "prices": [
+     "$534per person · listed $534 for 1 traveler",
+     "$655per person · listed $655 for 1 traveler",
+     "$670per person · listed $670 for 1 traveler",
+     "$670per person · listed $670 for 1 traveler",
+     "$670per person · listed $670 for 1 traveler",
+     "$670per person · listed $670 for 1 traveler",
+     "$674per person · listed $674 for 1 traveler",
+     "$683per person · listed $683 for 1 traveler",
+     "$737per person · listed $737 for 1 traveler",
+     "$933per person · listed $933 for 1 traveler"
+    ]
+   }
+  ]
+ },
+ "popover": {
+  "vp": {
+   "w": 1180,
+   "h": 820
+  },
+  "scrollW": 1180,
+  "firstPrice": {
+   "x": 778,
+   "y": 541,
+   "r": 1002,
+   "b": 585,
+   "w": 224,
+   "h": 44
+  },
+  "firstAction": {
+   "x": 358,
+   "y": 581,
+   "r": 402,
+   "b": 625,
+   "w": 44,
+   "h": 44
+  },
+  "firstRow": {
+   "x": 350,
+   "y": 531,
+   "r": 1130,
+   "b": 676,
+   "w": 780,
+   "h": 146
+  },
+  "big": {
+   "fs": 24,
+   "t": "Drafts"
+  },
+  "actions": [],
+  "over": [],
+  "tiles": [
+   {
+    "air": "Frontier and JetBlue",
+    "tile": "img"
+   },
+   {
+    "air": "American Airlines",
+    "tile": "img"
+   },
+   {
+    "air": "American Airlines",
+    "tile": "img"
+   },
+   {
+    "air": "American Airlines",
+    "tile": "img"
+   },
+   {
+    "air": "American Airlines",
+    "tile": "img"
+   },
+   {
+    "air": "American Airlines",
+    "tile": "img"
+   },
+   {
+    "air": "United Airlines",
+    "tile": "img"
+   },
+   {
+    "air": "Southwest",
+    "tile": "img"
+   },
+   {
+    "air": "Southwest",
+    "tile": "img"
+   },
+   {
+    "air": "JetBlue",
+    "tile": "img"
+   }
+  ],
+  "tabs": [
+   {
+    "k": "suggested",
+    "a": "$670 · 12h 19m"
+   },
+   {
+    "k": "cheapest",
+    "a": "$534 · 19h 10m"
+   },
+   {
+    "k": "fastest",
+    "a": "$670 · 12h 19m"
+   },
+   {
+    "k": "stops",
+    "a": "$534 · 2 stops"
+   }
+  ],
+  "nrows": 10,
+  "pricesInView": 2,
+  "small": [],
+  "lowc": [],
+  "borders": [],
+  "rect": {
+   "y": 172,
+   "b": 812,
+   "doneB": 798,
+   "vh": 820
+  }
+ },
+ "zero": {
+  "vp": {
+   "w": 1180,
+   "h": 820
+  },
+  "scrollW": 1180,
+  "firstPrice": null,
+  "firstAction": null,
+  "firstRow": null,
+  "big": {
+   "fs": 24,
+   "t": "Drafts"
+  },
+  "actions": [],
+  "over": [],
+  "tiles": [],
+  "tabs": [
+   {
+    "k": "suggested",
+    "a": ""
+   },
+   {
+    "k": "cheapest",
+    "a": ""
+   },
+   {
+    "k": "fastest",
+    "a": ""
+   },
+   {
+    "k": "stops",
+    "a": ""
+   }
+  ],
+  "nrows": 0,
+  "pricesInView": 0,
+  "small": [],
+  "lowc": [],
+  "borders": [
+   {
+    "who": "Clear filters",
+    "w": 0,
+    "ratio": 6.21,
+    "a": 1
+   }
+  ]
+ },
+ "multikeep": {
+  "stage": "pasted",
+  "kept": 3,
+  "keptRows": 3
+ },
+ "draftsSky": {
+  "vp": {
+   "w": 1180,
+   "h": 820
+  },
+  "scrollW": 1180,
+  "firstPrice": {
+   "x": 932,
+   "y": 554,
+   "r": 1002,
+   "b": 597,
+   "w": 70,
+   "h": 44
+  },
+  "firstAction": {
+   "x": 358,
+   "y": 573,
+   "r": 402,
+   "b": 617,
+   "w": 44,
+   "h": 44
+  },
+  "firstRow": {
+   "x": 350,
+   "y": 546,
+   "r": 1130,
+   "b": 646,
+   "w": 780,
+   "h": 101
+  },
+  "big": {
+   "fs": 26,
+   "t": "$670"
+  },
+  "actions": [],
+  "over": [],
+  "tiles": [
+   {
+    "air": "American Airlines",
+    "tile": "img"
+   },
+   {
+    "air": "Frontier Airlines and jetBlue",
+    "tile": "img"
+   },
+   {
+    "air": "United",
+    "tile": "img"
+   }
+  ],
+  "tabs": [
+   {
+    "k": "suggested",
+    "a": "Pick travelers first"
+   },
+   {
+    "k": "cheapest",
+    "a": "Pick travelers first"
+   },
+   {
+    "k": "fastest",
+    "a": "Pick travelers first"
+   },
+   {
+    "k": "stops",
+    "a": "Pick travelers first"
+   }
+  ],
+  "nrows": 3,
+  "pricesInView": 2,
+  "small": [],
+  "lowc": [],
+  "borders": [
+   {
+    "who": "1 traveler",
+    "w": 0,
+    "ratio": 14.01,
+    "a": 1
+   },
+   {
+    "who": "2 travelers",
+    "w": 0,
+    "ratio": 14.01,
+    "a": 1
+   },
+   {
+    "who": "3 travelers",
+    "w": 0,
+    "ratio": 14.01,
+    "a": 1
+   },
+   {
+    "who": "4 travelers",
+    "w": 0,
+    "ratio": 14.01,
+    "a": 1
+   },
+   {
+    "who": "5 travelers",
+    "w": 0,
+    "ratio": 14.01,
+    "a": 1
+   },
+   {
+    "who": "6 travelers",
+    "w": 0,
+    "ratio": 14.01,
+    "a": 1
+   }
+  ]
+ },
+ "nocount": {
+  "vp": {
+   "w": 1180,
+   "h": 820
+  },
+  "scrollW": 1180,
+  "firstPrice": {
+   "x": 932,
+   "y": 554,
+   "r": 1002,
+   "b": 597,
+   "w": 70,
+   "h": 44
+  },
+  "firstAction": {
+   "x": 358,
+   "y": 585,
+   "r": 402,
+   "b": 629,
+   "w": 44,
+   "h": 44
+  },
+  "firstRow": {
+   "x": 350,
+   "y": 546,
+   "r": 1130,
+   "b": 669,
+   "w": 780,
+   "h": 123
+  },
+  "big": {
+   "fs": 26,
+   "t": "$556"
+  },
+  "actions": [],
+  "over": [],
+  "tiles": [
+   {
+    "air": "Frontier and JetBlue",
+    "tile": "img"
+   },
+   {
+    "air": "Aeromexico",
+    "tile": "img"
+   },
+   {
+    "air": "Frontier",
+    "tile": "img"
+   }
+  ],
+  "tabs": [
+   {
+    "k": "suggested",
+    "a": "Pick travelers first"
+   },
+   {
+    "k": "cheapest",
+    "a": "Pick travelers first"
+   },
+   {
+    "k": "fastest",
+    "a": "Pick travelers first"
+   },
+   {
+    "k": "stops",
+    "a": "Pick travelers first"
+   }
+  ],
+  "nrows": 3,
+  "pricesInView": 2,
+  "small": [],
+  "lowc": [],
+  "borders": [
+   {
+    "who": "1 traveler",
+    "w": 0,
+    "ratio": 14.01,
+    "a": 1
+   },
+   {
+    "who": "2 travelers",
+    "w": 0,
+    "ratio": 14.01,
+    "a": 1
+   },
+   {
+    "who": "3 travelers",
+    "w": 0,
+    "ratio": 14.01,
+    "a": 1
+   },
+   {
+    "who": "4 travelers",
+    "w": 0,
+    "ratio": 14.01,
+    "a": 1
+   },
+   {
+    "who": "5 travelers",
+    "w": 0,
+    "ratio": 14.01,
+    "a": 1
+   },
+   {
+    "who": "6 travelers",
+    "w": 0,
+    "ratio": 14.01,
+    "a": 1
+   }
+  ],
+  "chk": [
+   true,
+   true,
+   true
+  ],
+  "keepDisabled": true,
+  "tabAnswers": [
+   "Pick travelers first",
+   "Pick travelers first",
+   "Pick travelers first",
+   "Pick travelers first"
+  ],
+  "trav": [
+   {
+    "n": 1,
+    "dis": false
+   },
+   {
+    "n": 2,
+    "dis": false
+   },
+   {
+    "n": 3,
+    "dis": false
+   },
+   {
+    "n": 4,
+    "dis": false
+   },
+   {
+    "n": 5,
+    "dis": false
+   },
+   {
+    "n": 6,
+    "dis": false
+   }
+  ]
+ }
+}

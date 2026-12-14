@@ -1,0 +1,88 @@
+{
+ "drafts_1440x900": {
+  "firstPriceTop": 554,
+  "firstPriceBottom": 598,
+  "firstActionTop": 575,
+  "vh": 900,
+  "pricesInView": 3,
+  "bar": {
+   "top": 790,
+   "h": 64,
+   "text": "Nothing checked You stay on these drafts"
+  },
+  "rowsCoveredByBar": [
+   2
+  ],
+  "bigType": {
+   "fs": 0
+  }
+ },
+ "compare_1440x900": {
+  "vh": 900,
+  "pricesInView": 4,
+  "rows": 4,
+  "fourthBottom": 801,
+  "firstPriceTop": 443,
+  "bigType": {
+   "fs": 0
+  }
+ },
+ "drafts_820x1180": {
+  "firstPriceTop": 568,
+  "firstPriceBottom": 611,
+  "firstActionTop": 599,
+  "vh": 1180,
+  "pricesInView": 5,
+  "bar": {
+   "top": 1070,
+   "h": 64,
+   "text": "Nothing checked You stay on these drafts"
+  },
+  "rowsCoveredByBar": [
+   3,
+   4
+  ],
+  "bigType": {
+   "fs": 0
+  }
+ },
+ "compare_820x1180": {
+  "vh": 1180,
+  "pricesInView": 4,
+  "rows": 4,
+  "fourthBottom": 815,
+  "firstPriceTop": 456,
+  "bigType": {
+   "fs": 0
+  }
+ },
+ "drafts_1180x820": {
+  "firstPriceTop": 554,
+  "firstPriceBottom": 598,
+  "firstActionTop": 575,
+  "vh": 820,
+  "pricesInView": 3,
+  "bar": {
+   "top": 710,
+   "h": 64,
+   "text": "Nothing checked You stay on these drafts"
+  },
+  "rowsCoveredByBar": [
+   1,
+   2
+  ],
+  "bigType": {
+   "fs": 0
+  }
+ },
+ "compare_1180x820": {
+  "vh": 820,
+  "pricesInView": 3,
+  "rows": 4,
+  "fourthBottom": 827,
+  "firstPriceTop": 440,
+  "bigType": {
+   "fs": 0
+  }
+ }
+}

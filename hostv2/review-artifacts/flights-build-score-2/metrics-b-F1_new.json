@@ -1,0 +1,122 @@
+{
+ "1440x900": {
+  "rowH": 249,
+  "rowW": 736,
+  "buttons": [
+   {
+    "t": "Type a total instead",
+    "x": 913,
+    "y": 577,
+    "w": 187,
+    "h": 44
+   },
+   {
+    "t": "Remove",
+    "x": 380,
+    "y": 625,
+    "w": 96,
+    "h": 44
+   }
+  ],
+  "overlaps": [],
+  "clipped": [],
+  "vh": 900,
+  "firstLivePriceBottom": 735,
+  "livePricesOnScreen": 2,
+  "liveRows": 2,
+  "pastRight": 0,
+  "scrollW": 1440,
+  "pass": false
+ },
+ "820x1180": {
+  "rowH": 249,
+  "rowW": 712,
+  "buttons": [
+   {
+    "t": "Type a total instead",
+    "x": 571,
+    "y": 590,
+    "w": 187,
+    "h": 44
+   },
+   {
+    "t": "Remove",
+    "x": 62,
+    "y": 638,
+    "w": 96,
+    "h": 44
+   }
+  ],
+  "overlaps": [],
+  "clipped": [],
+  "vh": 1180,
+  "firstLivePriceBottom": 749,
+  "livePricesOnScreen": 2,
+  "liveRows": 2,
+  "pastRight": 0,
+  "scrollW": 820,
+  "pass": false
+ },
+ "1180x820": {
+  "rowH": 268,
+  "rowW": 476,
+  "buttons": [
+   {
+    "t": "Type a total instead",
+    "x": 631,
+    "y": 596,
+    "w": 187,
+    "h": 44
+   },
+   {
+    "t": "Remove",
+    "x": 358,
+    "y": 644,
+    "w": 96,
+    "h": 44
+   }
+  ],
+  "overlaps": [],
+  "clipped": [],
+  "vh": 820,
+  "firstLivePriceBottom": 764,
+  "livePricesOnScreen": 1,
+  "liveRows": 2,
+  "pastRight": 0,
+  "scrollW": 1180,
+  "pass": false
+ },
+ "1024x768": {
+  "rowH": 341,
+  "rowW": 338,
+  "buttons": [
+   {
+    "t": "Type a total instead",
+    "x": 358,
+    "y": 718,
+    "w": 187,
+    "h": 44
+   },
+   {
+    "t": "Remove",
+    "x": 358,
+    "y": 766,
+    "w": 96,
+    "h": 44
+   }
+  ],
+  "overlaps": [],
+  "clipped": [],
+  "vh": 768,
+  "firstLivePriceBottom": 915,
+  "livePricesOnScreen": 0,
+  "liveRows": 2,
+  "pastRight": 0,
+  "scrollW": 1024,
+  "pass": false
+ },
+ "507x1024": {
+  "note": "phone layout: no [data-fare-row]",
+  "rows": 4
+ }
+}

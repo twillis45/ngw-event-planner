@@ -1,0 +1,88 @@
+{
+ "R": [
+  {
+   "at": "820x1180",
+   "noRemount": true,
+   "ticksSame": true,
+   "sort": "true",
+   "bar": "3 checked You stay on these drafts. Keep",
+   "anchorInView": true,
+   "keepReachable": true,
+   "overflowPx": 0
+  },
+  {
+   "at": "1180x820",
+   "noRemount": true,
+   "ticksSame": true,
+   "sort": "true",
+   "bar": "3 checked You stay on these drafts. Keep",
+   "anchorInView": true,
+   "keepReachable": true,
+   "overflowPx": 0
+  },
+  {
+   "at": "820x1180",
+   "noRemount": true,
+   "ticksSame": true,
+   "sort": "true",
+   "bar": "3 checked You stay on these drafts. Keep",
+   "anchorInView": true,
+   "keepReachable": true,
+   "overflowPx": 0
+  }
+ ],
+ "P": [
+  {
+   "at": "1180x820",
+   "open": true,
+   "focusSame": true,
+   "focusInside": true,
+   "ring": {
+    "who": "Up to $540",
+    "ring": true
+   },
+   "top": 172,
+   "bottom": 812,
+   "doneBottom": 798,
+   "vh": 820,
+   "doneReachable": true
+  },
+  {
+   "at": "820x1180",
+   "open": true,
+   "focusSame": true,
+   "focusInside": true,
+   "ring": {
+    "who": "Up to $540",
+    "ring": true
+   },
+   "top": 532,
+   "bottom": 1172,
+   "doneBottom": 1158,
+   "vh": 1180,
+   "doneReachable": true
+  },
+  {
+   "at": "1180x820",
+   "open": true,
+   "focusSame": true,
+   "focusInside": true,
+   "ring": {
+    "who": "Up to $540",
+    "ring": true
+   },
+   "top": 172,
+   "bottom": 812,
+   "doneBottom": 798,
+   "vh": 820,
+   "doneReachable": true
+  }
+ ],
+ "was": "Up to $540",
+ "anchorTxt": "American Airlines\nFrom Kayak, ",
+ "t0": [
+  "American Airlines From Kayak, pasted · 2",
+  "American Airlines From Kayak, pasted · 2",
+  "United Airlines From Kayak, pasted · 2:1"
+ ]
+}
