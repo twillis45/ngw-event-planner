@@ -1,0 +1,616 @@
+{
+ "phone_new": {
+  "showing": {
+   "x": 16,
+   "y": 560.921875,
+   "w": 358,
+   "h": 18.890625,
+   "nodes": [
+    "3:Showing 10 of 10 read."
+   ],
+   "text": "Showing 10 of 10 read.",
+   "font": "13.5px / 18.9px -apple-system, \"system-ui\", \"SF Pro Display\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+   "ls": "normal",
+   "fvn": "normal",
+   "kern": "auto"
+  }
+ },
+ "phone_old": {
+  "showing": {
+   "x": 16,
+   "y": 560.921875,
+   "w": 358,
+   "h": 18.890625,
+   "nodes": [
+    "3:Showing ",
+    "3:10",
+    "3: of ",
+    "3:10",
+    "3: read",
+    "3:."
+   ],
+   "text": "Showing 10 of 10 read.",
+   "font": "13.5px / 18.9px -apple-system, \"system-ui\", \"SF Pro Display\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+   "ls": "normal",
+   "fvn": "normal",
+   "kern": "auto"
+  }
+ },
+ "probes": {
+  "pop": {
+   "1180x640": {
+    "top": 8,
+    "bottom": 632,
+    "doneTop": 574,
+    "doneBottom": 618,
+    "vh": 640,
+    "scrolls": true,
+    "doneOnScreen": true
+   },
+   "820x640": {
+    "top": 8,
+    "bottom": 632,
+    "doneTop": 574,
+    "doneBottom": 618,
+    "vh": 640,
+    "scrolls": true,
+    "doneOnScreen": true
+   },
+   "1180x700": {
+    "top": 52,
+    "bottom": 692,
+    "doneTop": 634,
+    "doneBottom": 678,
+    "vh": 700,
+    "scrolls": true,
+    "doneOnScreen": true
+   },
+   "1024x768": {
+    "top": 120,
+    "bottom": 760,
+    "doneTop": 702,
+    "doneBottom": 746,
+    "vh": 768,
+    "scrolls": true,
+    "doneOnScreen": true
+   }
+  },
+  "split": {
+   "drafts": {
+    "scrollW": 507,
+    "innerW": 507,
+    "clip": [
+     "Filters"
+    ],
+    "wide": false
+   },
+   "nocount": {
+    "scrollW": 507,
+    "innerW": 507,
+    "clip": [
+     "4 travelers",
+     "5 travelers",
+     "6 travelers",
+     "Filters"
+    ],
+    "wide": false
+   },
+   "compare": {
+    "scrollW": 507,
+    "innerW": 507,
+    "clip": [],
+    "wide": false
+   }
+  },
+  "page": {
+   "d1440": {
+    "bigPage": {
+     "fs": 52,
+     "t": "0 of 2"
+    },
+    "rowW": 736,
+    "listW": 736,
+    "rowH": 105,
+    "rowPriceFs": 26,
+    "panel": {
+     "x": 1132,
+     "y": 364.875,
+     "w": 280,
+     "h": 268.671875
+    },
+    "panelBtns": [],
+    "vh": 900,
+    "vw": 1440,
+    "purchaseButtons": [],
+    "rightEdge": 1412,
+    "hits": [],
+    "surf": {
+     "panel": [
+      "img"
+     ],
+     "changes": [
+      {
+       "t": "If you choose DeltaFlights lin",
+       "mark": true
+      },
+      {
+       "t": "If you choose AmericanFlights ",
+       "mark": true
+      },
+      {
+       "t": "If you choose JetBlueFlights l",
+       "mark": true
+      },
+      {
+       "t": "If you choose SouthwestFlights",
+       "mark": true
+      }
+     ],
+     "choose": {
+      "airlineText": 3,
+      "marks": 4,
+      "notChosen": [
+       {
+        "t": " Delta, $1,366 for two",
+        "mark": true
+       },
+       {
+        "t": " JetBlue, $1,406 for two",
+        "mark": true
+       },
+       {
+        "t": " Southwest, $1,458 for two",
+        "mark": true
+       }
+      ]
+     }
+    }
+   },
+   "p820": {
+    "bigPage": {
+     "fs": 44,
+     "t": "0 of 2"
+    },
+    "rowW": 712,
+    "listW": 712,
+    "rowH": 105,
+    "rowPriceFs": 26,
+    "panel": {
+     "x": 54,
+     "y": 1035,
+     "w": 712,
+     "h": 99
+    },
+    "panelBtns": [
+     {
+      "t": "Use this one",
+      "cy": 1084.5,
+      "h": 44
+     }
+    ],
+    "vh": 1180,
+    "vw": 820,
+    "purchaseButtons": [],
+    "rightEdge": 766,
+    "hits": [],
+    "surf": {
+     "panel": [
+      "img"
+     ],
+     "changes": [
+      {
+       "t": "If you choose DeltaFlights lin",
+       "mark": true
+      },
+      {
+       "t": "If you choose AmericanFlights ",
+       "mark": true
+      },
+      {
+       "t": "If you choose JetBlueFlights l",
+       "mark": true
+      },
+      {
+       "t": "If you choose SouthwestFlights",
+       "mark": true
+      }
+     ],
+     "choose": {
+      "airlineText": 3,
+      "marks": 4,
+      "notChosen": [
+       {
+        "t": " Delta, $1,366 for two",
+        "mark": true
+       },
+       {
+        "t": " JetBlue, $1,406 for two",
+        "mark": true
+       },
+       {
+        "t": " Southwest, $1,458 for two",
+        "mark": true
+       }
+      ]
+     }
+    }
+   },
+   "l1180": {
+    "bigPage": {
+     "fs": 52,
+     "t": "0 of 2"
+    },
+    "rowW": 476,
+    "listW": 476,
+    "rowH": 106,
+    "rowPriceFs": 26,
+    "panel": {
+     "x": 850,
+     "y": 364.875,
+     "w": 280,
+     "h": 268.671875
+    },
+    "panelBtns": [],
+    "vh": 820,
+    "vw": 1180,
+    "purchaseButtons": [],
+    "rightEdge": 1130,
+    "hits": [],
+    "surf": {
+     "panel": [
+      "img"
+     ],
+     "changes": [
+      {
+       "t": "If you choose DeltaFlights lin",
+       "mark": true
+      },
+      {
+       "t": "If you choose AmericanFlights ",
+       "mark": true
+      },
+      {
+       "t": "If you choose JetBlueFlights l",
+       "mark": true
+      },
+      {
+       "t": "If you choose SouthwestFlights",
+       "mark": true
+      }
+     ],
+     "choose": {
+      "airlineText": 3,
+      "marks": 4,
+      "notChosen": [
+       {
+        "t": " Delta, $1,366 for two",
+        "mark": true
+       },
+       {
+        "t": " JetBlue, $1,406 for two",
+        "mark": true
+       },
+       {
+        "t": " Southwest, $1,458 for two",
+        "mark": true
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "sorts": {
+  "brute": {
+   "rowsP": [
+    {
+     "price": 670,
+     "dur": 739,
+     "stops": 2,
+     "n": 2
+    },
+    {
+     "price": 670,
+     "dur": 777,
+     "stops": 2,
+     "n": 2
+    },
+    {
+     "price": 670,
+     "dur": 867,
+     "stops": 2,
+     "n": 2
+    },
+    {
+     "price": 670,
+     "dur": 873,
+     "stops": 2,
+     "n": 2
+    },
+    {
+     "price": 655,
+     "dur": 970,
+     "stops": 2,
+     "n": 2
+    },
+    {
+     "price": 534,
+     "dur": 1150,
+     "stops": 2,
+     "n": 2
+    },
+    {
+     "price": 737,
+     "dur": 740,
+     "stops": 2,
+     "n": 2
+    },
+    {
+     "price": 933,
+     "dur": 750,
+     "stops": 2,
+     "n": 2
+    },
+    {
+     "price": 674,
+     "dur": 920,
+     "stops": 2,
+     "n": 2
+    },
+    {
+     "price": 683,
+     "dur": 970,
+     "stops": 2,
+     "n": 2
+    }
+   ],
+   "minPrice": 534,
+   "minDur": 739,
+   "minStops": 2,
+   "tabs": [
+    "$670 · 12h 19m",
+    "$534 · 19h 10m",
+    "$670 · 12h 19m",
+    "$534 · 2 stops"
+   ]
+  },
+  "layover": {
+   "3h 59m": "Showing 8 of 10 read (layovers of 4h or less).",
+   "4h 00m": "Showing 8 of 10 read (layovers of 4h or less).",
+   "4h 01m": "Showing 7 of 10 read (layovers of 4h or less).",
+   "base": [
+    "I want to see flights with no layover under $300.",
+    "ATL 7h 28m layover, Atlanta Hartsfield",
+    "FLL 3h 39m layover, Fort Lauderdale",
+    "CLT 1h 19m layover, Charlotte Douglas"
+   ]
+  },
+  "gate": [
+   {
+    "n": 1,
+    "before": {
+     "dis": true,
+     "tabs": [
+      "Pick travelers first",
+      "Pick travelers first",
+      "Pick travelers first",
+      "Pick travelers first"
+     ]
+    },
+    "after": {
+     "price": "$556per person · listed $556 for 1 traveler",
+     "tabs": [
+      "$556 · 21h 2m",
+      "$461 · 25h 44m",
+      "$1,011 · 12h 37m",
+      "$556 · 2 stops"
+     ],
+     "group": false,
+     "dis": false
+    }
+   },
+   {
+    "n": 2,
+    "before": {
+     "dis": true,
+     "tabs": [
+      "Pick travelers first",
+      "Pick travelers first",
+      "Pick travelers first",
+      "Pick travelers first"
+     ]
+    },
+    "after": {
+     "price": "$278per person · listed $556 for 2 travelers",
+     "tabs": [
+      "$278 · 21h 2m",
+      "$230.50 · 25h 44m",
+      "$505.50 · 12h 37m",
+      "$278 · 2 stops"
+     ],
+     "group": false,
+     "dis": false
+    }
+   },
+   {
+    "n": 3,
+    "before": {
+     "dis": true,
+     "tabs": [
+      "Pick travelers first",
+      "Pick travelers first",
+      "Pick travelers first",
+      "Pick travelers first"
+     ]
+    },
+    "after": {
+     "price": "$185.33per person · listed $556 for 3 travelers",
+     "tabs": [
+      "$185.33 · 21h 2m",
+      "$153.67 · 25h 44m",
+      "$337 · 12h 37m",
+      "$185.33 · 2 stops"
+     ],
+     "group": false,
+     "dis": false
+    }
+   },
+   {
+    "n": 4,
+    "before": {
+     "dis": true,
+     "tabs": [
+      "Pick travelers first",
+      "Pick travelers first",
+      "Pick travelers first",
+      "Pick travelers first"
+     ]
+    },
+    "after": {
+     "price": "$139per person · listed $556 for 4 travelers",
+     "tabs": [
+      "$139 · 21h 2m",
+      "$115.25 · 25h 44m",
+      "$252.75 · 12h 37m",
+      "$139 · 2 stops"
+     ],
+     "group": false,
+     "dis": false
+    }
+   },
+   {
+    "n": 5,
+    "before": {
+     "dis": true,
+     "tabs": [
+      "Pick travelers first",
+      "Pick travelers first",
+      "Pick travelers first",
+      "Pick travelers first"
+     ]
+    },
+    "after": {
+     "price": "$111.20per person · listed $556 for 5 travelers",
+     "tabs": [
+      "$111.20 · 21h 2m",
+      "$92.20 · 25h 44m",
+      "$202.20 · 12h 37m",
+      "$111.20 · 2 stops"
+     ],
+     "group": false,
+     "dis": false
+    }
+   },
+   {
+    "n": 6,
+    "before": {
+     "dis": true,
+     "tabs": [
+      "Pick travelers first",
+      "Pick travelers first",
+      "Pick travelers first",
+      "Pick travelers first"
+     ]
+    },
+    "after": {
+     "price": "$92.67per person · listed $556 for 6 travelers",
+     "tabs": [
+      "$92.67 · 21h 2m",
+      "$76.83 · 25h 44m",
+      "$168.50 · 12h 37m",
+      "$92.67 · 2 stops"
+     ],
+     "group": false,
+     "dis": false
+    }
+   }
+  ],
+  "expired": {
+   "d1440": {
+    "rowH": 183.78125,
+    "rowW": 736,
+    "buttons": [
+     {
+      "t": "Type a total instead",
+      "x": 800.984375,
+      "y": 559.65625,
+      "w": 186.578125,
+      "h": 44,
+      "r": 987.5625
+     },
+     {
+      "t": "Remove",
+      "x": 1003.5625,
+      "y": 549.15625,
+      "w": 96.4375,
+      "h": 44,
+      "r": 1100
+     }
+    ],
+    "overlaps": [],
+    "clippedButtons": [],
+    "vh": 900,
+    "nextRowTop": 612.65625
+   },
+   "p820": {
+    "rowH": 202.671875,
+    "rowW": 712,
+    "buttons": [
+     {
+      "t": "Type a total instead",
+      "x": 458.984375,
+      "y": 592.140625,
+      "w": 186.578125,
+      "h": 44,
+      "r": 645.5625
+     },
+     {
+      "t": "Remove",
+      "x": 661.5625,
+      "y": 581.640625,
+      "w": 96.4375,
+      "h": 44,
+      "r": 758
+     }
+    ],
+    "overlaps": [],
+    "clippedButtons": [],
+    "vh": 1180,
+    "nextRowTop": 645.140625
+   },
+   "l1180": {
+    "rowH": 376.234375,
+    "rowW": 476,
+    "buttons": [
+     {
+      "t": "Type a total instead",
+      "x": 754,
+      "y": 724.109375,
+      "w": 44,
+      "h": 72,
+      "r": 798
+     },
+     {
+      "t": "Remove",
+      "x": 721.5625,
+      "y": 738.109375,
+      "w": 96.4375,
+      "h": 44,
+      "r": 818
+     }
+    ],
+    "overlaps": [
+     [
+      "Type a total instead",
+      "Remove"
+     ]
+    ],
+    "clippedButtons": [
+     "Type a total instead"
+    ],
+    "vh": 820,
+    "nextRowTop": 805.109375
+   }
+  }
+ }
+}

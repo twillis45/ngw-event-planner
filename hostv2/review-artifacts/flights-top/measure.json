@@ -1,0 +1,128 @@
+[
+ {
+  "screen": "compare",
+  "tag": "desktop-1440x900",
+  "top": 429,
+  "vh": 900,
+  "rowH": 105,
+  "fares": 4,
+  "emptyPx": 11,
+  "gaps": [],
+  "bands": [
+   "6-424: button:\"Back to Your plan\" | svg:\"\" | button:\"Open the calendar\" | button:\"Plan parts · 2 of 4 · What’s counted ▾\""
+  ]
+ },
+ {
+  "screen": "drafts",
+  "tag": "desktop-1440x900",
+  "top": 544,
+  "vh": 900,
+  "rowH": 108,
+  "fares": 10,
+  "emptyPx": 9,
+  "gaps": [],
+  "bands": [
+   "6-541: button:\"Back to Your plan\" | svg:\"\" | button:\"Open the calendar\" | button:\"Plan parts · 2 of 4 · What’s counted ▾\""
+  ]
+ },
+ {
+  "screen": "compare",
+  "tag": "ipad-portrait-820x1180",
+  "top": 442,
+  "vh": 1180,
+  "rowH": 105,
+  "fares": 4,
+  "emptyPx": 44,
+  "gaps": [
+   "64-78 (14px)"
+  ],
+  "bands": [
+   "6-64: button:\"Back to Your plan\" | svg:\"\" | button:\"Settings\" | button:\"Search\"",
+   "78-145: button:\"More\" | p:\"Anniversary in Cancún · January 15\" | h2:\"Your plan\"",
+   "149-283: button:\"0 of 9 sections done · amber needs you, gr\" | p:\"Booked so far\" | span:\"· amber needs you, green is done\" | span:\"·\"",
+   "292-369: button:\"Your moneyBudget, expected, and spentMoney\" | span:\"Four found\" | button:\"BookingsStay, tables and tours: booked, an\" | button:\"Your daysThe plan, day by dayDays\"",
+   "378-440: button:\"Suggested$683 · 6h 55m\" | button:\"Cheapest$655 · 16h 20m\" | button:\"Fastest$703 · 6h 35m\" | button:\"Fewest stops$683 · Nonstop\""
+  ]
+ },
+ {
+  "screen": "drafts",
+  "tag": "ipad-portrait-820x1180",
+  "top": 557,
+  "vh": 1180,
+  "rowH": 129,
+  "fares": 10,
+  "emptyPx": 44,
+  "gaps": [
+   "64-78 (14px)"
+  ],
+  "bands": [
+   "6-64: button:\"Back to Your plan\" | svg:\"\" | button:\"Settings\" | button:\"Search\"",
+   "78-145: button:\"More\" | p:\"Anniversary in Cancún · January 15\" | h2:\"Your plan\"",
+   "149-283: button:\"0 of 9 sections done · amber needs you, gr\" | p:\"Booked so far\" | span:\"· amber needs you, green is done\" | span:\"·\"",
+   "292-493: button:\"Your moneyBudget, expected, and spentMoney\" | span:\"Pasted from Kayak\" | button:\"BookingsStay, tables and tours: booked, an\" | button:\"Your daysThe plan, day by dayDays\"",
+   "503-556: p:\"Needs you\" | button:\"Filters\" | p:\"Showing 10 of 10 read.\" | svg:\"\""
+  ]
+ },
+ {
+  "screen": "compare",
+  "tag": "ipad-landscape-1180x820",
+  "top": 429,
+  "vh": 820,
+  "rowH": 106,
+  "fares": 4,
+  "emptyPx": 13,
+  "gaps": [],
+  "bands": [
+   "6-422: button:\"Back to Your plan\" | svg:\"\" | button:\"Open the calendar\" | button:\"Plan parts · 2 of 4 · What’s counted ▾\""
+  ]
+ },
+ {
+  "screen": "drafts",
+  "tag": "ipad-landscape-1180x820",
+  "top": 544,
+  "vh": 820,
+  "rowH": 108,
+  "fares": 10,
+  "emptyPx": 19,
+  "gaps": [],
+  "bands": [
+   "6-480: button:\"Back to Your plan\" | svg:\"\" | button:\"Open the calendar\" | button:\"Plan parts · 2 of 4 · What’s counted ▾\"",
+   "485-536: button:\"+ 1 more worth protecting\" | button:\"Filters\" | svg:\"\" | svg:\"\""
+  ]
+ },
+ {
+  "screen": "compare",
+  "tag": "phone-390x844",
+  "top": 511,
+  "vh": 844,
+  "rowH": 279,
+  "fares": 4,
+  "emptyPx": 16,
+  "gaps": [],
+  "bands": [
+   "4-354: button:\"Back to Your plan\" | svg:\"\" | button:\"Settings\" | button:\"Search\"",
+   "364-459: p:\"Fares from Duffel, searched 3:42 PM. Price\" | button:\"Your checklistEvery step, in the order it \" | button:\"CalendarYour steps and booking dates, by w\" | svg:\"\"",
+   "461-511: h3:\"Keep it on track\" | button:\"Fewest stops\" | span:\"Fewest stops\""
+  ]
+ },
+ {
+  "screen": "drafts",
+  "tag": "phone-390x844",
+  "top": 704,
+  "vh": 844,
+  "rowH": 360,
+  "fares": 10,
+  "emptyPx": 50,
+  "gaps": [
+   "354-366 (12px)",
+   "479-491 (12px)",
+   "690-704 (14px)"
+  ],
+  "bands": [
+   "4-354: button:\"Back to Your plan\" | svg:\"\" | button:\"Settings\" | button:\"Search\"",
+   "366-479: button:\"Your checklistEvery step, in the order it \" | button:\"CalendarYour steps and booking dates, by w\" | p:\"These are drafts: none counts toward your \" | svg:\"\"",
+   "491-638: button:\"What could go wrongThe risks the plan is w\" | button:\"MessagesWhat you’ve sent, and what came of\" | button:\"Split the costsWho paid for what, and who \" | button:\"Any 10\"",
+   "646-690: button:\"Fewest stops\" | svg:\"\" | svg:\"\" | span:\"Fewest stops\""
+  ]
+ }
+]
