@@ -1,0 +1,2099 @@
+{
+ "rows": [
+  {
+   "air": "American Airlines",
+   "box": {
+    "x": 372,
+    "y": 306.3,
+    "w": 1040,
+    "h": 78.9,
+    "r": 1412,
+    "b": 385.2
+   },
+   "priceBox": {
+    "x": 1098,
+    "y": 314.3,
+    "w": 190,
+    "h": 61.9,
+    "r": 1288,
+    "b": 376.2
+   },
+   "price": "$670per person · listed $670 for 1 traveler",
+   "airBox": {
+    "x": 478,
+    "y": 327.7,
+    "w": 136.8,
+    "h": 18,
+    "r": 614.8,
+    "b": 345.7
+   },
+   "legs": [
+    {
+     "dir": "out",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "6:00a",
+      "12:19p"
+     ],
+     "stops": "1 stop",
+     "dur": "6h 19m",
+     "via": " · via CLT",
+     "meta": "1 stop · 6h 19m · via CLT",
+     "sr": "BWI to CUN, 6:00a → 12:19p · 1 stop · 6h 19m · via CLT",
+     "transform": "none",
+     "planeBox": {
+      "x": 778,
+      "y": 318.5,
+      "w": 16,
+      "h": 16,
+      "r": 794,
+      "b": 334.5
+     },
+     "box": {
+      "x": 648,
+      "y": 317.3,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 335.7
+     },
+     "metaBox": {
+      "x": 948.4,
+      "y": 319,
+      "w": 137.6,
+      "h": 15,
+      "r": 1086,
+      "b": 334
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "6:00a",
+       "sw": 46,
+       "cw": 46,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "12:19p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "6h 19m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via CLT",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    },
+    {
+     "dir": "back",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "11:15p",
+      "5:15p"
+     ],
+     "stops": "1 stop",
+     "dur": "6h",
+     "via": " · via CLT",
+     "meta": "Back · 1 stop · 6h · via CLT",
+     "sr": "CUN to BWI, Back 5:15p → 11:15p · 1 stop · 6h · via CLT",
+     "transform": "matrix(-1, 0, 0, 1, 0, 0)",
+     "planeBox": {
+      "x": 783.3,
+      "y": 336.9,
+      "w": 16,
+      "h": 16,
+      "r": 799.3,
+      "b": 352.9
+     },
+     "box": {
+      "x": 648,
+      "y": 335.7,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 354.1
+     },
+     "metaBox": {
+      "x": 937.4,
+      "y": 337.4,
+      "w": 148.6,
+      "h": 15,
+      "r": 1086,
+      "b": 352.4
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "11:15p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "5:15p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "6h",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via CLT",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    }
+   ],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "American Airlines From Kayak, pasted · 1:46 PM BWI to CUN, 6:00a → 12:19p · 1 stop · 6h 19m · via CLT BWI 6:00a CUN 12:19p 1 stop · 6h 19m · via CLT CUN to BWI, Back 5:15p → 11:15p · 1 stop · 6h · via CLT BWI 11:15p CUN 5:15p Back · 1 stop · 6h · via CLT Basic",
+   "sw": 1040,
+   "cw": 1040,
+   "tiles": 1
+  },
+  {
+   "air": "American Airlines",
+   "box": {
+    "x": 372,
+    "y": 385.2,
+    "w": 1040,
+    "h": 78.9,
+    "r": 1412,
+    "b": 464.1
+   },
+   "priceBox": {
+    "x": 1098,
+    "y": 393.2,
+    "w": 190,
+    "h": 61.9,
+    "r": 1288,
+    "b": 455.1
+   },
+   "price": "$670per person · listed $670 for 1 traveler",
+   "airBox": {
+    "x": 478,
+    "y": 406.6,
+    "w": 136.8,
+    "h": 18,
+    "r": 614.8,
+    "b": 424.6
+   },
+   "legs": [
+    {
+     "dir": "out",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "6:00a",
+      "12:57p"
+     ],
+     "stops": "1 stop",
+     "dur": "6h 57m",
+     "via": " · via MIA",
+     "meta": "1 stop · 6h 57m · via MIA",
+     "sr": "BWI to CUN, 6:00a → 12:57p · 1 stop · 6h 57m · via MIA",
+     "transform": "none",
+     "planeBox": {
+      "x": 777.5,
+      "y": 397.4,
+      "w": 16,
+      "h": 16,
+      "r": 793.5,
+      "b": 413.4
+     },
+     "box": {
+      "x": 648,
+      "y": 396.2,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 414.6
+     },
+     "metaBox": {
+      "x": 947.5,
+      "y": 397.9,
+      "w": 138.5,
+      "h": 15,
+      "r": 1086,
+      "b": 412.9
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "6:00a",
+       "sw": 46,
+       "cw": 46,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "12:57p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "6h 57m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via MIA",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    },
+    {
+     "dir": "back",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "11:15p",
+      "5:15p"
+     ],
+     "stops": "1 stop",
+     "dur": "6h",
+     "via": " · via CLT",
+     "meta": "Back · 1 stop · 6h · via CLT",
+     "sr": "CUN to BWI, Back 5:15p → 11:15p · 1 stop · 6h · via CLT",
+     "transform": "matrix(-1, 0, 0, 1, 0, 0)",
+     "planeBox": {
+      "x": 783.3,
+      "y": 415.8,
+      "w": 16,
+      "h": 16,
+      "r": 799.3,
+      "b": 431.8
+     },
+     "box": {
+      "x": 648,
+      "y": 414.6,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 433
+     },
+     "metaBox": {
+      "x": 937.4,
+      "y": 416.3,
+      "w": 148.6,
+      "h": 15,
+      "r": 1086,
+      "b": 431.3
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "11:15p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "5:15p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "6h",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via CLT",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    }
+   ],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "American Airlines From Kayak, pasted · 1:46 PM BWI to CUN, 6:00a → 12:57p · 1 stop · 6h 57m · via MIA BWI 6:00a CUN 12:57p 1 stop · 6h 57m · via MIA CUN to BWI, Back 5:15p → 11:15p · 1 stop · 6h · via CLT BWI 11:15p CUN 5:15p Back · 1 stop · 6h · via CLT Basic",
+   "sw": 1040,
+   "cw": 1040,
+   "tiles": 1
+  },
+  {
+   "air": "American Airlines",
+   "box": {
+    "x": 372,
+    "y": 464.1,
+    "w": 1040,
+    "h": 106.7,
+    "r": 1412,
+    "b": 570.7
+   },
+   "priceBox": {
+    "x": 1098,
+    "y": 486,
+    "w": 190,
+    "h": 61.9,
+    "r": 1288,
+    "b": 547.8
+   },
+   "price": "$670per person · listed $670 for 1 traveler",
+   "airBox": {
+    "x": 478,
+    "y": 499.4,
+    "w": 136.8,
+    "h": 18,
+    "r": 614.8,
+    "b": 517.4
+   },
+   "legs": [
+    {
+     "dir": "out",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "6:00a",
+      "12:19p"
+     ],
+     "stops": "1 stop",
+     "dur": "6h 19m",
+     "via": " · via CLT",
+     "meta": "1 stop · 6h 19m · via CLT",
+     "sr": "BWI to CUN, 6:00a → 12:19p · 1 stop · 6h 19m · via CLT",
+     "transform": "none",
+     "planeBox": {
+      "x": 778,
+      "y": 473.3,
+      "w": 16,
+      "h": 16,
+      "r": 794,
+      "b": 489.3
+     },
+     "box": {
+      "x": 648,
+      "y": 472.1,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 490.5
+     },
+     "metaBox": {
+      "x": 948.4,
+      "y": 473.8,
+      "w": 137.6,
+      "h": 15,
+      "r": 1086,
+      "b": 488.8
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "6:00a",
+       "sw": 46,
+       "cw": 46,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "12:19p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "6h 19m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via CLT",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    },
+    {
+     "dir": "back",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "12:15a +1",
+      "4:07p"
+     ],
+     "stops": "1 stop",
+     "dur": "8h 8m",
+     "via": " · via ORD",
+     "meta": "Back · 1 stop · 8h 8m · via ORD",
+     "sr": "CUN to BWI, Back 4:07p → 12:15a +1 · 1 stop · 8h 8m · via ORD",
+     "transform": "matrix(-1, 0, 0, 1, 0, 0)",
+     "planeBox": {
+      "x": 874.5,
+      "y": 491.6,
+      "w": 16,
+      "h": 16,
+      "r": 890.5,
+      "b": 507.6
+     },
+     "box": {
+      "x": 648,
+      "y": 490.5,
+      "w": 438,
+      "h": 33.4,
+      "r": 1086,
+      "b": 523.8
+     },
+     "metaBox": {
+      "x": 648,
+      "y": 508.8,
+      "w": 174,
+      "h": 15,
+      "r": 822,
+      "b": 523.8
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "12:15a +1",
+       "sw": 81,
+       "cw": 81,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "4:07p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "8h 8m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via ORD",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    }
+   ],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "American Airlines From Kayak, pasted · 1:46 PM BWI to CUN, 6:00a → 12:19p · 1 stop · 6h 19m · via CLT BWI 6:00a CUN 12:19p 1 stop · 6h 19m · via CLT CUN to BWI, Back 4:07p → 12:15a +1 · 1 stop · 8h 8m · via ORD BWI 12:15a +1 CUN 4:07p Back · 1 stop · 8h 8m · v",
+   "sw": 1040,
+   "cw": 1040,
+   "tiles": 1
+  },
+  {
+   "air": "American Airlines",
+   "box": {
+    "x": 372,
+    "y": 570.7,
+    "w": 1040,
+    "h": 78.9,
+    "r": 1412,
+    "b": 649.6
+   },
+   "priceBox": {
+    "x": 1098,
+    "y": 578.7,
+    "w": 190,
+    "h": 61.9,
+    "r": 1288,
+    "b": 640.6
+   },
+   "price": "$670per person · listed $670 for 1 traveler",
+   "airBox": {
+    "x": 478,
+    "y": 592.2,
+    "w": 136.8,
+    "h": 18,
+    "r": 614.8,
+    "b": 610.2
+   },
+   "legs": [
+    {
+     "dir": "out",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "6:00a",
+      "12:19p"
+     ],
+     "stops": "1 stop",
+     "dur": "6h 19m",
+     "via": " · via CLT",
+     "meta": "1 stop · 6h 19m · via CLT",
+     "sr": "BWI to CUN, 6:00a → 12:19p · 1 stop · 6h 19m · via CLT",
+     "transform": "none",
+     "planeBox": {
+      "x": 778,
+      "y": 583,
+      "w": 16,
+      "h": 16,
+      "r": 794,
+      "b": 599
+     },
+     "box": {
+      "x": 648,
+      "y": 581.8,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 600.2
+     },
+     "metaBox": {
+      "x": 948.4,
+      "y": 583.5,
+      "w": 137.6,
+      "h": 15,
+      "r": 1086,
+      "b": 598.5
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "6:00a",
+       "sw": 46,
+       "cw": 46,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "12:19p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "6h 19m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via CLT",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    },
+    {
+     "dir": "back",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "10:44p",
+      "2:30p"
+     ],
+     "stops": "1 stop",
+     "dur": "8h 14m",
+     "via": " · via DFW",
+     "meta": "Back · 1 stop · 8h 14m · via DFW",
+     "sr": "CUN to BWI, Back 2:30p → 10:44p · 1 stop · 8h 14m · via DFW",
+     "transform": "matrix(-1, 0, 0, 1, 0, 0)",
+     "planeBox": {
+      "x": 767.1,
+      "y": 601.4,
+      "w": 16,
+      "h": 16,
+      "r": 783.1,
+      "b": 617.4
+     },
+     "box": {
+      "x": 648,
+      "y": 600.2,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 618.6
+     },
+     "metaBox": {
+      "x": 904.9,
+      "y": 601.9,
+      "w": 181.1,
+      "h": 15,
+      "r": 1086,
+      "b": 616.9
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "10:44p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "2:30p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "8h 14m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via DFW",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    }
+   ],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "American Airlines From Kayak, pasted · 1:46 PM BWI to CUN, 6:00a → 12:19p · 1 stop · 6h 19m · via CLT BWI 6:00a CUN 12:19p 1 stop · 6h 19m · via CLT CUN to BWI, Back 2:30p → 10:44p · 1 stop · 8h 14m · via DFW BWI 10:44p CUN 2:30p Back · 1 stop · 8h 14m · via D",
+   "sw": 1040,
+   "cw": 1040,
+   "tiles": 1
+  },
+  {
+   "air": "American Airlines",
+   "box": {
+    "x": 372,
+    "y": 649.6,
+    "w": 1040,
+    "h": 91.7,
+    "r": 1412,
+    "b": 741.3
+   },
+   "priceBox": {
+    "x": 1098,
+    "y": 664,
+    "w": 190,
+    "h": 61.9,
+    "r": 1288,
+    "b": 725.9
+   },
+   "price": "$655per person · listed $655 for 1 traveler",
+   "airBox": {
+    "x": 478,
+    "y": 677.5,
+    "w": 136.8,
+    "h": 18,
+    "r": 614.8,
+    "b": 695.5
+   },
+   "legs": [
+    {
+     "dir": "out",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "6:00a",
+      "4:10p"
+     ],
+     "stops": "1 stop",
+     "dur": "10h 10m",
+     "via": " · via CLT",
+     "meta": "1 stop · 10h 10m · via CLT",
+     "sr": "BWI to CUN, 6:00a → 4:10p · 1 stop · 10h 10m · via CLT",
+     "transform": "none",
+     "planeBox": {
+      "x": 780.5,
+      "y": 658.8,
+      "w": 16,
+      "h": 16,
+      "r": 796.5,
+      "b": 674.8
+     },
+     "box": {
+      "x": 648,
+      "y": 657.6,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 676
+     },
+     "metaBox": {
+      "x": 943,
+      "y": 659.3,
+      "w": 143,
+      "h": 15,
+      "r": 1086,
+      "b": 674.3
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "6:00a",
+       "sw": 46,
+       "cw": 46,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "4:10p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "10h 10m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via CLT",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    },
+    {
+     "dir": "back",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "11:15p",
+      "5:15p"
+     ],
+     "stops": "1 stop",
+     "dur": "6h",
+     "via": " · via CLT",
+     "meta": "Back · 1 stop · 6h · via CLT",
+     "sr": "CUN to BWI, Back 5:15p → 11:15p · 1 stop · 6h · via CLT",
+     "transform": "matrix(-1, 0, 0, 1, 0, 0)",
+     "planeBox": {
+      "x": 783.3,
+      "y": 677.2,
+      "w": 16,
+      "h": 16,
+      "r": 799.3,
+      "b": 693.2
+     },
+     "box": {
+      "x": 648,
+      "y": 676,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 694.4
+     },
+     "metaBox": {
+      "x": 937.4,
+      "y": 677.7,
+      "w": 148.6,
+      "h": 15,
+      "r": 1086,
+      "b": 692.7
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "11:15p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "5:15p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "6h",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via CLT",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    }
+   ],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "American Airlines From Kayak, pasted · 1:46 PM BWI to CUN, 6:00a → 4:10p · 1 stop · 10h 10m · via CLT BWI 6:00a CUN 4:10p 1 stop · 10h 10m · via CLT CUN to BWI, Back 5:15p → 11:15p · 1 stop · 6h · via CLT BWI 11:15p CUN 5:15p Back · 1 stop · 6h · via CLT Basic",
+   "sw": 1040,
+   "cw": 1040,
+   "tiles": 1
+  },
+  {
+   "air": "Frontier and JetBlue",
+   "box": {
+    "x": 372,
+    "y": 741.3,
+    "w": 1040,
+    "h": 116.7,
+    "r": 1412,
+    "b": 858
+   },
+   "priceBox": {
+    "x": 1098,
+    "y": 768.2,
+    "w": 190,
+    "h": 61.9,
+    "r": 1288,
+    "b": 830.1
+   },
+   "price": "$534per person · listed $534 for 1 traveler",
+   "airBox": {
+    "x": 436,
+    "y": 798.6,
+    "w": 157.1,
+    "h": 18,
+    "r": 593.1,
+    "b": 816.6
+   },
+   "legs": [
+    {
+     "dir": "out",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "9:25p",
+      "10:05a +1"
+     ],
+     "stops": "1 stop",
+     "dur": "12h 40m",
+     "via": " · via ATL",
+     "meta": "1 stop · 12h 40m · via ATL",
+     "sr": "BWI to CUN, 9:25p → 10:05a +1 · 1 stop · 12h 40m · via ATL",
+     "transform": "none",
+     "planeBox": {
+      "x": 763.1,
+      "y": 750.5,
+      "w": 16,
+      "h": 16,
+      "r": 779.1,
+      "b": 766.5
+     },
+     "box": {
+      "x": 648,
+      "y": 749.3,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 767.7
+     },
+     "metaBox": {
+      "x": 941.6,
+      "y": 751,
+      "w": 144.4,
+      "h": 15,
+      "r": 1086,
+      "b": 766
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "9:25p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "10:05a +1",
+       "sw": 81,
+       "cw": 81,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "12h 40m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via ATL",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    },
+    {
+     "dir": "back",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "11:50p",
+      "5:20p"
+     ],
+     "stops": "1 stop",
+     "dur": "6h 30m",
+     "via": " · via FLL",
+     "meta": "Back · 1 stop · 6h 30m · via FLL",
+     "sr": "CUN to BWI, Back 5:20p → 11:50p · 1 stop · 6h 30m · via FLL",
+     "transform": "matrix(-1, 0, 0, 1, 0, 0)",
+     "planeBox": {
+      "x": 769.6,
+      "y": 768.9,
+      "w": 16,
+      "h": 16,
+      "r": 785.6,
+      "b": 784.9
+     },
+     "box": {
+      "x": 648,
+      "y": 767.7,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 786.1
+     },
+     "metaBox": {
+      "x": 909.9,
+      "y": 769.4,
+      "w": 176.1,
+      "h": 15,
+      "r": 1086,
+      "b": 784.4
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "11:50p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "5:20p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "6h 30m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via FLL",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    }
+   ],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "Frontier and JetBlue From Kayak, pasted · 1:46 PM BWI to CUN, 9:25p → 10:05a +1 · 1 stop · 12h 40m · via ATL BWI 9:25p CUN 10:05a +1 1 stop · 12h 40m · via ATL CUN to BWI, Back 5:20p → 11:50p · 1 stop · 6h 30m · via FLL BWI 11:50p CUN 5:20p Back · 1 stop · 6h ",
+   "sw": 1040,
+   "cw": 1040,
+   "tiles": 2
+  },
+  {
+   "air": "Southwest",
+   "box": {
+    "x": 372,
+    "y": 858,
+    "w": 1040,
+    "h": 78.9,
+    "r": 1412,
+    "b": 936.9
+   },
+   "priceBox": {
+    "x": 1098,
+    "y": 866,
+    "w": 190,
+    "h": 61.9,
+    "r": 1288,
+    "b": 927.9
+   },
+   "price": "$737per person · listed $737 for 1 traveler",
+   "airBox": {
+    "x": 478,
+    "y": 879.4,
+    "w": 82.8,
+    "h": 18,
+    "r": 560.8,
+    "b": 897.4
+   },
+   "legs": [
+    {
+     "dir": "out",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "6:45a",
+      "12:55p"
+     ],
+     "stops": "1 stop",
+     "dur": "6h 10m",
+     "via": " · via BNA",
+     "meta": "1 stop · 6h 10m · via BNA",
+     "sr": "BWI to CUN, 6:45a → 12:55p · 1 stop · 6h 10m · via BNA",
+     "transform": "none",
+     "planeBox": {
+      "x": 776.5,
+      "y": 870.2,
+      "w": 16,
+      "h": 16,
+      "r": 792.5,
+      "b": 886.2
+     },
+     "box": {
+      "x": 648,
+      "y": 869,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 887.4
+     },
+     "metaBox": {
+      "x": 945.5,
+      "y": 870.7,
+      "w": 140.5,
+      "h": 15,
+      "r": 1086,
+      "b": 885.7
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "6:45a",
+       "sw": 46,
+       "cw": 46,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "12:55p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "6h 10m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via BNA",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    },
+    {
+     "dir": "back",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "7:30p",
+      "1:20p"
+     ],
+     "stops": "1 stop",
+     "dur": "6h 10m",
+     "via": " · via MCO",
+     "meta": "Back · 1 stop · 6h 10m · via MCO",
+     "sr": "CUN to BWI, Back 1:20p → 7:30p · 1 stop · 6h 10m · via MCO",
+     "transform": "matrix(-1, 0, 0, 1, 0, 0)",
+     "planeBox": {
+      "x": 761.4,
+      "y": 888.6,
+      "w": 16,
+      "h": 16,
+      "r": 777.4,
+      "b": 904.6
+     },
+     "box": {
+      "x": 648,
+      "y": 887.4,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 905.8
+     },
+     "metaBox": {
+      "x": 904,
+      "y": 889.1,
+      "w": 182,
+      "h": 15,
+      "r": 1086,
+      "b": 904.1
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "7:30p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "1:20p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "6h 10m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via MCO",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    }
+   ],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "Southwest From Kayak, pasted · 1:46 PM BWI to CUN, 6:45a → 12:55p · 1 stop · 6h 10m · via BNA BWI 6:45a CUN 12:55p 1 stop · 6h 10m · via BNA CUN to BWI, Back 1:20p → 7:30p · 1 stop · 6h 10m · via MCO BWI 7:30p CUN 1:20p Back · 1 stop · 6h 10m · via MCO Basic B",
+   "sw": 1040,
+   "cw": 1040,
+   "tiles": 1
+  },
+  {
+   "air": "JetBlue",
+   "box": {
+    "x": 372,
+    "y": 936.9,
+    "w": 1040,
+    "h": 78.9,
+    "r": 1412,
+    "b": 1015.8
+   },
+   "priceBox": {
+    "x": 1098,
+    "y": 944.9,
+    "w": 190,
+    "h": 61.9,
+    "r": 1288,
+    "b": 1006.8
+   },
+   "price": "$933per person · listed $933 for 1 traveler",
+   "airBox": {
+    "x": 510,
+    "y": 958.3,
+    "w": 58.9,
+    "h": 18,
+    "r": 568.9,
+    "b": 976.3
+   },
+   "legs": [
+    {
+     "dir": "out",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "8:00a",
+      "2:00p"
+     ],
+     "stops": "1 stop",
+     "dur": "6h",
+     "via": " · via FLL",
+     "meta": "1 stop · 6h · via FLL",
+     "sr": "BWI to CUN, 8:00a → 2:00p · 1 stop · 6h · via FLL",
+     "transform": "none",
+     "planeBox": {
+      "x": 797.4,
+      "y": 949.2,
+      "w": 16,
+      "h": 16,
+      "r": 813.4,
+      "b": 965.2
+     },
+     "box": {
+      "x": 648,
+      "y": 948,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 966.4
+     },
+     "metaBox": {
+      "x": 976.8,
+      "y": 949.7,
+      "w": 109.2,
+      "h": 15,
+      "r": 1086,
+      "b": 964.7
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "8:00a",
+       "sw": 46,
+       "cw": 46,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "2:00p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "6h",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via FLL",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    },
+    {
+     "dir": "back",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "11:50p",
+      "5:20p"
+     ],
+     "stops": "1 stop",
+     "dur": "6h 30m",
+     "via": " · via FLL",
+     "meta": "Back · 1 stop · 6h 30m · via FLL",
+     "sr": "CUN to BWI, Back 5:20p → 11:50p · 1 stop · 6h 30m · via FLL",
+     "transform": "matrix(-1, 0, 0, 1, 0, 0)",
+     "planeBox": {
+      "x": 769.6,
+      "y": 967.5,
+      "w": 16,
+      "h": 16,
+      "r": 785.6,
+      "b": 983.5
+     },
+     "box": {
+      "x": 648,
+      "y": 966.4,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 984.8
+     },
+     "metaBox": {
+      "x": 909.9,
+      "y": 968,
+      "w": 176.1,
+      "h": 15,
+      "r": 1086,
+      "b": 983
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "11:50p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "5:20p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "6h 30m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via FLL",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    }
+   ],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "JetBlue From Kayak, pasted · 1:46 PM BWI to CUN, 8:00a → 2:00p · 1 stop · 6h · via FLL BWI 8:00a CUN 2:00p 1 stop · 6h · via FLL CUN to BWI, Back 5:20p → 11:50p · 1 stop · 6h 30m · via FLL BWI 11:50p CUN 5:20p Back · 1 stop · 6h 30m · via FLL Main Base $933 pe",
+   "sw": 1040,
+   "cw": 1040,
+   "tiles": 1
+  },
+  {
+   "air": "United Airlines",
+   "box": {
+    "x": 372,
+    "y": 1015.8,
+    "w": 1040,
+    "h": 78.9,
+    "r": 1412,
+    "b": 1094.6
+   },
+   "priceBox": {
+    "x": 1098,
+    "y": 1023.8,
+    "w": 190,
+    "h": 61.9,
+    "r": 1288,
+    "b": 1085.6
+   },
+   "price": "$674per person · listed $674 for 1 traveler",
+   "airBox": {
+    "x": 478,
+    "y": 1037.2,
+    "w": 114.1,
+    "h": 18,
+    "r": 592.1,
+    "b": 1055.2
+   },
+   "legs": [
+    {
+     "dir": "out",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "6:00a",
+      "1:34p"
+     ],
+     "stops": "1 stop",
+     "dur": "7h 34m",
+     "via": " · via IAH",
+     "meta": "1 stop · 7h 34m · via IAH",
+     "sr": "BWI to CUN, 6:00a → 1:34p · 1 stop · 7h 34m · via IAH",
+     "transform": "none",
+     "planeBox": {
+      "x": 783.4,
+      "y": 1028,
+      "w": 16,
+      "h": 16,
+      "r": 799.4,
+      "b": 1044
+     },
+     "box": {
+      "x": 648,
+      "y": 1026.8,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 1045.2
+     },
+     "metaBox": {
+      "x": 948.9,
+      "y": 1028.5,
+      "w": 137.1,
+      "h": 15,
+      "r": 1086,
+      "b": 1043.5
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "6:00a",
+       "sw": 46,
+       "cw": 46,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "1:34p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "7h 34m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via IAH",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    },
+    {
+     "dir": "back",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "10:30p",
+      "2:44p"
+     ],
+     "stops": "1 stop",
+     "dur": "7h 46m",
+     "via": " · via IAH",
+     "meta": "Back · 1 stop · 7h 46m · via IAH",
+     "sr": "CUN to BWI, Back 2:44p → 10:30p · 1 stop · 7h 46m · via IAH",
+     "transform": "matrix(-1, 0, 0, 1, 0, 0)",
+     "planeBox": {
+      "x": 770,
+      "y": 1046.4,
+      "w": 16,
+      "h": 16,
+      "r": 786,
+      "b": 1062.4
+     },
+     "box": {
+      "x": 648,
+      "y": 1045.2,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 1063.6
+     },
+     "metaBox": {
+      "x": 910.7,
+      "y": 1046.9,
+      "w": 175.3,
+      "h": 15,
+      "r": 1086,
+      "b": 1061.9
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "10:30p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "2:44p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "7h 46m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via IAH",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    }
+   ],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "United Airlines From Kayak, pasted · 1:46 PM BWI to CUN, 6:00a → 1:34p · 1 stop · 7h 34m · via IAH BWI 6:00a CUN 1:34p 1 stop · 7h 34m · via IAH CUN to BWI, Back 2:44p → 10:30p · 1 stop · 7h 46m · via IAH BWI 10:30p CUN 2:44p Back · 1 stop · 7h 46m · via IAH B",
+   "sw": 1040,
+   "cw": 1040,
+   "tiles": 1
+  },
+  {
+   "air": "Southwest",
+   "box": {
+    "x": 372,
+    "y": 1094.6,
+    "w": 1040,
+    "h": 78.9,
+    "r": 1412,
+    "b": 1173.5
+   },
+   "priceBox": {
+    "x": 1098,
+    "y": 1102.6,
+    "w": 190,
+    "h": 61.9,
+    "r": 1288,
+    "b": 1164.5
+   },
+   "price": "$683per person · listed $683 for 1 traveler",
+   "airBox": {
+    "x": 478,
+    "y": 1116.1,
+    "w": 82.8,
+    "h": 18,
+    "r": 560.8,
+    "b": 1134.1
+   },
+   "legs": [
+    {
+     "dir": "out",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "7:15a",
+      "1:55p"
+     ],
+     "stops": "1 stop",
+     "dur": "6h 40m",
+     "via": " · via HOU",
+     "meta": "1 stop · 6h 40m · via HOU",
+     "sr": "BWI to CUN, 7:15a → 1:55p · 1 stop · 6h 40m · via HOU",
+     "transform": "none",
+     "planeBox": {
+      "x": 779.6,
+      "y": 1106.9,
+      "w": 16,
+      "h": 16,
+      "r": 795.6,
+      "b": 1122.9
+     },
+     "box": {
+      "x": 648,
+      "y": 1105.7,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 1124.1
+     },
+     "metaBox": {
+      "x": 941.2,
+      "y": 1107.4,
+      "w": 144.8,
+      "h": 15,
+      "r": 1086,
+      "b": 1122.4
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "7:15a",
+       "sw": 46,
+       "cw": 46,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "1:55p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "6h 40m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via HOU",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    },
+    {
+     "dir": "back",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "7:10p",
+      "9:40a"
+     ],
+     "stops": "1 stop",
+     "dur": "9h 30m",
+     "via": " · via HOU",
+     "meta": "Back · 1 stop · 9h 30m · via HOU",
+     "sr": "CUN to BWI, Back 9:40a → 7:10p · 1 stop · 9h 30m · via HOU",
+     "transform": "matrix(-1, 0, 0, 1, 0, 0)",
+     "planeBox": {
+      "x": 761.6,
+      "y": 1125.3,
+      "w": 16,
+      "h": 16,
+      "r": 777.6,
+      "b": 1141.3
+     },
+     "box": {
+      "x": 648,
+      "y": 1124.1,
+      "w": 438,
+      "h": 18.4,
+      "r": 1086,
+      "b": 1142.5
+     },
+     "metaBox": {
+      "x": 903.4,
+      "y": 1125.8,
+      "w": 182.6,
+      "h": 15,
+      "r": 1086,
+      "b": 1140.8
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "7:10p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "9:40a",
+       "sw": 46,
+       "cw": 46,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "9h 30m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via HOU",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    }
+   ],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "Southwest From Kayak, pasted · 1:46 PM BWI to CUN, 7:15a → 1:55p · 1 stop · 6h 40m · via HOU BWI 7:15a CUN 1:55p 1 stop · 6h 40m · via HOU CUN to BWI, Back 9:40a → 7:10p · 1 stop · 9h 30m · via HOU BWI 7:10p CUN 9:40a Back · 1 stop · 9h 30m · via HOU Basic Bas",
+   "sw": 1040,
+   "cw": 1040,
+   "tiles": 1
+  }
+ ],
+ "docOverflow": 0,
+ "vh": 900,
+ "stage": "pasted",
+ "theme": "light",
+ "small": []
+}

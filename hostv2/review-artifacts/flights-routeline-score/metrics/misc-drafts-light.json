@@ -1,0 +1,30 @@
+{
+ "code": {
+  "ratio": 10.58,
+  "fs": "12.5px"
+ },
+ "clock": {
+  "ratio": 14.59,
+  "fs": "16px"
+ },
+ "meta": {
+  "ratio": 10.58,
+  "fs": "12px"
+ },
+ "price": {
+  "ratio": 14.59,
+  "fs": "28px"
+ },
+ "plane": 14.59,
+ "wire": 3.36,
+ "controls": [
+  {
+   "name": "Keep Frontier and JetBlue $534",
+   "unnamed": false,
+   "inView": true,
+   "covered": "keepbar",
+   "w": 44,
+   "h": 44
+  }
+ ]
+}

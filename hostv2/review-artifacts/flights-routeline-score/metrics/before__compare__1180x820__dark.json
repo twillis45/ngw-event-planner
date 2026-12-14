@@ -1,0 +1,153 @@
+{
+ "rows": [
+  {
+   "air": "Delta",
+   "box": {
+    "x": 350,
+    "y": 223.4,
+    "w": 476,
+    "h": 106,
+    "r": 826,
+    "b": 329.4
+   },
+   "priceBox": {
+    "x": 527.1,
+    "y": 234.1,
+    "w": 150.9,
+    "h": 43.5,
+    "r": 678,
+    "b": 277.7
+   },
+   "price": "$683per person · $1,366 for 2",
+   "airBox": {
+    "x": 400,
+    "y": 238.4,
+    "w": 40.8,
+    "h": 18,
+    "r": 440.8,
+    "b": 256.4
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "Delta Duffel · 3:42 PM 7:05a → 9:20a Nonstop · 3h 15m Back 10:15a → 2:55p · Nonstop · 3h 40m $683 per person · $1,366 for 2 Use this one Remove",
+   "sw": 476,
+   "cw": 476,
+   "tiles": 1
+  },
+  {
+   "air": "American",
+   "box": {
+    "x": 350,
+    "y": 329.4,
+    "w": 476,
+    "h": 132,
+    "r": 826,
+    "b": 461.4
+   },
+   "priceBox": {
+    "x": 527.1,
+    "y": 353.1,
+    "w": 150.9,
+    "h": 43.5,
+    "r": 678,
+    "b": 396.7
+   },
+   "price": "$655per person · $1,310 for 2",
+   "airBox": {
+    "x": 400,
+    "y": 344.4,
+    "w": 74.2,
+    "h": 18,
+    "r": 474.2,
+    "b": 362.4
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "American Lowest total Duffel · 3:42 PM 6:10a → 2:10p 1 stop · 9h Back 12:30p → 8:50p · 1 stop · 7h 20m $655 per person · $1,310 for 2 Use this one Remove",
+   "sw": 476,
+   "cw": 476,
+   "tiles": 1
+  },
+  {
+   "air": "JetBlue",
+   "box": {
+    "x": 350,
+    "y": 461.4,
+    "w": 476,
+    "h": 106,
+    "r": 826,
+    "b": 567.4
+   },
+   "priceBox": {
+    "x": 527.1,
+    "y": 472.1,
+    "w": 150.9,
+    "h": 43.5,
+    "r": 678,
+    "b": 515.7
+   },
+   "price": "$703per person · $1,406 for 2",
+   "airBox": {
+    "x": 432,
+    "y": 476.4,
+    "w": 58.9,
+    "h": 18,
+    "r": 490.9,
+    "b": 494.4
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "JetBlue Duffel · 3:42 PM 8:30a → 10:35a Nonstop · 3h 5m Back 11:40a → 4:10p · Nonstop · 3h 30m $703 per person · $1,406 for 2 Use this one Remove",
+   "sw": 476,
+   "cw": 476,
+   "tiles": 1
+  },
+  {
+   "air": "Southwest",
+   "box": {
+    "x": 350,
+    "y": 567.4,
+    "w": 476,
+    "h": 106,
+    "r": 826,
+    "b": 673.4
+   },
+   "priceBox": {
+    "x": 527.1,
+    "y": 578.1,
+    "w": 150.9,
+    "h": 43.5,
+    "r": 678,
+    "b": 621.7
+   },
+   "price": "$729per person · $1,458 for 2",
+   "airBox": {
+    "x": 400,
+    "y": 582.4,
+    "w": 82.8,
+    "h": 18,
+    "r": 482.8,
+    "b": 600.4
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "Southwest Duffel · 3:42 PM 9:15a → 3:55p 1 stop · 7h 40m Back 1:05p → 8:30p · 1 stop · 6h 25m $729 per person · $1,458 for 2 Use this one Remove",
+   "sw": 476,
+   "cw": 476,
+   "tiles": 1
+  }
+ ],
+ "docOverflow": 0,
+ "vh": 820,
+ "stage": "compare",
+ "theme": "dark",
+ "small": []
+}

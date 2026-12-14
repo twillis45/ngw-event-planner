@@ -1,0 +1,636 @@
+{
+ "rows": [
+  {
+   "air": "American Airlines",
+   "box": {
+    "x": 54,
+    "y": 389,
+    "w": 712,
+    "h": 101.3,
+    "r": 766,
+    "b": 490.3
+   },
+   "priceBox": {
+    "x": 568.2,
+    "y": 397,
+    "w": 69.8,
+    "h": 43.5,
+    "r": 638,
+    "b": 440.5
+   },
+   "price": "$670as listed",
+   "airBox": {
+    "x": 164,
+    "y": 409.7,
+    "w": 136.8,
+    "h": 18,
+    "r": 300.8,
+    "b": 427.7
+   },
+   "legs": [
+    {
+     "dir": "out",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "6:00a",
+      "12:19p"
+     ],
+     "stops": "1 stop",
+     "dur": "6h 19m",
+     "via": " · via Charlotte Douglas",
+     "meta": "1 stop · 6h 19m · via Charlotte Douglas",
+     "sr": "BWI to CUN, 6:00a → 12:19p · 1 stop · 6h 19m · via Charlotte Douglas",
+     "transform": "none",
+     "planeBox": {
+      "x": 251,
+      "y": 445.7,
+      "w": 16,
+      "h": 16,
+      "r": 267,
+      "b": 461.7
+     },
+     "box": {
+      "x": 122,
+      "y": 444.5,
+      "w": 516,
+      "h": 18.4,
+      "r": 638,
+      "b": 462.9
+     },
+     "metaBox": {
+      "x": 420.4,
+      "y": 446.2,
+      "w": 217.6,
+      "h": 15,
+      "r": 638,
+      "b": 461.2
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "6:00a",
+       "sw": 46,
+       "cw": 46,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "12:19p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "6h 19m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via Charlotte Douglas",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    },
+    {
+     "dir": "back",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "11:15p",
+      "5:15p"
+     ],
+     "stops": "1 stop",
+     "dur": "6h",
+     "via": " · via Charlotte Douglas",
+     "meta": "Back · 1 stop · 6h · via Charlotte Douglas",
+     "sr": "CUN to BWI, Back 5:15p → 11:15p · 1 stop · 6h · via Charlotte Douglas",
+     "transform": "matrix(-1, 0, 0, 1, 0, 0)",
+     "planeBox": {
+      "x": 256.4,
+      "y": 464.1,
+      "w": 16,
+      "h": 16,
+      "r": 272.4,
+      "b": 480.1
+     },
+     "box": {
+      "x": 122,
+      "y": 462.9,
+      "w": 516,
+      "h": 18.4,
+      "r": 638,
+      "b": 481.3
+     },
+     "metaBox": {
+      "x": 409.4,
+      "y": 464.6,
+      "w": 228.6,
+      "h": 15,
+      "r": 638,
+      "b": 479.6
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "11:15p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "5:15p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "6h",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via Charlotte Douglas",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    }
+   ],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "American Airlines From Skyscanner, pasted · 1:48 PM BWI to CUN, 6:00a → 12:19p · 1 stop · 6h 19m · via Charlotte Douglas BWI 6:00a CUN 12:19p 1 stop · 6h 19m · via Charlotte Douglas CUN to BWI, Back 5:15p → 11:15p · 1 stop · 6h · via Charlotte Douglas BWI 11:1",
+   "sw": 712,
+   "cw": 712,
+   "tiles": 1
+  },
+  {
+   "air": "Frontier Airlines and jetBlue",
+   "box": {
+    "x": 54,
+    "y": 490.3,
+    "w": 712,
+    "h": 155.8,
+    "r": 766,
+    "b": 646.1
+   },
+   "priceBox": {
+    "x": 568.2,
+    "y": 501,
+    "w": 69.8,
+    "h": 43.5,
+    "r": 638,
+    "b": 544.5
+   },
+   "price": "$452as listed",
+   "airBox": {
+    "x": 220,
+    "y": 505.3,
+    "w": 214.9,
+    "h": 18,
+    "r": 434.9,
+    "b": 523.3
+   },
+   "legs": [
+    {
+     "dir": "out",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "9:25p",
+      "10:05a +1"
+     ],
+     "stops": "1 stop",
+     "dur": "12h 40m",
+     "via": " · via Atlanta Hartsfield-Jackson",
+     "meta": "1 stop · 12h 40m · via Atlanta Hartsfield-Jackson",
+     "sr": "BWI to CUN, 9:25p → 10:05a +1 · 1 stop · 12h 40m · via Atlanta Hartsfield-Jackson",
+     "transform": "none",
+     "planeBox": {
+      "x": 353.3,
+      "y": 552.5,
+      "w": 16,
+      "h": 16,
+      "r": 369.3,
+      "b": 568.5
+     },
+     "box": {
+      "x": 122,
+      "y": 551.3,
+      "w": 516,
+      "h": 33.4,
+      "r": 638,
+      "b": 584.7
+     },
+     "metaBox": {
+      "x": 122,
+      "y": 569.7,
+      "w": 273.3,
+      "h": 15,
+      "r": 395.3,
+      "b": 584.7
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "9:25p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "10:05a +1",
+       "sw": 81,
+       "cw": 81,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "12h 40m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via Atlanta Hartsfield-Jackson",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    },
+    {
+     "dir": "back",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "11:50p",
+      "5:20p"
+     ],
+     "stops": "1 stop",
+     "dur": "6h 30m",
+     "via": " · via Fort Lauderdale International",
+     "meta": "Back · 1 stop · 6h 30m · via Fort Lauderdale International",
+     "sr": "CUN to BWI, Back 5:20p → 11:50p · 1 stop · 6h 30m · via Fort Lauderdale International",
+     "transform": "matrix(-1, 0, 0, 1, 0, 0)",
+     "planeBox": {
+      "x": 375.7,
+      "y": 585.9,
+      "w": 16,
+      "h": 16,
+      "r": 391.7,
+      "b": 601.9
+     },
+     "box": {
+      "x": 122,
+      "y": 584.7,
+      "w": 516,
+      "h": 33.4,
+      "r": 638,
+      "b": 618.1
+     },
+     "metaBox": {
+      "x": 122,
+      "y": 603.1,
+      "w": 319,
+      "h": 15,
+      "r": 441,
+      "b": 618.1
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "11:50p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "5:20p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "6h 30m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via Fort Lauderdale International",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    }
+   ],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "Frontier Airlines and jetBlue From Skyscanner, pasted · 1:48 PM BWI to CUN, 9:25p → 10:05a +1 · 1 stop · 12h 40m · via Atlanta Hartsfield-Jackson BWI 9:25p CUN 10:05a +1 1 stop · 12h 40m · via Atlanta Hartsfield-Jackson CUN to BWI, Back 5:20p → 11:50p · 1 stop",
+   "sw": 712,
+   "cw": 712,
+   "tiles": 2
+  },
+  {
+   "air": "United",
+   "box": {
+    "x": 54,
+    "y": 646.1,
+    "w": 712,
+    "h": 131.3,
+    "r": 766,
+    "b": 777.4
+   },
+   "priceBox": {
+    "x": 568.2,
+    "y": 654.1,
+    "w": 69.8,
+    "h": 43.5,
+    "r": 638,
+    "b": 697.6
+   },
+   "price": "$684as listed",
+   "airBox": {
+    "x": 164,
+    "y": 666.8,
+    "w": 51.5,
+    "h": 18,
+    "r": 215.5,
+    "b": 684.8
+   },
+   "legs": [
+    {
+     "dir": "out",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "6:00a",
+      "1:34p"
+     ],
+     "stops": "1 stop",
+     "dur": "7h 34m",
+     "via": " · via Houston George Bush Intercntl",
+     "meta": "1 stop · 7h 34m · via Houston George Bush Intercntl",
+     "sr": "BWI to CUN, 6:00a → 1:34p · 1 stop · 7h 34m · via Houston George Bush Intercntl",
+     "transform": "none",
+     "planeBox": {
+      "x": 370,
+      "y": 702.8,
+      "w": 16,
+      "h": 16,
+      "r": 386,
+      "b": 718.8
+     },
+     "box": {
+      "x": 122,
+      "y": 701.6,
+      "w": 516,
+      "h": 33.4,
+      "r": 638,
+      "b": 735
+     },
+     "metaBox": {
+      "x": 122,
+      "y": 720,
+      "w": 291.2,
+      "h": 15,
+      "r": 413.2,
+      "b": 735
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "6:00a",
+       "sw": 46,
+       "cw": 46,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "1:34p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "7h 34m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via Houston George Bush Intercntl",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    },
+    {
+     "dir": "back",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "10:30p",
+      "2:44p"
+     ],
+     "stops": "1 stop",
+     "dur": "7h 46m",
+     "via": " · via Houston George Bush Intercntl",
+     "meta": "Back · 1 stop · 7h 46m · via Houston George Bush Intercntl",
+     "sr": "CUN to BWI, Back 2:44p → 10:30p · 1 stop · 7h 46m · via Houston George Bush Intercntl",
+     "transform": "matrix(-1, 0, 0, 1, 0, 0)",
+     "planeBox": {
+      "x": 375.7,
+      "y": 736.2,
+      "w": 16,
+      "h": 16,
+      "r": 391.7,
+      "b": 752.2
+     },
+     "box": {
+      "x": 122,
+      "y": 735,
+      "w": 516,
+      "h": 33.4,
+      "r": 638,
+      "b": 768.4
+     },
+     "metaBox": {
+      "x": 122,
+      "y": 753.4,
+      "w": 329.3,
+      "h": 15,
+      "r": 451.3,
+      "b": 768.4
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "10:30p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "2:44p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "7h 46m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "· via Houston George Bush Intercntl",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    }
+   ],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "United From Skyscanner, pasted · 1:48 PM BWI to CUN, 6:00a → 1:34p · 1 stop · 7h 34m · via Houston George Bush Intercntl BWI 6:00a CUN 1:34p 1 stop · 7h 34m · via Houston George Bush Intercntl CUN to BWI, Back 2:44p → 10:30p · 1 stop · 7h 46m · via Houston Geo",
+   "sw": 712,
+   "cw": 712,
+   "tiles": 1
+  }
+ ],
+ "docOverflow": 0,
+ "vh": 1180,
+ "stage": "pasted",
+ "theme": "light",
+ "small": []
+}

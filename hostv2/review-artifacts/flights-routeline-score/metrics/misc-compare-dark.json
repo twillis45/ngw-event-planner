@@ -1,0 +1,21 @@
+{
+ "code": {
+  "ratio": 10.21,
+  "fs": "12.5px"
+ },
+ "clock": {
+  "ratio": 13.53,
+  "fs": "16px"
+ },
+ "meta": {
+  "ratio": 10.21,
+  "fs": "12px"
+ },
+ "price": {
+  "ratio": 13.53,
+  "fs": "26px"
+ },
+ "plane": 13.53,
+ "wire": 3.13,
+ "controls": []
+}

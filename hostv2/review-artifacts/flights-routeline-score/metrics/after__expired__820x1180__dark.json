@@ -1,0 +1,442 @@
+{
+ "rows": [
+  {
+   "air": "Delta",
+   "box": {
+    "x": 54,
+    "y": 245.4,
+    "w": 712,
+    "h": 244.8,
+    "r": 766,
+    "b": 490.2
+   },
+   "priceBox": null,
+   "price": null,
+   "airBox": {
+    "x": 104,
+    "y": 260.4,
+    "w": 40.8,
+    "h": 18,
+    "r": 144.8,
+    "b": 278.4
+   },
+   "legs": [],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "Delta Duffel · 3:42 PM Price changed or expired, search again. 7:05a → 9:20a · Nonstop · 3h 15m Back 10:15a → 2:55p · Nonstop · 3h 40m Last seen at 3:42 PM · $1,366 for two. Fares are only held for a while. This one may no longer be offered at this price. Tota",
+   "sw": 712,
+   "cw": 712,
+   "tiles": 1
+  },
+  {
+   "air": "American",
+   "box": {
+    "x": 54,
+    "y": 490.2,
+    "w": 712,
+    "h": 105,
+    "r": 766,
+    "b": 595.2
+   },
+   "priceBox": {
+    "x": 467.1,
+    "y": 499.1,
+    "w": 150.9,
+    "h": 43.5,
+    "r": 618,
+    "b": 542.6
+   },
+   "price": "$655per person · $1,310 for 2",
+   "airBox": {
+    "x": 104,
+    "y": 511.9,
+    "w": 74.2,
+    "h": 18,
+    "r": 178.2,
+    "b": 529.9
+   },
+   "legs": [
+    {
+     "dir": "out",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "6:10a",
+      "2:10p"
+     ],
+     "stops": "1 stop",
+     "dur": "9h",
+     "meta": "1 stop · 9h",
+     "sr": "BWI to CUN, 6:10a → 2:10p · 1 stop · 9h",
+     "transform": "none",
+     "planeBox": {
+      "x": 295.5,
+      "y": 549.7,
+      "w": 16,
+      "h": 16,
+      "r": 311.5,
+      "b": 565.7
+     },
+     "box": {
+      "x": 62,
+      "y": 548.5,
+      "w": 556,
+      "h": 18.4,
+      "r": 618,
+      "b": 566.9
+     },
+     "metaBox": {
+      "x": 559.1,
+      "y": 550.2,
+      "w": 58.9,
+      "h": 15,
+      "r": 618,
+      "b": 565.2
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "6:10a",
+       "sw": 46,
+       "cw": 46,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "2:10p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "9h",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    },
+    {
+     "dir": "back",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "8:50p",
+      "12:30p"
+     ],
+     "stops": "1 stop",
+     "dur": "7h 20m",
+     "meta": "Back · 1 stop · 7h 20m",
+     "sr": "CUN to BWI, Back 12:30p → 8:50p · 1 stop · 7h 20m",
+     "transform": "matrix(-1, 0, 0, 1, 0, 0)",
+     "planeBox": {
+      "x": 257.8,
+      "y": 568,
+      "w": 16,
+      "h": 16,
+      "r": 273.8,
+      "b": 584
+     },
+     "box": {
+      "x": 62,
+      "y": 566.9,
+      "w": 556,
+      "h": 18.4,
+      "r": 618,
+      "b": 585.3
+     },
+     "metaBox": {
+      "x": 493.3,
+      "y": 568.5,
+      "w": 124.8,
+      "h": 15,
+      "r": 618,
+      "b": 583.5
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "8:50p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "12:30p",
+       "sw": 57,
+       "cw": 57,
+       "ell": false
+      },
+      {
+       "t": "1 stop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "7h 20m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    }
+   ],
+   "chip": "Lowest total",
+   "chipBox": {
+    "x": 188.2,
+    "y": 504.9,
+    "w": 109.7,
+    "h": 24,
+    "r": 297.9,
+    "b": 528.9
+   },
+   "dotBox": {
+    "x": 198.2,
+    "y": 512.9,
+    "w": 8,
+    "h": 8,
+    "r": 206.2,
+    "b": 520.9
+   },
+   "text": "American Lowest total Duffel · 3:42 PM BWI to CUN, 6:10a → 2:10p · 1 stop · 9h BWI 6:10a CUN 2:10p 1 stop · 9h CUN to BWI, Back 12:30p → 8:50p · 1 stop · 7h 20m BWI 8:50p CUN 12:30p Back · 1 stop · 7h 20m $655 per person · $1,310 for 2 Use this one Remove",
+   "sw": 712,
+   "cw": 712,
+   "tiles": 1
+  },
+  {
+   "air": "JetBlue",
+   "box": {
+    "x": 54,
+    "y": 595.2,
+    "w": 712,
+    "h": 105,
+    "r": 766,
+    "b": 700.2
+   },
+   "priceBox": {
+    "x": 467.1,
+    "y": 604.1,
+    "w": 150.9,
+    "h": 43.5,
+    "r": 618,
+    "b": 647.6
+   },
+   "price": "$703per person · $1,406 for 2",
+   "airBox": {
+    "x": 136,
+    "y": 616.9,
+    "w": 58.9,
+    "h": 18,
+    "r": 194.9,
+    "b": 634.9
+   },
+   "legs": [
+    {
+     "dir": "out",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "8:30a",
+      "10:35a"
+     ],
+     "stops": "Nonstop",
+     "dur": "3h 5m",
+     "meta": "Nonstop · 3h 5m",
+     "sr": "BWI to CUN, 8:30a → 10:35a · Nonstop · 3h 5m",
+     "transform": "none",
+     "planeBox": {
+      "x": 273.2,
+      "y": 654.7,
+      "w": 16,
+      "h": 16,
+      "r": 289.2,
+      "b": 670.7
+     },
+     "box": {
+      "x": 62,
+      "y": 653.5,
+      "w": 556,
+      "h": 18.4,
+      "r": 618,
+      "b": 671.9
+     },
+     "metaBox": {
+      "x": 524,
+      "y": 655.2,
+      "w": 94,
+      "h": 15,
+      "r": 618,
+      "b": 670.2
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "8:30a",
+       "sw": 46,
+       "cw": 46,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "10:35a",
+       "sw": 56,
+       "cw": 56,
+       "ell": false
+      },
+      {
+       "t": "Nonstop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "3h 5m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    },
+    {
+     "dir": "back",
+     "codes": [
+      "BWI",
+      "CUN"
+     ],
+     "times": [
+      "4:10p",
+      "11:40a"
+     ],
+     "stops": "Nonstop",
+     "dur": "3h 30m",
+     "meta": "Back · Nonstop · 3h 30m",
+     "sr": "CUN to BWI, Back 11:40a → 4:10p · Nonstop · 3h 30m",
+     "transform": "matrix(-1, 0, 0, 1, 0, 0)",
+     "planeBox": {
+      "x": 250.8,
+      "y": 673,
+      "w": 16,
+      "h": 16,
+      "r": 266.8,
+      "b": 689
+     },
+     "box": {
+      "x": 62,
+      "y": 671.9,
+      "w": 556,
+      "h": 18.4,
+      "r": 618,
+      "b": 690.3
+     },
+     "metaBox": {
+      "x": 478.2,
+      "y": 673.5,
+      "w": 139.8,
+      "h": 15,
+      "r": 618,
+      "b": 688.5
+     },
+     "lines": 1,
+     "parts": [
+      {
+       "t": "BWI",
+       "sw": 27,
+       "cw": 27,
+       "ell": false
+      },
+      {
+       "t": "4:10p",
+       "sw": 47,
+       "cw": 47,
+       "ell": false
+      },
+      {
+       "t": "CUN",
+       "sw": 31,
+       "cw": 31,
+       "ell": false
+      },
+      {
+       "t": "11:40a",
+       "sw": 56,
+       "cw": 56,
+       "ell": false
+      },
+      {
+       "t": "Nonstop",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      },
+      {
+       "t": "3h 30m",
+       "sw": 0,
+       "cw": 0,
+       "ell": false
+      }
+     ]
+    }
+   ],
+   "chip": null,
+   "chipBox": null,
+   "dotBox": null,
+   "text": "JetBlue Duffel · 3:42 PM BWI to CUN, 8:30a → 10:35a · Nonstop · 3h 5m BWI 8:30a CUN 10:35a Nonstop · 3h 5m CUN to BWI, Back 11:40a → 4:10p · Nonstop · 3h 30m BWI 4:10p CUN 11:40a Back · Nonstop · 3h 30m $703 per person · $1,406 for 2 Use this one Remove",
+   "sw": 712,
+   "cw": 712,
+   "tiles": 1
+  }
+ ],
+ "docOverflow": 0,
+ "vh": 1180,
+ "stage": "compare",
+ "theme": "dark",
+ "small": []
+}
