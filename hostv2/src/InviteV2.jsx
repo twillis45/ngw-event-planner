@@ -22,6 +22,7 @@ import { track as trackInvite, EVENTS as INVITE_EVENTS } from '@app/lib/analytic
 import { isRsvpApiConfigured, checkRsvpCapability, submitRsvp, rsvpIdempotencyKey, existingRsvpKey, fetchMyRsvp, withdrawRsvp, flushRsvpOutbox, fetchPublicInvite, INVITE_FETCH_FAILED } from '@app/lib/api/rsvp';
 import { rsvpDeadlineFor, daysUntil, daysUntilEnd, spanEnd } from '@app/lib/dates';
 import { eventTimeLine } from '@app/lib/eventWhen';
+import { inviteCalendar } from './inviteCalendar.js';
 import { inviteTone, invitePalette, invitePaletteFor, inviteSheetVars, carriesMonogram } from '@app/lib/inviteTone';
 import { useFoilLight } from './useFoilLight';
 // Optional contact at RSVP (host-approved 2026-07-14): ONE formatter/validator
@@ -876,16 +877,8 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
     }
   };
 
-  // Add-to-calendar: Google link + a real .ics — all-day, spanning the whole
-  // event (DTEND is exclusive, so last day + 1). Before R1 this always booked a
-  // one-day block: a guest calendared "June 12" for a June 12–14 reunion.
-  const calDate = String(event.date || '').replace(/-/g, '');
-  const calEnd = (() => {
-    if (!event.date) return '';
-    const last = spanEnd(event) || String(event.date).slice(0, 10);
-    const d = new Date(last + 'T12:00:00'); d.setDate(d.getDate() + 1);
-    return d.toISOString().slice(0, 10).replace(/-/g, '');
-  })();
+  // Add-to-calendar: Google link + a real .ics, built in inviteCalendar.js (the
+  // dates are the event's own calendar dates, never shifted through UTC).
   // Calendar location: name + GATED city from the constitution (a polluted
   // venueCity no longer rides into guests' calendars).
   const vfLoc = venueFor(event);
@@ -894,23 +887,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
   const calLoc = (vfLoc.name || vfLoc.address) ? formatVenueAddress(event).replace(' · ', ', ') : '';
   // The host's photo tag rides into the guest's calendar entry (11/16/2026).
   const calNote = hashtagLine(event);
-  const gcalUrl = event.date
-    ? 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(event.name || 'Event')
-      + '&dates=' + calDate + '/' + calEnd
-      + (calLoc ? '&location=' + encodeURIComponent(calLoc) : '')
-      + (calNote ? '&details=' + encodeURIComponent(calNote) : '')
-    : null;
-  const icsHref = event.date
-    ? 'data:text/calendar;charset=utf-8,' + encodeURIComponent([
-      'BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//NGW ${BRAND.full}//Guest Invite//EN`,
-      'BEGIN:VEVENT', `UID:invite-${event.id}-${code}@ngw-events`,
-      `DTSTART;VALUE=DATE:${calDate}`, `DTEND;VALUE=DATE:${calEnd}`,
-      `SUMMARY:${String(event.name || 'Event').replace(/[,;]/g, ' ')}`,
-      // RFC 5545 text: a comma or semicolon is escaped, so the address keeps them.
-      ...(calLoc ? [`LOCATION:${calLoc.replace(/([\\,;])/g, '\\$1')}`] : []),
-      ...(calNote ? [`DESCRIPTION:${calNote.replace(/[,;\\]/g, ' ')}`] : []),
-      'END:VEVENT', 'END:VCALENDAR'].join('\r\n'))
-    : null;
+  const { gcalUrl, icsHref } = inviteCalendar({ event, code, brand: BRAND.full, loc: calLoc, note: calNote });
 
   // `radio` opts into radiogroup semantics (role=radio + aria-checked) for the
   // single-select attendance chips inside role="radiogroup"; without it a chip
