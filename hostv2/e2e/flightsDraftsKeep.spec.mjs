@@ -167,5 +167,31 @@ for (const [tag, v] of CONFIGS) {
       await rows(fl).first().locator('input[type="checkbox"]').check(); await bar.getByRole('button', { name: 'Keep 1 fare' }).click();
       const opts = (await saved(page)).flights.options; expect(opts).toHaveLength(1); expect(opts[0].travelers).toBe(2);
     });
+
+    test('a wrong traveler pick can be changed: the control stays after a pick, prices follow the new count, an as-listed fare stays blocked until a count is picked', async ({ page }) => {
+      const fl = await boot(page, v); await pasteDrafts(page, fl, NOCOUNT);
+      const group = fl.locator('[data-paste-travelers]');
+      await expect(rows(fl).first().locator('input[type="checkbox"]')).toBeDisabled();          // the ruling: blocked with no count
+      await group.locator('[data-travelers="2"]').click();
+      await expect(group, 'the control is still there after a pick').toBeVisible(); await expect(group.locator('[data-travelers]')).toHaveCount(6);
+      await expect(group.locator('[data-travelers="2"]')).toHaveAttribute('aria-pressed', 'true');
+      await expect(rows(fl).first().locator('[data-row-price]')).toContainText('$278');
+      await group.locator('[data-travelers="3"]').click();
+      await expect(group.locator('[data-travelers="3"]')).toHaveAttribute('aria-pressed', 'true'); await expect(group.locator('[data-travelers="2"]')).toHaveAttribute('aria-pressed', 'false');
+      await expect(rows(fl).first().locator('[data-row-price] small')).toContainText('listed $556 for 3 travelers');
+      await expect(rows(fl).first().locator('[data-row-price]')).toContainText('$185.33');
+      await expect(rows(fl).first().locator('input[type="checkbox"]')).toBeEnabled();
+    });
   });
 }
+
+// the same, on the phone layout (390), where the control used to disappear after one pick too
+test('phone 390: a wrong traveler pick can be changed (the chips stay after a pick)', async ({ page }) => {
+  const fl = await boot(page, { w: 390, h: 844 }); await pasteDrafts(page, fl, NOCOUNT);
+  const group = fl.locator('[data-paste-travelers]');
+  await group.locator('[data-travelers="2"]').click();
+  await expect(group.locator('[data-travelers]')).toHaveCount(6); await expect(group.locator('[data-travelers="2"]')).toHaveAttribute('aria-pressed', 'true');
+  await group.locator('[data-travelers="3"]').click();
+  await expect(group.locator('[data-travelers="3"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(fl.locator('[data-paste-draft]').first().locator('.neu-fl-price')).toContainText('$185.33');
+});

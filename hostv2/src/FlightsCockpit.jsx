@@ -414,6 +414,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
     // Counted per person: listed total / travelers, from the count the page said or the host chose. No count, no division: the price stays as listed.
     const dview = drafts.map((d) => withTravelers(d, d.travelers != null ? d.travelers : pickedTravelers));
     const needCount = dview.some((d) => d.travelers == null);
+    const askCount = drafts.some((d) => d.travelers == null);   // the host's own count is in play: the control stays after a pick so a wrong count can be changed (blocking still follows needCount)
     const fopt = filterOptions(dview);
     const filtered = applyFilters(dview, filt);
     // ASSUMPTION (owner item 4): a draft with no traveler count ranks after the counted ones and is never a tab's answer (rankDraftsCounted).
@@ -492,8 +493,8 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
           {!needCount && <p className="neu-fl-note" data-paste-basis>{ps.site} listed these for {dview[0].travelers} {dview[0].travelers === 1 ? 'traveler' : 'travelers'}{drafts[0].travelers != null ? ', as the page says' : ', as you chose'}. Counted per person from {dview[0].travelers} {dview[0].travelers === 1 ? 'traveler' : 'travelers'}.</p>}
           {needCount && wide && <p className="neu-fl-note" data-paste-basis>The page did not say how many travelers this search was for, so prices are shown as listed. Choose the count to keep one.</p>}
         </div>
-        {needCount && !wide && <div className="neu-fl-fgroup" role="group" aria-label="How many travelers was this search for?" data-paste-travelers>
-          <p className="neu-fl-note" data-paste-basis>The page did not say how many travelers this search was for, so prices are shown as listed. Choose the count to keep one.</p>
+        {askCount && !wide && <div className="neu-fl-fgroup" role="group" aria-label="How many travelers was this search for?" data-paste-travelers>
+          {needCount && <p className="neu-fl-note" data-paste-basis>The page did not say how many travelers this search was for, so prices are shown as listed. Choose the count to keep one.</p>}
           <div className="neu-fl-chiprow">{[1, 2, 3, 4, 5, 6].map((n) => <button key={n} type="button" className="neu-fl-key neu-fl-chip-key" aria-pressed={pickedTravelers === n} data-travelers={n} onClick={() => setPickedTravelers(n)}>{n} {n === 1 ? 'traveler' : 'travelers'}</button>)}</div></div>}
         {wide && draftTabs}
         {!wide && <div className="neu-fl-filters" data-draft-filters>
@@ -512,7 +513,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
             <button type="button" className="neu-fl-pill" ref={pillRef} data-filters-toggle aria-haspopup="dialog" aria-expanded={filtOpen} inert={inertNow} onClick={() => setFiltOpen(true)}>
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M2 4h12M4.5 8h7M7 12h2" /></svg>Filters{nActive ? <b> ({nActive})</b> : null}</button>
             <p className="neu-fl-note neu-fl-showing" data-draft-showing role="status" inert={inertNow}>{showing}</p>
-            {needCount && <div className="neu-fl-trav" role="group" aria-label="How many travelers was this search for?" data-paste-travelers inert={inertNow}>
+            {askCount && <div className="neu-fl-trav" role="group" aria-label="How many travelers was this search for?" data-paste-travelers inert={inertNow}>
               <span className="neu-fl-lab">Travelers</span>
               <span className="neu-fl-seg">{[1, 2, 3, 4, 5, 6].map((n) => <button key={n} type="button" className="neu-fl-segbtn" aria-pressed={pickedTravelers === n} aria-label={n + (n === 1 ? ' traveler' : ' travelers')} data-travelers={n} onClick={() => setPickedTravelers(n)}>{n}</button>)}</span></div>}
             {nActive > 0 && <button type="button" className="neu-fl-link" data-filters-clear inert={inertNow} onClick={() => setFilt(emptyFilters())}>Clear filters</button>}

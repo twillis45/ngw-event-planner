@@ -28,6 +28,12 @@ for (const v of [{ w: 1180, h: 640 }, { w: 820, h: 640 }]) {
   });
 }
 
+test('507px split view: every traveler chip is inside the screen on first paint, with no scrolling', async ({ page }) => {
+  const fl = await boot(page, { w: 507, h: 1024 }); await pasteDrafts(page, fl, NOCOUNT);
+  const out = await fl.locator('[data-paste-travelers] [data-travelers]').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { n: e.getAttribute('data-travelers'), left: r.left, right: r.right }; }).filter((r) => r.left < -0.5 || r.right > innerWidth + 0.5));
+  expect(out, 'chips past the edge of a 507px screen on first paint').toEqual([]);
+});
+
 test('507px split view: the traveler chip 6 comes fully on screen, the page does not scroll sideways', async ({ page }) => {
   const fl = await boot(page, { w: 507, h: 900 }); await pasteDrafts(page, fl, NOCOUNT);
   const six = fl.locator('[data-travelers="6"]'); expect(await onScreen(six), 'chip 6 reachable').toBe(true);

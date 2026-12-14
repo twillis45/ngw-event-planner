@@ -85,7 +85,8 @@
 [data-neu] .neu-fl-chip-key:disabled{ opacity:.55; cursor:default; }
 [data-neu] .neu-fl-airrow{ display:flex; gap:8px; align-items:center; }
 [data-neu] .neu-fl-airrow > .neu-fl-chip-key{ flex-direction:row; justify-content:flex-start; flex:1 1 auto; min-width:0; }
-@media (min-width:900px){ [data-neu] .neu-fl-chiprow{ flex-wrap:wrap; overflow-x:visible; } }
+/* from 480 up the chips wrap instead of scrolling past the edge (a 507px split view); the 390 phone keeps its scrolling row */
+@media (min-width:480px){ [data-neu] .neu-fl-chiprow{ flex-wrap:wrap; overflow-x:visible; } }
 [data-neu] .neu-fl-source-tag{ font-size:12px; color:var(--neu-c-ink2); font-style:italic; }
 [data-neu] .neu-fl-airline{ display:inline-flex; align-items:center; gap:8px; margin:0; }
 [data-neu] [data-not-chosen]{ display:flex; align-items:center; gap:8px; }
@@ -208,6 +209,11 @@
   [data-neu] .neu-fl-drow{ grid-template-columns:44px minmax(0,1fr) auto 104px; grid-template-areas:"chk who price status" "chk when when status"; }
   [data-neu] .neu-fl-crow{ grid-template-columns:minmax(0,1fr) auto 124px; grid-template-areas:"who price acts" "when when acts"; }
   [data-neu] .neu-fl-crow .neu-fl-act{ padding:8px 8px; }
+  /* expired, narrow list column: stack the message, then the retype field with its button wrapping beneath, then Remove; nothing shares a line it cannot fit */
+  [data-neu] .neu-fl-row.is-expired{ grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"who xs" "when when" "retype retype" "rm rm"; }
+  [data-neu] .neu-fl-row.is-expired .neu-fl-retype{ flex-wrap:wrap; align-items:flex-end; }
+  [data-neu] .neu-fl-row.is-expired .neu-fl-retype > .neu-fl-key{ white-space:nowrap; flex:none; }
+  [data-neu] .neu-fl-row.is-expired .neu-fl-rm{ justify-self:start; }
   [data-neu] .neu-fl-row .neu-fl-when > .neu-fl-times{ flex:0 1 auto; }
   [data-neu] .neu-fl-row .neu-fl-price{ font-size:26px; }
   [data-neu] .neu-fl-row .neu-fl-price small{ max-width:270px; }
