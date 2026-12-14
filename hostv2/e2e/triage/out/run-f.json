@@ -1,0 +1,619 @@
+{
+ "generatedAt": "2026-12-13T23:10:56.781Z",
+ "base": "http://127.0.0.1:9233/ngw-event-planner/hostv2/",
+ "viewports": [
+  {
+   "id": "phone",
+   "w": 390,
+   "h": 844,
+   "touch": true,
+   "rot": [
+    844,
+    390
+   ]
+  },
+  {
+   "id": "phone-small",
+   "w": 360,
+   "h": 780,
+   "touch": true,
+   "rot": null
+  },
+  {
+   "id": "ipad-portrait",
+   "w": 820,
+   "h": 1180,
+   "touch": true,
+   "rot": [
+    1180,
+    820
+   ]
+  },
+  {
+   "id": "ipad-landscape",
+   "w": 1180,
+   "h": 820,
+   "touch": true,
+   "rot": [
+    820,
+    1180
+   ]
+  },
+  {
+   "id": "desktop",
+   "w": 1440,
+   "h": 900,
+   "touch": false,
+   "rot": null
+  }
+ ],
+ "results": [
+  {
+   "screen": "calm-entry",
+   "group": "shell",
+   "session": "calm",
+   "viewport": "phone",
+   "w": 390,
+   "h": 844,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 390,
+    "H": 844,
+    "layer": "Rosa’s Harvest Dinner. One thing first: ",
+    "regime": {
+     "attr": null,
+     "contentWidth": 390,
+     "bucket": "Reading 760"
+    },
+    "shellFixed": [
+     {
+      "n": "Rosa’s Harvest Dinner. O",
+      "top": 0,
+      "bottom": 844,
+      "w": 390
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Open the plan",
+     "tag": "button:button",
+     "x": 28,
+     "y": 717,
+     "w": 334,
+     "h": 58,
+     "target": "334x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Open the plan",
+    "main": {
+     "text": "Rosa’s Harvest Dinner",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 368,
+     "h": 32,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 1,
+    "slowFill": true
+   },
+   "rotatedTo": "844x390",
+   "mRot": {
+    "W": 844,
+    "H": 390,
+    "layer": "Rosa’s Harvest Dinner. One thing first: ",
+    "regime": {
+     "attr": null,
+     "contentWidth": 470,
+     "bucket": "Reading 760"
+    },
+    "shellFixed": [
+     {
+      "n": "Rosa’s Harvest Dinner. O",
+      "top": 0,
+      "bottom": 390,
+      "w": 844
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Open the plan",
+     "tag": "button:button",
+     "x": 212,
+     "y": 507,
+     "w": 420,
+     "h": 58,
+     "target": "420x58",
+     "target44": true,
+     "fullyInViewport": false,
+     "centreInViewport": false,
+     "inInitialViewport": false,
+     "vhBelowFold": 0.3,
+     "pxBelowFold": 117,
+     "clippedBy": "Rosa’s Harvest Dinner. O (auto)",
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": false,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Open the plan",
+    "main": {
+     "text": "Rosa’s Harvest Dinner",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 235,
+     "h": 45,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 39
+    },
+    "hasAnyControl": 1,
+    "slowFill": true
+   }
+  },
+  {
+   "screen": "calm-entry",
+   "group": "shell",
+   "session": "calm",
+   "viewport": "phone-small",
+   "w": 360,
+   "h": 780,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 360,
+    "H": 780,
+    "layer": "Rosa’s Harvest Dinner. One thing first: ",
+    "regime": {
+     "attr": null,
+     "contentWidth": 360,
+     "bucket": "Reading 760"
+    },
+    "shellFixed": [
+     {
+      "n": "Rosa’s Harvest Dinner. O",
+      "top": 0,
+      "bottom": 780,
+      "w": 360
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Open the plan",
+     "tag": "button:button",
+     "x": 12,
+     "y": 653,
+     "w": 336,
+     "h": 58,
+     "target": "336x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Open the plan",
+    "main": {
+     "text": "Rosa’s Harvest Dinner",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 336,
+     "h": 32,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 1,
+    "slowFill": true
+   }
+  },
+  {
+   "screen": "calm-entry",
+   "group": "shell",
+   "session": "calm",
+   "viewport": "ipad-portrait",
+   "w": 820,
+   "h": 1180,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 820,
+    "H": 1180,
+    "layer": "Rosa’s Harvest Dinner. One thing first: ",
+    "regime": {
+     "attr": null,
+     "contentWidth": 820,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Rosa’s Harvest Dinner. O",
+      "top": 0,
+      "bottom": 1180,
+      "w": 820
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Open the plan",
+     "tag": "button:button",
+     "x": 200,
+     "y": 782,
+     "w": 420,
+     "h": 58,
+     "target": "420x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Open the plan",
+    "main": {
+     "text": "Rosa’s Harvest Dinner",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 511,
+     "h": 45,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 39
+    },
+    "hasAnyControl": 1,
+    "slowFill": true
+   },
+   "rotatedTo": "1180x820",
+   "mRot": {
+    "W": 1180,
+    "H": 820,
+    "layer": "Rosa’s Harvest Dinner. One thing first: ",
+    "regime": {
+     "attr": null,
+     "contentWidth": 806,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Rosa’s Harvest Dinner. O",
+      "top": 0,
+      "bottom": 820,
+      "w": 1180
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Open the plan",
+     "tag": "button:button",
+     "x": 190,
+     "y": 547,
+     "w": 360,
+     "h": 58,
+     "target": "360x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Open the plan",
+    "main": {
+     "text": "Rosa’s Harvest Dinner",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 321,
+     "h": 37,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 32
+    },
+    "hasAnyControl": 4
+   }
+  },
+  {
+   "screen": "calm-entry",
+   "group": "shell",
+   "session": "calm",
+   "viewport": "ipad-landscape",
+   "w": 1180,
+   "h": 820,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1180,
+    "H": 820,
+    "layer": "Rosa’s Harvest Dinner. One thing first: ",
+    "regime": {
+     "attr": null,
+     "contentWidth": 806,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Rosa’s Harvest Dinner. O",
+      "top": 0,
+      "bottom": 820,
+      "w": 1180
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Open the plan",
+     "tag": "button:button",
+     "x": 190,
+     "y": 547,
+     "w": 360,
+     "h": 58,
+     "target": "360x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Open the plan",
+    "main": {
+     "text": "Rosa’s Harvest Dinner",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 321,
+     "h": 37,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 32
+    },
+    "hasAnyControl": 4
+   },
+   "rotatedTo": "820x1180",
+   "mRot": {
+    "W": 820,
+    "H": 1180,
+    "layer": "Rosa’s Harvest Dinner. One thing first: ",
+    "regime": {
+     "attr": null,
+     "contentWidth": 820,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Rosa’s Harvest Dinner. O",
+      "top": 0,
+      "bottom": 1180,
+      "w": 820
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Open the plan",
+     "tag": "button:button",
+     "x": 200,
+     "y": 782,
+     "w": 420,
+     "h": 58,
+     "target": "420x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Open the plan",
+    "main": {
+     "text": "Rosa’s Harvest Dinner",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 511,
+     "h": 45,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 39
+    },
+    "hasAnyControl": 1,
+    "slowFill": true
+   }
+  },
+  {
+   "screen": "calm-entry",
+   "group": "shell",
+   "session": "calm",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Rosa’s Harvest Dinner. One thing first: ",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Rosa’s Harvest Dinner. O",
+      "top": 0,
+      "bottom": 900,
+      "w": 1440
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Open the plan",
+     "tag": "button:button",
+     "x": 320,
+     "y": 601,
+     "w": 360,
+     "h": 58,
+     "target": "360x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Open the plan",
+    "main": {
+     "text": "Rosa’s Harvest Dinner",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 360,
+     "h": 39,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 34
+    },
+    "hasAnyControl": 4
+   }
+  }
+ ]
+}

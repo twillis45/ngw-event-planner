@@ -1,0 +1,7296 @@
+{
+ "generatedAt": "2026-12-14T00:14:13.877Z",
+ "base": "http://127.0.0.1:9233/ngw-event-planner/hostv2/",
+ "viewports": [
+  {
+   "id": "phone",
+   "w": 390,
+   "h": 844,
+   "touch": true,
+   "rot": [
+    844,
+    390
+   ]
+  },
+  {
+   "id": "phone-small",
+   "w": 360,
+   "h": 780,
+   "touch": true,
+   "rot": null
+  },
+  {
+   "id": "ipad-portrait",
+   "w": 820,
+   "h": 1180,
+   "touch": true,
+   "rot": [
+    1180,
+    820
+   ]
+  },
+  {
+   "id": "ipad-landscape",
+   "w": 1180,
+   "h": 820,
+   "touch": true,
+   "rot": [
+    820,
+    1180
+   ]
+  },
+  {
+   "id": "desktop",
+   "w": 1440,
+   "h": 900,
+   "touch": false,
+   "rot": null
+  }
+ ],
+ "results": [
+  {
+   "screen": "next-step",
+   "group": "shell",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Send the ask — mark it requested",
+     "tag": "button:submit",
+     "x": 412,
+     "y": 366,
+     "w": 365,
+     "h": 46,
+     "target": "365x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Next step",
+    "main": {
+     "text": "Calendar",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 55,
+     "h": 17,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 1024>1020",
+     "fontPx": 14
+    },
+    "hasAnyControl": 37
+   }
+  },
+  {
+   "screen": "your-plan",
+   "group": "shell",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "People you’re hiring, de",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Date & time Date Date & time Done",
+     "tag": "button:button",
+     "x": 380,
+     "y": 169,
+     "w": 113,
+     "h": 74,
+     "target": "113x74",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "Open People you’re hiring",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Your plan",
+    "main": {
+     "text": ", your plans",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 77,
+     "h": 1,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": "Rosa’s Harvest Dinner",
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 74>1",
+     "fontPx": 14
+    },
+    "hasAnyControl": 25
+   }
+  },
+  {
+   "screen": "the-day",
+   "group": "shell",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Walk it",
+     "tag": "button:submit",
+     "x": 404,
+     "y": 64,
+     "w": 484,
+     "h": 44,
+     "target": "484x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "The Day",
+    "main": {
+     "text": "The Day",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 224,
+     "h": 18,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 14
+    },
+    "hasAnyControl": 56
+   }
+  },
+  {
+   "screen": "after",
+   "group": "shell",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": false,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "After",
+    "main": {
+     "text": "How it’ll land.",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 188,
+     "h": 31,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 23
+   }
+  },
+  {
+   "screen": "search-palette",
+   "group": "shell",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Search Done Places in this plan Ask No G",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Search Done Places in th",
+      "top": 0,
+      "bottom": 900,
+      "w": 1440
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Search places and plans",
+     "tag": "input:text",
+     "x": 466,
+     "y": 169,
+     "w": 536,
+     "h": 18,
+     "target": "536x18",
+     "target44": false,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": false,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Search places and plans",
+    "main": {
+     "text": "Search",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 110,
+     "h": 32,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 30
+   }
+  },
+  {
+   "screen": "settings-you",
+   "group": "shell",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "You & settings Done How you host, your a",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Your account Saved on this device",
+     "tag": "button:button",
+     "x": 400,
+     "y": 122,
+     "w": 404,
+     "h": 104,
+     "target": "404x104",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "You & settings Done How you host, your a",
+    "main": {
+     "text": "You & settings",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 38,
+     "h": 33,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 10
+   }
+  },
+  {
+   "screen": "calendar-rail",
+   "group": "shell",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Your plan by date Nearer days get more r",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Add a date",
+     "tag": "button:submit",
+     "x": 1332,
+     "y": 56,
+     "w": 44,
+     "h": 44,
+     "target": "44x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Your plan by date Nearer days get more r",
+    "main": {
+     "text": "Your plan by date",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 56,
+     "h": 31,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 57
+   }
+  },
+  {
+   "screen": "part-datetime",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Date & timeDateDone",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Date & time, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Settings",
+     "tag": "button:submit",
+     "x": 56,
+     "y": 800,
+     "w": 268,
+     "h": 46,
+     "target": "268x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "Open Date & time",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Date & time Date Date & time Done",
+    "main": {
+     "text": "Your plan",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 70,
+     "h": 35,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 32
+    },
+    "hasAnyControl": 25
+   }
+  },
+  {
+   "screen": "part-datetime-opened",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Date & timeDateDone",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Date & time",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Date & time, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Date & time",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Change the day Move everything to this date — with Undo",
+     "tag": "button:button",
+     "x": 372,
+     "y": 572,
+     "w": 780,
+     "h": 58,
+     "target": "780x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Date & time",
+    "main": {
+     "text": "Date & time",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 117,
+     "h": 17,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 15
+    },
+    "hasAnyControl": 6
+   }
+  },
+  {
+   "screen": "part-venue",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Venue The place, address, and town Venue",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Venue, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Venue",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Venue The place, address, and town Venue",
+    "main": {
+     "text": "Venue The place, address, and town",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 206,
+     "h": 1,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 189>1",
+     "fontPx": 16
+    },
+    "hasAnyControl": 25
+   }
+  },
+  {
+   "screen": "part-venue-opened",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Venue The place, address, and town Venue",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Venue",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Venue, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Venue",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "A private home",
+     "tag": "button:button",
+     "x": 396,
+     "y": 153,
+     "w": 221,
+     "h": 76,
+     "target": "221x76",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 1
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Venue",
+    "main": {
+     "text": "Where is it?",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 108,
+     "h": 33,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 30
+    },
+    "hasAnyControl": 4
+   }
+  },
+  {
+   "screen": "part-guests",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Guests & invite Who’s coming, and what t",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Guests & invite, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Guests & invite",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Guests & invite Who’s coming, and what t",
+    "main": {
+     "text": "Guests & invite Who’s coming, and what they need",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 206,
+     "h": 1,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 225>1",
+     "fontPx": 16
+    },
+    "hasAnyControl": 25
+   }
+  },
+  {
+   "screen": "part-guests-opened",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Guests & invite Who’s coming, and what t",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Guests",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Guests & invite, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Guests",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Yes, plus-ones are welcome",
+     "tag": "button:submit",
+     "x": 364,
+     "y": 321,
+     "w": 351,
+     "h": 52,
+     "target": "351x52",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 1
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Guests & invite Who’s coming, and what t",
+    "main": {
+     "text": "Guests",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 60,
+     "h": 32,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 3,
+    "slowFill": true
+   }
+  },
+  {
+   "screen": "part-food",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Food, drinks & supplies Menu, shopping l",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Food, drinks & supplies,",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Food, drinks & supplies",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Food, drinks & supplies Menu, shopping l",
+    "main": {
+     "text": "Food, drinks & supplies Menu, shopping list and who brings what",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 206,
+     "h": 1,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 264>1",
+     "fontPx": 16
+    },
+    "hasAnyControl": 25
+   }
+  },
+  {
+   "screen": "part-food-opened",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Food, drinks & supplies Menu, shopping l",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Food, drinks & supplies",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Food, drinks & supplies,",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Food, drinks & supplies",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Plated 3-course",
+     "tag": "button:submit",
+     "x": 380,
+     "y": 455,
+     "w": 108,
+     "h": 87,
+     "target": "108x87",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "Go with both",
+      "tag": "button:button",
+      "x": 396,
+      "y": 255,
+      "w": 422,
+      "h": 58,
+      "target": "422x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Food, drinks & supplies",
+    "main": {
+     "text": "Food, drinks & supplies",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 92,
+     "h": 16,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 14
+    },
+    "hasAnyControl": 26
+   }
+  },
+  {
+   "screen": "part-budget",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Your money Budget, expected, and spent M",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Your money, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Log a payment What’s spent — a receipt, a deposit",
+     "tag": "button:submit",
+     "x": 940,
+     "y": 599,
+     "w": 376,
+     "h": 54,
+     "target": "376x54",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [
+     {
+      "label": "Open Your money",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Your money Budget, expected, and spent M",
+    "main": {
+     "text": "Next: Owed to vendors · $600",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 115,
+     "h": 20,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 14
+    },
+    "hasAnyControl": 32
+   }
+  },
+  {
+   "screen": "part-budget-opened",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Your money Budget, expected, and spent M",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Your money",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Your money, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Your money",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Log a payment What’s spent — a receipt, a deposit",
+     "tag": "button:submit",
+     "x": 408,
+     "y": 632,
+     "w": 398,
+     "h": 54,
+     "target": "398x54",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [
+     {
+      "label": "Review vendor payments",
+      "tag": "button:button",
+      "x": 396,
+      "y": 178,
+      "w": 422,
+      "h": 58,
+      "target": "422x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Your money",
+    "main": {
+     "text": "$856",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 106,
+     "h": 38,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 38
+    },
+    "hasAnyControl": 27
+   }
+  },
+  {
+   "screen": "part-vendors",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "People you’re hiring Bookings, deposits,",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "People you’re hiring, de",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Venue The place, address, and town Venue Open",
+     "tag": "button:button",
+     "x": 505,
+     "y": 169,
+     "w": 113,
+     "h": 74,
+     "target": "113x74",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [
+     {
+      "label": "Open People you’re hiring",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "People you’re hiring Bookings, deposits,",
+    "main": {
+     "text": "Your plan",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 70,
+     "h": 35,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 32
+    },
+    "hasAnyControl": 25
+   }
+  },
+  {
+   "screen": "part-vendors-opened",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "People you’re hiring Bookings, deposits,",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Done E Elm Court Catering $900 Catering ",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "People you’re hiring, de",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "People you’re hiring",
+      "top": 0,
+      "bottom": 900,
+      "w": 530
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Paste their email or text What they said goes on the card",
+     "tag": "button:submit",
+     "x": 918,
+     "y": 912,
+     "w": 462,
+     "h": 60,
+     "target": "462x60",
+     "target44": true,
+     "fullyInViewport": false,
+     "centreInViewport": false,
+     "inInitialViewport": false,
+     "vhBelowFold": 0.01,
+     "pxBelowFold": 12,
+     "clippedBy": "Done E Elm Court Caterin (auto)",
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": false,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Done E Elm Court Catering $900 Catering ",
+    "main": {
+     "found": false
+    },
+    "hasAnyControl": 22
+   }
+  },
+  {
+   "screen": "part-space",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Space, seats & helpers Tables, chairs, r",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Space, seats & helpers, ",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Space, seats & helpers",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Space, seats & helpers Tables, chairs, r",
+    "main": {
+     "found": false
+    },
+    "hasAnyControl": 25
+   }
+  },
+  {
+   "screen": "part-space-opened",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Space, seats & helpers Tables, chairs, r",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Space, seats & helpers",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Space, seats & helpers, ",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Space, seats & helpers",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Add who’s helping A name and the job; it lands on your check",
+     "tag": "button:button",
+     "x": 940,
+     "y": 164,
+     "w": 432,
+     "h": 64,
+     "target": "432x64",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Space, seats & helpers",
+    "main": {
+     "text": "5 still to get",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 58,
+     "h": 38,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 38
+    },
+    "hasAnyControl": 3,
+    "slowFill": true
+   }
+  },
+  {
+   "screen": "part-seating",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Who sits where The floor plan Seats Open",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Who sits where, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Who sits where",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Who sits where The floor plan Seats Open",
+    "main": {
+     "text": "Your plan Rosa’s Harvest Dinner · January 12 1 of 12 sections done · a",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 32,
+     "h": 121,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 16
+    },
+    "hasAnyControl": 25
+   }
+  },
+  {
+   "screen": "part-seating-opened",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Who sits where The floor plan Seats Open",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Who sits where",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Who sits where, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Who sits where",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Use 2",
+     "tag": "button:button",
+     "x": 396,
+     "y": 148,
+     "w": 46,
+     "h": 44,
+     "target": "46x44",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Who sits where",
+    "main": {
+     "text": "0 of 6",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 58,
+     "h": 38,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 38
+    },
+    "hasAnyControl": 16
+   }
+  },
+  {
+   "screen": "part-tasks",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Your checklist Every step, in the order ",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Your checklist, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Your checklist",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Your checklist Every step, in the order ",
+    "main": {
+     "text": "Your plan Rosa’s Harvest Dinner · January 12 1 of 12 sections done · a",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 32,
+     "h": 121,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 16
+    },
+    "hasAnyControl": 25
+   }
+  },
+  {
+   "screen": "part-tasks-opened",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Your checklist Every step, in the order ",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Your checklist",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Your checklist, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Your checklist",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Check it off",
+     "tag": "button:button",
+     "x": 404,
+     "y": 347,
+     "w": 432,
+     "h": 58,
+     "target": "432x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [
+     {
+      "label": "Check it off",
+      "tag": "button:button",
+      "x": 404,
+      "y": 347,
+      "w": 432,
+      "h": 58,
+      "target": "432x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Your checklist",
+    "main": {
+     "text": "2 of 17",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 182,
+     "h": 38,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 38
+    },
+    "hasAnyControl": 17
+   }
+  },
+  {
+   "screen": "part-calendar",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Calendar Your steps and vendor dates, by",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Calendar, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Calendar",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Calendar Your steps and vendor dates, by",
+    "main": {
+     "text": "Today · Sun, Dec 13",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 146,
+     "h": 16,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 13
+    },
+    "hasAnyControl": 35
+   }
+  },
+  {
+   "screen": "part-calendar-opened",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Calendar Your steps and vendor dates, by",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Your plan by date Nearer days get more r",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Calendar, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Add a date",
+     "tag": "button:submit",
+     "x": 1332,
+     "y": 56,
+     "w": 44,
+     "h": 44,
+     "target": "44x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Your plan by date Nearer days get more r",
+    "main": {
+     "text": "Today · Sun, Dec 13",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 195,
+     "h": 16,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 13
+    },
+    "hasAnyControl": 57
+   }
+  },
+  {
+   "screen": "part-decisions",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Calls to make Open choices the plan is w",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Calls to make, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Calls to make",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Calls to make Open choices the plan is w",
+    "main": {
+     "text": "Open",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 206,
+     "h": 1,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 35>1",
+     "fontPx": 14
+    },
+    "hasAnyControl": 25
+   }
+  },
+  {
+   "screen": "part-decisions-opened",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Calls to make Open choices the plan is w",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Calls to make",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Calls to make, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Calls to make",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Allergies",
+     "tag": "button:button",
+     "x": 386,
+     "y": 234,
+     "w": 85,
+     "h": 44,
+     "target": "85x44",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "DIY, or bring in help",
+      "tag": "button:button",
+      "x": 386,
+      "y": 286,
+      "w": 158,
+      "h": 44,
+      "target": "158x44",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "is-lit"
+     },
+     {
+      "label": "Fully DIY Our pick",
+      "tag": "button:button",
+      "x": 402,
+      "y": 460,
+      "w": 436,
+      "h": 56,
+      "target": "436x56",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": false,
+      "marker": "is-lit"
+     },
+     {
+      "label": "Allergies",
+      "tag": "button:button",
+      "x": 926,
+      "y": 234,
+      "w": 87,
+      "h": 44,
+      "target": "87x44",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "is-lit"
+     }
+    ],
+    "autoCount": 3,
+    "autoInFold": 3,
+    "active": "Calls to make",
+    "main": {
+     "text": "7 open",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 182,
+     "h": 38,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 38
+    },
+    "hasAnyControl": 29
+   }
+  },
+  {
+   "screen": "part-risks",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "What could go wrong The risks the plan i",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "What could go wrong, det",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open What could go wrong",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "What could go wrong The risks the plan i",
+    "main": {
+     "text": "Open",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 206,
+     "h": 1,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 35>1",
+     "fontPx": 14
+    },
+    "hasAnyControl": 25
+   }
+  },
+  {
+   "screen": "part-risks-opened",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "What could go wrong The risks the plan i",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "What could go wrong",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "What could go wrong, det",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "What could go wrong",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Plan for this",
+     "tag": "button:button",
+     "x": 414,
+     "y": 242,
+     "w": 206,
+     "h": 58,
+     "target": "206x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [
+     {
+      "label": "Plan for this",
+      "tag": "button:button",
+      "x": 414,
+      "y": 242,
+      "w": 206,
+      "h": 58,
+      "target": "206x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "What could go wrong",
+    "main": {
+     "text": "10 open",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 58,
+     "h": 38,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 38
+    },
+    "hasAnyControl": 15
+   }
+  },
+  {
+   "screen": "part-messages",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Messages What you’ve sent, and what came",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Messages, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Messages",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Messages What you’ve sent, and what came",
+    "main": {
+     "found": false
+    },
+    "hasAnyControl": 25
+   }
+  },
+  {
+   "screen": "part-messages-opened",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Messages What you’ve sent, and what came",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Updates and questions",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Messages, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Updates and questions",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     },
+     {
+      "n": "Who is coming",
+      "top": 64,
+      "bottom": 485,
+      "w": 340
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Sign in",
+     "tag": "button:submit",
+     "x": 1250,
+     "y": 85,
+     "w": 53,
+     "h": 44,
+     "target": "53x44",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Messages What you’ve sent, and what came",
+    "main": {
+     "text": "Everything that went out",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 139,
+     "h": 23,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 20
+    },
+    "hasAnyControl": 5
+   }
+  },
+  {
+   "screen": "part-split",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Split the costs Who paid for what, and w",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Split the costs, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Split the costs",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Split the costs Who paid for what, and w",
+    "main": {
+     "text": "Split the costs Who paid for what, and who owes whom",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 498,
+     "h": 1,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 259>1",
+     "fontPx": 16
+    },
+    "hasAnyControl": 25
+   }
+  },
+  {
+   "screen": "part-split-opened",
+   "group": "part",
+   "session": "ahead",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Split the costs Who paid for what, and w",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Split the costs Done Splitting the costs",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Split the costs, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Add someone to the split",
+     "tag": "button:button",
+     "x": 416,
+     "y": 325,
+     "w": 46,
+     "h": 46,
+     "target": "46x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 1
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Split the costs Done Splitting the costs",
+    "main": {
+     "text": "Split the costs",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 38,
+     "h": 33,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 5
+   }
+  },
+  {
+   "screen": "calm-entry",
+   "group": "shell",
+   "session": "calm",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Rosa’s Harvest Dinner. One thing first: ",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Rosa’s Harvest Dinner. O",
+      "top": 0,
+      "bottom": 900,
+      "w": 1440
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Open the plan",
+     "tag": "button:button",
+     "x": 320,
+     "y": 601,
+     "w": 360,
+     "h": 58,
+     "target": "360x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Open the plan",
+    "main": {
+     "text": "Rosa’s Harvest Dinner",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 360,
+     "h": 39,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 34
+    },
+    "hasAnyControl": 4
+   }
+  },
+  {
+   "screen": "trip-next-step",
+   "group": "shell",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Settings",
+     "tag": "button:submit",
+     "x": 56,
+     "y": 812,
+     "w": 268,
+     "h": 46,
+     "target": "268x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "Save it",
+      "tag": "button:button",
+      "x": 520,
+      "y": 620,
+      "w": 360,
+      "h": 58,
+      "target": "360x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": false,
+      "marker": "cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Next step",
+    "main": {
+     "text": "How much do you want to spend?",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 176,
+     "h": 99,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 1024>1020",
+     "fontPx": 46
+    },
+    "hasAnyControl": 30
+   }
+  },
+  {
+   "screen": "trip-your-plan",
+   "group": "shell",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Your money, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Date & time Date Date & time Open",
+     "tag": "button:button",
+     "x": 380,
+     "y": 169,
+     "w": 113,
+     "h": 74,
+     "target": "113x74",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "Open Your money",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Your plan",
+    "main": {
+     "text": ", your plans",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 77,
+     "h": 1,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": "Anniversary in Cancún",
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 74>1",
+     "fontPx": 14
+    },
+    "hasAnyControl": 24
+   }
+  },
+  {
+   "screen": "trip-the-day",
+   "group": "shell",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Walk it",
+     "tag": "button:submit",
+     "x": 404,
+     "y": 64,
+     "w": 484,
+     "h": 44,
+     "target": "484x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "That’s right — pencil the day from it",
+      "tag": "button:button",
+      "x": 420,
+      "y": 752,
+      "w": 940,
+      "h": 58,
+      "target": "940x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": false,
+      "marker": "is-lit"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "The Day",
+    "main": {
+     "text": "The Day",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 224,
+     "h": 18,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 14
+    },
+    "hasAnyControl": 51
+   }
+  },
+  {
+   "screen": "trip-after",
+   "group": "shell",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": false,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "After",
+    "main": {
+     "text": "How it’ll land.",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 198,
+     "h": 31,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 21
+   }
+  },
+  {
+   "screen": "trip-part-datetime",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Date & timeDateOpen",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Date & time, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "0 of 9 sections done · amber needs you, green is done · What",
+     "tag": "button:button",
+     "x": 380,
+     "y": 109,
+     "w": 488,
+     "h": 44,
+     "target": "488x44",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "Open Date & time",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Date & time Date Date & time Open",
+    "main": {
+     "text": "Date & time",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 206,
+     "h": 1,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 87>1",
+     "fontPx": 16
+    },
+    "hasAnyControl": 24
+   }
+  },
+  {
+   "screen": "trip-part-datetime-opened",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Date & timeDateOpen",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Date & time",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Date & time, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Date & time",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Use 3:00 PM",
+     "tag": "button:button",
+     "x": 392,
+     "y": 407,
+     "w": 740,
+     "h": 58,
+     "target": "740x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 1
+    },
+    "auto": [
+     {
+      "label": "Use 3:00 PM",
+      "tag": "button:button",
+      "x": 392,
+      "y": 407,
+      "w": 740,
+      "h": 58,
+      "target": "740x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "is-lit"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Date & time",
+    "main": {
+     "text": "Date & time",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 117,
+     "h": 17,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 15
+    },
+    "hasAnyControl": 7
+   }
+  },
+  {
+   "screen": "trip-part-venue",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Where you’re going The destination, addr",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Where you’re going, deta",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Where you’re going",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Where you’re going The destination, addr",
+    "main": {
+     "found": false
+    },
+    "hasAnyControl": 24
+   }
+  },
+  {
+   "screen": "trip-part-venue-opened",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Where you’re going The destination, addr",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Venue",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Where you’re going, deta",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Venue",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Staying with people",
+     "tag": "button:button",
+     "x": 396,
+     "y": 153,
+     "w": 221,
+     "h": 76,
+     "target": "221x76",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "Save",
+      "tag": "button:submit",
+      "x": 396,
+      "y": 331,
+      "w": 456,
+      "h": 56,
+      "target": "456x56",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Venue",
+    "main": {
+     "text": "Where are you staying?",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 108,
+     "h": 33,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 30
+    },
+    "hasAnyControl": 6
+   }
+  },
+  {
+   "screen": "trip-part-guests",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Who’s going The two of you, and what you",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Who’s going, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Who’s going",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Who’s going The two of you, and what you",
+    "main": {
+     "text": "Who’s going The two of you, and what you need",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 206,
+     "h": 1,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 224>1",
+     "fontPx": 16
+    },
+    "hasAnyControl": 24
+   }
+  },
+  {
+   "screen": "trip-part-guests-opened",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Who’s going The two of you, and what you",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Guests",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Who’s going, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Guests",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Name as it is on their ID, traveler 1",
+     "tag": "input:text",
+     "x": 374,
+     "y": 276,
+     "w": 320,
+     "h": 46,
+     "target": "320x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 1
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Who’s going The two of you, and what you",
+    "main": {
+     "text": "Who’s going",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 78,
+     "h": 32,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 43
+   }
+  },
+  {
+   "screen": "trip-part-food",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Meals & groceries Where you eat, and who",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Meals & groceries, detai",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Meals & groceries",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Meals & groceries Where you eat, and who",
+    "main": {
+     "found": false
+    },
+    "hasAnyControl": 24
+   }
+  },
+  {
+   "screen": "trip-part-food-opened",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Meals & groceries Where you eat, and who",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Food, drinks & supplies",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Meals & groceries, detai",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Food, drinks & supplies",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Note dietary needs",
+     "tag": "button:button",
+     "x": 396,
+     "y": 255,
+     "w": 422,
+     "h": 58,
+     "target": "422x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [
+     {
+      "label": "Note dietary needs",
+      "tag": "button:button",
+      "x": 396,
+      "y": 255,
+      "w": 422,
+      "h": 58,
+      "target": "422x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Food, drinks & supplies",
+    "main": {
+     "text": "$0",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 126,
+     "h": 28,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 8
+   }
+  },
+  {
+   "screen": "trip-part-budget",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Your money Budget, expected, and spent M",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Your money, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Settings",
+     "tag": "button:submit",
+     "x": 56,
+     "y": 800,
+     "w": 268,
+     "h": 46,
+     "target": "268x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [
+     {
+      "label": "Open Your money",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Your money Budget, expected, and spent M",
+    "main": {
+     "found": false
+    },
+    "hasAnyControl": 24
+   }
+  },
+  {
+   "screen": "trip-part-budget-opened",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Your money Budget, expected, and spent M",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Your money",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Your money, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Your money",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Save it",
+     "tag": "button:button",
+     "x": 372,
+     "y": 569,
+     "w": 780,
+     "h": 50,
+     "target": "780x50",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [
+     {
+      "label": "Save it",
+      "tag": "button:button",
+      "x": 372,
+      "y": 569,
+      "w": 780,
+      "h": 50,
+      "target": "780x50",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": false,
+      "marker": "cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Your money",
+    "main": {
+     "text": "$0",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 399,
+     "h": 42,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 38
+    },
+    "hasAnyControl": 5
+   }
+  },
+  {
+   "screen": "trip-part-vendors",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Bookings Stay, tables and tours: booked,",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Bookings, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Bookings",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Bookings Stay, tables and tours: booked,",
+    "main": {
+     "found": false
+    },
+    "hasAnyControl": 24
+   }
+  },
+  {
+   "screen": "trip-part-vendors-opened",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Bookings Stay, tables and tours: booked,",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "People you’re hiring",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Bookings, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "People you’re hiring",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Find a fare",
+     "tag": "button:button",
+     "x": 372,
+     "y": 221,
+     "w": 111,
+     "h": 44,
+     "target": "111x44",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "People you’re hiring",
+    "main": {
+     "text": "0 of 2",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 152,
+     "h": 55,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 52
+    },
+    "hasAnyControl": 16
+   }
+  },
+  {
+   "screen": "trip-part-days",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Your days The plan, day by day Days",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Your days, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Your days",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Your days The plan, day by day Days",
+    "main": {
+     "text": "Your days The plan, day by day",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 292,
+     "h": 1,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 132>1",
+     "fontPx": 16
+    },
+    "hasAnyControl": 24
+   }
+  },
+  {
+   "screen": "trip-part-days-opened",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Your days The plan, day by day Days",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Your days Done 6 days in Cancún 6 days S",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Your days, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Use this plan",
+     "tag": "button:submit",
+     "x": 416,
+     "y": 525,
+     "w": 111,
+     "h": 32,
+     "target": "111x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Your days Done 6 days in Cancún 6 days S",
+    "main": {
+     "text": "Your days",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 38,
+     "h": 33,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 3,
+    "slowFill": true
+   }
+  },
+  {
+   "screen": "trip-part-tasks",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Your checklist Every step, in the order ",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Your checklist, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Your checklist",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Your checklist Every step, in the order ",
+    "main": {
+     "text": "Your checklist Every step, in the order it matters",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 378,
+     "h": 1,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 216>1",
+     "fontPx": 16
+    },
+    "hasAnyControl": 24
+   }
+  },
+  {
+   "screen": "trip-part-tasks-opened",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Your checklist Every step, in the order ",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Your checklist",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Your checklist, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Your checklist",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Draft my checklist from the playbook",
+     "tag": "button:submit",
+     "x": 803,
+     "y": 8,
+     "w": 349,
+     "h": 44,
+     "target": "349x44",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [
+     {
+      "label": "Draft my checklist from the playbook",
+      "tag": "button:submit",
+      "x": 803,
+      "y": 8,
+      "w": 349,
+      "h": 44,
+      "target": "349x44",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "primary"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Your checklist",
+    "main": {
+     "text": "Your checklist",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 84,
+     "h": 32,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 3,
+    "slowFill": true
+   }
+  },
+  {
+   "screen": "trip-part-calendar",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Calendar Your steps and booking dates, b",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Calendar, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Today · Sun, Dec 13 Nothing due today — next is Thursday",
+     "tag": "button:button",
+     "x": 990,
+     "y": 165,
+     "w": 386,
+     "h": 44,
+     "target": "386x44",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "Open Calendar",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Calendar Your steps and booking dates, b",
+    "main": {
+     "text": "Today · Sun, Dec 13",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 167,
+     "h": 16,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 13
+    },
+    "hasAnyControl": 28
+   }
+  },
+  {
+   "screen": "trip-part-calendar-opened",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Calendar Your steps and booking dates, b",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Your plan by date Nearer days get more r",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Calendar, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Today · Sun, Dec 13 Nothing due today — next is Thursday",
+     "tag": "button:button",
+     "x": 1042,
+     "y": 195,
+     "w": 334,
+     "h": 44,
+     "target": "334x44",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Your plan by date Nearer days get more r",
+    "main": {
+     "text": "Today · Sun, Dec 13",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 197,
+     "h": 16,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 13
+    },
+    "hasAnyControl": 43
+   }
+  },
+  {
+   "screen": "trip-part-decisions",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Calls to make Open choices the plan is w",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Calls to make, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Calls to make",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Calls to make Open choices the plan is w",
+    "main": {
+     "text": "Open",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 206,
+     "h": 1,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 35>1",
+     "fontPx": 14
+    },
+    "hasAnyControl": 24
+   }
+  },
+  {
+   "screen": "trip-part-decisions-opened",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Calls to make Open choices the plan is w",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Calls to make",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Calls to make, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Calls to make",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Are you leaving the United States",
+     "tag": "button:button",
+     "x": 386,
+     "y": 235,
+     "w": 170,
+     "h": 44,
+     "target": "170x44",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "How do you set the budget",
+      "tag": "button:button",
+      "x": 564,
+      "y": 234,
+      "w": 170,
+      "h": 44,
+      "target": "170x44",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "is-lit"
+     },
+     {
+      "label": "Decide the budget together first Our pick",
+      "tag": "button:button",
+      "x": 402,
+      "y": 592,
+      "w": 436,
+      "h": 56,
+      "target": "436x56",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": false,
+      "marker": "is-lit"
+     },
+     {
+      "label": "What kind of trip is it",
+      "tag": "button:button",
+      "x": 926,
+      "y": 286,
+      "w": 167,
+      "h": 44,
+      "target": "167x44",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "is-lit"
+     },
+     {
+      "label": "A city trip or a road trip Our pick",
+      "tag": "button:button",
+      "x": 942,
+      "y": 592,
+      "w": 436,
+      "h": 56,
+      "target": "436x56",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": false,
+      "marker": "is-lit"
+     }
+    ],
+    "autoCount": 4,
+    "autoInFold": 4,
+    "active": "Calls to make",
+    "main": {
+     "text": "8 open",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 182,
+     "h": 38,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 38
+    },
+    "hasAnyControl": 27
+   }
+  },
+  {
+   "screen": "trip-part-risks",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "What could go wrong The risks the plan i",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "What could go wrong, det",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open What could go wrong",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "What could go wrong The risks the plan i",
+    "main": {
+     "text": "Open",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 206,
+     "h": 1,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 35>1",
+     "fontPx": 14
+    },
+    "hasAnyControl": 24
+   }
+  },
+  {
+   "screen": "trip-part-risks-opened",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "What could go wrong The risks the plan i",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "What could go wrong",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "What could go wrong, det",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "What could go wrong",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Plan for this",
+     "tag": "button:button",
+     "x": 414,
+     "y": 262,
+     "w": 206,
+     "h": 58,
+     "target": "206x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [
+     {
+      "label": "Plan for this",
+      "tag": "button:button",
+      "x": 414,
+      "y": 262,
+      "w": 206,
+      "h": 58,
+      "target": "206x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "What could go wrong",
+    "main": {
+     "text": "6 open",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 58,
+     "h": 38,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 38
+    },
+    "hasAnyControl": 10
+   }
+  },
+  {
+   "screen": "trip-part-messages",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Messages What you’ve sent, and what came",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Messages, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Messages",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Messages What you’ve sent, and what came",
+    "main": {
+     "found": false
+    },
+    "hasAnyControl": 24
+   }
+  },
+  {
+   "screen": "trip-part-messages-opened",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Messages What you’ve sent, and what came",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Updates and questions",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Messages, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     },
+     {
+      "n": "Updates and questions",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     },
+     {
+      "n": "Who is coming",
+      "top": 64,
+      "bottom": 485,
+      "w": 340
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Sign in",
+     "tag": "button:submit",
+     "x": 1250,
+     "y": 85,
+     "w": 53,
+     "h": 44,
+     "target": "53x44",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Messages What you’ve sent, and what came",
+    "main": {
+     "text": "Everything that went out",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 139,
+     "h": 23,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 20
+    },
+    "hasAnyControl": 5
+   }
+  },
+  {
+   "screen": "trip-part-split",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Split the costs Who paid for what, and w",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Split the costs, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Split the costs",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Split the costs Who paid for what, and w",
+    "main": {
+     "text": "Split the costs Who paid for what, and who owes whom",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 498,
+     "h": 1,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 259>1",
+     "fontPx": 16
+    },
+    "hasAnyControl": 24
+   }
+  },
+  {
+   "screen": "trip-part-split-opened",
+   "group": "part",
+   "session": "cancun",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": "Split the costs Who paid for what, and w",
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Split the costs Done Splitting the costs",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Split the costs, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Add someone to the split",
+     "tag": "button:button",
+     "x": 416,
+     "y": 325,
+     "w": 46,
+     "h": 46,
+     "target": "46x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 1
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Split the costs Done Splitting the costs",
+    "main": {
+     "text": "Split the costs",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 38,
+     "h": 33,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 4
+   }
+  },
+  {
+   "screen": "flights-empty-no-airport",
+   "group": "flights",
+   "session": "flights-empty-no-airport",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-find-no-service",
+   "group": "flights",
+   "session": "flights-find-no-service",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-find-with-service",
+   "group": "flights",
+   "session": "flights-find-with-service",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-results",
+   "group": "flights",
+   "session": "flights-results",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-none",
+   "group": "flights",
+   "session": "flights-none",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-unreachable",
+   "group": "flights",
+   "session": "flights-unreachable",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-compare",
+   "group": "flights",
+   "session": "flights-compare",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-chosen",
+   "group": "flights",
+   "session": "flights-chosen",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-booked",
+   "group": "flights",
+   "session": "flights-booked",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-link-typed-fare",
+   "group": "flights",
+   "session": "flights-link-typed-fare",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "empty-calm-or-question",
+   "group": "shell",
+   "session": "empty",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Event date",
+     "tag": "input:date",
+     "x": 453,
+     "y": 326,
+     "w": 182,
+     "h": 48,
+     "target": "182x48",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 1
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": null,
+    "main": {
+     "text": "Calendar",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 55,
+     "h": 17,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 14
+    },
+    "hasAnyControl": 27
+   }
+  },
+  {
+   "screen": "empty-your-plan",
+   "group": "shell",
+   "session": "empty",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Date & time, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Date & time Date Date & time Needs you",
+     "tag": "button:button",
+     "x": 380,
+     "y": 169,
+     "w": 113,
+     "h": 74,
+     "target": "113x74",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "Open Date & time",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     },
+     {
+      "label": "Add your address",
+      "tag": "button:submit",
+      "x": 401,
+      "y": 767,
+      "w": 162,
+      "h": 46,
+      "target": "162x46",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": false,
+      "marker": "cta"
+     },
+     {
+      "label": "Confirm the headcount",
+      "tag": "button:submit",
+      "x": 401,
+      "y": 960,
+      "w": 201,
+      "h": 46,
+      "target": "201x46",
+      "target44": true,
+      "fullyInViewport": false,
+      "centreInViewport": false,
+      "inInitialViewport": false,
+      "vhBelowFold": 0.07,
+      "pxBelowFold": 60,
+      "clippedBy": "Your plan Our Gathering  (auto)",
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": false,
+      "kbSafe": false,
+      "marker": "cta"
+     }
+    ],
+    "autoCount": 3,
+    "autoInFold": 2,
+    "active": "Your plan",
+    "main": {
+     "text": "Your plan",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 70,
+     "h": 35,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 32
+    },
+    "hasAnyControl": 27
+   }
+  },
+  {
+   "screen": "empty-the-day",
+   "group": "shell",
+   "session": "empty",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Settings",
+     "tag": "button:submit",
+     "x": 56,
+     "y": 812,
+     "w": 268,
+     "h": 46,
+     "target": "268x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "Yes, pencil them in",
+      "tag": "button:submit",
+      "x": 420,
+      "y": 680,
+      "w": 170,
+      "h": 46,
+      "target": "170x46",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": false,
+      "marker": "cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "The Day",
+    "main": {
+     "found": false
+    },
+    "hasAnyControl": 55
+   }
+  },
+  {
+   "screen": "empty-after",
+   "group": "shell",
+   "session": "empty",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": false,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "After",
+    "main": {
+     "text": "How it’ll land.",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 198,
+     "h": 31,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 22
+   }
+  },
+  {
+   "screen": "over-next-step",
+   "group": "shell",
+   "session": "over",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Venue Venue Open",
+     "tag": "button:submit",
+     "x": 148,
+     "y": 414,
+     "w": 84,
+     "h": 66,
+     "target": "84x66",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Next step",
+    "main": {
+     "found": false
+    },
+    "hasAnyControl": 29
+   }
+  },
+  {
+   "screen": "over-money",
+   "group": "part",
+   "session": "over",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Your money, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Log a payment What’s spent — a receipt, a deposit",
+     "tag": "button:submit",
+     "x": 940,
+     "y": 599,
+     "w": 360,
+     "h": 54,
+     "target": "360x54",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [
+     {
+      "label": "Open Your money",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Your money Budget, expected, and spent M",
+    "main": {
+     "text": "Your plan",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 70,
+     "h": 35,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 32
+    },
+    "hasAnyControl": 34
+   }
+  },
+  {
+   "screen": "big-next-step",
+   "group": "shell",
+   "session": "big",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Send the ask — mark it requested",
+     "tag": "button:submit",
+     "x": 412,
+     "y": 413,
+     "w": 365,
+     "h": 46,
+     "target": "365x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": "Next step",
+    "main": {
+     "text": "Calendar",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 55,
+     "h": 17,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 1024>1020",
+     "fontPx": 14
+    },
+    "hasAnyControl": 37
+   }
+  },
+  {
+   "screen": "big-guests",
+   "group": "part",
+   "session": "big",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Guests & invite, detail",
+      "top": 32,
+      "bottom": 868,
+      "w": 492
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Open Guests & invite",
+      "tag": "button:button",
+      "x": 1253,
+      "y": 56,
+      "w": 123,
+      "h": 58,
+      "target": "123x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Guests & invite Who’s coming, and what t",
+    "main": {
+     "text": "Your plan",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 70,
+     "h": 35,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 32
+    },
+    "hasAnyControl": 25
+   }
+  },
+  {
+   "screen": "next-late",
+   "group": "shell",
+   "session": "next-late",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "See your invite full size",
+     "tag": "button:button",
+     "x": 428,
+     "y": 290,
+     "w": 96,
+     "h": 128,
+     "target": "96x128",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "Look at your invite",
+      "tag": "button:button",
+      "x": 412,
+      "y": 448,
+      "w": 576,
+      "h": 58,
+      "target": "576x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": false,
+      "marker": "primary"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Next step",
+    "main": {
+     "text": "Calendar",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 55,
+     "h": 17,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 14
+    },
+    "hasAnyControl": 34
+   }
+  },
+  {
+   "screen": "next-today",
+   "group": "shell",
+   "session": "next-today",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Open the list",
+     "tag": "button:submit",
+     "x": 520,
+     "y": 308,
+     "w": 360,
+     "h": 58,
+     "target": "360x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "Open the list",
+      "tag": "button:submit",
+      "x": 520,
+      "y": 308,
+      "w": 360,
+      "h": 58,
+      "target": "360x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Next step",
+    "main": {
+     "text": "Calendar",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 55,
+     "h": 17,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 14
+    },
+    "hasAnyControl": 32
+   }
+  },
+  {
+   "screen": "next-waiting",
+   "group": "shell",
+   "session": "next-waiting",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Fewer Vegetarian",
+     "tag": "button:submit",
+     "x": 866,
+     "y": 317,
+     "w": 46,
+     "h": 32,
+     "target": "46x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "That’s everyone — noted",
+      "tag": "button:submit",
+      "x": 520,
+      "y": 462,
+      "w": 360,
+      "h": 58,
+      "target": "360x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": false,
+      "marker": "cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Next step",
+    "main": {
+     "text": "Calendar",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 55,
+     "h": 17,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": "overflow-x hidden 1024>1020",
+     "fontPx": 14
+    },
+    "hasAnyControl": 34
+   }
+  },
+  {
+   "screen": "next-all-done",
+   "group": "shell",
+   "session": "next-done",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Save what worked",
+     "tag": "button:button",
+     "x": 460,
+     "y": 267,
+     "w": 480,
+     "h": 58,
+     "target": "480x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [
+     {
+      "label": "Save what worked",
+      "tag": "button:button",
+      "x": 460,
+      "y": 267,
+      "w": 480,
+      "h": 58,
+      "target": "480x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "Next step",
+    "main": {
+     "text": "Maya’s day, done.",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 123,
+     "h": 31,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 10
+   }
+  },
+  {
+   "screen": "the-day-live",
+   "group": "shell",
+   "session": "day-live",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "The whole day",
+      "top": 94,
+      "bottom": 926,
+      "w": 380
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Done — what’s next",
+     "tag": "button:button",
+     "x": 492,
+     "y": 608,
+     "w": 380,
+     "h": 58,
+     "target": "380x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [
+     {
+      "label": "Done — what’s next",
+      "tag": "button:button",
+      "x": 492,
+      "y": 608,
+      "w": 380,
+      "h": 58,
+      "target": "380x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": false,
+      "marker": "cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": "The Day",
+    "main": {
+     "text": "3:41 PM",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 103,
+     "h": 25,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 22
+    },
+    "hasAnyControl": 49
+   }
+  },
+  {
+   "screen": "after-count",
+   "group": "shell",
+   "session": "after-past",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "All 8 came",
+     "tag": "button:button",
+     "x": 944,
+     "y": 186,
+     "w": 396,
+     "h": 58,
+     "target": "396x58",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [
+     {
+      "label": "All 8 came",
+      "tag": "button:button",
+      "x": 944,
+      "y": 186,
+      "w": 396,
+      "h": 58,
+      "target": "396x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "neu-af-cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": null,
+    "main": {
+     "text": "How many came",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 131,
+     "h": 16,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 13
+    },
+    "hasAnyControl": 16
+   }
+  },
+  {
+   "screen": "guest-rsvp-invite",
+   "group": "guest",
+   "session": "guest-rsvp-invite",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1440,
+     "bucket": "Full"
+    },
+    "shellFixed": [
+     {
+      "n": "AN INVITATION JAN 2027 M",
+      "top": 0,
+      "bottom": 900,
+      "w": 814
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Yes, I’m in",
+     "tag": "button:submit",
+     "x": 873,
+     "y": 364,
+     "w": 166,
+     "h": 64,
+     "target": "166x64",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": true,
+     "others": 0
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": null,
+    "main": {
+     "text": "Maya’s 40th Birthday",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 247,
+     "h": 65,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 60
+    },
+    "hasAnyControl": 11
+   }
+  },
+  {
+   "screen": "guest-helper-link",
+   "group": "guest",
+   "session": "guest-helper-link",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 391,
+     "bucket": "Reading 760"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 8,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "I’ve got it",
+     "tag": "button:submit",
+     "x": 564,
+     "y": 551,
+     "w": 236,
+     "h": 46,
+     "target": "236x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [
+     {
+      "label": "I’ve got it",
+      "tag": "button:submit",
+      "x": 564,
+      "y": 551,
+      "w": 236,
+      "h": 46,
+      "target": "236x46",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": false,
+      "marker": "cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": null,
+    "main": {
+     "text": "Friendsgiving at Pine Street",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 215,
+     "h": 93,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 43
+    },
+    "hasAnyControl": 2,
+    "slowFill": true
+   }
+  },
+  {
+   "screen": "guest-vendor-brief",
+   "group": "guest",
+   "session": "guest-vendor-brief",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 391,
+     "bucket": "Reading 760"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 8,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "All good — I'm confirmed",
+     "tag": "button:submit",
+     "x": 564,
+     "y": 754,
+     "w": 312,
+     "h": 46,
+     "target": "312x46",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 0
+    },
+    "auto": [
+     {
+      "label": "All good — I'm confirmed",
+      "tag": "button:submit",
+      "x": 564,
+      "y": 754,
+      "w": 312,
+      "h": 46,
+      "target": "312x46",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": false,
+      "marker": "cta"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": null,
+    "main": {
+     "text": "Vida’s Game Night",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 77,
+     "h": 93,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 43
+    },
+    "hasAnyControl": 5
+   }
+  },
+  {
+   "screen": "guest-family-view",
+   "group": "guest",
+   "session": "guest-family-view",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": false,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "shell",
+    "regime": {
+     "attr": null,
+     "contentWidth": 391,
+     "bucket": "Reading 760"
+    },
+    "shellFixed": [],
+    "scrollable": {
+     "pageOverflowPx": 8,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [],
+    "autoCount": 0,
+    "autoInFold": 0,
+    "active": null,
+    "main": {
+     "text": "Vida’s Friendsgiving",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 182,
+     "h": 93,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 43
+    },
+    "hasAnyControl": 0,
+    "slowFill": true
+   }
+  },
+  {
+   "screen": "guest-invite-preview-host",
+   "group": "guest",
+   "session": "invite-preview",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Your invite",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Your invite",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": true,
+     "label": "Design Today’s cream",
+     "tag": "button:submit",
+     "x": 372,
+     "y": 524,
+     "w": 664,
+     "h": 63,
+     "target": "664x63",
+     "target44": true,
+     "fullyInViewport": true,
+     "centreInViewport": true,
+     "inInitialViewport": true,
+     "vhBelowFold": 0,
+     "pxBelowFold": 0,
+     "clippedBy": null,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "reachable": true,
+     "kbSafe": false,
+     "others": 2
+    },
+    "auto": [
+     {
+      "label": "Send the invite",
+      "tag": "button:submit",
+      "x": 1251,
+      "y": 8,
+      "w": 173,
+      "h": 44,
+      "target": "173x44",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": true,
+      "marker": "primary"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": null,
+    "main": {
+     "text": "Your invite",
+     "inInitialViewport": true,
+     "partiallyIn": true,
+     "y": 60,
+     "h": 32,
+     "pxBelowFold": 0,
+     "vhBelowFold": 0,
+     "coveredBy": null,
+     "underFixedLayer": false,
+     "clippedBy": null,
+     "truncated": null,
+     "fontPx": 28
+    },
+    "hasAnyControl": 8
+   }
+  },
+  {
+   "screen": "guest-invite-design-preview",
+   "group": "guest",
+   "session": "invite-preview",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "measured",
+   "declaredEntry": true,
+   "m": {
+    "W": 1440,
+    "H": 900,
+    "layer": "Design your invite",
+    "regime": {
+     "attr": null,
+     "contentWidth": 1020,
+     "bucket": "Content 1180"
+    },
+    "shellFixed": [
+     {
+      "n": "Design your invite",
+      "top": 0,
+      "bottom": 900,
+      "w": 1100
+     }
+    ],
+    "scrollable": {
+     "pageOverflowPx": 0,
+     "sideways": false
+    },
+    "declared": {
+     "found": false
+    },
+    "auto": [
+     {
+      "label": "Looks right",
+      "tag": "button:button",
+      "x": 364,
+      "y": 818,
+      "w": 680,
+      "h": 58,
+      "target": "680x58",
+      "target44": true,
+      "fullyInViewport": true,
+      "centreInViewport": true,
+      "inInitialViewport": true,
+      "vhBelowFold": 0,
+      "pxBelowFold": 0,
+      "clippedBy": null,
+      "coveredBy": null,
+      "underFixedLayer": false,
+      "reachable": true,
+      "kbSafe": false,
+      "marker": "primary"
+     }
+    ],
+    "autoCount": 1,
+    "autoInFold": 1,
+    "active": null,
+    "main": {
+     "found": false
+    },
+    "hasAnyControl": 9
+   }
+  }
+ ]
+}

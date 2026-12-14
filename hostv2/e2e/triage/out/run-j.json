@@ -1,0 +1,162 @@
+{
+ "generatedAt": "2026-12-14T00:52:29.410Z",
+ "base": "http://127.0.0.1:9233/ngw-event-planner/hostv2/",
+ "viewports": [
+  {
+   "id": "phone",
+   "w": 390,
+   "h": 844,
+   "touch": true,
+   "rot": [
+    844,
+    390
+   ]
+  },
+  {
+   "id": "phone-small",
+   "w": 360,
+   "h": 780,
+   "touch": true,
+   "rot": null
+  },
+  {
+   "id": "ipad-portrait",
+   "w": 820,
+   "h": 1180,
+   "touch": true,
+   "rot": [
+    1180,
+    820
+   ]
+  },
+  {
+   "id": "ipad-landscape",
+   "w": 1180,
+   "h": 820,
+   "touch": true,
+   "rot": [
+    820,
+    1180
+   ]
+  },
+  {
+   "id": "desktop",
+   "w": 1440,
+   "h": 900,
+   "touch": false,
+   "rot": null
+  }
+ ],
+ "results": [
+  {
+   "screen": "flights-empty-no-airport",
+   "group": "flights",
+   "session": "flights-empty-no-airport",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-find-no-service",
+   "group": "flights",
+   "session": "flights-find-no-service",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-find-with-service",
+   "group": "flights",
+   "session": "flights-find-with-service",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-results",
+   "group": "flights",
+   "session": "flights-results",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-none",
+   "group": "flights",
+   "session": "flights-none",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-unreachable",
+   "group": "flights",
+   "session": "flights-unreachable",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-compare",
+   "group": "flights",
+   "session": "flights-compare",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-chosen",
+   "group": "flights",
+   "session": "flights-chosen",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-booked",
+   "group": "flights",
+   "session": "flights-booked",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  },
+  {
+   "screen": "flights-link-typed-fare",
+   "group": "flights",
+   "session": "flights-link-typed-fare",
+   "viewport": "desktop",
+   "w": 1440,
+   "h": 900,
+   "label": null,
+   "status": "unreached",
+   "error": "locator.waitFor: Timeout 6000ms exceeded. Call log: \u001b[2m  - waiting for locator('[data-neu-flights]').visible().first() to be visible\u001b[22m "
+  }
+ ]
+}
