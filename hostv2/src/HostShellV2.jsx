@@ -84,7 +84,9 @@ import { positiveAttention } from '@app/lib/positiveAttention';
 import { isSolemnEvent } from '@app/lib/solemn';
 import { heroStatusLine } from '@app/lib/heroStatusLine';
 import { heroLateSubject, heroOwedRows, numberWord, capFirst } from '@app/lib/nextStepWords';
-import { heroAskFor, heroRecord, foodCallsAsk, asksForTheVenue } from '@app/lib/heroAsk'; // the ASK vocabulary — see src/lib/heroAsk.js
+import { heroAskFor, heroRecord, foodCallsAsk, asksForTheVenue } from '@app/lib/heroAsk';
+import { focusLanding, landOn } from './focusLanding.js';   // the ONE landing for every go-fill-this-in CTA (scroll clear, focus, halo)
+import { landingSelectors } from './landingTargets.js'; // the ASK vocabulary — see src/lib/heroAsk.js
 // ONE selected decision across the hero, the panel and the CTA — see src/lib/selectedAction.js
 import { resolveSelection, decisionIdentityFor } from '@app/lib/selectedAction';
 import { explainEvidence } from '@app/lib/decisionEvidence'; // "why this?" — see src/lib/decisionEvidence.js
@@ -7186,7 +7188,7 @@ export default function HostShellV2() {
       setTimeout(() => {
         try {
           const el = document.querySelector('[data-place-note-edit] input');
-          if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }); }
+          if (el) landOn(el);
         } catch { /* the open editor is still the landing */ }
       }, 160);
     }
@@ -7231,7 +7233,7 @@ export default function HostShellV2() {
           if (!el) return;
           el.scrollIntoView({ behavior: 'smooth', block: 'center' });
           const inp = el.querySelector('input');
-          if (inp) { try { inp.focus({ preventScroll: true }); } catch { /* focus is best-effort */ } }
+          if (inp) landOn(inp);
         } catch { /* sheet is still the right landing */ }
       }, 120);
     }
@@ -8646,7 +8648,15 @@ export default function HostShellV2() {
   // 11/20/2026), the read-only timeline of what went out. A "Reply to …" route
   // (one message, commId) still resolves to null — the sheet cannot reply — so
   // it falls to onCta's truthful "Not wired here yet" toast.
+  // THE LANDING (owner 12/13/2026: "buttons and links go to where the field or input is with halo ring"): whatever the executor below opens, the
+  // control the route is about is then scrolled clear of the fixed chrome, focused and ringed by ONE helper (focusLanding.js), with its target
+  // named once in landingTargets.js. A route with no single field (a whole sheet) keeps the screen it opened as the landing.
   const routeSheet = (route) => {
+    const ok = routeSheetRun(route);
+    if (ok) { try { const sel = landingSelectors(resolveRoute(route)); if (sel) focusLanding(sel); } catch { /* the screen that opened is still the landing */ } }
+    return ok;
+  };
+  const routeSheetRun = (route) => {
     const r = resolveRoute(route);
     if (!r) {
       if (route) reportFailure('route', { where: 'hostv2.route', reason: 'unresolved', eventId });
@@ -8664,7 +8674,7 @@ export default function HostShellV2() {
           const panel = row && row.closest('.slidepanel');
           if (panel) await Promise.allSettled(panel.getAnimations().map(a => a.finished));
           if (inp && !inp.isConnected) return;
-          if (inp) { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); try { inp.focus({ preventScroll: true }); } catch { /* focus is best-effort */ } }
+          if (inp) landOn(inp);
         } catch { /* DOM not ready — plan stage is still the right landing */ }
       }, 80);
       return true;
@@ -8684,7 +8694,7 @@ export default function HostShellV2() {
       if (r.anchor) setTimeout(() => {
         try {
           const inp = document.querySelector('[aria-label="' + r.anchor + '"]');
-          if (inp) { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); try { inp.focus({ preventScroll: true }); } catch { /* focus is best-effort */ } }
+          if (inp) landOn(inp);
         } catch { /* After is still the right landing */ }
       }, 120);
       return true;
@@ -23811,7 +23821,7 @@ export default function HostShellV2() {
                           view and focus it, so the button actually lands somewhere. */}
                       {iss.actionLabel && iss.route && iss.route.focusField && (
                         <button className="mini" style={{ marginTop: 'var(--sp-1)' }}
-                          onClick={() => { const el = document.getElementById(iss.route.focusField); if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { el.scrollIntoView(); } setTimeout(() => { try { el.focus(); } catch {} }, 60); } }}>{iss.actionLabel}</button>
+                          onClick={() => { const el = document.getElementById(iss.route.focusField); if (el) landOn(el); }}>{iss.actionLabel}</button>
                       )}
                     </div>
                   ))}

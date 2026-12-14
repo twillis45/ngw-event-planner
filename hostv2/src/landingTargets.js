@@ -1,0 +1,25 @@
+// ─── WHERE A "GO FILL THIS IN" CTA LANDS (owner 12/13/2026: "the buttons and links go to where the field or input is with halo ring") ───
+// routeSheet (HostShellV2) opens the right screen from resolveRoute(); this says which CONTROL on that screen the route is about, so one
+// helper (focusLanding.js) can scroll it into view, move the keyboard focus to it and draw the halo. Keyed by what resolveRoute() returns
+// ({kind, focus}), never by a screen's own state. Ordered: the first selector that is on screen wins (a date already set shows its edit row).
+// A landing with no entry here is a screen that IS the target (a whole sheet or list, no single field): it is named in the sweep doc.
+const T = {
+  'date': ['[data-dt-key]', '[data-dt-row]'],
+  'date:options': ['[data-dt-row]'],
+  'venue': ['input[data-venue-field]', '[data-vn-key]'],
+  'guests:entry': ['input[aria-label="Number of guests"]', '#guests-entry-anchor input', '#guests-counting-anchor input'],
+  'budget': ['button[aria-label^="Budget $"]', 'input[aria-label*="budget" i]'],
+  'stage:after:album': ['[aria-label="Photo album link"]'],
+  'meaning:hashtag': ['[data-event-hashtag] input'],
+  'space:parking': ['[data-place-note-edit] input'],
+  'space:loadIn': ['[data-place-note-edit] input'],
+  'space:contact': ['[data-place-note-edit] input'],
+  'space:rules': ['[data-place-note-edit] input'],
+};
+export const landingKey = (r) => (r ? r.kind + (r.focus != null && typeof r.focus === 'string' && T[r.kind + ':' + r.focus] ? ':' + r.focus : '') : '');
+export const landingSelectors = (r) => {
+  if (!r) return null;
+  if (r.kind === 'stage:after') return r.focus === 'album' ? T['stage:after:album'] : null;
+  return T[landingKey(r)] || null;
+};
+export const LANDING_KEYS = Object.freeze(Object.keys(T));
