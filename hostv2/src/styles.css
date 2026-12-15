@@ -11014,3 +11014,9 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .gm-list-label{ font-size:var(--t-row-sub); color:var(--muted); font-weight:600; }
 .gm-allergy .gm-list-label{ color:var(--danger-text, var(--danger)); }
 .gm-allergy .tag{ color:var(--danger); background:var(--danger-tint); }
+
+/* THE DAY'S PHASE ROWS THAT ARE NOT CONTROLS (dead-ends audit F1, 12/14/2026): "The event", "8 to go" and the other path steps are plain
+   <div> rows that only report state; only "Before guests arrive" (a <button>) opens anything. They kept .frow's pointer and hover. */
+[data-day-path] div.frow[data-step]{ cursor:default; }
+[data-day-path] div.frow[data-step]:hover{ background:none; }
+[data-day-path] div.frow[data-step]:active{ transform:none; }
