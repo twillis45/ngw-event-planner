@@ -1,0 +1,38 @@
+{
+ "phase": "before",
+ "theme": "dark",
+ "w": 390,
+ "dpr": 1,
+ "results": [
+  {
+   "name": "calDayPlain",
+   "found": true,
+   "w": 47,
+   "h": 48,
+   "radii": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  {
+   "name": "calDayEvent",
+   "found": true,
+   "w": 47,
+   "h": 48,
+   "radii": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "afterRadii": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

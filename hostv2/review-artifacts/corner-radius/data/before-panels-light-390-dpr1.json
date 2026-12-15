@@ -1,0 +1,37 @@
+{
+ "phase": "before",
+ "theme": "light",
+ "w": 390,
+ "dpr": 1,
+ "rim": "inset -1px -1px 0 #787E87, inset 1px 1px 0 #FFFFFF",
+ "results": [
+  {
+   "name": "railTile",
+   "found": false
+  },
+  {
+   "name": "railPlate",
+   "found": false
+  },
+  {
+   "name": "key",
+   "found": false
+  },
+  {
+   "name": "planTile",
+   "found": true,
+   "w": 79,
+   "h": 79,
+   "radii": [
+    18,
+    18,
+    18,
+    18
+   ]
+  },
+  {
+   "name": "bigPlate",
+   "found": false
+  }
+ ]
+}

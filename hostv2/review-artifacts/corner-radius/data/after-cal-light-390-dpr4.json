@@ -1,0 +1,188 @@
+{
+ "phase": "after",
+ "theme": "light",
+ "w": 390,
+ "dpr": 4,
+ "results": [
+  {
+   "name": "calDayPlain",
+   "found": true,
+   "w": 47,
+   "h": 48,
+   "radii": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "R": 12,
+   "TR": {
+    "ridgePoints": 71,
+    "rFit": 11.08,
+    "r45": 14.17,
+    "insetPx": 5.87,
+    "depTop": 10,
+    "depRight": 9.25,
+    "rDepTop": 12.49,
+    "rDepRight": 11.65,
+    "arc": {
+     "0": {
+      "gray": -18.07,
+      "ratio": 1.19,
+      "ridge": true
+     },
+     "22": {
+      "gray": -18.07,
+      "ratio": 1.19,
+      "ridge": true
+     },
+     "45": {
+      "gray": -18.07,
+      "ratio": 1.19,
+      "ridge": true
+     },
+     "67": {
+      "gray": -18.07,
+      "ratio": 1.19,
+      "ridge": true
+     },
+     "90": {
+      "gray": -18.07,
+      "ratio": 1.19,
+      "ridge": true
+     }
+    }
+   },
+   "BR": {
+    "ridgePoints": 71,
+    "rFit": 11.17,
+    "r45": 15.2,
+    "insetPx": 6.3,
+    "depTop": 9.75,
+    "depRight": 9.5,
+    "rDepTop": 12.21,
+    "rDepRight": 11.93,
+    "arc": {
+     "0": {
+      "gray": -18.07,
+      "ratio": 1.19,
+      "ridge": true
+     },
+     "22": {
+      "gray": -18.07,
+      "ratio": 1.19,
+      "ridge": true
+     },
+     "45": {
+      "gray": -18.07,
+      "ratio": 1.19,
+      "ridge": true
+     },
+     "67": {
+      "gray": -18.07,
+      "ratio": 1.19,
+      "ridge": true
+     },
+     "90": {
+      "gray": -18.07,
+      "ratio": 1.19,
+      "ridge": true
+     }
+    }
+   }
+  },
+  {
+   "name": "calDayEvent",
+   "found": true,
+   "w": 47,
+   "h": 55,
+   "radii": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "afterRadii": [
+    16,
+    16,
+    16,
+    16
+   ],
+   "R": 12,
+   "TR": {
+    "ridgePoints": 71,
+    "rFit": 14.07,
+    "r45": 13.51,
+    "insetPx": 5.6,
+    "depTop": 7,
+    "depRight": 7.75,
+    "rDepTop": 9.12,
+    "rDepRight": 9.97,
+    "arc": {
+     "0": {
+      "gray": -183.07,
+      "ratio": 10.58,
+      "ridge": true
+     },
+     "22": {
+      "gray": -183.07,
+      "ratio": 10.58,
+      "ridge": true
+     },
+     "45": {
+      "gray": -183.07,
+      "ratio": 10.58,
+      "ridge": true
+     },
+     "67": {
+      "gray": -183.07,
+      "ratio": 10.58,
+      "ridge": true
+     },
+     "90": {
+      "gray": -170.55,
+      "ratio": 8.76,
+      "ridge": false
+     }
+    }
+   },
+   "BR": {
+    "ridgePoints": 71,
+    "rFit": 14.12,
+    "r45": 14.35,
+    "insetPx": 5.95,
+    "depTop": 18,
+    "depRight": 7.75,
+    "rDepTop": 21.25,
+    "rDepRight": 9.97,
+    "arc": {
+     "0": {
+      "gray": -183.07,
+      "ratio": 10.58,
+      "ridge": true
+     },
+     "22": {
+      "gray": -183.07,
+      "ratio": 10.58,
+      "ridge": true
+     },
+     "45": {
+      "gray": -183.07,
+      "ratio": 10.58,
+      "ridge": true
+     },
+     "67": {
+      "gray": -183.07,
+      "ratio": 10.58,
+      "ridge": true
+     },
+     "90": {
+      "gray": -183.07,
+      "ratio": 10.58,
+      "ridge": true
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,188 @@
+{
+ "phase": "before",
+ "theme": "dark",
+ "w": 390,
+ "dpr": 4,
+ "results": [
+  {
+   "name": "calDayPlain",
+   "found": true,
+   "w": 47,
+   "h": 48,
+   "radii": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "R": 12,
+   "TR": {
+    "ridgePoints": 71,
+    "rFit": 11.3,
+    "r45": 14.35,
+    "insetPx": 5.95,
+    "depTop": 10,
+    "depRight": 9.25,
+    "rDepTop": 12.49,
+    "rDepRight": 11.65,
+    "arc": {
+     "0": {
+      "gray": 7.86,
+      "ratio": 1.1,
+      "ridge": true
+     },
+     "22": {
+      "gray": 7.86,
+      "ratio": 1.1,
+      "ridge": true
+     },
+     "45": {
+      "gray": 7.86,
+      "ratio": 1.1,
+      "ridge": true
+     },
+     "67": {
+      "gray": 7.86,
+      "ratio": 1.1,
+      "ridge": true
+     },
+     "90": {
+      "gray": 7.86,
+      "ratio": 1.1,
+      "ridge": true
+     }
+    }
+   },
+   "BR": {
+    "ridgePoints": 71,
+    "rFit": 11.15,
+    "r45": 15.2,
+    "insetPx": 6.3,
+    "depTop": 10,
+    "depRight": 9.75,
+    "rDepTop": 12.49,
+    "rDepRight": 12.21,
+    "arc": {
+     "0": {
+      "gray": 7.86,
+      "ratio": 1.1,
+      "ridge": true
+     },
+     "22": {
+      "gray": 7.86,
+      "ratio": 1.1,
+      "ridge": true
+     },
+     "45": {
+      "gray": 7.86,
+      "ratio": 1.1,
+      "ridge": true
+     },
+     "67": {
+      "gray": 7.86,
+      "ratio": 1.1,
+      "ridge": true
+     },
+     "90": {
+      "gray": 7.86,
+      "ratio": 1.1,
+      "ridge": true
+     }
+    }
+   }
+  },
+  {
+   "name": "calDayEvent",
+   "found": true,
+   "w": 47,
+   "h": 48,
+   "radii": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "afterRadii": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "R": 12,
+   "TR": {
+    "ridgePoints": 71,
+    "rFit": 7.38,
+    "r45": 16.04,
+    "insetPx": 6.65,
+    "depTop": 10,
+    "depRight": 9.25,
+    "rDepTop": 12.49,
+    "rDepRight": 11.65,
+    "arc": {
+     "0": {
+      "gray": 119.5,
+      "ratio": 6.21,
+      "ridge": true
+     },
+     "22": {
+      "gray": 119.5,
+      "ratio": 6.21,
+      "ridge": true
+     },
+     "45": {
+      "gray": 119.5,
+      "ratio": 6.21,
+      "ridge": true
+     },
+     "67": {
+      "gray": 119.5,
+      "ratio": 6.21,
+      "ridge": true
+     },
+     "90": {
+      "gray": 119.5,
+      "ratio": 6.21,
+      "ridge": true
+     }
+    }
+   },
+   "BR": {
+    "ridgePoints": 71,
+    "rFit": 7.79,
+    "r45": 16.93,
+    "insetPx": 7.01,
+    "depTop": 9.75,
+    "depRight": 9.5,
+    "rDepTop": 12.21,
+    "rDepRight": 11.93,
+    "arc": {
+     "0": {
+      "gray": 72.3,
+      "ratio": 3.12,
+      "ridge": true
+     },
+     "22": {
+      "gray": 73.54,
+      "ratio": 3.18,
+      "ridge": true
+     },
+     "45": {
+      "gray": 78.84,
+      "ratio": 3.45,
+      "ridge": true
+     },
+     "67": {
+      "gray": 110.97,
+      "ratio": 5.58,
+      "ridge": true
+     },
+     "90": {
+      "gray": 119.5,
+      "ratio": 6.21,
+      "ridge": true
+     }
+    }
+   }
+  }
+ ]
+}

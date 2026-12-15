@@ -1,0 +1,188 @@
+{
+ "phase": "before",
+ "theme": "dark",
+ "w": 1440,
+ "dpr": 4,
+ "results": [
+  {
+   "name": "calDayPlain",
+   "found": true,
+   "w": 56,
+   "h": 56,
+   "radii": [
+    16,
+    16,
+    16,
+    16
+   ],
+   "R": 16,
+   "TR": {
+    "ridgePoints": 0,
+    "rFit": null,
+    "r45": null,
+    "insetPx": null,
+    "depTop": null,
+    "depRight": null,
+    "rDepTop": null,
+    "rDepRight": null,
+    "arc": {
+     "0": {
+      "gray": 0,
+      "ratio": 1,
+      "ridge": false
+     },
+     "22": {
+      "gray": 0,
+      "ratio": 1,
+      "ridge": false
+     },
+     "45": {
+      "gray": 0,
+      "ratio": 1,
+      "ridge": false
+     },
+     "67": {
+      "gray": 0,
+      "ratio": 1,
+      "ridge": false
+     },
+     "90": {
+      "gray": 0,
+      "ratio": 1,
+      "ridge": false
+     }
+    }
+   },
+   "BR": {
+    "ridgePoints": 0,
+    "rFit": null,
+    "r45": null,
+    "insetPx": null,
+    "depTop": null,
+    "depRight": null,
+    "rDepTop": null,
+    "rDepRight": null,
+    "arc": {
+     "0": {
+      "gray": 0,
+      "ratio": 1,
+      "ridge": false
+     },
+     "22": {
+      "gray": 0,
+      "ratio": 1,
+      "ridge": false
+     },
+     "45": {
+      "gray": 0,
+      "ratio": 1,
+      "ridge": false
+     },
+     "67": {
+      "gray": 0,
+      "ratio": 1,
+      "ridge": false
+     },
+     "90": {
+      "gray": 0,
+      "ratio": 1,
+      "ridge": false
+     }
+    }
+   }
+  },
+  {
+   "name": "calDayEvent",
+   "found": true,
+   "w": 56,
+   "h": 56,
+   "radii": [
+    999,
+    999,
+    999,
+    999
+   ],
+   "afterRadii": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "R": 999,
+   "TR": {
+    "ridgePoints": 1,
+    "rFit": null,
+    "r45": null,
+    "insetPx": null,
+    "depTop": 21.75,
+    "depRight": 21.5,
+    "rDepTop": 25.3,
+    "rDepRight": 25.03,
+    "arc": {
+     "0": {
+      "gray": 175.72,
+      "ratio": 10.57,
+      "ridge": true
+     },
+     "22": {
+      "gray": 0,
+      "ratio": 1,
+      "ridge": false
+     },
+     "45": {
+      "gray": 0,
+      "ratio": 1,
+      "ridge": false
+     },
+     "67": {
+      "gray": 0,
+      "ratio": 1,
+      "ridge": false
+     },
+     "90": {
+      "gray": 175.72,
+      "ratio": 10.57,
+      "ridge": true
+     }
+    }
+   },
+   "BR": {
+    "ridgePoints": 5,
+    "rFit": 994.4,
+    "r45": null,
+    "insetPx": null,
+    "depTop": 21.75,
+    "depRight": 21.75,
+    "rDepTop": 25.3,
+    "rDepRight": 25.3,
+    "arc": {
+     "0": {
+      "gray": 175.72,
+      "ratio": 10.57,
+      "ridge": true
+     },
+     "22": {
+      "gray": 0,
+      "ratio": 1,
+      "ridge": false
+     },
+     "45": {
+      "gray": 0,
+      "ratio": 1,
+      "ridge": false
+     },
+     "67": {
+      "gray": 0,
+      "ratio": 1,
+      "ridge": false
+     },
+     "90": {
+      "gray": 175.72,
+      "ratio": 10.57,
+      "ridge": true
+     }
+    }
+   }
+  }
+ ]
+}
