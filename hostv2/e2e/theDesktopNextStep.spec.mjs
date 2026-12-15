@@ -216,6 +216,84 @@ test('Enter on a picked answer confirms it, as the lit key under it does', async
   expect(saved, 'the picked amount, not the default').toBe(400);
 });
 
+// ── SAFARI: Enter must not depend on which element holds DOM focus ──
+// Cause (measured in WebKit): neuPress.js's haptic tap (no navigator.vibrate outside Chromium/Android) clicks a hidden
+// native switch, and WebKit leaves keyboard focus on that INPUT. NeuDnKeys then read "a field has focus" and ignored Enter.
+const NEXT_ASK = '.board[data-shell-view="next"] .escreen .ask';
+const savedBudget = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].totalBudget);
+const pickSecond = async (page) => {
+  const opt = page.locator('.board[data-shell-view="next"] .optrow').nth(1);
+  await opt.click();
+  await expect(opt).toHaveAttribute('aria-checked', 'true');
+};
+
+test('after a click on an answer, no hidden field is left holding the keyboard', async ({ page }) => {
+  await boot(page, D, ASK);
+  await pickSecond(page);
+  const held = await page.evaluate(() => { const a = document.activeElement; return a && a !== document.body ? a.tagName + (a.closest('[data-neu-press-tap]') ? '[neu-press-tap]' : '') : 'BODY'; });
+  expect(held, 'focus is on the answer, or nowhere; never on a hidden input').not.toMatch(/^INPUT/);
+});
+
+test('Enter confirms the picked answer when focus is nowhere in particular (body)', async ({ page }) => {
+  await boot(page, D, ASK);
+  await pickSecond(page);
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await page.keyboard.press('Enter');
+  await expect(page.locator(NEXT_ASK)).not.toHaveText(/How much do you want to spend/, { timeout: 8000 });
+  expect(await savedBudget(page), 'the picked amount').toBe(400);
+});
+
+test('Enter confirms the picked answer when the haptic tap switch holds focus (what WebKit leaves behind)', async ({ page }) => {
+  await boot(page, D, ASK);
+  await pickSecond(page);
+  // the exact node neuPress.js makes, focused the way WebKit leaves it
+  await page.evaluate(() => {
+    document.querySelectorAll('[data-neu-press-tap]').forEach((n) => n.remove());
+    const l = document.createElement('label'); l.dataset.neuPressTap = ''; l.setAttribute('aria-hidden', 'true');
+    l.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+    const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; l.appendChild(i);
+    document.body.appendChild(l); i.focus();
+  });
+  await page.keyboard.press('Enter');
+  await expect(page.locator(NEXT_ASK)).not.toHaveText(/How much do you want to spend/, { timeout: 8000 });
+  expect(await savedBudget(page), 'the picked amount').toBe(400);
+});
+
+test('a typed amount wins over the picked answer: Enter in the field plans what she typed, never the picked $400', async ({ page }) => {
+  await boot(page, D, ASK);
+  await pickSecond(page);                                   // picked $400 ...
+  await page.locator('.board[data-shell-view="next"] .optrow').last().click();   // ... then "A different amount"
+  const dial = page.locator('[data-neu-budget-dial]');
+  await expect(dial).toBeVisible({ timeout: 8000 });
+  await dial.locator('.neu-bd-mid').first().click();        // tap to type
+  const field = dial.locator('input.neu-bd-in');
+  await field.fill('850');
+  await page.keyboard.press('Enter');                        // Enter in the field: takes what she typed (as today)
+  await expect(page.locator(NEXT_ASK)).not.toHaveText(/How much do you want to spend|Set your budget/, { timeout: 8000 });
+  expect(await savedBudget(page), 'the typed amount, never the picked one').toBe(850);
+});
+
+test('the other window-level keys still work after a click: "/" opens search, Escape closes it (same hidden-switch focus)', async ({ page }) => {
+  await boot(page, D, ASK);
+  await pickSecond(page);
+  const palette = page.locator('[role="dialog"] input, .palette input, [data-palette] input').first();
+  await page.keyboard.press('/');
+  await expect(palette).toBeVisible({ timeout: 8000 });
+  await page.keyboard.press('Escape');
+  await expect(palette).toBeHidden({ timeout: 8000 });
+});
+
+test('on a touch screen the lit key works by tap (no keyboard needed)', async ({ page, hasTouch }) => {
+  await boot(page, { name: '390x844', width: 390, height: 844, k: 'M' }, ASK);
+  const opt = page.locator('.board[data-shell-view="next"] .optrow').nth(1);
+  if (hasTouch) await opt.tap(); else await opt.click();
+  await expect(opt).toHaveAttribute('aria-checked', 'true');
+  const key = page.locator('[data-budget-plan]');
+  if (hasTouch) await key.tap(); else await key.click();
+  await expect(page.locator(NEXT_ASK)).not.toHaveText(/How much do you want to spend/, { timeout: 8000 });
+  expect(await savedBudget(page), 'the picked amount').toBe(400);
+});
+
 // ── THE SIDEBAR: the board's caption, the four places, a rule, Your plan over the keys; every door still there ──
 for (const vp of [D, IL]) {
   test('the sidebar at ' + vp.name + ' is the board’s: a caption, four places, a rule, "Your plan" over the keys, and every door kept', async ({ page }) => {
