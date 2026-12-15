@@ -9,6 +9,26 @@
 import { useState } from 'react';
 import { track as trackEvent, EVENTS as ANALYTICS } from '@app/lib/analytics';
 import { newFamilyCode } from '@app/lib/api/familyView';
+import { familyHeadline } from '@app/lib/sectionHeadlines';
+import { headingMap } from './headingRows.js';
+
+// THE SHEET'S SECTIONS, ONE LIST (owner 12/15/2026): the headings and their words are drawn from these, and the sidebar's right plate lists
+// the same rows from familySections, so the two cannot drift. `blocked` is the shell's own outward guard (the page then shows only its headline).
+export const FAMILY_HEADINGS = [{ k: 'see', label: 'They’ll see' }, { k: 'not', label: 'They won’t see' }, { k: 'link', label: 'The link' }];
+export const FAMILY_LABEL = headingMap(FAMILY_HEADINGS);
+export const FAMILY_SEE = 'When and where, how replies stand, the day’s schedule, the checklist, and who’s been hired.';
+export const FAMILY_NOT = 'Guest names or contact details, any money, or your notes.';
+export function familySections(event, { signedIn = false, blocked = false } = {}) {
+  const h = familyHeadline(event);
+  return [
+    { k: 'headline', label: h.label, sub: h.figure },
+    ...(blocked ? [] : [
+      { k: 'see', label: FAMILY_LABEL.see, sub: FAMILY_SEE },
+      { k: 'not', label: FAMILY_LABEL.not, sub: FAMILY_NOT },
+      ...(signedIn && String(event.familyCode || '').trim() ? [{ k: 'link', label: FAMILY_LABEL.link, sub: 'On' }] : []),
+    ]),
+  ];
+}
 
 export default function FamilyLinkSheet({ event, signedIn, appUrl, onSave, onLine, onSignIn }) {
   const [confirmOff, setConfirmOff] = useState(false);
@@ -30,12 +50,12 @@ export default function FamilyLinkSheet({ event, signedIn, appUrl, onSave, onLin
       </p>
       <div className="fam-two">
         <div>
-          <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>They’ll see</div>
-          <p className="grounding" style={{ margin: 0 }}>When and where, how replies stand, the day’s schedule, the checklist, and who’s been hired.</p>
+          <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>{FAMILY_LABEL.see}</div>
+          <p className="grounding" style={{ margin: 0 }}>{FAMILY_SEE}</p>
         </div>
         <div>
-          <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>They won’t see</div>
-          <p className="grounding" style={{ margin: 0 }}>Guest names or contact details, any money, or your notes.</p>
+          <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>{FAMILY_LABEL.not}</div>
+          <p className="grounding" style={{ margin: 0 }}>{FAMILY_NOT}</p>
         </div>
       </div>
 
@@ -53,7 +73,7 @@ export default function FamilyLinkSheet({ event, signedIn, appUrl, onSave, onLin
         </button>
       ) : (
         <div style={{ marginTop: 'var(--sp-4)' }}>
-          <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>The link</div>
+          <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>{FAMILY_LABEL.link}</div>
           <p className="fam-url" data-family-url>{url}</p>
           <div className="actions-row" style={{ flexWrap: 'wrap', marginTop: 'var(--sp-2)' }}>
             <button className="cta" onClick={share}>Send it to family</button>

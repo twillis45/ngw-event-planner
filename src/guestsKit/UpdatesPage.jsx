@@ -18,6 +18,7 @@ import { isGuestMessagesApiConfigured, fetchInviteOpens } from '@app/lib/api/gue
 import { openedLine, openDayLine } from '@app/lib/guestInbox';
 import { draftGuestBrief, draftGuestUpdate } from '@app/lib/doItForMe';
 import { getLastSyncTime } from '@app/lib/api/syncState';
+import { UPDATES_LABEL, UPDATES_DETAILS_SUB, photosRowOn } from './updatesSections.js';
 import {
   useGuestUpdates, useGuestQuestions, questionBusyLine, updatesRoom, updatesReachLine, updatesLimitLine, updatesFailedLine,
   postingLine, postAndEmailLabel, firstName, inboxWhy, replyHintLine, UPDATE_PLACEHOLDER, replyPlaceholder,
@@ -226,7 +227,7 @@ function Opens({ eventId }) {
   const days = data.days.slice(0, 7).map(openDayLine).filter(Boolean);
   return (
     <section data-invite-opens>
-      <h3 className="sh">Who opened the invite</h3>
+      <h3 className="sh">{UPDATES_LABEL.opens}</h3>
       {!named.length && !days.length ? <p className="fine">No one has opened the invite link yet.</p> : (<>
         {neu && data.guests.some((g) => openedLine(g)) && (
           <div className="gk-opens" data-opened-tokens>
@@ -279,7 +280,7 @@ function WentOut({ ev, startOn = 'guests' }) {
   }, [server.status]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section data-went-out ref={ref}>
-      <h3 className="sh">Everything that went out</h3>
+      <h3 className="sh">{UPDATES_LABEL.wentOut}</h3>
       <div className="seg" role="group" aria-label="Who it went to" data-went-group>
         <button aria-pressed={group === 'guests'} onClick={() => setGroup('guests')}>Guests</button>
         <button aria-pressed={group === 'all'} onClick={() => setGroup('all')}>Everyone</button>
@@ -357,11 +358,6 @@ function DetailsSheet({ ev, save, onDone }) {
 // PHOTOS FROM GUESTS (render screen 5): the row and how many wait for her
 // approval (lib/guestUpdatesKit usePhotosWaiting), from the event day on (the
 // old sheet's rule); it opens hostv2's photos, where she approves them.
-const dayHasCome = (ev) => {
-  const d = String(ev.date || '').slice(0, 10); if (!d) return false;
-  const n = new Date();
-  return d <= n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
-};
 
 export default function UpdatesPage({ ev, save, nav, status, openSheet = null }) {
   const [details, setDetails] = useState(false);
@@ -370,7 +366,7 @@ export default function UpdatesPage({ ev, save, nav, status, openSheet = null })
   // photos open as a sheet over this page, not the old Guest list.
   const [photosUp, setPhotosUp] = useState(() => openSheet === 'photos');
   const host = useKitHost();
-  const photosOn = !!(host && host.photos) && dayHasCome(ev) && !!getLastSyncTime(ev.id);
+  const photosOn = photosRowOn(ev, !!(host && host.photos));
   const waiting = usePhotosWaiting(ev.id, photosOn);
   // A plan never saved to an account has no updates, questions or opens to read:
   // say so once and ask the server for nothing (no signed-out 401s).
@@ -400,17 +396,17 @@ export default function UpdatesPage({ ev, save, nav, status, openSheet = null })
     <main className="view" data-view="updates">
       {nav}
       {status}
-      <h3 className="sh">Post an update</h3>
+      <h3 className="sh">{UPDATES_LABEL.post}</h3>
       <Updates ev={ev} save={save} />
-      <h3 className="sh">Questions</h3>
+      <h3 className="sh">{UPDATES_LABEL.questions}</h3>
       <Questions eventId={ev.id} />
       <Opens eventId={ev.id} />
       <WentOut ev={ev} startOn={openSheet === 'everyone' ? 'all' : 'guests'} />
       <div className="grp" data-day-rows>
-        <button className="row gk-go" data-send-details onClick={() => setDetails(true)}><span className="nm">Send the day’s details<small>Parking, what to wear, what to bring</small></span>{chev}</button>
+        <button className="row gk-go" data-send-details onClick={() => setDetails(true)}><span className="nm">{UPDATES_LABEL.details}<small>{UPDATES_DETAILS_SUB}</small></span>{chev}</button>
         {photosOn && (
           <button className="row gk-go" data-photos-waiting onClick={host.photosPanel ? () => setPhotosUp(true) : host.photos}>
-            <span className="nm">Photos from guests</span>
+            <span className="nm">{UPDATES_LABEL.photos}</span>
             {waiting > 0 && <span className="val warn">{waiting} waiting</span>}{chev}
           </button>
         )}
