@@ -16,17 +16,20 @@ import { STATUS } from './statusLegend.js';
 export const PLAN_NEXT_MARK = false;
 export const PLAN_STATES = [
   { state: 'here', color: 'blue bar', word: 'This one' },
-  { state: 'next', color: PLAN_NEXT_MARK ? 'Next tag' : 'blue line', word: STATUS.next.word, note: STATUS.next.note },
-  { state: 'now', color: STATUS.needs.color, word: STATUS.needs.word },
-  { state: 'open', color: STATUS.open.color, word: STATUS.open.word, note: STATUS.open.note },
-  { state: 'done', color: STATUS.done.color, word: STATUS.done.word, note: STATUS.done.note },
+  { state: 'next', status: STATUS.next.key, color: PLAN_NEXT_MARK ? 'Next tag' : 'blue line', word: STATUS.next.word, note: STATUS.next.note },
+  { state: 'now', status: STATUS.needs.key, color: STATUS.needs.color, word: STATUS.needs.word },
+  { state: 'open', status: STATUS.open.key, color: STATUS.open.color, word: STATUS.open.word, note: STATUS.open.note },
+  { state: 'done', status: STATUS.done.key, color: STATUS.done.color, word: STATUS.done.word, note: STATUS.done.note },
 ];
 const entryText = (s) => s.word + (s.note ? ', ' + s.note : '');
 /** The legend entry's words, "Done" or "Next, what the plan does next". */
 export const planLegendWords = (s) => entryText(s);
-/** "blue bar = this one · blue line = Next · amber = needs you · grey = open · green = done": the page's key, ONE tight line made of each state's color and
- *  its word (the words are STATUS's). The notes ("what the plan does next", "still to do") stay on the line's title and on the rail's longer key. */
-export const planLegendLine = () => PLAN_STATES.map((s) => s.color + ' = ' + s.word.replace(/^[A-Z](?![A-Z])/, (c) => (s.state === 'next' ? c : c.toLowerCase()))).join(' · ');
+/** The page's key, ONE tight line of the STATUS words, in the order the tiles' marks are explained: "Next · Needs you · Open · Done". Each word is STATUS's own
+ *  and wears its dot (planLegendEntries: the dot is the status's color, so no color is said in words). It was "blue bar = this one · blue line = Next · amber =
+ *  needs you · ...": 486px at 12px, two lines in the 338px column beside the rail at 1180 (independent re-score 12/15/2026, `thePlanLegendIsOneLine`).
+ *  The selected tile's bar is not a status and is explained by the tile itself (the rail's longer key still names it). The notes stay on the line's title. */
+export const planLegendEntries = () => PLAN_STATES.filter((s) => s.state !== 'here').map((s) => ({ state: s.state, status: s.status, word: s.word }));
+export const planLegendLine = () => planLegendEntries().map((e) => e.word).join(' · ');
 /** The same key with its notes, for the line's title. */
 export const planLegendFull = () => PLAN_STATES.map((s) => s.color + ' = ' + entryText(s)).join(' · ');
 
