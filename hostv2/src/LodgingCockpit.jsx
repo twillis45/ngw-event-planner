@@ -41,7 +41,7 @@ import {
   warmUnfurl,
   LODGING_PLATFORM_LABELS,
   lodgingTitleFor, lodgingTitleIsReal, lodgingTrouble, lodgingProvenance, lodgingRankBasis, lodgingPriceHistory,
-  STAY_FROM_CONFIRMATION, STAY_FROM_PLAN, lodgingIsHeld, stayTotals, isHostBookedRental, isPairTrip, checkTypedDeposit, checkPayBy,
+  STAY_FROM_CONFIRMATION, STAY_FROM_PLAN, lodgingIsHeld, stayTotals, isHostBookedRental, isPairTrip, checkTypedDeposit, checkPayBy, dollarsText,
   lookupTargets, needsLookup, isLiveOption,
 } from '@app/lib/lodgingIntel';
 import { buildTravelPlan, nextLodgingStatus, LODGING_STATUS_LABEL } from '@app/lib/travelPlan';
@@ -3272,16 +3272,26 @@ function StayTotal({ event, patch }) {
   // when it is more than one person's share. A refused entry is not saved and says why.
   const saveDep = () => {
     const r = checkTypedDeposit(dep, { each: t.each, total: t.total });
-    setDepMsg({ error: r.error, warn: r.warn });
-    if (r.error) return;
+    if (r.error) {
+      // the refused text does not stay in the field: it goes back to the value that is still saved, and the line says so
+      const kept = Number(latestStay(event).depositEach);
+      setDepMsg({ error: kept > 0 ? `${r.error} Still using ${dollarsText(kept)}.` : r.error, warn: '' });
+      setDep(kept > 0 ? String(kept) : '');
+      return;
+    }
+    setDepMsg({ error: '', warn: r.warn });
     patch({ lodging: { ...latestStay(event), depositEach: r.value == null ? '' : r.value } });
     setDep(r.value == null ? '' : String(r.value));
   };
   const savePayBy = (v) => {
     const d = new Date(); const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const r = checkPayBy(v, today);
-    setPayMsg(r.error);
-    if (r.error) return;
+    if (r.error) {
+      const kept = String(latestStay(event).payBy || '');
+      setPayMsg(kept ? `${r.error} Still using ${new Date(kept + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}.` : r.error);
+      return;
+    }
+    setPayMsg('');
     patch({ lodging: { ...latestStay(event), payBy: r.value } });
   };
   if (t.total == null) return null;
@@ -3300,12 +3310,12 @@ function StayTotal({ event, patch }) {
         <label className="lc-field-label" htmlFor="lc-dep-each">Deposit each person puts down</label>
         <input className="lc-field lc-field-sm" id="lc-dep-each" inputMode="decimal" placeholder="Amount in dollars" value={dep}
           onChange={(e) => setDep(e.target.value)} onBlur={saveDep} aria-label="Deposit for each person" aria-invalid={depMsg.error ? 'true' : undefined} />
-        {depMsg.error && <p className="lc-note warn-note" role="alert" data-dep-error>{depMsg.error}</p>}
-        {!depMsg.error && depMsg.warn && <p className="lc-note warn-note" data-dep-warn>{depMsg.warn}</p>}
+        {depMsg.error && <p className="lc-field-msg" role="alert" data-dep-error>{depMsg.error}</p>}
+        {!depMsg.error && depMsg.warn && <p className="lc-field-msg" data-dep-warn>{depMsg.warn}</p>}
         <label className="lc-field-label" htmlFor="lc-pay-by">Each person’s share is due by</label>
         <input className="lc-field lc-field-sm" id="lc-pay-by" type="date" value={stay.payBy || ''}
           onChange={(e) => savePayBy(e.target.value)} aria-label="Date each person’s share is due" aria-invalid={payMsg ? 'true' : undefined} />
-        {payMsg && <p className="lc-note warn-note" role="alert" data-payby-error>{payMsg}</p>}
+        {payMsg && <p className="lc-field-msg" role="alert" data-payby-error>{payMsg}</p>}
       </div>
       <p className="lc-note" data-stay-collect>You collect these yourself, through your own payment app. This app does not take or track payments.</p>
     </Panel>
@@ -4183,6 +4193,8 @@ const CSS = `
 .lc-body{color:var(--ink-soft);margin:0 0 6px;}
 .lc-strong{font:650 17px/1.3 Inter,sans-serif;margin:0 0 6px;}
 .lc-note{font:400 11px/1.5 Inter,sans-serif;color:var(--faint);margin:10px 0 0;}
+/* A refusal or warning on a typed field: the honey ground and its own ink (--honey / --on-honey, 7.65:1 in both themes), 12px. */
+.lc-field-msg{font:650 12px/1.5 Inter,sans-serif;background:var(--honey);color:var(--on-honey);border-radius:var(--r-sm);padding:2px var(--sp-2);margin:6px 0 0;width:fit-content;max-width:100%;box-sizing:border-box;}
 /* The regional band, before the host has a shortlist. Banded like the rest of
    this cockpit and deliberately QUIET: it is context for a search, not a
    verdict on one, and the published rungs must never out-shout the host's own

@@ -30,3 +30,12 @@ test('R3 pay-by: a past day is refused and not saved; a later day is saved', asy
   await expect(page.locator('[data-payby-error]')).toHaveCount(0);
   expect((await stored(page)).payBy).toBe('2030-01-01');
 });
+
+test('R3 a refused deposit goes back to the value still saved, and the line says which', async ({ page }) => {
+  await bootCockpit(page, groupBooked());
+  await typeDep(page, '250');
+  await typeDep(page, 'abc');
+  await expect(page.locator('#lc-dep-each')).toHaveValue('250');
+  await expect(page.locator('[data-dep-error]')).toContainText(/Still using \$250/);
+  expect((await stored(page)).depositEach).toBe(250);
+});
