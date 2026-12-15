@@ -212,7 +212,6 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     expect(sel.bar.bg, 'the bar is the one bar token').toBe(bar);
     expect(sel.bar.left, 'the bar sits on the left edge').toBe('0px');
     expect(sel.bar.top, 'inset from the top, not the full edge').toBeGreaterThan(0);
-    expect(sel.shadow, 'no cue along the bottom edge').not.toMatch(/-\d+(\.\d+)?px 0px (\d+px )?inset|inset 0px -\d/);
     expect(sel.key, 'label in the accent ink').toBe(ink);
     expect(sel.icon, 'icon in the accent ink').toBe(ink);
     expect(ratio(rgbOf(sel.key), rgbOf(sel.fill)), 'label on its own fill >= 4.5').toBeGreaterThanOrEqual(4.5);
@@ -291,7 +290,7 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     // the page's subtitle says the same words in the same order
     await page.locator('[data-shell-place="plan"]').click();
     await page.waitForTimeout(500);
-    expect(await page.locator('[data-yp-prog]').textContent()).toContain('blue bar = the one you’re looking at · blue line under it = next, what the plan does next · amber = needs you · grey = open, still to do · green = done, pressed in');
+    expect(await page.locator('[data-yp-prog]').textContent()).toContain('blue bar = the one you’re looking at · blue line under it = Next, what the plan does next · amber = needs you · grey = open, still to do · green = done, pressed in');
     await page.locator('[data-shell-place="next"]').click();
     await page.waitForTimeout(500);
     // fits: Search and the foot stay in view, and nothing in the rail is clipped without a way to scroll to it
@@ -328,8 +327,10 @@ for (const [name, seed] of [['no venue, one confirmed guest', SEATED], ['venue s
     const id = none ? null : ((await sel.getAttribute('data-yp-section')) || 'part:' + (await sel.getAttribute('data-yp-part')));
     const ask = Object.keys(ASK_TILE).find((a) => heroText.includes(a));
     console.log('PLANLIST next-up ' + JSON.stringify({ seed: name, id, ask, hero: heroText.replace(/\s+/g, ' ').slice(0, 200) }));
-    expect(ask, 'the hero says an ask this test knows: ' + heroText.replace(/\s+/g, ' ').slice(0, 400)).toBeTruthy();
-    expect(id, 'the selected tile is the hero ask\'s tile').toBe(ASK_TILE[ask]);
+    // an ask the table does not name is the board's own question: the tile that says Needs you
+    const needs = await page.locator('.board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now)').evaluateAll((els) => els.map((e) => e.getAttribute('data-yp-section') || 'part:' + e.getAttribute('data-yp-part')));
+    expect(id, 'the selected tile is the hero ask\'s tile').toBe(ask ? ASK_TILE[ask] : needs[0]);
+    expect(ask || needs.length, 'the hero says an ask this test knows, or a tile says Needs you').toBeTruthy();
     await expect(sel).toHaveCount(1);
     await ctx.close();
   });
@@ -419,3 +420,117 @@ for (const theme of ['dark', 'light']) test(`the phone: nothing tapped, one tile
   await expect(page.locator('.board[data-shell-view="plan"] .yp-row[data-yp-sel][data-yp-next][data-yp-section="venue"]')).toHaveCount(1);
   await ctx.close();
 });
+
+// ─── THE DONE CHECK IN START TO FINISH IS STRONG ENOUGH TO SEE (owner 12/15/2026: "check may not be strong enough") ─────────────────
+// Measured on every step list the plate shows (Venue, Guests, Food, Money, Calls, Date), light and dark, at 1440x900 and on the phone's part page:
+// the tick's drawn stroke (viewBox 16, so rendered = stroke-width x size / 16), its contrast against the disc it sits on and against the plate,
+// and the disc. WCAG 1.4.11: a graphic needs >= 3:1. The check keeps its meaning (done); the current step stays a light, a later step stays empty.
+const markFacts = (page, scope) => page.evaluate((sc) => [...document.querySelectorAll(sc + ' .neu-vp-mark.is-done')].filter((m) => m.getClientRects().length).map((m) => {
+  const svg = m.querySelector('svg'), path = svg.querySelector('path'), r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+  const sw = parseFloat(getComputedStyle(path).strokeWidth);
+  const bg = (e) => { let x = e; while (x) { const c = getComputedStyle(x).backgroundColor; if (c && !/rgba?\(\s*0,\s*0,\s*0,\s*0\)|transparent/.test(c)) return c; x = x.parentElement; } return 'rgb(255,255,255)'; };
+  return { stroke: getComputedStyle(path).stroke, strokeW: +(sw * r.width / vb.width).toFixed(2), glyph: Math.round(r.width), disc: Math.round(m.getBoundingClientRect().width), discFill: getComputedStyle(m).backgroundColor, plate: bg(m.parentElement) };
+}), scope);
+for (const theme of ['dark', 'light']) test(`every done check in Start to finish is drawn at 2px or more and clears 3:1, ${theme}`, async ({ browser }, ti) => {
+  test.skip(ti.project.name !== 'desktop');
+  const { ctx, page } = await boot(browser, COOKOUT, VPS[0], theme);
+  await page.locator('[data-shell-place="plan"]').click();
+  await expect(page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(500);
+  const all = [];
+  for (const k of ['venue', 'guests', 'food', 'budget', 'decisions', 'tasks']) {
+    await page.locator('.board[data-shell-view="plan"] .yp-row[data-yp-section="' + k + '"]').click();
+    await page.waitForTimeout(400);
+    for (const m of await markFacts(page, '[data-dp-plate]')) all.push({ k, ...m });
+  }
+  console.log('PLANLIST checks ' + theme + ' ' + JSON.stringify(all));
+  expect(all.length, 'the seeded plan has done steps to measure').toBeGreaterThan(0);
+  for (const m of all) {
+    expect(m.strokeW, m.k + ': the check is drawn at 2px or more').toBeGreaterThanOrEqual(2);
+    expect(ratio(rgbOf(m.stroke), rgbOf(m.discFill)), m.k + ': the check against its disc').toBeGreaterThanOrEqual(3);
+    expect(ratio(rgbOf(m.discFill), rgbOf(m.plate)), m.k + ': the disc against its plate').toBeGreaterThanOrEqual(3);
+  }
+  await ctx.close();
+});
+
+// ─── PRESSED IN MEANS SELECTED (owner 12/15/2026: "these tiles don't press in and out based on selection") ─────────────────────────
+// The selected tile is carved (the carve token and the rim); every other tile, the done ones too, is raised. Select A, then B: the press moves.
+// Done is the green dot, not the press. One line reverts it (--neu-tile-done-shadow, neu-vp-shell.css).
+const shadowOf = (page, css) => page.evaluate((c) => { const p = document.createElement('i'); p.style.boxShadow = c; (document.querySelector('.board[data-shell-view="plan"]') || document.body).appendChild(p); const v = getComputedStyle(p).boxShadow; p.remove(); return v; }, css);
+for (const vp of VPS) for (const theme of ['dark', 'light']) test(`selecting a tile presses it in and raises the rest, done ones too, ${vp.width}x${vp.height}, ${theme}`, async ({ browser }, ti) => {
+  test.skip(ti.project.name !== 'desktop');
+  const { ctx, page } = await boot(browser, COOKOUT, vp, theme);
+  await page.locator('[data-shell-place="plan"]').click();
+  await expect(page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(600);
+  const carve = await shadowOf(page, 'var(--neu-carve), var(--neu-c-rim-carve)');
+  const T = '.board[data-shell-view="plan"] .yp-row:not([data-yp-more])';
+  const shadows = () => page.locator(T).evaluateAll((els) => els.map((e) => ({ k: e.getAttribute('data-yp-section') || e.getAttribute('data-yp-part'), sel: e.hasAttribute('data-yp-sel'), done: !!e.querySelector('.yp-st.is-done'), now: !!e.querySelector('.yp-st.is-now'), next: e.hasAttribute('data-yp-next'), sh: getComputedStyle(e).boxShadow })));
+  for (const pick of ['food', 'guests']) {
+    await page.locator(T + '[data-yp-section="' + pick + '"]').click();
+    await expect(page.locator(T + '[data-yp-section="' + pick + '"]')).toHaveAttribute('data-yp-sel', '');
+    await page.mouse.move(0, 0); await page.waitForTimeout(500);
+    const all = await shadows();
+    expect(all.filter((x) => x.sel).map((x) => x.k), 'one selected').toEqual([pick]);
+    const raise = await shadowOf(page, 'var(--neu-raise-sm)');
+    expect(raise, 'a raised tile is not the carved one').not.toBe(carve);
+    for (const x of all) {
+      if (x.sel) expect(x.sh, pick + ' selected: carved').toBe(carve);
+      else if (!x.now && !x.next) expect(x.sh, x.k + (x.done ? ' (done)' : '') + ': raised, the same as an open one').toBe(raise);
+    }
+    expect(all.some((x) => x.done && !x.sel), 'a done tile is among the raised ones').toBe(true);
+  }
+  await ctx.close();
+});
+
+// ─── EVERY DOOR OPENS IN THE RIGHT PLATE ON THE WIDE LAYOUTS (owner 12/15/2026: "for Messages, Split, Make it yours etc. ... show like here") ───
+// At 1440x900 and 1180x820 one tap on any door of the one list selects it (pressed + bar) and shows its plate: the title, a kicker (state in
+// words) when it has a state, a "Next:" line or an honest one-liner, the steps when it has a path (never an empty list), and the Open key, which
+// opens the page. Brunch and a Couples Trip, so the trip's own doors are in it. A door with no path shows its one line and the Open key.
+const BRUNCH = { ...COOKOUT, id: 'e2e-plate-brunch', type: 'Brunch', name: 'Sunday Brunch' };
+const COUPLE = { ...TRIP, id: 'e2e-plate-trip' };
+for (const [name, seed] of [['Brunch', BRUNCH], ['Couples Trip', COUPLE]]) for (const vp of VPS) {
+  test(`every door opens in the right plate, ${name}, ${vp.width}x${vp.height}`, async ({ browser }, ti) => {
+    test.skip(ti.project.name !== 'desktop');
+    test.setTimeout(240_000);
+    const { ctx, page } = await boot(browser, seed, vp, 'dark');
+    const toPlan = async () => { await page.locator('[data-shell-place="plan"]').click(); await expect(page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 }); await page.waitForTimeout(400); };
+    await toPlan();
+    const doors = (await read(page, 'page')).doors;
+    const bad = [];
+    for (const d of doors) {
+      const sel = d.id.startsWith('part:') ? '[data-yp-part="' + d.id.slice(5) + '"]' : '[data-yp-section="' + d.id + '"]';
+      const tile = page.locator('.board[data-shell-view="plan"] .yp-row' + sel);
+      try {
+        await tile.click();
+        const plate = page.locator('[data-dp-plate]');
+        await expect(plate, d.id + ': the plate is up').toBeVisible({ timeout: 4000 });
+        await expect(plate).toHaveAttribute('data-dp-open', d.id.startsWith('part:') ? d.id : d.id);
+        await expect(tile, d.id + ': the tile is selected').toHaveAttribute('data-yp-sel', '');
+        const t = await page.locator('[data-dp-title]').innerText();
+        if (!t.toLowerCase().includes(d.label.toLowerCase().slice(0, 6)) && t.trim() !== d.label) bad.push(d.id + ': title "' + t + '" for "' + d.label + '"');
+        const body = (await plate.innerText()).replace(/\s+/g, ' ');
+        if (!(/Next:|Every step is done|Start to finish|Nothing to track here yet/.test(body) || (await page.locator('[data-dp-lede]').count()))) bad.push(d.id + ': no Next line and no one-liner');
+        if (/Start to finish · 0 of 0/.test(body)) bad.push(d.id + ': an empty step list');
+        await expect(page.locator('[data-dp-key]'), d.id + ': an Open key').toBeVisible();
+      } catch (e) { bad.push(d.id + ': ' + String(e.message).split('\n')[0].slice(0, 140)); }
+    }
+    // the Open key opens the page, for each door of the list (one by one, back to Your plan between)
+    for (const d of doors) {
+      const sel = d.id.startsWith('part:') ? '[data-yp-part="' + d.id.slice(5) + '"]' : '[data-yp-section="' + d.id + '"]';
+      try {
+        await toPlan();
+        await page.locator('.board[data-shell-view="plan"] .yp-row' + sel).click();
+        await expect(page.locator('[data-dp-plate]')).toBeVisible({ timeout: 4000 });
+        const before = await page.evaluate(() => document.querySelector('.board') && document.querySelector('.board').getAttribute('data-shell-view'));
+        await page.locator('[data-dp-key]').click();
+        await page.waitForTimeout(500);
+        const after = await page.evaluate(() => ({ plate: !!document.querySelector('[data-dp-plate]'), sheet: !!document.querySelector('.sheet, [data-sheet], .gk, [role="dialog"]'), view: (document.querySelector('.board') || { getAttribute() {} }).getAttribute('data-shell-view'), pageUnder: !!document.querySelector('[data-part-page], [data-vp-path]') }));
+        if (after.plate && !after.sheet && after.view === before) bad.push(d.id + ': the Open key did nothing');
+      } catch (e) { bad.push(d.id + ' (open): ' + String(e.message).split('\n')[0].slice(0, 140)); }
+    }
+    console.log('PLANLIST plates ' + name + ' ' + vp.width + ' ' + JSON.stringify({ doors: doors.map((d) => d.id), bad }));
+    expect(bad, 'doors whose plate or Open key fails').toEqual([]);
+    await ctx.close();
+  });
+}
