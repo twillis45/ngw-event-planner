@@ -15,6 +15,7 @@
 
 // The kit's own words (no host to sign in with): it can only point to the
 // current app. Inside hostv2 the kit uses the host words (audit F-13).
+import { tripKind, tripWord } from '@app/lib/tripCopy';
 export const LINK_WHY = {
   unpublished: 'Your plan isn’t saved to your account yet. Open it once in the current app, signed in, and it saves.',
   'not-configured': 'Replies aren’t switched on for this app.',
@@ -37,7 +38,13 @@ export const NOT_SAVED_PHRASE = NOT_SAVED_NOW + ' — try again in a moment';
  * nothing to post or ask yet. Same three cases as the reply link.
  *   { why, action, label } — action 'sign-in' | 'open-app' | 'try-again' | 'none'
  */
-export function updatesNotReady({ signedIn = false, host = null } = {}) {
+export function updatesNotReady({ signedIn = false, host = null, ev = null } = {}) {
+  // A trip's words (lib/tripCopy): its updates have no "guests’ questions" to read.
+  if (ev && tripKind(ev) && !(host && host.sample)) {
+    if (signedIn) return { why: tripWord(ev, 'updatesNotReadyError'), action: 'try-again', label: 'Try again' };
+    if (host && host.openSignIn) return { why: tripWord(ev, 'updatesNotReadySignIn'), action: 'sign-in', label: 'Sign in' };
+    return { why: tripWord(ev, 'updatesNotReadySaved'), action: 'open-app', label: 'Open the current app' };
+  }
   if (host && host.sample) return { why: 'This is a sample plan, so there are no updates to post and no questions to read.', action: 'none', label: '' };
   if (signedIn) return { why: sentence(NOT_SAVED_NOW) + ', so updates and guests’ questions can’t work yet. Try again in a moment.', action: 'try-again', label: 'Try again' };
   if (host && host.openSignIn) return { why: 'Sign in to post updates and read guests’ questions. Your plan comes with you.', action: 'sign-in', label: 'Sign in' };
@@ -65,3 +72,4 @@ export function linkNotReady({ reason, signedIn = false, host = null, where = 'k
   if (where === 'shell') return { head, why: LINK_WHY.unavailable, tail: 'Nothing can go out without it.', action: 'try-again', label: 'Try again' };
   return { head, why: LINK_WHY.unpublished, tail: 'Nothing can go out without it.', action: 'open-app', label: 'Open it in the current app' };
 }
+

@@ -22997,12 +22997,12 @@ export default function HostShellV2() {
                       hero at all. The star is the honest promise of the surface,
                       not a metric, because there is no number here to state. */}
                   {neuMode ? (
-                    <p className="neu-ak-sub">Money, food, guests, weather, or what’s next — with the assumptions shown, and nothing made up.</p>
+                    <p className="neu-ak-sub">{tripWord(event, 'askBlurb', 'Money, food, guests, weather, or what’s next — with the assumptions shown, and nothing made up.')}</p>
                   ) : (
                     <SheetHero
                       eyebrow="Answered from your plan"
                       star="Ask me anything"
-                      sub="Money, food, guests, weather, or what’s next — with the assumptions shown, and nothing made up."
+                      sub={tripWord(event, 'askBlurb', 'Money, food, guests, weather, or what’s next — with the assumptions shown, and nothing made up.')}
                     />
                   )}
                   {neuMode ? (

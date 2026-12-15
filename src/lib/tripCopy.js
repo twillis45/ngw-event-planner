@@ -8,6 +8,14 @@ const type = (ev) => String((ev && ev.type) || '');
 export const tripKind = (ev) => (/couple/i.test(type(ev)) ? 'pair' : /trip/i.test(type(ev)) ? 'group' : null);
 
 const COMMON = {
+  placeNote: 'A name or a street address. Maps and the weather read from it.',
+  wentEmpty: 'Nothing has gone out yet. Updates and what you send your bookings, co-hosts and helpers show here.',
+  wentEmptyTo: 'Nothing has gone to travelers yet. Updates show here: to whom, how and when.',
+  updatesNotReadySignIn: 'Sign in to post updates. Your plan comes with you.',
+  updatesNotReadySaved: 'Updates need this plan saved to your account. Sign in from the current app first.',
+  updatesNotReadyError: 'Not saved to your account yet, so updates can’t work yet. Try again in a moment.',
+  askBlurb: 'Money, food, who’s going, weather, or what’s next — with the assumptions shown, and nothing made up.',
+  owedRow: 'Owed on bookings',
   planParts: 'Your plan has a few parts: the date, where you’re going, who’s going, the meals, and the rest. Tap one to open it.',
   vendorsNeed: 'Bookings you need', vendorsDetails: 'They have your details', vendorsConfirmed: 'Confirmed for the trip', owed: 'Owed on bookings',
   venuePlaceholder: 'For example: The Harbor Inn, or 12 Main St',
