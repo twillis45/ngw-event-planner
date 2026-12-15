@@ -570,7 +570,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn, planLights, keyWord, wxShort, calendarLate } from './neuMode.js';
+import { neuOn, planLights, keyWord, wxShort, calendarLate, lateItems, queueLate } from './neuMode.js';
 import { planDoorGroups, planLegendLine, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
@@ -6291,26 +6291,19 @@ export default function HostShellV2() {
   // label derives from the raw due number and forgives neither. Green in jest,
   // nothing on the screen. Driving the real app is what caught it.
   // The ROWS themselves, so the board can name them where it counts them.
-  const overdueRows = useMemo(() => {
+  // THE LATE ROWS ARE THE CALENDAR'S (audit R3, F-R3-3, owner 12/15/2026: "the hero has to be honest with the rest of screen").
+  // This gate counted its own rule (taskWindowClosed over event.timeline) while the tile, the rail and the Calendar read
+  // calendarLate, so the calm hero said "All quiet" over "14 late". One list now (neuMode.lateItems); the count is its length.
+  const lateRows = useMemo(() => {
     try {
-      return (event.timeline || []).filter(t =>
-        taskWindowClosed(t, event) && !isTimelineStepResolved(t));
+      return lateItems(calendarItems(event).items, localISO(getToday()))
+        .map((i) => ({ id: String(i.id), task: i.label, stepId: String(i.id).startsWith('task-') ? String(i.id).slice(5) : null }));
     } catch (_e) { return []; }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [event]);
-  const overdueShown = useMemo(() => {
-    try {
-      return (event.timeline || []).filter(t =>
-        taskWindowClosed(t, event) && !isTimelineStepResolved(t)).length;
-    } catch (_e) { return 0; }
-    // `event` alone: isTimelineStepResolved is a plain closure over this same
-    // event, rebuilt every render, so listing it would defeat the memo without
-    // adding a dependency the memo does not already have.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event]);
   const calmVeto = calmVetoFor({
     moneyWorry: (worries || []).find(w => w && String(w.category) === 'money') || null,
-    overdueCount: overdueShown,
+    overdueCount: lateRows.length,
     openCalls: openCallsN,
     stepsBeforeDay: runway && runway.days <= 7 ? runway.soon : 0,
     daysToGo: runway ? runway.days : null,
@@ -14266,7 +14259,7 @@ export default function HostShellV2() {
                   screen is the detail, "Then, in order" is the list. */}
               {/* THE CALENDAR BESIDE THE QUESTION (canvas NV1-D / NV1-IL / NV1-IP): on an iPad or a desktop, the third column (below the
                   hero on an iPad held upright) is the Calendar's own rail, so what is due and when costs no click. ?neu=1 only. */}
-              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={() => setSheet({ kind: 'calendar' })} lateAlso={queue.filter((a) => a && a.dueInDays != null && Number(a.dueInDays) < 0).length} />}
+              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={() => setSheet({ kind: 'calendar' })} lateAlso={queueLate(queue)} />}
               {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
                   what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
               {neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast && (
@@ -14279,7 +14272,7 @@ export default function HostShellV2() {
                     const today = localISO(getToday());
                     const items = calendarItems(event).items;
                     // late: the rail's own count, else the late rows the plan's order lists (the same number the rail's today bead says)
-                    const late = calendarLate(items, today) || queue.filter((a) => a && a.dueInDays != null && Number(a.dueInDays) < 0).length;
+                    const late = calendarLate(items, today) || queueLate(queue);
                     return { n: items.filter((i) => i.date === today && i.kind !== 'event' && !i.done && !i.setAside).length, late };
                   } catch { return null; }
                 })()} waiting={(() => {
@@ -15245,11 +15238,11 @@ export default function HostShellV2() {
                     <div data-overdue-here>
                       <div>{calmVeto.label}:</div>
                       <ul style={{ listStyle: 'none', margin: 'var(--sp-2) 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)' }}>
-                        {overdueRows.slice(0, 5).map((t) => (
+                        {lateRows.slice(0, 5).map((t) => (
                           <li key={t.id}>
-                            <button className="later-row" data-overdue-step={t.id}
+                            <button className="later-row" data-overdue-step={t.stepId || t.id}
                               style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: 'var(--sp-1) 0' }}
-                              onClick={() => setSheet({ kind: 'tasks', focus: t.id })}>
+                              onClick={() => setSheet(t.stepId ? { kind: 'tasks', focus: t.stepId } : { kind: 'calendar' })}>
                               <span className="t" style={{ fontWeight: 550 }}>{t.task}</span>
                               <Glyph name="chevron" size={12} className="chev" />
                             </button>
@@ -15258,7 +15251,7 @@ export default function HostShellV2() {
                       </ul>
                       <button className="mini" style={{ marginTop: 'var(--sp-2)' }} data-overdue-all
                         onClick={() => setSheet({ kind: 'tasks', focus: null })}>
-                        {overdueRows.length > 5 ? `See all ${overdueRows.length} in your checklist` : 'Open your checklist'}
+                        {lateRows.length > 5 ? `See all ${lateRows.length} in your checklist` : 'Open your checklist'}
                       </button>
                     </div>
                   )
