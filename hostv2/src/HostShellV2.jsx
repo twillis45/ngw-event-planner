@@ -14471,11 +14471,12 @@ export default function HostShellV2() {
                       {showProg && (
                         <button type="button" className="yp-prog" data-yp-prog aria-expanded={handledOpen} aria-controls="whats-counted"
                           onClick={() => setHandledOpen((o) => !o)}>
-                          {shellHandledLine()}<span className="neu-yp-hint"> · {planLegendLine()}</span>
+                          {shellHandledLine()}
                           <span className="pp-dot" aria-hidden="true"> · </span>
                           <span className="pp-wc">{handledOpen ? 'What’s counted ▴' : 'What’s counted ▾'}</span>
                         </button>
                       )}
+                      {showProg && <p className="yp-legend neu-yp-hint" data-yp-legend>{planLegendLine()}</p>}
                       {handledOpen && showProg && <div className="wc-slot" ref={setWcSlot} />}
                     </div>
                     {neuMode && roundTwoNoteOpen(event) && (
