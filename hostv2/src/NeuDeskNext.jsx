@@ -57,7 +57,8 @@ export function NeuDnKeys({ active, later }) {
       // a dialog or sheet that is open owns the keyboard
       if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return;
       const t = document.activeElement;
-      if (t && t !== document.body && t.closest) {
+      // the haptic tap's hidden switch is not a field or a control: WebKit can leave focus on it, and it takes no typing
+      if (t && t !== document.body && t.closest && !t.closest('[data-neu-press-tap]')) {
         // a field keeps its keys (L is a letter there)
         if (t.closest('input, select, textarea, [contenteditable]:not([contenteditable="false"])')) return;
         // a control Enter already presses keeps its own Enter; a picked answer (a radio) is the one exception:
