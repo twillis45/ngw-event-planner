@@ -6,7 +6,8 @@ import { groupBooked, dateIn } from './lodgingFixesSeed.mjs';
 import { bootNeu } from './neuBoardMeasure.mjs';
 
 const ISO = { refund: dateIn(60), pay: dateIn(50), head: dateIn(55), rate: dateIn(45) };
-const SEED = () => groupBooked({ moneyDates: { refundDeadline: ISO.refund, installmentDue: ISO.pay, headcountDue: ISO.head }, lodging: { ...groupBooked().lodging, deadline: ISO.rate } });
+// a group HOTEL (a rented house has no headcount date or group rate: see lodgingFixesR2RentalIsAHouse)
+const SEED = () => groupBooked({ foodChoices: { dest_lodging: 'A room block I guarantee fills' }, lodgingOptions: [], moneyDates: { refundDeadline: ISO.refund, installmentDue: ISO.pay, headcountDue: ISO.head }, lodging: { hotelName: 'The Grand', rate: 149, code: 'GRAND27', from: 'typed off the confirmation', totalCost: 3200, deadline: ISO.rate } });
 
 test('L7b the Calendar lists the refund, payment, headcount and rate-deadline dates the host typed', async ({ page }) => {
   await bootNeu(page, SEED(), { section: 'Calendar' });
