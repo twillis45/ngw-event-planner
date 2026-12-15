@@ -13,6 +13,7 @@ import { venueFor } from './venueFor';
 import { clock12 } from './clock';
 import { guestSafeText } from './guestFacing';
 import { guestCountIsConfirmed, guestCountNotice } from './guestCountFor';
+import { arrivalLines } from './lodgingArrival';
 import { STAY_FROM_PICK, STAY_FROM_PLAN, lodgingIsHeld, isHostBookedRental, stayTotals } from './lodgingIntel';
 import { readSplit, settle, formatCents } from './costSplit';
 import { normalizeCvbContact } from './cvbIntel';
@@ -1401,12 +1402,14 @@ export function draftLodgingNote(event, profile = null) {
       const by = t.payBy ? (() => { try { return fmtLongDate(t.payBy); } catch { return ''; } })() : '';
       lines.push(t.deposit != null ? `A $${t.deposit.toLocaleString('en-US')} deposit${by ? ` is due by ${by}` : ' is due'}.` : `Please have your share in by ${by}.`);
     }
+    lines.push(...arrivalLines(ev));
     lines.push('', 'Questions? Just reply here.');
     const hostR = hostName(profile);
     if (hostR) lines.push('', `— ${hostR}`);
     return { subject: `Where to stay${forName}`, body: lines.join('\n').trim() };
   }
   lines.push(rateWasNegotiated ? `We’ve lined up rooms at ${hotel}.` : `We’re staying at ${hotel}.`);
+  lines.push(...arrivalLines(ev));
   if (hasRate && code) lines.push(`The ${rateWord} is $${rate} a night — give them the code ${code} when you book.`);
   else if (hasRate) lines.push(`The ${rateWord} is $${rate} a night.`);
   else if (code) lines.push(`Give them the code ${code} when you book to get ${rateNoun}.`);

@@ -24,6 +24,8 @@ import { useMemo, useState, useCallback, useEffect, useRef, useSyncExternalStore
 import { landOn } from './focusLanding.js';
 import { occasionRequestText, REQUEST_CAVEAT, OCCASION_CHOICES } from '@app/lib/occasionRequest';
 import { copyToClipboard } from '@app/lib/clipboard';
+import { stayAddressPatch } from '@app/lib/lodgingArrival';
+import { clock12 } from '@app/lib/clock';
 import { asksIfAnyoneTravels, TRAVEL_QUESTION } from '@app/lib/destinationAsk';
 // The published rungs of the lodging ladder. Rungs 1-2 are the host's own
 // shortlist and this surface already shows those; 3 and 4 are what there is
@@ -3303,6 +3305,40 @@ function OccasionRequest({ event, patch, open }) {
   );
 }
 
+// THE ARRIVAL DETAILS (owner Q3A follow-on, 12/14/2026): typed off the confirmation, nothing looked up. The address also
+// becomes the plan's place (lib/lodgingArrival), so the hero and the note to the group say where everyone is going.
+function ArrivalDetails({ event, patch }) {
+  const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
+  const [addr, setAddr] = useState(String(stay.address || ''));
+  const [notes, setNotes] = useState(String(stay.arrivalNotes || ''));
+  const set = (k) => (e) => patch({ lodging: { ...stay, [k]: e.target.value } });
+  const c = (stay.contact && typeof stay.contact === 'object') ? stay.contact : {};
+  const who = [c.name, c.phone].map((x) => String(x || '').trim()).filter(Boolean).join(' · ');
+  return (
+    <Panel label="GETTING IN">
+      <div className="lc-row-form">
+        <label className="lc-field-label" htmlFor="lc-checkin">Check-in time</label>
+        <input className="lc-field lc-field-sm" id="lc-checkin" type="time" value={stay.checkInTime || ''} onChange={set('checkInTime')} aria-label="Check-in time" />
+        <label className="lc-field-label" htmlFor="lc-checkout">Check-out time</label>
+        <input className="lc-field lc-field-sm" id="lc-checkout" type="time" value={stay.checkOutTime || ''} onChange={set('checkOutTime')} aria-label="Check-out time" />
+        <label className="lc-field-label" htmlFor="lc-stay-address">Address of the place</label>
+        <input className="lc-field" id="lc-stay-address" placeholder="Street address" value={addr}
+          onChange={(e) => setAddr(e.target.value)} onBlur={() => patch(stayAddressPatch(event, addr))} aria-label="Address of the place you are staying" />
+        <label className="lc-field-label" htmlFor="lc-arrival-notes">Arrival notes</label>
+        <input className="lc-field" id="lc-arrival-notes" placeholder="Gate code, where to park, who meets you" value={notes}
+          onChange={(e) => setNotes(e.target.value)} onBlur={() => patch({ lodging: { ...stay, arrivalNotes: notes } })} aria-label="Arrival notes" />
+      </div>
+      {(clock12(stay.checkInTime) || clock12(stay.checkOutTime) || String(stay.address || '').trim() || who) && (
+        <p className="lc-note" data-arrival-summary>
+          {[clock12(stay.checkInTime) && `In ${clock12(stay.checkInTime)}`, clock12(stay.checkOutTime) && `out ${clock12(stay.checkOutTime)}`,
+            String(stay.address || '').trim(), who && `Host: ${who}`].filter(Boolean).join(' · ')}
+        </p>
+      )}
+      <p className="lc-note">Typed by you. Nothing here is looked up, and it goes out only when you copy it.</p>
+    </Panel>
+  );
+}
+
 function Booked({ event, patch, focus, onDone }) {
   const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
   const md = (event.moneyDates && typeof event.moneyDates === 'object') ? event.moneyDates : {};
@@ -3337,6 +3373,7 @@ function Booked({ event, patch, focus, onDone }) {
       </Panel>
       <StayTotal event={event} patch={patch} />
       <OccasionRequest event={event} patch={patch} open={pair} />
+      <ArrivalDetails event={event} patch={patch} />
       <StayDetails event={event} patch={patch} />
       <Panel label="THE MONEY-SAFE DATES">
         <p className="lc-note">Copy these off the booking confirmation — they are the ones with a deadline.</p>
