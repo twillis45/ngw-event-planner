@@ -576,6 +576,8 @@ export function applyStudioMatte(override) {
   set('--neu-c-accent-80', `rgba(${NEU.accentRgb},.8)`);
   set('--neu-c-accent-30', `rgba(${NEU.accentRgb},.3)`);
   set('--neu-c-accent-70', `rgba(${NEU.accentRgb},.7)`);
+  // The lip along a lit key's bottom edge: the accent at neuTokens.lit.lip (light .85, dark .4). Light's .4 composited to 1.36:1 on the key face (owner 12/14, "desaturated").
+  set('--neu-c-accent-lip', `rgba(${NEU.accentRgb},${NEU_TOKENS.lit.lip[isLight ? 'light' : 'dark']})`);
   // THE ONE LIT KEY, from the tokens (neuTokens.json lit + motion.dur.litBreath; owner 12/9 7:59 PM "needs tokenized").
   const LIT = NEU_TOKENS.lit;
   set('--neu-lit-breath', NEU_TOKENS.motion.dur.litBreath + 'ms');
