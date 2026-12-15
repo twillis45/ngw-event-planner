@@ -290,7 +290,7 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     // the page's subtitle says the same words in the same order
     await page.locator('[data-shell-place="plan"]').click();
     await page.waitForTimeout(500);
-    expect(await page.locator('[data-yp-prog]').textContent()).toContain('blue bar = the one you’re looking at · blue line under it = Next, what the plan does next · amber = needs you · grey = open, still to do · green = done');
+    expect(await page.locator('[data-yp-legend]').textContent()).toBe('blue bar = this one · blue line = Next · amber = needs you · grey = open · green = done');
     await page.locator('[data-shell-place="next"]').click();
     await page.waitForTimeout(500);
     // fits: Search and the foot stay in view, and nothing in the rail is clipped without a way to scroll to it

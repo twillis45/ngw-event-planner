@@ -9,7 +9,7 @@
 // is the light itself). Both are CSS custom properties set by theme.js from neuTokens.status, so no hex lives here.
 export const STATUS = Object.freeze({
   needs: Object.freeze({ key: 'needs', word: 'Needs you', color: 'amber', token: '--neu-status-needs', ring: '--neu-c-led-warn-ring' }),
-  next: Object.freeze({ key: 'next', word: 'Next', color: 'blue', note: 'what the plan does next', token: '--neu-status-now', ring: '--neu-status-now' }),
+  next: Object.freeze({ key: 'next', word: 'Next', color: 'blue', note: 'what the plan does next', token: '--neu-c-accent-ink', ring: '--neu-c-accent-ink' }),
   open: Object.freeze({ key: 'open', word: 'Open', color: 'grey', note: 'still to do', token: null, ring: null }),
   done: Object.freeze({ key: 'done', word: 'Done', color: 'green', token: '--neu-status-done', ring: '--neu-status-done' }),
 });

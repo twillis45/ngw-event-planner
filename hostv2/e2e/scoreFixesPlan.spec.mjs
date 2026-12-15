@@ -47,8 +47,8 @@ for (const [name, ev] of [['Brunch', BRUNCH], ['Couples Trip', TRIP]]) for (cons
     test.skip(ti.project.name !== 'desktop');
     const { ctx, page } = await boot(browser, ev, vp, theme);
     // red-proof hook: REDPROOF_F1=1 puts the old false phrase back in the page, and this test must fail on it
-    if (process.env.REDPROOF_F1) await page.evaluate(() => { const e = document.querySelector('[data-yp-prog]'); e.textContent = e.textContent.replace('green = done', 'green = done, pressed in'); });
-    const sub = (await page.locator('[data-yp-prog]').textContent()).replace(/\s+/g, ' ');
+    if (process.env.REDPROOF_F1) await page.evaluate(() => { const e = document.querySelector('[data-yp-legend]'); e.textContent = e.textContent.replace('green = done', 'green = done, pressed in'); });
+    const sub = (await page.locator('[data-yp-legend]').textContent()).replace(/\s+/g, ' ');
     const entries = sub.slice(sub.indexOf('blue bar')).split(' · ').map((s) => { const [color, ...w] = s.split(' = '); return { color: color.trim(), words: w.join(' = ').trim() }; });
     const done = entries.find((e) => e.color === 'green');
     expect(done, 'the subtitle has a green entry: ' + sub).toBeTruthy();
