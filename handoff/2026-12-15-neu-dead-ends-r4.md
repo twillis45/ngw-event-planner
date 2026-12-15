@@ -1,3 +1,5 @@
+## FINAL STATE (12/15 evening): F-R4-1 fixed and GREEN (139 passed, only the 3 known S2 red); 110 of 110 accounted (66 measured, 36 recipe not run, 8 reasoned); G3 crawls OPEN; F-R4-2 open. Full table: docs/audits/2026-12-15_DEAD_ENDS_AUDIT_R4.md. The sections below are the earlier state at the first push.
+
 ## STATE AT PUSH (12/15 13:40, branch neu-dead-ends-r4, from origin/neu-preview 33d439c95)
 
 **Done**

@@ -1,0 +1,262 @@
+[pwslot] slot 1 ports: base=5333 synctest=5344 gold07=5355 passgate=5366 rsvpsync=5377 passsignin=5388 workers=2
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kBs after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kBs after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kBs after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kBs after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kBs after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+
+Running 142 tests using 2 workers
+
+[1/142] [desktop] › e2e/everyDragAndHoldHasATap.spec.mjs:49:1 › PART 1: every file that binds a gesture is in the inventory with its alternative, and no entry is stale
+[2/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › seat 1440x900 neu-dark [F-R3-0]: the ask has a door forward
+[3/142] [desktop] › e2e/everyDragAndHoldHasATap.spec.mjs:62:1 › PART 1 red-proof: the scanner flags a gesture file nobody listed
+[4/142] [desktop] › e2e/everyDragAndHoldHasATap.spec.mjs:73:1 › PART 3: both hold components bind the keyboard, and HoldToSend takes a keyboard click
+[5/142] [desktop] › e2e/everySurfaceSaysTheSame.spec.mjs:35:23 › 1440x900: one source for the doors, the count and the next step
+[6/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › seat 820x1180 neu-light [F-R3-0]: the ask has a door forward
+  1) [desktop] › e2e/everySurfaceSaysTheSame.spec.mjs:35:23 › 1440x900: one source for the doors, the count and the next step 
+
+    Error: S2 count: Next step says "Plan parts · 7 of 8", Your plan says "3 of 12 sections done"
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "S2 count: Next step says \"Plan parts · 7 of 8\", Your plan says \"3 of 12 sections done\"",
+    + ]
+
+      59 |     const pointer = [...nextUp, ...keyOn].join(' | ');
+      60 |     if (!/seat/i.test(pointer)) problems.push(`S3 next: hero asks "${next.ask}" (door: Seats) but Your plan points at "${pointer}"`);
+    > 61 |     expect(problems, problems.join('\n')).toEqual([]);
+         |                                           ^
+      62 |   } finally { await ctx.close(); }
+      63 | });
+      64 |
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everySurfaceSaysTheSame.spec.mjs:61:43
+
+    Error Context: test-results/everySurfaceSaysTheSame-14-97bb3-the-count-and-the-next-step-desktop/error-context.md
+
+
+[7/142] [desktop] › e2e/everySurfaceSaysTheSame.spec.mjs:35:23 › 1180x820: one source for the doors, the count and the next step
+[8/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › seat 390x844 neu-dark [F-R3-0]: the ask has a door forward
+  2) [desktop] › e2e/everySurfaceSaysTheSame.spec.mjs:35:23 › 1180x820: one source for the doors, the count and the next step 
+
+    Error: S2 count: Next step says "Plan parts · 7 of 8", Your plan says "3 of 12 sections done"
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "S2 count: Next step says \"Plan parts · 7 of 8\", Your plan says \"3 of 12 sections done\"",
+    + ]
+
+      59 |     const pointer = [...nextUp, ...keyOn].join(' | ');
+      60 |     if (!/seat/i.test(pointer)) problems.push(`S3 next: hero asks "${next.ask}" (door: Seats) but Your plan points at "${pointer}"`);
+    > 61 |     expect(problems, problems.join('\n')).toEqual([]);
+         |                                           ^
+      62 |   } finally { await ctx.close(); }
+      63 | });
+      64 |
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everySurfaceSaysTheSame.spec.mjs:61:43
+
+    Error Context: test-results/everySurfaceSaysTheSame-11-c69b6-the-count-and-the-next-step-desktop/error-context.md
+
+
+[9/142] [desktop] › e2e/everySurfaceSaysTheSame.spec.mjs:35:23 › 820x1180: one source for the doors, the count and the next step
+[10/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › seat 1440x900 default-dark [F-R3-0]: the ask has a door forward
+  3) [desktop] › e2e/everySurfaceSaysTheSame.spec.mjs:35:23 › 820x1180: one source for the doors, the count and the next step 
+
+    Error: S2 count: Next step says "Plan parts · 7 of 8", Your plan says "3 of 12 sections done"
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "S2 count: Next step says \"Plan parts · 7 of 8\", Your plan says \"3 of 12 sections done\"",
+    + ]
+
+      59 |     const pointer = [...nextUp, ...keyOn].join(' | ');
+      60 |     if (!/seat/i.test(pointer)) problems.push(`S3 next: hero asks "${next.ask}" (door: Seats) but Your plan points at "${pointer}"`);
+    > 61 |     expect(problems, problems.join('\n')).toEqual([]);
+         |                                           ^
+      62 |   } finally { await ctx.close(); }
+      63 | });
+      64 |
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everySurfaceSaysTheSame.spec.mjs:61:43
+
+    Error Context: test-results/everySurfaceSaysTheSame-82-df4ed-the-count-and-the-next-step-desktop/error-context.md
+
+
+[11/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › seat-one 1440x900 neu-dark [F-R3-0]: the ask has a door forward
+[12/142] [desktop] › e2e/everySurfaceSaysTheSame.spec.mjs:35:23 › 390x844: one source for the doors, the count and the next step
+[13/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › seat-one 820x1180 neu-light [F-R3-0]: the ask has a door forward
+[14/142] [desktop] › e2e/everySurfaceSaysTheSame.spec.mjs:67:1 › S1 source: nothing re-derives a key word after keyWord()
+[15/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › seat-one 390x844 neu-dark [F-R3-0]: the ask has a door forward
+[16/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › seat-one 1440x900 default-dark [F-R3-0]: the ask has a door forward
+[17/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › rsvp-nudge 1440x900 neu-dark [F-R3-1]: the ask has a door forward
+[18/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › rsvp-nudge 820x1180 neu-light [F-R3-1]: the ask has a door forward
+[19/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › rsvp-nudge 390x844 neu-dark [F-R3-1]: the ask has a door forward
+[20/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › rsvp-nudge 1440x900 default-dark [F-R3-1]: the ask has a door forward
+[21/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › confirm-final-count 1440x900 neu-dark: the ask has a door forward
+[22/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › confirm-final-count 820x1180 neu-light: the ask has a door forward
+[23/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › confirm-final-count 390x844 neu-dark: the ask has a door forward
+[24/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › confirm-final-count 1440x900 default-dark: the ask has a door forward
+[25/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › budget 1440x900 neu-dark: the ask has a door forward
+[26/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › budget 820x1180 neu-light: the ask has a door forward
+[27/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › budget 390x844 neu-dark: the ask has a door forward
+[28/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › budget 1440x900 default-dark: the ask has a door forward
+[29/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › date 1440x900 neu-dark: the ask has a door forward
+[30/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › date 820x1180 neu-light: the ask has a door forward
+[31/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › date 390x844 neu-dark: the ask has a door forward
+[32/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › date 1440x900 default-dark: the ask has a door forward
+[33/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › start-time 1440x900 neu-dark: the ask has a door forward
+[34/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › start-time 820x1180 neu-light: the ask has a door forward
+[35/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › start-time 390x844 neu-dark: the ask has a door forward
+[36/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › start-time 1440x900 default-dark: the ask has a door forward
+[37/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › address 1440x900 neu-dark: the ask has a door forward
+[38/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › address 820x1180 neu-light: the ask has a door forward
+[39/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › address 390x844 neu-dark: the ask has a door forward
+[40/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › address 1440x900 default-dark: the ask has a door forward
+[41/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › guest-count 1440x900 neu-dark: the ask has a door forward
+[42/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › guest-count 820x1180 neu-light: the ask has a door forward
+[43/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › guest-count 390x844 neu-dark: the ask has a door forward
+[44/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › guest-count 1440x900 default-dark: the ask has a door forward
+[45/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › food-call 1440x900 neu-dark: the ask has a door forward
+[46/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › food-call 820x1180 neu-light: the ask has a door forward
+[47/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › food-call 390x844 neu-dark: the ask has a door forward
+[48/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › food-call 1440x900 default-dark: the ask has a door forward
+[49/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › allergy 1440x900 neu-dark: the ask has a door forward
+[50/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › allergy 820x1180 neu-light: the ask has a door forward
+[51/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › allergy 390x844 neu-dark: the ask has a door forward
+[52/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › allergy 1440x900 default-dark: the ask has a door forward
+[53/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › budget-over 1440x900 neu-dark: the ask has a door forward
+[54/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › budget-over 820x1180 neu-light: the ask has a door forward
+[55/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › budget-over 390x844 neu-dark: the ask has a door forward
+[56/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › budget-over 1440x900 default-dark: the ask has a door forward
+[57/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-pay 1440x900 neu-dark: the ask has a door forward
+[58/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-pay 820x1180 neu-light: the ask has a door forward
+[59/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-pay 390x844 neu-dark: the ask has a door forward
+[60/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-pay 1440x900 default-dark: the ask has a door forward
+[61/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-coi 1440x900 neu-dark: the ask has a door forward
+[62/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-coi 820x1180 neu-light: the ask has a door forward
+[63/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-coi 390x844 neu-dark: the ask has a door forward
+[64/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-coi 1440x900 default-dark: the ask has a door forward
+[65/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › decisions 1440x900 neu-dark: the ask has a door forward
+[66/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › decisions 820x1180 neu-light: the ask has a door forward
+[67/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › decisions 390x844 neu-dark: the ask has a door forward
+[68/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › decisions 1440x900 default-dark: the ask has a door forward
+[69/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-conflict 1440x900 neu-dark [F-R4-1]: the ask has a door forward
+[70/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-conflict 820x1180 neu-light [F-R4-1]: the ask has a door forward
+[71/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-conflict 390x844 neu-dark [F-R4-1]: the ask has a door forward
+[72/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-conflict 1440x900 default-dark [F-R4-1]: the ask has a door forward
+[73/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › catering-count 1440x900 neu-dark [F-R4-1]: the ask has a door forward
+[74/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › catering-count 820x1180 neu-light [F-R4-1]: the ask has a door forward
+[75/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › catering-count 390x844 neu-dark [F-R4-1]: the ask has a door forward
+[76/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › catering-count 1440x900 default-dark [F-R4-1]: the ask has a door forward
+[77/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-confirm 1440x900 neu-dark: the ask has a door forward
+[78/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-confirm 820x1180 neu-light: the ask has a door forward
+[79/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-confirm 390x844 neu-dark: the ask has a door forward
+[80/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-confirm 1440x900 default-dark: the ask has a door forward
+[81/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-reconfirm 1440x900 neu-dark: the ask has a door forward
+[82/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-reconfirm 820x1180 neu-light: the ask has a door forward
+[83/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-reconfirm 390x844 neu-dark: the ask has a door forward
+[84/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › vendor-reconfirm 1440x900 default-dark: the ask has a door forward
+[85/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › flights 1440x900 neu-dark: the ask has a door forward
+[86/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › flights 820x1180 neu-light: the ask has a door forward
+[87/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › flights 390x844 neu-dark: the ask has a door forward
+[88/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › flights 1440x900 default-dark: the ask has a door forward
+[89/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › lodging-call 1440x900 neu-dark: the ask has a door forward
+[90/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › lodging-call 820x1180 neu-light: the ask has a door forward
+[91/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › lodging-call 390x844 neu-dark: the ask has a door forward
+[92/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:170:3 › lodging-call 1440x900 default-dark: the ask has a door forward
+[93/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:195:3 › [def 6] seat: the plan-parts strip does not say everything is handled over this open ask
+[94/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:195:3 › [def 6] seat-one: the plan-parts strip does not say everything is handled over this open ask
+[95/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:195:3 › [def 6] rsvp-nudge: the plan-parts strip does not say everything is handled over this open ask
+[96/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:195:3 › [def 6] vendor-conflict: the plan-parts strip does not say everything is handled over this open ask
+[97/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:195:3 › [def 6] catering-count: the plan-parts strip does not say everything is handled over this open ask
+[98/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:214:1 › [def 6] calm hero: "All quiet" does not sit over a Calendar that says N late
+[99/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:235:1 › the detector flags a hero whose doors were removed, and one that only offers a button that does nothing
+[100/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:258:1 › a stepper and a chip are not a door, unless the ask is a count
+[101/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › seat 820x1180 neu-light: every control on the ask is a 44px target
+[102/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › seat 390x844 neu-dark: every control on the ask is a 44px target
+[103/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › seat-one 820x1180 neu-light: every control on the ask is a 44px target
+[104/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › seat-one 390x844 neu-dark: every control on the ask is a 44px target
+[105/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › rsvp-nudge 820x1180 neu-light: every control on the ask is a 44px target
+[106/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › rsvp-nudge 390x844 neu-dark: every control on the ask is a 44px target
+[107/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › confirm-final-count 820x1180 neu-light: every control on the ask is a 44px target
+[108/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › confirm-final-count 390x844 neu-dark: every control on the ask is a 44px target
+[109/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › budget 820x1180 neu-light: every control on the ask is a 44px target
+[110/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › budget 390x844 neu-dark: every control on the ask is a 44px target
+[111/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › date 820x1180 neu-light: every control on the ask is a 44px target
+[112/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › date 390x844 neu-dark: every control on the ask is a 44px target
+[113/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › start-time 820x1180 neu-light: every control on the ask is a 44px target
+[114/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › start-time 390x844 neu-dark: every control on the ask is a 44px target
+[115/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › address 820x1180 neu-light: every control on the ask is a 44px target
+[116/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › address 390x844 neu-dark: every control on the ask is a 44px target
+[117/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › guest-count 820x1180 neu-light: every control on the ask is a 44px target
+[118/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › guest-count 390x844 neu-dark: every control on the ask is a 44px target
+[119/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › food-call 820x1180 neu-light: every control on the ask is a 44px target
+[120/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › food-call 390x844 neu-dark: every control on the ask is a 44px target
+[121/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › allergy 820x1180 neu-light: every control on the ask is a 44px target
+[122/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › allergy 390x844 neu-dark: every control on the ask is a 44px target
+[123/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › budget-over 820x1180 neu-light: every control on the ask is a 44px target
+[124/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › budget-over 390x844 neu-dark: every control on the ask is a 44px target
+[125/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › vendor-pay 820x1180 neu-light: every control on the ask is a 44px target
+[126/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › vendor-pay 390x844 neu-dark: every control on the ask is a 44px target
+[127/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › vendor-coi 820x1180 neu-light: every control on the ask is a 44px target
+[128/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › vendor-coi 390x844 neu-dark: every control on the ask is a 44px target
+[129/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › decisions 820x1180 neu-light: every control on the ask is a 44px target
+[130/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › decisions 390x844 neu-dark: every control on the ask is a 44px target
+[131/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › vendor-conflict 820x1180 neu-light: every control on the ask is a 44px target
+[132/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › vendor-conflict 390x844 neu-dark: every control on the ask is a 44px target
+[133/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › catering-count 820x1180 neu-light: every control on the ask is a 44px target
+[134/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › catering-count 390x844 neu-dark: every control on the ask is a 44px target
+[135/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › vendor-confirm 820x1180 neu-light: every control on the ask is a 44px target
+[136/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › vendor-confirm 390x844 neu-dark: every control on the ask is a 44px target
+[137/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › vendor-reconfirm 820x1180 neu-light: every control on the ask is a 44px target
+[138/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › vendor-reconfirm 390x844 neu-dark: every control on the ask is a 44px target
+[139/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › flights 820x1180 neu-light: every control on the ask is a 44px target
+[140/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › flights 390x844 neu-dark: every control on the ask is a 44px target
+[141/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › lodging-call 820x1180 neu-light: every control on the ask is a 44px target
+[142/142] [desktop] › e2e/everyAskHasADoor.spec.mjs:278:3 › lodging-call 390x844 neu-dark: every control on the ask is a 44px target
+  Slow test file: [desktop] › e2e/everyAskHasADoor.spec.mjs (6.3m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  3 failed
+    [desktop] › e2e/everySurfaceSaysTheSame.spec.mjs:35:23 › 1440x900: one source for the doors, the count and the next step 
+    [desktop] › e2e/everySurfaceSaysTheSame.spec.mjs:35:23 › 1180x820: one source for the doors, the count and the next step 
+    [desktop] › e2e/everySurfaceSaysTheSame.spec.mjs:35:23 › 820x1180: one source for the doors, the count and the next step 
+  139 passed (6.9m)
+RUN4 DONE
