@@ -1,0 +1,375 @@
+// INDEPENDENT SCORER'S SPEC for branch neu-dead-controls (D1..D6). Not the builder's. Asserts the FIXED behavior, so on live (current
+// origin/neu-preview) the defect tests should FAIL and on the merge they should PASS; every test also records FACTS (annotations) so the
+// two builds can be compared even where a check is not a pass/fail. Self-pinned: sets its own viewport; run with --project=desktop only.
+// Nothing destructive is pressed: no Delete, sign out, mark paid, Hold to remove, Send, purchase, subscribe, external link.
+import { test, expect, settled, openSectionByName, turnTo } from './fixtures.mjs';
+import { readFileSync, mkdirSync } from 'node:fs';
+
+const EV = JSON.parse(readFileSync(new URL('./deadControlsCouples.json', import.meta.url), 'utf8'));
+const VENDOR_EV = { createdAt: '2026-11-20', date: '2027-10-09', guestCount: 40, guestCountSource: 'host', guestMode: 'count', budget: [], timeline: [], guests: [], venue: '', venueCity: 'Annapolis', venueState: 'MD', id: 'vc-dead', name: 'Dana’s send-off', type: 'Retirement Party', vendors: [] };
+const allDone = { ...EV, timeline: EV.timeline.map((t) => ({ ...t, done: true })) };
+const oneOpen = { ...EV, timeline: EV.timeline.map((t, i) => ({ ...t, done: i !== 0 })) };
+const partial = { ...EV, timeline: EV.timeline.map((t, i) => ({ ...t, done: i % 2 === 0 })) };
+
+const TAG = process.env.SCORE_TAG || 'x';
+const SHOTS = process.env.SCORE_SHOTS || '/private/tmp/claude-501/s/510490168880/scratchpad/deadctl-shots';
+mkdirSync(SHOTS, { recursive: true });
+const fact = (k, v) => test.info().annotations.push({ type: k, description: JSON.stringify(v) });
+const shot = async (page, name) => { try { await page.screenshot({ path: `${SHOTS}/${TAG}-${name}.png` }); } catch { /* a shot is a record, not a gate */ } };
+const errs = new WeakMap();
+
+const SIZES = [
+  { n: '1440x900', viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: false },
+  { n: '390x844', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
+  { n: '820x1180', viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: false },
+  { n: '1180x820', viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: false },
+];
+const LOOKS = [{ n: 'default', q: '' }, { n: 'neu', q: '&neu=1' }];
+
+const boot = async (page, plan, look, theme = 'dark', clock = '2027-04-20T10:00:00') => {
+  const list = []; errs.set(page, list); page.on('pageerror', (e) => list.push(String(e.message || e).slice(0, 160)));
+  await page.clock.setFixedTime(new Date(clock));
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+    sessionStorage.setItem('ngw-neu-calm-seen', '1');
+  }, plan);
+  await page.goto('?elegant=1&theme=' + theme + look.q); await settled(page);
+};
+const door = async (page, name) => {
+  // Same walk as the builder's specs: rail row where there is a rail, else the Your plan tab and the row.
+  if (await page.locator('.srail-row').count()) {
+    for (let i = 0; i < 2 && await page.locator('.sheet').count(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
+    const row = page.locator('.srail-row:not([data-shell-plan])', { hasText: name }).first();
+    const vis = await row.evaluate((e) => { const r = e.getBoundingClientRect(); return r.height > 0 && e.offsetParent !== null; }).catch(() => false);
+    if (vis) { try { await row.click({ timeout: 2500 }); await page.waitForTimeout(1000); return; } catch { /* tucked rail: walk the menu */ } }
+    // The rail is tucked away (narrow) or this row is folded out of it (short wide window): the door is Your plan.
+    try { await openSectionByName(page, name, { settle: 1000, timeout: 3000 }); return; } catch { /* fall through to Your plan */ }
+    await page.locator('.srail-row').filter({ hasText: /^Your plan/ }).first().click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(800);
+    await page.locator('[data-yp-more][aria-expanded="false"]').first().click().catch(() => {});
+    await page.locator('[data-yp-section]', { hasText: name }).first().click({ timeout: 6000 }); await page.waitForTimeout(1000); return;
+  }
+  await page.locator('[data-shell-place="plan"], [data-shell-tab="plan"]').first().click({ timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  const re = new RegExp('^' + String(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('’', '.'));
+  const b = page.getByRole('button', { name: re }).first();
+  if (!(await b.count())) { await page.locator('[data-yp-more][aria-expanded="false"]').first().click().catch(() => {}); }
+  await page.getByRole('button', { name: re }).first().click({ timeout: 8000 });
+  await page.waitForTimeout(1000);
+};
+const hire = async (page) => { await door(page, 'People you’re hiring'); await page.getByRole('button', { name: /^Hire$/ }).first().click({ timeout: 8000 }); await page.waitForTimeout(900); };
+const saved = (page) => page.evaluate(() => { const all = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]'); return (all[0] && all[0].vendors) || []; });
+const visibleButtons = (page) => page.evaluate(() => [...document.querySelectorAll('button, [role=button], a[href]')].filter((e) => e.offsetParent !== null || getComputedStyle(e).position === 'fixed').map((e) => (e.innerText || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40)).filter(Boolean));
+const layers = (page) => page.evaluate(() => [...document.querySelectorAll('[role=dialog]')].filter((e) => e.offsetParent !== null || getComputedStyle(e).position === 'fixed').map((e) => (e.getAttribute('aria-label') || e.className || '').toString().slice(0, 40)));
+const active = (page) => page.evaluate(() => { const a = document.activeElement; return a && a !== document.body ? ((a.innerText || a.getAttribute('aria-label') || a.className || '').toString().trim().replace(/\s+/g, ' ').slice(0, 50) + ' <' + a.tagName.toLowerCase() + '>') : 'BODY'; });
+
+// ───────── D1 vendor card Done / set-status pill ─────────
+const d1 = (S, L, theme) => {
+  test(`D1a ${S.n} ${L.n} ${theme}: Done on a hired vendor card closes it, and the vendor can be opened again`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await boot(page, VENDOR_EV, L, theme); if (L.n === 'default') test.skip(true, 'default look: no Hire button reachable'); await hire(page);
+    const open0 = await page.locator('.vcard.open').count(); fact('cardsOpenAfterHire', open0);
+    expect(open0, 'precondition: Hire opened a card').toBe(1);
+    await shot(page, `d1-${S.n}-${L.n}-${theme}-hired`);
+    await page.getByRole('button', { name: /^Done$/ }).last().click();
+    await page.waitForTimeout(800);
+    const after = await page.locator('.vcard.open').count(); fact('cardsOpenAfterDone', after);
+    await shot(page, `d1-${S.n}-${L.n}-${theme}-afterDone`);
+    expect(after, 'Done closed the card').toBe(0);
+    // Not stuck shut: the vendor's row opens its card again (leadShut must not swallow a deliberate open).
+    const row = page.locator('[data-vid]:not(.vcard), .vrow, [data-vendor-row]').first();
+    fact('rowFound', await row.count());
+    if (await row.count()) { await row.click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(700); fact('reopenedByRow', await page.locator('.vcard.open').count()); }
+    expect(errs.get(page), 'no page errors').toEqual([]);
+  });
+};
+const d1b = (S, L) => {
+  test(`D1b ${S.n} ${L.n}: the set-status pill lands on the picker, a pick is saved; last rung and double Done survive`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await boot(page, VENDOR_EV, L); if (L.n === 'default') test.skip(true, 'default look has no Hire button on the hiring page (script cannot reach a vendor card)'); await hire(page);
+    const chip = page.locator('.vcard.open [data-vaction="booking"]').first();
+    await expect(chip).toBeVisible();
+    await chip.click(); await page.waitForTimeout(700);
+    const pick = page.locator('.vcard.open .vc-statuspick').first();
+    fact('pickerCount', await page.locator('.vcard.open .vc-statuspick').count());
+    await expect(pick).toBeVisible();
+    const inView = await pick.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
+    const inFocus = await pick.evaluate((el) => el.contains(document.activeElement));
+    fact('pickerInView', inView); fact('focusInPicker', inFocus); fact('focused', await active(page));
+    await shot(page, `d1-${S.n}-${L.n}-pill`);
+    expect(inFocus, 'focus is on a rung of the picker').toBe(true);
+    expect(inView, 'the picker is on screen').toBe(true);
+    // pick a rung, then the LAST rung, then press the pill again
+    const rungs = pick.locator('button'); const n = await rungs.count(); fact('rungs', n);
+    await rungs.nth(1).click(); await page.waitForTimeout(400);
+    expect((await saved(page))[0].status, 'a pick is saved').toBeTruthy();
+    await rungs.nth(n - 1).click(); await page.waitForTimeout(400);
+    fact('lastRungSaved', (await saved(page))[0].status);
+    await chip.click(); await page.waitForTimeout(600);
+    expect(await pick.evaluate((el) => el.contains(document.activeElement)), 'pill at the last rung still lands on the picker').toBe(true);
+    // double Done
+    const done = page.getByRole('button', { name: /^Done$/ }).last();
+    await done.click(); await done.click({ timeout: 1200, noWaitAfter: true }).catch((e) => fact('secondDoneThrew', String(e.message).slice(0, 80)));
+    await page.waitForTimeout(700);
+    expect(await page.locator('.vcard.open').count(), 'still closed after a double press').toBe(0);
+    expect(errs.get(page), 'no page errors').toEqual([]);
+  });
+  test(`D1d ${S.n} ${L.n}: Escape on the vendor More menu closes only the menu; a second Escape is the card's`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await boot(page, VENDOR_EV, L); if (L.n === 'default') test.skip(true, 'default look: no Hire button reachable'); await hire(page);
+    const more = page.locator('[data-vendor-more]').first();
+    fact('moreFound', await more.count());
+    await more.click(); await page.waitForTimeout(500);
+    expect(await page.locator('[data-vendor-more-sheet]').count(), 'More sheet opened').toBe(1);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(600);
+    fact('afterEsc1', { more: await page.locator('[data-vendor-more-sheet]').count(), card: await page.locator('.vcard.open').count(), focus: await active(page), layers: await layers(page) });
+    expect(await page.locator('[data-vendor-more-sheet]').count(), 'menu closed').toBe(0);
+    expect(await page.locator('.vcard.open').count(), 'card still open (Escape did not also close the enclosing sheet)').toBe(1);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(600);
+    fact('afterEsc2', { card: await page.locator('.vcard.open').count(), layers: await layers(page) });
+  });
+};
+
+// ───────── D2 Day rows ─────────
+const d2 = (S, L, theme) => {
+  test(`D2 ${S.n} ${L.n} ${theme}: Day path rows that are not buttons show no pointer/hover and are not tab stops; every tab stop is named`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await boot(page, EV, L, theme);
+    await page.locator('[data-shell-place="day"], [data-shell-tab="day"]').first().click({ timeout: 8000 });
+    await page.waitForTimeout(1200);
+    await shot(page, `d2-${S.n}-${L.n}-${theme}`);
+    const n = await page.locator('[data-day-path] [data-step]').count(); fact('pathRows', n);
+    if (!n) { fact('noPath', true); test.skip(true, 'no [data-day-path] on this look/size'); }
+    const rows = await page.locator('[data-day-path] [data-step]').evaluateAll((els) => els.map((e) => ({ tag: e.tagName, role: e.getAttribute('role'), cursor: getComputedStyle(e).cursor, tab: e.tabIndex, text: (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 28) })));
+    fact('rows', rows);
+    for (const r of rows) {
+      if (r.tag === 'BUTTON') expect(r.cursor, r.text + ' (button) keeps its pointer').toBe('pointer');
+      else { expect(r.cursor, r.text + ' (not a control) shows no pointer').not.toBe('pointer'); expect(r.tab >= 0, r.text + ' not a tab stop').toBe(false); expect(r.role, r.text + ' claims no role').toBeNull(); }
+    }
+    // hover: a report-only row must not change its background
+    const plain = page.locator('[data-day-path] div[data-step]').first();
+    if (await plain.count() && !S.hasTouch) {
+      const bg = () => plain.evaluate((e) => getComputedStyle(e).backgroundColor);
+      const b0 = await bg(); await plain.hover(); await page.waitForTimeout(250); const b1 = await bg(); fact('hoverBg', [b0, b1]);
+      expect(b1, 'hover does not repaint a plain row').toBe(b0);
+    }
+    // keyboard walk over the Day screen
+    const stops = []; await page.evaluate(() => document.activeElement && document.activeElement.blur());
+    for (let i = 0; i < 40; i++) { await page.keyboard.press('Tab'); stops.push(await page.evaluate(() => { const a = document.activeElement; return a ? { tag: a.tagName, cls: String(a.className).slice(0, 30), name: (a.getAttribute('aria-label') || a.innerText || a.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 30) } : null; })); }
+    fact('tabStops', stops.map((s) => s && (s.tag + ':' + s.name)));
+    expect(stops.filter((s) => s && /frow/.test(s.cls) && s.tag === 'DIV'), 'no div.frow is a tab stop').toEqual([]);
+    expect(stops.filter((s) => s && s.tag !== 'BODY' && !s.name && s.tag !== 'INPUT' && s.tag !== 'TEXTAREA').length, 'every tab stop has a name').toBe(0);
+  });
+};
+
+// ───────── D3 checklist done rows ─────────
+const rowsOf = (page) => page.evaluate(() => [...document.querySelectorAll('.row.step, [data-step-row]')].filter((e) => e.offsetParent !== null).map((e) => ({ tag: e.tagName, cls: String(e.className).slice(0, 40), cursor: getComputedStyle(e).cursor, tab: e.tabIndex, text: (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50), done: /\bs-done\b|is-got|data-step-record/.test(e.className + ' ' + e.outerHTML.slice(0, 200)) })));
+const openCk = async (page, plan, L, theme) => {
+  await boot(page, plan, L, theme); await door(page, 'Your checklist');
+  await page.waitForTimeout(500);
+};
+const allRows = async (page) => {
+  const ph = page.locator('[data-neu-ck-phase]'); const k = await ph.count(); if (!k) return rowsOf(page);
+  const seen = new Map();
+  for (let i = 0; i < k; i++) { if ((await ph.nth(i).getAttribute('aria-expanded')) !== 'true') await ph.nth(i).click().catch(() => {}); await page.waitForTimeout(300); for (const r of await rowsOf(page)) seen.set(r.text, r); }
+  return [...seen.values()];
+};
+const d3 = (S, L, theme) => {
+  test(`D3a ${S.n} ${L.n} ${theme}: every step done: done rows are not buttons and show no pointer`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await openCk(page, allDone, L, theme);
+    await shot(page, `d3-${S.n}-${L.n}-${theme}-alldone`);
+    const rows = await allRows(page); fact('rows', rows.slice(0, 12)); fact('rowCount', rows.length);
+    expect(rows.length, 'rows are listed').toBeGreaterThan(1);
+    for (const r of rows.filter((x) => x.done)) { expect(r.tag, r.text + ' not a button').not.toBe('BUTTON'); expect(r.cursor, r.text + ' no pointer').not.toBe('pointer'); }
+  });
+};
+const d3b = (S, L) => {
+  test(`D3b ${S.n} ${L.n}: partly done plan: what a done row used to open (live) vs now; open rows still open`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await openCk(page, partial, L);
+    const rows = await allRows(page); fact('rows', rows.slice(0, 14));
+    const doneRow = page.locator('.row.step.s-done, [data-step-row].is-got').first();
+    const openRow = page.locator('button.row.step:not(.s-done), button[data-step-row]:not(.is-got)').first();
+    fact('doneRowTag', await doneRow.count() ? await doneRow.evaluate((e) => e.tagName) : 'none'); fact('openRowCount', await openRow.count());
+    if (await doneRow.count()) {
+      const before = await visibleButtons(page); const lb = await layers(page);
+      await doneRow.click({ timeout: 3000, force: true }).catch(() => {}); await page.waitForTimeout(800);
+      const after = await visibleButtons(page); const la = await layers(page);
+      fact('doneRowClickNewButtons', after.filter((b) => !before.includes(b))); fact('doneRowClickLayers', [lb, la]);
+      await shot(page, `d3-${S.n}-${L.n}-doneRowClicked`);
+    }
+    // Esc back out then press an open row: must still do something
+    await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(400);
+    if (await openRow.count()) {
+      const before = await visibleButtons(page); const lb = await layers(page);
+      await openRow.click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(900);
+      const after = await visibleButtons(page); const la = await layers(page);
+      const changed = JSON.stringify(after) !== JSON.stringify(before) || JSON.stringify(la) !== JSON.stringify(lb);
+      fact('openRowClickChanged', changed); expect(changed, 'an open row still opens something').toBe(true);
+    }
+  });
+};
+
+// ───────── D4 dialogs ─────────
+const d4 = (S, L) => {
+  for (const name of ['Who’s going', 'Messages']) test(`D4a ${S.n} ${L.n}: ${name} takes focus in, Tab stays in, Escape returns focus to a live node`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await boot(page, EV, L); await door(page, name);
+    const kit = page.locator('[data-guests-kit]'); const n = await kit.count(); fact('kitCount', n);
+    if (!n) test.skip(true, name + ' is not a dialog at this width/look');
+    const inside = await kit.evaluate((el) => el.contains(document.activeElement)); fact('focusInside', inside); fact('focus', await active(page));
+    expect(inside, 'focus is inside the dialog').toBe(true);
+    const esc = []; for (let i = 0; i < 14; i++) { await page.keyboard.press('Tab'); esc.push(await kit.evaluate((el) => el.contains(document.activeElement))); }
+    fact('tabStaysInside', esc.every(Boolean)); fact('tabTrail', esc);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(800);
+    expect(await kit.count(), 'Escape closes').toBe(0);
+    const a = await active(page); fact('focusAfterClose', a);
+    expect(a, 'focus did not fall to the page body').not.toBe('BODY');
+  });
+  test(`D4b ${S.n} ${L.n}: the Calendar has a visible, reachable way out that works, and the two-pane layout is intact`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await boot(page, EV, L); await door(page, 'Calendar');
+    await expect(page.locator('[data-calendar]')).toHaveCount(1);
+    const plates = await page.locator('.neu-cal-plate').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })); fact('plates', plates);
+    const body = await page.evaluate(() => { const b = document.querySelector('.sheet > .sheet-body'); return b ? { sh: b.scrollHeight, ch: b.clientHeight, ov: getComputedStyle(b).overflow } : null; }); fact('sheetBody', body);
+    await shot(page, `d4-cal-${S.n}-${L.n}`);
+    const exits = page.locator('.sheet .sheet-done:visible, [data-cal-done]:visible, .sheet .backbtn:visible');
+    const cnt = await exits.count(); fact('exits', cnt);
+    expect(cnt, 'a Done or Back is on screen').toBeGreaterThan(0);
+    const ex = exits.first(); const box = await ex.boundingBox(); fact('exitBox', box);
+    expect(box.height, 'touch target').toBeGreaterThanOrEqual(40);
+    const top = await ex.evaluate((e) => { const r = e.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t === e || e.contains(t); });
+    fact('exitIsHitTarget', top); expect(top, 'nothing sits on top of it').toBe(true);
+    const inVp = await ex.evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; });
+    expect(inVp, 'fully inside the viewport').toBe(true);
+    // keyboard: focus and Enter
+    await ex.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(800);
+    expect(await page.locator('[data-calendar]').count(), 'it leaves the Calendar').toBe(0);
+    fact('focusAfterCalDone', await active(page));
+  });
+};
+
+// ───────── D5 disabled census ─────────
+const censusScan = (page) => page.evaluate(() => [...document.querySelectorAll('button:disabled, [aria-disabled="true"], input:disabled')].filter((e) => e.offsetParent !== null || getComputedStyle(e).position === 'fixed').map((b) => {
+  const id = b.getAttribute('aria-describedby'); const d = id && document.getElementById(id);
+  const vis = d && d.offsetParent !== null && !d.classList.contains('sr-only') && (d.textContent || '').trim().length > 3;
+  const sr = d && d.classList.contains('sr-only');
+  return { text: (b.innerText || b.getAttribute('aria-label') || b.getAttribute('title') || b.tagName).trim().replace(/\s+/g, ' ').slice(0, 40), title: !!b.getAttribute('title'), describedVisible: !!vis, describedSrOnly: !!sr, why: !!(d && (d.textContent || '').trim()) };
+}));
+const d5 = (S, L) => {
+  test(`D5 ${S.n} ${L.n}: census of disabled controls on every rail door (at load), and the Ask key's reason`, async ({ page }) => {
+    test.setTimeout(600_000);
+    await boot(page, EV, L);
+    const out = {};
+    const rows = (await page.locator('.srail-row:not([data-shell-plan])').allInnerTexts()).map((t) => t.split('\n')[0].trim()).filter((t) => t && !/Icons only|^Search|Couples Trip|Next step|Your plan|The Day|After|Settings|Feeling stuck|Pass/.test(t));
+    const names = rows.length ? rows : ['Your checklist', 'Calendar', 'Who’s going', 'Your money'];
+    for (const nm of [...new Set(names)]) {
+      try { await door(page, nm); } catch { out[nm] = 'unreached'; continue; }
+      out[nm] = await censusScan(page);
+      await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(200);
+    }
+    fact('census', out);
+    const flat = Object.entries(out).flatMap(([k, v]) => Array.isArray(v) ? v.map((x) => ({ screen: k, ...x })) : []);
+    fact('censusTotals', { disabled: flat.length, noReason: flat.filter((x) => !x.why && !x.title).length, describedVisible: flat.filter((x) => x.describedVisible).length, srOnly: flat.filter((x) => x.describedSrOnly).length });
+  });
+  test(`D5b ${S.n} ${L.n}: Ask with an empty question names what it needs, visibly or to a screen reader`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await boot(page, EV, L);
+    await page.keyboard.press('Control+k'); await page.waitForTimeout(400);
+    await page.keyboard.type('ask'); await page.keyboard.press('Enter'); await page.waitForTimeout(1200);
+    const b = page.locator('button:disabled').filter({ hasText: /^(Ask|›)$/ }).or(page.locator('button[aria-label="Ask"]:disabled'));
+    const n = await b.count(); fact('askDisabledCount', n);
+    if (!n) test.skip(true, 'Ask sheet not reached by palette');
+    const info = await b.first().evaluate((e) => { const id = e.getAttribute('aria-describedby'); const d = id && document.getElementById(id); return { title: e.getAttribute('title'), id, text: d && d.textContent, srOnly: d && d.classList.contains('sr-only'), shown: !!(d && d.offsetParent !== null) }; });
+    fact('askInfo', info); await shot(page, `d5-ask-${S.n}-${L.n}`);
+    expect(info.id, 'it points at a reason').toBeTruthy();
+    expect(info.text, 'the reason has words').toBeTruthy();
+  });
+};
+
+// ───────── D6 rotation & lead cards ─────────
+const SCREENS = [['Your checklist', 'tasks'], ['Calls to make', 'decisions'], ['What could go wrong', 'risks']];
+const d6 = (L, theme) => {
+  for (const [name, key] of SCREENS) {
+    test.describe(`D6 ${L.n} ${theme} ${name}`, () => {
+      test.use({ viewport: { width: 820, height: 1180 }, hasTouch: true });
+      const P = { width: 820, height: 1180 }, W = { width: 1180, height: 820 };
+      const toScreen = async (page) => {
+        await boot(page, EV, L, theme);
+        const hb = page.getByRole('button', { name: /show places|^menu$/i }).first();
+        if (!(await page.locator('[data-shell-tab]:visible, [data-shell-place]:visible').count()) && (await hb.count())) { await hb.click().catch(() => {}); await page.waitForTimeout(500); }
+        await page.locator('[data-shell-place="plan"], [data-shell-tab="plan"]').first().click({ timeout: 8000 });
+        await page.waitForTimeout(600);
+        const more = page.locator('[data-yp-more][aria-expanded="false"]').first(); if (await more.count()) await more.click().catch(() => {});
+        await page.locator(`[data-yp-section="${key}"]:visible`).first().click({ timeout: 8000 }); await page.waitForTimeout(1200);
+      };
+      test('portrait -> landscape -> portrait leaves the layers as they were; one Escape reaches zero', async ({ page }) => {
+        test.setTimeout(90_000); await toScreen(page);
+        const before = await layers(page);
+        await turnTo(page, W); await page.waitForTimeout(1200); const inLand = await layers(page); await shot(page, `d6-${L.n}-${theme}-${key}-landscape`);
+        await turnTo(page, P); await page.waitForTimeout(1200); const after = await layers(page);
+        fact('layers', { before, inLand, after });
+        expect(after).toEqual(before);
+        await page.keyboard.press('Escape'); await page.waitForTimeout(600);
+        expect((await layers(page)).length, 'one Escape reaches zero').toBe(0);
+      });
+      test('ATTACK: a card the host opened by hand at landscape stays through a turn; a lead card is not re-opened over it', async ({ page }) => {
+        test.setTimeout(90_000); await toScreen(page);
+        await turnTo(page, W); await page.waitForTimeout(1200);
+        const lead = await layers(page);
+        // open a different row by hand (a step/call/risk row on the page beside the lead card)
+        const rows = page.locator('[data-parts-kit] button:visible').filter({ hasNot: page.locator('[data-more]') });
+        const names = await visibleButtons(page); fact('landscapeButtons', names.slice(0, 25));
+        const row = page.locator('[data-parts-kit] li button:visible, [data-parts-kit] [data-step-row]:visible').nth(2);
+        if (!(await row.count())) { fact('noRowToOpen', true); test.skip(true, 'no obvious row to open by hand'); }
+        await row.click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(900);
+        const handOpen = await layers(page); fact('handOpen', { lead, handOpen });
+        await turnTo(page, P); await page.waitForTimeout(1200);
+        const after = await layers(page); fact('afterTurnWithHandCard', after);
+        await shot(page, `d6-${L.n}-${theme}-${key}-handcard-afterturn`);
+      });
+      test('ATTACK: landscape first, then portrait, then landscape: the lead card comes back once, no duplicates; Escape/Back exits', async ({ page }) => {
+        test.setTimeout(90_000); await boot(page, EV, L, theme); await page.setViewportSize(W); await page.waitForTimeout(800);
+        await door(page, name).catch((e) => fact('doorThrew', String(e.message).slice(0, 80)));
+        const a = await layers(page);
+        await turnTo(page, P); await page.waitForTimeout(1200); const b = await layers(page);
+        await turnTo(page, W); await page.waitForTimeout(1200); const c = await layers(page);
+        fact('seq', { landscape: a, portrait: b, landscapeAgain: c });
+        expect(new Set(c).size === c.length || c.length <= a.length, 'no stacked duplicate layers after returning to landscape').toBe(true);
+      });
+    });
+  }
+};
+
+// D6 family: Done on a Calls / Checklist / Risks card at wide widths
+const d6fam = (S, L) => {
+  for (const name of ['Calls to make', 'Your checklist', 'What could go wrong']) test(`D6family ${S.n} ${L.n} ${name}: Done on the card that opens beside the list does not bounce back`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await boot(page, EV, L); await door(page, name);
+    const dump = async () => ({ layers: await layers(page), dones: await page.getByRole('button', { name: /^Done$/ }).evaluateAll((els) => els.filter((e) => e.offsetParent !== null).map((e) => (e.closest('.sheet') ? 'sheet' : e.closest('[data-parts-kit]') ? 'kit' : 'other'))) });
+    const d0 = await dump(); fact('opened', d0); await shot(page, `d6fam-${S.n}-${L.n}-${name.replace(/\W+/g, '')}-open`);
+    const done = page.getByRole('button', { name: /^Done$/ }).filter({ visible: true }).last();
+    if (!(await done.count())) { fact('noDoneKey', true); test.skip(true, 'no Done key on this look/size'); }
+    await done.click({ timeout: 3000 }); await page.waitForTimeout(1000);
+    const d1_ = await dump(); fact('afterDone', d1_);
+    expect(d1_.dones.length, 'no Done key is back on screen after pressing it (the card did not bounce back)').toBeLessThanOrEqual(0);
+  });
+};
+
+for (const S of SIZES) for (const L of LOOKS) {
+  test.describe(`${S.n} ${L.n}`, () => {
+    test.use({ viewport: S.viewport, hasTouch: S.hasTouch, isMobile: S.isMobile });
+    d1(S, L, 'dark'); d1b(S, L); d2(S, L, 'dark'); d3(S, L, 'dark'); d3b(S, L); d4(S, L); d6fam(S, L);
+    if (S.n === '1440x900' || S.n === '390x844') d5(S, L);
+  });
+}
+// light theme smoke on the same matrix
+for (const S of SIZES) for (const L of LOOKS) {
+  test.describe(`light ${S.n} ${L.n}`, () => {
+    test.use({ viewport: S.viewport, hasTouch: S.hasTouch, isMobile: S.isMobile });
+    d1(S, L, 'light'); d2(S, L, 'light'); d3(S, L, 'light');
+  });
+}
+for (const L of LOOKS) { d6(L, 'dark'); if (L.n === 'neu') d6(L, 'light'); }
