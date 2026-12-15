@@ -20,6 +20,8 @@ const COMMON = {
   planParts: 'Your plan has a few parts: the date, where you’re going, who’s going, the meals, and the rest. Tap one to open it.',
   vendorsNeed: 'Bookings you need', vendorsDetails: 'They have your details', vendorsConfirmed: 'Confirmed for the trip', owed: 'Owed on bookings',
   venuePlaceholder: 'For example: The Harbor Inn, or 12 Main St',
+  passNothing: 'The companies you book pay us nothing — no lead fees, no pay-to-play placement, nothing baked into their quotes. That’s why the pass exists.',
+  waitingBookings: 'bookings',
 };
 const WORDS = {
   pair: {
