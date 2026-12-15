@@ -165,6 +165,9 @@ export const BRAND = Object.freeze({
   // and a test asserts exactly that — the split is a typographic decision, not
   // a second copy of the name.
   wordmark: WORDMARK,
+  // The two-line promise under the wordmark on the splash. One place: the splash reads it, and a test holds the
+  // PWA manifest's description (public/hostv2-manifest.json, which cannot import this) to the same words.
+  tagline: Object.freeze(['the details are ours.', 'the day is yours.']),
 });
 
 export default BRAND;

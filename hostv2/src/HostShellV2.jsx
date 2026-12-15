@@ -1901,6 +1901,9 @@ export default function HostShellV2() {
       aria-label="Skip intro"
     >
       <div className="sp-glow" />
+      {/* .sp-group is display:contents on a phone (the children keep their own seats); from 700 wide it is the one centered
+          column the whole lockup sits in (styles.css, "THE SPLASH ON A WIDE SCREEN"). */}
+      <div className="sp-group">
       <div className="sp-stack">
         {/* READ FROM THE BRAND OWNER, 2026-09-23. These two lines were carved
             as "Event" / "Boss" and survived the rename — the largest type in the
@@ -1916,8 +1919,9 @@ export default function HostShellV2() {
       </div>
       <div className="sp-caps">{BRAND.caps}</div>
       <div className="sp-line">
-        <span className="sp-line-1">the details are ours.</span>
-        <span className="sp-line-2">the day is yours.</span>
+        <span className="sp-line-1">{BRAND.tagline[0]}</span>
+        <span className="sp-line-2">{BRAND.tagline[1]}</span>
+      </div>
       </div>
     </div>
   ) : null;
