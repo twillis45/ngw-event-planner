@@ -621,7 +621,7 @@
 [data-neu] .neu-cal-key [data-key-says]{ color:var(--neu-c-muted); }
 [data-neu] .neu-cal-key .cal-more{ font-size:var(--neu-ty-sub); }
 [data-neu] .cal-key-today{ width:16px; height:16px; border:0; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
-[data-neu] .cal-key-day{ border:0; box-shadow:inset 0 0 0 2px var(--neu-c-ink2); }
+[data-neu]{ --cal-day-ring:var(--neu-c-ink2); --cal-day-r:var(--neu-r-key); }   /* the event day's outline and its key swatch (styles.css): the plate's ink, the key's radius */
 [data-neu] .neu-cal-key:focus-visible{ outline:2px solid var(--neu-c-focus, var(--steel)); outline-offset:3px; }
 @media (prefers-reduced-motion:reduce){ [data-neu] .neu-late-fold svg{ transition:none; } }
 /* The rail reads like canvas CA1 (owner screenshot 12/9 13:10: "does this match the cal screens we created on canvas"):
