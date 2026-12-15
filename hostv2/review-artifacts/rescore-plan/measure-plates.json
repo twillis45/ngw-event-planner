@@ -1,0 +1,260 @@
+{
+ "plate-Brunch-dark-D-Messages": {
+  "title": "Messages, detail",
+  "rows": [
+   "Everything that went out"
+  ],
+  "text": "Messages What you’ve sent, and what came of it Open On this page Everything that went out",
+  "plateH": 211,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Brunch-dark-D-Split": {
+  "title": "Split the costs, detail",
+  "rows": [
+   "Who’s splitting 3 people",
+   "What people paid 1 listed · $60.00",
+   "Who pays whom 2 payments to settle"
+  ],
+  "text": "Split the costs Who paid for what, and who owes whom Open On this page Who’s splitting 3 people What people paid 1 listed · $60.00 Who pays whom 2 payments to settle",
+  "plateH": 324,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Brunch-dark-D-Ifitrains": {
+  "title": "If it rains, detail",
+  "rows": [
+   "Your backup Move into the hall",
+   "A note to guests about the weather Guests, helpers and vendors",
+   "Watch the sky for me"
+  ],
+  "text": "Done If it rains Your weather backup Open On this page Your backup Move into the hall A note to guests about the weather Guests, helpers and vendors Watch the sky for me",
+  "plateH": 338,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Brunch-dark-D-Family": {
+  "title": "Share with family, detail",
+  "rows": [
+   "The family link The link is on",
+   "They’ll see When and where, how replies stand, the day’s schedule, the checklist, and who’s been hired.",
+   "They won’t see Guest names or contact details, any money, or your notes."
+  ],
+  "text": "Share with family A view-only link to the plan Open On this page The family link The link is on They’ll see When and where, how replies stand, the day’s schedule, the checklist, and who’s been hired. They won’t see Guest names or contact details, any money, or your notes.",
+  "plateH": 340,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Brunch-dark-D-Cohosts": {
+  "title": "Co-hosts, detail",
+  "rows": [
+   "How it works"
+  ],
+  "text": "Co-hosts Plan this event with someone Open On this page How it works",
+  "plateH": 211,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Brunch-dark-D-Feelingstuck": {
+  "title": "Feeling stuck?, detail",
+  "rows": [
+   "Next move Decide the menu.",
+   "How No Guesswork works Plan works backward from your date — one thing at a time"
+  ],
+  "text": "Feeling stuck? Where you stand, and the next move Open On this page Next move Decide the menu. How No Guesswork works Plan works backward from your date — one thing at a time",
+  "plateH": 271,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Brunch-dark-D-Settings": {
+  "title": "You & settings, detail",
+  "rows": [
+   "Your account Saved on this device",
+   "How you plan Two quick questions",
+   "Your area Prices and weather",
+   "Alerts Device and calendar",
+   "Look & sound Dark · sound on",
+   "Your data Copies and restore",
+   "Help Email us",
+   "Help improve the app Off"
+  ],
+  "text": "You & settings Your name, area, what it remembers Open On this page Your account Saved on this device How you plan Two quick questions Your area Prices and weather Alerts Device and calendar Look & sound Dark · sound on Your data Copies and restore Help Email us Help improve the app Off",
+  "plateH": 591,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Brunch-dark-D-Date": {
+  "title": "Date & time, detail",
+  "rows": [
+   "The day Mon, Jan 4",
+   "Arrival time 3:00 PM"
+  ],
+  "text": "Done Date & time Every step is done. Open Start to finish · 2 of 2 done The day Mon, Jan 4 Arrival time 3:00 PM",
+  "plateH": 292,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Brunch-light-IL-Messages": {
+  "title": "Messages, detail",
+  "rows": [
+   "Everything that went out"
+  ],
+  "text": "Messages What you’ve sent, and what came of it Open On this page Everything that went out",
+  "plateH": 211,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Brunch-light-IL-Split": {
+  "title": "Split the costs, detail",
+  "rows": [
+   "Who’s splitting 3 people",
+   "What people paid 1 listed · $60.00",
+   "Who pays whom 2 payments to settle"
+  ],
+  "text": "Split the costs Who paid for what, and who owes whom Open On this page Who’s splitting 3 people What people paid 1 listed · $60.00 Who pays whom 2 payments to settle",
+  "plateH": 344,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Brunch-light-IL-Ifitrains": {
+  "title": "If it rains, detail",
+  "rows": [
+   "Your backup Move into the hall",
+   "A note to guests about the weather Guests, helpers and vendors",
+   "Watch the sky for me"
+  ],
+  "text": "Done If it rains Your weather backup Open On this page Your backup Move into the hall A note to guests about the weather Guests, helpers and vendors Watch the sky for me",
+  "plateH": 338,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Brunch-light-IL-Family": {
+  "title": "Share with family, detail",
+  "rows": [
+   "The family link The link is on",
+   "They’ll see When and where, how replies stand, the day’s schedule, the checklist, and who’s been hired.",
+   "They won’t see Guest names or contact details, any money, or your notes."
+  ],
+  "text": "Share with family A view-only link to the plan Open On this page The family link The link is on They’ll see When and where, how replies stand, the day’s schedule, the checklist, and who’s been hired. They won’t see Guest names or contact details, any money, or your notes.",
+  "plateH": 340,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Brunch-light-IL-Cohosts": {
+  "title": "Co-hosts, detail",
+  "rows": [
+   "How it works"
+  ],
+  "text": "Co-hosts Plan this event with someone Open On this page How it works",
+  "plateH": 211,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Brunch-light-IL-Feelingstuck": {
+  "title": "Feeling stuck?, detail",
+  "rows": [
+   "Next move Decide the menu.",
+   "How No Guesswork works Plan works backward from your date — one thing at a time"
+  ],
+  "text": "Feeling stuck? Where you stand, and the next move Open On this page Next move Decide the menu. How No Guesswork works Plan works backward from your date — one thing at a time",
+  "plateH": 271,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Brunch-light-IL-Settings": {
+  "title": "You & settings, detail",
+  "rows": [
+   "Your account Saved on this device",
+   "How you plan Two quick questions",
+   "Your area Prices and weather",
+   "Alerts Device and calendar",
+   "Look & sound Light · sound on",
+   "Your data Copies and restore",
+   "Help Email us",
+   "Help improve the app Off"
+  ],
+  "text": "You & settings Your name, area, what it remembers Open On this page Your account Saved on this device How you plan Two quick questions Your area Prices and weather Alerts Device and calendar Look & sound Light · sound on Your data Copies and restore Help Email us Help improve the app Off",
+  "plateH": 591,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Brunch-light-IL-Date": {
+  "title": "Date & time, detail",
+  "rows": [
+   "The day Mon, Jan 4",
+   "Arrival time 3:00 PM"
+  ],
+  "text": "Done Date & time Every step is done. Open Start to finish · 2 of 2 done The day Mon, Jan 4 Arrival time 3:00 PM",
+  "plateH": 292,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-CouplesTrip-dark-D-Yourdays": {
+  "title": "Your days, detail",
+  "rows": [
+   "The trip plan Proposed by the app"
+  ],
+  "text": "Your days The plan, day by day Open On this page The trip plan Proposed by the app",
+  "plateH": 217,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-CouplesTrip-dark-D-Messages": {
+  "title": "Messages, detail",
+  "rows": [
+   "Everything that went out"
+  ],
+  "text": "Messages What you’ve sent, and what came of it Open On this page Everything that went out",
+  "plateH": 211,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-CouplesTrip-dark-D-Split": {
+  "title": "Split the costs, detail",
+  "rows": [
+   "Who’s splitting Nobody added yet"
+  ],
+  "text": "Split the costs Who paid for what, and who owes whom Open On this page Who’s splitting Nobody added yet",
+  "plateH": 217,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ }
+}
