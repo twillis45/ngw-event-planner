@@ -115,9 +115,17 @@ export function dialDots(moments, { active = 0, done = {}, nowMin = null, minsOf
 // bead sits at sqrt(days from today) of the way down. Reads lib/planCalendar's
 // items, so it can never disagree with the checklist.
 // How many open steps the calendar calls late: the one count the rail's today bead and the Today's-session tile both say.
-export function calendarLate(items, today) {
+// lateItems is the list; calendarLate its length. The tile, the rail, the calm gate and the hero's late rows all read these.
+export function lateItems(items, today) {
   const tasks = (Array.isArray(items) ? items : []).filter((i) => i && i.date && i.kind !== 'event');
-  return tasks.filter((i) => !i.done && (typeof i.overdue === 'boolean' ? i.overdue : i.date < today)).length;
+  return tasks.filter((i) => !i.done && (typeof i.overdue === 'boolean' ? i.overdue : i.date < today));
+}
+export function calendarLate(items, today) {
+  return lateItems(items, today).length;
+}
+// The asks (decisions, bookings) the plan's order carries as late that the Calendar does not: the one place that counts them.
+export function queueLate(queue) {
+  return (Array.isArray(queue) ? queue : []).filter((a) => a && a.dueInDays != null && Number(a.dueInDays) < 0).length;
 }
 export function railBeads(items, today, eventDate) {
   const list = Array.isArray(items) ? items.filter((i) => i && i.date) : [];

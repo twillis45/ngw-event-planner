@@ -141,7 +141,7 @@ const tableVal = (tb) => (tb.over ? 'Over by ' + (tb.count - tb.seats) : tb.seat
 
 function Puck({ tb, pos, star, picked, on, onDown, onClick, onKey }) {
   return (
-    <button type="button" className={'neu-bx-puck' + (on ? ' is-on' : '') + (tb.over ? ' is-over' : '')} data-bx-puck={tb.number}
+    <button type="button" className={'neu-bx-puck' + (on ? ' is-on' : '') + (tb.over ? ' is-over' : '')} data-bx-puck={tb.number} data-seat-drop={tb.number}
       style={{ '--x': pos.x, '--y': pos.y }} onPointerDown={onDown} onClick={onClick} onKeyDown={onKey}
       aria-label={tb.label + ', ' + tb.count + (tb.seats != null ? ' of ' + tb.seats : '') + ' seated' + (star ? ', the guest of honor is here' : '') + (picked ? '. Tap to seat ' + (picked.name || 'them') + ' here' : '. Drag to move, or tap for who is here')}>
       <span className="neu-bx-puck-n">{star ? <Glyph name="star" size={12} className="neu-bx-star" /> : null}{tb.label}</span>
@@ -235,7 +235,7 @@ export function NeuBxSeats({ event, sp, s, n, a, countWhy, basis, save, empty, d
           ? <Floor sp={sp} event={event} save={save} pick={pick} a={a} sel={sel} setSel={setSel} clearPick={() => setPickId(null)} />
           : (
             <div className="neu-bx-tables" data-bx-tablelist>
-              {tables.map((tb) => <BxRow key={tb.number} title={tb.label} sub={tb.guests.slice(0, 4).map((g) => g.name).join(', ') || 'Nobody yet'} val={tableVal(tb)} onClick={() => { setSel(tb.number); setView('floor'); }} data={{ 'data-bx-table': tb.number }} />)}
+              {tables.map((tb) => <BxRow key={tb.number} title={tb.label} sub={tb.guests.slice(0, 4).map((g) => g.name).join(', ') || 'Nobody yet'} val={tableVal(tb)} onClick={() => { setSel(tb.number); setView('floor'); }} data={{ 'data-bx-table': tb.number, 'data-seat-drop': tb.number }} />)}
             </div>
           )}
         {chosen && view === 'floor' ? (
