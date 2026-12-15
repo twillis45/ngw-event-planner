@@ -50,8 +50,8 @@
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 
-const UNCONFIGURED = previewUrl(5244);   // synctest: no API base, no weather key → sample path
-const CONFIGURED   = previewUrl(5266);   // has API base → live-or-nothing
+const UNCONFIGURED = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));   // synctest: no API base, no weather key → sample path
+const CONFIGURED   = previewUrl(Number(process.env.PW_PASSGATE_PORT || 5266));   // has API base → live-or-nothing
 
 const inDays = (n) => {
   const d = new Date();

@@ -25,7 +25,7 @@ import { partTitle, openSectionByName } from './fixtures.mjs';
 // new shell (the default since 12/1/2026) shows the question alone on Next
 // step, and Guests opens from the sidebar. The count read is the same sheet's.
 const openGuests = (page) => openSectionByName(page, 'Guests', { settle: 700 });
-const BASE = previewUrl(5244);
+const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
 const STUDIO = '11111111-2222-3333-4444-555555555555';
 const ID = 'ev-from-the-phone';
