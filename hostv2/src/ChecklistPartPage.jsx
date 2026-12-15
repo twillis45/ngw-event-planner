@@ -82,11 +82,11 @@ export default function ChecklistPartPage({ event, dinnerIds = null, a, common, 
   const nextId = next ? next.t.id : null;
   useEffect(() => { if (auto && nextId) a.openTask(nextId, { lead: true }); }, [auto, nextId]); // eslint-disable-line react-hooks/exhaustive-deps
   const tap = Object.fromEntries(phases.map((p) => {
-    // A PHASE WITH NOTHING LEFT TO DO IS A PLAIN ROW (dead-ends audit F3, 12/14/2026): the only step it could open is a checked-off one,
-    // whose card has nothing to act on (beside the list it closes at once). The path takes no tap for it, as the kit's later steps with
-    // nowhere to go do. A phase with no steps at all still opens the whole list.
+    // A PHASE WITH NOTHING LEFT TO DO OPENS THE WHOLE LIST (dead-ends audit F3, 12/14/2026; round 2 item 6, 12/15/2026): the only step it could open is
+    // a checked-off one, whose card has nothing to act on (beside the list it closes at once). So the row opens the whole checklist instead, where
+    // "Show the list" says what was finished: a real place to go, and one that stays up.
     const first = p.rows.find((r) => isOpen(r.t)) || p.rows.find((r) => !r.t.done);
-    return [p.key, first ? open(first.t.id) : p.rows.length ? null : a.tasks];
+    return [p.key, first ? open(first.t.id) : a.tasks];
   }));
   // The old sheet's own sentence under the count (HostShellV2's SheetHero sub).
   const guide = !prog.total ? 'Draft your checklist from the playbook.'

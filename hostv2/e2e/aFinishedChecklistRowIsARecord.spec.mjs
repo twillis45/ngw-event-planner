@@ -1,7 +1,7 @@
 // ─── A CHECKED-OFF CHECKLIST ROW IS A RECORD, NOT A DOOR THAT DOES NOTHING (dead-ends audit F3, 12/14/2026) ────────
-// With every step done, the default look's month rows and the depth look's step rows were buttons that did nothing when pressed
-// (the card of a finished step has nothing to act on, and beside the list it closes at once). They are plain rows now: no button, no
-// pointer. A row that can still be acted on stays a button. The 25 "Check it off only" steps are not touched (owner call).
+// With every step done, the depth look's step rows were buttons that did nothing when pressed (the card of a finished step has nothing to
+// act on, and beside the list it closes at once). They are plain rows now: no button, no pointer. The default look's finished month opens the
+// whole checklist instead (round 2, item 6). A row that can still be acted on stays a button. The 25 "Check it off only" steps are not touched (owner call).
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -31,11 +31,19 @@ const boot = async (page, plan, look) => {
 // Wherever the checklist page is drawn (a kit page on a phone, a sheet beside the sidebar on a laptop).
 const kit = (page) => page.locator('body');
 
-test('default look, every step done: no done month row is a button or shows a pointer', async ({ page }) => {
+test('default look, every step done: a done month row opens the whole checklist, and it stays open', async ({ page }) => {
+  // Round 2, item 6 (12/15/2026): a finished month used to be a plain row with nowhere to go. The host who taps it wants to see what was finished,
+  // and the whole list (with "Show the list") is the one place that says so. So the row is a button with that destination, not a record.
   await boot(page, allDone, '');
-  const rows = await kit(page).locator('.row.step.s-done').evaluateAll((els) => els.map((e) => ({ tag: e.tagName, cursor: getComputedStyle(e).cursor, t: e.textContent.trim().slice(0, 30) })));
+  const rows = await kit(page).locator('.row.step.s-done').evaluateAll((els) => els.map((e) => ({ tag: e.tagName, t: e.textContent.trim().slice(0, 30) })));
   expect(rows.length, 'the done months are listed').toBeGreaterThan(2);
-  for (const r of rows) { expect(r.tag, r.t + ' is not a button').not.toBe('BUTTON'); expect(r.cursor, r.t + ' shows no pointer').not.toBe('pointer'); }
+  for (const r of rows) expect(r.tag, r.t + ' is a button').toBe('BUTTON');
+  await kit(page).locator('.row.step.s-done').first().click();
+  await page.waitForTimeout(1200);
+  const sheet = page.locator('.sheet[role="dialog"]').last();
+  await expect(sheet, 'the whole checklist is up').toContainText('Show the list');
+  await page.waitForTimeout(1000);
+  await expect(sheet, 'and still up a second later (it does not close itself)').toBeVisible();
 });
 
 test('depth look, every step done: the open phase lists its steps as records, not buttons', async ({ page }) => {
