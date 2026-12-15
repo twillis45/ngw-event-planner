@@ -13,6 +13,7 @@ import { updatesSections } from '@app/guestsKit/updatesSections';
 import { splitSections } from './CostSplitSheet.jsx';
 import { familySections } from './FamilyLinkSheet.jsx';
 import { cohostsHeadline } from '@app/lib/sectionHeadlines';
+import { COHOSTS_HOW } from './CohostsSheet.jsx';
 import { MEAL_PLANS } from '@app/lib/tripMeals';
 import { STUCK_LABEL } from './NeuStuck.jsx';
 
@@ -59,7 +60,7 @@ export function plateSectionsFor(k, c) {
       case 'split': return splitSections(c.event, c.plan);
       case 'rain': return rainSections({ event: c.event, wx: c.wx, guests: c.guests, tips: c.tips });
       case 'family': return familySections(c.event, { signedIn: !!c.signedIn, blocked: !!c.blocked });
-      case 'cohosts': { const h = cohostsHeadline({ isCohost: !!c.event._cohostOf }); return [{ k: 'who', label: h.label, sub: c.event._cohostOf ? h.figure : undefined }]; }
+      case 'cohosts': { if (!c.signedIn) return [{ k: 'how', label: COHOSTS_HOW }]; const h = cohostsHeadline({ isCohost: !!c.event._cohostOf }); return [{ k: 'who', label: h.label, sub: c.event._cohostOf ? h.figure : undefined }]; }
       case 'settings': return c.settingsKeys || [];
       case 'help': return c.stuck || [];
       case 'days': return daysSections(c.trip, c.daysPlan, c.event);
