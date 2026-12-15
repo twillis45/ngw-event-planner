@@ -1,0 +1,178 @@
+{
+ "sheet:nav": {
+  "tag": "a",
+  "reason": "Menu button (aria-label \"Menu\") on The Day and After headers; walk d-menu opened the day page, press Menu. Recipe from code, not run."
+ },
+ "sheet:invite-check": {
+  "tag": "b",
+  "reason": "Opens only when invite gaps exist AND the guests-kit door is off (inviteDoorFor); not shown reachable on the shipped flags. Owner: keep or retire. Not proven unreachable."
+ },
+ "sheet:invite-design": {
+  "tag": "a",
+  "reason": "Guests kit, Your invite, Design row (setSheet invite-design); walk g-design drives it from the seated-all seed. Recipe from code, not run to a reading."
+ },
+ "sheet:invite-sent": {
+  "tag": "b",
+  "reason": "Opens after an invite has been sent (\"What went out\"); sending is never pressed in this audit (safety rule). Owner/real send needed."
+ },
+ "sheet:sections": {
+  "tag": "a",
+  "reason": "Plan page, \"All sections\" / the Menu sections row; walk n-menu at 390. Recipe from code, not run to a reading."
+ },
+ "sheet:draft": {
+  "tag": "a",
+  "reason": "\"Written for you\" opens from a drafted message row (NeuDayDrafts); seed with a late guest or vendor message. Recipe from code, not run."
+ },
+ "sheet:celebration": {
+  "tag": "a",
+  "reason": "data-layer=\"celebration\" after a finished milestone (data-days-dinner on The Day). Recipe from code, not run."
+ },
+ "sheet:remind": {
+  "tag": "a",
+  "reason": "data-open-remind on The Day (DayPage ~235). Recipe from code, not run."
+ },
+ "sheet:calmer": {
+  "tag": "a",
+  "reason": "data-calmer-open on the shopping/day order card. Recipe from code, not run."
+ },
+ "sheet:shop-run": {
+  "tag": "a",
+  "reason": "Shopping list, \"Send a run to a helper\" (the send itself is never pressed). Recipe from code, not run."
+ },
+ "sheet:qr": {
+  "tag": "c",
+  "reason": "Scan to RSVP shows a QR for a real phone camera to scan; the sheet opens locally but its job (a scan) needs a real device."
+ },
+ "sheet:sweep": {
+  "tag": "a",
+  "reason": "Vendors part, \"Confirm every booking\" row when 2+ vendors are unconfirmed; seed r4-vendor-confirm with 2 vendors. Recipe from code, not run."
+ },
+ "sheet:thanks": {
+  "tag": "a",
+  "reason": "data-thanks-open on After (a-thanks walk). Recipe from code, not run to a reading."
+ },
+ "sheet:guests(default)": {
+  "tag": "a",
+  "reason": "Default (non-neu) look, Guests & invite door; walk w-guests opened the guests screen in neu. Default look recipe from code, not run."
+ },
+ "guests-kit:invite": {
+  "tag": "a",
+  "reason": "Guests & invite door, Your invite row (walk g-invite). Recipe from code, not run to a reading."
+ },
+ "guests-kit:invite-design": {
+  "tag": "a",
+  "reason": "Guests kit, Your invite, Design (walk g-design). Recipe from code, not run to a reading."
+ },
+ "guests-kit:invite-message": {
+  "tag": "a",
+  "reason": "Guests kit, Your invite, Message row. Recipe from code, not run."
+ },
+ "guests-kit:invite-rules": {
+  "tag": "a",
+  "reason": "Guests kit, Your invite, Rules row. Recipe from code, not run."
+ },
+ "overlay:calm-entry": {
+  "tag": "a",
+  "reason": "First open of a calm plan in the neu look with sessionStorage ngw-neu-calm-seen unset (the matrix sets it to skip this). Recipe from code, not run."
+ },
+ "overlay:calm-top": {
+  "tag": "a",
+  "reason": "Calm hero \"Quiet until ... / See what is below\" (seed r4-vendor-confirm at +60 reaches the calm hero in the matrix: the hero text was read, defs not measured on the overlay). Recipe: that seed."
+ },
+ "overlay:oaat": {
+  "tag": "a",
+  "reason": "NeuOneAtATime (data-neu-oaat) on the shopping list at <= 7 days. Recipe from code, not run."
+ },
+ "overlay:round-two": {
+  "tag": "b",
+  "reason": "\"Round two\" appears nowhere in the source (grep); the inventory entry looks phantom. Owner: confirm it is retired."
+ },
+ "overlay:day-board": {
+  "tag": "a",
+  "reason": "The Day in the neu look at 1440 (NeuVpDay); walk w-day opened the Day page. Recipe from code, not run to a reading."
+ },
+ "overlay:day-more": {
+  "tag": "a",
+  "reason": "The Day, \"More\" (data-neu-more-remind). Recipe from code, not run."
+ },
+ "overlay:vendor-card": {
+  "tag": "a",
+  "reason": "Vendors part row opens the neu vendor card (neu-vc-sheet). Recipe from code, not run."
+ },
+ "overlay:vendor-more": {
+  "tag": "a",
+  "reason": "Vendor card, More menu. Recipe from code, not run."
+ },
+ "overlay:receipt": {
+  "tag": "c",
+  "reason": "Receipt sheet captures a photo of a paper receipt; opens locally from Your money but its job needs a real camera."
+ },
+ "overlay:item-sheet": {
+  "tag": "a",
+  "reason": "Shopping list row opens NeuItemSheet. Recipe from code, not run."
+ },
+ "overlay:photo-viewer": {
+  "tag": "c",
+  "reason": "Needs an uploaded plan photo (a real file from a real device); the swipe path is covered by the gesture inventory (Previous/Next buttons exist)."
+ },
+ "overlay:invite-full": {
+  "tag": "a",
+  "reason": "NeuInviteDesign full view: Guests kit, Your invite, Design, open the card. Recipe from code, not run."
+ },
+ "overlay:flights-filters": {
+  "tag": "c",
+  "reason": "Flights need a licensed fare lookup (Duffel) with the owner account and token; no real accounts or tokens in this audit."
+ },
+ "overlay:whats-new": {
+  "tag": "a",
+  "reason": "Settings, Version row, \"What is new\" (x-settings walk step \"Version\"). Recipe written, walk run, reading not matched to the title."
+ },
+ "overlay:calendar-reminders": {
+  "tag": "a",
+  "reason": "Same sheet as sheet:remind from the calendar rail. Recipe from code, not run."
+ },
+ "overlay:shell-menu": {
+  "tag": "a",
+  "reason": "Shell menu drawer on the desktop sidebar / the header Menu at 1440. Recipe from code, not run."
+ },
+ "overlay:all-sections": {
+  "tag": "a",
+  "reason": "All sections index (AllSectionsSheet) via Menu, \"All sections\" (n-menu walk). Recipe from code, not run to a reading."
+ },
+ "page:create": {
+  "tag": "a",
+  "reason": "\"New plan\" in the plans sheet (c-create walk) or a bare start. Recipe written, walk run, reading not matched to the title."
+ },
+ "page:trip-flights": {
+  "tag": "c",
+  "reason": "Flights page needs the licensed fare lookup (account and token); no real accounts or tokens in this audit."
+ },
+ "page:neu-wrapped": {
+  "tag": "a",
+  "reason": "After a finished event (pastwedding seed), the Wrapped card on After. Recipe from code, not run."
+ },
+ "page:neu-thanks-run": {
+  "tag": "a",
+  "reason": "After, Thank-yous run (a-thanks walk). Recipe from code, not run to a reading."
+ },
+ "page:pair-travelers": {
+  "tag": "a",
+  "reason": "Pair trip (pairtrip seed), Who is going (t-who walk). Recipe written, walk run, reading not matched to the title."
+ },
+ "page:after": {
+  "tag": "a",
+  "reason": "After tab on a past event (p-after walk reached the After page, heading \"How it landed.\"; title not matched by the rule)."
+ },
+ "page:neu-date": {
+  "tag": "a",
+  "reason": "Date & time part (w-start list row). Recipe from code, not run."
+ },
+ "page:neu-calls": {
+  "tag": "a",
+  "reason": "Calls to make part. Recipe from code, not run."
+ },
+ "page:neu-seats": {
+  "tag": "a",
+  "reason": "Who sits where part (s-seat walk, seat-unseated seed). Recipe written, walk run, reading not matched to the title."
+ }
+}

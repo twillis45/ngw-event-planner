@@ -61,7 +61,7 @@ const CASES0 = [
   { k: 'decisions', kind: 'goto', ask: /^Settle your decisions\.$/, ev: () => quiet({ type: 'Birthday', name: 'Birthday' }), lead: 3 },
   // ROUND 4 (G2): the four asks round 3 could not reach, with seeds that suppress what outranks them (food calls answered, the date moved out of the
   // shopping window or the plan a trip with no shopping list). The engine ranks each of these FIRST; the hero used to drop two of them (F-R4-1).
-  { k: 'vendor-conflict', answer: 'option', ask: /^Confirm early access or adjust arrival time\.$/, ev: () => quiet({ vendors: [vend('v1', 'Venue', 'Booked', { name: 'Test Venue', arrivalTime: '15:00' }), vend('v2', 'DJ', 'Booked', { name: 'Test DJ', arrivalTime: '13:00' })] }), lead: 20, fault: 'F-R4-1', job: /vendor|arriv|access/i },
+  { k: 'vendor-conflict', answer: 'option', cta: /open vendors/i, ask: /^Confirm early access or adjust arrival time\.$/, ev: () => quiet({ vendors: [vend('v1', 'Venue', 'Booked', { name: 'Test Venue', arrivalTime: '15:00' }), vend('v2', 'DJ', 'Booked', { name: 'Test DJ', arrivalTime: '13:00' })] }), lead: 20, fault: 'F-R4-1', job: /vendor|arriv|access/i },
   { k: 'catering-count', answer: 'option', ask: /^Fix the catering count\.$/, ev: () => quiet({ catererCount: 30, vendors: [vend('v1', 'Catering', 'Booked', { name: 'Test Caterer' })] }), lead: 20, fault: 'F-R4-1', job: /cater|count|guest/i },
   // Booked but not confirmed ('Contracted') makes the caterer the ONE vendor gating readiness, so the 2026-07-18 ruling lets the confirm ask lead.
   { k: 'vendor-confirm', answer: 'option', cta: /mark as locked in/i, ask: /^Confirm your caterer\.$/, ev: () => quiet({ vendors: [vend('v1', 'Catering', 'Contracted', { name: 'Test Caterer' })] }), lead: 20 },
@@ -194,9 +194,9 @@ for (const c of CASES) for (const [vk, look] of [['D', LOOKS[0]], ['IP', LOOKS[1
 for (const c of CASES.filter((x) => x.fault)) {
   test(`[def 6] ${c.k}: the plan-parts strip does not say everything is handled over this open ask`, async ({ browser }) => {
     test.setTimeout(120_000);
-    // F-R4-2 (OPEN, recorded in the R4 audit): with a catering count of 30 against 8 confirmed, the strip still says "9 of 9". Expected to fail until the
+    // F-R4-2 (OPEN, recorded in the R4 audit): with a catering count of 30 against 8 confirmed, or a DJ arriving before the venue opens, the strip still says "9 of 9". Expected to fail until the
     // part that owns the catering count counts it as open; test.fail() keeps the spec honest (it flips to a failure the day the strip is fixed).
-    if (c.k === 'catering-count') test.fail(true, 'F-R4-2: the parts strip says 9 of 9 over an open catering count');
+    if (c.k === 'catering-count' || c.k === 'vendor-conflict') test.fail(true, 'F-R4-2: the parts strip says 9 of 9 over an open vendor conflict or catering count');
     const { ctx, page } = await boot(browser, { vp: VP.D, ev: c.ev(), lead: c.lead, look: LOOKS[0] });
     try {
       const h = await readHero(page);
