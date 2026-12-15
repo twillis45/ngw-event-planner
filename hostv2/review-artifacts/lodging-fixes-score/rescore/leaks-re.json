@@ -1,0 +1,82 @@
+{
+ "groupRental": {
+  "guestsBook": false,
+  "rental": true,
+  "pair": false,
+  "inviteStayLine": "House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths",
+  "tripLines": [
+   "Staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths",
+   "Book flights soon: fares are lowest 74–21 days out and climb inside 21."
+  ],
+  "leaks": {
+   "draftLodgingNote": "deposit"
+  }
+ },
+ "coupleHotel": {
+  "guestsBook": false,
+  "rental": false,
+  "pair": true,
+  "inviteStayLine": "Inn of the Turquoise Bear",
+  "tripLines": [
+   "Staying at Inn of the Turquoise Bear",
+   "Book flights soon: fares are lowest 74–21 days out and climb inside 21."
+  ],
+  "leaks": {
+   "draftLodgingNote": "deposit"
+  }
+ },
+ "coupleTypeThreeGuests": {
+  "guestsBook": false,
+  "rental": false,
+  "pair": true,
+  "inviteStayLine": "Inn of the Turquoise Bear",
+  "tripLines": [
+   "Staying at Inn of the Turquoise Bear",
+   "Book flights soon: fares are lowest 74–21 days out and climb inside 21."
+  ],
+  "leaks": {
+   "draftLodgingNote": "deposit"
+  }
+ },
+ "groupBlock": {
+  "guestsBook": true,
+  "rental": false,
+  "pair": false,
+  "inviteStayLine": "Hotel Magnolia · $727/night group rate · code CONF-12345 · book by January 20",
+  "tripLines": [
+   "Staying at Hotel Magnolia · code CONF-12345",
+   "Book flights soon: fares are lowest 74–21 days out and climb inside 21."
+  ],
+  "leaks": {
+   "draftInvite": "code",
+   "draftLodgingNote": "code,r727,phone,bookby"
+  }
+ },
+ "groupHotelNoTold": {
+  "guestsBook": true,
+  "rental": false,
+  "pair": false,
+  "inviteStayLine": "Hotel Magnolia · $727/night group rate · code CONF-12345 · book by January 20",
+  "tripLines": [
+   "Staying at Hotel Magnolia · code CONF-12345",
+   "Book flights soon: fares are lowest 74–21 days out and climb inside 21."
+  ],
+  "leaks": {
+   "draftInvite": "code",
+   "draftLodgingNote": "code,r727,phone,bookby"
+  }
+ },
+ "twoPersonGroupHotel": {
+  "guestsBook": false,
+  "rental": false,
+  "pair": true,
+  "inviteStayLine": "Hotel Magnolia",
+  "tripLines": [
+   "Staying at Hotel Magnolia",
+   "Book flights soon: fares are lowest 74–21 days out and climb inside 21."
+  ],
+  "leaks": {
+   "draftLodgingNote": "deposit"
+  }
+ }
+}

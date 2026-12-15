@@ -82,3 +82,70 @@ Airbnb's group payment feature has the organizer pay a share and others pay with
 ## Not verified
 
 Real device or physical rotation; the neu look in light; builder specs red against preview (I compared the defects by driving the audit seeds, not by running their specs on live); Playwright names outside my 28-spec set; per-commit greens; signed-in saves; why Honeymoon and Team retreat sentences stall in my driver; the 390x844 row at y 1158; any real Airbnb, Vrbo, Booking.com or hotel page (we do not look listings up, by ruling).
+
+---
+
+# Re-score (December 15, 2026, after the builder's fixes)
+
+Branch `origin/neu-lodging-fixes` at `c91c3cbea` (it now contains current `origin/neu-preview` `27d6499cb` as an ancestor, so the branch is the merge). Built one build at a time after the machine load fell under 8; Playwright through `hostv2/scripts/pwslot.sh` with `PWSLOTS=2 PWWORKERS=2`. Same two seeds as before (audit couple $1,480 stay, group $3,200 stay with a $2,180 chosen listing). Probes and results: `hostv2/review-artifacts/lodging-fixes-score/rescore/`.
+
+## Re-score: 8.0 / 10. Clears the bar, narrowly.
+
+All six of my findings are fixed. I found two new problems: the new validation messages are close to unreadable, and a hotel the host typed off her own confirmation still shows guests the host's code. Neither is a regression of a fixed item, but the first should be fixed before this is called finished.
+
+| # | My earlier finding | Result | Evidence |
+|---|---|---|---|
+| 1 | Couple invite printed the host's code and $212 | **Fixed** | Couple invite: "STAY Inn of the Turquoise Bear" only (opened the rendered invite). Invite page text for rental and couple has no `CONF-12345`, `$727`, `$212`, deposit or phone. |
+| 2 | Rented house read as a room block | **Fixed** | Rental booked stage: zero hits for block, group sales, headcount, group rate, "what the group gets told". It now says "Keep the host's number", "Rentals get taken", "everyone has a bed". Calendar: "Booking deadline" replaces "Group rate ends" (`calendarItems`). |
+| 3 | Deposit and pay-by took anything | **Fixed, with a new problem (N1)** | See the table below. |
+| 4 | "No" not persisted; typed town asked | **Fixed** | Click No: saved `false`; stays `false` after reload and after reopening the stay page ("Everyone is local."); a second event is still asked; "Someone is traveling in" after No saves `true`. Reunion with "Asheville" and Bachelorette with "Austin" and no saved answer: saved as yes, not asked. |
+| 5 | Early steps piled on one day | **Fixed** | Group, 82 days: ten capped steps due on days -82 to -68 (Dec 14 to 28), one or two a day, authored order kept (non-decreasing). Couple, 178 days: seven steps over -178 to -164. 20 days: spread over 20 to 10 days out. 3-day runway: spread over 3 days (9, 9, 1). 0-day runway: all on the event day. No step ever falls after the event date. Past event date: leads are left uncapped (dated far in the past); the plan is already over. Late non-trip plan: still uncapped by design, disclosed. |
+| 6 | `heroComposition` red test | **Fixed, and the builder's reading is true** | On live, "The date is close" printed at 178 days (I reproduced that on the first pass), so the old `!!(compression && compression.headline)` pin did pin the false behavior. The new pin is `compressed: dateIsClose(compression)`, a source-text pin like the old one, but `dateIsClose` has behavior tests (`lodgingDatesAreHonest`: 178 days false, 7 days true) and I confirmed the full jest result below. Not weaker than needed. |
+
+### Deposit and pay-by, typed into the live field (stored value read back from localStorage)
+
+| Typed | Stored | What the host sees |
+|---|---|---|
+| `250` | 250 | "$250 deposit each" |
+| `-5`, `1e3`, `.5`, `1,00`, `150.456`, `Venmo $150 please` | not saved (previous value stays) | "Type the amount in dollars, like 250 or 250.50." |
+| `0` | not saved | "Type an amount above zero." |
+| `1,000` | 1000 | Saved; warning "more than each person's share ($400)" |
+| `900` or `$900` (on a $400 share) | 900 | Saved; warning above; the guest note then says "A $900 deposit is due." |
+| `3201` (more than the stay) | not saved | "more than the whole stay ($3,200)" |
+| `$ 150`, `  150  ` | 150 | Saved |
+| empty | cleared | Line gone |
+| Pay-by 2026-12-01 or yesterday | not saved, field cleared | "That date has passed. Pick a day from today on." |
+| Pay-by today, tomorrow, 2031 | saved | Note: "share in by Tuesday, December 15." |
+| Pay-by `2027-02-31` forced past the date input | not saved | field empty |
+
+The stored value always matches the line the cockpit and the guest note print. One wart: after a refusal the field keeps the refused text while the previous good value is still stored and printed (the error is shown beside it). The guest note prints the stored value, so there is no mismatch in what guests read.
+
+### Guest-facing surfaces (the guest-surface scan ran the real draft functions: invite text, guest brief, guest update, helper brief, recap, trip details, lodging note, getting-here note, thank-you, RSVP chase, day-before; plus the invite page)
+
+| Trip | Host-only values on a guest surface |
+|---|---|
+| Rented house (airbnb link) | none. Invite and text print the place only; the lodging note carries the share, the typed deposit and pay-by (the owner's ruling) and no code or rate. |
+| Couple (type), and a group of 2 | none. Invite and note: the place only. |
+| Hotel the host told us is a block | rate, code and book-by on the invite, the invite text ("Staying at ... · code ...") and the lodging note. This is the builder's open owner question: guests book with that code. |
+| Group hotel typed off the host's own confirmation (`from` "typed off the confirmation", 8 guests, no block answer) | **still prints "$727/night group rate · code CONF-12345 · book by January 20"** (N2 below). |
+
+The family-plan and helper-link pages show "The plan didn't load" and "This link isn't live anymore" without the server; I could not drive them. Jest reads of the helper brief and recap are clean. Note: my seed gave the desk phone and the host phone the same digits in the jest scan, so a host-phone leak cannot be separated from the hotel desk number there; the invite-page probe used different numbers (host 555-0199, desk 555-0142) and neither appeared.
+
+### Regression by names against clean preview
+
+Playwright, 29 specs (the earlier 28 plus `nothingIsLostToTheAccountRefresh`), desktop and mobile: branch 237 passed, 6 skipped, 14 failed; clean preview `27d6499cb` 187 passed, 6 skipped, 14 failed. The failing (file, title, project) sets are identical: `theHostChoosesTheInvite` x8, `moneyHasOneOwner` x2, `theDesktopNextStep` sidebar, `groupMoneyA` RK4 (mobile), `nothingIsLostToTheAccountRefresh` "Put this back" and "Replace matching events" (desktop). All are on the known live list. The new specs (L7 Dates, R2 rental, R3 typed money, R4 travel answer, both projects) passed: 16 of 16. Jest, whole suite: branch 26 failed suites / 37 failed tests; preview 26 / 37; same suites, same test names (`heroComposition` now matches preview). I did not run the other known-live names (`typeParity`, `noSmallCapitalsOnTheBoard` and the rest).
+
+## New problems
+
+- **N1. The new validation messages are nearly unreadable.** "That is more than each person's share ($400)..." and "That date has passed..." are 11px grey text on an amber chip: measured 2.19:1 in the neu look and 1.32:1 in the plain look, light and dark. The screenshot shows it. The errors are the point of the feature; they need to clear 4.5:1. (a) Code with a contrast check, red-proofed by reverting the color.
+- **N2. A hotel typed off the host's own confirmation still shows guests the host's code and rate.** `guestsBookTheBlock` cannot tell a block from a confirmation, because the app records the field as "Booking code" for both. Builder's open question; I rank it as the owner decision (b): add one question ("Did you set up a block guests book into?") and gate on it.
+- N3 (carried, not new). The booked stage still says "The venue address isn't set yet. Rooms booked now can be an hour away" after the stay is booked.
+- N4. Account sign-in refresh: the fix reseeds the shell's start-up copy before it mounts; I did not drive a real sign-in, so whether a refresh can overwrite the saved "No" is not tested. `nothingIsLostToTheAccountRefresh` fails identically on preview, so it does not speak to this.
+
+## Opened in the re-score
+
+`hostv2/review-artifacts/lodging-fixes-score/rescore/re-couple-invite.png` (couple invite: place only) and `re-group-deposit.png` (warning chip and the passed-date message, low contrast). I opened both. The scan and probe outputs were read as text.
+
+## Not verified
+
+Real sign-in refresh; family-plan and helper-link pages (need the server); a real device or rotation (this pass re-ran no rotation, because the new fields are unchanged since the first pass); neu light look; the other known-live failing names; builder specs red-proofed against live (I compared defects by driving the seeds on both builds in the first pass, and did not re-run the fixes against reverted code this pass).

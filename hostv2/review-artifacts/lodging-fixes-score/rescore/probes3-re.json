@@ -1,0 +1,303 @@
+{
+ "deposit": {
+  "\"-5\"": {
+   "field": "-5",
+   "shown": null,
+   "msgs": [
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The",
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The"
+   ],
+   "noteDeposit": null
+  },
+  "\"1e3\"": {
+   "field": "1e3",
+   "shown": null,
+   "msgs": [
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The",
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The"
+   ],
+   "noteDeposit": null
+  },
+  "\"0\"": {
+   "field": "0",
+   "shown": null,
+   "msgs": [
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The",
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The"
+   ],
+   "noteDeposit": null
+  },
+  "\".5\"": {
+   "field": ".5",
+   "shown": null,
+   "msgs": [
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The",
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The"
+   ],
+   "noteDeposit": null
+  },
+  "\"1,000\"": {
+   "field": "1000",
+   "stored": 1000,
+   "shown": "$1,000 deposit each",
+   "msgs": [
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The",
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The"
+   ],
+   "noteDeposit": "A $1,000 deposit is due."
+  },
+  "\"900\"": {
+   "field": "900",
+   "stored": 900,
+   "shown": "$900 deposit each",
+   "msgs": [
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The",
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The"
+   ],
+   "noteDeposit": "A $900 deposit is due."
+  },
+  "\"$900\"": {
+   "field": "900",
+   "stored": 900,
+   "shown": "$900 deposit each",
+   "msgs": [
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The",
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The"
+   ],
+   "noteDeposit": "A $900 deposit is due."
+  },
+  "\"400\"": {
+   "field": "400",
+   "stored": 400,
+   "shown": "$400 deposit each",
+   "msgs": [],
+   "noteDeposit": "A $400 deposit is due."
+  },
+  "\"401\"": {
+   "field": "401",
+   "stored": 401,
+   "shown": "$401 deposit each",
+   "msgs": [
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The",
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The"
+   ],
+   "noteDeposit": "A $401 deposit is due."
+  },
+  "\"$ 150\"": {
+   "field": "150",
+   "stored": 150,
+   "shown": "$150 deposit each",
+   "msgs": [],
+   "noteDeposit": "A $150 deposit is due."
+  },
+  "\"  150  \"": {
+   "field": "150",
+   "stored": 150,
+   "shown": "$150 deposit each",
+   "msgs": [],
+   "noteDeposit": "A $150 deposit is due."
+  },
+  "\"Venmo $150 please\"": {
+   "field": "Venmo $150 please",
+   "stored": 150,
+   "shown": "$150 deposit each",
+   "msgs": [
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The",
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The"
+   ],
+   "noteDeposit": "A $150 deposit is due."
+  },
+  "\"150.456\"": {
+   "field": "150.456",
+   "stored": 150,
+   "shown": "$150 deposit each",
+   "msgs": [
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The",
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The"
+   ],
+   "noteDeposit": "A $150 deposit is due."
+  },
+  "\"1,00\"": {
+   "field": "1,00",
+   "stored": 150,
+   "shown": "$150 deposit each",
+   "msgs": [
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The",
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The"
+   ],
+   "noteDeposit": "A $150 deposit is due."
+  },
+  "\"$1,000.50\"": {
+   "field": "1000.5",
+   "stored": 1000.5,
+   "shown": "$1,000.50 deposit each",
+   "msgs": [
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The",
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The"
+   ],
+   "noteDeposit": "A $1,000.50 deposit is due."
+  },
+  "\"3201\"": {
+   "field": "3201",
+   "stored": 1000.5,
+   "shown": "$1,000.50 deposit each",
+   "msgs": [
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The",
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The"
+   ],
+   "noteDeposit": "A $1,000.50 deposit is due."
+  },
+  "\"abc\"": {
+   "field": "abc",
+   "stored": 1000.5,
+   "shown": "$1,000.50 deposit each",
+   "msgs": [
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The",
+    "The rest of the plan Where you are staying Saved on this device only. On the books 5 of 5 Your stay: with people · Nashville · Change it The"
+   ],
+   "noteDeposit": "A $1,000.50 deposit is due."
+  },
+  "\"\"": {
+   "field": "",
+   "stored": "",
+   "shown": null,
+   "msgs": [],
+   "noteDeposit": null
+  }
+ },
+ "payBy": {
+  "past": {
+   "typed": "2026-12-01",
+   "field": "",
+   "shown": null,
+   "warn": [],
+   "noteDue": null
+  },
+  "yesterday": {
+   "typed": "2026-12-14",
+   "field": "",
+   "shown": null,
+   "warn": [],
+   "noteDue": null
+  },
+  "today": {
+   "typed": "2026-12-15",
+   "field": "2026-12-15",
+   "stored": "2026-12-15",
+   "shown": "Each person’s share · due December 15",
+   "warn": [],
+   "noteDue": "share in by Tuesday, December 15."
+  },
+  "tomorrow": {
+   "typed": "2026-12-16",
+   "field": "2026-12-16",
+   "stored": "2026-12-16",
+   "shown": "Each person’s share · due December 16",
+   "warn": [],
+   "noteDue": "share in by Wednesday, December 16."
+  },
+  "far": {
+   "typed": "2031-01-01",
+   "field": "2031-01-01",
+   "stored": "2031-01-01",
+   "shown": "Each person’s share · due January 1",
+   "warn": [],
+   "noteDue": "share in by Wednesday, January 1."
+  },
+  "malformed": {
+   "stored": "",
+   "field": ""
+  }
+ },
+ "no": {
+  "q1": "Is anyone traveling in?",
+  "afterNoStored": false,
+  "afterNoUrl": "?neu=1",
+  "afterReloadStored": false,
+  "reopen": "Everyone is local.",
+  "reopenStored": false,
+  "pickerOpts": [],
+  "yesAfterNo": {
+   "stored": true,
+   "h1": "Name the town."
+  }
+ },
+ "town": {
+  "Reunion": {
+   "h1": "Go find some places.",
+   "stored": true
+  },
+  "Bachelorette Party": {
+   "h1": "Go find some places.",
+   "stored": true
+  }
+ },
+ "pages": {
+  "rental-invite": {
+   "head": "AN INVITATION MAR 2027 Girls Trip It wouldn’t be the same without you WHEN Saturday, March 6 – Tuesday, March 9 Add to calendar WHERE Nashvi",
+   "leaks": {
+    "code": false,
+    "r727": false,
+    "r212": false,
+    "deposit": false,
+    "hostPhone": false,
+    "desk": false
+   }
+  },
+  "rental-family": {
+   "head": "The plan The plan didn’t load Check your connection and open the link again.",
+   "leaks": {
+    "code": false,
+    "r727": false,
+    "r212": false,
+    "deposit": false,
+    "hostPhone": false,
+    "desk": false
+   }
+  },
+  "rental-helper": {
+   "head": "Your job This link isn’t live anymore Ask whoever sent it for a fresh one.",
+   "leaks": {
+    "code": false,
+    "r727": false,
+    "r212": false,
+    "deposit": false,
+    "hostPhone": false,
+    "desk": false
+   }
+  },
+  "couple-invite": {
+   "head": "AN INVITATION JUN 2027 Anniversary Trip Two names, one day WHEN Thursday, June 10 – Monday, June 14 Add to calendar WHERE Charleston STAY In",
+   "leaks": {
+    "code": false,
+    "r727": false,
+    "r212": false,
+    "deposit": false,
+    "hostPhone": false,
+    "desk": false
+   }
+  },
+  "couple-family": {
+   "head": "The plan The plan didn’t load Check your connection and open the link again.",
+   "leaks": {
+    "code": false,
+    "r727": false,
+    "r212": false,
+    "deposit": false,
+    "hostPhone": false,
+    "desk": false
+   }
+  },
+  "couple-helper": {
+   "head": "Your job This link isn’t live anymore Ask whoever sent it for a fresh one.",
+   "leaks": {
+    "code": false,
+    "r727": false,
+    "r212": false,
+    "deposit": false,
+    "hostPhone": false,
+    "desk": false
+   }
+  }
+ }
+}
