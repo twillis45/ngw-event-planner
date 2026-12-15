@@ -22,16 +22,16 @@ const seedBackups = (stub, stamps, { indexed }, pad = 0) => {
 
 test('(b) orphan backups outside the index are reconciled: 21 snapshots end at MAX_BACKUPS, oldest dropped first', () => {
   const { stub } = installQuotaStorage(10_000_000);
-  const stamps = Array.from({ length: 21 }, (_, i) => 1000 + i);
-  seedBackups(stub, stamps, { indexed: stamps.slice(11) });           // 10 indexed (newest), 11 orphans (oldest)
+  const stamps = Array.from({ length: 21 }, (_, i) => 1000 + i * 100_000);
+  seedBackups(stub, stamps, { indexed: stamps.slice(11) });           // copies 100 s apart (closer ones are thinned when over the cap); 10 indexed (newest), 11 orphans (oldest)
   stub.setItem(LS_CUSTOMS, JSON.stringify([ev('live-1')]));
 
-  const res = saveCustomEvents([ev('live-1'), ev('live-2')], { reason: 'add', now: 100_000 });
+  const res = saveCustomEvents([ev('live-1'), ev('live-2')], { reason: 'add', now: 5_000_000 });
 
   expect(res.ok).toBe(true);
   expect(backupKeys(stub).length).toBeLessThanOrEqual(MAX_BACKUPS);
   expect(backupKeys(stub).length).toBe(MAX_BACKUPS);
-  expect(listBackups()[0]).toBe(`${BACKUP_PREFIX}100000`);              // newest kept
+  expect(listBackups()[0]).toBe(`${BACKUP_PREFIX}5000000`);              // newest kept
   expect(stub.getItem(`${BACKUP_PREFIX}1000`)).toBeNull();            // oldest orphan gone
   expect(readCustomEvents().map((e) => e.id)).toEqual(['live-1', 'live-2']);
 });

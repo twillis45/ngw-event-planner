@@ -208,3 +208,60 @@ describe('review: deleting rows inside one event inside the 60 s gap', () => {
     expect(keysOf(stub).length).toBe(2);                              // a nested row is
   });
 });
+
+// ─── REVIEW ATTACK L and the migration honesty fix (12/14/2026) ──────────────────────────────────────
+describe('review: thinning before the caps, and an honest migration', () => {
+  const anyBackupHas = (stub, needle) => keysOf(stub).some((k) => (stub.getItem(k) || '').includes(needle));
+  const e = (id, extra = {}) => ({ id, name: 'Plan ' + id, ...extra });
+  const pad = 'p'.repeat(400_000);
+  const seedHourlyThenBurst = (stub) => {
+    const older = Array.from({ length: 8 }, (_, i) => T0 + i * 3_600_000);
+    older.forEach((t) => stub.setItem(`${BACKUP_PREFIX}${t}`, JSON.stringify([e('a', { pad }), e('gone', { m: 'EVENT-GONE' })])));
+    const burst = Array.from({ length: 12 }, (_, i) => T0 + 100 * 3_600_000 + i * 30);
+    burst.forEach((t) => stub.setItem(`${BACKUP_PREFIX}${t}`, JSON.stringify([e('a', { pad })])));
+    stub.setItem(LS_CUSTOMS, JSON.stringify([e('a', { pad })]));
+    return { older, burst };
+  };
+
+  test('L. migration: a same-second burst does not evict the older copy that held a since-deleted event', () => {
+    const { stub } = installQuotaStorage(50e6);
+    const { burst } = seedHourlyThenBurst(stub);
+    S.pruneBackupExcess();
+    expect(anyBackupHas(stub, 'EVENT-GONE')).toBe(true);
+    expect(keysOf(stub)).toContain(`${BACKUP_PREFIX}${burst[11]}`);   // newest overall kept
+    expect(keysOf(stub).length).toBeLessThanOrEqual(5);
+    expect(bytesOf(stub)).toBeLessThanOrEqual(1_500_000);
+  });
+
+  test('L (live). the same burst on disk, then one save: thinning also runs in the live path', () => {
+    const { stub } = installQuotaStorage(50e6);
+    seedHourlyThenBurst(stub);
+    stub.setItem(LS_CUSTOMS, JSON.stringify([e('a', { pad, v: 0 })]));   // differs from the newest copy, so a new copy is taken
+    saveCustomEvents([e('a', { pad, v: 1 })], { now: T0 + 200 * 3_600_000, reason: 'edit' });
+    expect(anyBackupHas(stub, 'EVENT-GONE')).toBe(true);
+  });
+
+  test('thinning only runs when over the cap: close copies under the cap are kept (delete, shrink and import copies)', () => {
+    const { stub } = installQuotaStorage(50e6);
+    [T0, T0 + 10, T0 + 20].forEach((t) => stub.setItem(`${BACKUP_PREFIX}${t}`, JSON.stringify([e('a')])));
+    S.pruneBackupExcess();
+    expect(keysOf(stub).length).toBe(3);
+  });
+
+  test('I. migration when removeItem throws: it does not claim removals that did not happen, and it does not set the done flag', () => {
+    const { stub } = installQuotaStorage(50e6);
+    for (let i = 0; i < 12; i += 1) stub.setItem(`${BACKUP_PREFIX}${T0 + i * 100_000}`, JSON.stringify([e('e', { i })]));
+    stub.setItem(LS_CUSTOMS, JSON.stringify([e('e')]));
+    const orig = stub.removeItem; stub.removeItem = () => { throw new Error('boom'); };
+    let res; expect(() => { res = S.pruneBackupExcess(); }).not.toThrow();
+    stub.removeItem = orig;
+    expect(res.removed).toBe(0);
+    expect(keysOf(stub).length).toBe(12);
+    expect(stub.getItem(S.LS_BACKUP_CAP_DONE)).toBeNull();
+    expect(keysOf(stub)).toContain(`${BACKUP_PREFIX}${T0 + 11 * 100_000}`);
+    const again = S.pruneBackupExcess();                              // storage works now: it retries and finishes
+    expect(again.removed).toBe(12 - keysOf(stub).length);
+    expect(keysOf(stub).length).toBeLessThanOrEqual(5);
+    expect(stub.getItem(S.LS_BACKUP_CAP_DONE)).not.toBeNull();
+  });
+});

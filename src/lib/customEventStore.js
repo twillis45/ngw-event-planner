@@ -105,23 +105,36 @@ const allBackupKeys = (ls, indexed) => {
   return [...seen].sort((a, b) => stampOf(a) - stampOf(b));   // stable: ties keep index order
 };
 
-// Oldest-first eviction to the count and byte caps. The newest copy is never
-// dropped, so a big plan still keeps one undo copy. Returns the survivors.
+// Eviction to the count and byte caps. When over a cap, copies closer than
+// MIN_BACKUP_GAP_MS to a newer kept copy go first (the newest of each window
+// stays, and the newest overall always): a burst of near-identical copies must
+// not push out older, distinct ones. Only then oldest-first, never the newest.
+// Under the caps nothing is thinned, so a delete or restore copy taken inside
+// the gap survives. Returns the survivors; a copy that could not be removed
+// is not reported as gone by callers (they re-read the disk).
 const trimToCap = (ls, keys) => {
-  const kept = keys.slice();
   const size = (k) => { try { return (ls.getItem(k) || '').length; } catch { return 0; } };
-  let chars = kept.reduce((n, k) => n + size(k), 0);
-  while (kept.length > 1 && (kept.length > MAX_BACKUPS || chars > MAX_BACKUP_CHARS)) {
-    const drop = kept.shift();
-    chars -= size(drop);
-    try { ls.removeItem(drop); } catch { /* already gone */ }
+  const over = (list) => list.length > MAX_BACKUPS || list.reduce((n, k) => n + size(k), 0) > MAX_BACKUP_CHARS;
+  const drop = (k) => { try { ls.removeItem(k); } catch { /* already gone */ } };
+  let kept = keys.slice();
+  if (kept.length > 1 && over(kept)) {
+    const thin = [];
+    let newer = null;
+    for (let i = kept.length - 1; i >= 0; i -= 1) {
+      const k = kept[i];
+      if (newer === null || stampOf(newer) - stampOf(k) >= MIN_BACKUP_GAP_MS) { thin.unshift(k); newer = k; } else drop(k);
+    }
+    kept = thin;
   }
+  while (kept.length > 1 && over(kept)) drop(kept.shift());
   return kept;
 };
 
 /**
  * ONE-TIME MIGRATION. Cuts the backups already on a device to the caps, newest
- * kept. Only keys named `ngw-hostv2-backup-<digits>` are ever touched.
+ * kept. Only keys named `ngw-hostv2-backup-<digits>` are ever touched. It reports
+ * what is really gone (re-read from the disk) and sets the done flag only when
+ * every copy it meant to remove is gone, so a failed removeItem is retried next load.
  */
 export function pruneBackupExcess() {
   const ls = store();
@@ -131,9 +144,10 @@ export function pruneBackupExcess() {
     const index = readJSON(ls, LS_BACKUP_INDEX, []);
     const keys = allBackupKeys(ls, Array.isArray(index) ? index : []);
     const kept = trimToCap(ls, keys);
-    ls.setItem(LS_BACKUP_INDEX, JSON.stringify(kept));
-    ls.setItem(LS_BACKUP_CAP_DONE, '1');
-    return { removed: keys.length - kept.length };
+    const stuck = keys.filter((k) => !kept.includes(k) && ls.getItem(k) !== null);
+    ls.setItem(LS_BACKUP_INDEX, JSON.stringify(allBackupKeys(ls, kept)));
+    if (!stuck.length) ls.setItem(LS_BACKUP_CAP_DONE, '1');
+    return { removed: keys.length - kept.length - stuck.length };
   } catch { return { removed: 0 }; }
 }
 
