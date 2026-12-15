@@ -8,7 +8,7 @@
 // (timeline lead days against the pinned date; the cookout's seed carries a decision the engine reads as 10 days late). Local e2e build only;
 // made-up plans (@example.com); nothing is bought, sent or deleted. HT_SHOTS=<dir> also writes the screens for a before/after pixel compare.
 import fs from 'node:fs';
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
 
 const PLANS = JSON.parse(fs.readFileSync(new URL('./heroTruthPlans.json', import.meta.url), 'utf8'));
@@ -171,6 +171,36 @@ test('R1 a late LEAD with nothing late after it keeps "Everything else can wait.
     expect(c.waitShown).toBe(true);
   } finally { await ctx.close(); }
 });
+// ── R2b: ONE late count. The tile, the rail, the checklist's pill and the Calendar's Past due all say the same N (independent score 12/15: 11 over 31) ──
+// Expected N comes from the seed: open timeline steps whose lead date has passed on the pinned day. (The cookout has no timeline; its one late row is the engine's decision.)
+// (a step the plan itself proves handled is not open: the group's "Offer two or three date ranges" is settled by the date the plan already holds)
+const seedLateN = (k) => k === 'cookout' ? 1 : PLAN[k].ev.timeline.filter((t) => !t.done && Number.isFinite(t.leadDays) && addDays(PLAN[k].ev.date, t.leadDays) < PLAN[k].today
+  && !(PLAN[k].ev.date && /^Offer two or three date ranges/.test(t.task))).length;
+for (const k of ['couples', 'wedding', 'elopement', 'group']) for (const v of ['D', 'IL']) {
+  test(`R2b ${k} ${VP[v].name}: the tile, the rail, the checklist and the Calendar say the same late count`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { ev, today } = PLAN[k];
+    const want = seedLateN(k);
+    expect(want, 'the seed has late steps').toBeGreaterThan(0);
+    const { ctx, page } = await boot(browser, { vp: VP[v], ev, today, skipCalm: true });
+    try {
+      const said = await page.evaluate(() => {
+        const out = [];
+        for (const e of document.querySelectorAll('body *')) {
+          if (e.children.length) continue; const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) continue;
+          const t = (e.textContent || '').replace(/\s+/g, ' ').trim(); const m = /^(?:.*— )?(\d+) late$/.exec(t);
+          if (m) out.push({ n: Number(m[1]), where: e.className.toString().slice(0, 24) + ' <' + String(e.parentElement.className).slice(0, 24) + '>' });
+        }
+        return out;
+      });
+      expect(said.length, 'the screen says "N late" at least on the tile and the checklist: ' + JSON.stringify(said)).toBeGreaterThanOrEqual(2);
+      for (const s of said) expect(s.n, `"${s.n} late" (${s.where}) against the seed's ${want}`).toBe(want);
+      await openSectionByName(page, 'Calendar'); await settled(page);
+      const lbl = await page.locator('[data-cal-late] .cal-group-label').first().innerText();
+      expect(Number((lbl.match(/(\d+)/) || [])[1]), 'the Calendar\'s Past due: ' + lbl).toBe(want);
+    } finally { await ctx.close(); }
+  });
+}
 // ── R3: sideways, the budget answer's primary key is reachable at once ──
 const KEY = '[data-budget-plan], .neu-bd-save';
 const measureKey = (page) => page.evaluate((sel) => {
