@@ -191,7 +191,12 @@ const hostPhotoInThisBrowser = () => {
         u.searchParams.delete('demo'); u.searchParams.delete('focus');
         window.history.pushState(null, '', u.pathname + u.search + u.hash);
         window.__ngwNoSplash = true;
-        import('./HostShellV2.jsx').then((m) => mount(<m.default />));
+        // The shell seeds its state from CUSTOM_EVENTS_AT_LOAD, read when the app started. Edits made on the stay page since
+        // then (the answer to "is anyone traveling in?", a typed town) would be written over by that stale copy: refresh it
+        // in place from the store first.
+        import('./eventPool.js').then((pool) => {
+          try { const fresh = pool.loadCustomEvents() || []; pool.CUSTOM_EVENTS_AT_LOAD.splice(0, pool.CUSTOM_EVENTS_AT_LOAD.length, ...fresh); } catch { /* the shell falls back to what it had */ }
+        }).catch(() => {}).then(() => import('./HostShellV2.jsx')).then((m) => mount(<m.default />));
         return true;
       } catch { return false; }
     };

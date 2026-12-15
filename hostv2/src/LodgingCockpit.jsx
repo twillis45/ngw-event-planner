@@ -251,6 +251,13 @@ export default function LodgingCockpit() {
   // With the other hooks, ABOVE every early return: a hook below them changes the hook count when the event arrives
   // after the first render, and the page stopped working (found by lodgingReachesTheAccount).
   const [venueOpen, setVenueOpen] = useState(false);
+  // A typed town IS the answer to "is anyone traveling in?" (owner ruling 12/14/2026). A plan made before that ruling has the
+  // town and no saved answer: it is saved as yes here, once, instead of being asked. A saved "no" is never overridden.
+  useEffect(() => {
+    try {
+      if (event && event.isDestination == null && asksIfAnyoneTravels(event.type) && String((venueFor(event) || {}).city || '').trim()) patch({ isDestination: true });
+    } catch { /* the question is asked instead */ }
+  }, [event && event.id, event && event.isDestination]);
   // A FOCUS MAY NOT INVENT A STAGE. 'deadline' lives in `picked` and the roster
   // lives in `booked`, but neither screen is honest before a stay is chosen —
   // Picked renders "Nothing picked yet" and WhosBooked has no rate to chase. So
