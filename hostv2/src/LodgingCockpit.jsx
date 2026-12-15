@@ -1951,10 +1951,10 @@ function Looking({ event, patch }) {
           } catch { setReadErr('I couldn’t read the clipboard — paste into the box instead.'); }
         }}>{neu && <i className="neu-light is-now" aria-hidden="true" />}{busy ? 'Reading…' : (text.trim() ? 'Read what I pasted' : 'Paste what I copied')}</button>
       </Panel>
-      {neu && <FindNeeds event={event} onChange={(ids) => patch({ lodgingMustHaves: ids }, { keepPeek: true })} />}
       <AlreadySorted event={event} patch={patch} link={unreadLink} />
       </div>
-      {neu && <BroughtBack event={event} patch={patch} />}
+      {/* the needs list rides in the same column as what was brought back, so the wide right column is not blank under it */}
+      {neu && <BroughtBack event={event} patch={patch}><FindNeeds event={event} onChange={(ids) => patch({ lodgingMustHaves: ids }, { keepPeek: true })} /></BroughtBack>}
     </div>
   );
 }
@@ -1964,7 +1964,7 @@ function Looking({ event, patch }) {
 // `lodgingOptions` Weigh them reads, nothing copied): the name, the price the reader found (the stay total, or the nightly rate a hotel card
 // carries), and one Remove key with the same soft remove and undo the shortlist uses (markRemoved / markRestored, below). Nothing is searched.
 const optionPrice = (o) => (o && o.totalPrice != null ? `${formatCurrency(o.totalPrice)} total` : o && o.pricePerNight != null ? `${formatCurrency(o.pricePerNight)} a night` : '');
-function BroughtBack({ event, patch }) {
+function BroughtBack({ event, patch, children }) {
   const rows = (event.lodgingOptions || []).filter(isLiveOption);
   const [undo, setUndo] = useState(null);
   return (
@@ -1993,6 +1993,7 @@ function BroughtBack({ event, patch }) {
           </p>
         )}
       </Panel>
+      {children}
     </aside>
   );
 }
