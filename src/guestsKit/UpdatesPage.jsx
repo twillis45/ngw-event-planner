@@ -283,7 +283,7 @@ function WentOut({ ev, startOn = 'guests' }) {
     <section data-went-out ref={ref}>
       <h3 className="sh">{UPDATES_LABEL.wentOut}</h3>
       <div className="seg" role="group" aria-label="Who it went to" data-went-group>
-        <button aria-pressed={group === 'guests'} onClick={() => setGroup('guests')}>Guests</button>
+        <button aria-pressed={group === 'guests'} onClick={() => setGroup('guests')}>{tripWord(ev, 'wentGuests', 'Guests')}</button>
         <button aria-pressed={group === 'all'} onClick={() => setGroup('all')}>Everyone</button>
       </div>
       {server.status === 'loading' ? <p className="fine" role="status">Loading what the app sent…</p>

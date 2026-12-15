@@ -41,7 +41,8 @@ Tags: (a) build it, (b) owner call, (c) needs something outside the code.
 | Remaining shared-page leaks: Day screen and calendar vendor tasks (`vendorQuestions.js`, `vendorAccountability/playbooks.js`), cost-share "How the money works", risks "A vendor you booked cancels" | (a) | `tripCopyLeak` walking those screens |
 | Packing, delayed or canceled flight, ticket name mismatch, split-up flights, currency and time zone | (a) | one spec each |
 | A trip day-of mode (the Day screen is the party's); a trip settle-up | (a) | spec |
-| Group Trip copy-leak walk and every 390 crawl | (a), not run | `tripCopyLeak`, `tripWorkflowsCrawl` with `TRIP_CRAWL=1` |
+| `tripCopyLeak` red: Couples 390 ("Guests" label at phone width), Group Trip "Space, seats" in the space sheet, "party" on Risks, "Open the guests" on Messages | (a) | `tripCopyLeak` green at all four runs |
+| Full 390 crawls (`tripWorkflowsCrawl`, `TRIP_CRAWL=1`) | (a), not run | the crawl |
 | Five non-voiced travel types get the trip voice or their own | (b) | owner ruling |
 | Licensed flight data (Duffel) and real-device checks | (c) | owner account and token; a phone |
 

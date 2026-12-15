@@ -288,7 +288,7 @@ const wellBands = (rows) => {
   return [...live.filter((r) => keep.has(r)), { label: 'Everything else', est: rest.reduce((n, r) => n + r.est, 0), go: null, members: rest.flatMap((r) => r.members) }];
 };
 const chevron = <Glyph name="chevron" size={12} className="neu-wr-chev" />;
-function MoneyWell({ mf, rows, owed, a, foot = null }) {
+function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
   const phone = useLayout() === 'phone';   // on a phone, over budget, the way-back keys stand BESIDE the well as canvas MN11 draws them; the legend moves under
   // The well is narrow and tall with its legend beside it at every width (canvas MN7 at 390, MN-D and MN-IL wider); the legend's rows are its controls, so the picture's bands are not 10px buttons, and no name is laid over a band (owner 12/13/2026: the phone's money graph was not presented well).
   const Band = 'span';
@@ -455,7 +455,7 @@ export function NeuMoneyPlateBody({ event, spend, costRows, a }) {
           <div className="neu-vp-head"><span className="neu-vp-head-l">{headroomLabel(mf) + (spend && spend.expectedEstimated > 0 ? ' (est.)' : '')}</span>
             <b className="neu-vp-fig" data-dp-fig role="heading" aria-level={3}>{moneyText(mf, 'headroom')}</b></div>
         )}
-        <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} />
+        <MoneyWell event={event} mf={mf} rows={costRows} owed={s.owed} a={a} />
         {s.isSet && sized ? <p className="neu-vp-fine" data-money-sized>This budget is sized for {sized} guests.</p> : null}
       </div>
     </div>
@@ -488,7 +488,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   const well = (costRows || []).some((r) => Number(r.est) > 0);
   const lead = !q && (<>
     {s.isSet && sized && !(neu && mb && well) && <p className="fine" data-money-sized>This budget is sized for {sized} guests.</p>}
-    {neu && mb && well && <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} foot={(sized ? 'Sized for ' + sized + ' guests. ' : '') + 'Every band is an estimate until something is booked.'} />}
+    {neu && mb && well && <MoneyWell event={event} mf={mf} rows={costRows} owed={s.owed} a={a} foot={(sized ? 'Sized for ' + sized + ' guests. ' : '') + 'Every band is an estimate until something is booked.'} />}
     {mb && bar.length > 0 && !(neu && well) && <div className="hbar partbar" data-money-bar role="img" aria-label={mb.key}>
       {bar.map(([k, n]) => <i key={k} className={k} style={{ flex: n / mb.scale }} />)}
     </div>}
@@ -535,7 +535,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
       <div className="neu-vp-col neu-vp-a">
         {hero ? <div className="neu-vp-head" data-part-hero><span className="neu-vp-head-l">{hero.label}</span><b className={'neu-vp-fig' + (hero.tone === 'warn' ? ' is-warn' : '')} role="heading" aria-level={2}>{hero.figure}</b>{hero.note ? <span className="neu-vp-head-l">{hero.note}</span> : null}</div> : null}
         {plateAct ? <button type="button" className="neu-af-cta neu-am-act" data-part-action={plateAct.kind} onClick={plateAct.go}><i className="neu-light is-now" aria-hidden="true" />{plateAct.label}</button> : null}
-        <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} />
+        <MoneyWell event={event} mf={mf} rows={costRows} owed={s.owed} a={a} />
         {s.isSet && sized && <p className="neu-vp-fine" data-money-sized>This budget is sized for {sized} guests.</p>}
         <p className="neu-vp-fine" data-part-lead>
           {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> expected{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : null}<button className="link" data-how onClick={a.budget}>How we got this</button>

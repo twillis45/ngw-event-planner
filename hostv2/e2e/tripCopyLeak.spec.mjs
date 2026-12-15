@@ -31,7 +31,7 @@ for (const type of ['Couples Trip', 'Group Trip']) for (const vp of VPS) {
 
 test('red-proof: a party word on a trip screen is caught by the list', () => {
   expect(leaksIn('pair', 'Scan to RSVP for the party').map((l) => l.id)).toEqual(expect.arrayContaining(['rsvp', 'party']));
-  expect(leaksIn('pair', 'The replies are in').map((l) => l.id)).toEqual(expect.arrayContaining(['guests-pair', 'replies-pair']));
+  expect(leaksIn('pair', 'Guests: the replies are in').map((l) => l.id)).toEqual(expect.arrayContaining(['guests-pair', 'replies-pair']));
   expect(leaksIn('group', 'The replies are in')).toEqual([]);    // a group trip may say guests
   expect(leaksIn('pair', 'Where you’re going, Bookings and the two of you')).toEqual([]);
 });

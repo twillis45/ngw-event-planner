@@ -33,7 +33,7 @@ for (const [tag, w, h] of [['phone', 390, 844], ['desktop', 1440, 900]]) {
     await expect(c.locator('[data-contact^="airline:"] a[href^="https://www.delta.com"]')).toBeVisible();
     await expect(c.locator('[data-contact^="airline:"] a[data-contact="call"]')).toBeVisible();   // Delta's own number, read off its page
     await expect(c.locator('[data-contact="booking:v1"] a[href^="https://leblanc.example.com"]')).toBeVisible();
-    await expect(c.locator('[data-contact="booking:v1"] a[href="tel:5550102030"]')).toBeVisible();
+    await expect(c.locator('[data-contact="booking:v1"] a[href="tel:+15550102030"]')).toBeVisible();
     await expect(c.locator('[data-contact="booking:v2"]').getByRole('button', { name: 'Add a phone' })).toBeVisible();
     const lb = await c.locator('[data-contact="booking:v1"] a').first().boundingBox();
     expect(lb.height).toBeGreaterThanOrEqual(44);

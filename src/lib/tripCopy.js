@@ -16,6 +16,7 @@ const COMMON = {
   updatesNotReadyError: 'Not saved to your account yet, so updates can’t work yet. Try again in a moment.',
   askBlurb: 'Money, food, who’s going, weather, or what’s next — with the assumptions shown, and nothing made up.',
   owedRow: 'Owed on bookings',
+  wentGuests: 'Travelers',
   planParts: 'Your plan has a few parts: the date, where you’re going, who’s going, the meals, and the rest. Tap one to open it.',
   vendorsNeed: 'Bookings you need', vendorsDetails: 'They have your details', vendorsConfirmed: 'Confirmed for the trip', owed: 'Owed on bookings',
   venuePlaceholder: 'For example: The Harbor Inn, or 12 Main St',
