@@ -21,6 +21,13 @@ The seating raise (`surfaceRegistry`, id `seating`) is domain `guests` and autho
 - Red first: before the fix the 1440 dark cell failed with the hero's controls being only Fewer guests, More guests and the chips 20 / 40 / 80. Green after (28 of 28 in the file).
 - Sweep (20 cells, 10 ask shapes at 1440 and 390): budget, headcount (count mode), venue, a food decision, seating, and the five typed plans. Each hero must carry at least one control that is not a stepper or chip, and one at least 44px tall.
 
+## One source (coordinator, 12/15/2026)
+
+- The door adds no third way to open seating. The hero key presses `onCta` with the raise's route `{ tab: 'Seating', guestId }`; `resolveRoute` returns `{ kind: 'seating', focus }` and the shell calls `setSheet({ kind: 'seating' })`, the same sheet the rail's Seats tile, the Plan page's Seats tile and the "Who sits where" row open.
+- The key's words come from the existing shared map in `src/lib/stepTarget.js` ("Open seating"); the rail's one-word "Seats" comes from `neuMode.js`. Nothing new was authored.
+- The count text ("N confirmed guests still need seats", "x of N confirmed guests are seated") is the seating raise's `title` and `why`, built from `buildSeatingPlan(event)`, the plan the Seats part reads. The spec asserts the hero's N equals the number of unseated guests the Seats sheet lists (3 confirmed, 5 Maybes not counted).
+- Ask-to-part mapping this relies on, for the Plan page's next-up tile: the ask's `surface` is `seating` (route tab `Seating`, domain `guests`); `isSeatingAsk(a)` in `src/lib/heroEditor.js` names it. Part: Who sits where (key label Seats). The Plan page tiles were not touched.
+
 ## Other dead-end asks found
 
 None in the shapes seeded. Not seeded, so not proven: the other ask kinds that route by `route.tab` (vendor, lodging, travel, rain, diet, lock count), and asks over a late checklist step.

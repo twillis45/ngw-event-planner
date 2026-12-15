@@ -27,7 +27,7 @@ const guest = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email
 // One confirmed guest, nobody seated; everything else a host answers first is answered, so seating is the ask.
 const SEAT = { id: 'sd-seat', name: 'Todd’s Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: '2027-01-18', startTime: '15:00', startTimeSource: 'host',
   venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 8, guestCountSource: 'host', totalBudget: 1200,
-  guests: [guest(1, 'Yes'), ...[2, 3, 4, 5, 6, 7, 8].map((n) => guest(n, 'Maybe'))], vendors: [], budget: [], timeline: [],
+  guests: [1, 2, 3].map((n) => guest(n, 'Yes')).concat([4, 5, 6, 7, 8].map((n) => guest(n, 'Maybe'))), vendors: [], budget: [], timeline: [],
   dietaryNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
   foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' } };
 
@@ -67,7 +67,7 @@ for (const theme of ['dark', 'light']) for (const vp of VPS) {
       const h = await readHero(page);
       expect(h, 'Next step has a hero').toBeTruthy();
       // PREMISE: this is the seating ask, said in the screen's own words
-      expect(h.text, 'the hero says someone needs a seat: ' + h.text).toMatch(/needs a seat/i);
+      expect(h.text, 'the hero says someone needs a seat: ' + h.text).toMatch(/still needs? seats?/i);
       const key = h.doors.find((c) => /seat/i.test(c.label));
       expect(key, 'a control that names the act (Seat / Open Seats) is in the hero; controls: ' + JSON.stringify(h.controls)).toBeTruthy();
       expect(key.cta, 'it is the lit key (.cta), the one primary; hero controls: ' + JSON.stringify(h.controls)).toBe(true);
@@ -80,6 +80,12 @@ for (const theme of ['dark', 'light']) for (const vp of VPS) {
       // Seats is open (the sheet titled "Who sits where") and lists the unseated guest by name
       await expect(page.locator('#sheet-title'), 'Seats opens').toHaveText('Who sits where', { timeout: 10_000 });
       await expect(page.locator('.sheet').getByText('Guest Number1').first(), 'with the unseated guest listed').toBeVisible({ timeout: 10_000 });
+      // ONE SOURCE (owner 12/15/2026): the hero's count is the Seats part's unseated list, not a second tally
+      const heroN = Number(/(\d+) confirmed guests? still needs?/i.exec(h.text)[1]);
+      const sheetText = await page.locator('.sheet').first().innerText();
+      const unseated = sheetText.slice(sheetText.search(/Still need a seat/i), sheetText.search(/The tables/i));
+      expect((unseated.match(/Guest Number\d+/g) || []).length, 'the hero says ' + heroN + '; Seats lists that many unseated guests').toBe(heroN);
+      expect(heroN, 'three confirmed, none seated (the Maybes are not counted)').toBe(3);
       // and Done returns to Next step
       const back = page.locator('.sheet').getByRole('button', { name: /^done$/i }).first();
       await expect(back, 'Done is there').toBeVisible({ timeout: 5000 });
