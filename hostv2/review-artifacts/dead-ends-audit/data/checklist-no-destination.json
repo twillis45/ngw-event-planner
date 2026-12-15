@@ -1,0 +1,875 @@
+{
+ "total": 826,
+ "noDestination": 124,
+ "playbooks": 49,
+ "rows": [
+  {
+   "type": "Dinner Party",
+   "id": "pbt-dest-t_braise",
+   "task": "Cook anything that's better reheated (braises, stews, sauces, soups)",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Dinner Party",
+   "id": "pbt-dest-t_mise",
+   "task": "Mise en place: chop, marinate, portion, label containers",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Dinner Party",
+   "id": "pbt-dest-t_clear",
+   "task": "Clear courses into the staged bus tub (don't wash mid-party)",
+   "week": "",
+   "category": "planning"
+  },
+  {
+   "type": "Birthday",
+   "id": "pbt-dest-t_host_rules",
+   "task": "Serve food throughout, especially foods high in protein and healthy fat. Keep non-alcoholic drinks out the who",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Birthday",
+   "id": "pbt-dest-t_prep_ahead",
+   "task": "Prep the make-ahead sides; assemble the favor bags; charge the speaker",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Baby Shower",
+   "id": "pbt-dest-t_prep",
+   "task": "Make-ahead bites + dessert; assemble favors; set games",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Get-Together",
+   "id": "pbt-dest-t_prep",
+   "task": "Marinate proteins; prep cold sides",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Graduation",
+   "id": "pbt-dest-t_prep_ahead",
+   "task": "Prep the cold sides and anything that keeps overnight",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Watch Party",
+   "id": "pbt-dest-t_prep",
+   "task": "Prep what can be made ahead; thaw anything frozen; clear the fridge for drinks",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Game Night",
+   "id": "pbt-dest-t_pick_games_list",
+   "task": "Pick 3-4 games spanning quick fillers to one longer headliner; add a 5-10 min filler for lulls",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Game Night",
+   "id": "pbt-dest-t_check_games",
+   "task": "Open every game box to confirm all pieces/cards/dice; read or queue the rules of any new game so you can teach",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Housewarming",
+   "id": "pbt-dest-t_board",
+   "task": "Pre-build the grazing board on a tray (cover + fridge), portion dips, prep any passed bites that hold cold",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Bridal Shower",
+   "id": "pbt-dest-t_prep",
+   "task": "Make-ahead bites + dessert; assemble favors; set games",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Gender Reveal",
+   "id": "pbt-dest-t_reveal_fire",
+   "task": "Check fire conditions if the reveal is outdoors and it has been dry",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Gender Reveal",
+   "id": "pbt-dest-t_fresh_shop",
+   "task": "Fresh snacks; pick up cake/reveal item; keep cake refrigerated",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Gender Reveal",
+   "id": "pbt-dest-t_prep",
+   "task": "Prep make-ahead bites; batch the mocktail; assemble favors",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Engagement Party",
+   "id": "pbt-dest-t_signature",
+   "task": "Test the signature cocktail at scale; write the batch recipe + a printed bar card",
+   "week": "1 month out",
+   "category": "planning"
+  },
+  {
+   "type": "Engagement Party",
+   "id": "pbt-dest-t_prep_apps",
+   "task": "Make-ahead apps (dips, skewers, anything reheatable); batch the signature cocktail base",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Anniversary",
+   "id": "pbt-dest-t_prep",
+   "task": "Make-ahead apps/dishes, prep platters, label serving dishes",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Anniversary",
+   "id": "pbt-dest-t_after_thanks_travel",
+   "task": "Call or write the people who flew in or drove hours — by name, not in the group thread — and tell them what th",
+   "week": "7 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Holiday Party",
+   "id": "pbt-dest-t_playlist",
+   "task": "Build a 4-hour festive playlist (arrival → peak → wind-down) or brief the DJ",
+   "week": "2 weeks out",
+   "category": "planning"
+  },
+  {
+   "type": "Holiday Party",
+   "id": "pbt-dest-t_toast",
+   "task": "Draft a 2-3 minute host/leadership toast; pick the moment (~60-75 min in, before food fades)",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Holiday Party",
+   "id": "pbt-dest-t_batch_drink",
+   "task": "Batch the signature cocktail and prep the garnish caddy the night before, so nobody is mixing to order",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Holiday Party",
+   "id": "pbt-dest-t_left_car",
+   "task": "Text whoever left a car overnight before you need the driveway — tell them the car is fine, and agree on a pic",
+   "week": "The day after",
+   "category": "planning"
+  },
+  {
+   "type": "Holiday Party",
+   "id": "pbt-dest-t_decor_down",
+   "task": "Take the lights, greenery, and table accents down and box them by room, labeled — the hour you spend now is th",
+   "week": "7 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Holiday Party",
+   "id": "pbt-dest-t_decor_notes",
+   "task": "Write down what ran out, what nobody touched, and what you would move — three lines now is next year's plan",
+   "week": "7 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Sweet 16",
+   "id": "pbt-dest-t_prep_food",
+   "task": "Prep make-ahead food and pre-batch mocktail syrups",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Retirement Party",
+   "id": "pbt-dest-t_book_deliver",
+   "task": "Bind the signed card, the memory-wall photos, and the mailed-in notes into the book and hand it over in person",
+   "week": "7 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Retirement Party",
+   "id": "pbt-dest-t_card",
+   "task": "Make sure everyone signs the card / leaves a note before they drift off; hand it to the honoree at the end",
+   "week": "",
+   "category": "planning"
+  },
+  {
+   "type": "Reunion",
+   "id": "pbt-dest-t-photo-mail",
+   "task": "Print the group photo for the elders and anyone who does not use a phone for pictures, and mail it",
+   "week": "3 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Reunion",
+   "id": "pbt-dest-t-next-date",
+   "task": "Ask the family for the next reunion year and month now, while everyone is still saying \"we should do this more",
+   "week": "14 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Reunion",
+   "id": "pbt-dest-t-next-committee",
+   "task": "Name who is carrying the next one — a host or a committee, out loud and in writing — so it is not one person's",
+   "week": "14 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Bachelor Party",
+   "id": "pbt-dest-t_groomcheck",
+   "task": "Confirm with the groom: what he actually wants + any hard no's",
+   "week": "1 month out",
+   "category": "planning"
+  },
+  {
+   "type": "Bachelor Party",
+   "id": "pbt-dest-t_prep_protein",
+   "task": "Prep or marinate the proteins the night before, or place the pizza order so it only needs a phone call on the ",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Vow Renewal",
+   "id": "pbt-dest-t_rings_secure",
+   "task": "Secure the rings/keepsake (new bands, upgraded ring, renewed-vows certificate) and decide the exchange wording",
+   "week": "1 months out",
+   "category": "planning"
+  },
+  {
+   "type": "Vow Renewal",
+   "id": "pbt-dest-t_prep",
+   "task": "Make-ahead food, prep platters, label serving dishes; assemble the arch/backdrop and test it stands",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "The Cookout",
+   "id": "pbt-dest-t_season",
+   "task": "Season / marinate the meat overnight; start slow-cooked items (greens, beans, ribs prep)",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "The Cookout",
+   "id": "pbt-dest-t_cook_spread",
+   "task": "Cook the make-ahead spread: baked mac & cheese, potato salad, beans, greens, desserts",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Fish Fry",
+   "id": "pbt-dest-t_fryer",
+   "task": "Test-fire the burner, weigh/shake the propane tank, pick the level fry spot away from the house, locate the fi",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Card Party",
+   "id": "pbt-dest-t_prep",
+   "task": "Prep ahead: boil + fill deviled eggs, build the charcuterie, portion dips, season/marinate proteins, mix the p",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Sunday Dinner",
+   "id": "pbt-dest-t-greens-ahead",
+   "task": "Slow-cook the greens with smoked meat — they are better a day later",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Sunday Dinner",
+   "id": "pbt-dest-t-dessert-ahead",
+   "task": "Bake the cobbler or pie the night before so the oven is free Sunday",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Sunday Dinner",
+   "id": "pbt-dest-t-brine",
+   "task": "Brine or season the chicken overnight if frying",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Day Party",
+   "id": "pbt-dest-t_fresh_shop",
+   "task": "Fresh garnish (citrus, mint, berries), punch fruit, ingredients for bites",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Day Party",
+   "id": "pbt-dest-t_batch",
+   "task": "Batch the punch (dilute ~10% water), prep cold bites, chill all drinks overnight, build the playlist as a back",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Juneteenth Cookout",
+   "id": "pbt-dest-t_playlist",
+   "task": "Build a playlist celebrating Black artists (blues, soul, funk, hip-hop, gospel, contemporary); collect the rea",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Juneteenth Cookout",
+   "id": "pbt-dest-t_prep",
+   "task": "Rub/marinate proteins overnight; make cold sides + potato salad; chill the red drink + watermelon",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Crawfish Boil",
+   "id": "pbt-dest-t_rig",
+   "task": "Test-fire the jet burner, check the pot + basket + paddle, weigh/shake the propane tank, pick the level boil s",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Low Country Boil",
+   "id": "pbt-dest-t_gear",
+   "task": "Test-fire the burner, weigh/shake the propane tank, pick a level spot away from the house, find the boil baske",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Pupusa Gathering",
+   "id": "pbt-dest-t_curtido",
+   "task": "Make curtido (cabbage, carrot, onion, oregano, vinegar) — jar it and let it sour in the fridge",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Ethiopian Coffee Ceremony",
+   "id": "pbt-dest-t_cook",
+   "task": "Cook the wats a day ahead — doro wat (chicken + berbere + hard-boiled egg) and a vegan shiro/misir/gomen sprea",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Wedding",
+   "id": "pbt-dest-t_after_preserve",
+   "task": "Deal with the things that spoil: the top tier of the cake wrapped and frozen, and the bouquet to a preserver —",
+   "week": "2 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Wedding",
+   "id": "pbt-dest-t_after_tips",
+   "task": "Send gratuities to anyone the tip envelopes missed — the setup crew, the second shooter, the person who parked",
+   "week": "5 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Wedding",
+   "id": "pbt-dest-t_after_license",
+   "task": "Confirm the officiant filed the signed license with the county, then order two or three certified copies of th",
+   "week": "30 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Wedding",
+   "id": "pbt-dest-t_after_namechange",
+   "task": "If anyone is changing their name, do it in order: Social Security first, then the driver's license, then passp",
+   "week": "30 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Elopement",
+   "id": "pbt-dest-t_research_clerk",
+   "task": "Look up the county clerk: waiting period, validity window, witness count, ID + fee, whether online-ordained of",
+   "week": "3 months out",
+   "category": "planning"
+  },
+  {
+   "type": "Elopement",
+   "id": "pbt-dest-t_rings",
+   "task": "Order and size the rings — allow 6–8 weeks for making, engraving and any resize",
+   "week": "2 months out",
+   "category": "planning"
+  },
+  {
+   "type": "Elopement",
+   "id": "pbt-dest-t_get_license",
+   "task": "Appear in person at the clerk's office for the license (both parties, valid ID); confirm it covers the ceremon",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Quinceañera",
+   "id": "pbt-dest-t_vals_share",
+   "task": "Finalize the vals song and any surprise-dance track, and share them with the choreographer",
+   "week": "4 months out",
+   "category": "planning"
+  },
+  {
+   "type": "Quinceañera",
+   "id": "pbt-dest-t_ceremony_items",
+   "task": "Gather the heels, the last doll, the crown/tiara, the toast glasses, and candles/roses; assign each moment to ",
+   "week": "2 weeks out",
+   "category": "planning"
+  },
+  {
+   "type": "Surprise Proposal",
+   "id": "pbt-dest-t_ringsize",
+   "task": "Discreetly get ring size — borrow a ring off the right finger, or ask a sibling/best friend; size up if unsure",
+   "week": "2 months out",
+   "category": "planning"
+  },
+  {
+   "type": "Surprise Proposal",
+   "id": "pbt-dest-t_location",
+   "task": "Pick a spot that means something to you both; choose golden hour (sunset/sunrise) on a low-crowd weekday",
+   "week": "1 months out",
+   "category": "planning"
+  },
+  {
+   "type": "Surprise Proposal",
+   "id": "pbt-dest-t_cover",
+   "task": "Write a simple, believable reason to be there + dressed up (\"free mini-shoot\", reservation, friend's thing); r",
+   "week": "1 month out",
+   "category": "planning"
+  },
+  {
+   "type": "Repast",
+   "id": "pbt-dest-t_food_travelers",
+   "task": "Send a plate with anyone staying at the house or driving a long way home, so the family is not feeding housegu",
+   "week": "The day after",
+   "category": "planning"
+  },
+  {
+   "type": "Repast",
+   "id": "pbt-dest-t_check_in",
+   "task": "Call or stop by around three weeks out, when the visitors have stopped coming and the house has gone quiet",
+   "week": "21 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Kwanzaa Gathering",
+   "id": "pbt-dest-t_gifts",
+   "task": "Plan zawadi — handmade, a heritage book/art, or sourced from Black-owned makers; start anything that needs mak",
+   "week": "2 weeks out",
+   "category": "planning"
+  },
+  {
+   "type": "Kwanzaa Gathering",
+   "id": "pbt-dest-t_music",
+   "task": "Gather music (African, African American, and diaspora traditions) and any drumming/dance for the Karamu; keep ",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Board Meeting",
+   "id": "pbt-dest-t_nda",
+   "task": "Confirm NDAs/confidentiality on file; set portal permissions or number the printed packets",
+   "week": "2 weeks out",
+   "category": "planning"
+  },
+  {
+   "type": "Board Meeting",
+   "id": "pbt-dest-t_priorminutes",
+   "task": "Pull prior-meeting minutes for approval; flag open action items from last time",
+   "week": "2 weeks out",
+   "category": "planning"
+  },
+  {
+   "type": "Board Meeting",
+   "id": "pbt-dest-t_packet",
+   "task": "Assemble + distribute the full board packet via the secure portal ~1 week out",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Board Meeting",
+   "id": "pbt-dest-t_avtest",
+   "task": "Dry-run the hybrid setup: join remote, share a slide, test mic/camera/dial-in, check screen visibility for rem",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Board Meeting",
+   "id": "pbt-dest-t_followup",
+   "task": "Circulate draft minutes + action-item tracker within 48h; collect/shred printed packets or revoke portal acces",
+   "week": "The day after",
+   "category": "planning"
+  },
+  {
+   "type": "Team Retreat",
+   "id": "pbt-dest-t_facilitator",
+   "task": "Brief facilitator on purpose; agree session goals and intensity",
+   "week": "2 months out",
+   "category": "planning"
+  },
+  {
+   "type": "Team Retreat",
+   "id": "pbt-dest-t_followup",
+   "task": "Within a week: send recap + decisions + owners, run a feedback survey so the work sticks",
+   "week": "5 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Client Dinner",
+   "id": "pbt-dest-t_objective_write",
+   "task": "Write the one outcome this dinner is for, in a sentence, and name who owns it",
+   "week": "1 month out",
+   "category": "planning"
+  },
+  {
+   "type": "Client Dinner",
+   "id": "pbt-dest-t_noise",
+   "task": "Ask the restaurant what else is booked in the room that night and whether the music can be turned down",
+   "week": "2 weeks out",
+   "category": "planning"
+  },
+  {
+   "type": "Client Dinner",
+   "id": "pbt-dest-t_talkingpoints",
+   "task": "Write the talking points: what to raise, what to leave alone, and the one ask",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Client Dinner",
+   "id": "pbt-dest-t_brief",
+   "task": "Brief your own attendees on the objective, the talking points, and who leads which topic",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Client Dinner",
+   "id": "pbt-dest-t_expense",
+   "task": "File the expense report with the itemized receipt and the full attendee list",
+   "week": "2 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Client Dinner",
+   "id": "pbt-dest-t_crm",
+   "task": "Log the outcome and the agreed next step against the account, so the evening turns into a decision",
+   "week": "2 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Fundraiser / Gala",
+   "id": "pbt-dest-t_case",
+   "task": "Write the case for support that every ask this year will use",
+   "week": "9 months out",
+   "category": "planning"
+  },
+  {
+   "type": "Fundraiser / Gala",
+   "id": "pbt-dest-t_tables",
+   "task": "Open table and ticket sales with a named close date, and set a weekly pacing check against the target",
+   "week": "8 months out",
+   "category": "planning"
+  },
+  {
+   "type": "Fundraiser / Gala",
+   "id": "pbt-dest-t_procure",
+   "task": "Open auction procurement: solicit items and log the donor, the fair market value, and any restrictions on each",
+   "week": "7 months out",
+   "category": "planning"
+  },
+  {
+   "type": "Fundraiser / Gala",
+   "id": "pbt-dest-t_receipt_rules",
+   "task": "Calculate the fair market value of what each ticket and each auction item gives the donor, so the tax receipts",
+   "week": "4 months out",
+   "category": "planning"
+  },
+  {
+   "type": "Fundraiser / Gala",
+   "id": "pbt-dest-t_display",
+   "task": "Design the auction display and the bidding layout so an item is easy to find, easy to understand, and easy to ",
+   "week": "2 months out",
+   "category": "planning"
+  },
+  {
+   "type": "Fundraiser / Gala",
+   "id": "pbt-dest-t_salesclose",
+   "task": "Close table and ticket sales, then call every unsold table personally rather than waiting on the form",
+   "week": "1 month out",
+   "category": "planning"
+  },
+  {
+   "type": "Fundraiser / Gala",
+   "id": "pbt-dest-t_firstaid",
+   "task": "Stage a first-aid kit at the registration desk and walk the venue’s medical and evacuation plan with the room ",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Fundraiser / Gala",
+   "id": "pbt-dest-t_pledges",
+   "task": "Chase every unpaid pledge and unsettled auction win, by name, within the first week",
+   "week": "3 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Fundraiser / Gala",
+   "id": "pbt-dest-t_receipts",
+   "task": "Send tax receipts stating the deductible amount, with the fair market value of what the donor received taken o",
+   "week": "3 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Fundraiser / Gala",
+   "id": "pbt-dest-t_debrief",
+   "task": "Debrief the committee while it is fresh, and write down what to change before next year’s date is booked",
+   "week": "7 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Thanksgiving Hosting",
+   "id": "pbt-dest-t_thaw",
+   "task": "Move the frozen turkey to the refrigerator — it thaws at roughly a day for every four to five pounds, so a big",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Thanksgiving Hosting",
+   "id": "pbt-dest-t_makeahead",
+   "task": "Cook the make-ahead dishes: pies, cranberry sauce, casseroles to the ready-to-bake stage, and the gravy base f",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Thanksgiving Hosting",
+   "id": "pbt-dest-t_fridge_stage",
+   "task": "Stage the refrigerator: tomorrow's dishes in front, drinks moved to a cooler, and room cleared for the leftove",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Thanksgiving Hosting",
+   "id": "pbt-dest-t_stock",
+   "task": "Simmer the carcass with the vegetable ends into stock, or freeze it whole for a slower weekend",
+   "week": "The day after",
+   "category": "planning"
+  },
+  {
+   "type": "Friendsgiving",
+   "id": "pbt-dest-t_thaw",
+   "task": "Move the frozen turkey to the refrigerator: it thaws at about a day for every four to five pounds, so a bird o",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "Friendsgiving",
+   "id": "pbt-dest-t_leftover_send",
+   "task": "Eat or freeze what is left in the next few days, and reheat it to 165 degrees",
+   "week": "The day after",
+   "category": "planning"
+  },
+  {
+   "type": "Brunch",
+   "id": "pbt-dest-t_assemble",
+   "task": "Assemble the strata or frittata mix and refrigerate it unbaked",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Brunch",
+   "id": "pbt-dest-t_french_toast",
+   "task": "Assemble the French toast bake and refrigerate it overnight",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Brunch",
+   "id": "pbt-dest-t_fruit",
+   "task": "Cut melon, pineapple and grapes (berries wait for the morning)",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Brunch",
+   "id": "pbt-dest-t_chill",
+   "task": "Chill the sparkling wine and the juice",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Brunch",
+   "id": "pbt-dest-t_table",
+   "task": "Set the buffet in order: plates, the egg dish, the meat, the sweet dish, fruit, napkins and cutlery; drinks on",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Halloween Party",
+   "id": "pbt-dest-t_neighbors",
+   "task": "Tell the near neighbors the date and end time — a heads-up beats a knock at ten",
+   "week": "1 month out",
+   "category": "planning"
+  },
+  {
+   "type": "Halloween Party",
+   "id": "pbt-dest-t_spooky_zone",
+   "task": "Design the spooky zone as opt-in: one room or corner the brave enter on purpose, so the little ones own the re",
+   "week": "2 weeks out",
+   "category": "planning"
+  },
+  {
+   "type": "Halloween Party",
+   "id": "pbt-dest-t_photo",
+   "task": "Build a photo corner with good light — costumes people worked on deserve a picture that proves it",
+   "week": "2 weeks out",
+   "category": "planning"
+  },
+  {
+   "type": "Halloween Party",
+   "id": "pbt-dest-t_costume",
+   "task": "Sort your own costume now — the host in a great costume sets the room's permission level, and it must leave bo",
+   "week": "2 weeks out",
+   "category": "planning"
+  },
+  {
+   "type": "Halloween Party",
+   "id": "pbt-dest-t_lights",
+   "task": "Light the path: every walkway, step, and door your guests will use in the dark — spooky inside, visible outsid",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Halloween Party",
+   "id": "pbt-dest-t_decor",
+   "task": "Decorate with the walking paths kept clear: cobwebs and props off the floor routes, cords taped down, nothing ",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Halloween Party",
+   "id": "pbt-dest-t_access",
+   "task": "Walk the route a guest with a stroller, cane, or wheelchair would take — decor moved off it, one step-free way",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Halloween Party",
+   "id": "pbt-dest-t_carve",
+   "task": "Carve the pumpkins and light every one with an LED — never a flame where costumes, crepe paper, and kids brush",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "Halloween Party",
+   "id": "pbt-dest-t_pumpkins_out",
+   "task": "Get the carved pumpkins off the porch and into the compost or yard waste — a cut pumpkin softens fast, and the",
+   "week": "2 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Halloween Party",
+   "id": "pbt-dest-t_yard_down",
+   "task": "Take the yard decor, gravestones, and cobwebs down within the week — cobwebs in particular shred in the weathe",
+   "week": "7 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Halloween Party",
+   "id": "pbt-dest-t_lights_down",
+   "task": "Pull the orange and purple lights and the extension cords, coil them, and box them labeled — anything staying ",
+   "week": "7 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Halloween Party",
+   "id": "pbt-dest-t_car_watch",
+   "task": "Keep one adult on the driveway and street edge whenever kids are outside — the visibility watch is a named job",
+   "week": "",
+   "category": "planning"
+  },
+  {
+   "type": "New Year's Eve Party",
+   "id": "pbt-dest-t_countdown_test",
+   "task": "Test the countdown source on the actual screen and wifi it will use, and pick the backup now",
+   "week": "Week of",
+   "category": "planning"
+  },
+  {
+   "type": "New Year's Eve Party",
+   "id": "pbt-dest-t_wave_prep",
+   "task": "Prep both waves: the evening spread ready to serve, and the midnight wave — sliders, a breakfast bite, somethi",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "New Year's Eve Party",
+   "id": "pbt-dest-t_midnight_station",
+   "task": "Stage the midnight station: flutes counted to the headcount, bottles chilling, poppers and noisemakers in a bo",
+   "week": "Day before",
+   "category": "planning"
+  },
+  {
+   "type": "New Year's Eve Party",
+   "id": "pbt-dest-t_cars_home",
+   "task": "Text everyone who left a car: the car is fine, here is when you need the driveway back, and offer the ride ove",
+   "week": "The day after",
+   "category": "planning"
+  },
+  {
+   "type": "New Year's Eve Party",
+   "id": "pbt-dest-t_bottles_out",
+   "task": "Get the bottles and glass into recycling today — a toast party makes more glass than any other night you host,",
+   "week": "The day after",
+   "category": "planning"
+  },
+  {
+   "type": "New Year's Eve Party",
+   "id": "pbt-dest-t_collection_check",
+   "task": "Check whether collection actually runs this week — the holiday often pushes it a day, and knowing now beats a ",
+   "week": "The day after",
+   "category": "planning"
+  },
+  {
+   "type": "New Year's Eve Party",
+   "id": "pbt-dest-t_confetti",
+   "task": "Sweep the popper confetti and streamers before they get walked through the whole house — the countdown room fi",
+   "week": "The day after",
+   "category": "planning"
+  },
+  {
+   "type": "PTA / Booster Fundraiser",
+   "id": "pbt-dest-t_background",
+   "task": "Check whether the district requires volunteer background checks, and start them now if it does — they take wee",
+   "week": "3 months out",
+   "category": "planning"
+  },
+  {
+   "type": "PTA / Booster Fundraiser",
+   "id": "pbt-dest-t_report",
+   "task": "Report the total against the goal to families and the school, and write down what to change before next year",
+   "week": "7 days after",
+   "category": "planning"
+  },
+  {
+   "type": "Couples Trip",
+   "id": "pbt-dest-t_flights_id",
+   "task": "Check that you both have an ID airport security accepts: a Real ID driver's license or a passport. Licenses th",
+   "week": "2 months out",
+   "category": "planning"
+  },
+  {
+   "type": "Couples Trip",
+   "id": "pbt-dest-t_documents",
+   "task": "Pack, and download your travel documents",
+   "week": "Week of",
+   "category": "planning"
+  }
+ ]
+}

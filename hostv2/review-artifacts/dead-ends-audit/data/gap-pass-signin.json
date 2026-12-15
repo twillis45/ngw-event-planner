@@ -1,0 +1,92 @@
+{
+ "steps": [
+  {
+   "n": "pass sheet, signed out",
+   "key": "sheet|the one-event pass|next step|next",
+   "title": "The One-Event Pass",
+   "layers": 1,
+   "url": "/?elegant=1",
+   "heads": [
+    "The One-Event Pass"
+   ]
+  },
+  {
+   "n": "after tapping Sign in to get the pass",
+   "key": "sheet|you & settings|next step|next",
+   "title": "You & settings",
+   "layers": 1,
+   "url": "/?elegant=1",
+   "heads": [
+    "You & settings"
+   ]
+  },
+  {
+   "n": "after the session lands",
+   "key": "sheet|you & settings|next step|next",
+   "title": "You & settings",
+   "layers": 1,
+   "url": "/?elegant=1",
+   "heads": [
+    "You & settings"
+   ]
+  },
+  {
+   "n": "after a reload with the session",
+   "key": "screen|how much do you want to spend?||next",
+   "title": "",
+   "layers": 0,
+   "url": "/?elegant=1",
+   "heads": [
+    "How much do you want to spend?",
+    "Next step"
+   ]
+  }
+ ],
+ "signInButton": 1,
+ "storageAfterTap": {
+  "local": [
+   "ngw-v2-splash-seen",
+   "ngw-hostv2-muted",
+   "ngw-hostv2-custom-events",
+   "ngw-return-snap-cust-signin-pass",
+   "ngw-hostv2-last-event",
+   "ngw-hostv2-keep-asked",
+   "ngw-hostv2-backup-1797305453160",
+   "ngw-hostv2-write-log",
+   "ngw-hostv2-voice",
+   "ngw-pass-price-key",
+   "ngw-hostv2-store-backups",
+   "ngw-last-signal",
+   "ngw-welcomed",
+   "ngw-v2-welcomed",
+   "ngw-hostv2-durability",
+   "ngw-evt-qualified-cust-signin-pass"
+  ],
+  "session": [
+   "__booted"
+  ]
+ },
+ "passButtons": [
+  "Sign in to save",
+  "This event takes the One-Event Pass — $3",
+  "Set your budget",
+  "The One-Event Pass$39 · one event, no su",
+  "Email me a sign-in link"
+ ],
+ "passSheetOpen": false,
+ "passSheetOpenAfterReload": false,
+ "checkoutRequests": 0,
+ "reqs": [
+  "GET https://fonts.googleapis.com/css2",
+  "GET https://passsignin-mock.invalid/api/capabilities",
+  "GET https://passsignin-mock.invalid/api/shopping/instacart/status",
+  "POST https://passsignin-mock.invalid/api/cohosts/claim",
+  "GET https://passsignin-mock.invalid/api/stripe/pass",
+  "GET https://passsignin.supabase.co/rest/v1/studio_members",
+  "GET https://passsignin-mock.invalid/api/events/cust-signin-pass/rsvps",
+  "GET https://passsignin-mock.invalid/api/events/cust-signin-pass/vendor-confirmations",
+  "GET https://passsignin-mock.invalid/api/events/cust-signin-pass/guest-threads",
+  "GET https://passsignin.supabase.co/rest/v1/events",
+  "GET https://passsignin.supabase.co/rest/v1/studio_settings"
+ ]
+}

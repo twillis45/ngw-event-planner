@@ -1,0 +1,730 @@
+{
+ "cells": [
+  {
+   "cell": "couples-trip-done-d1440-default-dark",
+   "doors": 29,
+   "reached": 28,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 289,
+   "disabled": 10,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-done-p390-neu-dark",
+   "doors": 29,
+   "reached": 28,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 316,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-late-d1440-default-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 326,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-late-p390-neu-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 361,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-d1440-default-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 302,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-d1440-default-light",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 302,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-d1440-neu-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [
+    "part:datetime (present, not visible at this size)"
+   ],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 727,
+   "disabled": 4,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-d1440-neu-light",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [
+    "part:datetime (present, not visible at this size)"
+   ],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 727,
+   "disabled": 4,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-l844-default-dark-rot",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 312,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-l844-default-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 312,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-l844-default-light-rot",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 312,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-l844-neu-dark-rot",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [
+    "part:datetime (present, not visible at this size)"
+   ],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 351,
+   "disabled": 11,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-l844-neu-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [
+    "part:datetime (present, not visible at this size)"
+   ],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 351,
+   "disabled": 11,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-p390-default-dark-rot",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 354,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-p390-default-light-rot",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 354,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-p390-neu-dark-rot",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 359,
+   "disabled": 10,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-p390-neu-light-rot",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 359,
+   "disabled": 10,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-t1180-default-dark-rot",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 295,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-t1180-default-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 295,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-t1180-neu-dark-rot",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [
+    "part:datetime (present, not visible at this size)"
+   ],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 725,
+   "disabled": 4,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-t1180-neu-dark",
+   "doors": 29,
+   "reached": 7,
+   "notReached": 22,
+   "notReachedKeys": [
+    "sec:venue (pressed, nothing changed)",
+    "sec:guests (pressed, nothing changed)",
+    "sec:food (pressed, nothing changed)",
+    "sec:budget (pressed, nothing changed)",
+    "sec:vendors (pressed, nothing changed)",
+    "sec:days (pressed, nothing changed)",
+    "sec:tasks (pressed, nothing changed)",
+    "sec:calendar (pressed, nothing changed)",
+    "sec:decisions (pressed, nothing changed)",
+    "sec:risks (pressed, nothing changed)",
+    "sec:messages (pressed, nothing changed)",
+    "sec:lodging (pressed, nothing changed)",
+    "sec:air (pressed, nothing changed)",
+    "sec:ground (pressed, nothing changed)",
+    "sec:costshare (pressed, nothing changed)",
+    "part:datetime (present, not visible at this size)"
+   ],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 115,
+   "disabled": 3,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-t820-default-dark-rot",
+   "doors": 30,
+   "reached": 25,
+   "notReached": 5,
+   "notReachedKeys": [
+    "sec:help (pressed, nothing changed)",
+    "part:datetime (present, not visible at this size)"
+   ],
+   "noExit": [
+    "sec:tasks",
+    "sec:decisions",
+    "sec:risks"
+   ],
+   "rotStacked": [
+    "sec:tasks",
+    "sec:decisions",
+    "sec:risks"
+   ],
+   "controls": 289,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-t820-neu-dark-rot",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [
+    "sec:tasks",
+    "sec:decisions",
+    "sec:risks"
+   ],
+   "rotStacked": [
+    "sec:tasks",
+    "sec:decisions"
+   ],
+   "controls": 373,
+   "disabled": 11,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-mid-t820-neu-light-rot",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [
+    "sec:tasks",
+    "sec:decisions",
+    "sec:risks"
+   ],
+   "rotStacked": [
+    "sec:tasks",
+    "sec:decisions"
+   ],
+   "controls": 373,
+   "disabled": 11,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-nearly-d1440-default-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 300,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-nearly-p390-neu-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 356,
+   "disabled": 10,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-new-d1440-default-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 300,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-new-p390-neu-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 362,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-nodate-d1440-default-dark",
+   "doors": 29,
+   "reached": 28,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 318,
+   "disabled": 8,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-nodate-p390-neu-dark",
+   "doors": 29,
+   "reached": 28,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 380,
+   "disabled": 8,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-noguests-d1440-default-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 309,
+   "disabled": 8,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-noguests-p390-neu-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 361,
+   "disabled": 9,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-over-d1440-default-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 314,
+   "disabled": 7,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-over-p390-neu-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 365,
+   "disabled": 8,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-under-d1440-default-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 310,
+   "disabled": 7,
+   "crashes": 0
+  },
+  {
+   "cell": "couples-trip-under-p390-neu-dark",
+   "doors": 30,
+   "reached": 29,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 356,
+   "disabled": 8,
+   "crashes": 0
+  },
+  {
+   "cell": "wedding-mid-d1440-default-dark",
+   "doors": 28,
+   "reached": 27,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 232,
+   "disabled": 3,
+   "crashes": 0
+  },
+  {
+   "cell": "wedding-mid-d1440-neu-dark",
+   "doors": 28,
+   "reached": 27,
+   "notReached": 1,
+   "notReachedKeys": [
+    "part:datetime (present, not visible at this size)"
+   ],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 635,
+   "disabled": 3,
+   "crashes": 0
+  },
+  {
+   "cell": "wedding-mid-l844-default-dark-rot",
+   "doors": 28,
+   "reached": 27,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 251,
+   "disabled": 3,
+   "crashes": 0
+  },
+  {
+   "cell": "wedding-mid-l844-default-dark",
+   "doors": 28,
+   "reached": 27,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 251,
+   "disabled": 3,
+   "crashes": 0
+  },
+  {
+   "cell": "wedding-mid-l844-neu-dark-rot",
+   "doors": 28,
+   "reached": 27,
+   "notReached": 1,
+   "notReachedKeys": [
+    "part:datetime (present, not visible at this size)"
+   ],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 330,
+   "disabled": 6,
+   "crashes": 0
+  },
+  {
+   "cell": "wedding-mid-l844-neu-dark",
+   "doors": 28,
+   "reached": 27,
+   "notReached": 1,
+   "notReachedKeys": [
+    "part:datetime (present, not visible at this size)"
+   ],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 330,
+   "disabled": 6,
+   "crashes": 0
+  },
+  {
+   "cell": "wedding-mid-p390-default-dark-rot",
+   "doors": 28,
+   "reached": 27,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 286,
+   "disabled": 3,
+   "crashes": 0
+  },
+  {
+   "cell": "wedding-mid-p390-neu-dark-rot",
+   "doors": 28,
+   "reached": 27,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 329,
+   "disabled": 5,
+   "crashes": 0
+  },
+  {
+   "cell": "wedding-mid-t1180-default-dark-rot",
+   "doors": 28,
+   "reached": 27,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 223,
+   "disabled": 3,
+   "crashes": 0
+  },
+  {
+   "cell": "wedding-mid-t1180-default-dark",
+   "doors": 28,
+   "reached": 27,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 223,
+   "disabled": 3,
+   "crashes": 0
+  },
+  {
+   "cell": "wedding-mid-t1180-neu-dark-rot",
+   "doors": 28,
+   "reached": 27,
+   "notReached": 1,
+   "notReachedKeys": [
+    "part:datetime (present, not visible at this size)"
+   ],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 633,
+   "disabled": 3,
+   "crashes": 0
+  },
+  {
+   "cell": "wedding-mid-t1180-neu-dark",
+   "doors": 27,
+   "reached": 7,
+   "notReached": 20,
+   "notReachedKeys": [
+    "sec:venue (pressed, nothing changed)",
+    "sec:guests (pressed, nothing changed)",
+    "sec:food (pressed, nothing changed)",
+    "sec:budget (pressed, nothing changed)",
+    "sec:vendors (pressed, nothing changed)",
+    "sec:space (pressed, nothing changed)",
+    "sec:seating (pressed, nothing changed)",
+    "sec:tasks (pressed, nothing changed)",
+    "sec:calendar (pressed, nothing changed)",
+    "sec:decisions (pressed, nothing changed)",
+    "sec:risks (pressed, nothing changed)",
+    "sec:messages (pressed, nothing changed)",
+    "sec:split (pressed, nothing changed)",
+    "part:datetime (present, not visible at this size)"
+   ],
+   "noExit": [],
+   "rotStacked": [],
+   "controls": 111,
+   "disabled": 2,
+   "crashes": 0
+  },
+  {
+   "cell": "wedding-mid-t820-default-dark-rot",
+   "doors": 28,
+   "reached": 23,
+   "notReached": 5,
+   "notReachedKeys": [
+    "sec:help (pressed, nothing changed)",
+    "part:datetime (present, not visible at this size)"
+   ],
+   "noExit": [
+    "sec:tasks",
+    "sec:decisions",
+    "sec:risks"
+   ],
+   "rotStacked": [
+    "sec:tasks",
+    "sec:decisions",
+    "sec:risks"
+   ],
+   "controls": 222,
+   "disabled": 3,
+   "crashes": 0
+  },
+  {
+   "cell": "wedding-mid-t820-neu-dark-rot",
+   "doors": 28,
+   "reached": 27,
+   "notReached": 1,
+   "notReachedKeys": [],
+   "noExit": [
+    "sec:tasks",
+    "sec:decisions",
+    "sec:risks"
+   ],
+   "rotStacked": [
+    "sec:tasks",
+    "sec:decisions"
+   ],
+   "controls": 347,
+   "disabled": 6,
+   "crashes": 0
+  }
+ ],
+ "uniqueDoorKeysReached": 33,
+ "axis": {
+  "vp": {
+   "d1440": 33,
+   "p390": 32,
+   "l844": 33,
+   "t1180": 33,
+   "t820": 32
+  },
+  "look": {
+   "default": 33,
+   "neu": 33
+  },
+  "theme": {
+   "dark": 33,
+   "light": 30
+  },
+  "plan": {
+   "couples-trip": 30,
+   "wedding": 28
+  },
+  "state": {
+   "done": 29,
+   "late": 30,
+   "mid": 33,
+   "nearly": 30,
+   "new": 30,
+   "nodate": 29,
+   "noguests": 30,
+   "over": 30,
+   "under": 30
+  }
+ }
+}

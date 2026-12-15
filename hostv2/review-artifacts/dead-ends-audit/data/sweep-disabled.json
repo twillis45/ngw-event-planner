@@ -1,0 +1,184 @@
+[
+ {
+  "screen": "Ask No Guesswork",
+  "control": "Ask",
+  "cells": 43,
+  "explained": 0,
+  "near": "Your question Ask"
+ },
+ {
+  "screen": "Calendar",
+  "control": "31 steps done",
+  "cells": 1,
+  "explained": 0,
+  "near": "31 steps done Today · Sun, Jun 20 1 late"
+ },
+ {
+  "screen": "Calendar",
+  "control": "15 steps done",
+  "cells": 20,
+  "explained": 0,
+  "near": "15 steps done Today · Tue, Apr 20 Nothing due today — next is Monday Mon, Apr 26 Confirm t"
+ },
+ {
+  "screen": "Calendar",
+  "control": "Save it",
+  "cells": 8,
+  "explained": 8,
+  "near": "Set your budget $0 your budget Save it Cancel"
+ },
+ {
+  "screen": "Calendar",
+  "control": "20 steps done",
+  "cells": 1,
+  "explained": 1,
+  "near": "20 steps done Today · Tue, Apr 20 Nothing due today — next is Thursday Thu, May 27 Before "
+ },
+ {
+  "screen": "Calendar",
+  "control": "6 steps done",
+  "cells": 12,
+  "explained": 0,
+  "near": "6 steps done Today · Tue, Apr 20 Nothing due today — next is Thursday Thu, Oct 7 Send: the"
+ },
+ {
+  "screen": "Getting here",
+  "control": "Read this link",
+  "cells": 32,
+  "explained": 0,
+  "near": "Paste a flight link Read this link"
+ },
+ {
+  "screen": "Getting here",
+  "control": "Add this fare",
+  "cells": 18,
+  "explained": 0,
+  "near": "Fares you are comparing Airline American Delta United Southwest JetBlue Spirit Frontier Al"
+ },
+ {
+  "screen": "Getting here",
+  "control": "Save the flights",
+  "cells": 18,
+  "explained": 0,
+  "near": "Save the flights"
+ },
+ {
+  "screen": "Go find some places.",
+  "control": "The rooms are held",
+  "cells": 32,
+  "explained": 0,
+  "near": "The rooms are heldThat’s the plan, not booked"
+ },
+ {
+  "screen": "Go find some places.",
+  "control": "That’s the plan, not booked",
+  "cells": 32,
+  "explained": 0,
+  "near": "The rooms are heldThat’s the plan, not booked"
+ },
+ {
+  "screen": "How it landed.",
+  "control": "Preview what guests see",
+  "cells": 1,
+  "explained": 0,
+  "near": "Write it for me Preview what guests see"
+ },
+ {
+  "screen": "How it landed.",
+  "control": "Save it",
+  "cells": 1,
+  "explained": 0,
+  "near": "Save it"
+ },
+ {
+  "screen": "How much do you want to spend?",
+  "control": "Use it",
+  "cells": 11,
+  "explained": 0,
+  "near": "Use it"
+ },
+ {
+  "screen": "How much do you want to spend?",
+  "control": "Save it",
+  "cells": 5,
+  "explained": 5,
+  "near": "Set your budget $0 your budget Save it Cancel"
+ },
+ {
+  "screen": "Is 3:00 PM right?",
+  "control": "Earlier",
+  "cells": 6,
+  "explained": 0,
+  "near": "1 of 8 · turn to walk the day"
+ },
+ {
+  "screen": "Is 6:00 PM right?",
+  "control": "Earlier",
+  "cells": 5,
+  "explained": 0,
+  "near": "1 of 13 · turn to walk the day"
+ },
+ {
+  "screen": "Next step",
+  "control": "Use it",
+  "cells": 2,
+  "explained": 0,
+  "near": "Use it"
+ },
+ {
+  "screen": "People you’re hiring",
+  "control": "Read this link",
+  "cells": 14,
+  "explained": 0,
+  "near": "Paste a flight link, or the results text Read this link Results text is read on this devic"
+ },
+ {
+  "screen": "Split the costs",
+  "control": "Add",
+  "cells": 11,
+  "explained": 11,
+  "near": "Add someone to the split Add"
+ },
+ {
+  "screen": "The Day",
+  "control": "Earlier",
+  "cells": 14,
+  "explained": 0,
+  "near": "1 of 8 · turn to walk the day"
+ },
+ {
+  "screen": "Venue",
+  "control": "Save",
+  "cells": 43,
+  "explained": 0,
+  "near": "The place’s name or street address Save"
+ },
+ {
+  "screen": "Your money",
+  "control": "Use it",
+  "cells": 16,
+  "explained": 0,
+  "near": "Use it"
+ },
+ {
+  "screen": "Your money",
+  "control": "Save it",
+  "cells": 12,
+  "explained": 12,
+  "near": "Set your budget $0 your budget Save it Cancel"
+ },
+ {
+  "screen": "Your plan",
+  "control": "15 steps done",
+  "cells": 1,
+  "explained": 0,
+  "near": "15 steps done Today · Tue, Apr 20 Nothing due today — next is Monday Mon, Apr 26 Confirm t"
+ },
+ {
+  "screen": "Your plan",
+  "control": "6 steps done",
+  "cells": 1,
+  "explained": 0,
+  "near": "6 steps done Today · Tue, Apr 20 Nothing due today — next is Thursday Thu, Oct 7 Send: the"
+ }
+]

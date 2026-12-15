@@ -1,0 +1,10 @@
+{
+ "vpk": "d1440",
+ "failed": {
+  "kind": "load",
+  "text": "Couldn’t load — please refresh.",
+  "buttons": []
+ },
+ "body": "Couldn’t load — please refresh.",
+ "errors": []
+}

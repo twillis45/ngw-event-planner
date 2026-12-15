@@ -9,31 +9,15 @@ test.describe.configure({ mode: 'parallel' });
 const ROOT = '/private/tmp/claude-501/s/510490168880/scratchpad/dead-ends-audit/hostv2/review-artifacts/dead-ends-audit/';
 const DATA = ROOT + 'data/';
 const base = 'http://127.0.0.1:5233/ngw-event-planner/hostv2/';
-const slug = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-export const TYPES = ['Anniversary', 'Baby Shower', 'Bachelorette Party', 'Bachelor Party', 'Get-Together', 'Birthday', 'Board Meeting', 'Bridal Shower', 'Brunch', 'Card Party', 'Client Dinner', 'Conference', 'Couples Trip', 'Crab Feast', 'Crawfish Boil', 'Day Party', 'Dinner Party', 'Elopement', 'Engagement Party', 'Ethiopian Coffee Ceremony', 'Fish Fry', 'Friendsgiving', 'Fundraiser / Gala', 'Game Night', 'Gender Reveal', 'Graduation', 'Group Trip', 'Halloween Party', 'Holiday Party', 'Housewarming', 'Juneteenth Cookout', 'Kwanzaa Gathering', 'Low Country Boil', "New Year's Eve Party", 'PTA / Booster Fundraiser', 'Pupusa Gathering', 'Quinceañera', 'Repast', 'Retirement Party', 'Reunion', 'Sunday Dinner', 'Surprise Proposal', 'Sweet 16', 'Team Retreat', 'Thanksgiving Hosting', 'The Cookout', 'Vow Renewal', 'Watch Party', 'Wedding'];
-const TRIP = /trip/i;
-const withTimeline = { couples: 'couples-trip', wedding: 'wedding', birthday: 'birthday', elopement: 'elopement', group: 'group-trip' };
-const FILE = { 'couples-trip': 'couples', wedding: 'wedding', birthday: 'birthday', elopement: 'elopement', 'group-trip': 'group' };
-export const eventFor = (ts, state) => {
-  const type = TYPES.find((t) => slug(t) === ts) || ts;
-  const f = FILE[ts] && DATA + 'event-' + FILE[ts] + '.json';
-  let ev = f && existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : { id: 'zz-' + ts, name: type, type, date: '2027-06-10', endDate: TRIP.test(type) ? '2027-06-14' : undefined, venueCity: TRIP.test(type) ? 'Cancun' : 'Asheville, NC', venueCountry: TRIP.test(type) ? 'Mexico' : undefined, isDestination: TRIP.test(type) || undefined, guestMode: 'count', guestEstimate: 20, guestCount: 20, totalBudget: 8000, budget: [], vendors: [], guests: [], timeline: [] };
-  const tl = ev.timeline || []; const n = tl.length;
-  const k = { new: 0, mid: Math.floor(n / 2), nearly: Math.max(0, n - 2), done: n, late: 0, over: Math.floor(n / 2), under: Math.floor(n / 2), nodate: Math.floor(n / 2), noguests: Math.floor(n / 2) }[state] ?? Math.floor(n / 2);
-  ev = { ...ev, timeline: tl.map((t, i) => ({ ...t, done: i < k })) };
-  if (state === 'over') ev = { ...ev, totalBudget: 1000, budget: [{ id: 'lodging', category: 'Lodging', budgeted: 2500, actual: 2400 }] };
-  if (state === 'under') ev = { ...ev, totalBudget: 40000, budget: [{ id: 'lodging', category: 'Lodging', budgeted: 2500, actual: 300 }] };
-  if (state === 'nodate') { ev = { ...ev, date: '', endDate: '' }; }
-  if (state === 'noguests') ev = { ...ev, guestEstimate: 0, guestCount: 0, guests: [] };
-  return ev;
-};
-const CLOCK = { late: '2027-06-08T10:00:00', new: '2026-12-14T10:00:00', done: '2027-06-20T10:00:00' };
+import { slug, TYPES, eventFor, CLOCK } from './zzDeadEndsEvents.mjs';
 const CELLS = (process.env.DE_SWEEP || 'couples-trip~mid~d1440~default~dark~0').split(',').filter(Boolean).map((s) => { const [type, state, vp, look, theme, rot, calm] = s.split('~'); return { type, state, vpk: vp, vp: VP[vp], look, theme, rot: rot === '1', calm: calm === 'calm' }; });
 const TURN = (vp) => ({ w: vp.h, h: vp.w });
 
+const HEADS = () => [...document.querySelectorAll('h1,h2,h3,[role=heading],#sheet-title')].filter((e) => e.offsetParent !== null).map((e) => (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60)).filter(Boolean);
+const BODY = () => { const t = document.body.innerText.replace(/\s+/g, ' '); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h; };
 const GEO = () => { const z = window.__zz; const top = z.topLayer(); const e = top || document.body; const r = e.getBoundingClientRect(); const a = document.activeElement;
   return { vw: innerWidth, vh: innerHeight, top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), sw: document.documentElement.scrollWidth, layers: z.layers().length, modal: !!(top && (top.getAttribute('aria-modal') === 'true')), focusIn: !!a && a !== document.body && !!top && top.contains(a), focus: z.sig(a).slice(0, 60), textLen: z.txt(e).length }; };
-const exitsIn = (list) => list.filter((c) => !c.disabled && /^(‹ )?(back|done|close|‹ sections|‹ your plan|cancel|not now|dismiss|got it|✕|×|x|back to all sections|your plan|sections)$/i.test(c.name.trim()) || /^(close|back|done)\b/i.test(c.name.trim()));
+const exitsIn = (list) => list.filter((c) => !c.disabled && /^[‹<]?\s*(back|done|close|sections|your plan|all sections|cancel|not now|dismiss|got it|✕|×|x|back to all sections)$/i.test(c.name.trim()) || /^(close|back|done)\b/i.test(c.name.trim()));
 
 for (const cell of CELLS) {
   const id = [cell.type, cell.state, cell.vpk, cell.look, cell.theme, cell.rot ? 'rot' : '', cell.calm ? 'calm' : ''].filter(Boolean).join('-');
@@ -45,15 +29,19 @@ for (const cell of CELLS) {
     await seed(page, ev, { theme: cell.theme, calm: cell.calm, clock: CLOCK[cell.state] || '2027-04-20T10:00:00' });
     await page.goto('./?elegant=1' + (cell.look === 'neu' ? '&neu=1' : '') + '&theme=' + cell.theme); await page.waitForTimeout(1500); await inject(page);
     const out = { id, cell: { ...cell, vp: cell.vp.name }, planType: ev.type, steps: (ev.timeline || []).length, boot: await snap(page), doors: [], errors: [], expected401: [] };
-    const goPlan = async () => { const t = page.locator('[data-shell-tab="plan"],[data-shell-place="plan"]').first(); if (await t.count()) { await t.click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(500); } };
     const tap = async (loc) => (cell.vp.touch ? loc.tap({ timeout: 3500 }) : loc.click({ timeout: 3500 }));
+    const hamburger = async () => { if ((await page.locator('[data-shell-tab]:visible,[data-shell-place]:visible').count()) > 0) return; const h = page.getByRole('button', { name: /show places|^menu$/i }).first(); if (await h.count()) { await tap(h).catch(() => {}); await page.waitForTimeout(600); } };
+    const goPlan = async () => { await hamburger(); const t = page.locator('[data-shell-tab="plan"],[data-shell-place="plan"]').first(); if (await t.count()) { await t.click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(500); }
+      const more = page.locator('[data-yp-more][aria-expanded="false"]').first(); if (await more.count()) { await more.click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(350); } };
+    const settle = async () => { await page.waitForSelector('[data-shell-tab],[data-shell-place],[data-shell-search]', { timeout: 10000 }).catch(() => {}); };
+    await settle();
     const url0 = './?elegant=1' + (cell.look === 'neu' ? '&neu=1' : '') + '&theme=' + cell.theme;
     const shellUp = async () => (await page.locator('[data-shell-tab],[data-shell-place]').count()) > 0;
     const settleHome = async () => { const ok = await settleHome0(); if (ok && (await shellUp())) return true; out.reloads = (out.reloads || 0) + 1; await page.goto(url0); await page.waitForTimeout(1500); await inject(page); return (await page.evaluate(GEO)).layers === 0; };
-    const settleHome0 = async () => { for (let i = 0; i < 4; i++) { const g = await page.evaluate(GEO); if (g.layers === 0) return true; await page.keyboard.press('Escape'); await page.waitForTimeout(350); const g2 = await page.evaluate(GEO); if (g2.layers < g.layers) continue; const b = page.getByRole('button', { name: /^(‹ )?(back|done|close|‹ sections|‹ your plan|cancel|not now|dismiss|got it|back to all sections)$/i }).last(); if (await b.count() && await b.isVisible().catch(() => false)) { await b.click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(350); } else { await page.mouse.click(4, 4).catch(() => {}); await page.waitForTimeout(300); } } return (await page.evaluate(GEO)).layers === 0; };
+    const settleHome0 = async () => { for (let i = 0; i < 4; i++) { const g = await page.evaluate(GEO); if (g.layers === 0) return true; await page.keyboard.press('Escape'); await page.waitForTimeout(350); const g2 = await page.evaluate(GEO); if (g2.layers < g.layers) continue; const b = page.getByRole('button', { name: /^[‹<]?\s*(back|done|close|sections|your plan|all sections|cancel|not now|dismiss|got it|back to all sections)$/i }).last(); if (await b.count() && await b.isVisible().catch(() => false)) { await b.click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(350); } else { await page.mouse.click(4, 4).catch(() => {}); await page.waitForTimeout(300); } } return (await page.evaluate(GEO)).layers === 0; };
 
     // The door list for THIS cell: the four places, every Your plan row and part, and the three buttons that sit beside them.
-    await goPlan();
+    await goPlan(); await page.waitForSelector('[data-yp-section],[data-side-section]', { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(500);
     const keys = await page.evaluate(() => [...document.querySelectorAll('[data-yp-section], [data-side-section]')].map((e) => 'sec:' + (e.getAttribute('data-yp-section') || e.getAttribute('data-side-section'))).concat([...document.querySelectorAll('[data-yp-part]')].map((e) => 'part:' + e.getAttribute('data-yp-part'))));
     const doors = [...['next', 'plan', 'day', 'after'].map((k) => 'tab:' + k), ...[...new Set(keys)], 'btn:Search', 'btn:Settings', 'btn:Feeling stuck?'];
     out.doorKeys = doors;
@@ -67,16 +55,18 @@ for (const cell of CELLS) {
       const d = { key: k };
       try {
         await settleHome(); if (!k.startsWith('tab:') && !k.startsWith('btn:')) await goPlan(); else if (k === 'btn:Settings' || k === 'btn:Search' || k === 'btn:Feeling stuck?') { /* from the current place */ }
+        if (k.startsWith('tab:') || k.startsWith('sec:')) await hamburger();
         const loc = locFor(k); d.found = (await loc.count()) > 0; d.visible = d.found && (await loc.isVisible().catch(() => false));
         if (!d.visible) { d.reached = false; d.why = d.found ? 'present, not visible at this size' : 'no such door in this cell'; out.doors.push(d); continue; }
-        const before = await snap(page);
+        const before = await snap(page); const hb = await page.evaluate(HEADS); const bb = await page.evaluate(BODY);
         const m0 = rec.errors.length;
         await tap(loc).catch((e) => { d.tapErr = String(e.message).split('\n')[0].slice(0, 90); });
         await page.waitForTimeout(950);
         const after = await snap(page); await inject(page);
         const g1 = await page.evaluate(GEO);
-        d.moved = keyOf(before) !== keyOf(after) || after.layers !== before.layers || after.url !== before.url;
-        d.title = after.title || after.pane || after.heads[0] || ''; d.layerKind = after.layerKind; d.layers = after.layers; d.key2 = keyOf(after); d.h1 = after.h1; d.heads = after.heads.slice(0, 2);
+        const ha = await page.evaluate(HEADS); const ba = await page.evaluate(BODY); const newHeads = ha.filter((h) => !hb.includes(h)); d.newHeads = newHeads.slice(0, 3);
+        d.moved = keyOf(before) !== keyOf(after) || after.layers !== before.layers || after.url !== before.url || (ba !== bb && newHeads.length > 0);
+        d.title = (newHeads[0] && !after.title ? newHeads[0] : '') || after.title || after.pane || after.heads[0] || ''; d.layerKind = after.layerKind; d.layers = after.layers; d.key2 = keyOf(after); d.h1 = after.h1; d.heads = after.heads.slice(0, 2);
         d.geo = g1; d.clipped = g1.bottom > g1.vh + 2 || g1.right > g1.vw + 2; d.hOverflow = g1.sw > g1.vw + 1;
         const list = await controls(page); d.controls = list.filter((c) => !c.chrome).length; d.disabled = list.filter((c) => c.disabled).map((c) => ({ name: c.name.slice(0, 50), explained: !!explained(c), title: c.title, near: c.near.slice(0, 90) }));
         const ex = exitsIn(list); d.exitControls = ex.map((c) => c.name).slice(0, 4); d.exitInView = ex.some((c) => c.onScreen);
@@ -105,7 +95,7 @@ for (const cell of CELLS) {
           await page.keyboard.press('Escape'); await page.waitForTimeout(450);
           const e1 = await page.evaluate(GEO); const s1 = await snap(page);
           if (e1.layers < g.layers || keyOf(s1) !== d.key2) d.exit = 'escape';
-          else { const b = page.getByRole('button', { name: /^(‹ )?(back|done|close|‹ sections|‹ your plan|cancel|not now|dismiss|got it|✕|×|back to all sections)$/i }).last();
+          else { const b = page.getByRole('button', { name: /^[‹<]?\s*(back|done|close|sections|your plan|all sections|cancel|not now|dismiss|got it|✕|×|back to all sections)$/i }).last();
             if (await b.count() && await b.isVisible().catch(() => false)) { await b.click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(450); const e2 = await page.evaluate(GEO); d.exit = e2.layers < g.layers ? 'button (Escape did nothing)' : 'NONE'; }
             else { await page.mouse.click(4, 4).catch(() => {}); await page.waitForTimeout(450); const e3 = await page.evaluate(GEO); d.exit = e3.layers < g.layers ? 'outside tap only (Escape and buttons did nothing)' : 'NONE'; }
           }

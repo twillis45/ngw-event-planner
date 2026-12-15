@@ -1,0 +1,1412 @@
+{
+ "id": "couples-trip-new-d1440-default-dark",
+ "cell": {
+  "type": "couples-trip",
+  "state": "new",
+  "vpk": "d1440",
+  "vp": "1440x900",
+  "look": "default",
+  "theme": "dark",
+  "rot": false,
+  "calm": false
+ },
+ "planType": "Couples Trip",
+ "steps": 31,
+ "boot": {
+  "url": "/?elegant=1&theme=dark",
+  "place": "next",
+  "pane": "Next step",
+  "layerKind": "screen",
+  "layers": 0,
+  "title": "",
+  "heads": [
+   "How much do you want to spend?"
+  ],
+  "allHeads": [
+   "Next step",
+   "How much do you want to spend?"
+  ],
+  "h1": "",
+  "scroll": 0,
+  "focus": "body",
+  "focusIn": false,
+  "text": 1768,
+  "textHash": "Icons only Couples Trip Thursday, June 10 · 178 days , your plans , Search ⌘K Next step Your plan The Day After Your plan · 0 of 11 sections done Date & time Open Where you’re going Open Who’s going Open Meals & groceries Open Your money Needs you Bookings Open Your days Your checklist Open Calendar Calls to make Open Keep it on track What could go wrong Open Messages Travel & where you are staying Open Getting here Getting around Who pays for what More Make it yours Open Share with family Co-hosts Ask No Guesswork The One-Event Pass · $39 · one event You & settings Elsewhere Feeling stuck? Settings Next step Jun 10–Jun 14 · 178 days Couples Trip Name it How much do you want to spend? The date is close. Change your budget Type the number you want to plan with. Use it 2 of 5 plan parts handled Date & time, Where you are staying and Budget need you Date & time Start time not confirmed Where it happens Guests Where you are staying Rooms not held yet Budget Not set yet Then, in order Sort where you are staying other steps wait on this Confirm the start time What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 2 of 5 parts of your plan handled Your plan, part by part Confirm the first day’s start time Where it happens handled Guests handled Sort where you are staying Set your budget Protect the moment: A place or an experience that says something true about the two of you. + 1 more worth protecting Calls to make Worth a look — 8 open Checklist Worth a look — 9 late 2 guests Close what’s counted ▴ ↑ ↓ move · Enter opens · / find · Esc goes back No Guesswork Events NO GUESSWORK EVENTS the details are ours. the day is yours.",
+  "states": "aria-expanded:truefalsefalsefalse|aria-pressed:|aria-checked:|aria-selected:|aria-current:pagefalsetruefalsefalse|data-on:|data-open:",
+  "fields": "",
+  "store": "[[\"ngw-evt-qualified-cust-n2ot7sw0-be4fa3\",\"1\"],[\"ngw-hostv2-backup-1797260400000\",\"[{\\\"id\\\":\\\"cust-n2ot7sw0-be4fa3\\\",\\\"rsvpCode\\\":\\\"TbVKfDoKaTSLBNpAfaMtXM\\\",\\\"inviteStyle\\\":\\\"auto\\\",\\\"createdAt\\\":\\\"2027-04-20T14:00:00.000Z\\\",\\\"name\\\":\\\"Couples Trip\\\",\\\"honoree\\\":\\\"\\\",\\\"type\\\":\\\"Couples Trip\\\",\\\"date\\\":\\\"2027-06-10\\\",\\\"endDate\\\":\\\"2027-06-14\\\",\\\"recordKind\\\":\\\"host_event\\\",\\\"venue\\\":\\\"\\\",\\\"venueKind\\\":\\\"\\\",\\\"venueCity\\\":\\\"Cancun\\\",\\\"venueCountry\\\":\\\"Mexico\\\",\\\"guestMode\\\":\\\"count\\\",\\\"guestModeSource\\\":\\\"default\\\",\\\"guestEstimate\\\":2,\\\"guestCountSource\\\":\\\"host\\\",\\\"totalBudget\\\":\\\"\\\",\\\"isDestination\\\":true,\\\"destinationBasis\\\":\\\"travel-language\\\",\\\"guestsStayOvernight\\\":true,\\\"overnightBasis\\\":\\\"multi-day-span\\\",\\\"travelMode\\\":\\\"fly\\\",\\\"createdFromText\\\":\\\"Couples trip to Cancun, Mexico for 2, June 10-14, we are flying\\\",\\\"budget\\\":[],\\\"guests\\\":[],\\\"vendors\\\":[],\\\"timeline\\\":[{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_global_entry\\\",\\\"week\\\":\\\"6 months out\\\",\\\"leadDays\\\":-183,\\\"task\\\":\\\"If you want Global Entry, apply now: most applicants without a criminal history get it in 4 to 6 months, 80% are approved to schedule an interview within two weeks, and some applications take 12 months or longer. Each of you needs your own account and in-person interview, and Enrollment on Arrival is the option if no appointment is open before you travel\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"documents\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_global_entry\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_budget\\\",\\\"week\\\":\\\"6 months out\\\",\\\"leadDays\\\":-180,\\\"task\\\":\\\"Sit down together and decide the budget before you pick the destination: a number you both agree to and will stick to\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_budget\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_advisory\\\",\\\"week\\\":\\\"6 months out\\\",\\\"leadDays\\\":-180,\\\"task\\\":\\\"Check the State Department travel advisory for where you are going before you book. Level 3 says reconsider travel and Level 4 says do not travel, and at Level 4 the U.S. government may not be able to help in an emergency\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_advisory\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_book_stay\\\",\\\"week\\\":\\\"6 months out\\\",\\\"leadDays\\\":-180,\\\"task\\\":\\\"Book the place to stay. AvantStay says to book three to six months out for the best selection and rates; Kayak's data says the lowest average hotel prices come within a week of the stay, so use its free-cancellation filter and rebook if the price drops. Via suggests a place that fits the two of you, not a large property crowded with people and kids\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"logistics\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_book_stay\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_cancel_policy\\\",\\\"week\\\":\\\"6 months out\\\",\\\"leadDays\\\":-180,\\\"task\\\":\\\"If the place is a rental, check its cancellation policy before you pay, and pay by credit card through the booking site, never by wire transfer, gift card, or a payment app\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"logistics\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_cancel_policy\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_check_listing\\\",\\\"week\\\":\\\"6 months out\\\",\\\"leadDays\\\":-180,\\\"task\\\":\\\"If the place is a rental, search the listing's address with the owner's name before you pay. If other ads show the same address under a different name, it is probably a scam\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"logistics\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_check_listing\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_insure_windows\\\",\\\"week\\\":\\\"6 months out\\\",\\\"leadDays\\\":-180,\\\"task\\\":\\\"Decide on insurance before you make the first payment, because the windows run from it. NerdWallet: 10 to 21 days, depending on the policy, after buying a nonrefundable trip to add Cancel For Any Reason, and the whole nonrefundable cost must be insured. Squaremouth: a pre-existing condition waiver generally must be bought within 14 to 21 days of your first deposit\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_insure_windows\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_insure_cfar\\\",\\\"week\\\":\\\"6 months out\\\",\\\"leadDays\\\":-180,\\\"task\\\":\\\"If you add Cancel For Any Reason, know it pays back only part of the cost, 50% to 75% depending on the policy (NerdWallet), and you usually must cancel at least two days before you leave\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_insure_cfar\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_insure_card\\\",\\\"week\\\":\\\"6 months out\\\",\\\"leadDays\\\":-180,\\\"task\\\":\\\"Check what your credit card already covers. Some cards offer trip cancellation and lost baggage coverage (National Association of Insurance Commissioners), but CDC says not to treat card benefits as a substitute for a travel disruption, health or medical evacuation policy\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_insure_card\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-intl_t_entry\\\",\\\"week\\\":\\\"4 months out\\\",\\\"leadDays\\\":-120,\\\"task\\\":\\\"Look up the country’s entry rules on travel.state.gov (search the destination) — passport validity, whether you need a visa or an entry form, and local laws worth knowing\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"intl_t_entry\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-intl_t_budget\\\",\\\"week\\\":\\\"4 months out\\\",\\\"leadDays\\\":-120,\\\"task\\\":\\\"Add the trip’s big lines to Your money — flights, the stay, airport rides, insurance, food, activities, and a cushion for what you did not see coming. You enter the numbers\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"intl_t_budget\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_reserve\\\",\\\"week\\\":\\\"3 months out\\\",\\\"leadDays\\\":-90,\\\"task\\\":\\\"Reserve the dinners, tours and activities that fill up: the must-do restaurant, a private dinner, a tour. AvantStay puts this three months out, and Via says to make reservations ahead for the must-dos\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"logistics\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_reserve\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-intl_t_insurance\\\",\\\"week\\\":\\\"3 months out\\\",\\\"leadDays\\\":-90,\\\"task\\\":\\\"Ask your health insurer whether it covers care abroad; if not, price travel insurance (cancellation, medical, and getting you home) before you pay non-refundable deposits\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"intl_t_insurance\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_passport_time\\\",\\\"week\\\":\\\"2 months out\\\",\\\"leadDays\\\":-70,\\\"task\\\":\\\"Check both passports now. Routine processing takes 4 to 6 weeks and expedited 2 to 3, and mailing adds up to 2 weeks each way, which processing time does not count. Urgent travel within 14 calendar days needs an appointment at a passport agency and proof of travel\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"documents\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_passport_time\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_passport_valid\\\",\\\"week\\\":\\\"2 months out\\\",\\\"leadDays\\\":-70,\\\"task\\\":\\\"Check how long each passport must stay valid. The State Department says some destinations want it valid 6 months beyond your trip and some airlines will not board you without it; its Europe page says 3 months beyond your planned departure from the EU for the Schengen Area; its page for travelers 65 and older says 6 months after you return home. Check the rule for your destination\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"documents\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_passport_valid\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_europe_entry\\\",\\\"week\\\":\\\"2 months out\\\",\\\"leadDays\\\":-70,\\\"task\\\":\\\"If you are going to Europe, check entry before you book. U.S. citizens need no electronic travel authorization for the Schengen Area, but short trips to the United Kingdom need a UK ETA, and entry now includes fingerprints and a facial image. The State Department says Etias plans to launch in late 2026; the EU's own FAQ says it is not in operation and gives no start date\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"documents\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_europe_entry\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-intl_t_health\\\",\\\"week\\\":\\\"2 months out\\\",\\\"leadDays\\\":-60,\\\"task\\\":\\\"Book a travel-health visit 4–6 weeks before you leave: routine vaccines, anything the destination calls for, and refills of any prescriptions\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"intl_t_health\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_flights_abroad\\\",\\\"week\\\":\\\"2 months out\\\",\\\"leadDays\\\":-57,\\\"task\\\":\\\"Book the flights. For international flights the sellers disagree: Google Flights puts the low range 50 to 133 days out but says the average drop in it is insignificant, so book as soon as you can; Expedia says 8 to 15 days out for the best value, and Kayak 1 to 2 weeks out, followed by \\\\\\\"Proceed with caution!\\\\\\\"\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"logistics\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_flights_abroad\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_flights_refund\\\",\\\"week\\\":\\\"2 months out\\\",\\\"leadDays\\\":-57,\\\"task\\\":\\\"Book with the airline directly if you can. For a ticket bought at least seven days before departure, the airline must let you cancel for a full refund within 24 hours or hold the fare for 24 hours (it need not offer both), and the rule does not cover tickets bought through an online travel agency or a travel agent\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"logistics\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_flights_refund\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_flights_id\\\",\\\"week\\\":\\\"2 months out\\\",\\\"leadDays\\\":-57,\\\"task\\\":\\\"Check that you both have an ID airport security accepts: a Real ID driver's license or a passport. Licenses that are not Real ID compliant are no longer accepted at airports, and without ID the checkpoint offers a paid ConfirmID option\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"documents\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_flights_id\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-dest_t_transport\\\",\\\"week\\\":\\\"2 months out\\\",\\\"leadDays\\\":-45,\\\"task\\\":\\\"Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"dest_t_transport\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_itinerary\\\",\\\"week\\\":\\\"1 month out\\\",\\\"leadDays\\\":-30,\\\"task\\\":\\\"Finalize the itinerary, and leave room in it. AvantStay says one anchor activity a day at most, and that travel days count as full days. Via says leave unscheduled time and do not start the days too early or end them too late. SmarterTravel says make sure each of you has about as many activities to look forward to\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_itinerary\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_confirm\\\",\\\"week\\\":\\\"1 month out\\\",\\\"leadDays\\\":-30,\\\"task\\\":\\\"Confirm every reservation: the place to stay, the dinners, the tours, and anything else that is booked. Make a packing list\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"logistics\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_confirm\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_step\\\",\\\"week\\\":\\\"1 month out\\\",\\\"leadDays\\\":-30,\\\"task\\\":\\\"Enroll in the free Smart Traveler Enrollment Program, which sends alerts from U.S. embassies and helps the embassy reach you or your emergency contact. One of you can enroll both on one travel plan, and it speeds reporting a lost passport and getting a temporary one\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"documents\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_step\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-intl_t_ground\\\",\\\"week\\\":\\\"1 month out\\\",\\\"leadDays\\\":-30,\\\"task\\\":\\\"Arrange the ride from the airport to where you are staying before you land — who meets you, what it costs, and how you pay\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"intl_t_ground\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-intl_t_cards\\\",\\\"week\\\":\\\"1 month out\\\",\\\"leadDays\\\":-30,\\\"task\\\":\\\"Tell your bank and card companies you are traveling, check each card’s fee on foreign purchases, and decide how much local cash to carry\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"intl_t_cards\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-intl_t_phone\\\",\\\"week\\\":\\\"1 month out\\\",\\\"leadDays\\\":-30,\\\"task\\\":\\\"Sort your phone for abroad: your carrier’s roaming plan, an eSIM, or a local SIM, so you can reach each other and your ride\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"intl_t_phone\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-intl_t_mexico\\\",\\\"week\\\":\\\"2 weeks out\\\",\\\"leadDays\\\":-14,\\\"task\\\":\\\"Keep your hotel booking and return ticket where you can show them — Mexican immigration can ask for both — and check how you will complete the entry form (the FMM)\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"intl_t_mexico\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-intl_t_copies\\\",\\\"week\\\":\\\"2 weeks out\\\",\\\"leadDays\\\":-14,\\\"task\\\":\\\"Keep copies of passports, bookings and insurance where you can reach them without your phone — one on paper, one in the cloud\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"intl_t_copies\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-intl_t_customs\\\",\\\"week\\\":\\\"2 weeks out\\\",\\\"leadDays\\\":-14,\\\"task\\\":\\\"Before you shop, read CBP’s “Know Before You Go” — what you may bring home duty-free and what you must declare\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"intl_t_customs\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-be4fa3-t_documents\\\",\\\"week\\\":\\\"Week of\\\",\\\"leadDays\\\":-7,\\\"task\\\":\\\"Pack, and download your travel documents\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"documents\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Couples Trip playbook\\\",\\\"taskId\\\":\\\"t_documents\\\"}}],\\\"startTime\\\":\\\"15:00\\\",\\\"startTimeSource\\\":\\\"derived\\\",\\\"startTimeWhy\\\":\\\"We set 3:00 PM on the first day as the time you arrive, to plan around — this is a starting point, not your plan. Change it to whatever is true.\\\",\\\"startTimeBasis\\\":\\\"rule-of-thumb\\\",\\\"startTimeMeans\\\":\\\"arrival\\\",\\\"passRequired\\\":true,\\\"passReasons\\\":[\\\"destination\\\",\\\"multi-day\\\"],\\\"briefSharedVendorIds\\\":[],\\\"checklistCount\\\":{\\\"done\\\":0,\\\"total\\\":31}}]\"],[\"ngw-hostv2-durability\",\"{\\\"state\\\":\\\"refused\\\",\\\"asked\\\":true,\\\"at\\\":1797260400000}\"],[\"ngw-hostv2-last-event\",\"cust-n2ot7sw0-be4fa3\"],[\"ngw-hostv2-muted\",\"0\"],[\"ngw-hostv2-store-backups\",\"[\\\"ngw-hostv2-backup-1797260400000\\\"]\"],[\"ngw-hostv2-voice\",\"as-written\"],[\"ngw-hostv2-write-log\",\"[{\\\"at\\\":1797260400000,\\\"reason\\\":\\\"hostshell:customs-state\\\",\\\"refused\\\":false,\\\"count\\\":1,\\\"dropped\\\":[],\\\"backupKey\\\":\\\"ngw-hostv2-backup-1797260400000\\\"}]\"],[\"ngw-last-signal\",\"1797260400000\"],[\"ngw-return-snap-cust-n2ot7sw0-be4fa3\",\"{\\\"seenAt\\\":1797260400000,\\\"phase\\\":\\\"pre_event\\\",\\\"ready\\\":{\\\"done\\\":2,\\\"total\\\":5},\\\"location\\\":true,\\\"parking\\\":false,\\\"rain\\\":false,\\\"countSet\\\":true,\\\"foodLeft\\\":0,\\\"vendorGaps\\\":null,\\\"openTasks\\\":31}\"],[\"ngw-theme\",\"dark\"],[\"ngw-v2-welcomed\",\"1\"],[\"ngw-welcomed\",\"1\"]][]",
+  "doc": "How much do you want to spend? — No Guesswork Events",
+  "vw": 1440,
+  "vh": 900,
+  "sw": 1440
+ },
+ "doors": [
+  {
+   "key": "tab:next",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "How much do you want to spend?"
+   ],
+   "moved": true,
+   "title": "How much do you want to spend?",
+   "layerKind": "screen",
+   "layers": 0,
+   "key2": "screen|how much do you want to spend?||next",
+   "h1": "",
+   "heads": [
+    "How much do you want to spend?"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 20,
+    "bottom": 860,
+    "left": 0,
+    "right": 1440,
+    "sw": 1440,
+    "layers": 0,
+    "modal": false,
+    "focusIn": false,
+    "focus": "button[Next step].srail-row.srail-place",
+    "textLen": 1688
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 7,
+   "disabled": [
+    {
+     "name": "Use it",
+     "explained": false,
+     "title": "",
+     "near": "Use it"
+    }
+   ],
+   "exitControls": [
+    "Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "n/a (page, not a layer)"
+  },
+  {
+   "key": "tab:plan",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Your plan"
+   ],
+   "moved": true,
+   "title": "Your plan",
+   "layerKind": "screen",
+   "layers": 0,
+   "key2": "screen|your plan||plan",
+   "h1": "",
+   "heads": [
+    "Your plan"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 20,
+    "bottom": 860,
+    "left": 0,
+    "right": 1440,
+    "sw": 1440,
+    "layers": 0,
+    "modal": false,
+    "focusIn": false,
+    "focus": "button[Your plan].srail-row.srail-place",
+    "textLen": 1696
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 12,
+   "disabled": [],
+   "exitControls": [
+    "Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "n/a (page, not a layer)"
+  },
+  {
+   "key": "tab:day",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Check that you both have an ID airport security accepts, a R"
+   ],
+   "moved": true,
+   "title": "Check that you both have an ID airport security accepts, a R",
+   "layerKind": "screen",
+   "layers": 0,
+   "key2": "screen|check that you both have an id airport security accepts, a r||day",
+   "h1": "",
+   "heads": [
+    "Check that you both have an ID airport security accepts, a R"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 20,
+    "bottom": 860,
+    "left": 0,
+    "right": 1440,
+    "sw": 1440,
+    "layers": 0,
+    "modal": false,
+    "focusIn": false,
+    "focus": "button[The Day].srail-row.srail-place",
+    "textLen": 2566
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 28,
+   "disabled": [],
+   "exitControls": [
+    "Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "n/a (page, not a layer)"
+  },
+  {
+   "key": "tab:after",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "How it’ll land."
+   ],
+   "moved": true,
+   "title": "How it’ll land.",
+   "layerKind": "screen",
+   "layers": 0,
+   "key2": "screen|how it’ll land.||after",
+   "h1": "",
+   "heads": [
+    "How it’ll land."
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 20,
+    "bottom": 860,
+    "left": 0,
+    "right": 1440,
+    "sw": 1440,
+    "layers": 0,
+    "modal": false,
+    "focusIn": false,
+    "focus": "button[After].srail-row.srail-place",
+    "textLen": 777
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 3,
+   "disabled": [],
+   "exitControls": [
+    "Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "n/a (page, not a layer)"
+  },
+  {
+   "key": "sec:venue",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Venue",
+    "Where is it?"
+   ],
+   "moved": true,
+   "title": "Venue",
+   "layerKind": "part:venue",
+   "layers": 1,
+   "key2": "part:venue|venue|venue|",
+   "h1": "Venue",
+   "heads": [
+    "Venue",
+    "Where is it?"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Venue].gk.gk-v2",
+    "textLen": 201
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 4,
+   "disabled": [
+    {
+     "name": "Save",
+     "explained": false,
+     "title": "",
+     "near": "The place’s name or street address Save"
+    }
+   ],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:guests",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Who’s going",
+    "Traveler 1"
+   ],
+   "moved": true,
+   "title": "Who’s going",
+   "layerKind": "guests",
+   "layers": 1,
+   "key2": "guests|who’s going|who’s going|",
+   "h1": "Who’s going",
+   "heads": [
+    "Who’s going",
+    "Traveler 1"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": false,
+    "focus": "button[Who’s going Open].srail-row.on",
+    "textLen": 1026
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 43,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:food",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Food, drinks & supplies",
+    "$0"
+   ],
+   "moved": true,
+   "title": "Food, drinks & supplies",
+   "layerKind": "part:food",
+   "layers": 1,
+   "key2": "part:food|food, drinks & supplies|food, drinks & supplies|",
+   "h1": "Food, drinks & supplies",
+   "heads": [
+    "Food, drinks & supplies",
+    "$0"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Food, drinks & supplies].gk.gk-v2",
+    "textLen": 328
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 9,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:budget",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Your money",
+    "How much do you want to spend?"
+   ],
+   "moved": true,
+   "title": "Your money",
+   "layerKind": "part:money",
+   "layers": 1,
+   "key2": "part:money|your money|your money|",
+   "h1": "Your money",
+   "heads": [
+    "Your money",
+    "How much do you want to spend?"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Your money].gk.gk-v2",
+    "textLen": 118
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 4,
+   "disabled": [
+    {
+     "name": "Use it",
+     "explained": false,
+     "title": "",
+     "near": "Use it"
+    }
+   ],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:vendors",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "People you’re hiring",
+    "No one hired yet"
+   ],
+   "moved": true,
+   "title": "People you’re hiring",
+   "layerKind": "part:vendors",
+   "layers": 1,
+   "key2": "part:vendors|people you’re hiring|people you’re hiring|",
+   "h1": "People you’re hiring",
+   "heads": [
+    "People you’re hiring",
+    "No one hired yet"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[People you’re hiring].gk.gk-v2",
+    "textLen": 139
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 5,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:days",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Your days"
+   ],
+   "moved": true,
+   "title": "Your days",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|your days||",
+   "h1": "",
+   "heads": [
+    "Your days"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Your days Done 5 days in Cancu].sheet",
+    "textLen": 1130
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 8,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:tasks",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Your checklist",
+    "0 of 31"
+   ],
+   "moved": true,
+   "title": "If you want Global Entry, apply now",
+   "layerKind": "sheet",
+   "layers": 2,
+   "key2": "sheet|if you want global entry, apply now|your checklist|",
+   "h1": "Your checklist",
+   "heads": [
+    "If you want Global Entry, apply now",
+    "Up next"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 725,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 2,
+    "modal": false,
+    "focusIn": true,
+    "focus": "div[If you want Global Entry, appl].sheet",
+    "textLen": 454
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 2,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:calendar",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Calendar",
+    "Keep it in your calendar"
+   ],
+   "moved": true,
+   "title": "Calendar",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|calendar||",
+   "h1": "",
+   "heads": [
+    "Calendar",
+    "Keep it in your calendar"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Calendar Done Your plan by dat].sheet",
+    "textLen": 619
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 7,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:decisions",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Calls to make",
+    "8 to settle"
+   ],
+   "moved": true,
+   "title": "What kind of trip is it",
+   "layerKind": "sheet",
+   "layers": 2,
+   "key2": "sheet|what kind of trip is it|calls to make|",
+   "h1": "Calls to make",
+   "heads": [
+    "What kind of trip is it"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 725,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 2,
+    "modal": false,
+    "focusIn": true,
+    "focus": "div[What kind of trip is it Done W].sheet",
+    "textLen": 845
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 4,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:risks",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "What could go wrong",
+    "5 open"
+   ],
+   "moved": true,
+   "title": "The rental listing is a scam",
+   "layerKind": "sheet",
+   "layers": 2,
+   "key2": "sheet|the rental listing is a scam|what could go wrong|",
+   "h1": "What could go wrong",
+   "heads": [
+    "The rental listing is a scam"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 725,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 2,
+    "modal": false,
+    "focusIn": true,
+    "focus": "div[The rental listing is a scam D].sheet",
+    "textLen": 269
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 3,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:messages",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Updates and questions",
+    "Everything that went out"
+   ],
+   "moved": true,
+   "title": "Updates and questions",
+   "layerKind": "guests",
+   "layers": 1,
+   "key2": "guests|updates and questions|updates and questions|",
+   "h1": "Updates and questions",
+   "heads": [
+    "Updates and questions",
+    "Everything that went out"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": false,
+    "focus": "button[Messages].srail-row.on",
+    "textLen": 390
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 5,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:lodging",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Go find some places."
+   ],
+   "moved": true,
+   "title": "Go find some places.",
+   "layerKind": "screen",
+   "layers": 0,
+   "key2": "screen|go find some places.||",
+   "h1": "Go find some places.",
+   "heads": [
+    "Go find some places."
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 20,
+    "bottom": 860,
+    "left": 0,
+    "right": 1440,
+    "sw": 1440,
+    "layers": 0,
+    "modal": false,
+    "focusIn": false,
+    "focus": "body",
+    "textLen": 1626
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 34,
+   "disabled": [
+    {
+     "name": "The rooms are held",
+     "explained": false,
+     "title": "",
+     "near": "The rooms are heldThat’s the plan, not booked"
+    },
+    {
+     "name": "That’s the plan, not booked",
+     "explained": false,
+     "title": "",
+     "near": "The rooms are heldThat’s the plan, not booked"
+    }
+   ],
+   "exitControls": [],
+   "exitInView": false,
+   "errors": [],
+   "reached": true,
+   "exit": "n/a (page, not a layer)"
+  },
+  {
+   "key": "sec:air",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Getting here"
+   ],
+   "moved": true,
+   "title": "Getting here",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|getting here||",
+   "h1": "",
+   "heads": [
+    "Getting here"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Getting here Done Arrival plan].sheet",
+    "textLen": 1128
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 18,
+   "disabled": [
+    {
+     "name": "Read this link",
+     "explained": false,
+     "title": "",
+     "near": "Paste a flight link Read this link"
+    },
+    {
+     "name": "Add this fare",
+     "explained": false,
+     "title": "",
+     "near": "Fares you are comparing Airline American Delta United Southwest JetBlue Spirit Frontier Al"
+    },
+    {
+     "name": "Save the flights",
+     "explained": false,
+     "title": "",
+     "near": "Save the flights"
+    }
+   ],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:ground",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Getting around"
+   ],
+   "moved": true,
+   "title": "Getting around",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|getting around||",
+   "h1": "",
+   "heads": [
+    "Getting around"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Getting around Done Airport to].sheet",
+    "textLen": 488
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 6,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:costshare",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Who pays for what"
+   ],
+   "moved": true,
+   "title": "Who pays for what",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|who pays for what||",
+   "h1": "",
+   "heads": [
+    "Who pays for what"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Who pays for what Done Everyon].sheet",
+    "textLen": 261
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 3,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:meaning",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Make it yours",
+    "What matters most about this one?"
+   ],
+   "moved": true,
+   "title": "Make it yours",
+   "layerKind": "part:meaning",
+   "layers": 1,
+   "key2": "part:meaning|make it yours|make it yours|",
+   "h1": "Make it yours",
+   "heads": [
+    "Make it yours",
+    "What matters most about this one?"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Make it yours].gk.gk-v2",
+    "textLen": 265
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 10,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:family",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Share with family"
+   ],
+   "moved": true,
+   "title": "Share with family",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|share with family||",
+   "h1": "",
+   "heads": [
+    "Share with family"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Share with family Done The fam].sheet",
+    "textLen": 392
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 1,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:cohosts",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Co-hosts"
+   ],
+   "moved": true,
+   "title": "Co-hosts",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|co-hosts||",
+   "h1": "",
+   "heads": [
+    "Co-hosts"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Co-hosts Done Who plans with y].sheet",
+    "textLen": 300
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 1,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:ask",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Ask No Guesswork"
+   ],
+   "moved": true,
+   "title": "Ask No Guesswork",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|ask no guesswork||",
+   "h1": "",
+   "heads": [
+    "Ask No Guesswork"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "input[].field.ex-ph",
+    "textLen": 265
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 7,
+   "disabled": [
+    {
+     "name": "Ask",
+     "explained": false,
+     "title": "",
+     "near": "Your question Ask"
+    }
+   ],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:pass",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "The One-Event Pass"
+   ],
+   "moved": true,
+   "title": "The One-Event Pass",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|the one-event pass||",
+   "h1": "",
+   "heads": [
+    "The One-Event Pass"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[The One-Event Pass Done One ev].sheet",
+    "textLen": 1044
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 1,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:settings",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "You & settings"
+   ],
+   "moved": true,
+   "title": "You & settings",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|you & settings||",
+   "h1": "",
+   "heads": [
+    "You & settings"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[You & settings Done Sign in to].sheet",
+    "textLen": 1285
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 16,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "sec:help",
+   "found": false,
+   "visible": false,
+   "reached": false,
+   "why": "no such door in this cell"
+  },
+  {
+   "key": "part:datetime",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Date & time",
+    "Jun 10–14 (4 nights)"
+   ],
+   "moved": true,
+   "title": "Date & time",
+   "layerKind": "part:date",
+   "layers": 1,
+   "key2": "part:date|date & time|date & time|",
+   "h1": "Date & time",
+   "heads": [
+    "Date & time",
+    "Jun 10–14 (4 nights)"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Date & time].gk.gk-v2",
+    "textLen": 600
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 9,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "btn:Search",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Search",
+    "Places in this plan",
+    "Plans"
+   ],
+   "moved": true,
+   "title": "Search",
+   "layerKind": "palette",
+   "layers": 1,
+   "key2": "palette|search||plan",
+   "h1": "",
+   "heads": [
+    "Search",
+    "Places in this plan"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 90,
+    "bottom": 774,
+    "left": 400,
+    "right": 1040,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "input[Search places and plans].palette-input",
+    "textLen": 1326
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 30,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "btn:Settings",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "You & settings"
+   ],
+   "moved": true,
+   "title": "You & settings",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|you & settings||",
+   "h1": "",
+   "heads": [
+    "You & settings"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[You & settings Done Sign in to].sheet",
+    "textLen": 1285
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 16,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  },
+  {
+   "key": "btn:Feeling stuck?",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Feeling stuck?"
+   ],
+   "moved": true,
+   "title": "Feeling stuck?",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|feeling stuck?||",
+   "h1": "",
+   "heads": [
+    "Feeling stuck?"
+   ],
+   "geo": {
+    "vw": 1440,
+    "vh": 900,
+    "top": 21,
+    "bottom": 859,
+    "left": 285,
+    "right": 1415,
+    "sw": 1440,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Feeling stuck? Done Have a spe].sheet",
+    "textLen": 769
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 4,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "exit": "escape"
+  }
+ ],
+ "errors": [],
+ "expected401": [],
+ "doorKeys": [
+  "tab:next",
+  "tab:plan",
+  "tab:day",
+  "tab:after",
+  "sec:venue",
+  "sec:guests",
+  "sec:food",
+  "sec:budget",
+  "sec:vendors",
+  "sec:days",
+  "sec:tasks",
+  "sec:calendar",
+  "sec:decisions",
+  "sec:risks",
+  "sec:messages",
+  "sec:lodging",
+  "sec:air",
+  "sec:ground",
+  "sec:costshare",
+  "sec:meaning",
+  "sec:family",
+  "sec:cohosts",
+  "sec:ask",
+  "sec:pass",
+  "sec:settings",
+  "sec:help",
+  "part:datetime",
+  "btn:Search",
+  "btn:Settings",
+  "btn:Feeling stuck?"
+ ],
+ "reloads": 1,
+ "minutes": 1
+}
