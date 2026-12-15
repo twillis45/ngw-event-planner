@@ -1,0 +1,157 @@
+// REVIEWER SCRATCH (not product code). Same file runs on neu-preview and neu-backup-cap.
+// Each test asserts the SAFE outcome: "a state the host had before the bad change is still in some backup".
+import { installQuotaStorage } from '../../testUtils/quotaStorage';
+import * as S from '../customEventStore';
+const { LS_CUSTOMS, LS_BACKUP_INDEX, BACKUP_PREFIX, saveCustomEvents } = S;
+const T0 = 1_797_152_000_000;
+const ev = (id, extra = {}) => ({ id, name: 'Plan ' + id, ...extra });
+const allBackupKeys = (stub) => { const o = []; for (let i = 0; i < stub.length; i += 1) { const k = stub.key(i); if (k.startsWith(BACKUP_PREFIX)) o.push(k); } return o; };
+const anyBackupHas = (stub, needle) => allBackupKeys(stub).some((k) => (stub.getItem(k) || '').includes(needle));
+const guests = (n) => Array.from({ length: n }, (_, i) => ({ g: 'Guest' + i, pad: 'y'.repeat(20) }));
+const big = (n = 0) => ev('big', { notes: 'x'.repeat(400_000), guests: guests(n) });
+
+test('A. delete an event, then edit within 60 s: the pre-delete state is recoverable', () => {
+  const { stub } = installQuotaStorage(50e6);
+  stub.setItem(LS_CUSTOMS, JSON.stringify([ev('a'), ev('b', { marker: 'PREDELETE-B' })]));
+  saveCustomEvents([ev('a', { v: 1 }), ev('b', { marker: 'PREDELETE-B' })], { now: T0, reason: 'edit' });
+  saveCustomEvents([ev('a', { v: 1 })], { now: T0 + 10_000, reason: 'delete', allowRemovingUserEvents: true });
+  saveCustomEvents([ev('a', { v: 2 })], { now: T0 + 20_000, reason: 'edit' });
+  expect(anyBackupHas(stub, 'PREDELETE-B')).toBe(true);
+});
+
+test('B. import with Replace-matching within 60 s of a save: the pre-import state is recoverable', () => {
+  const { stub } = installQuotaStorage(50e6);
+  stub.setItem(LS_CUSTOMS, JSON.stringify([ev('a', { name: 'Original' })]));
+  saveCustomEvents([ev('a', { name: 'HostWork-1' })], { now: T0, reason: 'edit' });
+  const r = S.importCustomEvents({ kind: 'ngw-event-export', version: 1, events: [ev('a', { name: 'Imported' })] }, { overwriteExisting: true, now: T0 + 10_000 });
+  expect(r.ok).toBe(true);
+  expect(anyBackupHas(stub, 'HostWork-1')).toBe(true);
+});
+
+test('C. restore (same events, other content) then edit: the pre-restore state is recoverable', () => {
+  const { stub } = installQuotaStorage(50e6);
+  stub.setItem(LS_CUSTOMS, JSON.stringify([ev('a', { name: 'OldOldOld' })]));
+  const a = saveCustomEvents([ev('a', { name: 'MidMidMid' })], { now: T0, reason: 'edit' });     // copy of Old
+  saveCustomEvents([ev('a', { name: 'LatestWrk' })], { now: T0 + 70_000, reason: 'edit' }); // copy of Mid
+  const r = S.restoreBackup(a.backupKey, { allowRemovingUserEvents: true, now: T0 + 80_000 });   // put Old back
+  expect(r.ok).toBe(true);
+  saveCustomEvents([ev('a', { name: 'AfterRestr' })], { now: T0 + 90_000, reason: 'edit' });
+  expect(anyBackupHas(stub, 'LatestWrk')).toBe(true);
+});
+
+test('D. 9% shrink saves every 20 s: the original state stays recoverable, count intermediate states kept', () => {
+  const { stub } = installQuotaStorage(50e6);
+  let n = 400;
+  stub.setItem(LS_CUSTOMS, JSON.stringify([ev('x', { guests: guests(n), id0: 'S-ORIG' })]));
+  let kept = 0;
+  const states = [];
+  for (let i = 1; i <= 10; i += 1) {
+    n = Math.floor(n * 0.91);
+    states.push(n);
+    saveCustomEvents([ev('x', { guests: guests(n), id0: 'S-ORIG' })], { now: T0 + i * 20_000, reason: 'shrink' });
+  }
+  // original state = 400 guests; find a backup with 400
+  const has400 = allBackupKeys(stub).some((k) => JSON.parse(stub.getItem(k))[0].guests.length === 400);
+  const sizes = allBackupKeys(stub).map((k) => JSON.parse(stub.getItem(k))[0].guests.length);
+  console.log('D backups hold guest counts', JSON.stringify(sizes));
+  expect(has400).toBe(true);
+});
+
+test('E. delete 30 guests (under 10% of a big store) 30 s after adding them: the guests are recoverable', () => {
+  const { stub } = installQuotaStorage(50e6);
+  stub.setItem(LS_CUSTOMS, JSON.stringify([big(0)]));
+  saveCustomEvents([big(30)], { now: T0, reason: 'add guests' });
+  saveCustomEvents([big(0)], { now: T0 + 30_000, reason: 'delete guests' });
+  expect(anyBackupHas(stub, 'Guest29')).toBe(true);
+});
+
+test('E2. delete 30 guests on a SMALL store 30 s after adding: the guests are recoverable', () => {
+  const { stub } = installQuotaStorage(50e6);
+  stub.setItem(LS_CUSTOMS, JSON.stringify([ev('s')]));
+  saveCustomEvents([ev('s', { guests: guests(30) })], { now: T0, reason: 'add guests' });
+  saveCustomEvents([ev('s', { guests: guests(28) })], { now: T0 + 30_000, reason: 'delete 2 guests' });   // ~7%?
+  expect(anyBackupHas(stub, 'Guest29')).toBe(true);
+});
+
+test('F. two tabs saving at once (same storage, interleaved clocks): <=5 copies, newest kept', () => {
+  const { stub } = installQuotaStorage(50e6);
+  stub.setItem(LS_CUSTOMS, JSON.stringify([ev('a')]));
+  let last;
+  for (let i = 1; i <= 30; i += 1) last = saveCustomEvents([ev('a', { v: i, t: i % 2 ? 'tabA' : 'tabB' })], { now: T0 + i * 25_000 + (i % 2) * 3, reason: 'tab' });
+  expect(allBackupKeys(stub).length).toBeLessThanOrEqual(S.MAX_BACKUPS);
+  expect(allBackupKeys(stub)).toContain(last.backupKey);
+});
+
+test('G. migration when every copy is bigger than the byte cap: newest survives, report what else', () => {
+  const { stub } = installQuotaStorage(50e6);
+  if (!S.pruneBackupExcess) return;
+  const stamps = [T0, T0 + 1000, T0 + 2000];
+  stamps.forEach((t, i) => stub.setItem(`${BACKUP_PREFIX}${t}`, JSON.stringify([ev('o', { n: 'COPY' + i, pad: 'z'.repeat(2_000_000) })])));
+  stub.setItem(LS_BACKUP_INDEX, JSON.stringify(stamps.map((t) => `${BACKUP_PREFIX}${t}`)));
+  stub.setItem(LS_CUSTOMS, JSON.stringify([ev('o')]));
+  S.pruneBackupExcess();
+  const left = allBackupKeys(stub);
+  console.log('G left', left);
+  expect(left).toEqual([`${BACKUP_PREFIX}${T0 + 2000}`]);
+});
+
+test('H. odd key names are never touched by migration or by saves', () => {
+  const { stub } = installQuotaStorage(50e6);
+  if (!S.pruneBackupExcess) return;
+  const odd = ['ngw-hostv2-backup-abc', 'ngw-hostv2-backup-', 'ngw-hostv2-backup-123abc', 'ngw-hostv2-backup-1.5', 'ngw-hostv2-backups-9', 'other-ngw-hostv2-backup-9', 'ngw-hostv2-backup'];
+  odd.forEach((k) => stub.setItem(k, 'ODD'));
+  for (let i = 0; i < 12; i += 1) stub.setItem(`${BACKUP_PREFIX}${T0 + i * 100000}`, JSON.stringify([ev('e', { i })]));
+  stub.setItem(LS_CUSTOMS, JSON.stringify([ev('e')]));
+  S.pruneBackupExcess();
+  saveCustomEvents([ev('e', { z: 1 })], { now: T0 + 99_999_999 });
+  const survivors = odd.filter((k) => stub.getItem(k) === 'ODD');
+  console.log('H odd survivors', survivors.length, 'of', odd.length);
+  expect(survivors).toEqual(odd);
+});
+
+test('I. migration when removeItem throws: no crash, newest kept, flag state reported', () => {
+  const { stub } = installQuotaStorage(50e6);
+  if (!S.pruneBackupExcess) return;
+  for (let i = 0; i < 12; i += 1) stub.setItem(`${BACKUP_PREFIX}${T0 + i * 1000}`, JSON.stringify([ev('e', { i })]));
+  stub.setItem(LS_CUSTOMS, JSON.stringify([ev('e')]));
+  const orig = stub.removeItem; stub.removeItem = () => { throw new Error('boom'); };
+  let res; expect(() => { res = S.pruneBackupExcess(); }).not.toThrow();
+  stub.removeItem = orig;
+  console.log('I res', JSON.stringify(res), 'keys now', allBackupKeys(stub).length, 'flag', stub.getItem(S.LS_BACKUP_CAP_DONE));
+  expect(allBackupKeys(stub)).toContain(`${BACKUP_PREFIX}${T0 + 11_000}`);
+  // next save should reconcile the leftover orphans
+  saveCustomEvents([ev('e', { z: 1 })], { now: T0 + 999_000 });
+  expect(allBackupKeys(stub).length).toBeLessThanOrEqual(5);
+});
+
+test('J. flag set, excess recreated later: the next backup-taking save trims it', () => {
+  const { stub } = installQuotaStorage(50e6);
+  if (!S.pruneBackupExcess) return;
+  S.pruneBackupExcess();
+  for (let i = 0; i < 12; i += 1) stub.setItem(`${BACKUP_PREFIX}${T0 + i * 1000}`, JSON.stringify([ev('e', { i })]));
+  stub.setItem(LS_CUSTOMS, JSON.stringify([ev('e')]));
+  saveCustomEvents([ev('e', { z: 1 })], { now: T0 + 999_000 });
+  expect(allBackupKeys(stub).length).toBeLessThanOrEqual(5);
+});
+
+test('K. first-ever save: no backups, no crash; with customs present and no backups, one copy is taken', () => {
+  const { stub } = installQuotaStorage(50e6);
+  const r0 = saveCustomEvents([ev('a')], { now: T0 });
+  expect(r0.ok).toBe(true); expect(r0.backupKey).toBeNull();
+  const r1 = saveCustomEvents([ev('a', { v: 1 })], { now: T0 + 10 });
+  expect(r1.backupKey).toBe(`${BACKUP_PREFIX}${T0 + 10}`);
+});
+
+test('L. migration: newest copies are a same-second burst, older distinct state held an event since deleted', () => {
+  const { stub } = installQuotaStorage(50e6);
+  if (!S.pruneBackupExcess) return;
+  const pad = 'p'.repeat(400_000);
+  const older = Array.from({ length: 8 }, (_, i) => T0 + i * 3_600_000);      // hourly, hold EVENT-GONE
+  older.forEach((t) => stub.setItem(`${BACKUP_PREFIX}${t}`, JSON.stringify([ev('a', { pad }), ev('gone', { m: 'EVENT-GONE' })])));
+  const burst = Array.from({ length: 12 }, (_, i) => T0 + 100 * 3_600_000 + i * 30);   // 12 copies in 360 ms, event already deleted
+  burst.forEach((t) => stub.setItem(`${BACKUP_PREFIX}${t}`, JSON.stringify([ev('a', { pad })])));
+  stub.setItem(LS_CUSTOMS, JSON.stringify([ev('a', { pad })]));
+  S.pruneBackupExcess();
+  console.log('L left', allBackupKeys(stub).length);
+  expect(anyBackupHas(stub, 'EVENT-GONE')).toBe(true);
+});
