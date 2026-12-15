@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import { track as trackEvent, EVENTS as ANALYTICS } from '@app/lib/analytics';
 import { newFamilyCode } from '@app/lib/api/familyView';
+import { tripWord } from '@app/lib/tripCopy';
 
 export default function FamilyLinkSheet({ event, signedIn, appUrl, onSave, onLine, onSignIn }) {
   const [confirmOff, setConfirmOff] = useState(false);
@@ -31,11 +32,11 @@ export default function FamilyLinkSheet({ event, signedIn, appUrl, onSave, onLin
       <div className="fam-two">
         <div>
           <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>They’ll see</div>
-          <p className="grounding" style={{ margin: 0 }}>When and where, how replies stand, the day’s schedule, the checklist, and who’s been hired.</p>
+          <p className="grounding" style={{ margin: 0 }}>{tripWord(event, 'familySees', 'When and where, how replies stand, the day’s schedule, the checklist, and who’s been hired.')}</p>
         </div>
         <div>
           <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>They won’t see</div>
-          <p className="grounding" style={{ margin: 0 }}>Guest names or contact details, any money, or your notes.</p>
+          <p className="grounding" style={{ margin: 0 }}>{tripWord(event, 'familyWontSee', 'Guest names or contact details, any money, or your notes.')}</p>
         </div>
       </div>
 

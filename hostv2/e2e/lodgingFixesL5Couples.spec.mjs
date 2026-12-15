@@ -19,7 +19,9 @@ test('L5 a group trip keeps its group words', async ({ page }) => {
   await bootCockpit(page, groupBooked({ lodgingOptions: [], lodging: { hotelName: 'The Grand Hotel', from: 'typed off the confirmation', code: 'G1', totalCost: 3200 },
     foodChoices: { dest_lodging: 'A room block I guarantee fills' }, guests: [{ id: 'a', name: 'Sam', rsvp: 'yes' }] }));
   const t = await bodyText(page);
-  expect(t).toMatch(/Find their group sales desk/);
+  // 12/15/2026 owner rule: never a search link in place of a contact. The stay's number is typed (Who to call) and the Bookings contact block holds the add control.
+  expect(t).not.toMatch(/Find their group sales desk|Find their number/);
+  expect(t).toMatch(/Save who to call/);
   expect(t).toMatch(/Final headcount due/);
   expect(t).toMatch(/WHAT THE GROUP GETS TOLD/i);
 });

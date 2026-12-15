@@ -25,3 +25,12 @@
 [data-neu] .tb-link{ display:flex; align-items:center; min-height:var(--neu-sz-tap, 46px); padding:0; border:0; background:none; font:inherit; font-size:14px; color:var(--neu-c-accent-ink, var(--neu-c-ink2)); text-decoration:underline; text-underline-offset:3px; text-align:left; cursor:pointer; overflow-wrap:anywhere; }
 [data-neu] .tb-link:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:3px; }
 [data-neu] .tb-add{ color:var(--neu-c-muted); text-decoration:none; }
+
+/* THE ONE COMPANY CONTACT BLOCK (owner 12/15/2026): the labeled links, the day an official value was read, and the typed-entry controls for what is missing. */
+[data-neu] .cc-links, [data-neu] .cc-adds{ display:flex; flex-wrap:wrap; gap:8px; }
+[data-neu] .cc-adder{ display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; }
+[data-neu] .cc-in{ min-height:var(--neu-sz-tap, 46px); padding:0 12px; border:0; border-radius:12px; background:var(--neu-c-page); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font:inherit; }
+[data-neu] .cc-in:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:3px; }
+[data-neu] .cc-form{ gap:12px; }
+[data-neu] select.cc-in{ appearance:auto; }
+[data-neu] .cc-adds .mini, [data-neu] .cc-adder .mini{ min-height:var(--neu-sz-tap, 46px); }

@@ -29,11 +29,13 @@ for (const [tag, w, h] of [['phone', 390, 844], ['desktop', 1440, 900]]) {
     await expect(root.locator('[data-part-rows="stay"]').getByText('Nizuc Resort and Spa')).toBeVisible();
     // who to reach: the airline's own site, a saved website and phone as links, and an honest "add" where nothing is saved
     const c = page.locator('[data-trip-contacts]');
-    await expect(c.locator('[data-contact="airline"] a[href="https://www.delta.com"]')).toBeVisible();
-    await expect(c.locator('[data-contact="v-v1"] a[href="https://leblanc.example.com"]')).toBeVisible();
-    await expect(c.locator('[data-contact="v-v1"] a[href="tel:5550102030"]')).toBeVisible();
-    await expect(c.locator('[data-contact="v-v2"]').getByRole('button', { name: 'Add a phone or website' })).toBeVisible();
-    const lb = await c.locator('[data-contact="v-v1"] a').first().boundingBox();
+    // (12/15/2026: one shared block, lib/companyContacts; each row is data-contact="<kind>:<id>")
+    await expect(c.locator('[data-contact^="airline:"] a[href^="https://www.delta.com"]')).toBeVisible();
+    await expect(c.locator('[data-contact^="airline:"] a[data-contact="call"]')).toBeVisible();   // Delta's own number, read off its page
+    await expect(c.locator('[data-contact="booking:v1"] a[href^="https://leblanc.example.com"]')).toBeVisible();
+    await expect(c.locator('[data-contact="booking:v1"] a[href="tel:5550102030"]')).toBeVisible();
+    await expect(c.locator('[data-contact="booking:v2"]').getByRole('button', { name: 'Add a phone' })).toBeVisible();
+    const lb = await c.locator('[data-contact="booking:v1"] a').first().boundingBox();
     expect(lb.height).toBeGreaterThanOrEqual(44);
     await page.screenshot({ path: `review-artifacts/couples-walk/bookings-${tag}.png`, fullPage: true });
   });

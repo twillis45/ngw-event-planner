@@ -24,6 +24,7 @@ import { budgetFor } from './budgetFor';
 import { formatCurrency, formatMoney } from './currency';
 import { partQuestions, partPath } from './partPath';
 import { groupBStepFor } from './partPathsB';
+import { tripWord, tripKind } from './tripCopy';
 import { afterStepFor } from './afterPart';
 
 const picksOf = (ev) => ((ev && ev.foodChoices && typeof ev.foodChoices === 'object') ? ev.foodChoices : {});
@@ -204,7 +205,7 @@ export const MONEY_PART = {
     // An estimate says it is one, and where it came from (owner, 12/2/2026).
     { k: 'spent', label: 'What’s spent', done: (s) => s.spent > 0, value: (s) => (s.spent > 0 ? moneyText(s.mf, 'spent') + ' so far' : 'Nothing yet'),
       sub: (s) => spentEstimateNote(s) },
-    { k: 'owed', label: 'Owed to vendors', done: (s) => s.committed > 0 && s.owed <= 0, now: (s) => s.owed > 0,
+    { k: 'owed', label: (s) => (s.trip ? tripWord({ type: s.trip }, 'owed') : 'Owed to vendors'), done: (s) => s.committed > 0 && s.owed <= 0, now: (s) => s.owed > 0,
       value: (s) => (s.owed > 0 ? formatMoney(s.owed) : s.committed > 0 ? 'Nothing owed' : 'Nothing booked yet'),
       sub: (s) => (s.owed > 0 ? 'Deposits and balances' : '') },
   ],
@@ -236,6 +237,7 @@ export function moneyPathState(ev, spend) {
   // by its kind, so the steps print what the sheet and its bar print.
   const mf = moneyFigures({ planned: b.total, expected: sp.expected, committed: sp.committed, spent: sp.spent });
   return {
+    trip: tripKind(ev) ? String((ev && ev.type) || '') : null,
     qs: partQuestions(MONEY_PART, ev),
     isSet: !!b.isSet,
     budget: mf.planned,
@@ -265,7 +267,7 @@ export const VENDORS_PART = {
     // Who she needs is her list AND the key roles the engine says are still
     // open with no one on it (s.toBook, surfaceRegistry 'vendor-unbooked'), so
     // the page never reads "all booked" over the engine's "not booked yet".
-    { k: 'who', label: 'Who you need', done: (s) => (s.total > 0 || (s.diyRoles || []).length > 0) && !(s.toBook || []).length,
+    { k: 'who', label: (s) => (s.trip ? tripWord({ type: s.trip }, 'vendorsNeed') : 'Who you need'), done: (s) => (s.total > 0 || (s.diyRoles || []).length > 0) && !(s.toBook || []).length,
       value: (s) => (s.total ? s.total + ' on your list' : (s.diyRoles || []).length ? 'You’re doing it yourself' : 'No one yet') + (s.total && (s.diyRoles || []).length ? ' · ' + s.diyRoles.length + ' you’re doing' : ''),
       sub: (s) => [(s.toBook || []).length ? (s.toBook.length === 1 ? '1 key role to fill' : s.toBook.length + ' key roles to fill') : '',
         s.helping ? s.helping + ' helping, not hired' : ''].filter(Boolean).join(' · ') },
@@ -275,9 +277,9 @@ export const VENDORS_PART = {
       value: (s) => (s.owed.length ? s.owed.length + ' owed' : 'All paid') },
     { k: 'paperwork', label: 'Insurance', when: (s) => s.coi.length > 0 || s.coiDone, done: (s) => !s.coi.length,
       value: (s) => (s.coi.length ? s.coi.length + ' to get' : 'All set') },
-    { k: 'details', label: 'They have the details', when: (s) => s.bookedList.length > 0, done: (s) => !s.unsent.length,
+    { k: 'details', label: (s) => (s.trip ? tripWord({ type: s.trip }, 'vendorsDetails') : 'They have the details'), when: (s) => s.bookedList.length > 0, done: (s) => !s.unsent.length,
       value: (s) => (s.bookedList.length - s.unsent.length) + ' of ' + s.bookedList.length + ' sent' },
-    { k: 'confirmed', label: 'Confirmed for the day', when: (s) => s.total > 0, done: (s) => s.confirmed === s.total,
+    { k: 'confirmed', label: (s) => (s.trip ? tripWord({ type: s.trip }, 'vendorsConfirmed') : 'Confirmed for the day'), when: (s) => s.total > 0, done: (s) => s.confirmed === s.total,
       value: (s) => s.confirmed + ' of ' + s.total + ' confirmed' },
   ],
   action: (s, current) => {
@@ -317,6 +319,7 @@ export function vendorsPathState(ev) {
   }, { roles: 0, hired: 0, diy: [] });
   const diyRoles = cover.diy;
   return {
+    trip: tripKind(ev) ? String((ev && ev.type) || '') : null,
     qs: [],
     toBook,
     diyRoles,

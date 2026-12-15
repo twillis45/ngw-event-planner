@@ -3195,12 +3195,8 @@ function Picked({ event, intel, patch, focus }) {
         if (c && contactHref('call', c.phone)) {
           return <ContactLink kind="call" value={c.phone} detail={`${c.name || place} · ${c.phone}`} />;
         }
-        return (
-          <a className="cta soft" target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}
-            href={`https://www.google.com/search?q=${encodeURIComponent(`${town} ${place} group sales room block`.trim())}`}>
-            Find their number <Glyph name="external" size={12} />
-          </a>
-        );
+        // No number typed: no search link (owner 12/15/2026: never a search in place of the contact). The Who to call fields above take it, and Bookings' contact block lists this stay with Add a phone.
+        return null;
       })()}
       {/* ── THE CODE WAS BEING WRITTEN WHERE NOTHING READS IT (2026-08-06) ───
           Found tracing the review board's room-block ruling. This panel wrote
@@ -3510,14 +3506,6 @@ function StayContact({ event, patch }) {
       </div>
       {c && contactHref('call', c.phone) && (
         <ContactLink kind="call" value={c.phone} detail={`${c.name || hotel || 'the hotel'} · ${c.phone}`} />
-      )}
-      {!house && !(c && contactHref('call', c.phone)) && (hotel || town) && (
-        // No number yet. A LABELLED search is truthful; a fabricated number is
-        // not. Same shape cvbIntel already uses for the bureau.
-        <a className="cta soft" target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}
-          href={`https://www.google.com/search?q=${encodeURIComponent(`${town} ${hotel} ${two ? 'hotel phone number' : 'group sales room block'}`.trim())}`}>
-          {two ? 'Find their number' : 'Find their group sales desk'} <Glyph name="external" size={12} />
-        </a>
       )}
     </Panel>
   );

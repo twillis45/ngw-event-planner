@@ -1,0 +1,7 @@
+# Trip workflows: built, shared or reskin (P1 stub, 12/15/2026)
+
+Builder record, branch `neu-trip-workflows`. Full document (matrix, gaps closed, remaining with (a)/(b)/(c), score bar) lands in P5; this is the P1 state. Evidence: `hostv2/review-artifacts/trip-workflows/` (couples-trip/1440 text and screenshots, `door-census.json`, `baseline-couples-1440-leaks.txt`).
+
+Trip types in the registry (`eventTaxonomy.mjs`, `travel: true`): Couples Trip, Group Trip (a trip of several couples is a Group Trip with couple groups), Wellness Retreat, Team Retreat, Bachelorette Party, Bachelor Party, Elopement. Only the first two get the trip voice (`sectionDirectory.isTripType`).
+
+Door census (code, `scripts/tripScreenCensus.mjs`): own / shared / reskin per type is in the handoff's STATE AT PUSH. Job coverage found by reading the Couples Trip screens at 1440: lodging is built (confirmation, booking link, who to call, refund window, payments, backup place, check-in and out, arrival notes, occasion); air has airports, fare paste, a fare cockpit; ground was one note plus pickup spots (no rental, shuttle, train or parking booking, now added as Rides and rentals); no travel-insurance record (added); passports and emergency contact exist on Who's going for two; missing: packing, delayed-flight handling, name-mismatch check, split-up flights for couples, currency and time zone, a trip during-mode (the Day screen is the party's).
