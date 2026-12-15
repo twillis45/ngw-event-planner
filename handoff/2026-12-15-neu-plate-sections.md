@@ -1,4 +1,10 @@
-## STATE AT PUSH (December 15, 2026, 1:40 PM): branch neu-plate-sections
+## STATE AT PUSH (updated December 15, 2026, 2:20 PM): branch neu-plate-sections
+
+Green: `everyPlateIsFilled` 8 of 8 (was 8 of 8 red on the baseline). `everyDoorHasAPlate` 8 of 8 after one narrowing: its "invented steps" check now counts only path steps (`[data-step][data-state]`), because the new "On this page" rows carry no state; a Start to finish path on a step-less door would still fail it. Regression run of everyDoorHasAPlate, planListsMatch, theDesktopNextStep, everySheetKeepsTheCohesionRules: only failures were theDesktopNextStep sidebar 1440/1180 (known red) and everyDoorHasAPlate (fixed above). Composites: 125 files in `hostv2/review-artifacts/plate-sections/` (BEFORE|AFTER and BOARD|BUILT; boards are dark phone pages, dark only). Audit: `docs/audits/2026-12-15_PLATE_SECTIONS.md` (table, results, owner calls) and INDEX row. Not verified: phone/upright iPad, WebKit, light BOARD composites. Tracked review-shots PNGs modified by test runs are deliberately not committed.
+
+Older state (superseded, kept for the record):
+
+### 1:40 PM
 
 Done and committed: step-less doors (Messages, Split, If it rains, Family, Co-hosts, Feeling stuck?, Settings, Your days) list their page's real sections on the right plate ("On this page"), read from one function, `hostv2/src/plateSections.js` (`plateSectionsFor`). Each page draws its headings from the same constants (`updatesSections.js`, `SPLIT_LABEL`, `FAMILY_LABEL`, `RAIN_LABEL`, `STUCK_LABEL`, `daysPlanLabel`). Rows are non-interactive; the Open key is the one door. One CSS rule in `neu-dp.css` sizes the plate to its content (owner call). Ask, Pass, Calendar, Money, lodging have no sections of their own and keep their single line.
 
