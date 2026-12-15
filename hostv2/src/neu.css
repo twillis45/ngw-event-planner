@@ -609,7 +609,7 @@
 [data-neu] .cal-item.is-late .cal-tag{ color:var(--neu-c-ink2); }
 [data-neu] .cal-late .gl[data-tone="warn"]{ color:var(--neu-status-needs); }
 /* The late mark (owner 12/15/2026, "yellow circles can't be read"): the status amber, edged in the status ring token so it holds on the pale
-   well (light: #B06400 under #F0A12E; dark: the amber itself). 12px with a 1.8px core where the cell has room (three of them and "+1" fit a 56px day); 11px on a phone, where three of
+   well (light: the status ring token under the status amber; dark: the amber itself). 12px with a 1.8px core where the cell has room (three of them and "+1" fit a 56px day); 11px on a phone, where three of
    them and the gaps must fit the day's ~37px. The key under the grid draws the same class, so they cannot differ. */
 [data-neu] .cal-mlate{ width:11px; height:11px; color:var(--neu-status-needs); }
 [data-neu] .cal-dots{ gap:2px; max-width:100%; overflow:hidden; }

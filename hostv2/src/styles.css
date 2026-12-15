@@ -8769,8 +8769,8 @@ button.vc-pill::after{
 .cal-key li{ display:inline-flex; align-items:center; gap:6px; }
 .cal-key [data-key-says]{ color:var(--muted); margin-left:-2px; }
 .cal-key-today, .cal-key-day{ display:inline-block; width:14px; height:14px; flex:none; box-sizing:border-box; border-radius:4px; }
-.cal-key-today{ border:1px solid var(--steel, #4a6b7c); }
-.cal-key-day{ border:2px solid var(--steel, #4a6b7c); border-radius:999px; }
+.cal-key-today{ border:1px solid currentColor; }
+.cal-key-day{ border:2px solid currentColor; border-radius:999px; }
 .cal-key:focus-visible{ outline:2px solid var(--steel); outline-offset:2px; }
 /* iPad: dots only, as on a phone (owner, 12/6/2026, option C); the cells are a
    little taller and the number reads larger. Tap a day to list it under the grid. */
