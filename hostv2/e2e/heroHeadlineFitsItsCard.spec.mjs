@@ -54,7 +54,8 @@ const boot = async (page, { w, h }, look, theme) => {
 const measure = (ask) => ask.evaluate((el) => {
   const cs = getComputedStyle(el), r = el.getBoundingClientRect(), lh = parseFloat(cs.lineHeight);
   return { text: el.textContent, fs: parseFloat(cs.fontSize), lh, h: r.height, lines: Math.round(r.height / lh), left: r.left, right: r.right,
-    clipped: el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1, clamp: cs.webkitLineClamp, ellipsis: cs.textOverflow === 'ellipsis', overflow: cs.overflow };
+    // clipped means the box hides what overflows it: a visible overflow (a line box a pixel or two taller than the box) hides nothing
+    clipped: (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) && (cs.overflowY !== 'visible' || cs.overflowX !== 'visible'), dims: [el.scrollHeight, el.clientHeight, el.scrollWidth, el.clientWidth].join('/'), clamp: cs.webkitLineClamp, ellipsis: cs.textOverflow === 'ellipsis', overflow: cs.overflow };
 });
 
 for (const look of ['neu', 'default']) for (const theme of ['dark', 'light']) {
@@ -67,7 +68,7 @@ for (const look of ['neu', 'default']) for (const theme of ['dark', 'light']) {
       expect.soft(m.text.replace(/\.$/, ''), 'the label is word for word').toBe(LABEL);
       expect.soft(m.lines <= BUDGET.lines || m.h <= BUDGET.share * vp.h,
         `headline is ${m.lines} lines, ${Math.round(m.h)}px of ${vp.h}px (${Math.round(100 * m.h / vp.h)}%) at ${m.fs}px; the budget is ${BUDGET.lines} lines or ${BUDGET.share * 100}%`).toBe(true);
-      expect.soft(m.clipped, 'no clipped text').toBe(false);
+      expect.soft(m.clipped, 'no clipped text (scrollH/clientH/scrollW/clientW ' + m.dims + ')').toBe(false);
       expect.soft(m.clamp === 'none' || m.clamp === undefined || m.clamp === '', 'no line clamp').toBe(true);
       expect.soft(m.ellipsis, 'no ellipsis').toBe(false);
       expect.soft(m.left, 'inside the viewport on the left').toBeGreaterThanOrEqual(0);
@@ -86,7 +87,7 @@ for (const look of ['neu', 'default']) for (const theme of ['dark', 'light']) {
         const keys = ['Open the list', 'Mark done'].map((t) => [...card.querySelectorAll('button')].find((b) => (b.textContent || '').trim() === t));
         const a = askEl.getBoundingClientRect(), c = card.getBoundingClientRect();
         // fixed chrome that sits over the bottom of the screen (the phone's tab bar): the card must clear it
-        let chrome = innerHeight; for (const e of document.querySelectorAll('body *')) { const cs = getComputedStyle(e); if (cs.position !== 'fixed') continue; const r = e.getBoundingClientRect(); if (r.width > innerWidth * 0.5 && r.height > 20 && r.top > innerHeight * 0.5 && r.bottom >= innerHeight - 1) chrome = Math.min(chrome, r.top); }
+        let chrome = innerHeight; for (const e of document.querySelectorAll('.shell-tabs, body *')) { const cs = getComputedStyle(e); if (cs.position !== 'fixed' && !e.matches('.shell-tabs')) continue; const r = e.getBoundingClientRect(); if (r.width > innerWidth * 0.5 && r.height > 20 && r.top > innerHeight * 0.5 && (e.matches('.shell-tabs') || r.bottom >= innerHeight - 1)) chrome = Math.min(chrome, r.top); }
         const kb = Math.max(...keys.map((k) => (k ? k.getBoundingClientRect().bottom : 0)));
         const strip = [...document.querySelectorAll('body *')].filter((e) => /^Plan parts/.test(own(e)) && e.getClientRects().length && e.getBoundingClientRect().top > kb - 1).map((e) => (e.closest('button, [class*="prog"], li, div') || e).getBoundingClientRect().bottom);
         const heroBottom = Math.max(kb, hint ? hint.getBoundingClientRect().bottom : 0, ...strip);

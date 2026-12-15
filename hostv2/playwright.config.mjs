@@ -430,6 +430,8 @@ const SELF_PINNED = [
   '**/theDietaryAnswerAsksHowMany.spec.mjs',
   // Its own viewports, 390x844, 820x1180, 1180x820 and 1440x900 (the Next step headline fits its card, owner 12/15/2026).
   '**/heroHeadlineFitsItsCard.spec.mjs',
+  // Its own viewports, 360x740 to 1440x900, neu and default look (the headline fit after the independent score, owner 12/15/2026).
+  '**/heroHeadlineScoreFixes.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,
