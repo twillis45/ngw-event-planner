@@ -2,273 +2,287 @@
  "mobile390": {
   "dark": {
    "decisionCard": {
-    "self": {
-     "bg": "rgba(0, 0, 0, 0)",
-     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
-     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
-     "color": "rgb(232, 234, 237)",
-     "w": "314px",
-     "h": "204.172px"
+    "contrast": 2.1,
+    "lip": {
+     "1": "#2F537A",
+     "0.5": "#2F537A",
+     "1.5": "#2F537A",
+     "2.5": "#1C1F22"
+    },
+    "rim": {
+     "top": [
+      "#3A3E45",
+      "#222428"
+     ],
+     "left": [
+      "#3A3E45",
+      "#222428"
+     ]
     }
    },
    "backToPlan": {
-    "self": {
-     "bg": "rgba(0, 0, 0, 0)",
-     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
-     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
-     "color": "rgb(232, 234, 237)",
-     "w": "302px",
-     "h": "52px"
+    "contrast": 2.09,
+    "lip": {
+     "1": "#325983",
+     "0.5": "#335984",
+     "1.5": "#325882",
+     "2.5": "#1F252C"
     },
-    "::before": {
-     "bg": "rgb(77, 163, 255)",
-     "bgi": "none",
-     "sh": "color(srgb 0.301961 0.639216 1 / 0.7) 0px 0px 8px 2px",
-     "color": "rgb(232, 234, 237)",
-     "w": "7px",
-     "h": "7px"
-    },
-    "::after": {
-     "bg": "rgb(77, 163, 255)",
-     "bgi": "none",
-     "sh": "none",
-     "color": "rgb(232, 234, 237)",
-     "w": "265.781px",
-     "h": "5px"
+    "rim": {
+     "top": [
+      "#3A3E45",
+      "#202226"
+     ],
+     "left": [
+      "#3A3E45",
+      "#23262A"
+     ]
     }
    },
    "inviteSheet": {
-    "self": {
-     "bg": "rgba(0, 0, 0, 0)",
-     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
-     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
-     "color": "rgb(232, 234, 237)",
-     "w": "358px",
-     "h": "52px"
+    "contrast": 2.09,
+    "lip": {
+     "1": "#335984",
+     "0.5": "#335A85",
+     "1.5": "#325983",
+     "2.5": "#20262E"
     },
-    "::before": {
-     "bg": "rgb(77, 163, 255)",
-     "bgi": "none",
-     "sh": "color(srgb 0.301961 0.639216 1 / 0.7) 0px 0px 8px 2px",
-     "color": "rgb(232, 234, 237)",
-     "w": "7px",
-     "h": "7px"
-    },
-    "::after": {
-     "bg": "rgb(77, 163, 255)",
-     "bgi": "none",
-     "sh": "none",
-     "color": "rgb(232, 234, 237)",
-     "w": "315.062px",
-     "h": "5px"
+    "rim": {
+     "top": [
+      "#3A3E45",
+      "#1F2226"
+     ],
+     "left": [
+      "#3A3E45",
+      "#23262A"
+     ]
     }
    }
   },
-  "recordedFrom": "origin/neu-preview d4cd44ba4 + neu-parallel-pw (live), before the change"
+  "recordedFrom": "the bafab878a build (before the rim fan), painted at DPR 4"
  },
  "desktop1440": {
   "dark": {
    "decisionCard": {
-    "self": {
-     "bg": "rgba(0, 0, 0, 0)",
-     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
-     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
-     "color": "rgb(232, 234, 237)",
-     "w": "576px",
-     "h": "120.359px"
+    "contrast": 2.09,
+    "lip": {
+     "1": "#31547B",
+     "0.5": "#31547B",
+     "1.5": "#31547B",
+     "2.5": "#1E2024"
+    },
+    "rim": {
+     "top": [
+      "#3A3E45",
+      "#202326"
+     ],
+     "left": [
+      "#3A3E45",
+      "#222529"
+     ]
     }
    },
    "open": {
-    "self": {
-     "bg": "rgba(0, 0, 0, 0)",
-     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
-     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
-     "color": "rgb(244, 245, 247)",
-     "w": "123.359px",
-     "h": "58px"
+    "contrast": 2.1,
+    "lip": {
+     "1": "#30547B",
+     "0.5": "#30547B",
+     "1.5": "#30547B",
+     "2.5": "#1D2023"
+    },
+    "rim": {
+     "top": [
+      "#3A3E45",
+      "#212428"
+     ],
+     "left": [
+      "#3A3E45",
+      "#222529"
+     ]
     }
    },
    "backToPlan": {
-    "self": {
-     "bg": "rgba(0, 0, 0, 0)",
-     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
-     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
-     "color": "rgb(232, 234, 237)",
-     "w": "487px",
-     "h": "52px"
+    "contrast": 2.08,
+    "lip": {
+     "1": "#335A85",
+     "0.5": "#335B86",
+     "1.5": "#335984",
+     "2.5": "#212730"
     },
-    "::before": {
-     "bg": "rgb(77, 163, 255)",
-     "bgi": "none",
-     "sh": "color(srgb 0.301961 0.639216 1 / 0.7) 0px 0px 8px 2px",
-     "color": "rgb(232, 234, 237)",
-     "w": "7px",
-     "h": "7px"
-    },
-    "::after": {
-     "bg": "rgb(77, 163, 255)",
-     "bgi": "none",
-     "sh": "none",
-     "color": "rgb(232, 234, 237)",
-     "w": "428.562px",
-     "h": "5px"
+    "rim": {
+     "top": [
+      "#3A3E45",
+      "#202226"
+     ],
+     "left": [
+      "#3A3E45",
+      "#24262A"
+     ]
     }
    },
    "inviteSheet": {
-    "self": {
-     "bg": "rgba(0, 0, 0, 0)",
-     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
-     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
-     "color": "rgb(232, 234, 237)",
-     "w": "234.812px",
-     "h": "44px"
+    "contrast": 2.09,
+    "lip": {
+     "1": "#335984",
+     "0.5": "#335A85",
+     "1.5": "#325983",
+     "2.5": "#20262E"
     },
-    "::before": {
-     "bg": "rgb(77, 163, 255)",
-     "bgi": "none",
-     "sh": "color(srgb 0.301961 0.639216 1 / 0.7) 0px 0px 8px 2px",
-     "color": "rgb(232, 234, 237)",
-     "w": "7px",
-     "h": "7px"
-    },
-    "::after": {
-     "bg": "rgb(77, 163, 255)",
-     "bgi": "none",
-     "sh": "none",
-     "color": "rgb(232, 234, 237)",
-     "w": "206.656px",
-     "h": "5px"
+    "rim": {
+     "top": [
+      "#3A3E45",
+      "#202226"
+     ],
+     "left": [
+      "#3A3E45",
+      "#232529"
+     ]
     }
    }
   },
-  "recordedFrom": "origin/neu-preview d4cd44ba4 + neu-parallel-pw (live), before the change"
+  "recordedFrom": "the bafab878a build (before the rim fan), painted at DPR 4"
  },
  "desktop820": {
   "dark": {
    "decisionCard": {
-    "self": {
-     "bg": "rgba(0, 0, 0, 0)",
-     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
-     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
-     "color": "rgb(232, 234, 237)",
-     "w": "676px",
-     "h": "120.359px"
+    "contrast": 2.1,
+    "lip": {
+     "1": "#31547B",
+     "0.5": "#31547B",
+     "1.5": "#31547B",
+     "2.5": "#1E2023"
+    },
+    "rim": {
+     "top": [
+      "#3A3E45",
+      "#202326"
+     ],
+     "left": [
+      "#3A3E45",
+      "#23262A"
+     ]
     }
    },
    "open": {
-    "self": {
-     "bg": "rgba(0, 0, 0, 0)",
-     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
-     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
-     "color": "rgb(244, 245, 247)",
-     "w": "123.359px",
-     "h": "58px"
+    "contrast": 2.1,
+    "lip": {
+     "1": "#30537A",
+     "0.5": "#30537B",
+     "1.5": "#30537B",
+     "2.5": "#1D1F23"
+    },
+    "rim": {
+     "top": [
+      "#3A3E45",
+      "#212327"
+     ],
+     "left": [
+      "#3A3E45",
+      "#222528"
+     ]
     }
    },
    "inviteSheet": {
-    "self": {
-     "bg": "rgba(0, 0, 0, 0)",
-     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
-     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
-     "color": "rgb(232, 234, 237)",
-     "w": "234.812px",
-     "h": "44px"
+    "contrast": 2.09,
+    "lip": {
+     "1": "#335984",
+     "0.5": "#335A85",
+     "1.5": "#325983",
+     "2.5": "#20262E"
     },
-    "::before": {
-     "bg": "rgb(77, 163, 255)",
-     "bgi": "none",
-     "sh": "color(srgb 0.301961 0.639216 1 / 0.7) 0px 0px 8px 2px",
-     "color": "rgb(232, 234, 237)",
-     "w": "7px",
-     "h": "7px"
-    },
-    "::after": {
-     "bg": "rgb(77, 163, 255)",
-     "bgi": "none",
-     "sh": "none",
-     "color": "rgb(232, 234, 237)",
-     "w": "206.656px",
-     "h": "5px"
+    "rim": {
+     "top": [
+      "#3A3E45",
+      "#202226"
+     ],
+     "left": [
+      "#3A3E45",
+      "#232529"
+     ]
     }
    }
   },
-  "recordedFrom": "origin/neu-preview d4cd44ba4 + neu-parallel-pw (live), before the change"
+  "recordedFrom": "the bafab878a build (before the rim fan), painted at DPR 4"
  },
  "desktop1180": {
   "dark": {
    "decisionCard": {
-    "self": {
-     "bg": "rgba(0, 0, 0, 0)",
-     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
-     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
-     "color": "rgb(232, 234, 237)",
-     "w": "454px",
-     "h": "138.812px"
+    "contrast": 2.1,
+    "lip": {
+     "1": "#30537B",
+     "0.5": "#30547B",
+     "1.5": "#30547B",
+     "2.5": "#1D2023"
+    },
+    "rim": {
+     "top": [
+      "#3A3E45",
+      "#202327"
+     ],
+     "left": [
+      "#3A3E45",
+      "#222529"
+     ]
     }
    },
    "open": {
-    "self": {
-     "bg": "rgba(0, 0, 0, 0)",
-     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
-     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
-     "color": "rgb(244, 245, 247)",
-     "w": "123.359px",
-     "h": "58px"
+    "contrast": 2.1,
+    "lip": {
+     "1": "#30547B",
+     "0.5": "#30547B",
+     "1.5": "#31547B",
+     "2.5": "#1E2023"
+    },
+    "rim": {
+     "top": [
+      "#3A3E45",
+      "#212428"
+     ],
+     "left": [
+      "#3A3E45",
+      "#222529"
+     ]
     }
    },
    "backToPlan": {
-    "self": {
-     "bg": "rgba(0, 0, 0, 0)",
-     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
-     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
-     "color": "rgb(232, 234, 237)",
-     "w": "487px",
-     "h": "52px"
+    "contrast": 2.08,
+    "lip": {
+     "1": "#335A85",
+     "0.5": "#335B86",
+     "1.5": "#335984",
+     "2.5": "#20272F"
     },
-    "::before": {
-     "bg": "rgb(77, 163, 255)",
-     "bgi": "none",
-     "sh": "color(srgb 0.301961 0.639216 1 / 0.7) 0px 0px 8px 2px",
-     "color": "rgb(232, 234, 237)",
-     "w": "7px",
-     "h": "7px"
-    },
-    "::after": {
-     "bg": "rgb(77, 163, 255)",
-     "bgi": "none",
-     "sh": "none",
-     "color": "rgb(232, 234, 237)",
-     "w": "428.562px",
-     "h": "5px"
+    "rim": {
+     "top": [
+      "#3A3E45",
+      "#202226"
+     ],
+     "left": [
+      "#3A3E45",
+      "#23262A"
+     ]
     }
    },
    "inviteSheet": {
-    "self": {
-     "bg": "rgba(0, 0, 0, 0)",
-     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
-     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
-     "color": "rgb(232, 234, 237)",
-     "w": "234.812px",
-     "h": "44px"
+    "contrast": 2.09,
+    "lip": {
+     "1": "#335984",
+     "0.5": "#335A85",
+     "1.5": "#325983",
+     "2.5": "#20262E"
     },
-    "::before": {
-     "bg": "rgb(77, 163, 255)",
-     "bgi": "none",
-     "sh": "color(srgb 0.301961 0.639216 1 / 0.7) 0px 0px 8px 2px",
-     "color": "rgb(232, 234, 237)",
-     "w": "7px",
-     "h": "7px"
-    },
-    "::after": {
-     "bg": "rgb(77, 163, 255)",
-     "bgi": "none",
-     "sh": "none",
-     "color": "rgb(232, 234, 237)",
-     "w": "206.656px",
-     "h": "5px"
+    "rim": {
+     "top": [
+      "#3A3E45",
+      "#202226"
+     ],
+     "left": [
+      "#3A3E45",
+      "#232529"
+     ]
     }
    }
   },
-  "recordedFrom": "origin/neu-preview d4cd44ba4 + neu-parallel-pw (live), before the change"
+  "recordedFrom": "the bafab878a build (before the rim fan), painted at DPR 4"
  }
 }

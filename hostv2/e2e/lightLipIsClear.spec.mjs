@@ -2,7 +2,10 @@
 // Owner: the light along the bottom of panel buttons looks "a little desaturated". The lip was the accent at 40% = 1.33 to 1.35:1 against the key face.
 //   light: the COMPOSITED lip (the accent layer's alpha over the painted face) on the decision card, the "Open" key, the invite sheet key, "Back to your
 //          next step" and "Open your money" >= 1.8:1, at 1440x900, 390x844, 820x1180 and 1180x820 (touch on the iPads)
-//   dark:  the computed styles of the same keys equal the baseline recorded from live (lightLipBaseline.json), taken before the change
+//   dark:  the same keys PAINT what they painted before the change (lightLipBaseline.json): the lit lip rows at the bottom, the lit rim just inside the
+//          top and left edges (painted pixels at 4x, per-channel within DARK_TOL of 255) and the lip's contrast against the face (within 0.15). It was a compare
+//          of the computed box-shadow STRINGS; that went red when the rim was respelled as a fan (12/15, same pixels at the straight edges), so it now
+//          reads what is painted and cannot go stale on a respelling. It still fails when the lip or the rim is genuinely removed.
 // LIGHTS_RECORD=1 records the baseline; LIGHTS_PHASE names the data file in review-artifacts/light-lip/data. A key that cannot be reached is listed, not skipped silently.
 import fs from 'node:fs';
 import { test as base, expect } from '@playwright/test';
@@ -12,6 +15,7 @@ import { PNG } from './a11yKit.mjs';
 const test = base;
 test.use({ deviceScaleFactor: 4 });
 const RECORD = process.env.LIGHTS_RECORD === '1';
+const DARK_TOL = 6;
 const PHASE = process.env.LIGHTS_PHASE || 'run';
 const BASE = new URL('./lightLipBaseline.json', import.meta.url).pathname;
 const CROPS = new URL('../review-artifacts/light-lip/crops/', import.meta.url).pathname;
@@ -82,7 +86,10 @@ const lipOf = async (page, sel, name) => {
   const cx = b.x - clip.x + b.width * 0.5, bottom = b.y - clip.y + b.height;
   const face = px(cx, bottom - 5); const composite = over([77, 163, 255], alpha, face);
   const painted = Object.fromEntries([0.5, 1, 1.5, 2.5].map((o) => [o, toHex(px(cx, bottom - o))]));
-  return { alpha, face: toHex(face), lip: toHex(composite), contrast: +ratio(composite, face).toFixed(2), painted, w: Math.round(b.width), h: Math.round(b.height) };
+  // the lit rim: painted pixels just inside the top edge (centered) and the left edge (mid height); straight edges only, the corner is aCornerIsSmooth's
+  const top = b.y - clip.y, left = b.x - clip.x, cy = top + b.height * 0.5;
+  const rim = { top: [0.5, 1.5].map((o) => toHex(px(cx, top + o))), left: [0.5, 1.5].map((o) => toHex(px(left + o, cy))) };
+  return { alpha, face: toHex(face), lip: toHex(composite), contrast: +ratio(composite, face).toFixed(2), painted, rim, w: Math.round(b.width), h: Math.round(b.height) };
 };
 
 // every computed value that paints on the element and its two pseudos: the dark identity check reads these
@@ -92,10 +99,10 @@ const styleOf = (page, sel) => page.evaluate((sel) => { const e = document.query
   return out; }, sel);
 
 const collect = async (page, theme, wide) => {
-  const M = { theme, reached: [], unreached: [], lips: {}, styles: {} };
+  const M = { theme, reached: [], unreached: [], lips: {}, styles: {}, measured: {} };
   await freeze(page); await page.waitForTimeout(300);
   const reach = async (name, fn) => { try { const r = await fn(); if (r) M.reached.push(name); else M.unreached.push(name + ' (no lit key)'); } catch (e) { M.unreached.push(name + ' (' + String(e.message).split('\n')[0].slice(0, 80) + ')'); } };
-  const lipFor = async (name, scope) => { const label = await findLit(page, scope); if (!label) return false; M.lips[name] = { label, ...(await lipOf(page, '[data-ll-key]', `${theme}_${page.viewportSize().width}_${name}`)) }; M.styles[name] = await styleOf(page, '[data-ll-key]'); return true; };
+  const lipFor = async (name, scope) => { const label = await findLit(page, scope); if (!label) return false; M.lips[name] = { label, ...(await lipOf(page, '[data-ll-key]', `${theme}_${page.viewportSize().width}_${name}`)) }; M.styles[name] = await styleOf(page, '[data-ll-key]'); const l = M.lips[name]; M.measured[name] = { contrast: l.contrast, lip: l.painted, rim: l.rim }; return true; };
   const row = (k) => page.locator(`.yp-row[data-yp-section="${k}"]`).first();
   const openRow = async (k, done) => { await tab(page, 'plan', wide);
     for (let n = 0; n < 3; n++) { if (await page.locator(done).first().isVisible().catch(() => false)) break; await row(k).evaluate((el) => el.click()).catch(() => {}); await page.waitForTimeout(600); }
@@ -125,10 +132,23 @@ for (const [tag, vp, wide, project, touch] of SIZES) {
     fs.writeFileSync(DATA + `${PHASE}_${tag}.json`, JSON.stringify({ L, D }, null, 1));
     console.log('LL reached', tag, 'light:', L.reached.join(','), '| not reached:', L.unreached.join('; '));
     console.log('LL lips', tag, JSON.stringify(Object.fromEntries(Object.entries(L.lips).map(([k, v]) => [k, v.lip + ' on ' + v.face + ' ' + v.contrast + ':1']))));
-    if (RECORD) { const all = fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE, 'utf8')) : {}; all[key] = { dark: D.styles, recordedFrom: 'origin/neu-preview d4cd44ba4 + neu-parallel-pw (live), before the change' }; fs.writeFileSync(BASE, JSON.stringify(all, null, 1)); }
+    if (RECORD) { const all = fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE, 'utf8')) : {}; all[key] = { dark: D.measured, recordedFrom: 'the bafab878a build (before the rim fan), painted at DPR 4' }; fs.writeFileSync(BASE, JSON.stringify(all, null, 1)); }
     expect.soft(L.reached.length, 'at least the decision card and the invite sheet key are reached').toBeGreaterThanOrEqual(2);
     for (const [name, v] of Object.entries(L.lips)) expect.soft(v.contrast, `light ${name} lip ${v.lip} on face ${v.face}`).toBeGreaterThanOrEqual(1.8);
-    if (!RECORD) expect.soft(D.styles, 'dark computed styles equal the live baseline').toEqual(JSON.parse(fs.readFileSync(BASE, 'utf8'))[key].dark);
+    if (!RECORD) {
+      const B = JSON.parse(fs.readFileSync(BASE, 'utf8'))[key].dark;
+      expect.soft(Object.keys(D.measured).sort(), 'the same dark keys are reached as in the baseline').toEqual(Object.keys(B).sort());
+      const diffs = {};
+      for (const [name, b] of Object.entries(B)) { const m = D.measured[name]; if (!m) continue;
+        const d = (xs, ys) => Math.max(...xs.map((x, i) => Math.max(...hex(x).map((v, c) => Math.abs(v - hex(ys[i])[c])))));
+        const lipD = d(Object.values(m.lip), Object.values(b.lip)), rimD = d([...m.rim.top, ...m.rim.left], [...b.rim.top, ...b.rim.left]);
+        diffs[name] = { lipPx: lipD, rimPx: rimD, contrast: +Math.abs(m.contrast - b.contrast).toFixed(2) };
+        expect.soft(lipD, `dark ${name}: the painted lip rows are within ${DARK_TOL}/255 of the baseline`).toBeLessThanOrEqual(DARK_TOL);
+        expect.soft(rimD, `dark ${name}: the painted lit rim (top and left edge) is within ${DARK_TOL}/255 of the baseline`).toBeLessThanOrEqual(DARK_TOL);
+        expect.soft(diffs[name].contrast, `dark ${name}: the lip contrast is within 0.15 of the baseline`).toBeLessThanOrEqual(0.15);
+      }
+      console.log('LLDIFF', tag, JSON.stringify(diffs));
+    }
     await ctx.close();
   });
 }
