@@ -13,6 +13,7 @@
 // Each reads its own server route on the account hostv2 signed in, and says
 // when it can't (signed out, not allowed, unavailable).
 import { useEffect, useRef, useState } from 'react';
+import { tripWord } from '@app/lib/tripCopy';
 import { isAnnouncementsApiConfigured } from '@app/lib/api/announcements';
 import { isGuestMessagesApiConfigured, fetchInviteOpens } from '@app/lib/api/guestMessages';
 import { openedLine, openDayLine } from '@app/lib/guestInbox';
@@ -282,13 +283,13 @@ function WentOut({ ev, startOn = 'guests' }) {
     <section data-went-out ref={ref}>
       <h3 className="sh">{UPDATES_LABEL.wentOut}</h3>
       <div className="seg" role="group" aria-label="Who it went to" data-went-group>
-        <button aria-pressed={group === 'guests'} onClick={() => setGroup('guests')}>Guests</button>
+        <button aria-pressed={group === 'guests'} onClick={() => setGroup('guests')}>{tripWord(ev, 'wentGuests', 'Guests')}</button>
         <button aria-pressed={group === 'all'} onClick={() => setGroup('all')}>Everyone</button>
       </div>
       {server.status === 'loading' ? <p className="fine" role="status">Loading what the app sent…</p>
         : !rows.length ? (knownEmpty && <p className="fine" data-went-empty>{group === 'all'
-          ? 'Nothing has gone out yet. The invite, nudges, updates and what you send the people you’re hiring, co-hosts and helpers show here.'
-          : 'Nothing has gone to guests yet. The invite, nudges and updates show here: to whom, how and when.'}</p>) : (
+          ? tripWord(ev, 'wentEmpty', 'Nothing has gone out yet. The invite, nudges, updates and what you send the people you’re hiring, co-hosts and helpers show here.')
+          : tripWord(ev, 'wentEmptyTo', 'Nothing has gone to guests yet. The invite, nudges and updates show here: to whom, how and when.')}</p>) : (
           <div className="grp">
             {rows.map((e) => (
               <div className="row" key={e.key} data-went={e.key}>
@@ -376,7 +377,7 @@ export default function UpdatesPage({ ev, save, nav, status, openSheet = null })
   if (!getLastSyncTime(ev.id)) {
     // The words and the action are linkNotReady's (sample, signed in, signed out): a signed-in
     // host is never asked to sign in, and a sample says it is one (owner, 12/8/2026).
-    const n = updatesNotReady({ signedIn: acctNow.state === 'in', host });
+    const n = updatesNotReady({ signedIn: acctNow.state === 'in', host, ev });
     return (
       <main className="view" data-view="updates">
         {nav}

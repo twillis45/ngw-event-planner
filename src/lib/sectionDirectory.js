@@ -79,6 +79,7 @@ const VOICE = {
     vendors: { label: 'Bookings', sub: 'Stay, tables and tours: booked, and what is owed' },
     calendar:{ sub: 'Your steps and booking dates, by week or month' },
     seating: { hide: true }, // a trip has no floor plan
+    space:   { label: 'Helpers & gear', sub: 'What to bring, and who’s helping' },
   }),
 };
 export function workflowOf(ev) { return isTripType(ev) ? 'trip' : null; }

@@ -1,0 +1,169 @@
+{
+ "type": "Couples Trip",
+ "vp": 1440,
+ "doors": [
+  {
+   "id": "part:datetime",
+   "plate": "Open\n\nDate & time\n\nNext: Arrival time · Not set\n\nOpen\nStart to finish · 1 of 2 done\nThe dates\nFeb 23–27 (4 nights)\nArrival time\nNot set",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "venue",
+   "plate": "Open\n\nWhere you’re going\n\nNext: Where · Not set\n\nOpen\nStart to finish · 1 of 4 done\nWhere\nNot set\nThe address\nThe space and access\nAll set\nConfirmed\nNot confirmed",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "guests",
+   "plate": "Open\n\nWho’s going\n\nNext: Your answers · 3 to answer\n\nOpen\nStart to finish · 0 of 5 done\nYour answers\n3 to answer\nNames\nCount only\nYour invite\nNot sent yet\nReplies\nAfter the invite\nThe count\nAfter the reply-by date",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "food",
+   "plate": "Open\n\nMeals & groceries\n\nNext: Dietary needs · Not noted yet\n\nOpen\nStart to finish · 1 of 3 done\nThe menu\nAll set\nDietary needs\nNot noted yet\nThe shopping list\nNothing to buy yet",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "budget",
+   "plate": "Open\n\nYour money\n\nNext: What’s spent · Nothing yet\n\nOpen\nRoom left in your budget\n$1,520\nyour budget $3,000\nThe line · your budget\n$3,000\nThe well fills to what it should cost: $1,480\nThe stay\n$1,480\n\nSpent so far · $0 · $1,480 still to pay\n\nLog a payment\nWhat’s spent — a receipt, a deposit\nOwed to vendors\nNothing booked yet",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "vendors",
+   "plate": "Open\n\nBookings\n\nNext: Booked · 1 of 2 booked\n\nOpen\nStart to finish · 1 of 4 done\nWho you need\n2 on your list\nBooked\n1 of 2 booked\nThey have the details\n0 of 1 sent\nConfirmed for the day\n1 of 2 confirmed",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "days",
+   "plate": "Your days\n\nThe plan, day by day\n\nOpen",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "tasks",
+   "plate": "Your checklist\n\nEvery step, in the order it matters\n\nOpen",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "calendar",
+   "plate": "Calendar\n\nYour steps and booking dates, by week or month\n\nOpen\nMonths\nToday · Tue, Dec 15\nNothing due today — next is Sunday\nSun, Jan 24\nHarbor sunset sail: Scope of services confirmed\n+ 1 more\nTue, Feb 9\nHarbor sunset sail: Cleanup responsibility\nTue, Feb 16\nHarbor sunset sail: Arrival time\n+ 2 more\nSun, Feb 21\nSend: the day’s details\nTue, Feb 23\nThe day",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "decisions",
+   "plate": "Open\n\nCalls to make\n\nNext: Open now · 9 to settle\n\nOpen\nStart to finish · 0 of 2 done\nOpen now\n9 to settle\nSettled\n3 of 12",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "risks",
+   "plate": "Open\n\nWhat could go wrong\n\nNext: Worth planning now · 2 open\n\nOpen\nStart to finish · 0 of 2 done\nWorth planning now\n2 open\nKeep an eye on it\n4 open",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "messages",
+   "plate": "Messages\n\nWhat you’ve sent, and what came of it\n\nOpen",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "lodging",
+   "plate": "Done\n\nTravel & where you are staying\n\nLodging, rides, arrivals\n\nOpen",
+   "url": "?neu=1&noanalytics=1&theme=dark&demo=lodging",
+   "ok": true
+  },
+  {
+   "id": "air",
+   "plate": "Getting here\n\nFlights and arrival times\n\nOpen",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "ground",
+   "plate": "Getting around\n\nRides, pickups, who drives\n\nOpen",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "costshare",
+   "plate": "Who pays for what\n\nSplitting the cost\n\nOpen",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "meaning",
+   "plate": "Open\n\nMake it yours\n\nNext: Who it’s for · Not yet\n\nOpen\nStart to finish · 0 of 4 done\nWho it’s for\nNot yet\nWhy it matters\nNot yet\nThe moment\nNot yet\nHashtag\nNot yet",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "family",
+   "plate": "Share with family\n\nA view-only link to the plan\n\nOpen",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "cohosts",
+   "plate": "Co-hosts\n\nPlan this event with someone\n\nOpen",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "ask",
+   "plate": "Ask No Guesswork\n\nA question, answered from your numbers\n\nOpen",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "help",
+   "plate": "Feeling stuck?\n\nWhere you stand, and the next move\n\nOpen",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "settings",
+   "plate": "You & settings\n\nYour name, area, what it remembers\n\nOpen",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  },
+  {
+   "id": "pass",
+   "plate": "The One-Event Pass\n\n$39 · one event\n\nOpen",
+   "url": "?neu=1&noanalytics=1&theme=dark",
+   "ok": true
+  }
+ ],
+ "tileIds": [
+  "part:datetime",
+  "venue",
+  "guests",
+  "food",
+  "budget",
+  "vendors",
+  "days",
+  "tasks",
+  "calendar",
+  "decisions",
+  "risks",
+  "messages",
+  "lodging",
+  "air",
+  "ground",
+  "costshare",
+  "meaning",
+  "family",
+  "cohosts",
+  "ask",
+  "help",
+  "settings",
+  "pass"
+ ]
+}

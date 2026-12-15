@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import { guestTally, nudgeLabel } from '@app/lib/guestTally';
 import { guestCountFor } from '@app/lib/guestCountFor';
+import { tripKind } from '@app/lib/tripCopy';
 import { nudgeRecipients, nudgeCount } from '@app/lib/replyNudge';
 import NudgeSheet from './NudgeSheet.jsx';
 
@@ -17,6 +18,8 @@ const C = 2 * Math.PI * R;
 
 export default function UpdatesSummary({ ev, save, onOpenGuests }) {
   const [nudge, setNudge] = useState(false);
+  // A trip for two invites no one and counts no replies (lib/tripCopy): nothing to summarize.
+  if (tripKind(ev) === 'pair') return null;
   const t = guestTally(ev);
   const planned = guestCountFor(ev);
   const of = planned && planned.known ? Math.max(Number(planned.count) || 0, t.coming) : Math.max(t.rows, t.coming);
@@ -26,7 +29,7 @@ export default function UpdatesSummary({ ev, save, onOpenGuests }) {
   const tiles = [['Coming', t.coming], ['Maybe', t.maybe], ['No reply', t.notReplied], ['Can’t make it', t.cantMakeIt]];
   return (
     <aside className="gk-sum" data-guest-summary aria-label="Who is coming">
-      <span className="gk-sum-eyebrow">Guests &amp; invite · replies</span>
+      <span className="gk-sum-eyebrow">{tripKind(ev) ? 'Who’s going · replies' : 'Guests & invite · replies'}</span>
       <div className="gk-sum-ring" data-ring>
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <circle className="gk-sum-track" cx="50" cy="50" r={R} />

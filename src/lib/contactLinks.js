@@ -1,10 +1,7 @@
 // contactLinks — how to reach a business the plan names (owner 12/13/2026). PURE.
 // Only what the host stored on the record (website, phone, day-of phone, email), never looked up or guessed. A website
 // becomes a link only if it is http(s) (or a bare domain, which gets https): javascript: and data: addresses are dropped.
-const AIRLINE_SITES = Object.freeze({
-  american: 'aa.com', delta: 'delta.com', united: 'united.com', southwest: 'southwest.com',
-  jetblue: 'jetblue.com', spirit: 'spirit.com', frontier: 'flyfrontier.com', alaska: 'alaskaair.com',
-});
+import { companyContact } from './companyContacts';
 
 const asUrl = (raw) => {
   const s = String(raw == null ? '' : raw).trim();
@@ -29,8 +26,9 @@ export function contactLinks(rec) {
   return out;
 }
 
+// The airline's own site comes from the one table (companyContacts OFFICIAL); there is no second list here.
 export function airlineSite(name) {
-  const key = String(name || '').trim().toLowerCase().split(/\s+/)[0];
-  const host = AIRLINE_SITES[key];
-  return host ? { kind: 'website', label: host, href: 'https://www.' + host } : null;
+  const c = companyContact(name);
+  if (!c.website || c.source.website === 'host') return null;
+  return { kind: 'website', label: c.website.replace(/^https?:\/\/(www\.)?/, ''), href: c.website };
 }

@@ -13,6 +13,7 @@ import { useState } from 'react';
 import PartPage, { EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { DATE_PART } from '@app/lib/partPathsB';
 import { startTimeFieldWords } from '@app/lib/eventWhen';
+import { tripWord } from '@app/lib/tripCopy';
 import { arrivalWords } from '@app/lib/arrivalWords';
 import { daysUntil, localISO } from '@app/lib/dates';
 import { engineGo } from './partsEngine.js';
@@ -50,7 +51,7 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
   const toTime = focus('input[type="time"]');
   const toPoll = focus('[data-date-poll]');
   const words = startTimeFieldWords(event);
-  const timeAsk = /^dinner/i.test(words.label) ? 'What time is dinner on the table?' : 'What time do guests arrive?';
+  const timeAsk = /^dinner/i.test(words.label) ? 'What time is dinner on the table?' : tripWord(event, 'arriveAsk', 'What time do guests arrive?');
   const questionEl = q === 'day' ? (<>
     <h2 className="gk-q">When is it?</h2>
     <div className="partcapture" data-date-editor="day">{a.dateEditor('day')}</div>

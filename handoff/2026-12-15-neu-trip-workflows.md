@@ -1,0 +1,21 @@
+## STATE AT PUSH (12/15/2026 ~13:50, branch neu-trip-workflows)
+
+**Phase reached:** P1 audit done for Couples Trip (1440 crawled and read; 390 crawl not completed); P2 built and unit-green (Playwright green at 390, tap-target fix since made, wide re-run pending); P3 started (rides and cover); P4 fixes partly in, leak spec written, not yet green; P5 doc not written beyond this file and `docs/audits/2026-12-15_TRIP_WORKFLOWS.md` (P1 stub).
+
+**Matrix so far** (door census, `hostv2/review-artifacts/trip-workflows/door-census.json`, from `test/tripScreenCensus.test.mjs`): Couples Trip 21 doors = 4 own, 16 shared (party page, trip data and voice), 1 reskin; Group Trip 22 = 3 own, 17 shared, 2 reskin (Who's going is the party guest page: RSVP, invite design; Getting around is one sheet with four labels swapped). Wellness Retreat, Team Retreat, Bachelorette, Bachelor, Elopement: 23 doors each, NO trip voice (isTripType is /trip|couple/): they read as party plans. Owner call (b).
+Baseline leaks, Couples Trip 1440 (`baseline-couples-1440-leaks.txt`): 46 hits in 11 terms. After this pass's fixes: 10 (messages, food page title, money "Owed to vendors", venue helper line, ask blurb, pass copy; some fixed since, not re-run).
+Contacts: lib `src/lib/companyContacts.js` (one function), block `hostv2/src/CompanyContacts.jsx`; verified static table = Delta, Frontier, Amtrak phones (read 12/15/2026 off their own pages); American, United, Southwest, JetBlue, Spirit, Alaska: site only; Hertz and Enterprise pages 404, not recorded. Lodging "Find their number" Google links removed (owner rule).
+
+**Update 12/15 ~15:58 (push 2):** merged origin/neu-preview (6322a30bf; one conflict in FamilyLinkSheet.jsx resolved, keeping preview's FAMILY_* constants and reading them through tripWord). Remaining Couples Trip leaks now read trip words at the source (Messages empty state and not-ready lines, venue note, Owed row, Ask blurb, food, venue and bookings page titles via partTitle). One fresh build done (load was 15, over the 8 gate; the build itself passed). Unit tests green: singleSourceRatchets, tripArrangements, everyCompanyHasOneContactRecord (28 passed). Audit doc and INDEX row written.
+
+**Playwright, ran 12/15 ~16:25 (PWSLOTS=3 PWWORKERS=1, desktop project, retries 0, under load 15 to 23; no timing flakes seen, every failure was a deterministic text assertion):**
+- `tripArrangementsAndContacts` (6 viewports) and `lodgingFixesL5Couples`: passed (8 passed in the first run).
+- `tripBookings` phone and desktop: red first (spec expected `tel:5550102030`; the app's one contact link builds `tel:+15550102030`), spec corrected, green.
+- `tripCopyLeak` Couples Trip 1440 and the red-proof: red first, green now (fixes: MoneyWell owed row got the event, invite check excludes "invite others", red-proof text fixed).
+- STILL RED: `tripCopyLeak` Couples Trip 390 (a "Guests" label on every screen at phone width, so a phone-only nav or tab label), Group Trip 1440 and 390 ("Space, seats" inside the space sheet, "party" on the Risks door, and "Open the guests" on Messages at 390 for the pair). None of these are on the known-red list. They are real leaks, recorded OPEN.
+- Not run: the lodging spec and tripArrangements after the last rebuild (changed files do not touch them).
+
+**Resume:** worktree `/private/tmp/claude-501/s/510490168880/scratchpad/trip-wf` (node_modules symlinked from verify-money). Wait for load < 6, then `cd hostv2 && AUTH_BYPASS=false PWSLOTS=3 PWWORKERS=2 zsh scripts/pwslot.sh npm run e2e:build` (playwright serves the EXISTING dist: rebuild after every source edit), then `PWSLOTS=3 PWWORKERS=2 zsh scripts/pwslot.sh npx playwright test e2e/tripArrangementsAndContacts.spec.mjs e2e/tripBookings.spec.mjs e2e/tripCopyLeak.spec.mjs --project=desktop --retries=0`. Crawl evidence: `TRIP_CRAWL=1 ... e2e/tripWorkflowsCrawl.spec.mjs`. Unit: `npx vitest run test/everyCompanyHasOneContactRecord.test.mjs test/tripArrangements.test.mjs test/tripScreenCensus.test.mjs test/singleSourceRatchets.test.mjs`. If port 5233 etc. are held by an orphan `vite preview` from this worktree, kill it (check `lsof -p PID | grep cwd`).
+
+## Phase log
+- P1 audit, P2 contacts: pushed with this entry.

@@ -27,6 +27,7 @@
 
 import { isSolemnEvent } from './lib/solemn';
 import { guestCountFor } from './lib/guestCountFor';
+import { tripKind } from './lib/tripCopy';
 import { budgetFor } from './lib/budgetFor';
 import { hostSpending } from './lib/hostSpending';
 import { useState, useEffect, useMemo } from 'react';
@@ -1683,7 +1684,7 @@ export function _eventFoundationActions(event) {
         // ONE COUNT (single-source audit 11/18/2026): this row put the yes
         // replies first, so a host planning for 40 with 3 yeses saw "3 guests"
         // handled while every other tile said 40. guestCountFor is the count.
-        ? `${guestCountFor(event).count || guests.length} guests`
+        ? (() => { const n = guestCountFor(event).count || guests.length; return tripKind(event) ? `${n} ${n === 1 ? 'traveler' : 'travelers'}` : `${n} guests`; })()
         : null,
     },
     {

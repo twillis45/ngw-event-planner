@@ -7,7 +7,8 @@ import PartPage, { PartRows } from '@app/guestsKit/PartPage.jsx';
 import TripFlights from './TripFlights.jsx';
 import { chosenFare } from '@app/lib/flightFares';
 import { formatCurrency } from '@app/lib/currency';
-import { contactLinks, airlineSite } from '@app/lib/contactLinks';
+import CompanyContacts from './CompanyContacts.jsx';
+import TripArrangements from './TripArrangements.jsx';
 import { lodgingIsHeld } from '@app/lib/lodgingIntel';
 import './neu-travelers.css';
 
@@ -32,21 +33,6 @@ export function tripBookingLines(event) {
   return { flight, stay, rest, done: lines.filter((l) => l.done).length, of: lines.length };
 }
 
-/** Who to reach, by name: the chosen airline's own site, the stay's stored contact, each reservation's stored contact. */
-export function tripContacts(event) {
-  const f = (event.flights && typeof event.flights === 'object') ? event.flights : {};
-  const fare = chosenFare(f.options);
-  const lodging = Array.isArray(event.lodging) ? event.lodging.filter(Boolean) : [];
-  const out = [];
-  const air = fare && airlineSite(fare.airline);
-  if (air) out.push({ k: 'airline', name: fare.airline, links: [air] });
-  const stayName = String((lodging[0] && (lodging[0].name || lodging[0].title)) || event.venue || '').trim();
-  if (stayName) out.push({ k: 'stay', name: stayName, links: contactLinks(lodging[0] || {}) });
-  (Array.isArray(event.vendors) ? event.vendors : []).filter((v) => v && !v.isInformal)
-    .forEach((v) => out.push({ k: 'v-' + v.id, id: v.id, name: String(v.name || v.category || 'Booking').trim(), links: contactLinks(v) }));
-  return out;
-}
-
 export default function TripBookings({ event, a, common, save }) {
   const b = tripBookingLines(event);
   const patch = (p, msg) => save({ patch: p, msg });
@@ -63,16 +49,8 @@ export default function TripBookings({ event, a, common, save }) {
           ...b.rest.map((r) => ({ key: 'v-' + r.id, label: r.label, val: r.val, tone: r.done ? 'ok' : '', go: () => a.openVendor(r.id, null) })),
           { key: 'add', label: b.rest.length ? 'Add a table or a tour' : 'Add a dinner table or a tour', go: a.vendors },
         ]} />
-        <h2 className="psh">How to reach them</h2>
-        <ul className="tb-contacts" data-trip-contacts>
-          {tripContacts(event).map((c) => (
-            <li key={c.k} className="tb-contact" data-contact={c.k}>
-              <span className="tb-name">{c.name}</span>
-              {c.links.length
-                ? c.links.map((l) => <a key={l.kind} className="tb-link" data-kind={l.kind} href={l.href} {...(l.kind === 'website' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{l.label}</a>)
-                : <button type="button" className="tb-link tb-add" onClick={() => (c.id ? a.openVendor(c.id, null) : (a.lodging || a.vendors)())}>Add a phone or website</button>}
-            </li>))}
-        </ul>
+        <TripArrangements event={event} patch={patch} />
+        <CompanyContacts event={event} patch={patch} />
       </>}
       more={[[{ key: 'csv', label: 'Download the bookings as a spreadsheet', go: a.exportCsv }]]} />
   );

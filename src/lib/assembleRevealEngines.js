@@ -20,6 +20,7 @@ import { foodSpanText } from './foodSpan';
 import { eventSpanLabel } from './eventDates';
 import { isMilitaryRetirement, militaryRetirementContext, officialCeremonyAnswer } from './knowledge/militaryRetirement';
 import { SCHEDULE_WORD } from './scheduleWords';
+import { tripKind } from './tripCopy';
 
 // ─── ONE HEADCOUNT (host ruling "single points of truth", 2026-07-29) ───────
 // This file resolved the guest count in three places: once for the blockers
@@ -691,7 +692,8 @@ function deriveTopRisks(event, eventIdentity) {
   // A RISK THAT RE-ASKS WHAT SHE SET (Wanda audit P1-15, 11/22/2026): the
   // mitigation asked for a dress code the event already holds. It now names
   // only what is still open, and stands down when nothing is.
-  if (eventIdentity.isCompound) {
+  // A trip has no invite to tell anyone which it is: the formal-or-party risk is a gathering's, not a trip's (lib/tripCopy).
+  if (eventIdentity.isCompound && !tripKind(event)) {
     const dressSet = typeof event.dressCode === 'string' ? !!event.dressCode.trim() : !!event.dressCode;
     const timingSettled = !!event.ceremonyTiming || officialCeremonyAnswer(event) === 'separate';
     const open = [!dressSet ? 'dress code' : null, !timingSettled ? 'timing' : null].filter(Boolean);
