@@ -79,6 +79,7 @@ import { buildVendorPlan, vendorFitsRole } from '@app/lib/vendorPlan';
 import { priceVintage } from '@app/lib/priceVintage';
 import { METRO_MARKETS, METRO_TIER_LABEL, getMetroFactor, getRushFactor } from '@app/lib/vendorEstimator';
 import { whyOff, WhyOff } from './whyOff.jsx';
+import { trapTab } from './trapTab.js';
 import { parseVendorReply, isAiProxyConfigured, extractDocumentAI, callAiFeature } from '@app/lib/aiProxy';
 import { buildReplyDiff, buildPatch, replyLogEntry } from '@app/lib/vendorReplyParse';
 import { positiveAttention } from '@app/lib/positiveAttention';
@@ -7949,22 +7950,7 @@ export default function HostShellV2() {
       // FOCUS TRAP (a11y audit #12): aria-modal="true" promises containment, but
       // Tab used to walk out into the background behind the sheet. Keep Tab inside
       // the dialog — cycle first<->last, and pull focus back in if it's escaped.
-      if (e.key === 'Tab' && el) {
-        const nodes = Array.from(el.querySelectorAll(
-          // `summary` (cohesion G1): a folded group's head is a tab stop too, so
-          // the trap must count it or Tab walks out past the last one.
-          'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])'
-        )).filter(n => n.offsetWidth > 0 || n.offsetHeight > 0 || n === document.activeElement)
-          // A closed <details> still lays out its contents in Chrome (width, no
-          // tab stop), so they are not stops: only its summary is.
-          .filter(n => { const d = n.closest('details:not([open])'); return !d || (n.tagName === 'SUMMARY' && n.parentElement === d); });
-        if (!nodes.length) return;
-        const first = nodes[0], last = nodes[nodes.length - 1], a = document.activeElement;
-        if (!el.contains(a)) { e.preventDefault(); first.focus(); }
-        else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
-        else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
-        return;
-      }
+      if (e.key === 'Tab' && el) { trapTab(el, e); return; }
       if (e.key !== 'Escape') return;
       // Where did Escape originate? Check e.target, NOT document.activeElement:
       // React flushes a field's own Escape-to-cancel synchronously (unmounting the

@@ -22,6 +22,7 @@ import UpdatesSummary from '@app/guestsKit/UpdatesSummary.jsx';
 import QrSheet from '@app/guestsKit/QrSheet.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useLayout } from '@app/guestsKit/layout.js';
+import { trapTab } from './trapTab.js';
 import { KitHostContext } from '@app/guestsKit/kitHost.js';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
@@ -88,7 +89,16 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
     const el = kitRef.current, opener = document.activeElement;
     if (!el) return undefined;
     if (!el.contains(opener)) el.focus({ preventScroll: true });
-    return () => { if (opener && opener !== document.body && document.contains(opener) && typeof opener.focus === 'function') opener.focus({ preventScroll: true }); };
+    // TAB STAYS IN THE DIALOG (dead-ends round 2, 12/15/2026): aria-modal promises it; on a phone Tab walked off the end of Messages. The one trap the
+    // sheets use. It stands down while another modal (a sheet the kit opened) has the focus: that one's own trap holds the key.
+    const onKey = (e) => {
+      if (e.key !== 'Tab' || el.inert) return;
+      const a = document.activeElement;
+      if (a && !el.contains(a) && a.closest && a.closest('[role="dialog"]')) return;
+      trapTab(el, e);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); if (opener && opener !== document.body && document.contains(opener) && typeof opener.focus === 'function') opener.focus({ preventScroll: true }); };
   }, []);
   // The saved line with its Undo, in the kit's own markup.
   const line = status ? (
