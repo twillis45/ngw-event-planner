@@ -63,6 +63,8 @@ const SELF_PINNED = [
   '**/theCalendarAtIpadAndDesktop.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and 390x844, light and dark (the Calendar's key to its month marks, ?neu=1, owner 12/15/2026).
   '**/theCalendarHasALegend.spec.mjs',
+  // Its own viewports, 1440x900 and 390x844, light and dark (every status dot is a dome drawn from one recipe: tile dots, the lit key's bead, legend swatches, plate marks, the Calendar's key; ?neu=1, owner 12/15/2026).
+  '**/everyStatusDotIsADome.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (two-pane Hiring, Risks, Seats, Space and Venue in the depth look, canvas BX-*, ?neu=1, owner 12/12/2026).
   '**/twoPaneFlowsB.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (Calendar and Hiring keep the stage's padding, Next step's plate is one plate at both; ?neu=1, owner 12/12/2026).
