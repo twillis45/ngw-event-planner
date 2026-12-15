@@ -64,7 +64,7 @@ const readNext = (page) => page.evaluate(() => {
   return {
     board: !!board && vis(board), tile: tile && vis(tile) ? T(tile) : null, tileWords: tile && vis(tile) ? T(tile.querySelector('small')) : null,
     tileN: tile && vis(tile) ? T(tile.querySelector('[data-dn-tile-n]')) : null,
-    rail: rail && vis(rail) ? T(rail) : null, railToday: railToday ? T(railToday) : null,
+    rail: rail && vis(rail) ? T(rail) : null, railToday: railToday && vis(railToday) ? T(railToday) : null, // sideways under 500px tall the rail steps aside (R3); a hidden rail says nothing
     lateRows, text: T(board) || '',
   };
 });
@@ -86,7 +86,8 @@ for (const [k, v] of R2_CELLS) {
       expect(n.board, 'Next step is up').toBe(true);
       // the screen is not vacuous: it shows a late row (the Then list) or the rail's own late count
       // (the portrait phone draws neither the tile nor the rail, so it has nothing to contradict; it is kept to prove the string never appears there)
-      const showsLate = n.lateRows.length > 0 || lateWord(n.railToday) > 0;
+      // (sideways the rail steps aside and the Then list is below the fold, so the tile's own count stands in; every seed here has late rows by construction)
+      const showsLate = n.lateRows.length > 0 || lateWord(n.railToday) > 0 || lateWord(n.tileWords) > 0;
       if (n.tile || n.rail) expect(showsLate, 'a late row is on this screen: ' + JSON.stringify({ rows: n.lateRows, rail: n.railToday })).toBe(true);
       const said = [n.tile, n.rail, n.railToday].filter(Boolean).join(' | ');
       expect(/nothing due today/i.test(said), '"nothing due today" over a late row: ' + said).toBe(false);

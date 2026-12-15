@@ -115,7 +115,9 @@ for (const vp of [D, IL]) {
     await expect(tile).toContainText('replies');
     await expect(sess).toContainText('Today’s session');
     await expect(sess.locator('[data-dn-tile-n]')).toHaveText('0');
-    await expect(sess).toContainText('nothing due today');
+    // this seed has one late row, so the tile says it ("nothing due today" over a late row was the hero-honesty audit's R2)
+    await expect(sess).toContainText('1 late');
+    await expect(sess).not.toContainText('nothing due today');
     const sr = await rect(sess);
     expect(Math.abs((await rect(tile)).y - sr.y), 'side by side').toBeLessThan(2);
     expect(Math.round((await rect(tile)).x - sr.right), 'the gap between tiles').toBe(TOK.space.gap);
