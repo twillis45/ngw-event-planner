@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import { quiet, guests, addDays, TODAY } from '/private/tmp/claude-501/s/510490168880/scratchpad/deadends-r3/hostv2/e2e/zzR3Seeds.mjs';
+const D = '/private/tmp/claude-501/s/510490168880/scratchpad/r3crawl/data/';
+const rd = (n) => JSON.parse(fs.readFileSync(D + 'event-' + n + '.json', 'utf8'));
+const w = (n, e) => fs.writeFileSync(D + 'event-' + n + '.json', JSON.stringify(e, null, 1));
+const clock = TODAY + 'T10:00:00';
+w('cookoutseat', { ...quiet({ id: 'r3-cookoutseat', date: addDays(TODAY, 60) }), __clock: clock });
+w('cookoutcalm', { ...quiet({ id: 'r3-cookoutcalm', date: addDays(TODAY, 60), guests: guests(8, 'Pending'), invitesSent: true }), __clock: clock });
+const wed = rd('wedding');
+w('pastwedding', { ...wed, id: 'r3-pastwedding', date: '2027-04-05', __clock: '2027-04-20T10:00:00', vendors: [{ id: 'pv1', name: 'Test Caterer', category: 'Caterer', status: 'Booked', cost: 4000, balancePaid: false, coiStatus: 'n/a' }], guests: guests(12, 'Yes') });
+w('soonwedding', { ...wed, id: 'r3-soonwedding', date: '2027-04-22', __clock: '2027-04-20T10:00:00', vendors: [{ id: 'sv1', name: 'Test Caterer', category: 'Caterer', status: 'Booked', cost: 4000, coiStatus: 'n/a' }, { id: 'sv2', name: 'Test DJ', category: 'DJ', status: 'Booked', cost: 900, coiStatus: 'n/a' }], guests: guests(12, 'Yes') });
+const c = rd('couples');
+w('pairtrip', { ...c, id: 'r3-pairtrip', guestMode: 'list', guests: [{ id: 'p1', name: 'Dana Lane', rsvp: 'Yes', email: 'dana@example.com' }, { id: 'p2', name: 'Sam Lane', rsvp: 'Yes', email: 'sam@example.com' }] });
+console.log(fs.readdirSync(D).filter((f) => f.startsWith('event-')));

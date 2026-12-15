@@ -105,7 +105,8 @@ export function calmVetoFor({ moneyWorry = null, overdueCount = 0, openCalls = 0
       count: n,
       // The honest headline for the state, authored once here so the shell does
       // not write a second wording of the same fact.
-      label: n === 1 ? '1 thing is past due' : `${n} things are past due`,
+      // "N late" is the app's one word for it (owner 12/15/2026): the tile, the rail and the Calendar say it the same way.
+      label: `${n} late`,
     };
   }
   const c = Number(openCalls) || 0;

@@ -38,6 +38,11 @@ export function isSeatingAsk(a) {
   return !!a && (a.surface === 'seating' || (a.route && a.route.tab === 'Seating' && a.domain === 'guests'));
 }
 
+/** The reply raise ("Nudge the N who haven't replied."): its job is the nudge, not the headcount. It declares the nudge on its route. */
+export function isNudgeAsk(a) {
+  return !!a && !!a.route && a.route.focusField === 'rsvp-nudge';
+}
+
 /** editorKindFor(action, event) → the in-place editor kind, or null. */
 export function editorKindFor(a, event) {
   if (!a) return null;
@@ -45,6 +50,8 @@ export function editorKindFor(a, event) {
   // guests ask the headcount stepper, so "Seat your guests." sat over a stepper and chips with no key to Seats. It has no editor:
   // its door is the route (Seating), the same lit key every routed ask wears.
   if (isSeatingAsk(a)) return null;
+  // THE REPLY RAISE IS NOT A HEADCOUNT EITHER (audit R3, F-R3-1): same cause, same fix. Its door is the route (the nudge).
+  if (isNudgeAsk(a)) return null;
   if (typeof a.editor === 'string' && a.editor) return a.editor;
   const rid = stepRowIdOf(a);
   const key = rid ? stepTargetKey(event, { id: rid }) : null;
