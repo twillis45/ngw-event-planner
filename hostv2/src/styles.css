@@ -13,6 +13,10 @@
      token; a raw px font-size is a review flag. Deliberate exceptions
      (stationery engraving tiers, print sheet, display clamps like .mega/
      .clock, monogram badges) are annotated at their selectors. ── */
+  /* The splash wordmark on a wide frame (from 700 wide; the phone keeps its vw clamps). cqw of the splash frame, so it grows to
+     the frame's own 1280 cap and stops. Line two is the same lockup ratio the phone uses (124 / 100). */
+  --t-splash-mark:clamp(96px,12cqw,160px);
+  --t-splash-mark-2:calc(var(--t-splash-mark)*1.24);
   --t-display-xl:clamp(36px,11cqw,48px); /* serif display XL — welcome/after heroes */
   --t-display-l:clamp(30px,9.5cqw,40px); /* serif display L — reveal name, empty-state heroes */
   --t-hero-star:38px;    /* SheetHero stat number (sheet headline figure) */
@@ -4630,6 +4634,37 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
 .splash-quick .sp-dot::before{animation:none; opacity:.7}
 .splash-quick .sp-dot::after{animation:none; opacity:.22; transform:translateX(-50%) scaleX(.85)}
 .splash-quick .sp-caps, .splash-quick .sp-line-1, .splash-quick .sp-line-2{animation:none; opacity:1; transform:none}
+
+/* ── THE SPLASH ON A WIDE SCREEN (owner, 12/15/2026: "adjust the splash screen for wide screens and desktops") ──────────────────
+   MEASURED before this block (docs/audits/2026-12-15_SPLASH_WIDE.md, 1440x900, frame 1280x840): the wordmark started 16px from the
+   frame's left edge (the phone's gutter, ruled 9/26) and stopped at 100px, so it filled 49% of the frame from the left, while the
+   caps line and the tagline were centered on the frame and the glow sat in the empty right half: three different axes in one frame,
+   and type that stopped growing at a third of the frame. There is no canvas board for the splash or a desktop welcome (only WL1,
+   the phone), so this is the phone's own grammar made one centered column. The phone is NOT touched: .sp-group is display:contents
+   below 700, the children keep their absolute seats, and every phone rule above is untouched.
+   One axis (the frame's center), one hero (the wordmark, 1.6x or more above the caps and tagline), type from --t-* tokens. */
+.sp-group{display:contents}
+@media(min-width:700px) and (min-height:561px){
+  .splash{container-type:inline-size;
+    background-image:radial-gradient(50% 45% at 50% 52%, rgba(var(--spl-glow-halo),.11) 0%, transparent 72%)}
+  .sp-group{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center}
+  .sp-stack, .sp-caps, .sp-line{position:static}
+  .sp-stack{align-items:center; padding-inline:0; gap:0}
+  .sp-l1{font-size:var(--t-splash-mark); text-align:center}
+  .sp-l2row{justify-content:center; font-size:var(--t-splash-mark-2)}
+  .sp-l2{font-size:inherit}
+  .sp-dot{width:.235em; height:.235em; margin:0 0 .1em .13em}
+  .sp-caps{margin-top:var(--sp-7); font-size:var(--t-label)}
+  .sp-line{margin-top:var(--sp-3); font-size:var(--t-title)}
+  /* the light sits behind the lockup, not in the right half of the frame */
+  .sp-glow{left:20%; top:10%; width:60%; height:46%}
+}
+/* a wide but short frame (a phone held sideways) keeps its tight vh seats; only the axis moves to the center */
+@media(min-width:700px) and (max-height:560px){
+  .sp-stack{align-items:center}
+  .sp-l1{text-align:center}
+  .sp-l2row{justify-content:center}
+}
 
 /* BigValueInput (parity kit) — the number IS the display; native spinners off. */
 .bigval-input::-webkit-outer-spin-button, .bigval-input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0 }

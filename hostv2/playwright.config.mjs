@@ -28,6 +28,8 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 const SELF_PINNED = [
   // Its own viewports, 320x568, 390x844, 820x1180, 1180x820 and 1440x900, depth dark and light and the default look (the Space, seats & helpers sheet rebuilt: one hero, one row per place item, seating as a result, helpers as people, a measured hierarchy; owner 12/15/2026).
   '**/spaceSheetIsRebuilt.spec.mjs',
+  // Its own viewports, 390x844, 820x1180, 1180x820, 1440x900, 1920x1080 and 2560x1440, depth dark, depth light and the default look (the first-run splash fits wide screens and desktops: centered, to the measure, token type, one hero, a way on; owner 12/15/2026).
+  '**/theSplashFitsWideScreens.spec.mjs',
   // Pinned to 390x844 (a brunch typed in one sentence is a Brunch, and its food list is a brunch one; ?neu=1, owner 12/12/2026).
   '**/aBrunchIsItsOwnPlan.spec.mjs',
   // Its own viewports, 820x1180, 834x1194 and 1024x1366 (the iPad held upright in the depth look: Next step, Your plan, Food, The Day, the Calendar, Money and the flows, canvas NV1-IP, YP1-IP, FD-IP, TD5-IP, QE-IP, ?neu=1, owner 12/12/2026).
