@@ -1,0 +1,92 @@
+{
+ "vw": 1180,
+ "vh": 820,
+ "scrollW": 1180,
+ "overflowX": false,
+ "door": null,
+ "paste": null,
+ "small": [
+  "Add the fees 73x18",
+  "Add the terms 81x18",
+  "Add the fees 73x18",
+  "Add the terms 81x18",
+  "Why this order? 1084x28"
+ ],
+ "heads": [
+  {
+   "t": "Step 3 of 5 · Weigh them",
+   "lines": 1
+  },
+  {
+   "t": "2 places, 2 that fit.",
+   "lines": 1
+  },
+  {
+   "t": "Canyon Road Casita",
+   "lines": 1
+  },
+  {
+   "t": "Adobe House near the Plaza",
+   "lines": 1
+  }
+ ],
+ "caps": [],
+ "dots": [
+  {
+   "state": "is-done",
+   "color": "rgb(27, 112, 71)",
+   "ratioBase": 4.99,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  },
+  {
+   "state": "is-done",
+   "color": "rgb(27, 112, 71)",
+   "ratioBase": 4.99,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  },
+  {
+   "state": "is-now",
+   "color": "rgb(23, 98, 183)",
+   "ratioBase": 4.97,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  },
+  {
+   "state": "is-open",
+   "color": "color(srgb 0.305882 0.329412 0.360784)",
+   "ratioBase": 17.21,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  },
+  {
+   "state": "is-open",
+   "color": "color(srgb 0.305882 0.329412 0.360784)",
+   "ratioBase": 17.21,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  }
+ ],
+ "has": {
+  "theParty": false,
+  "theVenue": true,
+  "nOfM": [
+   "3 of 5",
+   "1 of 2",
+   "0 of 7",
+   "0 of 7"
+  ],
+  "brought": false,
+  "change": true,
+  "addAddr": true,
+  "shareDue": false
+ },
+ "wrapW": 1180,
+ "text": "The rest of the plan\n\nWhere everyone stays\n\nSaved on this device only.\n\nStep 3 of 5 · Weigh them\n\n2 places, 2 that fit.\n\nSide by side on the things you said matter. Nothing here is scraped.\n\nThe venue: your place · Santa Fe, NM Change the venue\n\nThe venue address isn’t set yet. Rooms booked now can land far from the venue, and some rates aren’t refundable — ask hotels to hold instead.\nAdd the venue address\n\nThe ones that fit\n\nCanyon Road Casita\n1 of 2\n\n+ Add a picture\nno picture yet — this one's still real\nCanyon Road Casita\n$218 each\n\nSleeps exactly your 10\n0 of 7 musts\nBest match for this event\n\nAirbnb$2,180 in total · for 3 nights\n\nacross 10 — nobody said if you’re in that number\n\nPick this place\nOpen the listing\nIt’s gone\nNot for us\n\nWhere this came from\n\nNobody has said\nThese change what the stay costs.\n\nFees\nAdd the fees\nCancellation\nAdd the terms\n+ Add a picture\nno picture yet — this one's still real\nAdobe House near the Plaza\n$240 each\n\nSleeps 12, 2 spare\n0 of 7 musts\n\nAirbnb$2,400 in total · for 3 nights\n\nacross 10 — nobody said if you’re in that number\n\nPick this place\nOpen the listing\nIt’s gone\nNot for us\n\nWhere this came from\n\nNobody has said\nThese change what the stay costs.\n\nFees\nAdd the fees\nCancellation\nAdd the terms\n\nRanked by fit, then price. No countdowns, no deal badges — the only price claim here is your own.\n\nWhy this order?\n\nWHAT THE PLAN WOULD PICK\n\nCanyon Road Casita\n\nsleeps exactly your 10\nthe least expensive of these\ninside the budget you set\ndoesn't mention real beds, not pull-outs, enough bathrooms and 5 more\n\nCouldn't weigh how cancellation works on them — none of your places say.\n\nTHE KITCHEN DECIDES THE FOOD PLAN\n\nThere is a kitchen.\n\nSo the food plan is a grocery run, and the shopping list is the real artifact.\n\nTaken from the Airbnb lin"
+}

@@ -1,0 +1,84 @@
+{
+ "vw": 390,
+ "vh": 844,
+ "scrollW": 390,
+ "overflowX": false,
+ "door": {
+  "text": "Airbnb",
+  "top": 639,
+  "bottom": 687,
+  "h": 48
+ },
+ "paste": {
+  "top": 859,
+  "bottom": 931
+ },
+ "small": [],
+ "heads": [
+  {
+   "t": "Step 2 of 5 · Go look",
+   "lines": 1
+  },
+  {
+   "t": "Go find some places.",
+   "lines": 1
+  }
+ ],
+ "caps": [],
+ "dots": [
+  {
+   "state": "is-done",
+   "color": "rgb(27, 112, 71)",
+   "ratioBase": 4.99,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  },
+  {
+   "state": "is-now",
+   "color": "rgb(23, 98, 183)",
+   "ratioBase": 4.97,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  },
+  {
+   "state": "is-open",
+   "color": "color(srgb 0.305882 0.329412 0.360784)",
+   "ratioBase": 17.21,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  },
+  {
+   "state": "is-open",
+   "color": "color(srgb 0.305882 0.329412 0.360784)",
+   "ratioBase": 17.21,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  },
+  {
+   "state": "is-open",
+   "color": "color(srgb 0.305882 0.329412 0.360784)",
+   "ratioBase": 17.21,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  }
+ ],
+ "has": {
+  "theParty": false,
+  "theVenue": true,
+  "nOfM": [
+   "2 of 5",
+   "7 of 20"
+  ],
+  "brought": true,
+  "change": true,
+  "addAddr": true,
+  "shareDue": false
+ },
+ "wrapW": 390,
+ "text": "The rest of the plan\n\nWhere everyone stays\n\nSaved on this device only.\n\nStep 2 of 5 · Go look\n\nGo find some places.\n\nBring back a link — or the whole results page.\n\nThe venue: your place · Santa Fe, NM Change the venue\n\nThe venue address isn’t set yet. Rooms booked now can land far from the venue, and some rates aren’t refundable — ask hotels to hold instead.\nAdd the venue address\n\nOpen a search site\n\nAirbnb\nVrbo\nHotels\n\nThese open with your own answers already in it — Santa Fe, NM · Apr 14–Apr 17 · 10 guests.\n\nNo regional figure for Santa Fe — Inside Airbnb doesn’t publish one for here, so the doors above are the first real prices you’ll see.\n\nPaste a link or results page\n\nA whole results page works — every card is read right here, and nothing leaves your phone.\n\nPaste what I copied\n\nWhat the house needs\n\n7 of 20 · from your event\n\nTable for everyone\nMore than one night together means at least one meal where everyone sits down at once.\nWasher & dryer\nPast a couple of nights, laundry stops being a luxury.\nParking for several\nA group this size arrives in several cars, and a one-car driveway will not hold them.\nShow all 7\nAlready sorted it yourself?\n\nWhat you brought back\n\nNothing yet. Open a search site, copy one place or the whole results page, and paste it here. It lands in this list."
+}

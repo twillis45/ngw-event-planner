@@ -1,0 +1,309 @@
+{
+ "idx": {
+  "doors": [
+   {
+    "id": "part:datetime",
+    "ok": true
+   },
+   {
+    "id": "venue",
+    "ok": true
+   },
+   {
+    "id": "guests",
+    "ok": true
+   },
+   {
+    "id": "food",
+    "ok": true
+   },
+   {
+    "id": "budget",
+    "ok": true
+   },
+   {
+    "id": "vendors",
+    "ok": true
+   },
+   {
+    "id": "days",
+    "ok": true
+   },
+   {
+    "id": "tasks",
+    "ok": true
+   },
+   {
+    "id": "calendar",
+    "ok": true
+   },
+   {
+    "id": "decisions",
+    "ok": true
+   },
+   {
+    "id": "risks",
+    "ok": true
+   },
+   {
+    "id": "messages",
+    "ok": true
+   },
+   {
+    "id": "lodging",
+    "ok": true
+   },
+   {
+    "id": "air",
+    "ok": true
+   },
+   {
+    "id": "ground",
+    "ok": true
+   },
+   {
+    "id": "costshare",
+    "ok": true
+   }
+  ],
+  "tileIds": [
+   "part:datetime",
+   "venue",
+   "guests",
+   "food",
+   "budget",
+   "vendors",
+   "days",
+   "tasks",
+   "calendar",
+   "decisions",
+   "risks",
+   "messages",
+   "lodging",
+   "air",
+   "ground",
+   "costshare"
+  ]
+ },
+ "rows": [
+  {
+   "name": "00-calm-entry",
+   "links": [],
+   "hits": [],
+   "len": 1743
+  },
+  {
+   "name": "01-next-step",
+   "links": [],
+   "hits": [],
+   "len": 1437
+  },
+  {
+   "name": "02-your-plan",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 2 planned around Budget $3,00",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Vendors 1 no",
+    "Vendors | confirmed Vendors 1 of 2 confirmed Vendors 1 not confirmed Harbor sunset"
+   ],
+   "len": 2591
+  },
+  {
+   "name": "door-part-datetime",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 2 planned around Budget $3,00",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Vendors 1 no",
+    "Vendors | confirmed Vendors 1 of 2 confirmed Vendors 1 not confirmed Harbor sunset"
+   ],
+   "len": 3127
+  },
+  {
+   "name": "door-venue",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 2 planned around Budget $3,00",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Vendors 1 no",
+    "Vendors | confirmed Vendors 1 of 2 confirmed Vendors 1 not confirmed Harbor sunset"
+   ],
+   "len": 2956
+  },
+  {
+   "name": "door-guests",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 2 planned around Budget $3,00",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Vendors 1 no",
+    "Vendors | confirmed Vendors 1 of 2 confirmed Vendors 1 not confirmed Harbor sunset",
+    "Birthday | aveler 1 Name as it is on their ID Birthday Passport expires Allergies P",
+    "seat | needs planning around (mobility, a seat, medicine) Emergency contact,",
+    "Birthday | aveler 2 Name as it is on their ID Birthday Passport expires Allergies P",
+    "seat | needs planning around (mobility, a seat, medicine) Emergency contact,",
+    "Guests | ok Not set yet Places in your plan Guests Back to Your plan Name as it ",
+    "Birthday | e as it is on their ID, traveler 1 Birthday, traveler 1 Passport expires,",
+    "seat | needs planning around (mobility, a seat, medicine), traveler 1 Emerge",
+    "Birthday | e as it is on their ID, traveler 2 Birthday, traveler 2 Passport expires,",
+    "seat | needs planning around (mobility, a seat, medicine), traveler 2 Emerge"
+   ],
+   "len": 4103
+  },
+  {
+   "name": "door-food",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 2 planned around Budget $3,00",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Vendors 1 no",
+    "Vendors | confirmed Vendors 1 of 2 confirmed Vendors 1 not confirmed Harbor sunset"
+   ],
+   "len": 2979
+  },
+  {
+   "name": "door-budget",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 2 planned around Budget $3,00",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Vendors 1 no",
+    "Vendors | confirmed Vendors 1 of 2 confirmed Vendors 1 not confirmed Harbor sunset"
+   ],
+   "len": 3342
+  },
+  {
+   "name": "door-vendors",
+   "links": [
+    {
+     "href": "tel:+18002211212",
+     "t": "Call",
+     "h": 46
+    },
+    {
+     "href": "https://www.delta.com/",
+     "t": "Website",
+     "h": 46
+    }
+   ],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 2 planned around Budget $3,00",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Vendors 1 no",
+    "Vendors | confirmed Vendors 1 of 2 confirmed Vendors 1 not confirmed Harbor sunset"
+   ],
+   "len": 4381
+  },
+  {
+   "name": "door-days",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 2 planned around Budget $3,00",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Vendors 1 no",
+    "Vendors | confirmed Vendors 1 of 2 confirmed Vendors 1 not confirmed Harbor sunset"
+   ],
+   "len": 3802
+  },
+  {
+   "name": "door-tasks",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 2 planned around Budget $3,00",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Vendors 1 no",
+    "Vendors | confirmed Vendors 1 of 2 confirmed Vendors 1 not confirmed Harbor sunset"
+   ],
+   "len": 2813
+  },
+  {
+   "name": "door-calendar",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 2 planned around Budget $3,00",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Vendors 1 no",
+    "Vendors | confirmed Vendors 1 of 2 confirmed Vendors 1 not confirmed Harbor sunset",
+    "vendors | comes from your checklist and your vendors. Change it there and it moves"
+   ],
+   "len": 3264
+  },
+  {
+   "name": "door-decisions",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 2 planned around Budget $3,00",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Vendors 1 no",
+    "Vendors | confirmed Vendors 1 of 2 confirmed Vendors 1 not confirmed Harbor sunset"
+   ],
+   "len": 3460
+  },
+  {
+   "name": "door-risks",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 2 planned around Budget $3,00",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Vendors 1 no",
+    "Vendors | confirmed Vendors 1 of 2 confirmed Vendors 1 not confirmed Harbor sunset",
+    "vendor | e covered this Also worth a plan A vendor you booked cancels or doesn’t"
+   ],
+   "len": 3330
+  },
+  {
+   "name": "door-messages",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 2 planned around Budget $3,00",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Vendors 1 no",
+    "Vendors | confirmed Vendors 1 of 2 confirmed Vendors 1 not confirmed Harbor sunset"
+   ],
+   "len": 2883
+  },
+  {
+   "name": "door-lodging",
+   "links": [],
+   "hits": [
+    "birthday | HE OCCASION anniversary honeymoon birthday What are you celebrating? GE",
+    "celebrating | ry honeymoon birthday What are you celebrating? GETTING IN Check-in time C"
+   ],
+   "len": 2430
+  },
+  {
+   "name": "door-air",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 2 planned around Budget $3,00",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Vendors 1 no",
+    "Vendors | confirmed Vendors 1 of 2 confirmed Vendors 1 not confirmed Harbor sunset"
+   ],
+   "len": 4122
+  },
+  {
+   "name": "door-ground",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 2 planned around Budget $3,00",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Vendors 1 no",
+    "Vendors | confirmed Vendors 1 of 2 confirmed Vendors 1 not confirmed Harbor sunset"
+   ],
+   "len": 3148
+  },
+  {
+   "name": "door-costshare",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 2 planned around Budget $3,00",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Vendors 1 no",
+    "Vendors | confirmed Vendors 1 of 2 confirmed Vendors 1 not confirmed Harbor sunset"
+   ],
+   "len": 2839
+  }
+ ]
+}

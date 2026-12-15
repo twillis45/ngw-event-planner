@@ -1,0 +1,11 @@
+{
+ "ask": "Fix the catering count.",
+ "hero": "Fix the catering count. Final catering count The caterer is set for 30, but your count now comes to 8. Match confirmed yeses (8) Hold 8 plates anyway",
+ "btns": [
+  "Match confirmed yeses (8) 576x46",
+  "Hold 8 plates anyway 576x46"
+ ],
+ "strip": "Plan parts · 9 of 9 · What’s counted ▾ T",
+ "late": "3 late",
+ "quiet": false
+}

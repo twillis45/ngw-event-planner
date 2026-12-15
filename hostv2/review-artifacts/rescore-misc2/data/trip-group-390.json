@@ -1,0 +1,389 @@
+{
+ "idx": {
+  "doors": [
+   {
+    "id": "part:datetime",
+    "ok": true
+   },
+   {
+    "id": "venue",
+    "ok": true
+   },
+   {
+    "id": "guests",
+    "ok": true
+   },
+   {
+    "id": "food",
+    "ok": true
+   },
+   {
+    "id": "budget",
+    "ok": true
+   },
+   {
+    "id": "vendors",
+    "ok": true
+   },
+   {
+    "id": "space",
+    "ok": true
+   },
+   {
+    "id": "days",
+    "ok": true
+   },
+   {
+    "id": "tasks",
+    "ok": true
+   },
+   {
+    "id": "calendar",
+    "ok": true
+   },
+   {
+    "id": "decisions",
+    "ok": true
+   },
+   {
+    "id": "risks",
+    "ok": true
+   },
+   {
+    "id": "messages",
+    "ok": true
+   },
+   {
+    "id": "lodging",
+    "ok": true
+   },
+   {
+    "id": "air",
+    "ok": true
+   },
+   {
+    "id": "ground",
+    "ok": true
+   },
+   {
+    "id": "costshare",
+    "ok": true
+   }
+  ],
+  "tileIds": [
+   "part:datetime",
+   "venue",
+   "guests",
+   "food",
+   "budget",
+   "vendors",
+   "space",
+   "days",
+   "tasks",
+   "calendar",
+   "decisions",
+   "risks",
+   "messages",
+   "lodging",
+   "air",
+   "ground",
+   "costshare"
+  ]
+ },
+ "rows": [
+  {
+   "name": "00-calm-entry",
+   "links": [],
+   "hits": [
+    "guests | shville Weekend Group Trip How are guests staying? late Guests book on ",
+    "Guests |  Trip How are guests staying? late Guests book on their own our pick Go",
+    "Guests | ook on their own our pick Go with “Guests book on their own” A room blo",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled ",
+    "guests |  is next One thing first: how are guests staying? Open the plan Ever",
+    "guests |  Weekend. One thing first: How are guests staying? 60 days to go 3 of 6"
+   ],
+   "len": 1411
+  },
+  {
+   "name": "01-next-step",
+   "links": [],
+   "hits": [
+    "guests | shville Weekend Group Trip How are guests staying? late Guests book on ",
+    "Guests |  Trip How are guests staying? late Guests book on their own our pick Go",
+    "Guests | ook on their own our pick Go with “Guests book on their own” A room blo",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled "
+   ],
+   "len": 1127
+  },
+  {
+   "name": "02-your-plan",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled "
+   ],
+   "len": 2699
+  },
+  {
+   "name": "door-part-datetime",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled ",
+    "guests | ate — with Undo Dates to offer Let guests pick from up to three ranges "
+   ],
+   "len": 3303
+  },
+  {
+   "name": "door-venue",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled "
+   ],
+   "len": 3064
+  },
+  {
+   "name": "door-guests",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled ",
+    "Guests |  Your plan The Day After Your plan Guests Your answers 0 of 5 About 8 g",
+    "guests | Guests Your answers 0 of 5 About 8 guests, by name. …, …. Replies by …",
+    "guests |  The lit one is the one left. Can guests bring someone? Plus-ones wel",
+    "Guests | ok Not set yet Places in your plan Guests Back to Your plan Guests, ste",
+    "Guests | your plan Guests Back to Your plan Guests, step 1 of 5"
+   ],
+   "len": 2960
+  },
+  {
+   "name": "door-food",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled "
+   ],
+   "len": 3084
+  },
+  {
+   "name": "door-budget",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled ",
+    "guests |  Nothing booked yet Sized for 5–8 guests. Every band is an estimate un"
+   ],
+   "len": 3472
+  },
+  {
+   "name": "door-vendors",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled "
+   ],
+   "len": 4368
+  },
+  {
+   "name": "door-space",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled ",
+    "seats | lan The Day After Your plan Space, seats & helpers ⋯ What to bring, w",
+    "seats | set yet Places in your plan Space, seats & helpers Back to Your plan M"
+   ],
+   "len": 3127
+  },
+  {
+   "name": "door-days",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled ",
+    "guests | oom block Same answer as “How are guests staying?” — one question, sav",
+    "guests | ved once. The weekend plan — what guests see, day by day Saturday even",
+    "guests | t a recommendation about this one: guests arrive, the main day anchors ",
+    "guests | thing on it yet — a whole day your guests are here for. We hold no rese"
+   ],
+   "len": 4045
+  },
+  {
+   "name": "door-tasks",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled "
+   ],
+   "len": 2921
+  },
+  {
+   "name": "door-calendar",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled ",
+    "vendors | comes from your checklist and your vendors. Change it there and it moves"
+   ],
+   "len": 3389
+  },
+  {
+   "name": "door-decisions",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled ",
+    "guests | lan is using our pick for now. Any guests with heart or lung conditions",
+    "guests | is the place to stay split How are guests staying Are you playing golf ",
+    "guests | providing group transport How many guests are traveling in Who books th",
+    "guests | ng in Who books the travel How are guests staying? A room block, no com",
+    "Guests | aying? A room block, no commitment Guests book on their own Our pick A ",
+    "guests | e it. Then, in order Resolve \"Any guests with heart or lung conditions"
+   ],
+   "len": 3353
+  },
+  {
+   "name": "door-risks",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled ",
+    "headcount | is a scam Worth planning now Final headcount still not locked 3 days out W",
+    "vendor | ed 3 days out Worth planning now A vendor you booked cancels or doesn’t",
+    "party | e on it The rental is treated as a party house Keep an eye on it Small"
+   ],
+   "len": 3569
+  },
+  {
+   "name": "door-messages",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled "
+   ],
+   "len": 2991
+  },
+  {
+   "name": "door-lodging",
+   "links": [],
+   "hits": [],
+   "len": 3711
+  },
+  {
+   "name": "door-air",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled "
+   ],
+   "len": 4746
+  },
+  {
+   "name": "door-ground",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled ",
+    "seats | a car, needing a ride, or offering seats. Group transport Not decided"
+   ],
+   "len": 3766
+  },
+  {
+   "name": "door-costshare",
+   "links": [],
+   "hits": [
+    "vendor |  the rental listing is a scam If a vendor you booked cancels or doesn’t",
+    "Guests | ls or doesn’t show Where you stand Guests 8 5 coming · 3 haven’t replie",
+    "Vendors | xpected · $0 spent Who’s confirmed Vendors 1 of 2 confirmed Guests 5 com",
+    "Guests | confirmed Vendors 1 of 2 confirmed Guests 5 coming Vendors 1 not confir",
+    "Vendors | s 1 of 2 confirmed Guests 5 coming Vendors 1 not confirmed Biscuit Love ",
+    "Seat | rt time Where you’re going handled Seat your guests Where everyone st",
+    "guests | ere you’re going handled Seat your guests Where everyone stays handled "
+   ],
+   "len": 2947
+  }
+ ]
+}

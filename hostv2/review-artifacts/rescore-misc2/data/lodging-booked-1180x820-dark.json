@@ -1,0 +1,79 @@
+{
+ "vw": 1180,
+ "vh": 820,
+ "scrollW": 1180,
+ "overflowX": false,
+ "door": null,
+ "paste": null,
+ "small": [
+  "BUTTON 104x32",
+  "BUTTON 103x32",
+  "BUTTON 82x32"
+ ],
+ "heads": [
+  {
+   "t": "Step 5 of 5 · On the books",
+   "lines": 1
+  },
+  {
+   "t": "The stay is on the books.",
+   "lines": 1
+  }
+ ],
+ "caps": [],
+ "dots": [
+  {
+   "state": "is-done",
+   "color": "rgb(93, 190, 138)",
+   "ratioBase": 7.15,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  },
+  {
+   "state": "is-done",
+   "color": "rgb(93, 190, 138)",
+   "ratioBase": 7.15,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  },
+  {
+   "state": "is-done",
+   "color": "rgb(93, 190, 138)",
+   "ratioBase": 7.15,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  },
+  {
+   "state": "is-done",
+   "color": "rgb(93, 190, 138)",
+   "ratioBase": 7.15,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  },
+  {
+   "state": "is-now",
+   "color": "rgb(77, 163, 255)",
+   "ratioBase": 6.21,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  }
+ ],
+ "has": {
+  "theParty": false,
+  "theVenue": true,
+  "nOfM": [
+   "5 of 5"
+  ],
+  "brought": false,
+  "change": true,
+  "addAddr": false,
+  "shareDue": true
+ },
+ "wrapW": 1180,
+ "text": "The rest of the plan\n\nWhere everyone stays\n\nSaved on this device only.\n\nStep 5 of 5 · On the books\n\nThe stay is on the books.\n\nWhat is watched from here: the refund window, the next payment, and who still needs a room.\n\nThe venue: your place · Santa Fe, NM Change the venue\n\nON THE BOOKS\n\nAdobe House near the Plaza\n\nBooking code CONF-12345\n\nTHE STAY’S COST\n\n$2,400 for the stay\n\n$240 each · 10 people\n\n$800 a night · 3 nights\n\nDeposit each person puts down\nEach person’s share is due by\n\nYou collect these yourself, through your own payment app. This app does not take or track payments.\n\nAn occasion to mention to the hotel\n\nGETTING IN\n\nCheck-in time\nCheck-out time\nAddress of the place\nArrival notes\n\nTyped by you. Nothing here is looked up, and it goes out only when you copy it.\n\nTHE STAY’S DETAILS\n\nKeep what you were quoted or charged, the confirmation, and who to reach for Adobe House near the Plaza. It stays on this plan; nothing here is sent anywhere.\n\nHow were you quoted?\nThe whole stay\nPer night\nTotal for the stay\nSave the stay details\n\nTHE MONEY-SAFE DATES\n\nCopy these off the booking confirmation — they are the ones with a deadline.\n\nRefund window closes\nNext payment due\n\nWHO TO CALL\n\nKeep the host’s number where the dates are.\n\nSave who to call\n\nIF THE FIRST ONE FILLS\n\nRentals get taken. A second place, named now, is what you fall back on.\n\nWHAT THE GROUP GETS TOLD\n\nEverything above, written out. Read it, change what you want, then send it yourself.\n\nHi everyone — here’s where to stay for Mom’s 80th Birthday:\n\nWe’re staying at Adobe House near the Plaza.\nEach person’s share is about $240 (the stay is $2,400 for 10).\n\nQuestions? Just reply here.\nCopy the note\n\nTHAT’S THE STAY\n\nThe stay is on the books. Next is getting everyone there: the airports, when to land, and who"
+}

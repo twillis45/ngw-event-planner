@@ -1,0 +1,75 @@
+{
+ "vw": 390,
+ "vh": 844,
+ "scrollW": 390,
+ "overflowX": false,
+ "door": null,
+ "paste": null,
+ "small": [],
+ "heads": [
+  {
+   "t": "Step 1 of 5 · The town",
+   "lines": 1
+  },
+  {
+   "t": "Name the town.",
+   "lines": 1
+  }
+ ],
+ "caps": [],
+ "dots": [
+  {
+   "state": "is-now",
+   "color": "rgb(77, 163, 255)",
+   "ratioBase": 6.21,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  },
+  {
+   "state": "is-open",
+   "color": "color(srgb 0.603922 0.627451 0.658824)",
+   "ratioBase": 1.28,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  },
+  {
+   "state": "is-open",
+   "color": "color(srgb 0.603922 0.627451 0.658824)",
+   "ratioBase": 1.28,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  },
+  {
+   "state": "is-open",
+   "color": "color(srgb 0.603922 0.627451 0.658824)",
+   "ratioBase": 1.28,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  },
+  {
+   "state": "is-open",
+   "color": "color(srgb 0.603922 0.627451 0.658824)",
+   "ratioBase": 1.28,
+   "w": 9,
+   "keyW": 44,
+   "keyH": 44
+  }
+ ],
+ "has": {
+  "theParty": false,
+  "theVenue": false,
+  "nOfM": [
+   "1 of 5"
+  ],
+  "brought": false,
+  "change": false,
+  "addAddr": true,
+  "shareDue": false
+ },
+ "wrapW": 390,
+ "text": "The rest of the plan\n\nWhere everyone stays\n\nSaved on this device only.\n\nStep 1 of 5 · The town\n\nName the town.\n\nAirbnb, Vrbo and hotel searches all need a place. Apr 14–Apr 17 and 10 guests are already filled in.\n\nThe venue address isn’t set yet. Rooms booked now can land far from the venue, and some rates aren’t refundable — ask hotels to hold instead.\nAdd the venue address\n\nTHE ONE GAP\n\nType the town or city. Everything else is already in hand.\n\nUse this town"
+}

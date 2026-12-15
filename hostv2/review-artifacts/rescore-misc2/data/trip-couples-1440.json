@@ -1,0 +1,343 @@
+{
+ "idx": {
+  "doors": [
+   {
+    "id": "part:datetime",
+    "plate": "Open\n\nDate & time\n\nNext: Arrival time · Not set\n\nOpen\nStart to finish · 1 of 2 done\nThe dates\nFeb 23–27 (4 nights)\nArrival time\nNot set",
+    "ok": true
+   },
+   {
+    "id": "venue",
+    "plate": "Open\n\nWhere you’re going\n\nNext: Where · Not set\n\nOpen\nStart to finish · 1 of 4 done\nWhere\nNot set\nThe address\nThe space and access\nAll set\nConfirmed\nNot confirmed",
+    "ok": true
+   },
+   {
+    "id": "guests",
+    "plate": "Open\n\nWho’s going\n\nNext: Your answers · 3 to answer\n\nOpen\nStart to finish · 0 of 2 done\nYour answers\n3 to answer\nNames\nCount only",
+    "ok": true
+   },
+   {
+    "id": "food",
+    "plate": "Open\n\nMeals & groceries\n\nNext: Dietary needs · Not noted yet\n\nOpen\nStart to finish · 1 of 3 done\nThe menu\nAll set\nDietary needs\nNot noted yet\nThe shopping list\nNothing to buy yet",
+    "ok": true
+   },
+   {
+    "id": "budget",
+    "plate": "Open\n\nYour money\n\nNext: What’s spent · Nothing yet\n\nOpen\nRoom left in your budget\n$1,520\nyour budget $3,000\nThe line · your budget\n$3,000\nThe well fills to what it should cost: $1,480\nThe stay\n$1,480\n\nSpent so far · $0 · $1,480 still to pay\n\nLog a payment\nWhat’s spent — a receipt, a deposit\nOwed on bookings\nNothing booked yet",
+    "ok": true
+   },
+   {
+    "id": "vendors",
+    "plate": "Open\n\nBookings\n\nNext: Booked · 1 of 2 booked\n\nOpen\nStart to finish · 1 of 4 done\nBookings you need\n2 on your list\nBooked\n1 of 2 booked\nThey have your details\n0 of 1 sent\nConfirmed for the trip\n1 of 2 confirmed",
+    "ok": true
+   },
+   {
+    "id": "days",
+    "plate": "Your days\n\nThe plan, day by day\n\nOpen\nOn this page\nHow do the other meals work?\nNot picked yet\nIs there a kitchen?\nNot answered yet\nThe trip plan\nProposed by the app",
+    "ok": true
+   },
+   {
+    "id": "tasks",
+    "plate": "Your checklist\n\nEvery step, in the order it matters\n\nOpen",
+    "ok": true
+   },
+   {
+    "id": "calendar",
+    "plate": "Calendar\n\nYour steps and booking dates, by week or month\n\nOpen\nMonths\nToday · Tue, Dec 15\nNothing due today — next is Sunday\nSun, Jan 24\nHarbor sunset sail: Scope of services confirmed\n+ 1 more\nTue, Feb 9\nHarbor sunset sail: Cleanup responsibility\nTue, Feb 16\nHarbor sunset sail: Arrival time\n+ 2 more\nSun, Feb 21\nSend: the day’s details\nTue, Feb 23\nThe day",
+    "ok": true
+   },
+   {
+    "id": "decisions",
+    "plate": "Open\n\nCalls to make\n\nNext: Open now · 9 to settle\n\nOpen\nStart to finish · 0 of 2 done\nOpen now\n9 to settle\nSettled\n3 of 12",
+    "ok": true
+   },
+   {
+    "id": "risks",
+    "plate": "Open\n\nWhat could go wrong\n\nNext: Worth planning now · 2 open\n\nOpen\nStart to finish · 0 of 2 done\nWorth planning now\n2 open\nKeep an eye on it\n3 open",
+    "ok": true
+   },
+   {
+    "id": "messages",
+    "plate": "Messages\n\nWhat you’ve sent, and what came of it\n\nOpen\nOn this page\nEverything that went out",
+    "ok": true
+   },
+   {
+    "id": "lodging",
+    "plate": "Done\n\nTravel & where you are staying\n\nLodging, rides, arrivals\n\nOpen",
+    "ok": true
+   },
+   {
+    "id": "air",
+    "plate": "Getting here\n\nFlights and arrival times\n\nOpen",
+    "ok": true
+   },
+   {
+    "id": "ground",
+    "plate": "Getting around\n\nRides, pickups, who drives\n\nOpen",
+    "ok": true
+   },
+   {
+    "id": "costshare",
+    "plate": "Who pays for what\n\nSplitting the cost\n\nOpen",
+    "ok": true
+   },
+   {
+    "id": "meaning",
+    "plate": "Open\n\nMake it yours\n\nNext: Who it’s for · Not yet\n\nOpen\nStart to finish · 0 of 4 done\nWho it’s for\nNot yet\nWhy it matters\nNot yet\nThe moment\nNot yet\nHashtag\nNot yet",
+    "ok": true
+   },
+   {
+    "id": "family",
+    "plate": "Share with family\n\nA view-only link to the plan\n\nOpen\nOn this page\nThe family link\nShare it with family?\nThey’ll see\nWhen and where, the day-by-day plan, the checklist, and what is booked.\nThey won’t see\nTraveler names or contact details, any money, or your notes.",
+    "ok": true
+   },
+   {
+    "id": "cohosts",
+    "plate": "Co-hosts\n\nPlan this event with someone\n\nOpen\nOn this page\nHow it works",
+    "ok": true
+   },
+   {
+    "id": "ask",
+    "plate": "Ask No Guesswork\n\nA question, answered from your numbers\n\nOpen",
+    "ok": true
+   },
+   {
+    "id": "help",
+    "plate": "Feeling stuck?\n\nWhere you stand, and the next move\n\nOpen\nOn this page\nNext move\nHow do you set the budget?\nHow No Guesswork works\nPlan works backward from your date — one thing at a time",
+    "ok": true
+   },
+   {
+    "id": "settings",
+    "plate": "You & settings\n\nYour name, area, what it remembers\n\nOpen\nOn this page\nYour account\nSaved on this device\nHow you plan\nTwo quick questions\nYour area\nPrices and weather\nAlerts\nDevice and calendar\nLook & sound\nDark · sound on\nYour data\nCopies and restore\nHelp\nEmail us\nHelp improve the app\nOff",
+    "ok": true
+   },
+   {
+    "id": "pass",
+    "plate": "The One-Event Pass\n\n$39 · one event\n\nOpen",
+    "ok": true
+   }
+  ],
+  "tileIds": [
+   "part:datetime",
+   "venue",
+   "guests",
+   "food",
+   "budget",
+   "vendors",
+   "days",
+   "tasks",
+   "calendar",
+   "decisions",
+   "risks",
+   "messages",
+   "lodging",
+   "air",
+   "ground",
+   "costshare",
+   "meaning",
+   "family",
+   "cohosts",
+   "ask",
+   "help",
+   "settings",
+   "pass"
+  ]
+ },
+ "rows": [
+  {
+   "name": "00-calm-entry",
+   "links": [],
+   "hits": [
+    "vendors | ssion 0 1 late Waiting on others 1 vendors How do you set the budget? la"
+   ],
+   "len": 3485
+  },
+  {
+   "name": "01-next-step",
+   "links": [],
+   "hits": [
+    "vendors | ssion 0 1 late Waiting on others 1 vendors How do you set the budget? la"
+   ],
+   "len": 3017
+  },
+  {
+   "name": "02-your-plan",
+   "links": [],
+   "hits": [],
+   "len": 3130
+  },
+  {
+   "name": "door-part-datetime",
+   "links": [],
+   "hits": [],
+   "len": 3674
+  },
+  {
+   "name": "door-venue",
+   "links": [],
+   "hits": [],
+   "len": 3778
+  },
+  {
+   "name": "door-guests",
+   "links": [],
+   "hits": [
+    "Birthday | aveler 1 Name as it is on their ID Birthday Passport expires Allergies P",
+    "seat | needs planning around (mobility, a seat, medicine) Emergency contact,",
+    "Birthday | aveler 2 Name as it is on their ID Birthday Passport expires Allergies P",
+    "seat | needs planning around (mobility, a seat, medicine) Emergency contact,",
+    "Guests | th a look Worth a look Not set yet Guests Back to Your plan Name as it ",
+    "Birthday | e as it is on their ID, traveler 1 Birthday, traveler 1 Passport expires,",
+    "seat | needs planning around (mobility, a seat, medicine), traveler 1 Emerge",
+    "Birthday | e as it is on their ID, traveler 2 Birthday, traveler 2 Passport expires,",
+    "seat | needs planning around (mobility, a seat, medicine), traveler 2 Emerge"
+   ],
+   "len": 4644
+  },
+  {
+   "name": "door-food",
+   "links": [],
+   "hits": [],
+   "len": 3695
+  },
+  {
+   "name": "door-budget",
+   "links": [],
+   "hits": [],
+   "len": 4216
+  },
+  {
+   "name": "door-vendors",
+   "links": [
+    {
+     "href": "tel:+18002211212",
+     "t": "Call",
+     "h": 46
+    },
+    {
+     "href": "https://www.delta.com/",
+     "t": "Website",
+     "h": 46
+    }
+   ],
+   "hits": [],
+   "len": 4993
+  },
+  {
+   "name": "door-days",
+   "links": [],
+   "hits": [],
+   "len": 4337
+  },
+  {
+   "name": "door-tasks",
+   "links": [],
+   "hits": [],
+   "len": 3258
+  },
+  {
+   "name": "door-calendar",
+   "links": [],
+   "hits": [
+    "vendors | comes from your checklist and your vendors. Change it there and it moves"
+   ],
+   "len": 5513
+  },
+  {
+   "name": "door-decisions",
+   "links": [],
+   "hits": [],
+   "len": 4671
+  },
+  {
+   "name": "door-risks",
+   "links": [],
+   "hits": [
+    "vendor |  Plan for this I’ve covered this A vendor you booked cancels or doesn’t"
+   ],
+   "len": 3976
+  },
+  {
+   "name": "door-messages",
+   "links": [],
+   "hits": [],
+   "len": 3373
+  },
+  {
+   "name": "door-lodging",
+   "links": [],
+   "hits": [
+    "birthday | HE OCCASION anniversary honeymoon birthday What are you celebrating? GE",
+    "celebrating | ry honeymoon birthday What are you celebrating? GETTING IN Check-in time C"
+   ],
+   "len": 2430
+  },
+  {
+   "name": "door-air",
+   "links": [],
+   "hits": [],
+   "len": 4519
+  },
+  {
+   "name": "door-ground",
+   "links": [],
+   "hits": [],
+   "len": 3552
+  },
+  {
+   "name": "door-costshare",
+   "links": [],
+   "hits": [],
+   "len": 3244
+  },
+  {
+   "name": "door-meaning",
+   "links": [],
+   "hits": [],
+   "len": 3554
+  },
+  {
+   "name": "door-family",
+   "links": [],
+   "hits": [],
+   "len": 3663
+  },
+  {
+   "name": "door-cohosts",
+   "links": [],
+   "hits": [
+    "invite | vents, and they can’t delete it or invite others. How it works You ad"
+   ],
+   "len": 3472
+  },
+  {
+   "name": "door-ask",
+   "links": [],
+   "hits": [],
+   "len": 3367
+  },
+  {
+   "name": "door-help",
+   "links": [],
+   "hits": [
+    "vendors | ve How do you set the budget? Open vendors 4 of 6 parts of your plan ha"
+   ],
+   "len": 3555
+  },
+  {
+   "name": "door-settings",
+   "links": [],
+   "hits": [],
+   "len": 3634
+  },
+  {
+   "name": "door-pass",
+   "links": [],
+   "hits": [
+    "vendors | ookings, not just the first. Your vendors pay us nothing — no lead fees",
+    "vendor |  is for sharing with more than one vendor or for a destination or multi"
+   ],
+   "len": 3933
+  }
+ ]
+}

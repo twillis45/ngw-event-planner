@@ -1,0 +1,11 @@
+{
+ "ask": "Confirm early access or adjust arrival time.",
+ "hero": "Confirm early access or adjust arrival time. Test DJ arrives before venue access Test DJ arrival is set for 13:00, but venue access starts at 15:00. Open vendors → Test DJ Plan parts All 9 done does it",
+ "btns": [
+  "Open vendors → Test DJ 360x58",
+  "Plan parts All 9 done 576x58"
+ ],
+ "strip": "Plan parts · 9 of 9 · What’s counted ▾ T",
+ "late": "3 late",
+ "quiet": false
+}
