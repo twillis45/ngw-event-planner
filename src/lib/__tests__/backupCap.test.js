@@ -148,3 +148,29 @@ describe('one-time migration: prune the excess already on a device', () => {
     expect(keysOf(stub).length).toBe(before);
   });
 });
+
+// ─── REVIEW ATTACKS B and C (12/14/2026): the two undo paths always take their own copy ─────────────
+describe('review: import and restore inside the 60 s gap', () => {
+  const anyBackupHas = (stub, needle) => keysOf(stub).some((k) => (stub.getItem(k) || '').includes(needle));
+  const e = (id, extra = {}) => ({ id, name: 'Plan ' + id, ...extra });
+
+  test('B. import with Replace-matching within 60 s of a save: the pre-import state is recoverable', () => {
+    const { stub } = installQuotaStorage(50e6);
+    stub.setItem(LS_CUSTOMS, JSON.stringify([e('a', { name: 'Original' })]));
+    saveCustomEvents([e('a', { name: 'HostWork-1' })], { now: T0, reason: 'edit' });
+    const r = S.importCustomEvents({ kind: 'ngw-event-export', version: 1, events: [e('a', { name: 'Imported' })] }, { overwriteExisting: true, now: T0 + 10_000 });
+    expect(r.ok).toBe(true);
+    expect(anyBackupHas(stub, 'HostWork-1')).toBe(true);
+  });
+
+  test('C. restore (same events, other content) then edit: the pre-restore state is recoverable', () => {
+    const { stub } = installQuotaStorage(50e6);
+    stub.setItem(LS_CUSTOMS, JSON.stringify([e('a', { name: 'OldOldOld' })]));
+    const a = saveCustomEvents([e('a', { name: 'MidMidMid' })], { now: T0, reason: 'edit' });
+    saveCustomEvents([e('a', { name: 'LatestWrk' })], { now: T0 + 70_000, reason: 'edit' });
+    const r = S.restoreBackup(a.backupKey, { allowRemovingUserEvents: true, now: T0 + 80_000 });
+    expect(r.ok).toBe(true);
+    saveCustomEvents([e('a', { name: 'AfterRestr' })], { now: T0 + 90_000, reason: 'edit' });
+    expect(anyBackupHas(stub, 'LatestWrk')).toBe(true);
+  });
+});

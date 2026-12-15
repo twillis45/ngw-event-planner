@@ -293,6 +293,8 @@ const logWrite = (entry) => {
  * @param {object} [opts]
  * @param {string} [opts.reason]    what is doing this, for the log
  * @param {boolean}[opts.allowRemovingUserEvents]  explicit host-authored deletion
+ * @param {boolean}[opts.force]     always take a copy of the current store, even inside
+ *                                  the 60 s gap (import and restore: the undo paths)
  * @param {number} [opts.now]       injected clock, for tests
  * @returns {{ok:boolean, wrote:boolean, backupKey:string|null, dropped:string[], reason?:string}}
  */
@@ -327,7 +329,7 @@ export function saveCustomEvents(next, opts = {}) {
   }
 
   const raw = JSON.stringify(list);
-  const backupKey = backupCustomEvents(opts.now || Date.now(), { nextRaw: raw, destructive: dropped.length > 0 });
+  const backupKey = backupCustomEvents(opts.now || Date.now(), { nextRaw: raw, destructive: dropped.length > 0 || opts.force === true });
   // A full device sheds its oldest backups and tries again before it gives up.
   let wrote = false;
   for (;;) {
@@ -377,7 +379,7 @@ export function patchSavedEvent(eventId, obj, opts = {}) {
 export function restoreBackup(key, opts = {}) {
   const list = readBackup(key);
   if (!list.length) return { ok: false, wrote: false, backupKey: null, dropped: [], reason: 'empty-backup' };
-  return saveCustomEvents(list, { ...opts, reason: `restore:${key}` });
+  return saveCustomEvents(list, { ...opts, reason: `restore:${key}`, force: true });
 }
 
 /**
@@ -432,7 +434,7 @@ export function importCustomEvents(payload, opts = {}) {
     if (!byId.has(id)) { byId.set(id, ev); added += 1; continue; }
     if (opts.overwriteExisting) { byId.set(id, ev); updated += 1; } else { skipped += 1; }
   }
-  const res = saveCustomEvents([...byId.values()], { ...opts, reason: 'import' });
+  const res = saveCustomEvents([...byId.values()], { ...opts, reason: 'import', force: true });
   if (!res.ok) return { ok: false, added: 0, updated: 0, skipped: 0, reason: res.reason };
   return { ok: true, added, updated, skipped };
 }
