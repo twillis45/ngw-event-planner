@@ -20,6 +20,7 @@ import { Glyph } from './glyphs';
 import { buzz } from './neuPress.js';
 import { VIBE_BANDS } from '@app/lib/feedback';
 import TOK from './neuTokens.json';
+import { whyOff } from './whyOff.jsx';
 
 const HALF = TOK.size.tap / 2;
 
@@ -170,9 +171,11 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
         </div>
       </div>
       {!still && <div className="neu-dial-turn">
-        <button type="button" className="neu-key" aria-label="Earlier" disabled={active === 0} onClick={() => go(active - 1)}><Glyph name="chevron" back /></button>
-        <span className="neu-dial-hint"><b>{active + 1} of {list.length}</b> · turn to walk the day</span>
-        <button type="button" className="neu-key" aria-label="Later" disabled={active === list.length - 1} onClick={() => go(active + 1)}><Glyph name="chevron" /></button>
+        {/* THE REASON IS THE HINT LINE (dead-ends round 2, item 4): at either end the line between the keys says why one is off, in view, and the
+            key points at it (whyOff), so no second line is added to a crowded row. */}
+        <button type="button" className="neu-key" aria-label="Earlier" {...whyOff('why-dial-hint', active === 0, 'This is the first moment of the day.')} onClick={() => go(active - 1)}><Glyph name="chevron" back /></button>
+        <span className="neu-dial-hint" id={active === 0 || active === list.length - 1 ? 'why-dial-hint' : undefined} role={active === 0 || active === list.length - 1 ? 'note' : undefined}><b>{active + 1} of {list.length}</b> · {active === 0 ? 'the first moment of the day' : active === list.length - 1 ? 'the last moment of the day' : 'turn to walk the day'}</span>
+        <button type="button" className="neu-key" aria-label="Later" {...whyOff('why-dial-hint', active === list.length - 1, 'This is the last moment of the day.')} onClick={() => go(active + 1)}><Glyph name="chevron" /></button>
       </div>}
     </div>
   );

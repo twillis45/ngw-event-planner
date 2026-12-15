@@ -20,8 +20,9 @@ import InviteRulesPage from '@app/guestsKit/InviteRulesPage.jsx';
 import UpdatesPage from '@app/guestsKit/UpdatesPage.jsx';
 import UpdatesSummary from '@app/guestsKit/UpdatesSummary.jsx';
 import QrSheet from '@app/guestsKit/QrSheet.jsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLayout } from '@app/guestsKit/layout.js';
+import { trapTab } from './trapTab.js';
 import { KitHostContext } from '@app/guestsKit/kitHost.js';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
@@ -80,6 +81,25 @@ export function useKitBox() {
 export default function GuestsKitV2({ event, page, backTo, save, push, onBack, sample, actions, status = null, openSheet = null, qr = null, handoff = null, neu = false }) {
   const layout = useLayout();
   const box = useKitBox();
+  // A MODAL PAGE TAKES THE KEYBOARD IN AND GIVES IT BACK (dead-ends audit F7, 12/14/2026: Who's going and Messages are aria-modal, but focus
+  // stayed on the row behind them). The same once-on-arrival rule as PartsKitV2: focus goes to the page unless it is already inside, and on
+  // close returns to what opened it.
+  const kitRef = useRef(null);
+  useEffect(() => {
+    const el = kitRef.current, opener = document.activeElement;
+    if (!el) return undefined;
+    if (!el.contains(opener)) el.focus({ preventScroll: true });
+    // TAB STAYS IN THE DIALOG (dead-ends round 2, 12/15/2026): aria-modal promises it; on a phone Tab walked off the end of Messages. The one trap the
+    // sheets use. It stands down while another modal (a sheet the kit opened) has the focus: that one's own trap holds the key.
+    const onKey = (e) => {
+      if (e.key !== 'Tab' || el.inert) return;
+      const a = document.activeElement;
+      if (a && !el.contains(a) && a.closest && a.closest('[role="dialog"]')) return;
+      trapTab(el, e);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); if (opener && opener !== document.body && document.contains(opener) && typeof opener.focus === 'function') opener.focus({ preventScroll: true }); };
+  }, []);
   // The saved line with its Undo, in the kit's own markup.
   const line = status ? (
     <p className={status.ok ? 'done' : 'fine'} role="status" aria-live="polite" data-done>
@@ -111,7 +131,7 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
   // `sample` rides in the host context so every send sheet reads it from one place (owner, 12/8/2026).
   return (
     <KitHostContext.Provider value={actions ? { ...actions, sample: !!sample, ...(neu ? { neuInvite: NeuInviteDesign, neuGuests: NeuGuestsBody, neuGuestsPair: NeuGuestsPair, neuHold: HoldToSend } : null) } : null}>
-      <div className="gk gk-v2" data-guests-kit={page} role="dialog" aria-modal="true" aria-label={TITLE[page]} style={box || undefined}>
+      <div ref={kitRef} className="gk gk-v2" data-guests-kit={page} role="dialog" aria-modal="true" aria-label={TITLE[page]} tabIndex={-1} data-neu-ax-focus style={box || undefined}>
         {/* ONE FRAME AT EVERY LAYOUT (12/4/2026). The phone used to render the
             page bare and a tablet wrapped it, so turning a phone on its side (or
             an iPad across 600) remounted the page and dropped what she had typed.

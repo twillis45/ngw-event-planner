@@ -17,6 +17,7 @@ import { loadWorldAirports } from '@app/lib/airports';
 import { addFare, chooseFare } from '@app/lib/flightFares';
 import FlightsCockpit from './FlightsCockpit.jsx';
 import { neuOn } from './neuMode.js';
+import { whyOff, WhyOff } from './whyOff.jsx';
 
 // The depth look (?neu=1) is the staged flow (canvas FLC1–FLC11); every link without it keeps the one card below.
 export default function TripFlights(props) {
@@ -98,7 +99,8 @@ function TripFlightsCard({ event, patch }) {
         <label className="lodge-f full"><span className="of">Paste a flight link</span>
           <input className="field" placeholder="From Google Flights, Kayak or Skyscanner" value={pasted}
             onChange={(e) => { setPasted(e.target.value); setLinkSaid(null); }} aria-label="Paste a flight link" /></label>
-        <button type="button" className="mini" disabled={!pasted.trim()} onClick={readPasted}>Read this link</button>
+        <button type="button" className="mini" {...whyOff('why-read-link', !pasted.trim(), 'Paste a flight link above first.')} onClick={readPasted}>Read this link</button>
+        <WhyOff id="why-read-link" off={!pasted.trim()}>Paste a flight link above first.</WhyOff>
         {linkSaid && linkSaid.r && <p className="grounding" data-flight-link-said role="status" style={{ gridColumn: '1 / -1', margin: 0 }}>
           Read from the link: {linkSaid.r.from} → {linkSaid.r.to}, {linkSaid.r.depart}{linkSaid.r.back ? ' to ' + linkSaid.r.back : ''}. A link has no fare, so type the total below.
           {linkSaid.differs ? ' These dates are not your plan’s dates.' : ''}</p>}
@@ -124,7 +126,8 @@ function TripFlightsCard({ event, patch }) {
           <option value="Another airline">Another airline</option>
         </select>
         <input className="field" inputMode="decimal" placeholder="Total in dollars" value={newTot} onChange={(e) => setNewTot(e.target.value)} aria-label="Total for this fare" />
-        <button type="button" className="mini" disabled={tripMoney(newTot) == null} onClick={addOpt}>Add this fare</button>
+        <button type="button" className="mini" {...whyOff('why-add-fare', tripMoney(newTot) == null, 'Type the total in dollars first.')} onClick={addOpt}>Add this fare</button>
+        <WhyOff id="why-add-fare" off={tripMoney(newTot) == null}>Type the total in dollars first.</WhyOff>
       </div>
       <div className="lodge-form">
         <label className="lodge-f full"><span className="of">Total for the flights</span>
@@ -147,7 +150,8 @@ function TripFlightsCard({ event, patch }) {
             onChange={(e) => setNote(e.target.value)} aria-label="Flight booking note" /></label>
       </div>
       <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
-        <button className="mini" disabled={empty} onClick={save}>Save the flights</button>
+        <button className="mini" {...whyOff('why-save-flights', empty, 'Add a fare, an airline or a confirmation number first.')} onClick={save}>Save the flights</button>
+        <WhyOff id="why-save-flights" off={empty}>Add a fare, an airline or a confirmation number first.</WhyOff>
       </div>
     </div>
   );

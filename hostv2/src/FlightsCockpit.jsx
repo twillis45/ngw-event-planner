@@ -25,6 +25,7 @@ import { airlineSite } from '@app/lib/contactLinks';
 import { useFareServiceOn, useFareMode, findFares as defaultFindFares } from './fareService.js';
 import useWorldAirports from './useWorldAirports.js';
 import './neu-flights.css';
+import { whyOff, WhyOff } from './whyOff.jsx';
 
 const AIRLINES = ['American', 'Delta', 'United', 'Southwest', 'JetBlue', 'Spirit', 'Frontier', 'Alaska'];
 const STEPS = ['Find a fare', 'Bring it back', 'Compare', 'Choose', 'Booked'];
@@ -368,7 +369,8 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       <label className="neu-fl-f"><span className="neu-fl-lab">Paste a flight link, or the results text</span>
         <textarea className="field neu-fl-in" rows={2} placeholder="A link from Google Flights, Kayak or Skyscanner, or the results list copied from Kayak or Skyscanner" value={pasted}
           onChange={(e) => { setPasted(e.target.value); setLinkSaid(null); }} aria-label="Paste a flight link or results" /></label>
-      <button type="button" className="neu-fl-key" disabled={!pasted.trim()} onClick={readPasted}>{isResultsText ? 'Read these results' : 'Read this link'}</button>
+      <button type="button" className="neu-fl-key" {...whyOff('why-read-paste', !pasted.trim(), 'Paste a link or the results text above first.')} onClick={readPasted}>{isResultsText ? 'Read these results' : 'Read this link'}</button>
+      <WhyOff id="why-read-paste" off={!pasted.trim()}>Paste a link or the results text above first.</WhyOff>
       <p className="neu-fl-note" data-paste-private>Results text is read on this device. Nothing is sent anywhere.</p>
     </div>);
   const doors = door && (

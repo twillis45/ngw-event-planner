@@ -413,7 +413,7 @@ function useWide(q = '(min-width:1024px)') {
 function Cols({ on, children }) { return on ? <div className="neu-cal-cols" data-neu-cal-cols>{children}</div> : <>{children}</>; }
 function Plate({ on, cls, children, ...rest }) { return on ? <div className={'neu-cal-plate ' + cls} {...rest}>{children}</div> : <>{children}</>; }
 
-export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program = null, questionsWaiting = 0, onOpenGuests }) {
+export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program = null, questionsWaiting = 0, onOpenGuests, onDone = null }) {
   const today = localISO(getToday());
   const { items, undatedItems } = useMemo(() => calendarItems(event), [event]);
   const noDate = undatedItems.filter((x) => !x.done);
@@ -663,6 +663,9 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
             : <button type="button" className="mini" data-cal-ics onClick={() => addToCalendar(event)}>Add to my calendar</button>
         )}
         <p className="grounding neu-cal-source" style={{ margin: 0 }}>Every date here comes from your checklist and your vendors. Change it there and it moves here.</p>
+        {/* THE WAY OUT ON A LANDSCAPE IPAD (dead-ends audit F8, 12/14/2026): from 1024 the sheet's handle and Done are hidden (the
+            sidebar is the exit), and a touch screen has no Escape. This Done is drawn only there; below 1024 the sheet's own head has one. */}
+        {onDone && <button type="button" className="neu-cal-donekey" data-cal-done onClick={onDone}>Done</button>}
       </div>
       ) : (
       <div className="cal-foot">

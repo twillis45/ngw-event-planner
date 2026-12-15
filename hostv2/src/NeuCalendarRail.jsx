@@ -154,10 +154,12 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><i className="neu-led" /></span>
       {beads.map((b, k) => {
         const [t, sub, more] = word(b);
+        // A BEAD WITH NO DATE IS A TALLY, NOT A KEY (dead-ends round 2, item 4, 12/15/2026): "4 steps done" has nothing to open, and a disabled
+        // key with no reason is a dead end. It is drawn as the same row without the button, so nothing on screen promises a press.
+        const Bead = b.date ? 'button' : 'div';
         return (
-          <button key={b.kind + (b.date || '')} type="button" className={'neu-rail-b is-' + b.kind + (k === focusK ? ' is-focus' : '')} data-neu-rail-b
-            style={{ top: ys[k] }} disabled={!b.date}
-            onClick={() => { if (!b.date) return; setAt(k); onOpen(b.date); }}>
+          <Bead key={b.kind + (b.date || '')} {...(b.date ? { type: 'button', onClick: () => { setAt(k); onOpen(b.date); } } : {})} className={'neu-rail-b is-' + b.kind + (k === focusK ? ' is-focus' : '')} data-neu-rail-b
+            style={{ top: ys[k] }}>
             <span className="neu-rail-dot" aria-hidden="true" />
             <span className="neu-rail-txt">
               <span className="neu-rail-t">{t}</span>
@@ -165,7 +167,7 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
               {more && <span className="neu-rail-more">{more}</span>}
               {b.kind === 'today' && (b.late || lateAlso) > 0 && <span className="neu-rail-late">{b.late || lateAlso} late</span>}
             </span>
-          </button>
+          </Bead>
         );
       })}
     </div>

@@ -4,6 +4,7 @@
 // recap for guests and the lesson for next time. Everything it reads or writes
 // is the shell's own (state, writers, sheets), passed in; nothing here keeps a
 // second copy of a fact.
+import { whyOff, WhyOff } from './whyOff.jsx';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import { planHeadroomLine, expectedHeadroom, afterSpendVerdict } from '@app/lib/budgetCopy';
 import { moneyFigures, moneyText } from '@app/lib/moneyFigures';
@@ -309,7 +310,8 @@ function blocks(p, ui) {
                   )}
                   <div className="actions-row">
                     <button className="mini" onClick={() => { try { setRecapDraft(String((draftRecap(event, profile) || {}).body || '')); } catch { toast('Couldn’t draft it.'); } }}>Write it for me</button>
-                    <button className="mini" data-recap-preview-open disabled={!dirty || !albumOk} onClick={() => setRecapPreview(true)}>Preview what guests see</button>
+                    <button className="mini" data-recap-preview-open {...whyOff('why-recap-preview', !dirty || !albumOk, !albumOk ? 'Add the full link (starts with https://) first.' : 'Change the note or the link first.')} onClick={() => setRecapPreview(true)}>Preview what guests see</button>
+                    <WhyOff id="why-recap-preview" off={!dirty || !albumOk}>{!albumOk ? 'Add the full link (starts with https://) first.' : 'Change the note or the link first.'}</WhyOff>
                   </div>
                   <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>
                     {live && !dirty ? 'This is on your invite link now.' : 'Nothing goes on the invite link until you’ve seen the preview.'}
