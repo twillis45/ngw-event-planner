@@ -618,6 +618,8 @@
 [data-neu] .neu-rail-t{ font-size:var(--t-note, 12px); font-weight:500; color:var(--neu-c-ink2); }
 [data-neu] .neu-rail-sub{ font-size:15px; font-weight:600; color:var(--neu-c-ink); white-space:normal; }
 [data-neu] .neu-rail-b.is-today .neu-rail-sub, [data-neu] .neu-rail-b.is-day .neu-rail-sub{ font-size:18px; font-weight:750; }
+/* The headline above it is never under 20px (askSize.js), so the rail's Today line is the lead role, 15px: the headline stays at least 1.3x it (owner 12/15/2026). */
+[data-neu] .neu-rail-b.is-today .neu-rail-sub{ font-size:var(--neu-ty-lead); }
 /* "Mark done" under the Next step's headline is a 44px key like every other (it was 32px at tablet and desktop widths). */
 [data-neu] [data-mark-step-done]{ min-height:var(--neu-sz-tapMin); }
 [data-neu] .neu-rail-b.is-done .neu-rail-t{ font-size:15px; font-weight:600; color:var(--neu-c-ink2); }
