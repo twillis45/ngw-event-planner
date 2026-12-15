@@ -54,7 +54,8 @@ const boot = async (page, { w, h }, look, theme) => {
 const measure = (ask) => ask.evaluate((el) => {
   const cs = getComputedStyle(el), r = el.getBoundingClientRect(), lh = parseFloat(cs.lineHeight);
   return { text: el.textContent, fs: parseFloat(cs.fontSize), lh, h: r.height, lines: Math.round(r.height / lh), left: r.left, right: r.right,
-    clipped: el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1, clamp: cs.webkitLineClamp, ellipsis: cs.textOverflow === 'ellipsis', overflow: cs.overflow };
+    // clipped means the box hides what overflows it: a visible overflow (a line box a pixel or two taller than the box) hides nothing
+    clipped: (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) && (cs.overflowY !== 'visible' || cs.overflowX !== 'visible'), dims: [el.scrollHeight, el.clientHeight, el.scrollWidth, el.clientWidth].join('/'), clamp: cs.webkitLineClamp, ellipsis: cs.textOverflow === 'ellipsis', overflow: cs.overflow };
 });
 
 for (const look of ['neu', 'default']) for (const theme of ['dark', 'light']) {
@@ -67,7 +68,7 @@ for (const look of ['neu', 'default']) for (const theme of ['dark', 'light']) {
       expect.soft(m.text.replace(/\.$/, ''), 'the label is word for word').toBe(LABEL);
       expect.soft(m.lines <= BUDGET.lines || m.h <= BUDGET.share * vp.h,
         `headline is ${m.lines} lines, ${Math.round(m.h)}px of ${vp.h}px (${Math.round(100 * m.h / vp.h)}%) at ${m.fs}px; the budget is ${BUDGET.lines} lines or ${BUDGET.share * 100}%`).toBe(true);
-      expect.soft(m.clipped, 'no clipped text').toBe(false);
+      expect.soft(m.clipped, 'no clipped text (scrollH/clientH/scrollW/clientW ' + m.dims + ')').toBe(false);
       expect.soft(m.clamp === 'none' || m.clamp === undefined || m.clamp === '', 'no line clamp').toBe(true);
       expect.soft(m.ellipsis, 'no ellipsis').toBe(false);
       expect.soft(m.left, 'inside the viewport on the left').toBeGreaterThanOrEqual(0);

@@ -1,38 +1,96 @@
-// ─── THE NEXT-STEP HEADLINE'S SIZE, BY HOW LONG IT IS (owner 12/15/2026, "just deal with the size") ─────────────
-// The headline is the step's own label, word for word, and a label can run 440 characters. It was set at one fixed
-// display size (36 to 52px by screen) however long it was, so a 242-character label ran 8 to 13 lines and pushed
-// "N days late" and the keys off the first screen. This is the ONE place that decides the size: by character count,
-// in tiers, each a type token that already exists in neuTokens.json (heroTitle 30, ask 24, count 20). Tier 0 is today's
-// size, untouched. Never below `count` (20px, Apple's Title 3): the floor of a readable headline. Both looks and both
-// themes read this; no stylesheet carries a number. TEXT IS NEVER CHANGED OR CLAMPED: only the size steps down.
+// ─── THE NEXT-STEP HEADLINE'S SIZE: ONE CONTINUOUS FIT, NOT STEPS (owner 12/15/2026, "just deal with the size") ─────
+// The headline is the step's own label, word for word, and a label can run 440 characters. It used to be one fixed
+// display size, then (first pass) four steps by character count; the independent score found a one-character change
+// moving the size 35 percent and a 41-character label cut from 46 to 30px where 46 fits. This is one size, a smooth
+// function of how long the label is and how wide the column is: the largest that keeps the headline to 4 lines or 30
+// percent of the screen (and above the bottom bar), never above the size the screen already gave it, never below the
+// `count` role (20px, Apple's Title 3). TEXT IS NEVER CHANGED OR CLAMPED. Short labels are not touched at all.
+// The size travels as a CSS custom property (--ask-fit) on the h2, read by one rule in styles.css and by the shell
+// rules that set the ask's size with !important (neu-dn.css, neu-ip.css); no stylesheet carries a number.
 import TOK from './neuTokens.json';
 
-// [longest label this tier holds, the type token it is set in; null = today's size]
-export const ASK_TIERS = [[40, null], [90, 'heroTitle'], [160, 'ask'], [Infinity, 'count']];
+export const ASK_FLOOR = TOK.type.count;
+export const ASK_LINES = 4;      // the budget: at most 4 lines ...
+export const ASK_SHARE = 0.30;   // ... or at most 30 percent of the screen's height
+const CHAR_EM = 0.55;            // bold 800 sans, one character's width in em, wrap loss included (measured: .45 to .68, mean .52)
+const LINE = 1.1;                // the ask's line-height, unitless
 
-export const askTier = (text) => {
-  const n = String(text == null ? '' : text).trim().length;
-  return ASK_TIERS.findIndex(([max]) => n <= max);
+/**
+ * The largest size (px) that keeps n characters inside `width` px to 4 lines or `share` of the screen, clamped to
+ * [ASK_FLOOR, ceil]. `avail` is the height the headline may take before the keys would leave the first screen.
+ * Pure and monotone non-increasing in n; the relative change for one more character is at most 1/n.
+ */
+export const askFitSize = ({ n, width, vh, ceil, avail = Infinity }) => {
+  if (!(n > 0) || !(width > 0)) return ceil;
+  const k = n * CHAR_EM;
+  const byLines = (ASK_LINES * width) / k;                                   // 4 lines
+  const h = Math.max(0, Math.min(ASK_SHARE * vh, avail));
+  const byHeight = Math.sqrt((h * width) / (k * LINE));                      // the height share
+  return Math.min(ceil, Math.max(ASK_FLOOR, byLines, byHeight));
 };
 
-/** The headline's size in px for this tier, or null for today's size. */
-export const askSizePx = (tier) => {
-  const key = ASK_TIERS[tier] && ASK_TIERS[tier][1];
-  return key ? TOK.type[key] : null;
+// the top of the bottom bar when one covers the foot of the screen (the phone's tab bar), else the screen's edge
+const footTop = () => {
+  let top = innerHeight;
+  for (const e of document.querySelectorAll('body *')) {
+    const cs = getComputedStyle(e);
+    if (cs.position !== 'fixed') continue;
+    const r = e.getBoundingClientRect();
+    if (r.width > innerWidth * 0.5 && r.height > 20 && r.top > innerHeight * 0.5 && r.bottom >= innerHeight - 24) top = Math.min(top, r.top);
+  }
+  return top;
+};
+const scrollerOf = (el) => { for (let n = el.parentElement; n; n = n.parentElement) { const o = getComputedStyle(n).overflowY; if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight) return n; } return document.scrollingElement; };
+
+/** Fit one headline element now: sets --ask-fit (and --ask-max-h when even the floor cannot fit above the bar). */
+export const fitAsk = (el) => {
+  el.removeAttribute('data-ask-fit'); el.removeAttribute('data-ask-box');
+  el.style.removeProperty('--ask-fit'); el.style.removeProperty('--ask-max-h');
+  const n = (el.textContent || '').trim().length;
+  const parent = el.parentElement;
+  if (!n || !parent) return;
+  const ceil = parseFloat(getComputedStyle(el).fontSize);       // today's size on this screen, read with nothing applied
+  const pcs = getComputedStyle(parent);
+  const width = parent.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight);
+  const vh = innerHeight;
+  const r = el.getBoundingClientRect();
+  const sc = scrollerOf(el);
+  const card = el.closest('.escreen') || parent;
+  let bottom = r.bottom;
+  for (const e of card.querySelectorAll('*')) { if (e === el || el.contains(e)) continue; const b = e.getBoundingClientRect(); if (b.height > 0 && b.width > 0 && b.bottom > bottom && getComputedStyle(e).position !== 'fixed') bottom = b.bottom; }
+  const avail = footTop() - (r.top + (sc && sc !== document.scrollingElement ? sc.scrollTop : 0)) - (bottom - r.bottom);
+  const lineMin = ASK_FLOOR * LINE * 3;
+  const hMax = Math.max(lineMin, avail);
+  const lh = parseFloat(getComputedStyle(el).lineHeight) / ceil || LINE;
+  const budget = (px) => Math.max(ASK_LINES * px * lh, Math.min(ASK_SHARE * vh, hMax));
+  const height = () => el.getBoundingClientRect().height;
+  // a label that already fits at the size the screen gave it is left exactly as it was
+  if (height() <= budget(ceil) + 1) return;
+  const apply = (px) => { el.style.setProperty('--ask-fit', px + 'px'); el.setAttribute('data-ask-fit', ''); };
+  const fits = (px) => { apply(px); return height() <= budget(px) + 1; };
+  // start from the model, then settle on the largest whole pixel size that really fits (the model is an estimate)
+  let s = Math.max(ASK_FLOOR, Math.min(ceil, Math.floor(askFitSize({ n, width, vh, ceil, avail: hMax }))));
+  if (fits(s)) { for (let i = 0; i < 60 && s < ceil && fits(Math.min(ceil, s + 1)); i++) s = Math.min(ceil, s + 1); }
+  else { for (let i = 0; i < 60 && s > ASK_FLOOR; i++) { s -= 1; if (fits(s)) break; } }
+  apply(s);
+  if (s >= ceil - 0.01) { el.removeAttribute('data-ask-fit'); el.style.removeProperty('--ask-fit'); }
+  // at the floor and still too tall for the space above the bar: the headline keeps its space and scrolls inside it
+  if (height() > hMax + 1) { el.style.setProperty('--ask-max-h', Math.floor(hMax) + 'px'); el.setAttribute('data-ask-box', ''); }
 };
 
-// Props for the headline element. The size is set inline with !important because several shell rules set the
-// ask's size with !important of their own (the sidebar shell, the new shell); an inline !important is the one
-// declaration none of them can outrank, so one mechanism covers every look, theme and screen.
-export const askSizeProps = (text) => {
-  const tier = askTier(text);
-  const px = askSizePx(tier);
-  return {
-    'data-ask-tier': tier,
-    ref: (el) => {
-      if (!el) return;
-      if (px) el.style.setProperty('font-size', px + 'px', 'important');
-      else el.style.removeProperty('font-size');
-    },
-  };
-};
+/** Props for the headline element: fits it now, and again when its text, its column or the screen changes. */
+export const askFitProps = () => ({
+  ref: (el) => {
+    if (!el) return;
+    if (el.__askFit) return;
+    const run = () => fitAsk(el);
+    run();
+    let w = el.parentElement ? el.parentElement.clientWidth : 0, raf = 0;
+    const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(run); };
+    const mo = new MutationObserver(run); mo.observe(el, { characterData: true, childList: true, subtree: true });
+    const ro = new ResizeObserver(() => { const nw = el.parentElement ? el.parentElement.clientWidth : 0; if (nw !== w) { w = nw; later(); } });
+    if (el.parentElement) ro.observe(el.parentElement);
+    addEventListener('resize', later);
+    el.__askFit = () => { mo.disconnect(); ro.disconnect(); removeEventListener('resize', later); cancelAnimationFrame(raf); delete el.__askFit; };
+  },
+});
