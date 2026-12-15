@@ -1,0 +1,1497 @@
+{
+ "kind": "flip-reunion",
+ "text": "Family reunion in Asheville Aug 3 to Aug 7 for 12",
+ "steps": [
+  {
+   "id": "r2flip-reunion-01-plan-before",
+   "url": "?elegant=1&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Family Reunion \nTue, Aug 3\n, your plans\n,\nSearch\n⌘K\nNext step\nYour plan\nThe Day\nAfter\nYour plan\nDate & time\nDate\nOpen\nVenue\nVenue\nOpen\nGuests & invite\nGuests\nOpen\nFood, drinks & supplies\nFood\nOpen\nYour money\nMoney\nNeeds you\nPeople you’re hiring\nHiring\nOpen\nSpace, seats & helpers\nSpace\nOpen\nYour days\nDays\nWho sits where\nSeats\nOpen\nYour checklist\nChecklist\nOpen\nCalendar\nCalendar\nCalls to make\nCalls\nOpen\nFeeling stuck?\nSettings\nCalendar\nMonths\nToday · Mon, Dec 14\nNothing due today — next is Thursday\nThu, May 20\nCall the park / reserve the pavilion and confirm what it includes (tables, grills, power, parking)\nSun, May 23\nCheck whether a reservation permit, alcohol rule, or amplified-sound rule applies\nTue, May 25\nList every household and a contact for each; flag out-of-town travelers\nSat, May 29\nRecruit 3-5 volunteers (setup, grill, registration table, kids, cleanup)\nTue, Jun 8\nSend save-the-date / invite with date, place, time, and what to bring\nWed, Jun 9\nHow is food handled?\n+ 1 more\nTue, Jun 22\nSet up the dish sign-up by category (or last-name letter) and share the link\nThu, Jun 24\nClaim the host staples nobody signs up for: ice, drinks, paper goods, condiments\nSat, Jun 26\nReserve any tents, extra tables/chairs, or a bounce house\nMon, Jun 28\nConfirm restrooms — park facilities or order a portable unit for a remote site\nTue, Jul 13\nChase non-responders by household; lock an adult/kid headcount\nTue, Jul 20\nName the group-photo shooter and put the photo on the schedule at a fixed time\n+ 1 more\nWed, Jul 21\nWrite the day’s schedule: arrival, photo, meal, games, cleanup — assign each to a volunteer\nThu, Jul 22\nPrep name tags, markers, and a sign-in / contact-update sheet for the registration table\nTue, Jul 27\nCheck the 7-day forecast; confirm the rain backup (indoor space or tent on hold)\n+ 1 more\nSat, Jul 31\nBuy drinks, water, paper goods, trash bags, sunscreen, bug spray, games\nSun, Aug 1\nSend: the day’s details\nMon, Aug 2\nBuy protein, perishables, and ice (day before or morning of)\nTue, Aug 3\nThe day\n6 steps on the day · starts 3 PM\nPlan parts · 1 of 6\n · \nWhat’s counted ▾\nToday’s session\n0\nnothing due today\nWaiting on others\n0\nno one to wait on\nBudget · $3,800 suggested\nHow much do you want to spend?\nLean\n$1,400\n$117 a head\nMid‑range\nCovers your plan’s $476\n$3,800\n$317 a head\nAll-out\n$6,200\n$517 a head\nA different amount\nHow we got these · 5 things not included\nPlan with $3,800\ndoes it\nL\nlater\nThen, in order\nPlan the food\nother steps wait on this\nConfirm the start time\nAdd your address\nWhat’s counted\nClose ▴\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n1 of 6 parts of your plan handled · 1 needs unblocking\nYour plan, part by part\nConfirm the first day’s start time\nAdd your address\nGuests\nhandled\nHow is food handled? · 2 open\nAdd a rain backup\nSet your budget\nProtect the moment: The group photo — everyone in the frame, nobody missing for once.\n+ 4 more worth protecting\nCalls to make\nWorth a look — 6 open\nChecklist\nWorth a look — 0 of 36 done\n12 guests\nClose what’s counted ▴\n↑ ↓ move · Enter opens · / find · Esc goes back",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Family Reunion Tue, Aug 3 , your plans ,"
+    },
+    {
+     "t": "button",
+     "l": "Search ⌘K"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Your plan · 0 of 13 sections done"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Open"
+    },
+    {
+     "t": "button",
+     "l": "Venue Venue Open"
+    },
+    {
+     "t": "button",
+     "l": "Guests & invite Guests Open"
+    },
+    {
+     "t": "button",
+     "l": "Food, drinks & supplies Food Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Money Needs you"
+    },
+    {
+     "t": "button",
+     "l": "People you’re hiring Hiring Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Space Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days Days"
+    },
+    {
+     "t": "button",
+     "l": "Who sits where Seats Open"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck?"
+    },
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Open the calendar"
+    },
+    {
+     "t": "button",
+     "l": "Months"
+    },
+    {
+     "t": "button",
+     "l": "Today · Mon, Dec 14 Nothing due today — next is Thursday"
+    },
+    {
+     "t": "button",
+     "l": "Thu, May 20 Call the park / reserve the pavilion and confirm what it includes (t"
+    },
+    {
+     "t": "button",
+     "l": "Sun, May 23 Check whether a reservation permit, alcohol rule, or amplified-sound"
+    },
+    {
+     "t": "button",
+     "l": "Tue, May 25 List every household and a contact for each; flag out-of-town travel"
+    },
+    {
+     "t": "button",
+     "l": "Sat, May 29 Recruit 3-5 volunteers (setup, grill, registration table, kids, clea"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jun 8 Send save-the-date / invite with date, place, time, and what to bring"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Jun 9 How is food handled? + 1 more"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jun 22 Set up the dish sign-up by category (or last-name letter) and share "
+    },
+    {
+     "t": "button",
+     "l": "Thu, Jun 24 Claim the host staples nobody signs up for: ice, drinks, paper goods"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Jun 26 Reserve any tents, extra tables/chairs, or a bounce house"
+    },
+    {
+     "t": "button",
+     "l": "Mon, Jun 28 Confirm restrooms — park facilities or order a portable unit for a r"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jul 13 Chase non-responders by household; lock an adult/kid headcount"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jul 20 Name the group-photo shooter and put the photo on the schedule at a "
+    },
+    {
+     "t": "button",
+     "l": "Wed, Jul 21 Write the day’s schedule: arrival, photo, meal, games, cleanup — ass"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Jul 22 Prep name tags, markers, and a sign-in / contact-update sheet for th"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jul 27 Check the 7-day forecast; confirm the rain backup (indoor space or t"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Jul 31 Buy drinks, water, paper goods, trash bags, sunscreen, bug spray, ga"
+    },
+    {
+     "t": "button",
+     "l": "Sun, Aug 1 Send: the day’s details"
+    },
+    {
+     "t": "button",
+     "l": "Mon, Aug 2 Buy protein, perishables, and ice (day before or morning of)"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Aug 3 The day 6 steps on the day · starts 3 PM"
+    },
+    {
+     "t": "button",
+     "l": "Plan parts · 1 of 6 · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Lean $1,400 $117 a head"
+    },
+    {
+     "t": "button",
+     "l": "Mid‑range Covers your plan’s $476 $3,800 $317 a head"
+    },
+    {
+     "t": "button",
+     "l": "All-out $6,200 $517 a head"
+    },
+    {
+     "t": "button",
+     "l": "A different amount"
+    },
+    {
+     "t": "button",
+     "l": "Plan with $3,800"
+    },
+    {
+     "t": "button",
+     "l": "L later"
+    },
+    {
+     "t": "button",
+     "l": "Plan the food other steps wait on this"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "How is food handled? · 2 open"
+    },
+    {
+     "t": "button",
+     "l": "Add a rain backup"
+    },
+    {
+     "t": "button",
+     "l": "Set your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 4 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 6 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 0 of 36 done"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    }
+   ]
+  },
+  {
+   "id": "r2flip-reunion-02-space-sheet",
+   "url": "?elegant=1&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Space, seats & helpers\n5 still to get\nWhat to bring\n5 still needed\nWho’s helping\nAdd\nWho’s helping\n0\nNobody is helping yet. Add a name and the job; it lands on your checklist with their name.\nAdd who’s helping\nA name and the job; it lands on your checklist with their name",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Family Reunion Tue, Aug 3 , your plans ,"
+    },
+    {
+     "t": "button",
+     "l": "Search ⌘K"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Your plan · 0 of 13 sections done"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Open"
+    },
+    {
+     "t": "button",
+     "l": "Venue Venue Open"
+    },
+    {
+     "t": "button",
+     "l": "Guests & invite Guests Open"
+    },
+    {
+     "t": "button",
+     "l": "Food, drinks & supplies Food Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Money Needs you"
+    },
+    {
+     "t": "button",
+     "l": "People you’re hiring Hiring Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Space Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days Days"
+    },
+    {
+     "t": "button",
+     "l": "Who sits where Seats Open"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck?"
+    },
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Open the calendar"
+    },
+    {
+     "t": "button",
+     "l": "Months"
+    },
+    {
+     "t": "button",
+     "l": "Today · Mon, Dec 14 Nothing due today — next is Thursday"
+    },
+    {
+     "t": "button",
+     "l": "Thu, May 20 Call the park / reserve the pavilion and confirm what it includes (t"
+    },
+    {
+     "t": "button",
+     "l": "Sun, May 23 Check whether a reservation permit, alcohol rule, or amplified-sound"
+    },
+    {
+     "t": "button",
+     "l": "Tue, May 25 List every household and a contact for each; flag out-of-town travel"
+    },
+    {
+     "t": "button",
+     "l": "Sat, May 29 Recruit 3-5 volunteers (setup, grill, registration table, kids, clea"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jun 8 Send save-the-date / invite with date, place, time, and what to bring"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Jun 9 How is food handled? + 1 more"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jun 22 Set up the dish sign-up by category (or last-name letter) and share "
+    },
+    {
+     "t": "button",
+     "l": "Thu, Jun 24 Claim the host staples nobody signs up for: ice, drinks, paper goods"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Jun 26 Reserve any tents, extra tables/chairs, or a bounce house"
+    },
+    {
+     "t": "button",
+     "l": "Mon, Jun 28 Confirm restrooms — park facilities or order a portable unit for a r"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jul 13 Chase non-responders by household; lock an adult/kid headcount"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jul 20 Name the group-photo shooter and put the photo on the schedule at a "
+    },
+    {
+     "t": "button",
+     "l": "Wed, Jul 21 Write the day’s schedule: arrival, photo, meal, games, cleanup — ass"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Jul 22 Prep name tags, markers, and a sign-in / contact-update sheet for th"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jul 27 Check the 7-day forecast; confirm the rain backup (indoor space or t"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Jul 31 Buy drinks, water, paper goods, trash bags, sunscreen, bug spray, ga"
+    },
+    {
+     "t": "button",
+     "l": "Sun, Aug 1 Send: the day’s details"
+    },
+    {
+     "t": "button",
+     "l": "Mon, Aug 2 Buy protein, perishables, and ice (day before or morning of)"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Aug 3 The day 6 steps on the day · starts 3 PM"
+    },
+    {
+     "t": "button",
+     "l": "Plan parts · 1 of 6 · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Lean $1,400 $117 a head"
+    },
+    {
+     "t": "button",
+     "l": "Mid‑range Covers your plan’s $476 $3,800 $317 a head"
+    },
+    {
+     "t": "button",
+     "l": "All-out $6,200 $517 a head"
+    },
+    {
+     "t": "button",
+     "l": "A different amount"
+    },
+    {
+     "t": "button",
+     "l": "Plan with $3,800"
+    },
+    {
+     "t": "button",
+     "l": "L later"
+    },
+    {
+     "t": "button",
+     "l": "Plan the food other steps wait on this"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "How is food handled? · 2 open"
+    },
+    {
+     "t": "button",
+     "l": "Add a rain backup"
+    },
+    {
+     "t": "button",
+     "l": "Set your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 4 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 6 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 0 of 36 done"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "What to bring 5 still needed"
+    },
+    {
+     "t": "button",
+     "l": "Add a helper"
+    },
+    {
+     "t": "button",
+     "l": "Add who’s helping A name and the job; it lands on your checklist with their name"
+    }
+   ]
+  },
+  {
+   "id": "r2flip-reunion-03-plan-after",
+   "url": "?elegant=1&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Family Reunion \nTue, Aug 3\n, your plans\n,\nSearch\n⌘K\nNext step\nYour plan\nThe Day\nAfter\nYour plan\nDate & time\nDate\nOpen\nVenue\nVenue\nOpen\nGuests & invite\nGuests\nOpen\nFood, drinks & supplies\nFood\nOpen\nYour money\nMoney\nNeeds you\nPeople you’re hiring\nHiring\nOpen\nSpace, seats & helpers\nSpace\nOpen\nYour days\nDays\nWho sits where\nSeats\nOpen\nYour checklist\nChecklist\nOpen\nCalendar\nCalendar\nCalls to make\nCalls\nOpen\nFeeling stuck?\nSettings\nCalendar\nMonths\nToday · Mon, Dec 14\nNothing due today — next is Thursday\nThu, May 20\nCall the park / reserve the pavilion and confirm what it includes (tables, grills, power, parking)\nSun, May 23\nCheck whether a reservation permit, alcohol rule, or amplified-sound rule applies\nTue, May 25\nList every household and a contact for each; flag out-of-town travelers\nSat, May 29\nRecruit 3-5 volunteers (setup, grill, registration table, kids, cleanup)\nTue, Jun 8\nSend save-the-date / invite with date, place, time, and what to bring\nWed, Jun 9\nHow is food handled?\n+ 1 more\nTue, Jun 22\nSet up the dish sign-up by category (or last-name letter) and share the link\nThu, Jun 24\nClaim the host staples nobody signs up for: ice, drinks, paper goods, condiments\nSat, Jun 26\nReserve any tents, extra tables/chairs, or a bounce house\nMon, Jun 28\nConfirm restrooms — park facilities or order a portable unit for a remote site\nTue, Jul 13\nChase non-responders by household; lock an adult/kid headcount\nTue, Jul 20\nName the group-photo shooter and put the photo on the schedule at a fixed time\n+ 1 more\nWed, Jul 21\nWrite the day’s schedule: arrival, photo, meal, games, cleanup — assign each to a volunteer\nThu, Jul 22\nPrep name tags, markers, and a sign-in / contact-update sheet for the registration table\nTue, Jul 27\nCheck the 7-day forecast; confirm the rain backup (indoor space or tent on hold)\n+ 1 more\nSat, Jul 31\nBuy drinks, water, paper goods, trash bags, sunscreen, bug spray, games\nSun, Aug 1\nSend: the day’s details\nMon, Aug 2\nBuy protein, perishables, and ice (day before or morning of)\nTue, Aug 3\nThe day\n6 steps on the day · starts 3 PM\nPlan parts · 1 of 6\n · \nWhat’s counted ▾\nToday’s session\n0\nnothing due today\nWaiting on others\n0\nno one to wait on\nBudget · $3,800 suggested\nHow much do you want to spend?\nLean\n$1,400\n$117 a head\nMid‑range\nCovers your plan’s $476\n$3,800\n$317 a head\nAll-out\n$6,200\n$517 a head\nA different amount\nHow we got these · 5 things not included\nPlan with $3,800\ndoes it\nL\nlater\nThen, in order\nPlan the food\nother steps wait on this\nConfirm the start time\nAdd your address\nWhat’s counted\nClose ▴\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n1 of 6 parts of your plan handled · 1 needs unblocking\nYour plan, part by part\nConfirm the first day’s start time\nAdd your address\nGuests\nhandled\nHow is food handled? · 2 open\nAdd a rain backup\nSet your budget\nProtect the moment: The group photo — everyone in the frame, nobody missing for once.\n+ 4 more worth protecting\nCalls to make\nWorth a look — 6 open\nChecklist\nWorth a look — 0 of 36 done\n12 guests\nClose what’s counted ▴\n↑ ↓ move · Enter opens · / find · Esc goes back",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Family Reunion Tue, Aug 3 , your plans ,"
+    },
+    {
+     "t": "button",
+     "l": "Search ⌘K"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Your plan · 0 of 13 sections done"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Open"
+    },
+    {
+     "t": "button",
+     "l": "Venue Venue Open"
+    },
+    {
+     "t": "button",
+     "l": "Guests & invite Guests Open"
+    },
+    {
+     "t": "button",
+     "l": "Food, drinks & supplies Food Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Money Needs you"
+    },
+    {
+     "t": "button",
+     "l": "People you’re hiring Hiring Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Space Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days Days"
+    },
+    {
+     "t": "button",
+     "l": "Who sits where Seats Open"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck?"
+    },
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Open the calendar"
+    },
+    {
+     "t": "button",
+     "l": "Months"
+    },
+    {
+     "t": "button",
+     "l": "Today · Mon, Dec 14 Nothing due today — next is Thursday"
+    },
+    {
+     "t": "button",
+     "l": "Thu, May 20 Call the park / reserve the pavilion and confirm what it includes (t"
+    },
+    {
+     "t": "button",
+     "l": "Sun, May 23 Check whether a reservation permit, alcohol rule, or amplified-sound"
+    },
+    {
+     "t": "button",
+     "l": "Tue, May 25 List every household and a contact for each; flag out-of-town travel"
+    },
+    {
+     "t": "button",
+     "l": "Sat, May 29 Recruit 3-5 volunteers (setup, grill, registration table, kids, clea"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jun 8 Send save-the-date / invite with date, place, time, and what to bring"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Jun 9 How is food handled? + 1 more"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jun 22 Set up the dish sign-up by category (or last-name letter) and share "
+    },
+    {
+     "t": "button",
+     "l": "Thu, Jun 24 Claim the host staples nobody signs up for: ice, drinks, paper goods"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Jun 26 Reserve any tents, extra tables/chairs, or a bounce house"
+    },
+    {
+     "t": "button",
+     "l": "Mon, Jun 28 Confirm restrooms — park facilities or order a portable unit for a r"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jul 13 Chase non-responders by household; lock an adult/kid headcount"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jul 20 Name the group-photo shooter and put the photo on the schedule at a "
+    },
+    {
+     "t": "button",
+     "l": "Wed, Jul 21 Write the day’s schedule: arrival, photo, meal, games, cleanup — ass"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Jul 22 Prep name tags, markers, and a sign-in / contact-update sheet for th"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jul 27 Check the 7-day forecast; confirm the rain backup (indoor space or t"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Jul 31 Buy drinks, water, paper goods, trash bags, sunscreen, bug spray, ga"
+    },
+    {
+     "t": "button",
+     "l": "Sun, Aug 1 Send: the day’s details"
+    },
+    {
+     "t": "button",
+     "l": "Mon, Aug 2 Buy protein, perishables, and ice (day before or morning of)"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Aug 3 The day 6 steps on the day · starts 3 PM"
+    },
+    {
+     "t": "button",
+     "l": "Plan parts · 1 of 6 · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Lean $1,400 $117 a head"
+    },
+    {
+     "t": "button",
+     "l": "Mid‑range Covers your plan’s $476 $3,800 $317 a head"
+    },
+    {
+     "t": "button",
+     "l": "All-out $6,200 $517 a head"
+    },
+    {
+     "t": "button",
+     "l": "A different amount"
+    },
+    {
+     "t": "button",
+     "l": "Plan with $3,800"
+    },
+    {
+     "t": "button",
+     "l": "L later"
+    },
+    {
+     "t": "button",
+     "l": "Plan the food other steps wait on this"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "How is food handled? · 2 open"
+    },
+    {
+     "t": "button",
+     "l": "Add a rain backup"
+    },
+    {
+     "t": "button",
+     "l": "Set your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 4 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 6 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 0 of 36 done"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    }
+   ]
+  },
+  {
+   "id": "r2flip-reunion-04-lodging-after-flip",
+   "url": "?demo=lodging&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Where everyone stays\nNot a destination event.\nThis cockpit only has a job when guests are traveling in for the event.",
+   "controls": []
+  }
+ ],
+ "fails": [],
+ "sheets": {
+  "Date & time": {
+   "hits": [
+    "Tue, May 25 List every household and a contact for each; flag out-of-town travel",
+    "Your days The trip, day by day"
+   ],
+   "textHits": []
+  },
+  "Venue": {
+   "hits": [
+    "Tue, May 25 List every household and a contact for each; flag out-of-town travel"
+   ],
+   "textHits": []
+  },
+  "Guests & invite": {
+   "hits": [
+    "Tue, May 25 List every household and a contact for each; flag out-of-town travel"
+   ],
+   "textHits": []
+  },
+  "Space, seats & helpers": {
+   "hits": [
+    "Tue, May 25 List every household and a contact for each; flag out-of-town travel"
+   ],
+   "textHits": []
+  },
+  "Your checklist": {
+   "hits": [
+    "Tue, May 25 List every household and a contact for each; flag out-of-town travel",
+    "List every household and a contact for each; flag out-of-town travelers Tue, May",
+    "List every household and a contact for each; flag out-of-town travelers Tue, May"
+   ],
+   "textHits": [
+    "List every household and a contact for each; flag out-of-town travelers",
+    "List every household and a contact for each; flag out-of-town travelers"
+   ]
+  },
+  "Make it yours": {
+   "error": "locator.waitFor: Timeout 5000ms exceeded."
+  },
+  "You & settings": {
+   "error": "locator.waitFor: Timeout 5000ms exceeded."
+  },
+  "Split the costs": {
+   "error": "locator.waitFor: Timeout 5000ms exceeded."
+  }
+ },
+ "created": {
+  "id": "cust-mxniq3k0-r31r2u",
+  "rsvpCode": "7dgtLFO8stsEpU9B4O1BVg",
+  "inviteStyle": "auto",
+  "createdAt": "2026-12-14T17:00:00.000Z",
+  "name": "Family Reunion",
+  "honoree": "",
+  "type": "Reunion",
+  "date": "2027-08-03",
+  "endDate": "2027-08-07",
+  "recordKind": "host_event",
+  "venue": "",
+  "venueKind": "",
+  "venueCity": "",
+  "cityHeard": "Asheville",
+  "guestMode": "count",
+  "guestModeSource": "default",
+  "guestEstimate": 12,
+  "guestCountSource": "host",
+  "totalBudget": "",
+  "guestsStayOvernight": true,
+  "overnightBasis": "multi-day-span",
+  "createdFromText": "Family reunion in Asheville Aug 3 to Aug 7 for 12",
+  "budget": [],
+  "guests": [],
+  "vendors": [],
+  "timeline": [
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-venue-call",
+    "week": "3 months out",
+    "leadDays": -75,
+    "task": "Call the park / reserve the pavilion and confirm what it includes (tables, grills, power, parking)",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-venue-call"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-permit-check",
+    "week": "2 months out",
+    "leadDays": -72,
+    "task": "Check whether a reservation permit, alcohol rule, or amplified-sound rule applies",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-permit-check"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-list-households",
+    "week": "2 months out",
+    "leadDays": -70,
+    "task": "List every household and a contact for each; flag out-of-town travelers",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-list-households"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-recruit-volunteers",
+    "week": "2 months out",
+    "leadDays": -66,
+    "task": "Recruit 3-5 volunteers (setup, grill, registration table, kids, cleanup)",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-recruit-volunteers"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-send-invite",
+    "week": "2 months out",
+    "leadDays": -56,
+    "task": "Send save-the-date / invite with date, place, time, and what to bring",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-send-invite"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-decide-food",
+    "week": "2 months out",
+    "leadDays": -55,
+    "task": "How is food handled?",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-decide-food"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-tell-food",
+    "week": "2 months out",
+    "leadDays": -55,
+    "task": "Tell guests the food plan",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-tell-food"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-signup-categories",
+    "week": "1 months out",
+    "leadDays": -42,
+    "task": "Set up the dish sign-up by category (or last-name letter) and share the link",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-signup-categories"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-host-staples",
+    "week": "1 months out",
+    "leadDays": -40,
+    "task": "Claim the host staples nobody signs up for: ice, drinks, paper goods, condiments",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-host-staples"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-book-rentals",
+    "week": "1 months out",
+    "leadDays": -38,
+    "task": "Reserve any tents, extra tables/chairs, or a bounce house",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-book-rentals"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-restroom-plan",
+    "week": "1 months out",
+    "leadDays": -36,
+    "task": "Confirm restrooms — park facilities or order a portable unit for a remote site",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-restroom-plan"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-chase-rsvps",
+    "week": "1 month out",
+    "leadDays": -21,
+    "task": "Chase non-responders by household; lock an adult/kid headcount",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-chase-rsvps"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-photographer",
+    "week": "2 weeks out",
+    "leadDays": -14,
+    "task": "Name the group-photo shooter and put the photo on the schedule at a fixed time",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-photographer"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-fa-bringers",
+    "week": "2 weeks out",
+    "leadDays": -14,
+    "task": "Ask who is bringing which dish, and put their names on the Bringing list",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "food",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "fa-bringers",
+     "derived": "food-approach"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-runofshow",
+    "week": "2 weeks out",
+    "leadDays": -13,
+    "task": "Write the day’s schedule: arrival, photo, meal, games, cleanup — assign each to a volunteer",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-runofshow"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-nametags",
+    "week": "2 weeks out",
+    "leadDays": -12,
+    "task": "Prep name tags, markers, and a sign-in / contact-update sheet for the registration table",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-nametags"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-weather-check",
+    "week": "Week of",
+    "leadDays": -7,
+    "task": "Check the 7-day forecast; confirm the rain backup (indoor space or tent on hold)",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-weather-check"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-reconfirm-vendors",
+    "week": "Week of",
+    "leadDays": -7,
+    "task": "Reconfirm every booked vendor and rental a week out: date, delivery window, headcount, and who they call on the day",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "vendor",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-reconfirm-vendors"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-shop-dry",
+    "week": "Week of",
+    "leadDays": -3,
+    "task": "Buy drinks, water, paper goods, trash bags, sunscreen, bug spray, games",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "purchasing",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-shop-dry"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-shop-fresh",
+    "week": "Day before",
+    "leadDays": -1,
+    "task": "Buy protein, perishables, and ice (day before or morning of)",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "purchasing",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-shop-fresh"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-load-coolers",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Ice the coolers, set up drink stations, light the grill",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "setup",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-load-coolers"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-set-tables",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Set tables, shade canopies, seating; stage the food/serving table",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "setup",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-set-tables"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-reg-table",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Set up the registration table: name tags, sign-in sheet, marker",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "setup",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-reg-table"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-trash-stations",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Place trash + recycling bins at multiple points with spare bags",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "setup",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-trash-stations"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-call-photo",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "At the set time, call everyone in for the group photo before anyone leaves",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "execution",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-call-photo"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-cleanup-sweep",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Bag trash, collect rentals/coolers, walk the site for left items and litter",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "cleanup",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-cleanup-sweep"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-return-family",
+    "week": "2 days after",
+    "leadDays": 2,
+    "task": "Get every borrowed cooler, canopy, roaster, and folding chair back to the household it came from, matched against the list you made loading in",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "cleanup",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-return-family"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-photo-send",
+    "week": "3 days after",
+    "leadDays": 3,
+    "task": "Send the full-resolution group photo to one contact in every household — the file itself, not a link that expires, because half the family will want it printed",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "photo",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-photo-send"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-photo-album",
+    "week": "3 days after",
+    "leadDays": 3,
+    "task": "Open one shared album and ask everyone to drop their phone photos in this week, while the day is still on the camera roll",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "photo",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-photo-album"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-photo-mail",
+    "week": "3 days after",
+    "leadDays": 3,
+    "task": "Print the group photo for the elders and anyone who does not use a phone for pictures, and mail it",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "photo",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-photo-mail"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-settle-receipts",
+    "week": "7 days after",
+    "leadDays": 7,
+    "task": "Collect every receipt — pavilion fee, meat, ice, paper goods, shirts, rentals — and total what the day actually cost against what came in",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "budget",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-settle-receipts"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-settle-reimburse",
+    "week": "7 days after",
+    "leadDays": 7,
+    "task": "Pay back everyone who fronted money, by name and in full, before anyone has to ask",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "budget",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-settle-reimburse"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-settle-share",
+    "week": "7 days after",
+    "leadDays": 7,
+    "task": "Send the family the plain final tally — what came in, what went out, and what is left in the pot for next time",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "budget",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-settle-share"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-update-roster",
+    "week": "14 days after",
+    "leadDays": 14,
+    "task": "Type the sign-in sheet into the family contact list while the handwriting is fresh — new addresses, new phone numbers, new babies, and who moved",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-update-roster"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-next-date",
+    "week": "14 days after",
+    "leadDays": 14,
+    "task": "Ask the family for the next reunion year and month now, while everyone is still saying \"we should do this more often\"",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-next-date"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-r31r2u-t-next-committee",
+    "week": "14 days after",
+    "leadDays": 14,
+    "task": "Name who is carrying the next one — a host or a committee, out loud and in writing — so it is not one person's job by default again",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Reunion playbook",
+     "taskId": "t-next-committee"
+    }
+   }
+  ],
+  "startTime": "15:00",
+  "startTimeSource": "derived",
+  "startTimeWhy": "Most reunions are afternoon gatherings, so we set a 3:00 PM start to plan around — this is a starting point, not your plan. Change it to whatever is true.",
+  "startTimeBasis": "rule-of-thumb",
+  "startTimeMeans": "arrival",
+  "passRequired": true,
+  "passReasons": [
+   "multi-day"
+  ],
+  "briefSharedVendorIds": [],
+  "checklistCount": {
+   "done": 0,
+   "total": 36
+  }
+ },
+ "railBefore": [
+  "Icons only",
+  "Family Reunion Tue, Aug 3 , your plans ,",
+  "Search ⌘K",
+  "Next step",
+  "Your plan",
+  "The Day",
+  "After",
+  "Date & time Date Open",
+  "Venue Venue Open",
+  "Guests & invite Guests Open",
+  "Food, drinks & supplies Food Open",
+  "Your money Money Needs you",
+  "People you’re hiring Hiring Open",
+  "Space, seats & helpers Space Open",
+  "Your days Days",
+  "Who sits where Seats Open",
+  "Your checklist Checklist Open",
+  "Calendar Calendar",
+  "Calls to make Calls Open",
+  "What could go wrongRisksOpen",
+  "If it rainsIf it rainsOpen",
+  "MessagesMessages",
+  "Split the costsSplit",
+  "Make it yoursMake it yoursOpen",
+  "Share with familyFamily",
+  "Co-hostsCo-hosts",
+  "Ask No GuessworkAsk No Guesswork",
+  "The One-Event Pass · $39 · one eventPass",
+  "You & settingsSettings",
+  "Feeling stuck?",
+  "Settings"
+ ],
+ "toggleSeen": 0,
+ "toggleBefore": null,
+ "evAfterToggle": {
+  "type": "Reunion",
+  "venueCity": ""
+ },
+ "railAfter": [
+  "Icons only",
+  "Family Reunion Tue, Aug 3 , your plans ,",
+  "Search ⌘K",
+  "Next step",
+  "Your plan",
+  "The Day",
+  "After",
+  "Date & time Date Open",
+  "Venue Venue Open",
+  "Guests & invite Guests Open",
+  "Food, drinks & supplies Food Open",
+  "Your money Money Needs you",
+  "People you’re hiring Hiring Open",
+  "Space, seats & helpers Space Open",
+  "Your days Days",
+  "Who sits where Seats Open",
+  "Your checklist Checklist Open",
+  "Calendar Calendar",
+  "Calls to make Calls Open",
+  "What could go wrongRisksOpen",
+  "If it rainsIf it rainsOpen",
+  "MessagesMessages",
+  "Split the costsSplit",
+  "Make it yoursMake it yoursOpen",
+  "Share with familyFamily",
+  "Co-hostsCo-hosts",
+  "Ask No GuessworkAsk No Guesswork",
+  "The One-Event Pass · $39 · one eventPass",
+  "You & settingsSettings",
+  "Feeling stuck?",
+  "Settings"
+ ]
+}

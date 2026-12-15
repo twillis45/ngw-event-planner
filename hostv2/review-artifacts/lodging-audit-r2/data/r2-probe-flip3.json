@@ -1,0 +1,16 @@
+{
+ "evBefore": {
+  "type": "Bachelor Party"
+ },
+ "toggleBefore": "no",
+ "toggleAfter": "yes",
+ "evAfter": {
+  "isDestination": true
+ },
+ "toastText": [
+  "Destination event — guests traveling to a lodging/venue combo",
+  "Marked as a destination event. Lodging, transport, and travel decisions are now in your plan.",
+  "Marked as a destination event. Lodging, transport, and travel decisions are now in your plan."
+ ],
+ "lodgingAfter": "The rest of the plan\n\nWhere everyone stays\n\nSaved on this device only.\n\nThe town\n1 of 5\nName the town.\n\nAirbnb, Vrbo and hotel searches all need a place. Mar 6–Mar 9 and 8 guests are already filled in.\n\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\n\nTHE ONE GAP\n\nThis is what the event already say"
+}

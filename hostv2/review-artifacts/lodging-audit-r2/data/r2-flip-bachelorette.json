@@ -1,0 +1,998 @@
+{
+ "kind": "flip-bachelorette",
+ "text": "Bachelorette weekend in Austin April 2-4 for 9",
+ "steps": [
+  {
+   "id": "r2flip-bachelorette-01-plan-before",
+   "url": "?elegant=1&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Bachelorette Weekend \nFri, Apr 2\n, your plans\n,\nSearch\n⌘K\nNext step\nYour plan\nThe Day\nAfter\nYour plan\nDate & time\nDate\nOpen\nVenue\nVenue\nOpen\nGuests & invite\nGuests\nOpen\nFood, drinks & supplies\nFood\nOpen\nYour money\nMoney\nNeeds you\nPeople you’re hiring\nHiring\nOpen\nSpace, seats & helpers\nSpace\nOpen\nYour days\nDays\nWho sits where\nSeats\nOpen\nYour checklist\nChecklist\nOpen\nCalendar\nCalendar\nCalls to make\nCalls\nOpen\nFeeling stuck?\nSettings\nCalendar\nMonths\nToday · Mon, Dec 14\nNothing due today — next is Wednesday\nWed, Mar 3\nAgree the per-person number and the 'we cover the bride' rule\n+ 1 more\nFri, Mar 12\nBook lodging, dinner reservation (deposit/card), party bus or pre-stage rideshare\nMon, Mar 15\nSend itinerary + cost-split + RSVP-by + dietary/no-alcohol ask; collect deposits via app\nFri, Mar 26\nName a sober point person, set a buddy system + meetup spot, pre-load rideshare, share live location, save the Airbnb/hotel address in everyone's phone\nMon, Mar 29\nChase non-responders; confirm reservation party size + transport seat count\nTue, Mar 30\nSash/banner/decor, favors + matching items, games, liquor, mixers, paper goods\nWed, Mar 31\nSend: the day’s details\nThu, Apr 1\nApps/grazing, garnishes, bubbly, juice, electrolytes, and lots of water\nFri, Apr 2\nThe day\n2 steps on the day · starts 3 PM\nPlan parts · 1 of 5\n · \nWhat’s counted ▾\nToday’s session\n0\nnothing due today\nWaiting on others\n0\nno one to wait on\nBudget · $2,100 suggested\nHow much do you want to spend?\nLean\n$800\n$89 a head\nMid‑range\nCovers your plan’s $444\n$2,100\n$233 a head\nAll-out\n$3,400\n$378 a head\nA different amount\nHow we got these · 5 things not included\nPlan with $2,100\ndoes it\nL\nlater\nThen, in order\nPlan the food\nother steps wait on this\nConfirm the start time\nAdd your address\nWhat’s counted\nClose ▴\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n1 of 5 parts of your plan handled · 1 needs unblocking\nYour plan, part by part\nConfirm the first day’s start time\nAdd your address\nGuests\nhandled\nDecide what you're serving · 1 open\nSet your budget\nProtect the moment: The bride walks in and doesn't know what's coming — then she sees everyone.\n+ 3 more worth protecting\nCalls to make\nWorth a look — 3 open\nChecklist\nWorth a look — 0 of 10 done\n9 guests\nClose what’s counted ▴\n↑ ↓ move · Enter opens · / find · Esc goes back",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Bachelorette Weekend Fri, Apr 2 , your plans ,"
+    },
+    {
+     "t": "button",
+     "l": "Search ⌘K"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Your plan · 0 of 12 sections done"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Open"
+    },
+    {
+     "t": "button",
+     "l": "Venue Venue Open"
+    },
+    {
+     "t": "button",
+     "l": "Guests & invite Guests Open"
+    },
+    {
+     "t": "button",
+     "l": "Food, drinks & supplies Food Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Money Needs you"
+    },
+    {
+     "t": "button",
+     "l": "People you’re hiring Hiring Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Space Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days Days"
+    },
+    {
+     "t": "button",
+     "l": "Who sits where Seats Open"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck?"
+    },
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Open the calendar"
+    },
+    {
+     "t": "button",
+     "l": "Months"
+    },
+    {
+     "t": "button",
+     "l": "Today · Mon, Dec 14 Nothing due today — next is Wednesday"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Mar 3 Agree the per-person number and the 'we cover the bride' rule + 1 mor"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Mar 12 Book lodging, dinner reservation (deposit/card), party bus or pre-st"
+    },
+    {
+     "t": "button",
+     "l": "Mon, Mar 15 Send itinerary + cost-split + RSVP-by + dietary/no-alcohol ask; coll"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Mar 26 Name a sober point person, set a buddy system + meetup spot, pre-loa"
+    },
+    {
+     "t": "button",
+     "l": "Mon, Mar 29 Chase non-responders; confirm reservation party size + transport sea"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Mar 30 Sash/banner/decor, favors + matching items, games, liquor, mixers, p"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Mar 31 Send: the day’s details"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Apr 1 Apps/grazing, garnishes, bubbly, juice, electrolytes, and lots of wat"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Apr 2 The day 2 steps on the day · starts 3 PM"
+    },
+    {
+     "t": "button",
+     "l": "Plan parts · 1 of 5 · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Lean $800 $89 a head"
+    },
+    {
+     "t": "button",
+     "l": "Mid‑range Covers your plan’s $444 $2,100 $233 a head"
+    },
+    {
+     "t": "button",
+     "l": "All-out $3,400 $378 a head"
+    },
+    {
+     "t": "button",
+     "l": "A different amount"
+    },
+    {
+     "t": "button",
+     "l": "Plan with $2,100"
+    },
+    {
+     "t": "button",
+     "l": "L later"
+    },
+    {
+     "t": "button",
+     "l": "Plan the food other steps wait on this"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Decide what you're serving · 1 open"
+    },
+    {
+     "t": "button",
+     "l": "Set your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 3 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 3 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 0 of 10 done"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    }
+   ]
+  },
+  {
+   "id": "r2flip-bachelorette-02-space-sheet",
+   "url": "?elegant=1&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Space, seats & helpers\n4 still to get\nWhat to bring\n4 still needed\nWho’s helping\nAdd\nWho’s helping\n0\nNobody is helping yet. Add a name and the job; it lands on your checklist with their name.\nAdd who’s helping\nA name and the job; it lands on your checklist with their name",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Bachelorette Weekend Fri, Apr 2 , your plans ,"
+    },
+    {
+     "t": "button",
+     "l": "Search ⌘K"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Your plan · 0 of 12 sections done"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Open"
+    },
+    {
+     "t": "button",
+     "l": "Venue Venue Open"
+    },
+    {
+     "t": "button",
+     "l": "Guests & invite Guests Open"
+    },
+    {
+     "t": "button",
+     "l": "Food, drinks & supplies Food Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Money Needs you"
+    },
+    {
+     "t": "button",
+     "l": "People you’re hiring Hiring Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Space Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days Days"
+    },
+    {
+     "t": "button",
+     "l": "Who sits where Seats Open"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck?"
+    },
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Open the calendar"
+    },
+    {
+     "t": "button",
+     "l": "Months"
+    },
+    {
+     "t": "button",
+     "l": "Today · Mon, Dec 14 Nothing due today — next is Wednesday"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Mar 3 Agree the per-person number and the 'we cover the bride' rule + 1 mor"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Mar 12 Book lodging, dinner reservation (deposit/card), party bus or pre-st"
+    },
+    {
+     "t": "button",
+     "l": "Mon, Mar 15 Send itinerary + cost-split + RSVP-by + dietary/no-alcohol ask; coll"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Mar 26 Name a sober point person, set a buddy system + meetup spot, pre-loa"
+    },
+    {
+     "t": "button",
+     "l": "Mon, Mar 29 Chase non-responders; confirm reservation party size + transport sea"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Mar 30 Sash/banner/decor, favors + matching items, games, liquor, mixers, p"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Mar 31 Send: the day’s details"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Apr 1 Apps/grazing, garnishes, bubbly, juice, electrolytes, and lots of wat"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Apr 2 The day 2 steps on the day · starts 3 PM"
+    },
+    {
+     "t": "button",
+     "l": "Plan parts · 1 of 5 · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Lean $800 $89 a head"
+    },
+    {
+     "t": "button",
+     "l": "Mid‑range Covers your plan’s $444 $2,100 $233 a head"
+    },
+    {
+     "t": "button",
+     "l": "All-out $3,400 $378 a head"
+    },
+    {
+     "t": "button",
+     "l": "A different amount"
+    },
+    {
+     "t": "button",
+     "l": "Plan with $2,100"
+    },
+    {
+     "t": "button",
+     "l": "L later"
+    },
+    {
+     "t": "button",
+     "l": "Plan the food other steps wait on this"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Decide what you're serving · 1 open"
+    },
+    {
+     "t": "button",
+     "l": "Set your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 3 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 3 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 0 of 10 done"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "What to bring 4 still needed"
+    },
+    {
+     "t": "button",
+     "l": "Add a helper"
+    },
+    {
+     "t": "button",
+     "l": "Add who’s helping A name and the job; it lands on your checklist with their name"
+    }
+   ]
+  },
+  {
+   "id": "r2flip-bachelorette-03-plan-after",
+   "url": "?elegant=1&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Bachelorette Weekend \nFri, Apr 2\n, your plans\n,\nSearch\n⌘K\nNext step\nYour plan\nThe Day\nAfter\nYour plan\nDate & time\nDate\nOpen\nVenue\nVenue\nOpen\nGuests & invite\nGuests\nOpen\nFood, drinks & supplies\nFood\nOpen\nYour money\nMoney\nNeeds you\nPeople you’re hiring\nHiring\nOpen\nSpace, seats & helpers\nSpace\nOpen\nYour days\nDays\nWho sits where\nSeats\nOpen\nYour checklist\nChecklist\nOpen\nCalendar\nCalendar\nCalls to make\nCalls\nOpen\nFeeling stuck?\nSettings\nCalendar\nMonths\nToday · Mon, Dec 14\nNothing due today — next is Wednesday\nWed, Mar 3\nAgree the per-person number and the 'we cover the bride' rule\n+ 1 more\nFri, Mar 12\nBook lodging, dinner reservation (deposit/card), party bus or pre-stage rideshare\nMon, Mar 15\nSend itinerary + cost-split + RSVP-by + dietary/no-alcohol ask; collect deposits via app\nFri, Mar 26\nName a sober point person, set a buddy system + meetup spot, pre-load rideshare, share live location, save the Airbnb/hotel address in everyone's phone\nMon, Mar 29\nChase non-responders; confirm reservation party size + transport seat count\nTue, Mar 30\nSash/banner/decor, favors + matching items, games, liquor, mixers, paper goods\nWed, Mar 31\nSend: the day’s details\nThu, Apr 1\nApps/grazing, garnishes, bubbly, juice, electrolytes, and lots of water\nFri, Apr 2\nThe day\n2 steps on the day · starts 3 PM\nPlan parts · 1 of 5\n · \nWhat’s counted ▾\nToday’s session\n0\nnothing due today\nWaiting on others\n0\nno one to wait on\nBudget · $2,100 suggested\nHow much do you want to spend?\nLean\n$800\n$89 a head\nMid‑range\nCovers your plan’s $444\n$2,100\n$233 a head\nAll-out\n$3,400\n$378 a head\nA different amount\nHow we got these · 5 things not included\nPlan with $2,100\ndoes it\nL\nlater\nThen, in order\nPlan the food\nother steps wait on this\nConfirm the start time\nAdd your address\nWhat’s counted\nClose ▴\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n1 of 5 parts of your plan handled · 1 needs unblocking\nYour plan, part by part\nConfirm the first day’s start time\nAdd your address\nGuests\nhandled\nDecide what you're serving · 1 open\nSet your budget\nProtect the moment: The bride walks in and doesn't know what's coming — then she sees everyone.\n+ 3 more worth protecting\nCalls to make\nWorth a look — 3 open\nChecklist\nWorth a look — 0 of 10 done\n9 guests\nClose what’s counted ▴\n↑ ↓ move · Enter opens · / find · Esc goes back",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Bachelorette Weekend Fri, Apr 2 , your plans ,"
+    },
+    {
+     "t": "button",
+     "l": "Search ⌘K"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Your plan · 0 of 12 sections done"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Open"
+    },
+    {
+     "t": "button",
+     "l": "Venue Venue Open"
+    },
+    {
+     "t": "button",
+     "l": "Guests & invite Guests Open"
+    },
+    {
+     "t": "button",
+     "l": "Food, drinks & supplies Food Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Money Needs you"
+    },
+    {
+     "t": "button",
+     "l": "People you’re hiring Hiring Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Space Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days Days"
+    },
+    {
+     "t": "button",
+     "l": "Who sits where Seats Open"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck?"
+    },
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Open the calendar"
+    },
+    {
+     "t": "button",
+     "l": "Months"
+    },
+    {
+     "t": "button",
+     "l": "Today · Mon, Dec 14 Nothing due today — next is Wednesday"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Mar 3 Agree the per-person number and the 'we cover the bride' rule + 1 mor"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Mar 12 Book lodging, dinner reservation (deposit/card), party bus or pre-st"
+    },
+    {
+     "t": "button",
+     "l": "Mon, Mar 15 Send itinerary + cost-split + RSVP-by + dietary/no-alcohol ask; coll"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Mar 26 Name a sober point person, set a buddy system + meetup spot, pre-loa"
+    },
+    {
+     "t": "button",
+     "l": "Mon, Mar 29 Chase non-responders; confirm reservation party size + transport sea"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Mar 30 Sash/banner/decor, favors + matching items, games, liquor, mixers, p"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Mar 31 Send: the day’s details"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Apr 1 Apps/grazing, garnishes, bubbly, juice, electrolytes, and lots of wat"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Apr 2 The day 2 steps on the day · starts 3 PM"
+    },
+    {
+     "t": "button",
+     "l": "Plan parts · 1 of 5 · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Lean $800 $89 a head"
+    },
+    {
+     "t": "button",
+     "l": "Mid‑range Covers your plan’s $444 $2,100 $233 a head"
+    },
+    {
+     "t": "button",
+     "l": "All-out $3,400 $378 a head"
+    },
+    {
+     "t": "button",
+     "l": "A different amount"
+    },
+    {
+     "t": "button",
+     "l": "Plan with $2,100"
+    },
+    {
+     "t": "button",
+     "l": "L later"
+    },
+    {
+     "t": "button",
+     "l": "Plan the food other steps wait on this"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Decide what you're serving · 1 open"
+    },
+    {
+     "t": "button",
+     "l": "Set your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 3 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 3 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 0 of 10 done"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    }
+   ]
+  },
+  {
+   "id": "r2flip-bachelorette-04-lodging-after-flip",
+   "url": "?demo=lodging&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Where everyone stays\nNot a destination event.\nThis cockpit only has a job when guests are traveling in for the event.",
+   "controls": []
+  }
+ ],
+ "fails": [],
+ "sheets": {
+  "Date & time": {
+   "hits": [
+    "Fri, Mar 12 Book lodging, dinner reservation (deposit/card), party bus or pre-st",
+    "Your days The trip, day by day"
+   ],
+   "textHits": []
+  },
+  "Venue": {
+   "hits": [
+    "Fri, Mar 12 Book lodging, dinner reservation (deposit/card), party bus or pre-st"
+   ],
+   "textHits": []
+  },
+  "Guests & invite": {
+   "hits": [
+    "Fri, Mar 12 Book lodging, dinner reservation (deposit/card), party bus or pre-st"
+   ],
+   "textHits": []
+  },
+  "Space, seats & helpers": {
+   "hits": [
+    "Fri, Mar 12 Book lodging, dinner reservation (deposit/card), party bus or pre-st"
+   ],
+   "textHits": []
+  },
+  "Your checklist": {
+   "hits": [
+    "Fri, Mar 12 Book lodging, dinner reservation (deposit/card), party bus or pre-st",
+    "Book lodging, dinner reservation (deposit/card), party bus or pre-stage rideshar",
+    "Book lodging, dinner reservation (deposit/card), party bus or pre-stage rideshar"
+   ],
+   "textHits": [
+    "Book lodging, dinner reservation (deposit/card), party bus or pre-stage rideshare",
+    "Book lodging, dinner reservation (deposit/card), party bus or pre-stage rideshare"
+   ]
+  },
+  "Make it yours": {
+   "error": "locator.waitFor: Timeout 5000ms exceeded."
+  },
+  "You & settings": {
+   "error": "locator.waitFor: Timeout 5000ms exceeded."
+  },
+  "Split the costs": {
+   "error": "locator.waitFor: Timeout 5000ms exceeded."
+  }
+ },
+ "created": {
+  "id": "cust-mxniq3k0-96crsh",
+  "rsvpCode": "DG66WiT23Qc57RhMmD93ZZ",
+  "inviteStyle": "auto",
+  "createdAt": "2026-12-14T17:00:00.000Z",
+  "name": "Bachelorette Weekend",
+  "honoree": "",
+  "type": "Bachelorette Party",
+  "date": "2027-04-02",
+  "endDate": "2027-04-04",
+  "recordKind": "host_event",
+  "venue": "",
+  "venueKind": "",
+  "venueCity": "",
+  "cityHeard": "Austin",
+  "guestMode": "count",
+  "guestModeSource": "default",
+  "guestEstimate": 9,
+  "guestCountSource": "host",
+  "totalBudget": "",
+  "guestsStayOvernight": true,
+  "overnightBasis": "multi-day-span",
+  "createdFromText": "Bachelorette weekend in Austin April 2-4 for 9",
+  "budget": [],
+  "guests": [],
+  "vendors": [],
+  "timeline": [
+   {
+    "id": "pbt-cust-mxniq3k0-96crsh-t_costsplit",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Agree the per-person number and the 'we cover the bride' rule",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Bachelorette Party playbook",
+     "taskId": "t_costsplit"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-96crsh-t_costsplit_write",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Put the money rule in writing for the group",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Bachelorette Party playbook",
+     "taskId": "t_costsplit_write"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-96crsh-t_book",
+    "week": "1 month out",
+    "leadDays": -21,
+    "task": "Book lodging, dinner reservation (deposit/card), party bus or pre-stage rideshare",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Bachelorette Party playbook",
+     "taskId": "t_book"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-96crsh-t_invite",
+    "week": "1 month out",
+    "leadDays": -18,
+    "task": "Send itinerary + cost-split + RSVP-by + dietary/no-alcohol ask; collect deposits via app",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Bachelorette Party playbook",
+     "taskId": "t_invite"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-96crsh-t_safety",
+    "week": "Week of",
+    "leadDays": -7,
+    "task": "Name a sober point person, set a buddy system + meetup spot, pre-load rideshare, share live location, save the Airbnb/hotel address in everyone's phone",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "safety",
+    "provenance": {
+     "source": "Bachelorette Party playbook",
+     "taskId": "t_safety"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-96crsh-t_rsvp",
+    "week": "Week of",
+    "leadDays": -4,
+    "task": "Chase non-responders; confirm reservation party size + transport seat count",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Bachelorette Party playbook",
+     "taskId": "t_rsvp"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-96crsh-t_nonperish_shop",
+    "week": "Week of",
+    "leadDays": -3,
+    "task": "Sash/banner/decor, favors + matching items, games, liquor, mixers, paper goods",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "shopping",
+    "provenance": {
+     "source": "Bachelorette Party playbook",
+     "taskId": "t_nonperish_shop"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-96crsh-t_fresh_shop",
+    "week": "Day before",
+    "leadDays": -1,
+    "task": "Apps/grazing, garnishes, bubbly, juice, electrolytes, and lots of water",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "shopping",
+    "provenance": {
+     "source": "Bachelorette Party playbook",
+     "taskId": "t_fresh_shop"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-96crsh-t_setup",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Build grazing board, batch the cocktail, hang sash/decor, set games + a visible water station",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "setup",
+    "provenance": {
+     "source": "Bachelorette Party playbook",
+     "taskId": "t_setup"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-96crsh-t_close",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Account for every guest, ride the bride home first/safe, pack favors + gifts, water + trash sweep, settle the tab/split",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "cleanup",
+    "provenance": {
+     "source": "Bachelorette Party playbook",
+     "taskId": "t_close"
+    }
+   }
+  ],
+  "startTime": "15:00",
+  "startTimeSource": "derived",
+  "startTimeWhy": "Most bachelorette parties are afternoon gatherings, so we set a 3:00 PM start to plan around — this is a starting point, not your plan. Change it to whatever is true.",
+  "startTimeBasis": "rule-of-thumb",
+  "startTimeMeans": "arrival",
+  "passRequired": true,
+  "passReasons": [
+   "multi-day"
+  ],
+  "briefSharedVendorIds": [],
+  "checklistCount": {
+   "done": 0,
+   "total": 10
+  }
+ },
+ "railBefore": [
+  "Icons only",
+  "Bachelorette Weekend Fri, Apr 2 , your plans ,",
+  "Search ⌘K",
+  "Next step",
+  "Your plan",
+  "The Day",
+  "After",
+  "Date & time Date Open",
+  "Venue Venue Open",
+  "Guests & invite Guests Open",
+  "Food, drinks & supplies Food Open",
+  "Your money Money Needs you",
+  "People you’re hiring Hiring Open",
+  "Space, seats & helpers Space Open",
+  "Your days Days",
+  "Who sits where Seats Open",
+  "Your checklist Checklist Open",
+  "Calendar Calendar",
+  "Calls to make Calls Open",
+  "What could go wrongRisksOpen",
+  "MessagesMessages",
+  "Split the costsSplit",
+  "Make it yoursMake it yoursOpen",
+  "Share with familyFamily",
+  "Co-hostsCo-hosts",
+  "Ask No GuessworkAsk No Guesswork",
+  "The One-Event Pass · $39 · one eventPass",
+  "You & settingsSettings",
+  "Feeling stuck?",
+  "Settings"
+ ],
+ "toggleSeen": 0,
+ "toggleBefore": null,
+ "evAfterToggle": {
+  "type": "Bachelorette Party",
+  "venueCity": ""
+ },
+ "railAfter": [
+  "Icons only",
+  "Bachelorette Weekend Fri, Apr 2 , your plans ,",
+  "Search ⌘K",
+  "Next step",
+  "Your plan",
+  "The Day",
+  "After",
+  "Date & time Date Open",
+  "Venue Venue Open",
+  "Guests & invite Guests Open",
+  "Food, drinks & supplies Food Open",
+  "Your money Money Needs you",
+  "People you’re hiring Hiring Open",
+  "Space, seats & helpers Space Open",
+  "Your days Days",
+  "Who sits where Seats Open",
+  "Your checklist Checklist Open",
+  "Calendar Calendar",
+  "Calls to make Calls Open",
+  "What could go wrongRisksOpen",
+  "MessagesMessages",
+  "Split the costsSplit",
+  "Make it yoursMake it yoursOpen",
+  "Share with familyFamily",
+  "Co-hostsCo-hosts",
+  "Ask No GuessworkAsk No Guesswork",
+  "The One-Event Pass · $39 · one eventPass",
+  "You & settingsSettings",
+  "Feeling stuck?",
+  "Settings"
+ ]
+}

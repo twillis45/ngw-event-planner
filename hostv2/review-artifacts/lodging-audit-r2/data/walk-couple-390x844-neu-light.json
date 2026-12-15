@@ -1,0 +1,3834 @@
+{
+ "kind": "couple",
+ "tag": "390x844",
+ "look": "neu-light",
+ "text": "Anniversary trip to Charleston June 10-14 for 2",
+ "steps": [
+  {
+   "id": "couple-390x844-neu-light-01-created",
+   "url": "?elegant=1&neu=1&theme=light",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Skip ›\nYour event, started\nAnniversary Trip\nThis is a trip for two.\nYour Event\nREADY\nA couples trip + anniversary. Jun 10–14 (4 nights). Two milestones, one event. I'll plan both. I recognized Couples Trip. Planning starts here.\nCeremony\nAWAITING DECISION\nWhen does the ceremony happen? Before, during, or after the celebration? This decision cascades: it affects your timeline, guest experience, vendor sequence, and risk profile.\nYour address\nAWAITING DECISION\nWhere is your place? Guests, weather and shopping all use it — a city or ZIP works too.\nGuest Planning\nIN PROGRESS\n2 guests. Headcount recorded; no guest names added yet. Add names and record replies in your guest list.\nWhere You Are Staying\nAWAITING DECISION\nNot picked yet · 4 nights to cover. Where you are staying decides the food plan — so this one comes first.\nBuilding Your Day\nREADY TO FILL\n8 moments, hour by hour. Your timeline is ready to fill—every moment can be adjusted as plans crystallize.\nWatch Out\nNEEDS RESEARCH\nGuests may not know if this is a formal ceremony or a party. These aren't fears — they're patterns I see in events like yours.\nYour details are saved. Draft suggestions come from the event playbook — review them before deciding.\nYour original description\nOpen your plan\nCheck and share invite\nChange an answer\nNext step\nYour plan\nThe Day\nAfter\nAdd the state or ZIP for Charleston — a city name alone could be in any state.\nAdd the state or ZIP for Charleston — a city name alone could be in any state.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Skip ›"
+    },
+    {
+     "t": "button",
+     "l": "Open your plan"
+    },
+    {
+     "t": "button",
+     "l": "Check and share invite"
+    },
+    {
+     "t": "button",
+     "l": "Change an answer"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-02-next-step",
+   "url": "?elegant=1&neu=1&theme=light",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Jun 10–Jun 14 · 178 days\nAnniversary Trip\nCouples Trip\nToday\n178 days\n7 this week · 8 later\nAdd your address.\nThe date is close.\nGuests, weather and shopping all use it — a city or ZIP works too.\nYour street, city and state\nSave\nI’ll sort this\nWhat’s counted\nClose ▴\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n2 of 5 parts of your plan handled · 2 need unblocking\nYour plan, part by part\nConfirm the first day’s start time\nAdd your address\nGuests\nhandled\nSort where you are staying\nBudget\nhandled\nProtect the moment: A place or an experience that says something true about the two of you.\n+ 1 more worth protecting\nCalls to make\nWorth a look — 9 open\nChecklist\nWorth a look — 7 late\n2 guests\nBudget set · $3,000\nClose what’s counted ▴\nAnniversary Trip\nNext step\nNext step\nYour plan\nThe Day\nAfter",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "Anniversary Trip"
+    },
+    {
+     "t": "button",
+     "l": "Rename"
+    },
+    {
+     "t": "button",
+     "l": "Your steps by when they’re due: 7 this week · 8 later. Open your checklist."
+    },
+    {
+     "t": "input:text",
+     "l": "For example: 42 Elm Ct, Springfield, VA"
+    },
+    {
+     "t": "button",
+     "l": "Save",
+     "dis": true
+    },
+    {
+     "t": "button",
+     "l": "I’ll sort this"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Sort where you are staying"
+    },
+    {
+     "t": "button",
+     "l": "Budget handled"
+    },
+    {
+     "t": "button",
+     "l": "+ 1 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 9 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 7 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Anniversary Trip. Back to the top"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-03-after-hero-click",
+   "url": "?elegant=1&neu=1&theme=light",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Jun 10–Jun 14 · 178 days\nAnniversary Trip\nCouples Trip\nToday\n178 days\n7 this week · 8 later\nAdd your address.\nThe date is close.\nGuests, weather and shopping all use it — a city or ZIP works too.\nYour street, city and state\nSave\nI’ll sort this\nWhat’s counted\nClose ▴\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n2 of 5 parts of your plan handled · 2 need unblocking\nYour plan, part by part\nConfirm the first day’s start time\nAdd your address\nGuests\nhandled\nSort where you are staying\nBudget\nhandled\nProtect the moment: A place or an experience that says something true about the two of you.\n+ 1 more worth protecting\nCalls to make\nWorth a look — 9 open\nChecklist\nWorth a look — 7 late\n2 guests\nBudget set · $3,000\nClose what’s counted ▴\nAnniversary Trip\nNext step\nNext step\nYour plan\nThe Day\nAfter",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "Anniversary Trip"
+    },
+    {
+     "t": "button",
+     "l": "Rename"
+    },
+    {
+     "t": "button",
+     "l": "Your steps by when they’re due: 7 this week · 8 later. Open your checklist."
+    },
+    {
+     "t": "input:text",
+     "l": "For example: 42 Elm Ct, Springfield, VA"
+    },
+    {
+     "t": "button",
+     "l": "Save",
+     "dis": true
+    },
+    {
+     "t": "button",
+     "l": "I’ll sort this"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Sort where you are staying"
+    },
+    {
+     "t": "button",
+     "l": "Budget handled"
+    },
+    {
+     "t": "button",
+     "l": "+ 1 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 9 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 7 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Anniversary Trip. Back to the top"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-04-lodging-door",
+   "url": "?elegant=1&neu=1&theme=light&demo=lodging",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Name the town.\nAirbnb, Vrbo and hotel searches all need a place. Jun 10–Jun 14 and 2 guests are already filled in.\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nTHE ONE GAP\nThis is what the event already says — accept it or change it.\nUse this town\nProposed from what you typed when you made this event — nothing here was guessed.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, here"
+    },
+    {
+     "t": "button",
+     "l": "Go look"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them"
+    },
+    {
+     "t": "button",
+     "l": "The pick"
+    },
+    {
+     "t": "button",
+     "l": "On the books"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "input:text",
+     "l": "Town"
+    },
+    {
+     "t": "button",
+     "l": "Use this town"
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-05-lodging-after-town",
+   "url": "?elegant=1&neu=1&theme=light&demo=lodging",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Go find some places.\nBring back a link — or the whole results page.\nYour stay: with people · Charleston · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nWHAT THE HOUSE NEEDS\nHas to have · from your event\n4 things ▾\nTable for everyone\nMore than one night together means at least one meal where everyone sits down at once.\nWasher & dryer\nPast a couple of nights, laundry stops being a luxury.\nParking for several\nPeople traveling in arrives in several cars, and a one-car driveway becomes the neighbors' problem.\nA room to escape to\nA few days under one roof needs somewhere to escape to as much as it needs the big room.\nAdd if you want it\n+ Hot tub ·\n+ Pool ·\n+ Pets welcome ·\n+ Step-free access\n+ Kid-ready\n+ Dock / water access\n+ Air conditioning\n+ Gathering allowed in writing\n+ Real beds, not pull-outs\n+ Enough bathrooms\n+ Wifi that holds a call\n+ Enough bedrooms\n+ Free cancellation\n+ Superhost\n+ EV charger\n+ Grill for cooking out\nYours to change. Sources under You & settings → Grounding.\nTHREE DOORS\nAirbnb\nVrbo\nHotels\nThese open with your own answers already in it — Charleston · Jun 10–Jun 14 · 2 guests.\nNo regional figure for Charleston — Inside Airbnb doesn’t publish one for here, so the doors above are the first real prices you’ll see.\nBring one back\nA whole results page works — every card is read right here, and nothing leaves your phone.\nPaste what I copied\nAlready sorted it yourself?",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, here"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them"
+    },
+    {
+     "t": "button",
+     "l": "The pick"
+    },
+    {
+     "t": "button",
+     "l": "On the books"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "button",
+     "l": "Table for everyone — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Washer & dryer — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Parking for several — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "A room to escape to — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Add Hot tub to what the house needs — it filters the search"
+    },
+    {
+     "t": "button",
+     "l": "Add Pool to what the house needs — it filters the search"
+    },
+    {
+     "t": "button",
+     "l": "Add Pets welcome to what the house needs — it filters the search"
+    },
+    {
+     "t": "button",
+     "l": "Add Step-free access to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Kid-ready to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Dock / water access to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Air conditioning to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Gathering allowed in writing to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Real beds, not pull-outs to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Enough bathrooms to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Wifi that holds a call to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Enough bedrooms to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Free cancellation to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Superhost to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add EV charger to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Grill for cooking out to what the house needs"
+    },
+    {
+     "t": "a",
+     "l": "Search Airbnb — opens in a new tab"
+    },
+    {
+     "t": "a",
+     "l": "Open Vrbo — opens in a new tab"
+    },
+    {
+     "t": "a",
+     "l": "Search hotels — opens in a new tab"
+    },
+    {
+     "t": "textarea",
+     "l": "Paste a listing link or a results page"
+    },
+    {
+     "t": "button",
+     "l": "Paste what I copied"
+    },
+    {
+     "t": "input:text",
+     "l": "Where everyone is staying"
+    },
+    {
+     "t": "input:text",
+     "l": "Nightly rate you were quoted"
+    },
+    {
+     "t": "button",
+     "l": "",
+     "dis": true
+    },
+    {
+     "t": "button",
+     "l": "",
+     "dis": true
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-06-lodging-shortlist",
+   "url": "?elegant=1&neu=1&theme=light&demo=lodging",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "2 places — none say how many they sleep.\nSide by side on the things you said matter. Nothing here is scraped.\nYour stay: with people · Charleston · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nThe ones that fit\nInn of the Turquoise Bear\n1 of 2\n+ Add a picture\nno picture yet — this one's still real\nInn of the Turquoise Bear\n$212 a night · one room\nSleeps not known yet\n0 of 4 musts\nGoogle Hotelsfor 4 nights\nPick this place\nIt’s gone\nNot for us\nNo link — Google’s hotel cards point at its advertisers, not the hotel. This one’s still real.\nWhere this came from\nAll 3 of these facts were read off the listing.\nNobody has said\nThese change what the stay costs.\nFees\nAdd the fees\nCancellation\nAdd the terms\nField by field\n+ Add a picture\nno picture yet — this one's still real\nLa Fonda on the Plaza\n$257 a night · one room\nSleeps not known yet\n0 of 4 musts\nGoogle Hotelsfor 4 nights\nPick this place\nIt’s gone\nNot for us\nNo link — Google’s hotel cards point at its advertisers, not the hotel. This one’s still real.\nWhere this came from\nAll 3 of these facts were read off the listing.\nNobody has said\nThese change what the stay costs.\nFees\nAdd the fees\nCancellation\nAdd the terms\nField by field\nRanked by fit, then price. No countdowns, no deal badges — the only price claim here is your own.\nWhy this order?\nWHAT THE PLAN WOULD PICK\nToo close to call — your top places are tied on what you told us matters. This one's yours to make.\nTHE KITCHEN DECIDES THE FOOD PLAN\nNobody has told you yet.\nWhere everyone sleeps decides whether the food plan is a grocery run or a set of reservations. Until it is answered the plan sizes one gathering.\nA house we rent\nA hotel or room block\nSIDE BY SIDE · YOUR 2\nInn of the Turquoise Bear\ncapacity not said\nLa Fonda on the Plaza\ncapacity not said\nno picture\nInn of the Turquoise Bear\nno picture\nLa Fonda on the Plaza\n4 nights, all-in\n—\n—\nA night\n$212\n$257\nSleeps\n—\n—\nTable for everyone\n—\n—\nA room to escape to\n—\n—\nWasher & dryer\n—\n—\nParking for several\n—\n—\n“—” means the listing didn’t say. Nothing here is scraped — each card says which of its numbers were read and which you typed.\nAdd another place",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, done"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them, here"
+    },
+    {
+     "t": "button",
+     "l": "The pick"
+    },
+    {
+     "t": "button",
+     "l": "On the books"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "button",
+     "l": "Add a picture for Inn of the Turquoise Bear"
+    },
+    {
+     "t": "button",
+     "l": "Pick Inn of the Turquoise Bear"
+    },
+    {
+     "t": "button",
+     "l": "Inn of the Turquoise Bear is gone"
+    },
+    {
+     "t": "button",
+     "l": "Remove Inn of the Turquoise Bear from the shortlist"
+    },
+    {
+     "t": "button",
+     "l": "Add the fees"
+    },
+    {
+     "t": "button",
+     "l": "Add the terms"
+    },
+    {
+     "t": "button",
+     "l": "Add a picture for La Fonda on the Plaza"
+    },
+    {
+     "t": "button",
+     "l": "Pick La Fonda on the Plaza"
+    },
+    {
+     "t": "button",
+     "l": "La Fonda on the Plaza is gone"
+    },
+    {
+     "t": "button",
+     "l": "Remove La Fonda on the Plaza from the shortlist"
+    },
+    {
+     "t": "button",
+     "l": "Add the fees"
+    },
+    {
+     "t": "button",
+     "l": "Add the terms"
+    },
+    {
+     "t": "button",
+     "l": "A house we rent"
+    },
+    {
+     "t": "button",
+     "l": "A hotel or room block"
+    },
+    {
+     "t": "button",
+     "l": "Inn of the Turquoise Bear — comparing"
+    },
+    {
+     "t": "button",
+     "l": "La Fonda on the Plaza — comparing"
+    },
+    {
+     "t": "button",
+     "l": "Add another place"
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-07-lodging-picked",
+   "url": "?elegant=1&neu=1&theme=light&demo=lodging",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Inn of the Turquoise Bear.\nBook it on the platform, then bring the confirmation numbers back here so the money dates are watched.\nYour stay: with people · Charleston · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nTHE PICK\nInn of the Turquoise Bear\nChoosing is not booking — and this one came back without a link, so it’s a phone call.\nFind their number\nGroup rate ends\nSave the stay details",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, done"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them, done"
+    },
+    {
+     "t": "button",
+     "l": "The pick, here"
+    },
+    {
+     "t": "button",
+     "l": "On the books"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "a",
+     "l": "Find their number"
+    },
+    {
+     "t": "input:text",
+     "l": "Booking code"
+    },
+    {
+     "t": "input:date",
+     "l": "Last day to book at the group rate"
+    },
+    {
+     "t": "button",
+     "l": "Save the stay details",
+     "dis": true
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-08-lodging-booked",
+   "url": "?elegant=1&neu=1&theme=light&demo=lodging",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "The stay is on the books.\nWhat is watched from here: the refund window, the next payment, and who still needs a room.\nYour stay: with people · Charleston · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nON THE BOOKS\nInn of the Turquoise Bear\nBooking code CONF-12345\nTHE STAY’S DETAILS\nKeep what you were quoted or charged, the confirmation, and who to reach for Inn of the Turquoise Bear. It stays on this plan; nothing here is sent anywhere.\nHow were you quoted?\nThe whole stay\nPer night\nTotal for the stay\nSave the stay details\nTHE MONEY-SAFE DATES\nCopy these off the booking confirmation — they are the ones with a deadline.\nRefund window closes\nNext payment due\nFinal headcount due\nWHO TO CALL\nA block is a phone call, not a checkout. Keep the desk’s number where the dates are.\nSave who to call\nFind their group sales desk\nIF THE FIRST ONE FILLS\nRooms sell out. A second place, named now, is what the group gets told instead of nothing.\nWHO’S BOOKED A ROOM\nAdd the guest list and this tracks who still needs a room.\nWHAT THE GROUP GETS TOLD\nEverything above, written out. Read it, change what you want, then send it yourself.\nHi everyone — here’s where to stay for Anniversary Trip:\nWe’re staying at Inn of the Turquoise Bear.\nThe rate is $212 a night — give them the code CONF-12345 when you book.\nBook by Wednesday, January 20 — after that that rate goes away and rooms may cost more.\nQuestions about rooms? Just reply here.\nCopy the note\nTHAT’S THE STAY\nThe stay is on the books. Next is getting everyone there: the airports, when to land, and who arrives when.\nNext: getting hereBack to the rest of the plan",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, done"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them, done"
+    },
+    {
+     "t": "button",
+     "l": "The pick, done"
+    },
+    {
+     "t": "button",
+     "l": "On the books, here"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "select",
+     "l": "How the stay was quoted"
+    },
+    {
+     "t": "input:text",
+     "l": "Total cost of the stay"
+    },
+    {
+     "t": "input:text",
+     "l": "Confirmation number"
+    },
+    {
+     "t": "input:text",
+     "l": "Booking or resort web address"
+    },
+    {
+     "t": "input:text",
+     "l": "Contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Contact phone"
+    },
+    {
+     "t": "input:email",
+     "l": "Contact email"
+    },
+    {
+     "t": "button",
+     "l": "Save the stay details"
+    },
+    {
+     "t": "input:date",
+     "l": "Refund window closes"
+    },
+    {
+     "t": "input:date",
+     "l": "Next payment due"
+    },
+    {
+     "t": "input:date",
+     "l": "Final headcount due"
+    },
+    {
+     "t": "input:text",
+     "l": "Group sales contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Group sales phone number"
+    },
+    {
+     "t": "button",
+     "l": "Save who to call",
+     "dis": true
+    },
+    {
+     "t": "a",
+     "l": "Find their group sales desk"
+    },
+    {
+     "t": "input:text",
+     "l": "Backup place 1"
+    },
+    {
+     "t": "input:text",
+     "l": "What to know about backup 1"
+    },
+    {
+     "t": "button",
+     "l": "Copy the note"
+    },
+    {
+     "t": "button",
+     "l": "Next: getting here"
+    },
+    {
+     "t": "button",
+     "l": "Back to the rest of the plan"
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-09-lodging-details",
+   "url": "?elegant=1&neu=1&theme=light&demo=lodging",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "The stay is on the books.\nWhat is watched from here: the refund window, the next payment, and who still needs a room.\nYour stay: with people · Charleston · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nON THE BOOKS\nInn of the Turquoise Bear\nBooking code CONF-12345\nTHE STAY’S DETAILS\nKeep what you were quoted or charged, the confirmation, and who to reach for Inn of the Turquoise Bear. It stays on this plan; nothing here is sent anywhere.\nHow were you quoted?\nThe whole stay\nPer night\nTotal for the stay\nTravel insurance, if you want it, usually runs 4–10% of what is prepaid: $59–$148 (est.). Source: Squaremouth, 2026.\nSave the stay details\nTHE MONEY-SAFE DATES\nCopy these off the booking confirmation — they are the ones with a deadline.\nRefund window closes\nNext payment due\nFinal headcount due\nWHO TO CALL\nA block is a phone call, not a checkout. Keep the desk’s number where the dates are.\nSave who to call\nFind their group sales desk\nIF THE FIRST ONE FILLS\nRooms sell out. A second place, named now, is what the group gets told instead of nothing.\nWHO’S BOOKED A ROOM\nAdd the guest list and this tracks who still needs a room.\nWHAT THE GROUP GETS TOLD\nEverything above, written out. Read it, change what you want, then send it yourself.\nHi everyone — here’s where to stay for Anniversary Trip:\nWe’re staying at Inn of the Turquoise Bear.\nThe rate is $212 a night — give them the code CONF-12345 when you book.\nBook by Wednesday, January 20 — after that that rate goes away and rooms may cost more.\nQuestions about rooms? Just reply here.\nCopy the note\nTHAT’S THE STAY\nThe stay is on the books. Next is getting everyone there: the airports, when to land, and who arrives when.\nNext: getting hereBack to the rest of the plan",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, done"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them, done"
+    },
+    {
+     "t": "button",
+     "l": "The pick, done"
+    },
+    {
+     "t": "button",
+     "l": "On the books, here"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "select",
+     "l": "How the stay was quoted"
+    },
+    {
+     "t": "input:text",
+     "l": "Total cost of the stay"
+    },
+    {
+     "t": "input:text",
+     "l": "Confirmation number"
+    },
+    {
+     "t": "input:text",
+     "l": "Booking or resort web address"
+    },
+    {
+     "t": "input:text",
+     "l": "Contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Contact phone"
+    },
+    {
+     "t": "input:email",
+     "l": "Contact email"
+    },
+    {
+     "t": "button",
+     "l": "Save the stay details"
+    },
+    {
+     "t": "input:date",
+     "l": "Refund window closes"
+    },
+    {
+     "t": "input:date",
+     "l": "Next payment due"
+    },
+    {
+     "t": "input:date",
+     "l": "Final headcount due"
+    },
+    {
+     "t": "input:text",
+     "l": "Group sales contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Group sales phone number"
+    },
+    {
+     "t": "button",
+     "l": "Save who to call",
+     "dis": true
+    },
+    {
+     "t": "a",
+     "l": "Find their group sales desk"
+    },
+    {
+     "t": "input:text",
+     "l": "Backup place 1"
+    },
+    {
+     "t": "input:text",
+     "l": "What to know about backup 1"
+    },
+    {
+     "t": "button",
+     "l": "Copy the note"
+    },
+    {
+     "t": "button",
+     "l": "Next: getting here"
+    },
+    {
+     "t": "button",
+     "l": "Back to the rest of the plan"
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-10-FAIL-names_real",
+   "url": "?elegant=1&neu=1&theme=light",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Your plan\nWho’s going\nThe two of you, and what each needs. Nothing here is sent to anyone.\nTraveler 1\nName as it is on their ID\nBirthday\nPassport expires\nAllergies\nPick every one that applies. Ask about ingredients at every meal and read the labels.\nNut allergy\nShellfish\nEgg allergy\nMilk allergy\nSoy allergy\nFish allergy\nSesame allergy\nCeliac\nDiets\nVegetarian\nVegan\nPescatarian\nGluten-free\nDairy-free\nHalal\nKosher\nAlcohol-free\nAnything that needs planning around (mobility, a seat, medicine)\nEmergency contact, a name and a phone\nTraveler 2\nName as it is on their ID\nBirthday\nPassport expires\nAllergies\nPick every one that applies. Ask about ingredients at every meal and read the labels.\nNut allergy\nShellfish\nEgg allergy\nMilk allergy\nSoy allergy\nFish allergy\nSesame allergy\nCeliac\nDiets\nVegetarian\nVegan\nPescatarian\nGluten-free\nDairy-free\nHalal\nKosher\nAlcohol-free\nAnything that needs planning around (mobility, a seat, medicine)\nEmergency contact, a name and a phone",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 11 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going The two of you, and what you need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where you are staying 2 places on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Thu 10 Fri 11 Sat 12 Sun 13 Mon 14 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Guests 2 planned around"
+    },
+    {
+     "t": "button",
+     "l": "Budget $3,000 $1,520 left · $1,480 expected · $0 spent"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where you are staying handled"
+    },
+    {
+     "t": "button",
+     "l": "Budget handled"
+    },
+    {
+     "t": "button",
+     "l": "+ 1 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 9 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 7 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to Your plan"
+    },
+    {
+     "t": "input:text",
+     "l": "Name as it is on their ID, traveler 1"
+    },
+    {
+     "t": "input:date",
+     "l": "Birthday, traveler 1"
+    },
+    {
+     "t": "input:date",
+     "l": "Passport expires, traveler 1"
+    },
+    {
+     "t": "button",
+     "l": "Nut allergy"
+    },
+    {
+     "t": "button",
+     "l": "Shellfish"
+    },
+    {
+     "t": "button",
+     "l": "Egg allergy"
+    },
+    {
+     "t": "button",
+     "l": "Milk allergy"
+    },
+    {
+     "t": "button",
+     "l": "Soy allergy"
+    },
+    {
+     "t": "button",
+     "l": "Fish allergy"
+    },
+    {
+     "t": "button",
+     "l": "Sesame allergy"
+    },
+    {
+     "t": "button",
+     "l": "Celiac"
+    },
+    {
+     "t": "button",
+     "l": "Vegetarian"
+    },
+    {
+     "t": "button",
+     "l": "Vegan"
+    },
+    {
+     "t": "button",
+     "l": "Pescatarian"
+    },
+    {
+     "t": "button",
+     "l": "Gluten-free"
+    },
+    {
+     "t": "button",
+     "l": "Dairy-free"
+    },
+    {
+     "t": "button",
+     "l": "Halal"
+    },
+    {
+     "t": "button",
+     "l": "Kosher"
+    },
+    {
+     "t": "button",
+     "l": "Alcohol-free"
+    },
+    {
+     "t": "input:text",
+     "l": "Anything that needs planning around (mobility, a seat, medicine), traveler 1"
+    },
+    {
+     "t": "input:text",
+     "l": "Emergency contact, a name and a phone, traveler 1"
+    },
+    {
+     "t": "input:text",
+     "l": "Name as it is on their ID, traveler 2"
+    },
+    {
+     "t": "input:date",
+     "l": "Birthday, traveler 2"
+    },
+    {
+     "t": "input:date",
+     "l": "Passport expires, traveler 2"
+    },
+    {
+     "t": "button",
+     "l": "Nut allergy"
+    },
+    {
+     "t": "button",
+     "l": "Shellfish"
+    },
+    {
+     "t": "button",
+     "l": "Egg allergy"
+    },
+    {
+     "t": "button",
+     "l": "Milk allergy"
+    },
+    {
+     "t": "button",
+     "l": "Soy allergy"
+    },
+    {
+     "t": "button",
+     "l": "Fish allergy"
+    },
+    {
+     "t": "button",
+     "l": "Sesame allergy"
+    },
+    {
+     "t": "button",
+     "l": "Celiac"
+    },
+    {
+     "t": "button",
+     "l": "Vegetarian"
+    },
+    {
+     "t": "button",
+     "l": "Vegan"
+    },
+    {
+     "t": "button",
+     "l": "Pescatarian"
+    },
+    {
+     "t": "button",
+     "l": "Gluten-free"
+    },
+    {
+     "t": "button",
+     "l": "Dairy-free"
+    },
+    {
+     "t": "button",
+     "l": "Halal"
+    },
+    {
+     "t": "button",
+     "l": "Kosher"
+    },
+    {
+     "t": "button",
+     "l": "Alcohol-free"
+    },
+    {
+     "t": "input:text",
+     "l": "Anything that needs planning around (mobility, a seat, medicine), traveler 2"
+    },
+    {
+     "t": "input:text",
+     "l": "Emergency contact, a name and a phone, traveler 2"
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-11-names-typed",
+   "url": "?elegant=1&neu=1&theme=light",
+   "h": 912,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Your plan\nWho’s going\nThe two of you, and what each needs. Nothing here is sent to anyone.\nJordan\nName as it is on their ID\nBirthday\nPassport expires\nAllergies\nPick every one that applies. Ask about ingredients at every meal and read the labels.\nNut allergy\nShellfish\nEgg allergy\nMilk allergy\nSoy allergy\nFish allergy\nSesame allergy\nCeliac\nDiets\nVegetarian\nVegan\nPescatarian\nGluten-free\nDairy-free\nHalal\nKosher\nAlcohol-free\nAnything that needs planning around (mobility, a seat, medicine)\nEmergency contact, a name and a phone\nTraveler 2\nName as it is on their ID\nBirthday\nPassport expires\nAllergies\nPick every one that applies. Ask about ingredients at every meal and read the labels.\nNut allergy\nShellfish\nEgg allergy\nMilk allergy\nSoy allergy\nFish allergy\nSesame allergy\nCeliac\nDiets\nVegetarian\nVegan\nPescatarian\nGluten-free\nDairy-free\nHalal\nKosher\nAlcohol-free\nAnything that needs planning around (mobility, a seat, medicine)\nEmergency contact, a name and a phone",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 11 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going The two of you, and what you need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where you are staying 2 places on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Thu 10 Fri 11 Sat 12 Sun 13 Mon 14 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Guests 2 planned around"
+    },
+    {
+     "t": "button",
+     "l": "Budget $3,000 $1,520 left · $1,480 expected · $0 spent"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where you are staying handled"
+    },
+    {
+     "t": "button",
+     "l": "Budget handled"
+    },
+    {
+     "t": "button",
+     "l": "+ 1 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 9 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 7 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Back to Your plan"
+    },
+    {
+     "t": "input:text",
+     "l": "Name as it is on their ID, traveler 1"
+    },
+    {
+     "t": "input:date",
+     "l": "Birthday, traveler 1"
+    },
+    {
+     "t": "input:date",
+     "l": "Passport expires, traveler 1"
+    },
+    {
+     "t": "button",
+     "l": "Nut allergy"
+    },
+    {
+     "t": "button",
+     "l": "Shellfish"
+    },
+    {
+     "t": "button",
+     "l": "Egg allergy"
+    },
+    {
+     "t": "button",
+     "l": "Milk allergy"
+    },
+    {
+     "t": "button",
+     "l": "Soy allergy"
+    },
+    {
+     "t": "button",
+     "l": "Fish allergy"
+    },
+    {
+     "t": "button",
+     "l": "Sesame allergy"
+    },
+    {
+     "t": "button",
+     "l": "Celiac"
+    },
+    {
+     "t": "button",
+     "l": "Vegetarian"
+    },
+    {
+     "t": "button",
+     "l": "Vegan"
+    },
+    {
+     "t": "button",
+     "l": "Pescatarian"
+    },
+    {
+     "t": "button",
+     "l": "Gluten-free"
+    },
+    {
+     "t": "button",
+     "l": "Dairy-free"
+    },
+    {
+     "t": "button",
+     "l": "Halal"
+    },
+    {
+     "t": "button",
+     "l": "Kosher"
+    },
+    {
+     "t": "button",
+     "l": "Alcohol-free"
+    },
+    {
+     "t": "input:text",
+     "l": "Anything that needs planning around (mobility, a seat, medicine), traveler 1"
+    },
+    {
+     "t": "input:text",
+     "l": "Emergency contact, a name and a phone, traveler 1"
+    },
+    {
+     "t": "input:text",
+     "l": "Name as it is on their ID, traveler 2"
+    },
+    {
+     "t": "input:date",
+     "l": "Birthday, traveler 2"
+    },
+    {
+     "t": "input:date",
+     "l": "Passport expires, traveler 2"
+    },
+    {
+     "t": "button",
+     "l": "Nut allergy"
+    },
+    {
+     "t": "button",
+     "l": "Shellfish"
+    },
+    {
+     "t": "button",
+     "l": "Egg allergy"
+    },
+    {
+     "t": "button",
+     "l": "Milk allergy"
+    },
+    {
+     "t": "button",
+     "l": "Soy allergy"
+    },
+    {
+     "t": "button",
+     "l": "Fish allergy"
+    },
+    {
+     "t": "button",
+     "l": "Sesame allergy"
+    },
+    {
+     "t": "button",
+     "l": "Celiac"
+    },
+    {
+     "t": "button",
+     "l": "Vegetarian"
+    },
+    {
+     "t": "button",
+     "l": "Vegan"
+    },
+    {
+     "t": "button",
+     "l": "Pescatarian"
+    },
+    {
+     "t": "button",
+     "l": "Gluten-free"
+    },
+    {
+     "t": "button",
+     "l": "Dairy-free"
+    },
+    {
+     "t": "button",
+     "l": "Halal"
+    },
+    {
+     "t": "button",
+     "l": "Kosher"
+    },
+    {
+     "t": "button",
+     "l": "Alcohol-free"
+    },
+    {
+     "t": "input:text",
+     "l": "Anything that needs planning around (mobility, a seat, medicine), traveler 2"
+    },
+    {
+     "t": "input:text",
+     "l": "Emergency contact, a name and a phone, traveler 2"
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-12-lodging-room-plan",
+   "url": "?demo=lodging&neu=1&theme=light",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "The stay is on the books.\nWhat is watched from here: the refund window, the next payment, and who still needs a room.\nYour stay: with people · Charleston · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nON THE BOOKS\nInn of the Turquoise Bear\nBooking code CONF-12345\nTHE STAY’S DETAILS\nKeep what you were quoted or charged, the confirmation, and who to reach for Inn of the Turquoise Bear. It stays on this plan; nothing here is sent anywhere.\nHow were you quoted?\nThe whole stay\nPer night\nTotal for the stay\nTravel insurance, if you want it, usually runs 4–10% of what is prepaid: $59–$148 (est.). Source: Squaremouth, 2026.\nSave the stay details\nTHE MONEY-SAFE DATES\nCopy these off the booking confirmation — they are the ones with a deadline.\nRefund window closes\nNext payment due\nFinal headcount due\nWHO TO CALL\nA block is a phone call, not a checkout. Keep the desk’s number where the dates are.\nSave who to call\nFind their group sales desk\nIF THE FIRST ONE FILLS\nRooms sell out. A second place, named now, is what the group gets told instead of nothing.\nWHO’S BOOKED A ROOM\nAdd the guest list and this tracks who still needs a room.\nWHAT THE GROUP GETS TOLD\nEverything above, written out. Read it, change what you want, then send it yourself.\nHi everyone — here’s where to stay for Anniversary Trip:\nWe’re staying at Inn of the Turquoise Bear.\nThe rate is $212 a night — give them the code CONF-12345 when you book.\nBook by Wednesday, January 20 — after that that rate goes away and rooms may cost more.\nQuestions about rooms? Just reply here.\nCopy the note\nTHAT’S THE STAY\nThe stay is on the books. Next is getting everyone there: the airports, when to land, and who arrives when.\nNext: getting hereBack to the rest of the plan",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, done"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them, done"
+    },
+    {
+     "t": "button",
+     "l": "The pick, done"
+    },
+    {
+     "t": "button",
+     "l": "On the books, here"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "select",
+     "l": "How the stay was quoted"
+    },
+    {
+     "t": "input:text",
+     "l": "Total cost of the stay"
+    },
+    {
+     "t": "input:text",
+     "l": "Confirmation number"
+    },
+    {
+     "t": "input:text",
+     "l": "Booking or resort web address"
+    },
+    {
+     "t": "input:text",
+     "l": "Contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Contact phone"
+    },
+    {
+     "t": "input:email",
+     "l": "Contact email"
+    },
+    {
+     "t": "button",
+     "l": "Save the stay details"
+    },
+    {
+     "t": "input:date",
+     "l": "Refund window closes"
+    },
+    {
+     "t": "input:date",
+     "l": "Next payment due"
+    },
+    {
+     "t": "input:date",
+     "l": "Final headcount due"
+    },
+    {
+     "t": "input:text",
+     "l": "Group sales contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Group sales phone number"
+    },
+    {
+     "t": "button",
+     "l": "Save who to call",
+     "dis": true
+    },
+    {
+     "t": "a",
+     "l": "Find their group sales desk"
+    },
+    {
+     "t": "input:text",
+     "l": "Backup place 1"
+    },
+    {
+     "t": "input:text",
+     "l": "What to know about backup 1"
+    },
+    {
+     "t": "button",
+     "l": "Copy the note"
+    },
+    {
+     "t": "button",
+     "l": "Next: getting here"
+    },
+    {
+     "t": "button",
+     "l": "Back to the rest of the plan"
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-13-money",
+   "url": "?elegant=1&neu=1&theme=light",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Your plan\nYour money\n⋯\n$1,520\nleft of your $3,000 budget\nBased on what everything should cost, not what you’ve paid yet.\nThe well\nLine by line\nyour budget $3,000\nThe line · your budget\n$3,000\nThe well fills to what it should cost: $1,480\nThe stay\n$1,480\nSpent so far · $0\nLog a payment\nWhat’s spent — a receipt, a deposit\nOwed to vendors\nNothing booked yet\nEvery band is an estimate until something is booked.\n$1,480 expected against your $3,000 budget. How we got this\nExpected costs\nThe stay\nAdded by you\n$1,480\nWhat it should cost\n$1,480\nStart to finish\n2 of 4 done",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 11 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going The two of you, and what you need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where you are staying 2 places on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Thu 10 Fri 11 Sat 12 Sun 13 Mon 14 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Guests 2 planned around"
+    },
+    {
+     "t": "button",
+     "l": "Budget $3,000 $1,520 left · $1,480 expected · $0 spent"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where you are staying handled"
+    },
+    {
+     "t": "button",
+     "l": "Budget handled"
+    },
+    {
+     "t": "button",
+     "l": "+ 1 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 9 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 7 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to Your plan"
+    },
+    {
+     "t": "button",
+     "l": "More"
+    },
+    {
+     "t": "button",
+     "l": "The well"
+    },
+    {
+     "t": "button",
+     "l": "Line by line"
+    },
+    {
+     "t": "button",
+     "l": "The stay $1,480"
+    },
+    {
+     "t": "button",
+     "l": "Log a payment What’s spent — a receipt, a deposit"
+    },
+    {
+     "t": "button",
+     "l": "Owed to vendors Nothing booked yet"
+    },
+    {
+     "t": "button",
+     "l": "How we got this"
+    },
+    {
+     "t": "button",
+     "l": "The stay Added by you $1,480"
+    },
+    {
+     "t": "button",
+     "l": "Your money, start to finish"
+    },
+    {
+     "t": "button",
+     "l": "Log a payment"
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-14-whos-going",
+   "url": "?elegant=1&neu=1&theme=light",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Your plan\nWho’s going\nThe two of you, and what each needs. Nothing here is sent to anyone.\nTraveler 1\nName as it is on their ID\nBirthday\nPassport expires\nAllergies\nPick every one that applies. Ask about ingredients at every meal and read the labels.\nNut allergy\nShellfish\nEgg allergy\nMilk allergy\nSoy allergy\nFish allergy\nSesame allergy\nCeliac\nDiets\nVegetarian\nVegan\nPescatarian\nGluten-free\nDairy-free\nHalal\nKosher\nAlcohol-free\nAnything that needs planning around (mobility, a seat, medicine)\nEmergency contact, a name and a phone\nTraveler 2\nName as it is on their ID\nBirthday\nPassport expires\nAllergies\nPick every one that applies. Ask about ingredients at every meal and read the labels.\nNut allergy\nShellfish\nEgg allergy\nMilk allergy\nSoy allergy\nFish allergy\nSesame allergy\nCeliac\nDiets\nVegetarian\nVegan\nPescatarian\nGluten-free\nDairy-free\nHalal\nKosher\nAlcohol-free\nAnything that needs planning around (mobility, a seat, medicine)\nEmergency contact, a name and a phone",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 11 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going The two of you, and what you need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where you are staying 2 places on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Thu 10 Fri 11 Sat 12 Sun 13 Mon 14 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Guests 2 planned around"
+    },
+    {
+     "t": "button",
+     "l": "Budget $3,000 $1,520 left · $1,480 expected · $0 spent"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where you are staying handled"
+    },
+    {
+     "t": "button",
+     "l": "Budget handled"
+    },
+    {
+     "t": "button",
+     "l": "+ 1 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 9 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 7 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to Your plan"
+    },
+    {
+     "t": "input:text",
+     "l": "Name as it is on their ID, traveler 1"
+    },
+    {
+     "t": "input:date",
+     "l": "Birthday, traveler 1"
+    },
+    {
+     "t": "input:date",
+     "l": "Passport expires, traveler 1"
+    },
+    {
+     "t": "button",
+     "l": "Nut allergy"
+    },
+    {
+     "t": "button",
+     "l": "Shellfish"
+    },
+    {
+     "t": "button",
+     "l": "Egg allergy"
+    },
+    {
+     "t": "button",
+     "l": "Milk allergy"
+    },
+    {
+     "t": "button",
+     "l": "Soy allergy"
+    },
+    {
+     "t": "button",
+     "l": "Fish allergy"
+    },
+    {
+     "t": "button",
+     "l": "Sesame allergy"
+    },
+    {
+     "t": "button",
+     "l": "Celiac"
+    },
+    {
+     "t": "button",
+     "l": "Vegetarian"
+    },
+    {
+     "t": "button",
+     "l": "Vegan"
+    },
+    {
+     "t": "button",
+     "l": "Pescatarian"
+    },
+    {
+     "t": "button",
+     "l": "Gluten-free"
+    },
+    {
+     "t": "button",
+     "l": "Dairy-free"
+    },
+    {
+     "t": "button",
+     "l": "Halal"
+    },
+    {
+     "t": "button",
+     "l": "Kosher"
+    },
+    {
+     "t": "button",
+     "l": "Alcohol-free"
+    },
+    {
+     "t": "input:text",
+     "l": "Anything that needs planning around (mobility, a seat, medicine), traveler 1"
+    },
+    {
+     "t": "input:text",
+     "l": "Emergency contact, a name and a phone, traveler 1"
+    },
+    {
+     "t": "input:text",
+     "l": "Name as it is on their ID, traveler 2"
+    },
+    {
+     "t": "input:date",
+     "l": "Birthday, traveler 2"
+    },
+    {
+     "t": "input:date",
+     "l": "Passport expires, traveler 2"
+    },
+    {
+     "t": "button",
+     "l": "Nut allergy"
+    },
+    {
+     "t": "button",
+     "l": "Shellfish"
+    },
+    {
+     "t": "button",
+     "l": "Egg allergy"
+    },
+    {
+     "t": "button",
+     "l": "Milk allergy"
+    },
+    {
+     "t": "button",
+     "l": "Soy allergy"
+    },
+    {
+     "t": "button",
+     "l": "Fish allergy"
+    },
+    {
+     "t": "button",
+     "l": "Sesame allergy"
+    },
+    {
+     "t": "button",
+     "l": "Celiac"
+    },
+    {
+     "t": "button",
+     "l": "Vegetarian"
+    },
+    {
+     "t": "button",
+     "l": "Vegan"
+    },
+    {
+     "t": "button",
+     "l": "Pescatarian"
+    },
+    {
+     "t": "button",
+     "l": "Gluten-free"
+    },
+    {
+     "t": "button",
+     "l": "Dairy-free"
+    },
+    {
+     "t": "button",
+     "l": "Halal"
+    },
+    {
+     "t": "button",
+     "l": "Kosher"
+    },
+    {
+     "t": "button",
+     "l": "Alcohol-free"
+    },
+    {
+     "t": "input:text",
+     "l": "Anything that needs planning around (mobility, a seat, medicine), traveler 2"
+    },
+    {
+     "t": "input:text",
+     "l": "Emergency contact, a name and a phone, traveler 2"
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-15-bookings",
+   "url": "?elegant=1&neu=1&theme=light",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Your plan\n⋯\nBooked so far\n0 of 2\nFind a fare\n1 of 5\nFlights\nNot yet\nNothing to search yet\nAdd where you’re flying from.\nFind fares and the search sites open on your airport and your dates. We don’t guess either one.\nFlying to Charleston · which airport? Add one under Airports worth flying into.\nFlying from\nnot added\nDates\nin your plan\nFlying from\nWith an airport but no dates: Google can open. Find fares, Kayak and Skyscanner wait for a start date. No fares are listed until you search or type one.\nPaste a flight link, or the results text\nRead this link\nResults text is read on this device. Nothing is sent anywhere.\nNames, times and amounts come from you. Booking happens on the airline’s site.\nThe stay\nWhere you’re staying\nAdd it under Where you’re going\nTables and tours\nAdd a dinner table or a tour\nHow to reach them",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 11 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going The two of you, and what you need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where you are staying 2 places on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Thu 10 Fri 11 Sat 12 Sun 13 Mon 14 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Guests 2 planned around"
+    },
+    {
+     "t": "button",
+     "l": "Budget $3,000 $1,520 left · $1,480 expected · $0 spent"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where you are staying handled"
+    },
+    {
+     "t": "button",
+     "l": "Budget handled"
+    },
+    {
+     "t": "button",
+     "l": "+ 1 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 9 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 7 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to Your plan"
+    },
+    {
+     "t": "button",
+     "l": "More"
+    },
+    {
+     "t": "input:text",
+     "l": "Airport or city you fly from"
+    },
+    {
+     "t": "textarea",
+     "l": "Paste a flight link or results"
+    },
+    {
+     "t": "button",
+     "l": "Read this link",
+     "dis": true
+    },
+    {
+     "t": "button",
+     "l": "Where you’re staying Add it under Where you’re going"
+    },
+    {
+     "t": "button",
+     "l": "Add a dinner table or a tour"
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-16-calendar",
+   "url": "?elegant=1&neu=1&theme=light",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "‹ Sections\nCalendar\nDone\nMonths\nToday · Mon, Dec 14\nNothing due today — next is Friday\nFri, Mar 12\nReserve the dinners, tours and activities that fill up: the must-do restaurant, a private dinner, a tour. AvantStay puts this three months out, and Via says to make reservations ahead for the must-dos\nWed, Apr 14\nBook the flights. The fare sellers disagree on when: Google Flights puts the lowest domestic prices 22 to 57 days before departure, Expedia 15 to 30 days, Kayak 21 to 30. Google adds that when your dates are already set, booking early is the safest bet\n+ 2 more\nMon, Apr 26\nConfirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage\nTue, May 11\nFinalize the itinerary, and leave room in it. AvantStay says one anchor activity a day at most, and that travel days count as full days. Via says leave unscheduled time and do not start the days too early or end them too late. SmarterTravel says make sure each of you has about as many activities to look forward to\n+ 1 more\nThu, Jun 3\nPack, and download your travel documents\nTue, Jun 8\nSend: the day’s details\nThu, Jun 10\nThe day\nstarts 3 PM\nShow the month\n+\nMonday, December 14\n178 days to go\nNothing due this week.\nKeep it in your calendar\nSign in and keep this plan first — your calendar app reads the saved plan.\nOr download a one-time copy\nEvery date here comes from your checklist and your vendors. Change it there and it moves here.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 11 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going The two of you, and what you need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where you are staying 2 places on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Thu 10 Fri 11 Sat 12 Sun 13 Mon 14 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Guests 2 planned around"
+    },
+    {
+     "t": "button",
+     "l": "Budget $3,000 $1,520 left · $1,480 expected · $0 spent"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where you are staying handled"
+    },
+    {
+     "t": "button",
+     "l": "Budget handled"
+    },
+    {
+     "t": "button",
+     "l": "+ 1 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 9 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 7 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to all sections"
+    },
+    {
+     "t": "button",
+     "l": "Done"
+    },
+    {
+     "t": "button",
+     "l": "Months"
+    },
+    {
+     "t": "button",
+     "l": "Today · Mon, Dec 14 Nothing due today — next is Friday"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Mar 12 Reserve the dinners, tours and activities that fill up: the must-do "
+    },
+    {
+     "t": "button",
+     "l": "Wed, Apr 14 Book the flights. The fare sellers disagree on when: Google Flights "
+    },
+    {
+     "t": "button",
+     "l": "Mon, Apr 26 Confirm the ground-transport plan — shuttle, self-drive, or real rid"
+    },
+    {
+     "t": "button",
+     "l": "Tue, May 11 Finalize the itinerary, and leave room in it. AvantStay says one anc"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Jun 3 Pack, and download your travel documents"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jun 8 Send: the day’s details"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Jun 10 The day starts 3 PM"
+    },
+    {
+     "t": "button",
+     "l": "Show the month"
+    },
+    {
+     "t": "button",
+     "l": "Add a date"
+    },
+    {
+     "t": "button",
+     "l": "Or download a one-time copy"
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-17-who-pays",
+   "url": "?elegant=1&neu=1&theme=light",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "‹ Sections\nWho pays for what\nDone\nEveryone covers their own costs.\nHow the money works\nEveryone covers their own\nOngoing pool\nThis sits beside your budget, not inside it — the pool never gets totaled up, because who lands in each group is the family’s call, not the app’s.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 11 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going The two of you, and what you need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where you are staying 2 places on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Thu 10 Fri 11 Sat 12 Sun 13 Mon 14 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Guests 2 planned around"
+    },
+    {
+     "t": "button",
+     "l": "Budget $3,000 $1,520 left · $1,480 expected · $0 spent"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where you are staying handled"
+    },
+    {
+     "t": "button",
+     "l": "Budget handled"
+    },
+    {
+     "t": "button",
+     "l": "+ 1 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 9 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 7 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to all sections"
+    },
+    {
+     "t": "button",
+     "l": "Done"
+    },
+    {
+     "t": "button",
+     "l": "Everyone covers their own"
+    },
+    {
+     "t": "button",
+     "l": "Ongoing pool"
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-18-share-family",
+   "url": "?elegant=1&neu=1&theme=light",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "‹ Sections\nShare with family\nDone\nThe family link\nShare it with family?\nOne link for family to see the plan — they can look, not change anything.\nThey’ll see\nWhen and where, how replies stand, the day’s schedule, the checklist, and who’s been hired.\nThey won’t see\nGuest names or contact details, any money, or your notes.\nSign in and keep this plan first — the family link shows the plan as it’s saved.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 11 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going The two of you, and what you need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where you are staying 2 places on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Thu 10 Fri 11 Sat 12 Sun 13 Mon 14 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Guests 2 planned around"
+    },
+    {
+     "t": "button",
+     "l": "Budget $3,000 $1,520 left · $1,480 expected · $0 spent"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where you are staying handled"
+    },
+    {
+     "t": "button",
+     "l": "Budget handled"
+    },
+    {
+     "t": "button",
+     "l": "+ 1 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 9 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 7 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to all sections"
+    },
+    {
+     "t": "button",
+     "l": "Done"
+    }
+   ]
+  },
+  {
+   "id": "couple-390x844-neu-light-19-cohosts",
+   "url": "?elegant=1&neu=1&theme=light",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "‹ Sections\nCo-hosts\nDone\nPlan this event with someone. They can see and change this plan — not your other events, and they can’t delete it or invite others.\nHow it works\nYou add their email.\nThey sign in with that email.\nThe plan opens for them, and you choose what they can change.\nCo-hosts join a saved plan, and accounts aren’t switched on in this version, so none can be added yet. Nothing has been sent to anyone.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 11 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going The two of you, and what you need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where you are staying 2 places on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Thu 10 Fri 11 Sat 12 Sun 13 Mon 14 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Guests 2 planned around"
+    },
+    {
+     "t": "button",
+     "l": "Budget $3,000 $1,520 left · $1,480 expected · $0 spent"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where you are staying handled"
+    },
+    {
+     "t": "button",
+     "l": "Budget handled"
+    },
+    {
+     "t": "button",
+     "l": "+ 1 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 9 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 7 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to all sections"
+    },
+    {
+     "t": "button",
+     "l": "Done"
+    }
+   ]
+  }
+ ],
+ "fails": [
+  "names-real: locator.click: Timeout 8000ms exceeded. (after 10656ms)"
+ ],
+ "diag": {
+  "heroRowCount": 1,
+  "heroRowBox": {
+   "x": 24,
+   "y": 807,
+   "width": 318,
+   "height": 18
+  },
+  "heroRowCover": {
+   "inView": true,
+   "viewportH": 844,
+   "topIsRow": false,
+   "topEl": "BUTTON.shell-tab"
+  },
+  "heroClick": "FAILED after 8004ms: locator.click: Timeout 8000ms exceeded. / Call log: / \u001b[2m  - waiting for getByText(/where you are staying/i).visible().first()\u001b[22m / \u001b[2m    - locator resolved to <span class=\"f-name\">Sort where you are staying</span>\u001b[22m",
+  "heroLanded": "?elegant=1&neu=1&theme=light | Jun 10–Jun 14 · 178 days | Anniversary Trip | Couples Trip | Today | 178 days | 7 this week · 8 later | Add your address. | The date is close. | Guests, weather and shopping ",
+  "namesBefore": [
+   "Settings",
+   "Search",
+   "1 of 11 sections done · amber needs you, green is done · What’s counted ▾",
+   "Date & time Date Date & time Open",
+   "Where you’re going The destination, address, and town Going Open",
+   "Who’s going The two of you, and what you need Who’s going Open",
+   "Meals & groceries Where you eat, and who pays Meals Open",
+   "Your money Budget, expected, and spent Money Open",
+   "Bookings Stay, tables and tours: booked, and what is owed Bookings Open",
+   "Your days The plan, day by day Days",
+   "Your checklist Every step, in the order it matters Checklist Open",
+   "Calendar Your steps and booking dates, by week or month Calendar",
+   "Calls to make Open choices the plan is waiting on Calls Open",
+   "What could go wrong The risks the plan is watching Risks Open",
+   "Messages What you’ve sent, and what came of it Messages",
+   "Travel & where you are staying 2 places on your shortlist Travel Done",
+   "Getting here Flights and arrival times Getting here",
+   "Getting around Rides, pickups, who drives Getting around",
+   "Who pays for what Splitting the cost Who pays",
+   "Make it yours The moments that make it personal Make it yours Open",
+   "Share with family A view-only link to the plan Family",
+   "Co-hosts Plan this event with someone Co-hosts",
+   "Ask No Guesswork A question, answered from your numbers Ask No Guesswork",
+   "Feeling stuck? Where you stand, and the next move Stuck?",
+   "You & settings Your name, area, what it remembers Settings",
+   "The One-Event Pass $39 · one event Pass",
+   "Your days · meals on the trip Thu 10 Fri 11 Sat 12 Sun 13 Mon 14 not planned",
+   "If the rental listing is a scam",
+   "Guests 2 planned around",
+   "Budget $3,000 $1,520 left · $1,480 expected · $0 spent",
+   "What’s counted Close ▴",
+   "Confirm the first day’s start time",
+   "Where it happens handled",
+   "Guests handled",
+   "Where you are staying handled",
+   "Budget handled",
+   "+ 1 more worth protecting",
+   "Calls to make Worth a look — 9 open",
+   "Checklist Worth a look — 7 late",
+   "Close what’s counted ▴",
+   "Next step",
+   "Your plan",
+   "The Day",
+   "After",
+   "Back to Your plan",
+   "Name as it is on their ID, traveler 1",
+   "Birthday, traveler 1",
+   "Passport expires, traveler 1",
+   "Nut allergy",
+   "Shellfish",
+   "Egg allergy",
+   "Milk allergy",
+   "Soy allergy",
+   "Fish allergy",
+   "Sesame allergy",
+   "Celiac",
+   "Vegetarian",
+   "Vegan",
+   "Pescatarian",
+   "Gluten-free",
+   "Dairy-free",
+   "Halal",
+   "Kosher",
+   "Alcohol-free",
+   "Anything that needs planning around (mobility, a seat, medicine), traveler 1",
+   "Emergency contact, a name and a phone, traveler 1",
+   "Name as it is on their ID, traveler 2",
+   "Birthday, traveler 2",
+   "Passport expires, traveler 2",
+   "Nut allergy",
+   "Shellfish",
+   "Egg allergy",
+   "Milk allergy",
+   "Soy allergy",
+   "Fish allergy",
+   "Sesame allergy",
+   "Celiac",
+   "Vegetarian",
+   "Vegan",
+   "Pescatarian",
+   "Gluten-free",
+   "Dairy-free",
+   "Halal",
+   "Kosher",
+   "Alcohol-free",
+   "Anything that needs planning around (mobility, a seat, medicine), traveler 2",
+   "Emergency contact, a name and a phone, traveler 2"
+  ],
+  "typedNames": [
+   "Sam",
+   "Jordan"
+  ],
+  "savedGuests": [],
+  "guestMode": "count",
+  "roomPlanOnScreen": 0,
+  "guestInvite": "AN INVITATION\nJUN 2027\nAnniversary Trip\nTwo names, one day\nWHEN\nThursday, June 10 – Monday, June 14\nAdd to calendar\nWHERE\nAt home\nCharleston\nSTAY\nInn of the Turquoise Bear · $212/night · code CONF-12345 · book by January 20\n178\nDAYS TO GO\nTHE FAVOR OF A REPLY\nYes, I’m in\nCan’t make it\nMaybe\nJust a preview — replies here stay on this phone. To answer, use the invite link you were sent, or message your host.\nForward this invite\nTHANKS FOR TELLING US STRAIGHT\nPlanning something of your own? Make it with No Guesswork Events →\nHow your answer is used: Privacy · Terms · Refunds · Security\nNO GUESSWORK EVENTS",
+  "moneyText": "Your plan\nYour money\n⋯\n$1,520\nleft of your $3,000 budget\nBased on what everything should cost, not what you’ve paid yet.\nThe well\nLine by line\nyour budget $3,000\nThe line · your budget\n$3,000\nThe well fills to what it should cost: $1,480\nThe stay\n$1,480\nSpent so far · $0\nLog a payment\nWhat’s spent — a receipt, a deposit\nOwed to vendors\nNothing booked yet\nEvery band is an estimate until something is booked.\n$1,480 expected against your $3,000 budget. How we got this\nExpected costs\nThe stay\nAdded by you\n$1,480\nWhat it should cost\n$1,480\nStart to finish\n2 of 4 done",
+  "whosGoingText": "Your plan\nWho’s going\nThe two of you, and what each needs. Nothing here is sent to anyone.\nTraveler 1\nName as it is on their ID\nBirthday\nPassport expires\nAllergies\nPick every one that applies. Ask about ingredients at every meal and read the labels.\nNut allergy\nShellfish\nEgg allergy\nMilk allergy\nSoy allergy\nFish allergy\nSesame allergy\nCeliac\nDiets\nVegetarian\nVegan\nPescatarian\nGluten-free\nDairy-free\nHalal\nKosher\nAlcohol-free\nAnything that needs planning around (mobility, a seat, medicine)\nEmergency contact, a name and a phone\nTraveler 2\nName as it is on their ID\nBirthday\nPassport expires\nAllergies\nPick every one that applies. Ask about ingredients at every meal and read the labels.\nNut allergy\nShellfish\nEgg allergy\nMilk allergy\nSoy allergy\nFish allergy\nSesame allergy\nCeliac\nDiets\nVegetarian\nVegan\nPescatarian\nGluten-free\nDairy-free\nHalal\nKosher\nAlcohol-free\nAnything that needs planning around (mobility, a seat, medicine)\nEmergency contact, a name and a phone",
+  "bookingsText": "Your plan\n⋯\nBooked so far\n0 of 2\nFind a fare\n1 of 5\nFlights\nNot yet\nNothing to search yet\nAdd where you’re flying from.\nFind fares and the search sites open on your airport and your dates. We don’t guess either one.\nFlying to Charleston · which airport? Add one under Airports worth flying into.\nFlying from\nnot added\nDates\nin your plan\nFlying from\nWith an airport but no dates: Google can open. Find fares, Kayak and Skyscanner wait for a start date. No fares are listed until you search or type one.\nPaste a flight link, or the results text\nRead this link\nResults text is read on this device. Nothing is sent anywhere.\nNames, times and amounts come from you. Booking happens on the airline’s site.\nThe stay\nWhere you’re staying\nAdd it under Where you’re going\nTables and tours\nAdd a dinner table or a tour\nHow to reach them",
+  "calendarText": "‹ Sections\nCalendar\nDone\nMonths\nToday · Mon, Dec 14\nNothing due today — next is Friday\nFri, Mar 12\nReserve the dinners, tours and activities that fill up: the must-do restaurant, a private dinner, a tour. AvantStay puts this three months out, and Via says to make reservations ahead for the must-dos\nWed, Apr 14\nBook the flights. The fare sellers disagree on when: Google Flights puts the lowest domestic prices 22 to 57 days before departure, Expedia 15 to 30 days, Kayak 21 to 30. Google adds that when your dates are already set, booking early is the safest bet\n+ 2 more\nMon, Apr 26\nConfirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage\nTue, May 11\nFinalize the itinerary, and leave room in it. AvantStay says one anchor activity a day at most, and that travel days count as full days. Via says leave unscheduled time and do not start the days too early or end them too late. SmarterTravel says make sure each of you has about as many activities to look forward to\n+ 1 more\nThu, Jun 3\nPack, and download your travel documents\nTue, Jun 8\nSend: the day’s details\nThu, Jun 10\nThe day\nstarts 3 PM\nShow the month\n+\nMonday, December 14\n178 days to go\nNothing due this week.\nKeep it in your calendar\nSign in and keep this plan first — your calendar app reads the saved plan.\nOr download a one-time copy\nEvery date here comes from your checklist and your vendors. Change it there and it moves here.",
+  "whoPaysText": "‹ Sections\nWho pays for what\nDone\nEveryone covers their own costs.\nHow the money works\nEveryone covers their own\nOngoing pool\nThis sits beside your budget, not inside it — the pool never gets totaled up, because who lands in each group is the family’s call, not the app’s.",
+  "shareRowOnPlanRail": [],
+  "shareRowOnYourPlan": [
+   "Share with family A view-only link to the plan Family",
+   "Co-hosts Plan this event with someone Co-hosts"
+  ],
+  "moreRow": 1,
+  "shareOpened": true,
+  "shareText": "‹ Sections\nShare with family\nDone\nThe family link\nShare it with family?\nOne link for family to see the plan — they can look, not change anything.\nThey’ll see\nWhen and where, how replies stand, the day’s schedule, the checklist, and who’s been hired.\nThey won’t see\nGuest names or contact details, any money, or your notes.\nSign in and keep this plan first — the family link shows the plan as it’s saved.",
+  "cohostsText": "‹ Sections\nCo-hosts\nDone\nPlan this event with someone. They can see and change this plan — not your other events, and they can’t delete it or invite others.\nHow it works\nYou add their email.\nThey sign in with that email.\nThe plan opens for them, and you choose what they can change.\nCo-hosts join a saved plan, and accounts aren’t switched on in this version, so none can be added yet. Nothing has been sent to anyone."
+ },
+ "created": {
+  "id": "cust-mxniq3k0-ggrc7l",
+  "rsvpCode": "lxWPksTGRoPX47uskbSyzt",
+  "inviteStyle": "auto",
+  "createdAt": "2026-12-14T17:00:00.000Z",
+  "name": "Anniversary Trip",
+  "honoree": "",
+  "type": "Couples Trip",
+  "date": "2027-06-10",
+  "endDate": "2027-06-14",
+  "recordKind": "host_event",
+  "venue": "",
+  "venueKind": "",
+  "venueCity": "",
+  "cityHeard": "Charleston",
+  "guestMode": "count",
+  "guestModeSource": "default",
+  "guestEstimate": 2,
+  "guestCountSource": "host",
+  "totalBudget": "",
+  "isDestination": true,
+  "destinationBasis": "travel-language",
+  "guestsStayOvernight": true,
+  "overnightBasis": "multi-day-span",
+  "createdFromText": "Anniversary trip to Charleston June 10-14 for 2",
+  "budget": [],
+  "guests": [],
+  "vendors": [],
+  "timeline": [
+   {
+    "id": "pbt-cust-mxniq3k0-ggrc7l-t_budget",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "Sit down together and decide the budget before you pick the destination: a number you both agree to and will stick to",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_budget"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-ggrc7l-t_book_stay",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "Book the place to stay. AvantStay says to book three to six months out for the best selection and rates; Kayak's data says the lowest average hotel prices come within a week of the stay, so use its free-cancellation filter and rebook if the price drops. Via suggests a place that fits the two of you, not a large property crowded with people and kids",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_book_stay"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-ggrc7l-t_cancel_policy",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "If the place is a rental, check its cancellation policy before you pay, and pay by credit card through the booking site, never by wire transfer, gift card, or a payment app",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_cancel_policy"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-ggrc7l-t_check_listing",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "If the place is a rental, search the listing's address with the owner's name before you pay. If other ads show the same address under a different name, it is probably a scam",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_check_listing"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-ggrc7l-t_insure_windows",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "Decide on insurance before you make the first payment, because the windows run from it. NerdWallet: 10 to 21 days, depending on the policy, after buying a nonrefundable trip to add Cancel For Any Reason, and the whole nonrefundable cost must be insured. Squaremouth: a pre-existing condition waiver generally must be bought within 14 to 21 days of your first deposit",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_insure_windows"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-ggrc7l-t_insure_cfar",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "If you add Cancel For Any Reason, know it pays back only part of the cost, 50% to 75% depending on the policy (NerdWallet), and you usually must cancel at least two days before you leave",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_insure_cfar"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-ggrc7l-t_insure_card",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "Check what your credit card already covers. Some cards offer trip cancellation and lost baggage coverage (National Association of Insurance Commissioners), but CDC says not to treat card benefits as a substitute for a travel disruption, health or medical evacuation policy",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_insure_card"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-ggrc7l-t_reserve",
+    "week": "3 months out",
+    "leadDays": -90,
+    "task": "Reserve the dinners, tours and activities that fill up: the must-do restaurant, a private dinner, a tour. AvantStay puts this three months out, and Via says to make reservations ahead for the must-dos",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_reserve"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-ggrc7l-t_flights_home",
+    "week": "2 months out",
+    "leadDays": -57,
+    "task": "Book the flights. The fare sellers disagree on when: Google Flights puts the lowest domestic prices 22 to 57 days before departure, Expedia 15 to 30 days, Kayak 21 to 30. Google adds that when your dates are already set, booking early is the safest bet",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_flights_home"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-ggrc7l-t_flights_refund",
+    "week": "2 months out",
+    "leadDays": -57,
+    "task": "Book with the airline directly if you can. For a ticket bought at least seven days before departure, the airline must let you cancel for a full refund within 24 hours or hold the fare for 24 hours (it need not offer both), and the rule does not cover tickets bought through an online travel agency or a travel agent",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_flights_refund"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-ggrc7l-t_flights_id",
+    "week": "2 months out",
+    "leadDays": -57,
+    "task": "Check that you both have an ID airport security accepts: a Real ID driver's license or a passport. Licenses that are not Real ID compliant are no longer accepted at airports, and without ID the checkpoint offers a paid ConfirmID option",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "documents",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_flights_id"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-ggrc7l-dest_t_transport",
+    "week": "2 months out",
+    "leadDays": -45,
+    "task": "Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "dest_t_transport"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-ggrc7l-t_itinerary",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Finalize the itinerary, and leave room in it. AvantStay says one anchor activity a day at most, and that travel days count as full days. Via says leave unscheduled time and do not start the days too early or end them too late. SmarterTravel says make sure each of you has about as many activities to look forward to",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_itinerary"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-ggrc7l-t_confirm",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Confirm every reservation: the place to stay, the dinners, the tours, and anything else that is booked. Make a packing list",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_confirm"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-ggrc7l-t_documents",
+    "week": "Week of",
+    "leadDays": -7,
+    "task": "Pack, and download your travel documents",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "documents",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_documents"
+    }
+   }
+  ],
+  "startTime": "15:00",
+  "startTimeSource": "derived",
+  "startTimeWhy": "We set 3:00 PM on the first day as the time you arrive, to plan around — this is a starting point, not your plan. Change it to whatever is true.",
+  "startTimeBasis": "rule-of-thumb",
+  "startTimeMeans": "arrival",
+  "passRequired": true,
+  "passReasons": [
+   "destination",
+   "multi-day"
+  ],
+  "briefSharedVendorIds": [],
+  "checklistCount": {
+   "done": 0,
+   "total": 15
+  }
+ },
+ "rail": [],
+ "doorVia": "section door",
+ "evLodging": {
+  "lodging": {
+   "hotelName": "Inn of the Turquoise Bear",
+   "rate": 212,
+   "url": "",
+   "from": "the option you picked",
+   "photoUrl": "",
+   "photos": [],
+   "sleeps": null,
+   "beds": null,
+   "cancellationTier": "",
+   "code": "CONF-12345",
+   "bookingCode": "CONF-12345",
+   "deadline": "2027-01-20",
+   "totalCost": 1480,
+   "contact": {
+    "name": "",
+    "phone": "",
+    "email": "",
+    "url": ""
+   }
+  },
+  "moneyDates": {
+   "refundDeadline": "2027-02-01",
+   "installmentDue": "2027-01-15"
+  },
+  "budget": [
+   {
+    "id": "trip-stay",
+    "category": "The stay",
+    "budgeted": 1480,
+    "actual": 0
+   }
+  ],
+  "totalBudget": 3000
+ },
+ "whosBookedCountMode": "Add the guest list and this tracks who still needs a room.",
+ "groupWords": [
+  "headcount due",
+  "group sales desk",
+  "what the group gets told",
+  "WHO’S BOOKED A ROOM",
+  "WHAT THE GROUP GETS TOLD",
+  "The rate is $212 a night",
+  "give them the code"
+ ],
+ "finalEvent": {
+  "guests": 0,
+  "lodging": {
+   "hotelName": "Inn of the Turquoise Bear",
+   "rate": 212,
+   "url": "",
+   "from": "the option you picked",
+   "photoUrl": "",
+   "photos": [],
+   "sleeps": null,
+   "beds": null,
+   "cancellationTier": "",
+   "code": "CONF-12345",
+   "bookingCode": "CONF-12345",
+   "deadline": "2027-01-20",
+   "totalCost": 1480,
+   "contact": {
+    "name": "",
+    "phone": "",
+    "email": "",
+    "url": ""
+   }
+  },
+  "moneyDates": {
+   "refundDeadline": "2027-02-01",
+   "installmentDue": "2027-01-15"
+  },
+  "totalBudget": 3000,
+  "budget": [
+   {
+    "id": "trip-stay",
+    "category": "The stay",
+    "budgeted": 1480,
+    "actual": 0
+   }
+  ],
+  "lodgingOptions": [
+   {
+    "label": "Inn of the Turquoise Bear"
+   },
+   {
+    "label": "La Fonda on the Plaza"
+   }
+  ]
+ }
+}

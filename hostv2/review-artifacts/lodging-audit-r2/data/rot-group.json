@@ -1,0 +1,923 @@
+{
+ "kind": "group",
+ "stages": [
+  {
+   "name": "1-town",
+   "a": {
+    "label": "1-town land",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": null,
+    "focusInView": null,
+    "offRight": [],
+    "lastControlBottom": 385,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 385,
+     "by": "BUTTON.cta"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "Town=Nashville, TN"
+    ],
+    "n": 9
+   },
+   "b": {
+    "label": "1-town port",
+    "iw": 820,
+    "ih": 1180,
+    "scrollW": 820,
+    "scrollH": 1180,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": null,
+    "focusInView": null,
+    "offRight": [],
+    "lastControlBottom": 524,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 524,
+     "by": "BUTTON.cta"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "Town=Nashville, TN"
+    ],
+    "n": 9
+   },
+   "c": {
+    "label": "1-town back",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": null,
+    "focusInView": null,
+    "offRight": [],
+    "lastControlBottom": 385,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 385,
+     "by": "BUTTON.cta"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "Town=Nashville, TN"
+    ],
+    "n": 9
+   },
+   "textKept": true,
+   "focusKept": true
+  },
+  {
+   "name": "2-looking-empty",
+   "a": {
+    "label": "2-looking-empty land",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": "Paste a listing link or a results page",
+    "focusInView": true,
+    "offRight": [],
+    "lastControlBottom": 811,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 811,
+     "by": "DIV.app app-elegant"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "Paste a listing link or a results page=",
+     "Where everyone is staying=",
+     "Nightly rate you were quoted="
+    ],
+    "n": 37
+   },
+   "b": {
+    "label": "2-looking-empty port",
+    "iw": 820,
+    "ih": 1180,
+    "scrollW": 820,
+    "scrollH": 1180,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": "Paste a listing link or a results page",
+    "focusInView": true,
+    "offRight": [],
+    "lastControlBottom": 1171,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 1171,
+     "by": "DIV.app app-elegant"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "Paste a listing link or a results page=",
+     "Where everyone is staying=",
+     "Nightly rate you were quoted="
+    ],
+    "n": 37
+   },
+   "c": {
+    "label": "2-looking-empty back",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": "Paste a listing link or a results page",
+    "focusInView": true,
+    "offRight": [],
+    "lastControlBottom": 1048,
+    "reachable": false,
+    "reachTest": {
+     "inView": false,
+     "covered": true,
+     "bottom": 1048,
+     "by": "SECTION.lc-panel"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "Paste a listing link or a results page=",
+     "Where everyone is staying=",
+     "Nightly rate you were quoted="
+    ],
+    "n": 37
+   },
+   "textKept": true,
+   "focusKept": true
+  },
+  {
+   "name": "3-looking-typed",
+   "a": {
+    "label": "3-looking-typed land",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": "Paste a listing link or a results page",
+    "focusInView": true,
+    "offRight": [],
+    "lastControlBottom": 1048,
+    "reachable": false,
+    "reachTest": {
+     "inView": false,
+     "covered": true,
+     "bottom": 1048,
+     "by": "SECTION.lc-panel"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "Paste a listing link or a results page=https://www.airbnb.com/r",
+     "Where everyone is staying=",
+     "Nightly rate you were quoted="
+    ],
+    "n": 37
+   },
+   "b": {
+    "label": "3-looking-typed port",
+    "iw": 820,
+    "ih": 1180,
+    "scrollW": 820,
+    "scrollH": 1180,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": "Paste a listing link or a results page",
+    "focusInView": true,
+    "offRight": [],
+    "lastControlBottom": 1171,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 1171,
+     "by": "DIV.app app-elegant"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "Paste a listing link or a results page=https://www.airbnb.com/r",
+     "Where everyone is staying=",
+     "Nightly rate you were quoted="
+    ],
+    "n": 37
+   },
+   "c": {
+    "label": "3-looking-typed back",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": "Paste a listing link or a results page",
+    "focusInView": true,
+    "offRight": [],
+    "lastControlBottom": 1048,
+    "reachable": false,
+    "reachTest": {
+     "inView": false,
+     "covered": true,
+     "bottom": 1048,
+     "by": "SECTION.lc-panel"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "Paste a listing link or a results page=https://www.airbnb.com/r",
+     "Where everyone is staying=",
+     "Nightly rate you were quoted="
+    ],
+    "n": 37
+   },
+   "textKept": true,
+   "focusKept": true
+  },
+  {
+   "name": "4-after-read",
+   "a": {
+    "label": "4-after-read land",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": null,
+    "focusInView": null,
+    "offRight": [],
+    "lastControlBottom": 1371,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 820,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [],
+    "n": 18
+   },
+   "b": {
+    "label": "4-after-read port",
+    "iw": 820,
+    "ih": 1180,
+    "scrollW": 820,
+    "scrollH": 1180,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": null,
+    "focusInView": null,
+    "offRight": [],
+    "lastControlBottom": 1028,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 1180,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [],
+    "n": 18
+   },
+   "c": {
+    "label": "4-after-read back",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": null,
+    "focusInView": null,
+    "offRight": [],
+    "lastControlBottom": 1014,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 820,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [],
+    "n": 18
+   },
+   "textKept": true,
+   "focusKept": true
+  },
+  {
+   "name": "5-shortlist",
+   "a": {
+    "label": "5-shortlist land",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": null,
+    "focusInView": null,
+    "offRight": [],
+    "lastControlBottom": 820,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 820,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [],
+    "n": 18
+   },
+   "b": {
+    "label": "5-shortlist port",
+    "iw": 820,
+    "ih": 1180,
+    "scrollW": 820,
+    "scrollH": 1180,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": null,
+    "focusInView": null,
+    "offRight": [],
+    "lastControlBottom": 1028,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 1180,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [],
+    "n": 18
+   },
+   "c": {
+    "label": "5-shortlist back",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": null,
+    "focusInView": null,
+    "offRight": [],
+    "lastControlBottom": 1014,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 820,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [],
+    "n": 18
+   },
+   "textKept": true,
+   "focusKept": true
+  },
+  {
+   "name": "6-picked",
+   "a": {
+    "label": "6-picked land",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": "Booking code",
+    "focusInView": true,
+    "offRight": [],
+    "lastControlBottom": 668,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 820,
+     "by": "DIV.lc-row-form"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "Booking code=",
+     "Last day to book at the group rate="
+    ],
+    "n": 12
+   },
+   "b": {
+    "label": "6-picked port",
+    "iw": 820,
+    "ih": 1180,
+    "scrollW": 820,
+    "scrollH": 1180,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": "Booking code",
+    "focusInView": true,
+    "offRight": [],
+    "lastControlBottom": 1028,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 1064,
+     "by": "DIV.lc-row-form"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "Booking code=",
+     "Last day to book at the group rate="
+    ],
+    "n": 12
+   },
+   "c": {
+    "label": "6-picked back",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": "Booking code",
+    "focusInView": true,
+    "offRight": [],
+    "lastControlBottom": 860,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 820,
+     "by": "DIV.lc-row-form"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "Booking code=",
+     "Last day to book at the group rate="
+    ],
+    "n": 12
+   },
+   "textKept": true,
+   "focusKept": true
+  },
+  {
+   "name": "7-booked",
+   "a": {
+    "label": "7-booked land",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": null,
+    "focusInView": null,
+    "offRight": [],
+    "lastControlBottom": 2116,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 820,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "How the stay was quoted=total",
+     "Total cost of the stay=",
+     "Confirmation number=CONF-12345",
+     "Booking or resort web address=",
+     "Contact name=",
+     "Contact phone=",
+     "Contact email=",
+     "Refund window closes="
+    ],
+    "n": 28
+   },
+   "b": {
+    "label": "7-booked port",
+    "iw": 820,
+    "ih": 1180,
+    "scrollW": 820,
+    "scrollH": 1180,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": null,
+    "focusInView": null,
+    "offRight": [],
+    "lastControlBottom": 1028,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 1180,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "How the stay was quoted=total",
+     "Total cost of the stay=",
+     "Confirmation number=CONF-12345",
+     "Booking or resort web address=",
+     "Contact name=",
+     "Contact phone=",
+     "Contact email=",
+     "Refund window closes="
+    ],
+    "n": 28
+   },
+   "c": {
+    "label": "7-booked back",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": null,
+    "focusInView": null,
+    "offRight": [],
+    "lastControlBottom": 1014,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 820,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "How the stay was quoted=total",
+     "Total cost of the stay=",
+     "Confirmation number=CONF-12345",
+     "Booking or resort web address=",
+     "Contact name=",
+     "Contact phone=",
+     "Contact email=",
+     "Refund window closes="
+    ],
+    "n": 28
+   },
+   "textKept": true,
+   "focusKept": true
+  },
+  {
+   "name": "8-booked-typing-total",
+   "a": {
+    "label": "8-booked-typing-total land",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": "Total cost of the stay",
+    "focusInView": false,
+    "offRight": [],
+    "lastControlBottom": 1801,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 820,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "How the stay was quoted=total",
+     "Total cost of the stay=3200",
+     "Confirmation number=CONF-12345",
+     "Booking or resort web address=",
+     "Contact name=",
+     "Contact phone=",
+     "Contact email=",
+     "Refund window closes="
+    ],
+    "n": 28
+   },
+   "b": {
+    "label": "8-booked-typing-total port",
+    "iw": 820,
+    "ih": 1180,
+    "scrollW": 820,
+    "scrollH": 1180,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": "Total cost of the stay",
+    "focusInView": false,
+    "offRight": [],
+    "lastControlBottom": 1028,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 1180,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "How the stay was quoted=total",
+     "Total cost of the stay=3200",
+     "Confirmation number=CONF-12345",
+     "Booking or resort web address=",
+     "Contact name=",
+     "Contact phone=",
+     "Contact email=",
+     "Refund window closes="
+    ],
+    "n": 28
+   },
+   "c": {
+    "label": "8-booked-typing-total back",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": "Total cost of the stay",
+    "focusInView": false,
+    "offRight": [],
+    "lastControlBottom": 1014,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 820,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "How the stay was quoted=total",
+     "Total cost of the stay=3200",
+     "Confirmation number=CONF-12345",
+     "Booking or resort web address=",
+     "Contact name=",
+     "Contact phone=",
+     "Contact email=",
+     "Refund window closes="
+    ],
+    "n": 28
+   },
+   "textKept": true,
+   "focusKept": true
+  },
+  {
+   "name": "9-room-plan",
+   "a": {
+    "label": "9-room-plan land",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": null,
+    "focusInView": null,
+    "offRight": [],
+    "lastControlBottom": 1683,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 820,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "How the stay was quoted=total",
+     "Total cost of the stay=",
+     "Confirmation number=CONF-12345",
+     "Booking or resort web address=",
+     "Contact name=",
+     "Contact phone=",
+     "Contact email=",
+     "Refund window closes="
+    ],
+    "n": 60
+   },
+   "b": {
+    "label": "9-room-plan port",
+    "iw": 820,
+    "ih": 1180,
+    "scrollW": 820,
+    "scrollH": 1180,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": null,
+    "focusInView": null,
+    "offRight": [],
+    "lastControlBottom": 1028,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 1180,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "How the stay was quoted=total",
+     "Total cost of the stay=",
+     "Confirmation number=CONF-12345",
+     "Booking or resort web address=",
+     "Contact name=",
+     "Contact phone=",
+     "Contact email=",
+     "Refund window closes="
+    ],
+    "n": 60
+   },
+   "c": {
+    "label": "9-room-plan back",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": null,
+    "focusInView": null,
+    "offRight": [],
+    "lastControlBottom": 1019,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 820,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "How the stay was quoted=total",
+     "Total cost of the stay=",
+     "Confirmation number=CONF-12345",
+     "Booking or resort web address=",
+     "Contact name=",
+     "Contact phone=",
+     "Contact email=",
+     "Refund window closes="
+    ],
+    "n": 60
+   },
+   "textKept": true,
+   "focusKept": true
+  },
+  {
+   "name": "10-room-plan-drawn",
+   "a": {
+    "label": "10-room-plan-drawn land",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": "Draw lots",
+    "focusInView": false,
+    "offRight": [],
+    "lastControlBottom": 1428,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 820,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "How the stay was quoted=total",
+     "Total cost of the stay=",
+     "Confirmation number=CONF-12345",
+     "Booking or resort web address=",
+     "Contact name=",
+     "Contact phone=",
+     "Contact email=",
+     "Refund window closes="
+    ],
+    "n": 60
+   },
+   "b": {
+    "label": "10-room-plan-drawn port",
+    "iw": 820,
+    "ih": 1180,
+    "scrollW": 820,
+    "scrollH": 1180,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": "Draw lots",
+    "focusInView": true,
+    "offRight": [],
+    "lastControlBottom": 1028,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 1180,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "How the stay was quoted=total",
+     "Total cost of the stay=",
+     "Confirmation number=CONF-12345",
+     "Booking or resort web address=",
+     "Contact name=",
+     "Contact phone=",
+     "Contact email=",
+     "Refund window closes="
+    ],
+    "n": 60
+   },
+   "c": {
+    "label": "10-room-plan-drawn back",
+    "iw": 1180,
+    "ih": 820,
+    "scrollW": 1180,
+    "scrollH": 820,
+    "hOverflow": false,
+    "scrollY": 0,
+    "focus": "Draw lots",
+    "focusInView": false,
+    "offRight": [],
+    "lastControlBottom": 1019,
+    "reachable": true,
+    "reachTest": {
+     "inView": true,
+     "covered": false,
+     "bottom": 820,
+     "by": "BUTTON.cta soft"
+    },
+    "clipped": [],
+    "fixed": [],
+    "inputs": [
+     "How the stay was quoted=total",
+     "Total cost of the stay=",
+     "Confirmation number=CONF-12345",
+     "Booking or resort web address=",
+     "Contact name=",
+     "Contact phone=",
+     "Contact email=",
+     "Refund window closes="
+    ],
+    "n": 60
+   },
+   "textKept": true,
+   "focusKept": true
+  }
+ ],
+ "fails": []
+}

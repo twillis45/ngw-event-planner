@@ -1,0 +1,68 @@
+{
+ "spaceButtons": [
+  "Add your address",
+  "What’s counted Close ▴",
+  "Confirm the first day’s start time",
+  "Add your address",
+  "Guests handled",
+  "Decide what you're serving · 1 open",
+  "Set your budget",
+  "+ 3 more worth protecting",
+  "Calls to make Worth a look — 2 open",
+  "Checklist Worth a look — 0 of 11 done",
+  "Close what’s counted ▴",
+  "What to bring 4 still needed",
+  "Add",
+  "Add who’s helping A name and the job; it lands on your checklist with their name"
+ ],
+ "spaceMoreErr": "locator.click: Timeout 4000ms exceeded.",
+ "afterMoreText": "a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n\n1 of 5 parts of your plan handled · 1 needs unblocking\n\nYour plan, part by part\nConfirm the first day’s start time\nAdd your address\nGuests\nhandled\nDecide what you're serving · 1 open\nSet your budget\n\nProtect the moment: The toast — the one where the best man says the thing he'd never say sober.\n\n+ 3 more worth protecting\nCalls to make\nWorth a look — 2 open\nChecklist\nWorth a look — 0 of 11 done\n8 guests\nClose what’s counted ▴\n\n↑ ↓ move · Enter opens · / find · Esc goes back\n\nSpace, seats & helpers\n\n4 still to get\n\nWhat to bring\n4 still needed\n\nWho’s helping\n\nAdd\n\nWho’s helping\n\n0\n\nNobody is helping yet. Add a name and the job; it lands on your checklist with their name.\n\nAdd who’s helping\nA name and the job; it lands on your checklist with their name",
+ "afterMoreHasDest": false,
+ "legacyUrlText": "Icons only\nYour event\nCreate\nPlan\nThe Day\nAfter\nYour plan\nVenue\nGuests & invite\nFood, drinks & supplies\nYour money\nPeople you’re hiring\nSpace, seats & helpers\nYour days\nWho sits where\nYour checklist\nCalendar\nCalls to make\nKeep it on track\nWhat could go wrong\nMessages\nSplit the costs\nMore\nMake it you",
+ "legacySpaceRow": 1,
+ "legacyHasDestinationText": true,
+ "searchOpen": 1,
+ "k_destination": [
+  "Guests handled",
+  "Decide what you're serving · 1 open",
+  "Set your budget",
+  "+ 3 more worth protecting",
+  "Calls to make Worth a look — 2 open",
+  "Checklist Worth a look — 0 of 11 done",
+  "Close what’s counted ▴",
+  "Done"
+ ],
+ "k_travel": [
+  "Guests handled",
+  "Decide what you're serving · 1 open",
+  "Set your budget",
+  "+ 3 more worth protecting",
+  "Calls to make Worth a look — 2 open",
+  "Checklist Worth a look — 0 of 11 done",
+  "Close what’s counted ▴",
+  "Done"
+ ],
+ "k_stay": [
+  "Guests handled",
+  "Decide what you're serving · 1 open",
+  "Set your budget",
+  "+ 3 more worth protecting",
+  "Calls to make Worth a look — 2 open",
+  "Checklist Worth a look — 0 of 11 done",
+  "Close what’s counted ▴",
+  "Done"
+ ],
+ "k_lodging": [
+  "Guests handled",
+  "Decide what you're serving · 1 open",
+  "Set your budget",
+  "+ 3 more worth protecting",
+  "Calls to make Worth a look — 2 open",
+  "Checklist Worth a look — 0 of 11 done",
+  "Close what’s counted ▴",
+  "Done"
+ ],
+ "ERR_A-settings": "locator.waitFor: Timeout 5000ms exceeded.",
+ "ERR_B-travel-answer": "timeout 80000",
+ "ERR_C-airbnb-said": "timeout 60000"
+}

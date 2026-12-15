@@ -1,0 +1,3678 @@
+{
+ "kind": "group",
+ "tag": "390x844",
+ "look": "neu-dark",
+ "text": "Girls trip to Nashville March 6-9 for 8",
+ "steps": [
+  {
+   "id": "group-390x844-neu-dark-01-created",
+   "url": "?elegant=1&neu=1",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Skip ›\nYour event, started\nGirls Trip\nThis is a trip with friends.\nYour Event\nREADY\nA group trip. Mar 6–9 (3 nights). I recognized Group Trip. Planning starts here.\nYour address\nAWAITING DECISION\nWhere is your place? Guests, weather and shopping all use it — a city or ZIP works too.\nGuest Planning\nIN PROGRESS\n8 guests. Headcount recorded; no guest names added yet. Add names and record replies in your guest list.\nWhere Everyone Stays\nAWAITING DECISION\nNot picked yet · 3 nights to cover. Where everyone sleeps decides the food plan — so this one comes first.\nBuilding Your Day\nREADY TO FILL\n10 moments, hour by hour. Your timeline is ready to fill—every moment can be adjusted as plans crystallize.\nYour details are saved. Draft suggestions come from the event playbook — review them before deciding.\nYour original description\nOpen your plan\nCheck and share invite\nChange an answer\nNext step\nYour plan\nThe Day\nAfter\nAdd the state or ZIP for Nashville — a city name alone could be in any state.\nAdd the state or ZIP for Nashville — a city name alone could be in any state.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Skip ›"
+    },
+    {
+     "t": "button",
+     "l": "Open your plan"
+    },
+    {
+     "t": "button",
+     "l": "Check and share invite"
+    },
+    {
+     "t": "button",
+     "l": "Change an answer"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-02-next-step",
+   "url": "?elegant=1&neu=1",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Mar 6–Mar 9 · 82 days\nGirls Trip\nGroup Trip\nToday\n82 days\n9 this week · 10 later\nAdd your address.\nThe date is close.\nGuests, weather and shopping all use it — a city or ZIP works too.\nYour street, city and state\nSave\nTown: Nashville, TN? That’s it\nI’ll sort this\nWhat’s counted\nClose ▴\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n2 of 5 parts of your plan handled · 1 needs unblocking\nYour plan, part by part\nConfirm the first day’s start time\nAdd your address\nGuests\nhandled\nSort where everyone stays\nBudget\nhandled\nProtect the moment: The group chat finally turns into a booked trip.\n+ 2 more worth protecting\nCalls to make\nWorth a look — 8 open\nChecklist\nWorth a look — 9 late\n8 guests\nBudget set · $4,800\nClose what’s counted ▴\nGirls Trip\nNext step\nNext step\nYour plan\nThe Day\nAfter",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "Girls Trip"
+    },
+    {
+     "t": "button",
+     "l": "Rename"
+    },
+    {
+     "t": "button",
+     "l": "Your steps by when they’re due: 9 this week · 10 later. Open your checklist."
+    },
+    {
+     "t": "input:text",
+     "l": "For example: 42 Elm Ct, Springfield, VA"
+    },
+    {
+     "t": "button",
+     "l": "Save",
+     "dis": true
+    },
+    {
+     "t": "button",
+     "l": "That’s it"
+    },
+    {
+     "t": "button",
+     "l": "I’ll sort this"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Sort where everyone stays"
+    },
+    {
+     "t": "button",
+     "l": "Budget handled"
+    },
+    {
+     "t": "button",
+     "l": "+ 2 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 8 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 9 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Girls Trip. Back to the top"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-03-after-hero-click",
+   "url": "?elegant=1&neu=1",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Mar 6–Mar 9 · 82 days\nGirls Trip\nGroup Trip\nToday\n82 days\n9 this week · 10 later\nAdd your address.\nThe date is close.\nGuests, weather and shopping all use it — a city or ZIP works too.\nYour street, city and state\nSave\nTown: Nashville, TN? That’s it\nI’ll sort this\nWhat’s counted\nClose ▴\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n2 of 5 parts of your plan handled · 1 needs unblocking\nYour plan, part by part\nConfirm the first day’s start time\nAdd your address\nGuests\nhandled\nSort where everyone stays\nBudget\nhandled\nProtect the moment: The group chat finally turns into a booked trip.\n+ 2 more worth protecting\nCalls to make\nWorth a look — 8 open\nChecklist\nWorth a look — 9 late\n8 guests\nBudget set · $4,800\nClose what’s counted ▴\nGirls Trip\nNext step\nNext step\nYour plan\nThe Day\nAfter",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "Girls Trip"
+    },
+    {
+     "t": "button",
+     "l": "Rename"
+    },
+    {
+     "t": "button",
+     "l": "Your steps by when they’re due: 9 this week · 10 later. Open your checklist."
+    },
+    {
+     "t": "input:text",
+     "l": "For example: 42 Elm Ct, Springfield, VA"
+    },
+    {
+     "t": "button",
+     "l": "Save",
+     "dis": true
+    },
+    {
+     "t": "button",
+     "l": "That’s it"
+    },
+    {
+     "t": "button",
+     "l": "I’ll sort this"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Sort where everyone stays"
+    },
+    {
+     "t": "button",
+     "l": "Budget handled"
+    },
+    {
+     "t": "button",
+     "l": "+ 2 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 8 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 9 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Girls Trip. Back to the top"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-04-lodging-door",
+   "url": "?elegant=1&neu=1&demo=lodging",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Name the town.\nAirbnb, Vrbo and hotel searches all need a place. Mar 6–Mar 9 and 8 guests are already filled in.\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nTHE ONE GAP\nThis is what the event already says — accept it or change it.\nUse this town\nProposed from what you typed when you made this event — nothing here was guessed.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, here"
+    },
+    {
+     "t": "button",
+     "l": "Go look"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them"
+    },
+    {
+     "t": "button",
+     "l": "The pick"
+    },
+    {
+     "t": "button",
+     "l": "On the books"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "input:text",
+     "l": "Town"
+    },
+    {
+     "t": "button",
+     "l": "Use this town"
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-05-lodging-after-town",
+   "url": "?elegant=1&neu=1&demo=lodging",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Go find some places.\nBring back a link — or the whole results page.\nYour stay: with people · Nashville, TN · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nWHAT THE HOUSE NEEDS\nHas to have · from your event\n7 things ▾\nTable for everyone\nMore than one night together means at least one meal where everyone sits down at once.\nWasher & dryer\nPast a couple of nights, laundry stops being a luxury.\nParking for several\nA group this size arrives in several cars, and a one-car driveway becomes the neighbors' problem.\nReal beds, not pull-outs\nSleeping 8 on paper often means sofa beds and air mattresses — the guidance is to book under the headline capacity so everyone gets a real bed.\nEnough bathrooms\nOne bathroom per two or three people is the working ratio; 8 people sharing one is the morning everybody remembers.\nA room to escape to\nA few days under one roof needs somewhere to escape to as much as it needs the big room.\nEnough bedrooms\n8 people, two to a room — 4 bedrooms. Nobody on the roster has a plus-one filled in yet, so this assumes they pair up; change it if they do not.\nAdd if you want it\n+ Hot tub ·\n+ Pool ·\n+ Pets welcome ·\n+ Step-free access\n+ Kid-ready\n+ Dock / water access\n+ Air conditioning\n+ Gathering allowed in writing\n+ Wifi that holds a call\n+ Free cancellation\n+ Superhost\n+ EV charger\n+ Grill for cooking out\nYours to change. Sources under You & settings → Grounding.\nTHREE DOORS\nAirbnb\nVrbo\nHotels\nThese open with your own answers already in it — Nashville, TN · Mar 6–Mar 9 · 8 guests.\nNo regional figure for Nashville — Inside Airbnb doesn’t publish one for here, so the doors above are the first real prices you’ll see.\nBring one back\nA whole results page works — every card is read right here, and nothing leaves your phone.\nPaste what I copied\nAlready sorted it yourself?",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, here"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them"
+    },
+    {
+     "t": "button",
+     "l": "The pick"
+    },
+    {
+     "t": "button",
+     "l": "On the books"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "button",
+     "l": "Table for everyone — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Washer & dryer — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Parking for several — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Real beds, not pull-outs — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Enough bathrooms — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "A room to escape to — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Enough bedrooms — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Add Hot tub to what the house needs — it filters the search"
+    },
+    {
+     "t": "button",
+     "l": "Add Pool to what the house needs — it filters the search"
+    },
+    {
+     "t": "button",
+     "l": "Add Pets welcome to what the house needs — it filters the search"
+    },
+    {
+     "t": "button",
+     "l": "Add Step-free access to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Kid-ready to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Dock / water access to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Air conditioning to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Gathering allowed in writing to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Wifi that holds a call to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Free cancellation to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Superhost to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add EV charger to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Grill for cooking out to what the house needs"
+    },
+    {
+     "t": "a",
+     "l": "Search Airbnb — opens in a new tab"
+    },
+    {
+     "t": "a",
+     "l": "Open Vrbo — opens in a new tab"
+    },
+    {
+     "t": "a",
+     "l": "Search hotels — opens in a new tab"
+    },
+    {
+     "t": "textarea",
+     "l": "Paste a listing link or a results page"
+    },
+    {
+     "t": "button",
+     "l": "Paste what I copied"
+    },
+    {
+     "t": "input:text",
+     "l": "Where everyone is staying"
+    },
+    {
+     "t": "input:text",
+     "l": "Nightly rate you were quoted"
+    },
+    {
+     "t": "button",
+     "l": "",
+     "dis": true
+    },
+    {
+     "t": "button",
+     "l": "",
+     "dis": true
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-06-lodging-shortlist",
+   "url": "?elegant=1&neu=1&demo=lodging",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "One place so far.\nSide by side on the things you said matter. Nothing here is scraped.\nYour stay: with people · Nashville, TN · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nThe one you brought back\nHouse in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths\n1 of 1\nHouse in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths\n$273 each\nSleeps 10, 2 spare\nAirbnb$2,180 in total · for 3 nights\nacross 8 — nobody said if you’re in that number\nPick this place\nOpen the listing\nIt’s gone\nNot for us\nWhere this came from\nAll 6 of these facts were read off the listing.\nNobody has said\nThese change what the stay costs.\nFees\nAdd the fees\nCancellation\nAdd the terms\nField by field\nRanked by fit, then price. No countdowns, no deal badges — the only price claim here is your own.\nTHE KITCHEN DECIDES THE FOOD PLAN\nThere is a kitchen.\nSo the food plan is a grocery run, and the shopping list is the real artifact.\nTaken from the Airbnb link you brought back — most whole-home rentals have one. If this is a room rather than the whole place, say so.\nA house we rent\nA hotel or room block\nSIDE BY SIDE\nOne option is not a comparison — add a second and this fills in.\nAdd another place",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, done"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them, here"
+    },
+    {
+     "t": "button",
+     "l": "The pick"
+    },
+    {
+     "t": "button",
+     "l": "On the books"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "a",
+     "l": "Open House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths on the listing s"
+    },
+    {
+     "t": "button",
+     "l": "Pick House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths"
+    },
+    {
+     "t": "a",
+     "l": "Open the listing"
+    },
+    {
+     "t": "button",
+     "l": "House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths is gone"
+    },
+    {
+     "t": "button",
+     "l": "Remove House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths from the short"
+    },
+    {
+     "t": "button",
+     "l": "Add the fees"
+    },
+    {
+     "t": "button",
+     "l": "Add the terms"
+    },
+    {
+     "t": "button",
+     "l": "A house we rent"
+    },
+    {
+     "t": "button",
+     "l": "A hotel or room block"
+    },
+    {
+     "t": "button",
+     "l": "Add another place"
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-07-lodging-picked",
+   "url": "?elegant=1&neu=1&demo=lodging",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths.\nBook it on the platform, then bring the confirmation numbers back here so the money dates are watched.\nYour stay: with people · Nashville, TN · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nTHE PICK\nHouse in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths\n$2,180 · sleeps 10\nChoosing is not booking. Book on the platform, then bring the confirmation back.\nOpen it to book\nGroup rate ends\nSave the stay details",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, done"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them, done"
+    },
+    {
+     "t": "button",
+     "l": "The pick, here"
+    },
+    {
+     "t": "button",
+     "l": "On the books"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "a",
+     "l": "Open House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths to book it"
+    },
+    {
+     "t": "input:text",
+     "l": "Booking code"
+    },
+    {
+     "t": "input:date",
+     "l": "Last day to book at the group rate"
+    },
+    {
+     "t": "button",
+     "l": "Save the stay details",
+     "dis": true
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-08-lodging-booked",
+   "url": "?elegant=1&neu=1&demo=lodging",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "The stay is on the books.\nWhat is watched from here: the refund window, the next payment, and who still needs a room.\nYour stay: with people · Nashville, TN · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nON THE BOOKS\nHouse in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths\nBooking code CONF-12345\nTHE STAY’S DETAILS\nKeep what you were quoted or charged, the confirmation, and who to reach for House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. It stays on this plan; nothing here is sent anywhere.\nHow were you quoted?\nThe whole stay\nPer night\nTotal for the stay\nSave the stay details\nTHE MONEY-SAFE DATES\nCopy these off the booking confirmation — they are the ones with a deadline.\nRefund window closes\nNext payment due\nFinal headcount due\nWHO TO CALL\nA block is a phone call, not a checkout. Keep the desk’s number where the dates are.\nSave who to call\nFind their group sales desk\nIF THE FIRST ONE FILLS\nRooms sell out. A second place, named now, is what the group gets told instead of nothing.\nWHO’S BOOKED A ROOM\nAdd the guest list and this tracks who still needs a room.\nWHAT THE GROUP GETS TOLD\nEverything above, written out. Read it, change what you want, then send it yourself.\nHi everyone — here’s where to stay for Girls Trip:\nWe’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths.\nThe rate is $727 a night — give them the code CONF-12345 when you book.\nBook by Wednesday, January 20 — after that that rate goes away and rooms may cost more.\nQuestions about rooms? Just reply here.\nCopy the note\nTHAT’S THE STAY\nThe stay is on the books. Next is getting everyone there: the airports, when to land, and who arrives when.\nNext: getting hereBack to the rest of the plan",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, done"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them, done"
+    },
+    {
+     "t": "button",
+     "l": "The pick, done"
+    },
+    {
+     "t": "button",
+     "l": "On the books, here"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "select",
+     "l": "How the stay was quoted"
+    },
+    {
+     "t": "input:text",
+     "l": "Total cost of the stay"
+    },
+    {
+     "t": "input:text",
+     "l": "Confirmation number"
+    },
+    {
+     "t": "input:text",
+     "l": "Booking or resort web address"
+    },
+    {
+     "t": "input:text",
+     "l": "Contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Contact phone"
+    },
+    {
+     "t": "input:email",
+     "l": "Contact email"
+    },
+    {
+     "t": "button",
+     "l": "Save the stay details"
+    },
+    {
+     "t": "input:date",
+     "l": "Refund window closes"
+    },
+    {
+     "t": "input:date",
+     "l": "Next payment due"
+    },
+    {
+     "t": "input:date",
+     "l": "Final headcount due"
+    },
+    {
+     "t": "input:text",
+     "l": "Group sales contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Group sales phone number"
+    },
+    {
+     "t": "button",
+     "l": "Save who to call",
+     "dis": true
+    },
+    {
+     "t": "a",
+     "l": "Find their group sales desk"
+    },
+    {
+     "t": "input:text",
+     "l": "Backup place 1"
+    },
+    {
+     "t": "input:text",
+     "l": "What to know about backup 1"
+    },
+    {
+     "t": "button",
+     "l": "Copy the note"
+    },
+    {
+     "t": "button",
+     "l": "Next: getting here"
+    },
+    {
+     "t": "button",
+     "l": "Back to the rest of the plan"
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-09-lodging-details",
+   "url": "?elegant=1&neu=1&demo=lodging",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "The stay is on the books.\nWhat is watched from here: the refund window, the next payment, and who still needs a room.\nYour stay: with people · Nashville, TN · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nON THE BOOKS\nHouse in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths\nBooking code CONF-12345\nTHE STAY’S DETAILS\nKeep what you were quoted or charged, the confirmation, and who to reach for House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. It stays on this plan; nothing here is sent anywhere.\nHow were you quoted?\nThe whole stay\nPer night\nTotal for the stay\nTravel insurance, if you want it, usually runs 4–10% of what is prepaid: $128–$320 (est.). Source: Squaremouth, 2026.\nSave the stay details\nTHE MONEY-SAFE DATES\nCopy these off the booking confirmation — they are the ones with a deadline.\nRefund window closes\nNext payment due\nFinal headcount due\nWHO TO CALL\nA block is a phone call, not a checkout. Keep the desk’s number where the dates are.\nSave who to call\nFind their group sales desk\nIF THE FIRST ONE FILLS\nRooms sell out. A second place, named now, is what the group gets told instead of nothing.\nWHO’S BOOKED A ROOM\nAdd the guest list and this tracks who still needs a room.\nWHAT THE GROUP GETS TOLD\nEverything above, written out. Read it, change what you want, then send it yourself.\nHi everyone — here’s where to stay for Girls Trip:\nWe’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths.\nThe rate is $727 a night — give them the code CONF-12345 when you book.\nBook by Wednesday, January 20 — after that that rate goes away and rooms may cost more.\nQuestions about rooms? Just reply here.\nCopy the note\nTHAT’S THE STAY\nThe stay is on the books. Next is getting everyone there: the airports, when to land, and who arrives when.\nNext: getting hereBack to the rest of the plan",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, done"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them, done"
+    },
+    {
+     "t": "button",
+     "l": "The pick, done"
+    },
+    {
+     "t": "button",
+     "l": "On the books, here"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "select",
+     "l": "How the stay was quoted"
+    },
+    {
+     "t": "input:text",
+     "l": "Total cost of the stay"
+    },
+    {
+     "t": "input:text",
+     "l": "Confirmation number"
+    },
+    {
+     "t": "input:text",
+     "l": "Booking or resort web address"
+    },
+    {
+     "t": "input:text",
+     "l": "Contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Contact phone"
+    },
+    {
+     "t": "input:email",
+     "l": "Contact email"
+    },
+    {
+     "t": "button",
+     "l": "Save the stay details"
+    },
+    {
+     "t": "input:date",
+     "l": "Refund window closes"
+    },
+    {
+     "t": "input:date",
+     "l": "Next payment due"
+    },
+    {
+     "t": "input:date",
+     "l": "Final headcount due"
+    },
+    {
+     "t": "input:text",
+     "l": "Group sales contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Group sales phone number"
+    },
+    {
+     "t": "button",
+     "l": "Save who to call",
+     "dis": true
+    },
+    {
+     "t": "a",
+     "l": "Find their group sales desk"
+    },
+    {
+     "t": "input:text",
+     "l": "Backup place 1"
+    },
+    {
+     "t": "input:text",
+     "l": "What to know about backup 1"
+    },
+    {
+     "t": "button",
+     "l": "Copy the note"
+    },
+    {
+     "t": "button",
+     "l": "Next: getting here"
+    },
+    {
+     "t": "button",
+     "l": "Back to the rest of the plan"
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-10-names-after-yes",
+   "url": "?elegant=1&neu=1",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Your plan\nGuests\nBy list — replies are tracked and the quiet ones can be nudged.\nUndo\nYour answers\n0 of 5\nAbout 8 guests, by name. \n…, …. Replies by …\nEach answer is a key. Tap one to change it. The lit one is the one left.\nCan guests bring someone?\nPlus-ones welcome\nNot this time",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 12 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going Who’s in, and what they need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Tables, chairs, rentals, who’s helping Space & helpers Op"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where everyone stays 1 place on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Sat 6 Sun 7 Mon 8 Tue 9 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If someone who said \"probably\" drops out after the place is booked"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "Guests 8 planned around"
+    },
+    {
+     "t": "button",
+     "l": "The stay $3,200"
+    },
+    {
+     "t": "button",
+     "l": "Lodging $2,180"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where everyone stays handled"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 2 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 8 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 9 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to Your plan"
+    },
+    {
+     "t": "button",
+     "l": "Undo"
+    },
+    {
+     "t": "button",
+     "l": "8"
+    },
+    {
+     "t": "button",
+     "l": "by name"
+    },
+    {
+     "t": "button",
+     "l": "…"
+    },
+    {
+     "t": "button",
+     "l": "…"
+    },
+    {
+     "t": "button",
+     "l": "…"
+    },
+    {
+     "t": "button",
+     "l": "Plus-ones welcome"
+    },
+    {
+     "t": "button",
+     "l": "Not this time"
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-11-names-typed",
+   "url": "?elegant=1&neu=1",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Your plan\nGuests\nBy list — replies are tracked and the quiet ones can be nudged.\nUndo\nYour answers\n0 of 5\nAbout 8 guests, by name. \n…, …. Replies by …\nEach answer is a key. Tap one to change it. The lit one is the one left.\nCan guests bring someone?\nPlus-ones welcome\nNot this time",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 12 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going Who’s in, and what they need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Tables, chairs, rentals, who’s helping Space & helpers Op"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where everyone stays 1 place on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Sat 6 Sun 7 Mon 8 Tue 9 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If someone who said \"probably\" drops out after the place is booked"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "Guests 8 planned around"
+    },
+    {
+     "t": "button",
+     "l": "The stay $3,200"
+    },
+    {
+     "t": "button",
+     "l": "Lodging $2,180"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where everyone stays handled"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 2 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 8 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 9 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to Your plan"
+    },
+    {
+     "t": "button",
+     "l": "Undo"
+    },
+    {
+     "t": "button",
+     "l": "8"
+    },
+    {
+     "t": "button",
+     "l": "by name"
+    },
+    {
+     "t": "button",
+     "l": "…"
+    },
+    {
+     "t": "button",
+     "l": "…"
+    },
+    {
+     "t": "button",
+     "l": "…"
+    },
+    {
+     "t": "button",
+     "l": "Plus-ones welcome"
+    },
+    {
+     "t": "button",
+     "l": "Not this time"
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-12-lodging-room-plan",
+   "url": "?demo=lodging&neu=1",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "The stay is on the books.\nWhat is watched from here: the refund window, the next payment, and who still needs a room.\nYour stay: with people · Nashville, TN · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nON THE BOOKS\nHouse in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths\nBooking code CONF-12345\nTHE STAY’S DETAILS\nKeep what you were quoted or charged, the confirmation, and who to reach for House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. It stays on this plan; nothing here is sent anywhere.\nHow were you quoted?\nThe whole stay\nPer night\nTotal for the stay\nTravel insurance, if you want it, usually runs 4–10% of what is prepaid: $128–$320 (est.). Source: Squaremouth, 2026.\nSave the stay details\nTHE MONEY-SAFE DATES\nCopy these off the booking confirmation — they are the ones with a deadline.\nRefund window closes\nNext payment due\nFinal headcount due\nWHO TO CALL\nA block is a phone call, not a checkout. Keep the desk’s number where the dates are.\nSave who to call\nFind their group sales desk\nIF THE FIRST ONE FILLS\nRooms sell out. A second place, named now, is what the group gets told instead of nothing.\nWHO’S BOOKED A ROOM\nAdd the guest list and this tracks who still needs a room.\nWHAT THE GROUP GETS TOLD\nEverything above, written out. Read it, change what you want, then send it yourself.\nHi everyone — here’s where to stay for Girls Trip:\nWe’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths.\nThe rate is $727 a night — give them the code CONF-12345 when you book.\nBook by Wednesday, January 20 — after that that rate goes away and rooms may cost more.\nQuestions about rooms? Just reply here.\nCopy the note\nTHAT’S THE STAY\nThe stay is on the books. Next is getting everyone there: the airports, when to land, and who arrives when.\nNext: getting hereBack to the rest of the plan",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, done"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them, done"
+    },
+    {
+     "t": "button",
+     "l": "The pick, done"
+    },
+    {
+     "t": "button",
+     "l": "On the books, here"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "select",
+     "l": "How the stay was quoted"
+    },
+    {
+     "t": "input:text",
+     "l": "Total cost of the stay"
+    },
+    {
+     "t": "input:text",
+     "l": "Confirmation number"
+    },
+    {
+     "t": "input:text",
+     "l": "Booking or resort web address"
+    },
+    {
+     "t": "input:text",
+     "l": "Contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Contact phone"
+    },
+    {
+     "t": "input:email",
+     "l": "Contact email"
+    },
+    {
+     "t": "button",
+     "l": "Save the stay details"
+    },
+    {
+     "t": "input:date",
+     "l": "Refund window closes"
+    },
+    {
+     "t": "input:date",
+     "l": "Next payment due"
+    },
+    {
+     "t": "input:date",
+     "l": "Final headcount due"
+    },
+    {
+     "t": "input:text",
+     "l": "Group sales contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Group sales phone number"
+    },
+    {
+     "t": "button",
+     "l": "Save who to call",
+     "dis": true
+    },
+    {
+     "t": "a",
+     "l": "Find their group sales desk"
+    },
+    {
+     "t": "input:text",
+     "l": "Backup place 1"
+    },
+    {
+     "t": "input:text",
+     "l": "What to know about backup 1"
+    },
+    {
+     "t": "button",
+     "l": "Copy the note"
+    },
+    {
+     "t": "button",
+     "l": "Next: getting here"
+    },
+    {
+     "t": "button",
+     "l": "Back to the rest of the plan"
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-13-money",
+   "url": "?elegant=1&neu=1",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Your plan\nYour money\n⋯\n$580\nover your $4,800 budget\nBased on what everything should cost, not what you’ve paid yet.\nThe well\nLine by line\nyour budget $4,800\nThe line · your budget\n$4,800\nThe well fills to what it should cost: $5,380\nLodging\n$2,180\nThe stay\n$3,200\nSpent so far · $0\nLog a payment\nWhat’s spent — a receipt, a deposit\nOwed to vendors\nNothing owed\nEvery band is an estimate until something is booked.\n$5,380 expected against your $4,800 budget. How we got this\nWorth having a plan for\nExpected costs are $580 over your budget\nExpected costs\nThe stay\nAdded by you\n$3,200\nLodging\n$2,180\nWhat it should cost\n$5,380\nStart to finish\n2 of 4 done",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 12 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going Who’s in, and what they need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Tables, chairs, rentals, who’s helping Space & helpers Op"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where everyone stays 1 place on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Sat 6 Sun 7 Mon 8 Tue 9 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If someone who said \"probably\" drops out after the place is booked"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "Guests 8 planned around"
+    },
+    {
+     "t": "button",
+     "l": "The stay $3,200"
+    },
+    {
+     "t": "button",
+     "l": "Lodging $2,180"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where everyone stays handled"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 2 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 8 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 9 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to Your plan"
+    },
+    {
+     "t": "button",
+     "l": "More"
+    },
+    {
+     "t": "button",
+     "l": "The well"
+    },
+    {
+     "t": "button",
+     "l": "Line by line"
+    },
+    {
+     "t": "button",
+     "l": "Lodging $2,180"
+    },
+    {
+     "t": "button",
+     "l": "The stay $3,200"
+    },
+    {
+     "t": "button",
+     "l": "Log a payment What’s spent — a receipt, a deposit"
+    },
+    {
+     "t": "button",
+     "l": "Owed to vendors Nothing owed"
+    },
+    {
+     "t": "button",
+     "l": "How we got this"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "The stay Added by you $3,200"
+    },
+    {
+     "t": "button",
+     "l": "Lodging $2,180"
+    },
+    {
+     "t": "button",
+     "l": "Your money, start to finish"
+    },
+    {
+     "t": "button",
+     "l": "Open your money"
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-14-whos-going",
+   "url": "?elegant=1&neu=1",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Your plan\nGuests\nYour answers\n0 of 5\nAbout 8 guests, by name. \n…, …. Replies by …\nEach answer is a key. Tap one to change it. The lit one is the one left.\nCan guests bring someone?\nPlus-ones welcome\nNot this time",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 12 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going Who’s in, and what they need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Tables, chairs, rentals, who’s helping Space & helpers Op"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where everyone stays 1 place on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Sat 6 Sun 7 Mon 8 Tue 9 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If someone who said \"probably\" drops out after the place is booked"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "Guests 8 planned around"
+    },
+    {
+     "t": "button",
+     "l": "The stay $3,200"
+    },
+    {
+     "t": "button",
+     "l": "Lodging $2,180"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where everyone stays handled"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 2 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 8 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 9 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to Your plan"
+    },
+    {
+     "t": "button",
+     "l": "8"
+    },
+    {
+     "t": "button",
+     "l": "by name"
+    },
+    {
+     "t": "button",
+     "l": "…"
+    },
+    {
+     "t": "button",
+     "l": "…"
+    },
+    {
+     "t": "button",
+     "l": "…"
+    },
+    {
+     "t": "button",
+     "l": "Plus-ones welcome"
+    },
+    {
+     "t": "button",
+     "l": "Not this time"
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-15-bookings",
+   "url": "?elegant=1&neu=1",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "Your plan\n⋯\nBooked so far\n0 of 2\nFind a fare\n1 of 5\nFlights\nNot yet\nNothing to search yet\nAdd where you’re flying from.\nFind fares and the search sites open on your airport and your dates. We don’t guess either one.\nFlying to Nashville (BNA) · from your plan\nFlying from\nnot added\nDates\nin your plan\nFlying from\nWith an airport but no dates: Google can open. Find fares, Kayak and Skyscanner wait for a start date. No fares are listed until you search or type one.\nPaste a flight link, or the results text\nRead this link\nResults text is read on this device. Nothing is sent anywhere.\nNames, times and amounts come from you. Booking happens on the airline’s site.\nThe stay\nWhere you’re staying\nAdd it under Where you’re going\nTables and tours\nAdd a dinner table or a tour\nHow to reach them",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 12 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going Who’s in, and what they need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Tables, chairs, rentals, who’s helping Space & helpers Op"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where everyone stays 1 place on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Sat 6 Sun 7 Mon 8 Tue 9 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If someone who said \"probably\" drops out after the place is booked"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "Guests 8 planned around"
+    },
+    {
+     "t": "button",
+     "l": "The stay $3,200"
+    },
+    {
+     "t": "button",
+     "l": "Lodging $2,180"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where everyone stays handled"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 2 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 8 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 9 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to Your plan"
+    },
+    {
+     "t": "button",
+     "l": "More"
+    },
+    {
+     "t": "input:text",
+     "l": "Airport or city you fly from"
+    },
+    {
+     "t": "textarea",
+     "l": "Paste a flight link or results"
+    },
+    {
+     "t": "button",
+     "l": "Read this link",
+     "dis": true
+    },
+    {
+     "t": "button",
+     "l": "Where you’re staying Add it under Where you’re going"
+    },
+    {
+     "t": "button",
+     "l": "Add a dinner table or a tour"
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-16-calendar",
+   "url": "?elegant=1&neu=1",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "‹ Sections\nCalendar\nDone\nMonths\nToday · Mon, Dec 14\nNothing due today — next is Tuesday\nTue, Jan 5\nBuild the arrivals/departures grid — who gets in when\nWed, Jan 20\nConfirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage\nSat, Jan 30\nSend everyone the trip details: the dates, the address, the few things everyone does together, and what each person owes\n+ 2 more\nThu, Feb 4\nCollect the rest of each person's share\n+ 1 more\nWed, Feb 24\nConfirm every reservation: the place to stay, the dinners, and anything else that is booked\nSat, Feb 27\nSend a short list of house norms, including the booking site's rule against parties at a rental\nThu, Mar 4\nSend: the day’s details\nFri, Mar 5\nDrop welcome bags at the hotel for out-of-town guests\nSat, Mar 6\nThe day\nstarts 3 PM\nShow the month\n+\nMonday, December 14\n82 days to go\nNothing due this week.\nKeep it in your calendar\nSign in and keep this plan first — your calendar app reads the saved plan.\nOr download a one-time copy\nEvery date here comes from your checklist and your vendors. Change it there and it moves here.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 12 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going Who’s in, and what they need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Tables, chairs, rentals, who’s helping Space & helpers Op"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where everyone stays 1 place on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Sat 6 Sun 7 Mon 8 Tue 9 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If someone who said \"probably\" drops out after the place is booked"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "Guests 8 planned around"
+    },
+    {
+     "t": "button",
+     "l": "The stay $3,200"
+    },
+    {
+     "t": "button",
+     "l": "Lodging $2,180"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where everyone stays handled"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 2 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 8 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 9 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to all sections"
+    },
+    {
+     "t": "button",
+     "l": "Done"
+    },
+    {
+     "t": "button",
+     "l": "Months"
+    },
+    {
+     "t": "button",
+     "l": "Today · Mon, Dec 14 Nothing due today — next is Tuesday"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jan 5 Build the arrivals/departures grid — who gets in when"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Jan 20 Confirm the ground-transport plan — shuttle, self-drive, or real rid"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Jan 30 Send everyone the trip details: the dates, the address, the few thin"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Feb 4 Collect the rest of each person's share + 1 more"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Feb 24 Confirm every reservation: the place to stay, the dinners, and anyth"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Feb 27 Send a short list of house norms, including the booking site's rule "
+    },
+    {
+     "t": "button",
+     "l": "Thu, Mar 4 Send: the day’s details"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Mar 5 Drop welcome bags at the hotel for out-of-town guests"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Mar 6 The day starts 3 PM"
+    },
+    {
+     "t": "button",
+     "l": "Show the month"
+    },
+    {
+     "t": "button",
+     "l": "Add a date"
+    },
+    {
+     "t": "button",
+     "l": "Or download a one-time copy"
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-17-who-pays",
+   "url": "?elegant=1&neu=1",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "‹ Sections\nWho pays for what\nDone\nEveryone covers their own costs.\nHow the money works\nEveryone covers their own\nOngoing pool\nThis sits beside your budget, not inside it — the pool never gets totaled up, because who lands in each group is the family’s call, not the app’s.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 12 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going Who’s in, and what they need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Tables, chairs, rentals, who’s helping Space & helpers Op"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where everyone stays 1 place on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Sat 6 Sun 7 Mon 8 Tue 9 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If someone who said \"probably\" drops out after the place is booked"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "Guests 8 planned around"
+    },
+    {
+     "t": "button",
+     "l": "The stay $3,200"
+    },
+    {
+     "t": "button",
+     "l": "Lodging $2,180"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where everyone stays handled"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 2 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 8 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 9 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to all sections"
+    },
+    {
+     "t": "button",
+     "l": "Done"
+    },
+    {
+     "t": "button",
+     "l": "Everyone covers their own"
+    },
+    {
+     "t": "button",
+     "l": "Ongoing pool"
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-18-share-family",
+   "url": "?elegant=1&neu=1",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "‹ Sections\nShare with family\nDone\nThe family link\nShare it with family?\nOne link for family to see the plan — they can look, not change anything.\nThey’ll see\nWhen and where, how replies stand, the day’s schedule, the checklist, and who’s been hired.\nThey won’t see\nGuest names or contact details, any money, or your notes.\nSign in and keep this plan first — the family link shows the plan as it’s saved.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 12 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going Who’s in, and what they need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Tables, chairs, rentals, who’s helping Space & helpers Op"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where everyone stays 1 place on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Sat 6 Sun 7 Mon 8 Tue 9 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If someone who said \"probably\" drops out after the place is booked"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "Guests 8 planned around"
+    },
+    {
+     "t": "button",
+     "l": "The stay $3,200"
+    },
+    {
+     "t": "button",
+     "l": "Lodging $2,180"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where everyone stays handled"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 2 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 8 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 9 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to all sections"
+    },
+    {
+     "t": "button",
+     "l": "Done"
+    }
+   ]
+  },
+  {
+   "id": "group-390x844-neu-dark-19-cohosts",
+   "url": "?elegant=1&neu=1",
+   "h": 844,
+   "w": 390,
+   "iw": 390,
+   "ih": 844,
+   "text": "‹ Sections\nCo-hosts\nDone\nPlan this event with someone. They can see and change this plan — not your other events, and they can’t delete it or invite others.\nHow it works\nYou add their email.\nThey sign in with that email.\nThe plan opens for them, and you choose what they can change.\nCo-hosts join a saved plan, and accounts aren’t switched on in this version, so none can be added yet. Nothing has been sent to anyone.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Search"
+    },
+    {
+     "t": "button",
+     "l": "1 of 12 sections done · amber needs you, green is done · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Date & time Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going The destination, address, and town Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going Who’s in, and what they need Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Where you eat, and who pays Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Budget, expected, and spent Money Open"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Tables, chairs, rentals, who’s helping Space & helpers Op"
+    },
+    {
+     "t": "button",
+     "l": "Your days The plan, day by day Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Every step, in the order it matters Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Your steps and booking dates, by week or month Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Open choices the plan is waiting on Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "What could go wrong The risks the plan is watching Risks Open"
+    },
+    {
+     "t": "button",
+     "l": "Messages What you’ve sent, and what came of it Messages"
+    },
+    {
+     "t": "button",
+     "l": "Travel & where everyone stays 1 place on your shortlist Travel Done"
+    },
+    {
+     "t": "button",
+     "l": "Getting here Flights and arrival times Getting here"
+    },
+    {
+     "t": "button",
+     "l": "Getting around Rides, pickups, who drives Getting around"
+    },
+    {
+     "t": "button",
+     "l": "Who pays for what Splitting the cost Who pays"
+    },
+    {
+     "t": "button",
+     "l": "Make it yours The moments that make it personal Make it yours Open"
+    },
+    {
+     "t": "button",
+     "l": "Share with family A view-only link to the plan Family"
+    },
+    {
+     "t": "button",
+     "l": "Co-hosts Plan this event with someone Co-hosts"
+    },
+    {
+     "t": "button",
+     "l": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck? Where you stand, and the next move Stuck?"
+    },
+    {
+     "t": "button",
+     "l": "You & settings Your name, area, what it remembers Settings"
+    },
+    {
+     "t": "button",
+     "l": "The One-Event Pass $39 · one event Pass"
+    },
+    {
+     "t": "button",
+     "l": "Your days · meals on the trip Sat 6 Sun 7 Mon 8 Tue 9 not planned"
+    },
+    {
+     "t": "button",
+     "l": "If someone who said \"probably\" drops out after the place is booked"
+    },
+    {
+     "t": "button",
+     "l": "If the rental listing is a scam"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "Guests 8 planned around"
+    },
+    {
+     "t": "button",
+     "l": "The stay $3,200"
+    },
+    {
+     "t": "button",
+     "l": "Lodging $2,180"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Where it happens handled"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Where everyone stays handled"
+    },
+    {
+     "t": "button",
+     "l": "Expected costs are $580 over your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 2 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 8 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 9 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Back to all sections"
+    },
+    {
+     "t": "button",
+     "l": "Done"
+    }
+   ]
+  }
+ ],
+ "fails": [],
+ "diag": {
+  "heroRowCount": 1,
+  "heroRowBox": {
+   "x": 24,
+   "y": 807,
+   "width": 318,
+   "height": 18
+  },
+  "heroRowCover": {
+   "inView": true,
+   "viewportH": 844,
+   "topIsRow": false,
+   "topEl": "BUTTON.shell-tab"
+  },
+  "heroClick": "FAILED after 8008ms: locator.click: Timeout 8000ms exceeded. / Call log: / \u001b[2m  - waiting for getByText(/where everyone stays/i).visible().first()\u001b[22m / \u001b[2m    - locator resolved to <span class=\"f-name\">Sort where everyone stays</span>\u001b[22m",
+  "heroLanded": "?elegant=1&neu=1 | Mar 6–Mar 9 · 82 days | Girls Trip | Group Trip | Today | 82 days | 9 this week · 10 later | Add your address. | The date is close. | Guests, weather and shopping all use it ",
+  "namesBefore": [
+   "Settings",
+   "Search",
+   "1 of 12 sections done · amber needs you, green is done · What’s counted ▾",
+   "Date & time Date Date & time Open",
+   "Where you’re going The destination, address, and town Going Open",
+   "Who’s going Who’s in, and what they need Who’s going Open",
+   "Meals & groceries Where you eat, and who pays Meals Open",
+   "Your money Budget, expected, and spent Money Open",
+   "Bookings Stay, tables and tours: booked, and what is owed Bookings Open",
+   "Space, seats & helpers Tables, chairs, rentals, who’s helping Space & helpers Op",
+   "Your days The plan, day by day Days",
+   "Your checklist Every step, in the order it matters Checklist Open",
+   "Calendar Your steps and booking dates, by week or month Calendar",
+   "Calls to make Open choices the plan is waiting on Calls Open",
+   "What could go wrong The risks the plan is watching Risks Open",
+   "Messages What you’ve sent, and what came of it Messages",
+   "Travel & where everyone stays 1 place on your shortlist Travel Done",
+   "Getting here Flights and arrival times Getting here",
+   "Getting around Rides, pickups, who drives Getting around",
+   "Who pays for what Splitting the cost Who pays",
+   "Make it yours The moments that make it personal Make it yours Open",
+   "Share with family A view-only link to the plan Family",
+   "Co-hosts Plan this event with someone Co-hosts",
+   "Ask No Guesswork A question, answered from your numbers Ask No Guesswork",
+   "Feeling stuck? Where you stand, and the next move Stuck?",
+   "You & settings Your name, area, what it remembers Settings",
+   "The One-Event Pass $39 · one event Pass",
+   "Your days · meals on the trip Sat 6 Sun 7 Mon 8 Tue 9 not planned",
+   "If someone who said \"probably\" drops out after the place is booked",
+   "If the rental listing is a scam",
+   "Expected costs are $580 over your budget",
+   "Guests 8 planned around",
+   "The stay $3,200",
+   "Lodging $2,180",
+   "What’s counted Close ▴",
+   "Confirm the first day’s start time",
+   "Where it happens handled",
+   "Guests handled",
+   "Where everyone stays handled",
+   "Expected costs are $580 over your budget",
+   "+ 2 more worth protecting",
+   "Calls to make Worth a look — 8 open",
+   "Checklist Worth a look — 9 late",
+   "Close what’s counted ▴",
+   "Next step",
+   "Your plan",
+   "The Day",
+   "After",
+   "Back to Your plan",
+   "8",
+   "…",
+   "…",
+   "…",
+   "…",
+   "Yes, I’ll list names",
+   "No, a headcount is enough"
+  ],
+  "namesAfterYes": [
+   "Settings",
+   "Search",
+   "1 of 12 sections done · amber needs you, green is done · What’s counted ▾",
+   "Date & time Date Date & time Open",
+   "Where you’re going The destination, address, and town Going Open",
+   "Who’s going Who’s in, and what they need Who’s going Open",
+   "Meals & groceries Where you eat, and who pays Meals Open",
+   "Your money Budget, expected, and spent Money Open",
+   "Bookings Stay, tables and tours: booked, and what is owed Bookings Open",
+   "Space, seats & helpers Tables, chairs, rentals, who’s helping Space & helpers Op",
+   "Your days The plan, day by day Days",
+   "Your checklist Every step, in the order it matters Checklist Open",
+   "Calendar Your steps and booking dates, by week or month Calendar",
+   "Calls to make Open choices the plan is waiting on Calls Open",
+   "What could go wrong The risks the plan is watching Risks Open",
+   "Messages What you’ve sent, and what came of it Messages",
+   "Travel & where everyone stays 1 place on your shortlist Travel Done",
+   "Getting here Flights and arrival times Getting here",
+   "Getting around Rides, pickups, who drives Getting around",
+   "Who pays for what Splitting the cost Who pays",
+   "Make it yours The moments that make it personal Make it yours Open",
+   "Share with family A view-only link to the plan Family",
+   "Co-hosts Plan this event with someone Co-hosts",
+   "Ask No Guesswork A question, answered from your numbers Ask No Guesswork",
+   "Feeling stuck? Where you stand, and the next move Stuck?",
+   "You & settings Your name, area, what it remembers Settings",
+   "The One-Event Pass $39 · one event Pass",
+   "Your days · meals on the trip Sat 6 Sun 7 Mon 8 Tue 9 not planned",
+   "If someone who said \"probably\" drops out after the place is booked",
+   "If the rental listing is a scam",
+   "Expected costs are $580 over your budget",
+   "Guests 8 planned around",
+   "The stay $3,200",
+   "Lodging $2,180",
+   "What’s counted Close ▴",
+   "Confirm the first day’s start time",
+   "Where it happens handled",
+   "Guests handled",
+   "Where everyone stays handled",
+   "Expected costs are $580 over your budget",
+   "+ 2 more worth protecting",
+   "Calls to make Worth a look — 8 open",
+   "Checklist Worth a look — 9 late",
+   "Close what’s counted ▴",
+   "Next step",
+   "Your plan",
+   "The Day",
+   "After",
+   "Back to Your plan",
+   "Undo",
+   "8",
+   "by name",
+   "…",
+   "…",
+   "…",
+   "Plus-ones welcome",
+   "Not this time"
+  ],
+  "nameInputs": [],
+  "nameTypeStop": "no name input visible before Alex",
+  "typedNames": [],
+  "savedGuests": [],
+  "guestMode": "list",
+  "roomPlanOnScreen": 0,
+  "guestInvite": "AN INVITATION\nMAR 2027\nGirls Trip\nIt wouldn’t be the same without you\nWHEN\nSaturday, March 6 – Tuesday, March 9\nAdd to calendar\nWHERE\nAt home\nNashville, TN\nSTAY\nHouse in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths · $727/night · code CONF-12345 · book by January 20\n82\nDAYS TO GO\nTHE FAVOR OF A REPLY\nYes, I’m in\nCan’t make it\nMaybe\nJust a preview — replies here stay on this phone. To answer, use the invite link you were sent, or message your host.\nForward this invite\nTHANKS FOR TELLING US STRAIGHT\nPlanning something of your own? Make it with No Guesswork Events →\nHow your answer is used: Privacy · Terms · Refunds · Security\nNO GUESSWORK EVENTS",
+  "moneyText": "Your plan\nYour money\n⋯\n$580\nover your $4,800 budget\nBased on what everything should cost, not what you’ve paid yet.\nThe well\nLine by line\nyour budget $4,800\nThe line · your budget\n$4,800\nThe well fills to what it should cost: $5,380\nLodging\n$2,180\nThe stay\n$3,200\nSpent so far · $0\nLog a payment\nWhat’s spent — a receipt, a deposit\nOwed to vendors\nNothing owed\nEvery band is an estimate until something is booked.\n$5,380 expected against your $4,800 budget. How we got this\nWorth having a plan for\nExpected costs are $580 over your budget\nExpected costs\nThe stay\nAdded by you\n$3,200\nLodging\n$2,180\nWhat it should cost\n$5,380\nStart to finish\n2 of 4 done",
+  "whosGoingText": "Your plan\nGuests\nYour answers\n0 of 5\nAbout 8 guests, by name. \n…, …. Replies by …\nEach answer is a key. Tap one to change it. The lit one is the one left.\nCan guests bring someone?\nPlus-ones welcome\nNot this time",
+  "bookingsText": "Your plan\n⋯\nBooked so far\n0 of 2\nFind a fare\n1 of 5\nFlights\nNot yet\nNothing to search yet\nAdd where you’re flying from.\nFind fares and the search sites open on your airport and your dates. We don’t guess either one.\nFlying to Nashville (BNA) · from your plan\nFlying from\nnot added\nDates\nin your plan\nFlying from\nWith an airport but no dates: Google can open. Find fares, Kayak and Skyscanner wait for a start date. No fares are listed until you search or type one.\nPaste a flight link, or the results text\nRead this link\nResults text is read on this device. Nothing is sent anywhere.\nNames, times and amounts come from you. Booking happens on the airline’s site.\nThe stay\nWhere you’re staying\nAdd it under Where you’re going\nTables and tours\nAdd a dinner table or a tour\nHow to reach them",
+  "calendarText": "‹ Sections\nCalendar\nDone\nMonths\nToday · Mon, Dec 14\nNothing due today — next is Tuesday\nTue, Jan 5\nBuild the arrivals/departures grid — who gets in when\nWed, Jan 20\nConfirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage\nSat, Jan 30\nSend everyone the trip details: the dates, the address, the few things everyone does together, and what each person owes\n+ 2 more\nThu, Feb 4\nCollect the rest of each person's share\n+ 1 more\nWed, Feb 24\nConfirm every reservation: the place to stay, the dinners, and anything else that is booked\nSat, Feb 27\nSend a short list of house norms, including the booking site's rule against parties at a rental\nThu, Mar 4\nSend: the day’s details\nFri, Mar 5\nDrop welcome bags at the hotel for out-of-town guests\nSat, Mar 6\nThe day\nstarts 3 PM\nShow the month\n+\nMonday, December 14\n82 days to go\nNothing due this week.\nKeep it in your calendar\nSign in and keep this plan first — your calendar app reads the saved plan.\nOr download a one-time copy\nEvery date here comes from your checklist and your vendors. Change it there and it moves here.",
+  "whoPaysText": "‹ Sections\nWho pays for what\nDone\nEveryone covers their own costs.\nHow the money works\nEveryone covers their own\nOngoing pool\nThis sits beside your budget, not inside it — the pool never gets totaled up, because who lands in each group is the family’s call, not the app’s.",
+  "shareRowOnPlanRail": [],
+  "shareRowOnYourPlan": [
+   "Share with family A view-only link to the plan Family",
+   "Co-hosts Plan this event with someone Co-hosts"
+  ],
+  "moreRow": 1,
+  "shareOpened": true,
+  "shareText": "‹ Sections\nShare with family\nDone\nThe family link\nShare it with family?\nOne link for family to see the plan — they can look, not change anything.\nThey’ll see\nWhen and where, how replies stand, the day’s schedule, the checklist, and who’s been hired.\nThey won’t see\nGuest names or contact details, any money, or your notes.\nSign in and keep this plan first — the family link shows the plan as it’s saved.",
+  "cohostsText": "‹ Sections\nCo-hosts\nDone\nPlan this event with someone. They can see and change this plan — not your other events, and they can’t delete it or invite others.\nHow it works\nYou add their email.\nThey sign in with that email.\nThe plan opens for them, and you choose what they can change.\nCo-hosts join a saved plan, and accounts aren’t switched on in this version, so none can be added yet. Nothing has been sent to anyone."
+ },
+ "created": {
+  "id": "cust-mxniq3k0-c54lps",
+  "rsvpCode": "Se3uFNAH8cNvcZ4YuRkQ2X",
+  "inviteStyle": "auto",
+  "createdAt": "2026-12-14T17:00:00.000Z",
+  "name": "Girls Trip",
+  "honoree": "",
+  "type": "Group Trip",
+  "date": "2027-03-06",
+  "endDate": "2027-03-09",
+  "recordKind": "host_event",
+  "venue": "",
+  "venueKind": "",
+  "venueCity": "",
+  "cityHeard": "Nashville",
+  "guestMode": "count",
+  "guestModeSource": "default",
+  "guestEstimate": 8,
+  "guestCountSource": "host",
+  "totalBudget": "",
+  "isDestination": true,
+  "destinationBasis": "travel-language",
+  "guestsStayOvernight": true,
+  "overnightBasis": "multi-day-span",
+  "createdFromText": "Girls trip to Nashville March 6-9 for 8",
+  "budget": [],
+  "guests": [],
+  "vendors": [],
+  "timeline": [
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-dest_t_cvb",
+    "week": "8 months out",
+    "leadDays": -240,
+    "task": "Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_cvb"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-dest_t_lodging",
+    "week": "7 months out",
+    "leadDays": -210,
+    "task": "Confirm the room block or share group hotel options with guests",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_lodging"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-t_dates",
+    "week": "4 months out",
+    "leadDays": -120,
+    "task": "Offer two or three date ranges and give everyone three days to answer",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_dates"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-t_commit",
+    "week": "4 months out",
+    "leadDays": -120,
+    "task": "Ask each person for a firm yes. \"Probably\" and \"I'll try\" are not a yes until the deposit is paid",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_commit"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-t_money",
+    "week": "4 months out",
+    "leadDays": -120,
+    "task": "Put the money plan in writing before anyone books: what is shared, what each person pays on their own, how the place is split, and when you settle up",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_money"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-t_deposit",
+    "week": "4 months out",
+    "leadDays": -120,
+    "task": "Collect each person's deposit within 48 hours of locking the dates, and tell everyone their share of the total in writing",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_deposit"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-t_book_stay",
+    "week": "4 months out",
+    "leadDays": -105,
+    "task": "Book the place: check its cancellation policy before you pay, and pay by credit card through the booking site, never by wire transfer, gift card, or a payment app",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_book_stay"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-t_check_listing",
+    "week": "4 months out",
+    "leadDays": -105,
+    "task": "Before you pay, search the listing's address with the owner's name. If other ads show the same address under a different name, it is probably a scam",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_check_listing"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-t_send_travel",
+    "week": "4 months out",
+    "leadDays": -105,
+    "task": "Send everyone the dates and the town so each person books their own flight or drive",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_send_travel"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-dest_t_access",
+    "week": "3 months out",
+    "leadDays": -90,
+    "task": "Walk the whole guest path, not just the room — door widths, the ground between rooms and the event space, and the distance from parking",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_access"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-dest_t_grid",
+    "week": "2 months out",
+    "leadDays": -60,
+    "task": "Build the arrivals/departures grid — who gets in when",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_grid"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-dest_t_transport",
+    "week": "2 months out",
+    "leadDays": -45,
+    "task": "Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_transport"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-t_details",
+    "week": "1 months out",
+    "leadDays": -35,
+    "task": "Send everyone the trip details: the dates, the address, the few things everyone does together, and what each person owes",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_details"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-t_rooms",
+    "week": "1 months out",
+    "leadDays": -35,
+    "task": "Settle who sleeps where: draw lots for the best rooms, and keep the early risers apart from the night owls",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_rooms"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-t_dinners",
+    "week": "1 months out",
+    "leadDays": -35,
+    "task": "Reserve the group dinners. A table for the whole group needs a booking",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_dinners"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-t_balance",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Collect the rest of each person's share",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_balance"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-dest_t_info",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Send guests the getting-here info — how to get there, hotel, transport, cutoff dates",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_info"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-t_confirm",
+    "week": "2 weeks out",
+    "leadDays": -10,
+    "task": "Confirm every reservation: the place to stay, the dinners, and anything else that is booked",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_confirm"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-t_norms",
+    "week": "Week of",
+    "leadDays": -7,
+    "task": "Send a short list of house norms, including the booking site's rule against parties at a rental",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_norms"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-c54lps-dest_t_welcome",
+    "week": "Day before",
+    "leadDays": -1,
+    "task": "Drop welcome bags at the hotel for out-of-town guests",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_welcome"
+    }
+   }
+  ],
+  "startTime": "15:00",
+  "startTimeSource": "derived",
+  "startTimeWhy": "We set 3:00 PM on the first day as the time everyone arrives, to plan around — this is a starting point, not your plan. Change it to whatever is true.",
+  "startTimeBasis": "rule-of-thumb",
+  "startTimeMeans": "arrival",
+  "passRequired": true,
+  "passReasons": [
+   "destination",
+   "multi-day"
+  ],
+  "briefSharedVendorIds": [],
+  "checklistCount": {
+   "done": 1,
+   "total": 20
+  }
+ },
+ "rail": [],
+ "doorVia": "section door",
+ "evLodging": {
+  "lodging": {
+   "hotelName": "House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths",
+   "rate": 727,
+   "url": "https://www.airbnb.com/rooms/20421338",
+   "from": "the option you picked",
+   "photoUrl": "https://a0.muscache.com/im/pictures/mock-e2e-fixture.jpg",
+   "photos": [
+    "https://a0.muscache.com/im/pictures/mock-e2e-fixture.jpg"
+   ],
+   "sleeps": 10,
+   "beds": 6,
+   "cancellationTier": "",
+   "code": "CONF-12345",
+   "bookingCode": "CONF-12345",
+   "deadline": "2027-01-20",
+   "totalCost": 3200,
+   "contact": {
+    "name": "",
+    "phone": "",
+    "email": "",
+    "url": ""
+   }
+  },
+  "moneyDates": {
+   "refundDeadline": "2027-02-01",
+   "installmentDue": "2027-01-15"
+  },
+  "budget": [
+   {
+    "id": "trip-stay",
+    "category": "The stay",
+    "budgeted": 3200,
+    "actual": 0
+   }
+  ],
+  "totalBudget": 4800
+ },
+ "whosBookedCountMode": "Add the guest list and this tracks who still needs a room.",
+ "groupWords": [
+  "headcount due",
+  "group sales desk",
+  "what the group gets told",
+  "WHO’S BOOKED A ROOM",
+  "WHAT THE GROUP GETS TOLD",
+  "The rate is $727 a night",
+  "give them the code"
+ ],
+ "finalEvent": {
+  "guests": 0,
+  "lodging": {
+   "hotelName": "House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths",
+   "rate": 727,
+   "url": "https://www.airbnb.com/rooms/20421338",
+   "from": "the option you picked",
+   "photoUrl": "https://a0.muscache.com/im/pictures/mock-e2e-fixture.jpg",
+   "photos": [
+    "https://a0.muscache.com/im/pictures/mock-e2e-fixture.jpg"
+   ],
+   "sleeps": 10,
+   "beds": 6,
+   "cancellationTier": "",
+   "code": "CONF-12345",
+   "bookingCode": "CONF-12345",
+   "deadline": "2027-01-20",
+   "totalCost": 3200,
+   "contact": {
+    "name": "",
+    "phone": "",
+    "email": "",
+    "url": ""
+   }
+  },
+  "moneyDates": {
+   "refundDeadline": "2027-02-01",
+   "installmentDue": "2027-01-15"
+  },
+  "totalBudget": 4800,
+  "budget": [
+   {
+    "id": "trip-stay",
+    "category": "The stay",
+    "budgeted": 3200,
+    "actual": 0
+   }
+  ],
+  "lodgingOptions": [
+   {
+    "label": "House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths"
+   }
+  ]
+ }
+}

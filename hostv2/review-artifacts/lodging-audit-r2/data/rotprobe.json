@@ -1,0 +1,66 @@
+[
+ {
+  "label": "land initial",
+  "ih": 820,
+  "docScrollH": 820,
+  "docClientH": 820,
+  "htmlOv": "visible",
+  "bodyOv": "visible",
+  "bodyH": 820,
+  "lcMainH": 1523,
+  "scrollers": [
+   "DIV.app app-elegant sh=1715 ch=820"
+  ],
+  "lastControl": "BUTTON",
+  "lastBottomAfterScrollTo": 1706,
+  "scrollYAfter": 0
+ },
+ {
+  "label": "portrait",
+  "ih": 1180,
+  "docScrollH": 1180,
+  "docClientH": 1180,
+  "htmlOv": "visible",
+  "bodyOv": "visible",
+  "bodyH": 1180,
+  "lcMainH": 1501,
+  "scrollers": [
+   "DIV.app app-elegant sh=1838 ch=1180"
+  ],
+  "lastControl": "BUTTON",
+  "lastBottomAfterScrollTo": 1829,
+  "scrollYAfter": 0
+ },
+ {
+  "label": "land again",
+  "ih": 820,
+  "docScrollH": 820,
+  "docClientH": 820,
+  "htmlOv": "visible",
+  "bodyOv": "visible",
+  "bodyH": 820,
+  "lcMainH": 1523,
+  "scrollers": [
+   "DIV.app app-elegant sh=1715 ch=820"
+  ],
+  "lastControl": "BUTTON",
+  "lastBottomAfterScrollTo": 1706,
+  "scrollYAfter": 0
+ },
+ {
+  "label": "land after reload (control)",
+  "ih": 820,
+  "docScrollH": 820,
+  "docClientH": 820,
+  "htmlOv": "visible",
+  "bodyOv": "visible",
+  "bodyH": 820,
+  "lcMainH": 1523,
+  "scrollers": [
+   "DIV.app app-elegant sh=1715 ch=820"
+  ],
+  "lastControl": "BUTTON",
+  "lastBottomAfterScrollTo": 1706,
+  "scrollYAfter": 0
+ }
+]

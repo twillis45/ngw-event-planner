@@ -1,0 +1,986 @@
+{
+ "kind": "flip-bach",
+ "text": "Bachelor weekend in Nashville March 6-9 for 8",
+ "steps": [
+  {
+   "id": "r2flip-bach-01-plan-before",
+   "url": "?elegant=1&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Bachelor Weekend \nSat, Mar 6\n, your plans\n,\nSearch\n⌘K\nNext step\nYour plan\nThe Day\nAfter\nYour plan\nDate & time\nDate\nOpen\nVenue\nVenue\nOpen\nGuests & invite\nGuests\nOpen\nFood, drinks & supplies\nFood\nOpen\nYour money\nMoney\nNeeds you\nPeople you’re hiring\nHiring\nOpen\nSpace, seats & helpers\nSpace\nOpen\nYour days\nDays\nWho sits where\nSeats\nOpen\nYour checklist\nChecklist\nOpen\nCalendar\nCalendar\nCalls to make\nCalls\nOpen\nFeeling stuck?\nSettings\nCalendar\nMonths\nToday · Mon, Dec 14\nNothing due today — next is Thursday\nThu, Feb 4\nConfirm with the groom: what he actually wants + any hard no's\n+ 1 more\nSat, Feb 13\nBook tee time / table / suite / tickets; get confirmations in writing\nSat, Feb 20\nLock the safe-rides plan: DD or pre-booked rideshare/van + the cash for it\n+ 1 more\nMon, Mar 1\nLock headcount; collect each person's share (cover the groom)\nWed, Mar 3\nBeer, whiskey, mixers, water, disposables, snacks\nThu, Mar 4\nSend: the day’s details\nFri, Mar 5\nProteins / wings / pizza order, fresh food\n+ 1 more\nSat, Mar 6\nThe day\n2 steps on the day · starts 3 PM\nPlan parts · 1 of 5\n · \nWhat’s counted ▾\nToday’s session\n0\nnothing due today\nWaiting on others\n0\nno one to wait on\nBudget · $3,400 suggested\nHow much do you want to spend?\nLean\n$1,000\n$125 a head\nMid‑range\nCovers your plan’s $413\n$3,400\n$425 a head\nAll-out\n$5,700\n$713 a head\nA different amount\nHow we got these · 5 things not included\nPlan with $3,400\ndoes it\nL\nlater\nThen, in order\nPlan the food\nother steps wait on this\nConfirm the start time\nAdd your address\nWhat’s counted\nClose ▴\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n1 of 5 parts of your plan handled · 1 needs unblocking\nYour plan, part by part\nConfirm the first day’s start time\nAdd your address\nGuests\nhandled\nDecide what you're serving · 1 open\nSet your budget\nProtect the moment: The toast — the one where the best man says the thing he'd never say sober.\n+ 3 more worth protecting\nCalls to make\nWorth a look — 2 open\nChecklist\nWorth a look — 0 of 11 done\n8 guests\nClose what’s counted ▴\n↑ ↓ move · Enter opens · / find · Esc goes back",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Bachelor Weekend Sat, Mar 6 , your plans ,"
+    },
+    {
+     "t": "button",
+     "l": "Search ⌘K"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Your plan · 0 of 12 sections done"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Open"
+    },
+    {
+     "t": "button",
+     "l": "Venue Venue Open"
+    },
+    {
+     "t": "button",
+     "l": "Guests & invite Guests Open"
+    },
+    {
+     "t": "button",
+     "l": "Food, drinks & supplies Food Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Money Needs you"
+    },
+    {
+     "t": "button",
+     "l": "People you’re hiring Hiring Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Space Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days Days"
+    },
+    {
+     "t": "button",
+     "l": "Who sits where Seats Open"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck?"
+    },
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Open the calendar"
+    },
+    {
+     "t": "button",
+     "l": "Months"
+    },
+    {
+     "t": "button",
+     "l": "Today · Mon, Dec 14 Nothing due today — next is Thursday"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Feb 4 Confirm with the groom: what he actually wants + any hard no's + 1 mo"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Feb 13 Book tee time / table / suite / tickets; get confirmations in writin"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Feb 20 Lock the safe-rides plan: DD or pre-booked rideshare/van + the cash "
+    },
+    {
+     "t": "button",
+     "l": "Mon, Mar 1 Lock headcount; collect each person's share (cover the groom)"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Mar 3 Beer, whiskey, mixers, water, disposables, snacks"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Mar 4 Send: the day’s details"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Mar 5 Proteins / wings / pizza order, fresh food + 1 more"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Mar 6 The day 2 steps on the day · starts 3 PM"
+    },
+    {
+     "t": "button",
+     "l": "Plan parts · 1 of 5 · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Lean $1,000 $125 a head"
+    },
+    {
+     "t": "button",
+     "l": "Mid‑range Covers your plan’s $413 $3,400 $425 a head"
+    },
+    {
+     "t": "button",
+     "l": "All-out $5,700 $713 a head"
+    },
+    {
+     "t": "button",
+     "l": "A different amount"
+    },
+    {
+     "t": "button",
+     "l": "Plan with $3,400"
+    },
+    {
+     "t": "button",
+     "l": "L later"
+    },
+    {
+     "t": "button",
+     "l": "Plan the food other steps wait on this"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Decide what you're serving · 1 open"
+    },
+    {
+     "t": "button",
+     "l": "Set your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 3 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 2 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 0 of 11 done"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    }
+   ]
+  },
+  {
+   "id": "r2flip-bach-02-space-sheet",
+   "url": "?elegant=1&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Space, seats & helpers\n4 still to get\nWhat to bring\n4 still needed\nWho’s helping\nAdd\nWho’s helping\n0\nNobody is helping yet. Add a name and the job; it lands on your checklist with their name.\nAdd who’s helping\nA name and the job; it lands on your checklist with their name",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Bachelor Weekend Sat, Mar 6 , your plans ,"
+    },
+    {
+     "t": "button",
+     "l": "Search ⌘K"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Your plan · 0 of 12 sections done"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Open"
+    },
+    {
+     "t": "button",
+     "l": "Venue Venue Open"
+    },
+    {
+     "t": "button",
+     "l": "Guests & invite Guests Open"
+    },
+    {
+     "t": "button",
+     "l": "Food, drinks & supplies Food Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Money Needs you"
+    },
+    {
+     "t": "button",
+     "l": "People you’re hiring Hiring Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Space Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days Days"
+    },
+    {
+     "t": "button",
+     "l": "Who sits where Seats Open"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck?"
+    },
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Open the calendar"
+    },
+    {
+     "t": "button",
+     "l": "Months"
+    },
+    {
+     "t": "button",
+     "l": "Today · Mon, Dec 14 Nothing due today — next is Thursday"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Feb 4 Confirm with the groom: what he actually wants + any hard no's + 1 mo"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Feb 13 Book tee time / table / suite / tickets; get confirmations in writin"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Feb 20 Lock the safe-rides plan: DD or pre-booked rideshare/van + the cash "
+    },
+    {
+     "t": "button",
+     "l": "Mon, Mar 1 Lock headcount; collect each person's share (cover the groom)"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Mar 3 Beer, whiskey, mixers, water, disposables, snacks"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Mar 4 Send: the day’s details"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Mar 5 Proteins / wings / pizza order, fresh food + 1 more"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Mar 6 The day 2 steps on the day · starts 3 PM"
+    },
+    {
+     "t": "button",
+     "l": "Plan parts · 1 of 5 · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Lean $1,000 $125 a head"
+    },
+    {
+     "t": "button",
+     "l": "Mid‑range Covers your plan’s $413 $3,400 $425 a head"
+    },
+    {
+     "t": "button",
+     "l": "All-out $5,700 $713 a head"
+    },
+    {
+     "t": "button",
+     "l": "A different amount"
+    },
+    {
+     "t": "button",
+     "l": "Plan with $3,400"
+    },
+    {
+     "t": "button",
+     "l": "L later"
+    },
+    {
+     "t": "button",
+     "l": "Plan the food other steps wait on this"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Decide what you're serving · 1 open"
+    },
+    {
+     "t": "button",
+     "l": "Set your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 3 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 2 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 0 of 11 done"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "What to bring 4 still needed"
+    },
+    {
+     "t": "button",
+     "l": "Add a helper"
+    },
+    {
+     "t": "button",
+     "l": "Add who’s helping A name and the job; it lands on your checklist with their name"
+    }
+   ]
+  },
+  {
+   "id": "r2flip-bach-03-plan-after",
+   "url": "?elegant=1&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Bachelor Weekend \nSat, Mar 6\n, your plans\n,\nSearch\n⌘K\nNext step\nYour plan\nThe Day\nAfter\nYour plan\nDate & time\nDate\nOpen\nVenue\nVenue\nOpen\nGuests & invite\nGuests\nOpen\nFood, drinks & supplies\nFood\nOpen\nYour money\nMoney\nNeeds you\nPeople you’re hiring\nHiring\nOpen\nSpace, seats & helpers\nSpace\nOpen\nYour days\nDays\nWho sits where\nSeats\nOpen\nYour checklist\nChecklist\nOpen\nCalendar\nCalendar\nCalls to make\nCalls\nOpen\nFeeling stuck?\nSettings\nCalendar\nMonths\nToday · Mon, Dec 14\nNothing due today — next is Thursday\nThu, Feb 4\nConfirm with the groom: what he actually wants + any hard no's\n+ 1 more\nSat, Feb 13\nBook tee time / table / suite / tickets; get confirmations in writing\nSat, Feb 20\nLock the safe-rides plan: DD or pre-booked rideshare/van + the cash for it\n+ 1 more\nMon, Mar 1\nLock headcount; collect each person's share (cover the groom)\nWed, Mar 3\nBeer, whiskey, mixers, water, disposables, snacks\nThu, Mar 4\nSend: the day’s details\nFri, Mar 5\nProteins / wings / pizza order, fresh food\n+ 1 more\nSat, Mar 6\nThe day\n2 steps on the day · starts 3 PM\nPlan parts · 1 of 5\n · \nWhat’s counted ▾\nToday’s session\n0\nnothing due today\nWaiting on others\n0\nno one to wait on\nBudget · $3,400 suggested\nHow much do you want to spend?\nLean\n$1,000\n$125 a head\nMid‑range\nCovers your plan’s $413\n$3,400\n$425 a head\nAll-out\n$5,700\n$713 a head\nA different amount\nHow we got these · 5 things not included\nPlan with $3,400\ndoes it\nL\nlater\nThen, in order\nPlan the food\nother steps wait on this\nConfirm the start time\nAdd your address\nWhat’s counted\nClose ▴\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n1 of 5 parts of your plan handled · 1 needs unblocking\nYour plan, part by part\nConfirm the first day’s start time\nAdd your address\nGuests\nhandled\nDecide what you're serving · 1 open\nSet your budget\nProtect the moment: The toast — the one where the best man says the thing he'd never say sober.\n+ 3 more worth protecting\nCalls to make\nWorth a look — 2 open\nChecklist\nWorth a look — 0 of 11 done\n8 guests\nClose what’s counted ▴\n↑ ↓ move · Enter opens · / find · Esc goes back",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Bachelor Weekend Sat, Mar 6 , your plans ,"
+    },
+    {
+     "t": "button",
+     "l": "Search ⌘K"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Your plan · 0 of 12 sections done"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Open"
+    },
+    {
+     "t": "button",
+     "l": "Venue Venue Open"
+    },
+    {
+     "t": "button",
+     "l": "Guests & invite Guests Open"
+    },
+    {
+     "t": "button",
+     "l": "Food, drinks & supplies Food Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Money Needs you"
+    },
+    {
+     "t": "button",
+     "l": "People you’re hiring Hiring Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Space Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days Days"
+    },
+    {
+     "t": "button",
+     "l": "Who sits where Seats Open"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck?"
+    },
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Open the calendar"
+    },
+    {
+     "t": "button",
+     "l": "Months"
+    },
+    {
+     "t": "button",
+     "l": "Today · Mon, Dec 14 Nothing due today — next is Thursday"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Feb 4 Confirm with the groom: what he actually wants + any hard no's + 1 mo"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Feb 13 Book tee time / table / suite / tickets; get confirmations in writin"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Feb 20 Lock the safe-rides plan: DD or pre-booked rideshare/van + the cash "
+    },
+    {
+     "t": "button",
+     "l": "Mon, Mar 1 Lock headcount; collect each person's share (cover the groom)"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Mar 3 Beer, whiskey, mixers, water, disposables, snacks"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Mar 4 Send: the day’s details"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Mar 5 Proteins / wings / pizza order, fresh food + 1 more"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Mar 6 The day 2 steps on the day · starts 3 PM"
+    },
+    {
+     "t": "button",
+     "l": "Plan parts · 1 of 5 · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Lean $1,000 $125 a head"
+    },
+    {
+     "t": "button",
+     "l": "Mid‑range Covers your plan’s $413 $3,400 $425 a head"
+    },
+    {
+     "t": "button",
+     "l": "All-out $5,700 $713 a head"
+    },
+    {
+     "t": "button",
+     "l": "A different amount"
+    },
+    {
+     "t": "button",
+     "l": "Plan with $3,400"
+    },
+    {
+     "t": "button",
+     "l": "L later"
+    },
+    {
+     "t": "button",
+     "l": "Plan the food other steps wait on this"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Decide what you're serving · 1 open"
+    },
+    {
+     "t": "button",
+     "l": "Set your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 3 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 2 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 0 of 11 done"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    }
+   ]
+  },
+  {
+   "id": "r2flip-bach-04-lodging-after-flip",
+   "url": "?demo=lodging&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Where everyone stays\nNot a destination event.\nThis cockpit only has a job when guests are traveling in for the event.",
+   "controls": []
+  }
+ ],
+ "fails": [],
+ "sheets": {
+  "Date & time": {
+   "hits": [
+    "Your days The trip, day by day"
+   ],
+   "textHits": []
+  },
+  "Venue": {
+   "hits": [],
+   "textHits": []
+  },
+  "Guests & invite": {
+   "hits": [],
+   "textHits": []
+  },
+  "Space, seats & helpers": {
+   "hits": [],
+   "textHits": []
+  },
+  "Your checklist": {
+   "hits": [],
+   "textHits": []
+  },
+  "Make it yours": {
+   "error": "locator.waitFor: Timeout 5000ms exceeded."
+  },
+  "You & settings": {
+   "error": "locator.waitFor: Timeout 5000ms exceeded."
+  },
+  "Split the costs": {
+   "error": "locator.waitFor: Timeout 5000ms exceeded."
+  }
+ },
+ "created": {
+  "id": "cust-mxniq3k0-po9tq2",
+  "rsvpCode": "uOtxHmL0PfEwHTCy799l3D",
+  "inviteStyle": "auto",
+  "createdAt": "2026-12-14T17:00:00.000Z",
+  "name": "Bachelor Weekend",
+  "honoree": "",
+  "type": "Bachelor Party",
+  "date": "2027-03-06",
+  "endDate": "2027-03-09",
+  "recordKind": "host_event",
+  "venue": "",
+  "venueKind": "",
+  "venueCity": "",
+  "cityHeard": "Nashville",
+  "guestMode": "count",
+  "guestModeSource": "default",
+  "guestEstimate": 8,
+  "guestCountSource": "host",
+  "totalBudget": "",
+  "guestsStayOvernight": true,
+  "overnightBasis": "multi-day-span",
+  "createdFromText": "Bachelor weekend in Nashville March 6-9 for 8",
+  "budget": [],
+  "guests": [],
+  "vendors": [],
+  "timeline": [
+   {
+    "id": "pbt-cust-mxniq3k0-po9tq2-t_groomcheck",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Confirm with the groom: what he actually wants + any hard no's",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Bachelor Party playbook",
+     "taskId": "t_groomcheck"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-po9tq2-t_split",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Agree the budget cap + cost-split method; groom is comped",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Bachelor Party playbook",
+     "taskId": "t_split"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-po9tq2-t_book",
+    "week": "1 month out",
+    "leadDays": -21,
+    "task": "Book tee time / table / suite / tickets; get confirmations in writing",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Bachelor Party playbook",
+     "taskId": "t_book"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-po9tq2-t_rides",
+    "week": "2 weeks out",
+    "leadDays": -14,
+    "task": "Lock the safe-rides plan: DD or pre-booked rideshare/van + the cash for it",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Bachelor Party playbook",
+     "taskId": "t_rides"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-po9tq2-t_buddy",
+    "week": "2 weeks out",
+    "leadDays": -14,
+    "task": "Name a buddy for the groom + a sober point-person; share the plan in the group chat",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Bachelor Party playbook",
+     "taskId": "t_buddy"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-po9tq2-t_collect",
+    "week": "Week of",
+    "leadDays": -5,
+    "task": "Lock headcount; collect each person's share (cover the groom)",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Bachelor Party playbook",
+     "taskId": "t_collect"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-po9tq2-t_nonperish_shop",
+    "week": "Week of",
+    "leadDays": -3,
+    "task": "Beer, whiskey, mixers, water, disposables, snacks",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "shopping",
+    "provenance": {
+     "source": "Bachelor Party playbook",
+     "taskId": "t_nonperish_shop"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-po9tq2-t_fresh_shop",
+    "week": "Day before",
+    "leadDays": -1,
+    "task": "Proteins / wings / pizza order, fresh food",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "shopping",
+    "provenance": {
+     "source": "Bachelor Party playbook",
+     "taskId": "t_fresh_shop"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-po9tq2-t_prep_protein",
+    "week": "Day before",
+    "leadDays": -1,
+    "task": "Prep or marinate the proteins the night before, or place the pizza order so it only needs a phone call on the day",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "food",
+    "provenance": {
+     "source": "Bachelor Party playbook",
+     "taskId": "t_prep_protein"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-po9tq2-t_setup",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Stock the base, build the bar + a visible water/food station, confirm rides",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "setup",
+    "provenance": {
+     "source": "Bachelor Party playbook",
+     "taskId": "t_setup"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-po9tq2-t_reset",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Get the groom home/to bed safe, headcount the crew, pack leftovers, bag bottles/cans, settle the split",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "cleanup",
+    "provenance": {
+     "source": "Bachelor Party playbook",
+     "taskId": "t_reset"
+    }
+   }
+  ],
+  "startTime": "15:00",
+  "startTimeSource": "derived",
+  "startTimeWhy": "Most bachelor parties are afternoon gatherings, so we set a 3:00 PM start to plan around — this is a starting point, not your plan. Change it to whatever is true.",
+  "startTimeBasis": "rule-of-thumb",
+  "startTimeMeans": "arrival",
+  "passRequired": true,
+  "passReasons": [
+   "multi-day"
+  ],
+  "briefSharedVendorIds": [],
+  "checklistCount": {
+   "done": 0,
+   "total": 11
+  }
+ },
+ "railBefore": [
+  "Icons only",
+  "Bachelor Weekend Sat, Mar 6 , your plans ,",
+  "Search ⌘K",
+  "Next step",
+  "Your plan",
+  "The Day",
+  "After",
+  "Date & time Date Open",
+  "Venue Venue Open",
+  "Guests & invite Guests Open",
+  "Food, drinks & supplies Food Open",
+  "Your money Money Needs you",
+  "People you’re hiring Hiring Open",
+  "Space, seats & helpers Space Open",
+  "Your days Days",
+  "Who sits where Seats Open",
+  "Your checklist Checklist Open",
+  "Calendar Calendar",
+  "Calls to make Calls Open",
+  "What could go wrongRisksOpen",
+  "MessagesMessages",
+  "Split the costsSplit",
+  "Make it yoursMake it yoursOpen",
+  "Share with familyFamily",
+  "Co-hostsCo-hosts",
+  "Ask No GuessworkAsk No Guesswork",
+  "The One-Event Pass · $39 · one eventPass",
+  "You & settingsSettings",
+  "Feeling stuck?",
+  "Settings"
+ ],
+ "toggleSeen": 0,
+ "toggleBefore": null,
+ "evAfterToggle": {
+  "type": "Bachelor Party",
+  "venueCity": ""
+ },
+ "railAfter": [
+  "Icons only",
+  "Bachelor Weekend Sat, Mar 6 , your plans ,",
+  "Search ⌘K",
+  "Next step",
+  "Your plan",
+  "The Day",
+  "After",
+  "Date & time Date Open",
+  "Venue Venue Open",
+  "Guests & invite Guests Open",
+  "Food, drinks & supplies Food Open",
+  "Your money Money Needs you",
+  "People you’re hiring Hiring Open",
+  "Space, seats & helpers Space Open",
+  "Your days Days",
+  "Who sits where Seats Open",
+  "Your checklist Checklist Open",
+  "Calendar Calendar",
+  "Calls to make Calls Open",
+  "What could go wrongRisksOpen",
+  "MessagesMessages",
+  "Split the costsSplit",
+  "Make it yoursMake it yoursOpen",
+  "Share with familyFamily",
+  "Co-hostsCo-hosts",
+  "Ask No GuessworkAsk No Guesswork",
+  "The One-Event Pass · $39 · one eventPass",
+  "You & settingsSettings",
+  "Feeling stuck?",
+  "Settings"
+ ]
+}

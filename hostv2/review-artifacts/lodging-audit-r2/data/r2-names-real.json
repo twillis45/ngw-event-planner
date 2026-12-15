@@ -1,0 +1,219 @@
+{
+ "log": [
+  {
+   "at": "start",
+   "v": [
+    "button:Open the calendar",
+    "button:Months",
+    "button:Today · Mon, Dec 14 Nothing due today — next is Tu",
+    "button:Tue, Jan 5 Build the arrivals/departures grid — wh",
+    "button:Wed, Jan 20 Confirm the ground-transport plan — sh",
+    "button:Sat, Jan 30 Send everyone the trip details: the da",
+    "button:Thu, Feb 4 Collect the rest of each person's share",
+    "button:Wed, Feb 24 Confirm every reservation: the place t",
+    "button:Sat, Feb 27 Send a short list of house norms, incl",
+    "button:Thu, Mar 4 Send: the day’s details",
+    "button:Fri, Mar 5 Drop welcome bags at the hotel for out-",
+    "button:Sat, Mar 6 The day starts 3 PM",
+    "button:Plan parts · 1 of 5 · What’s counted ▾",
+    "button:Lean $1,600 $200 a head",
+    "button:Mid‑range $3,200 $400 a head",
+    "button:All-out $4,800 $600 a head",
+    "button:A different amount",
+    "button:Plan with $3,200",
+    "button:L later",
+    "button:Sort where everyone stays other steps wait on this",
+    "button:Confirm the start time",
+    "button:Add your address",
+    "button:What’s counted Close ▴",
+    "button:Confirm the first day’s start time",
+    "button:Add your address",
+    "button:Guests handled",
+    "button:Sort where everyone stays",
+    "button:Set your budget",
+    "button:+ 2 more worth protecting",
+    "button:Calls to make Worth a look — 8 open",
+    "button:Checklist Worth a look — 9 late",
+    "button:Close what’s counted ▴",
+    "button:Yes, I’ll list names",
+    "button:No, a headcount is enough ✓"
+   ]
+  },
+  {
+   "at": "after-click-0",
+   "v": [
+    "button:Sort where everyone stays",
+    "button:Set your budget",
+    "button:+ 2 more worth protecting",
+    "button:Calls to make Worth a look — 8 open",
+    "button:Checklist Worth a look — 9 late",
+    "button:Close what’s counted ▴",
+    "button:Yes, plus-ones are welcome",
+    "button:Not this time"
+   ],
+   "inputs": []
+  },
+  {
+   "questionChoices": [
+    "Your plan",
+    "Undo",
+    "Yes, plus-ones are welcome",
+    "Not this time"
+   ]
+  },
+  {
+   "clicked": "Not this time"
+  },
+  {
+   "at": "after-click-1",
+   "v": [
+    "button:Sort where everyone stays",
+    "button:Set your budget",
+    "button:+ 2 more worth protecting",
+    "button:Calls to make Worth a look — 8 open",
+    "button:Checklist Worth a look — 9 late",
+    "button:Close what’s counted ▴",
+    "button:Kids are welcome",
+    "button:Adults only"
+   ],
+   "inputs": []
+  },
+  {
+   "questionChoices": [
+    "Your plan",
+    "Undo",
+    "Kids are welcome",
+    "Adults only"
+   ]
+  },
+  {
+   "clicked": "Adults only"
+  },
+  {
+   "at": "after-click-2",
+   "v": [
+    "button:Sort where everyone stays",
+    "button:Set your budget",
+    "button:+ 2 more worth protecting",
+    "button:Calls to make Worth a look — 8 open",
+    "button:Checklist Worth a look — 9 late",
+    "button:Close what’s counted ▴",
+    "button:Wednesday, February 24 Our suggestion",
+    "input:Reply-by date"
+   ],
+   "inputs": [
+    "Reply-by date"
+   ]
+  },
+  {
+   "questionChoices": [
+    "Your plan",
+    "Undo",
+    "Wednesday, February 24 Our suggestion",
+    "Why this date"
+   ]
+  },
+  {
+   "clicked": "Why this date"
+  },
+  {
+   "at": "after-click-3",
+   "v": [
+    "button:Sort where everyone stays",
+    "button:Set your budget",
+    "button:+ 2 more worth protecting",
+    "button:Calls to make Worth a look — 8 open",
+    "button:Checklist Worth a look — 9 late",
+    "button:Close what’s counted ▴",
+    "button:Wednesday, February 24 Our suggestion",
+    "input:Reply-by date"
+   ],
+   "inputs": [
+    "Reply-by date"
+   ]
+  },
+  {
+   "questionChoices": [
+    "Your plan",
+    "Undo",
+    "Wednesday, February 24 Our suggestion"
+   ]
+  },
+  {
+   "clicked": "Wednesday, February 24 Our suggestion"
+  },
+  {
+   "at": "after-click-4",
+   "v": [
+    "button:+ 2 more worth protecting",
+    "button:Calls to make Worth a look — 8 open",
+    "button:Checklist Worth a look — 9 late",
+    "button:Close what’s counted ▴",
+    "button:More",
+    "textarea:Add a guest",
+    "button:Add",
+    "button:Add names"
+   ],
+   "inputs": [
+    "Add a guest"
+   ]
+  },
+  {
+   "questionChoices": [
+    "Your plan",
+    "⋯",
+    "Undo",
+    "＋",
+    "Your answers about 8 · by name · no +1s · adults only · replies by Feb 24",
+    "Your invite Not sent yet",
+    "Updates and questions",
+    "Add names"
+   ]
+  }
+ ],
+ "inputFound": "Add a guest",
+ "afterFirstAdd": [
+  "button:Plan parts · 1 of 5 · What’s counted ▾",
+  "button:Lean $1,600 $200 a head",
+  "button:Mid‑range $3,200 $400 a head",
+  "button:All-out $4,800 $600 a head",
+  "button:A different amount",
+  "button:Plan with $3,200",
+  "button:L later",
+  "button:Sort where everyone stays other steps wait on this",
+  "button:Confirm the start time",
+  "button:Add your address",
+  "button:What’s counted Close ▴",
+  "button:Confirm the first day’s start time",
+  "button:Add your address",
+  "button:Guests handled",
+  "button:Sort where everyone stays",
+  "button:Set your budget",
+  "button:+ 2 more worth protecting",
+  "button:Calls to make Worth a look — 8 open",
+  "button:Checklist Worth a look — 9 late",
+  "button:Close what’s counted ▴",
+  "button:Back to Your plan",
+  "button:Open your invite",
+  "button:Open the room"
+ ],
+ "typeStop": "input gone before Ben",
+ "typed": [
+  "Alex"
+ ],
+ "saved": [
+  "Alex"
+ ],
+ "guestMode": "list",
+ "guestEstimate": 8,
+ "roomPlanOnScreen": 1,
+ "roomPlanText": "Draw lots and it’s random — early risers (☀) fill rooms first and night owls (☾) last, so they mostly land apart. Tap a name, then a room, to move it.\n\n1 room\n−\n+\nNobody yet\n\nNo room yet\n\nAlex\n\nMark a sleep habit (tap again to change):\n\nAlex ·\nDraw lots\nCopy the room list",
+ "needRoomLine": [
+  "On the books · still need a room",
+  "1 of 1 still need a room."
+ ],
+ "afterDraw": [
+  "On the books · still need a room",
+  "1 of 1 still need a room."
+ ]
+}
