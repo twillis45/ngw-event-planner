@@ -1,0 +1,73 @@
+{
+ "id": "s-seat",
+ "steps": [
+  {
+   "label": "start",
+   "layerKind": "screen",
+   "title": "",
+   "pane": "",
+   "place": "next",
+   "heads": [
+    "Calendar",
+    "Seat your guests.",
+    "8 confirmed guests still need seats"
+   ],
+   "n": 31,
+   "controls": [
+    "Todd’s Winter Cookout Sun, Jan 3 , your plans",
+    "Search",
+    "Next step",
+    "Your plan",
+    "The Day",
+    "After",
+    "Your plan · 3 of 12 sections done",
+    "Date & time , Done",
+    "Venue , Open",
+    "Guests & invite , Needs you",
+    "Food, drinks & supplies , Open",
+    "Your money , Open",
+    "People you’re hiring , Open",
+    "Space, seats & helpers , Open",
+    "Who sits where , Open",
+    "Your checklist",
+    "Calendar",
+    "Calls to make , Done",
+    "What could go wrong , Open",
+    "If it rains , Done",
+    "Messages",
+    "Split the costs",
+    "Make it yours , Open",
+    "Share with family",
+    "Co-hosts",
+    "Ask No Guesswork",
+    "Feeling stuck?",
+    "You & settings",
+    "Feeling stuck?",
+    "Settings",
+    "Skip intro"
+   ]
+  },
+  {
+   "label": "click Space, seats & helpers , Open",
+   "layerKind": "part:space",
+   "title": "",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "Seat your guests.",
+    "8 confirmed guests still need seats",
+    "6 still to get",
+    "0"
+   ],
+   "n": 3,
+   "controls": [
+    "What to bring 6 still needed",
+    "Add a helper",
+    "Add who’s helping A name and the job; it lands on your checklist with their name"
+   ]
+  }
+ ],
+ "errors": [],
+ "claimed": []
+}

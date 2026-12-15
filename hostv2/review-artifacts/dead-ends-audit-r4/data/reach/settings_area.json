@@ -1,0 +1,16 @@
+{
+ "id": "settings:area",
+ "ok": true,
+ "walk": "x-settings",
+ "seed": "wedding:mid",
+ "vp": "d1440",
+ "look": "neu",
+ "theme": "dark",
+ "matched": "click Your area Prices and weather",
+ "title": "Your area",
+ "heads": [
+  "Calendar",
+  "6 key vendors are still not booked.",
+  "Your area"
+ ]
+}

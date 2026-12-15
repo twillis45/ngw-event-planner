@@ -1,0 +1,22 @@
+[
+ {"id":"x-settings","seed":"wedding:mid","steps":[{"sel":"[data-settings-key]"},"^Your account","^‹ You & settings","^How you plan","^‹ You & settings","^Your area","^‹ You & settings","^Alerts","^‹ You & settings","^Look & sound","^‹ You & settings","^Your data","^‹ You & settings","^Help Email","^‹ You & settings","^Help improve the app","^‹ You & settings","^Version"],
+  "reaches":[{"id":"settings:account","head":"^Your account$"},{"id":"settings:plan","head":"^How you plan$"},{"id":"settings:area","head":"^Your area$"},{"id":"settings:alerts","head":"^Alerts$"},{"id":"settings:look","head":"^Look & sound$"},{"id":"settings:data","head":"^Your data$"},{"id":"settings:help","head":"^Help$"},{"id":"settings:improve","head":"^Help improve the app$"},{"id":"overlay:whats-new","head":"What.s new"}]},
+ {"id":"g-open","seed":"seed:seated-all","steps":["^Guests"]},
+ {"id":"g-invite","seed":"seed:seated-all","steps":["^Guests","Your invite"]},
+ {"id":"g-design","seed":"seed:seated-all","steps":["^Guests","Your invite","Design"]},
+ {"id":"v-hire","seed":"wedding:mid","steps":["^People you.re hiring"]},
+ {"id":"v-hire2","seed":"wedding:mid","steps":["^People you.re hiring","Hire"]},
+ {"id":"a-thanks","seed":"pastwedding:mid","steps":["After","Thank-yous"]},
+ {"id":"t-air","seed":"pairtrip:mid","steps":["^Getting here"]},
+ {"id":"t-who","seed":"pairtrip:mid","steps":["^Who.s going"]},
+ {"id":"t-book","seed":"pairtrip:mid","steps":["^Bookings"]},
+ {"id":"m-money","seed":"wedding:mid","steps":["^Your money"]},
+ {"id":"f-food","seed":"wedding:mid","steps":["^Food, drinks"]},
+ {"id":"d-more","seed":"wedding:mid","steps":["The Day","^More"]},
+ {"id":"d-walk","seed":"wedding:mid","steps":["The Day","Walk it"]},
+ {"id":"c-create","seed":"wedding:mid","steps":["your plans","\\+ New plan"]},
+ {"id":"c-calm","seed":"cookoutcalm:mid","calm":true,"steps":[]},
+ {"id":"c-calm2","seed":"cookoutcalm:mid","steps":[]},
+ {"id":"s-seat","seed":"seed:seat-unseated","steps":["^Who sits where|Seats"]},
+ {"id":"n-menu","seed":"wedding:mid","look":"default","vp":"p390","steps":["^Menu|All sections"]}
+]

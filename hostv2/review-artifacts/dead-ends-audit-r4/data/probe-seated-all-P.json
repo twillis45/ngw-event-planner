@@ -1,0 +1,74 @@
+{
+ "name": "seated-all",
+ "v": "P",
+ "lead": 20,
+ "hero": {
+  "emptyLine": "",
+  "thenFold": "",
+  "ask": "",
+  "heroText": "Sunday, January 3 · 20 days Todd’s Winter Cookout Quiet until Dec 27. All quiet — only the heads-ups below. All 8 plan parts handled Date & time · Place · Venue address · Guests · Food · Backup plan · Budget · The moment See what’s below ▸ Dec 27 is when the shopping list opens.",
+  "heroCtl": [
+   {
+    "tag": "button",
+    "type": "button",
+    "role": "",
+    "text": "Todd’s Winter Cookout",
+    "label": "",
+    "pressed": null,
+    "cls": "tt-title",
+    "w": 167,
+    "h": 46,
+    "x": 20,
+    "y": 24,
+    "href": "",
+    "disabled": false,
+    "data": "ttTitle"
+   },
+   {
+    "tag": "button",
+    "type": "button",
+    "role": "",
+    "text": "",
+    "label": "Rename",
+    "pressed": null,
+    "cls": "tt-nameit.neu-rename",
+    "w": 44,
+    "h": 46,
+    "x": 270,
+    "y": 20,
+    "href": "",
+    "disabled": false,
+    "data": "renameBtn"
+   },
+   {
+    "tag": "button",
+    "type": "button",
+    "role": "",
+    "text": "See what’s below ▸",
+    "label": "",
+    "pressed": null,
+    "cls": "neu-af-cta.neu-cm-look",
+    "w": 350,
+    "h": 58,
+    "x": 20,
+    "y": 318,
+    "href": "",
+    "disabled": false,
+    "data": "neuCmLook"
+   }
+  ],
+  "rest": [],
+  "restText": "Who’s confirmedGuests 8 comingWhat’s countedClose ▴Next dated work: Dec 27.Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.All 8 parts of your plan handled · all clearGuests8 of 8 confirmedSeatingEveryone has a seatYour plan, part by partDate & timehandledWhere it happenshandledVenue addresshandledGuestshandledFoodhandledRain planhandledBudgethandledThe momenthandledProtect the moment: The grill master pulls the ribs and the whole yard smells right.+ 5 more worth protectingChecklistNot set yet — No tasks yetDate & time set8 guestsBudget set · $1,200Food sourcedClose what’s counted ▴",
+  "calm": false,
+  "boardText": "Sunday, January 3 · 20 days Todd’s Winter Cookout Quiet until Dec 27. All quiet — only the heads-ups below. All 8 plan parts handled Date & time · Place · Venue address · Guests · Food · Backup plan · Budget · The moment See what’s below ▸ Dec 27 is when the shopping list opens. What’s counted Close ▴ Next dated work: Dec 27. Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. All 8 parts of your plan handled · all clear Guests 8 of 8 confirmed Seating Everyone has a seat Your plan, part by part Date & time handled Where it happens handled Venue address handled Guests handled Food handled Rain plan handled Budget handled The moment handled Protect the moment: The grill master pulls the ribs and the whole yard smells right. + 5 more worth protecting Checklist Not set yet — No tasks yet Date & time set 8 guests Budget set · $1,200 Food sourced Close what’s counted ▴",
+  "url": "/ngw-event-planner/hostv2/?elegant=1&neu=1&theme=dark&noanalytics=1",
+  "vw": 390,
+  "vh": 844
+ },
+ "store0": {
+  "guestEstimate": 8,
+  "n": 8,
+  "mode": "list"
+ },
+ "chips": []
+}

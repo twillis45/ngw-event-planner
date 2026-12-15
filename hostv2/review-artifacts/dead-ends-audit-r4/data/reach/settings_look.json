@@ -1,0 +1,16 @@
+{
+ "id": "settings:look",
+ "ok": true,
+ "walk": "x-settings",
+ "seed": "wedding:mid",
+ "vp": "d1440",
+ "look": "neu",
+ "theme": "dark",
+ "matched": "click Look & sound Dark · sound on",
+ "title": "Look & sound",
+ "heads": [
+  "Calendar",
+  "6 key vendors are still not booked.",
+  "Look & sound"
+ ]
+}

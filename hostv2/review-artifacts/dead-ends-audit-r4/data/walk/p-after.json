@@ -1,0 +1,65 @@
+{
+ "id": "p-after",
+ "steps": [
+  {
+   "label": "start",
+   "layerKind": "screen",
+   "title": "",
+   "pane": "",
+   "place": "after",
+   "heads": [
+    "How it landed.",
+    "How many came?"
+   ],
+   "n": 9,
+   "controls": [
+    "Wedding Mon, Apr 5 , your plans",
+    "Search",
+    "Next step",
+    "Your plan",
+    "The Day",
+    "After",
+    "Feeling stuck?",
+    "Settings",
+    "Skip intro"
+   ]
+  },
+  {
+   "label": "click After",
+   "layerKind": "screen",
+   "title": "",
+   "pane": "",
+   "place": "after",
+   "heads": [
+    "How it landed.",
+    "How many came?"
+   ],
+   "n": 17,
+   "controls": [
+    "Wedding Mon, Apr 5 , your plans",
+    "Search",
+    "Next step",
+    "Your plan",
+    "The Day",
+    "After",
+    "Feeling stuck?",
+    "Settings",
+    "How many came 120 planned",
+    "Thank-yous & gifts 0 of 12",
+    "The recap for guests not started",
+    "For next time",
+    "One fewer",
+    "Number who came",
+    "One more",
+    "All 120 came",
+    "The money Nothing was recorded as spent against the $40,000 you planned."
+   ]
+  }
+ ],
+ "errors": [
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+ ],
+ "claimed": []
+}

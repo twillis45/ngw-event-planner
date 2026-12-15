@@ -1,0 +1,192 @@
+{
+ "name": "unconfirmed",
+ "v": "P",
+ "lead": 3,
+ "hero": {
+  "emptyLine": "",
+  "thenFold": "",
+  "ask": "Confirm final guest count.",
+  "heroText": "Thursday, December 17 · 3 days Todd’s Winter Cookout Confirm final guest count. Food, drinks, ice, and rentals all scale from headcount. − + guests 20 40 80",
+  "heroCtl": [
+   {
+    "tag": "button",
+    "type": "button",
+    "role": "",
+    "text": "Todd’s Winter Cookout",
+    "label": "",
+    "pressed": null,
+    "cls": "tt-title",
+    "w": 167,
+    "h": 46,
+    "x": 20,
+    "y": 24,
+    "href": "",
+    "disabled": false,
+    "data": "ttTitle"
+   },
+   {
+    "tag": "button",
+    "type": "button",
+    "role": "",
+    "text": "",
+    "label": "Rename",
+    "pressed": null,
+    "cls": "tt-nameit.neu-rename",
+    "w": 44,
+    "h": 46,
+    "x": 270,
+    "y": 20,
+    "href": "",
+    "disabled": false,
+    "data": "renameBtn"
+   },
+   {
+    "tag": "button",
+    "type": "",
+    "role": "",
+    "text": "−",
+    "label": "Fewer guests",
+    "pressed": null,
+    "cls": "mini",
+    "w": 46,
+    "h": 46,
+    "x": 38,
+    "y": 322,
+    "href": "",
+    "disabled": false,
+    "data": ""
+   },
+   {
+    "tag": "input",
+    "type": "number",
+    "role": "",
+    "text": "",
+    "label": "Exact guest count",
+    "pressed": null,
+    "cls": "bigval-input",
+    "w": 49,
+    "h": 48,
+    "x": 96,
+    "y": 321,
+    "href": "",
+    "disabled": false,
+    "data": ""
+   },
+   {
+    "tag": "button",
+    "type": "",
+    "role": "",
+    "text": "+",
+    "label": "More guests",
+    "pressed": null,
+    "cls": "mini",
+    "w": 46,
+    "h": 46,
+    "x": 157,
+    "y": 322,
+    "href": "",
+    "disabled": false,
+    "data": ""
+   },
+   {
+    "tag": "button",
+    "type": "",
+    "role": "",
+    "text": "20",
+    "label": "",
+    "pressed": "false",
+    "cls": "chip",
+    "w": 46,
+    "h": 46,
+    "x": 38,
+    "y": 388,
+    "href": "",
+    "disabled": false,
+    "data": ""
+   },
+   {
+    "tag": "button",
+    "type": "",
+    "role": "",
+    "text": "40",
+    "label": "",
+    "pressed": "false",
+    "cls": "chip",
+    "w": 46,
+    "h": 46,
+    "x": 91,
+    "y": 388,
+    "href": "",
+    "disabled": false,
+    "data": ""
+   },
+   {
+    "tag": "button",
+    "type": "",
+    "role": "",
+    "text": "80",
+    "label": "",
+    "pressed": "false",
+    "cls": "chip",
+    "w": 46,
+    "h": 46,
+    "x": 144,
+    "y": 388,
+    "href": "",
+    "disabled": false,
+    "data": ""
+   }
+  ],
+  "rest": [],
+  "restText": "Who’s confirmedGuests 0 coming, 8 maybeWhat’s countedClose ▴Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.8 of 9 parts of your plan handledYour plan, part by partDate & timehandledWhere it happenshandledVenue addresshandledGuestshandledFoodhandledBuy the remaining items · 46 leftRain planhandledBudgethandledThe momenthandledProtect the moment: The grill master pulls the ribs and the whole yard smells right.+ 5 more worth protectingChecklistNot set yet — No tasks yetDate & time set8 guestsBudget set · $1,200Food sourcedClose what’s counted ▴",
+  "calm": false,
+  "boardText": "Thursday, December 17 · 3 days Todd’s Winter Cookout Confirm final guest count. Food, drinks, ice, and rentals all scale from headcount. − + guests 20 40 80 What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 8 of 9 parts of your plan handled Your plan, part by part Date & time handled Where it happens handled Venue address handled Guests handled Food handled Buy the remaining items · 46 left Rain plan handled Budget handled The moment handled Protect the moment: The grill master pulls the ribs and the whole yard smells right. + 5 more worth protecting Checklist Not set yet — No tasks yet Date & time set 8 guests Budget set · $1,200 Food sourced Close what’s counted ▴",
+  "url": "/ngw-event-planner/hostv2/?elegant=1&neu=1&theme=dark&noanalytics=1",
+  "vw": 390,
+  "vh": 844
+ },
+ "store0": {
+  "guestEstimate": 8,
+  "n": 8,
+  "mode": "list"
+ },
+ "moreBox": {
+  "x": 156.9375,
+  "y": 321.53125,
+  "width": 46,
+  "height": 46
+ },
+ "store1": {
+  "guestEstimate": 9,
+  "n": 8,
+  "mode": "list"
+ },
+ "hero1": "Thursday, December 17 · 3 days Todd’s Winter Cookout Confirm final guest count. Food, drinks, ice, and rentals all scale from headcount. − + guests 20 40 80 Planning around 9 now. What moved: Expected cost $531 → $567 · folding chairs 8 → 9 · 28 food amounts resized. Undo",
+ "store2": {
+  "guestEstimate": 8,
+  "n": 8,
+  "mode": "list"
+ },
+ "chips": [
+  {
+   "t": "20",
+   "w": 46,
+   "h": 46
+  },
+  {
+   "t": "40",
+   "w": 46,
+   "h": 46
+  },
+  {
+   "t": "80",
+   "w": 46,
+   "h": 46
+  }
+ ],
+ "storeChip": {
+  "guestEstimate": 20,
+  "n": 8,
+  "mode": "list"
+ }
+}

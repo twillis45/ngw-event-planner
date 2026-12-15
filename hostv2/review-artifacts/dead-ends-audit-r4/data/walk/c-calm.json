@@ -1,0 +1,23 @@
+{
+ "id": "c-calm",
+ "steps": [
+  {
+   "label": "start",
+   "layerKind": "neu-calm",
+   "title": "Todd’s Winter Cookout",
+   "pane": "",
+   "place": "next",
+   "heads": [
+    "Calendar",
+    "Quiet until Feb 5.",
+    "Todd’s Winter Cookout"
+   ],
+   "n": 1,
+   "controls": [
+    "Open the plan"
+   ]
+  }
+ ],
+ "errors": [],
+ "claimed": []
+}

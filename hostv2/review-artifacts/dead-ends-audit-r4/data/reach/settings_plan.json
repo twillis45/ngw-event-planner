@@ -1,0 +1,16 @@
+{
+ "id": "settings:plan",
+ "ok": true,
+ "walk": "x-settings",
+ "seed": "wedding:mid",
+ "vp": "d1440",
+ "look": "neu",
+ "theme": "dark",
+ "matched": "click How you plan Two quick questions",
+ "title": "How you plan",
+ "heads": [
+  "Calendar",
+  "6 key vendors are still not booked.",
+  "How you plan"
+ ]
+}

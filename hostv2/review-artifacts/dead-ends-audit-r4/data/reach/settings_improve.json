@@ -1,0 +1,16 @@
+{
+ "id": "settings:improve",
+ "ok": true,
+ "walk": "x-settings",
+ "seed": "wedding:mid",
+ "vp": "d1440",
+ "look": "neu",
+ "theme": "dark",
+ "matched": "click Help improve the app On",
+ "title": "Help improve the app",
+ "heads": [
+  "Calendar",
+  "6 key vendors are still not booked.",
+  "Help improve the app"
+ ]
+}
