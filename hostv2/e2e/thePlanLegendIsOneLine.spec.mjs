@@ -1,7 +1,7 @@
 // ─── THE PLAN PAGE'S KEY IS ONE TIGHT LINE, MADE OF THE STATUS WORDS (independent re-score 12/15/2026: "the legend runs 3 to 5 lines") ───────────────
 // The key said every state with its note ("blue line under it = Next, what the plan does next · ... grey = open, still to do"): 3 lines at 1440, 4 at 390,
 // 5 at 360. It is now each state's color and its word, nothing else ("blue bar = this one · blue line = Next · amber = needs you · grey = open · green = done"),
-// built by planDoors planLegendLine from the same table as the tiles and the rail's key (statusLegend STATUS). The notes stay on the line's title.
+// built by planDoors planLegendEntries from the same table as the tiles and the rail's key (statusLegend STATUS). The notes stay on the line's title.
 // R3 (re-score 2, 12/15/2026: "computes 11px, builder said 12; two lines at 1180, the spec never tests 1180; the clamp would cut a longer key silently"):
 // the line is at least the NOTE size (neuTokens type.note, 12px) computed, one line at 1440, 1180 and 820, two at most at 390 and 360, and the 2-line clamp
 // never cuts it (scrollHeight <= clientHeight, scrollWidth <= clientWidth).

@@ -17,6 +17,9 @@
 /* THE ONE CLAMP RULE for the lines under "Your plan" (the handled count and the key): never more than two lines, whatever the width. The count is one
    fact and runs one line; the key is cut here and nowhere else. Test: e2e/thePlanSubtitleIsOneFact.spec.mjs. */
 [data-neu][data-neu] .board[data-shell-view="plan"] :is(.yp-prog, .yp-legend){ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; }
+/* The key's dots: one dome per STATUS word, painted by neu-dot.css (data-yp-legend-dot), sized as every status light is (--neu-led-size). The entry is a no-break pair so a wrap falls between entries, never between a dot and its word. */
+[data-neu][data-neu] .board[data-shell-view="plan"] .yp-legend .yp-lg{ display:inline-flex; align-items:center; gap:var(--neu-sp-gapRow); white-space:nowrap; vertical-align:top; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .yp-legend .yp-lgdot{ display:inline-block; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; }
 [data-neu][data-neu] .board[data-shell-view="plan"] .yp-g{ order:2; margin-top:16px; }
 [data-neu][data-neu] .board[data-shell-view="plan"] > .hero > .bento{ order:5; }
 [data-neu][data-neu] .board[data-shell-view="plan"] > .hero > .then-fold{ display:none; }

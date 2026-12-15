@@ -29,7 +29,6 @@ export const planLegendWords = (s) => entryText(s);
  *  needs you · ...": 486px at 12px, two lines in the 338px column beside the rail at 1180 (independent re-score 12/15/2026, `thePlanLegendIsOneLine`).
  *  The selected tile's bar is not a status and is explained by the tile itself (the rail's longer key still names it). The notes stay on the line's title. */
 export const planLegendEntries = () => PLAN_STATES.filter((s) => s.state !== 'here').map((s) => ({ state: s.state, status: s.status, word: s.word }));
-export const planLegendLine = () => planLegendEntries().map((e) => e.word).join(' · ');
 /** The same key with its notes, for the line's title. */
 export const planLegendFull = () => PLAN_STATES.map((s) => s.color + ' = ' + entryText(s)).join(' · ');
 
