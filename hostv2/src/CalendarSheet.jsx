@@ -11,6 +11,7 @@ import NeuCalendarRail from './NeuCalendarRail.jsx';
 import { neuOn } from './neuMode.js';
 import { useEffect, useMemo, useState } from 'react';
 import Sheet from '@app/guestsKit/Sheet';
+import { CALENDAR_KEY } from './statusLegend.js';
 import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
 import { localISO, getToday } from '@app/lib/dates';
 import { datePollTally, datePollSettled } from '@app/lib/datePoll';
@@ -409,6 +410,43 @@ function useWide(q = '(min-width:1024px)') {
   }, [q, ok]);
   return on;
 }
+// THE LATE MARK (owner 12/15/2026: "yellow circles can't be read"): still a ring, so late reads by shape as well as color
+// (glyph audit W1), but drawn two circles deep: the amber core, and under it the same circle wider in the status ring
+// token (--neu-c-led-warn-ring; in light #B06400, in dark the amber itself), so it holds on the pale well, as every
+// needs-you light in the app does. One mark for the grid and the key, so they cannot differ.
+function LateMark(props) {
+  return (
+    <svg className="gl cal-mlate" data-glyph="ring" data-tone="warn" viewBox="0 0 16 16" width={GLYPH_SIZES.dot} height={GLYPH_SIZES.dot} aria-hidden="true" focusable="false" {...props}>
+      <circle className="cal-mlate-edge" cx="8" cy="8" r="5.6" /><circle className="cal-mlate-core" cx="8" cy="8" r="5.6" />
+    </svg>
+  );
+}
+// THE KEY (owner 12/15/2026: "cal needs a legend"): one row under the grid, one entry for each mark the grid can show. The
+// words are statusLegend.js's (the same source as the plan tiles' status words); each swatch is drawn by the grid's own
+// class, so a mark and its key cannot drift. It is a group with a name and a tab stop, so a keyboard and a screen reader find it.
+const KEY_SWATCH = {
+  late: <LateMark data-key-swatch="" />,
+  due: <i className="cal-mdot" data-key-swatch="" />,
+  today: <i className="cal-key-today" data-key-swatch="" aria-hidden="true" />,
+  day: <i className="cal-key-day" data-key-swatch="" aria-hidden="true" />,
+};
+function MonthKey({ neu }) {
+  return (
+    <div className={'cal-key' + (neu ? ' neu-cal-key' : '')} role="group" aria-label="What the marks mean" tabIndex={0} data-neu-cal-key>
+      <ul>
+        {CALENDAR_KEY.map((k) => (
+          <li key={k.kind} data-key-kind={k.kind}>
+            {k.kind === 'more'
+              ? <span className="cal-more" data-key-swatch="" data-key-word="">{k.word}</span>
+              : <>{KEY_SWATCH[k.kind]}<span data-key-word="">{k.word}</span></>}
+            <span data-key-says=""> {k.kind === 'more' ? '' : '· '}{k.says}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 // A plate on a big screen (the rail's, the month's); on a phone, or off the flag, it is not there and its children stand as before.
 function Cols({ on, children }) { return on ? <div className="neu-cal-cols" data-neu-cal-cols>{children}</div> : <>{children}</>; }
 function Plate({ on, cls, children, ...rest }) { return on ? <div className={'neu-cal-plate ' + cls} {...rest}>{children}</div> : <>{children}</>; }
@@ -613,7 +651,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
                   return (
                     <button key={c.date} role="gridcell" type="button" data-date={c.date}
                       className={'cal-cell' + (c.inMonth ? '' : ' is-out') + (c.date === today ? ' is-today' : '') + (c.date === picked ? ' is-picked' : '') + (hasEvent ? ' has-event' : '')}
-                      aria-label={dayName(c.date, { weekday: 'long', month: 'long', day: 'numeric' }) + (its.length ? `, ${its.length} item${its.length === 1 ? '' : 's'}${late ? `, ${late} late` : ''}` : ', nothing due')}
+                      aria-label={dayName(c.date, { weekday: 'long', month: 'long', day: 'numeric' }) + (c.date === today ? ', today' : '') + (hasEvent ? ', the day' : '') + (its.length ? `, ${its.length} item${its.length === 1 ? '' : 's'}${late ? `, ${late} late` : ''}` : ', nothing due')}
                       aria-pressed={c.date === picked} onClick={() => setPicked(c.date)}>
                       <span className="cal-num">{Number(c.date.slice(8))}</span>
                       {/* One mark per thing due, up to three, then +N. Late is a RING where a normal
@@ -626,7 +664,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
                       {m.count > 0 && (
                         <span className="cal-dots" aria-hidden="true" data-cal-dots={m.count}>
                           {m.dots.map((d, k) => (d.late
-                            ? <Glyph key={k} name="ring" size={GLYPH_SIZES.dot} tone="warn" className="cal-mlate" />
+                            ? <LateMark key={k} />
                             : <i key={k} className="cal-mdot" />))}
                           {m.more > 0 && <span className="cal-more">+{m.more}</span>}
                         </span>
@@ -637,6 +675,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
               </div>
             ))}
           </div>
+          {neuCal && <MonthKey neu />}
           <div className="cal-picked" data-cal-picked>
             <h3 className="cal-group-label">{dayName(picked, { weekday: 'long', month: 'long', day: 'numeric' })}</h3>
             {(byDate[picked] || []).length
@@ -647,7 +686,6 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
         </>
       )}
       </>}
-      {neuCal && wide && <p className="neu-cal-legend" data-neu-cal-legend>A dot is a step due that day; a ring is one that is late. Tap a day to see its steps.</p>}
       </Plate>
       </Cols>
 
