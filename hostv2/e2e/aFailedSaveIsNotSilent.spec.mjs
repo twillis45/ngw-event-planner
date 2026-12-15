@@ -41,7 +41,7 @@
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 
-const BASE = previewUrl(5233);
+const BASE = previewUrl(Number(process.env.PW_BASE_PORT || 5233));
 
 // A SAMPLE event, on purpose. The patch effect returns early for custom ids
 // (`if (isCustomEventId(eventId)) return;`) — custom events persist whole

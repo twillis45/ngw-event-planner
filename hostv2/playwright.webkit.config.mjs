@@ -20,7 +20,7 @@ const mainPort = 5293;
 const syncPort = Number(process.env.PW_SYNCTEST_PORT || 5244);
 const passPort = Number(process.env.PW_PASSGATE_PORT || 5266);
 const serverFor = (mode, port) => {
-  const original = canonical.webServer.find(server => server.url === previewUrl(mode === 'synctest' ? 5244 : 5266));
+  const original = canonical.webServer.find(server => server.command.includes('--outDir dist-' + mode));
   return { ...original, command: original.command.replace(/--port \d+/, '--port ' + port), url: previewUrl(port) };
 };
 
@@ -46,7 +46,7 @@ export default defineConfig({
       use: { viewport: { width: 1440, height: 900 } } },
   ],
   webServer: [
-    { ...canonical.webServer[0], command: canonical.webServer[0].command.replace('--port 5233', '--port ' + mainPort), url: previewUrl(mainPort) },
+    { ...canonical.webServer[0], command: canonical.webServer[0].command.replace(/--port \d+/, '--port ' + mainPort), url: previewUrl(mainPort) },
     serverFor('synctest', syncPort),
     serverFor('passgate', passPort),
   ],

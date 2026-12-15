@@ -13,7 +13,7 @@ import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 import { dateIn, standInForMessages } from './fixtures.mjs';
 
-const BASE = previewUrl(5255);
+const BASE = previewUrl(Number(process.env.PW_GOLD07_PORT || 5255));
 const API = 'https://gold07-mock.invalid';
 const EVENT_ID = 'e2e-invite-list';
 const CODE = 'e2einvitelist000001';   // checkRsvpCapability needs 16+ characters

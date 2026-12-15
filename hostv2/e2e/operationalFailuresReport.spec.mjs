@@ -65,7 +65,7 @@ const passBoot = async (page, { verifyFails = false, checkout = { status: 503, j
   await page.route(api + '/**', route => route.fulfill({ status: 200, json: {} }));
   await page.route(api + '/api/stripe/pass**', route => route.fulfill({ status: verifyFails ? 503 : 200, json: verifyFails ? { detail: 'unavailable' } : { held: false } }));
   await page.route(api + '/api/stripe/create-pass-session', route => route.fulfill(checkout));
-  await page.goto(previewUrl(5266) + '?elegant=1');
+  await page.goto(previewUrl(Number(process.env.PW_PASSGATE_PORT || 5266)) + '?elegant=1');
   await settled(page);
 };
 
@@ -121,7 +121,7 @@ test('a sample event offers no pass checkout, and says why', async ({ page }) =>
   await page.route(api + '/**', route => route.fulfill({ status: 200, json: {} }));
   await page.route(api + '/api/stripe/pass**', route => route.fulfill({ status: 200, json: { held: false } }));
   await page.route(api + '/api/stripe/create-pass-session', route => { checkouts += 1; return route.fulfill({ status: 403, json: { detail: "You don't have access to this event." } }); });
-  await page.goto(previewUrl(5266) + '?elegant=1');
+  await page.goto(previewUrl(Number(process.env.PW_PASSGATE_PORT || 5266)) + '?elegant=1');
   await settled(page);
   await expect(page.getByText(/Margaret Adeyemi/i).filter({ visible: true }).first()).toBeVisible();   // PREMISE: on the sample
   const rail = page.locator('.srail-row', { hasText: 'You & settings' });

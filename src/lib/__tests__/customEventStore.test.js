@@ -99,12 +99,12 @@ describe('every write is recoverable', () => {
   test('backups are capped, oldest evicted first', () => {
     seed([USER_EVENT]);
     for (let i = 0; i < MAX_BACKUPS + 4; i += 1) {
-      saveCustomEvents([USER_EVENT, { ...TEST_EVENT, id: `${TEST_ID_PREFIX}${i}` }], { reason: 'churn', now: 2000 + i });
+      saveCustomEvents([USER_EVENT, { ...TEST_EVENT, id: `${TEST_ID_PREFIX}${i}` }], { reason: 'churn', now: 2000 + i * 61_000 });  // a minute apart: closer saves share a copy
     }
     const keys = listBackups();
     expect(keys.length).toBe(MAX_BACKUPS);
     // Newest first, and the oldest is gone rather than the newest.
-    expect(keys[0]).toContain(String(2000 + MAX_BACKUPS + 3));
+    expect(keys[0]).toContain(String(2000 + (MAX_BACKUPS + 3) * 61_000));
   });
 
   test('restore puts a previous state back', () => {
