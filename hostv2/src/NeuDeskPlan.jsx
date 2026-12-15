@@ -67,7 +67,7 @@ export default function NeuDeskPlate({ openK, title, kicker, lede, steps, keyLab
       <div className="neu-dp-body">
         {children}
         {!children && list.length ? <NeuStartToFinish steps={list} tap={{}} heading={title + ', start to finish'} /> : null}
-        {!children && !list.length ? <p className="neu-dp-plain" data-dp-plain>Nothing to track here yet. Open it to see everything in it.</p> : null}
+        {!children && !list.length && !lede ? <p className="neu-dp-plain" data-dp-plain>Nothing to track here yet. Open it to see everything in it.</p> : null}
       </div>
     </aside>
   );
