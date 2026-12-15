@@ -26,9 +26,10 @@ test('two backups in the same millisecond index one key', () => {
   expect(new Set(keys).size).toBe(keys.length);
 });
 
+// (a minute apart: saves inside MIN_BACKUP_GAP_MS share one copy, see backupCap.test.js)
 test('control: a real change between saves still keeps both copies', () => {
   localStorage.setItem(LS_CUSTOMS, JSON.stringify([EV]));
   saveCustomEvents([EV, { ...EV, id: 'cust-2' }], { reason: 'add', now: 6000 });
-  saveCustomEvents([EV, { ...EV, id: 'cust-2', name: 'Renamed' }], { reason: 'edit', now: 6001 });
-  expect(listBackups()).toEqual(['ngw-hostv2-backup-6001', 'ngw-hostv2-backup-6000']);
+  saveCustomEvents([EV, { ...EV, id: 'cust-2', name: 'Renamed' }], { reason: 'edit', now: 66000 });
+  expect(listBackups()).toEqual(['ngw-hostv2-backup-66000', 'ngw-hostv2-backup-6000']);
 });

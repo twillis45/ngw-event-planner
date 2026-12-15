@@ -17,7 +17,7 @@ import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 import { dateIn } from './fixtures.mjs';
 
-const BASE = previewUrl(5277);
+const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
 const PROJECT = 'https://rsvpsync.supabase.co';
 const API = 'https://rsvpsync-mock.invalid';
 const STUDIO = '11111111-2222-3333-4444-555555555555';

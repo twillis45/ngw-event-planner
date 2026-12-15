@@ -23,7 +23,7 @@ import { dateIn, openAllPhases, openSectionByName } from './fixtures.mjs';
 // from Your invite's Send sheet; its "I already sent it another way" crediting
 // "Send the invite" is the test at the foot ("the default path: …").
 
-const BASE = previewUrl(5255);
+const BASE = previewUrl(Number(process.env.PW_GOLD07_PORT || 5255));
 const API = 'https://gold07-mock.invalid';
 const EVENT_ID = 'e2e-invite-credit';
 const CODE = 'e2einvitecredit0001';   // checkRsvpCapability needs 16+ characters

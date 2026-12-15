@@ -39,7 +39,7 @@ describe('the depth look wears the canvas tokens', () => {
     expect(NEU).toContain('.neu-dial-dot.is-behind{ background:var(--neu-status-needs)');
   });
   it('the one lit key is the canvas pulse: a blue lip, and a glow under it that breathes (steady under reduced motion)', () => {
-    expect(NEU).toContain('inset 0 -2px 0 var(--neu-c-accent-40)');
+    expect(NEU).toContain('inset 0 -2px 0 var(--neu-c-accent-lip, var(--neu-c-accent-40))');
     expect(NEU).toContain('@keyframes neu-lit-glow');
   });
 });

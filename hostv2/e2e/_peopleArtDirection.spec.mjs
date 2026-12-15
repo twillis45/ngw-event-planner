@@ -31,7 +31,7 @@ test.skip(!process.env.PEOPLE_ART, 'capture instrument — set PEOPLE_ART=1 to r
 test.describe.configure({ timeout: 900_000 });
 
 // Any absolute URL works — nothing serves it; the route below fulfills it.
-const FIXTURE = 'http://127.0.0.1:5233/_review/people_cover.png';
+const FIXTURE = `http://127.0.0.1:${Number(process.env.PW_BASE_PORT || 5233)}/_review/people_cover.png`;
 const FIXTURE_FILE = new URL('../../review-artifacts/_fixtures/people_cover.png', import.meta.url).pathname;
 
 const fixtureBytes = () => {

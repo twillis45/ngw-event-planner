@@ -41,7 +41,7 @@ import { previewUrl } from '../deployBase.mjs';
 // 127.0.0.1, not localhost: under Node >=17 'localhost' resolves IPv6-first,
 // so the preview binds ::1 and an IPv4 probe refuses forever. The main webServer
 // in playwright.config.mjs carries the same note; I rediscovered it the slow way.
-const BASE = previewUrl(5244);
+const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
 const STUDIO = '11111111-2222-3333-4444-555555555555';
 const EVENT_ID = 'ev-sync-probe';

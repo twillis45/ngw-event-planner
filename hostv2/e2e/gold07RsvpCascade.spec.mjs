@@ -50,7 +50,7 @@ import { dateIn, withGuestsOld, goToStage, openSectionByName, openPartMore, open
 // This spec runs ONLY against the gold07 bundle on 5255 — the shared preview on
 // 5233 has no API base, so every assertion below would measure the offline
 // fallback instead. Addressed absolutely for the same reason crossDeviceSync is.
-const BASE = previewUrl(5255);
+const BASE = previewUrl(Number(process.env.PW_GOLD07_PORT || 5255));
 const API = 'https://gold07-mock.invalid';
 const EVENT_ID = 'e2e-gold07';
 const CODE = 'gold07';

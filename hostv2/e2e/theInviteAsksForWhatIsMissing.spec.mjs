@@ -11,7 +11,7 @@ import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 import { dateIn, partTitle, openSectionByName } from './fixtures.mjs';
 
-const BASE = previewUrl(5255);
+const BASE = previewUrl(Number(process.env.PW_GOLD07_PORT || 5255));
 const API = 'https://gold07-mock.invalid';
 const CODE = 'e2einvitecheck00001';
 

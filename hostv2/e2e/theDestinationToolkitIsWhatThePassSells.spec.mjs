@@ -48,7 +48,7 @@ const boot = async (page, stamp, { held = false, path = '?elegant=1' } = {}) => 
   // A held pass is the SERVER's answer, so wait for it before tapping a door —
   // a tap that beats the answer is a different (and legitimate) state.
   const answered = held ? page.waitForResponse((r) => r.url().startsWith(API + '/api/stripe/pass')) : null;
-  await page.goto(previewUrl(5266) + path);
+  await page.goto(previewUrl(Number(process.env.PW_PASSGATE_PORT || 5266)) + path);
   if (answered) await answered;
 };
 const bootShell = async (page, stamp, opts) => { await boot(page, stamp, opts); await settled(page); };

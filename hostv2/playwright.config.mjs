@@ -6,6 +6,23 @@
 import { defineConfig } from '@playwright/test';
 import { previewUrl } from './deployBase.mjs';
 
+// ─── EVERY PORT IS AN ENV VAR WITH TODAY'S NUMBER AS ITS DEFAULT (12/14/2026) ──
+// The specs read PW_SYNCTEST_PORT, PW_RSVPSYNC_PORT, PW_PASSGATE_PORT and
+// PW_PASSSIGNIN_PORT (and now PW_BASE_PORT, PW_GOLD07_PORT) with these same
+// numbers as fallbacks. The config used to hardcode them, so moving one side
+// without the other gave ERR_CONNECTION_REFUSED on every test, which read as a
+// product failure. Both sides now read the same names: set none and nothing
+// moves; set all by one offset and everything moves together. Use
+// scripts/pwslot.sh to do that; never set one by hand (e2e/README-parallel.md).
+// test/e2ePortsComeFromTheEnvironment.test.mjs fails on any literal outside
+// this shape. PW_WORKERS caps workers for a run sharing the machine.
+const BASE_PORT = Number(process.env.PW_BASE_PORT || 5233);
+const SYNCTEST_PORT = Number(process.env.PW_SYNCTEST_PORT || 5244);
+const GOLD07_PORT = Number(process.env.PW_GOLD07_PORT || 5255);
+const PASSGATE_PORT = Number(process.env.PW_PASSGATE_PORT || 5266);
+const RSVPSYNC_PORT = Number(process.env.PW_RSVPSYNC_PORT || 5277);
+const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
+
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
@@ -676,7 +693,7 @@ export default defineConfig({
   // The real fix is still upstream and still not done: 187 `waitForTimeout`
   // calls, 3.5 minutes of dead sleep per pass, waiting on the clock instead of
   // on a state. That is both the flake source and the wall-clock floor.
-  workers: process.env.CI ? 2 : 4,
+  workers: Number(process.env.PW_WORKERS) || (process.env.CI ? 2 : 4),
   // ── BLOB WHEN SHARDED, LIST OTHERWISE (2026-09-18) ───────────────────────
   // `blob` is the only reporter `merge-reports` can recombine, and CI now runs
   // two shards that have to produce ONE total. Gated on an env var rather than
@@ -685,7 +702,7 @@ export default defineConfig({
   reporter: process.env.PW_BLOB ? [['blob']] : [['list']],
   use: {
     // vite preview serves dist under the build base.
-    baseURL: previewUrl(5233),
+    baseURL: previewUrl(BASE_PORT),
     // ── A PRE-INSTALLED BROWSER, WHERE ONE IS PROVIDED ─────────────────────
     // Sandboxed CI images ship Chromium at a fixed path and forbid
     // `playwright install`, so when @playwright/test's pinned build number
@@ -770,8 +787,8 @@ export default defineConfig({
       // has the whole story and what following this line used to cost.
       // --host 127.0.0.1: under Node ≥17 'localhost' resolves IPv6-first, so a
       // bare preview binds ::1 and the IPv4 readiness probe refuses forever.
-      command: 'E2E_BASE=1 npx vite preview --port 5233 --strictPort --host 127.0.0.1',
-      url: previewUrl(5233),
+      command: `E2E_BASE=1 npx vite preview --port ${BASE_PORT} --strictPort --host 127.0.0.1`,
+      url: previewUrl(BASE_PORT),
       reuseExistingServer: false,
       timeout: 60_000,
     },
@@ -794,8 +811,8 @@ export default defineConfig({
       // 'dev-studio', loadEvents() bails before any cloud call, and every test in
       // that spec passes while measuring NOTHING. That is not hypothetical; it is
       // what happened on the first run.
-      command: 'REACT_APP_AUTH_BYPASS=false npx vite build --mode synctest --outDir dist-synctest && E2E_BASE=1 npx vite preview --outDir dist-synctest --port 5244 --strictPort --host 127.0.0.1',
-      url: previewUrl(5244),
+      command: `REACT_APP_AUTH_BYPASS=false npx vite build --mode synctest --outDir dist-synctest && E2E_BASE=1 npx vite preview --outDir dist-synctest --port ${SYNCTEST_PORT} --strictPort --host 127.0.0.1`,
+      url: previewUrl(SYNCTEST_PORT),
       reuseExistingServer: false,
       timeout: 120_000,
     },
@@ -819,8 +836,8 @@ export default defineConfig({
       // BUILDS FIRST, like the two harnesses below: dist-passgate is gitignored
       // and no other command produces it, so without the build this serves a
       // stale bundle or nothing at all.
-      command: 'npx vite build --mode passgate --outDir dist-passgate && E2E_BASE=1 npx vite preview --outDir dist-passgate --port 5266 --strictPort --host 127.0.0.1',
-      url: previewUrl(5266),
+      command: `npx vite build --mode passgate --outDir dist-passgate && E2E_BASE=1 npx vite preview --outDir dist-passgate --port ${PASSGATE_PORT} --strictPort --host 127.0.0.1`,
+      url: previewUrl(PASSGATE_PORT),
       reuseExistingServer: false,
       timeout: 120_000,
     },
@@ -850,8 +867,8 @@ export default defineConfig({
       // BUILDS FIRST, like the sync harness and for the same reason:
       // dist-gold07 is gitignored and no other command produces it, so without
       // the build this serves a stale bundle or nothing.
-      command: 'npx vite build --mode gold07 --outDir dist-gold07 && E2E_BASE=1 npx vite preview --outDir dist-gold07 --port 5255 --strictPort --host 127.0.0.1',
-      url: previewUrl(5255),
+      command: `npx vite build --mode gold07 --outDir dist-gold07 && E2E_BASE=1 npx vite preview --outDir dist-gold07 --port ${GOLD07_PORT} --strictPort --host 127.0.0.1`,
+      url: previewUrl(GOLD07_PORT),
       reuseExistingServer: false,
       timeout: 120_000,
     },
@@ -863,8 +880,8 @@ export default defineConfig({
       // widened (see .env.gold07). Same shape as both: fake hosts, every
       // request intercepted, built first because dist-rsvpsync has no other
       // author. AUTH_BYPASS inline for the reason the sync harness gives.
-      command: 'REACT_APP_AUTH_BYPASS=false npx vite build --mode rsvpsync --outDir dist-rsvpsync && E2E_BASE=1 npx vite preview --outDir dist-rsvpsync --port 5277 --strictPort --host 127.0.0.1',
-      url: previewUrl(5277),
+      command: `REACT_APP_AUTH_BYPASS=false npx vite build --mode rsvpsync --outDir dist-rsvpsync && E2E_BASE=1 npx vite preview --outDir dist-rsvpsync --port ${RSVPSYNC_PORT} --strictPort --host 127.0.0.1`,
+      url: previewUrl(RSVPSYNC_PORT),
       reuseExistingServer: false,
       timeout: 120_000,
     },
@@ -874,8 +891,8 @@ export default defineConfig({
       // passgate the second, and neither may be widened (see .env.passsignin).
       // Fake hosts, every request intercepted, built first because
       // dist-passsignin has no other author. AUTH_BYPASS inline, as above.
-      command: 'REACT_APP_AUTH_BYPASS=false npx vite build --mode passsignin --outDir dist-passsignin && E2E_BASE=1 npx vite preview --outDir dist-passsignin --port 5288 --strictPort --host 127.0.0.1',
-      url: previewUrl(5288),
+      command: `REACT_APP_AUTH_BYPASS=false npx vite build --mode passsignin --outDir dist-passsignin && E2E_BASE=1 npx vite preview --outDir dist-passsignin --port ${PASSSIGNIN_PORT} --strictPort --host 127.0.0.1`,
+      url: previewUrl(PASSSIGNIN_PORT),
       reuseExistingServer: false,
       timeout: 120_000,
     },
