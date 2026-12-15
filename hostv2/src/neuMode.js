@@ -114,6 +114,11 @@ export function dialDots(moments, { active = 0, done = {}, nowMin = null, minsOf
 // itself (the lit bead). Distance is time, and nearer days get more room: a
 // bead sits at sqrt(days from today) of the way down. Reads lib/planCalendar's
 // items, so it can never disagree with the checklist.
+// How many open steps the calendar calls late: the one count the rail's today bead and the Today's-session tile both say.
+export function calendarLate(items, today) {
+  const tasks = (Array.isArray(items) ? items : []).filter((i) => i && i.date && i.kind !== 'event');
+  return tasks.filter((i) => !i.done && (typeof i.overdue === 'boolean' ? i.overdue : i.date < today)).length;
+}
 export function railBeads(items, today, eventDate) {
   const list = Array.isArray(items) ? items.filter((i) => i && i.date) : [];
   const dayMs = 86400000;
@@ -122,7 +127,7 @@ export function railBeads(items, today, eventDate) {
   const doneBefore = tasks.filter((i) => i.done && i.date < today).length;
   // Late by the checklist's own rule (planCalendar's overdue, taskIsOverdue), so the rail and Past due never disagree
   // (owner screenshot 12/9 13:10: the headline said 10 late, the rail 11). Items without the flag fall back to the date.
-  const late = tasks.filter((i) => !i.done && (typeof i.overdue === 'boolean' ? i.overdue : i.date < today)).length;
+  const late = calendarLate(items, today);
   const dueToday = tasks.filter((i) => !i.done && i.date === today);
   const end = eventDate && eventDate >= today ? daysFrom(eventDate) : null;
   const byDay = new Map();

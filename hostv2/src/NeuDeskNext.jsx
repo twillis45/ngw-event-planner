@@ -90,7 +90,7 @@ export function NeuDnTiles({ session, waiting }) {
   );
   return (
     <div className="neu-dn-tiles" data-dn-tiles>
-      {session && tile('session', 'Today’s session', session.n, session.n > 0 ? 'due today' : 'nothing due today')}
+      {session && tile('session', 'Today’s session', session.n, session.n > 0 ? 'due today' + (session.late > 0 ? ' · ' + session.late + ' late' : '') : session.late > 0 ? session.late + ' late' : 'nothing due today')}
       {waiting && tile('waiting', 'Waiting on others', waiting.n, waiting.n > 0 ? waiting.words : 'no one to wait on')}
     </div>
   );

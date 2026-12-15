@@ -18,7 +18,9 @@ import { railBeads, railLayout, railMonths } from './neuMode.js';
 import { buzz } from './neuPress.js';
 import { VIBE_BANDS } from '@app/lib/feedback';
 
-export default function NeuCalendarRail({ items, today, eventDate, dayName, onOpen, startLabel = null }) {
+// `lateAlso`: late rows the plan's order carries that the calendar does not (a decision, a booking). A quiet today never
+// says "Nothing due today" over a late row, so it says how many are late (audit R2, 12/14/2026).
+export default function NeuCalendarRail({ items, today, eventDate, dayName, onOpen, startLabel = null, lateAlso = 0 }) {
   const beads = railBeads(items, today, eventDate);
   // PINCH TO MONTHS (canvas CA3; owner's list 12/9 "pinch to months"): two fingers pinching in fold the rail to weeks
   // under their months; spreading goes back to days. The Months / Days key does the same for one finger and keyboards.
@@ -106,7 +108,7 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
     // CA1's words (owner 12/9 1:10 PM "does this match the canvas"): a quiet today names when the next thing is; the
     // day says how many steps fall on it and when it starts, only from what the plan holds.
     if (b.kind === 'today') return ['Today · ' + dayName(b.date, { weekday: 'short', month: 'short', day: 'numeric' }),
-      b.count ? b.first : (b.late ? '' : nothingToday()), b.count > 1 ? `+ ${b.count - 1} more` : ''];
+      b.count ? b.first : (b.late || lateAlso ? '' : nothingToday()), b.count > 1 ? `+ ${b.count - 1} more` : ''];
     if (b.kind === 'day') return [dayName(b.date, { weekday: 'short', month: 'short', day: 'numeric' }), 'The day',
       [b.count ? `${b.count} step${b.count === 1 ? '' : 's'} on the day` : '', startLabel ? 'starts ' + startLabel : ''].filter(Boolean).join(' · ')];
     return [dayName(b.date, { weekday: 'short', month: 'short', day: 'numeric' }), b.first, b.count > 1 ? `+ ${b.count - 1} more` : ''];
@@ -161,7 +163,7 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
               <span className="neu-rail-t">{t}</span>
               {sub && <span className="neu-rail-sub">{sub}</span>}
               {more && <span className="neu-rail-more">{more}</span>}
-              {b.kind === 'today' && b.late > 0 && <span className="neu-rail-late">{b.late} late</span>}
+              {b.kind === 'today' && (b.late || lateAlso) > 0 && <span className="neu-rail-late">{b.late || lateAlso} late</span>}
             </span>
           </button>
         );

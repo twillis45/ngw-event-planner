@@ -566,7 +566,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn, planLights, keyWord, wxShort } from './neuMode.js';
+import { neuOn, planLights, keyWord, wxShort, calendarLate } from './neuMode.js';
 import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
 import { calendarItems } from '@app/lib/planCalendar';
@@ -14181,7 +14181,7 @@ export default function HostShellV2() {
                   screen is the detail, "Then, in order" is the list. */}
               {/* THE CALENDAR BESIDE THE QUESTION (canvas NV1-D / NV1-IL / NV1-IP): on an iPad or a desktop, the third column (below the
                   hero on an iPad held upright) is the Calendar's own rail, so what is due and when costs no click. ?neu=1 only. */}
-              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={() => setSheet({ kind: 'calendar' })} />}
+              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={() => setSheet({ kind: 'calendar' })} lateAlso={queue.filter((a) => a && a.dueInDays != null && Number(a.dueInDays) < 0).length} />}
               {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
                   what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
               {neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast && (
@@ -14192,7 +14192,10 @@ export default function HostShellV2() {
                   // steps due today: the Calendar rail's own reader (planCalendar), dated today and not done; the event's own day is not a step
                   try {
                     const today = localISO(getToday());
-                    return { n: calendarItems(event).items.filter((i) => i.date === today && i.kind !== 'event' && !i.done && !i.setAside).length };
+                    const items = calendarItems(event).items;
+                    // late: the rail's own count, else the late rows the plan's order lists (the same number the rail's today bead says)
+                    const late = calendarLate(items, today) || queue.filter((a) => a && a.dueInDays != null && Number(a.dueInDays) < 0).length;
+                    return { n: items.filter((i) => i.date === today && i.kind !== 'event' && !i.done && !i.setAside).length, late };
                   } catch { return null; }
                 })()} waiting={(() => {
                   // replies still out (the guest count's own reader), vendors and helpers not yet confirmed (whoIsConfirmed's own groups)

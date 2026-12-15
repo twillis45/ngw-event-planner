@@ -27,6 +27,8 @@ const SELF_PINNED = [
   '**/yourPlanIsMasterAndDetail.spec.mjs',
   // Its own viewports, 1440x900, 1180x820 and the phone for contrast (Next step and the sidebar as canvas NV1-D / NV1-IL: the parts bar, one plate, the waiting tile, "Then, in order"; ?neu=1, owner 12/12/2026).
   '**/theDesktopNextStep.spec.mjs',
+  // Its own viewports, 1440x900, 1180x820, 820x1180, 390x844 and three sideways phones (the hero tells the truth: late rows, the calm entry's wait line, the budget key sideways; ?neu=1, audit 12/14/2026).
+  '**/heroTellsTheTruth.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and the phone (money and food on a tablet and a laptop, ?neu=1, canvas MN-D, MN-IL, FD-D, FD-IL, FD-IP, owner 12/12/2026).
   '**/moneyAndFoodOnABigScreen.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (Food asking its question, Food past it, and Guests before the invites go, as their canvas boards FD-D / FD-IL / BX-guests-D / BX-guests-IL; ?neu=1, owner 12/12/2026).

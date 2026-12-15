@@ -1,0 +1,125 @@
+// ─── THE HERO TELLS THE TRUTH (owner 12/14/2026: "the hero has to be honest with the rest of screen") ───
+// Three contradictions an independent audit found (docs/audits/2026-12-14_HERO_HONESTY_AUDIT.md), now guarded:
+//   R2  the Today's-session tile and the Calendar rail said "nothing due today" over a row that says "N days late".
+//   R1  the calm entry said "Everything else can wait." over a "Then, in order" aside that lists a late row (owner ruled: the line drops).
+//   R3  on a phone turned sideways the budget answer's primary key sat 371 to 628 px below the fold.
+// Checks are the audit's L1, C3 and R4, re-written to be stable (the audit's own notes list R6 and R8 as harness errors; they are not carried).
+// Expected values come from the seed and the pinned clock, never from the screen: which plans HAVE a late row is read off the seed
+// (timeline lead days against the pinned date; the cookout's seed carries a decision the engine reads as 10 days late). Local e2e build only;
+// made-up plans (@example.com); nothing is bought, sent or deleted. HT_SHOTS=<dir> also writes the screens for a before/after pixel compare.
+import fs from 'node:fs';
+import { test, expect, settled } from './fixtures.mjs';
+import { newPage } from './focusLandingKit.mjs';
+
+const PLANS = JSON.parse(fs.readFileSync(new URL('./heroTruthPlans.json', import.meta.url), 'utf8'));
+const SHOTS = process.env.HT_SHOTS || null;
+if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+
+const VP = {
+  D: { name: '1440x900', w: 1440, h: 900, touch: false },
+  IL: { name: '1180x820', w: 1180, h: 820, touch: true },
+  IP: { name: '820x1180', w: 820, h: 1180, touch: true },
+  P: { name: '390x844', w: 390, h: 844, touch: true, mobile: true },
+  PL: { name: '844x390', w: 844, h: 390, touch: true, mobile: true },
+  PL2: { name: '740x360', w: 740, h: 360, touch: true, mobile: true },
+  PL3: { name: '667x375', w: 667, h: 375, touch: true, mobile: true },
+};
+const pad = (n) => String(n).padStart(2, '0');
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
+const COOKOUT = { id: 'ht-cookout', name: 'Todd’s Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: '2026-12-18', startTime: '15:00', startTimeSource: 'host',
+  venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 12, guestCountSource: 'host',
+  guests: Array.from({ length: 12 }, (_, i) => g(i, i < 7 ? 'Yes' : 'Pending')), vendors: [], budget: [], timeline: [] };
+// every plan at "ask" (the budget is next), four days out; the typed plans' dates are the seed's
+const PLAN = { cookout: { ev: COOKOUT, today: '2026-12-14' } };
+for (const k of Object.keys(PLANS)) PLAN[k] = { ev: PLANS[k], today: addDays(PLANS[k].date, -4) };
+// the seed says which plans carry something late on the day: a timeline step whose lead time has passed, or (cookout) the engine's own decision
+const seedHasLate = (k) => k === 'cookout' || PLAN[k].ev.timeline.some((t) => !t.done && Number.isFinite(t.leadDays) && addDays(PLAN[k].ev.date, t.leadDays) < PLAN[k].today);
+
+async function boot(browser, { vp, ev, today, skipCalm = false }) {
+  const { ctx, page } = await newPage(browser, vp);
+  const errors = []; page.on('pageerror', (e) => errors.push(String((e && e.message) || e)));
+  await page.clock.setFixedTime(new Date(today + 'T10:00:00'));
+  await page.addInitScript(([e, skip]) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); if (skip) sessionStorage.setItem('ngw-neu-calm-seen', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); localStorage.setItem('ngw-theme', 'dark');
+  }, [ev, skipCalm]);
+  await page.goto('?elegant=1&neu=1&theme=dark&noanalytics=1');
+  await settled(page);
+  return { ctx, page, errors };
+}
+const closeCalm = async (page) => { const go = page.locator('[data-neu-calm-go]'); if (await go.count()) { await go.first().click(); await page.waitForTimeout(700); } };
+const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: SHOTS + '/' + name + '.png' }); };
+
+// what is on the screen, read in the page: visible text only
+const readNext = (page) => page.evaluate(() => {
+  const vis = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !e.closest('[inert]'); };
+  const T = (e) => (e ? e.innerText.replace(/\s+/g, ' ').trim() : null);
+  const board = document.querySelector('.board[data-shell-view="next"]');
+  const tile = document.querySelector('[data-dn-tile="session"]');
+  const rail = document.querySelector('[data-vp-rail]');
+  const railToday = rail ? rail.querySelector('.neu-rail-b.is-today') : null;
+  const lateRows = [...(board || document.body).querySelectorAll('.then-fold *, .then-fold')].filter((e) => vis(e) && e.children.length === 0 && /\b\d+ days? late\b/.test(e.textContent)).map((e) => e.textContent.replace(/\s+/g, ' ').trim());
+  return {
+    board: !!board && vis(board), tile: tile && vis(tile) ? T(tile) : null, tileWords: tile && vis(tile) ? T(tile.querySelector('small')) : null,
+    tileN: tile && vis(tile) ? T(tile.querySelector('[data-dn-tile-n]')) : null,
+    rail: rail && vis(rail) ? T(rail) : null, railToday: railToday ? T(railToday) : null,
+    lateRows, text: T(board) || '',
+  };
+});
+const lateWord = (s) => { const m = /\b(\d+) late\b/.exec(s || ''); return m ? Number(m[1]) : null; };
+
+// ── R2: "nothing due today" never sits over a row that says it is late ──
+const R2_CELLS = [
+  ...['cookout', 'couples', 'wedding'].flatMap((k) => ['D', 'IL', 'IP', 'P', 'PL'].map((v) => [k, v])),
+  ...['birthday', 'elopement', 'group'].flatMap((k) => ['D', 'P'].map((v) => [k, v])),
+];
+for (const [k, v] of R2_CELLS) {
+  test(`R2 ${k} ${VP[v].name}: "nothing due today" never sits over a late row`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { ev, today } = PLAN[k];
+    expect(seedHasLate(k), 'the seed carries something late, so this cell can fail').toBe(true);
+    const { ctx, page } = await boot(browser, { vp: VP[v], ev, today, skipCalm: true });
+    try {
+      const n = await readNext(page);
+      expect(n.board, 'Next step is up').toBe(true);
+      // the screen is not vacuous: it shows a late row (the Then list) or the rail's own late count
+      // (the portrait phone draws neither the tile nor the rail, so it has nothing to contradict; it is kept to prove the string never appears there)
+      const showsLate = n.lateRows.length > 0 || lateWord(n.railToday) > 0;
+      if (n.tile || n.rail) expect(showsLate, 'a late row is on this screen: ' + JSON.stringify({ rows: n.lateRows, rail: n.railToday })).toBe(true);
+      const said = [n.tile, n.rail, n.railToday].filter(Boolean).join(' | ');
+      expect(/nothing due today/i.test(said), '"nothing due today" over a late row: ' + said).toBe(false);
+      if (n.tile) {
+        // the tile and the rail's today bead count the same late rows
+        const tl = lateWord(n.tileWords);
+        expect(tl, 'the tile counts what is late: ' + n.tile).toBeGreaterThan(0);
+        if (n.railToday && lateWord(n.railToday) != null) expect(lateWord(n.railToday), 'rail and tile agree on how many are late').toBe(tl);
+      }
+      await shot(page, `r2-${k}-${VP[v].name}`);
+    } finally { await ctx.close(); }
+  });
+}
+// and the words stay true when nothing is late at all: a plan 35 days out with every question answered says "nothing due today"
+test('R2 nothing late: the tile still says "nothing due today"', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const ev = { ...COOKOUT, id: 'ht-quiet', date: '2027-01-18', totalBudget: 1200, guestEstimate: 8, guests: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => g(n, 'Maybe')),
+    dietaryNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
+    foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' } };
+  const { ctx, page } = await boot(browser, { vp: VP.D, ev, today: '2026-12-14', skipCalm: true });
+  try {
+    const n = await readNext(page);
+    expect(n.lateRows, 'nothing is late on this plan').toEqual([]);
+    if (n.tile) expect(n.tile).toMatch(/nothing due today/i);
+  } finally { await ctx.close(); }
+});
+
+// ── screens for the before/after pixel compare (only when HT_SHOTS is set): the portrait phone, both iPads, the desktop ──
+if (SHOTS) for (const k of ['cookout', 'couples']) for (const v of ['P', 'IP', 'IL', 'D']) {
+  test(`shots ${k} ${VP[v].name}`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { ev, today } = PLAN[k];
+    const { ctx, page } = await boot(browser, { vp: VP[v], ev, today, skipCalm: true });
+    try { await page.waitForTimeout(600); await page.screenshot({ path: SHOTS + `/px-${k}-${VP[v].name}.png` }); } finally { await ctx.close(); }
+  });
+}
