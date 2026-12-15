@@ -60,7 +60,7 @@ const read = async (page, sel) => {
         const cs = getComputedStyle(e), r = e.getBoundingClientRect(), k = e.querySelector('.neu-yp-key');
         return { label: (e.getAttribute('data-shell-place') || e.getAttribute('data-side-section') || e.getAttribute('data-yp-part') || '').slice(0, 24),
           on: e.classList.contains('on') && e.getAttribute('aria-current') === 'page', color: k ? getComputedStyle(k).color : cs.color, weight: k ? getComputedStyle(k).fontWeight : cs.fontWeight,
-          outlineW: cs.outlineStyle === 'none' ? 0 : parseFloat(cs.outlineWidth) || 0, cue: cue(e), l: r.left, t: r.top, w: r.width, h: r.height };
+          outlineW: cs.outlineStyle === 'none' ? 0 : parseFloat(cs.outlineWidth) || 0, cue: cue(e), l: r.left, t: r.top, w: r.width, h: r.height, kb: k ? (({ left, top, right, bottom }) => ({ left, top, right, bottom }))(k.getBoundingClientRect()) : null };
       }),
     };
   }, sel);
@@ -89,12 +89,11 @@ const measure = (got, kind) => {
   m.fillVsRail = +ratio(a.fill, rail).toFixed(2);
   m.fillVsSiblingsMin = +Math.min(...off.map((o) => ratio(a.fill, at(got.png, o, kind).fill))).toFixed(2);
   // NOT TOO LOUD (12/14/2026, owner: "selected state is too strong"). markShare = the fraction of the item's own box painted in the
-  // cue's color (every pixel within 24 per channel of the cue color, read from the same screenshot; text and glyphs are ink, not that
-  // color, so they are not counted). fillVsRail (above) is the tint. Both have a ceiling in expectClear, so the mark cannot silently grow
+  // cue's color (every pixel within 24 per channel of the cue color, read from the same screenshot; the selected label is the accent ink (owner 12/15/2026), so the label's own box is left out of the count; a ring, a tint or a taller bar still counts). fillVsRail (above) is the tint. Both have a ceiling in expectClear, so the mark cannot silently grow
   // back into a block or a ring-and-tint. The ceilings are measured numbers: see MAX_* below and docs/audits/2026-12-14_RAIL_SOFTER.md.
   const cc = rgbOf(ccss);
   let hit = 0;
-  for (let y = Math.round(s.t); y < Math.round(s.t + s.h); y++) for (let x = Math.round(s.l); x < Math.round(s.l + s.w); x++) { const p = px(got.png, x, y); if (Math.max(Math.abs(p[0] - cc[0]), Math.abs(p[1] - cc[1]), Math.abs(p[2] - cc[2])) <= 24) hit++; }
+  for (let y = Math.round(s.t); y < Math.round(s.t + s.h); y++) for (let x = Math.round(s.l); x < Math.round(s.l + s.w); x++) { if (s.kb && x >= s.kb.left && x <= s.kb.right && y >= s.kb.top && y <= s.kb.bottom) continue; const p = px(got.png, x, y); if (Math.max(Math.abs(p[0] - cc[0]), Math.abs(p[1] - cc[1]), Math.abs(p[2] - cc[2])) <= 24) hit++; }
   m.markShare = +(hit / (Math.round(s.w) * Math.round(s.h))).toFixed(4);
   m.textVsFill = +ratio(rgbOf(s.color), a.fill).toFixed(2);
   m.textVsSibling = +ratio(rgbOf(s.color), rgbOf(off[0].color)).toFixed(2);
