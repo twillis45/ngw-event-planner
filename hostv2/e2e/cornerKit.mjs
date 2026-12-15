@@ -6,7 +6,7 @@
 import { PNG } from 'pngjs';
 export { PNG };
 const L = (d, i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
-const bil = (png, x, y) => {
+export const bil = (png, x, y) => {
   const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, W = png.width, d = png.data;
   const at = (xx, yy) => L(d, (Math.min(png.height - 1, Math.max(0, yy)) * W + Math.min(W - 1, Math.max(0, xx))) * 4);
   return at(x0, y0) * (1 - fx) * (1 - fy) + at(x0 + 1, y0) * fx * (1 - fy) + at(x0, y0 + 1) * (1 - fx) * fy + at(x0 + 1, y0 + 1) * fx * fy;

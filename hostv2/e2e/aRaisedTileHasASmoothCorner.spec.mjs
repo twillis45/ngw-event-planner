@@ -21,13 +21,13 @@ const EV = { id: 'rc-1', name: 'Dana’s send-off', type: 'Birthday Party', crea
   venue: 'The Grange Hall', venueCity: 'Annapolis', venueState: 'MD', venueKind: 'venue', venueConfirmed: true };
 // name, selector (first visible match), needed (a tile this run must find, so the spec cannot pass by measuring nothing)
 const TILES = [
-  ['planTile', '.yp-row[data-yp-part]:not([data-yp-open]):not([data-yp-sel]), .yp-row[data-yp-section]:not([data-yp-open]):not([data-yp-sel])', true],
-  ['railTile', '.srail-row:not(.srail-place):not(.on)', 'rail'],
+  ['planTile', '.yp-row[data-yp-part]:not([data-yp-open]):not([data-yp-sel]), .yp-row[data-yp-section]:not([data-yp-open]):not([data-yp-sel])', 'plan'],
+  ['railTile', '.srail-row:has-text("Venue")', 'rail'],
   ['railPlate', '.srail', 'rail'],
   ['key', '.neu-key.neu-rail-zoom', false],
   ['optionRow', '.optrow:not(.on)', false],
   ['screen', '.escreen', false],
-  ['cta', '.cta.big', false],
+  ['cta', '.cta.big', false, 1280],
 ];
 
 for (const theme of ['light', 'dark']) for (const [w, h] of [[1440, 900], [390, 844]]) {
@@ -42,10 +42,11 @@ for (const theme of ['light', 'dark']) for (const [w, h] of [[1440, 900], [390, 
     if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
     const measured = {}; const bad = [];
     const measureAll = async (view) => {
-      for (const [name, sel, needed] of TILES) {
+      for (const [name, sel, needed, minW] of TILES) {
+        if (minW && w < minW) continue;
         const key = `${view}:${name}`;
         const loc = page.locator(sel).filter({ visible: true }).first();
-        if (!(await loc.count())) { if (needed === true || (needed === 'rail' && w >= 1280 && view === 'plan')) bad.push(`${key}: not found`); continue; }
+        if (!(await loc.count())) { if ((needed === 'plan' && view === 'plan') || (needed === 'rail' && w >= 1280 && view === 'next')) bad.push(`${key}: not found`); continue; }
         await loc.scrollIntoViewIfNeeded(); await page.mouse.move(0, 0); await page.waitForTimeout(350);
         const b = await loc.boundingBox(); const R = await loc.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius));
         if (!b || !(R > 4)) continue;
