@@ -36,12 +36,12 @@ describe('the veto rule', () => {
     const v = calmVetoFor({ overdueCount: 3 });
     expect(v).toBeTruthy();
     expect(v.kind).toBe('overdue-steps');
-    expect(v.label).toBe('3 things are past due');
+    expect(v.label).toBe('3 late');
     expect(mayExhale(true, v)).toBe(false);   // an empty queue no longer licenses calm
   });
 
   test('one row is said in the singular — a host reads this sentence', () => {
-    expect(calmVetoFor({ overdueCount: 1 }).label).toBe('1 thing is past due');
+    expect(calmVetoFor({ overdueCount: 1 }).label).toBe('1 late');
   });
 
   test('nothing past due, no money worry — calm is granted, as before', () => {
@@ -134,7 +134,7 @@ describe('the reported event, reproduced', () => {
     const after = { ...e, snoozed };
     const veto = calmVetoFor({ moneyWorry: null, overdueCount: overdueRows(after) });
     expect(mayExhale(listIsCalm(queueOf(after)), veto)).toBe(false);
-    expect(veto.label).toBe('3 things are past due');
+    expect(veto.label).toBe('3 late');
   });
 
   test('NEGATIVE CONTROL: tick the rows off and the quiet is granted again', () => {
@@ -161,17 +161,16 @@ describe('the shell reads one predicate for the quiet claim', () => {
     .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
     .split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n');
 
-  test('the veto counts what the STEPS SHEET prints, row for row', () => {
+  test('the veto counts the Calendar\'s late rows, the one list every surface reads', () => {
+    // SPEC DEFECT FIXED (audit R3, F-R3-3, owner 12/15/2026 "single sources"): this pinned the gate to its OWN rule
+    // (taskWindowClosed over event.timeline) while the tile, the rail and the Calendar read calendarLate, so the calm hero
+    // said "All quiet" over "14 late". The gate now reads neuMode.lateItems over planCalendar's items, the list the
+    // Calendar's "N late" is the length of. The other guard it carried stands: not `upNext`, which filters past-due rows out.
     const s = src();
     expect(s).toMatch(/calmVetoFor\(/);
-    expect(s).toMatch(/overdueCount:\s*overdueShown/);
-    // taskWindowClosed — the DISPLAY fact the sheet's own label derives from —
-    // with the sheet's resolved-step exemption. NOT taskIsOverdue (the blame
-    // policy, which forgives a snooze) and NOT `upNext` (which filters past-due
-    // rows out by construction). The first version of this veto used both and
-    // was inert on the real screen; that is what these two lines pin.
-    expect(s).toMatch(/taskWindowClosed\(t,\s*event\)\s*&&\s*!isTimelineStepResolved\(t\)/);
-    expect(s).not.toMatch(/overdueShown[\s\S]{0,200}upNext/);
+    expect(s).toMatch(/overdueCount:\s*lateRows\.length/);
+    expect(s).toMatch(/lateRows = useMemo[\s\S]{0,200}lateItems\(calendarItems\(event\)\.items/);
+    expect(s).not.toMatch(/lateRows[\s\S]{0,200}upNext/);
   });
 
   test('the calm pole and its empty-queue fallback share one gate', () => {

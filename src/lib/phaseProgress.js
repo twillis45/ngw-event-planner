@@ -44,6 +44,7 @@ import { budgetFor } from './budgetFor';
 import { suggestedBudget } from './budgetChoices';
 import { startTimeIsConfirmed } from './startTime';
 import { lodgingIsHeld, lodgingAsk } from './lodgingIntel';
+import { SURFACES } from './surfaceRegistry';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const daysTo = (dateStr, now) => {
@@ -224,7 +225,17 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   // one moment they'd already taken real, visible action.
   const hasCount = num(ev.guestCount) > 0 || num(ev.guestEstimate) > 0 || gc.resolved
     || (Array.isArray(ev.guests) && ev.guests.length > 0);
-  add('headcount', true, hasCount, 'Set the guest count', { tab: 'Guests', focusField: 'guests-entry' }, 8, { askKind: 'guests', why: 'No count yet' });
+  // THE GUESTS PART IS NOT HANDLED WHILE ITS OWN ASKS ARE OPEN (audit R3, F-R3-2, owner 12/15/2026). A count made the part handled, and
+  // the two asks that live in it (who sits where, the reply nudge) never reached this ledger, so the strip said "8 of 8" over "Seat
+  // your guests." The ledger now reads the SAME surface raisers the hero's queue reads; it keeps no second rule for either ask.
+  let guestsOpen = null;
+  for (const id of ['seating', 'rsvpchase']) {
+    if (guestsOpen) break;
+    const sf = SURFACES.find((x) => x && x.id === id);
+    try { guestsOpen = (sf && sf.raise(ev) || [])[0] || null; } catch { guestsOpen = null; }
+  }
+  if (hasCount && guestsOpen) add('headcount', true, false, String(guestsOpen.ask || guestsOpen.title || 'Open guests').replace(/\.$/, ''), guestsOpen.route, 8, { raisedBy: guestsOpen.key || 'surface', why: guestsOpen.title || guestsOpen.ask });  // raisedBy: the surface already raises this ask, so eventPlan adds no second row for it
+  else add('headcount', true, hasCount, 'Set the guest count', { tab: 'Guests', focusField: 'guests-entry' }, 8, { askKind: 'guests', why: 'No count yet' });
 
   // Time-independent essentials below are skipped for no-date events only when
   // they are time-dependent (shopping urgency); decisions still count.
@@ -633,7 +644,8 @@ export const cueActionLabel = (cue) =>
 
 // One cue: nearest meaningful finishable step, spec priority order.
 function pickCue(items) {
-  const open = items.filter(i => !i.handled && i.cueLabel && i.route);
+  // A part held open by a surface's own raise (raisedBy) is not the ledger's cue: the hero already asks it as that raise.
+  const open = items.filter(i => !i.handled && i.cueLabel && i.route && !i.raisedBy);
   if (!open.length) return null;
   const best = open.sort((a, b) => (a.priority || 9) - (b.priority || 9))[0];
   return {
