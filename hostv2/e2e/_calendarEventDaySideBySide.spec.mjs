@@ -36,7 +36,10 @@ const grab = async (page, sel, pad = 8) => {
   const r = await page.locator(sel).first().boundingBox();
   return (await page.screenshot({ clip: { x: Math.max(0, r.x - pad), y: Math.max(0, r.y - pad), width: r.width + pad * 2, height: r.height + pad * 2 } })).toString('base64');
 };
-const shoot = async (page, vp, theme, c) => {
+// each capture gets its own context: init scripts and stored events from an earlier boot would otherwise leak into the next one
+const fresh = async (browser, testInfo, vp) => (await browser.newContext({ baseURL: testInfo.project.use.baseURL, deviceScaleFactor: 4, bypassCSP: true, viewport: { width: vp.width, height: vp.height } })).newPage();
+const shoot = async (page0, vp, theme, c, browser, testInfo) => {
+  const page = await fresh(browser, testInfo, vp);
   await bootDay(page, vp, { at: '2026-12-15T10:00:00', event: c.event, theme });
   const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
   if (vp.width >= 1024) await page.getByRole('button', { name: 'Calendar', exact: true }).first().click(); else await openSectionByName(page, 'Calendar');
@@ -50,14 +53,14 @@ const shoot = async (page, vp, theme, c) => {
   const style = await page.addStyleTag({ content: vp.width >= 1024 ? BEFORE.wide : BEFORE.phone });
   await page.waitForTimeout(150);
   const before = { cell: await grab(page, cell), key: await grab(page, key, 6) };
-  await style.evaluate((el) => el.remove());
+  await page.context().close();
   return { before, after };
 };
 
 for (const theme of ['light', 'dark']) for (const vp of VPS) {
-  test(`side by side ${theme} ${vp.name}`, async ({ page, browser }) => {
-    const marks = await shoot(page, vp, theme, CASES.marks);
-    const none = await shoot(page, vp, theme, CASES.none);
+  test(`side by side ${theme} ${vp.name}`, async ({ page, browser }, testInfo) => {
+    const marks = await shoot(page, vp, theme, CASES.marks, browser, testInfo);
+    const none = await shoot(page, vp, theme, CASES.none, browser, testInfo);
     const bg = theme === 'dark' ? '#1E2024' : '#E6E9ED', ink = theme === 'dark' ? '#E8EAED' : '#16181C';
     const row = (label, a, b) => `<tr><th>${label}</th><td><img src="data:image/png;base64,${a}"></td><td><img src="data:image/png;base64,${b}"></td></tr>`;
     const html = `<body style="margin:0;background:${bg};color:${ink};font:600 22px system-ui"><table style="border-collapse:collapse;margin:24px">
@@ -85,24 +88,24 @@ const compose = async (browser, out, cols, rows) => {
   const ctx = await browser.newContext({ viewport: { width: 1200, height: 1200 }, deviceScaleFactor: 1 });
   const p2 = await ctx.newPage(); await p2.setContent(html); await p2.locator('table').screenshot({ path: out }); await ctx.close();
 };
-test('side by side BOARD | BUILT, dark 1440 (CL-D)', async ({ page, browser }) => {
+test('side by side BOARD | BUILT, dark 1440 (CL-D)', async ({ page, browser }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('file://' + BOARDS + 'CL-D.dc.html'); await page.waitForTimeout(500);
   const day = page.locator('span').filter({ hasText: /^12the day$/ }).last();
   const board = { day: await grabEl(day), legend: await grabEl(page.locator('span', { hasText: 'A dot is a step due that day' }).last(), 6, 620) };
-  const marks = await shoot(page, VPS[0], 'dark', CASES.marks);
-  const none = await shoot(page, VPS[0], 'dark', CASES.none);
+  const marks = await shoot(page, VPS[0], 'dark', CASES.marks, browser, testInfo);
+  const none = await shoot(page, VPS[0], 'dark', CASES.none, browser, testInfo);
   await compose(browser, `${OUT}sidebyside-board-CL-D-dark-1440.png`, ['BOARD (CL-D)', 'BUILT'], [
     ['event day, 3 marks + N', board.day, marks.after.cell], ['event day, no marks', board.day, none.after.cell], ['legend', board.legend, marks.after.key]]);
 });
-test('side by side BOARD | BUILT, dark 390 (CalMonth)', async ({ page, browser }) => {
+test('side by side BOARD | BUILT, dark 390 (CalMonth)', async ({ page, browser }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('file://' + BOARDS + 'CalMonth.dc.html'); await page.waitForTimeout(500);
   const dotted = page.locator('button[aria-label^="August"]').filter({ has: page.locator('span[style*="background"]') }).first();
   const plain = page.locator('button[aria-label="August 11"]');
   const board = { dotted: await grabEl(dotted), plain: await grabEl(plain) };
-  const marks = await shoot(page, VPS[1], 'dark', CASES.marks);
-  const none = await shoot(page, VPS[1], 'dark', CASES.none);
+  const marks = await shoot(page, VPS[1], 'dark', CASES.marks, browser, testInfo);
+  const none = await shoot(page, VPS[1], 'dark', CASES.none, browser, testInfo);
   await compose(browser, `${OUT}sidebyside-board-CalMonth-dark-390.png`, ['BOARD (CalMonth, August)', 'BUILT'], [
     ['event day, 3 marks + N', board.dotted, marks.after.cell], ['event day, no marks', board.plain, none.after.cell]]);
 });
