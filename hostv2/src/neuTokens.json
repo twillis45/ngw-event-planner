@@ -521,6 +521,10 @@
     "behind": "none",
     "tap": "none"
   },
+  "bar": {
+    "$why": "THE BAR (owner 12/15/2026: the rail's selected bar was dark blue, the progress strip's current segment light blue; \"same color as the accent, tokenized, quick and easy to update\"). One token, both themes: the NAME of the color key every selection or current bar paints (the rail's 3px bar, the progress strip's current segment, the pager pill, the selected tab's underline, a selected row's left line). It points at accent, so editing color.*.accent moves every bar; point it at another key (or edit this one) to split them. theme.js reads it into --neu-c-bar; a bar reads var(--neu-c-bar) and nothing else (test/everyBarReadsTheBarToken.test.mjs). Text that must clear 4.5:1 on the light plate is accentInk, not a bar.",
+    "color": "accent"
+  },
   "status": {
     "$comment": "STATUS IS COLOUR AGAIN, FROM ONE PLACE (owner 12/9 8:24 PM: \"go with the before in app\"; 9:52 PM: \"make sure we tokenized status, I don't see done and amber updates everywhere\"). Three states, one token each, read by theme.js into --neu-status-*; every done, needs-you and now mark in neu.css reads these, never a colour of its own. Light theme: amber stays a light or a fill, never words ($light).",
     "done": "ok",
@@ -555,7 +559,8 @@
     },
     "glow": {
       "$why": "inset 25% (owner 12/9 9:28 PM: 15 too wide, from 10%). Height 8, drop 14, blur 6 (9:33 PM: spread too much under the key and bleeds onto it): the glow now sits wholly below the key's edge, a thin line of light, not a cloud. Inset 6% (9:35 PM: the pulse spans the length of the key). Drop 6, height 5, blur 4 (12/10 5:37 AM: \"spread too long\"), and it breathes in brightness, barely in width.",
-      "opacityMin": 0.5,
+      "opacityMin": { "light": 0.1, "dark": 0.5 },
+      "$pulse": "opacityMin per theme (owner 12/15, the lit key's lip 'is no longer pulsing'): measured, the glow swung .5 to 1 in both themes but only 29 of 255 (largest channel change in the strip under the key) in light against 55 in dark, because the accent is a light blue on a light plate and half of it is already there at the trough. Light drops to .1 so the breath reads as in dark (e2e/litKeyPulses.spec.mjs holds both above 45). Edit this to tune how far the glow dims; opacityMax is the peak; motion.dur.litBreath is the beat.",
       "opacityMax": 1,
       "blur": 4,
       "height": 5,

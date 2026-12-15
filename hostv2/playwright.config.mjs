@@ -227,6 +227,9 @@ const SELF_PINNED = [
   '**/noSmallCapitalsOnTheBoard.spec.mjs',
   // Its own viewports, 390 and 1194 (type parity: one scale, no capitals, no serif, UX_12 §4, 11/29/2026).
   '**/typeParity.spec.mjs',
+  // Its own viewports, 1440x900 and 390x844, light and dark (the lit key pulses and its lip reads, owner 12/15/2026).
+  '**/litKeyPulses.spec.mjs',
+  '**/everyBarIsTheAccent.spec.mjs',
   // Pins 390x844 (the new shell, ?shell=new; owner 11/29/2026).
   '**/theShellHasFourTabs.spec.mjs',
   '**/theNewShellKeepsEveryFeature.spec.mjs',
