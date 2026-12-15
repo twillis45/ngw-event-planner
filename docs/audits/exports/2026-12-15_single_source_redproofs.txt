@@ -1,0 +1,81 @@
+# Red-proofs for the single-source guards, 12/15/2026 (branch neu-single-source-sweep)
+
+## singleSourceRatchets.test.mjs (vitest)
+FAULT 1: a second label for a plan door (new file retypes 'Who sits where')
+     × sectionLabelLiterals: no file restates it more than today, and no new file starts 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/singleSourceRatchets.test.mjs > single source: restating a fact is grandfathered, never growing > sectionLabelLiterals: no file restates it more than today, and no new file starts
+AssertionError: home: src/lib/sectionDirectory.js (sectionGroups) names every plan door; read label, never retype it: expected [ Array(1) ] to deeply equal []
++ Received
++ [
++   "hostv2/src/ZzFaultLabel.jsx 0 -> 1",
++ ]
+     27|     it(k + ': no file restates it more than today, and no new file sta…
+     29|       expect(over, 'home: ' + HOMES[k]).toEqual([]);
+      Tests  1 failed | 9 passed (10)
+FAULT 2: a 28th local money formatter in an existing file
+     × localMoneyHelpers: no file restates it more than today, and no new file starts 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/singleSourceRatchets.test.mjs > single source: restating a fact is grandfathered, never growing > localMoneyHelpers: no file restates it more than today, and no new file starts
+AssertionError: home: src/lib/currency.js (formatCurrency / formatMoney): expected [ 'hostv2/src/DayPage.jsx 0 -> 1' ] to deeply equal []
+- Expected
++ Received
+- []
++ [
++   "hostv2/src/DayPage.jsx 0 -> 1",
++ ]
+     27|     it(k + ': no file restates it more than today, and no new file sta…
+     29|       expect(over, 'home: ' + HOMES[k]).toEqual([]);
+FAULT 3: a UTC today in the shell
+     × utcToday: no file restates it more than today, and no new file starts 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/singleSourceRatchets.test.mjs > single source: restating a fact is grandfathered, never growing > utcToday: no file restates it more than today, and no new file starts
+AssertionError: home: src/lib/dates.js (localISO / getToday): toISOString() is UTC, a different "today" after about 7 PM in US time zones: expected [ 'hostv2/src/NeuGuests.jsx 1 -> 2' ] to deeply equal []
+- Expected
++ Received
+- []
++ [
++   "hostv2/src/NeuGuests.jsx 1 -> 2",
++ ]
+     27|     it(k + ': no file restates it more than today, and no new file sta…
+     29|       expect(over, 'home: ' + HOMES[k]).toEqual([]);
+FAULT 4: a raw hex in a stylesheet + raw custom-events key
+     × rawCustomEventsKey: no file restates it more than today, and no new file starts 4ms
+     × hexInCss: no file restates it more than today, and no new file starts 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/singleSourceRatchets.test.mjs > single source: restating a fact is grandfathered, never growing > rawCustomEventsKey: no file restates it more than today, and no new file starts
+AssertionError: home: src/lib/customEventStore.js (LS_CUSTOMS): expected [ 'hostv2/src/ZzKey.js 0 -> 1' ] to deeply equal []
+- Expected
++ Received
+- []
++ [
++   "hostv2/src/ZzKey.js 0 -> 1",
++ ]
+     27|     it(k + ': no file restates it more than today, and no new file sta…
+     29|       expect(over, 'home: ' + HOMES[k]).toEqual([]);
+ FAIL  test/singleSourceRatchets.test.mjs > single source: restating a fact is grandfathered, never growing > hexInCss: no file restates it more than today, and no new file starts
+CLEAN AGAIN:
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+
+## oneValueAgrees.spec.mjs (Playwright), fault: HostShellV2.jsx tile late count + 1, rebuilt
+  ✘  1 [desktop] › e2e/oneValueAgrees.spec.mjs:24:3 › D 1440x900 dark: days out, the day's date, guest counts and the late count read the seed on every view (4.1s)
+  ✘  2 [desktop] › e2e/oneValueAgrees.spec.mjs:24:3 › IP 820x1180 dark: days out, the day's date, guest counts and the late count read the seed on every view (4.1s)
+  1) [desktop] › e2e/oneValueAgrees.spec.mjs:24:3 › D 1440x900 dark: days out, the day's date, guest counts and the late count read the seed on every view 
+    +   "late count Next step / section[data-shell-view].board: \"Today’s session 0 2 late Waiting on others 5 replies\" (seed says 1)",
+    +   "late count Next step / div[data-dn-tile].neu-dn-tile: \"Today’s session 0 2 late\" (seed says 1)",
+    +   "late count Next step / div[data-dn-tile].neu-dn-tile: \"2 late\" (seed says 1)",
+    +   "late disagrees on Next step: {\"aside[data-vp-rail].neu-vp-rail\":[\"1\"],\"section[data-shell-view].board\":[\"2\"],\"div[data-dn-tile].neu-dn-tile\":[\"2\"]}",
+  2) [desktop] › e2e/oneValueAgrees.spec.mjs:24:3 › IP 820x1180 dark: days out, the day's date, guest counts and the late count read the seed on every view 
+    +   "late count Next step / section[data-shell-view].board: \"Today’s session 0 2 late Waiting on others 5 replies\" (seed says 1)",
+    +   "late count Next step / div[data-dn-tile].neu-dn-tile: \"Today’s session 0 2 late\" (seed says 1)",
+    +   "late count Next step / div[data-dn-tile].neu-dn-tile: \"2 late\" (seed says 1)",
+    +   "late disagrees on Next step: {\"aside[data-vp-rail].neu-vp-rail\":[\"1\"],\"section[data-shell-view].board\":[\"2\"],\"div[data-dn-tile].neu-dn-tile\":[\"2\"]}",
+  2 failed
+    [desktop] › e2e/oneValueAgrees.spec.mjs:24:3 › D 1440x900 dark: days out, the day's date, guest counts and the late count read the seed on every view 
+    [desktop] › e2e/oneValueAgrees.spec.mjs:24:3 › IP 820x1180 dark: days out, the day's date, guest counts and the late count read the seed on every view 
+
+## same spec on the restored build
+  ✓  1 [desktop] › e2e/oneValueAgrees.spec.mjs:24:3 › D 1440x900 dark: days out, the day's date, guest counts and the late count read the seed on every view (4.2s)
+  ✓  2 [desktop] › e2e/oneValueAgrees.spec.mjs:24:3 › IP 820x1180 dark: days out, the day's date, guest counts and the late count read the seed on every view (4.0s)
+  2 passed (43.4s)

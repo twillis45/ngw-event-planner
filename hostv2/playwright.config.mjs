@@ -48,6 +48,9 @@ const SELF_PINNED = [
   '**/theDesktopNextStep.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180, 390x844 and three sideways phones (the hero tells the truth: late rows, the calm entry's wait line, the budget key sideways; ?neu=1, audit 12/14/2026).
   '**/heroTellsTheTruth.spec.mjs',
+  // Its own viewports, 1440x900, 1180x820, 820x1180 and 390x844, depth dark and the default look (the single-source sweep: the matrix reader and the facts that agree, 12/15/2026).
+  '**/oneValueEverySurface.spec.mjs',
+  '**/oneValueAgrees.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and the phone (money and food on a tablet and a laptop, ?neu=1, canvas MN-D, MN-IL, FD-D, FD-IL, FD-IP, owner 12/12/2026).
   '**/moneyAndFoodOnABigScreen.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (Food asking its question, Food past it, and Guests before the invites go, as their canvas boards FD-D / FD-IL / BX-guests-D / BX-guests-IL; ?neu=1, owner 12/12/2026).

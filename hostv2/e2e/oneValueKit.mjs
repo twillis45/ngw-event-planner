@@ -7,10 +7,10 @@
 // (the seed says what they are), and a surface that is not on screen says nothing.
 export const FACTS = {
   late: /\b(\d+)\s+late\b/i,
-  partsOf: /\b(\d+)\s+of\s+(\d+)\s+(?:plan\s+)?(?:parts?|sections?)\b(?:\s+(?:handled|done))?|\ball\s+(\d+)\s+(?:plan\s+)?(?:parts?|sections?)\s+(?:handled|done)\b/i,
-  daysUntil: /\bin\s+(\d+)\s+days?\b|\b(\d+)\s+days?\s+(?:to go|away|left|until)\b/i,
+  partsOf: /\b(\d+)\s+of\s+(\d+)(?:\s+(?:plan|parts?|sections?))*\s+(?:handled|done)\b|\ball\s+(\d+)\s+(?:plan\s+)?(?:parts?|sections?)\s+(?:handled|done)\b|\b(\d+)\s*\/\s*(\d+)\s+plan parts|Plan parts\s*·\s*(\d+)\s+of\s+(\d+)/i,
+  daysUntil: /\bin\s+(\d+)\s+days?\b|\b(\d+)\s+days?\s+(?:to go|away|left|until)\b|[·,]\s*(\d+)\s+days?\b(?!\s+late)/i,
   dateWord: /\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}\b|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}\b/,
-  guests: /\b(\d+)\s+(?:guests?|invited|confirmed|coming|going|replied|yes|haven.t replied|waiting|pending)\b|\b(\d+)\s+of\s+(\d+)\s+(?:guests|replied|confirmed|have replied)\b/i,
+  guests: /\b(\d+)\s+(?:guests?|invited|confirmed|coming|going|replied|yes|haven.t replied|waiting|pending|repl(?:y|ies))\b|\b(\d+)\s+of\s+(\d+)\s+(?:guests|replied|confirmed|have replied)\b/i,
   money: /\$\s?[\d,]+(?:\.\d\d)?/,
   venue: /Elm Court|42 Elm/i,
   next: /\b(?:is|up)\s+next\b|\bNext up\b|\bNext:/i,
@@ -36,12 +36,16 @@ export const harvest = (page) => page.evaluate(({ facts }) => {
   }
   const names = (sel) => [...document.querySelectorAll(sel)].filter(vis).map((e) => (e.innerText || e.textContent || "").replace(/\s+/g, ' ').trim()).filter(Boolean);
   const doors = {
-    railTiles: names('.srail-l'), railKeys: names('.neu-yp-key'), planRows: names('.yp-name'), ribbonParts: names('.rk-nm'), ttParts: names('.tt-pl'),
+    railTiles: names('.srail-l'), railKeys: [...document.querySelectorAll('.neu-yp-key')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }).map((e) => (e.textContent || '').replace(/\s+/g, ' ').trim()), planRows: names('.yp-name'), ribbonParts: names('.rk-nm'), ttParts: names('.tt-pl'),
     tabs: names('[data-shell-tab]'),
   };
+  const nowEls = names('.is-now, [data-now], [aria-current="step"], .yp-st.is-now, .neu-seg.is-now');
+  const heroText = (() => { const h = document.querySelector('.escreen.on'); return h ? (h.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 140) : null; })();
+  const planHead = (() => { const h = document.querySelector('.neu-dp-head, [data-your-plan] .yp-head'); return h ? (h.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 140) : null; })();
   const bar = (() => { const e = document.querySelector('.srail .is-on, .srail [aria-current="true"], [data-shell-side] [aria-current="true"], [data-shell-tab].on'); return e ? getComputedStyle(e).getPropertyValue('--neu-c-bar') : null; })();
   const barToken = getComputedStyle(document.documentElement).getPropertyValue('--neu-c-bar').trim();
-  return { hits, doors, barToken, bar, title: document.title, view: (document.querySelector('.board') || {}).getAttribute ? (document.querySelector('.board').getAttribute('data-shell-view') || null) : null };
+  const pageText = (() => { const e = document.querySelector('.sheet:last-of-type, [data-part], main, .board'); return e ? (e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 1800) : ''; })();
+  return { hits, doors, nowEls, pageText, heroText, planHead, barToken, bar, title: document.title, view: (document.querySelector('.board') || {}).getAttribute ? (document.querySelector('.board').getAttribute('data-shell-view') || null) : null };
 }, { facts: FACTS });
 
 // Fold the hits of one fact class on one screen to the distinct values by surface. A class "agrees" when every surface that states it

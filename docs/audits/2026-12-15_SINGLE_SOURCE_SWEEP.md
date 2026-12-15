@@ -48,16 +48,106 @@ A step is "late" by at least four different rules today: planCalendar's `overdue
 
 ## 2. Divergence matrix (runtime, Phase 2)
 
-(filled in below after the runtime pass)
+Method. `hostv2/e2e/oneValueEverySurface.spec.mjs` seeds a plan, pins the clock, walks Next step, Your plan, The Day and After (and the Guests, Your money, Your checklist and Calendar doors where a rail or a Plan row opens them), and `hostv2/e2e/oneValueKit.mjs` reads every visible leaf text that states a fact, tagged with its surface. Seeds, from the hero-truth specs: **cookout** (12 guests, 7 yes, 5 pending, day Fri Dec 18, today Mon Dec 14, one step late) and **wedding** (`heroTruthPlans.json`, day Sat Sep 18, today Tue Sep 14, 24 steps, no guests). Cells: 2 plans x 4 viewports (1440x900, 1180x820, 820x1180, 390x844) x 3 looks (depth dark, depth light, default) = 24 cells, each read on 4 views (96 screens), plus the door pages on 10 cells. Run on a local `AUTH_BYPASS=false` build of this branch's tip (`92a16f5e5` plus these files) at 24 of 24 cells; the door pages on 8 of 10 cells in the first pass, the 4 depth-look desktop and iPad-landscape cells were re-run after a locator fix (a row the depth look does not label the way the shared helper expects). Expected values come from the seed, never from a screen. Raw cells: `/private/tmp/claude-501/s/510490168880/scratchpad/ove-out/*.json` (not committed; regenerate with `OVE_OUT=<dir> scripts/pwslot.sh npx playwright test e2e/oneValueEverySurface.spec.mjs --project=desktop`, plus `OVE_EXTRA=1` for the door pages).
 
-## 3. Consolidation plan
+**Screenshots: none were taken or opened.** Every cell here is read from DOM text and class names, not from pixels. The scorecard and matrix say what the screens say; they do not say how it looks.
 
-(filled in below)
+### 2.1 Fact by surface by view (cookout seed unless noted)
+
+| Fact | Surface (view) | 1440x900 | 1180x820 | 820x1180 | 390x844 | Agrees? |
+|---|---|---|---|---|---|---|
+| **Doors: how many** | Rail list (Next step, depth look) | 11 | 11 | none (no rail) | none | **No** |
+| | Rail list (Next step, default look) | 21 (wedding 20) | 21 | none | none | **No** (differs from depth look) |
+| | Plan page body (Your plan, depth look) | 17 rows (16 doors + "More"; "Date & time" prints twice) | 17 | 23 | 23 | **No** (same plan: 11, 16, 22 or 23) |
+| | Plan page body (default look) | `.yp-name` not used | | 23 | 23 | not comparable |
+| **Doors: labels** | Rail tile key word, "Space, seats & helpers" | **"Space"** | "Space" | n/a | n/a | **No** |
+| | Plan page key word, same door | n/a | n/a | n/a | **"Space & helpers"** (read off the 390 Plan page text) | **No** (one door, two key words, by viewport) |
+| | Door missing from the rail list | What could go wrong, If it rains, Messages, Split the costs (all present on the Plan page, and in the default-look rail) | same | | | **No** |
+| **Late count** (wedding) | Today's-session tile, rail's today bead, hero (Next step) | 10 | 10 | 10 | no tile | agree with each other |
+| | Calendar sheet "Today" | 10 | 10 | 10 | 10 | agrees |
+| | Checklist part page, per-phase badges | one pane badge "1 late" | n/a | "1 late" (June) + "2 late" (Early September) | same: 1 + 2 | **No** (3 visible vs 10; collapsed phases not opened, see section 5) |
+| | Phone Next step hero line | | | | "Four things slid." (a different count, 4, in different words) | different rule |
+| **Late count** (cookout) | tile, rail, hero, Calendar | 1 | 1 | 1 | 1 | agrees; seed says 1 |
+| **Days until** | sidebar, header, hero, Calendar sheet, After header, Day preview (2 plans x 24 cells) | 4 | 4 | 4 | 4 | agrees, seed says 4 |
+| **The day's date** | sidebar, header, rail | "Fri, Dec 18" | same | same | same | value agrees |
+| | Plan page head | "December 18" | | | | value agrees, wording differs |
+| | phone hero, The Day, After | "Friday, December 18" | | | | value agrees, wording differs |
+| **Guests** | "7 coming", "7 confirmed guests", "5 haven't replied", tile "5 replies", "0 of 7 confirmed guests are seated" | 7 / 5 | 7 / 5 | 7 / 5 | 7 / 5 | agrees, seed says 7 yes and 5 pending |
+| **"N of M done"** | Sidebar "Your plan" | "1 of 12 sections done" | same | same | same | four units on one view |
+| | Hero ribbon | "4 of 8 plan parts handled" (default look); "Plan parts 1 of 6" (wedding, depth look) | | "1 of 6 handled" | "4 of 8 handled" | |
+| | Plan page Start to finish plate | "0 of 4 done" | | | | |
+| | The Day checklist card | "0 of 17 done" (wedding "0 of 13") | | | | |
+| **Next step** | Hero (Next step) vs Plan page "Next:" pointer | Budget vs "Your budget" | same | same | hero adds "Four things slid" above the budget ask | agrees on these seeds; the owner's Venue vs Seat-your-guests case is not reproduced by them |
+| **Money** | Budget ask: "$700 suggested" and "your plan's $677"; Plan page "$677" | | | | | two figures for two concepts; no cents anywhere in these seeds, so formatting cannot differ here |
+| **Selected-bar color** | `--neu-c-bar` is `#4DA3FF` (dark) on every cell | | | | | one token (read, not rendered) |
+
+Totals over the 96 screens: **late (cookout) and days until and the guest counts agree on every screen that states them**; the door count and one-word labels disagree on every viewport that has a rail; a "N of M done" statement of four different units appears on one view at every width.
+
+### 2.2 What the matrix says, ranked
+
+1. **The same plan shows three door lists.** 11 (rail, depth look), 16 plus More (Plan page, 1440 and 1180), 22 or 23 (Plan page, 820 and 390), and 20 or 21 (rail, default look). This is the owner's rail vs Plan page case, reproduced on both seeds in all four viewports and both depth looks.
+2. **One door has two one-word names.** "Space" on the rail tile grid (the `.split(' & ')[0]` at `HostShellV2.jsx:13829` strips the "& helpers" that `KEY_WORDS` put there), "Space & helpers" on the 390 Plan page.
+3. **"N of M done" names four different units without saying so** on one view: sections (12), plan parts (6 or 8), a section's Start to finish steps (4), a day's run-through (13 or 17). The words are the same: "done" and "handled".
+4. **Late is counted three ways on one plan.** Wedding: 10 on the tile, rail, hero and Calendar; "1 late" and "2 late" on checklist phases (3 visible); "Four things slid" (4) on the phone hero. The cookout, with a decision as its one late item, agrees at 1 everywhere, so the split needs a plan with late timeline steps.
+5. **The date has three wordings** ("Fri, Dec 18", "December 18", "Friday, December 18"), and days-until has four ("4 days", "· 4 days", "4 days to go", "4 days — Friday, December 18 · on track"), all the same value.
+
+What did NOT diverge, so the guard pins it: days until (24 of 24 cells), the day's date value, yes and pending counts, the cookout's late count.
+
+## 3. Consolidation plan, ranked (cheapest-highest-risk first)
+
+Tags: (a) code with a named machine check and a red-proof fault; (b) owner call; (c) needs real people or a device. Effort S (under half a day), M (a day), L (several days). Blast radius: the surfaces whose pixels or numbers change.
+
+| Order | Item | Tag | Effort | Blast radius | Machine check and red-proof fault |
+|---|---|---|---|---|---|
+| 1 | **One late-count reader.** `calendarLate` (`neuMode.js:118`), `ChecklistPartPage.jsx:65` `isLate`, the hero's `queue` fallback (`HostShellV2.jsx:14241`), `overdueRows` (`:6288`), `dayAlerts.js:131`, `planHeroCopy.js:51` all read one `lateStepsOf(event, today)`; the checklist's "reachable and not after the day" rule is either the one rule or a named second number ("3 you can still do, 10 past their date") | (a), with a (b) on which rule is "late" | M | tile, rail, hero, Calendar, checklist badges, Day alerts | Extend `e2e/oneValueAgrees.spec.mjs` with the wedding seed (10 late) and the checklist badge sum; fault: change `isLate` to drop `taskWasReachable` and watch 3 become 10 or the reverse. The cookout path is already red-proofed (section 4) |
+| 2 | **Today is local.** Replace `toISOString().slice(0, 10)` with `localISO(getToday())` at `HostShellV2.jsx:6875`, `FlightsCockpit.jsx:279`, `NeuGuests.jsx:238`, `eventPool.js:161,176` | (a) | S | flights earliest date, history "today", nudge date, sample dates | `singleSourceRatchets` `utcToday` falls from 35 to the remaining legacy count; fault: reintroduce one and the ratchet names the file. Add an evening spec: pin 9:30 PM America/New_York, assert days until does not change. **Not reproduced at runtime in this audit** (the seeds are pinned at 10 AM), so this is a static finding |
+| 3 | **One list of plan doors, one label per door.** Rail grid, Plan page, phone Plan page, All-sections sheet (`HostShellV2.jsx:32109`), menu and search all read `sectionGroups`; add a `short` field beside `label` in `sectionDirectory.js` and delete `KEY_WORDS` and the `.split(' & ')[0]` | (a) | M | rail tiles, Plan page, phone strip, search, aria text | In flight on `neu-one-plan-list` (its `planListsMatch.spec.mjs`). This audit's guard: `sectionLabelLiterals` ratchet falls from 109 as literals become reads; fault: retype "Who sits where" in a new file (done, section 4). Matrix cells 2.1 rows 1 to 3 become the acceptance test |
+| 4 | **Name the unit of every "N of M done"** (parts, sections, steps) and decide which one the rail and hero carry | (b) | S | sidebar, hero ribbon, Plan page head, Day card | Once decided: one `countWords(unit, done, total)` and an e2e that fails when two different units print the same words on one screen |
+| 5 | **One next-step picker.** Plan pointer, hero, rail "now" row, strip, calm entry and Calendar Today read the same `nextStep(event)`; `nextOpenSection` becomes a view of it | (a) | M | Plan pointer, hero, strip, calm entry | `neu-seat-dead-end` is in this area. Check: hero's target and the Plan "Next:" pointer name the same part across the 8 seeds of `heroTruthPlans.json`; fault: make `nextOpenSection` skip the first open row |
+| 6 | **Money formatting through `formatCurrency`** (37 local helpers in 27 files); one rule for cents | (a), with a (b) on whether "$12.50" prints in full | M | every figure, a long tail | Ratchet `localMoneyHelpers`; plus a seed with cents and a payment (these seeds have none) read on every surface. Fault: add a 28th helper (done) |
+| 7 | **One date wording** per use (short, long, with weekday), from `src/lib/dates.js`; days-until phrasing from one function | (a), with a (b) on which wordings | M | every date label | `oneValueAgrees` already holds the value; add a wording table once decided |
+| 8 | **Storage keys through their constants.** `main.jsx:114`, `sendGate.js:103`, `AdminConsole.jsx:1344` use `LS_CUSTOMS`; fold `ngw-hostv2-custom-event` (singular) into the same store; keep one sync-status module | (a) | S then M | boot, send gate, operator console | Ratchet `rawCustomEventsKey` falls to 0; fault: add a raw key (done). A save/restore e2e on a plan read back through each store |
+| 9 | **Tokens for color and type size**: 191 hex in CSS (174 in `styles.css`), 811 hard-coded `font-size` px | (a) for the migration, (c) to look at the result | L | everything, visually | Ratchets `hexInCss`, `hexInJs`, `pxFontSizeCss` stop the growth today (done); each file migrated lowers its baseline. Needs eyes: a migration here moves pixels |
+| 10 | **Copy that exists once**: "People you’re hiring" 12x, "Where everyone stays" 7x in 6 files, "This link isn’t live anymore" 3x | (a) | S each | the sentence | Fold into item 3 (labels) and a `copy.js` for the shared failure lines; ratchet by literal |
+| 11 | **Real-device rotation and a real late evening** | (c) | S | iPad rotation, US time zones | Needs a person and an iPad (owner memory: test the rotation itself) |
 
 ## 4. Standing guards
 
-(filled in below)
+**Built, passing on today's facts, and red-proofed (reintroduce the fault, watch it fail):**
+
+1. **`hostv2/test/singleSourceRatchets.test.mjs`** (vitest, about 1 second, no browser) over `hostv2/scripts/singleSourceCensus.mjs` and the grandfather list `hostv2/test/singleSourceBaseline.json`. Eight facts, per file, never growing and never starting in a new file: section-label literals (109 in 23 files), local money helpers (37 in 27), UTC "today" (35 in 24), raw custom-events key (2 in 2), label maps in `hostv2/src` (12 in 6), hex in CSS (191 in 9), hex in JS (106 in 8), `font-size` px in CSS (811 in 39). Premise tests first: the census found at least 15 labels, every baseline is non-empty, every home file exists. Today: `10 passed`. `node scripts/singleSourceCensus.mjs --write` refuses to raise a count.
+   Red-proofs, run on this branch (`docs/audits/exports/2026-12-15_single_source_redproofs.txt`):
+   - a new file with `label: 'Who sits where'` failed `sectionLabelLiterals`: `hostv2/src/ZzFaultLabel.jsx 0 -> 1`
+   - `const fmtMoney = ...` appended to `DayPage.jsx` failed `localMoneyHelpers`: `hostv2/src/DayPage.jsx 0 -> 1`
+   - `new Date().toISOString().slice(0, 10)` appended to `NeuGuests.jsx` failed `utcToday`: `NeuGuests.jsx 1 -> 2`
+   - `.zz{color:#abc123}` in `neu-toast.css` failed `hexInCss`, and a raw `'ngw-hostv2-custom-events'` in a new file failed `rawCustomEventsKey`
+   - all four reverted; the suite returned to `10 passed`.
+2. **`hostv2/e2e/oneValueAgrees.spec.mjs`** (Playwright, a "same value on every surface" helper in `e2e/oneValueKit.mjs`). 8 tests (4 viewports x depth dark and default look) on the cookout seed: every statement of days until, the day's date, the yes and pending counts and the late count, on all four shell views, equals the seed; and the late statements on one screen agree with each other. Premise: it must see more than 8 statements. Clean run: `10 passed` with the matrix spec on this build.
+   Red-proof (fault reintroduced in `HostShellV2.jsx:14243`, the tile's late count, `late: late + 1`; rebuilt; 2 of 2 targeted tests failed, then the line was reverted and the build redone):
+   ```
+   late count Next step / div[data-dn-tile].neu-dn-tile: "Today’s session 0 2 late" (seed says 1)
+   late disagrees on Next step: {"aside[data-vp-rail].neu-vp-rail":["1"],"section[data-shell-view].board":["2"],"div[data-dn-tile].neu-dn-tile":["2"]}
+   ```
+   (same file). Green again on the restored build (same file).
+3. **`hostv2/e2e/oneValueEverySurface.spec.mjs`** is the matrix reader, not a guard: it passes whatever it finds, and writes the cells when `OVE_OUT` is set. Registered in `playwright.config.mjs` `SELF_PINNED` (it pins its own viewports) with the guard above.
+
+**Proposed, not built:**
+
+- A vitest that fails when a **second parts list** appears: any array literal holding 4 or more of the engine's part ids outside `phaseProgress.js`, `partPathFor.js` and `sectionDirectory.js` (needs an AST pass; a regex over-matches `['food', 'shopping'].includes` at `heroAsk.js:149`).
+- An e2e that reads the rail list, the Plan page and the All-sections sheet on the same plan and fails when the sets differ (the owner's case; `neu-one-plan-list` is writing `planListsMatch.spec.mjs`; fold the matrix's door rows into it).
+- A **late-count parity** test on the wedding seed (item 1) and on a seed with a vendor and a decision late, so every late rule is exercised.
+- An **evening** spec: clock pinned at 9:30 PM `America/New_York`, assert days until, "today" rows and flights' earliest date do not move a day.
+- A seed with a **budget, a vendor deposit and a cents amount**, read on Money, hero, tiles, invite and the Day sheets (the money matrix is thin: section 5).
 
 ## 5. What was not checked
 
-(filled in below)
+- **No screenshots were taken or opened.** Nothing here says how any screen looks; only what its text and class names say.
+- **The money matrix is thin.** The seeds set no budget, so left/over, per-person share, lodging total, flight fares and the money graph were not read at runtime; no figure has cents. The e1 "single (by gate)" status rests on the existing guards (`moneyHasOneOwner`, `whatsSpentHasOneSource`, `everyPerHeadNamesOneCount`), not on a new derivation. The e2 formatting finding is static.
+- **The owner's Venue vs Seat-your-guests pointer split** and the **11 vs 31 late** split were not reproduced; both are same-day reports and are being fixed on other branches. The seeds here have one late item (cookout) or a consistent 10 (wedding).
+- **The checklist's late total**: the visible phase badges sum to 3 on the wedding at 390 and 820; collapsed phases were not opened, so the sum might be higher. The code (`ChecklistPartPage.jsx:65`) does use its own rule, which is the evidence the numbers can differ.
+- **The part pages were read on 8 of 10 cells in the first pass** and the other 4 (depth look at 1440 and 1180) after a fix; The Day and After were read, but they state few of these facts.
+- **UTC "today" is a static finding.** Every runtime cell is pinned at 10 AM; no cell ran after 7 PM Eastern, so I did not see a day off by one.
+- **Not read at all:** the command palette and search results, notifications, the invite as a guest sees it, Lodging, Flights, the Money graph, the backup and restore path, `src/App.js` (the older CRA app; counted only in the string census), the backend validators (one function, `going_count.py:20`, read), the tablet and wide Playwright projects, WebKit. Real iPad rotation and a real phone were not used.
+- **The census reads source text.** A regex that matches nothing passes; the premise tests guard the labels and the non-empty baselines, but a restatement in a form the regexes do not know (a template literal, a computed label) is not counted. The duplicate-string census (648 repeated literals) is a count, not a judgment: most repeats are fine.
+- **`npm run audits:index` fails on `origin/neu-preview` itself** (three duplicate rows: `BACKUP_CAP`, `PARALLEL_PLAYWRIGHT`, `LIP_ONLY`); this branch added one row and did not touch those.
+- **Wanted a dependency I did not add:** `jscpd` is not installed, so duplication is the small script in section 1 (string literals of 20 or more characters), not clone detection of code blocks.

@@ -3,7 +3,7 @@
 // fact class (e2e/oneValueKit.mjs) and writes the matrix. OVE_OUT=<dir> writes one JSON per cell (the audit's matrix); with it unset the spec
 // only asserts the classes that agree today (see AGREE below). Local e2e build only; made-up plan (@example.com); nothing is sent or bought.
 import fs from 'node:fs';
-import { test, expect, settled, goToStage } from './fixtures.mjs';
+import { test, expect, settled, goToStage, openSectionByName } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
 import { harvest, sameEverywhere } from './oneValueKit.mjs';
 
@@ -29,6 +29,14 @@ const VPS = {
 const LOOKS = { dark: '?elegant=1&neu=1&theme=dark&noanalytics=1', light: '?elegant=1&neu=1&theme=light&noanalytics=1', default: '?noanalytics=1' };
 const VIEWS = ['Next step', 'Your plan', 'The Day', 'After'];
 const only = (process.env.OVE_CELLS || '').split(',').filter(Boolean);
+const EXTRA = process.env.OVE_EXTRA === '1'; // the part pages and the Calendar, after the four places
+const DOORS = [['Part: Guests', 'Guests & invite'], ['Part: Your money', 'Your money'], ['Part: Your checklist', 'Your checklist'], ['Part: Calendar', 'Calendar']];
+// the rail's own row where there is a rail (the helper's rail path waits on a row name the depth look does not print), else the shared door walk
+const openDoor = async (page, name) => {
+  const row = page.locator('.srail-row', { hasText: name }).first();
+  if (await row.count()) { await row.click({ timeout: 6000 }); await page.waitForTimeout(500); return; }
+  await openSectionByName(page, name);
+};
 
 for (const [pk, seed] of Object.entries(SEEDS)) for (const [vk, vp] of Object.entries(VPS)) for (const [lk, q] of Object.entries(LOOKS)) {
   const id = `${pk}.${vk}.${lk}`;
@@ -45,12 +53,16 @@ for (const [pk, seed] of Object.entries(SEEDS)) for (const [vk, vp] of Object.en
     }, [seed.ev, lk === 'light' ? 'light' : 'dark']);
     await page.goto(q); await settled(page);
     const cell = { id, plan: pk, vp: vp.name, look: lk, seedToday: seed.today, seedDate: seed.ev.date, views: {} };
-    for (const v of VIEWS) {
+    for (const v of (EXTRA ? [] : VIEWS)) {
       try { await goToStage(page, v, { timeout: 6000 }); await page.waitForTimeout(500); await settled(page); cell.views[v] = await harvest(page); }
       catch (e) { cell.views[v] = { error: String(e.message || e).split('\n')[0] }; }
     }
+    for (const [label, door] of (EXTRA ? DOORS : [])) {
+      try { await page.goto(q); await settled(page); if (!(await page.locator('.srail-row').count())) await goToStage(page, 'Your plan', { timeout: 6000 }); await openDoor(page, door); await page.waitForTimeout(500); await settled(page); cell.views[label] = await harvest(page); }
+      catch (e) { cell.views[label] = { error: String(e.message || e).split('\n')[0] }; }
+    }
     cell.errors = errors;
-    if (OUT) fs.writeFileSync(`${OUT}/${id}.json`, JSON.stringify(cell));
+    if (OUT) fs.writeFileSync(`${OUT}/${id}${EXTRA ? '.extra' : ''}.json`, JSON.stringify(cell));
     const read = Object.values(cell.views).filter((x) => x.hits);
     expect(read.length, 'at least one view was read').toBeGreaterThan(0);
     await ctx.close();
