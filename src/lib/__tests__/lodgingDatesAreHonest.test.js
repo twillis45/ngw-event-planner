@@ -26,6 +26,25 @@ describe('a created plan never has a step dated before today', () => {
     const run = daysUntil(ev.date, NOW);
     expect(r.rows.filter((t) => typeof t.leadDays === 'number' && t.leadDays < -run)).toEqual([]);
   });
+  test.each(['Anniversary trip to Charleston June 10-14 for 2', 'Girls trip to Nashville March 6-9 for 8'])('steps that could not fit are spread over the first days, in their authored order: %s', (text) => {
+    const ev = build(text);
+    const run = daysUntil(ev.date, NOW);
+    const rows = ev.timeline.filter((t) => typeof t.leadDays === 'number' && t.leadDays <= 0);
+    const earlyDays = [...new Set(rows.filter((t) => -t.leadDays >= run - 14).map((t) => t.leadDays))];
+    expect(earlyDays.length).toBeGreaterThan(2);                       // not one pile on the first day
+    const onFirstDay = rows.filter((t) => t.leadDays === -run).length;
+    expect(onFirstDay).toBeLessThan(rows.filter((t) => -t.leadDays >= run - 14).length);
+  });
+  test('the spread keeps the authored order of the steps it moved', () => {
+    const { playbookChecklist } = require('../playbooks');
+    const ev = build('Girls trip to Nashville March 6-9 for 8');
+    const clamped = playbookChecklist({ ...ev, createdAt: '2000-01-01T00:00:00.000Z' }, NOW);   // no runway cap: the authored leads
+    const now = playbookChecklist(ev, NOW);
+    const byId = new Map(now.map((r) => [r.id, r.leadDays]));
+    const moved = clamped.filter((r) => typeof r.leadDays === 'number' && byId.get(r.id) !== r.leadDays).sort((a, b) => a.leadDays - b.leadDays || clamped.indexOf(a) - clamped.indexOf(b));
+    expect(moved.length).toBeGreaterThan(3);
+    for (let i = 1; i < moved.length; i += 1) expect(byId.get(moved[i].id)).toBeGreaterThanOrEqual(byId.get(moved[i - 1].id));
+  });
   test('a step that fits stays where it was authored (nothing is pulled earlier than needed)', () => {
     const ev = build('Anniversary trip to Charleston June 10-14 for 2');
     const far = ev.timeline.filter((t) => t.leadDays != null && t.leadDays <= -170);

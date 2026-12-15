@@ -2292,7 +2292,18 @@ export function playbookChecklist(event, asOf) {
   if (made && !Number.isNaN(made.getTime())) {
     let runway = null;
     try { runway = daysUntil(event.date, made); } catch (_e) { runway = null; }
-    if (runway != null && runway >= 0) return rows.map((r) => (r && typeof r.leadDays === 'number' && r.leadDays < -runway ? { ...r, leadDays: -runway } : r));
+    if (runway != null && runway >= 0) {
+      // The steps that did not fit are spread over the first days (at most 14) instead of piled on one, keeping their
+      // authored order (ties keep their listed order) and never passing the earliest step that did fit.
+      const lead = (r) => (r && typeof r.leadDays === 'number' ? r.leadDays : null);
+      const idx = rows.map((r, i) => i).filter((i) => lead(rows[i]) != null && lead(rows[i]) < -runway).sort((a, b) => lead(rows[a]) - lead(rows[b]) || a - b);
+      if (!idx.length) return rows;
+      const kept = rows.map(lead).filter((l) => l != null && l >= -runway && l <= 0);
+      const end = Math.max(-runway, Math.min(kept.length ? Math.min(...kept) : 0, -runway + 14));
+      const out = rows.slice();
+      idx.forEach((i, j) => { out[i] = { ...rows[i], leadDays: idx.length === 1 ? -runway : -runway + Math.floor((j * (end + runway)) / (idx.length - 1)) }; });
+      return out;
+    }
   }
   return rows;
 }
