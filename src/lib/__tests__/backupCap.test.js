@@ -174,3 +174,37 @@ describe('review: import and restore inside the 60 s gap', () => {
     expect(anyBackupHas(stub, 'LatestWrk')).toBe(true);
   });
 });
+
+// ─── REVIEW ATTACKS E and E2 (12/14/2026): deleting part of an event is destructive ────────────────
+describe('review: deleting rows inside one event inside the 60 s gap', () => {
+  const anyBackupHas = (stub, needle) => keysOf(stub).some((k) => (stub.getItem(k) || '').includes(needle));
+  const e = (id, extra = {}) => ({ id, name: 'Plan ' + id, ...extra });
+  const guests = (n) => Array.from({ length: n }, (_, i) => ({ g: 'Guest' + i, pad: 'y'.repeat(20) }));
+  const big = (n = 0) => e('big', { notes: 'x'.repeat(400_000), guests: guests(n) });
+
+  test('E. delete 30 guests (under 10% of a big store) 30 s after adding them: the guests are recoverable', () => {
+    const { stub } = installQuotaStorage(50e6);
+    stub.setItem(LS_CUSTOMS, JSON.stringify([big(0)]));
+    saveCustomEvents([big(30)], { now: T0, reason: 'add guests' });
+    saveCustomEvents([big(0)], { now: T0 + 30_000, reason: 'delete guests' });
+    expect(anyBackupHas(stub, 'Guest29')).toBe(true);
+  });
+
+  test('E2. delete 2 of 30 guests on a small store 30 s after adding them: the guests are recoverable', () => {
+    const { stub } = installQuotaStorage(50e6);
+    stub.setItem(LS_CUSTOMS, JSON.stringify([e('s')]));
+    saveCustomEvents([e('s', { guests: guests(30) })], { now: T0, reason: 'add guests' });
+    saveCustomEvents([e('s', { guests: guests(28) })], { now: T0 + 30_000, reason: 'delete 2 guests' });
+    expect(anyBackupHas(stub, 'Guest29')).toBe(true);
+  });
+
+  test('control: a nested row removed, or a shorter text, inside the gap: rows count, text length does not', () => {
+    const { stub } = installQuotaStorage(50e6);
+    stub.setItem(LS_CUSTOMS, JSON.stringify([e('s', { notes: 'x'.repeat(1000) })]));
+    saveCustomEvents([e('s', { notes: 'x'.repeat(1001), menu: { rows: [1, 2, 3] } })], { now: T0, reason: 'a' });
+    saveCustomEvents([e('s', { notes: 'x'.repeat(990), menu: { rows: [1, 2, 3] } })], { now: T0 + 1000, reason: 'shorter text' });
+    expect(keysOf(stub).length).toBe(1);                              // a shorter string is not a deletion
+    saveCustomEvents([e('s', { notes: 'x'.repeat(990), menu: { rows: [1, 2] } })], { now: T0 + 2000, reason: 'row gone' });
+    expect(keysOf(stub).length).toBe(2);                              // a nested row is
+  });
+});

@@ -282,6 +282,23 @@ const logWrite = (entry) => {
   } catch { /* logging must never break a write */ }
 };
 
+// Did any list inside any event get shorter (a guest, task or row deleted)? The
+// 10% whole-store test cannot see that on a big plan. Text getting shorter does
+// not count; only lists do. Events are matched by id, lists by position.
+const lostRows = (was, now) => {
+  if (Array.isArray(was) && Array.isArray(now)) {
+    return now.length < was.length || now.some((v, i) => i < was.length && lostRows(was[i], v));
+  }
+  if (was && now && typeof was === 'object' && typeof now === 'object' && !Array.isArray(was) && !Array.isArray(now)) {
+    return Object.keys(now).some((k) => k in was && lostRows(was[k], now[k]));
+  }
+  return false;
+};
+const anyEventLostRows = (before, list) => {
+  const byId = new Map(before.map((e) => [String(e.id), e]));
+  return list.some((e) => byId.has(String(e.id)) && lostRows(byId.get(String(e.id)), e));
+};
+
 /**
  * THE ONE WRITE PATH.
  *
@@ -329,7 +346,7 @@ export function saveCustomEvents(next, opts = {}) {
   }
 
   const raw = JSON.stringify(list);
-  const backupKey = backupCustomEvents(opts.now || Date.now(), { nextRaw: raw, destructive: dropped.length > 0 || opts.force === true });
+  const backupKey = backupCustomEvents(opts.now || Date.now(), { nextRaw: raw, destructive: dropped.length > 0 || opts.force === true || anyEventLostRows(before, list) });
   // A full device sheds its oldest backups and tries again before it gives up.
   let wrote = false;
   for (;;) {
