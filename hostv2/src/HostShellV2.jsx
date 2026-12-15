@@ -163,7 +163,8 @@ import DoneCard from './DoneCard.jsx';
 import { guestsDoneCopy } from './partDone.js';
 import { guestPathState, inviteSentLabel } from '@app/lib/guestPath';
 import NeuCalmEntry, { CALM_SEEN_KEY } from './NeuCalmEntry.jsx';
-import NeuStuck from './NeuStuck.jsx';
+import NeuStuck, { STUCK_LABEL } from './NeuStuck.jsx';
+import { plateSectionsFor, RAIN_LABEL, rainSizedLabel } from './plateSections.js';
 import NeuCrabOrder from './NeuCrabOrder.jsx';
 import NeuOneAtATime from './NeuOneAtATime.jsx';
 import { keepHouseholds } from './neuKeepHouseholds.js';
@@ -7085,6 +7086,38 @@ export default function HostShellV2() {
   // If it rains door, whether the place or only the type says outdoors.
   const shellDoors = () => sectionGroups({ event, travel, crab, outdoor: outdoorsForDoors(outdoor, (shellRibbon && shellRibbon.parts) || []), passCents: devicePassPriceCents() });
   // THE NEXT STEP'S TILE, for every renderer of the one list (src/planDoors.js): where the hero's ask lands, as a door id, or null.
+  // THE SETTINGS INDEX'S KEYS AND THEIR ONE LINES, ONCE (owner 12/15/2026: the right plate lists a page's real sections): the sheet's index draws its keys
+  // from this, and the sidebar's plate lists the same rows, so the two cannot drift.
+  const settingsKeySubs = () => {
+    const hostEmail = (session && session.user && session.user.email) || '';
+    return {
+      account: session ? 'Signed in' + (hostEmail ? ' · ' + hostEmail : '') : isSupabaseConfigured() ? 'Not signed in' : 'Saved on this device',
+      plan: profile && profile.hostExperience ? (profile.hostExperience === 'first_time' ? 'First time hosting this' : 'Done this before') : profile && profile.hostCapacity ? (profile.hostCapacity === 'solo' ? 'Planning on my own' : 'People helping me') : 'Two quick questions',
+      area: (profile && profile.city) || 'Prices and weather',
+      alerts: 'Device and calendar',
+      look: (theme === 'light' ? 'Light' : 'Dark') + ' · sound ' + (muted ? 'off' : 'on') + (neuMode && !hapticsOn ? ' · no haptics' : ''),
+      data: 'Copies and restore',
+      help: 'Email us',
+      improve: analyticsOff ? 'Off' : 'On',
+    };
+  };
+  // The weather tips sized to the headcount: the If it rains sheet draws them and the plate counts them, from this one read.
+  const rainTipsOf = () => { try { return (wx && weatherLogistics(wx, { guests })) || []; } catch { return []; } };
+  // FEELING STUCK?'S STATE, ONCE (same owner call): where you stand, the one next move (and its title), and what is still to set up. The sheet and the plate both read this.
+  const stuckModel = () => {
+    const nc = phaseCues && phaseCues.nextCue;
+    const ready = planPartsLine(planParts);
+    // Foundations: only the ones NOT yet done, so the list shrinks as the host makes progress (real state, never a static checklist).
+    const foundations = [
+      { done: !!String(event.date || '').trim(), label: 'Set the date', route: { tab: 'Event Details', focusField: 'event-date' } },
+      // vf.isSet, not vf.name: the sixth copy (2026-09-18). This one told a host whose plan already held "8100 Ryan Way" to "Add the location".
+      { done: vf.isSet, label: 'Add the location', route: { tab: 'Event Details', focusField: 'event-venue' } },
+      { done: guests > 0, label: 'Set the guest count', route: { tab: 'Guests', focusField: 'guests-entry' } },
+      { done: !!money.planned, label: 'Set a budget', route: { tab: 'Budget', focusField: 'budget' } },
+    ].filter(f => !f.done);
+    const moveTitle = nc ? heroAskText || String(nc.label || '').replace(/\s*·\s*\d+ open$/, '') : null;
+    return { nc, ready, foundations, moveTitle };
+  };
   const heroTileK = (ids) => (neuMode ? heroDoorId((() => { try { if (!askMode || !queue[0]) return null; if (elegantMode && days === null) return { kind: 'date' }; return resolveRoute(queue[0].route); } catch { return null; } })(), ids) : null);
   const shellHandled = () => {
     const rows = shellDoors().flatMap((g) => g.rows);
@@ -14400,12 +14433,27 @@ export default function HostShellV2() {
                     setPaymentEntry({ eventId: event.id, rowId: manual[0] ? manual[0].id : planCat ? 'est:' + planCat.label : 'new', category: '', amount: '', error: '' });
                     setSheet({ kind: 'budget', legacy: true });
                   };
+                  // A DOOR WITH NO STEP PATH LISTS ITS PAGE'S REAL SECTIONS (src/plateSections.js; owner 12/15/2026): the same labels the page draws its headings from.
+                  const sections = steps && steps.length ? null : plateSectionsFor(row.k, {
+                    event, plan: foodPlan, signedIn: Boolean(session), hostHasPhotos: true, wx, guests, tips: row.k === 'rain' ? rainTipsOf() : [],
+                    blocked: Boolean(session) && outwardGaps(event, 'family').length > 0,
+                    trip: trip && !destinationLocked(event) ? trip : null,
+                    settingsKeys: row.k === 'settings' ? (() => { const subs = settingsKeySubs(); return NEU_SET_KEYS.map((x) => ({ k: x.k, label: x.label, sub: subs[x.k] })); })() : null,
+                    stuck: row.k === 'help' ? (() => {
+                      const m = stuckModel();
+                      return [
+                        ...(m.nc ? [{ k: 'move', label: STUCK_LABEL.move, sub: m.moveTitle }] : []),
+                        { k: 'how', label: STUCK_LABEL.how, sub: 'Plan works backward from your date — one thing at a time' },
+                        ...(m.foundations.length ? [{ k: 'still', label: STUCK_LABEL.still, sub: m.foundations.length + (m.foundations.length === 1 ? ' thing' : ' things') }] : []),
+                      ];
+                    })() : null,
+                  });
                   const body = row.k === 'budget'
                     ? NeuMoneyPlateBody({ event, spend, costRows: hostRowsGo(), a: { pay: payNow, vendors: () => setSheet({ kind: 'vendors', legacy: true }), budget: () => setSheet({ kind: 'budget', legacy: true }), recovery: null } })
                     : row.k === 'calendar' ? <NeuShellRail event={event} onOpen={() => setSheet({ kind: 'calendar' })} /> : null;
                   return (
                     <NeuDeskPlate key={row.k} openK={row.k} title={row.label} kicker={row.state ? SHELL_STATE[row.state] : null} lede={lede}
-                      steps={steps} keyLabel={'Open ' + row.label} onKey={row.open}>{body}</NeuDeskPlate>
+                      steps={steps} sections={sections} keyLabel={'Open ' + row.label} onKey={row.open}>{body}</NeuDeskPlate>
                   );
                 })();
                 return (
@@ -22711,18 +22759,7 @@ export default function HostShellV2() {
               // state (no fake AI): where you stand, the ONE next move (the same
               // nextCue the hero uses, deep-linked), how the app works, a way to
               // ask a specific question, and the foundations people get stuck on.
-              const nc = phaseCues && phaseCues.nextCue;
-              const ready = planPartsLine(planParts);
-              // Foundations — only the ones NOT yet done, so the list shrinks as
-              // the host makes progress (real state, never a static checklist).
-              const foundations = [
-                { done: !!String(event.date || '').trim(), label: 'Set the date', route: { tab: 'Event Details', focusField: 'event-date' } },
-                // vf.isSet, not vf.name — the sixth copy (2026-09-18). This one told a
-                // host whose plan already held "8100 Ryan Way" to "Add the location".
-                { done: vf.isSet, label: 'Add the location', route: { tab: 'Event Details', focusField: 'event-venue' } },
-                { done: guests > 0, label: 'Set the guest count', route: { tab: 'Guests', focusField: 'guests-entry' } },
-                { done: !!money.planned, label: 'Set a budget', route: { tab: 'Budget', focusField: 'budget' } },
-              ].filter(f => !f.done);
+              const { nc, ready, foundations, moveTitle } = stuckModel();
               const hh = helpHeadline(nc);
               // HP1 (?neu=1): one plate for the one move, the rest folded.
               if (neuMode) {
@@ -22730,7 +22767,7 @@ export default function HostShellV2() {
                 const go = (route) => () => { if (!routeSheet(route)) { setStage('plan'); setSheet(null); } };
                 return (
                   <NeuStuck lead="Take a breath — you don’t have to figure this out alone. Here’s exactly where you stand and the next move."
-                    move={nc ? { kicker: 'Next move' + (part && areaLabelFor(part.id, event) ? ' · ' + areaLabelFor(part.id, event) : ''), title: heroAskText || String(nc.label || '').replace(/\s*·\s*\d+ open$/, ''), key: nc.actionLabel || ctaLabelFor(null, nc.route, event), onGo: go(nc.route) } : null}
+                    move={nc ? { kicker: STUCK_LABEL.move + (part && areaLabelFor(part.id, event) ? ' · ' + areaLabelFor(part.id, event) : ''), title: moveTitle, key: nc.actionLabel || ctaLabelFor(null, nc.route, event), onGo: go(nc.route) } : null}
                     standing={ready ? ready.replace(/^./, (c) => c.toUpperCase()) + '.' : null}
                     howSub="Plan works backward from your date — one thing at a time"
                     how={['Plan works backward from your date — it only ever asks for the next thing that matters, never the whole mountain at once.',
@@ -23909,16 +23946,7 @@ export default function HostShellV2() {
               const backToIndex = () => setSheet(s => ({ ...s, section: '', account: false, keep: false }));
               const openFrom = (next) => setSheet(s => ({ ...next, from: s }));
               const hostEmail = (session && session.user && session.user.email) || '';
-              const keySub = {
-                account: session ? 'Signed in' + (hostEmail ? ' · ' + hostEmail : '') : isSupabaseConfigured() ? 'Not signed in' : 'Saved on this device',
-                plan: profile && profile.hostExperience ? (profile.hostExperience === 'first_time' ? 'First time hosting this' : 'Done this before') : profile && profile.hostCapacity ? (profile.hostCapacity === 'solo' ? 'Planning on my own' : 'People helping me') : 'Two quick questions',
-                area: (profile && profile.city) || 'Prices and weather',
-                alerts: 'Device and calendar',
-                look: (theme === 'light' ? 'Light' : 'Dark') + ' · sound ' + (muted ? 'off' : 'on') + (neuMode && !hapticsOn ? ' · no haptics' : ''),
-                data: 'Copies and restore',
-                help: 'Email us',
-                improve: analyticsOff ? 'Off' : 'On',
-              };
+              const keySub = settingsKeySubs();
               const keyLit = { plan: Boolean(profile && (profile.hostExperience || profile.hostCapacity)) };
               return (
                 <>
@@ -24596,14 +24624,14 @@ export default function HostShellV2() {
                   );
                 })()}
                 {event.rainPlan ? (
-                  <div className="v-meta" style={{ padding: '2px 2px 10px' }}>Your backup: {event.rainPlan}</div>
+                  <div className="v-meta" style={{ padding: '2px 2px 10px' }}>{RAIN_LABEL.backup}: {event.rainPlan}</div>
                 ) : (
-                  <div className="v-meta" style={{ padding: '2px 2px 10px' }}>Open sky and no backup named yet — pick one, or let it be written for you.</div>
+                  <div className="v-meta" style={{ padding: '2px 2px 10px' }}>{RAIN_LABEL.backup}: open sky and none named yet — pick one, or let it be written for you.</div>
                 )}
                 {rainEditorBlock()}
                 {event.rainPlan && (
                   <>
-                    <div className="shelf-label" style={{ margin: '14px 0 6px' }}>{neuMode ? 'A note to guests about the weather' : 'Written for you — every audience'}</div>
+                    <div className="shelf-label" style={{ margin: '14px 0 6px' }}>{neuMode ? RAIN_LABEL.note : 'Written for you — every audience'}</div>
                     <div className="pill-grid">
                       <button className="mini" onClick={() => { try { openDraft('Rain note to guests', guestRainMessage(event, wx || null)); } catch { toast('Couldn’t draft the note.'); } }}>Guest note</button>
                       <button className="mini" onClick={() => openDraft('Heads-up for your helpers', rainNoteFor('helpers'))}>Helper heads-up</button>
@@ -24617,7 +24645,7 @@ export default function HostShellV2() {
                     first read is a baseline, not news). */}
                 {!wx?._sample && (
                   <>
-                    <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 6px' }}>Watch the sky for me</div>
+                    <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 6px' }}>{RAIN_LABEL.sky}</div>
                     {wxNotify && notifGranted ? (
                       <div className="actions-row">
                         <span className="pill p-ok" style={{ cursor: 'default' }}>Watching<span className="pill-note">you’ll get a ping when it moves</span></span>
@@ -24634,12 +24662,11 @@ export default function HostShellV2() {
                 {/* weatherLogistics — the engine's day-of adjustments sized to
                     the real headcount (ice lb/guest math, shade, tent call). */}
                 {wx && (() => {
-                  let tips = [];
-                  try { tips = weatherLogistics(wx, { guests }) || []; } catch { tips = []; }
+                  const tips = rainTipsOf();
                   if (!tips.length) return null;
                   return (
                     <>
-                      <div className="shelf-label" style={{ margin: '14px 0 var(--sp-1)' }}>Sized to your {guests || 'crowd'}</div>
+                      <div className="shelf-label" style={{ margin: '14px 0 var(--sp-1)' }}>{rainSizedLabel(guests)}</div>
                       {tips.map(t => (
                         <p className="grounding" key={t.key} style={{ margin: 'var(--sp-1) 0 0' }}>{t.text}</p>
                       ))}
