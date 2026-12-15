@@ -1,0 +1,216 @@
+{
+ "L": {
+  "theme": "light",
+  "reached": [
+   "decisionCard",
+   "open",
+   "inviteSheet"
+  ],
+  "unreached": [
+   "backToPlan (locator.waitFor: Timeout 4000ms exceeded.)",
+   "openYourMoney (locator.click: Timeout 10000ms exceeded.)"
+  ],
+  "lips": {
+   "decisionCard": {
+    "label": "Decide the budget together firstour pick",
+    "alpha": 0.85,
+    "face": "#E4E7EB",
+    "lip": "#64ADFC",
+    "contrast": 1.89,
+    "painted": {
+     "1": "#797F87",
+     "0.5": "#797F87",
+     "1.5": "#64AEFC",
+     "2.5": "#E4E7EA"
+    },
+    "w": 676,
+    "h": 120
+   },
+   "open": {
+    "label": "Open",
+    "alpha": 0.85,
+    "face": "#E2E5E9",
+    "lip": "#63ADFC",
+    "contrast": 1.87,
+    "painted": {
+     "1": "#787E87",
+     "0.5": "#787E87",
+     "1.5": "#64ADFC",
+     "2.5": "#E2E5E9"
+    },
+    "w": 123,
+    "h": 58
+   },
+   "inviteSheet": {
+    "label": "Fix them on Your invite",
+    "alpha": 0.85,
+    "face": "#DFE4EB",
+    "lip": "#63ADFC",
+    "contrast": 1.85,
+    "painted": {
+     "1": "#728398",
+     "0.5": "#71849A",
+     "1.5": "#61ACFC",
+     "2.5": "#D6E1ED"
+    },
+    "w": 235,
+    "h": 44
+   }
+  },
+  "styles": {
+   "decisionCard": {
+    "self": {
+     "bg": "rgba(0, 0, 0, 0)",
+     "bgi": "linear-gradient(145deg, rgb(244, 246, 248), rgb(218, 221, 226))",
+     "sh": "rgb(191, 198, 208) 8px 8px 16px 0px, rgb(255, 255, 255) -8px -8px 16px 0px, rgb(120, 126, 135) -1px -1px 0px 0px inset, rgb(255, 255, 255) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.85) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 11px 22px -12px",
+     "color": "rgb(22, 24, 28)",
+     "w": "676px",
+     "h": "120.359px"
+    }
+   },
+   "open": {
+    "self": {
+     "bg": "rgba(0, 0, 0, 0)",
+     "bgi": "linear-gradient(145deg, rgb(244, 246, 248), rgb(218, 221, 226))",
+     "sh": "rgb(191, 198, 208) 8px 8px 16px 0px, rgb(255, 255, 255) -8px -8px 16px 0px, rgb(120, 126, 135) -1px -1px 0px 0px inset, rgb(255, 255, 255) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.85) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 11px 22px -12px",
+     "color": "rgb(22, 24, 28)",
+     "w": "123.359px",
+     "h": "58px"
+    }
+   },
+   "inviteSheet": {
+    "self": {
+     "bg": "rgba(0, 0, 0, 0)",
+     "bgi": "linear-gradient(145deg, rgb(244, 246, 248), rgb(218, 221, 226))",
+     "sh": "rgb(191, 198, 208) 8px 8px 16px 0px, rgb(255, 255, 255) -8px -8px 16px 0px, rgb(120, 126, 135) -1px -1px 0px 0px inset, rgb(255, 255, 255) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.85) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 11px 22px -12px",
+     "color": "rgb(22, 24, 28)",
+     "w": "234.812px",
+     "h": "44px"
+    },
+    "::before": {
+     "bg": "rgb(77, 163, 255)",
+     "bgi": "none",
+     "sh": "color(srgb 0.301961 0.639216 1 / 0.7) 0px 0px 8px 2px",
+     "color": "rgb(22, 24, 28)",
+     "w": "7px",
+     "h": "7px"
+    },
+    "::after": {
+     "bg": "rgb(77, 163, 255)",
+     "bgi": "none",
+     "sh": "none",
+     "color": "rgb(22, 24, 28)",
+     "w": "206.656px",
+     "h": "5px"
+    }
+   }
+  }
+ },
+ "D": {
+  "theme": "dark",
+  "reached": [
+   "decisionCard",
+   "open",
+   "inviteSheet"
+  ],
+  "unreached": [
+   "backToPlan (locator.waitFor: Timeout 4000ms exceeded.)",
+   "openYourMoney (locator.click: Timeout 10000ms exceeded.)"
+  ],
+  "lips": {
+   "decisionCard": {
+    "label": "Decide the budget together firstour pick",
+    "alpha": 0.4,
+    "face": "#1E2024",
+    "lip": "#31547C",
+    "contrast": 2.1,
+    "painted": {
+     "1": "#31547B",
+     "0.5": "#31547B",
+     "1.5": "#31547B",
+     "2.5": "#1E2023"
+    },
+    "w": 676,
+    "h": 120
+   },
+   "open": {
+    "label": "Open",
+    "alpha": 0.4,
+    "face": "#1D1F23",
+    "lip": "#30547B",
+    "contrast": 2.1,
+    "painted": {
+     "1": "#30537A",
+     "0.5": "#30537B",
+     "1.5": "#30537B",
+     "2.5": "#1D1F23"
+    },
+    "w": 123,
+    "h": 58
+   },
+   "inviteSheet": {
+    "label": "Fix them on Your invite",
+    "alpha": 0.4,
+    "face": "#1F242A",
+    "lip": "#31577F",
+    "contrast": 2.08,
+    "painted": {
+     "1": "#355F8E",
+     "0.5": "#356190",
+     "1.5": "#345E8B",
+     "2.5": "#222C38"
+    },
+    "w": 235,
+    "h": 44
+   }
+  },
+  "styles": {
+   "decisionCard": {
+    "self": {
+     "bg": "rgba(0, 0, 0, 0)",
+     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
+     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
+     "color": "rgb(232, 234, 237)",
+     "w": "676px",
+     "h": "120.359px"
+    }
+   },
+   "open": {
+    "self": {
+     "bg": "rgba(0, 0, 0, 0)",
+     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
+     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
+     "color": "rgb(244, 245, 247)",
+     "w": "123.359px",
+     "h": "58px"
+    }
+   },
+   "inviteSheet": {
+    "self": {
+     "bg": "rgba(0, 0, 0, 0)",
+     "bgi": "linear-gradient(145deg, rgb(36, 39, 43), rgb(26, 28, 31))",
+     "sh": "rgb(15, 16, 18) 8px 8px 16px 0px, rgb(44, 47, 53) -8px -8px 16px 0px, rgb(58, 62, 69) 1px 1px 0px 0px inset, rgba(77, 163, 255, 0.4) 0px -2px 0px 0px inset, rgba(77, 163, 255, 0.3) 0px 8px 12px -10px",
+     "color": "rgb(232, 234, 237)",
+     "w": "234.812px",
+     "h": "44px"
+    },
+    "::before": {
+     "bg": "rgb(77, 163, 255)",
+     "bgi": "none",
+     "sh": "color(srgb 0.301961 0.639216 1 / 0.7) 0px 0px 8px 2px",
+     "color": "rgb(232, 234, 237)",
+     "w": "7px",
+     "h": "7px"
+    },
+    "::after": {
+     "bg": "rgb(77, 163, 255)",
+     "bgi": "none",
+     "sh": "none",
+     "color": "rgb(232, 234, 237)",
+     "w": "206.656px",
+     "h": "5px"
+    }
+   }
+  }
+ }
+}
