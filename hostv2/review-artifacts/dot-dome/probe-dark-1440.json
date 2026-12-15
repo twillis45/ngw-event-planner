@@ -1,0 +1,401 @@
+[
+ {
+  "k": null,
+  "st": "yp-st is-done",
+  "bd": false,
+  "w": "7px",
+  "bg": "rgb(93, 190, 138)",
+  "bi": "none",
+  "sh": "color(srgb 0.398745 0.8 0.574118 / 0.6) 0px 0px 7px 2px",
+  "r": {
+   "x": 62,
+   "y": 414,
+   "width": 80,
+   "height": 66,
+   "top": 414,
+   "right": 142,
+   "bottom": 480,
+   "left": 62
+  }
+ },
+ {
+  "k": "venue",
+  "st": "yp-st is-open",
+  "bd": false,
+  "w": "7px",
+  "bg": "color(srgb 0.0882353 0.0943137 0.106078)",
+  "bi": "none",
+  "sh": "rgb(17, 18, 21) 1px 1px 1.5px 0px inset, color(srgb 0.164706 0.176471 0.196078 / 0.7) -1px -1px 1px 0px inset",
+  "r": {
+   "x": 150,
+   "y": 414,
+   "width": 80,
+   "height": 66,
+   "top": 414,
+   "right": 230,
+   "bottom": 480,
+   "left": 150
+  }
+ },
+ {
+  "k": "guests",
+  "st": "yp-st is-open",
+  "bd": false,
+  "w": "7px",
+  "bg": "color(srgb 0.0882353 0.0943137 0.106078)",
+  "bi": "none",
+  "sh": "rgb(17, 18, 21) 1px 1px 1.5px 0px inset, color(srgb 0.164706 0.176471 0.196078 / 0.7) -1px -1px 1px 0px inset",
+  "r": {
+   "x": 238,
+   "y": 414,
+   "width": 80,
+   "height": 66,
+   "top": 414,
+   "right": 318,
+   "bottom": 480,
+   "left": 238
+  }
+ },
+ {
+  "k": "food",
+  "st": "yp-st is-open",
+  "bd": false,
+  "w": "7px",
+  "bg": "color(srgb 0.0882353 0.0943137 0.106078)",
+  "bi": "none",
+  "sh": "rgb(17, 18, 21) 1px 1px 1.5px 0px inset, color(srgb 0.164706 0.176471 0.196078 / 0.7) -1px -1px 1px 0px inset",
+  "r": {
+   "x": 62,
+   "y": 488,
+   "width": 80,
+   "height": 66,
+   "top": 488,
+   "right": 142,
+   "bottom": 554,
+   "left": 62
+  }
+ },
+ {
+  "k": "budget",
+  "st": "yp-st is-open",
+  "bd": false,
+  "w": "7px",
+  "bg": "color(srgb 0.0882353 0.0943137 0.106078)",
+  "bi": "none",
+  "sh": "rgb(17, 18, 21) 1px 1px 1.5px 0px inset, color(srgb 0.164706 0.176471 0.196078 / 0.7) -1px -1px 1px 0px inset",
+  "r": {
+   "x": 150,
+   "y": 488,
+   "width": 80,
+   "height": 66,
+   "top": 488,
+   "right": 230,
+   "bottom": 554,
+   "left": 150
+  }
+ },
+ {
+  "k": "vendors",
+  "st": "yp-st is-open",
+  "bd": false,
+  "w": "7px",
+  "bg": "color(srgb 0.0882353 0.0943137 0.106078)",
+  "bi": "none",
+  "sh": "rgb(17, 18, 21) 1px 1px 1.5px 0px inset, color(srgb 0.164706 0.176471 0.196078 / 0.7) -1px -1px 1px 0px inset",
+  "r": {
+   "x": 238,
+   "y": 488,
+   "width": 80,
+   "height": 66,
+   "top": 488,
+   "right": 318,
+   "bottom": 554,
+   "left": 238
+  }
+ },
+ {
+  "k": "space",
+  "st": "yp-st is-open",
+  "bd": false,
+  "w": "7px",
+  "bg": "color(srgb 0.0882353 0.0943137 0.106078)",
+  "bi": "none",
+  "sh": "rgb(17, 18, 21) 1px 1px 1.5px 0px inset, color(srgb 0.164706 0.176471 0.196078 / 0.7) -1px -1px 1px 0px inset",
+  "r": {
+   "x": 62,
+   "y": 562,
+   "width": 80,
+   "height": 66,
+   "top": 562,
+   "right": 142,
+   "bottom": 628,
+   "left": 62
+  }
+ },
+ {
+  "k": "seating",
+  "st": "yp-st is-open",
+  "bd": false,
+  "w": "7px",
+  "bg": "color(srgb 0.0882353 0.0943137 0.106078)",
+  "bi": "none",
+  "sh": "rgb(17, 18, 21) 1px 1px 1.5px 0px inset, color(srgb 0.164706 0.176471 0.196078 / 0.7) -1px -1px 1px 0px inset",
+  "r": {
+   "x": 150,
+   "y": 562,
+   "width": 80,
+   "height": 66,
+   "top": 562,
+   "right": 230,
+   "bottom": 628,
+   "left": 150
+  }
+ },
+ {
+  "k": "tasks",
+  "st": null,
+  "bd": false,
+  "w": "auto",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bi": "none",
+  "sh": "none",
+  "r": {
+   "x": 238,
+   "y": 562,
+   "width": 80,
+   "height": 66,
+   "top": 562,
+   "right": 318,
+   "bottom": 628,
+   "left": 238
+  }
+ },
+ {
+  "k": "calendar",
+  "st": null,
+  "bd": false,
+  "w": "auto",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bi": "none",
+  "sh": "none",
+  "r": {
+   "x": 62,
+   "y": 636,
+   "width": 80,
+   "height": 66,
+   "top": 636,
+   "right": 142,
+   "bottom": 702,
+   "left": 62
+  }
+ },
+ {
+  "k": "decisions",
+  "st": "yp-st is-open",
+  "bd": false,
+  "w": "7px",
+  "bg": "color(srgb 0.0882353 0.0943137 0.106078)",
+  "bi": "none",
+  "sh": "rgb(17, 18, 21) 1px 1px 1.5px 0px inset, color(srgb 0.164706 0.176471 0.196078 / 0.7) -1px -1px 1px 0px inset",
+  "r": {
+   "x": 150,
+   "y": 636,
+   "width": 80,
+   "height": 66,
+   "top": 636,
+   "right": 230,
+   "bottom": 702,
+   "left": 150
+  }
+ },
+ {
+  "k": "risks",
+  "st": "yp-st is-open",
+  "bd": false,
+  "w": "7px",
+  "bg": "color(srgb 0.0882353 0.0943137 0.106078)",
+  "bi": "none",
+  "sh": "rgb(17, 18, 21) 1px 1px 1.5px 0px inset, color(srgb 0.164706 0.176471 0.196078 / 0.7) -1px -1px 1px 0px inset",
+  "r": {
+   "x": 62,
+   "y": 742,
+   "width": 80,
+   "height": 66,
+   "top": 742,
+   "right": 142,
+   "bottom": 808,
+   "left": 62
+  }
+ },
+ {
+  "k": "rain",
+  "st": "yp-st is-open",
+  "bd": false,
+  "w": "7px",
+  "bg": "color(srgb 0.0882353 0.0943137 0.106078)",
+  "bi": "none",
+  "sh": "rgb(17, 18, 21) 1px 1px 1.5px 0px inset, color(srgb 0.164706 0.176471 0.196078 / 0.7) -1px -1px 1px 0px inset",
+  "r": {
+   "x": 150,
+   "y": 742,
+   "width": 80,
+   "height": 66,
+   "top": 742,
+   "right": 230,
+   "bottom": 808,
+   "left": 150
+  }
+ },
+ {
+  "k": "messages",
+  "st": null,
+  "bd": false,
+  "w": "auto",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bi": "none",
+  "sh": "none",
+  "r": {
+   "x": 238,
+   "y": 742,
+   "width": 80,
+   "height": 66,
+   "top": 742,
+   "right": 318,
+   "bottom": 808,
+   "left": 238
+  }
+ },
+ {
+  "k": "split",
+  "st": null,
+  "bd": false,
+  "w": "auto",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bi": "none",
+  "sh": "none",
+  "r": {
+   "x": 62,
+   "y": 816,
+   "width": 80,
+   "height": 66,
+   "top": 816,
+   "right": 142,
+   "bottom": 882,
+   "left": 62
+  }
+ },
+ {
+  "k": "meaning",
+  "st": "yp-st is-open",
+  "bd": false,
+  "w": "7px",
+  "bg": "color(srgb 0.0882353 0.0943137 0.106078)",
+  "bi": "none",
+  "sh": "rgb(17, 18, 21) 1px 1px 1.5px 0px inset, color(srgb 0.164706 0.176471 0.196078 / 0.7) -1px -1px 1px 0px inset",
+  "r": {
+   "x": 62,
+   "y": 922,
+   "width": 80,
+   "height": 66,
+   "top": 922,
+   "right": 142,
+   "bottom": 988,
+   "left": 62
+  }
+ },
+ {
+  "k": "family",
+  "st": null,
+  "bd": false,
+  "w": "auto",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bi": "none",
+  "sh": "none",
+  "r": {
+   "x": 150,
+   "y": 922,
+   "width": 80,
+   "height": 66,
+   "top": 922,
+   "right": 230,
+   "bottom": 988,
+   "left": 150
+  }
+ },
+ {
+  "k": "cohosts",
+  "st": null,
+  "bd": false,
+  "w": "auto",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bi": "none",
+  "sh": "none",
+  "r": {
+   "x": 238,
+   "y": 922,
+   "width": 80,
+   "height": 66,
+   "top": 922,
+   "right": 318,
+   "bottom": 988,
+   "left": 238
+  }
+ },
+ {
+  "k": "ask",
+  "st": null,
+  "bd": false,
+  "w": "auto",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bi": "none",
+  "sh": "none",
+  "r": {
+   "x": 62,
+   "y": 996,
+   "width": 80,
+   "height": 66,
+   "top": 996,
+   "right": 142,
+   "bottom": 1062,
+   "left": 62
+  }
+ },
+ {
+  "k": "help",
+  "st": null,
+  "bd": false,
+  "w": "auto",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bi": "none",
+  "sh": "none",
+  "r": {
+   "x": 150,
+   "y": 996,
+   "width": 80,
+   "height": 66,
+   "top": 996,
+   "right": 230,
+   "bottom": 1062,
+   "left": 150
+  }
+ },
+ {
+  "k": "settings",
+  "st": null,
+  "bd": false,
+  "w": "auto",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bi": "none",
+  "sh": "none",
+  "r": {
+   "x": 238,
+   "y": 996,
+   "width": 80,
+   "height": 66,
+   "top": 996,
+   "right": 318,
+   "bottom": 1062,
+   "left": 238
+  }
+ }
+]

@@ -1,4 +1,4 @@
-## STATE AT PUSH (12/15 13:45): branch `neu-dot-dome`
+## STATE AT PUSH (12/15 14:35): branch `neu-dot-dome`
 
 **Done**
 - One dome recipe for every status dot in the Plan section: `neuTokens.json` `dot` block, `theme.js` (builds `--neu-dot-bead`, `--neu-dot-<state>`, `--neu-dot-<state>-shadow` from statusLegend STATUS), `src/neu-dot.css` (selector lists only; imported last in neu.css). Done, amber, blue and grey tile dots, `.neu-light`, legend swatches, plate marks, inline status dots, day preview dots.
@@ -6,11 +6,11 @@
 - Side-by-side script `hostv2/scripts/dotSideBySide.mjs`; PNGs in `hostv2/review-artifacts/dot-dome/` (BEFORE|AFTER, strips, BOARD|BUILT).
 - Doc `docs/audits/2026-12-15_DOT_DOME.md` (inventory, numbers, board finding, owner calls).
 
-**Red / unfinished**
-- The spec is not yet green: plate step marks (`.mark.s-*`) were not found in the seeded plan (premise assertion "the plate shows step marks"); the last full run was blocked by another agent holding port 5244 (pwslot slot 0). Nothing else has been run: planListsMatch, railSelectedIsClear, litKeyPulses, lightLipIsClear, theCalendarHasALegend, everyDoorHasAPlate.
-- TOKENS.md not yet updated ("change a status dot in one place"); docs/audits/INDEX.md row added.
-- ~45 non-section dot selectors (money, hiring, vendor card...) are not on the recipe yet.
-- The Calendar late ring is left a ring (owner call).
+**Red / unfinished (updated 14:35)**
+- `everyStatusDotIsADome.spec.mjs`: 4 passed (light and dark, 1440 and 390). Plate step marks: no seeded section draws a `.mark` in this build, so they are a recorded gap (selectors in neu-dot.css untested).
+- Same six specs on this branch: 71 passed, 6 failed, all `railSelectedIsClear` (4 "selected rail row and plan tile are clear", 2 "turning the iPad"): "indicator vs every unselected sibling >= 3 (is NaN)". The SAME six fail on the old preview build (`origin/neu-preview` dist), so not caused by this change, and not on the known-red list. planListsMatch, litKeyPulses, lightLipIsClear, theCalendarHasALegend, everyDoorHasAPlate all green.
+- vitest: gradientDoctrine (2) and everyBarReadsTheBarToken (1) red before and after (same names).
+- ~45 non-section dot selectors (money, hiring, vendor card...) are not on the recipe yet. The Calendar late ring stays a ring (owner call).
 
 **Resume**
 ```
