@@ -154,8 +154,9 @@ for (const [k, v] of R1_CELLS) {
     } finally { await ctx.close(); }
   });
 }
-// the lead is allowed to be the late one: "Book the tent rental, 10 days late" as the lead, nothing late after it, keeps its line
-test('R1 a late LEAD with nothing late after it keeps "Everything else can wait."', async ({ browser }) => {
+// a late LEAD is in the aside too. The owner's ruling (drop the line whenever the aside lists a late row) applied literally: "Book the tent rental, 10 days late"
+// as the lead, nothing late after it, drops the line (independent score 12/15: 8 cells; the first build kept it).
+test('R1 a late LEAD with nothing late after it drops "Everything else can wait." too', async ({ browser }) => {
   test.setTimeout(120_000);
   const ev = { ...COOKOUT, id: 'ht-leadlate', totalBudget: 1200, dietaryNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
     foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' },
@@ -168,7 +169,7 @@ test('R1 a late LEAD with nothing late after it keeps "Everything else can wait.
     expect(c.asideShown, 'the aside is up at 1440').toBe(true);
     expect(c.asideRows.some((r) => r.lead && /\blate\b/i.test(r.text)), 'the lead is the late one: ' + JSON.stringify(c.asideRows)).toBe(true);
     expect(lateInAside(c).filter((r) => !r.lead), 'nothing late after the lead').toEqual([]);
-    expect(c.waitShown).toBe(true);
+    expect(c.waitShown, 'the aside lists a late row (the lead), so the line is not said').toBe(false);
   } finally { await ctx.close(); }
 });
 // ── R2b: ONE late count. The tile, the rail, the checklist's pill and the Calendar's Past due all say the same N (independent score 12/15: 11 over 31) ──

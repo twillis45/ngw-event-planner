@@ -17958,7 +17958,7 @@ export default function HostShellV2() {
           partsLine={(() => { try { if (!shellRibbon || !shellRibbon.total) return null; const nx = (shellRibbon.parts || []).find((p) => p.now) || (shellRibbon.parts || []).find((p) => !p.handled);
             return [planPartsCount(shellRibbon, 'parts'), nx ? areaLabelFor(nx.id, event) + ' is next' : ''].filter(Boolean).join(' · '); } catch { return null; } })()}
           // Big screens (QE-IL): the engine's lead and the next three, the plan's own order and words.
-          lead={queue[0] ? { title: String(queue[0].title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''), sub: (() => { try { const r = getActionReason(queue[0], { event }); return r && r.text ? r.text : ''; } catch { return ''; } })() } : null}
+          lead={queue[0] ? { title: String(queue[0].title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''), sub: (() => { try { const r = getActionReason(queue[0], { event }); return r && r.text ? r.text : ''; } catch { return ''; } })(), late: Number(queue[0].dueInDays) < 0 } : null}
           then={queue.slice(1, 4).map((a) => ({ title: String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''),
             sub: Number.isFinite(Number(a.dueInDays)) ? timeStatusLabel(a.dueInDays) : '', late: Number(a.dueInDays) < 0 }))} />
       )}
