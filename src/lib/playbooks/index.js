@@ -2018,7 +2018,7 @@ export function stepWithoutCaterer(event, t) {
   const fa = foodApproach(event);
   return catererTakenOut(t, fa.usesCaterer === false, fa.usesCaterer === true && !catererHired(event, fa));
 }
-function playbookChecklistRaw(event, asOf) {
+export function playbookChecklist(event, asOf) {
   if (!event) return [];
   const playbook = getPlaybook(event.type);
   if (!playbook || !Array.isArray(playbook.tasks) || !playbook.tasks.length) return [];
@@ -2283,21 +2283,18 @@ function playbookChecklistRaw(event, asOf) {
     const bv = b.dueInDays == null ? Infinity : b.dueInDays;
     return av - bv;
   });
+  // A TRIP STEP IS NEVER DATED BEFORE THE DAY THE PLAN WAS MADE (lodging audit 2026-12-14, C3/G7). "Book the place to stay" is
+  // authored 210 days out; a trip made 178 days out opened with a step dated weeks ago. A step the runway at creation could not
+  // hold has its lead capped at that runway (due the day the plan was made); one that fits keeps its authored lead. Trips only:
+  // other events keep the doctrine that a late plan still shows the steps it never had time for. Here, in the one generator, so
+  // the checklist reconcile (which refreshes leadDays from this) cannot undo it.
+  const made = event.isDestination === true && event.createdAt ? new Date(event.createdAt) : null;
+  if (made && !Number.isNaN(made.getTime())) {
+    let runway = null;
+    try { runway = daysUntil(event.date, made); } catch (_e) { runway = null; }
+    if (runway != null && runway >= 0) return rows.map((r) => (r && typeof r.leadDays === 'number' && r.leadDays < -runway ? { ...r, leadDays: -runway } : r));
+  }
   return rows;
-}
-
-// A STEP IS NEVER DATED BEFORE THE DAY THE PLAN WAS MADE (lodging audit 2026-12-14, C3/G7). "Book the place to stay" is
-// authored 210 days out; a trip made 178 days out opened with a step dated weeks ago. A step the runway at creation could not
-// hold has its lead capped at that runway (so it is due the day the plan was made); a step that fits keeps its authored lead.
-// Here, in the one generator, so the checklist reconcile (which refreshes leadDays from this) cannot undo it.
-export function playbookChecklist(event, asOf) {
-  const rows = playbookChecklistRaw(event, asOf);
-  const made = event && event.createdAt ? new Date(event.createdAt) : null;
-  if (!made || Number.isNaN(made.getTime()) || !Array.isArray(rows)) return rows;
-  let runway = null;
-  try { runway = daysUntil(event.date, made); } catch (_e) { runway = null; }
-  if (runway == null || runway < 0) return rows;
-  return rows.map((r) => (r && typeof r.leadDays === 'number' && r.leadDays < -runway ? { ...r, leadDays: -runway } : r));
 }
 
 // ── Reader ────────────────────────────────────────────────────────────────────
