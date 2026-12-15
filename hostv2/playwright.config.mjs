@@ -423,6 +423,8 @@ const SELF_PINNED = [
   '**/theMonthListsThePickedDay.spec.mjs',
   // Its own viewport, 390x844, classic and ?neu=1 (the Dietary answer: meal types apart from allergies, "How many?", owner 12/12/2026).
   '**/theDietaryAnswerAsksHowMany.spec.mjs',
+  // Its own viewports, 390x844, 820x1180, 1180x820 and 1440x900 (the Next step headline fits its card, owner 12/15/2026).
+  '**/heroHeadlineFitsItsCard.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,
