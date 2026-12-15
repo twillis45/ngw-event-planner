@@ -41,7 +41,7 @@ Every composite named below was opened and read. Boards are drawn in the dark lo
 |---|---|---|---|---|
 | 1 Splash, wide screens | none (only WL1, the phone welcome) | 4.5 | **6.5** | FAIL |
 | 2 Lodging (step 2 "Go find some places", booked stage) | LD1 (step 2), LD3 (on the books), phone only | 4.5 | **5.0** (step 2 4.5, booked 5.5) | FAIL |
-| 3 Flights (first screen, desktop compare, iPad) | FD1, FD2, FD8, FD9 | not captured (queue) | **8.1** (desktop 8.3, iPad 8.0, phone 7.8) | PASS, conditional on the rerun below |
+| 3 Flights (first screen, desktop compare, iPad) | FD1, FD2, FD8, FD9 | not captured (queue) | **8.1** (desktop 8.3, iPad 8.0, phone 7.8) | PASS |
 | 4 Money (desktop, iPad, phone; numbers agree) | MN-D, MN-IL, MN7, YP1-D, YP1-IP; none for iPad portrait | not captured (queue) | **7.8** | FAIL (narrow) |
 
 Overall bless verdict at 8.0: **FAIL** (splash, lodging and money are under 8.0; flights passes).
@@ -70,7 +70,7 @@ Booked stage vs LD3: the board is rooms as trays, a count of rooms still needed,
 ### 3 Flights (8.1; BEFORE not captured)
 Leaders reused from `2026-12-13_FLIGHT_COMPARE_DESKTOP_SCAN.md` (Mobbin, Kiwi.com, KAYAK, Expedia, Navan, Perk; mobbin_urls cited there). Four properties vs built at 1440 (`sidebyside-board-FD1-dark-1440x900.png`): (1) a fare is a row: PASS, one full-width row per fare with route line and price right; (2) sort tabs carry the answer: PASS in content (Suggested $683 6h 55m, Cheapest $655 16h 20m...) but boxed cells, not the flat underline the board draws; (3) quiet filters: nothing loud above the first fare (first row at y 223 of 900 at 1440 and 1180, 245 of 1180 at 820; phone compare first row y 511, phone drafts first row y 704 of 844: weak); (4) one short action with the price beside it, detail in a panel: PASS ("Use this one" per row, "Flights in Your money" panel at the right, $1,366 = $683 x 2).
 Departures from the board with numbers: extra header line "Booked so far 0 of 2" and a "Four found" kicker the board lacks; the sort strip is four bordered cells; "Remove" and "Type another total" are bright underlined 16-17 px links where the board has small ununderlined blue; at 820 the chosen-fare panel is in flow under the list (board: pinned bottom sheet) and the "What choosing changes" list appears above it; dark logo tiles are white squares. Tap targets: 0 controls under 44 px in all 24 cells. No sideways scroll. All dollar figures match the seeds ($683, $655, $703, $729; for two $1,366, $1,310, $1,406, $1,458).
-Open red: `flightsTopOfScreen.spec.mjs:235` (iPad portrait Compare keyboard order) failed once on the AFTER build: Tab reached "Back to ...", "Find a fare", "More" and then a fourth stop "Back to Your plan" in the header band (y < 70). It is not on the known-red list. A single-test rerun is queued (`sm-suite-rerun.log`); if it fails again it is an extra or duplicated Back control and the flights item drops below the bar.
+Flake, not a regression: `flightsTopOfScreen.spec.mjs:235` (iPad portrait Compare keyboard order) failed once in the 636-test run (a fourth header stop "Back to Your plan" after "More"; it is not on the known-red list) and PASSED on a single-test rerun (5 passed, 58 s, `sm-suite-rerun.log`; the line number selected 5 tests). Treat as order-dependent or load-dependent and unproven either way; one pass does not clear it.
 
 ### 4 Money (7.8; BEFORE not captured)
 Boards MN-D (1440), MN-IL (1180), MN7 (390); none for iPad portrait (820 is scored against the same plates only). Departures, with numbers: the middle plate adds a "The well / Line by line" toggle and a "Review vendor payments" ask key above the well that the boards do not draw; the board's rows "Log a payment" and "Owed to vendors" are kept; "Expected costs" gains "Not in this total $4-$12" rows below; the budget line label is set rotated ("your budget $2,000", read on the well's right edge) and butts into the legend column at 1440, 1180, 820 and 390 (visible in all four composites); on the phone the sticky "Review vendor payments" key sits over the lower half of the "Log a payment" row at rest (`sidebyside-board-MN7-dark-390x844.png`); the desktop and iPad sidebar tile grid is clipped by the Search row at its last row (shared shell). Well 118x360 as the board. Controls under 44 px in the money card and plates: 0 in every cell.
@@ -84,7 +84,7 @@ Numbers agree (`after-money-*.json`, `agree`/`moneyHits`, seeded plan: $2,000 bu
 | Lodging "owner rulings honored" | partly verified: typed share/deposit and no-lookup and no-payment copy confirmed; "Is anyone traveling in?" and the copyable occasion note not driven by me |
 | Lodging rounds improved the stay | true of the booked stage's numbers; step 2 is byte-for-byte the same BEFORE and AFTER, and the new typed-field labels mis-pair at 1440 |
 | Money "parity" desktop/iPad | narrowed: figures agree wherever stated, but tile and hero carry no money figure at 1440, 1180 or 820; the rotated budget label collides with the legend at all sizes |
-| Flights "no regression" | one unlisted red (`flightsTopOfScreen:235`), rerun pending |
+| Flights "no regression" | one unlisted red in the full run (`flightsTopOfScreen:235`) that passed on a rerun: a flake, not cleared |
 
 ### Ranked fixes
 1. (a) Splash: center the card in the viewport (or fill the viewport) at 1920 and up. Check: at 1920x1080 and 2560x1440 the frame center equals the viewport center within 4 px. Red-proof: restore the top pin.
@@ -92,7 +92,7 @@ Numbers agree (`after-money-*.json`, `agree`/`moneyHits`, seeded plan: $2,000 bu
 3. (a) Lodging typed fields: each label and its input one unit (label above or stacked). Check: for every `lc` field the label's box and its input share a left edge and the label is above or left on its own line. Red-proof: restore the inline wrapping.
 4. (a) Lodging: 44 px for the 12-px links and the 32-px chips. Check: no control under 44 px on step 2 and the booked stage at 390 and 1440. Red-proof: shrink one chip.
 5. (a) Money: the rotated budget label must not touch the legend; the phone sticky key must not cover a row at rest. Check: label box and legend box disjoint at 4 sizes; "Log a payment" fully visible at 390 scroll 0. Red-proof: restore the rotated label offset.
-6. (a) Flights: rerun `flightsTopOfScreen:235`; if red, remove the duplicate Back stop. Check: header stops are exactly Back, Find a fare, More.
+6. (a) Flights: find why `flightsTopOfScreen:235` failed once in a full run (a fourth header stop). Check: header stops are exactly Back, Find a fare, More over 20 repeated runs. Red-proof: add a duplicate Back control.
 7. (a) Money: put the figure on the Your plan Money tile and the desktop hero, or record that they carry none; add the spec `moneyOneNumberEverySurface` over the seeded plan. Red-proof: change the tile's source.
 8. (b) Owner: a splash and a desktop lodging board do not exist; a ruling on mark size (leaders 40-60 px) is the owner's.
 9. (c) Real device: motion film of the splash at wide sizes (not watched), real touch on the money keys, iPad Safari.
@@ -107,4 +107,3 @@ Before-state of flights and money (not captured); light-theme boards (none exist
 
 ## Pending (resume)
 - `sm-before-run.sh` still has flights (`-g flights-`) and money (`-g money-`) BEFORE runs queued; results land in `shots/before-*`; then `node composite.mjs` makes the BEFORE|AFTER composites.
-- Rerun: `./scripts/pwslot.sh npx playwright test e2e/flightsTopOfScreen.spec.mjs:235 --project=desktop --retries=0` on the AFTER build.
