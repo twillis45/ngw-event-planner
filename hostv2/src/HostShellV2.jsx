@@ -19229,7 +19229,7 @@ export default function HostShellV2() {
               })();
                 const bringNode = capacity && (capacity.items || []).filter(it => it && !it.skipped).length > 0 && (
                   <section className="panel nsp-group" aria-label="What to bring" data-space-bring>
-                    <h3 className="nsp-h">What to bring</h3>
+                    <h3 className="shelf-label nsp-h">What to bring</h3>
                     <div className="fstat-list">
                 {(capacity.items || []).filter(it => it && !it.skipped).map((it, i) => {
                   const links = it.owned ? null : (() => { try { return supplyRetailLinks(it.short || it.item, vf.name); } catch { return null; } })();
@@ -19347,7 +19347,7 @@ export default function HostShellV2() {
                   return (
                     <section className="panel nsp-group" aria-label="Borrowed">
                       <div id="space-borrowed" data-borrowed ref={scrollIntoViewOnOpen(asked)}>
-                        <h3 className="nsp-h">Borrowed · {b.back} of {b.total} back</h3>
+                        <h3 className="shelf-label nsp-h">Borrowed · {b.back} of {b.total} back</h3>
                         {b.rows.map((r) => (
                           <div key={r.id} data-borrowed-row={r.id} className="actions-row" style={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'nowrap', borderTop: '1px solid var(--line-soft)', padding: 'var(--sp-1) 0' }}>
                             <span style={{ minWidth: 0 }}><b>{r.what}</b>{r.from ? <span className="of"> from {r.from}</span> : null}</span>

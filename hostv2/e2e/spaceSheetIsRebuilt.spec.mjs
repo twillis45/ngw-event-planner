@@ -21,13 +21,13 @@ const LOOKS = [['depth dark', 'neu=1', 'dark'], ['depth light', 'neu=1', 'light'
 
 // everything the structural checks need, read in one pass from the real page
 const read = (sheet) => sheet.evaluate((root) => {
-  const main = root.querySelector('[data-space-sheet]');
-  if (!main) return { main: false };
+  if (!root.querySelector('[data-space-sheet]')) return { main: false };
+  const main = root.querySelector('.sheet-body') || root;
   const vis = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
   const hero = main.querySelector('[data-space-hero]');
   const heroes = main.querySelectorAll('[data-space-hero]').length;
   const own = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-  const texts = [...main.querySelectorAll('*')].filter((el) => vis(el) && own(el) && !(hero && hero.contains(el)));
+  const texts = [...main.querySelectorAll('*')].filter((el) => vis(el) && own(el) && !(hero && hero.contains(el)) && !el.closest('.sheet-head, .sheet-grabber'));
   const sizes = [...new Set(texts.map((el) => parseFloat(getComputedStyle(el).fontSize).toFixed(1)))].sort((a, b) => b - a);
   const weights = [...new Set(texts.map((el) => String(Math.round(parseInt(getComputedStyle(el).fontWeight, 10) / 100) * 100)))];
   const heroText = hero ? [...hero.querySelectorAll('*')].filter((el) => vis(el) && own(el)) : [];

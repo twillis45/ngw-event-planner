@@ -46,7 +46,7 @@ test('#18, ?parts=old: once a guest has said yes, Space routes to Who sits where
   await openSectionByName(page, 'Space, seats & helpers');
   await sheetSettled(page);
   const seat = page.locator('.sheet [data-seat-check]');
-  await expect(seat).toContainText('tables of 8 for 60 guests');
+  await expect(seat).toContainText('60 guests · tables of 8 · 8 tables')   // the rebuilt sheet's result line (12/15/2026);
   await expect(seat.getByRole('button', { name: 'One more table' })).toHaveCount(0);
   await expect(seat.getByRole('button', { name: 'One fewer table' })).toHaveCount(0);
   await seat.locator('[data-seat-door]').click();

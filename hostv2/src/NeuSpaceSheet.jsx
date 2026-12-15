@@ -46,8 +46,8 @@ export default function NeuSpaceSheet({
   const hasHelpers = helpers.rows.length > 0;
   const formOpen = addOpen === null ? !hasHelpers : addOpen;
   return (
-    <div className="nsp" data-space-sheet>
-      <div className="nsp-hero" data-space-hero>
+    <>
+      <div className="panel nsp-hero" data-space-hero data-space-sheet>
         <Eyebrow>The place</Eyebrow>
         <BigValue style={{ fontVariantNumeric: 'tabular-nums' }}>{rows.length ? `${done} of ${rows.length} set` : 'Not started'}</BigValue>
         {!rows.length ? <GuideLine>Name the place and the arrival, parking, and rain checks follow.</GuideLine>
@@ -115,7 +115,7 @@ export default function NeuSpaceSheet({
 
       {seat ? (
         <section className="panel nsp-group" data-seat-check data-service-style={seat.buffet ? 'buffet' : undefined} aria-label="Seating">
-          <h3 className="nsp-h">Seating</h3>
+          <h3 className="shelf-label nsp-h">Seating</h3>
           {seat.buffet ? (
             <p className="nsp-result" data-seat-result>{seat.guests} guests · a seat each, no tables</p>
           ) : seat.door ? (
@@ -138,7 +138,7 @@ export default function NeuSpaceSheet({
       {borrowed}
 
       <section className="panel nsp-group" aria-label="Who’s helping" data-space-helpers>
-        <h3 className="nsp-h">Who’s helping{hasHelpers ? ` · ${helpers.rows.length}` : ''}</h3>
+        <h3 className="shelf-label nsp-h">Who’s helping{hasHelpers ? ` · ${helpers.rows.length}` : ''}</h3>
         {hasHelpers ? helpers.rows.map((h, i) => {
           const st = h.status;
           const short = st === 'handled' ? 'Brought it' : st === 'confirmed' ? 'Covered' : 'Not confirmed';
@@ -170,6 +170,6 @@ export default function NeuSpaceSheet({
         ) : null}
         {hasHelpers ? <Row name="Draft helper messages" sub="Each one their part, in your words" onClick={helpers.onDraft} /> : null}
       </section>
-    </div>
+    </>
   );
 }

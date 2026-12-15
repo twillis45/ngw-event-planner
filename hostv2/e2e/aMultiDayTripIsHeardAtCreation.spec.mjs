@@ -60,7 +60,7 @@ const spaceDates = async (page) => {
 // Date & time is reached the way a host reaches it from Space: its "Change" link.
 const openDates = async (page) => {
   const sd = await spaceDates(page);
-  await sd.getByRole('button', { name: /dates in Date & time/ }).click();
+  await sd.click();   // the whole Dates row is the door (rebuilt sheet, 12/15/2026)
   await settled(page);
   // Date & time is a part page (the default since 12/1/2026) that holds the
   // sheet's own editor: From / To, the span line and "Move everything".
@@ -88,7 +88,7 @@ test('a trip with two dates is a group trip, and every screen says Dec 3–6', a
 
   await openPlan(page);
   await expect(identityLine(page)).toContainText(/DEC 3–DEC 6/i, { useInnerText: true });
-  await expect(await spaceDates(page)).toContainText('Dates · Dec 3–6 (3 nights)');
+  await expect(await spaceDates(page)).toContainText('Dec 3–6 (3 nights)');
   await closeSheet(page);
 
   // Calendar: every one of the four days carries the event.
@@ -145,8 +145,8 @@ test('the Santa Fe 80th: the dates are set once at creation and nothing asks for
 
   // Space shows the same range and links to the one place that sets it.
   const sd = await spaceDates(page);
-  await expect(sd).toContainText('Dates · Jun 14–17 (3 nights)');
-  await expect(sd.getByRole('button', { name: /Change the dates/ })).toBeVisible();
+  await expect(sd).toContainText('Jun 14–17 (3 nights)');
+  await expect(sd, 'the whole Dates row is the door').toHaveAttribute('aria-label', /Change the dates/);
   await closeSheet(page);
 
   // Calendar spans Jun 14–17.
@@ -170,14 +170,14 @@ test('the range is set in Date & time, From – To, and Space follows it', async
   const range = sheet.locator('[data-date-range]');
   await expect(range.getByLabel('Event date')).toHaveValue('2027-06-14');
   await expect(range.getByLabel('Last day')).toHaveValue('2027-06-17');
-  await expect(sheet).toContainText('Dates · Jun 14–17 (3 nights)');
+  await expect(sheet).toContainText('Jun 14–17 (3 nights)');
 
   await range.getByLabel('Last day').fill('2027-06-18');
   await sheet.getByRole('button', { name: 'Move everything to these dates' }).click();
   await settled(page);
   expect((await savedEvent(page)).endDate).toBe('2027-06-18');
   await closeSheet(page);
-  await expect(await spaceDates(page)).toContainText('Dates · Jun 14–18 (4 nights)');
+  await expect(await spaceDates(page)).toContainText('Jun 14–18 (4 nights)');
 });
 
 test('a weekend with no stated days asks for the range, never guesses the last day', async ({ page }) => {
@@ -201,5 +201,5 @@ test('a weekend with no stated days asks for the range, never guesses the last d
   expect([ev.date, ev.endDate, ev.datesToConfirm]).toEqual(['2027-07-02', '2027-07-05', null]);
   await expect(sheet.locator('[data-dates-owed]')).toHaveCount(0);
   await closeSheet(page);
-  await expect(await spaceDates(page)).toContainText('Dates · Jul 2–5 (3 nights)');
+  await expect(await spaceDates(page)).toContainText('Jul 2–5 (3 nights)');
 });

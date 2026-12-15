@@ -54,6 +54,5 @@ test('a buffet says seats for everyone, not tables for everyone', async ({ page 
   }
   const line = page.locator('[data-seat-check]');
   await expect(line).toHaveAttribute('data-service-style', 'buffet');
-  await expect(line).toContainText('15 guests · a seat each, no tables');
-  await expect(line).toContainText('A buffet needs a seat for each guest, not a place at a table');
+  await expect(line).toContainText('Buffet — a seat for each of 15 guests, not all at a table');
 });

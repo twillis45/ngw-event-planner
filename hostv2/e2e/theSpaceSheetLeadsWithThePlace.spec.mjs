@@ -71,6 +71,6 @@ test('a place named for a person reads "Vida\'s is set", not "The Vida\'s"', asy
   await openSectionByName(page, 'Space, seats');
   await openPartMore(page, 'space', 'Everything on one page');
   const text = (await partSurface(page).textContent()).replace(/\s+/g, ' ');
-  expect(text).toMatch(/Vida['’]s is set/);
+  expect(text, 'the venue row says the place, named for the person').toMatch(/Set: Vida['’]s/);   // the rebuilt sheet's row, was the "... is set" sentence
   expect(text).not.toMatch(/The Vida/);
 });
