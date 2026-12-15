@@ -4184,8 +4184,11 @@ const Rows = ({ rows }) => rows.map(([l, r]) => (
   <div key={l} className="lc-row"><span className="lc-row-label">{l}</span><span className="lc-row-val">{r}</span></div>
 ));
 
+// A panel's label is a title, never a caps kicker (independent re-score 12/15/2026, "ON THE BOOKS"): a label written in capitals is set in
+// sentence case here, once, for every panel on every stage.
+const titleCase = (t) => (typeof t === 'string' && t === t.toUpperCase() && /[A-Z]/.test(t) ? t.charAt(0) + t.slice(1).toLowerCase() : t);
 const Panel = ({ label, children }) => (
-  <section className="lc-panel"><p className="lc-label">{label}</p>{children}</section>
+  <section className="lc-panel"><p className="lc-label">{titleCase(label)}</p>{children}</section>
 );
 
 // ── A PANEL FOR THE PATH THE HOST IS NOT ON (host, 2026-09-27) ─────────────
@@ -4547,6 +4550,8 @@ const CSS = `
 .lc-area{resize:vertical;line-height:1.5;}
 .lc-row-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center;}
 .lc-row-form .lc-field{flex:1 1 200px;}
+/* A label sits directly above its own field, never on the previous field's line: it takes the whole row, the field wraps under it. */
+.lc-row-form .lc-field-label{flex:0 0 100%;margin-top:4px;}
 .lc-row,.lc-date{display:flex;justify-content:space-between;gap:18px;border-top:1px solid var(--line);
   padding:12px 0;align-items:center;}
 .lc-row-label{font:500 13px/1.35 Inter,sans-serif;color:var(--ink-soft);min-width:0;}

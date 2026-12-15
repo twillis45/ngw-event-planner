@@ -92,3 +92,8 @@
 
 /* who's booked a room: raised rows */
 [data-neu][data-neu] .lc-staged{ margin:0 0 8px; padding:12px 16px; border:0; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
+
+/* ONE tap-area recipe for the bare text controls of the weigh and booked stages (re-score 12/15/2026: "Add the fees" 73x18, "Why this order?" 28 tall, the occasion chips 32 tall) */
+[data-neu][data-neu] .lc-wrap :is(.lc-pv-gap-a, .lc-why-sum, .lc-link, .chips .chip){ min-height:var(--tap-min, 44px); display:inline-flex; align-items:center; }
+[data-neu][data-neu] .lc-wrap .lc-why-sum{ display:flex; }
+[data-neu][data-neu] .lc-wrap .chips .chip{ padding-inline:16px; }
