@@ -3563,3 +3563,20 @@ export function stayTotals(event) {
     perNight: nights ? Math.round(total / nights) : null,
   };
 }
+
+/**
+ * Is this stay a HOUSE THE HOST RENTS (books once, for everyone)? Told beats inferred, the same ladder the kitchen
+ * uses: a room-block answer says no; a rental answer says yes; otherwise the stay's own link (or the chosen
+ * listing's) on a whole-home platform says yes. Guests of a rental book nothing, so room-block words do not fit it.
+ */
+export function isHostBookedRental(event) {
+  const ev = event || {};
+  const picks = (ev.foodChoices && typeof ev.foodChoices === 'object') ? ev.foodChoices : {};
+  const told = kitchenFromLodgingPick(String(picks.dest_lodging || '').trim());
+  if (told === false) return false;
+  if (told === true) return true;
+  const lo = (ev.lodging && typeof ev.lodging === 'object') ? ev.lodging : {};
+  const opts = Array.isArray(ev.lodgingOptions) ? ev.lodgingOptions : [];
+  const chosen = opts.find((o) => o && o.status === 'chosen');
+  return [lo.url, chosen && chosen.url].some((u) => { const p = lodgingPlatformFor(u); return p === 'airbnb' || p === 'vrbo'; });
+}

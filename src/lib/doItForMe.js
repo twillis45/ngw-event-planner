@@ -13,7 +13,7 @@ import { venueFor } from './venueFor';
 import { clock12 } from './clock';
 import { guestSafeText } from './guestFacing';
 import { guestCountIsConfirmed, guestCountNotice } from './guestCountFor';
-import { STAY_FROM_PICK, STAY_FROM_PLAN, lodgingIsHeld } from './lodgingIntel';
+import { STAY_FROM_PICK, STAY_FROM_PLAN, lodgingIsHeld, isHostBookedRental, stayTotals } from './lodgingIntel';
 import { readSplit, settle, formatCents } from './costSplit';
 import { normalizeCvbContact } from './cvbIntel';
 import { incidentPlanFor } from './knowledge/incidentContext';
@@ -1387,8 +1387,21 @@ export function draftLodgingNote(event, profile = null) {
   // is $X" line alone and left "to get the group rate" and "the group rate goes
   // away" asserting the same un-negotiated claim two lines below it. A gate
   // that covers one of three renderings of a lie is not a gate.
-  const rateNoun = rateWasNegotiated ? 'the group rate' : 'that rate';
+  const rateNoun = rateWasNegotiated ? 'the group rate' : 'the rate';  // 'that rate' read "after that that rate" (audit 2026-12-14)
   const lines = [`Hi everyone — here’s where to stay${forName}:`, ''];
+  // ── A HOUSE THE HOST RENTED IS NOT A ROOM BLOCK (audit 2026-12-14, G4) ────
+  // The host books it once. So no rate per night (that is the whole house), no code (it is the host's own
+  // confirmation), no "book by" (guests book nothing): where we are staying, and what each person owes when
+  // the host typed a total. Only typed fields; a missing share or address is left out, never invented.
+  if (isHostBookedRental(ev)) {
+    lines.push(`We’re staying at ${hotel}.`);
+    const t = stayTotals(ev);
+    if (t.each != null) lines.push(`Each person’s share is about $${t.each.toLocaleString('en-US')} (the stay is $${t.total.toLocaleString('en-US')} for ${t.guests}).`);
+    lines.push('', 'Questions? Just reply here.');
+    const hostR = hostName(profile);
+    if (hostR) lines.push('', `— ${hostR}`);
+    return { subject: `Where to stay${forName}`, body: lines.join('\n').trim() };
+  }
   lines.push(rateWasNegotiated ? `We’ve lined up rooms at ${hotel}.` : `We’re staying at ${hotel}.`);
   if (hasRate && code) lines.push(`The ${rateWord} is $${rate} a night — give them the code ${code} when you book.`);
   else if (hasRate) lines.push(`The ${rateWord} is $${rate} a night.`);
