@@ -1,0 +1,57 @@
+/* ═══ SPACE, SEATS & HELPERS, REBUILT (NeuSpaceSheet.jsx; canvas SS1 / BX-space-D; owner 12/15/2026). Both looks: tokens only.
+   THE LADDER, three sizes and two weights under the hero (measured by e2e/spaceSheetIsRebuilt.spec.mjs):
+     section  --t-section 20px · 600     a group's heading ("Seating", "What to bring")
+     row      --t-row 16px · 600         a row's name, the seating result, a field's text
+     detail   --t-row-sub 13.5px · 400   the line under a name, a state word, the small keys
+   A state is a word plus a light, never a weight. The whole row is the door and is at least --tap-min tall. ── */
+.nsp{ display:flex; flex-direction:column; gap:var(--sp-4); }
+.nsp-hero{ padding:2px 0 var(--sp-2); }
+.nsp-group{ display:flex; flex-direction:column; }
+.nsp-h{ margin:0 0 var(--sp-2); font-size:var(--t-section); font-weight:600; line-height:1.25; color:var(--ink); }
+.nsp-item{ display:flex; flex-direction:column; }
+.nsp-item + .nsp-item, .nsp-item + .nsp-row, .nsp-row + .nsp-row, .nsp-row + .nsp-item{ border-top:1px solid var(--line); }
+.nsp-row{ display:flex; align-items:center; gap:var(--sp-3); width:100%; min-height:var(--tap-min); padding:var(--sp-3) 0; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+.nsp-row-plain{ cursor:default; }
+.nsp-rowtxt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.nsp-name{ font-size:var(--t-row); font-weight:600; line-height:1.3; color:var(--ink); overflow-wrap:anywhere; }
+.nsp-sub{ font-size:var(--t-row-sub); font-weight:400; line-height:1.4; color:var(--steel-soft); overflow-wrap:anywhere; }
+.nsp-state{ flex:none; display:inline-flex; align-items:center; gap:6px; font-size:var(--t-row-sub); font-weight:400; color:var(--steel-soft); white-space:nowrap; }
+.nsp-state::before{ content:''; width:7px; height:7px; border-radius:50%; background:var(--faint); }
+.nsp-state[data-state="set"]{ color:var(--ok); }
+.nsp-state[data-state="set"]::before{ background:var(--ok); }
+.nsp-state[data-state="open"]{ color:var(--warn); }
+.nsp-state[data-state="open"]::before{ background:var(--warn); }
+.nsp-state[data-state="off"]::before{ background:var(--faint); }
+.nsp .fstat-chev{ flex:none; color:var(--faint); }
+.nsp-why, .nsp-note{ margin:0; padding:0 0 var(--sp-3); }
+.nsp-note{ padding-top:var(--sp-2); }
+/* the one next action under the hero: a whole-width key, one per sheet */
+.nsp-next{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); width:100%; min-height:var(--tap-min); margin-top:var(--sp-3); padding:0 var(--sp-4); border:1px solid var(--line); border-radius:var(--r-row); background:var(--card); color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+.nsp-next-t{ font-size:var(--t-row); font-weight:600; }
+/* indoors or outside: one segmented control, three keys at the tap floor */
+.nsp-seg-row{ flex-wrap:wrap; }
+.nsp-seg{ display:flex; gap:var(--sp-2); flex:none; }
+.nsp-segkey{ min-height:var(--tap-min); min-width:var(--tap-min); padding:0 var(--sp-3); border:1px solid var(--line); border-radius:var(--r-row); background:none; color:var(--ink); font:inherit; font-size:var(--t-row-sub); font-weight:400; cursor:pointer; }
+.nsp-segkey[aria-pressed="true"]{ background:var(--steel-tint); border-color:var(--steel-soft); box-shadow:inset 3px 0 0 var(--steel-soft); }
+.nsp-guess{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:0 0 var(--sp-3); }
+.nsp-mini{ min-height:var(--tap-min); padding:0 var(--sp-3); border:1px solid var(--line); border-radius:var(--r-row); background:none; color:var(--ink); font:inherit; font-size:var(--t-row-sub); font-weight:400; cursor:pointer; }
+/* seating: the result between two keys; the math is the line, not a paragraph */
+.nsp-stepper{ display:flex; align-items:center; gap:var(--sp-3); }
+.nsp-step{ flex:none; width:var(--tap-min); height:var(--tap-min); border:1px solid var(--line); border-radius:50%; background:none; color:var(--ink); font:inherit; font-size:var(--t-row); font-weight:600; cursor:pointer; }
+.nsp-step[aria-disabled="true"]{ opacity:.5; }
+.nsp-result{ flex:1; margin:0; font-size:var(--t-row); font-weight:600; line-height:1.3; color:var(--ink); font-variant-numeric:tabular-nums; }
+.nsp-group > .nsp-result{ padding:0 0 var(--sp-2); }
+/* helpers */
+.nsp-empty{ margin:0; padding:var(--sp-2) 0 var(--sp-3); font-size:var(--t-row-sub); font-weight:400; line-height:1.45; color:var(--steel-soft); }
+.nsp-form{ display:flex; flex-direction:column; gap:var(--sp-3); padding:var(--sp-2) 0 var(--sp-3); }
+.nsp-field{ display:flex; flex-direction:column; gap:var(--sp-1); }
+.nsp-add{ align-self:stretch; }
+/* the editors and lists kept from the old sheet read in the same three tiers */
+.nsp .of{ font-weight:400; font-size:var(--t-row-sub); }
+.nsp .mini{ font-size:var(--t-row-sub); font-weight:400; min-height:var(--tap-min); }
+.nsp .fstat-l{ font-size:var(--t-row); font-weight:600; }
+.nsp .fstat-v{ font-size:var(--t-row-sub); font-weight:400; }
+.nsp .field{ font-size:var(--t-row); font-weight:400; min-height:var(--tap-min); }
+.nsp .grounding{ font-size:var(--t-row-sub); font-weight:400; }
+.nsp .chip{ font-size:var(--t-row-sub); font-weight:400; }
+.nsp .fstat{ min-height:var(--tap-min); }

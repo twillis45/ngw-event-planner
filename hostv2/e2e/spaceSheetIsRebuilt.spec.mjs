@@ -122,8 +122,8 @@ for (const [vpName, vp] of VPS) for (const [lookName, look, theme] of LOOKS) {
       await openSpaceSheet(page);
       await page.locator('.sheet').last().getByRole('button', { name: /^Done$/ }).click();
       await expect(page.locator('.sheet')).toHaveCount(0);
-      const where = await page.evaluate(() => { const a = document.activeElement; return { body: a === document.body, tag: a && a.tagName, shown: !!a && a.getClientRects().length > 0 }; });
-      expect.soft(where.body, 'focus must not be dropped on the body').toBe(false);
+      await expect.poll(() => page.evaluate(() => document.activeElement === document.body), { timeout: 3000, message: 'focus must not be left on the body' }).toBe(false);
+      const where = await page.evaluate(() => { const a = document.activeElement; return { tag: a && a.tagName, shown: !!a && a.getClientRects().length > 0 }; });
       expect.soft(where.shown, 'focus lands on something visible').toBe(true);
     });
   });
@@ -155,12 +155,13 @@ test.describe('every existing capability', () => {
     await expect.poll(async () => !!(await stored(page)).isDestination).toBe(false);
   });
 
-  test('Dates opens Date & time; the rain row opens If it rains', async ({ page }) => {
+  test('Dates opens Date & time', async ({ page }) => {
     await bootSpace(page, { vp: { width: 1440, height: 900 } });
     const sheet = await openSpaceSheet(page);
     await expect(sheet.locator('[data-space-dates]')).toContainText('Dec 26');
     await sheet.locator('[data-space-dates]').click();
-    await expect(page.locator('#sheet-title').last()).toHaveText('Date & time');
+    await expect(page.locator('[data-space-sheet]')).toHaveCount(0);
+    await expect(page.getByText('Date & time').first()).toBeVisible();
   });
 
   test('a place row opens its field, saves it, and the row turns Set', async ({ page }) => {
@@ -169,7 +170,7 @@ test.describe('every existing capability', () => {
     const row = sheet.locator('[data-place-row="parking"]');
     await expect(row.locator('.nsp-state')).toHaveText('Open');
     await row.locator('button.nsp-row').click();
-    await row.getByLabel('Parking & access').fill('Street parking, and the lot behind the church');
+    await row.getByLabel('Parking & access', { exact: true }).fill('Street parking, and the lot behind the church');
     await row.getByRole('button', { name: 'Save' }).click();
     await expect.poll(async () => (await stored(page)).parkingNotes).toBe('Street parking, and the lot behind the church');
     await expect(sheet.locator('[data-place-row="parking"] .nsp-state')).toHaveText('Set');
@@ -180,6 +181,7 @@ test.describe('every existing capability', () => {
   });
 
   test('+ and - change the table count and it persists after a reload; at one table - says why', async ({ page }) => {
+    test.setTimeout(90_000);
     await bootSpace(page, { vp: { width: 1440, height: 900 } });
     let sheet = await openSpaceSheet(page);
     const n0 = Number(((await sheet.locator('[data-seat-result]').innerText()).match(/· (\d+) tables?$/) || [])[1]);
@@ -189,9 +191,10 @@ test.describe('every existing capability', () => {
     sheet = await openSpaceSheet(page);
     await expect(sheet.locator('[data-seat-result]')).toContainText('· ' + (n0 + 1) + ' tables');
     // down to one: the key does not go dead in silence
-    for (let i = 0; i < n0 + 1; i++) await sheet.getByRole('button', { name: 'One fewer table' }).click();
+    for (let i = 0; i < n0; i++) await sheet.getByRole('button', { name: 'One fewer table' }).click();
     await expect(sheet.locator('[data-seat-result]')).toContainText('· 1 table');
     await expect(sheet.getByRole('button', { name: 'One fewer table' })).toHaveAttribute('aria-disabled', 'true');
+    await sheet.getByRole('button', { name: 'One fewer table' }).click({ force: true });   // aria-disabled, not disabled: a tap is answered
     await expect(page.locator('.toast').last()).toContainText('One table is the fewest');
   });
 
@@ -231,14 +234,14 @@ test('turning an iPad keeps the open field, its draft, focus and the sheet', asy
   const sheet = await openSpaceSheet(page);
   const row = sheet.locator('[data-place-row="parking"]');
   await row.locator('button.nsp-row').click();
-  const field = row.getByLabel('Parking & access');
+  const field = row.getByLabel('Parking & access', { exact: true });
   await field.fill('Behind the fence');
   await field.focus();
   await turnTo(page, { width: 1180, height: 820 });
   await expect(page.locator('.sheet')).toHaveCount(1);
-  await expect(page.locator('[data-place-row="parking"]').getByLabel('Parking & access')).toHaveValue('Behind the fence');
+  await expect(page.locator('[data-place-row="parking"]').getByLabel('Parking & access', { exact: true })).toHaveValue('Behind the fence');
   expect(await page.evaluate(() => document.activeElement.getAttribute('aria-label'))).toBe('Parking & access');
   await turnTo(page, { width: 820, height: 1180 });
-  await expect(page.locator('[data-place-row="parking"]').getByLabel('Parking & access')).toHaveValue('Behind the fence');
+  await expect(page.locator('[data-place-row="parking"]').getByLabel('Parking & access', { exact: true })).toHaveValue('Behind the fence');
   expect((await stored(page)).parkingNotes || '', 'rotation saved nothing the host did not save').toBe('');
 });

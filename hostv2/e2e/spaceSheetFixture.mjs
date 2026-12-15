@@ -27,8 +27,8 @@ export const openSpaceSheet = async (page) => {
   await page.waitForTimeout(600);
   // Below 1100px the part page has a More with "Everything on one page"; from 1100px the two-pane board has the What to bring door,
   // which opens the same sheet (a.space).
-  if (await page.locator('[data-parts-kit="space"]').count()) await openPartMore(page, 'space', 'Everything on one page');
-  else await page.locator('[data-bx-bring]').first().click();
+  if (await page.locator('[data-bx-bring]').count()) await page.locator('[data-bx-bring]').first().click();
+  else await openPartMore(page, 'space', 'Everything on one page');
   await page.locator('.sheet').last().waitFor({ state: 'visible', timeout: 8000 });
   await sheetSettled(page);
   await page.waitForTimeout(400);
