@@ -1,0 +1,2818 @@
+{
+ "pay-dark-1180x820": {
+  "after": {
+   "ask": "Pay your caterer.",
+   "askPx": 38,
+   "askContrast": 14.95,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 820,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 9",
+    "Plan parts 8 of 9",
+    "8 of 9",
+    "8 of 8"
+   ],
+   "late": [
+    4,
+    4
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Pay your caterer. One payment slid past its due date, and spending is $1,136 over your budget. 3 days late Send payment to Test Caterer Balance was due 3 days ago ($2,000). Mark as paid Hold to mark paid · let go to canc",
+   "errors": []
+  }
+ },
+ "pay-light-1180x820": {
+  "after": {
+   "ask": "Pay your caterer.",
+   "askPx": 38,
+   "askContrast": 14.59,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 820,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 9",
+    "Plan parts 8 of 9",
+    "8 of 9",
+    "8 of 8"
+   ],
+   "late": [
+    4,
+    4
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Pay your caterer. One payment slid past its due date, and spending is $1,136 over your budget. 3 days late Send payment to Test Caterer Balance was due 3 days ago ($2,000). Mark as paid Hold to mark paid · let go to canc",
+   "errors": []
+  }
+ },
+ "pay-dark-390x844": {
+  "after": {
+   "ask": "Pay your caterer.",
+   "askPx": 36,
+   "askContrast": 13.53,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 20,
+   "heroBottom": 816,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "Plan parts 8 of 9",
+    "8 of 9",
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Sunday, January 3 · 20 days Winter Cookout Pay your caterer. One payment slid past its due date, and spending is $1,136 over your budget. 3 days late Send payment to Test Caterer Balance was due 3 days ago ($2,000). Mark",
+   "errors": []
+  }
+ },
+ "pay-light-390x844": {
+  "after": {
+   "ask": "Pay your caterer.",
+   "askPx": 36,
+   "askContrast": 14.59,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 20,
+   "heroBottom": 816,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "Plan parts 8 of 9",
+    "8 of 9",
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Sunday, January 3 · 20 days Winter Cookout Pay your caterer. One payment slid past its due date, and spending is $1,136 over your budget. 3 days late Send payment to Test Caterer Balance was due 3 days ago ($2,000). Mark",
+   "errors": []
+  }
+ },
+ "pay-dark-1440x900": {
+  "after": {
+   "ask": "Pay your caterer.",
+   "askPx": 46,
+   "askContrast": 14.95,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 9",
+    "Plan parts 8 of 9",
+    "8 of 9",
+    "8 of 8"
+   ],
+   "late": [
+    4,
+    4
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Pay your caterer. One payment slid past its due date, and spending is $1,136 over your budget. 3 days late Send payment to Test Caterer Balance was due 3 days ago ($2,000). Mark as paid Hold to mark paid · let go to canc",
+   "errors": []
+  }
+ },
+ "pay-light-1440x900": {
+  "after": {
+   "ask": "Pay your caterer.",
+   "askPx": 46,
+   "askContrast": 14.59,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 9",
+    "Plan parts 8 of 9",
+    "8 of 9",
+    "8 of 8"
+   ],
+   "late": [
+    4,
+    4
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Pay your caterer. One payment slid past its due date, and spending is $1,136 over your budget. 3 days late Send payment to Test Caterer Balance was due 3 days ago ($2,000). Mark as paid Hold to mark paid · let go to canc",
+   "errors": []
+  }
+ },
+ "pay-dark-820x1180": {
+  "after": {
+   "ask": "Pay your caterer.",
+   "askPx": 46,
+   "askContrast": 14.95,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 1180,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 9",
+    "Plan parts 8 of 9",
+    "8 of 9",
+    "8 of 8"
+   ],
+   "late": [
+    4,
+    4
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Sun, Jan 3 · 20 days Winter Cookout Pay your caterer. One payment slid past its due date, and spending is $1,136 over your budget. 3 days late Send payment to Test Caterer Balance was due 3 days ago ($2,000). Mark as pai",
+   "errors": []
+  }
+ },
+ "pay-light-820x1180": {
+  "after": {
+   "ask": "Pay your caterer.",
+   "askPx": 46,
+   "askContrast": 14.59,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 1180,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 9",
+    "Plan parts 8 of 9",
+    "8 of 9",
+    "8 of 8"
+   ],
+   "late": [
+    4,
+    4
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Sun, Jan 3 · 20 days Winter Cookout Pay your caterer. One payment slid past its due date, and spending is $1,136 over your budget. 3 days late Send payment to Test Caterer Balance was due 3 days ago ($2,000). Mark as pai",
+   "errors": []
+  }
+ },
+ "calm60-dark-1440x900": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 4,
+   "parts": [
+    "8 of 8",
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": true,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Quiet until Feb 5. All quiet — only the heads-ups below. Date & time · Place · Venue address · Guests · Food · Backup plan · Budget · The moment See what’s below ▸ Feb 5 is when the shopping list opens.",
+   "errors": []
+  }
+ },
+ "calm60-light-1440x900": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 4,
+   "parts": [
+    "8 of 8",
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": true,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Quiet until Feb 5. All quiet — only the heads-ups below. Date & time · Place · Venue address · Guests · Food · Backup plan · Budget · The moment See what’s below ▸ Feb 5 is when the shopping list opens.",
+   "errors": []
+  }
+ },
+ "calm60-dark-390x844": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 20,
+   "heroBottom": 816,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": true,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Friday, February 12 · 60 days Winter Cookout Quiet until Feb 5. All quiet — only the heads-ups below. All 8 plan parts handled Date & time · Place · Venue address · Guests · Food · Backup plan · Budget · The moment See w",
+   "errors": []
+  }
+ },
+ "calm60-light-390x844": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 20,
+   "heroBottom": 816,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": true,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Friday, February 12 · 60 days Winter Cookout Quiet until Feb 5. All quiet — only the heads-ups below. All 8 plan parts handled Date & time · Place · Venue address · Guests · Food · Backup plan · Budget · The moment See w",
+   "errors": []
+  }
+ },
+ "calm60-dark-1180x820": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 820,
+   "small": [],
+   "overflowX": 4,
+   "parts": [
+    "8 of 8",
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": true,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Quiet until Feb 5. All quiet — only the heads-ups below. Date & time · Place · Venue address · Guests · Food · Backup plan · Budget · The moment See what’s below ▸ Feb 5 is when the shopping list opens.",
+   "errors": []
+  }
+ },
+ "calm60-light-1180x820": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 820,
+   "small": [],
+   "overflowX": 4,
+   "parts": [
+    "8 of 8",
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": true,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Quiet until Feb 5. All quiet — only the heads-ups below. Date & time · Place · Venue address · Guests · Food · Backup plan · Budget · The moment See what’s below ▸ Feb 5 is when the shopping list opens.",
+   "errors": []
+  }
+ },
+ "calm20-dark-1440x900": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 8",
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": true,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Quiet until Dec 27. All quiet — only the heads-ups below. Date & time · Place · Venue address · Guests · Food · Backup plan · Budget · The moment See what’s below ▸ Dec 27 is when the shopping list opens.",
+   "errors": []
+  }
+ },
+ "calm20-light-1440x900": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 8",
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": true,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Quiet until Dec 27. All quiet — only the heads-ups below. Date & time · Place · Venue address · Guests · Food · Backup plan · Budget · The moment See what’s below ▸ Dec 27 is when the shopping list opens.",
+   "errors": []
+  }
+ },
+ "calm20-dark-390x844": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 20,
+   "heroBottom": 816,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": true,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Sunday, January 3 · 20 days Winter Cookout Quiet until Dec 27. All quiet — only the heads-ups below. All 8 plan parts handled Date & time · Place · Venue address · Guests · Food · Backup plan · Budget · The moment See wh",
+   "errors": []
+  }
+ },
+ "calm20-light-390x844": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 20,
+   "heroBottom": 816,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": true,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Sunday, January 3 · 20 days Winter Cookout Quiet until Dec 27. All quiet — only the heads-ups below. All 8 plan parts handled Date & time · Place · Venue address · Guests · Food · Backup plan · Budget · The moment See wh",
+   "errors": []
+  }
+ },
+ "calm60entry-dark-1440x900": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 4,
+   "parts": [
+    "8 of 8",
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": true,
+    "wait": true,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Quiet until Feb 5. All quiet — only the heads-ups below. Date & time · Place · Venue address · Guests · Food · Backup plan · Budget · The moment See what’s below ▸ Feb 5 is when the shopping list opens.",
+   "errors": []
+  }
+ },
+ "calm60entry-light-1440x900": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 4,
+   "parts": [
+    "8 of 8",
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": true,
+    "wait": true,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Quiet until Feb 5. All quiet — only the heads-ups below. Date & time · Place · Venue address · Guests · Food · Backup plan · Budget · The moment See what’s below ▸ Feb 5 is when the shopping list opens.",
+   "errors": []
+  }
+ },
+ "calm60entry-dark-390x844": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 20,
+   "heroBottom": 816,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": true,
+    "wait": true,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Friday, February 12 · 60 days Winter Cookout Quiet until Feb 5. All quiet — only the heads-ups below. All 8 plan parts handled Date & time · Place · Venue address · Guests · Food · Backup plan · Budget · The moment See w",
+   "errors": []
+  }
+ },
+ "calm60entry-light-390x844": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 20,
+   "heroBottom": 816,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": true,
+    "wait": true,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Friday, February 12 · 60 days Winter Cookout Quiet until Feb 5. All quiet — only the heads-ups below. All 8 plan parts handled Date & time · Place · Venue address · Guests · Food · Backup plan · Budget · The moment See w",
+   "errors": []
+  }
+ },
+ "seatask-dark-1440x900": {
+  "after": {
+   "ask": "Seat your guests.",
+   "askPx": 46,
+   "askContrast": 14.95,
+   "ctaLabels": [
+    "Open seating"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    13.53
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 4,
+   "parts": [
+    "7 of 8",
+    "0 of 3",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": " Guests · 3 confirmed guests still need seats Seat your guests",
+    "nudge": false
+   },
+   "heroText": "Guests · 3 confirmed guests still need seats Seat your guests. 3 confirmed guests still need seats 0 of 3 confirmed guests are seated Open seating Plan parts 7 of 8 does it L later",
+   "errors": []
+  }
+ },
+ "seatask-light-1440x900": {
+  "after": {
+   "ask": "Seat your guests.",
+   "askPx": 46,
+   "askContrast": 14.59,
+   "ctaLabels": [
+    "Open seating"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    14.59
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 4,
+   "parts": [
+    "7 of 8",
+    "0 of 3",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": " Guests · 3 confirmed guests still need seats Seat your guests",
+    "nudge": false
+   },
+   "heroText": "Guests · 3 confirmed guests still need seats Seat your guests. 3 confirmed guests still need seats 0 of 3 confirmed guests are seated Open seating Plan parts 7 of 8 does it L later",
+   "errors": []
+  }
+ },
+ "seatask-dark-1180x820": {
+  "after": {
+   "ask": "Seat your guests.",
+   "askPx": 38,
+   "askContrast": 14.95,
+   "ctaLabels": [
+    "Open seating"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    13.53
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 820,
+   "small": [],
+   "overflowX": 4,
+   "parts": [
+    "7 of 8",
+    "0 of 3",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": " Guests · 3 confirmed guests still need seats Seat your guests",
+    "nudge": false
+   },
+   "heroText": "Guests · 3 confirmed guests still need seats Seat your guests. 3 confirmed guests still need seats 0 of 3 confirmed guests are seated Open seating Plan parts 7 of 8",
+   "errors": []
+  }
+ },
+ "seatask-light-1180x820": {
+  "after": {
+   "ask": "Seat your guests.",
+   "askPx": 38,
+   "askContrast": 14.59,
+   "ctaLabels": [
+    "Open seating"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    14.59
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 820,
+   "small": [],
+   "overflowX": 4,
+   "parts": [
+    "7 of 8",
+    "0 of 3",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": " Guests · 3 confirmed guests still need seats Seat your guests",
+    "nudge": false
+   },
+   "heroText": "Guests · 3 confirmed guests still need seats Seat your guests. 3 confirmed guests still need seats 0 of 3 confirmed guests are seated Open seating Plan parts 7 of 8",
+   "errors": []
+  }
+ },
+ "seatask-dark-820x1180": {
+  "after": {
+   "ask": "Seat your guests.",
+   "askPx": 46,
+   "askContrast": 14.95,
+   "ctaLabels": [
+    "Open seating"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    13.53
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 1180,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "7 of 8",
+    "0 of 3",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "Calendar Months Today · Mon, Dec 14 Nothing due today — next is Wednesday Wed, F",
+    "nudge": false
+   },
+   "heroText": "Fri, Feb 12 · 60 days Winter Cookout Guests · 3 confirmed guests still need seats Seat your guests. 3 confirmed guests still need seats 0 of 3 confirmed guests are seated Open seating Plan parts 7 of 8",
+   "errors": []
+  }
+ },
+ "seatask-light-820x1180": {
+  "after": {
+   "ask": "Seat your guests.",
+   "askPx": 46,
+   "askContrast": 14.59,
+   "ctaLabels": [
+    "Open seating"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    14.59
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 1180,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "7 of 8",
+    "0 of 3",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "Calendar Months Today · Mon, Dec 14 Nothing due today — next is Wednesday Wed, F",
+    "nudge": false
+   },
+   "heroText": "Fri, Feb 12 · 60 days Winter Cookout Guests · 3 confirmed guests still need seats Seat your guests. 3 confirmed guests still need seats 0 of 3 confirmed guests are seated Open seating Plan parts 7 of 8",
+   "errors": []
+  }
+ },
+ "seatask-dark-390x844": {
+  "after": {
+   "ask": "Seat your guests.",
+   "askPx": 36,
+   "askContrast": 13.53,
+   "ctaLabels": [
+    "Open seating"
+   ],
+   "ctaH": [
+    54
+   ],
+   "ctaContrast": [
+    13.53
+   ],
+   "litKeys": 1,
+   "heroTop": 20,
+   "heroBottom": 816,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "0 of 3",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": " 3 confirmed guests still need seats 0 of 3 confirmed guests are seated Open sea",
+    "nudge": false
+   },
+   "heroText": "Friday, February 12 · 60 days Winter Cookout Seat your guests. 3 confirmed guests still need seats 0 of 3 confirmed guests are seated Open seating Plan parts 7 of 8",
+   "errors": []
+  }
+ },
+ "seatask-light-390x844": {
+  "after": {
+   "ask": "Seat your guests.",
+   "askPx": 36,
+   "askContrast": 14.59,
+   "ctaLabels": [
+    "Open seating"
+   ],
+   "ctaH": [
+    54
+   ],
+   "ctaContrast": [
+    14.59
+   ],
+   "litKeys": 1,
+   "heroTop": 20,
+   "heroBottom": 816,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "0 of 3",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": " 3 confirmed guests still need seats 0 of 3 confirmed guests are seated Open sea",
+    "nudge": false
+   },
+   "heroText": "Friday, February 12 · 60 days Winter Cookout Seat your guests. 3 confirmed guests still need seats 0 of 3 confirmed guests are seated Open seating Plan parts 7 of 8",
+   "errors": []
+  }
+ },
+ "nudge-dark-1440x900": {
+  "after": {
+   "ask": "Nudge the 8 who haven’t replied.",
+   "askPx": 46,
+   "askContrast": 14.95,
+   "ctaLabels": [
+    "Open the nudge"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    13.53
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "7 of 8",
+    "0 of 8",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [
+    1,
+    1
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": true
+   },
+   "heroText": "Guests · 8 haven’t replied — replies were due Saturday Nudge the 8 who haven’t replied. 2 days late 8 haven’t replied — replies were due Saturday 0 of 8 invited have answered Open the nudge Plan parts 7 of 8 does it L la",
+   "errors": []
+  }
+ },
+ "nudge-light-1440x900": {
+  "after": {
+   "ask": "Nudge the 8 who haven’t replied.",
+   "askPx": 46,
+   "askContrast": 14.59,
+   "ctaLabels": [
+    "Open the nudge"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    14.59
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "7 of 8",
+    "0 of 8",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [
+    1,
+    1
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": true
+   },
+   "heroText": "Guests · 8 haven’t replied — replies were due Saturday Nudge the 8 who haven’t replied. 2 days late 8 haven’t replied — replies were due Saturday 0 of 8 invited have answered Open the nudge Plan parts 7 of 8 does it L la",
+   "errors": []
+  }
+ },
+ "nudge-dark-1180x820": {
+  "after": {
+   "ask": "Nudge the 8 who haven’t replied.",
+   "askPx": 38,
+   "askContrast": 14.95,
+   "ctaLabels": [
+    "Open the nudge"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    13.53
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 820,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "7 of 8",
+    "0 of 8",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [
+    1,
+    1
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": true
+   },
+   "heroText": "Guests · 8 haven’t replied — replies were due Saturday Nudge the 8 who haven’t replied. 2 days late 8 haven’t replied — replies were due Saturday 0 of 8 invited have answered Open the nudge Plan parts 7 of 8",
+   "errors": []
+  }
+ },
+ "nudge-light-1180x820": {
+  "after": {
+   "ask": "Nudge the 8 who haven’t replied.",
+   "askPx": 38,
+   "askContrast": 14.59,
+   "ctaLabels": [
+    "Open the nudge"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    14.59
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 820,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "7 of 8",
+    "0 of 8",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [
+    1,
+    1
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": true
+   },
+   "heroText": "Guests · 8 haven’t replied — replies were due Saturday Nudge the 8 who haven’t replied. 2 days late 8 haven’t replied — replies were due Saturday 0 of 8 invited have answered Open the nudge Plan parts 7 of 8",
+   "errors": []
+  }
+ },
+ "nudge-dark-820x1180": {
+  "after": {
+   "ask": "Nudge the 8 who haven’t replied.",
+   "askPx": 46,
+   "askContrast": 14.95,
+   "ctaLabels": [
+    "Open the nudge"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    13.53
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 1180,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "7 of 8",
+    "0 of 8",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [
+    1,
+    1
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": true
+   },
+   "heroText": "Sun, Jan 3 · 20 days Winter Cookout Guests · 8 haven’t replied — replies were due Saturday Nudge the 8 who haven’t replied. 2 days late 8 haven’t replied — replies were due Saturday 0 of 8 invited have answered Open the ",
+   "errors": []
+  }
+ },
+ "nudge-light-820x1180": {
+  "after": {
+   "ask": "Nudge the 8 who haven’t replied.",
+   "askPx": 46,
+   "askContrast": 14.59,
+   "ctaLabels": [
+    "Open the nudge"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    14.59
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 1180,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "7 of 8",
+    "0 of 8",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [
+    1,
+    1
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": true
+   },
+   "heroText": "Sun, Jan 3 · 20 days Winter Cookout Guests · 8 haven’t replied — replies were due Saturday Nudge the 8 who haven’t replied. 2 days late 8 haven’t replied — replies were due Saturday 0 of 8 invited have answered Open the ",
+   "errors": []
+  }
+ },
+ "nudge-dark-390x844": {
+  "after": {
+   "ask": "Nudge the 8 who haven’t replied.",
+   "askPx": 36,
+   "askContrast": 13.53,
+   "ctaLabels": [
+    "Open the nudge"
+   ],
+   "ctaH": [
+    54
+   ],
+   "ctaContrast": [
+    13.53
+   ],
+   "litKeys": 1,
+   "heroTop": 20,
+   "heroBottom": 816,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "0 of 8",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": true
+   },
+   "heroText": "Sunday, January 3 · 20 days Winter Cookout Nudge the 8 who haven’t replied. 2 days late 8 haven’t replied — replies were due Saturday 0 of 8 invited have answered Open the nudge Plan parts 7 of 8",
+   "errors": []
+  }
+ },
+ "nudge-light-390x844": {
+  "after": {
+   "ask": "Nudge the 8 who haven’t replied.",
+   "askPx": 36,
+   "askContrast": 14.59,
+   "ctaLabels": [
+    "Open the nudge"
+   ],
+   "ctaH": [
+    54
+   ],
+   "ctaContrast": [
+    14.59
+   ],
+   "litKeys": 1,
+   "heroTop": 20,
+   "heroBottom": 816,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "0 of 8",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": true
+   },
+   "heroText": "Sunday, January 3 · 20 days Winter Cookout Nudge the 8 who haven’t replied. 2 days late 8 haven’t replied — replies were due Saturday 0 of 8 invited have answered Open the nudge Plan parts 7 of 8",
+   "errors": []
+  }
+ },
+ "late-dark-1440x900": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [
+    {
+     "who": "See all 14 in your checklist",
+     "w": 200,
+     "h": 32
+    }
+   ],
+   "overflowX": 0,
+   "parts": [
+    "9 of 9",
+    "8 of 8"
+   ],
+   "late": [
+    14,
+    14,
+    14,
+    14
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "10 days until Thursday, December 24 14 late — still worth doing, or tick them off below. 14 late: Test Venue: Event start & end time Test Venue: Insurance / COI requirements Test DJ: Payment terms Test Venue: Venue acces",
+   "errors": []
+  }
+ },
+ "late-light-1440x900": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [
+    {
+     "who": "See all 14 in your checklist",
+     "w": 200,
+     "h": 32
+    }
+   ],
+   "overflowX": 0,
+   "parts": [
+    "9 of 9",
+    "8 of 8"
+   ],
+   "late": [
+    14,
+    14,
+    14,
+    14
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "10 days until Thursday, December 24 14 late — still worth doing, or tick them off below. 14 late: Test Venue: Event start & end time Test Venue: Insurance / COI requirements Test DJ: Payment terms Test Venue: Venue acces",
+   "errors": []
+  }
+ },
+ "late-dark-1180x820": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 820,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "9 of 9",
+    "8 of 8"
+   ],
+   "late": [
+    14,
+    14,
+    14,
+    14
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "10 days until Thursday, December 24 14 late — still worth doing, or tick them off below. 14 late: Test Venue: Event start & end time Test Venue: Insurance / COI requirements Test DJ: Payment terms Test Venue: Venue acces",
+   "errors": []
+  }
+ },
+ "late-light-1180x820": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 820,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "9 of 9",
+    "8 of 8"
+   ],
+   "late": [
+    14,
+    14,
+    14,
+    14
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "10 days until Thursday, December 24 14 late — still worth doing, or tick them off below. 14 late: Test Venue: Event start & end time Test Venue: Insurance / COI requirements Test DJ: Payment terms Test Venue: Venue acces",
+   "errors": []
+  }
+ },
+ "late-dark-390x844": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 20,
+   "heroBottom": 816,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 8"
+   ],
+   "late": [
+    14,
+    14
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Thursday, December 24 · 10 days Winter Cookout 10 days until Thursday, December 24 14 late — still worth doing, or tick them off below. 14 late: Test Venue: Event start & end time Test Venue: Insurance / COI requirements",
+   "errors": []
+  }
+ },
+ "late-light-390x844": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 20,
+   "heroBottom": 816,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 8"
+   ],
+   "late": [
+    14,
+    14
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Thursday, December 24 · 10 days Winter Cookout 10 days until Thursday, December 24 14 late — still worth doing, or tick them off below. 14 late: Test Venue: Event start & end time Test Venue: Insurance / COI requirements",
+   "errors": []
+  }
+ },
+ "late20-dark-1440x900": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [
+    {
+     "who": "Open your checklist",
+     "w": 158,
+     "h": 32
+    }
+   ],
+   "overflowX": 0,
+   "parts": [
+    "9 of 9",
+    "8 of 8"
+   ],
+   "late": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "20 days until Sunday, January 3 3 late — still worth doing, or tick them off below. 3 late: Test Venue: Event start & end time Test Venue: Insurance / COI requirements Test DJ: Payment terms Open your checklist",
+   "errors": []
+  }
+ },
+ "late20-light-1440x900": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [
+    {
+     "who": "Open your checklist",
+     "w": 158,
+     "h": 32
+    }
+   ],
+   "overflowX": 0,
+   "parts": [
+    "9 of 9",
+    "8 of 8"
+   ],
+   "late": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "20 days until Sunday, January 3 3 late — still worth doing, or tick them off below. 3 late: Test Venue: Event start & end time Test Venue: Insurance / COI requirements Test DJ: Payment terms Open your checklist",
+   "errors": []
+  }
+ },
+ "late20-dark-390x844": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 20,
+   "heroBottom": 816,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 8"
+   ],
+   "late": [
+    3,
+    3
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Sunday, January 3 · 20 days Winter Cookout 20 days until Sunday, January 3 3 late — still worth doing, or tick them off below. 3 late: Test Venue: Event start & end time Test Venue: Insurance / COI requirements Test DJ: ",
+   "errors": []
+  }
+ },
+ "late20-light-390x844": {
+  "after": {
+   "ask": "",
+   "askPx": null,
+   "askContrast": null,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 20,
+   "heroBottom": 816,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "8 of 8"
+   ],
+   "late": [
+    3,
+    3
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Sunday, January 3 · 20 days Winter Cookout 20 days until Sunday, January 3 3 late — still worth doing, or tick them off below. 3 late: Test Venue: Event start & end time Test Venue: Insurance / COI requirements Test DJ: ",
+   "errors": []
+  }
+ },
+ "budget-dark-1440x900": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 46,
+   "askContrast": 14.95,
+   "ctaLabels": [
+    "Plan with $600"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    13.53
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "7 of 8",
+    "7 of 8",
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Budget · $600 suggested How much do you want to spend? Lean Less than your plan’s $531 $100 $13 a head Mid‑range Less than your plan’s $531 $300 $38 a head All-out Less than your plan’s $531 $400 $50 a head Covers your p",
+   "errors": []
+  }
+ },
+ "budget-light-1440x900": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 46,
+   "askContrast": 14.59,
+   "ctaLabels": [
+    "Plan with $600"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    14.59
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "7 of 8",
+    "7 of 8",
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Budget · $600 suggested How much do you want to spend? Lean Less than your plan’s $531 $100 $13 a head Mid‑range Less than your plan’s $531 $300 $38 a head All-out Less than your plan’s $531 $400 $50 a head Covers your p",
+   "errors": []
+  }
+ },
+ "budget-dark-390x844": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 31,
+   "askContrast": 13.53,
+   "ctaLabels": [
+    "Plan with $600"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    13.53
+   ],
+   "litKeys": 1,
+   "heroTop": 20,
+   "heroBottom": 936,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "7 of 8",
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Sunday, January 3 · 20 days Winter Cookout How much do you want to spend? Lean Less than your plan’s $531 $100 $13 a head Mid‑range Less than your plan’s $531 $300 $38 a head All-out Less than your plan’s $531 $400 $50 a",
+   "errors": []
+  }
+ },
+ "budget-light-390x844": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 31,
+   "askContrast": 14.59,
+   "ctaLabels": [
+    "Plan with $600"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    14.59
+   ],
+   "litKeys": 1,
+   "heroTop": 20,
+   "heroBottom": 936,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "7 of 8",
+    "8 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Sunday, January 3 · 20 days Winter Cookout How much do you want to spend? Lean Less than your plan’s $531 $100 $13 a head Mid‑range Less than your plan’s $531 $300 $38 a head All-out Less than your plan’s $531 $400 $50 a",
+   "errors": []
+  }
+ },
+ "seats-dark-1440x900": {
+  "after": {
+   "ask": "Seat your guests.",
+   "askPx": 46,
+   "askContrast": 14.95,
+   "ctaLabels": [
+    "Open seating"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    13.53
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [
+    {
+     "who": "Tia",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Jon",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Ada",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Dee",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Ray",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Bo",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Sam",
+     "w": 34,
+     "h": 34
+    }
+   ],
+   "overflowX": 4,
+   "parts": [
+    "7 of 8",
+    "7 of 12",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": " Guests · 5 confirmed guests still need seats Seat your guests",
+    "nudge": false
+   },
+   "heroText": "Guests · 5 confirmed guests still need seats Seat your guests. 5 confirmed guests still need seats 7 of 12 confirmed guests are seated Open seating Plan parts 7 of 8 does it L later",
+   "errors": []
+  }
+ },
+ "seats-light-1440x900": {
+  "after": {
+   "ask": "Seat your guests.",
+   "askPx": 46,
+   "askContrast": 14.59,
+   "ctaLabels": [
+    "Open seating"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    14.59
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [
+    {
+     "who": "Tia",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Jon",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Ada",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Dee",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Ray",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Bo",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Sam",
+     "w": 34,
+     "h": 34
+    }
+   ],
+   "overflowX": 4,
+   "parts": [
+    "7 of 8",
+    "7 of 12",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": " Guests · 5 confirmed guests still need seats Seat your guests",
+    "nudge": false
+   },
+   "heroText": "Guests · 5 confirmed guests still need seats Seat your guests. 5 confirmed guests still need seats 7 of 12 confirmed guests are seated Open seating Plan parts 7 of 8 does it L later",
+   "errors": []
+  }
+ },
+ "seats-dark-1180x820": {
+  "after": {
+   "ask": "Seat your guests.",
+   "askPx": 38,
+   "askContrast": 14.95,
+   "ctaLabels": [
+    "Open seating"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    13.53
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 820,
+   "small": [
+    {
+     "who": "Tia",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Jon",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Ada",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Dee",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Ray",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Bo",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Sam",
+     "w": 34,
+     "h": 34
+    }
+   ],
+   "overflowX": 4,
+   "parts": [
+    "7 of 8",
+    "7 of 12",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": " Guests · 5 confirmed guests still need seats Seat your guests",
+    "nudge": false
+   },
+   "heroText": "Guests · 5 confirmed guests still need seats Seat your guests. 5 confirmed guests still need seats 7 of 12 confirmed guests are seated Open seating Plan parts 7 of 8",
+   "errors": []
+  }
+ },
+ "seats-light-1180x820": {
+  "after": {
+   "ask": "Seat your guests.",
+   "askPx": 38,
+   "askContrast": 14.59,
+   "ctaLabels": [
+    "Open seating"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    14.59
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 820,
+   "small": [
+    {
+     "who": "Tia",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Jon",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Ada",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Dee",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Ray",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Bo",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Sam",
+     "w": 34,
+     "h": 34
+    }
+   ],
+   "overflowX": 4,
+   "parts": [
+    "7 of 8",
+    "7 of 12",
+    "Plan parts 7 of 8",
+    "7 of 8"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": " Guests · 5 confirmed guests still need seats Seat your guests",
+    "nudge": false
+   },
+   "heroText": "Guests · 5 confirmed guests still need seats Seat your guests. 5 confirmed guests still need seats 7 of 12 confirmed guests are seated Open seating Plan parts 7 of 8",
+   "errors": []
+  }
+ },
+ "seats-dark-390x844": {
+  "after": {
+   "ask": "Seat your guests.",
+   "askPx": 36,
+   "askContrast": 13.53,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 844,
+   "small": [
+    {
+     "who": "Tia",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Jon",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Ada",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Dee",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Ray",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Bo",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Sam",
+     "w": 34,
+     "h": 34
+    }
+   ],
+   "overflowX": 0,
+   "parts": [
+    "3 of 12",
+    "7 of 8",
+    "12 of 12",
+    "7 of 12"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": " 5 confirmed guests still need seats · 7 of 12 confirmed guests are seated Table",
+    "nudge": false
+   },
+   "heroText": "Worth having a plan for If perishable sides sit out in the heat too long — and more… If the grill flares up or burns someone If grill master flakes or is overwhelmed running it solo all day If run out of charcoal — and m",
+   "errors": []
+  }
+ },
+ "seats-light-390x844": {
+  "after": {
+   "ask": "Seat your guests.",
+   "askPx": 36,
+   "askContrast": 14.59,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 844,
+   "small": [
+    {
+     "who": "Tia",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Jon",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Ada",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Dee",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Ray",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Bo",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Sam",
+     "w": 34,
+     "h": 34
+    }
+   ],
+   "overflowX": 0,
+   "parts": [
+    "3 of 12",
+    "7 of 8",
+    "12 of 12",
+    "7 of 12"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": " 5 confirmed guests still need seats · 7 of 12 confirmed guests are seated Table",
+    "nudge": false
+   },
+   "heroText": "Worth having a plan for If perishable sides sit out in the heat too long — and more… If the grill flares up or burns someone If grill master flakes or is overwhelmed running it solo all day If run out of charcoal — and m",
+   "errors": []
+  }
+ },
+ "seats-dark-820x1180": {
+  "after": {
+   "ask": "Seat your guests.",
+   "askPx": 49.2,
+   "askContrast": 13.53,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 1180,
+   "small": [
+    {
+     "who": "Tia",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Jon",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Ada",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Dee",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Ray",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Bo",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Sam",
+     "w": 34,
+     "h": 34
+    }
+   ],
+   "overflowX": 0,
+   "parts": [
+    "3 of 12",
+    "7 of 12",
+    "1 of 2",
+    "7 of 12"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": " 5 confirmed guests still need seats · 7 of 12 confirmed guests are seated Table",
+    "nudge": false
+   },
+   "heroText": "Worth having a plan for If perishable sides sit out in the heat too long, or raw meat cross-contaminates cooked If the grill flares up or burns someone If grill master flakes or is overwhelmed running it solo all day If ",
+   "errors": []
+  }
+ },
+ "seats-light-820x1180": {
+  "after": {
+   "ask": "Seat your guests.",
+   "askPx": 49.2,
+   "askContrast": 14.59,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 1180,
+   "small": [
+    {
+     "who": "Tia",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Jon",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Ada",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Dee",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Ray",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Bo",
+     "w": 34,
+     "h": 34
+    },
+    {
+     "who": "Sam",
+     "w": 34,
+     "h": 34
+    }
+   ],
+   "overflowX": 0,
+   "parts": [
+    "3 of 12",
+    "7 of 12",
+    "1 of 2",
+    "7 of 12"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": " 5 confirmed guests still need seats · 7 of 12 confirmed guests are seated Table",
+    "nudge": false
+   },
+   "heroText": "Worth having a plan for If perishable sides sit out in the heat too long, or raw meat cross-contaminates cooked If the grill flares up or burns someone If grill master flakes or is overwhelmed running it solo all day If ",
+   "errors": []
+  }
+ },
+ "spacepart-dark-1440x900": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 46,
+   "askContrast": 14.95,
+   "ctaLabels": [
+    "Plan with $700"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    13.53
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "3 of 5",
+    "3 of 5"
+   ],
+   "late": [
+    1,
+    1
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Budget · $700 suggested How much do you want to spend? Christmas week prices Lean Less than your plan’s $610 $200 $8 a head Mid‑range Less than your plan’s $610 $500 $20 a head All-out Covers your plan’s $610 $700 $28 a ",
+   "errors": []
+  }
+ },
+ "spacepart-light-1440x900": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 46,
+   "askContrast": 14.59,
+   "ctaLabels": [
+    "Plan with $700"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    14.59
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "3 of 5",
+    "3 of 5"
+   ],
+   "late": [
+    1,
+    1
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Budget · $700 suggested How much do you want to spend? Christmas week prices Lean Less than your plan’s $610 $200 $8 a head Mid‑range Less than your plan’s $610 $500 $20 a head All-out Covers your plan’s $610 $700 $28 a ",
+   "errors": []
+  }
+ },
+ "spacepart-dark-1180x820": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 38,
+   "askContrast": 14.95,
+   "ctaLabels": [
+    "Plan with $700"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    13.53
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 820,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "3 of 5",
+    "3 of 5"
+   ],
+   "late": [
+    1,
+    1
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Budget · $700 suggested How much do you want to spend? Christmas week prices Lean Less than your plan’s $610 $200 $8 a head Mid‑range Less than your plan’s $610 $500 $20 a head All-out Covers your plan’s $610 $700 $28 a ",
+   "errors": []
+  }
+ },
+ "spacepart-light-1180x820": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 38,
+   "askContrast": 14.59,
+   "ctaLabels": [
+    "Plan with $700"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    14.59
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 820,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "3 of 5",
+    "3 of 5"
+   ],
+   "late": [
+    1,
+    1
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Budget · $700 suggested How much do you want to spend? Christmas week prices Lean Less than your plan’s $610 $200 $8 a head Mid‑range Less than your plan’s $610 $500 $20 a head All-out Covers your plan’s $610 $700 $28 a ",
+   "errors": []
+  }
+ },
+ "spacepart-dark-390x844": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 36,
+   "askContrast": 13.53,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "1 of 11",
+    "3 of 5",
+    "0 of 3"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Worth having a plan for If menu locked before allergies collected If egg dishes and fruit sitting out past two hours If a guest who has been drinking drives home If scrambled eggs cooked to order for a crowd If final hea",
+   "errors": []
+  }
+ },
+ "spacepart-light-390x844": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 36,
+   "askContrast": 14.59,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "1 of 11",
+    "3 of 5",
+    "0 of 3"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Worth having a plan for If menu locked before allergies collected If egg dishes and fruit sitting out past two hours If a guest who has been drinking drives home If scrambled eggs cooked to order for a crowd If final hea",
+   "errors": []
+  }
+ },
+ "space-dark-1440x900": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 46,
+   "askContrast": 14.95,
+   "ctaLabels": [
+    "Plan with $700"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    13.53
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "3 of 5",
+    "3 of 5",
+    "2 of 4"
+   ],
+   "late": [
+    1,
+    1
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Budget · $700 suggested How much do you want to spend? Christmas week prices Lean Less than your plan’s $610 $200 $8 a head Mid‑range Less than your plan’s $610 $500 $20 a head All-out Covers your plan’s $610 $700 $28 a ",
+   "errors": []
+  }
+ },
+ "space-light-1440x900": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 46,
+   "askContrast": 14.59,
+   "ctaLabels": [
+    "Plan with $700"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    14.59
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 900,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "3 of 5",
+    "3 of 5",
+    "2 of 4"
+   ],
+   "late": [
+    1,
+    1
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Budget · $700 suggested How much do you want to spend? Christmas week prices Lean Less than your plan’s $610 $200 $8 a head Mid‑range Less than your plan’s $610 $500 $20 a head All-out Covers your plan’s $610 $700 $28 a ",
+   "errors": []
+  }
+ },
+ "space-dark-1180x820": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 38,
+   "askContrast": 14.95,
+   "ctaLabels": [
+    "Plan with $700"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    13.53
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 820,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "3 of 5",
+    "3 of 5",
+    "2 of 4"
+   ],
+   "late": [
+    1,
+    1
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Budget · $700 suggested How much do you want to spend? Christmas week prices Lean Less than your plan’s $610 $200 $8 a head Mid‑range Less than your plan’s $610 $500 $20 a head All-out Covers your plan’s $610 $700 $28 a ",
+   "errors": []
+  }
+ },
+ "space-light-1180x820": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 38,
+   "askContrast": 14.59,
+   "ctaLabels": [
+    "Plan with $700"
+   ],
+   "ctaH": [
+    58
+   ],
+   "ctaContrast": [
+    14.59
+   ],
+   "litKeys": 1,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 820,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "3 of 5",
+    "3 of 5",
+    "2 of 4"
+   ],
+   "late": [
+    1,
+    1
+   ],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Budget · $700 suggested How much do you want to spend? Christmas week prices Lean Less than your plan’s $610 $200 $8 a head Mid‑range Less than your plan’s $610 $500 $20 a head All-out Covers your plan’s $610 $700 $28 a ",
+   "errors": []
+  }
+ },
+ "space-dark-390x844": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 36,
+   "askContrast": 13.53,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "1 of 11",
+    "3 of 5",
+    "0 of 3",
+    "2 of 4"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Worth having a plan for If menu locked before allergies collected If egg dishes and fruit sitting out past two hours If a guest who has been drinking drives home If scrambled eggs cooked to order for a crowd If final hea",
+   "errors": []
+  }
+ },
+ "space-light-390x844": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 36,
+   "askContrast": 14.59,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 844,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "1 of 11",
+    "3 of 5",
+    "0 of 3",
+    "2 of 4"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Worth having a plan for If menu locked before allergies collected If egg dishes and fruit sitting out past two hours If a guest who has been drinking drives home If scrambled eggs cooked to order for a crowd If final hea",
+   "errors": []
+  }
+ },
+ "space-dark-820x1180": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 49.2,
+   "askContrast": 13.53,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 1180,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "1 of 11",
+    "0 of 4",
+    "3 of 5",
+    "0 of 3"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Worth having a plan for If menu locked before allergies collected If egg dishes and fruit sitting out past two hours If a guest who has been drinking drives home If scrambled eggs cooked to order for a crowd If final hea",
+   "errors": []
+  }
+ },
+ "space-light-820x1180": {
+  "after": {
+   "ask": "How much do you want to spend?",
+   "askPx": 49.2,
+   "askContrast": 14.59,
+   "ctaLabels": [],
+   "ctaH": [],
+   "ctaContrast": [],
+   "litKeys": 0,
+   "heroTop": 0,
+   "heroBottom": 0,
+   "vh": 1180,
+   "small": [],
+   "overflowX": 0,
+   "parts": [
+    "1 of 11",
+    "0 of 4",
+    "3 of 5",
+    "0 of 3"
+   ],
+   "late": [],
+   "says": {
+    "quiet": false,
+    "wait": false,
+    "seat": "",
+    "nudge": false
+   },
+   "heroText": "Worth having a plan for If menu locked before allergies collected If egg dishes and fruit sitting out past two hours If a guest who has been drinking drives home If scrambled eggs cooked to order for a crowd If final hea",
+   "errors": []
+  }
+ }
+}
