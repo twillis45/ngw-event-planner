@@ -43,6 +43,7 @@ import {
   lodgingTitleFor, lodgingTitleIsReal, lodgingTrouble, lodgingProvenance, lodgingRankBasis, lodgingPriceHistory,
   STAY_FROM_CONFIRMATION, STAY_FROM_PLAN, lodgingIsHeld, stayTotals, isHostBookedRental, isPairTrip, checkTypedDeposit, checkPayBy, dollarsText,
   lookupTargets, needsLookup, isLiveOption,
+  LODGING_MUST_HAVES, mustHaveBasis, mustHavesFor, suggestedMustHaves,
 } from '@app/lib/lodgingIntel';
 import { buildTravelPlan, nextLodgingStatus, LODGING_STATUS_LABEL } from '@app/lib/travelPlan';
 import { roomPlanPeople, roomPlanOf, startRoomPlan, setRoomCount, renameRoom, assignRoom, cycleHabit, drawLots, unplaced, roomListText, HABIT_MARK } from '@app/lib/roomPlan';
@@ -73,6 +74,8 @@ import { saveEvent as cloudSaveEvent } from '@app/lib/api/events';
 import { recordSaveResult, getEventSyncStatus, SYNC_STATUS_LABEL } from '@app/lib/api/syncState';
 import { randomId } from '@app/lib/eventIds';
 import { neuOn } from './neuMode.js';
+import { stayWords } from '@app/lib/stayWords';
+const neuLook = () => { try { return neuOn(window.location.search); } catch { return false; } };
 import './neu.css';
 import { Glyph } from './glyphs';
 
@@ -133,7 +136,11 @@ export default function LodgingCockpit() {
     (events.find((e) => e && e.id === lastId) ? lastId : (events[0] && events[0].id)) || null);
   const event = events.find((e) => e && e.id === eventId) || null;
   // A trip for two names where YOU are staying; a gathering names where everyone is.
-  const stayHead = event && (/trip|couple/i.test(String(event.type || '')) || Number(event.guestCount) === 2 || !!String(event.venueCountry || '').trim()) ? 'Where you are staying' : 'Where everyone stays';
+  // ONE reading of "is this a stay for two or a trip" (was read twice, in two spellings: here and in the venue line below), and ONE table of words for it
+  // (stayWords): the eyebrow, the venue line's name, its change key. "The party" was a Birthday's word leaking into a stay flow (owner 12/15/2026).
+  const pairStay = !!event && (/trip|couple/i.test(String(event.type || '')) || Number(event.guestCount) === 2 || !!String(event.venueCountry || '').trim());
+  const W = stayWords(pairStay);
+  const stayHead = W.head;
 
   // ── THE BACKSTOP (gap H1, 11/12/2026) ──────────────────────────────────
   // The pass sells lodging coordination as destination toolkit. Every door in
@@ -472,19 +479,22 @@ export default function LodgingCockpit() {
           {/* THE STEPS AS LIGHTS (canvas LD1-LD3, ?neu=1): five lights, done green, here blue, the rest dark wells, then
               where you are and "4 of 5". Each light is the same jump the word rail makes; the word rail hides under the flag. */}
           <div className="neu-lc-steps" data-neu-lc-steps>
-            <span className="neu-lc-dots">
+            {/* ONE LINE, never wrapped: "Step 2 of 5 · Go look" (the label and the count were two flex children that broke into three lines at
+                190px). The five steps are touch-size keys, each holding one shared status dot (.neu-light: done green, here blue, later grey). */}
+            <p className="neu-lc-step-line" data-lc-step-line>Step {Math.max(0, LODGING_STAGES.indexOf(stage)) + 1} of {LODGING_STAGES.length} · {STEP_LABEL[stage]}</p>
+            <span className="neu-lc-dots" role="group" aria-label="The five steps">
               {LODGING_STAGES.map((s) => {
                 const st = derived.steps.find((x) => x.id === s) || {};
                 const on = s === stage;
                 return (
                   <button key={s} type="button" onClick={() => setViewing(s === derived.stage ? null : s)}
-                    className={'neu-lc-dot' + (on ? ' is-on' : st.done ? ' is-done' : '')}
-                    aria-label={STEP_LABEL[s] + (on ? ', here' : st.done ? ', done' : '')} aria-current={on ? 'step' : undefined} />
+                    className={'neu-lc-dot' + (on ? ' is-on' : st.done ? ' is-done' : '')} data-lc-step-key
+                    aria-label={STEP_LABEL[s] + (on ? ', here' : st.done ? ', done' : '')} aria-current={on ? 'step' : undefined}>
+                    <i className={'neu-light ' + (on ? 'is-now' : st.done ? 'is-done' : 'is-open')} aria-hidden="true" />
+                  </button>
                 );
               })}
             </span>
-            <span className="neu-lc-step-t">{STEP_LABEL[stage]}</span>
-            <span className="neu-lc-step-n">{Math.max(0, LODGING_STAGES.indexOf(stage)) + 1} of {LODGING_STAGES.length}</span>
           </div>
         </aside>
 
@@ -526,7 +536,7 @@ export default function LodgingCockpit() {
             let vf = {}; try { vf = venueFor(event) || {}; } catch { vf = {}; }
             if (!vf.isSet) return null;
             // A trip names where it is STAYING (type or a country said), so the line and key say so; same write underneath.
-            const tripSaid = /trip/i.test(String(event.type || '')) || !!String(event.venueCountry || '').trim();
+            const tripSaid = pairStay;
             const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
             const partyHotel = !vf.isHome && !String(stay.hotelName || '').trim()
               && /\b(hotel|inn|suites|resort|marriott|hilton|hyatt|sheraton|westin|lodge|motel|courtyard|hampton)\b/i.test(String(vf.display || ''));
@@ -535,8 +545,8 @@ export default function LodgingCockpit() {
                 <p className="lc-note" data-stay-party>
                   {/* The one place line (formatVenueAddress): a picked address already
                       carries its town, so the town is not said twice. */}
-                  {tripSaid ? 'Your stay' : 'The party'}: <b>{vf.isHome ? (tripSaid ? 'with people' : 'your place') : formatVenueAddress(event)}</b>{vf.isHome && vf.townLine ? ` · ${vf.townLine}` : ''}
-                  {' · '}<button type="button" className="lc-link tap-44" onClick={goAddVenue}>{tripSaid ? 'Change it' : 'Change the venue'}</button>
+                  {W.place}: <b>{vf.isHome ? W.home : formatVenueAddress(event)}</b>{vf.isHome && vf.townLine ? ` · ${vf.townLine}` : ''}
+                  {' '}<button type="button" className="lc-link tap-44" data-lc-key onClick={goAddVenue}>{W.change}</button>
                 </p>
                 {partyHotel && (
                   <div className="lc-ctas">
@@ -580,14 +590,19 @@ export default function LodgingCockpit() {
                 Shortening the SENTENCE costs neither: every fact the board
                 named is here, the CTA is visible, and it is three lines
                 instead of six. */}
-            <p className="lc-venuegap">
-              <strong>The venue address isn’t set yet.</strong>{' '}
-              Rooms booked now can be an hour away, and most aren’t
-              refundable — ask hotels to <em>hold</em> instead.
-              <button type="button" className="lc-link tap-44" onClick={goAddVenue}>
+            <div className="lc-venuegap" role="note">
+              {/* The same facts the board's pros required, with the two claims the app cannot back taken out: "an hour away" (no distance is
+                  computed) and "most aren't refundable" (no refund data is held; some rates are non-refundable, which is true everywhere). */}
+              <i className="neu-light is-needs" aria-hidden="true" />
+              <span className="lc-venuegap-t">
+                <strong>The venue address isn’t set yet.</strong>{' '}
+                Rooms booked now can land far from the venue, and some rates
+                aren’t refundable — ask hotels to <em>hold</em> instead.
+              </span>
+              <button type="button" className="lc-link tap-44" data-lc-key onClick={goAddVenue}>
                 Add the venue address
               </button>
-            </p></>
+            </div></>
           )}
           {/* WHO SLEEPS WHERE LANDS ON THE ROOMS (owner screenshot 12/9 10:57 PM, "doesn't go to correct place"): the
               step "Plan who sleeps where" sends focus=rooms, but the room plan lived only in On the books, and a focus
@@ -1643,8 +1658,11 @@ function Looking({ event, patch }) {
     </Panel>
   );
 
+  // The depth look lays this step out as one plate: what the search is filtered by, the doors, the paste, and beside them what was brought back.
+  const neu = neuLook();
   return (
-    <>
+    <div className={neu ? 'neu-find' : undefined} data-neu-find={neu ? '' : undefined}>
+      <div className={neu ? 'neu-find-do' : undefined}>
       {/* ── CONFIRM WHAT THE HOUSE NEEDS BEFORE OPENING A DOOR ────────────
           Host, 2026-10-02: "shouldn't the host be able to confirm or add
           musts before search?" They could not — this control lived only in
@@ -1655,11 +1673,15 @@ function Looking({ event, patch }) {
           those buttons open. A host was having their search narrowed by a
           list they had never been shown. Same component the shell renders —
           extracted, not copied. */}
-      <Panel label="WHAT THE HOUSE NEEDS">
-        <MustHaves event={event} style={{ margin: 0 }}
-          onChange={(ids) => patch({ lodgingMustHaves: ids }, { keepPeek: true })} />
-      </Panel>
-      <Panel label="THREE DOORS">
+      {/* The depth look puts the doors first (the step's job) and the needs list after the paste field; the line saying which needs narrow the
+          doors' own search stays beside the doors (below). The older look keeps the list above them. */}
+      {!neu && (
+        <Panel label="WHAT THE HOUSE NEEDS">
+          <MustHaves event={event} style={{ margin: 0 }}
+            onChange={(ids) => patch({ lodgingMustHaves: ids }, { keepPeek: true })} />
+        </Panel>
+      )}
+      <Panel label={neu ? 'Open a search site' : 'THREE DOORS'}>
         <div className="lc-ctas lc-doors">
           {/* THREE ON ONE LINE. "Search Airbnb / Open Vrbo / Search hotels" cannot
               fit 361pt at a legible size — the third fell past the mask. The
@@ -1681,6 +1703,14 @@ function Looking({ event, patch }) {
             AIRBNB'S list, putting its budget and must-have filters into a
             sentence covering doors that never took them. Both halves are fixed
             here from the same source the live sheet uses. */}
+        {neu && (() => {
+          const filtering = mustHavesFor(event).filter((m) => m.search);
+          return filtering.length > 0 && (
+            <p className="lc-note lc-filters-note" data-find-filters>
+              {filtering.map((m) => m.label).join(' and ')} {filtering.length === 1 ? 'narrows' : 'narrow'} the search itself — these open already filtered. The rest of what the house needs sorts what comes back; it hides nothing.
+            </p>
+          );
+        })()}
         {links[0] && (
           <p className="lc-note">
             {links.every((l) => l.carriesDates) ? 'These open' : 'Airbnb and Vrbo open'} with your own answers already in it — {appliedByEveryDoor(links).join(' · ')}.
@@ -1732,7 +1762,7 @@ function Looking({ event, patch }) {
           </div>
         )}
       </Panel>
-      <Panel label={wentLooking ? 'Now bring one back' : 'Bring one back'}>
+      <Panel label={neu ? 'Paste a link or results page' : (wentLooking ? 'Now bring one back' : 'Bring one back')}>
         {/* THE WAIT, SAID OUT LOUD. Twenty reads take about eighteen seconds,
             which is a long time to watch a button say "Reading…". The host
             agreed to the longer wait for more places; this is the half of
@@ -1912,17 +1942,122 @@ function Looking({ event, patch }) {
             button rather than a read behind their back); full and it reads what
             is there. Pasting into the box still fires the extraction on its own,
             so this is the fallback for typed or dragged text. */}
-        <button className="cta" onClick={async () => {
+        <button className={neu ? 'cta neu-key is-lit' : 'cta'} onClick={async () => {
           if (text.trim()) { add(); return; }
           try {
             const t = await navigator.clipboard.readText();
             if (!t || !t.trim()) { setReadErr('Nothing copied yet — copy a link first.'); return; }
             setText(t); add(t);
           } catch { setReadErr('I couldn’t read the clipboard — paste into the box instead.'); }
-        }}>{busy ? 'Reading…' : (text.trim() ? 'Read what I pasted' : 'Paste what I copied')}</button>
+        }}>{neu && <i className="neu-light is-now" aria-hidden="true" />}{busy ? 'Reading…' : (text.trim() ? 'Read what I pasted' : 'Paste what I copied')}</button>
       </Panel>
+      {neu && <FindNeeds event={event} onChange={(ids) => patch({ lodgingMustHaves: ids }, { keepPeek: true })} />}
       <AlreadySorted event={event} patch={patch} link={unreadLink} />
-    </>
+      </div>
+      {neu && <BroughtBack event={event} patch={patch} />}
+    </div>
+  );
+}
+
+// ── WHAT YOU BROUGHT BACK, BESIDE THE SEARCH (owner 12/15/2026: "needs to be redesigned"; board LD1) ───────────────────────────────
+// The wide screen was 60 percent empty and the step never showed the one thing it collects. These are the shortlist's own rows (the same
+// `lodgingOptions` Weigh them reads, nothing copied): the name, the price the reader found (the stay total, or the nightly rate a hotel card
+// carries), and one Remove key with the same soft remove and undo the shortlist uses (markRemoved / markRestored, below). Nothing is searched.
+const optionPrice = (o) => (o && o.totalPrice != null ? `${formatCurrency(o.totalPrice)} total` : o && o.pricePerNight != null ? `${formatCurrency(o.pricePerNight)} a night` : '');
+function BroughtBack({ event, patch }) {
+  const rows = (event.lodgingOptions || []).filter(isLiveOption);
+  const [undo, setUndo] = useState(null);
+  return (
+    <aside className="neu-find-back" data-neu-find-back>
+      <Panel label={`What you brought back${rows.length ? ` · ${rows.length}` : ''}`}>
+        {rows.length === 0 ? (
+          <p className="lc-body" data-find-empty>
+            Nothing yet. Open a search site, copy one place or the whole results page, and paste it here. It lands in this list.
+          </p>
+        ) : (
+          <ul className="neu-find-list">
+            {rows.map((o) => (
+              <li key={o.id} className="neu-find-row" data-find-row>
+                <span className="neu-find-name">{o.label || 'A place'}</span>
+                <span className="neu-find-meta">{[optionPrice(o), o.sleeps != null ? `sleeps ${o.sleeps}` : ''].filter(Boolean).join(' · ') || 'No price read yet'}</span>
+                <button type="button" className="cta soft neu-find-x" data-find-remove aria-label={`Remove ${o.label || 'this place'} from the list`}
+                  onClick={() => { setUndo({ id: o.id, label: o.label || 'That place' }); patch(markRemoved(event, o.id), { keepPeek: true }); }}>Remove</button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {undo && (
+          <p className="lc-note" role="status" data-find-undo>
+            {undo.label} is off the list.{' '}
+            <button type="button" className="lc-link tap-44" data-lc-key onClick={() => { patch(markRestored(event, undo.id), { keepPeek: true }); setUndo(null); }}>Put it back</button>
+          </p>
+        )}
+      </Panel>
+    </aside>
+  );
+}
+
+// The soft remove and its undo, ONE definition for the shortlist (Weigh them) and the list beside the search (Go look). Only the status changes,
+// so the undo is a one-word write; a removed pick also clears the plan's stay, and the undo puts the pick back.
+function markRemoved(event, id) {
+  const row = (event.lodgingOptions || []).find((o) => o && o.id === id);
+  const next = (event.lodgingOptions || []).map((o) => (o && o.id === id ? { ...o, status: 'removed', wasChosen: o.status === 'chosen' } : o));
+  const stay = (row && row.status === 'chosen') ? { lodging: { ...(event.lodging || {}), hotelName: '' } } : null;
+  return { lodgingOptions: next, ...(stay || null) };
+}
+function markRestored(event, id) {
+  return { lodgingOptions: (event.lodgingOptions || []).map((o) => (o && o.id === id ? { ...o, status: o.wasChosen ? 'chosen' : 'option' } : o)) };
+}
+
+// WHAT THE HOUSE NEEDS, as a plate the host edits (the depth look). The list and its count are the shared reader's (mustHavesFor: the ones that
+// shape the search), the full set is LODGING_MUST_HAVES, the reason on each row is suggestedMustHaves' own sentence: the same three functions the
+// shell's MustHaves reads, so "N of M" can never disagree with what the doors filter by. The top three show; "Show all N" opens the rest.
+function FindNeeds({ event, onChange }) {
+  const [all, setAll] = useState(false);
+  const basis = mustHaveBasis(event);
+  const on = mustHavesFor(event).map((m) => m.id);
+  const toggle = (id) => onChange(on.includes(id) ? on.filter((x) => x !== id) : [...on, id]);
+  const chosen = LODGING_MUST_HAVES.filter((m) => on.includes(m.id));
+  const rest = LODGING_MUST_HAVES.filter((m) => !on.includes(m.id));
+  const whyFor = {};
+  try { for (const s of suggestedMustHaves(event)) whyFor[s.id] = s.why; } catch (_e) { /* rows still render */ }
+  const shown = all ? chosen : chosen.slice(0, 3);
+  return (
+    <Panel label="What the house needs">
+      <p className="neu-find-count" data-find-count>
+        <b>{chosen.length} of {LODGING_MUST_HAVES.length}</b>{basis === 'suggested' ? ' · from your event' : ''}
+      </p>
+      <ul className="req-list neu-find-needs" data-find-needs>
+        {shown.map((m) => (
+          <li key={m.id}>
+            <button type="button" className="req-row" aria-pressed="true" data-find-need onClick={() => toggle(m.id)}
+              aria-label={`${m.label} — asked for${m.search ? ', and it filters the search' : ''}. Tap to drop it.`}>
+              <Glyph name="tick" size={12} className="req-tick" />
+              <span className="req-body">
+                <span className="req-label">{m.label}{m.search && <span className="req-filters"> · filters the search</span>}</span>
+                {whyFor[m.id] && <span className="req-why">{whyFor[m.id]}</span>}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {chosen.length === 0 && <p className="lc-note">Nothing required — every place will pass. Add what matters below.</p>}
+      {chosen.length > 3 && (
+        <button type="button" className="cta soft neu-find-more" data-find-more aria-expanded={all} onClick={() => setAll((v) => !v)}>
+          {all ? 'Show fewer' : `Show all ${chosen.length}`}
+        </button>
+      )}
+      {all && rest.length > 0 && (
+        <div className="chips neu-find-add" data-find-add>
+          {rest.map((m) => (
+            <button key={m.id} type="button" className="chip" aria-pressed="false" data-find-add-one onClick={() => toggle(m.id)}
+              aria-label={`Add ${m.label} to what the house needs${m.search ? ' — it filters the search' : ''}`}>
+              + {m.label}{m.search ? ' ·' : ''}
+            </button>
+          ))}
+        </div>
+      )}
+    </Panel>
   );
 }
 
@@ -2701,23 +2836,12 @@ function Weighing({ event, intel, patch }) {
   const [undo, setUndo] = useState(null);   // { id, label } — the last removal
   const removeOption = (id) => {
     const row = (event.lodgingOptions || []).find((o) => o && o.id === id);
-    const next = (event.lodgingOptions || []).map((o) => (o && o.id === id
-      // wasChosen for the same reason markGone keeps it: if the pick is the
-      // thing being removed, the plan has to stop naming it.
-      ? { ...o, status: 'removed', wasChosen: o.status === 'chosen' }
-      : o));
-    const stay = (row && row.status === 'chosen')
-      ? { lodging: { ...(event.lodging || {}), hotelName: '' } } : null;
     setUndo({ id, label: (row && row.label) || 'That place' });
-    patch({ lodgingOptions: next, ...(stay || null) }, { keepPeek: true });
+    patch(markRemoved(event, id), { keepPeek: true });
   };
   const undoRemove = () => {
     if (!undo) return;
-    patch({
-      lodgingOptions: (event.lodgingOptions || []).map((o) => (o && o.id === undo.id
-        ? { ...o, status: o.wasChosen ? 'chosen' : 'option' }
-        : o)),
-    }, { keepPeek: true });
+    patch(markRestored(event, undo.id), { keepPeek: true });
     setUndo(null);
   };
 
