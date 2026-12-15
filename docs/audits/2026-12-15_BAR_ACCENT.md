@@ -50,9 +50,13 @@ Not changed, and why:
 - `hostv2/test/everyBarReadsTheBarToken.test.mjs` (vitest): the token exists and follows an accent change in a fixture; each inventoried bar reads `var(--neu-c-bar)`; any rule that draws a left bar by shape in any `src/*.css`, or an inline left bar in a `.jsx`, must read the bar token. Red: a literal `#1762B7` (3 failures), `--neu-c-focus` (3), a new `.zz-tab.on::before` bar with `#123456` (1), and the pre-change tree (10).
 - `hostv2/e2e/everyBarIsTheAccent.spec.mjs`: computed color of the rail's selected bar equals the strip's current segment equals the accent, light and dark, 1440 (phone has neither; the token alone is measured). The seed has no part in the now state, so one open segment is set to it. Red against the pre-change build (the token does not exist), green after.
 
-## 4. Regression
+## 4. Regression and measured result
 
-See the final report; names compared with the known live list. Run through `scripts/pwslot.sh`; the machine's load reached 297 during this work and one regression run died with `ERR_CONNECTION_REFUSED` on every page (server gone), so those numbers were discarded and the run repeated.
+After merging `origin/neu-preview` (`58e3a189d`) and rebuilding, through `pwslot.sh`: `litKeyPulses` (4), `everyBarIsTheAccent` (4), `lightLipIsClear` (dark baseline `lightLipBaseline.json` green), `theDepthLookIsAccessible`: 18 passed, 4 skipped (self-pinned specs skip on the mobile project), 1 failed: `theDepthLookIsAccessible:21` light focus ring desktop, which is on the known live list. Vitest: guard test, `theLitKeyIsOneList`, `theDepthLookKeepsWorking` 18/18.
+
+The wider rail, lit-key, typeParity and navigation specs were started three times; two runs died with `ERR_CONNECTION_REFUSED` on every page while the machine's load reached 297 (discarded) and the third was stopped on the coordinator's priority. They are NOT verified here.
+
+Rail bar, computed: light before `rgb(23, 98, 183)`, after `rgb(77, 163, 255)`, 3px wide (desktop 1440; the phone has no rail). Screenshots opened: `before_light_1440_full.png`, `after_light_1440_full.png` (rail bar now the strip's blue); pulse crops `head_light_desktop_peak/trough.png`, `green_light_desktop_trough.png` (all in `hostv2/review-artifacts/bar-accent/`, untracked).
 
 ## Change it in one place
 
