@@ -60,7 +60,7 @@ const read = async (page, sel) => {
         const cs = getComputedStyle(e), r = e.getBoundingClientRect(), k = e.querySelector('.neu-yp-key');
         return { label: (e.getAttribute('data-shell-place') || e.getAttribute('data-side-section') || e.getAttribute('data-yp-part') || '').slice(0, 24),
           on: e.classList.contains('on') && e.getAttribute('aria-current') === 'page', color: k ? getComputedStyle(k).color : cs.color, weight: k ? getComputedStyle(k).fontWeight : cs.fontWeight,
-          outlineW: cs.outlineStyle === 'none' ? 0 : parseFloat(cs.outlineWidth) || 0, cue: cue(e), l: r.left, t: r.top, w: r.width, h: r.height, kb: k ? (({ left, top, right, bottom }) => ({ left, top, right, bottom }))(k.getBoundingClientRect()) : null };
+          outlineW: cs.outlineStyle === 'none' ? 0 : parseFloat(cs.outlineWidth) || 0, cue: cue(e), l: r.left, t: r.top, w: r.width, h: r.height, kb: (() => { const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom }; })() };
       }),
     };
   }, sel);
@@ -89,7 +89,7 @@ const measure = (got, kind) => {
   m.fillVsRail = +ratio(a.fill, rail).toFixed(2);
   m.fillVsSiblingsMin = +Math.min(...off.map((o) => ratio(a.fill, at(got.png, o, kind).fill))).toFixed(2);
   // NOT TOO LOUD (12/14/2026, owner: "selected state is too strong"). markShare = the fraction of the item's own box painted in the
-  // cue's color (every pixel within 24 per channel of the cue color, read from the same screenshot; the selected label is the accent ink (owner 12/15/2026), so the label's own box is left out of the count; a ring, a tint or a taller bar still counts). fillVsRail (above) is the tint. Both have a ceiling in expectClear, so the mark cannot silently grow
+  // cue's color (every pixel within 24 per channel of the cue color, read from the same screenshot; the selected label is the accent ink (owner 12/15/2026), so the row's content box (icon and label, inside the padding) is left out of the count; a ring, a tint or a taller bar still counts). fillVsRail (above) is the tint. Both have a ceiling in expectClear, so the mark cannot silently grow
   // back into a block or a ring-and-tint. The ceilings are measured numbers: see MAX_* below and docs/audits/2026-12-14_RAIL_SOFTER.md.
   const cc = rgbOf(ccss);
   let hit = 0;
