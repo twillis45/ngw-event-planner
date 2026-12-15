@@ -44,6 +44,9 @@ export const collect = () => {
       const x = cs.right !== 'auto' ? r.left + el.clientLeft + el.clientWidth - parseFloat(cs.right) - w : r.left + el.clientLeft + parseFloat(cs.left);
       box = { x, y: r.top + el.clientTop + top, w, h };
     }
+    // a sheet or a plate can sit over a dot that is still in the page: only a dot the eye can reach (the topmost thing at its center) is read from pixels
+    const hit = !!box && (() => { const t = document.elementFromPoint(box.x + box.w / 2, box.y + box.h / 2); return !!t && (t === el || el.contains(t)); })();
+    if (box && !hit) box = null;
     out.push({ kind, state, pseudo: pseudo || '', style: el.getAttribute('style') || '', bgImage: cs.backgroundImage, shadow: cs.boxShadow, tile: tileBg(el), box });
   };
   for (const row of document.querySelectorAll('.board[data-shell-view="plan"] .yp-row, .srail .srail-g:has(.srail-prog) > .srail-row')) {
