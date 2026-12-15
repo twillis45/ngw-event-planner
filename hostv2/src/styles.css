@@ -11020,3 +11020,6 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 [data-day-path] div.frow[data-step]{ cursor:default; }
 [data-day-path] div.frow[data-step]:hover{ background:none; }
 [data-day-path] div.frow[data-step]:active{ transform:none; }
+
+/* A DISABLED CONTROL SAYS WHY (whyOff.jsx): the reason is a muted caption beside the button, drawn only while the button is off. */
+.why-off:not(.sr-only){ display:block; margin-top:4px; font-size:var(--t-caption, 12px); color:var(--carbon-muted, var(--muted)); }

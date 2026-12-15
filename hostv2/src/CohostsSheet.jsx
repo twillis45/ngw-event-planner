@@ -19,6 +19,7 @@ import { cohostsHeadline } from '@app/lib/sectionHeadlines';
 import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
 import { neuIsOn } from './DoneCard.jsx';
 import HoldToConfirm from './HoldToConfirm.jsx';
+import { whyOff, WhyOff } from './whyOff.jsx';
 
 // THE DEPTH LOOK (?neu=1; canvas CO1): what co-hosts are, how one is added, and the one thing that stands in the way.
 // It stands in when there is nothing to list or invite yet, instead of a blank sheet: signed out (a co-host joins the
@@ -199,7 +200,8 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
                 autoComplete="off" placeholder="Their email" value={email} onWrite={setEmail} problemClassName="grounding warn-note"
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.currentTarget.blur(); send(); } }} />
             </span>
-            <button className="mini" data-cohost-invite disabled={!email.trim() || busy === 'invite'} onClick={send}>{busy === 'invite' ? 'Inviting…' : 'Invite'}</button>
+            <button className="mini" data-cohost-invite {...whyOff('why-cohost-invite', !email.trim() || busy === 'invite', busy === 'invite' ? 'Sending the invite.' : 'Type their email first.')} onClick={send}>{busy === 'invite' ? 'Inviting…' : 'Invite'}</button>
+            <WhyOff id="why-cohost-invite" off={!email.trim() && busy !== 'invite'}>Type their email first.</WhyOff>
           </div>
           {busy === 'invite' && <BusyLine>Inviting {email.trim()}, and emailing them the link…</BusyLine>}
           {err && <p className="grounding" role="alert" style={{ margin: 'var(--sp-2) 0 0', color: 'var(--danger)' }}>{err}</p>}

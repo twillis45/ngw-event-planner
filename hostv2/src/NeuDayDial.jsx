@@ -20,6 +20,7 @@ import { Glyph } from './glyphs';
 import { buzz } from './neuPress.js';
 import { VIBE_BANDS } from '@app/lib/feedback';
 import TOK from './neuTokens.json';
+import { whyOff, WhyOff } from './whyOff.jsx';
 
 const HALF = TOK.size.tap / 2;
 
@@ -170,9 +171,11 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
         </div>
       </div>
       {!still && <div className="neu-dial-turn">
-        <button type="button" className="neu-key" aria-label="Earlier" disabled={active === 0} onClick={() => go(active - 1)}><Glyph name="chevron" back /></button>
+        <button type="button" className="neu-key" aria-label="Earlier" {...whyOff('why-dial-earlier', active === 0, 'This is the first moment of the day.')} onClick={() => go(active - 1)}><Glyph name="chevron" back /></button>
+        <WhyOff id="why-dial-earlier" off={active === 0} quiet>This is the first moment of the day.</WhyOff>
         <span className="neu-dial-hint"><b>{active + 1} of {list.length}</b> · turn to walk the day</span>
-        <button type="button" className="neu-key" aria-label="Later" disabled={active === list.length - 1} onClick={() => go(active + 1)}><Glyph name="chevron" /></button>
+        <button type="button" className="neu-key" aria-label="Later" {...whyOff('why-dial-later', active === list.length - 1, 'This is the last moment of the day.')} onClick={() => go(active + 1)}><Glyph name="chevron" /></button>
+        <WhyOff id="why-dial-later" off={active === list.length - 1} quiet>This is the last moment of the day.</WhyOff>
       </div>}
     </div>
   );

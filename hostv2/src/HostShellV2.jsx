@@ -78,6 +78,7 @@ import { buildVendorPlan, vendorFitsRole } from '@app/lib/vendorPlan';
 // src/lib/priceVintage.js for the measurement and for the judgment calls.
 import { priceVintage } from '@app/lib/priceVintage';
 import { METRO_MARKETS, METRO_TIER_LABEL, getMetroFactor, getRushFactor } from '@app/lib/vendorEstimator';
+import { whyOff, WhyOff } from './whyOff.jsx';
 import { parseVendorReply, isAiProxyConfigured, extractDocumentAI, callAiFeature } from '@app/lib/aiProxy';
 import { buildReplyDiff, buildPatch, replyLogEntry } from '@app/lib/vendorReplyParse';
 import { positiveAttention } from '@app/lib/positiveAttention';
@@ -2171,7 +2172,8 @@ export default function HostShellV2() {
             value={venueDraft} onChange={e => { setVenueDraft(e.target.value); setVenueErr(null); setPendingCity(''); setPendingPick(p => keepPickAfterEdit(p, e.target.value)); fetchAddrSugs(e.target.value); }} autoFocus={autoFocus} />
         </label>
         {/* Not lit while there is nothing to save (Wanda audit P1-2). */}
-        <button className={ctaClass} onClick={saveVenue} disabled={!String(venueDraft || '').trim()}>{town ? 'Add the town' : 'Save'}</button>
+        <button className={ctaClass} onClick={saveVenue} {...whyOff('why-save-venue', !String(venueDraft || '').trim(), town ? 'Type the town first.' : 'Type the place first.')}>{town ? 'Add the town' : 'Save'}</button>
+        <WhyOff id="why-save-venue" off={!String(venueDraft || '').trim()}>{town ? 'Type the town first.' : 'Type the place first.'}</WhyOff>
       </div>
       {addrFailed && addrSugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
       {!addrFailed && addrEmpty && addrSugs.length === 0 && <p className="grounding" data-lookup-empty style={{ margin: 'var(--sp-1) 0 0' }}>No match on the map yet. Add the town, or Save keeps it as you typed it.</p>}
@@ -12869,8 +12871,9 @@ export default function HostShellV2() {
             type="number" inputMode="numeric" min="0" placeholder="Your own number"
             value={customBudget} onChange={e => setCustomBudget(e.target.value)}
             aria-label="Custom budget amount" />
-          <button className="cta" disabled={customN <= 0}
+          <button className="cta" {...whyOff('why-own-budget', customN <= 0, 'Type your own number first.')}
             onClick={() => setB(customN)}>Use it</button>
+          <WhyOff id="why-own-budget" off={customN <= 0}>Type your own number first.</WhyOff>
         </CtaRow>}
         <Grounding gap={ASK_COMPACT.ctaToFoot}>
           {est ? `For ${_bc.guestsLabel || _bc.guests} at ${aOccasion(event.type)}: lean runs about ${fmt(est.lowTotal)}, all-out about ${fmt(est.highTotal)}.${est.nightsAdjusted ? ` That covers your ${spanNights(event) + 1} days — food and drinks for the extra days are in the range.` : spanNights(event) > 0 && !est.destinationAdjusted ? ` That prices the main day — your ${spanNights(event) + 1}-day stretch adds food and drinks for each extra day; the menu sizes those.` : ''}` : ''}
@@ -23190,7 +23193,8 @@ export default function HostShellV2() {
                     <div className="neu-ak-q" data-ask-well>
                       <input className="neu-ak-in" aria-label="Your question" placeholder="For example: will $2,000 cover it?"
                         value={askQ} onChange={e => setAskQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') ask(askQ); }} autoFocus data-esc-closes />
-                      <button type="button" className="neu-key neu-ak-send" aria-label="Ask" onClick={() => ask(askQ)} disabled={!askQ.trim()}>›</button>
+                      <button type="button" className="neu-key neu-ak-send" aria-label="Ask" onClick={() => ask(askQ)} {...whyOff('why-ask-key', !askQ.trim(), 'Type your question first.')}>›</button>
+                      <WhyOff id="why-ask-key" off={!askQ.trim()} quiet>Type your question first.</WhyOff>
                     </div>
                   ) : (
                     <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'flex-end' }}>
@@ -23199,7 +23203,8 @@ export default function HostShellV2() {
                         <input className="field ex-ph" style={{ maxWidth: 'none', width: '100%', fontSize: 'var(--t-input)' }} placeholder="For example: will $2,000 cover it?"
                           value={askQ} onChange={e => setAskQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') ask(askQ); }} autoFocus data-esc-closes />
                       </label>
-                      <button className="cta" onClick={() => ask(askQ)} disabled={!askQ.trim()}>Ask</button>
+                      <button className="cta" onClick={() => ask(askQ)} {...whyOff('why-ask', !askQ.trim(), 'Type your question first.')}>Ask</button>
+                      <WhyOff id="why-ask" off={!askQ.trim()}>Type your question first.</WhyOff>
                     </div>
                   )}
                   {/* The earlier turns of this conversation, oldest first: the
