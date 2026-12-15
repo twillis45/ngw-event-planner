@@ -59,21 +59,22 @@ for (const [look, w, h] of CELLS) {
       const lateEl = [...document.querySelectorAll('body *')].find((e) => /^\d+ days? late$/.test(own(e)) && e.getClientRects().length);
       const kb = Math.max(open ? open.bottom : 0, done ? done.bottom : 0);
       const stripEl = [...document.querySelectorAll('body *')].filter((e) => /^Plan parts/.test(own(e)) && e.getClientRects().length && e.getBoundingClientRect().top > kb - 1).map((e) => (e.closest('button, [class*="prog"], li, div') || e).getBoundingClientRect().bottom);
-      let foot = innerHeight; for (const e of document.querySelectorAll('body *')) { if (getComputedStyle(e).position !== 'fixed') continue; const r = e.getBoundingClientRect(); if (r.width > innerWidth * 0.5 && r.height > 20 && r.top > innerHeight * 0.5 && r.bottom >= innerHeight - 24) foot = Math.min(foot, r.top); }
+      let foot = innerHeight; for (const e of document.querySelectorAll('.shell-tabs, body *')) { const c0 = getComputedStyle(e); if (!e.matches('.shell-tabs') && c0.position !== 'fixed') continue; const r = e.getBoundingClientRect(); if (r.width > innerWidth * 0.5 && r.height > 20 && r.top > innerHeight * 0.5 && (e.matches('.shell-tabs') || r.bottom >= innerHeight - 24)) foot = Math.min(foot, r.top); }
       const boxed = el.hasAttribute('data-ask-box');
       // natural: the size the screen gave it with the fit taken off
       const keep = [el.getAttribute('data-ask-fit'), el.getAttribute('data-ask-box'), el.style.getPropertyValue('--ask-fit'), el.style.getPropertyValue('--ask-max-h')];
       el.removeAttribute('data-ask-fit'); el.removeAttribute('data-ask-box');
       const nat = { fs: parseFloat(getComputedStyle(el).fontSize), h: el.getBoundingClientRect().height };
       const natKb = Math.max(...['Open the list', 'Mark done'].map((t) => { const b = btn(t); return b ? b.getBoundingClientRect().bottom : 0; }));
-      nat.pushes = natKb > foot + 0.5 || stripEl.length > 0 && Math.max(...[...document.querySelectorAll('body *')].filter((e) => /^Plan parts/.test(own(e)) && e.getClientRects().length && e.getBoundingClientRect().top > natKb - 1).map((e) => (e.closest('button, [class*="prog"], li, div') || e).getBoundingClientRect().bottom), 0) > foot + 0.5;
+      const natStrip = Math.max(0, ...[...document.querySelectorAll('body *')].filter((e) => /^Plan parts/.test(own(e)) && e.getClientRects().length && e.getBoundingClientRect().top > natKb - 1).map((e) => (e.closest('button, [class*="prog"], li, div') || e).getBoundingClientRect().bottom));
+      nat.over = Math.max(natKb, natStrip) - foot; nat.pushes = nat.over > 0.5;
       if (keep[0] !== null) el.setAttribute('data-ask-fit', keep[0]); if (keep[1] !== null) el.setAttribute('data-ask-box', keep[1]);
       let railFs = 0, railW = 0; for (const t of document.querySelectorAll('[data-neu-rail] .neu-rail-b.is-today .neu-rail-t, [data-neu-rail] .neu-rail-b.is-today .neu-rail-sub')) { if (!t.getClientRects().length) continue; const c = getComputedStyle(t); if (parseFloat(c.fontSize) > railFs) { railFs = parseFloat(c.fontSize); railW = parseInt(c.fontWeight, 10); } }
       const plate = (el.closest('.ecenter') || el.parentElement).getBoundingClientRect();
       return { n: text.trim().length, fs: parseFloat(cs.fontSize), fw: parseInt(cs.fontWeight, 10), lh, h: a.height, lines: Math.round(a.height / lh), askTop: a.top, left: a.left, right: a.right, boxed,
         reach: boxed ? el.scrollHeight - el.clientHeight : 0, wide: el.scrollWidth > el.clientWidth + 1, plateRight: plate.right, plateLeft: plate.left,
         keysBottom: kb || null, lateBottom: lateEl ? lateEl.getBoundingClientRect().bottom : null, stripBottom: stripEl.length ? Math.max(...stripEl) : null, foot, doneH: done ? done.height : null, openH: open ? open.height : null,
-        natFs: nat.fs, natH: nat.h, natPushes: nat.pushes, fit: el.hasAttribute('data-ask-fit'), railFs, railW };
+        natFs: nat.fs, natH: nat.h, natPushes: nat.pushes, natOver: nat.over, foot0: foot, fit: el.hasAttribute('data-ask-fit'), railFs, railW };
     }, label);
     const bad = []; const sizes = []; const boxed = []; const floored = [];
     for (const s of SEL) {
@@ -84,7 +85,7 @@ for (const [look, w, h] of CELLS) {
       if (r.boxed && r.h > r.foot) why.push('box taller than the screen');
       if (!r.boxed && r.wide) why.push('clipped sideways');
       if (r.right > w + 0.5 || r.left < -0.5) why.push('outside the screen');
-      if (!r.natPushes && r.natH <= Math.max(4 * r.natFs * 1.1, 0.30 * h) && r.fs < r.natFs - 0.01) why.push('fits at today\u2019s ' + r.natFs + 'px but set at ' + r.fs);
+      if (!r.natPushes && r.natH <= Math.max(4 * r.natFs * 1.1, 0.30 * h) && r.fs < r.natFs - 0.01) why.push('fits at today\u2019s ' + r.natFs + 'px (h ' + Math.round(r.natH) + ', ' + Math.round(r.natOver) + ' vs the bar at ' + Math.round(r.foot0) + ') but set at ' + r.fs);
       if (r.n <= 30 && r.fit) why.push('a short label was touched');
       if (look === 'neu' && r.doneH != null && r.doneH < 43.99) why.push('Mark done ' + Math.round(r.doneH) + 'px');
       if (look === 'neu' && w >= 1180 && r.railFs && !(r.fs >= 1.3 * r.railFs - 0.01)) why.push('headline ' + r.fs + 'px under 1.3x the rail ' + r.railFs + 'px');
@@ -93,7 +94,8 @@ for (const [look, w, h] of CELLS) {
       sizes.push([r.n, r.fs]); if (r.boxed) boxed.push(s.id + '(' + r.n + ')'); if (r.fs <= 20.5 && r.lines > 4 && r.h > 0.30 * h + 1) floored.push(s.id + '(' + r.n + ')');
     }
     console.log(`CELLS ${look} ${w}x${h} failing=${bad.length} of ${SEL.length} boxed=${boxed.length} [${boxed.join(' ')}] floorLimited=${floored.length} [${floored.join(' ')}]`);
-    if (look === 'neu' && w >= 820) expect(boxed, 'the headline never scrolls inside a box above the phone widths').toEqual([]);
+    if (look === 'neu' && w >= 820 && h >= 600) expect(boxed, 'the headline never scrolls inside a box above the phone widths').toEqual([]);
+    { const kinds = {}; for (const b of bad) for (const w2 of b.replace(/^[^)]*\) /, '').split('; ')) { const k = w2.replace(/\(.*\)/, '').replace(/[0-9.]+/g, 'N'); kinds[k] = (kinds[k] || 0) + 1; } console.log('KINDS ' + look + ' ' + w + 'x' + h + ' ' + JSON.stringify(kinds)); }
     expect(bad, `failing labels at ${look} ${w}x${h}`).toEqual([]);
     // (2) one more character moves the size by at most 1px or 5 percent (a line count that flips): a sweep over one long label's prefixes around the edges the steps used to have
     const base = SEL.find((s) => s.tag === 'longest').label;

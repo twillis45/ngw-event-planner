@@ -29,22 +29,18 @@ export const askFitSize = ({ n, width, vh, ceil, avail = Infinity }) => {
   return Math.min(ceil, Math.max(ASK_FLOOR, byLines, byHeight));
 };
 
-// the top of the bottom bar when one covers the foot of the screen (the phone's tab bar), else the screen's edge
+// the top of the bottom bar when one covers the foot of the screen (the phone's tab bar, nav.shell-tabs, which is absolutely
+// positioned over the page, so no "fixed" test finds it), else the screen's edge
 const footTop = () => {
   let top = innerHeight;
-  for (const e of document.querySelectorAll('body *')) {
-    const cs = getComputedStyle(e);
-    if (cs.position !== 'fixed') continue;
-    const r = e.getBoundingClientRect();
-    if (r.width > innerWidth * 0.5 && r.height > 20 && r.top > innerHeight * 0.5 && r.bottom >= innerHeight - 24) top = Math.min(top, r.top);
-  }
+  for (const e of document.querySelectorAll('.shell-tabs')) { const r = e.getBoundingClientRect(); if (r.height > 20 && r.width > innerWidth * 0.5 && r.top > innerHeight * 0.5) top = Math.min(top, r.top); }
   return top;
 };
 const scrollerOf = (el) => { for (let n = el.parentElement; n; n = n.parentElement) { const o = getComputedStyle(n).overflowY; if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight) return n; } return document.scrollingElement; };
 
 /** Fit one headline element now: sets --ask-fit (and --ask-max-h when even the floor cannot fit above the bar). */
 export const fitAsk = (el) => {
-  el.removeAttribute('data-ask-fit'); el.removeAttribute('data-ask-box');
+  el.removeAttribute('data-ask-fit'); el.removeAttribute('data-ask-box'); el.removeAttribute('tabindex');
   el.style.removeProperty('--ask-fit'); el.style.removeProperty('--ask-max-h');
   const n = (el.textContent || '').trim().length;
   const parent = el.parentElement;
@@ -57,12 +53,14 @@ export const fitAsk = (el) => {
   const sc = scrollerOf(el);
   const card = el.closest('.escreen') || parent;
   let bottom = r.bottom;
-  for (const e of card.querySelectorAll('*')) { if (e === el || el.contains(e)) continue; const b = e.getBoundingClientRect(); if (b.height > 0 && b.width > 0 && b.bottom > bottom && getComputedStyle(e).position !== 'fixed') bottom = b.bottom; }
+  // the card's controls and lines, not its padded wrappers (a wrapper's bottom is the card's edge, not the content's)
+  for (const e of card.querySelectorAll('button, a, p, span, small, li, kbd')) { if (e === el || el.contains(e)) continue; const b = e.getBoundingClientRect(); if (b.height > 0 && b.width > 0 && b.bottom > bottom && getComputedStyle(e).position !== 'fixed') bottom = b.bottom; }
   const avail = footTop() - (r.top + (sc && sc !== document.scrollingElement ? sc.scrollTop : 0)) - (bottom - r.bottom);
   const lineMin = ASK_FLOOR * LINE * 3;
   const hMax = Math.max(lineMin, avail);
   const lh = parseFloat(getComputedStyle(el).lineHeight) / ceil || LINE;
-  const budget = (px) => Math.max(ASK_LINES * px * lh, Math.min(ASK_SHARE * vh, hMax));
+  // the budget (4 lines or 30 percent), but never more than the room above the bar
+  const budget = (px) => Math.min(Math.max(ASK_LINES * px * lh, ASK_SHARE * vh), hMax);
   const height = () => el.getBoundingClientRect().height;
   // a label that already fits at the size the screen gave it is left exactly as it was
   if (height() <= budget(ceil) + 1) return;
@@ -75,7 +73,7 @@ export const fitAsk = (el) => {
   apply(s);
   if (s >= ceil - 0.01) { el.removeAttribute('data-ask-fit'); el.style.removeProperty('--ask-fit'); }
   // at the floor and still too tall for the space above the bar: the headline keeps its space and scrolls inside it
-  if (height() > hMax + 1) { el.style.setProperty('--ask-max-h', Math.floor(hMax) + 'px'); el.setAttribute('data-ask-box', ''); }
+  if (height() > hMax + 1) { el.style.setProperty('--ask-max-h', Math.floor(hMax) + 'px'); el.setAttribute('data-ask-box', ''); el.setAttribute('tabindex', '0'); }
 };
 
 /** Props for the headline element: fits it now, and again when its text, its column or the screen changes. */

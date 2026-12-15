@@ -617,7 +617,7 @@ button{font-family:inherit}
    20px floor cannot keep the keys above the bottom bar the headline scrolls inside the room it has. */
 h2.ask{ overflow-wrap:anywhere; }
 .hero.elegant .ask[data-ask-fit]{ font-size:var(--ask-fit) !important; max-width:none !important; }
-.hero.elegant .ask[data-ask-box]{ max-height:var(--ask-max-h); overflow-y:auto; overscroll-behavior:contain; }
+.hero.elegant .ask[data-ask-box]{ max-height:var(--ask-max-h); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
 @keyframes askin{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
 @keyframes rowin{from{opacity:0}to{opacity:1}}
 .truth{font-size:16px; font-weight:600; letter-spacing:-.02em; color:var(--steel-soft); margin:0 0 6px; line-height:1.45}

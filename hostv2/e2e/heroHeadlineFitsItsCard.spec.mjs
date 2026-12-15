@@ -87,7 +87,7 @@ for (const look of ['neu', 'default']) for (const theme of ['dark', 'light']) {
         const keys = ['Open the list', 'Mark done'].map((t) => [...card.querySelectorAll('button')].find((b) => (b.textContent || '').trim() === t));
         const a = askEl.getBoundingClientRect(), c = card.getBoundingClientRect();
         // fixed chrome that sits over the bottom of the screen (the phone's tab bar): the card must clear it
-        let chrome = innerHeight; for (const e of document.querySelectorAll('body *')) { const cs = getComputedStyle(e); if (cs.position !== 'fixed') continue; const r = e.getBoundingClientRect(); if (r.width > innerWidth * 0.5 && r.height > 20 && r.top > innerHeight * 0.5 && r.bottom >= innerHeight - 1) chrome = Math.min(chrome, r.top); }
+        let chrome = innerHeight; for (const e of document.querySelectorAll('.shell-tabs, body *')) { const cs = getComputedStyle(e); if (cs.position !== 'fixed' && !e.matches('.shell-tabs')) continue; const r = e.getBoundingClientRect(); if (r.width > innerWidth * 0.5 && r.height > 20 && r.top > innerHeight * 0.5 && (e.matches('.shell-tabs') || r.bottom >= innerHeight - 1)) chrome = Math.min(chrome, r.top); }
         const kb = Math.max(...keys.map((k) => (k ? k.getBoundingClientRect().bottom : 0)));
         const strip = [...document.querySelectorAll('body *')].filter((e) => /^Plan parts/.test(own(e)) && e.getClientRects().length && e.getBoundingClientRect().top > kb - 1).map((e) => (e.closest('button, [class*="prog"], li, div') || e).getBoundingClientRect().bottom);
         const heroBottom = Math.max(kb, hint ? hint.getBoundingClientRect().bottom : 0, ...strip);
