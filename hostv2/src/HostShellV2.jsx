@@ -2177,8 +2177,9 @@ export default function HostShellV2() {
         </label>
         {/* Not lit while there is nothing to save (Wanda audit P1-2). */}
         <button className={ctaClass} onClick={saveVenue} {...whyOff('why-save-venue', !String(venueDraft || '').trim(), town ? 'Type the town first.' : 'Type the place first.')}>{town ? 'Add the town' : 'Save'}</button>
-        <WhyOff id="why-save-venue" off={!String(venueDraft || '').trim()}>{town ? 'Type the town first.' : 'Type the place first.'}</WhyOff>
       </div>
+      {/* The reason sits UNDER the row, not in it: as a flex sibling of the field it took the field's width, the label wrapped to two lines, and on a phone turned sideways (740x360, 667x375) the "I'll sort this" key under the row was pushed out of the answer slot's scroll box (merge of dead-controls r2 into preview, 12/15/2026). */}
+      <WhyOff id="why-save-venue" off={!String(venueDraft || '').trim()}>{town ? 'Type the town first.' : 'Type the place first.'}</WhyOff>
       {addrFailed && addrSugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
       {!addrFailed && addrEmpty && addrSugs.length === 0 && <p className="grounding" data-lookup-empty style={{ margin: 'var(--sp-1) 0 0' }}>No match on the map yet. Add the town, or Save keeps it as you typed it.</p>}
       {addrSugs.length > 0 && (
