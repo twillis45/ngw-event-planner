@@ -6,4 +6,4 @@ Record: `docs/audits/2026-12-15_SCORE_PLAN_TILES.md`. Scored `bafab878a`, BEFORE
 - False claim: the plan subtitle and `STATUS.done.note` say "green = done, pressed in". Done tiles are raised; only the selected tile is pressed (measured).
 - Defect: on a 390 phone the More tile is 350x350 and blank (grid `350px 0 0 0`).
 - Boards draw done pressed in and the lit key raised; the build inverted both. Owner ruling needed.
-- Pending: the four Playwright specs on the AFTER build were queued behind 8 tickets; command in the doc.
+- Specs on AFTER (planListsMatch, everyDoorHasAPlate, theCalendarHasALegend, doneLooksDone): 65 passed, 4 failed; the 4 are the known-red doneLooksDone. Green specs do not assert the legend truth or the phone More tile.

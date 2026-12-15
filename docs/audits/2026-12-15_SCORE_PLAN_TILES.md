@@ -63,11 +63,11 @@ Leaders (Mobbin, opened, links below): P1 one unmistakable selected state; P2 st
 
 - Builds: AFTER (`bafab878a`) and BEFORE (`92a16f5e5`), each once. `capture.mjs` ONLY=plan, types, plates, cal, boards, phone, reach; `measureStates.mjs`; `moreTile.mjs`; `renderBoards.mjs`. 47 plus 6 measure cells, 112 or more images; I read: ba-plan-dark-D, ba-plan-light-IL, ba-plate-Messages-dark-D, ba-cal-light-P, ba-planlist-dark-P, sidebyside-board YP1-D, CL-D, YP1 (phone), moretile-after-dark-P, and the five board renders.
 - Vitest: `theStatusWordsHaveOneSource`, `statusColorsAreTokens`, `statusIsOneSetOfTokens`: 11 of 11 passed. Red-proof: a literal 'Needs you' appended to `planDoors.js` made "neither consumer restates a status word as a literal" fail (1 failed, 2 passed); reverted, 3 of 3 passed.
-- Playwright (`pwslot.sh`, `PWSLOTS=3 PWWORKERS=2`, desktop project, retries 0): planListsMatch, everyDoorHasAPlate, theCalendarHasALegend, doneLooksDone queued behind 8 tickets: see "Spec block" below.
+- Playwright (`pwslot.sh`, `PWSLOTS=3 PWWORKERS=2`, desktop project, retries 0): planListsMatch, everyDoorHasAPlate, theCalendarHasALegend, doneLooksDone 4 failed (known-red doneLooksDone), 65 passed; see "Spec block".
 
-## Spec block
+## Spec block (ran)
 
-PENDING at the time of this write (the queue had not given a slot after 10 minutes). Resume: `PWSLOTS=3 PWWORKERS=2 ./scripts/pwslot.sh npx playwright test e2e/planListsMatch.spec.mjs e2e/everyDoorHasAPlate.spec.mjs e2e/theCalendarHasALegend.spec.mjs e2e/doneLooksDone.spec.mjs --project=desktop --retries=0 --reporter=list` on the AFTER build, then compare failing names to the known-red list (`planListsMatch` "selecting a tile presses it in" x4 and `doneLooksDone` x4 are on that list).
+AFTER build, `PWSLOTS=3 PWWORKERS=2 ./scripts/pwslot.sh npx playwright test e2e/planListsMatch.spec.mjs e2e/everyDoorHasAPlate.spec.mjs e2e/theCalendarHasALegend.spec.mjs e2e/doneLooksDone.spec.mjs --project=desktop --retries=0`: summary line "4 failed, 65 passed (10.4m)" (log: `specs-after.log`). The 4 failures are `doneLooksDone` D1 and D3 at 390 and at 1194, all on the known-red list (doneLooksDone x4). `planListsMatch`, `everyDoorHasAPlate` and `theCalendarHasALegend` all passed, and so did the `planListsMatch` press cells that the known-red list names ("selecting a tile presses it in" x4 did not fail here). The specs are green while the legend sentence is false and the phone More tile is 350x350: neither is asserted. Not run: the rest of the regression suite, so no new-failure comparison beyond these four files.
 
 ## Not verified
 

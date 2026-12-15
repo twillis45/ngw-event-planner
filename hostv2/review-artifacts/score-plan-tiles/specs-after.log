@@ -1,0 +1,238 @@
+[pwslot] still waiting for a free slot (120s)
+[pwslot] still waiting for a free slot (240s)
+[pwslot] still waiting for a free slot (360s)
+[pwslot] still waiting for a free slot (480s)
+[pwslot] still waiting for a free slot (600s)
+[pwslot] waited 686s for a slot
+[pwslot] slot 2 ports: base=5433 synctest=5444 gold07=5455 passgate=5466 rsvpsync=5477 passsignin=5488 workers=2
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kBs after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kBs after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kBs after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kBs after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kBs after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 69 tests using 2 workers
+
+  ✘   1 [desktop] › e2e/doneLooksDone.spec.mjs:44:3 › D1 at 390: a complete Start to finish fold reads done like a done step (8.5s)
+  ✘   3 [desktop] › e2e/doneLooksDone.spec.mjs:65:3 › D3 at 390: checking off the step moves on to the step up next (3.7s)
+  ✓   4 [desktop] › e2e/doneLooksDone.spec.mjs:85:3 › D4 at 390: the table estimate can be kept as hers in one tap (4.7s)
+  ✘   5 [desktop] › e2e/doneLooksDone.spec.mjs:44:3 › D1 at 1194: a complete Start to finish fold reads done like a done step (8.2s)
+  ✘   6 [desktop] › e2e/doneLooksDone.spec.mjs:65:3 › D3 at 1194: checking off the step moves on to the step up next (3.7s)
+  ✓   2 [desktop] › e2e/everyDoorHasAPlate.spec.mjs:59:3 › Brunch, 1440x900, dark: every door opens its own plate and the Open key opens the page (32.1s)
+  ✓   7 [desktop] › e2e/doneLooksDone.spec.mjs:85:3 › D4 at 1194: the table estimate can be kept as hers in one tap (4.5s)
+  ✓   9 [desktop] › e2e/doneLooksDone.spec.mjs:111:1 › NEW at 1194 and 390: the section count names its unit (2.9s)
+PLANLIST {"vp":1440,"theme":"dark","rail":["Date","Venue","Guests","Food","Money","Hiring","Space & helpers","Seats","Checklist","Calendar","Calls","Risks","If it rains","Messages","Split","Make it yours","Family","Co-hosts","Ask No Guesswork","Stuck?","Settings"],"page":["Date","Venue","Guests","Food","Money","Hiring","Space & helpers","Seats","Checklist","Calendar","Calls","Risks","If it rains","Messages","Split","Make it yours","Family","Co-hosts","Ask No Guesswork","Stuck?","Settings"],"railHeads":["Keep it on track","More"],"pageHeads":["Keep it on track","More"]}
+  ✓  10 [desktop] › e2e/planListsMatch.spec.mjs:76:3 › the rail tiles and the Your plan page list the same doors, 1440x900, dark look (4.1s)
+PLANLIST {"vp":1440,"theme":"light","rail":["Date","Venue","Guests","Food","Money","Hiring","Space & helpers","Seats","Checklist","Calendar","Calls","Risks","If it rains","Messages","Split","Make it yours","Family","Co-hosts","Ask No Guesswork","Stuck?","Settings"],"page":["Date","Venue","Guests","Food","Money","Hiring","Space & helpers","Seats","Checklist","Calendar","Calls","Risks","If it rains","Messages","Split","Make it yours","Family","Co-hosts","Ask No Guesswork","Stuck?","Settings"],"railHeads":["Keep it on track","More"],"pageHeads":["Keep it on track","More"]}
+  ✓  11 [desktop] › e2e/planListsMatch.spec.mjs:76:3 › the rail tiles and the Your plan page list the same doors, 1440x900, light look (4.1s)
+PLANLIST {"vp":1440,"theme":null,"rail":["Date","Venue","Guests","Food","Money","Hiring","Space & helpers","Seats","Checklist","Calendar","Calls","Risks","If it rains","Messages","Split","Make it yours","Family","Co-hosts","Ask No Guesswork","Stuck?","Settings"],"page":["Date","Venue","Guests","Food","Money","Hiring","Space & helpers","Seats","Checklist","Calendar","Calls","Risks","If it rains","Messages","Split","Make it yours","Family","Co-hosts","Ask No Guesswork","Stuck?","Settings"],"railHeads":["Keep it on track","More"],"pageHeads":["Keep it on track","More"]}
+  ✓  12 [desktop] › e2e/planListsMatch.spec.mjs:76:3 › the rail tiles and the Your plan page list the same doors, 1440x900, default look (4.0s)
+PLANLIST {"vp":1180,"theme":"dark","rail":["Date","Venue","Guests","Food","Money","Hiring","Space & helpers","Seats","Checklist","Calendar","Calls","Risks","If it rains","Messages","Split","Make it yours","Family","Co-hosts","Ask No Guesswork","Stuck?","Settings"],"page":["Date","Venue","Guests","Food","Money","Hiring","Space & helpers","Seats","Checklist","Calendar","Calls","Risks","If it rains","Messages","Split","Make it yours","Family","Co-hosts","Ask No Guesswork","Stuck?","Settings"],"railHeads":["Keep it on track","More"],"pageHeads":["Keep it on track","More"]}
+  ✓  13 [desktop] › e2e/planListsMatch.spec.mjs:76:3 › the rail tiles and the Your plan page list the same doors, 1180x820, dark look (4.0s)
+PLANLIST {"vp":1180,"theme":"light","rail":["Date","Venue","Guests","Food","Money","Hiring","Space & helpers","Seats","Checklist","Calendar","Calls","Risks","If it rains","Messages","Split","Make it yours","Family","Co-hosts","Ask No Guesswork","Stuck?","Settings"],"page":["Date","Venue","Guests","Food","Money","Hiring","Space & helpers","Seats","Checklist","Calendar","Calls","Risks","If it rains","Messages","Split","Make it yours","Family","Co-hosts","Ask No Guesswork","Stuck?","Settings"],"railHeads":["Keep it on track","More"],"pageHeads":["Keep it on track","More"]}
+  ✓  14 [desktop] › e2e/planListsMatch.spec.mjs:76:3 › the rail tiles and the Your plan page list the same doors, 1180x820, light look (4.1s)
+PLANLIST {"vp":1180,"theme":null,"rail":["Date","Venue","Guests","Food","Money","Hiring","Space & helpers","Seats","Checklist","Calendar","Calls","Risks","If it rains","Messages","Split","Make it yours","Family","Co-hosts","Ask No Guesswork","Stuck?","Settings"],"page":["Date","Venue","Guests","Food","Money","Hiring","Space & helpers","Seats","Checklist","Calendar","Calls","Risks","If it rains","Messages","Split","Make it yours","Family","Co-hosts","Ask No Guesswork","Stuck?","Settings"],"railHeads":["Keep it on track","More"],"pageHeads":["Keep it on track","More"]}
+  ✓  15 [desktop] › e2e/planListsMatch.spec.mjs:76:3 › the rail tiles and the Your plan page list the same doors, 1180x820, default look (4.1s)
+  ✓   8 [desktop] › e2e/everyDoorHasAPlate.spec.mjs:59:3 › Brunch, 1440x900, light: every door opens its own plate and the Open key opens the page (31.7s)
+PLANLIST views {"day":true,"after":true,"next":true}
+  ✓  16 [desktop] › e2e/planListsMatch.spec.mjs:101:1 › the same list in every rail view: The Day and After (5.4s)
+  ✓  18 [desktop] › e2e/planListsMatch.spec.mjs:120:1 › a trip: the same list, including its own doors (2.9s)
+  ✓  19 [desktop] › e2e/planListsMatch.spec.mjs:136:23 › 1440x900: every extra door is there and there is no More tile (2.9s)
+  ✓  20 [desktop] › e2e/planListsMatch.spec.mjs:136:23 › 1180x820: every extra door is there and there is no More tile (2.9s)
+  ✓  21 [desktop] › e2e/planListsMatch.spec.mjs:154:3 › 390x844: More puts the extras before a Fewer tile that stays last, and Escape puts them away (5.7s)
+  ✓  22 [desktop] › e2e/planListsMatch.spec.mjs:154:3 › 820x1180: More puts the extras before a Fewer tile that stays last, and Escape puts them away (5.7s)
+  ✓  23 [desktop] › e2e/planListsMatch.spec.mjs:198:3 › the open tile on Your plan wears the bar and the accent ink, 1440x900, dark (3.0s)
+  ✓  24 [desktop] › e2e/planListsMatch.spec.mjs:230:3 › the selected sidebar tile wears the accent ink on icon and label, 1440x900, dark (2.8s)
+  ✓  17 [desktop] › e2e/everyDoorHasAPlate.spec.mjs:59:3 › Brunch, 1180x820, dark: every door opens its own plate and the Open key opens the page (31.7s)
+  ✓  25 [desktop] › e2e/planListsMatch.spec.mjs:198:3 › the open tile on Your plan wears the bar and the accent ink, 1440x900, light (3.0s)
+  ✓  27 [desktop] › e2e/planListsMatch.spec.mjs:230:3 › the selected sidebar tile wears the accent ink on icon and label, 1440x900, light (2.8s)
+  ✓  28 [desktop] › e2e/planListsMatch.spec.mjs:198:3 › the open tile on Your plan wears the bar and the accent ink, 1180x820, dark (3.0s)
+  ✓  29 [desktop] › e2e/planListsMatch.spec.mjs:230:3 › the selected sidebar tile wears the accent ink on icon and label, 1180x820, dark (2.8s)
+  ✓  30 [desktop] › e2e/planListsMatch.spec.mjs:198:3 › the open tile on Your plan wears the bar and the accent ink, 1180x820, light (3.0s)
+  ✓  31 [desktop] › e2e/planListsMatch.spec.mjs:230:3 › the selected sidebar tile wears the accent ink on icon and label, 1180x820, light (2.8s)
+  ✓  32 [desktop] › e2e/planListsMatch.spec.mjs:247:40 › the phone plan tab opens with exactly one selected tile, dark (2.9s)
+  ✓  33 [desktop] › e2e/planListsMatch.spec.mjs:247:40 › the phone plan tab opens with exactly one selected tile, light (2.7s)
+PLANLIST states in use ["done","open","now"]
+PLANLIST fit {"vh":900,"rail":{"bottom":868,"sh":836,"ch":836,"oy":"hidden"},"find":742,"foot":846}
+  ✓  34 [desktop] › e2e/planListsMatch.spec.mjs:266:3 › the rail's legend names every light in use, in the light's own color, and fits, 1440x900, dark (3.4s)
+PLANLIST states in use ["done","open","now"]
+PLANLIST fit {"vh":900,"rail":{"bottom":868,"sh":836,"ch":836,"oy":"hidden"},"find":742,"foot":846}
+  ✓  35 [desktop] › e2e/planListsMatch.spec.mjs:266:3 › the rail's legend names every light in use, in the light's own color, and fits, 1440x900, light (3.4s)
+PLANLIST states in use ["done","open","now"]
+PLANLIST fit {"vh":820,"rail":{"bottom":792,"sh":764,"ch":764,"oy":"hidden"},"find":666,"foot":770}
+  ✓  36 [desktop] › e2e/planListsMatch.spec.mjs:266:3 › the rail's legend names every light in use, in the light's own color, and fits, 1180x820, dark (3.4s)
+  ✓  26 [desktop] › e2e/everyDoorHasAPlate.spec.mjs:59:3 › Brunch, 1180x820, light: every door opens its own plate and the Open key opens the page (31.8s)
+PLANLIST states in use ["done","open","now"]
+PLANLIST fit {"vh":820,"rail":{"bottom":792,"sh":764,"ch":764,"oy":"hidden"},"find":666,"foot":770}
+  ✓  37 [desktop] › e2e/planListsMatch.spec.mjs:266:3 › the rail's legend names every light in use, in the light's own color, and fits, 1180x820, light (3.4s)
+PLANLIST next-up {"seed":"no venue, one confirmed guest","id":"venue","ask":"Add your address.","hero":"Winter Cookout Mon, Jan 4 , your plans , Search ⌘K Next step Your plan The Day After Your plan Date & time Date Done Venue Venue Needs you Guests & invite Guests Open Food, drinks & supplies Food Open"}
+  ✓  39 [desktop] › e2e/planListsMatch.spec.mjs:317:3 › Your plan selects the tile the Next step's ask lands on: no venue, one confirmed guest (2.8s)
+PLANLIST next-up {"seed":"venue set, twelve guests, none seated","id":"food","hero":"Winter Cookout Mon, Jan 4 , your plans , Search ⌘K Next step Your plan The Day After Your plan Date & time Date Done Venue Venue Open Guests & invite Guests Open Food, drinks & supplies Food Needs you"}
+  ✓  40 [desktop] › e2e/planListsMatch.spec.mjs:317:3 › Your plan selects the tile the Next step's ask lands on: venue set, twelve guests, none seated (2.7s)
+PLANLIST next-up {"seed":"no venue, no guests","id":"guests","ask":"Add who’s coming.","hero":"Winter Cookout Mon, Jan 4 , your plans , Search ⌘K Next step Your plan The Day After Your plan Date & time Date Done Venue Venue Open Guests & invite Guests Needs you Food, drinks & supplies Food Open"}
+  ✓  41 [desktop] › e2e/planListsMatch.spec.mjs:317:3 › Your plan selects the tile the Next step's ask lands on: no venue, no guests (2.8s)
+  ✓  38 [desktop] › e2e/everyDoorHasAPlate.spec.mjs:59:3 › Couples Trip, 1440x900, dark: every door opens its own plate and the Open key opens the page (31.9s)
+  ✓  43 [desktop] › e2e/everyDoorHasAPlate.spec.mjs:59:3 › Couples Trip, 1440x900, light: every door opens its own plate and the Open key opens the page (31.9s)
+  ✓  44 [desktop] › e2e/everyDoorHasAPlate.spec.mjs:59:3 › Couples Trip, 1180x820, dark: every door opens its own plate and the Open key opens the page (31.9s)
+  ✓  45 [desktop] › e2e/everyDoorHasAPlate.spec.mjs:59:3 › Couples Trip, 1180x820, light: every door opens its own plate and the Open key opens the page (31.9s)
+MEASURE light D: late 3.46:1, dot 5.89:1, +N 5.89:1, well 223,226,231
+  ✓  46 [desktop] › e2e/theCalendarHasALegend.spec.mjs:77:5 › Calendar legend, light D 1440x900: every mark is explained, measured, and the marks clear 3:1 (3.2s)
+MEASURE light IL: late 3.46:1, dot 5.89:1, +N 5.89:1, well 223,226,231
+  ✓  47 [desktop] › e2e/theCalendarHasALegend.spec.mjs:77:5 › Calendar legend, light IL 1180x820: every mark is explained, measured, and the marks clear 3:1 (3.1s)
+MEASURE light IP: late 3.69:1, dot 6.28:1, +N 6.28:1, well 230,233,237
+  ✓  48 [desktop] › e2e/theCalendarHasALegend.spec.mjs:77:5 › Calendar legend, light IP 820x1180: every mark is explained, measured, and the marks clear 3:1 (3.6s)
+MEASURE light P: late 3.69:1, dot 6.28:1, +N 6.28:1, well 230,233,237
+  ✓  49 [desktop] › e2e/theCalendarHasALegend.spec.mjs:77:5 › Calendar legend, light P 390x844: every mark is explained, measured, and the marks clear 3:1 (3.6s)
+MEASURE dark D: late 7.84:1, dot 6.41:1, +N 6.41:1, well 27,29,32
+  ✓  50 [desktop] › e2e/theCalendarHasALegend.spec.mjs:77:5 › Calendar legend, dark D 1440x900: every mark is explained, measured, and the marks clear 3:1 (3.2s)
+MEASURE dark IL: late 7.84:1, dot 6.41:1, +N 6.41:1, well 27,29,32
+  ✓  51 [desktop] › e2e/theCalendarHasALegend.spec.mjs:77:5 › Calendar legend, dark IL 1180x820: every mark is explained, measured, and the marks clear 3:1 (3.1s)
+MEASURE dark IP: late 7.57:1, dot 6.19:1, +N 6.19:1, well 30,32,36
+  ✓  52 [desktop] › e2e/theCalendarHasALegend.spec.mjs:77:5 › Calendar legend, dark IP 820x1180: every mark is explained, measured, and the marks clear 3:1 (3.5s)
+MEASURE dark P: late 7.57:1, dot 6.19:1, +N 6.19:1, well 30,32,36
+  ✓  53 [desktop] › e2e/theCalendarHasALegend.spec.mjs:77:5 › Calendar legend, dark P 390x844: every mark is explained, measured, and the marks clear 3:1 (3.6s)
+PLANLIST per-type {"Bachelorette Party":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Anniversary":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Bachelor Party":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Baby Shower":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Board Meeting":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Get-Together":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Bridal Shower":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Birthday":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Client Dinner":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Brunch":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Conference":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Your days","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Card Party":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Crawfish Boil":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","If it rains","Messages","Split the costs"],"Couples Trip":["Date & time","Where you’re going","Who’s going","Meals & groceries","Your money","Bookings","Your days","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Day Party":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","If it rains","Messages","Split the costs"],"Crab Feast":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","If it rains","Messages","The crab order","Split the costs"],"Engagement Party":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Dinner Party":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Ethiopian Coffee Ceremony":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Elopement":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Fundraiser / Gala":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Fish Fry":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","If it rains","Messages","Split the costs"],"Game Night":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Friendsgiving":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Group Trip":["Date & time","Where you’re going","Who’s going","Meals & groceries","Your money","Bookings","Space, seats & helpers","Your days","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Gender Reveal":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Halloween Party":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Graduation":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","If it rains","Messages","Split the costs"],"Juneteenth Cookout":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","If it rains","Messages","Split the costs"],"Holiday Party":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Kwanzaa Gathering":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Housewarming":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"PTA / Booster Fundraiser":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Low Country Boil":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","If it rains","Messages","Split the costs"],"Pupusa Gathering":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"New Year’s Eve Party":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Retirement Party":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Quinceañera":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Reunion":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","If it rains","Messages","Split the costs"],"Repast":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Sweet 16":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Sunday Dinner":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Team Retreat":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Your days","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Surprise Proposal":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Vow Renewal":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Thanksgiving Hosting":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"The Cookout":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","If it rains","Messages","Split the costs"],"Watch Party":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"],"Wedding":["Date & time","Venue","Guests & invite","Food, drinks & supplies","Your money","People you’re hiring","Space, seats & helpers","Who sits where","Your checklist","Calendar","Calls to make","What could go wrong","Messages","Split the costs"]}
+  ✓  42 [desktop] › e2e/planListsMatch.spec.mjs:344:1 › every event type: the sidebar tiles and the Your plan page list the same doors, at 1440, 1180 and the phone (5.1m)
+  ✓  54 [desktop] › e2e/planListsMatch.spec.mjs:388:62 › Food selected, Venue next: the bar is on Food and Venue keeps its next look, 1440x900, dark (3.4s)
+  ✓  55 [desktop] › e2e/planListsMatch.spec.mjs:388:62 › Food selected, Venue next: the bar is on Food and Venue keeps its next look, 1440x900, light (3.4s)
+  ✓  56 [desktop] › e2e/planListsMatch.spec.mjs:388:62 › Food selected, Venue next: the bar is on Food and Venue keeps its next look, 1180x820, dark (3.4s)
+  ✓  57 [desktop] › e2e/planListsMatch.spec.mjs:388:62 › Food selected, Venue next: the bar is on Food and Venue keeps its next look, 1180x820, light (3.4s)
+  ✓  58 [desktop] › e2e/planListsMatch.spec.mjs:414:40 › the phone: nothing tapped, one tile is both selected and next, dark (2.7s)
+  ✓  59 [desktop] › e2e/planListsMatch.spec.mjs:414:40 › the phone: nothing tapped, one tile is both selected and next, light (2.7s)
+PLANLIST checks dark [{"k":"venue","stroke":"rgb(30, 32, 36)","strokeW":2.25,"glyph":16,"disc":24,"discFill":"rgb(93, 190, 138)","plate":"rgb(27, 29, 32)"},{"k":"venue","stroke":"rgb(30, 32, 36)","strokeW":2.25,"glyph":16,"disc":24,"discFill":"rgb(93, 190, 138)","plate":"rgb(27, 29, 32)"},{"k":"food","stroke":"rgb(30, 32, 36)","strokeW":2.25,"glyph":16,"disc":24,"discFill":"rgb(93, 190, 138)","plate":"rgb(27, 29, 32)"}]
+  ✓  60 [desktop] › e2e/planListsMatch.spec.mjs:434:40 › every done check in Start to finish is drawn at 2px or more and clears 3:1, dark (5.3s)
+PLANLIST checks light [{"k":"venue","stroke":"rgb(230, 233, 237)","strokeW":2.25,"glyph":16,"disc":24,"discFill":"rgb(27, 112, 71)","plate":"rgb(223, 226, 231)"},{"k":"venue","stroke":"rgb(230, 233, 237)","strokeW":2.25,"glyph":16,"disc":24,"discFill":"rgb(27, 112, 71)","plate":"rgb(223, 226, 231)"},{"k":"food","stroke":"rgb(230, 233, 237)","strokeW":2.25,"glyph":16,"disc":24,"discFill":"rgb(27, 112, 71)","plate":"rgb(223, 226, 231)"}]
+  ✓  61 [desktop] › e2e/planListsMatch.spec.mjs:434:40 › every done check in Start to finish is drawn at 2px or more and clears 3:1, light (5.4s)
+  ✓  62 [desktop] › e2e/planListsMatch.spec.mjs:460:62 › selecting a tile presses it in and raises the rest, done ones too, 1440x900, dark (4.5s)
+  ✓  63 [desktop] › e2e/planListsMatch.spec.mjs:460:62 › selecting a tile presses it in and raises the rest, done ones too, 1440x900, light (4.6s)
+  ✓  64 [desktop] › e2e/planListsMatch.spec.mjs:460:62 › selecting a tile presses it in and raises the rest, done ones too, 1180x820, dark (4.5s)
+  ✓  65 [desktop] › e2e/planListsMatch.spec.mjs:460:62 › selecting a tile presses it in and raises the rest, done ones too, 1180x820, light (4.6s)
+PLANLIST plates Brunch 1440 {"doors":["part:datetime","venue","guests","food","budget","vendors","space","seating","tasks","calendar","decisions","risks","messages","split","meaning","family","cohosts","ask","help","settings"],"bad":[]}
+  ✓  66 [desktop] › e2e/planListsMatch.spec.mjs:494:3 › every door opens in the right plate, Brunch, 1440x900 (24.1s)
+PLANLIST plates Brunch 1180 {"doors":["part:datetime","venue","guests","food","budget","vendors","space","seating","tasks","calendar","decisions","risks","messages","split","meaning","family","cohosts","ask","help","settings"],"bad":[]}
+  ✓  67 [desktop] › e2e/planListsMatch.spec.mjs:494:3 › every door opens in the right plate, Brunch, 1180x820 (24.0s)
+PLANLIST plates Couples Trip 1440 {"doors":["part:datetime","venue","guests","food","budget","vendors","days","tasks","calendar","decisions","risks","messages","split","meaning","family","cohosts","ask","help","settings"],"bad":[]}
+  ✓  68 [desktop] › e2e/planListsMatch.spec.mjs:494:3 › every door opens in the right plate, Couples Trip, 1440x900 (22.2s)
+PLANLIST plates Couples Trip 1180 {"doors":["part:datetime","venue","guests","food","budget","vendors","days","tasks","calendar","decisions","risks","messages","split","meaning","family","cohosts","ask","help","settings"],"bad":[]}
+  ✓  69 [desktop] › e2e/planListsMatch.spec.mjs:494:3 › every door opens in the right plate, Couples Trip, 1180x820 (22.2s)
+
+
+  1) [desktop] › e2e/doneLooksDone.spec.mjs:44:3 › D1 at 390: a complete Start to finish fold reads done like a done step 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('[data-parts-kit="calls"]').locator('[data-part-hero]')
+    Expected substring: "All settled"
+    Received string:    "Open now2 to settle"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('[data-parts-kit="calls"]').locator('[data-part-hero]') with timeout 5000ms
+      - waiting for locator('[data-parts-kit="calls"]').locator('[data-part-hero]')
+        14 × locator resolved to <div class="parthero" data-part-hero="true">…</div>
+           - unexpected value "Open now2 to settle"
+
+
+      49 |     const k = kit(page, 'calls');
+      50 |     // PREMISE: the reported state, "All settled" over "2 of 2 done".
+    > 51 |     await expect(k.locator('[data-part-hero]')).toContainText('All settled');
+         |                                                 ^
+      52 |     const fold = k.locator('[data-path-fold] > button');
+      53 |     await expect(fold).toContainText(/(\d+) of \1 done/);
+      54 |     // The fold row is a done row: the ✓ mark, the done state.
+        at /private/tmp/claude-501/s/510490168880/scratchpad/spt-after/hostv2/e2e/doneLooksDone.spec.mjs:51:49
+
+    Error Context: test-results/doneLooksDone-D1-at-390-a--03d77-reads-done-like-a-done-step-desktop/error-context.md
+
+  2) [desktop] › e2e/doneLooksDone.spec.mjs:65:3 › D3 at 390: checking off the step moves on to the step up next 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Confirm the cake pickup time"
+    Received: "Keep an A-list and a B-list, and do not count on a share of guests declining, especially for a milestone birthday. Track dietary and accessibility needs in one sheet"
+
+      74 |     const first = await upNextName();
+      75 |     // PREMISE: the step up next is the week's (Confirm the cake pickup time).
+    > 76 |     expect(first).toBe('Confirm the cake pickup time');
+         |                   ^
+      77 |     const check = page.getByRole('button', { name: 'Check it off', exact: true });
+      78 |     await check.first().click();
+      79 |     await page.waitForTimeout(900);
+        at /private/tmp/claude-501/s/510490168880/scratchpad/spt-after/hostv2/e2e/doneLooksDone.spec.mjs:76:19
+
+    Error Context: test-results/doneLooksDone-D3-at-390-ch-d3991-oves-on-to-the-step-up-next-desktop/error-context.md
+
+  3) [desktop] › e2e/doneLooksDone.spec.mjs:44:3 › D1 at 1194: a complete Start to finish fold reads done like a done step 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('[data-parts-kit="calls"]').locator('[data-part-hero]')
+    Expected substring: "All settled"
+    Received string:    "Open now2 to settle"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('[data-parts-kit="calls"]').locator('[data-part-hero]') with timeout 5000ms
+      - waiting for locator('[data-parts-kit="calls"]').locator('[data-part-hero]')
+        14 × locator resolved to <div class="parthero" data-part-hero="true">…</div>
+           - unexpected value "Open now2 to settle"
+
+
+      49 |     const k = kit(page, 'calls');
+      50 |     // PREMISE: the reported state, "All settled" over "2 of 2 done".
+    > 51 |     await expect(k.locator('[data-part-hero]')).toContainText('All settled');
+         |                                                 ^
+      52 |     const fold = k.locator('[data-path-fold] > button');
+      53 |     await expect(fold).toContainText(/(\d+) of \1 done/);
+      54 |     // The fold row is a done row: the ✓ mark, the done state.
+        at /private/tmp/claude-501/s/510490168880/scratchpad/spt-after/hostv2/e2e/doneLooksDone.spec.mjs:51:49
+
+    Error Context: test-results/doneLooksDone-D1-at-1194-a-18bb3-reads-done-like-a-done-step-desktop/error-context.md
+
+  4) [desktop] › e2e/doneLooksDone.spec.mjs:65:3 › D3 at 1194: checking off the step moves on to the step up next 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Confirm the cake pickup time"
+    Received: "Keep an A-list and a B-list, and do not count on a share of guests declining, especially for a milestone birthday. Track dietary and accessibility needs in one sheet"
+
+      74 |     const first = await upNextName();
+      75 |     // PREMISE: the step up next is the week's (Confirm the cake pickup time).
+    > 76 |     expect(first).toBe('Confirm the cake pickup time');
+         |                   ^
+      77 |     const check = page.getByRole('button', { name: 'Check it off', exact: true });
+      78 |     await check.first().click();
+      79 |     await page.waitForTimeout(900);
+        at /private/tmp/claude-501/s/510490168880/scratchpad/spt-after/hostv2/e2e/doneLooksDone.spec.mjs:76:19
+
+    Error Context: test-results/doneLooksDone-D3-at-1194-c-44173-oves-on-to-the-step-up-next-desktop/error-context.md
+
+  Slow test file: [desktop] › e2e/planListsMatch.spec.mjs (9.1m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  4 failed
+    [desktop] › e2e/doneLooksDone.spec.mjs:44:3 › D1 at 390: a complete Start to finish fold reads done like a done step 
+    [desktop] › e2e/doneLooksDone.spec.mjs:65:3 › D3 at 390: checking off the step moves on to the step up next 
+    [desktop] › e2e/doneLooksDone.spec.mjs:44:3 › D1 at 1194: a complete Start to finish fold reads done like a done step 
+    [desktop] › e2e/doneLooksDone.spec.mjs:65:3 › D3 at 1194: checking off the step moves on to the step up next 
+  65 passed (10.4m)
+FIN
