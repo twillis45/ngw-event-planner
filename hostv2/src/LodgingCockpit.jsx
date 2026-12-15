@@ -3240,6 +3240,17 @@ function goToGettingHere() {
 
 // ONE LODGING TOTAL (audit 2026-12-14, G5): the total the host typed, what that comes to a person and a night.
 // Division only (lib stayTotals over perHead.js); nothing is collected from anyone.
+// The newest saved stay, read from the store at the moment of a write. The typed fields below save on blur and on change in
+// quick succession (a blur and the next field's change can land in one React batch), so each write merges onto what is
+// stored, never onto the render's copy.
+const latestStay = (event) => {
+  try {
+    const e = (loadCustomEvents() || []).find((x) => x && x.id === event.id);
+    if (e && e.lodging && typeof e.lodging === 'object') return e.lodging;
+  } catch { /* fall back to the render's copy */ }
+  return (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
+};
+
 function StayTotal({ event, patch }) {
   const t = stayTotals(event);
   const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
@@ -3248,7 +3259,7 @@ function StayTotal({ event, patch }) {
   const [dep, setDep] = useState(stay.depositEach ? String(stay.depositEach) : '');
   const saveDep = () => {
     const n = Number(String(dep || '').replace(/[^0-9.]/g, ''));
-    patch({ lodging: { ...stay, depositEach: Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : '' } });
+    patch({ lodging: { ...latestStay(event), depositEach: Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : '' } });
   };
   if (t.total == null) return null;
   const by = t.payBy ? new Date(t.payBy + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : null;
@@ -3268,7 +3279,7 @@ function StayTotal({ event, patch }) {
           onChange={(e) => setDep(e.target.value)} onBlur={saveDep} aria-label="Deposit for each person" />
         <label className="lc-field-label" htmlFor="lc-pay-by">Each person’s share is due by</label>
         <input className="lc-field lc-field-sm" id="lc-pay-by" type="date" value={stay.payBy || ''}
-          onChange={(e) => patch({ lodging: { ...stay, payBy: e.target.value } })} aria-label="Date each person’s share is due" />
+          onChange={(e) => patch({ lodging: { ...latestStay(event), payBy: e.target.value } })} aria-label="Date each person’s share is due" />
       </div>
       <p className="lc-note" data-stay-collect>You collect these yourself, through your own payment app. This app does not take or track payments.</p>
     </Panel>
@@ -3288,12 +3299,12 @@ function OccasionRequest({ event, patch, open }) {
       <Panel label="THE OCCASION">
         <div className="chips">
           {OCCASION_CHOICES.map((c) => (
-            <button key={c} type="button" className="chip" aria-pressed={note === c} onClick={() => patch({ lodging: { ...stay, occasion: note === c ? '' : c } })}>{c.replace(/^(our|a) /, '')}</button>
+            <button key={c} type="button" className="chip" aria-pressed={note === c} onClick={() => patch({ lodging: { ...latestStay(event), occasion: note === c ? '' : c } })}>{c.replace(/^(our|a) /, '')}</button>
           ))}
         </div>
         <label className="lc-field-label" htmlFor="lc-occasion">What are you celebrating?</label>
         <input className="lc-field" id="lc-occasion" placeholder="our anniversary" value={note}
-          onChange={(e) => patch({ lodging: { ...stay, occasion: e.target.value } })} aria-label="The occasion" />
+          onChange={(e) => patch({ lodging: { ...latestStay(event), occasion: e.target.value } })} aria-label="The occasion" />
         {text && (<>
           <pre className="lc-draft" data-occasion-text>{text}</pre>
           <p className="lc-note" data-occasion-caveat>{REQUEST_CAVEAT}</p>
@@ -3311,7 +3322,7 @@ function ArrivalDetails({ event, patch }) {
   const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
   const [addr, setAddr] = useState(String(stay.address || ''));
   const [notes, setNotes] = useState(String(stay.arrivalNotes || ''));
-  const set = (k) => (e) => patch({ lodging: { ...stay, [k]: e.target.value } });
+  const set = (k) => (e) => patch({ lodging: { ...latestStay(event), [k]: e.target.value } });
   const c = (stay.contact && typeof stay.contact === 'object') ? stay.contact : {};
   const who = [c.name, c.phone].map((x) => String(x || '').trim()).filter(Boolean).join(' · ');
   return (
@@ -3323,10 +3334,10 @@ function ArrivalDetails({ event, patch }) {
         <input className="lc-field lc-field-sm" id="lc-checkout" type="time" value={stay.checkOutTime || ''} onChange={set('checkOutTime')} aria-label="Check-out time" />
         <label className="lc-field-label" htmlFor="lc-stay-address">Address of the place</label>
         <input className="lc-field" id="lc-stay-address" placeholder="Street address" value={addr}
-          onChange={(e) => setAddr(e.target.value)} onBlur={() => patch(stayAddressPatch(event, addr))} aria-label="Address of the place you are staying" />
+          onChange={(e) => setAddr(e.target.value)} onBlur={() => patch(stayAddressPatch({ ...event, lodging: latestStay(event) }, addr))} aria-label="Address of the place you are staying" />
         <label className="lc-field-label" htmlFor="lc-arrival-notes">Arrival notes</label>
         <input className="lc-field" id="lc-arrival-notes" placeholder="Gate code, where to park, who meets you" value={notes}
-          onChange={(e) => setNotes(e.target.value)} onBlur={() => patch({ lodging: { ...stay, arrivalNotes: notes } })} aria-label="Arrival notes" />
+          onChange={(e) => setNotes(e.target.value)} onBlur={() => patch({ lodging: { ...latestStay(event), arrivalNotes: notes } })} aria-label="Arrival notes" />
       </div>
       {(clock12(stay.checkInTime) || clock12(stay.checkOutTime) || String(stay.address || '').trim() || who) && (
         <p className="lc-note" data-arrival-summary>

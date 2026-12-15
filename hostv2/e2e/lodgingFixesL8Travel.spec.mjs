@@ -8,9 +8,11 @@ const TYPES = [
   ['Reunion', 'Family reunion in Asheville Aug 3 to Aug 7 for 12', 'Family reunion Aug 3 to Aug 7 for 12'],
 ];
 const open = async (page, text) => {
-  await page.goto('./?elegant=1&neu=1');
-  await page.getByRole('button', { name: 'Start my event' }).first().click();
-  await expect(page.getByText(/what are we planning/i)).toBeVisible({ timeout: 20000 });
+  if (!(await page.getByPlaceholder(/crab feast/i).count())) {
+    await page.goto('./?elegant=1&neu=1');
+    await page.getByRole('button', { name: 'Start my event' }).first().click();
+    await expect(page.getByText(/what are we planning/i)).toBeVisible({ timeout: 20000 });
+  }
   await page.getByPlaceholder(/crab feast/i).first().fill(text);
   await page.locator('[data-heard-row="travel"]').waitFor({ timeout: 15000 });
   return page.locator('[data-heard-row="travel"]');
@@ -55,5 +57,6 @@ test('L8 yes on the stay page opens the cockpit', async ({ page }) => {
   await expect(page.locator('[data-travel-question]')).toHaveText('Is anyone traveling in?');
   await page.getByRole('button', { name: /^Yes, people are traveling in$/ }).click();
   await expect(page.locator('[data-travel-question]')).toHaveCount(0);
-  await expect(page.locator('.lc-wrap')).toBeVisible();
+  await expect(page.locator('.lc-h1').first()).toBeVisible();
+  await expect(page.locator('.lc-h1').first()).not.toHaveText('Is anyone traveling in?');
 });

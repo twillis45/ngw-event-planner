@@ -1,8 +1,7 @@
 // L8 (owner Q1B, 12/14/2026): Bachelor Party, Bachelorette Party and Reunion: "Is anyone traveling in?" asked once; a
 // town she typed answers it (yes); with no town the create page asks; yes makes it a destination plan, no keeps it local.
-const { eventFromSentence } = require('../eventFromSentence');
+const { eventFromSentence, effectiveAnswers } = require('../eventFromSentence');
 const { parseSmartEventText } = require('../smartParseEvent');
-const { effectiveAnswers } = require('../eventFromSentence');
 
 const NOW = new Date('2026-12-14T15:00:00');
 const SENT = {
@@ -19,6 +18,8 @@ for (const [type, [withTown, without]] of Object.entries(SENT)) {
     });
     test('no town: the question is asked, once, in plain words, and the plan stays local until she answers', () => {
       expect(made(without).isDestination).toBeFalsy();
+      // unanswered, not "local": the create page's travel row asks (null), it does not claim local (false)
+      expect(effectiveAnswers(parseSmartEventText(without), {}).effIsDestination).toBeNull();
       expect(made(without).isDestination).not.toBe(true);
     });
     test('yes makes it a destination plan; no keeps it local', () => {

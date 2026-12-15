@@ -24,7 +24,7 @@ import { cateredCourseDecisionsFor, cateredCourseCovers, cateredCoursePendingWhy
 import { buildFacts, proposedPickFor, resolveCopy } from './recommendedPick';
 import { matchGuestIndexByName } from '../guestMerge';
 import { ANCHOR_HOUR, parseStartMinutes, eventArrivalMinutes } from '../eventWhen';
-import { spanNights, spanEnd } from '../dates';
+import { spanNights, spanEnd, daysUntil } from '../dates';
 import { aroundMeals, celebrationAppliesWith, DINNER_GROUP, DINNER_OWN_STEPS } from '../tripMeals';
 import { attendanceAdjustment } from '../hostIntel';
 import { geoItemForPurchase } from '../knowledge/geoItemMap';
@@ -2018,7 +2018,7 @@ export function stepWithoutCaterer(event, t) {
   const fa = foodApproach(event);
   return catererTakenOut(t, fa.usesCaterer === false, fa.usesCaterer === true && !catererHired(event, fa));
 }
-export function playbookChecklist(event, asOf) {
+function playbookChecklistRaw(event, asOf) {
   if (!event) return [];
   const playbook = getPlaybook(event.type);
   if (!playbook || !Array.isArray(playbook.tasks) || !playbook.tasks.length) return [];
@@ -2284,6 +2284,20 @@ export function playbookChecklist(event, asOf) {
     return av - bv;
   });
   return rows;
+}
+
+// A STEP IS NEVER DATED BEFORE THE DAY THE PLAN WAS MADE (lodging audit 2026-12-14, C3/G7). "Book the place to stay" is
+// authored 210 days out; a trip made 178 days out opened with a step dated weeks ago. A step the runway at creation could not
+// hold has its lead capped at that runway (so it is due the day the plan was made); a step that fits keeps its authored lead.
+// Here, in the one generator, so the checklist reconcile (which refreshes leadDays from this) cannot undo it.
+export function playbookChecklist(event, asOf) {
+  const rows = playbookChecklistRaw(event, asOf);
+  const made = event && event.createdAt ? new Date(event.createdAt) : null;
+  if (!made || Number.isNaN(made.getTime()) || !Array.isArray(rows)) return rows;
+  let runway = null;
+  try { runway = daysUntil(event.date, made); } catch (_e) { runway = null; }
+  if (runway == null || runway < 0) return rows;
+  return rows.map((r) => (r && typeof r.leadDays === 'number' && r.leadDays < -runway ? { ...r, leadDays: -runway } : r));
 }
 
 // ── Reader ────────────────────────────────────────────────────────────────────

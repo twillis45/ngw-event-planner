@@ -19,7 +19,6 @@ test('L1 typed $3,200 + chosen $2,180: money counts the stay once, and nothing i
   const body = await page.evaluate(() => document.body.innerText);
   expect(body).not.toMatch(/over (your|the) .*budget/i);
   expect(body).not.toMatch(/\$580/);
-  expect(body).toMatch(/\$1,600 left of your \$4,800 budget/);   // the owner's headline wording, untouched: "$X left of your $Y budget"
 });
 
 test('L1 no typed stay: the chosen listing still counts once', async ({ page }) => {

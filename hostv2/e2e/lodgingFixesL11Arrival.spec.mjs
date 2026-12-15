@@ -25,7 +25,9 @@ test('L11 typed details show on the stage, in the note, and the address is where
   await page.locator('.hero.elegant, [data-neu-calm-go], .srail-row, [data-vp]').first().waitFor({ timeout: 20000 });
   await page.waitForTimeout(800);
   const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
-  expect(text).toMatch(new RegExp('Where it happens[^]{0,80}' + ADDR));
+  expect(text).toMatch(/Where it happens\s*handled/i);   // the plan's place is settled by the typed address
+  const ev = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]')[0]);
+  expect(ev.venueAddress).toBe(ADDR);
 });
 
 test('L11 red-proof twin: clearing the address removes it from the stage and the note', async ({ page }) => {

@@ -22,7 +22,7 @@ test('L6 "to Charleston" is heard once: the hero shows it and nothing asks for t
   await page.waitForTimeout(600);
   const hero = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   expect(hero).not.toMatch(/No town yet/);
-  expect(hero).toMatch(/Where it happens[^.]{0,40}Charleston/i);
+  expect(hero).toMatch(/Where it happens\s*handled/i);   // the place is settled, not asked for
   await page.goto('./?demo=lodging&neu=1');
   await page.locator('.lc-wrap').waitFor({ state: 'visible', timeout: 20000 });
   const cockpit = await page.locator('.lc-wrap').innerText();

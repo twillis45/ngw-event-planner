@@ -25,7 +25,6 @@ import { celebrationFieldsToPersist } from './tripMeals';
 import { celebrationApplies } from './tripFood';
 import { heardFoods, uncoveredFoods } from './heardFoods';
 import { passVerdictAtCreation } from './passGate';
-import { daysUntil } from './dates';
 import { asksIfAnyoneTravels } from './destinationAsk';
 // `said` holds her corrections on the create screen; any left out are unset.
 export function effectiveAnswers(parsed, said = {}) {
@@ -83,7 +82,7 @@ export function effectiveAnswers(parsed, said = {}) {
   const destinationIsGuess = parsed.destinationBasis === 'place-named';
   // A town she typed for a bachelor, bachelorette or reunion plan answers "is anyone traveling in?" (lib/destinationAsk).
   const townMeansTraveling = destinationIsGuess && asksIfAnyoneTravels(effType) && !!String(effCityText || '').trim();
-  const effIsDestination = fIsDestination ?? (townMeansTraveling ? true : (destinationIsGuess ? null : !!parsed.isDestination));
+  const effIsDestination = fIsDestination ?? (townMeansTraveling ? true : (destinationIsGuess || (asksIfAnyoneTravels(effType) && !parsed.isDestination) ? null : !!parsed.isDestination));
   // Host answer wins over the heard hint, which wins over nothing. Staying null
   // is a real state — it means "we have not been told", and the decisions that
   // depend on it stay out rather than being gated on a guess.
@@ -375,12 +374,8 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
     const said = celebrationFieldsToPersist(smartText, parsed).celebration || {};
     if (celebrationApplies({ ...ev, celebration: said })) ev.celebration = said;
   } catch (_e) { /* the dinner sheet asks what it must */ }
-  // A NEW PLAN HAS NO STEP DATED BEFORE TODAY (lodging audit 2026-12-14, C3/G7): "Book the place to stay" is authored
-  // 210 days out, so a trip made 178 days out opened with a step dated weeks ago. A step the runway cannot hold is
-  // due the day the plan is made (its lead is capped at the runway); a step that fits keeps its authored lead.
-  const runwayDays = (() => { try { return daysUntil(ev.date, now); } catch { return null; } })();
-  const fitted = (lead) => (lead != null && runwayDays != null && runwayDays >= 0 && lead < -runwayDays ? -runwayDays : lead);
-  try { ev.timeline = (playbookChecklist(ev) || []).map(r => ({ id: r.id, week: r.week || '', leadDays: r.leadDays != null ? fitted(r.leadDays) : null, task: r.task || '', done: false, owner: '', category: r.category || '' })); } catch {}
+  // (No step is dated before the plan was made: the cap lives in playbookChecklist, so the reconcile cannot undo it.)
+  try { ev.timeline = (playbookChecklist(ev) || []).map(r => ({ id: r.id, week: r.week || '', leadDays: r.leadDays != null ? r.leadDays : null, task: r.task || '', done: false, owner: '', category: r.category || '' })); } catch {}
   // A FOOD SHE NAMED IS ON THE MENU (GOLD-05, 11/5/2026). One the playbook
   // already carries stays as it is; any other becomes a host-named line.
   try {

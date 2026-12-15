@@ -5,7 +5,7 @@ import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 import { groupBooked, dateIn } from './lodgingFixesSeed.mjs';
 import { bootNeu } from './neuBoardMeasure.mjs';
 
-const ISO = { refund: dateIn(120), pay: dateIn(100), head: dateIn(110), rate: dateIn(95) };
+const ISO = { refund: dateIn(60), pay: dateIn(50), head: dateIn(55), rate: dateIn(45) };
 const SEED = () => groupBooked({ moneyDates: { refundDeadline: ISO.refund, installmentDue: ISO.pay, headcountDue: ISO.head }, lodging: { ...groupBooked().lodging, deadline: ISO.rate } });
 
 test('L7b the Calendar lists the refund, payment, headcount and rate-deadline dates the host typed', async ({ page }) => {

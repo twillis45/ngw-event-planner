@@ -18,6 +18,14 @@ describe('a created plan never has a step dated before today', () => {
       expect(ev.timeline.length).toBeGreaterThan(3);
     });
   }
+  test('the checklist reconcile cannot restore the early lead (it refreshes from the same generator)', () => {
+    const { playbookChecklist } = require('../playbooks');
+    const { reconcileChecklist } = require('../checklistReconcile');
+    const ev = build('Anniversary trip to Charleston June 10-14 for 2');
+    const r = reconcileChecklist(ev.timeline, playbookChecklist(ev, NOW));
+    const run = daysUntil(ev.date, NOW);
+    expect(r.rows.filter((t) => typeof t.leadDays === 'number' && t.leadDays < -run)).toEqual([]);
+  });
   test('a step that fits stays where it was authored (nothing is pulled earlier than needed)', () => {
     const ev = build('Anniversary trip to Charleston June 10-14 for 2');
     const far = ev.timeline.filter((t) => t.leadDays != null && t.leadDays <= -170);
