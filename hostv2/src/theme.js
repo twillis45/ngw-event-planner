@@ -14,6 +14,7 @@ import { durations, easings } from '@app/design/motion';
 import { color as dsColor } from '@app/design/tokens';
 import { LINEN, DARK_TEXT, DARK_STATUS_B } from './textInks.js';
 import NEU_TOKENS from './neuTokens.json';
+import { STATUS } from './statusLegend.js';
 
 export { LINEN, DARK_TEXT };
 
@@ -678,6 +679,22 @@ export function applyStudioMatte(override) {
   set('--neu-led-size', ST.led.size + 'px');
   set('--neu-led-glow-mix', ST.led.glowMix + '%');
   set('--neu-led-glow-blur', ST.led.glowBlur + 'px');
+  // THE STATUS DOT, ONE RECIPE (neuTokens.dot; owner 12/15/2026: "dots dont have the dome shape. tokenize single sources."). One convex bead for every
+  // state: --neu-dot-bead is the highlight and the darker rim (laid over the fill), --neu-dot-<state> the fill, --neu-dot-<state>-shadow the hairline
+  // edge, the small cast shadow and the glow. The only thing that differs per state is its color, read from statusLegend STATUS (token + ring).
+  const D = NEU_TOKENS.dot;
+  const spec = 'var(--neu-c-spec)', deep = 'var(--neu-c-sh-deep)', mixOf = (c, p) => `color-mix(in srgb, ${c} ${p}%, transparent)`;
+  set('--neu-dot-bead', `radial-gradient(circle at ${D.hlX}% ${D.hlY}%, ${mixOf(spec, D.hlSpec)} 0, ${mixOf(spec, 0)} ${D.hlReach}%), radial-gradient(circle at 50% 50%, ${mixOf(deep, 0)} ${D.rimFrom}%, ${mixOf(deep, D.rimMix)} 100%)`);
+  set('--neu-dot-min-delta', String(D.minDelta));
+  const dotShadow = (fill, ring, glow) => `inset 0 0 0 ${D.edge}px ${ring}, 0 ${D.castY}px ${D.castBlur}px ${mixOf('var(--neu-c-sh-dark)', D.castMix)}, 0 0 ${D.glowBlur}px ${D.glowSpread}px ${mixOf(fill, glow)}`;
+  const openFill = `color-mix(in srgb, var(--neu-c-sh-dark) ${D.open.fillMix}%, var(--neu-c-well, var(--neu-c-page)))`;
+  for (const st of Object.values(STATUS)) {
+    const name = st.key === 'next' ? 'now' : st.key;   // the vocabulary's "next" (blue) is the token's "now"
+    const fill = st.token ? `var(${st.token})` : openFill;
+    const ring = st.ring ? `var(${st.ring})` : mixOf('var(--neu-c-sh-dark)', D.open.ringMix);
+    set('--neu-dot-' + name, fill);
+    set('--neu-dot-' + name + '-shadow', dotShadow(fill, ring, D.glowMix[name]));
+  }
   // The fixed carbon stage the welcome, the creation reveal and the error
   // screen sit on, and the reveal's two quiet text tiers on it (the tier the
   // color audit T1 kept as a locked brand surface: named, not changed).
