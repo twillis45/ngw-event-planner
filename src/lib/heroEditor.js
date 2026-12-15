@@ -33,9 +33,18 @@ export function stepRowIdOf(a) {
   return a.stepRowId || a.taskId || (a.route && a.route.taskId) || null;
 }
 
+/** The seating surface's raise ("N confirmed guests still need seats"): its job is who sits where, not how many are coming. */
+export function isSeatingAsk(a) {
+  return !!a && (a.surface === 'seating' || (a.route && a.route.tab === 'Seating' && a.domain === 'guests'));
+}
+
 /** editorKindFor(action, event) → the in-place editor kind, or null. */
 export function editorKindFor(a, event) {
   if (!a) return null;
+  // THE SEATING RAISE IS NOT A HEADCOUNT (owner 12/15/2026, "no dead ends"). Its domain is 'guests', and DOMAIN_EDITORS gave every
+  // guests ask the headcount stepper, so "Seat your guests." sat over a stepper and chips with no key to Seats. It has no editor:
+  // its door is the route (Seating), the same lit key every routed ask wears.
+  if (isSeatingAsk(a)) return null;
   if (typeof a.editor === 'string' && a.editor) return a.editor;
   const rid = stepRowIdOf(a);
   const key = rid ? stepTargetKey(event, { id: rid }) : null;
