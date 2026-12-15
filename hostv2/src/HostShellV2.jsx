@@ -8129,13 +8129,9 @@ export default function HostShellV2() {
     setSeatOpenTable(focusG && focusG.table ? Number(focusG.table) : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seatingSheetOpen, event.id]);
-  // The one write for seating a person (a tap, a drag, the floor plan, the Seats page). A table that knows its seats and has
-  // none open REFUSES, out loud, and changes nothing: a drag that lands and does nothing, silently, is the bug this replaced.
+  // The one write for seating a person (a tap, a drag, the floor plan, the Seats page). It does not refuse a full table: seating past
+  // a table's seats is allowed on purpose and shown as "Over by N" (tb.over); returns true once the seat is written.
   const seatGuestAt = (g, t) => {
-    if (t.seats != null && Number(g.table) !== t.number && t.count >= t.seats) {
-      toast(t.label + ' is full (' + t.count + ' of ' + t.seats + '). Pick another table, or give this one more seats.');
-      return false;
-    }
     patchEvent({ guests: assignGuestToTable(event.guests || [], g.id, t.number) },
       (g.name || 'Guest') + ' → ' + t.label + '.');
     setSeatPick(null);

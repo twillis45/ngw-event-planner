@@ -6,7 +6,7 @@
 // table in the List view, which is the sheet's default. A drag that lands on nothing did nothing and said nothing.
 // This spec drags with real input: a mouse on the desktop sizes, a finger (CDP touch events) on the tablet and phone sizes, dark and light.
 // For each: the name lands under the table, the unseated count drops by one, the hero count and the stored plan agree (one source: the
-// shell's seatGuestAt), it survives a reload, a full table refuses out loud, and tap-then-table works from the keyboard.
+// shell's seatGuestAt), it survives a reload, a full table is over, not refused, and tap-then-table works from the keyboard.
 // Made-up plans (@example.com); nothing is sent, bought or deleted.
 import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
@@ -159,29 +159,44 @@ test('a name dragged onto a puck in the sheet seats them (the floor plan view, w
   } finally { await ctx.close(); }
 });
 
-// A full table refuses, out loud, and changes nothing. Table 1 has two seats and two people on it.
+// A full table is NOT refused: seating past a table's seats is allowed on purpose and shown as "Over by N" (coordinator ruling 12/15/2026).
+// Table 1 has two seats and two people on it; the third lands and the table says it is over. Red-proof: reintroducing a refusal toast fails these.
 const FULL = () => plan({ seatsPerTable: 2 }, { g0: { table: 1 }, g1: { table: 1 } });
+const noRefusal = (page) => expect(page.locator('body'), 'no refusal is raised').not.toContainText(/is full/i);
 for (const vp of [RUNS[0], RUNS[4]]) {
-  test(`a full table refuses a dragged name with a visible reason, the Seats page, ${vp.name} ${vp.input}`, async ({ browser }) => {
+  test(`a full table takes a dragged name and says it is over, the Seats page, ${vp.name} ${vp.input}`, async ({ browser }) => {
     const { ctx, page } = await boot(browser, { vp, ev: FULL(), theme: 'dark' });
     try {
-      const before = await stored(page);
       await drag(page, ctx, vp.input, token(page, 'g2'), plate(page, 1));
-      expect(await stored(page), 'nothing moved').toEqual(before);
-      await expect(page.locator('[role="status"], [aria-live], .toast').filter({ hasText: /Table 1 is full/i }).first(), 'the reason is on screen: Table 1 is full').toBeVisible();
+      expect((await stored(page)).g2, 'the third person sits at table 1 anyway').toBe(1);
+      await expect(page.locator('[data-seat-table="1"].is-over'), 'table 1 is drawn over').toHaveCount(1);
+      await expect(page.locator('[data-seat-table="1"] .neu-s-n')).toHaveText('3');
+      if (vp.w >= 1100) {
+        await page.locator('[data-bx-view="list"]').click();
+        await expect(page.locator('[data-bx-table="1"]'), 'the table list says Over by 1').toContainText('Over by 1');
+      }
+      await noRefusal(page);
     } finally { await ctx.close(); }
   });
-  test(`a full table refuses a dragged name with a visible reason, the sheet's list, ${vp.name} ${vp.input}`, async ({ browser }) => {
+  test(`a full table takes a dragged name and says it is over, the sheet's list, ${vp.name} ${vp.input}`, async ({ browser }) => {
     const { ctx, page } = await boot(browser, { vp, ev: FULL(), theme: 'dark' });
     try {
       const sheet = await openSheet(page);
-      const before = await stored(page);
       await drag(page, ctx, vp.input, sheetName(sheet, 'Rob Reed'), sheetTable(sheet, 1));
-      expect(await stored(page), 'nothing moved').toEqual(before);
-      await expect(page.locator('[role="status"], [aria-live], .toast').filter({ hasText: /Table 1 is full/i }).first(), 'the reason is on screen: Table 1 is full').toBeVisible();
+      expect((await stored(page)).g2, 'Rob sits at table 1 anyway').toBe(1);
+      await expect(sheet, 'the sheet says table 1 is over').toContainText(/3 seated where 2 fit/);
+      await noRefusal(page);
     } finally { await ctx.close(); }
   });
 }
+test('a tap seats past a full table too (tap then table, the Seats page, 1440x900)', async ({ browser }) => {
+  const { ctx, page } = await boot(browser, { vp: RUNS[0], ev: FULL(), theme: 'dark' });
+  try {
+    await token(page, 'g2').click(); await plate(page, 1).click();
+    expect((await stored(page)).g2).toBe(1);
+    await noRefusal(page);
+  } finally { await ctx.close(); }
+});
 
 // The road that is not a drag: tap a name, then a table. Reachable by keyboard, and said out loud on the page.
 for (const vp of [RUNS[0], RUNS[3]]) {
