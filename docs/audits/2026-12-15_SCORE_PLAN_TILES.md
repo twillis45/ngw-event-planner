@@ -1,32 +1,77 @@
 # Independent score: plan tiles, door plates, calendar legend, status legend (December 15, 2026)
 
-Scorer is not the builder. Scoring only: no product source changed. Code scored: `origin/neu-preview` at `bafab878a`. BEFORE = `92a16f5e5` (parent of the first 12/15 plan-list commit `dfe6d6953`). Owner bar this go-round: 8.0 ships to preview.
+Scorer is not the builder. Scoring only: no product source changed. Code scored: `origin/neu-preview` at `bafab878a`. BEFORE = `92a16f5e5` (parent of the first 12/15 plan-list commit `dfe6d6953`). Both built with `AUTH_BYPASS=false npm run e2e:build` (node 20; the brew node 25 is broken on dyld simdjson), served by `vite preview`, driven by headless Chromium (Playwright). Owner bar this go-round: 8.0 ships to preview.
 
-## STATE AT PUSH (12/15 13:40, partial, will be re-pushed)
+## STATE (final unless the spec block below says PENDING)
 
-Scored so far (PROVISIONAL, measured below, not final):
+| Item | BEFORE | AFTER | Verdict |
+|---|---|---|---|
+| 1. Plan list and rail/plan tiles | 6.0 | 6.5 | below 8.0 |
+| 2. Door plates | 4.5 | 5.5 | below 8.0 |
+| 3. Calendar legend and one status source | 5.0 | 7.2 | below 8.0 |
+| 4. Status legend on the plan page | 6.5 | 4.0 | FAIL: false claim |
 
-| Item | State | Provisional score |
-|---|---|---|
-| 1. Plan list and rail tiles | measured at 4 sizes x 2 themes, BEFORE and AFTER; event types and the board compare still running | AFTER about 6.5, BEFORE about 7.0 against board YP1-D / YP1-IL / YP1-IP / YP1 / NV1-D |
-| 4. Plan page status legend | MEASURED: the sentence says "green = done, pressed in"; the done tile is NOT pressed in (see below) | FAIL (false claim) regardless of score |
-| 2. Door plates | screenshots captured (capture.mjs `plates`), not yet read or measured | not scored |
-| 3. Calendar legend and one status source | screenshots captured (`cal`), not yet read or measured | not scored |
+Bless at 8.0: FAIL. Blocking: (4) the legend says "green = done, pressed in" and no done tile is pressed in (measured); (1) on a 390 phone the More tile is a blank 350x350 square (measured, screenshot read); (2) the tool-door plates are one line and an Open key in an empty column.
 
-Runs not done: the specs on the AFTER build through `scripts/pwslot.sh` (planListsMatch, everyDoorHasAPlate, theCalendarHasALegend, theStatusWordsHaveOneSource, doneLooksDone) and the known-red name comparison; `measureStates.mjs` (state-cue contrast, both themes); reading the plate and calendar composites; the leaders-property table (leaders scan done, see below); corrections table; ranked fix list.
+## Scoring columns (leader properties, then the board)
 
-Resume (node 20 is at `/Users/toddwillis/.local/node20/bin`; the brew node is broken, dyld simdjson):
-```
-git fetch origin; git worktree add --detach <path> origin/neu-preview   # AFTER
-git worktree add --detach <path2> 92a16f5e5                              # BEFORE
-# symlink node_modules and hostv2/node_modules from the verify-money worktree in both
-cd <path>/hostv2; AUTH_BYPASS=false ./scripts/pwslot.sh npm run e2e:build   # one build at a time, load < 8
-E2E_BASE=1 npx vite preview --port 5733 --strictPort --host 127.0.0.1       # AFTER ; BEFORE on 5734
-# boards: fetch project/<ID>.dc.html and artifact-type/dc-runtime.js (as support.js) from canvas Xs2NMYKQ9LpKQv4iwF2nUv with read_file paths
-BOARDS_DIR=<dir> OUT=<this dir> node renderBoards.mjs YP1-D:1440x900 NV1-D:1440x900 CL-D:1440x900 YP1-IL:1180x820 CL-IL:1180x820 YP1-IP:820x1180 YP1:390x844 CalMonth:390x844
-ONLY=plan|types|plates|cal|boards OUT=<this dir> BOARD_DIR=<this dir> AFTER=http://127.0.0.1:5733/ngw-event-planner/hostv2/ BEFORE=http://127.0.0.1:5734/ngw-event-planner/hostv2/ node capture.mjs
-AFTER=... OUT=... node measureStates.mjs
-```
+Leaders (Mobbin, opened, links below): P1 one unmistakable selected state; P2 status is its own channel from selection (dot or chip, with a word); P3 the key sits by the marks and no mark is color alone; P4 one list everywhere the list appears. Boards (canvas `Xs2NMYKQ9LpKQv4iwF2nUv`, rendered headless, composites `sidebyside-board-<id>-dark-<size>.png`): YP1-D, YP1-IL, YP1-IP, YP1 (phone), NV1-D, NV1-IL, CL-D, CL-IL, CalMonth. The boards are dark only: there is no light board for any item.
+
+| Item | P1 selected | P2 status channel | P3 key/legend | P4 one list | Board level |
+|---|---|---|---|---|---|
+| 1 AFTER | 8: 3px bar, pressed, accent ink; ink 6.43:1 dark, 4.66:1 light; bar vs tile 6.43 dark, 2.02 light | 5: done is a 7px green dot (7.15 dark, 4.99 light); open has no dot; the board's "pressed in = done" is inverted | 3: see item 4 | 9: same 20 to 21 doors on rail and page for Brunch, Couples Trip, Wedding, no clipped key; wide shows all, phone ends in More | 5: inverted done/selected; subtitle 3 to 4 lines vs one; phone More tile defect |
+| 2 AFTER | 7: the tapped door's tile is selected | 3: no kicker, no state word on 12 tool doors | n/a | 7 | 4: board says "like the Space plate" (kicker, steps); tool doors get a title, one line, Open key (123x58), then empty column |
+| 3 AFTER | n/a | 8: late ring light 1.64 to 3.46:1, dark 7.84; due dot 5.89 to 6.41 | 8: five-entry key with swatch and word, group role, named, tab stop, at 4 sizes | 8: one STATUS table, guard red-proofed | 6: board key is one sentence ("grey is done"); built grey = due |
+| 4 AFTER | n/a | n/a | 2: false claim; four lines | 8: planLegendLine from the table | 4 |
+
+## Corrections (builder claims rejected or narrowed)
+
+| Builder claim | Finding |
+|---|---|
+| "green = done, pressed in" (legend sentence, `STATUS.done.note`, `planDoors.js:14`) | Rejected. Measured on AFTER: Date (done) first shadow layer is an outer drop shadow (raised); only the selected tile has an inset shadow (`measure-states.json`: pressedCount 1, the selected tile). BEFORE the done tile was inset. |
+| "done tiles raise like the rest (green dot says done)" as a gain | Narrowed. True as built, but the boards (YP1-D, YP1-IP, YP1 phone "pressed in means done") draw done pressed in and the lit key raised; the build inverts both. Owner ruling needed. |
+| Narrow layouts: "the extras sit behind ONE tile at the END ... Closed it reads More" | Narrowed. On 390x844 the More tile is 350x350, aspect 1/1, in a grid whose columns compute to `350px 0px 0px 0px` (`moreTile.mjs`; `moretile-after-dark-P.png` read). The three tiles above it are 109px, the first group 79px. |
+| Calendar late ring "14px, 11px on a phone" | Narrowed. Measured box 12px at 481 and up, 11px on a phone (was 9). |
+| Calendar legend "also shows on a phone" | Confirmed in the DOM (group, 63px tall, two lines); it sits below the month so it is below the first fold at 390x844. |
+| "+N" not clipped (spec checks only above 480px) | Not covered at 390: composite `ba-cal-light-P.png` shows "+" cut to a bare plus on Dec 13 and 14. |
+| Door plates: "no door navigated away; every door has a plate" | Confirmed for Messages at 1440 dark (composite read); the placeholder "Nothing to track here yet" is gone (BEFORE true, AFTER false). Split, Make it yours, 1180, light: composites saved, NOT read. |
+| "1 of 5 replied" wording | Not verified. |
+
+## Measured (AFTER unless stated)
+
+- Tap boxes: smallest plan tile 113x74 (1440), 105x74 (1180), 176x74 (820), 79x79 (390); Open key 123x58. All at or above 44px.
+- Overflow: no clipped tile key on Brunch, Couples Trip, Wedding at 1440 and 390.
+- Heading hierarchy: H2 "Your plan" 32px, H3 groups 15px; the plate's "Start to finish · 1 of 4 done" is an H2 at 12px (same BEFORE).
+- Selected ink on tile: 6.43:1 dark, 4.66:1 light (passes 4.5 by 0.16); light bar 2.02:1 (owner exception, floor 2.0).
+- Subtitle: BEFORE two lines ("amber needs you, green is done"), AFTER three at 1440, four at 1180 and 390; at 1180x820 the page scrolls (last door bottom 937, vh 820, scroller `.app` 1086 over 764), reachable.
+- Count wording: Brunch says "1 of 11 sections done"; the board says "5 of 12 handled".
+- Calendar: "Today · Tue, Dec 15 · 1 days" (grammar) on the built month.
+- Not on any board: the Couples Trip list ("Going", "Who's going", "Meals", "Bookings", "Days"); TP1 (twelve trip keys) was not compared.
+
+## Ranked fix list
+
+1. (a) Phone More tile: assert at 390 every tile in the plan list has the same width and the More tile height is at most 120px. Red-proof: restore the `350px 0 0 0` collapse (the extras group grid).
+2. (a) Legend truth: assert each legend phrase against a real tile's computed look (if the sentence says "pressed in", the done tile's first shadow layer must be inset). Today `theStatusWordsHaveOneSource` passes (I ran it and red-proofed it) while the phrase is false: it checks that words come from one table, not that they are true. Then (b) owner ruling on done raised vs pressed (board: pressed), then fix the words in `statusLegend.js` once.
+3. (a) Subtitle to one line at 1440 (board: "5 of 12 handled · the lit key needs you"); move the five-part legend to a footnote or the rail. Machine check: subtitle height under 24px at 1440, 390.
+4. (a) Phone calendar "+N" not clipped at 390 (the spec guards only above 480px). Red-proof: narrow `.cal-dots`.
+5. (b) Tool-door plates (Messages, Split, Family, Co-hosts, Ask, Stuck?, Settings, Pass): owner chose "like the Space plate"; builder left a state word and live lines to the owner. Then (a) spec: each plate has a kicker or at least one live line.
+6. (b) The done cue is a 7px dot; leaders use a 16px status glyph with a word (Plane, Remote). Owner ruling.
+7. (a) "1 days": plural rule.
+8. (c) Real device: iPad rotation of the tile list, VoiceOver on the legend group, WebKit.
+
+## What I ran
+
+- Builds: AFTER (`bafab878a`) and BEFORE (`92a16f5e5`), each once. `capture.mjs` ONLY=plan, types, plates, cal, boards, phone, reach; `measureStates.mjs`; `moreTile.mjs`; `renderBoards.mjs`. 47 plus 6 measure cells, 112 or more images; I read: ba-plan-dark-D, ba-plan-light-IL, ba-plate-Messages-dark-D, ba-cal-light-P, ba-planlist-dark-P, sidebyside-board YP1-D, CL-D, YP1 (phone), moretile-after-dark-P, and the five board renders.
+- Vitest: `theStatusWordsHaveOneSource`, `statusColorsAreTokens`, `statusIsOneSetOfTokens`: 11 of 11 passed. Red-proof: a literal 'Needs you' appended to `planDoors.js` made "neither consumer restates a status word as a literal" fail (1 failed, 2 passed); reverted, 3 of 3 passed.
+- Playwright (`pwslot.sh`, `PWSLOTS=3 PWWORKERS=2`, desktop project, retries 0): planListsMatch, everyDoorHasAPlate, theCalendarHasALegend, doneLooksDone queued behind 8 tickets: see "Spec block" below.
+
+## Spec block
+
+PENDING at the time of this write (the queue had not given a slot after 10 minutes). Resume: `PWSLOTS=3 PWWORKERS=2 ./scripts/pwslot.sh npx playwright test e2e/planListsMatch.spec.mjs e2e/everyDoorHasAPlate.spec.mjs e2e/theCalendarHasALegend.spec.mjs e2e/doneLooksDone.spec.mjs --project=desktop --retries=0 --reporter=list` on the AFTER build, then compare failing names to the known-red list (`planListsMatch` "selecting a tile presses it in" x4 and `doneLooksDone` x4 are on that list).
+
+## Not verified
+
+Real devices, WebKit, VoiceOver, the 1024 to 1179 widths, the iPad portrait list beyond one composite, Split / Make it yours plates and 1180 and light plate composites (saved, not read), the other events' calendars, the `1 of 5 replied` wording, TP1 board, the "needs you" amber tile state (no seed produced `is-now`).
 
 ## Leaders scan (no earlier recorded scan for plan tiles; Mobbin, web, generic queries, 12/15)
 

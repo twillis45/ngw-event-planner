@@ -1,0 +1,1529 @@
+{
+ "type-Brunch-D": {
+  "tiles": [
+   {
+    "key": "Date",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-done",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Venue",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Guests",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Food",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Money",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Hiring",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Space & helpers",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Seats",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Checklist",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Calendar",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Calls",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": true,
+    "next": true
+   },
+   {
+    "key": "Risks",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Messages",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Split",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Make it yours",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Family",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Co-hosts",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Ask No Guesswork",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Stuck?",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Settings",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Pass",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   }
+  ],
+  "text": {
+   "heads": [
+    "H2:Your plan:32px",
+    "H3:Sections:15px",
+    "H3:Keep it on track:15px",
+    "H3:More:15px",
+    "H2:Calls to make:28px",
+    "H2:Start to finish · 0 of 2 done:12px"
+   ],
+   "legend": [],
+   "pressed": [
+    "· blue bar = the one you’re looking at · blue line under it = Next, what the plan does next · amber = needs you · grey = open, still to do · green = done, pressed in"
+   ],
+   "sub": [
+    "Winter Brunch · December 19",
+    "Open",
+    "Next: Open now · 6 to settle",
+    "Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board."
+   ]
+  }
+ },
+ "type-Brunch-P": {
+  "tiles": [
+   {
+    "key": "Date",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-done",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Venue",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Guests",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Food",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Money",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Hiring",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Space & helpers",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Seats",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Checklist",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Calendar",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Calls",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": true,
+    "next": true
+   },
+   {
+    "key": "Risks",
+    "w": 109,
+    "h": 109,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Messages",
+    "w": 109,
+    "h": 109,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Split",
+    "w": 109,
+    "h": 109,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "More",
+    "w": 350,
+    "h": 350,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   }
+  ],
+  "text": {
+   "heads": [
+    "H2:Your plan:32px",
+    "H3:Sections:15px",
+    "H3:Keep it on track:15px",
+    "H2:Where you stand:20px",
+    "H2:Who’s confirmed:20px"
+   ],
+   "legend": [],
+   "pressed": [
+    "· blue bar = the one you’re looking at · blue line under it = Next, what the plan does next · amber = needs you · grey = open, still to do · green = done, pressed in"
+   ],
+   "sub": [
+    "Winter Brunch · December 19",
+    "7 coming · 5 haven’t replied",
+    "Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.",
+    "3 of 7 parts of your plan handled · 6 need unblocking"
+   ]
+  }
+ },
+ "type-Couples Trip-D": {
+  "tiles": [
+   {
+    "key": "Date",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-done",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Going",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Who’s going",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Meals",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Money",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-now",
+    "sel": true,
+    "next": true
+   },
+   {
+    "key": "Bookings",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Days",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Checklist",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Calendar",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Calls",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Risks",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Messages",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Split",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Make it yours",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Family",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Co-hosts",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Ask No Guesswork",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Stuck?",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Settings",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Pass",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   }
+  ],
+  "text": {
+   "heads": [
+    "H2:Your plan:32px",
+    "H3:Sections:15px",
+    "H3:Keep it on track:15px",
+    "H3:More:15px",
+    "H2:Your money:28px",
+    "H2:Start to finish · 0 of 4 done:12px"
+   ],
+   "legend": [],
+   "pressed": [
+    "· blue bar = the one you’re looking at · blue line under it = Next, what the plan does next · amber = needs you · grey = open, still to do · green = done, pressed in"
+   ],
+   "sub": [
+    "Anniversary in Cancun · March 15",
+    "Needs you",
+    "Next: Your budget · Not set",
+    "Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board."
+   ]
+  }
+ },
+ "type-Couples Trip-P": {
+  "tiles": [
+   {
+    "key": "Date",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-done",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Going",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Who’s going",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Meals",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Money",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-now",
+    "sel": true,
+    "next": true
+   },
+   {
+    "key": "Bookings",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Days",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Checklist",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Calendar",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Calls",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Risks",
+    "w": 109,
+    "h": 109,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Messages",
+    "w": 109,
+    "h": 109,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Split",
+    "w": 109,
+    "h": 109,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "More",
+    "w": 350,
+    "h": 350,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   }
+  ],
+  "text": {
+   "heads": [
+    "H2:Your plan:32px",
+    "H3:Sections:15px",
+    "H3:Keep it on track:15px",
+    "H2:Where you stand:20px"
+   ],
+   "legend": [],
+   "pressed": [
+    "· blue bar = the one you’re looking at · blue line under it = Next, what the plan does next · amber = needs you · grey = open, still to do · green = done, pressed in"
+   ],
+   "sub": [
+    "Anniversary in Cancun · March 15",
+    "planned around",
+    "you haven’t set one yet — tap to lock a number in",
+    "Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board."
+   ]
+  }
+ },
+ "type-Wedding-D": {
+  "tiles": [
+   {
+    "key": "Date",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-done",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Venue",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Guests",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Food",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Money",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Hiring",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Space & helpers",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Seats",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Checklist",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Calendar",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Calls",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": true,
+    "next": true
+   },
+   {
+    "key": "Risks",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Messages",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Split",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Make it yours",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Family",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Co-hosts",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Ask No Guesswork",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Stuck?",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Settings",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Pass",
+    "w": 113,
+    "h": 74,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   }
+  ],
+  "text": {
+   "heads": [
+    "H2:Your plan:32px",
+    "H3:Sections:15px",
+    "H3:Keep it on track:15px",
+    "H3:More:15px",
+    "H2:Calls to make:28px",
+    "H2:Start to finish · 0 of 2 done:12px"
+   ],
+   "legend": [],
+   "pressed": [
+    "· blue bar = the one you’re looking at · blue line under it = Next, what the plan does next · amber = needs you · grey = open, still to do · green = done, pressed in"
+   ],
+   "sub": [
+    "Garden Wedding · April 14",
+    "Open",
+    "Next: Open now · 8 to settle",
+    "Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board."
+   ]
+  }
+ },
+ "type-Wedding-P": {
+  "tiles": [
+   {
+    "key": "Date",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-done",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Venue",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Guests",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Food",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Money",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Hiring",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Space & helpers",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Seats",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Checklist",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Calendar",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Calls",
+    "w": 79,
+    "h": 79,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": true,
+    "next": true
+   },
+   {
+    "key": "Risks",
+    "w": 109,
+    "h": 109,
+    "clipped": false,
+    "st": "yp-st is-open",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Messages",
+    "w": 109,
+    "h": 109,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "Split",
+    "w": 109,
+    "h": 109,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   },
+   {
+    "key": "More",
+    "w": 350,
+    "h": 350,
+    "clipped": false,
+    "st": "",
+    "sel": false,
+    "next": false
+   }
+  ],
+  "text": {
+   "heads": [
+    "H2:Your plan:32px",
+    "H3:Sections:15px",
+    "H3:Keep it on track:15px",
+    "H2:Where you stand:20px",
+    "H2:Who’s confirmed:20px"
+   ],
+   "legend": [],
+   "pressed": [
+    "· blue bar = the one you’re looking at · blue line under it = Next, what the plan does next · amber = needs you · grey = open, still to do · green = done, pressed in"
+   ],
+   "sub": [
+    "Garden Wedding · April 14",
+    "5 coming · 15 haven’t replied",
+    "Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.",
+    "3 of 6 parts of your plan handled · 1 needs unblocking"
+   ]
+  }
+ },
+ "plate-Messages-before-dark-D": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=dark",
+  "plate": null,
+  "placeholder": true,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Messages-after-dark-D": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=dark",
+  "plate": null,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Split-before-dark-D": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=dark",
+  "plate": null,
+  "placeholder": true,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Split-after-dark-D": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=dark",
+  "plate": null,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-err-Make it yours": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting",
+ "plate-Make it yours-before-dark-D": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=dark",
+  "plate": null,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Make it yours-after-dark-D": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=dark",
+  "plate": null,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Messages-before-dark-IL": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=dark",
+  "plate": null,
+  "placeholder": true,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Messages-after-dark-IL": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=dark",
+  "plate": null,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Split-before-dark-IL": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=dark",
+  "plate": null,
+  "placeholder": true,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Split-after-dark-IL": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=dark",
+  "plate": null,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Make it yours-before-dark-IL": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=dark",
+  "plate": null,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Make it yours-after-dark-IL": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=dark",
+  "plate": null,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Messages-before-light-D": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=light",
+  "plate": null,
+  "placeholder": true,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Messages-after-light-D": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=light",
+  "plate": null,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Split-before-light-D": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=light",
+  "plate": null,
+  "placeholder": true,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Split-after-light-D": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=light",
+  "plate": null,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Make it yours-before-light-D": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=light",
+  "plate": null,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Make it yours-after-light-D": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=light",
+  "plate": null,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Messages-before-light-IL": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=light",
+  "plate": null,
+  "placeholder": true,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Messages-after-light-IL": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=light",
+  "plate": null,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Split-before-light-IL": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=light",
+  "plate": null,
+  "placeholder": true,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Split-after-light-IL": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=light",
+  "plate": null,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Make it yours-before-light-IL": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=light",
+  "plate": null,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "plate-Make it yours-after-light-IL": {
+  "url": "?elegant=1&neu=1&noanalytics=1&theme=light",
+  "plate": null,
+  "placeholder": false,
+  "open": [
+   "Open 123x58"
+  ]
+ },
+ "cal-before-dark-D": {
+  "legend": null,
+  "oldLine": true,
+  "late": {
+   "px": 9,
+   "ratio": 7.84
+  },
+  "due": {
+   "px": 6,
+   "ratio": 6.41
+  }
+ },
+ "cal-after-dark-D": {
+  "legend": {
+   "text": "Late · needs you Due · a step on its day +N more that day Today · the raised day The day · your event, ringed",
+   "role": "group",
+   "name": "What the marks mean",
+   "tab": 0,
+   "h": 40
+  },
+  "oldLine": false,
+  "late": {
+   "px": 12,
+   "ratio": 7.84
+  },
+  "due": {
+   "px": 6,
+   "ratio": 6.41
+  }
+ },
+ "cal-before-dark-IL": {
+  "legend": null,
+  "oldLine": true,
+  "late": {
+   "px": 9,
+   "ratio": 7.84
+  },
+  "due": {
+   "px": 6,
+   "ratio": 6.41
+  }
+ },
+ "cal-after-dark-IL": {
+  "legend": {
+   "text": "Late · needs you Due · a step on its day +N more that day Today · the raised day The day · your event, ringed",
+   "role": "group",
+   "name": "What the marks mean",
+   "tab": 0,
+   "h": 63
+  },
+  "oldLine": false,
+  "late": {
+   "px": 12,
+   "ratio": 7.84
+  },
+  "due": {
+   "px": 6,
+   "ratio": 6.41
+  }
+ },
+ "cal-before-dark-IP": {
+  "legend": null,
+  "oldLine": false,
+  "late": {
+   "px": 9,
+   "ratio": 7.57
+  },
+  "due": {
+   "px": 6,
+   "ratio": 6.19
+  }
+ },
+ "cal-after-dark-IP": {
+  "legend": {
+   "text": "Late · needs you Due · a step on its day +N more that day Today · the raised day The day · your event, ringed",
+   "role": "group",
+   "name": "What the marks mean",
+   "tab": 0,
+   "h": 40
+  },
+  "oldLine": false,
+  "late": {
+   "px": 12,
+   "ratio": 7.57
+  },
+  "due": {
+   "px": 6,
+   "ratio": 6.19
+  }
+ },
+ "cal-before-dark-P": {
+  "legend": null,
+  "oldLine": false,
+  "late": {
+   "px": 9,
+   "ratio": 7.57
+  },
+  "due": {
+   "px": 6,
+   "ratio": 6.19
+  }
+ },
+ "cal-after-dark-P": {
+  "legend": {
+   "text": "Late · needs you Due · a step on its day +N more that day Today · the raised day The day · your event, ringed",
+   "role": "group",
+   "name": "What the marks mean",
+   "tab": 0,
+   "h": 63
+  },
+  "oldLine": false,
+  "late": {
+   "px": 11,
+   "ratio": 7.57
+  },
+  "due": {
+   "px": 6,
+   "ratio": 6.19
+  }
+ },
+ "cal-before-light-D": {
+  "legend": null,
+  "oldLine": true,
+  "late": {
+   "px": 9,
+   "ratio": 1.64
+  },
+  "due": {
+   "px": 6,
+   "ratio": 5.89
+  }
+ },
+ "cal-after-light-D": {
+  "legend": {
+   "text": "Late · needs you Due · a step on its day +N more that day Today · the raised day The day · your event, ringed",
+   "role": "group",
+   "name": "What the marks mean",
+   "tab": 0,
+   "h": 40
+  },
+  "oldLine": false,
+  "late": {
+   "px": 12,
+   "ratio": 3.46
+  },
+  "due": {
+   "px": 6,
+   "ratio": 5.89
+  }
+ },
+ "cal-before-light-IL": {
+  "legend": null,
+  "oldLine": true,
+  "late": {
+   "px": 9,
+   "ratio": 1.64
+  },
+  "due": {
+   "px": 6,
+   "ratio": 5.89
+  }
+ },
+ "cal-after-light-IL": {
+  "legend": {
+   "text": "Late · needs you Due · a step on its day +N more that day Today · the raised day The day · your event, ringed",
+   "role": "group",
+   "name": "What the marks mean",
+   "tab": 0,
+   "h": 63
+  },
+  "oldLine": false,
+  "late": {
+   "px": 12,
+   "ratio": 3.46
+  },
+  "due": {
+   "px": 6,
+   "ratio": 5.89
+  }
+ },
+ "cal-before-light-IP": {
+  "legend": null,
+  "oldLine": false,
+  "late": {
+   "px": 9,
+   "ratio": 1.75
+  },
+  "due": {
+   "px": 6,
+   "ratio": 6.28
+  }
+ },
+ "cal-after-light-IP": {
+  "legend": {
+   "text": "Late · needs you Due · a step on its day +N more that day Today · the raised day The day · your event, ringed",
+   "role": "group",
+   "name": "What the marks mean",
+   "tab": 0,
+   "h": 40
+  },
+  "oldLine": false,
+  "late": {
+   "px": 12,
+   "ratio": 3.69
+  },
+  "due": {
+   "px": 6,
+   "ratio": 6.28
+  }
+ },
+ "cal-before-light-P": {
+  "legend": null,
+  "oldLine": false,
+  "late": {
+   "px": 9,
+   "ratio": 1.75
+  },
+  "due": {
+   "px": 6,
+   "ratio": 6.28
+  }
+ },
+ "cal-after-light-P": {
+  "legend": {
+   "text": "Late · needs you Due · a step on its day +N more that day Today · the raised day The day · your event, ringed",
+   "role": "group",
+   "name": "What the marks mean",
+   "tab": 0,
+   "h": 63
+  },
+  "oldLine": false,
+  "late": {
+   "px": 11,
+   "ratio": 3.69
+  },
+  "due": {
+   "px": 6,
+   "ratio": 6.28
+  }
+ }
+}

@@ -138,6 +138,15 @@ if (want('cal')) for (const theme of ['dark', 'light']) for (const vn of ['D', '
   }
   await compose(b, files.before, files.after, 'BEFORE', 'AFTER', path.join(OUT, `ba-cal-${theme}-${vn}.png`));
 }
+// 1c. phone and tablet: the plan list itself (no tile tapped; a tap navigates on a phone), and whether the last door is reachable
+if (want('phone')) for (const theme of ['dark', 'light']) { const files = {};
+  for (const ver of ['before', 'after']) { const { ctx, page } = await boot(b, ver, VPS.P, theme, EVENTS.Brunch); await toPlan(page); files[ver] = await shot(page, `planlist-${ver}-${theme}-P`);
+    out[`planlist-${ver}-${theme}-P`] = { text: await readText(page), tiles: (await readTiles(page)).map((t) => [t.key, t.w, t.h, t.stCls.slice(6)]) }; await ctx.close(); }
+  await compose(b, files.before, files.after, 'BEFORE', 'AFTER', path.join(OUT, `ba-planlist-${theme}-P.png`));
+  if (theme === 'dark') { const { ctx, page } = await boot(b, 'after', VPS.P, theme, EVENTS.Brunch); await toPlan(page); await shot(page, 'plan-after-dark-P'); await ctx.close(); }
+}
+if (want('reach')) for (const vn of ['IL', 'D']) { const { ctx, page } = await boot(b, 'after', VPS[vn], 'dark', EVENTS.Brunch); await toPlan(page);
+  out['reach-' + vn] = await page.evaluate(() => { const last = [...document.querySelectorAll('.board[data-shell-view="plan"] .yp-row')].filter((e) => e.getClientRects().length).pop(); const r = last.getBoundingClientRect(); let sc = null; for (let n = last.parentElement; n; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) { sc = n.className + ' ' + n.scrollHeight + '>' + n.clientHeight; break; } return { last: last.textContent.trim(), bottom: Math.round(r.bottom), vh: innerHeight, scroller: sc }; }); await ctx.close(); }
 // 4. BOARD | BUILT composites (dark only: the canvas draws dark; there is no light board)
 const PAIRS = [['YP1-D', 'plan-after-dark-D'], ['YP1-IL', 'plan-after-dark-IL'], ['YP1-IP', 'plan-after-dark-IP'], ['YP1', 'plan-after-dark-P'], ['NV1-D', 'rail-after-dark-D'], ['NV1-IL', 'rail-after-dark-IL'], ['CL-D', 'cal-after-dark-D'], ['CL-IL', 'cal-after-dark-IL'], ['CalMonth', 'cal-after-dark-P']];
 if (want('boards')) for (const [id, built] of PAIRS) {

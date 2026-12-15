@@ -1,0 +1,174 @@
+{
+ "dark": {
+  "tileStates": {
+   "is-done": {
+    "key": "Date",
+    "pressedIn": false,
+    "cue": "rgb(201, 205, 210)",
+    "cueVsTile": 10.21,
+    "cuePx": 1,
+    "sel": false
+   },
+   "is-open": {
+    "key": "Venue",
+    "pressedIn": false,
+    "cue": "rgb(154, 160, 168)",
+    "cueVsTile": 6.19,
+    "cuePx": 1,
+    "sel": false
+   },
+   "is-now": null
+  },
+  "dots": {
+   "is-done": [
+    {
+     "ps": "::before",
+     "bg": "rgb(93, 190, 138)",
+     "w": 0,
+     "h": "7px",
+     "vsTile": 7.15,
+     "bgi": "none",
+     "content": "\"\""
+    },
+    {
+     "ps": "::after",
+     "bg": "rgba(0, 0, 0, 0)",
+     "w": null,
+     "h": "auto",
+     "vsTile": null,
+     "bgi": "none",
+     "content": "none"
+    }
+   ],
+   "is-done-svg": null,
+   "is-open": [
+    {
+     "ps": "::before",
+     "bg": "rgba(0, 0, 0, 0)",
+     "w": null,
+     "h": "auto",
+     "vsTile": null,
+     "bgi": "none",
+     "content": "none"
+    },
+    {
+     "ps": "::after",
+     "bg": "rgba(0, 0, 0, 0)",
+     "w": null,
+     "h": "auto",
+     "vsTile": null,
+     "bgi": "none",
+     "content": "none"
+    }
+   ],
+   "is-open-svg": null
+  },
+  "selected": {
+   "key": "Hiring",
+   "pressedIn": true,
+   "barBg": "rgb(77, 163, 255)",
+   "barW": "3px",
+   "barVsTile": 6.43,
+   "ink": 6.43
+  },
+  "next": {
+   "key": "Calls",
+   "pressedIn": false,
+   "shadow": " 0px inset, rgb(58, 62, 69) 1px 1px 0px 0px inset, color(srgb 0.301961 0.639216 1 / 0.9) 0px -3px 0px 0px inset, color(srgb 0.301961 0.639216 1 / 0.7) 0px 10px 16px -10px"
+  },
+  "raisedCount": 20,
+  "pressedCount": 1,
+  "pressedKeys": [
+   "Hiring"
+  ],
+  "legendClaim": [
+   "· blue bar = the one you’re looking at · blue line under it = Next, what the plan does next · amber = needs you · grey = open, still to do · green = done, pressed in"
+  ]
+ },
+ "light": {
+  "tileStates": {
+   "is-done": {
+    "key": "Date",
+    "pressedIn": false,
+    "cue": "rgb(46, 50, 56)",
+    "cueVsTile": 10.58,
+    "cuePx": 1,
+    "sel": false
+   },
+   "is-open": {
+    "key": "Venue",
+    "pressedIn": false,
+    "cue": "rgb(78, 84, 92)",
+    "cueVsTile": 6.28,
+    "cuePx": 1,
+    "sel": false
+   },
+   "is-now": null
+  },
+  "dots": {
+   "is-done": [
+    {
+     "ps": "::before",
+     "bg": "rgb(27, 112, 71)",
+     "w": 0,
+     "h": "7px",
+     "vsTile": 4.99,
+     "bgi": "none",
+     "content": "\"\""
+    },
+    {
+     "ps": "::after",
+     "bg": "rgba(0, 0, 0, 0)",
+     "w": null,
+     "h": "auto",
+     "vsTile": null,
+     "bgi": "none",
+     "content": "none"
+    }
+   ],
+   "is-done-svg": null,
+   "is-open": [
+    {
+     "ps": "::before",
+     "bg": "rgba(0, 0, 0, 0)",
+     "w": null,
+     "h": "auto",
+     "vsTile": null,
+     "bgi": "none",
+     "content": "none"
+    },
+    {
+     "ps": "::after",
+     "bg": "rgba(0, 0, 0, 0)",
+     "w": null,
+     "h": "auto",
+     "vsTile": null,
+     "bgi": "none",
+     "content": "none"
+    }
+   ],
+   "is-open-svg": null
+  },
+  "selected": {
+   "key": "Hiring",
+   "pressedIn": true,
+   "barBg": "rgb(77, 163, 255)",
+   "barW": "3px",
+   "barVsTile": 2.02,
+   "ink": 4.66
+  },
+  "next": {
+   "key": "Calls",
+   "pressedIn": false,
+   "shadow": "x inset, rgb(255, 255, 255) 1px 1px 0px 0px inset, color(srgb 0.301961 0.639216 1 / 0.9) 0px -3px 0px 0px inset, color(srgb 0.301961 0.639216 1 / 0.7) 0px 10px 16px -10px"
+  },
+  "raisedCount": 20,
+  "pressedCount": 1,
+  "pressedKeys": [
+   "Hiring"
+  ],
+  "legendClaim": [
+   "· blue bar = the one you’re looking at · blue line under it = Next, what the plan does next · amber = needs you · grey = open, still to do · green = done, pressed in"
+  ]
+ }
+}

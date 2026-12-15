@@ -1,0 +1,536 @@
+{
+ "planlist-before-dark-P": {
+  "text": {
+   "heads": [
+    "H2:Your plan:32px",
+    "H3:Sections:15px",
+    "H3:Keep it on track:15px",
+    "H3:More:15px",
+    "H2:Where you stand:20px",
+    "H2:Who’s confirmed:20px"
+   ],
+   "legend": [],
+   "pressed": [],
+   "sub": [
+    "Winter Brunch · December 19",
+    "7 coming · 5 haven’t replied",
+    "Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.",
+    "4 of 7 parts of your plan handled · 6 need unblocking"
+   ]
+  },
+  "tiles": [
+   [
+    "Date",
+    79,
+    79,
+    "is-done"
+   ],
+   [
+    "Venue",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Guests",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Food",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Money",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Hiring",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Space & helpers",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Seats",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Checklist",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Calendar",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Calls",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Risks",
+    109,
+    109,
+    "is-open"
+   ],
+   [
+    "Messages",
+    109,
+    109,
+    ""
+   ],
+   [
+    "Split",
+    109,
+    109,
+    ""
+   ],
+   [
+    "Make it yours",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Family",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Co-hosts",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Ask No Guesswork",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Stuck?",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Settings",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Pass",
+    350,
+    350,
+    ""
+   ]
+  ]
+ },
+ "planlist-after-dark-P": {
+  "text": {
+   "heads": [
+    "H2:Your plan:32px",
+    "H3:Sections:15px",
+    "H3:Keep it on track:15px",
+    "H2:Where you stand:20px",
+    "H2:Who’s confirmed:20px"
+   ],
+   "legend": [],
+   "pressed": [
+    "· blue bar = the one you’re looking at · blue line under it = Next, what the plan does next · amber = needs you · grey = open, still to do · green = done, pressed in"
+   ],
+   "sub": [
+    "Winter Brunch · December 19",
+    "7 coming · 5 haven’t replied",
+    "Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.",
+    "3 of 7 parts of your plan handled · 6 need unblocking"
+   ]
+  },
+  "tiles": [
+   [
+    "Date",
+    79,
+    79,
+    "is-done"
+   ],
+   [
+    "Venue",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Guests",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Food",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Money",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Hiring",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Space & helpers",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Seats",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Checklist",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Calendar",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Calls",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Risks",
+    109,
+    109,
+    "is-open"
+   ],
+   [
+    "Messages",
+    109,
+    109,
+    ""
+   ],
+   [
+    "Split",
+    109,
+    109,
+    ""
+   ],
+   [
+    "More",
+    350,
+    350,
+    ""
+   ]
+  ]
+ },
+ "planlist-before-light-P": {
+  "text": {
+   "heads": [
+    "H2:Your plan:32px",
+    "H3:Sections:15px",
+    "H3:Keep it on track:15px",
+    "H3:More:15px",
+    "H2:Where you stand:20px",
+    "H2:Who’s confirmed:20px"
+   ],
+   "legend": [],
+   "pressed": [],
+   "sub": [
+    "Winter Brunch · December 19",
+    "7 coming · 5 haven’t replied",
+    "Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.",
+    "4 of 7 parts of your plan handled · 6 need unblocking"
+   ]
+  },
+  "tiles": [
+   [
+    "Date",
+    79,
+    79,
+    "is-done"
+   ],
+   [
+    "Venue",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Guests",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Food",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Money",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Hiring",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Space & helpers",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Seats",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Checklist",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Calendar",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Calls",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Risks",
+    109,
+    109,
+    "is-open"
+   ],
+   [
+    "Messages",
+    109,
+    109,
+    ""
+   ],
+   [
+    "Split",
+    109,
+    109,
+    ""
+   ],
+   [
+    "Make it yours",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Family",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Co-hosts",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Ask No Guesswork",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Stuck?",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Settings",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Pass",
+    350,
+    350,
+    ""
+   ]
+  ]
+ },
+ "planlist-after-light-P": {
+  "text": {
+   "heads": [
+    "H2:Your plan:32px",
+    "H3:Sections:15px",
+    "H3:Keep it on track:15px",
+    "H2:Where you stand:20px",
+    "H2:Who’s confirmed:20px"
+   ],
+   "legend": [],
+   "pressed": [
+    "· blue bar = the one you’re looking at · blue line under it = Next, what the plan does next · amber = needs you · grey = open, still to do · green = done, pressed in"
+   ],
+   "sub": [
+    "Winter Brunch · December 19",
+    "7 coming · 5 haven’t replied",
+    "Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.",
+    "3 of 7 parts of your plan handled · 6 need unblocking"
+   ]
+  },
+  "tiles": [
+   [
+    "Date",
+    79,
+    79,
+    "is-done"
+   ],
+   [
+    "Venue",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Guests",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Food",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Money",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Hiring",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Space & helpers",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Seats",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Checklist",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Calendar",
+    79,
+    79,
+    ""
+   ],
+   [
+    "Calls",
+    79,
+    79,
+    "is-open"
+   ],
+   [
+    "Risks",
+    109,
+    109,
+    "is-open"
+   ],
+   [
+    "Messages",
+    109,
+    109,
+    ""
+   ],
+   [
+    "Split",
+    109,
+    109,
+    ""
+   ],
+   [
+    "More",
+    350,
+    350,
+    ""
+   ]
+  ]
+ },
+ "reach-IL": {
+  "last": "The One-Event Pass$39 · one eventPass",
+  "bottom": 937,
+  "vh": 820,
+  "scroller": "app app-elegant 1086>764"
+ },
+ "reach-D": {
+  "last": "The One-Event Pass$39 · one eventPass",
+  "bottom": 838,
+  "vh": 900,
+  "scroller": "app app-elegant 983>836"
+ }
+}
