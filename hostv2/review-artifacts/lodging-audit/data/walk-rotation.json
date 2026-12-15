@@ -1,0 +1,790 @@
+{
+ "kind": "rotation",
+ "steps": [
+  {
+   "id": "rotation-01-rot-looking-land",
+   "url": "?demo=lodging&neu=1",
+   "h": 820,
+   "w": 1180,
+   "iw": 1180,
+   "ih": 820,
+   "text": "Go find some places.\nBring back a link — or the whole results page.\nYour stay: with people · Nashville, TN · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nWHAT THE HOUSE NEEDS\nHas to have · from your event\n7 things ▾\nTable for everyone\nMore than one night together means at least one meal where everyone sits down at once.\nWasher & dryer\nPast a couple of nights, laundry stops being a luxury.\nParking for several\nA group this size arrives in several cars, and a one-car driveway becomes the neighbors' problem.\nReal beds, not pull-outs\nSleeping 8 on paper often means sofa beds and air mattresses — the guidance is to book under the headline capacity so everyone gets a real bed.\nEnough bathrooms\nOne bathroom per two or three people is the working ratio; 8 people sharing one is the morning everybody remembers.\nA room to escape to\nA few days under one roof needs somewhere to escape to as much as it needs the big room.\nEnough bedrooms\n8 people, two to a room — 4 bedrooms. Nobody on the roster has a plus-one filled in yet, so this assumes they pair up; change it if they do not.\nAdd if you want it\n+ Hot tub ·\n+ Pool ·\n+ Pets welcome ·\n+ Step-free access\n+ Kid-ready\n+ Dock / water access\n+ Air conditioning\n+ Gathering allowed in writing\n+ Wifi that holds a call\n+ Free cancellation\n+ Superhost\n+ EV charger\n+ Grill for cooking out\nYours to change. Sources under You & settings → Grounding.\nTHREE DOORS\nAirbnb\nVrbo\nHotels\nThese open with your own answers already in it — Nashville, TN · Mar 6–Mar 9 · 8 guests.\nNo regional figure for Nashville — Inside Airbnb doesn’t publish one for here, so the doors above are the first real prices you’ll see.\nBring one back\nA whole results page works — every card is read right here, and nothing leaves your phone.\nRead what I pasted\nAlready sorted it yourself?",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, here"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them"
+    },
+    {
+     "t": "button",
+     "l": "The pick"
+    },
+    {
+     "t": "button",
+     "l": "On the books"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "button",
+     "l": "Table for everyone — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Washer & dryer — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Parking for several — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Real beds, not pull-outs — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Enough bathrooms — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "A room to escape to — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Enough bedrooms — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Add Hot tub to what the house needs — it filters the search"
+    },
+    {
+     "t": "button",
+     "l": "Add Pool to what the house needs — it filters the search"
+    },
+    {
+     "t": "button",
+     "l": "Add Pets welcome to what the house needs — it filters the search"
+    },
+    {
+     "t": "button",
+     "l": "Add Step-free access to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Kid-ready to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Dock / water access to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Air conditioning to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Gathering allowed in writing to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Wifi that holds a call to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Free cancellation to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Superhost to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add EV charger to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Grill for cooking out to what the house needs"
+    },
+    {
+     "t": "a",
+     "l": "Search Airbnb — opens in a new tab"
+    },
+    {
+     "t": "a",
+     "l": "Open Vrbo — opens in a new tab"
+    },
+    {
+     "t": "a",
+     "l": "Search hotels — opens in a new tab"
+    },
+    {
+     "t": "textarea",
+     "l": "Paste a listing link or a results page"
+    },
+    {
+     "t": "button",
+     "l": "Read what I pasted"
+    },
+    {
+     "t": "input:text",
+     "l": "Where everyone is staying"
+    },
+    {
+     "t": "input:text",
+     "l": "Nightly rate you were quoted"
+    },
+    {
+     "t": "button",
+     "l": "",
+     "dis": true
+    },
+    {
+     "t": "button",
+     "l": "",
+     "dis": true
+    }
+   ]
+  },
+  {
+   "id": "rotation-02-rot-looking-port",
+   "url": "?demo=lodging&neu=1",
+   "h": 1180,
+   "w": 820,
+   "iw": 820,
+   "ih": 1180,
+   "text": "Go find some places.\nBring back a link — or the whole results page.\nYour stay: with people · Nashville, TN · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nWHAT THE HOUSE NEEDS\nHas to have · from your event\n7 things ▾\nTable for everyone\nMore than one night together means at least one meal where everyone sits down at once.\nWasher & dryer\nPast a couple of nights, laundry stops being a luxury.\nParking for several\nA group this size arrives in several cars, and a one-car driveway becomes the neighbors' problem.\nReal beds, not pull-outs\nSleeping 8 on paper often means sofa beds and air mattresses — the guidance is to book under the headline capacity so everyone gets a real bed.\nEnough bathrooms\nOne bathroom per two or three people is the working ratio; 8 people sharing one is the morning everybody remembers.\nA room to escape to\nA few days under one roof needs somewhere to escape to as much as it needs the big room.\nEnough bedrooms\n8 people, two to a room — 4 bedrooms. Nobody on the roster has a plus-one filled in yet, so this assumes they pair up; change it if they do not.\nAdd if you want it\n+ Hot tub ·\n+ Pool ·\n+ Pets welcome ·\n+ Step-free access\n+ Kid-ready\n+ Dock / water access\n+ Air conditioning\n+ Gathering allowed in writing\n+ Wifi that holds a call\n+ Free cancellation\n+ Superhost\n+ EV charger\n+ Grill for cooking out\nYours to change. Sources under You & settings → Grounding.\nTHREE DOORS\nAirbnb\nVrbo\nHotels\nThese open with your own answers already in it — Nashville, TN · Mar 6–Mar 9 · 8 guests.\nNo regional figure for Nashville — Inside Airbnb doesn’t publish one for here, so the doors above are the first real prices you’ll see.\nBring one back\nA whole results page works — every card is read right here, and nothing leaves your phone.\nRead what I pasted\nAlready sorted it yourself?",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, here"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them"
+    },
+    {
+     "t": "button",
+     "l": "The pick"
+    },
+    {
+     "t": "button",
+     "l": "On the books"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "button",
+     "l": "Table for everyone — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Washer & dryer — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Parking for several — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Real beds, not pull-outs — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Enough bathrooms — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "A room to escape to — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Enough bedrooms — asked for. Tap to drop it."
+    },
+    {
+     "t": "button",
+     "l": "Add Hot tub to what the house needs — it filters the search"
+    },
+    {
+     "t": "button",
+     "l": "Add Pool to what the house needs — it filters the search"
+    },
+    {
+     "t": "button",
+     "l": "Add Pets welcome to what the house needs — it filters the search"
+    },
+    {
+     "t": "button",
+     "l": "Add Step-free access to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Kid-ready to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Dock / water access to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Air conditioning to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Gathering allowed in writing to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Wifi that holds a call to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Free cancellation to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Superhost to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add EV charger to what the house needs"
+    },
+    {
+     "t": "button",
+     "l": "Add Grill for cooking out to what the house needs"
+    },
+    {
+     "t": "a",
+     "l": "Search Airbnb — opens in a new tab"
+    },
+    {
+     "t": "a",
+     "l": "Open Vrbo — opens in a new tab"
+    },
+    {
+     "t": "a",
+     "l": "Search hotels — opens in a new tab"
+    },
+    {
+     "t": "textarea",
+     "l": "Paste a listing link or a results page"
+    },
+    {
+     "t": "button",
+     "l": "Read what I pasted"
+    },
+    {
+     "t": "input:text",
+     "l": "Where everyone is staying"
+    },
+    {
+     "t": "input:text",
+     "l": "Nightly rate you were quoted"
+    },
+    {
+     "t": "button",
+     "l": "",
+     "dis": true
+    },
+    {
+     "t": "button",
+     "l": "",
+     "dis": true
+    }
+   ]
+  },
+  {
+   "id": "rotation-03-rot-booked-land",
+   "url": "?demo=lodging&neu=1",
+   "h": 820,
+   "w": 1180,
+   "iw": 1180,
+   "ih": 820,
+   "text": "The stay is on the books.\nWhat is watched from here: the refund window, the next payment, and who still needs a room.\nYour stay: with people · Nashville, TN · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nON THE BOOKS\nHouse in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths\nBooking code CONF-12345\nTHE STAY’S DETAILS\nKeep what you were quoted or charged, the confirmation, and who to reach for House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. It stays on this plan; nothing here is sent anywhere.\nHow were you quoted?\nThe whole stay\nPer night\nTotal for the stay\nTravel insurance, if you want it, usually runs 4–10% of what is prepaid: $128–$320 (est.). Source: Squaremouth, 2026.\nSave the stay details\nTHE MONEY-SAFE DATES\nCopy these off the booking confirmation — they are the ones with a deadline.\nRefund window closes\nNext payment due\nFinal headcount due\nWHO TO CALL\nA block is a phone call, not a checkout. Keep the desk’s number where the dates are.\nSave who to call\nFind their group sales desk\nIF THE FIRST ONE FILLS\nRooms sell out. A second place, named now, is what the group gets told instead of nothing.\nWHO’S BOOKED A ROOM\nAdd the guest list and this tracks who still needs a room.\nWHAT THE GROUP GETS TOLD\nEverything above, written out. Read it, change what you want, then send it yourself.\nHi everyone — here’s where to stay for Girls Trip:\nWe’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths.\nThe rate is $727 a night — give them the code CONF-12345 when you book.\nQuestions about rooms? Just reply here.\nCopy the note\nTHAT’S THE STAY\nThe stay is on the books. Next is getting everyone there: the airports, when to land, and who arrives when.\nNext: getting hereBack to the rest of the plan",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, done"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them, done"
+    },
+    {
+     "t": "button",
+     "l": "The pick, done"
+    },
+    {
+     "t": "button",
+     "l": "On the books, here"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "select",
+     "l": "How the stay was quoted"
+    },
+    {
+     "t": "input:text",
+     "l": "Total cost of the stay"
+    },
+    {
+     "t": "input:text",
+     "l": "Confirmation number"
+    },
+    {
+     "t": "input:text",
+     "l": "Booking or resort web address"
+    },
+    {
+     "t": "input:text",
+     "l": "Contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Contact phone"
+    },
+    {
+     "t": "input:email",
+     "l": "Contact email"
+    },
+    {
+     "t": "button",
+     "l": "Save the stay details"
+    },
+    {
+     "t": "input:date",
+     "l": "Refund window closes"
+    },
+    {
+     "t": "input:date",
+     "l": "Next payment due"
+    },
+    {
+     "t": "input:date",
+     "l": "Final headcount due"
+    },
+    {
+     "t": "input:text",
+     "l": "Group sales contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Group sales phone number"
+    },
+    {
+     "t": "button",
+     "l": "Save who to call",
+     "dis": true
+    },
+    {
+     "t": "a",
+     "l": "Find their group sales desk"
+    },
+    {
+     "t": "input:text",
+     "l": "Backup place 1"
+    },
+    {
+     "t": "input:text",
+     "l": "What to know about backup 1"
+    },
+    {
+     "t": "button",
+     "l": "Copy the note"
+    },
+    {
+     "t": "button",
+     "l": "Next: getting here"
+    },
+    {
+     "t": "button",
+     "l": "Back to the rest of the plan"
+    }
+   ]
+  },
+  {
+   "id": "rotation-04-rot-booked-port",
+   "url": "?demo=lodging&neu=1",
+   "h": 1180,
+   "w": 820,
+   "iw": 820,
+   "ih": 1180,
+   "text": "The stay is on the books.\nWhat is watched from here: the refund window, the next payment, and who still needs a room.\nYour stay: with people · Nashville, TN · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nON THE BOOKS\nHouse in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths\nBooking code CONF-12345\nTHE STAY’S DETAILS\nKeep what you were quoted or charged, the confirmation, and who to reach for House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. It stays on this plan; nothing here is sent anywhere.\nHow were you quoted?\nThe whole stay\nPer night\nTotal for the stay\nTravel insurance, if you want it, usually runs 4–10% of what is prepaid: $128–$320 (est.). Source: Squaremouth, 2026.\nSave the stay details\nTHE MONEY-SAFE DATES\nCopy these off the booking confirmation — they are the ones with a deadline.\nRefund window closes\nNext payment due\nFinal headcount due\nWHO TO CALL\nA block is a phone call, not a checkout. Keep the desk’s number where the dates are.\nSave who to call\nFind their group sales desk\nIF THE FIRST ONE FILLS\nRooms sell out. A second place, named now, is what the group gets told instead of nothing.\nWHO’S BOOKED A ROOM\nAdd the guest list and this tracks who still needs a room.\nWHAT THE GROUP GETS TOLD\nEverything above, written out. Read it, change what you want, then send it yourself.\nHi everyone — here’s where to stay for Girls Trip:\nWe’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths.\nThe rate is $727 a night — give them the code CONF-12345 when you book.\nQuestions about rooms? Just reply here.\nCopy the note\nTHAT’S THE STAY\nThe stay is on the books. Next is getting everyone there: the airports, when to land, and who arrives when.\nNext: getting hereBack to the rest of the plan",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, done"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them, done"
+    },
+    {
+     "t": "button",
+     "l": "The pick, done"
+    },
+    {
+     "t": "button",
+     "l": "On the books, here"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "select",
+     "l": "How the stay was quoted"
+    },
+    {
+     "t": "input:text",
+     "l": "Total cost of the stay"
+    },
+    {
+     "t": "input:text",
+     "l": "Confirmation number"
+    },
+    {
+     "t": "input:text",
+     "l": "Booking or resort web address"
+    },
+    {
+     "t": "input:text",
+     "l": "Contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Contact phone"
+    },
+    {
+     "t": "input:email",
+     "l": "Contact email"
+    },
+    {
+     "t": "button",
+     "l": "Save the stay details"
+    },
+    {
+     "t": "input:date",
+     "l": "Refund window closes"
+    },
+    {
+     "t": "input:date",
+     "l": "Next payment due"
+    },
+    {
+     "t": "input:date",
+     "l": "Final headcount due"
+    },
+    {
+     "t": "input:text",
+     "l": "Group sales contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Group sales phone number"
+    },
+    {
+     "t": "button",
+     "l": "Save who to call",
+     "dis": true
+    },
+    {
+     "t": "a",
+     "l": "Find their group sales desk"
+    },
+    {
+     "t": "input:text",
+     "l": "Backup place 1"
+    },
+    {
+     "t": "input:text",
+     "l": "What to know about backup 1"
+    },
+    {
+     "t": "button",
+     "l": "Copy the note"
+    },
+    {
+     "t": "button",
+     "l": "Next: getting here"
+    },
+    {
+     "t": "button",
+     "l": "Back to the rest of the plan"
+    }
+   ]
+  },
+  {
+   "id": "rotation-05-rot-booked-land-again",
+   "url": "?demo=lodging&neu=1",
+   "h": 820,
+   "w": 1180,
+   "iw": 1180,
+   "ih": 820,
+   "text": "The stay is on the books.\nWhat is watched from here: the refund window, the next payment, and who still needs a room.\nYour stay: with people · Nashville, TN · Change it\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nON THE BOOKS\nHouse in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths\nBooking code CONF-12345\nTHE STAY’S DETAILS\nKeep what you were quoted or charged, the confirmation, and who to reach for House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. It stays on this plan; nothing here is sent anywhere.\nHow were you quoted?\nThe whole stay\nPer night\nTotal for the stay\nTravel insurance, if you want it, usually runs 4–10% of what is prepaid: $128–$320 (est.). Source: Squaremouth, 2026.\nSave the stay details\nTHE MONEY-SAFE DATES\nCopy these off the booking confirmation — they are the ones with a deadline.\nRefund window closes\nNext payment due\nFinal headcount due\nWHO TO CALL\nA block is a phone call, not a checkout. Keep the desk’s number where the dates are.\nSave who to call\nFind their group sales desk\nIF THE FIRST ONE FILLS\nRooms sell out. A second place, named now, is what the group gets told instead of nothing.\nWHO’S BOOKED A ROOM\nAdd the guest list and this tracks who still needs a room.\nWHAT THE GROUP GETS TOLD\nEverything above, written out. Read it, change what you want, then send it yourself.\nHi everyone — here’s where to stay for Girls Trip:\nWe’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths.\nThe rate is $727 a night — give them the code CONF-12345 when you book.\nQuestions about rooms? Just reply here.\nCopy the note\nTHAT’S THE STAY\nThe stay is on the books. Next is getting everyone there: the airports, when to land, and who arrives when.\nNext: getting hereBack to the rest of the plan",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, done"
+    },
+    {
+     "t": "button",
+     "l": "Go look, done"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them, done"
+    },
+    {
+     "t": "button",
+     "l": "The pick, done"
+    },
+    {
+     "t": "button",
+     "l": "On the books, here"
+    },
+    {
+     "t": "button",
+     "l": "Change it"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "select",
+     "l": "How the stay was quoted"
+    },
+    {
+     "t": "input:text",
+     "l": "Total cost of the stay"
+    },
+    {
+     "t": "input:text",
+     "l": "Confirmation number"
+    },
+    {
+     "t": "input:text",
+     "l": "Booking or resort web address"
+    },
+    {
+     "t": "input:text",
+     "l": "Contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Contact phone"
+    },
+    {
+     "t": "input:email",
+     "l": "Contact email"
+    },
+    {
+     "t": "button",
+     "l": "Save the stay details"
+    },
+    {
+     "t": "input:date",
+     "l": "Refund window closes"
+    },
+    {
+     "t": "input:date",
+     "l": "Next payment due"
+    },
+    {
+     "t": "input:date",
+     "l": "Final headcount due"
+    },
+    {
+     "t": "input:text",
+     "l": "Group sales contact name"
+    },
+    {
+     "t": "input:tel",
+     "l": "Group sales phone number"
+    },
+    {
+     "t": "button",
+     "l": "Save who to call",
+     "dis": true
+    },
+    {
+     "t": "a",
+     "l": "Find their group sales desk"
+    },
+    {
+     "t": "input:text",
+     "l": "Backup place 1"
+    },
+    {
+     "t": "input:text",
+     "l": "What to know about backup 1"
+    },
+    {
+     "t": "button",
+     "l": "Copy the note"
+    },
+    {
+     "t": "button",
+     "l": "Next: getting here"
+    },
+    {
+     "t": "button",
+     "l": "Back to the rest of the plan"
+    }
+   ]
+  }
+ ],
+ "fails": [],
+ "rot": [
+  {
+   "label": "looking land 1180x820",
+   "iw": 1180,
+   "ih": 820,
+   "scrollW": 1180,
+   "scrollH": 820,
+   "scrollY": 0,
+   "focus": "Paste a listing link or a results page",
+   "focusValue": "https://www.airbnb.com/rooms/20421338 typed but not read yet",
+   "focusVisible": true,
+   "offRight": [],
+   "lastControlBottom": 811,
+   "hOverflowHidden": "visible/visible"
+  },
+  {
+   "label": "looking port 820x1180",
+   "iw": 820,
+   "ih": 1180,
+   "scrollW": 820,
+   "scrollH": 1180,
+   "scrollY": 0,
+   "focus": "Paste a listing link or a results page",
+   "focusValue": "https://www.airbnb.com/rooms/20421338 typed but not read yet",
+   "focusVisible": true,
+   "offRight": [],
+   "lastControlBottom": 1171,
+   "hOverflowHidden": "visible/visible",
+   "textareaValue": "https://www.airbnb.com/rooms/20421338 typed but not read yet"
+  },
+  {
+   "label": "looking back land",
+   "iw": 1180,
+   "ih": 820,
+   "scrollW": 1180,
+   "scrollH": 820,
+   "scrollY": 0,
+   "focus": "Paste a listing link or a results page",
+   "focusValue": "https://www.airbnb.com/rooms/20421338 typed but not read yet",
+   "focusVisible": true,
+   "offRight": [],
+   "lastControlBottom": 1048,
+   "hOverflowHidden": "visible/visible",
+   "textareaValue": "https://www.airbnb.com/rooms/20421338 typed but not read yet"
+  },
+  {
+   "label": "booked land (typed 3200, unsaved)",
+   "iw": 1180,
+   "ih": 820,
+   "scrollW": 1180,
+   "scrollH": 820,
+   "scrollY": 0,
+   "focus": "Total cost of the stay",
+   "focusValue": "3200",
+   "focusVisible": true,
+   "offRight": [],
+   "lastControlBottom": 2151,
+   "hOverflowHidden": "visible/visible"
+  },
+  {
+   "label": "booked port",
+   "iw": 820,
+   "ih": 1180,
+   "scrollW": 820,
+   "scrollH": 1180,
+   "scrollY": 0,
+   "focus": "Total cost of the stay",
+   "focusValue": "3200",
+   "focusVisible": true,
+   "offRight": [],
+   "lastControlBottom": 2317,
+   "hOverflowHidden": "visible/visible",
+   "fieldValue": "3200"
+  },
+  {
+   "label": "booked back land",
+   "iw": 1180,
+   "ih": 820,
+   "scrollW": 1180,
+   "scrollH": 820,
+   "scrollY": 0,
+   "focus": "Total cost of the stay",
+   "focusValue": "3200",
+   "focusVisible": true,
+   "offRight": [],
+   "lastControlBottom": 2151,
+   "hOverflowHidden": "visible/visible",
+   "fieldValue": "3200"
+  }
+ ]
+}

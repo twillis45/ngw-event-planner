@@ -1,0 +1,755 @@
+{
+ "kind": "type-anniv",
+ "text": "Anniversary trip to Charleston June 10-14 for 2",
+ "steps": [
+  {
+   "id": "type-anniv-01-next-step",
+   "url": "?elegant=1&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Anniversary Trip \nThu, Jun 10\n, your plans\n,\nSearch\n⌘K\nNext step\nYour plan\nThe Day\nAfter\nYour plan\nDate & time\nDate\nOpen\nWhere you’re going\nGoing\nOpen\nWho’s going\nWho’s going\nOpen\nMeals & groceries\nMeals\nOpen\nYour money\nMoney\nNeeds you\nBookings\nBookings\nOpen\nYour days\nDays\nYour checklist\nChecklist\nOpen\nCalendar\nCalendar\nCalls to make\nCalls\nOpen\nFeeling stuck?\nSettings\nCalendar\nMonths\nToday · Mon, Dec 14\nNothing due today — next is Friday\nFri, Mar 12\nReserve the dinners, tours and activities that fill up: the must-do restaurant, a private dinner, a tour. AvantStay puts this three months out, and Via says to make reservations ahead for the must-dos\nWed, Apr 14\nBook the flights. The fare sellers disagree on when: Google Flights puts the lowest domestic prices 22 to 57 days before departure, Expedia 15 to 30 days, Kayak 21 to 30. Google adds that when your dates are already set, booking early is the safest bet\n+ 2 more\nMon, Apr 26\nConfirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage\nTue, May 11\nFinalize the itinerary, and leave room in it. AvantStay says one anchor activity a day at most, and that travel days count as full days. Via says leave unscheduled time and do not start the days too early or end them too late. SmarterTravel says make sure each of you has about as many activities to look forward to\n+ 1 more\nThu, Jun 3\nPack, and download your travel documents\nTue, Jun 8\nSend: the day’s details\nThu, Jun 10\nThe day\nstarts 3 PM\nPlan parts · 1 of 5\n · \nWhat’s counted ▾\nToday’s session\n0\nnothing due today\nWaiting on others\n0\nno one to wait on\nBudget · Not set yet\nHow much do you want to spend?\nThe date is close.\nSet your budget\n$0\nyour budget\nSave it\nCancel\nThen, in order\nSort where you are staying\nother steps wait on this\nConfirm the start time\nAdd your address\nWhat’s counted\nClose ▴\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n1 of 5 parts of your plan handled · 2 need unblocking\nYour plan, part by part\nConfirm the first day’s start time\nAdd your address\nGuests\nhandled\nSort where you are staying\nSet your budget\nProtect the moment: A place or an experience that says something true about the two of you.\n+ 1 more worth protecting\nCalls to make\nWorth a look — 9 open\nChecklist\nWorth a look — 7 late\n2 guests\nClose what’s counted ▴\n↑ ↓ move · Enter opens · / find · Esc goes back\n178\ndays\nAnniversary Trip\nThu, Jun 10\n1 of 5 parts handled · Budget is next\nOne thing first: how much do you want to spend?\nOpen the plan\nopens it\nEverything else can wait.\nWhen you’re ready\nSet your budget\nunblocks 1 more step\nThen, in order\nSort where you are staying\nConfirm the start time\nAdd your address\nEach is one tap from the plan. The lit key opens it.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Anniversary Trip Thu, Jun 10 , your plans ,"
+    },
+    {
+     "t": "button",
+     "l": "Search ⌘K"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Your plan · 0 of 11 sections done"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Money Needs you"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck?"
+    },
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Open the calendar"
+    },
+    {
+     "t": "button",
+     "l": "Months"
+    },
+    {
+     "t": "button",
+     "l": "Today · Mon, Dec 14 Nothing due today — next is Friday"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Mar 12 Reserve the dinners, tours and activities that fill up: th"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Apr 14 Book the flights. The fare sellers disagree on when: Googl"
+    },
+    {
+     "t": "button",
+     "l": "Mon, Apr 26 Confirm the ground-transport plan — shuttle, self-drive, o"
+    },
+    {
+     "t": "button",
+     "l": "Tue, May 11 Finalize the itinerary, and leave room in it. AvantStay sa"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Jun 3 Pack, and download your travel documents"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jun 8 Send: the day’s details"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Jun 10 The day starts 3 PM"
+    },
+    {
+     "t": "button",
+     "l": "Plan parts · 1 of 5 · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Budget $0, tap to type an exact number"
+    },
+    {
+     "t": "button",
+     "l": "Save it",
+     "dis": true
+    },
+    {
+     "t": "button",
+     "l": "Cancel"
+    },
+    {
+     "t": "button",
+     "l": "Sort where you are staying other steps wait on this"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Sort where you are staying"
+    },
+    {
+     "t": "button",
+     "l": "Set your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 1 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 9 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 7 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Open the plan"
+    },
+    {
+     "t": "button",
+     "l": "Set your budget unblocks 1 more step"
+    },
+    {
+     "t": "button",
+     "l": "Sort where you are staying"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    }
+   ]
+  },
+  {
+   "id": "type-anniv-02-plan",
+   "url": "?elegant=1&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Anniversary Trip \nThu, Jun 10\n, your plans\n,\nSearch\n⌘K\nNext step\nYour plan\nThe Day\nAfter\nYour plan\nDate & time\nDate\nOpen\nWhere you’re going\nGoing\nOpen\nWho’s going\nWho’s going\nOpen\nMeals & groceries\nMeals\nOpen\nYour money\nMoney\nNeeds you\nBookings\nBookings\nOpen\nYour days\nDays\nYour checklist\nChecklist\nOpen\nCalendar\nCalendar\nCalls to make\nCalls\nOpen\nFeeling stuck?\nSettings\nCalendar\nMonths\nToday · Mon, Dec 14\nNothing due today — next is Friday\nFri, Mar 12\nReserve the dinners, tours and activities that fill up: the must-do restaurant, a private dinner, a tour. AvantStay puts this three months out, and Via says to make reservations ahead for the must-dos\nWed, Apr 14\nBook the flights. The fare sellers disagree on when: Google Flights puts the lowest domestic prices 22 to 57 days before departure, Expedia 15 to 30 days, Kayak 21 to 30. Google adds that when your dates are already set, booking early is the safest bet\n+ 2 more\nMon, Apr 26\nConfirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage\nTue, May 11\nFinalize the itinerary, and leave room in it. AvantStay says one anchor activity a day at most, and that travel days count as full days. Via says leave unscheduled time and do not start the days too early or end them too late. SmarterTravel says make sure each of you has about as many activities to look forward to\n+ 1 more\nThu, Jun 3\nPack, and download your travel documents\nTue, Jun 8\nSend: the day’s details\nThu, Jun 10\nThe day\nstarts 3 PM\nPlan parts · 1 of 5\n · \nWhat’s counted ▾\nToday’s session\n0\nnothing due today\nWaiting on others\n0\nno one to wait on\nBudget · Not set yet\nHow much do you want to spend?\nThe date is close.\nSet your budget\n$0\nyour budget\nSave it\nCancel\nThen, in order\nSort where you are staying\nother steps wait on this\nConfirm the start time\nAdd your address\nWhat’s counted\nClose ▴\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n1 of 5 parts of your plan handled · 2 need unblocking\nYour plan, part by part\nConfirm the first day’s start time\nAdd your address\nGuests\nhandled\nSort where you are staying\nSet your budget\nProtect the moment: A place or an experience that says something true about the two of you.\n+ 1 more worth protecting\nCalls to make\nWorth a look — 9 open\nChecklist\nWorth a look — 7 late\n2 guests\nClose what’s counted ▴\n↑ ↓ move · Enter opens · / find · Esc goes back",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Anniversary Trip Thu, Jun 10 , your plans ,"
+    },
+    {
+     "t": "button",
+     "l": "Search ⌘K"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Your plan · 0 of 11 sections done"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Money Needs you"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck?"
+    },
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Open the calendar"
+    },
+    {
+     "t": "button",
+     "l": "Months"
+    },
+    {
+     "t": "button",
+     "l": "Today · Mon, Dec 14 Nothing due today — next is Friday"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Mar 12 Reserve the dinners, tours and activities that fill up: th"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Apr 14 Book the flights. The fare sellers disagree on when: Googl"
+    },
+    {
+     "t": "button",
+     "l": "Mon, Apr 26 Confirm the ground-transport plan — shuttle, self-drive, o"
+    },
+    {
+     "t": "button",
+     "l": "Tue, May 11 Finalize the itinerary, and leave room in it. AvantStay sa"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Jun 3 Pack, and download your travel documents"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jun 8 Send: the day’s details"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Jun 10 The day starts 3 PM"
+    },
+    {
+     "t": "button",
+     "l": "Plan parts · 1 of 5 · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Budget $0, tap to type an exact number"
+    },
+    {
+     "t": "button",
+     "l": "Save it",
+     "dis": true
+    },
+    {
+     "t": "button",
+     "l": "Cancel"
+    },
+    {
+     "t": "button",
+     "l": "Sort where you are staying other steps wait on this"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Sort where you are staying"
+    },
+    {
+     "t": "button",
+     "l": "Set your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 1 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 9 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 7 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    }
+   ]
+  },
+  {
+   "id": "type-anniv-03-lodging-by-url",
+   "url": "?demo=lodging&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Name the town.\nAirbnb, Vrbo and hotel searches all need a place. Jun 10–Jun 14 and 2 guests are already filled in.\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nTHE ONE GAP\nThis is what the event already says — accept it or change it.\nUse this town\nProposed from what you typed when you made this event — nothing here was guessed.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, here"
+    },
+    {
+     "t": "button",
+     "l": "Go look"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them"
+    },
+    {
+     "t": "button",
+     "l": "The pick"
+    },
+    {
+     "t": "button",
+     "l": "On the books"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "input:text",
+     "l": "Town"
+    },
+    {
+     "t": "button",
+     "l": "Use this town"
+    }
+   ]
+  }
+ ],
+ "fails": [],
+ "created": {
+  "id": "cust-mxniq3k0-vigtgc",
+  "rsvpCode": "rL4A0uXVwLie5xsHVnp3yr",
+  "inviteStyle": "auto",
+  "createdAt": "2026-12-14T17:00:00.000Z",
+  "name": "Anniversary Trip",
+  "honoree": "",
+  "type": "Couples Trip",
+  "date": "2027-06-10",
+  "endDate": "2027-06-14",
+  "recordKind": "host_event",
+  "venue": "",
+  "venueKind": "",
+  "venueCity": "",
+  "cityHeard": "Charleston",
+  "guestMode": "count",
+  "guestModeSource": "default",
+  "guestEstimate": 2,
+  "guestCountSource": "host",
+  "totalBudget": "",
+  "isDestination": true,
+  "destinationBasis": "travel-language",
+  "guestsStayOvernight": true,
+  "overnightBasis": "multi-day-span",
+  "createdFromText": "Anniversary trip to Charleston June 10-14 for 2",
+  "budget": [],
+  "guests": [],
+  "vendors": [],
+  "timeline": [
+   {
+    "id": "pbt-cust-mxniq3k0-vigtgc-t_budget",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "Sit down together and decide the budget before you pick the destination: a number you both agree to and will stick to",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_budget"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-vigtgc-t_book_stay",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "Book the place to stay. AvantStay says to book three to six months out for the best selection and rates; Kayak's data says the lowest average hotel prices come within a week of the stay, so use its free-cancellation filter and rebook if the price drops. Via suggests a place that fits the two of you, not a large property crowded with people and kids",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_book_stay"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-vigtgc-t_cancel_policy",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "If the place is a rental, check its cancellation policy before you pay, and pay by credit card through the booking site, never by wire transfer, gift card, or a payment app",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_cancel_policy"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-vigtgc-t_check_listing",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "If the place is a rental, search the listing's address with the owner's name before you pay. If other ads show the same address under a different name, it is probably a scam",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_check_listing"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-vigtgc-t_insure_windows",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "Decide on insurance before you make the first payment, because the windows run from it. NerdWallet: 10 to 21 days, depending on the policy, after buying a nonrefundable trip to add Cancel For Any Reason, and the whole nonrefundable cost must be insured. Squaremouth: a pre-existing condition waiver generally must be bought within 14 to 21 days of your first deposit",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_insure_windows"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-vigtgc-t_insure_cfar",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "If you add Cancel For Any Reason, know it pays back only part of the cost, 50% to 75% depending on the policy (NerdWallet), and you usually must cancel at least two days before you leave",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_insure_cfar"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-vigtgc-t_insure_card",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "Check what your credit card already covers. Some cards offer trip cancellation and lost baggage coverage (National Association of Insurance Commissioners), but CDC says not to treat card benefits as a substitute for a travel disruption, health or medical evacuation policy",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_insure_card"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-vigtgc-t_reserve",
+    "week": "3 months out",
+    "leadDays": -90,
+    "task": "Reserve the dinners, tours and activities that fill up: the must-do restaurant, a private dinner, a tour. AvantStay puts this three months out, and Via says to make reservations ahead for the must-dos",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_reserve"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-vigtgc-t_flights_home",
+    "week": "2 months out",
+    "leadDays": -57,
+    "task": "Book the flights. The fare sellers disagree on when: Google Flights puts the lowest domestic prices 22 to 57 days before departure, Expedia 15 to 30 days, Kayak 21 to 30. Google adds that when your dates are already set, booking early is the safest bet",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_flights_home"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-vigtgc-t_flights_refund",
+    "week": "2 months out",
+    "leadDays": -57,
+    "task": "Book with the airline directly if you can. For a ticket bought at least seven days before departure, the airline must let you cancel for a full refund within 24 hours or hold the fare for 24 hours (it need not offer both), and the rule does not cover tickets bought through an online travel agency or a travel agent",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_flights_refund"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-vigtgc-t_flights_id",
+    "week": "2 months out",
+    "leadDays": -57,
+    "task": "Check that you both have an ID airport security accepts: a Real ID driver's license or a passport. Licenses that are not Real ID compliant are no longer accepted at airports, and without ID the checkpoint offers a paid ConfirmID option",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "documents",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_flights_id"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-vigtgc-dest_t_transport",
+    "week": "2 months out",
+    "leadDays": -45,
+    "task": "Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "dest_t_transport"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-vigtgc-t_itinerary",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Finalize the itinerary, and leave room in it. AvantStay says one anchor activity a day at most, and that travel days count as full days. Via says leave unscheduled time and do not start the days too early or end them too late. SmarterTravel says make sure each of you has about as many activities to look forward to",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_itinerary"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-vigtgc-t_confirm",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Confirm every reservation: the place to stay, the dinners, the tours, and anything else that is booked. Make a packing list",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_confirm"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-vigtgc-t_documents",
+    "week": "Week of",
+    "leadDays": -7,
+    "task": "Pack, and download your travel documents",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "documents",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_documents"
+    }
+   }
+  ],
+  "startTime": "15:00",
+  "startTimeSource": "derived",
+  "startTimeWhy": "We set 3:00 PM on the first day as the time you arrive, to plan around — this is a starting point, not your plan. Change it to whatever is true.",
+  "startTimeBasis": "rule-of-thumb",
+  "startTimeMeans": "arrival",
+  "passRequired": true,
+  "passReasons": [
+   "destination",
+   "multi-day"
+  ],
+  "briefSharedVendorIds": [],
+  "checklistCount": {
+   "done": 0,
+   "total": 15
+  }
+ },
+ "rail": [
+  "Icons only",
+  "Anniversary Trip Thu, Jun 10 , your plans ,",
+  "Search ⌘K",
+  "Next step",
+  "Your plan",
+  "The Day",
+  "After",
+  "Date & time Date Open",
+  "Where you’re going Going Open",
+  "Who’s going Who’s going Open",
+  "Meals & groceries Meals Open",
+  "Your money Money Needs you",
+  "Bookings Bookings Open",
+  "Your days Days",
+  "Your checklist Checklist Open",
+  "Calendar Calendar",
+  "Calls to make Calls Open",
+  "What could go wrongRisksOpen",
+  "MessagesMessages",
+  "Travel & where you are stayingTravelOpen",
+  "Getting hereGetting here",
+  "Getting aroundGetting around",
+  "Who pays for whatWho pays",
+  "Make it yoursMake it yoursOpen",
+  "Share with familyFamily",
+  "Co-hostsCo-hosts",
+  "Ask No GuessworkAsk No Guesswork",
+  "The One-Event Pass · $39 · one eventPass",
+  "You & settingsSettings",
+  "Feeling stuck?",
+  "Settings"
+ ]
+}

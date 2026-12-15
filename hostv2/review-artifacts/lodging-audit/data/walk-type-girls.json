@@ -1,0 +1,872 @@
+{
+ "kind": "type-girls",
+ "text": "Girls trip to Nashville March 6-9 for 8",
+ "steps": [
+  {
+   "id": "type-girls-01-next-step",
+   "url": "?elegant=1&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Girls Trip \nSat, Mar 6\n, your plans\n,\nSearch\n⌘K\nNext step\nYour plan\nThe Day\nAfter\nYour plan\nDate & time\nDate\nOpen\nWhere you’re going\nGoing\nOpen\nWho’s going\nWho’s going\nOpen\nMeals & groceries\nMeals\nOpen\nYour money\nMoney\nNeeds you\nBookings\nBookings\nOpen\nSpace, seats & helpers\nSpace\nOpen\nYour days\nDays\nYour checklist\nChecklist\nOpen\nCalendar\nCalendar\nCalls to make\nCalls\nOpen\nFeeling stuck?\nSettings\nCalendar\nMonths\nToday · Mon, Dec 14\nNothing due today — next is Tuesday\nTue, Jan 5\nBuild the arrivals/departures grid — who gets in when\nWed, Jan 20\nConfirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage\nSat, Jan 30\nSend everyone the trip details: the dates, the address, the few things everyone does together, and what each person owes\n+ 2 more\nThu, Feb 4\nCollect the rest of each person's share\n+ 1 more\nWed, Feb 24\nConfirm every reservation: the place to stay, the dinners, and anything else that is booked\nSat, Feb 27\nSend a short list of house norms, including the booking site's rule against parties at a rental\nThu, Mar 4\nSend: the day’s details\nFri, Mar 5\nDrop welcome bags at the hotel for out-of-town guests\nSat, Mar 6\nThe day\nstarts 3 PM\nPlan parts · 1 of 5\n · \nWhat’s counted ▾\nToday’s session\n0\nnothing due today\nWaiting on others\n0\nno one to wait on\nBudget · $3,200 suggested\nHow much do you want to spend?\nThe date is close.\nLean\n$1,600\n$200 a head\nMid‑range\n$3,200\n$400 a head\nAll-out\n$4,800\n$600 a head\nA different amount\nHow we got these · 5 things not included\nPlan with $3,200\ndoes it\nL\nlater\nThen, in order\nSort where everyone stays\nother steps wait on this\nConfirm the start time\nAdd your address\nWhat’s counted\nClose ▴\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n1 of 5 parts of your plan handled · 1 needs unblocking\nYour plan, part by part\nConfirm the first day’s start time\nAdd your address\nGuests\nhandled\nSort where everyone stays\nSet your budget\nProtect the moment: The group chat finally turns into a booked trip.\n+ 2 more worth protecting\nCalls to make\nWorth a look — 8 open\nChecklist\nWorth a look — 9 late\n8 guests\nClose what’s counted ▴\n↑ ↓ move · Enter opens · / find · Esc goes back\n82\ndays\nGirls Trip\nSat, Mar 6\n1 of 5 parts handled · Budget is next\nOne thing first: how much do you want to spend?\nOpen the plan\nopens it\nEverything else can wait.\nWhen you’re ready\nSet your budget\nunblocks 1 more step\nThen, in order\nSort where everyone stays\nConfirm the start time\nAdd your address\nEach is one tap from the plan. The lit key opens it.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Girls Trip Sat, Mar 6 , your plans ,"
+    },
+    {
+     "t": "button",
+     "l": "Search ⌘K"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Your plan · 0 of 12 sections done"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Money Needs you"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Space Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck?"
+    },
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Open the calendar"
+    },
+    {
+     "t": "button",
+     "l": "Months"
+    },
+    {
+     "t": "button",
+     "l": "Today · Mon, Dec 14 Nothing due today — next is Tuesday"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jan 5 Build the arrivals/departures grid — who gets in when"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Jan 20 Confirm the ground-transport plan — shuttle, self-drive, o"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Jan 30 Send everyone the trip details: the dates, the address, th"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Feb 4 Collect the rest of each person's share + 1 more"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Feb 24 Confirm every reservation: the place to stay, the dinners,"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Feb 27 Send a short list of house norms, including the booking si"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Mar 4 Send: the day’s details"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Mar 5 Drop welcome bags at the hotel for out-of-town guests"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Mar 6 The day starts 3 PM"
+    },
+    {
+     "t": "button",
+     "l": "Plan parts · 1 of 5 · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Lean $1,600 $200 a head"
+    },
+    {
+     "t": "button",
+     "l": "Mid‑range $3,200 $400 a head"
+    },
+    {
+     "t": "button",
+     "l": "All-out $4,800 $600 a head"
+    },
+    {
+     "t": "button",
+     "l": "A different amount"
+    },
+    {
+     "t": "button",
+     "l": "Plan with $3,200"
+    },
+    {
+     "t": "button",
+     "l": "L later"
+    },
+    {
+     "t": "button",
+     "l": "Sort where everyone stays other steps wait on this"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Sort where everyone stays"
+    },
+    {
+     "t": "button",
+     "l": "Set your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 2 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 8 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 9 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    },
+    {
+     "t": "button",
+     "l": "Open the plan"
+    },
+    {
+     "t": "button",
+     "l": "Set your budget unblocks 1 more step"
+    },
+    {
+     "t": "button",
+     "l": "Sort where everyone stays"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    }
+   ]
+  },
+  {
+   "id": "type-girls-02-plan",
+   "url": "?elegant=1&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Girls Trip \nSat, Mar 6\n, your plans\n,\nSearch\n⌘K\nNext step\nYour plan\nThe Day\nAfter\nYour plan\nDate & time\nDate\nOpen\nWhere you’re going\nGoing\nOpen\nWho’s going\nWho’s going\nOpen\nMeals & groceries\nMeals\nOpen\nYour money\nMoney\nNeeds you\nBookings\nBookings\nOpen\nSpace, seats & helpers\nSpace\nOpen\nYour days\nDays\nYour checklist\nChecklist\nOpen\nCalendar\nCalendar\nCalls to make\nCalls\nOpen\nFeeling stuck?\nSettings\nCalendar\nMonths\nToday · Mon, Dec 14\nNothing due today — next is Tuesday\nTue, Jan 5\nBuild the arrivals/departures grid — who gets in when\nWed, Jan 20\nConfirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage\nSat, Jan 30\nSend everyone the trip details: the dates, the address, the few things everyone does together, and what each person owes\n+ 2 more\nThu, Feb 4\nCollect the rest of each person's share\n+ 1 more\nWed, Feb 24\nConfirm every reservation: the place to stay, the dinners, and anything else that is booked\nSat, Feb 27\nSend a short list of house norms, including the booking site's rule against parties at a rental\nThu, Mar 4\nSend: the day’s details\nFri, Mar 5\nDrop welcome bags at the hotel for out-of-town guests\nSat, Mar 6\nThe day\nstarts 3 PM\nPlan parts · 1 of 5\n · \nWhat’s counted ▾\nToday’s session\n0\nnothing due today\nWaiting on others\n0\nno one to wait on\nBudget · $3,200 suggested\nHow much do you want to spend?\nThe date is close.\nLean\n$1,600\n$200 a head\nMid‑range\n$3,200\n$400 a head\nAll-out\n$4,800\n$600 a head\nA different amount\nHow we got these · 5 things not included\nPlan with $3,200\ndoes it\nL\nlater\nThen, in order\nSort where everyone stays\nother steps wait on this\nConfirm the start time\nAdd your address\nWhat’s counted\nClose ▴\nYour plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board.\n1 of 5 parts of your plan handled · 1 needs unblocking\nYour plan, part by part\nConfirm the first day’s start time\nAdd your address\nGuests\nhandled\nSort where everyone stays\nSet your budget\nProtect the moment: The group chat finally turns into a booked trip.\n+ 2 more worth protecting\nCalls to make\nWorth a look — 8 open\nChecklist\nWorth a look — 9 late\n8 guests\nClose what’s counted ▴\n↑ ↓ move · Enter opens · / find · Esc goes back",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Girls Trip Sat, Mar 6 , your plans ,"
+    },
+    {
+     "t": "button",
+     "l": "Search ⌘K"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Your plan · 0 of 12 sections done"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Open"
+    },
+    {
+     "t": "button",
+     "l": "Where you’re going Going Open"
+    },
+    {
+     "t": "button",
+     "l": "Who’s going Who’s going Open"
+    },
+    {
+     "t": "button",
+     "l": "Meals & groceries Meals Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Money Needs you"
+    },
+    {
+     "t": "button",
+     "l": "Bookings Bookings Open"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Space Open"
+    },
+    {
+     "t": "button",
+     "l": "Your days Days"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck?"
+    },
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "button",
+     "l": "Open the calendar"
+    },
+    {
+     "t": "button",
+     "l": "Months"
+    },
+    {
+     "t": "button",
+     "l": "Today · Mon, Dec 14 Nothing due today — next is Tuesday"
+    },
+    {
+     "t": "button",
+     "l": "Tue, Jan 5 Build the arrivals/departures grid — who gets in when"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Jan 20 Confirm the ground-transport plan — shuttle, self-drive, o"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Jan 30 Send everyone the trip details: the dates, the address, th"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Feb 4 Collect the rest of each person's share + 1 more"
+    },
+    {
+     "t": "button",
+     "l": "Wed, Feb 24 Confirm every reservation: the place to stay, the dinners,"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Feb 27 Send a short list of house norms, including the booking si"
+    },
+    {
+     "t": "button",
+     "l": "Thu, Mar 4 Send: the day’s details"
+    },
+    {
+     "t": "button",
+     "l": "Fri, Mar 5 Drop welcome bags at the hotel for out-of-town guests"
+    },
+    {
+     "t": "button",
+     "l": "Sat, Mar 6 The day starts 3 PM"
+    },
+    {
+     "t": "button",
+     "l": "Plan parts · 1 of 5 · What’s counted ▾"
+    },
+    {
+     "t": "button",
+     "l": "Lean $1,600 $200 a head"
+    },
+    {
+     "t": "button",
+     "l": "Mid‑range $3,200 $400 a head"
+    },
+    {
+     "t": "button",
+     "l": "All-out $4,800 $600 a head"
+    },
+    {
+     "t": "button",
+     "l": "A different amount"
+    },
+    {
+     "t": "button",
+     "l": "Plan with $3,200"
+    },
+    {
+     "t": "button",
+     "l": "L later"
+    },
+    {
+     "t": "button",
+     "l": "Sort where everyone stays other steps wait on this"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "What’s counted Close ▴"
+    },
+    {
+     "t": "button",
+     "l": "Confirm the first day’s start time"
+    },
+    {
+     "t": "button",
+     "l": "Add your address"
+    },
+    {
+     "t": "button",
+     "l": "Guests handled"
+    },
+    {
+     "t": "button",
+     "l": "Sort where everyone stays"
+    },
+    {
+     "t": "button",
+     "l": "Set your budget"
+    },
+    {
+     "t": "button",
+     "l": "+ 2 more worth protecting"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Worth a look — 8 open"
+    },
+    {
+     "t": "button",
+     "l": "Checklist Worth a look — 9 late"
+    },
+    {
+     "t": "button",
+     "l": "Close what’s counted ▴"
+    }
+   ]
+  },
+  {
+   "id": "type-girls-03-lodging-by-url",
+   "url": "?demo=lodging&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Name the town.\nAirbnb, Vrbo and hotel searches all need a place. Mar 6–Mar 9 and 8 guests are already filled in.\nThe venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address\nTHE ONE GAP\nThis is what the event already says — accept it or change it.\nUse this town\nProposed from what you typed when you made this event — nothing here was guessed.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "The rest of the plan"
+    },
+    {
+     "t": "button",
+     "l": "The town, here"
+    },
+    {
+     "t": "button",
+     "l": "Go look"
+    },
+    {
+     "t": "button",
+     "l": "Weigh them"
+    },
+    {
+     "t": "button",
+     "l": "The pick"
+    },
+    {
+     "t": "button",
+     "l": "On the books"
+    },
+    {
+     "t": "button",
+     "l": "Add the venue address"
+    },
+    {
+     "t": "input:text",
+     "l": "Town"
+    },
+    {
+     "t": "button",
+     "l": "Use this town"
+    }
+   ]
+  }
+ ],
+ "fails": [],
+ "created": {
+  "id": "cust-mxniq3k0-xbdw7u",
+  "rsvpCode": "dNzubSg74w0eO5iMOGADnl",
+  "inviteStyle": "auto",
+  "createdAt": "2026-12-14T17:00:00.000Z",
+  "name": "Girls Trip",
+  "honoree": "",
+  "type": "Group Trip",
+  "date": "2027-03-06",
+  "endDate": "2027-03-09",
+  "recordKind": "host_event",
+  "venue": "",
+  "venueKind": "",
+  "venueCity": "",
+  "cityHeard": "Nashville",
+  "guestMode": "count",
+  "guestModeSource": "default",
+  "guestEstimate": 8,
+  "guestCountSource": "host",
+  "totalBudget": "",
+  "isDestination": true,
+  "destinationBasis": "travel-language",
+  "guestsStayOvernight": true,
+  "overnightBasis": "multi-day-span",
+  "createdFromText": "Girls trip to Nashville March 6-9 for 8",
+  "budget": [],
+  "guests": [],
+  "vendors": [],
+  "timeline": [
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-dest_t_cvb",
+    "week": "8 months out",
+    "leadDays": -240,
+    "task": "Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_cvb"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-dest_t_lodging",
+    "week": "7 months out",
+    "leadDays": -210,
+    "task": "Confirm the room block or share group hotel options with guests",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_lodging"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-t_dates",
+    "week": "4 months out",
+    "leadDays": -120,
+    "task": "Offer two or three date ranges and give everyone three days to answer",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_dates"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-t_commit",
+    "week": "4 months out",
+    "leadDays": -120,
+    "task": "Ask each person for a firm yes. \"Probably\" and \"I'll try\" are not a yes until the deposit is paid",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_commit"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-t_money",
+    "week": "4 months out",
+    "leadDays": -120,
+    "task": "Put the money plan in writing before anyone books: what is shared, what each person pays on their own, how the place is split, and when you settle up",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_money"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-t_deposit",
+    "week": "4 months out",
+    "leadDays": -120,
+    "task": "Collect each person's deposit within 48 hours of locking the dates, and tell everyone their share of the total in writing",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_deposit"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-t_book_stay",
+    "week": "4 months out",
+    "leadDays": -105,
+    "task": "Book the place: check its cancellation policy before you pay, and pay by credit card through the booking site, never by wire transfer, gift card, or a payment app",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_book_stay"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-t_check_listing",
+    "week": "4 months out",
+    "leadDays": -105,
+    "task": "Before you pay, search the listing's address with the owner's name. If other ads show the same address under a different name, it is probably a scam",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_check_listing"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-t_send_travel",
+    "week": "4 months out",
+    "leadDays": -105,
+    "task": "Send everyone the dates and the town so each person books their own flight or drive",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_send_travel"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-dest_t_access",
+    "week": "3 months out",
+    "leadDays": -90,
+    "task": "Walk the whole guest path, not just the room — door widths, the ground between rooms and the event space, and the distance from parking",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_access"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-dest_t_grid",
+    "week": "2 months out",
+    "leadDays": -60,
+    "task": "Build the arrivals/departures grid — who gets in when",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_grid"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-dest_t_transport",
+    "week": "2 months out",
+    "leadDays": -45,
+    "task": "Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_transport"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-t_details",
+    "week": "1 months out",
+    "leadDays": -35,
+    "task": "Send everyone the trip details: the dates, the address, the few things everyone does together, and what each person owes",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_details"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-t_rooms",
+    "week": "1 months out",
+    "leadDays": -35,
+    "task": "Settle who sleeps where: draw lots for the best rooms, and keep the early risers apart from the night owls",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_rooms"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-t_dinners",
+    "week": "1 months out",
+    "leadDays": -35,
+    "task": "Reserve the group dinners. A table for the whole group needs a booking",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_dinners"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-t_balance",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Collect the rest of each person's share",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_balance"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-dest_t_info",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Send guests the getting-here info — how to get there, hotel, transport, cutoff dates",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_info"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-t_confirm",
+    "week": "2 weeks out",
+    "leadDays": -10,
+    "task": "Confirm every reservation: the place to stay, the dinners, and anything else that is booked",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_confirm"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-t_norms",
+    "week": "Week of",
+    "leadDays": -7,
+    "task": "Send a short list of house norms, including the booking site's rule against parties at a rental",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_norms"
+    }
+   },
+   {
+    "id": "pbt-cust-mxniq3k0-xbdw7u-dest_t_welcome",
+    "week": "Day before",
+    "leadDays": -1,
+    "task": "Drop welcome bags at the hotel for out-of-town guests",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_welcome"
+    }
+   }
+  ],
+  "startTime": "15:00",
+  "startTimeSource": "derived",
+  "startTimeWhy": "We set 3:00 PM on the first day as the time everyone arrives, to plan around — this is a starting point, not your plan. Change it to whatever is true.",
+  "startTimeBasis": "rule-of-thumb",
+  "startTimeMeans": "arrival",
+  "passRequired": true,
+  "passReasons": [
+   "destination",
+   "multi-day"
+  ],
+  "briefSharedVendorIds": [],
+  "checklistCount": {
+   "done": 1,
+   "total": 20
+  }
+ },
+ "rail": [
+  "Icons only",
+  "Girls Trip Sat, Mar 6 , your plans ,",
+  "Search ⌘K",
+  "Next step",
+  "Your plan",
+  "The Day",
+  "After",
+  "Date & time Date Open",
+  "Where you’re going Going Open",
+  "Who’s going Who’s going Open",
+  "Meals & groceries Meals Open",
+  "Your money Money Needs you",
+  "Bookings Bookings Open",
+  "Space, seats & helpers Space Open",
+  "Your days Days",
+  "Your checklist Checklist Open",
+  "Calendar Calendar",
+  "Calls to make Calls Open",
+  "What could go wrongRisksOpen",
+  "MessagesMessages",
+  "Travel & where everyone staysTravelOpen",
+  "Getting hereGetting here",
+  "Getting aroundGetting around",
+  "Who pays for whatWho pays",
+  "Make it yoursMake it yoursOpen",
+  "Share with familyFamily",
+  "Co-hostsCo-hosts",
+  "Ask No GuessworkAsk No Guesswork",
+  "The One-Event Pass · $39 · one eventPass",
+  "You & settingsSettings",
+  "Feeling stuck?",
+  "Settings"
+ ]
+}

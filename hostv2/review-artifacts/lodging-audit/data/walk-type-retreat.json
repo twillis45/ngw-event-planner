@@ -1,0 +1,560 @@
+{
+ "kind": "type-retreat",
+ "text": "Team retreat in Austin May 4-6 for 10",
+ "steps": [
+  {
+   "id": "type-retreat-01-FAIL-create",
+   "url": "?elegant=1&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Margaret Adeyemi's Retirement Celebration \nTue, Jan 26\n, your plans\n,\nSearch\n⌘K\nNext step\nYour plan\nThe Day\nAfter\nYour plan\nDate & time\nDate\nOpen\nVenue\nVenue\nOpen\nGuests & invite\nGuests\nOpen\nFood, drinks & supplies\nFood\nOpen\nYour money\nMoney\nOpen\nPeople you’re hiring\nHiring\nNeeds you\nSpace, seats & helpers\nSpace\nOpen\nWho sits where\nSeats\nDone\nYour checklist\nChecklist\nOpen\nCalendar\nCalendar\nCalls to make\nCalls\nOpen\nFeeling stuck?\nSettings\nWhat are we planning?\nThe occasion, roughly how many, and when — I’ll tell you what I couldn’t use.\nWhich occasion is it?\nNothing in your words named one, so pick it — the checklist, the risks and the food all follow from it.\nBirthday\nWedding\nAnniversary\nGraduation\nReunion\nGet-Together\nWatch Party\nSee every occasion ›\nWhat I heard\nOccasion\nPick one\nGuests\nAbout 10\nDates\nMay 4 – May 6\nWho it’s for\nAdd\nTown\nAustin — which state?\nBudget\nAdd\nTravel\nDestination event · heard\nStaying over\nStaying overnight · from your dates\nGetting there\nDriving or flying?\n↑ ↓ move · Enter opens · / find · Esc goes back",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Margaret Adeyemi's Retirement Celebration Tue, Jan 26 , your plans ,"
+    },
+    {
+     "t": "button",
+     "l": "Search ⌘K"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Your plan · 1 of 12 sections done"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Open"
+    },
+    {
+     "t": "button",
+     "l": "Venue Venue Open"
+    },
+    {
+     "t": "button",
+     "l": "Guests & invite Guests Open"
+    },
+    {
+     "t": "button",
+     "l": "Food, drinks & supplies Food Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Money Open"
+    },
+    {
+     "t": "button",
+     "l": "People you’re hiring Hiring Needs you"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Space Open"
+    },
+    {
+     "t": "button",
+     "l": "Who sits where Seats Done"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck?"
+    },
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "textarea",
+     "l": "Describe your event"
+    },
+    {
+     "t": "input:text",
+     "l": "Search occasions"
+    },
+    {
+     "t": "button",
+     "l": "Birthday"
+    },
+    {
+     "t": "button",
+     "l": "Wedding"
+    },
+    {
+     "t": "button",
+     "l": "Anniversary"
+    },
+    {
+     "t": "button",
+     "l": "Graduation"
+    },
+    {
+     "t": "button",
+     "l": "Reunion"
+    },
+    {
+     "t": "button",
+     "l": "Get-Together"
+    },
+    {
+     "t": "button",
+     "l": "Watch Party"
+    },
+    {
+     "t": "button",
+     "l": "See every occasion ›"
+    },
+    {
+     "t": "button",
+     "l": "Occasion Pick one"
+    },
+    {
+     "t": "button",
+     "l": "Guests About 10"
+    },
+    {
+     "t": "button",
+     "l": "Dates May 4 – May 6"
+    },
+    {
+     "t": "button",
+     "l": "Who it’s for Add"
+    },
+    {
+     "t": "button",
+     "l": "Town Austin — which state?"
+    },
+    {
+     "t": "button",
+     "l": "Budget Add"
+    },
+    {
+     "t": "button",
+     "l": "Travel Destination event · heard"
+    },
+    {
+     "t": "button",
+     "l": "Staying over Staying overnight · from your dates"
+    },
+    {
+     "t": "button",
+     "l": "Getting there Driving or flying?"
+    }
+   ]
+  },
+  {
+   "id": "type-retreat-02-next-step",
+   "url": "?elegant=1&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Margaret Adeyemi's Retirement Celebration \nTue, Jan 26\n, your plans\n,\nSearch\n⌘K\nNext step\nYour plan\nThe Day\nAfter\nYour plan\nDate & time\nDate\nOpen\nVenue\nVenue\nOpen\nGuests & invite\nGuests\nOpen\nFood, drinks & supplies\nFood\nOpen\nYour money\nMoney\nOpen\nPeople you’re hiring\nHiring\nNeeds you\nSpace, seats & helpers\nSpace\nOpen\nWho sits where\nSeats\nDone\nYour checklist\nChecklist\nOpen\nCalendar\nCalendar\nCalls to make\nCalls\nOpen\nFeeling stuck?\nSettings\nWhat are we planning?\nThe occasion, roughly how many, and when — I’ll tell you what I couldn’t use.\nWhich occasion is it?\nNothing in your words named one, so pick it — the checklist, the risks and the food all follow from it.\nBirthday\nWedding\nAnniversary\nGraduation\nReunion\nGet-Together\nWatch Party\nSee every occasion ›\nWhat I heard\nOccasion\nPick one\nGuests\nAbout 10\nDates\nMay 4 – May 6\nWho it’s for\nAdd\nTown\nAustin — which state?\nBudget\nAdd\nTravel\nDestination event · heard\nStaying over\nStaying overnight · from your dates\nGetting there\nDriving or flying?\n↑ ↓ move · Enter opens · / find · Esc goes back",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Margaret Adeyemi's Retirement Celebration Tue, Jan 26 , your plans ,"
+    },
+    {
+     "t": "button",
+     "l": "Search ⌘K"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Your plan · 1 of 12 sections done"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Open"
+    },
+    {
+     "t": "button",
+     "l": "Venue Venue Open"
+    },
+    {
+     "t": "button",
+     "l": "Guests & invite Guests Open"
+    },
+    {
+     "t": "button",
+     "l": "Food, drinks & supplies Food Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Money Open"
+    },
+    {
+     "t": "button",
+     "l": "People you’re hiring Hiring Needs you"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Space Open"
+    },
+    {
+     "t": "button",
+     "l": "Who sits where Seats Done"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck?"
+    },
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "textarea",
+     "l": "Describe your event"
+    },
+    {
+     "t": "input:text",
+     "l": "Search occasions"
+    },
+    {
+     "t": "button",
+     "l": "Birthday"
+    },
+    {
+     "t": "button",
+     "l": "Wedding"
+    },
+    {
+     "t": "button",
+     "l": "Anniversary"
+    },
+    {
+     "t": "button",
+     "l": "Graduation"
+    },
+    {
+     "t": "button",
+     "l": "Reunion"
+    },
+    {
+     "t": "button",
+     "l": "Get-Together"
+    },
+    {
+     "t": "button",
+     "l": "Watch Party"
+    },
+    {
+     "t": "button",
+     "l": "See every occasion ›"
+    },
+    {
+     "t": "button",
+     "l": "Occasion Pick one"
+    },
+    {
+     "t": "button",
+     "l": "Guests About 10"
+    },
+    {
+     "t": "button",
+     "l": "Dates May 4 – May 6"
+    },
+    {
+     "t": "button",
+     "l": "Who it’s for Add"
+    },
+    {
+     "t": "button",
+     "l": "Town Austin — which state?"
+    },
+    {
+     "t": "button",
+     "l": "Budget Add"
+    },
+    {
+     "t": "button",
+     "l": "Travel Destination event · heard"
+    },
+    {
+     "t": "button",
+     "l": "Staying over Staying overnight · from your dates"
+    },
+    {
+     "t": "button",
+     "l": "Getting there Driving or flying?"
+    }
+   ]
+  },
+  {
+   "id": "type-retreat-03-plan",
+   "url": "?elegant=1&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Margaret Adeyemi's Retirement Celebration \nTue, Jan 26\n, your plans\n,\nSearch\n⌘K\nNext step\nYour plan\nThe Day\nAfter\nYour plan\nDate & time\nDate\nOpen\nVenue\nVenue\nOpen\nGuests & invite\nGuests\nOpen\nFood, drinks & supplies\nFood\nOpen\nYour money\nMoney\nOpen\nPeople you’re hiring\nHiring\nNeeds you\nSpace, seats & helpers\nSpace\nOpen\nWho sits where\nSeats\nDone\nYour checklist\nChecklist\nOpen\nCalendar\nCalendar\nCalls to make\nCalls\nOpen\nFeeling stuck?\nSettings\nWhat are we planning?\nThe occasion, roughly how many, and when — I’ll tell you what I couldn’t use.\nWhich occasion is it?\nNothing in your words named one, so pick it — the checklist, the risks and the food all follow from it.\nBirthday\nWedding\nAnniversary\nGraduation\nReunion\nGet-Together\nWatch Party\nSee every occasion ›\nWhat I heard\nOccasion\nPick one\nGuests\nAbout 10\nDates\nMay 4 – May 6\nWho it’s for\nAdd\nTown\nAustin — which state?\nBudget\nAdd\nTravel\nDestination event · heard\nStaying over\nStaying overnight · from your dates\nGetting there\nDriving or flying?\n↑ ↓ move · Enter opens · / find · Esc goes back",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Margaret Adeyemi's Retirement Celebration Tue, Jan 26 , your plans ,"
+    },
+    {
+     "t": "button",
+     "l": "Search ⌘K"
+    },
+    {
+     "t": "button",
+     "l": "Next step"
+    },
+    {
+     "t": "button",
+     "l": "Your plan"
+    },
+    {
+     "t": "button",
+     "l": "The Day"
+    },
+    {
+     "t": "button",
+     "l": "After"
+    },
+    {
+     "t": "button",
+     "l": "Your plan · 1 of 12 sections done"
+    },
+    {
+     "t": "button",
+     "l": "Date & time Date Open"
+    },
+    {
+     "t": "button",
+     "l": "Venue Venue Open"
+    },
+    {
+     "t": "button",
+     "l": "Guests & invite Guests Open"
+    },
+    {
+     "t": "button",
+     "l": "Food, drinks & supplies Food Open"
+    },
+    {
+     "t": "button",
+     "l": "Your money Money Open"
+    },
+    {
+     "t": "button",
+     "l": "People you’re hiring Hiring Needs you"
+    },
+    {
+     "t": "button",
+     "l": "Space, seats & helpers Space Open"
+    },
+    {
+     "t": "button",
+     "l": "Who sits where Seats Done"
+    },
+    {
+     "t": "button",
+     "l": "Your checklist Checklist Open"
+    },
+    {
+     "t": "button",
+     "l": "Calendar Calendar"
+    },
+    {
+     "t": "button",
+     "l": "Calls to make Calls Open"
+    },
+    {
+     "t": "button",
+     "l": "Feeling stuck?"
+    },
+    {
+     "t": "button",
+     "l": "Settings"
+    },
+    {
+     "t": "textarea",
+     "l": "Describe your event"
+    },
+    {
+     "t": "input:text",
+     "l": "Search occasions"
+    },
+    {
+     "t": "button",
+     "l": "Birthday"
+    },
+    {
+     "t": "button",
+     "l": "Wedding"
+    },
+    {
+     "t": "button",
+     "l": "Anniversary"
+    },
+    {
+     "t": "button",
+     "l": "Graduation"
+    },
+    {
+     "t": "button",
+     "l": "Reunion"
+    },
+    {
+     "t": "button",
+     "l": "Get-Together"
+    },
+    {
+     "t": "button",
+     "l": "Watch Party"
+    },
+    {
+     "t": "button",
+     "l": "See every occasion ›"
+    },
+    {
+     "t": "button",
+     "l": "Occasion Pick one"
+    },
+    {
+     "t": "button",
+     "l": "Guests About 10"
+    },
+    {
+     "t": "button",
+     "l": "Dates May 4 – May 6"
+    },
+    {
+     "t": "button",
+     "l": "Who it’s for Add"
+    },
+    {
+     "t": "button",
+     "l": "Town Austin — which state?"
+    },
+    {
+     "t": "button",
+     "l": "Budget Add"
+    },
+    {
+     "t": "button",
+     "l": "Travel Destination event · heard"
+    },
+    {
+     "t": "button",
+     "l": "Staying over Staying overnight · from your dates"
+    },
+    {
+     "t": "button",
+     "l": "Getting there Driving or flying?"
+    }
+   ]
+  },
+  {
+   "id": "type-retreat-04-lodging-by-url",
+   "url": "?demo=lodging&neu=1",
+   "h": 900,
+   "w": 1440,
+   "iw": 1440,
+   "ih": 900,
+   "text": "Where everyone stays\nNothing to plan yet.\nEvents live on the device that made them, so this one starts empty. Make an event here and this cockpit fills itself in.\nSTART HERE\nLoad the Santa Fe example\nOpen the planner\nThe example is Mom’s 80th Birthday in Santa Fe — 4 nights, 10 guests, no places weighed yet, so the whole path is still ahead of you. Make your own in the planner instead and come back with ?demo=lodging on the end.",
+   "controls": [
+    {
+     "t": "button",
+     "l": "Load the Santa Fe example"
+    },
+    {
+     "t": "a",
+     "l": "Open the planner"
+    }
+   ]
+  }
+ ],
+ "fails": [
+  "create: step timeout 30000"
+ ],
+ "rail": [
+  "Icons only",
+  "Margaret Adeyemi's Retirement Celebration Tue, Jan 26 , your plans ,",
+  "Search ⌘K",
+  "Next step",
+  "Your plan",
+  "The Day",
+  "After",
+  "Date & time Date Open",
+  "Venue Venue Open",
+  "Guests & invite Guests Open",
+  "Food, drinks & supplies Food Open",
+  "Your money Money Open",
+  "People you’re hiring Hiring Needs you",
+  "Space, seats & helpers Space Open",
+  "Who sits where Seats Done",
+  "Your checklist Checklist Open",
+  "Calendar Calendar",
+  "Calls to make Calls Open",
+  "What could go wrongRisksOpen",
+  "MessagesMessages",
+  "Split the costsSplit",
+  "Make it yoursMake it yoursOpen",
+  "Share with familyFamily",
+  "Co-hostsCo-hosts",
+  "Ask No GuessworkAsk No Guesswork",
+  "The One-Event Pass · $39 · one eventPass",
+  "You & settingsSettings",
+  "Feeling stuck?",
+  "Settings"
+ ]
+}
