@@ -23,6 +23,12 @@ print -r -- $$ > "$T"
 K=""
 cleanup() { rm -f "$T"; [ -n "$K" ] && [ "$(cat "$D/slots/$K/pid" 2>/dev/null)" = "$$" ] && rm -rf "$D/slots/$K"; }
 trap cleanup EXIT INT TERM HUP
+# true when every port of slot $1 is unused by any process (an agent who remapped ports by hand can sit on one)
+slot_ports_free() {
+  local o=$((100*$1)) b
+  for b in 5233 5244 5255 5266 5277 5288; do nc -z 127.0.0.1 $((b+o)) 2>/dev/null && return 1; done
+  return 0
+}
 waited=0
 while [ -z "$K" ]; do
   for f in "$Q"/*(N); do p=$(cat "$f" 2>/dev/null); [ -n "$p" ] && ! kill -0 "$p" 2>/dev/null && rm -f "$f"; done
@@ -30,14 +36,19 @@ while [ -z "$K" ]; do
   if [ "$Q/$first" = "$T" ]; then
     for k in $(seq 1 $((N-1)) 2>/dev/null) 0; do
       s=$D/slots/$k
-      if mkdir "$s" 2>/dev/null; then K=$k; break; fi
+      if mkdir "$s" 2>/dev/null; then
+        # slot 0 is checked later, inside the legacy lock, once the previous holder of the default ports is done
+        if [ "$k" = 0 ] || slot_ports_free $k; then K=$k; break; fi
+        rm -rf "$s"; continue
+      fi
       holder=$(cat "$s/pid" 2>/dev/null)
-      if [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null; then rm -rf "$s"; if mkdir "$s" 2>/dev/null; then K=$k; break; fi; fi
+      if [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null; then rm -rf "$s"; fi
       if [ -n "$(find "$s" -maxdepth 0 -mmin +180 2>/dev/null)" ]; then rm -rf "$s"; fi
     done
   fi
   [ -n "$K" ] && break
   sleep 2; waited=$((waited+2))
+  [ $((waited % 120)) -eq 0 ] && echo "[pwslot] still waiting for a free slot (${waited}s)" >&2
 done
 print -r -- $$ > "$D/slots/$K/pid"
 rm -f "$T"
