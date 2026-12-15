@@ -144,6 +144,7 @@ function rankReasonForV2(row) {
 // low|simple|light as easy, where this copy called all five moderate — a divergence waiting
 // for the first playbook to use one of those words. The surface now reads the engine.
 import { buildTravelPlan, nextLodgingStatus, LODGING_STATUS_LABEL, rideStatusOf, nextRideStatus, rideFieldsFor, RIDE_STATUS_LABEL, arrivalClusters } from '@app/lib/travelPlan';
+import { dropAt, hotOnly } from './seatNameDrag.jsx';
 import { buildSeatingPlan, seatingClaim, assignGuestToTable, unassignGuest, autoAssignByGroup, spreadKeepingHouseholds, renameTable, clampTableCount, tableCountBasis, MEAL_SHORT } from '@app/lib/seatingPlan';
 import { costSharingSummary } from '@app/lib/costSharing';
 import { answerPlanQuestion } from '@app/lib/askPlan';
@@ -8068,29 +8069,37 @@ export default function HostShellV2() {
     guestDraggedRef.current = false;
     const start = { x: e.clientX, y: e.clientY };
     let moved = false;
+    let hot = null;
     const move = (ev) => {
       if (!moved && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 6) return;
       moved = true; guestDraggedRef.current = true;
+      const d = dropAt(ev.clientX, ev.clientY);
+      hot = hotOnly(hot, d ? d.el : null);
       setGuestDrag({ id: g.id, name: g.name, x: ev.clientX, y: ev.clientY });
     };
-    const up = (ev) => {
+    const end = (ev, drop) => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
-      if (moved) {
-        const els = document.elementsFromPoint(ev.clientX, ev.clientY) || [];
-        const puck = els.find(el => el.classList && el.classList.contains('tpuck'));
-        if (puck) {
-          const t = (seating.tables || []).find(x => x.number === Number(puck.getAttribute('data-tnum')));
-          if (t) seatGuestAt(g, t);
-        } else if (g.table && els.some(el => el.classList && el.classList.contains('seat-tray'))) {
+      window.removeEventListener('pointercancel', cancel);
+      hot = hotOnly(hot, null);
+      if (moved && drop) {
+        // A table is anything marked data-seat-drop: a floor-plan puck AND a row of the List view (that one used to be no target at all).
+        const d = dropAt(ev.clientX, ev.clientY);
+        const t = d ? (seating.tables || []).find(x => x.number === d.number) : null;
+        if (t) {
+          if (seatGuestAt(g, t) && seatView === 'list') setSeatOpenTable(t.number);
+        } else if (g.table && (document.elementsFromPoint(ev.clientX, ev.clientY) || []).some(el => el.classList && el.classList.contains('seat-tray'))) {
           unseatGuest(g);
         }
       }
       setGuestDrag(null);
       setTimeout(() => { guestDraggedRef.current = false; }, 0);
     };
+    const up = (ev) => end(ev, true);
+    const cancel = (ev) => end(ev, false);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', cancel);
   };
   // Host-placed DOOR: the app has no room geometry, so the host drops the door
   // where it really is. Dragging updates event.doorPos (fractions) — this is what
@@ -8120,10 +8129,17 @@ export default function HostShellV2() {
     setSeatOpenTable(focusG && focusG.table ? Number(focusG.table) : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seatingSheetOpen, event.id]);
+  // The one write for seating a person (a tap, a drag, the floor plan, the Seats page). A table that knows its seats and has
+  // none open REFUSES, out loud, and changes nothing: a drag that lands and does nothing, silently, is the bug this replaced.
   const seatGuestAt = (g, t) => {
+    if (t.seats != null && Number(g.table) !== t.number && t.count >= t.seats) {
+      toast(t.label + ' is full (' + t.count + ' of ' + t.seats + '). Pick another table, or give this one more seats.');
+      return false;
+    }
     patchEvent({ guests: assignGuestToTable(event.guests || [], g.id, t.number) },
       (g.name || 'Guest') + ' → ' + t.label + '.');
     setSeatPick(null);
+    return true;
   };
   const unseatGuest = (g) => {
     patchEvent({ guests: unassignGuest(event.guests || [], g.id) },
@@ -22055,7 +22071,7 @@ export default function HostShellV2() {
                         const gc = groupColor(domGroup);
                         const tHonoree = !!honoreeName && t.guests.some(g => String(g.name || '').trim().toLowerCase() === honoreeName);
                         return (
-                          <button key={t.number} type="button" data-tnum={t.number}
+                          <button key={t.number} type="button" data-tnum={t.number} data-seat-drop={t.number}
                             className={'tpuck' + (t.count ? ' seated' : '') + (picked || guestDrag ? ' seatable' : '') + (caution ? ' caution' : '') + ((t.shape ? t.shape === 'long' : longTables) ? ' long' : '') + (tHonoree ? ' honoree' : '') + (seatSelTable === t.number ? ' sel' : '')}
                             style={{ left: (dp.x * 100) + '%', top: (dp.y * 100) + '%', ...(gc && !t.count ? { borderColor: gc } : {}), ...(gc && t.count ? { boxShadow: '0 0 0 2px ' + gc + ', 0 2px 8px -3px rgba(0,0,0,.5)' } : {}) }}
                             onPointerDown={startPuckDrag(t.number)}
@@ -22125,7 +22141,7 @@ export default function HostShellV2() {
                     const renaming = tableNameDraft && tableNameDraft.num === t.number;
                     return (
                       <div key={t.number}>
-                        <button className="frow" style={picked ? { boxShadow: 'inset 0 0 0 1px var(--steel-tint)' } : undefined}
+                        <button className="frow" data-seat-drop={t.number} style={picked ? { boxShadow: 'inset 0 0 0 1px var(--steel-tint)' } : undefined}
                           onClick={() => { if (picked) { seatGuestAt(picked, t); setSeatOpenTable(t.number); } else setSeatOpenTable(isOpen ? null : t.number); }}
                           aria-label={t.label + ' — ' + t.count + ' seated.' + (picked ? ' Tap to seat ' + picked.name + ' here.' : ' Tap to open.')}>
                           <span className="f-main">

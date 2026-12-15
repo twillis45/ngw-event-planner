@@ -129,7 +129,7 @@ for (const vp of VIEWPORTS) {
       await page.locator(f + ' [data-bx-puck="2"]').click();
       await expect.poll(async () => (await event(page)).guests.filter((g) => g.table === 2).length).toBe(4);
       await expect(page.locator(f + ' .neu-bx-fig').first()).toHaveText('8 of 12');
-      await expect(page.locator(f + ' [data-seat-hint]'), 'the chosen name is let go once seated').toHaveText('Tap a name, then a table.');
+      await expect(page.locator(f + ' [data-seat-hint]'), 'the chosen name is let go once seated').toHaveText('Drag a name onto a table, or tap a name, then a table.');
       // drag table 2 across the floor: its place is kept as fractions
       const p2 = await rect(page.locator(f + ' [data-bx-puck="2"]'));
       await page.mouse.move(p2.left + p2.width / 2, p2.top + p2.height / 2);
