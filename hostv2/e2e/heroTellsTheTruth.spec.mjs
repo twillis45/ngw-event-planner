@@ -313,6 +313,7 @@ for (const [label, plan, ask, fieldSel, keySel, needsTap] of KBD) for (const v o
       await shot(page, `r3b-kbd1-${label.split(' ')[0]}-${VP[v].name}`);
       await field.focus({ timeout: 10_000 }); await field.fill(ask === 'location' ? '42 Elm Ct' : '850', { timeout: 10_000 });
       await page.setViewportSize({ width: VP[v].w, height: Math.round(VP[v].h * 0.6) }); await page.waitForTimeout(900);
+      await shot(page, `r3b-kbd2-${label.split(' ')[0]}-${VP[v].name}`);
       const r = await page.evaluate(([fs, ks]) => {
         const f = document.querySelector('.board[data-shell-view="next"] .escreen.on ' + fs); const kk = !ks ? null : [...document.querySelectorAll('.board[data-shell-view="next"] .escreen.on ' + ks)].find((e) => e.getBoundingClientRect().width > 0);
         const R = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), h: Math.round(b.height) }; };
