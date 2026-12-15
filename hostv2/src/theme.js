@@ -654,6 +654,9 @@ export function applyStudioMatte(override) {
   // (B) the ring that keeps a full-amber light amber on the pale plate (light);
   // in dark the ring is the light itself, so nothing changes there.
   set('--neu-c-led-warn-ring', NEU.warnRing);
+  // The amber's edge where it is NOT a status dot (a chip's border, the meter fill's keyline, the money hero's dot): light keeps the deep #B06400 there;
+  // the status dots lost their ring in light (owner 12/14, "the amber is the first I'm noticing"), so warnRing is transparent.
+  set('--neu-c-warn-edge', NEU.warnEdge);
   set('--neu-c-led-danger', NEU.danger);
   // THE MONEY WELL'S GREYS (neuTokens.well; owner 12/10 9:41 PM, option Q): each layer is the ink mixed into the
   // page, from inkFrom at the bottom to inkTo at the top, so light and dark each read deep at the bottom.

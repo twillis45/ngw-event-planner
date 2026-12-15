@@ -14,11 +14,13 @@ const T = JSON.parse(read('neuTokens.json'));
 describe('amber reads amber in light', () => {
   it('the tokens: light warn words stay ink; the light and its ring are amber', () => {
     expect(T.color.light.warn).toBe(T.color.light.ink2);
-    expect(T.color.light.warnLight).toBe('#F0A12E');
-    expect(T.color.light.warnRing).toBe('#B06400');
+    expect(T.color.light.warnLight).toBe('#CD9041');   // 12/14: the lower-chroma, deeper amber (OKLCH L .70, C .12), 2.24:1 on the page; was #F0A12E
+    expect(T.color.light.warnRing).toBe('transparent');   // 12/14: the status dot has no ring in light; was #B06400
+    expect(T.color.light.warnEdge).toBe('#B06400');   // the edge kept for chips, the meter keyline and the money hero's dot
     expect(T.color.dark.warnRing).toBe(T.color.dark.warnLight);
     expect(T.$light).toMatch(/never the colour of WORDS in light/);
     expect(read('theme.js')).toContain("set('--neu-c-led-warn-ring', NEU.warnRing);");
+    expect(read('theme.js')).toContain("set('--neu-c-warn-edge', NEU.warnEdge);");
   });
   it('(B) the over-budget light is ringed; the words stay ink', () => {
     expect(NEU).toContain('[data-neu] .bop-head{ color:var(--neu-c-ink);');

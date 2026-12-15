@@ -18,7 +18,7 @@ const NEU = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu.css'), 'utf8'
 describe('the depth look wears the canvas tokens', () => {
   it('theme.js holds the canvas values, dark and light', () => {
     expect(TOK.color.dark).toMatchObject({ page: '#1E2024', shDark: '#111215', shLight: '#2A2D32', edge: '#686D75', accent: '#4DA3FF' });
-    expect(TOK.color.light).toMatchObject({ page: '#E6E9ED', shDark: '#C3C9D3', accent: '#2F86E8', warnLight: '#F0A12E' });
+    expect(TOK.color.light).toMatchObject({ page: '#E6E9ED', shDark: '#C3C9D3', accent: '#2F86E8', warnLight: '#CD9041' });
     expect(THEME).toContain("const NEU = NEU_TOKENS.color[isLight ? 'light' : 'dark'];");
     // both themes carry every key, so a token added to one is never missing in the other
     expect(Object.keys(TOK.color.light).sort()).toEqual(Object.keys(TOK.color.dark).sort());

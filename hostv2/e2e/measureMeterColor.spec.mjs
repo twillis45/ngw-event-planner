@@ -29,7 +29,7 @@ for (const [theme, qty, verdict] of [['dark', 2, 'short'], ['light', 2, 'short']
       const fill = px(getComputedStyle(el.querySelector('.ni-meter-fill')).backgroundColor);
       const track = px(getComputedStyle(el.querySelector('.ni-meter-bar')).backgroundColor);
       const notch = px(getComputedStyle(el.querySelector('.ni-meter-notch')).backgroundColor);
-      const ring = px(getComputedStyle(document.documentElement).getPropertyValue('--neu-c-led-warn-ring').trim());
+      const ring = px(getComputedStyle(document.documentElement).getPropertyValue('--neu-c-warn-edge').trim());
       // the keyline is what the notch's own box-shadow draws (none = no keyline), not an assumed token
       const bs = getComputedStyle(el.querySelector('.ni-meter-notch')).boxShadow;
       const well = bs && bs !== 'none' ? px((bs.match(/rgba?\([^)]*\)/) || ['#000'])[0]) : null;
