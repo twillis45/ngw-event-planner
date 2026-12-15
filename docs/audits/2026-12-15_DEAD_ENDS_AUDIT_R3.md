@@ -100,7 +100,7 @@ Counting rule: the round-2 title match (`r3coverage.mjs`). **Before 58 of 110, a
 
 ## 8. Screenshots opened
 
-`r3shots/m/seat-unseated~60~D.png` (1440, F-R3-0), `r3shots/m/seat-unseated~60~P.png` (390, no Seats door), `r3shots/calm-below-P.png`, `r3shots/plan-D.png` (rail 11 vs plan 16, Space vs Space & helpers), `r3shots/calm-late-D.png` (F-R3-3), `r3shots/ad/vendor-pay-D-default-dark.png` (the default look keeps "Mark as paid" in the top bar).
+All in `hostv2/review-artifacts/dead-ends-audit-r3/shots/`: `seat-unseated~60~D.png` (1440 neu dark, F-R3-0), `seat-unseated~60~P.png` (390, no Seats door), `seat-D-default-dark.png` (the owner's screen in the default look: "All 8 plan parts handled" and "Nothing else is waiting." under "Seat your guests."), `calm-below-P.png`, `plan-D.png` (rail 11 vs plan 16, Space vs Space & helpers), `calm-late-D.png` (F-R3-3), `vendor-pay-D-default-dark.png` (the default look keeps "Mark as paid" in the top bar). Green-build screenshots were not opened.
 
 ## 9. Not verified
 
