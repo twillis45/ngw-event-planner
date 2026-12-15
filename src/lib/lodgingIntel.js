@@ -31,6 +31,7 @@ import { spanNights, spanEnd, localISO } from './dates';
 import { BOOKING_RISK_SOURCES } from './knowledge/bookingRiskContext';
 import { venueFor } from './venueFor';
 import { guestCountFor } from './guestCountFor';
+import { perHeadOf } from './perHead';
 import { accessNeedsFor } from './accessNeeds';
 import { isListingPhoto } from './lodgingBookmarklet';
 import { googleTravelTs } from './googleTravelTs';
@@ -3530,4 +3531,35 @@ export function backupFromRunnerUp(event, intel) {
 // Proof helper: every guidance source id must resolve in the booking registry.
 export function lodgingGuidanceSourcesResolve(intel) {
   return (intel.guidance || []).every((g) => (g.sources || []).every((id) => BOOKING_RISK_SOURCES[id]));
+}
+
+/**
+ * THE ONE LODGING TOTAL (lodging audit 2026-12-14, G5). The booked stage carried two
+ * totals: the picked listing's $2,180 (and a nightly rate worked out from it) beside
+ * the $3,200 the host typed. The host's typed total is the one that stands: the stay's
+ * `totalCost`, or the budget's 'trip-stay' row it is written to. Per-person share is
+ * that total over the host's own headcount, per night is that total over the nights
+ * the plan's dates span. Nothing is collected from anyone; this only divides what
+ * she typed. null for any piece that cannot be known (never a guess).
+ */
+export function stayTotals(event) {
+  const ev = event || {};
+  const lo = (ev.lodging && typeof ev.lodging === 'object') ? ev.lodging : {};
+  const rows = Array.isArray(ev.budget) ? ev.budget : [];
+  const row = rows.find((r) => r && r.id === 'trip-stay');
+  const pos = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null; };
+  const total = pos(lo.totalCost) != null ? pos(lo.totalCost) : (row ? pos(row.budgeted) : null);
+  if (total == null) return { total: null, guests: null, each: null, nights: null, perNight: null };
+  // The division is perHead.js's (the one per-head rule: whose number is the headcount), never a second one here.
+  let ph = null;
+  try { ph = perHeadOf(total, ev); } catch (_e) { ph = null; }
+  let nights = null;
+  try { nights = Number(spanNights(ev)) || null; } catch (_e) { nights = null; }
+  return {
+    total,
+    guests: ph ? ph.heads : null,
+    each: ph ? ph.each : null,
+    nights,
+    perNight: nights ? Math.round(total / nights) : null,
+  };
 }

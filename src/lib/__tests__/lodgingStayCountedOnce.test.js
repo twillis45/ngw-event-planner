@@ -31,3 +31,24 @@ describe('the stay is counted once', () => {
     expect(hostSpending(e).expected).toBe(3200 + hostSpending(EV({ budget: base.budget })).expected);
   });
 });
+
+// L2: one lodging total, from the typed number
+const { stayTotals } = require('../lodgingIntel');
+describe('one lodging total: the typed one, its share and per night', () => {
+  test('seed: $3,200 typed, 8 guests, Mar 6-9 -> $400 each, 3 nights', () => {
+    const e = withStay(EV({ lodgingOptions: [CHOSEN], guestCountSource: 'host' }), 3200);
+    const t = stayTotals(e);
+    expect(t.total).toBe(3200);
+    expect(t.each).toBe(400);
+    expect(t.nights).toBe(3);
+    expect(t.perNight).toBe(1067);
+  });
+  test('the stay record total wins over the row; the picked listing price never appears', () => {
+    const e = EV({ lodgingOptions: [CHOSEN], lodging: { totalCost: 3000 } });
+    expect(stayTotals(e).total).toBe(3000);
+    expect(stayTotals(EV({ lodgingOptions: [CHOSEN] })).total).toBeNull();
+  });
+  test('no headcount -> no share, never a guess', () => {
+    expect(stayTotals(EV({ guestCount: undefined, lodging: { totalCost: 900 } })).each).toBeNull();
+  });
+});

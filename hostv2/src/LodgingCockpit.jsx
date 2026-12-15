@@ -35,7 +35,7 @@ import {
   warmUnfurl,
   LODGING_PLATFORM_LABELS,
   lodgingTitleFor, lodgingTitleIsReal, lodgingTrouble, lodgingProvenance, lodgingRankBasis, lodgingPriceHistory,
-  STAY_FROM_CONFIRMATION, STAY_FROM_PLAN, lodgingIsHeld,
+  STAY_FROM_CONFIRMATION, STAY_FROM_PLAN, lodgingIsHeld, stayTotals,
   lookupTargets, needsLookup, isLiveOption,
 } from '@app/lib/lodgingIntel';
 import { buildTravelPlan, nextLodgingStatus, LODGING_STATUS_LABEL } from '@app/lib/travelPlan';
@@ -3194,6 +3194,20 @@ function goToGettingHere() {
   } catch { window.location.href = window.location.pathname + '?open=air'; }
 }
 
+// ONE LODGING TOTAL (audit 2026-12-14, G5): the total the host typed, what that comes to a person and a night.
+// Division only (lib stayTotals over perHead.js); nothing is collected from anyone.
+function StayTotal({ event }) {
+  const t = stayTotals(event);
+  if (t.total == null) return null;
+  return (
+    <Panel label="THE STAY’S COST">
+      <p className="lc-strong" data-stay-total>{formatCurrency(t.total)} for the stay</p>
+      {t.each != null && <p className="lc-note" data-stay-each>{formatCurrency(t.each)} each · {t.guests} {t.guests === 1 ? 'person' : 'people'}</p>}
+      {t.perNight != null && <p className="lc-note" data-stay-night>{formatCurrency(t.perNight)} a night · {t.nights} night{t.nights === 1 ? '' : 's'}</p>}
+    </Panel>
+  );
+}
+
 function Booked({ event, patch, focus, onDone }) {
   const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
   const md = (event.moneyDates && typeof event.moneyDates === 'object') ? event.moneyDates : {};
@@ -3224,6 +3238,7 @@ function Booked({ event, patch, focus, onDone }) {
             ? `Booking code ${String(stay.code || stay.bookingCode).trim()}`
             : 'No booking code on file'} />
       </Panel>
+      <StayTotal event={event} />
       <StayDetails event={event} patch={patch} />
       <Panel label="THE MONEY-SAFE DATES">
         <p className="lc-note">Copy these off the booking confirmation — they are the ones with a deadline.</p>
