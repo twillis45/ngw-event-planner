@@ -71,6 +71,18 @@ export default function NeuChecklist({ phases, path, next, isOpen, open, pair = 
                     const l = isDone ? 'is-done' : r.late ? 'is-needs' : isNext ? 'is-now' : 'is-open';
                     return (
                       <li key={t.id}>
+                        {/* A CHECKED-OFF STEP IS A RECORD, NOT A DOOR (dead-ends audit F3, 12/14/2026): its card has nothing left to do and a
+                            docked card of a finished step closes at once, so pressing it did nothing. It is a plain row (no button, no pointer);
+                            a step the plan only inferred is not checked off, and still opens to be confirmed. */}
+                        {t.done ? (
+                        <div className="neu-ck-step is-got is-record" data-step-row={t.id} data-step-record="">
+                          <i className={'neu-light ' + l} aria-hidden="true" />
+                          <span className="neu-ck-nm">
+                            <span className="neu-ck-t">{String(t.task || t.title || 'A step')}</span>
+                            <small>{['Done', r.due ? stepDateText(r.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ')}</small>
+                          </span>
+                        </div>
+                        ) : (
                         <button type="button" className={'neu-ck-step' + (isNext ? ' is-next' : '') + (isDone ? ' is-got' : '')}
                           data-step-row={t.id} data-late={r.late ? '' : undefined} data-up-next={isNext ? '' : undefined} onClick={open(t.id)}>
                           <i className={'neu-light ' + l} aria-hidden="true" />
@@ -79,6 +91,7 @@ export default function NeuChecklist({ phases, path, next, isOpen, open, pair = 
                             <small>{[isNext ? 'Up next' : null, r.late ? 'Late' : null, r.due ? stepDateText(r.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ')}</small>
                           </span>
                         </button>
+                        )}
                       </li>
                     );
                   })}
