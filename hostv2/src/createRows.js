@@ -12,6 +12,7 @@
 // span, nothing for a guess.
 import { readPlace } from '@app/lib/readPlace';
 import { honoreeApplies } from '@app/lib/eventIdentity';
+import { asksIfAnyoneTravels, TRAVEL_QUESTION } from '@app/lib/destinationAsk';
 
 const day = (iso, opts) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', opts);
 
@@ -63,8 +64,8 @@ export function heardRows(a) {
   // Travel — a tap cycles it, as the chip did.
   const heardTravel = p.destinationBasis === 'travel-language' || p.destinationBasis === 'stay-language';
   add('travel', 'Travel', effIsDestination === true
-    ? 'Destination event' + (fIsDestination != null ? '' : heardTravel ? ' · heard' : p.destinationBasis === 'place-differs-from-your-area' ? ' · not your area' : '')
-    : effIsDestination === false ? 'Local event' : 'Local, or folks traveling in?',
+    ? 'Destination event' + (fIsDestination != null ? '' : heardTravel ? ' · heard' : p.destinationBasis === 'place-differs-from-your-area' ? ' · not your area' : (p.destinationBasis === 'place-named' && asksIfAnyoneTravels(effType)) ? ' · from your town' : '')
+    : effIsDestination === false ? 'Local event' : (asksIfAnyoneTravels(effType) ? TRAVEL_QUESTION : 'Local, or folks traveling in?'),
   { unset: effIsDestination == null, edit: null, cycle: 'travel' });
 
   // Staying over — its own axis: a destination, a span, or a word she said.

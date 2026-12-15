@@ -22,6 +22,7 @@
 // uses. A stage the data has not reached says so plainly.
 import { useMemo, useState, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { landOn } from './focusLanding.js';
+import { asksIfAnyoneTravels, TRAVEL_QUESTION } from '@app/lib/destinationAsk';
 // The published rungs of the lodging ladder. Rungs 1-2 are the host's own
 // shortlist and this surface already shows those; 3 and 4 are what there is
 // to say BEFORE they have one.
@@ -344,6 +345,25 @@ export default function LodgingCockpit() {
         <p className="grounding" data-lodging-signin style={{ margin: '0 0 var(--sp-3)' }}>Sign in to plan where everyone stays. Your places, your pick and your booking code save to your account, so they can’t be lost.</p>
         <button className="cta" style={{ width: '100%' }} onClick={goSignIn}>Sign in</button>
         <EventPicker events={events} eventId={eventId} onPick={(id) => { setEventId(id); setViewing(null); }} />
+      </Solo></Frame>
+    );
+  }
+  // BACHELOR, BACHELORETTE, REUNION (owner Q1B, 12/14/2026): the question is asked here, once, instead of a dead end.
+  // Yes opens the cockpit on the next render; no sends her back to the plan, which stays local.
+  if (!derived && asksIfAnyoneTravels(event.type)) {
+    const answeredNo = event.isDestination === false;
+    const toPlan = () => { try { if (typeof window.__ngwEnterShell === 'function' && window.__ngwEnterShell()) return; } catch { /* fall back below */ } window.location.href = window.location.pathname; };
+    return (
+      <Frame><Solo>
+        <p className="lc-eyebrow">{stayHead}</p>
+        <h1 className="lc-h1" data-travel-question>{answeredNo ? 'Everyone is local.' : TRAVEL_QUESTION}</h1>
+        <p className="lc-why">{answeredNo
+          ? 'You said no one is traveling in, so there is no stay to plan. If that changes, say so here.'
+          : 'If people are coming from out of town, this page plans where they all stay. If not, the plan stays as it is.'}</p>
+        <div className="lc-ctas lc-ctas-wrap">
+          <button className="cta" onClick={() => patch({ isDestination: true })}>{answeredNo ? 'Someone is traveling in' : 'Yes, people are traveling in'}</button>
+          <button className="cta soft" onClick={() => { if (!answeredNo) patch({ isDestination: false }); toPlan(); }}>{answeredNo ? 'The rest of the plan' : 'No, it stays local'}</button>
+        </div>
       </Solo></Frame>
     );
   }
