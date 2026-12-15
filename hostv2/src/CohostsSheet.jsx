@@ -25,12 +25,14 @@ import { whyOff, WhyOff } from './whyOff.jsx';
 // It stands in when there is nothing to list or invite yet, instead of a blank sheet: signed out (a co-host joins the
 // SAVED plan, so signing in is the requirement), or a build with no co-host service switched on (then nothing is
 // offered that would not work). No co-host is shown that the list did not return.
+// The one heading the signed-out page draws; the desktop plate reads it too.
+export const COHOSTS_HOW = 'How it works';
 function NeuCohostsIntro({ signedIn, configured, onSignIn }) {
   return (
     <div data-cohosts data-role="host" data-neu-cohosts-intro>
       <p className="neu-co-lead">Plan this event with someone. They can see and change this plan — not your other events, and they can’t delete it or invite others.</p>
       <div className="neu-co-how" data-neu-cohosts-how>
-        <p className="neu-co-h">How it works</p>
+        <p className="neu-co-h">{COHOSTS_HOW}</p>
         <ol>
           <li>You add their email.</li>
           <li>They sign in with that email.</li>

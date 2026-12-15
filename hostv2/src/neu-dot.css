@@ -1,0 +1,32 @@
+/* ─── THE STATUS DOT, ONE RECIPE (owner 12/15/2026 12:46, "dots dont have the dome shape. tokenize single sources."; 12:47, amber and blue too) ───
+   Every status dot in the depth look is one convex bead: --neu-dot-bead over a fill, with --neu-dot-<state>-shadow (hairline edge, small cast shadow,
+   glow). The recipe is built once, in theme.js, from neuTokens.dot; the only thing a state changes is its color, which statusLegend.js STATUS names
+   (done green, needs-you amber, now blue, open grey). A selector below only says WHICH state it shows. No color, px or shadow is written here.
+   Change a dot in one place: neuTokens.dot (shape) or neuTokens.color / .status (color). The size is neuTokens.status.led.size and stays with each
+   surface, since a dot's place and size are its surface's.
+   !important and the four-fold [data-neu] because the older surface rules (neu-states.css, neu-vp-shell.css) paint flat fills with their own weight.
+   Not dots, left as they were: the Calendar's due dot and "+N" (the key calls them structure, in the plate's own ink), the late RING glyph (a ring
+   on purpose: late reads by shape too), and the legend's "Next" pill and "You are here" bar. Test: e2e/everyStatusDotIsADome.spec.mjs. */
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done)::after,
+[data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-done)::after,
+[data-neu][data-neu][data-neu][data-neu] .neu-light.is-done,
+[data-neu][data-neu][data-neu][data-neu] .srail-lg.is-done .srail-lgdot,
+[data-neu][data-neu][data-neu][data-neu] .mark.s-done,
+[data-neu][data-neu][data-neu][data-neu] .yp-st.is-done::before,
+[data-neu][data-neu][data-neu][data-neu] [data-neu-day-preview] .then-row.is-done .dot{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; }
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now)::after,
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-before-day]::after,
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-before-day]:has(.yp-st)::after,
+[data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-now)::after,
+[data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row[data-before-day]::after,
+[data-neu][data-neu][data-neu][data-neu] .neu-light.is-needs,
+[data-neu][data-neu][data-neu][data-neu] .neu-light.is-late,
+[data-neu][data-neu][data-neu][data-neu] .srail-lg.is-now .srail-lgdot,
+[data-neu][data-neu][data-neu][data-neu] .row.step[data-late] .mark,
+[data-neu][data-neu][data-neu][data-neu] .yp-st.is-now::before{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-needs-shadow) !important; }
+[data-neu][data-neu][data-neu][data-neu] .neu-light.is-now,
+[data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .step .mark.s-now::before{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-now-shadow) !important; }
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-open):not([data-before-day])::after,
+[data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-open):not([data-before-day])::after,
+[data-neu][data-neu][data-neu][data-neu] .neu-light.is-open,
+[data-neu][data-neu][data-neu][data-neu] .srail-lg.is-open .srail-lgdot{ background-color:var(--neu-dot-open) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-open-shadow) !important; }

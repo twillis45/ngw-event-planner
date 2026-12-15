@@ -19,3 +19,16 @@ The depth look (`?neu=1`) reads one file, `src/neuTokens.json`. `src/theme.js` t
 Not bars, left alone on purpose: `color.*.accentInk` (text that must clear 4.5:1 on the plate; `#1762B7` in light) and `color.*.focus` (focus rings, 3:1). Status LED dots read `status.now` (also the accent).
 
 The guard: `test/everyBarReadsTheBarToken.test.mjs` (no bar may read a hex, focus or accent-ink; a new left bar in another color fails) and `e2e/everyBarIsTheAccent.spec.mjs` (the rail bar and the strip's current segment compute to the same color). To add a bar, paint it `var(--neu-c-bar)` and add its selector to `BARS` in that test.
+
+## Change a status dot in one place
+
+Every status dot (a tile's corner dot, the lit key's bead, the legend swatches, a step's mark) is one convex bead drawn from one recipe. Nothing else draws a dot's shape.
+
+| To change | Edit | What it moves |
+|---|---|---|
+| The dome (highlight spot, rim, edge, cast shadow, glow, size of the glow) | `src/neuTokens.json` `dot` (`hlX`, `hlY`, `hlSpec`, `hlReach`, `rimFrom`, `rimMix`, `edge`, `castY`, `castBlur`, `castMix`, `glowBlur`, `glowSpread`, `glowMix.<state>`) | `--neu-dot-bead` and `--neu-dot-<state>-shadow` (theme.js), so every dot at once |
+| A status color | `color.*` and `status.done / needs / now` (the same tokens as before) | the dot's fill and its glow; the ring comes from `statusLegend.js` STATUS (`ring`) |
+| How domed a dot must read | `dot.minDelta` | the least top-left over bottom-right luminance `e2e/everyStatusDotIsADome.spec.mjs` accepts |
+| Which dots are on the recipe | `src/neu-dot.css`: add the selector to its state's list (done, needs, now, open) | the selector takes the bead, the fill and the shadow; it writes no color, px or shadow |
+
+Open grey is a state like the others (`dot.open.fillMix`, `dot.open.ringMix`). A dot's place and size stay with its surface. The guard: `e2e/everyStatusDotIsADome.spec.mjs` (a radial-gradient bead, one structure with the colors stripped, lit up and left, the done green stays its hue and clears 3:1, no inline color). Side by side: `node scripts/dotSideBySide.mjs --before <old dist> --after dist`.

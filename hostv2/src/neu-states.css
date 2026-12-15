@@ -392,12 +392,7 @@
    the colour brightest just below it, and the colour darkening toward the rim where the glass curves
    away. All of it is one overlay token, laid over each light's own colour (background-color stays the
    state's token), so green, amber and blue all become the same glass. The halo is unchanged. */
-[data-neu][data-neu]{
-  --neu-led-dome:
-    radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--neu-c-spec) 95%, transparent) 0, color-mix(in srgb, var(--neu-c-spec) 60%, transparent) 11%, color-mix(in srgb, var(--neu-c-spec) 0%, transparent) 30%),
-    radial-gradient(circle at 45% 40%, color-mix(in srgb, var(--neu-c-spec) 22%, transparent) 0, color-mix(in srgb, var(--neu-c-spec) 0%, transparent) 48%),
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--neu-c-sh-deep, var(--neu-c-sh-dark)) 0%, transparent) 52%, color-mix(in srgb, var(--neu-c-sh-deep, var(--neu-c-sh-dark)) 55%, transparent) 100%);
-}
+/* (the dome's gradients that stood here are the one status-dot recipe now: neuTokens.dot, theme.js, neu-dot.css) */
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done)::after,
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now)::after,
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-before-day]:has(.yp-st)::after,
@@ -464,10 +459,7 @@
 /* FULL COLOUR UNDER THE GLASS (owner 12/10 10:16 PM, "statuses feel desaturated"). The dome's broad white wash and
    its grey rim were mixing the colour toward grey. Now: one small hard highlight up and left (the glass), no rim
    shading at all, and the halo a touch stronger (neuTokens status.led.glowMix). Green, amber and blue keep their full saturation in the body of the light. */
-[data-neu][data-neu][data-neu]{
-  --neu-led-dome:
-    radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--neu-c-spec) 90%, transparent) 0, color-mix(in srgb, var(--neu-c-spec) 0%, transparent) 22%);
-}
+[data-neu][data-neu][data-neu]{ --neu-led-dome: var(--neu-dot-bead); }   /* every surface still reading the old name gets the one bead */
 [data-neu][data-neu][data-neu][data-neu]{
   /* no white lens and no grey ring over the colour: the halo only (same owner note) */
   --neu-led-real-needs: 0 0 7px 2px color-mix(in srgb, var(--neu-status-needs) 70%, transparent);
