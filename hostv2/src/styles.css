@@ -8748,7 +8748,7 @@ button.vc-pill::after{
 .cal-cell.is-out .cal-num{ color:var(--muted); font-weight:500; }
 .cal-cell.is-today{ border-color:var(--steel, #4a6b7c); }
 .cal-cell.is-picked{ background:var(--steel-tint); }
-.cal-cell.has-event{ border-width:2px; border-color:var(--steel, #4a6b7c); }
+/* The event day is outlined by .cal-cell.has-event::after below, one rounded rectangle that follows the cell (it was a 2px border here, a circle in the depth look). */
 .cal-num{ font-size:var(--t-meta); font-weight:700; }
 /* Month marks (owner, 11/29/2026): one per thing due, up to three, then +N. A normal day is a dot;
    late is the amber ring (.cal-mlate, a 12px glyph), so late reads by shape too (glyph audit W1). */
@@ -8770,7 +8770,12 @@ button.vc-pill::after{
 .cal-key [data-key-says]{ color:var(--muted); margin-left:-2px; }
 .cal-key-today, .cal-key-day{ display:inline-block; width:14px; height:14px; flex:none; box-sizing:border-box; border-radius:4px; }
 .cal-key-today{ border:1px solid currentColor; }
-.cal-key-day{ border:2px solid currentColor; border-radius:999px; }
+/* THE EVENT DAY'S OUTLINE (owner 12/15/2026 12:55, "circle doesn't work for this calendar": a circle is narrower at the bottom than the day,
+   and three marks and "+2" crossed its lower arc). One rounded rectangle, 2px, drawn just outside the day so the whole marks row sits
+   inside it, and the key's swatch is this same rule: the cell and the key cannot differ. Today stays a raised key; a day that is both wears both. */
+.cal-cell.has-event::after, .cal-key-day{ box-shadow:inset 0 0 0 2px var(--cal-day-ring, var(--steel, #4a6b7c)); border-radius:var(--cal-day-r, var(--r-md)); }
+.cal-cell.has-event::after{ content:''; position:absolute; inset:-3px; pointer-events:none; }
+.cal-key-day{ width:18px; height:18px; border:0; border-radius:calc(var(--cal-day-r, var(--r-md)) * .28); }   /* the same radius token as the cell, scaled to the swatch's size: at the cell's 16px a 18px swatch would be a circle */
 .cal-key:focus-visible{ outline:2px solid var(--steel); outline-offset:2px; }
 /* iPad: dots only, as on a phone (owner, 12/6/2026, option C); the cells are a
    little taller and the number reads larger. Tap a day to list it under the grid. */

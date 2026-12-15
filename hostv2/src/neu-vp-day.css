@@ -223,6 +223,7 @@
   [data-neu][data-neu] .neu-cal-plate .cal-cell.is-out{ color:var(--neu-c-faint); }
   [data-neu][data-neu] .neu-cal-plate .cal-cell.is-today{ box-shadow:var(--neu-raise-sm); font-weight:700; }
   [data-neu][data-neu] .neu-cal-plate .cal-cell.is-picked{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
-  [data-neu][data-neu] .neu-cal-plate .cal-cell.has-event{ border-radius:var(--neu-r-pill); box-shadow:inset 0 0 0 2px var(--neu-c-ink2); font-weight:700; }
+  [data-neu][data-neu] .neu-cal-plate .cal-cell.has-event{ font-weight:700; }
+  [data-neu] .neu-cal-plate .cal-cell.has-event::after{ inset:-4px; }   /* the plate's days are 6px apart: 4px out leaves the marks row 4px clear even in the iPad plate's 45px day */
   [data-neu] .neu-cal-plate .cal-num{ font-size:var(--neu-ty-lead); }
 }

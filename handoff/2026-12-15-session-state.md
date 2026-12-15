@@ -1,4 +1,53 @@
-## December 15, 2026 (midday update, 12:45 PM): where the 12/13 to 12/15 session stands, what is live, what is in flight, the process changes, and the traps (session entry; no branch of its own, docs only)
+## December 15, 2026 (afternoon update, 2:25 PM): session being picked up on a cloud session; read the "AFTERNOON" section first
+
+### AFTERNOON (12/15, 12:45 PM to 2:25 PM): this section SUPERSEDES anything below where they differ
+**Why this exists:** the owner is moving this session to a Claude Code cloud session. A cloud session sees ONLY what is pushed to GitHub: no local worktrees, no scratchpad, no `~/.claude` memory. Everything needed is here or on the branches below. Agents (subagents) live only in the old session and cannot be messaged from a new one; branch names are the handles. A pilot of "isolation: remote" subagents ran on the SAME laptop (not a cloud box): do not rely on it.
+
+**Standing owner rules (memory is not available in the cloud, so they are repeated):**
+- US English everywhere (center, color, canceled, month-first dates, `$1,234.56`). Surgical changes; state assumptions and proceed; stop only for destructive or unsafe steps.
+- Test first: write the failing test, watch it fail, fix, watch it pass; measure visual properties in a script. Report uncertainty, never reassurance; name the check behind every readiness claim.
+- A builder NEVER scores its own work. Scoring is a separate agent with its own worktree, scoring against the canvas 10+ BOARD render and the category leaders' named properties, not against the previous round.
+- Standing push authorization for the owner's own repos: push and deploy without asking, fast-forward only, never force, stage files by name. Never push `main` (about 600 commits behind; production has none of this). `neu-preview` deploys to https://events.noguessworksystems.com/hostv2-next/?neu=1 in about 5 minutes.
+- PREVIEW-FIRST: to push to `neu-preview` you need only a clean merge onto current preview plus ONE clean build (`AUTH_BYPASS=false npm run e2e:build`) and the vitest ratchet; smoke, regression and independent scoring run AFTER. Known-bad items (data loss, leaks, contrast failures, false claims) are not pushed even to preview. State plainly what was not yet scored.
+- SINGLE SOURCE OF TRUTH: every list, label, count, status word, color and next step comes from ONE function or token; the ratchet `hostv2/test/singleSourceRatchets.test.mjs` fails when counts rise.
+- SIDE BY SIDE (owner 13:21, clarified): the design-canvas BOARD render (the 10+ target, artifact `Xs2NMYKQ9LpKQv4iwF2nUv`, 393+ boards, read by grep or targeted read only, never bulk) next to the BUILT screen, same viewport and theme, labeled, from a committed script into `hostv2/review-artifacts/<slug>/`. Before/after pairs are a secondary record. Boards render dark only. Map boards with `docs/audits/2026-12-12_CANVAS_CODE_PARITY.json` and the REFRESH json.
+- Bar this go-round: 8.0 ships to preview; the gap to 10+ is recorded, not chased. Safety, correctness, dead controls and false claims are fixed regardless.
+- Selected tile = pressed in + 3px blue bar + accent ink; every other tile RAISED including done ones; DONE = green dot only; OPEN (where the host is) and NEXT-UP (what the plan says) are independent by design. Doors, labels and order differ per event type on purpose. Status dots: ONE dome recipe from tokens for green, amber, blue, grey (branch `neu-dot-dome`). Amber `#F0A12E` ring `#B06400` stays. Splash: returning-visitor quick cut is left as is.
+- SAFETY (billing-live production): local test builds only; never press pay/confirm/send/delete/sign-out; no real accounts, keys or tokens; never print or save a secret (the Duffel token lives only in Render env `DUFFEL_API_KEY`; never read any `sb-...-auth-token`); no outside call carrying the owner's name, email or project details. Use they/them for anyone whose pronouns are unstated.
+- Machine traps: build one at a time; wait for 1-minute load < 8 (Playwright < 6); Playwright only through `hostv2/scripts/pwslot.sh` (`PWSLOTS=3 PWWORKERS=2`, never set `PW_*_PORT`); a run with no summary line did not run; worktree paths must not contain "build"; revert tracked PNGs that test runs overwrite.
+
+**Preview head: `e6a1d577f`** (all deploys through `33d439c95` and `bafab878a` confirmed success; `e6a1d577f` deploy was building at writing). Landed since midday: hero r3 fixes (nudge door, calm blocked by late items, parts strip), seat drag with over-seating allowed, calendar event-day outline (rounded rectangle replaces circle).
+
+**Branches on GitHub at 2:25 PM (none of these except the last merged items is on preview):**
+| Branch | State |
+|---|---|
+| `neu-dot-dome` (`641b8ec43`) | WIP: one dome recipe for all status dots incl. amber and blue; spec `everyStatusDotIsADome`; board-vs-built pending |
+| `neu-plate-sections` (`05e0fb927`) | WIP: right plate lists real sections for Messages, Split, If it rains, Family, Co-hosts, Feeling stuck?, Settings, Your days; `everyPlateIsFilled` was 8 of 8 red at last run; fixes made, not re-run |
+| `neu-dead-ends-r4` (`11cd86d29`) | WIP: 66 of 110 screens accounted for; finding F-R4-1 (vendor conflict and catering count dropped by `isVendorConfirmAction` ~`HostShellV2.jsx` 6109: hero says All quiet over a critical conflict); fix applied locally, GREEN run queued, not pushed |
+| `neu-trip-workflows` (`880178698`) | WIP: P1 audit partial (Couples Trip 1440 only), `companyContacts.js` + `CompanyContacts.jsx` single contact source, rides/rentals/insurance on Bookings, trip copy-leak table `tripCopy.js` + `tripCopyTerms.json`; 11 of 13 own specs red at last run |
+| `neu-lodging-find` (`44c03c5d0`) | WIP: redesign of lodging step 2 "Go find some places" (board LD1 is the target; verify whether a board exists); red spec first |
+| `neu-raise-corner` (`41fd700c8`) | WIP: sharp corner highlight on raised tiles; cause not yet confirmed (hypothesis: soft outer light shadow clipped at the radius); an earlier 1px rim-blur guess was reverted as ineffective (max 11/255) |
+| `neu-score-fixes-plan` | NOT PUSHED (just started): legend false claim "pressed in", phone More tile blank (grid `350px 0 0 0`), calendar "+N" clipped at 390, "1 days" plural |
+| `neu-hero-r3-fixes`, `neu-seat-drag`, `neu-calendar-legend` | merged to preview |
+| `neu-splash-wide` | tip `0b62e4588`: splash period guard spec + sweep tip `2100c87af` NOT merged (low value; owner said leave splash entry) |
+| `score-plan-tiles` (`38776c1b0`), `score-hero-seats` (`4825b2c5a`, partial), `score-misc-splash-lodging-flights-money` (`29e698892`) | independent scores (docs `2026-12-15_SCORE_*.md`) |
+
+**Independent scores of the live build (bafab878a), bless at 8.0:**
+- Plan list and tiles 6.5 FAIL; door plates 5.5 FAIL; calendar legend + status single source 7.2; plan-page status legend 4.0 FAIL (false claim: says done is "pressed in", it is raised since the 10:27 ruling; fix queued as F1); phone More tile blank (F2); calendar "+N" cut to "+" at 390 (F3).
+- Hero truth and size 7.5; seat door 8.0; nudge door 8.0; seat drag 8.5 (Seats page only); Space/seats plate 6.5 FAIL (seat tokens 34x34 under 44px; board's lit "Spread everyone across tables" key and Honoree/Door/Grill missing); hero/seats scorer still finishing; calm-over-late, dead controls, pulse not yet scored; Safari NOT VERIFIED (needs real Safari).
+- Splash wide 6.5 FAIL (card pinned to top, not centered at 1920/2560; mark stops at ~154px); lodging 5.0 FAIL (step 2 untouched by the two lodging rounds; 15 controls under 44px at 820+; "The party:" copy; caps kicker); flights 8.1 PASS; money 7.8 FAIL narrowly (rotated budget label hits legend; phone sticky key covers a row; no money figure on plan tile or desktop hero).
+- Ranked fix lists with (a) code / (b) owner / (c) device tags are in the three `docs/audits/2026-12-15_SCORE_*.md` files on those branches.
+
+**Next actions for the cloud session, in order:**
+1. `git fetch origin`; read each branch's `handoff/2026-12-15-<slug>.md` "STATE AT PUSH" section for exact resume commands.
+2. Merge to preview, one at a time, any branch whose own specs are green (clean merge + one clean build + ratchet): `neu-score-fixes-plan` first (it fixes a false claim and a visible phone defect), then `neu-raise-corner`, `neu-dot-dome`, `neu-plate-sections`, `neu-dead-ends-r4` (with the F-R4-1 fix), then lodging and trip workflows when green.
+3. Dispatch independent scorers for every merged branch against the canvas boards (see SIDE BY SIDE).
+4. Run the full regression on the live build and compare failing NAMES to the known-red list below.
+5. Owner calls still open: (1) parts vs sections for "N of M done" (recommendation: sections, label step counts as steps); (2) status word for Messages and Split plates (recommendation: none unless real state); (3) two-pane welcome after splash (recommendation: defer); (4) one word for amber (recommendation: "Needs you", calendar key "Needs you · past due"); (5) calendar Done placement at 1024+ (recommendation: footer-note line, right-aligned; not applied); (6) splash mark size and centering at 1920+ (scorer: center the card; owner left the returning-visitor cut as is); (7) trip types without a trip voice (Wellness Retreat, Team Retreat, Bachelorette, Bachelor, Elopement); (8) lit key lip pulse; (9) F12.
+6. Swipe candidates the owner asked about (not started; shared gesture rule, always a tap alternative): calendar day/month swipe, checklist row swipe-to-done with undo, bottom-sheet swipe-down; never on pay/send/delete.
+
+**Known-red Playwright names (not new):** `theDesktopNextStep` (sidebar 1440 and 1180), `noSmallCapitalsOnTheBoard:72`, `typeParity` x4-5, `neuOpensAndAnswer` GA10, `moneyHasOneOwner:90`, `theStoreHeaderAndTheCart:157`, `theDepthLookIsAccessible:21`, `theNavigationPackage`, `theSweepHoldsTheShell:128`, `theNewShellKeepsEveryFeature:191`, `everySheetKeepsTheCohesionRules:160` and `:149` (mobile), `theHostChoosesTheInvite` x8, `nothingIsUnreadableInLight`, `nothingIsLostToTheAccountRefresh`, `groupMoneyA` RK4 mobile, `aFinishedSectionGoesToTheNext` x5, `everyPartSaysWhy:57`, `theGuestsKitStaysInHostv2:49`, `seatingAndRainBaseline:167/:219`, `doneLooksDone` x4, `everyTapIsFortyFourSquare:272`, `planListsMatch` "selecting a tile presses it in and raises the rest" x4, `everySurfaceSaysTheSame` S2 x3 (parts vs sections, owner call). Vitest on clean preview: 63 failing test files; jest: 26 failing suites / 37 tests.
+
 
 Written by the session that ran the flights, money, calendars, Pass, lodging, dead-end, hero-honesty, backup, bar/pulse and test-infrastructure work. Read this first, then the per-branch
 entries and `docs/audits/INDEX.md`. Everything was checked against git and the live site on 12/15/2026 between 3 AM and 7 AM EST unless marked "not verified". It replaces the 3 AM version of this file.
