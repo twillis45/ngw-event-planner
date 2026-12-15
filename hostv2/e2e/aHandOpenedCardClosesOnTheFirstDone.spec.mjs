@@ -6,7 +6,10 @@
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 import { readFileSync } from 'node:fs';
 
-const EV = JSON.parse(readFileSync(new URL('./deadControlsCouples.json', import.meta.url), 'utf8'));
+// The seed's plan was made on 4/20/2027, 51 days before the trip. Since the lodging audit (playbookChecklist, 12/14/2026) a trip step is never
+// dated before the day its plan was made, so a plan made that late has no February: its early steps pile into April, and the "February" row this
+// spec opens does not exist. The plan is made in October here, with the whole runway, as when the row was first written; the clock stays fixed.
+const EV = { ...JSON.parse(readFileSync(new URL('./deadControlsCouples.json', import.meta.url), 'utf8')), createdAt: '2026-10-01T14:00:00.000Z' };
 const SIZES = [
   { n: '1180x820', viewport: { width: 1180, height: 820 }, hasTouch: true },
   { n: '1440x900', viewport: { width: 1440, height: 900 }, hasTouch: false },
