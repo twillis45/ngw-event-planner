@@ -47,6 +47,21 @@ Existing tests that saved 1 ms apart (`customEventStore`, `customEventStoreQuota
 - hostv2 vitest `shellParses`, `customEventsAreVisible`: 162 passed.
 - Playwright (desktop and mobile where the spec runs on both): `aFailedSaveIsNotSilent`, `nothingIsLostToTheAccountRefresh`, `recoverySurface`, `theDemoResetsToTheSamePlace`: 27 passed, 2 failed. The 2 are `"Put this back" is saved to the account and survives the next refresh` and `import with "Replace matching events" is saved to the account and survives the next refresh` (both `nothingIsLostToTheAccountRefresh`, desktop; the assertion is `adoptedOver(s)` getting "Updated with a newer version from your account."). **Both fail the same way on plain `origin/neu-preview` (`0f7849681`, desktop run: 2 failed of 7), so they are not from this change.** They are not on the known-failing list given for this work; cause not investigated.
 
+## After review (independent reviewer, `neu-backup-cap-review`: SHIP AFTER FIXES)
+
+Four attacks lost data the old code kept. Attack tests B, C, E, E2, L were ported into `backupCap.test.js` (now 19 tests) and written first. The 60 s gap itself is unchanged (owner's call).
+
+| Attack | Before the fix | After |
+|---|---|---|
+| B: import "Replace matching" within 60 s of a save | pre-import state in no copy | `importCustomEvents` passes `force: true`; always takes its own copy |
+| C: "Put this back" within 60 s of a save | pre-restore state in no copy | `restoreBackup` passes `force: true`; same flag, no second mechanism |
+| E: delete 30 guests (under 10% of a 400 KB store) 30 s after adding them | guests in no copy | any list inside an event getting shorter is destructive (`lostRows`); takes a copy |
+| E2: delete 2 of 30 guests, small store | guests in no copy | same |
+| L: migration, 8 hourly copies holding a since-deleted event plus 12 copies from one 360 ms burst | all 8 hourly copies evicted (newest 3 were the burst) | over a cap, copies closer than 60 s to a newer kept copy go first, then oldest-first; the deleted event survives, newest overall kept |
+| minor: `removeItem` throws in migration | reported `removed: 7` with 12 keys left, done flag set | `removed` is re-read from the disk, flag set only when nothing is stuck, so it retries next load |
+
+Choices to know about: shorter text is not a deletion (only lists are), so backspacing does not take a copy per keystroke. Thinning also runs in the live path, but only when over the count or byte cap, so a delete, restore or shrink copy taken inside the gap survives while the device is under the caps; once over, the older of two copies less than 60 s apart is dropped first. Red-proofs (fix reverted, tests watched failing): `force` removed (B, C), row-loss check removed (E, E2, the nested-row control), thinning disabled (both L tests), honest-migration logic removed (I). Neighbor set: 12 suites, 143 tests, 0 failed. Existing `customEventStoreQuota` orphan test now seeds copies 100 s apart, since 1 ms-apart copies are thinned. No Playwright rerun (no UI path touched).
+
 ## Not verified
 
 - Real Chrome quota (limit, error name, UTF-16 accounting). Numbers above are characters in a stub.
