@@ -575,7 +575,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn, planLights, keyWord, wxShort, calendarLate, lateItems, queueLate } from './neuMode.js';
+import { neuOn, planLights, keyWord, wxShort, calendarLate, lateItems, queueLate, partsStanding } from './neuMode.js';
 import { planDoorGroups, planLegendLine, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
@@ -6931,6 +6931,9 @@ export default function HostShellV2() {
   // The new shell reads the same ledger at every width (?shell=new): the iPad's
   // sidebar and Your plan show each part's state from it.
   const shellRibbon = tallRibbon || (shellOn ? planRibbon(phaseCues, askMode ? queue[0] : null) : null);
+  // The late count and the lit ask, read once, for the one parts counter (neuMode.partsStanding) and the aside's "Nothing else is waiting".
+  const partsLate = (() => { try { return calendarLate(calendarItems(event).items, localISO(getToday())) || queueLate(queue); } catch { return 0; } })();
+  const partsStands = shellRibbon ? partsStanding(shellRibbon, { late: partsLate, ask: askMode }) : null;
   // The part the hero question is about, as the ribbon marks it (NOW).
   const tallNowPart = (tallRibbon && (tallRibbon.parts.find((p) => p.now) || {}).id) || undefined;
   // The pass row's right side, for THIS event (passStatus): the menu's row
@@ -14315,7 +14318,7 @@ export default function HostShellV2() {
               {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
                   what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
               {neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast && (
-                <NeuDnProgress ribbon={shellRibbon} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
+                <NeuDnProgress ribbon={partsStands ? shellRibbon : null} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
               )}
               {neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast && (
                 <NeuDnTiles session={(() => {
@@ -14368,7 +14371,7 @@ export default function HostShellV2() {
                       })}
                     </div>
                   );
-                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : 'Nothing else is waiting.'}</p>;
+                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? `${partsLate} late, in your checklist.` : 'Nothing else is waiting.')}</p>;
                 })()}
               </>)}
               {/* Event switching lives in the app-bar switcher (events sheet) —
@@ -16029,7 +16032,7 @@ export default function HostShellV2() {
                           // THE DEPTH LOOK (?neu=1, P1): Your plan's lights under the step, read from
                           // the one ledger (shellRibbon). Overdue is the app's own rule
                           // (eventOrientation: level 'critical' or status 'overdue').
-                          const neuStrip = (neuMode && isHero && shellRibbon) ? (() => {
+                          const neuStrip = (neuMode && isHero && shellRibbon && partsStands) ? (() => {
                             const pl = planLights(shellRibbon, { late: a.level === 'critical' || a.status === 'overdue' });
                             return <PlanLights {...pl} onOpen={() => goShellTab('plan')} />;
                           })() : null;

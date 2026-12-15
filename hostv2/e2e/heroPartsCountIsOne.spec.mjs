@@ -26,6 +26,9 @@ const SEEDS = [
   { k: 'late-rows', ev: quiet({ vendors: CLASH }), lead: 10, ask: /^Confirm early access or adjust arrival time\.$/, open: true },
   { k: 'vendor-conflict', ev: quiet({ vendors: CLASH }), lead: 20, ask: /^Confirm early access or adjust arrival time\.$/, open: true },
   { k: 'catering-count', ev: quiet({ catererCount: 30, vendors: [vend('v1', 'Catering', 'Booked')] }), lead: 20, ask: /^Fix the catering count\.$/, open: true },
+  // the re-score of ebc0ba4d5: a clean vendor plan 10 and 20 days out has no ask but 14 and 3 late rows; the strip said "9 of 9" and the aside "Nothing else is waiting"
+  { k: 'late-10', ev: quiet({ vendors: [vend('v1', 'Venue', 'Booked', { arrivalTime: '13:00' }), vend('v2', 'DJ', 'Booked', { arrivalTime: '15:00' })] }), lead: 10, ask: /^$/, open: true },
+  { k: 'late-20', ev: quiet({ vendors: [vend('v1', 'Venue', 'Booked', { arrivalTime: '13:00' }), vend('v2', 'DJ', 'Booked', { arrivalTime: '15:00' })] }), lead: 20, ask: /^$/, open: true },
   { k: 'seat', ev: quiet({ guests: guests(8, 'Yes') }), lead: 60, ask: /^Seat your guests\.$/, open: true },
 ];
 const VPS = [{ n: '1440x900', w: 1440, h: 900, touch: false }, { n: '1180x820', w: 1180, h: 820, touch: true }];
@@ -44,7 +47,8 @@ const read = (page) => page.evaluate(() => {
   // any other visible text that calls an "N of M" parts or handled
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let nd;
   while ((nd = w.nextNode())) { const el = nd.parentElement; if (!el || el.closest('.neu-dn-line,.neu-strip')) continue; const m = /(\d+) of (\d+) (?:plan )?parts?\b|(\d+) of (\d+) handled/.exec(nd.textContent); if (m && vis(el)) add('text:' + nd.textContent.trim().slice(0, 50), m[1] || m[3], m[2] || m[4]); }
-  return { figs, ask: (document.querySelector('h2.ask') || {}).textContent || '' };
+  const body = T(document.body);
+  return { figs, ask: (document.querySelector('h2.ask') || {}).textContent || '', late: [...body.matchAll(/(\d+) late/g)].map((m) => +m[1]), allDone: /All \d+ done/.test([...document.querySelectorAll('.neu-strip-all')].filter(vis).map(T).join(' ')), nothingElse: [...document.querySelectorAll('[data-shell-empty]')].filter(vis).map(T).join(' ') };
 });
 
 for (const vp of VPS) for (const c of SEEDS) test(`${c.k} ${vp.n}: every parts figure reads the one count`, async ({ browser }) => {
@@ -61,10 +65,12 @@ for (const vp of VPS) for (const c of SEEDS) test(`${c.k} ${vp.n}: every parts f
     await page.goto('?elegant=1&neu=1&theme=dark&noanalytics=1'); await settled(page); await page.waitForTimeout(800);
     const r = await read(page);
     expect(r.ask, 'the seed reaches the ask this case is about').toMatch(c.ask);
-    expect(r.figs.length, 'premise: the screen states a parts count at this width').toBeGreaterThan(0);
     const distinct = [...new Set(r.figs.map((f) => f.n))];
-    expect(distinct, 'every parts figure on the screen is one count: ' + JSON.stringify(r.figs)).toHaveLength(1);
-    const [d, t] = distinct[0].split('/').map(Number);
-    if (c.open) expect(d, `the hero asks "${r.ask}", so the plan cannot read ${d} of ${t} handled`).toBeLessThan(t);
+    expect(distinct.length, 'every parts figure on the screen is one count: ' + JSON.stringify(r.figs)).toBeLessThanOrEqual(1);
+    // an ask leads or rows are late: the count is under the total, or not claimed at all (never "9 of 9", never a green "All N done")
+    for (const n of distinct) { const [d, t] = n.split('/').map(Number); if (c.open) expect(d, `"${r.ask}" / ${r.late} late, so the plan cannot read ${d} of ${t} handled`).toBeLessThan(t); }
+    if (c.open) expect(r.allDone, 'no green "All N done" row over an open ask or late rows').toBe(false);
+    // the aside reads the same late count the Calendar says
+    if (r.late.length && Math.max(...r.late) > 0) expect(r.nothingElse, `the Calendar says ${Math.max(...r.late)} late, so the aside cannot say nothing else is waiting`).not.toMatch(/Nothing else is waiting/);
   } finally { await ctx.close(); }
 });
