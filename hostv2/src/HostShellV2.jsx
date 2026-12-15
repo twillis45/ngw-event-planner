@@ -573,7 +573,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights, keyWord, wxShort, calendarLate, lateItems, queueLate } from './neuMode.js';
-import { planDoorGroups, planLegendLine, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
+import { planDoorGroups, planLegendLine, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
 import { calendarItems } from '@app/lib/planCalendar';
@@ -14476,7 +14476,7 @@ export default function HostShellV2() {
                           <span className="pp-wc">{handledOpen ? 'What’s counted ▴' : 'What’s counted ▾'}</span>
                         </button>
                       )}
-                      {showProg && <p className="yp-legend neu-yp-hint" data-yp-legend>{planLegendLine()}</p>}
+                      {showProg && <p className="yp-legend neu-yp-hint" data-yp-legend title={planLegendFull()}>{planLegendLine()}</p>}
                       {handledOpen && showProg && <div className="wc-slot" ref={setWcSlot} />}
                     </div>
                     {neuMode && roundTwoNoteOpen(event) && (

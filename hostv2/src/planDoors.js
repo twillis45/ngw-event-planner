@@ -15,8 +15,8 @@ import { STATUS } from './statusLegend.js';
  *  The next-up tile keeps its own look today (lifted, bold, the blue line under it: owner 12/15 10:22, "they don't clash"). ONE FLAG: PLAN_NEXT_MARK (default false) swaps that look for a quiet "Next" tag, no lip, no lift. */
 export const PLAN_NEXT_MARK = false;
 export const PLAN_STATES = [
-  { state: 'here', color: 'blue bar', word: 'The one you’re looking at' },
-  { state: 'next', color: PLAN_NEXT_MARK ? 'Next tag' : 'blue line under it', word: STATUS.next.word, note: STATUS.next.note },
+  { state: 'here', color: 'blue bar', word: 'This one' },
+  { state: 'next', color: PLAN_NEXT_MARK ? 'Next tag' : 'blue line', word: STATUS.next.word, note: STATUS.next.note },
   { state: 'now', color: STATUS.needs.color, word: STATUS.needs.word },
   { state: 'open', color: STATUS.open.color, word: STATUS.open.word, note: STATUS.open.note },
   { state: 'done', color: STATUS.done.color, word: STATUS.done.word, note: STATUS.done.note },
@@ -24,8 +24,11 @@ export const PLAN_STATES = [
 const entryText = (s) => s.word + (s.note ? ', ' + s.note : '');
 /** The legend entry's words, "Done" or "Next, what the plan does next". */
 export const planLegendWords = (s) => entryText(s);
-/** "blue bar = the one you’re looking at · Next tag = next, ...": the page's subtitle, from the same definition as the rail's legend. */
-export const planLegendLine = () => PLAN_STATES.map((s) => s.color + ' = ' + entryText(s).replace(/^[A-Z](?![A-Z])/, (c) => (s.state === 'next' ? c : c.toLowerCase()))).join(' · ');
+/** "blue bar = this one · blue line = Next · amber = needs you · grey = open · green = done": the page's key, ONE tight line made of each state's color and
+ *  its word (the words are STATUS's). The notes ("what the plan does next", "still to do") stay on the line's title and on the rail's longer key. */
+export const planLegendLine = () => PLAN_STATES.map((s) => s.color + ' = ' + s.word.replace(/^[A-Z](?![A-Z])/, (c) => (s.state === 'next' ? c : c.toLowerCase()))).join(' · ');
+/** The same key with its notes, for the line's title. */
+export const planLegendFull = () => PLAN_STATES.map((s) => s.color + ' = ' + entryText(s)).join(' · ');
 
 /**
  * @param groups   sectionGroups() output (the one directory)
