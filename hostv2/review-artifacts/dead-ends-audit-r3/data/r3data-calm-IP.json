@@ -1,0 +1,17 @@
+{
+ "v": "IP",
+ "found": true,
+ "before": {
+  "view": "next",
+  "layers": 0,
+  "head": "Calendar",
+  "y": 0
+ },
+ "after": {
+  "view": "plan",
+  "layers": 0,
+  "head": "Your plan",
+  "y": 0
+ },
+ "urlSame": true
+}

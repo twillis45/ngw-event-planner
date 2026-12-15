@@ -1,0 +1,17 @@
+{
+ "v": "P",
+ "found": true,
+ "before": {
+  "view": "next",
+  "layers": 0,
+  "head": "Quiet until Feb 5.",
+  "y": 0
+ },
+ "after": {
+  "view": "plan",
+  "layers": 0,
+  "head": "Your plan",
+  "y": 0
+ },
+ "urlSame": true
+}

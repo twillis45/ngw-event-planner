@@ -1,0 +1,62 @@
+{
+ "v": "P",
+ "next": {
+  "keys": [],
+  "rows": [],
+  "ask": "Seat your guests.",
+  "nextUp": []
+ },
+ "plan": {
+  "keys": [
+   "Date",
+   "Venue",
+   "Guests",
+   "Food",
+   "Money",
+   "Hiring",
+   "Space & helpers",
+   "Seats",
+   "Checklist",
+   "Calendar",
+   "Calls",
+   "Risks",
+   "If it rains",
+   "Messages",
+   "Split",
+   "Make it yours",
+   "Family",
+   "Co-hosts",
+   "Ask No Guesswork",
+   "Stuck?",
+   "Settings",
+   "Pass"
+  ],
+  "rows": [
+   "venue=Venue The place, address, and town Venue",
+   "guests=Guests & invite Who’s coming, and what t",
+   "food=Food, drinks & supplies Menu, shopping l",
+   "budget=Your money Budget, expected, and spent M",
+   "vendors=People you’re hiring Bookings, deposits,",
+   "space=Space, seats & helpers Tables, chairs, r",
+   "seating=Who sits where The floor plan Seats Open",
+   "tasks=Your checklist Every step, in the order ",
+   "calendar=Calendar Your steps and vendor dates, by",
+   "decisions=Calls to make Open choices the plan is w",
+   "risks=What could go wrong The risks the plan i",
+   "rain=If it rains Your weather backup If it ra",
+   "messages=Messages What you’ve sent, and what came",
+   "split=Split the costs Who paid for what, and w",
+   "meaning=Make it yours The moments that make it p",
+   "family=Share with family A view-only link to th",
+   "cohosts=Co-hosts Plan this event with someone Co",
+   "ask=Ask No Guesswork A question, answered fr",
+   "help=Feeling stuck? Where you stand, and the ",
+   "settings=You & settings Your name, area, what it ",
+   "pass=The One-Event Pass $39 · one event Pass"
+  ],
+  "ask": "Seat your guests.",
+  "nextUp": [
+   "Venue The place, address, and town Venue Open"
+  ]
+ }
+}

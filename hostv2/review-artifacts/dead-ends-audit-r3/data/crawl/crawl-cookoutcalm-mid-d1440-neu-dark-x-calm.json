@@ -1,0 +1,76 @@
+{
+ "id": "cookoutcalm-mid-d1440-neu-dark-x-calm",
+ "cfg": {
+  "plan": "cookoutcalm",
+  "state": "mid",
+  "vp": "1440x900",
+  "vpk": "d1440",
+  "look": "neu",
+  "theme": "dark",
+  "auth": "",
+  "calm": true
+ },
+ "planType": "Cookout",
+ "timeline": 0,
+ "screens": {
+  "neu-calm|todd’s winter cookout|todd’s winter cookout|next": {
+   "depth": 0,
+   "path": [],
+   "n": 1,
+   "title": "Todd’s Winter Cookout",
+   "heads": [
+    "Todd’s Winter Cookout"
+   ],
+   "pane": "",
+   "text": 110,
+   "layerKind": "neu-calm",
+   "url": "/?elegant=1&neu=1&theme=dark"
+  }
+ },
+ "obs": [
+  {
+   "screen": "neu-calm|todd’s winter cookout|todd’s winter cookout|next",
+   "name": "Open the plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 360,
+   "h": 58,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|calendar||next",
+   "toTitle": "Calendar",
+   "sw": false,
+   "land": null
+  }
+ ],
+ "disabled": [],
+ "traps": [],
+ "empties": [],
+ "rows": [],
+ "notClicked": [
+  {
+   "path": [
+    "Open the plan"
+   ],
+   "why": "path could not be replayed"
+  }
+ ],
+ "bootErrors": [],
+ "clicks": 1,
+ "minutes": 0.1,
+ "queueLeft": 0,
+ "overBudget": false
+}
