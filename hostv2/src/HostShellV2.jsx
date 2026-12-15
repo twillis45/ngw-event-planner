@@ -7848,7 +7848,10 @@ export default function HostShellV2() {
     const cur = sheetNowRef.current;
     // A VENDOR'S CARD CLOSED WITH DONE STAYS CLOSED (dead-ends audit F2, 12/14/2026): a card the host opened on a vendor (Hire, a row)
     // is shut the same way the lead card is. Without this the page's `auto` lead card re-opened at once, so Done looked dead.
-    if (cur && cur.from && (cur.lead || (cur.kind === 'vendors' && cur.focus != null))) setLeadShut(partOf(cur.from));
+    // THE SAME FOR A CARD THE HOST OPENED BY HAND ON ANY PART PAGE (dead-ends round 2, 12/15/2026): from 1180 the page opens its lead on its own
+    // (`leadWide`), so a card opened on Your checklist, What could go wrong or Calls to make went back to a page that opened its lead again:
+    // the first Done looked dead and the second closed it. One rule: a card closed back to a part page, where that page would reopen its lead.
+    if (cur && cur.from && (cur.lead || (cur.kind === 'vendors' && cur.focus != null) || (leadWide && partOf(cur.from)))) setLeadShut(partOf(cur.from));
     setSheet(s => {
       if (s && s.from) {
         if (!overlayPushedRef.current) {
