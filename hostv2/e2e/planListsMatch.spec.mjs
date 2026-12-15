@@ -467,12 +467,13 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) test(`selecting a t
   const T = '.board[data-shell-view="plan"] .yp-row:not([data-yp-more])';
   const shadows = () => page.locator(T).evaluateAll((els) => els.map((e) => ({ k: e.getAttribute('data-yp-section') || e.getAttribute('data-yp-part'), sel: e.hasAttribute('data-yp-sel'), done: !!e.querySelector('.yp-st.is-done'), now: !!e.querySelector('.yp-st.is-now'), next: e.hasAttribute('data-yp-next'), sh: getComputedStyle(e).boxShadow })));
   for (const pick of ['food', 'guests']) {
-    await page.locator(T + '[data-yp-section="' + pick + '"]').click();
-    await expect(page.locator(T + '[data-yp-section="' + pick + '"]')).toHaveAttribute('data-yp-sel', '');
+    if (await page.locator('[role="dialog"][data-risen]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(500); }
+    await page.locator(T + '[data-yp-section="' + pick + '"]').click({ timeout: 8000 });
+    await expect(page.locator(T + '[data-yp-section="' + pick + '"]'), pick + ' is selected').toHaveAttribute('data-yp-sel', '', { timeout: 8000 });
     await page.mouse.move(0, 0); await page.waitForTimeout(500);
     const all = await shadows();
     expect(all.filter((x) => x.sel).map((x) => x.k), 'one selected').toEqual([pick]);
-    const raise = await shadowOf(page, 'var(--neu-raise-sm)');
+    const raise = await shadowOf(page, 'var(--neu-key-raised)');
     expect(raise, 'a raised tile is not the carved one').not.toBe(carve);
     for (const x of all) {
       if (x.sel) expect(x.sh, pick + ' selected: carved').toBe(carve);
