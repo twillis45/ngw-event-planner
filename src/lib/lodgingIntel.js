@@ -3608,7 +3608,9 @@ export function inviteStayLine(event) {
   const lo = (event && event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
   const name = String(lo.hotelName || '').trim();
   if (!name) return '';
-  if (isHostBookedRental(event)) {
+  // Only a room block the HOST negotiated for a group carries a rate, a code and a cutoff the guests need. A rented house or a
+  // stay for two is the host's own booking: the guests are told where, never the host's confirmation code or the nightly rate.
+  if (!guestsBookTheBlock(event)) {
     const addr = String(lo.address || '').trim();
     return name + (addr ? ` · ${addr}` : '');
   }
@@ -3618,4 +3620,14 @@ export function inviteStayLine(event) {
     + (lo.rate ? ` · $${lo.rate}/night${(from !== STAY_FROM_PICK && from !== STAY_FROM_PLAN) ? ' group rate' : ''}` : '')
     + (lo.code ? ` · code ${lo.code}` : '')
     + (lo.deadline ? ` · book by ${fmt(lo.deadline)}` : '');
+}
+
+/**
+ * Do the guests book their own rooms in a block the host set up? False for a rented house (the host books it once) and
+ * for a stay for two (the couple's own booking). It is the ONE gate for every guest-facing line that would print the host's
+ * booking code, the nightly rate or a book-by date: the invite, the invite text and the where-to-stay note. Composed of the
+ * two existing predicates, not a third rule.
+ */
+export function guestsBookTheBlock(event) {
+  return !isHostBookedRental(event) && !isPairTrip(event);
 }

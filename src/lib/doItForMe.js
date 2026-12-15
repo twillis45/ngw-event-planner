@@ -14,7 +14,7 @@ import { clock12 } from './clock';
 import { guestSafeText } from './guestFacing';
 import { guestCountIsConfirmed, guestCountNotice } from './guestCountFor';
 import { arrivalLines } from './lodgingArrival';
-import { STAY_FROM_PICK, STAY_FROM_PLAN, lodgingIsHeld, isHostBookedRental, stayTotals } from './lodgingIntel';
+import { STAY_FROM_PICK, STAY_FROM_PLAN, lodgingIsHeld, isHostBookedRental, guestsBookTheBlock, stayTotals } from './lodgingIntel';
 import { readSplit, settle, formatCents } from './costSplit';
 import { normalizeCvbContact } from './cvbIntel';
 import { incidentPlanFor } from './knowledge/incidentContext';
@@ -304,7 +304,7 @@ export function tripLines(event) {
   const lo = (ev.lodging && typeof ev.lodging === 'object' && !Array.isArray(ev.lodging)) ? ev.lodging : null;
   const stay = lo ? String(lo.hotelName || '').trim() : '';
   let held = false; try { held = !!stay && lodgingIsHeld(ev); } catch { held = false; }
-  if (held) out.push('Staying at ' + stay + (lo.code ? ' · code ' + String(lo.code).trim() : ''));
+  if (held) out.push('Staying at ' + stay + (lo.code && guestsBookTheBlock(ev) ? ' · code ' + String(lo.code).trim() : ''));
   const airports = (Array.isArray(ev.airportOptions) ? ev.airportOptions : [])
     .filter((a) => a && (String(a.code || '').trim() || String(a.name || '').trim())).slice(0, 3)
     .map((a) => { const c = String(a.code || '').trim(); const n = String(a.name || '').trim(); return c && n ? `${n} (${c})` : (n || c); });
@@ -1394,7 +1394,7 @@ export function draftLodgingNote(event, profile = null) {
   // The host books it once. So no rate per night (that is the whole house), no code (it is the host's own
   // confirmation), no "book by" (guests book nothing): where we are staying, and what each person owes when
   // the host typed a total. Only typed fields; a missing share or address is left out, never invented.
-  if (isHostBookedRental(ev)) {
+  if (!guestsBookTheBlock(ev)) {
     lines.push(`We’re staying at ${hotel}.`);
     const t = stayTotals(ev);
     if (t.each != null) lines.push(`Each person’s share is about $${t.each.toLocaleString('en-US')} (the stay is $${t.total.toLocaleString('en-US')} for ${t.guests}).`);
