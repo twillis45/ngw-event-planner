@@ -3356,6 +3356,10 @@ export function lodgingCommitted(event) {
   // correct rather than under-counting.
   const rows = Array.isArray(event && event.budget) ? event.budget : [];
   const label = String(chosen.label || '').trim().toLowerCase();
+  // The typed stay is the budget's 'trip-stay' row (tripBudget.js). It carries
+  // `category`, not `label`, so the label test below never saw it: the chosen
+  // listing was added on top of the typed total (audit 2026-12-14, G3).
+  if (rows.some((r) => r && r.id === 'trip-stay' && Number(r.budgeted) > 0)) return 0;
   const already = rows.some((r) => {
     const l = String((r && r.label) || '').trim().toLowerCase();
     if (!l) return false;
