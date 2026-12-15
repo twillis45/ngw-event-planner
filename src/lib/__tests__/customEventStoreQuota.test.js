@@ -26,12 +26,12 @@ test('(b) orphan backups outside the index are reconciled: 21 snapshots end at M
   seedBackups(stub, stamps, { indexed: stamps.slice(11) });           // 10 indexed (newest), 11 orphans (oldest)
   stub.setItem(LS_CUSTOMS, JSON.stringify([ev('live-1')]));
 
-  const res = saveCustomEvents([ev('live-1'), ev('live-2')], { reason: 'add', now: 5000 });
+  const res = saveCustomEvents([ev('live-1'), ev('live-2')], { reason: 'add', now: 100_000 });
 
   expect(res.ok).toBe(true);
   expect(backupKeys(stub).length).toBeLessThanOrEqual(MAX_BACKUPS);
   expect(backupKeys(stub).length).toBe(MAX_BACKUPS);
-  expect(listBackups()[0]).toBe(`${BACKUP_PREFIX}5000`);              // newest kept
+  expect(listBackups()[0]).toBe(`${BACKUP_PREFIX}100000`);              // newest kept
   expect(stub.getItem(`${BACKUP_PREFIX}1000`)).toBeNull();            // oldest orphan gone
   expect(readCustomEvents().map((e) => e.id)).toEqual(['live-1', 'live-2']);
 });
@@ -40,8 +40,8 @@ test('(b) an orphan NEWER than the indexed copies is kept ahead of older indexed
   const { stub } = installQuotaStorage(10_000_000);
   seedBackups(stub, [1000, 1001, 1002], { indexed: [1000, 1001] });  // 1002 is an orphan and the newest
   stub.setItem(LS_CUSTOMS, JSON.stringify([ev('live-1')]));
-  saveCustomEvents([ev('live-1'), ev('live-2')], { reason: 'add', now: 5000 });
-  expect(listBackups()).toEqual([`${BACKUP_PREFIX}5000`, `${BACKUP_PREFIX}1002`, `${BACKUP_PREFIX}1001`, `${BACKUP_PREFIX}1000`]);
+  saveCustomEvents([ev('live-1'), ev('live-2')], { reason: 'add', now: 100_000 });
+  expect(listBackups()).toEqual([`${BACKUP_PREFIX}100000`, `${BACKUP_PREFIX}1002`, `${BACKUP_PREFIX}1001`, `${BACKUP_PREFIX}1000`]);
 });
 
 test('(a) quota failure on the live write sheds the oldest backups, retries, and the write lands', () => {
@@ -82,7 +82,7 @@ test('control: a normal-size write sheds nothing and keeps every backup', () => 
   const stamps = [1000, 1001, 1002];
   seedBackups(stub, stamps, { indexed: stamps });
   stub.setItem(LS_CUSTOMS, JSON.stringify([ev('live-1')]));
-  const res = saveCustomEvents([ev('live-1'), ev('live-2')], { reason: 'add', now: 5000 });
+  const res = saveCustomEvents([ev('live-1'), ev('live-2')], { reason: 'add', now: 100_000 });
   expect(res.ok).toBe(true);
   expect(listBackups().length).toBe(4);
   expect(stub.getItem(`${BACKUP_PREFIX}1000`)).not.toBeNull();

@@ -38,8 +38,18 @@ export const LS_DURABILITY = 'ngw-hostv2-durability';
 /** Test-created events announce themselves. Anything else is the host's. */
 export const TEST_ID_PREFIX = 'E2E_TEST_';
 
-/** How many snapshots to keep. Old ones are dropped oldest-first. */
-export const MAX_BACKUPS = 10;
+/**
+ * How many snapshots to keep, and how many characters they may hold together.
+ * Old ones are dropped oldest-first, never the newest. The owner's browser held
+ * 20 copies of ~401 KB (7.8 MB, 79% of localStorage) with the old cap of 10, so
+ * the byte cap is the one that bites on a big plan: 3 copies at 401 KB.
+ */
+export const MAX_BACKUPS = 5;
+export const MAX_BACKUP_CHARS = 1_500_000;
+/** Two saves inside this gap share one copy, unless the write destroys data. */
+export const MIN_BACKUP_GAP_MS = 60_000;
+/** Set once the existing excess on a device has been pruned. Not a backup key. */
+export const LS_BACKUP_CAP_DONE = 'ngw-hostv2-backupcap-v1';
 
 const store = () => {
   try {
@@ -90,10 +100,42 @@ const allBackupKeys = (ls, indexed) => {
   const seen = new Set(indexed);
   for (let i = 0; i < ls.length; i += 1) {
     const k = ls.key(i);
-    if (k && k.startsWith(BACKUP_PREFIX)) seen.add(k);
+    if (k && k.startsWith(BACKUP_PREFIX) && /^\d+$/.test(k.slice(BACKUP_PREFIX.length))) seen.add(k);
   }
   return [...seen].sort((a, b) => stampOf(a) - stampOf(b));   // stable: ties keep index order
 };
+
+// Oldest-first eviction to the count and byte caps. The newest copy is never
+// dropped, so a big plan still keeps one undo copy. Returns the survivors.
+const trimToCap = (ls, keys) => {
+  const kept = keys.slice();
+  const size = (k) => { try { return (ls.getItem(k) || '').length; } catch { return 0; } };
+  let chars = kept.reduce((n, k) => n + size(k), 0);
+  while (kept.length > 1 && (kept.length > MAX_BACKUPS || chars > MAX_BACKUP_CHARS)) {
+    const drop = kept.shift();
+    chars -= size(drop);
+    try { ls.removeItem(drop); } catch { /* already gone */ }
+  }
+  return kept;
+};
+
+/**
+ * ONE-TIME MIGRATION. Cuts the backups already on a device to the caps, newest
+ * kept. Only keys named `ngw-hostv2-backup-<digits>` are ever touched.
+ */
+export function pruneBackupExcess() {
+  const ls = store();
+  if (!ls) return { removed: 0 };
+  try {
+    if (ls.getItem(LS_BACKUP_CAP_DONE)) return { removed: 0 };
+    const index = readJSON(ls, LS_BACKUP_INDEX, []);
+    const keys = allBackupKeys(ls, Array.isArray(index) ? index : []);
+    const kept = trimToCap(ls, keys);
+    ls.setItem(LS_BACKUP_INDEX, JSON.stringify(kept));
+    ls.setItem(LS_BACKUP_CAP_DONE, '1');
+    return { removed: keys.length - kept.length };
+  } catch { return { removed: 0 }; }
+}
 
 /**
  * A full device: drop the OLDEST backup (indexed or orphan) to make room.
@@ -119,7 +161,7 @@ export function shedOldestBackup() {
  * `now` is injected so tests are deterministic and so two writes in the same
  * millisecond cannot collide on a key.
  */
-export function backupCustomEvents(now = Date.now()) {
+export function backupCustomEvents(now = Date.now(), opts = {}) {
   const ls = store();
   if (!ls) return null;
   const raw = ls.getItem(LS_CUSTOMS);
@@ -133,15 +175,17 @@ export function backupCustomEvents(now = Date.now()) {
     // the same data again; the newest copy already holds it, so it is reused.
     const newest = prior[prior.length - 1];
     if (newest && ls.getItem(newest) === raw) return newest;
+    // ONE COPY PER MINUTE (12/14/2026): bursts of saves made 4 copies in 110 ms.
+    // Backups exist to undo data loss, so a write that shrinks the store by more
+    // than 10% or deletes an event still gets its own copy at once.
+    const gap = newest ? now - stampOf(newest) : Infinity;
+    const shrank = typeof opts.nextRaw === 'string' && opts.nextRaw.length < raw.length * 0.9;
+    if (gap >= 0 && gap < MIN_BACKUP_GAP_MS && !shrank && !opts.destructive) return newest;
     ls.setItem(key, raw);
     // Same millisecond, same key: index it once (the copy above is the newer data).
     const next = [...prior.filter((k) => k !== key), key];
-    // Oldest-first eviction, so the newest MAX_BACKUPS always survive.
-    while (next.length > MAX_BACKUPS) {
-      const drop = next.shift();
-      try { ls.removeItem(drop); } catch { /* already gone */ }
-    }
-    ls.setItem(LS_BACKUP_INDEX, JSON.stringify(next));
+    // Oldest-first eviction, so the newest copies always survive.
+    ls.setItem(LS_BACKUP_INDEX, JSON.stringify(trimToCap(ls, next)));
     return key;
   } catch {
     // Quota is the likely failure. A backup we could not take must NOT block
@@ -282,10 +326,10 @@ export function saveCustomEvents(next, opts = {}) {
     };
   }
 
-  const backupKey = backupCustomEvents(opts.now || Date.now());
+  const raw = JSON.stringify(list);
+  const backupKey = backupCustomEvents(opts.now || Date.now(), { nextRaw: raw, destructive: dropped.length > 0 });
   // A full device sheds its oldest backups and tries again before it gives up.
   let wrote = false;
-  const raw = JSON.stringify(list);
   for (;;) {
     try { ls.setItem(LS_CUSTOMS, raw); wrote = true; break; } catch { if (!shedOldestBackup()) break; }
   }
