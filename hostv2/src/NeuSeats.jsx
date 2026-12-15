@@ -12,6 +12,7 @@
 // The writes are the shell's own (a.stepTables, a.keepTables, a.seatGuest,
 // a.unseatGuest), the ones the sheet uses.
 import { useState } from 'react';
+import { whyOff, WhyOff } from './whyOff.jsx';
 import { keepHouseholds, setKeepHouseholds } from './neuKeepHouseholds.js';
 import { plusOneCount } from '@app/lib/plusOneCount';
 import { Token, initials, tokLabel, firstOf } from './NeuGuests.jsx';
@@ -90,10 +91,11 @@ export default function NeuSeats({ sp, n, a, countWhy, basis, confirmed, pickId:
           <p className="neu-s-fine" data-table-basis>{countWhy}{basis !== 'host' && <> <button type="button" className="neu-g-link" data-use-tables onClick={a.keepTables}>Use {n}</button></>}</p>
         </div>
         <div className="neu-s-count" role="group" aria-label="Number of tables">
-          <button type="button" className="neu-s-nkey" aria-label="One table fewer" disabled={n <= 1} onClick={() => a.stepTables(-1)}>−</button>
+          <button type="button" className="neu-s-nkey" aria-label="One table fewer" {...whyOff('why-tables-fewer', n <= 1, 'One table is the fewest.')} onClick={() => a.stepTables(-1)}>−</button>
           <span className="neu-s-cn" aria-live="polite" data-table-count>{n}</span>
           <button type="button" className="neu-s-nkey" aria-label="One table more" onClick={() => a.stepTables(+1)}>+</button>
         </div>
+        <WhyOff id="why-tables-fewer" off={n <= 1}>One table is the fewest.</WhyOff>
       </div>
       {confirmed > 0 && (<>
         <div className="neu-s-room" data-seat-room>

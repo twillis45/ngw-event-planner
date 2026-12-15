@@ -6,6 +6,7 @@
 // it is the editor's own data: this component only holds the draft amount until "Save it" hands it to setB.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './neu.css';
+import { whyOff, WhyOff } from './whyOff.jsx';
 
 const SWEEP = 270;          // the ring runs 270 degrees, open at the bottom
 const START = 135;          // from the lower left, clockwise over the top (degrees from 3 o'clock)
@@ -128,10 +129,11 @@ export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave, takeF
         <div className="neu-bd-seg" role="group" aria-label="Against what it should cost">
           {[['under', 'Under'], ['on', 'On target'], ['over', 'Over']].map(([k, label]) => (
             <button key={k} type="button" className="neu-bd-segb" aria-current={lean === k ? 'true' : undefined}
-              disabled={!(goTo[k] > 0)} onClick={() => setAmount(goTo[k])}>{label}</button>
+              {...whyOff('why-bd-range', !(goTo[k] > 0), 'We have one estimate, so there is no Under or Over to jump to.')} onClick={() => setAmount(goTo[k])}>{label}</button>
           ))}
         </div>
       )}
+      <WhyOff id="why-bd-range" off={t > 0 && !(goTo.under > 0 && goTo.over > 0)}>We have one estimate, so there is no Under or Over to jump to.</WhyOff>
       {t > 0 && (
         <div className="neu-bd-line"><span>What it should cost</span>
           <span className="neu-bd-fig">{fmt(t)}</span></div>
@@ -148,7 +150,8 @@ export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave, takeF
         </div>
       )}
       {how ? <details className="neu-bd-how" data-bd-how><summary>How we got these</summary><p>{how}</p></details> : null}
-      <button type="button" className="cta big neu-bd-save" disabled={!(amount > 0)} onClick={() => onSave(amount)}>{sizedFor || choices ? 'Plan with ' + fmt(amount) : 'Save it'}</button>
+      <button type="button" className="cta big neu-bd-save" {...whyOff('why-bd-save', !(amount > 0), 'Turn the dial or type a number first.')} onClick={() => onSave(amount)}>{sizedFor || choices ? 'Plan with ' + fmt(amount) : 'Save it'}</button>
+      <WhyOff id="why-bd-save" off={!(amount > 0)}>Turn the dial or type a number first.</WhyOff>
       {onCancel ? <button type="button" className="neu-key neu-bd-cancel" onClick={onCancel}>Cancel</button> : null}
     </div>
   );

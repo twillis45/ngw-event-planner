@@ -23186,12 +23186,14 @@ export default function HostShellV2() {
                   )}
                   {neuMode ? (
                     /* THE QUESTION WELL (canvas AK1): the send key sits inside it. */
+                    <>
                     <div className="neu-ak-q" data-ask-well>
                       <input className="neu-ak-in" aria-label="Your question" placeholder="For example: will $2,000 cover it?"
                         value={askQ} onChange={e => setAskQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') ask(askQ); }} autoFocus data-esc-closes />
                       <button type="button" className="neu-key neu-ak-send" aria-label="Ask" onClick={() => ask(askQ)} {...whyOff('why-ask-key', !askQ.trim(), 'Type your question first.')}>›</button>
-                      <WhyOff id="why-ask-key" off={!askQ.trim()} quiet>Type your question first.</WhyOff>
                     </div>
+                    <WhyOff id="why-ask-key" off={!askQ.trim()}>Type your question first.</WhyOff>
+                    </>
                   ) : (
                     <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'flex-end' }}>
                       <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>

@@ -14,6 +14,7 @@ import { SEATING_PART } from '@app/lib/partPathsB';
 import { tableCountBasis, SEATS_PER_TABLE_DEFAULT } from '@app/lib/seatingPlan';
 import { seatingEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { engineGo } from './partsEngine.js';
+import { whyOff, WhyOff } from './whyOff.jsx';
 import { partPathFor, pathStatus } from './partPathFor.js';
 import DoneCard, { neuIsOn } from './DoneCard.jsx';
 import NeuSeats from './NeuSeats.jsx';
@@ -61,10 +62,10 @@ export default function SeatingPartPage({ event, engine, a, common, onBack = nul
     <div className="grp" data-seat-tables><div className="stepper">
       <span className="num" aria-live="polite" data-table-count>{n}</span>
       <span className="btns">
-        <button aria-label="One table fewer" disabled={n <= 1} onClick={() => a.stepTables(-1)}>−</button>
+        <button aria-label="One table fewer" {...whyOff('why-tables-fewer', n <= 1, 'One table is the fewest.')} onClick={() => a.stepTables(-1)}>−</button>
         <button aria-label="One table more" onClick={() => a.stepTables(+1)}>+</button>
       </span>
-    </div></div>
+    </div><WhyOff id="why-tables-fewer" off={n <= 1}>One table is the fewest.</WhyOff></div>
     {/* Our estimate, kept as hers in one tap (owner notes, 12/5/2026, D4): the
         Tables step finishes on her number, and − / + was the only way to it. */}
     <p className="fine" data-table-basis>{countWhy}{basis !== 'host' && <> <button className="link" data-use-tables onClick={a.keepTables}>Use {n}</button></>}</p>
