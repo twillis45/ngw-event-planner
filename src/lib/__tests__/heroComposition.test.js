@@ -395,7 +395,9 @@ describe('re-sit — the guide stops re-reassuring, but keeps its one fact', () 
     // MOVED 12/3/2026 (owner OK "Ok all", Guests audit F-14): the status line's words
     // live in lib/heroStatusLine; the shell passes the same inputs. Same rule, its new home.
     expect(heroStatusLine({ compressed: true }).text).toBe('The date is close.');
-    expect(src).toMatch(/compressed: !!\(compression && compression\.headline\)/);
+    // CHANGED 12/15/2026 (lodging fixes L7): the old pin, `!!(compression && compression.headline)`, was the false behavior
+    // (any headline, even 178 days out, said "The date is close."). The slip fact is kept, for a date that really is close.
+    expect(src).toMatch(/compressed: dateIsClose\(compression\)/);
   });
 
   // REPLACED 12/3/2026 (owner OK "Ok all", Guests audit F-14): the frame this
