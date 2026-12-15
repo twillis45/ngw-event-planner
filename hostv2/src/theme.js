@@ -587,7 +587,7 @@ export function applyStudioMatte(override) {
   set('--neu-led-glow-min', LIT.led.glowMin + 'px');
   set('--neu-led-glow-max', LIT.led.glowMax + 'px');
   set('--neu-led-op-min', String(LIT.led.opacityMin));
-  set('--neu-glow-op-min', String(LIT.glow.opacityMin));
+  set('--neu-glow-op-min', String(LIT.glow.opacityMin[isLight ? 'light' : 'dark']));
   set('--neu-glow-op-max', String(LIT.glow.opacityMax));
   set('--neu-glow-blur', LIT.glow.blur + 'px');
   set('--neu-glow-h', LIT.glow.height + 'px');

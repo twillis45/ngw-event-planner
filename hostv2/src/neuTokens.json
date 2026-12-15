@@ -559,7 +559,8 @@
     },
     "glow": {
       "$why": "inset 25% (owner 12/9 9:28 PM: 15 too wide, from 10%). Height 8, drop 14, blur 6 (9:33 PM: spread too much under the key and bleeds onto it): the glow now sits wholly below the key's edge, a thin line of light, not a cloud. Inset 6% (9:35 PM: the pulse spans the length of the key). Drop 6, height 5, blur 4 (12/10 5:37 AM: \"spread too long\"), and it breathes in brightness, barely in width.",
-      "opacityMin": 0.5,
+      "opacityMin": { "light": 0.1, "dark": 0.5 },
+      "$pulse": "opacityMin per theme (owner 12/15, the lit key's lip 'is no longer pulsing'): measured, the glow swung .5 to 1 in both themes but only 29 of 255 (largest channel change in the strip under the key) in light against 55 in dark, because the accent is a light blue on a light plate and half of it is already there at the trough. Light drops to .1 so the breath reads as in dark (e2e/litKeyPulses.spec.mjs holds both above 45). Edit this to tune how far the glow dims; opacityMax is the peak; motion.dur.litBreath is the beat.",
       "opacityMax": 1,
       "blur": 4,
       "height": 5,
