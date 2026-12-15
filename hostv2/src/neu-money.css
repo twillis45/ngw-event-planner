@@ -58,7 +58,7 @@
 .neu-rail-b.is-today .neu-rail-dot::before{ width:30px; height:30px; box-shadow:var(--neu-raise); }
 .neu-rail-b.is-today .neu-led{ position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); }
 .neu-rail-b.is-day .neu-rail-dot::before{ width:30px; height:30px; box-shadow:var(--neu-raise), var(--neu-lit-ring); }
-.neu-rail-txt{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.neu-rail-txt{ display:flex; flex-direction:column; gap:2px; min-width:0; max-width:calc(100% - 4px); } /* 4px is the focused key's nudge (translateX below): the span gives it room, so the app is never wider than its box (hero r4 item 2) */
 .neu-rail-t{ font-size:var(--t-meta, 14px); font-weight:650; font-variant-numeric:tabular-nums; }
 .neu-rail-sub{ font-size:var(--t-note, 12px); color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .neu-rail-late{ font-size:var(--t-note, 12px); color:var(--warn); font-weight:600; }
