@@ -61,6 +61,8 @@ const SELF_PINNED = [
   // Its own viewports, 1440x900 and 1180x820 and the phone for contrast (the Calendar's month and rail on two plates, ?neu=1, owner 12/12/2026).
   '**/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs',
   '**/theCalendarAtIpadAndDesktop.spec.mjs',
+  // Its own viewports, 1440x900, 1180x820, 820x1180 and 390x844, light and dark (the Calendar's key to its month marks, ?neu=1, owner 12/15/2026).
+  '**/theCalendarHasALegend.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (two-pane Hiring, Risks, Seats, Space and Venue in the depth look, canvas BX-*, ?neu=1, owner 12/12/2026).
   '**/twoPaneFlowsB.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (Calendar and Hiring keep the stage's padding, Next step's plate is one plate at both; ?neu=1, owner 12/12/2026).

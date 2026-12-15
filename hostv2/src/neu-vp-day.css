@@ -207,13 +207,12 @@
   [data-neu] .neu-cal-plate.is-month > .cal-nav{ order:1; margin:0; justify-content:space-between; }
   [data-neu] .neu-cal-plate.is-month > .neu-cal-today{ order:2; margin-top:calc(-1 * var(--neu-sp-gapTight)); }
   [data-neu] .neu-cal-plate.is-month > .cal-month{ order:3; }
-  [data-neu] .neu-cal-plate.is-month > .neu-cal-legend{ order:4; }
+  [data-neu] .neu-cal-plate.is-month > .neu-cal-key{ order:4; }
   [data-neu] .neu-cal-plate.is-month > .cal-picked{ order:5; }
   [data-neu] .neu-cal-plate.is-month > .cal-late{ order:6; }
   [data-neu] .neu-cal-plate.is-month .cal-range{ flex:1 1 0; text-align:left; font-size:var(--neu-ty-title); font-weight:800; letter-spacing:-.02em; }
   [data-neu] .neu-cal-plate.is-month .cal-nav .mini{ flex:none; }
   [data-neu] .neu-cal-plate.is-month .cal-nav{ order:1; flex-wrap:wrap; }
-  [data-neu] .neu-cal-legend{ margin:0; font-size:var(--neu-ty-sub); line-height:1.4; color:var(--neu-c-muted); }
   [data-neu] .neu-cal-plate .cal-month{ padding:var(--neu-sp-heroPad) var(--neu-sp-gap); border-radius:var(--neu-r-lane); background:var(--neu-c-well); box-shadow:var(--neu-carve); row-gap:var(--neu-sp-gapRow); }
   /* seven day-sized columns 6px apart, centered in the well: where the plate is narrower they shrink together, never apart */
   [data-neu] .neu-cal-plate .cal-row{ grid-template-columns:repeat(7, minmax(0, var(--neu-sz-dayCell))); justify-content:center; gap:var(--neu-sp-gapRow); }

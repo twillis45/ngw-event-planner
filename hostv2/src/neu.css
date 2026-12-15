@@ -608,8 +608,21 @@
 [data-neu] .neu-late-fold[aria-expanded="true"] svg{ transform:rotate(-90deg); }
 [data-neu] .cal-item.is-late .cal-tag{ color:var(--neu-c-ink2); }
 [data-neu] .cal-late .gl[data-tone="warn"]{ color:var(--neu-status-needs); }
-[data-neu] .cal-mlate{ width:9px; height:9px; color:var(--neu-status-needs); }
-[data-neu] .cal-dots{ gap:3px; max-width:100%; overflow:hidden; }
+/* The late mark (owner 12/15/2026, "yellow circles can't be read"): the status amber, edged in the status ring token so it holds on the pale
+   well (light: #B06400 under #F0A12E; dark: the amber itself). 12px with a 1.8px core where the cell has room (three of them and "+1" fit a 56px day); 11px on a phone, where three of
+   them and the gaps must fit the day's ~37px. The key under the grid draws the same class, so they cannot differ. */
+[data-neu] .cal-mlate{ width:11px; height:11px; color:var(--neu-status-needs); }
+[data-neu] .cal-dots{ gap:2px; max-width:100%; overflow:hidden; }
+@media (min-width:481px){ [data-neu] .cal-mlate{ width:12px; height:12px; } }
+/* In a narrower day (the iPad plate's) the rings shrink together, down to 8px, so three of them and "+N" still fit instead of "+N" being clipped. */
+[data-neu] .cal-dots > .cal-mlate{ flex:0 1 auto; min-width:8px; }
+/* The key under the month grid: words in ink, the meaning in muted (both clear 4.5:1 on the plate), today and the day drawn as the grid draws them. */
+[data-neu] .neu-cal-key ul{ gap:6px 16px; font-size:var(--neu-ty-sub); color:var(--neu-c-ink); }
+[data-neu] .neu-cal-key [data-key-says]{ color:var(--neu-c-muted); }
+[data-neu] .neu-cal-key .cal-more{ font-size:var(--neu-ty-sub); }
+[data-neu] .cal-key-today{ width:16px; height:16px; border:0; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .cal-key-day{ border:0; box-shadow:inset 0 0 0 2px var(--neu-c-ink2); }
+[data-neu] .neu-cal-key:focus-visible{ outline:2px solid var(--neu-c-focus, var(--steel)); outline-offset:3px; }
 @media (prefers-reduced-motion:reduce){ [data-neu] .neu-late-fold svg{ transition:none; } }
 /* The rail reads like canvas CA1 (owner screenshot 12/9 13:10: "does this match the cal screens we created on canvas"):
    the date is a small line, what is due is the line you read; today and the day are bold; late is ink with one LED.
