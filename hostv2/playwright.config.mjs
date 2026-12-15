@@ -3,7 +3,7 @@
 // server), one fresh browser context per test — the user's real browser and
 // localStorage are never touched. Requires Node ≥ 18 on PATH (the repo default
 // shell resolves v16 first):  PATH="$(brew --prefix node)/bin:$PATH" npm run test:e2e
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 import { previewUrl } from './deployBase.mjs';
 
 // ─── EVERY PORT IS AN ENV VAR WITH TODAY'S NUMBER AS ITS DEFAULT (12/14/2026) ──
@@ -643,6 +643,37 @@ const VIEWPORT_INDEPENDENT = [
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];
 
+// ─── WEBKIT PROJECTS: ONLY WHEN NAMED (12/15/2026) ───────────────────────────
+// `webkit` (desktop Safari 1440x900) and `webkit-mobile` (an iPhone 14, 390x844,
+// touch) exist to find what Chromium cannot (Safari-engine rendering). They are
+// NOT part of the matrix and gate nothing: a bare `playwright test` has no
+// project named and would run every project in the list, so these two are put
+// in the list ONLY when the command line names one (`--project=webkit`,
+// `--project webkit webkit-mobile`, `-p webkit`) or PW_WEBKIT=1 is set (a
+// worker that re-reads this file does not see the runner's argv). Nothing about
+// the seven existing projects changes either way:
+// test/playwrightWebkitProjectsAreOptIn.test.mjs proves it.
+// Not in any required list, shard or CI job (checks.yml names its projects).
+export function webkitNamed(argv = process.argv, env = process.env) {
+  if (env.PW_WEBKIT === '1') return true;
+  let reading = false;
+  for (const a of argv.slice(2)) {
+    const eq = a.match(/^(?:--project|-p)=(.*)$/);
+    if (eq) { reading = true; if (/(^|,)webkit(-mobile)?(,|$)/.test(eq[1])) return true; continue; }
+    if (a === '--project' || a === '-p') { reading = true; continue; }
+    if (a.startsWith('-')) { reading = false; continue; }
+    if (reading && /^webkit(-mobile)?$/.test(a)) return true;
+  }
+  return false;
+}
+// Workers re-read this file without the runner's argv; the runner (this load) leaves the answer in the environment it forks them with.
+if (webkitNamed()) process.env.PW_WEBKIT = '1';
+const WEBKIT_PROJECTS = [
+  { name: 'webkit', use: { browserName: 'webkit', viewport: { width: 1440, height: 900 } } },
+  // devices['iPhone 14'] is 390x664 (Safari's chrome removed); the board's phone is 390x844, so the viewport is set back to it.
+  { name: 'webkit-mobile', use: { ...devices['iPhone 14'], viewport: { width: 390, height: 844 } } },
+];
+
 export default defineConfig({
   testDir: './e2e',
   // Stops the run, named, when the served bundle was not built with
@@ -774,6 +805,7 @@ export default defineConfig({
     // degrades to something sane rather than to a phone.
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
     { name: 'wide',    use: { viewport: { width: 1920, height: 1080 } }, testIgnore: NON_RESPONSIVE },
+    ...(webkitNamed() ? WEBKIT_PROJECTS : []),
   ],
   webServer: [
     {

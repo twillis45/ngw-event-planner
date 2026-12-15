@@ -25,6 +25,20 @@ PWSLOTS=4 PWWORKERS=2 scripts/pwslot.sh npx playwright test ...
 3. **Do not wrap `pwslot.sh` in `pwlock.sh`** (or the reverse). `pwlock.sh` is the
    old one-at-a-time lock; `pwslot.sh` already takes it for slot 0 only.
 
+## Builds go through the same script (one at a time, machine-wide)
+
+`scripts/pwslot.sh npm run e2e:build` (any command line containing `e2e:build` or
+`vite build`) waits for the build gate: ONE build runs on the machine at a time,
+oldest ticket first, a dead holder or a lock over 60 minutes old is dropped. A build
+takes no slot and no ports. 26 builds at once took the machine to load 297; do not
+run `npm run e2e:build` bare. Tested by `test/pwslotBuildGate.test.mjs`.
+
+## Known-red baseline (do not re-run plain preview to learn what already fails)
+
+`scripts/baseline.sh run <specs> [--project desktop,mobile]` records, once per (commit SHA, spec list), which tests fail on a clean `AUTH_BYPASS=false` build of origin/neu-preview, running them twice (a name failing once is flaky). Cache: `$BASELINE_DIR` (default `<scratchpad>/baseline-cache`).
+After your run: `scripts/baseline.sh compare <results.json>` (a `--reporter=json` file) prints NEW / UNKNOWN (flaky) / UNCOVERED / FIXED / UNCHANGED names and exits 1 on NEW. It reads the spec list from the results, so run exactly the specs the baseline ran.
+It refuses a SHA that is not neu-preview's tip (loud, with the commit distance) unless `--allow-stale`; it never reuses another SHA's cache. A flaky baseline name is UNKNOWN, never "known failing".
+
 ## What `pwslot.sh` does
 
 - Takes the oldest-ticket-first free slot out of `PWSLOTS` (default 3). Slots are
