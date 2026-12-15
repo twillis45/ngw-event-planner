@@ -111,14 +111,18 @@ const MAX_SHARE = { row: 0.008, tile: 0.018 }, MAX_TINT = 1.10;
 // every check runs (expect.soft) so one run lists everything that is wrong, not only the first
 const expectClear = (m, who) => {
   const none = /^(none|normal)$/.test(m.cueContent || 'none'), min = 3;
+  // OWNER EXCEPTION 12/15/2026 ("exception for blue, it should match accent color"): the selected bar is the accent in both themes. In light the
+  // accent #4DA3FF measures about 2.16:1 on the rail and 2.02:1 on the selected fill, under 3:1 (WCAG 1.4.11). Light's floor is 2.0 for the bar's
+  // three contrast checks only; dark stays 3. The bar is still 3px and drawn (shape cue), so it is not color alone.
+  const barFloor = /light/.test(who) ? 2 : 3;
   const checks = [
     ['exactly one selected', m.selected.length === 1],
     ['a drawn cue, not color alone (content ' + m.cueContent + ')', !none],
     ['the cue has a shape, at least ' + min + 'px (is ' + m.cueWidth + ')', m.cueWidth >= min],
     ['the cue is opaque', m.cueSolid === true],
-    ['indicator vs the rail >= 3 (is ' + m.markVsRail + ')', m.markVsRail >= 3],
-    ['indicator vs its own fill >= 3 (is ' + m.markVsFill + ')', m.markVsFill >= 3],
-    ['indicator vs every unselected sibling >= 3 (is ' + m.markVsSiblingsMin + ')', m.markVsSiblingsMin >= 3],
+    ['indicator vs the rail >= ' + barFloor + ' (is ' + m.markVsRail + ')', m.markVsRail >= barFloor],
+    ['indicator vs its own fill >= ' + barFloor + ' (is ' + m.markVsFill + ')', m.markVsFill >= barFloor],
+    ['indicator vs every unselected sibling >= ' + barFloor + ' (is ' + m.markVsSiblingsMin + ')', m.markVsSiblingsMin >= barFloor],
     ['the cue is not too loud: painted cue share of the box <= ' + MAX_SHARE[m.kind] + ' (is ' + m.markShare + ')', m.markShare <= MAX_SHARE[m.kind]],
     ['the fill is not too loud: selected fill vs the rail <= ' + MAX_TINT + ' (is ' + m.fillVsRail + ')', m.fillVsRail <= MAX_TINT],
     ['selected text on its own fill >= 4.5 (is ' + m.textVsFill + ')', m.textVsFill >= 4.5],
