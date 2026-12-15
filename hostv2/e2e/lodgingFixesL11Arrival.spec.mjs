@@ -27,7 +27,7 @@ test('L11 typed details show on the stage, in the note, and the address is where
   await page.locator('.hero.elegant, [data-neu-calm-go], .srail-row, [data-vp]').first().waitFor({ timeout: 20000 });
   await page.waitForTimeout(800);
   const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
-  expect(text).toMatch(/Where it happens\s*handled/i);   // the plan's place is settled by the typed address
+  expect(text).toMatch(/Where you.re going\s*handled/i);   // the plan's place is settled by the typed address
 });
 
 test('L11 red-proof twin: clearing the address removes it from the stage and the note', async ({ page }) => {

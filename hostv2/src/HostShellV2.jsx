@@ -14335,7 +14335,7 @@ export default function HostShellV2() {
                   try {
                     const gcr = guestCountResolved(event);
                     const grp = whoIsConfirmedGroups(event, confirmationByVendor, helperAnswerByKey) || {};
-                    const parts = [['replies', gcr && gcr.reason === 'pending-rsvps' ? Number(gcr.pending) || 0 : 0], ['helpers', grp.helpers ? grp.helpers.count : 0], ['vendors', grp.vendors ? grp.vendors.count : 0]].filter(([, n]) => n > 0);
+                    const parts = [['replies', gcr && gcr.reason === 'pending-rsvps' ? Number(gcr.pending) || 0 : 0], ['helpers', grp.helpers ? grp.helpers.count : 0], [tripWord(event, 'waitingBookings', 'vendors'), grp.vendors ? grp.vendors.count : 0]].filter(([, n]) => n > 0);
                     return { n: parts.reduce((a, [, n]) => a + n, 0), words: parts.map(([w]) => w).join(', ') };
                   } catch { return null; }
                 })()} />
@@ -22686,7 +22686,7 @@ export default function HostShellV2() {
                     <div className="eyebrow">One event · one price</div>
                     <div style={{ fontSize: 'var(--t-hero-star)', fontWeight: 800, letterSpacing: '-.03em', lineHeight: 1.05, margin: '6px 0 4px', color: 'var(--ink)' }} data-pass-price>{passPriceLabel() || '\u00a0'}</div>
                     <p className="grounding" data-before-paying style={{ margin: 0 }}>{sheetCopy.beforePaying}</p>
-                    <p className="grounding" style={{ margin: '6px 0 0' }}>Your vendors pay us nothing — no lead fees, no pay-to-play placement, nothing baked into their quotes. That’s why the pass exists.</p>
+                    <p className="grounding" style={{ margin: '6px 0 0' }}>{tripWord(event, 'passNothing', 'Your vendors pay us nothing — no lead fees, no pay-to-play placement, nothing baked into their quotes. That’s why the pass exists.')}</p>
                   </div>
                   {/* A held pass is not sold again: the perks give way to the receipt (audit P4), so on a phone the date, the amount and the refund path are not below the fold. */}
                   {!held.held && perks.map(([t, d], i) => (

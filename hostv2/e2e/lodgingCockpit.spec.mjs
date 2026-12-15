@@ -406,7 +406,7 @@ test.describe('Where everyone stays — the Santa Fe birthday', () => {
     // sentence, and broke the moment the reasons became their own list.
     const panel = await page.evaluate(() => {
       const nodes = [...document.querySelectorAll('*')].filter(
-        (n) => n.children.length && /WHAT THE PLAN WOULD PICK/.test(n.innerText || ''),
+        (n) => n.children.length && /what the plan would pick/i.test(n.innerText || ''),
       );
       const host = nodes[nodes.length - 1];
       const body = host && host.querySelector('.lc-body');

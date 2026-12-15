@@ -46,11 +46,21 @@
 /* the step's wrappers add no box: at 1000px and wider the page's own main becomes the two-column grid (search, paste and needs on the left, the venue and
    what you brought back on the right), so the headline, the notice and the doors keep their source order and the doors sit above the fold */
 [data-neu] .neu-find, [data-neu] .neu-find-do{ display:contents; }
+/* Under 1000px the page is one column and the first screen belongs to the step's job: the doors and the paste field come first (board LD1), the venue
+   line and its notice follow them (still on the page, still one key from the editor), then what you brought back and the needs list. */
+@media (max-width:999.98px){
+  [data-neu][data-neu] .lc-main:has(> .neu-find){ display:flex; flex-direction:column; }
+  [data-neu][data-neu] .lc-main:has(> .neu-find) > [data-stay-party], [data-neu][data-neu] .lc-main:has(> .neu-find) > .lc-venuegap{ order:2; }
+  [data-neu][data-neu] .lc-main:has(> .neu-find) .neu-find-do > .lc-panel:not(:has(.lc-doors)):not(:has(textarea.lc-field)), [data-neu][data-neu] .lc-main:has(> .neu-find) .neu-find-do > :not(.lc-panel), [data-neu][data-neu] .lc-main:has(> .neu-find) .neu-find-back{ order:3; }
+  [data-neu][data-neu] .lc-main:has(> .neu-find) .neu-find-do > .lc-panel:has(.lc-doors), [data-neu][data-neu] .lc-main:has(> .neu-find) .neu-find-do > .lc-panel:has(textarea.lc-field){ order:1; }
+}
 @media (min-width:1000px){
   [data-neu][data-neu] .lc-main:has(> .neu-find){ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr); column-gap:40px; align-items:start; align-content:start; }
   [data-neu][data-neu] .lc-main:has(> .neu-find) > *, [data-neu][data-neu] .lc-main:has(> .neu-find) .neu-find-do > *{ grid-column:1; }
   [data-neu][data-neu] .lc-main:has(> .neu-find) > [data-stay-party]{ grid-column:2; grid-row:1; align-self:end; margin:0; }
-  [data-neu][data-neu] .lc-main:has(> .neu-find) .neu-find-back{ grid-column:2; grid-row:2 / span 20; }
+  /* the venue notice rides in the right column beside the doors and the paste (they sit higher, the column is not blank under what you brought back) */
+  [data-neu][data-neu] .lc-main:has(> .neu-find) > .lc-venuegap{ grid-column:2; grid-row:2 / span 2; align-self:start; margin-top:14px; }
+  [data-neu][data-neu] .lc-main:has(> .neu-find) .neu-find-back{ grid-column:2; grid-row:4 / span 20; }
 }
 [data-neu][data-neu] .neu-find .lc-door{ min-height:48px; border-radius:24px; }
 [data-neu][data-neu] .neu-find .lc-field, [data-neu][data-neu] .neu-find textarea.lc-field{ min-height:72px; }
@@ -92,3 +102,8 @@
 
 /* who's booked a room: raised rows */
 [data-neu][data-neu] .lc-staged{ margin:0 0 8px; padding:12px 16px; border:0; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
+
+/* ONE tap-area recipe for the bare text controls of the weigh and booked stages (re-score 12/15/2026: "Add the fees" 73x18, "Why this order?" 28 tall, the occasion chips 32 tall) */
+[data-neu][data-neu] .lc-wrap :is(.lc-pv-gap-a, .lc-why-sum, .lc-link, .chips .chip){ min-height:var(--tap-min, 44px); display:inline-flex; align-items:center; }
+[data-neu][data-neu] .lc-wrap .lc-why-sum{ display:flex; }
+[data-neu][data-neu] .lc-wrap .chips .chip{ padding-inline:16px; }

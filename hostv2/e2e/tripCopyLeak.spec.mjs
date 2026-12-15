@@ -33,5 +33,12 @@ test('red-proof: a party word on a trip screen is caught by the list', () => {
   expect(leaksIn('pair', 'Scan to RSVP for the party').map((l) => l.id)).toEqual(expect.arrayContaining(['rsvp', 'party']));
   expect(leaksIn('pair', 'Guests: the replies are in').map((l) => l.id)).toEqual(expect.arrayContaining(['guests-pair', 'replies-pair']));
   expect(leaksIn('group', 'The replies are in')).toEqual([]);    // a group trip may say guests
+  // the "invite others" carve-out (a co-host power) must not hide a real leak: only that phrase is spared, an invitation to anyone is still caught
+  expect(leaksIn('pair', 'They can’t delete it or invite others')).toEqual([]);
+  expect(leaksIn('pair', 'Invite others to your trip with this link').map((l) => l.id)).toEqual(['invite-pair']);
+  expect(leaksIn('pair', 'Send the invite. They can invite others').map((l) => l.id)).toEqual(['invite-pair']);
+  expect(leaksIn('pair', 'Seat your guests').map((l) => l.id)).toEqual(expect.arrayContaining(['seat-guests']));
+  expect(leaksIn('group', '1\nvendors').map((l) => l.id)).toEqual(['vendors-count']);
+  expect(leaksIn('group', 'Final headcount still not locked 3 days out').map((l) => l.id)).toEqual(['headcount-locked']);
   expect(leaksIn('pair', 'Where you’re going, Bookings and the two of you')).toEqual([]);
 });

@@ -1951,10 +1951,10 @@ function Looking({ event, patch }) {
           } catch { setReadErr('I couldn’t read the clipboard — paste into the box instead.'); }
         }}>{neu && <i className="neu-light is-now" aria-hidden="true" />}{busy ? 'Reading…' : (text.trim() ? 'Read what I pasted' : 'Paste what I copied')}</button>
       </Panel>
-      {neu && <FindNeeds event={event} onChange={(ids) => patch({ lodgingMustHaves: ids }, { keepPeek: true })} />}
       <AlreadySorted event={event} patch={patch} link={unreadLink} />
       </div>
-      {neu && <BroughtBack event={event} patch={patch} />}
+      {/* the needs list rides in the same column as what was brought back, so the wide right column is not blank under it */}
+      {neu && <BroughtBack event={event} patch={patch}><FindNeeds event={event} onChange={(ids) => patch({ lodgingMustHaves: ids }, { keepPeek: true })} /></BroughtBack>}
     </div>
   );
 }
@@ -1964,7 +1964,7 @@ function Looking({ event, patch }) {
 // `lodgingOptions` Weigh them reads, nothing copied): the name, the price the reader found (the stay total, or the nightly rate a hotel card
 // carries), and one Remove key with the same soft remove and undo the shortlist uses (markRemoved / markRestored, below). Nothing is searched.
 const optionPrice = (o) => (o && o.totalPrice != null ? `${formatCurrency(o.totalPrice)} total` : o && o.pricePerNight != null ? `${formatCurrency(o.pricePerNight)} a night` : '');
-function BroughtBack({ event, patch }) {
+function BroughtBack({ event, patch, children }) {
   const rows = (event.lodgingOptions || []).filter(isLiveOption);
   const [undo, setUndo] = useState(null);
   return (
@@ -1993,6 +1993,7 @@ function BroughtBack({ event, patch }) {
           </p>
         )}
       </Panel>
+      {children}
     </aside>
   );
 }
@@ -4184,8 +4185,11 @@ const Rows = ({ rows }) => rows.map(([l, r]) => (
   <div key={l} className="lc-row"><span className="lc-row-label">{l}</span><span className="lc-row-val">{r}</span></div>
 ));
 
+// A panel's label is a title, never a caps kicker (independent re-score 12/15/2026, "ON THE BOOKS"): a label written in capitals is set in
+// sentence case here, once, for every panel on every stage.
+const titleCase = (t) => (typeof t === 'string' && t === t.toUpperCase() && /[A-Z]/.test(t) ? t.charAt(0) + t.slice(1).toLowerCase() : t);
 const Panel = ({ label, children }) => (
-  <section className="lc-panel"><p className="lc-label">{label}</p>{children}</section>
+  <section className="lc-panel"><p className="lc-label">{titleCase(label)}</p>{children}</section>
 );
 
 // ── A PANEL FOR THE PATH THE HOST IS NOT ON (host, 2026-09-27) ─────────────
@@ -4547,6 +4551,8 @@ const CSS = `
 .lc-area{resize:vertical;line-height:1.5;}
 .lc-row-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center;}
 .lc-row-form .lc-field{flex:1 1 200px;}
+/* A label sits directly above its own field, never on the previous field's line: it takes the whole row, the field wraps under it. */
+.lc-row-form .lc-field-label{flex:0 0 100%;margin-top:4px;}
 .lc-row,.lc-date{display:flex;justify-content:space-between;gap:18px;border-top:1px solid var(--line);
   padding:12px 0;align-items:center;}
 .lc-row-label{font:500 13px/1.35 Inter,sans-serif;color:var(--ink-soft);min-width:0;}
