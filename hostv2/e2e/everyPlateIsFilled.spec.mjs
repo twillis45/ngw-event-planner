@@ -14,19 +14,7 @@
 import { test, expect } from '@playwright/test';
 import { settled, dateIn } from './fixtures.mjs';
 
-const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
-const STEPS = [{ id: 't1', task: 'Send the invitations', leadDays: 21 }, { id: 't2', task: 'Confirm the headcount', leadDays: 7 }, { id: 't3', task: 'Shop for the food', leadDays: 2 }];
-const BRUNCH = { id: 'e2e-fill-brunch', name: 'Sunday Brunch', type: 'Brunch', createdAt: '2026-10-01', date: dateIn(20), startTime: '11:00', startTimeSource: 'host',
-  venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 10, guestCountSource: 'host',
-  guests: Array.from({ length: 10 }, (_, i) => g(i, i < 6 ? 'Yes' : 'Pending')), vendors: [], timeline: STEPS,
-  budget: [{ id: 'food', category: 'Food', budgeted: 400, actual: 100 }],
-  indoorOutdoor: 'outdoor', rainPlan: 'Move into the hall', familyCode: 'FAM123',
-  costSplit: { people: [{ id: 'a', name: 'Ana' }, { id: 'b', name: 'Ben' }, { id: 'c', name: 'Cam' }], expenses: [{ id: 'x1', who: 'a', what: 'Groceries', amount: 60 }] },
-  sendLedger: { 'You’re invited': { status: 'handed_off', attested: true, channel: 'sms', at: '2026-11-20T14:00:00.000Z', about: { kind: 'guests' } } } };
-const TRIP = { id: 'e2e-fill-trip', name: 'Anniversary in Cancún', type: 'Couples Trip', date: dateIn(90), endDate: dateIn(95),
-  createdAt: new Date(Date.now() - 30 * 864e5).toISOString(), venueCity: 'Cancún', venueState: '', venueCountry: 'MX',
-  guestMode: 'count', guestEstimate: 2, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: STEPS,
-  lodgingOptions: [{ id: 'o1', label: 'Beach house', url: 'https://www.airbnb.com/rooms/1', sleeps: 2, totalPrice: 1400, fees: 0, status: 'chosen' }] };
+import { BRUNCH, TRIP } from './plateSeeds.mjs';
 
 // A synced plan has updates, questions and guest photos to read; an unsynced one has only "Everything that went out" (UpdatesPage: no server to ask).
 const boot = async (browser, ev, vp, theme, errors, synced) => {
@@ -66,6 +54,8 @@ const EXEMPT = {
 // Doors whose page truly has ONE section in this state: allowed one row, not two, and the page must show that one label.
 const ONE_ROW = {
   cohosts: 'the page is one headline ("Who plans with you") and the sign-in or invite form; a co-host list shows only once signed in',
+  split: 'with nobody added to the split the page is one section, "Who’s splitting" (the other two draw once people and spending exist)',
+  days: 'a locked trip\'s page is its meals block when open, else the one program block (The trip plan) with the pass note',
   vendors: 'with nobody hired the path is one step, "Who you need" (partPathFor)',
   messages: 'an unsynced plan has no server to ask, so the page is "Everything that went out" alone (UpdatesPage)',
 };

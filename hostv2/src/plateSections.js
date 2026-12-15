@@ -32,8 +32,11 @@ export function rainSections({ event, wx, guests, tips }) {
 
 // Your days (a trip): the meals around the dinner. `trip` is the shell's tripModel; null when the destination toolkit is locked (the page then shows its hero alone).
 export const DAYS_LABEL = { meals: 'How do the other meals work?', kitchen: 'Is there a kitchen?', byDay: 'Day by day' };
-export function daysSections(trip) {
-  if (!trip || !trip.meals) return [];
+export const daysPlanLabel = (event) => (/couple/i.test(String((event && event.type) || '')) ? 'The trip plan' : 'The weekend plan');
+// `plan` is the shell's read of the day-by-day program block ({ locked, host }), null when the page draws none; the page draws it under daysPlanLabel.
+export function daysSections(trip, daysPlan, event) {
+  const program = daysPlan ? [{ k: 'plan', label: daysPlanLabel(event), sub: daysPlan.locked ? 'Opens with the One-Event Pass' : daysPlan.host ? 'Yours' : 'Proposed by the app' }] : [];
+  if (!trip || !trip.meals) return program;
   const m = trip.meals;
   const plan = MEAL_PLANS.find((p) => p.id === m.plan);
   return [
@@ -41,6 +44,7 @@ export function daysSections(trip) {
     { k: 'meals', label: DAYS_LABEL.meals, sub: plan ? plan.label : 'Not picked yet' },
     ...(m.kitchen == null ? [{ k: 'kitchen', label: DAYS_LABEL.kitchen, sub: 'Not answered yet' }] : []),
     ...(m.plan ? [{ k: 'byDay', label: DAYS_LABEL.byDay, sub: m.planned + ' of ' + m.total + ' meals planned' }] : []),
+    ...program,
   ];
 }
 
@@ -58,7 +62,7 @@ export function plateSectionsFor(k, c) {
       case 'cohosts': { const h = cohostsHeadline({ isCohost: !!c.event._cohostOf }); return [{ k: 'who', label: h.label, sub: c.event._cohostOf ? h.figure : undefined }]; }
       case 'settings': return c.settingsKeys || [];
       case 'help': return c.stuck || [];
-      case 'days': return daysSections(c.trip);
+      case 'days': return daysSections(c.trip, c.daysPlan, c.event);
       default: return [];
     }
   })();

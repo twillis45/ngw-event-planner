@@ -165,7 +165,7 @@ import { guestsDoneCopy } from './partDone.js';
 import { guestPathState, inviteSentLabel } from '@app/lib/guestPath';
 import NeuCalmEntry, { CALM_SEEN_KEY } from './NeuCalmEntry.jsx';
 import NeuStuck, { STUCK_LABEL } from './NeuStuck.jsx';
-import { plateSectionsFor, RAIN_LABEL, rainSizedLabel } from './plateSections.js';
+import { plateSectionsFor, RAIN_LABEL, rainSizedLabel, daysPlanLabel } from './plateSections.js';
 import NeuCrabOrder from './NeuCrabOrder.jsx';
 import NeuOneAtATime from './NeuOneAtATime.jsx';
 import { keepHouseholds } from './neuKeepHouseholds.js';
@@ -14443,6 +14443,7 @@ export default function HostShellV2() {
                     event, plan: foodPlan, signedIn: Boolean(session), hostHasPhotos: true, wx, guests, tips: row.k === 'rain' ? rainTipsOf() : [],
                     blocked: Boolean(session) && outwardGaps(event, 'family').length > 0,
                     trip: trip && !destinationLocked(event) ? trip : null,
+                    daysPlan: row.k === 'days' ? (() => { try { const it = guestItinerary(event, getPlaybook); return it.relevant ? { locked: destinationLocked(event), host: it.source === 'host' } : null; } catch { return null; } })() : null,
                     settingsKeys: row.k === 'settings' ? (() => { const subs = settingsKeySubs(); return NEU_SET_KEYS.map((x) => ({ k: x.k, label: x.label, sub: subs[x.k] })); })() : null,
                     stuck: row.k === 'help' ? (() => {
                       const m = stuckModel();
@@ -19718,7 +19719,7 @@ export default function HostShellV2() {
               if (destinationLocked(event)) {
                 return (
                   <>
-                    <div id="days-plan" className="shelf-label" style={{ marginTop: 'var(--sp-3)' }}>{/couple/i.test(String(event.type || '')) ? 'The trip plan' : 'The weekend plan'} <span className="of">— {/couple/i.test(String(event.type || '')) ? 'day by day' : 'what guests see, day by day'}</span></div>
+                    <div id="days-plan" className="shelf-label" style={{ marginTop: 'var(--sp-3)' }}>{daysPlanLabel(event)} <span className="of">— {/couple/i.test(String(event.type || '')) ? 'day by day' : 'what guests see, day by day'}</span></div>
                     <div style={{ padding: '2px 0' }}>
                       <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>The weekend plan lives here — what happens each day, written once and shown to guests on the invite. It’s part of the destination toolkit, which the One-Event Pass unlocks for this event.</p>
                       <button className="cta" style={{ width: '100%' }} onClick={() => setSheet({ kind: 'pass' })}>{withPassPrice('See the One-Event Pass')}</button>
@@ -19731,7 +19732,7 @@ export default function HostShellV2() {
               const SLOT_OPTS = ['', 'morning', 'midday', 'afternoon', 'evening', 'night'];
               return (
                 <>
-                  <div id="days-plan" className="shelf-label" style={{ marginTop: 'var(--sp-3)' }}>{/couple/i.test(String(event.type || '')) ? 'The trip plan' : 'The weekend plan'} <span className="of">— {/couple/i.test(String(event.type || '')) ? 'day by day' : 'what guests see, day by day'}</span></div>
+                  <div id="days-plan" className="shelf-label" style={{ marginTop: 'var(--sp-3)' }}>{daysPlanLabel(event)} <span className="of">— {/couple/i.test(String(event.type || '')) ? 'day by day' : 'what guests see, day by day'}</span></div>
                   {it.source !== 'host' ? (
                     <>
                       {it.rows.map((r, i) => r.celebration ? (
