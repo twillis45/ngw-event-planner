@@ -13,7 +13,8 @@ import { venueFor } from './venueFor';
 import { clock12 } from './clock';
 import { guestSafeText } from './guestFacing';
 import { guestCountIsConfirmed, guestCountNotice } from './guestCountFor';
-import { STAY_FROM_PICK, STAY_FROM_PLAN, lodgingIsHeld } from './lodgingIntel';
+import { arrivalLines } from './lodgingArrival';
+import { STAY_FROM_PICK, STAY_FROM_PLAN, lodgingIsHeld, isHostBookedRental, guestsBookTheBlock, stayTotals, dollarsText } from './lodgingIntel';
 import { readSplit, settle, formatCents } from './costSplit';
 import { normalizeCvbContact } from './cvbIntel';
 import { incidentPlanFor } from './knowledge/incidentContext';
@@ -303,7 +304,7 @@ export function tripLines(event) {
   const lo = (ev.lodging && typeof ev.lodging === 'object' && !Array.isArray(ev.lodging)) ? ev.lodging : null;
   const stay = lo ? String(lo.hotelName || '').trim() : '';
   let held = false; try { held = !!stay && lodgingIsHeld(ev); } catch { held = false; }
-  if (held) out.push('Staying at ' + stay + (lo.code ? ' · code ' + String(lo.code).trim() : ''));
+  if (held) out.push('Staying at ' + stay + (lo.code && guestsBookTheBlock(ev) ? ' · code ' + String(lo.code).trim() : ''));
   const airports = (Array.isArray(ev.airportOptions) ? ev.airportOptions : [])
     .filter((a) => a && (String(a.code || '').trim() || String(a.name || '').trim())).slice(0, 3)
     .map((a) => { const c = String(a.code || '').trim(); const n = String(a.name || '').trim(); return c && n ? `${n} (${c})` : (n || c); });
@@ -1387,9 +1388,32 @@ export function draftLodgingNote(event, profile = null) {
   // is $X" line alone and left "to get the group rate" and "the group rate goes
   // away" asserting the same un-negotiated claim two lines below it. A gate
   // that covers one of three renderings of a lie is not a gate.
-  const rateNoun = rateWasNegotiated ? 'the group rate' : 'that rate';
+  const rateNoun = rateWasNegotiated ? 'the group rate' : 'the rate';  // 'that rate' read "after that that rate" (audit 2026-12-14)
   const lines = [`Hi everyone — here’s where to stay${forName}:`, ''];
+  // ── A HOUSE THE HOST RENTED IS NOT A ROOM BLOCK (audit 2026-12-14, G4) ────
+  // The host books it once. So no rate per night (that is the whole house), no code (it is the host's own
+  // confirmation), no "book by" (guests book nothing): where we are staying, and what each person owes when
+  // the host typed a total. Only typed fields; a missing share or address is left out, never invented.
+  if (!guestsBookTheBlock(ev)) {
+    lines.push(`We’re staying at ${hotel}.`);
+    const t = stayTotals(ev);
+    if (t.each != null) lines.push(`Each person’s share is about $${t.each.toLocaleString('en-US')} (the stay is $${t.total.toLocaleString('en-US')} for ${t.guests}).`);
+    if (t.deposit != null || t.payBy) {
+      const by = t.payBy ? (() => { try { return fmtLongDate(t.payBy); } catch { return ''; } })() : '';
+      lines.push(t.deposit != null ? `A ${dollarsText(t.deposit)} deposit${by ? ` is due by ${by}` : ' is due'}.` : `Please have your share in by ${by}.`);
+    }
+    lines.push(...arrivalLines(ev));
+    if (backups.length) {
+      lines.push('', 'If it fills up, or you’d rather stay somewhere else:');
+      backups.forEach((b) => { const note = String(b.note || '').trim(); lines.push(`- ${String(b.name).trim()}${note ? ` — ${note}` : ''}`); });
+    }
+    lines.push('', 'Questions? Just reply here.');
+    const hostR = hostName(profile);
+    if (hostR) lines.push('', `— ${hostR}`);
+    return { subject: `Where to stay${forName}`, body: lines.join('\n').trim() };
+  }
   lines.push(rateWasNegotiated ? `We’ve lined up rooms at ${hotel}.` : `We’re staying at ${hotel}.`);
+  lines.push(...arrivalLines(ev));
   if (hasRate && code) lines.push(`The ${rateWord} is $${rate} a night — give them the code ${code} when you book.`);
   else if (hasRate) lines.push(`The ${rateWord} is $${rate} a night.`);
   else if (code) lines.push(`Give them the code ${code} when you book to get ${rateNoun}.`);

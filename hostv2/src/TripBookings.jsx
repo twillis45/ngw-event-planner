@@ -8,6 +8,7 @@ import TripFlights from './TripFlights.jsx';
 import { chosenFare } from '@app/lib/flightFares';
 import { formatCurrency } from '@app/lib/currency';
 import { contactLinks, airlineSite } from '@app/lib/contactLinks';
+import { lodgingIsHeld } from '@app/lib/lodgingIntel';
 import './neu-travelers.css';
 
 const BOOKED = ['Confirmed', 'Booked', 'Paid', 'Deposit Paid'];
@@ -21,8 +22,10 @@ export function tripBookingLines(event) {
     : (Array.isArray(f.options) && f.options.length) ? { done: false, val: f.options.length + (f.options.length === 1 ? ' fare to compare' : ' fares to compare') }
     : { done: false, val: 'Not chosen yet' };
   const lodging = Array.isArray(event.lodging) ? event.lodging.filter(Boolean) : [];
-  const stayName = String((lodging[0] && (lodging[0].name || lodging[0].title)) || event.venue || '').trim();
-  const stay = { done: !!stayName, val: stayName || 'Where you’re staying' };
+  // The stay the stay screen saves is an OBJECT (event.lodging: hotelName, code...), not a list; it is booked once it is held.
+  const saved = (event.lodging && !Array.isArray(event.lodging) && typeof event.lodging === 'object') ? String(event.lodging.hotelName || '').trim() : '';
+  const stayName = String(saved || (lodging[0] && (lodging[0].name || lodging[0].title)) || event.venue || '').trim();
+  const stay = { done: !!stayName && (!saved || lodgingIsHeld(event)), val: stayName || 'Where you’re staying' };
   const rest = (Array.isArray(event.vendors) ? event.vendors : []).filter((v) => v && !v.isInformal)
     .map((v) => ({ id: v.id, label: String(v.name || v.category || 'Booking').trim(), done: BOOKED.includes(v.status), val: v.status || 'Not booked yet' }));
   const lines = [{ k: 'flights', ...flight }, { k: 'stay', ...stay }, ...rest.map((r) => ({ k: 'v-' + r.id, ...r }))];

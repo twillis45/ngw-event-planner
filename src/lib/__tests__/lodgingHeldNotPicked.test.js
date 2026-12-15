@@ -101,7 +101,7 @@ describe('the booking code and the rate deadline reach their engines', () => {
   const heldEvent = (lodging) => ({
     id: 'ev-note', type: 'Birthday', isDestination: true,
     venueCity: 'Santa Fe, NM', date: '2027-09-15', endDate: '2027-09-19',
-    guestCount: 10, lodging,
+    guestCount: 10, lodging: { groupBlock: true, ...lodging },   // the host said it is a group block (re-score N2)
   });
 
   test('the guest note carries a code saved as `code`', () => {
@@ -194,12 +194,12 @@ describe('the guest note only claims a group rate when there was one', () => {
   const body = (lodging) => String(draftLodgingNote({ ...base, lodging }).body || '');
 
   test('a rate the host typed off her confirmation is a GROUP rate', () => {
-    const t = body({ hotelName: 'The Eldorado', rate: 189, from: 'typed off the confirmation' });
+    const t = body({ hotelName: 'The Eldorado', groupBlock: true, rate: 189, from: 'typed off the confirmation' });
     expect(t).toMatch(/The group rate is \$189 a night/);
   });
 
   test('a rate carried in from a shortlist pick is just "the rate"', () => {
-    const t = body({ hotelName: 'The Eldorado', rate: 212, from: STAY_FROM_PICK });
+    const t = body({ hotelName: 'The Eldorado', groupBlock: true, rate: 212, from: STAY_FROM_PICK });
     expect(t).toMatch(/The rate is \$212 a night/);
     expect(t).not.toMatch(/group rate is/);
   });
@@ -261,7 +261,7 @@ describe('a stated plan is not a held room', () => {
   test('the phone number the host typed reaches the note', () => {
     const { draftLodgingNote } = require('../doItForMe');
     const t = String(draftLodgingNote({ ...base, lodging: {
-      hotelName: 'The Eldorado', code: 'NGW1', from: 'typed off the confirmation',
+      hotelName: 'The Eldorado', groupBlock: true, code: 'NGW1', from: 'typed off the confirmation',
       contact: { name: 'Dana', phone: '(505) 988-4455' },
     } }).body || '');
     // "I have told ten people to go book, with a code, and given them no way to

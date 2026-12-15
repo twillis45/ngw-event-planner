@@ -20,7 +20,13 @@
 //
 // NOTHING HERE INVENTS DATA. Every number comes from the engines the live sheet
 // uses. A stage the data has not reached says so plainly.
-import { useMemo, useState, useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useMemo, useState, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import { landOn } from './focusLanding.js';
+import { occasionRequestText, REQUEST_CAVEAT, OCCASION_CHOICES } from '@app/lib/occasionRequest';
+import { copyToClipboard } from '@app/lib/clipboard';
+import { stayAddressPatch } from '@app/lib/lodgingArrival';
+import { clock12 } from '@app/lib/clock';
+import { asksIfAnyoneTravels, TRAVEL_QUESTION } from '@app/lib/destinationAsk';
 // The published rungs of the lodging ladder. Rungs 1-2 are the host's own
 // shortlist and this surface already shows those; 3 and 4 are what there is
 // to say BEFORE they have one.
@@ -35,7 +41,7 @@ import {
   warmUnfurl,
   LODGING_PLATFORM_LABELS,
   lodgingTitleFor, lodgingTitleIsReal, lodgingTrouble, lodgingProvenance, lodgingRankBasis, lodgingPriceHistory,
-  STAY_FROM_CONFIRMATION, STAY_FROM_PLAN, lodgingIsHeld,
+  STAY_FROM_CONFIRMATION, STAY_FROM_PLAN, lodgingIsHeld, stayTotals, isHostBookedRental, isPairTrip, checkTypedDeposit, checkPayBy, dollarsText,
   lookupTargets, needsLookup, isLiveOption,
 } from '@app/lib/lodgingIntel';
 import { buildTravelPlan, nextLodgingStatus, LODGING_STATUS_LABEL } from '@app/lib/travelPlan';
@@ -242,6 +248,16 @@ export default function LodgingCockpit() {
   // `viewing` changes only which stage you LOOK at — it never rewrites the
   // event, so this cannot lie about where the host actually is.
   const [viewing, setViewing] = useState(null);
+  // With the other hooks, ABOVE every early return: a hook below them changes the hook count when the event arrives
+  // after the first render, and the page stopped working (found by lodgingReachesTheAccount).
+  const [venueOpen, setVenueOpen] = useState(false);
+  // A typed town IS the answer to "is anyone traveling in?" (owner ruling 12/14/2026). A plan made before that ruling has the
+  // town and no saved answer: it is saved as yes here, once, instead of being asked. A saved "no" is never overridden.
+  useEffect(() => {
+    try {
+      if (event && event.isDestination == null && asksIfAnyoneTravels(event.type) && String((venueFor(event) || {}).city || '').trim()) patch({ isDestination: true });
+    } catch { /* the question is asked instead */ }
+  }, [event && event.id, event && event.isDestination]);
   // A FOCUS MAY NOT INVENT A STAGE. 'deadline' lives in `picked` and the roster
   // lives in `booked`, but neither screen is honest before a stay is chosen —
   // Picked renders "Nothing picked yet" and WhosBooked has no rate to chase. So
@@ -346,6 +362,25 @@ export default function LodgingCockpit() {
       </Solo></Frame>
     );
   }
+  // BACHELOR, BACHELORETTE, REUNION (owner Q1B, 12/14/2026): the question is asked here, once, instead of a dead end.
+  // Yes opens the cockpit on the next render; no sends her back to the plan, which stays local.
+  if (!derived && asksIfAnyoneTravels(event.type)) {
+    const answeredNo = event.isDestination === false;
+    const toPlan = () => { try { if (typeof window.__ngwEnterShell === 'function' && window.__ngwEnterShell()) return; } catch { /* fall back below */ } window.location.href = window.location.pathname; };
+    return (
+      <Frame><Solo>
+        <p className="lc-eyebrow">{stayHead}</p>
+        <h1 className="lc-h1" data-travel-question>{answeredNo ? 'Everyone is local.' : TRAVEL_QUESTION}</h1>
+        <p className="lc-why">{answeredNo
+          ? 'You said no one is traveling in, so there is no stay to plan. If that changes, say so here.'
+          : 'If people are coming from out of town, this page plans where they all stay. If not, the plan stays as it is.'}</p>
+        <div className="lc-ctas lc-ctas-wrap">
+          <button className="cta" onClick={() => patch({ isDestination: true })}>{answeredNo ? 'Someone is traveling in' : 'Yes, people are traveling in'}</button>
+          <button className="cta soft" onClick={() => { if (!answeredNo) patch({ isDestination: false }); toPlan(); }}>{answeredNo ? 'The rest of the plan' : 'No, it stays local'}</button>
+        </div>
+      </Solo></Frame>
+    );
+  }
   if (!derived) return (
     <Frame><Solo>
       <p className="lc-eyebrow">{stayHead}</p>
@@ -383,6 +418,9 @@ export default function LodgingCockpit() {
   // what put us here, so clearing it is what leaves. No focus target — this
   // one means "back to the whole plan", not to a row.
   const goBackToPlan = () => {
+    // IN PLACE (audit 2026-12-14, dead-ends F4): the shell takes this page's place in the same session, with no
+    // reload and no splash replay. Where that is not available the old full navigation stands.
+    try { if (typeof window.__ngwEnterShell === 'function' && window.__ngwEnterShell()) return; } catch { /* fall back below */ }
     try {
       const u = new URL(window.location.href);
       u.searchParams.delete('demo');
@@ -392,17 +430,10 @@ export default function LodgingCockpit() {
       window.location.href = window.location.pathname;
     }
   };
-  const goAddVenue = () => {
-    try {
-      const u = new URL(window.location.href);
-      u.searchParams.delete('demo');
-      u.searchParams.delete('focus');
-      u.searchParams.set('focus', 'event-venue');
-      window.location.href = u.toString();
-    } catch {
-      window.location.href = window.location.pathname + '?focus=event-venue';
-    }
-  };
+  // "Add the venue address" and "Change it" open the venue field HERE, in this page, and land on it with focus and
+  // the halo (focusLanding's landOn, the one landing every go-fill-this-in CTA ends in). They used to reload the whole
+  // page onto Next step, where ?focus=event-venue is read by nothing (dead-ends audit F4).
+  const goAddVenue = () => setVenueOpen(true);
 
   return (
     <Frame>
@@ -530,7 +561,7 @@ export default function LodgingCockpit() {
               sits above the doors, where it can still stop a host booking a
               room an hour from an unsigned venue. It just no longer answers
               the question "what am I doing here?" before the headline does. */}
-          {addressUnsigned && (
+          {addressUnsigned && stage !== 'booked' && (
             <>{/* ── SHORT, BUT STILL THE WHOLE WARNING (host + board, 2026-09-27)
                 Six lines, 109pt, the tallest block above the fold — warning
                 about a venue address on the screen whose job is finding
@@ -563,11 +594,33 @@ export default function LodgingCockpit() {
               may not invent a stage, so a trip not yet booked landed on the town search. The room plan needs people,
               not a booking: it opens here, above the stage she is really at. */}
           {focus === 'rooms' && stage !== 'booked' && <RoomsFirst event={event} patch={patch} onBack={goBackToPlan} />}
+          {venueOpen && <VenueInPlace event={event} patch={patch} onClose={() => setVenueOpen(false)} />}
           <Body stage={stage} event={event} intel={intel} patch={patch} focus={focus} onDone={goBackToPlan} />
           <EventPicker events={events} eventId={eventId} onPick={(id) => { setEventId(id); setViewing(null); }} />
         </main>
       </div>
     </Frame>
+  );
+}
+
+// The venue field, opened in the cockpit itself. Same field the plan's Venue part writes (`venue`); saving it names the
+// venue, which is what takes the "venue address isn't set" guard away.
+function VenueInPlace({ event, patch, onClose }) {
+  const [v, setV] = useState(() => { try { return String(venueFor(event).display || '').trim(); } catch { return ''; } });
+  const ref = useRef(null);
+  useEffect(() => { const t = setTimeout(() => { if (ref.current) landOn(ref.current); }, 30); return () => clearTimeout(t); }, []);
+  const save = () => { const t = v.trim(); if (!t) { if (ref.current) landOn(ref.current); return; } patch({ venue: t }); onClose(); };
+  return (
+    <Panel label="THE VENUE">
+      <p className="lc-note">Where the event happens. Rooms are chosen near it.</p>
+      <div className="lc-row-form">
+        <input ref={ref} className="lc-field" id="lc-venue" data-venue-field value={v} onChange={(e) => setV(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') save(); }}
+          placeholder="For example: Elm Court Hall, or 42 Elm Ct" aria-label="Venue name or address" />
+        <button className="cta" onClick={save}>Save the venue</button>
+        <button className="cta soft" onClick={onClose}>Not now</button>
+      </div>
+    </Panel>
   );
 }
 
@@ -2378,7 +2431,7 @@ function Choices({ opts, event, intel, scores, recPick, basis, onPick, onGone, o
               <div className="lc-card-body">
                 {hist && <p className="lc-card-was">{hist.full}</p>}
                 {sc && sc.met && sc.met.length > 0 && (
-                  <div className="lc-chips">
+                  <div className="chips">
                     {sc.met.slice(0, 3).map((m) => <span className="lc-chip" key={m}>{m}</span>)}
                   </div>
                 )}
@@ -3003,7 +3056,7 @@ function StayDetails({ event, patch }) {
   const save = () => patch({
     ...withStayRow(),
     lodging: {
-      ...stay,
+      ...latestStay(event),
       ...(effTotal != null ? { totalCost: effTotal } : null),
       ...(num(rate) != null ? { rate: num(rate) } : null),
       ...(code.trim() ? { code: code.trim(), bookingCode: code.trim() } : null),
@@ -3037,6 +3090,18 @@ function StayDetails({ event, patch }) {
         {insure && <p className="lc-note" role="note">Travel insurance, if you want it, usually runs 4–10% of what is prepaid: {formatCurrency(insure.low)}–{formatCurrency(insure.high)} ({insureMark}). Source: Squaremouth, 2026.</p>}
         <input className="lc-field" placeholder="Confirmation number" value={code}
           onChange={(e) => setCode(e.target.value)} aria-label="Confirmation number" />
+        {!isHostBookedRental(event) && !isPairTrip(event) && (
+          <div className="lc-block-ask" data-group-block>
+            <span className="lc-field-label" id="lc-group-block-q">Is this a group room block guests book with?</span>
+            <div className="chips" role="group" aria-labelledby="lc-group-block-q">
+              {[[true, 'Yes'], [false, 'No']].map(([v, label]) => (
+                <button key={label} type="button" className="chip" aria-pressed={(stay.groupBlock === true) === v}
+                  onClick={() => patch({ lodging: { ...latestStay(event), groupBlock: v } })}>{label}</button>
+              ))}
+            </div>
+            <p className="lc-note">{stay.groupBlock === true ? 'Guests are shown this stay’s rate, booking code and book-by date.' : 'Guests are shown only the place and address, never your booking code or rate. Say yes if guests book their own rooms with a block code.'}</p>
+          </div>
+        )}
         <input className="lc-field" placeholder="Booking or resort web address" value={link} inputMode="url" autoCapitalize="none"
           onChange={(e) => setLink(e.target.value)} aria-label="Booking or resort web address" />
         {badLink && <p className="grounding warn-note" role="status">That does not look like a web address yet. It is saved as typed.</p>}
@@ -3069,7 +3134,7 @@ function Picked({ event, intel, patch, focus }) {
   // what it is, with the one next step: say when the rooms are held.
   const stayRec = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
   // A plan for two (the type says couples, or two guests) books a room, not a block of rooms.
-  const twoOfYou = /couple/i.test(String(event.type || '')) || Number(event.guestCount) === 2;
+  const twoOfYou = isPairTrip(event);
   if (!chosen && String(stayRec.hotelName || '').trim() && stayRec.from === STAY_FROM_PLAN) {
     return (
       <>
@@ -3162,10 +3227,10 @@ function Picked({ event, intel, patch, focus }) {
       <div className="lc-row-form">
         <input className="lc-field" placeholder="Booking code" value={code}
           onChange={(e) => setCode(e.target.value)} aria-label="Booking code" />
-        <label className="lc-field-label" htmlFor="lc-rate-ends">Group rate ends</label>
+        <label className="lc-field-label" htmlFor="lc-rate-ends">{isHostBookedRental(event) ? 'Booking deadline' : isPairTrip(event) ? 'Rate ends' : 'Group rate ends'}</label>
         <input className="lc-field" id="lc-rate-ends" type="date" value={rateEnds}
           onChange={(e) => setRateEnds(e.target.value)}
-          aria-label="Last day to book at the group rate"
+          aria-label={isHostBookedRental(event) ? 'Last day to book this place' : isPairTrip(event) ? 'Last day to book at this rate' : 'Last day to book at the group rate'}
           /* THE LANDING. Same idiom the shell uses at every focus row —
              scrollIntoView, block:'center', no focus() call. Focusing a date
              input pops the picker on some platforms, which is a modal dialog
@@ -3194,6 +3259,145 @@ function goToGettingHere() {
   } catch { window.location.href = window.location.pathname + '?open=air'; }
 }
 
+// ONE LODGING TOTAL (audit 2026-12-14, G5): the total the host typed, what that comes to a person and a night.
+// Division only (lib stayTotals over perHead.js); nothing is collected from anyone.
+// The newest saved stay, read from the store at the moment of a write. The typed fields below save on blur and on change in
+// quick succession (a blur and the next field's change can land in one React batch), so each write merges onto what is
+// stored, never onto the render's copy.
+const latestStay = (event) => {
+  try {
+    const e = (loadCustomEvents() || []).find((x) => x && x.id === event.id);
+    if (e && e.lodging && typeof e.lodging === 'object') return e.lodging;
+  } catch { /* fall back to the render's copy */ }
+  return (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
+};
+
+function StayTotal({ event, patch }) {
+  const t = stayTotals(event);
+  const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
+  // TYPED ONLY (owner Q2A, 12/14/2026): the deposit each person puts down and the day they do it by. The share is the
+  // one stayTotals gives (perHead.js); nothing here collects, charges or sends anything.
+  const [dep, setDep] = useState(stay.depositEach ? String(stay.depositEach) : '');
+  const [depMsg, setDepMsg] = useState({ error: '', warn: '' });
+  const [payMsg, setPayMsg] = useState('');
+  // Typed money is checked before it is saved: digits and one decimal point, never more than the whole stay, a warning
+  // when it is more than one person's share. A refused entry is not saved and says why.
+  const saveDep = () => {
+    const r = checkTypedDeposit(dep, { each: t.each, total: t.total });
+    if (r.error) {
+      // the refused text does not stay in the field: it goes back to the value that is still saved, and the line says so
+      const kept = Number(latestStay(event).depositEach);
+      setDepMsg({ error: kept > 0 ? `${r.error} Still using ${dollarsText(kept)}.` : r.error, warn: '' });
+      setDep(kept > 0 ? String(kept) : '');
+      return;
+    }
+    setDepMsg({ error: '', warn: r.warn });
+    patch({ lodging: { ...latestStay(event), depositEach: r.value == null ? '' : r.value } });
+    setDep(r.value == null ? '' : String(r.value));
+  };
+  const savePayBy = (v) => {
+    const d = new Date(); const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const r = checkPayBy(v, today);
+    if (r.error) {
+      const kept = String(latestStay(event).payBy || '');
+      setPayMsg(kept ? `${r.error} Still using ${new Date(kept + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}.` : r.error);
+      return;
+    }
+    setPayMsg('');
+    patch({ lodging: { ...latestStay(event), payBy: r.value } });
+  };
+  if (t.total == null) return null;
+  const by = t.payBy ? new Date(t.payBy + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : null;
+  return (
+    <Panel label="THE STAY’S COST">
+      <p className="lc-strong" data-stay-total>{formatCurrency(t.total)} for the stay</p>
+      {t.each != null && <p className="lc-note" data-stay-each>{formatCurrency(t.each)} each · {t.guests} {t.guests === 1 ? 'person' : 'people'}</p>}
+      {t.perNight != null && <p className="lc-note" data-stay-night>{formatCurrency(t.perNight)} a night · {t.nights} night{t.nights === 1 ? '' : 's'}</p>}
+      {(t.deposit != null || by) && (
+        <p className="lc-note" data-stay-deposit>
+          {t.deposit != null ? `${formatCurrency(t.deposit)} deposit each` : 'Each person’s share'}{by ? ` · due ${by}` : ''}
+        </p>
+      )}
+      <div className="lc-row-form">
+        <label className="lc-field-label" htmlFor="lc-dep-each">Deposit each person puts down</label>
+        <input className="lc-field lc-field-sm" id="lc-dep-each" inputMode="decimal" placeholder="Amount in dollars" value={dep}
+          onChange={(e) => setDep(e.target.value)} onBlur={saveDep} aria-label="Deposit for each person" aria-invalid={depMsg.error ? 'true' : undefined} />
+        {depMsg.error && <p className="lc-field-msg" role="alert" data-dep-error>{depMsg.error}</p>}
+        {!depMsg.error && depMsg.warn && <p className="lc-field-msg" data-dep-warn>{depMsg.warn}</p>}
+        <label className="lc-field-label" htmlFor="lc-pay-by">Each person’s share is due by</label>
+        <input className="lc-field lc-field-sm" id="lc-pay-by" type="date" value={stay.payBy || ''}
+          onChange={(e) => savePayBy(e.target.value)} aria-label="Date each person’s share is due" aria-invalid={payMsg ? 'true' : undefined} />
+        {payMsg && <p className="lc-field-msg" role="alert" data-payby-error>{payMsg}</p>}
+      </div>
+      <p className="lc-note" data-stay-collect>You collect these yourself, through your own payment app. This app does not take or track payments.</p>
+    </Panel>
+  );
+}
+
+// THE OCCASION NOTE (owner Q3A, 12/14/2026): what the trip is for, typed, and the line to copy to the front desk. Open by
+// default for two people, folded away on a group trip. Nothing is sent; the copy is the host's to paste.
+function OccasionRequest({ event, patch, open }) {
+  const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
+  const note = String(stay.occasion || '');
+  const text = occasionRequestText(note);
+  const [copied, setCopied] = useState('');
+  return (
+    <details className="lc-fold" open={open} data-occasion>
+      <summary className="lc-note" style={{ cursor: 'pointer' }}>An occasion to mention to the hotel</summary>
+      <Panel label="THE OCCASION">
+        <div className="chips">
+          {OCCASION_CHOICES.map((c) => (
+            <button key={c} type="button" className="chip" aria-pressed={note === c} onClick={() => patch({ lodging: { ...latestStay(event), occasion: note === c ? '' : c } })}>{c.replace(/^(our|a) /, '')}</button>
+          ))}
+        </div>
+        <label className="lc-field-label" htmlFor="lc-occasion">What are you celebrating?</label>
+        <input className="lc-field" id="lc-occasion" placeholder="our anniversary" value={note}
+          onChange={(e) => patch({ lodging: { ...latestStay(event), occasion: e.target.value } })} aria-label="The occasion" />
+        {text && (<>
+          <pre className="lc-draft" data-occasion-text>{text}</pre>
+          <p className="lc-note" data-occasion-caveat>{REQUEST_CAVEAT}</p>
+          <button className="cta" onClick={() => { copyToClipboard(text, 'Copied'); setCopied('Copied. Paste it into your booking or an email to the hotel.'); }}>Copy the wording</button>
+          {copied && <p className="lc-note">{copied}</p>}
+        </>)}
+      </Panel>
+    </details>
+  );
+}
+
+// THE ARRIVAL DETAILS (owner Q3A follow-on, 12/14/2026): typed off the confirmation, nothing looked up. The address also
+// becomes the plan's place (lib/lodgingArrival), so the hero and the note to the group say where everyone is going.
+function ArrivalDetails({ event, patch }) {
+  const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
+  const [addr, setAddr] = useState(String(stay.address || ''));
+  const [notes, setNotes] = useState(String(stay.arrivalNotes || ''));
+  const set = (k) => (e) => patch({ lodging: { ...latestStay(event), [k]: e.target.value } });
+  const c = (stay.contact && typeof stay.contact === 'object') ? stay.contact : {};
+  const who = [c.name, c.phone].map((x) => String(x || '').trim()).filter(Boolean).join(' · ');
+  return (
+    <Panel label="GETTING IN">
+      <div className="lc-row-form">
+        <label className="lc-field-label" htmlFor="lc-checkin">Check-in time</label>
+        <input className="lc-field lc-field-sm" id="lc-checkin" type="time" value={stay.checkInTime || ''} onChange={set('checkInTime')} aria-label="Check-in time" />
+        <label className="lc-field-label" htmlFor="lc-checkout">Check-out time</label>
+        <input className="lc-field lc-field-sm" id="lc-checkout" type="time" value={stay.checkOutTime || ''} onChange={set('checkOutTime')} aria-label="Check-out time" />
+        <label className="lc-field-label" htmlFor="lc-stay-address">Address of the place</label>
+        <input className="lc-field" id="lc-stay-address" placeholder="Street address" value={addr}
+          onChange={(e) => setAddr(e.target.value)} onBlur={() => patch(stayAddressPatch({ ...event, lodging: latestStay(event) }, addr))} aria-label="Address of the place you are staying" />
+        <label className="lc-field-label" htmlFor="lc-arrival-notes">Arrival notes</label>
+        <input className="lc-field" id="lc-arrival-notes" placeholder="Gate code, where to park, who meets you" value={notes}
+          onChange={(e) => setNotes(e.target.value)} onBlur={() => patch({ lodging: { ...latestStay(event), arrivalNotes: notes } })} aria-label="Arrival notes" />
+      </div>
+      {(clock12(stay.checkInTime) || clock12(stay.checkOutTime) || String(stay.address || '').trim() || who) && (
+        <p className="lc-note" data-arrival-summary>
+          {[clock12(stay.checkInTime) && `In ${clock12(stay.checkInTime)}`, clock12(stay.checkOutTime) && `out ${clock12(stay.checkOutTime)}`,
+            String(stay.address || '').trim(), who && `Host: ${who}`].filter(Boolean).join(' · ')}
+        </p>
+      )}
+      <p className="lc-note">Typed by you. Nothing here is looked up, and it goes out only when you copy it.</p>
+    </Panel>
+  );
+}
+
 function Booked({ event, patch, focus, onDone }) {
   const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
   const md = (event.moneyDates && typeof event.moneyDates === 'object') ? event.moneyDates : {};
@@ -3208,12 +3412,14 @@ function Booked({ event, patch, focus, onDone }) {
       return lg.notBookedCount;
     } catch { return null; }
   })();
+  const pair = isPairTrip(event);   // the two of you: no group desk, headcount, room roster or note to a group
+  const rented = isHostBookedRental(event);   // the host books a house once: the count is beds, not rooms the guests book
   return (
     <>
-      {roomCount != null && (
+      {roomCount != null && !pair && (
         <div className="neu-lc-count" data-neu-lc-count>
           <p className="neu-lc-count-t">
-            On the books · {roomCount > 0 ? 'still need a room' : (lodgingIsHeld(event) ? 'everyone has a room' : 'everyone says they have a room')}
+            On the books · {roomCount > 0 ? (rented ? 'still need a bed' : 'still need a room') : (rented ? 'everyone has a bed' : (lodgingIsHeld(event) ? 'everyone has a room' : 'everyone says they have a room'))}
           </p>
           {roomCount > 0 && <p className="neu-lc-count-n">{roomCount}</p>}
         </div>
@@ -3224,11 +3430,14 @@ function Booked({ event, patch, focus, onDone }) {
             ? `Booking code ${String(stay.code || stay.bookingCode).trim()}`
             : 'No booking code on file'} />
       </Panel>
+      <StayTotal event={event} patch={patch} />
+      <OccasionRequest event={event} patch={patch} open={pair} />
+      <ArrivalDetails event={event} patch={patch} />
       <StayDetails event={event} patch={patch} />
       <Panel label="THE MONEY-SAFE DATES">
         <p className="lc-note">Copy these off the booking confirmation — they are the ones with a deadline.</p>
         {[['refundDeadline', 'Refund window closes'], ['installmentDue', 'Next payment due'],
-          ['headcountDue', 'Final headcount due']].map(([k, label]) => (
+          ['headcountDue', 'Final headcount due']].filter(([k]) => !((isPairTrip(event) || isHostBookedRental(event)) && k === 'headcountDue')).map(([k, label]) => (
           <div key={k} className="lc-date" data-set={md[k] ? '1' : undefined}>
             <i className="neu-lc-led" aria-hidden="true" />
             <span className="lc-row-label">{label}</span>
@@ -3238,9 +3447,9 @@ function Booked({ event, patch, focus, onDone }) {
       </Panel>
       <StayContact event={event} patch={patch} />
       <Backups event={event} patch={patch} />
-      <RoomPlan event={event} patch={patch} focus={focus} />
-      <WhosBooked event={event} patch={patch} focus={focus} />
-      <GuestNote event={event} />
+      {!pair && <RoomPlan event={event} patch={patch} focus={focus} />}
+      {!rented && !pair && <WhosBooked event={event} patch={patch} focus={focus} />}
+      {!pair && <GuestNote event={event} />}
       {/* NOT A DEAD END (owner screenshot 12/9 10:56 PM, "Dead end"): the stay is on the books, so the page hands back
           to the plan with one lit key, the same move as "The rest of the plan" above. The dates and the room plan above
           stay here to come back to. */}
@@ -3282,14 +3491,16 @@ function StayContact({ event, patch }) {
   const c = normalizeCvbContact({ name, phone });
   const town = String(venueFor(event).city || '').trim();
   const hotel = String(stay.hotelName || '').trim();
+  const two = isPairTrip(event);
+  const house = isHostBookedRental(event);   // a rented house: the host or owner, not a group sales desk
   return (
     <Panel label="WHO TO CALL">
-      <p className="lc-note">A block is a phone call, not a checkout. Keep the desk’s number where the dates are.</p>
+      <p className="lc-note">{house ? 'Keep the host’s number where the dates are.' : two ? 'Keep the front desk’s number where the dates are.' : 'A block is a phone call, not a checkout. Keep the desk’s number where the dates are.'}</p>
       <div className="lc-row-form">
         <input className="lc-field" value={name} onChange={(e) => setName(e.target.value)}
-          placeholder="Group sales contact" aria-label="Group sales contact name" />
+          placeholder={house ? 'Host name' : two ? 'Contact name' : 'Group sales contact'} aria-label={house ? 'Host name' : two ? 'Front desk contact name' : 'Group sales contact name'} />
         <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <ContactInput kind="phone" label="Group sales phone number" className="lc-field" value={phone} onWrite={setPhone}
+          <ContactInput kind="phone" label={house ? 'Host phone number' : two ? 'Front desk phone number' : 'Group sales phone number'} className="lc-field" value={phone} onWrite={setPhone}
             placeholder="Phone" problemClassName="grounding warn-note" />
         </span>
         <button className="cta" disabled={!name.trim() && !phone.trim()}
@@ -3300,12 +3511,12 @@ function StayContact({ event, patch }) {
       {c && contactHref('call', c.phone) && (
         <ContactLink kind="call" value={c.phone} detail={`${c.name || hotel || 'the hotel'} · ${c.phone}`} />
       )}
-      {!(c && contactHref('call', c.phone)) && (hotel || town) && (
+      {!house && !(c && contactHref('call', c.phone)) && (hotel || town) && (
         // No number yet. A LABELLED search is truthful; a fabricated number is
         // not. Same shape cvbIntel already uses for the bureau.
         <a className="cta soft" target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}
-          href={`https://www.google.com/search?q=${encodeURIComponent(`${town} ${hotel} group sales room block`.trim())}`}>
-          Find their group sales desk <Glyph name="external" size={12} />
+          href={`https://www.google.com/search?q=${encodeURIComponent(`${town} ${hotel} ${two ? 'hotel phone number' : 'group sales room block'}`.trim())}`}>
+          {two ? 'Find their number' : 'Find their group sales desk'} <Glyph name="external" size={12} />
         </a>
       )}
     </Panel>
@@ -3395,7 +3606,7 @@ function Backups({ event, patch }) {
       {/* travelPlan keeps `{name, note}` and drops any row with no name
           (travelPlan.js:328-331); draftLodgingNote reads them into the guest
           note. Same field names, so what is typed here is what those read. */}
-      <p className="lc-note">Rooms sell out. A second place, named now, is what the group gets told instead of nothing.</p>
+      <p className="lc-note">{isHostBookedRental(event) ? 'Rentals get taken. A second place, named now, is what you fall back on.' : isPairTrip(event) ? 'Rooms sell out. A second place, named now, is the one the two of you fall back on.' : 'Rooms sell out. A second place, named now, is what the group gets told instead of nothing.'}</p>
       {shown.map((b, i) => (
         <div key={i} className="lc-row-form">
           <input className="lc-field" value={b.name || ''} onChange={setAt(i, 'name')}
@@ -3994,6 +4205,8 @@ const CSS = `
 .lc-body{color:var(--ink-soft);margin:0 0 6px;}
 .lc-strong{font:650 17px/1.3 Inter,sans-serif;margin:0 0 6px;}
 .lc-note{font:400 11px/1.5 Inter,sans-serif;color:var(--faint);margin:10px 0 0;}
+/* A refusal or warning on a typed field: the honey ground and its own ink (--honey / --on-honey, 7.65:1 in both themes), 12px. */
+.lc-field-msg{font:650 12px/1.5 Inter,sans-serif;background:var(--honey);color:var(--on-honey);border-radius:var(--r-sm);padding:2px var(--sp-2);margin:6px 0 0;width:fit-content;max-width:100%;box-sizing:border-box;}
 /* The regional band, before the host has a shortlist. Banded like the rest of
    this cockpit and deliberately QUIET: it is context for a search, not a
    verdict on one, and the published rungs must never out-shout the host's own

@@ -31,6 +31,7 @@ import { spanNights, spanEnd, localISO } from './dates';
 import { BOOKING_RISK_SOURCES } from './knowledge/bookingRiskContext';
 import { venueFor } from './venueFor';
 import { guestCountFor } from './guestCountFor';
+import { perHeadOf } from './perHead';
 import { accessNeedsFor } from './accessNeeds';
 import { isListingPhoto } from './lodgingBookmarklet';
 import { googleTravelTs } from './googleTravelTs';
@@ -3077,6 +3078,7 @@ export function lodgingStage(event, intel) {
     booked: {
       title: 'The stay is on the books.',
       why: 'What is watched from here: the refund window, the next payment, and who still needs a room.',
+      whyForTwo: 'What is watched from here: the refund window and the next payment.',
       act: 'Open the money dates',
     },
   };
@@ -3087,7 +3089,7 @@ export function lodgingStage(event, intel) {
     index: LODGING_STAGES.indexOf(stage),
     total: LODGING_STAGES.length,
     title: c.title,
-    why: c.why,
+    why: (isPairTrip(ev) && c.whyForTwo) ? c.whyForTwo : c.why,
     act: c.act,
     counts: { options: opts.length, fits, guests },
     // Every stage stays REACHABLE — the point is that only one is loud, not
@@ -3356,6 +3358,10 @@ export function lodgingCommitted(event) {
   // correct rather than under-counting.
   const rows = Array.isArray(event && event.budget) ? event.budget : [];
   const label = String(chosen.label || '').trim().toLowerCase();
+  // The typed stay is the budget's 'trip-stay' row (tripBudget.js). It carries
+  // `category`, not `label`, so the label test below never saw it: the chosen
+  // listing was added on top of the typed total (audit 2026-12-14, G3).
+  if (rows.some((r) => r && r.id === 'trip-stay' && Number(r.budgeted) > 0)) return 0;
   const already = rows.some((r) => {
     const l = String((r && r.label) || '').trim().toLowerCase();
     if (!l) return false;
@@ -3526,4 +3532,140 @@ export function backupFromRunnerUp(event, intel) {
 // Proof helper: every guidance source id must resolve in the booking registry.
 export function lodgingGuidanceSourcesResolve(intel) {
   return (intel.guidance || []).every((g) => (g.sources || []).every((id) => BOOKING_RISK_SOURCES[id]));
+}
+
+/**
+ * THE ONE LODGING TOTAL (lodging audit 2026-12-14, G5). The booked stage carried two
+ * totals: the picked listing's $2,180 (and a nightly rate worked out from it) beside
+ * the $3,200 the host typed. The host's typed total is the one that stands: the stay's
+ * `totalCost`, or the budget's 'trip-stay' row it is written to. Per-person share is
+ * that total over the host's own headcount, per night is that total over the nights
+ * the plan's dates span. Nothing is collected from anyone; this only divides what
+ * she typed. null for any piece that cannot be known (never a guess).
+ */
+export function stayTotals(event) {
+  const ev = event || {};
+  const lo = (ev.lodging && typeof ev.lodging === 'object') ? ev.lodging : {};
+  const rows = Array.isArray(ev.budget) ? ev.budget : [];
+  const row = rows.find((r) => r && r.id === 'trip-stay');
+  const pos = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null; };
+  const total = pos(lo.totalCost) != null ? pos(lo.totalCost) : (row ? pos(row.budgeted) : null);
+  // TYPED ONLY (owner Q2A, 12/14/2026): what each person puts down and the day they pay it by. The app collects nothing.
+  const deposit0 = pos(lo.depositEach);
+  const payBy = /^\d{4}-\d{2}-\d{2}$/.test(String(lo.payBy || '')) ? String(lo.payBy) : null;
+  const deposit = deposit0 != null && (total == null || deposit0 <= total) ? deposit0 : null;
+  if (total == null) return { total: null, guests: null, each: null, nights: null, perNight: null, deposit, payBy };
+  // The division is perHead.js's (the one per-head rule: whose number is the headcount), never a second one here.
+  let ph = null;
+  try { ph = perHeadOf(total, ev); } catch (_e) { ph = null; }
+  let nights = null;
+  try { nights = Number(spanNights(ev)) || null; } catch (_e) { nights = null; }
+  return {
+    total,
+    guests: ph ? ph.heads : null,
+    each: ph ? ph.each : null,
+    nights,
+    perNight: nights ? Math.round(total / nights) : null,
+    deposit,
+    payBy,
+  };
+}
+
+/**
+ * Is this stay a HOUSE THE HOST RENTS (books once, for everyone)? Told beats inferred, the same ladder the kitchen
+ * uses: a room-block answer says no; a rental answer says yes; otherwise the stay's own link (or the chosen
+ * listing's) on a whole-home platform says yes. Guests of a rental book nothing, so room-block words do not fit it.
+ */
+export function isHostBookedRental(event) {
+  const ev = event || {};
+  const picks = (ev.foodChoices && typeof ev.foodChoices === 'object') ? ev.foodChoices : {};
+  const told = kitchenFromLodgingPick(String(picks.dest_lodging || '').trim());
+  if (told === false) return false;
+  if (told === true) return true;
+  const lo = (ev.lodging && typeof ev.lodging === 'object') ? ev.lodging : {};
+  const opts = Array.isArray(ev.lodgingOptions) ? ev.lodgingOptions : [];
+  const chosen = opts.find((o) => o && o.status === 'chosen');
+  return [lo.url, chosen && chosen.url].some((u) => { const p = lodgingPlatformFor(u); return p === 'airbnb' || p === 'vrbo'; });
+}
+
+/**
+ * A plan for two (a couple's trip, or a headcount of two). Its stay is one room the two of them book; the
+ * group-sales words (a block, a group desk, a final headcount, "what the group gets told") do not fit it.
+ * The same test the stay screen already used for "You're staying at" (cockpit Picked), kept in one place.
+ */
+export function isPairTrip(event) {
+  const ev = event || {};
+  // The count is saved as guestEstimate at creation and guestCount once she settles it: read whichever is there.
+  const n = ev.guestCount != null && ev.guestCount !== '' ? ev.guestCount : ev.guestEstimate;
+  return /couple/i.test(String(ev.type || '')) || Number(n) === 2;
+}
+
+/**
+ * The STAY line a guest reads on the invite (lodging audit round 2, N2). A house the host rented books once, so a guest
+ * sees where it is (and the address when typed) and nothing to book: not the host's own confirmation code, not the whole
+ * house's nightly rate, not a book-by date. A room block or a hotel the host negotiated keeps its rate, code and cutoff.
+ */
+export function inviteStayLine(event) {
+  const lo = (event && event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
+  const name = String(lo.hotelName || '').trim();
+  if (!name) return '';
+  // Only a room block the HOST negotiated for a group carries a rate, a code and a cutoff the guests need. A rented house or a
+  // stay for two is the host's own booking: the guests are told where, never the host's confirmation code or the nightly rate.
+  if (!guestsBookTheBlock(event)) {
+    const addr = String(lo.address || '').trim();
+    return name + (addr ? ` · ${addr}` : '');
+  }
+  const from = String(lo.from || '');
+  const fmt = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); } catch { return ''; } };
+  return name
+    + (lo.rate ? ` · $${lo.rate}/night${(from !== STAY_FROM_PICK && from !== STAY_FROM_PLAN) ? ' group rate' : ''}` : '')
+    + (lo.code ? ` · code ${lo.code}` : '')
+    + (lo.deadline ? ` · book by ${fmt(lo.deadline)}` : '');
+}
+
+/**
+ * Do the guests book their own rooms in a block the host set up? Only when the host SAID so ("Is this a group room block
+ * guests book with?" on the stay form, `lodging.groupBlock === true`). The app cannot tell a block code from the host's own
+ * confirmation code, so with no answer the guests see the place and address only. A rented house (the host books it once)
+ * and a stay for two (the couple's own booking) are never a block. It is the ONE gate for every guest-facing line that
+ * would print the booking code, the nightly rate or a book-by date: the invite, the invite text, the where-to-stay note.
+ * UNDO / flip the default: `=== true` below becomes `!== false`, and an unanswered hotel shows its block terms again.
+ */
+export function guestsBookTheBlock(event) {
+  const lo = (event && event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
+  return lo.groupBlock === true && !isHostBookedRental(event) && !isPairTrip(event);
+}
+
+/**
+ * Typed money for the stay (deposit each). Digits and one decimal point only, optionally a leading $ and thousands commas:
+ * no sign, no exponent, no letters. Returns { value, error, warn }. `value` is null when nothing is saved: blank (clears it)
+ * or refused (error says why, in plain words). `each` is the person's share and `total` the whole stay, both optional:
+ * more than the whole stay is refused; more than one person's share is saved with a warning to check it.
+ */
+export function checkTypedDeposit(text, { each = null, total = null } = {}) {
+  const raw = String(text == null ? '' : text).trim();
+  if (!raw) return { value: null, error: '', warn: '' };
+  const plain = raw.replace(/^\$\s*/, '');
+  if (!/^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/.test(plain)) return { value: null, error: 'Type the amount in dollars, like 250 or 250.50.', warn: '' };
+  const n = Math.round(Number(plain.replace(/,/g, '')) * 100) / 100;
+  if (!(n > 0)) return { value: null, error: 'Type an amount above zero.', warn: '' };
+  if (total != null && n > total) return { value: null, error: `That is more than the whole stay ($${total.toLocaleString('en-US')}). Type what each person puts down.`, warn: '' };
+  if (each != null && n > each) return { value: n, error: '', warn: `That is more than each person’s share ($${each.toLocaleString('en-US')}). Check it is what you mean.` };
+  return { value: n, error: '', warn: '' };
+}
+
+/** A day each person's share is due by: a real YYYY-MM-DD, today or later. `today` is a YYYY-MM-DD string. */
+export function checkPayBy(iso, today) {
+  const v = String(iso || '').trim();
+  if (!v) return { value: '', error: '' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(new Date(v + 'T12:00:00').getTime())) return { value: '', error: 'Pick a real date.' };
+  if (today && v < today) return { value: '', error: 'That date has passed. Pick a day from today on.' };
+  return { value: v, error: '' };
+}
+
+/** A dollar amount for a message: whole dollars plain, cents with two places. */
+export function dollarsText(n) {
+  const x = Number(n);
+  if (!Number.isFinite(x)) return '';
+  return '$' + (Number.isInteger(x) ? x.toLocaleString('en-US') : x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 }

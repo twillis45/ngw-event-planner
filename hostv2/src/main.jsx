@@ -181,6 +181,26 @@ const hostPhotoInThisBrowser = () => {
     : demo === 'lodging'
       ? import('./LodgingCockpit.jsx').then(m => <m.default />)
       : import('./HostShellV2.jsx').then(m => <m.default />);
+  // THE COCKPIT'S WAY BACK, IN PLACE (dead-ends audit F4): the stay cockpit is its own page, and leaving it reloaded
+  // the whole app and replayed the splash. This swaps the shell in under the same root, same session, with the
+  // address cleaned of ?demo and the splash told it has already played. Returns true when it took over.
+  if (demo === 'lodging') {
+    window.__ngwEnterShell = () => {
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.delete('demo'); u.searchParams.delete('focus');
+        window.history.pushState(null, '', u.pathname + u.search + u.hash);
+        window.__ngwNoSplash = true;
+        // The shell seeds its state from CUSTOM_EVENTS_AT_LOAD, read when the app started. Edits made on the stay page since
+        // then (the answer to "is anyone traveling in?", a typed town) would be written over by that stale copy: refresh it
+        // in place from the store first.
+        import('./eventPool.js').then((pool) => {
+          try { const fresh = pool.loadCustomEvents() || []; pool.CUSTOM_EVENTS_AT_LOAD.splice(0, pool.CUSTOM_EVENTS_AT_LOAD.length, ...fresh); } catch { /* the shell falls back to what it had */ }
+        }).catch(() => {}).then(() => import('./HostShellV2.jsx')).then((m) => mount(<m.default />));
+        return true;
+      } catch { return false; }
+    };
+  }
   load.then(mount).catch((err) => {
     // A chunk that fails to load must say so, not hang on a blank frame — and
     // it must be reported, because a host who sees this sees a dead app.

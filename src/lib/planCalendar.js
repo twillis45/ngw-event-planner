@@ -25,6 +25,8 @@ import { isVendorBooked } from './workstreams';
 import { vendorDisplayName } from './vendorDisplayName';
 import { stepTitle } from './dayOfEdits';
 import { deriveHelperResponsibilities } from './helperResponsibility';
+import { moneyDatesFor } from './moneyDates';
+import { isPairTrip, isHostBookedRental } from './lodgingIntel';
 
 const DAY = (iso) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
@@ -154,6 +156,22 @@ export function calendarItems(event, now) {
     }
   }
   if (start) items.push(...hostWork(ev, start, today));
+  // THE STAY'S TYPED DATES (lodging audit 2026-12-14, D2): the booked stage says the refund window, the next payment and
+  // the rate deadline are "watched", and the Calendar showed none of them. Each is on its own day, from what the host typed.
+  try {
+    const stay = ev.lodging && typeof ev.lodging === 'object' ? ev.lodging : {};
+    const where = String(stay.hotelName || '').trim();
+    const two = isPairTrip(ev);
+    const house = isHostBookedRental(ev);   // a rented house has no group rate and no headcount to give a desk
+    const rows = [];
+    for (const r of (moneyDatesFor(ev, now).rows || [])) {
+      if ((two || house) && r.key === 'headcount') continue;
+      rows.push({ id: 'stay-' + r.key, date: r.date, label: r.label + (where ? ' · ' + where : ''), detail: r.note, overdue: r.passed });
+    }
+    const rate = DAY(stay.deadline);
+    if (rate) rows.push({ id: 'stay-rate', date: localISO(rate), label: (house ? 'Booking deadline' : two ? 'Rate ends' : 'Group rate ends') + (where ? ' · ' + where : ''), detail: 'the last day to book at that rate', overdue: localISO(rate) < today });
+    for (const r of rows) items.push({ kind: 'money', done: false, ...r });
+  } catch (_e) { /* no typed dates, nothing to place */ }
   // Her own dates (gap 17): on their day, with or without the event's date.
   for (const o of ownDatesOf(ev)) {
     items.push({ id: 'own-' + o.id, date: o.date, kind: 'own', label: o.title, done: false, overdue: false,

@@ -1,0 +1,83 @@
+[
+ {
+  "name": "mobile",
+  "use": {
+   "viewport": {
+    "width": 430,
+    "height": 860
+   },
+   "isMobile": true,
+   "hasTouch": true,
+   "deviceScaleFactor": 3,
+   "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
+  },
+  "hasTestIgnore": true,
+  "testMatch": null
+ },
+ {
+  "name": "landscape",
+  "use": {
+   "viewport": {
+    "width": 860,
+    "height": 430
+   }
+  },
+  "hasTestIgnore": true,
+  "testMatch": null
+ },
+ {
+  "name": "tablet",
+  "use": {
+   "viewport": {
+    "width": 768,
+    "height": 1024
+   }
+  },
+  "hasTestIgnore": true,
+  "testMatch": null
+ },
+ {
+  "name": "tablet-land",
+  "use": {
+   "viewport": {
+    "width": 1024,
+    "height": 768
+   }
+  },
+  "hasTestIgnore": true,
+  "testMatch": null
+ },
+ {
+  "name": "tablet-tall",
+  "use": {
+   "viewport": {
+    "width": 1024,
+    "height": 1366
+   }
+  },
+  "hasTestIgnore": true,
+  "testMatch": null
+ },
+ {
+  "name": "desktop",
+  "use": {
+   "viewport": {
+    "width": 1440,
+    "height": 900
+   }
+  },
+  "hasTestIgnore": false,
+  "testMatch": null
+ },
+ {
+  "name": "wide",
+  "use": {
+   "viewport": {
+    "width": 1920,
+    "height": 1080
+   }
+  },
+  "hasTestIgnore": true,
+  "testMatch": null
+ }
+]

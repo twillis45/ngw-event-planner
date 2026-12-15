@@ -432,6 +432,7 @@ describe('draftLodgingNote', () => {
     isDestination: true,
     lodging: {
       hotelName: 'Harborview Inn',
+      groupBlock: true,
       rate: 189,
       code: 'CHEN25',
       deadline: '2026-08-12',
@@ -457,7 +458,7 @@ describe('draftLodgingNote', () => {
     expect(body).not.toContain('[');            // and never a bracket placeholder
   });
   test('code-only variant still tells guests how to get the group rate', () => {
-    const { body } = draftLodgingNote({ lodging: { hotelName: 'Harborview Inn', code: 'CHEN25' } });
+    const { body } = draftLodgingNote({ lodging: { hotelName: 'Harborview Inn', code: 'CHEN25', groupBlock: true } });
     expect(body).toContain('Give them the code CHEN25 when you book to get the group rate.');
     expect(body).not.toContain('$');
   });

@@ -818,6 +818,7 @@ export const SURFACES = [
       try { travel = buildTravelPlan(event); } catch (_e) { return []; }
       if (!travel || !travel.relevant) return [];          // destination events only — the engine's own gate
       const lg = travel.lodging || {};
+      if (lg.hostBooked) return [];   // a house the host rented: guests book nothing, so there is no "haven’t booked" to raise (audit 2026-12-14)
       if (!(lg.notBookedCount != null && lg.notBookedCount > 0 && lg.deadline)) return [];
       const total = (lg.roster || []).length;
       const by = (() => {

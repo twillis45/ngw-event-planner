@@ -25,7 +25,7 @@ import { celebrationFieldsToPersist } from './tripMeals';
 import { celebrationApplies } from './tripFood';
 import { heardFoods, uncoveredFoods } from './heardFoods';
 import { passVerdictAtCreation } from './passGate';
-
+import { asksIfAnyoneTravels } from './destinationAsk';
 // `said` holds her corrections on the create screen; any left out are unset.
 export function effectiveAnswers(parsed, said = {}) {
   const { fType = null, fGuests = null, fDate = '', fEndDate = '', fName = '', fCity = '', fBudget = null, fIsDestination = null, fOvernight = null, fTravelMode = null } = said;
@@ -80,7 +80,9 @@ export function effectiveAnswers(parsed, said = {}) {
   // overnight chip already established: unanswered, which stays honest instead
   // of defaulting. Nothing downstream changes for the two grounded cases.
   const destinationIsGuess = parsed.destinationBasis === 'place-named';
-  const effIsDestination = fIsDestination ?? (destinationIsGuess ? null : !!parsed.isDestination);
+  // A town she typed for a bachelor, bachelorette or reunion plan answers "is anyone traveling in?" (lib/destinationAsk).
+  const townMeansTraveling = destinationIsGuess && asksIfAnyoneTravels(effType) && !!String(effCityText || '').trim();
+  const effIsDestination = fIsDestination ?? (townMeansTraveling ? true : (destinationIsGuess || (asksIfAnyoneTravels(effType) && !parsed.isDestination) ? null : !!parsed.isDestination));
   // Host answer wins over the heard hint, which wins over nothing. Staying null
   // is a real state — it means "we have not been told", and the decisions that
   // depend on it stay out rather than being gated on a guess.
@@ -101,7 +103,7 @@ export function effectiveAnswers(parsed, said = {}) {
   const saidOvernight = parsed.overnightBasis === 'said-so';
   const effOvernight = fOvernight ?? ((saidOvernight || !!effEndDate) ? true : null);
   const effTravelMode = fTravelMode ?? parsed.travelMode ?? null;
-  return { effType, pbTypical, effGuests, effDate, effEndDate, effName, effCityText, effBudget, destinationIsGuess, effIsDestination, saidOvernight, effOvernight, effTravelMode };
+  return { effType, pbTypical, effGuests, effDate, effEndDate, effName, effCityText, effBudget, destinationIsGuess, effIsDestination, saidOvernight, effOvernight, effTravelMode, townMeansTraveling };
 }
 
 // The event itself. `id` and `rsvpCode` come from the shell (a correction keeps
@@ -111,7 +113,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
   const smartText = text || '';
   const newId = id;
   const { fCity = '', fGuests = null, fIsDestination = null, fOvernight = null } = said;
-  const { effType, effGuests, effDate, effEndDate, effName, effBudget, effIsDestination, effOvernight, effTravelMode } = effectiveAnswers(parsed, said);
+  const { effType, effGuests, effDate, effEndDate, effName, effBudget, effIsDestination, effOvernight, effTravelMode, townMeansTraveling } = effectiveAnswers(parsed, said);
   const short = occasionShortName(effType);   // "Cookout", "Watch Party" — not "The Cookout", "Watch"
   // A recognized milestone ("50th birthday") rides into the name — but it modifies the
   // OCCASION it belongs to (birthday/anniversary), NOT blindly the primary type (host
@@ -249,7 +251,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
     // The rule, its decision table and its reasoning now live in
     // lib/travelFieldsToPersist.js, where they are executed by real tests.
     ...travelFieldsToPersist({
-      effIsDestination, manualIsDestination: fIsDestination,
+      effIsDestination, manualIsDestination: fIsDestination ?? (townMeansTraveling ? true : null),
       effOvernight, manualOvernight: fOvernight,
       destinationBasis: parsed.destinationBasis, overnightBasis: parsed.overnightBasis,
       travelMode: effTravelMode,
@@ -372,6 +374,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
     const said = celebrationFieldsToPersist(smartText, parsed).celebration || {};
     if (celebrationApplies({ ...ev, celebration: said })) ev.celebration = said;
   } catch (_e) { /* the dinner sheet asks what it must */ }
+  // (No step is dated before the plan was made: the cap lives in playbookChecklist, so the reconcile cannot undo it.)
   try { ev.timeline = (playbookChecklist(ev) || []).map(r => ({ id: r.id, week: r.week || '', leadDays: r.leadDays != null ? r.leadDays : null, task: r.task || '', done: false, owner: '', category: r.category || '' })); } catch {}
   // A FOOD SHE NAMED IS ON THE MENU (GOLD-05, 11/5/2026). One the playbook
   // already carries stays as it is; any other becomes a host-named line.

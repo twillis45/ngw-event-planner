@@ -24,7 +24,7 @@ import { cateredCourseDecisionsFor, cateredCourseCovers, cateredCoursePendingWhy
 import { buildFacts, proposedPickFor, resolveCopy } from './recommendedPick';
 import { matchGuestIndexByName } from '../guestMerge';
 import { ANCHOR_HOUR, parseStartMinutes, eventArrivalMinutes } from '../eventWhen';
-import { spanNights, spanEnd } from '../dates';
+import { spanNights, spanEnd, daysUntil } from '../dates';
 import { aroundMeals, celebrationAppliesWith, DINNER_GROUP, DINNER_OWN_STEPS } from '../tripMeals';
 import { attendanceAdjustment } from '../hostIntel';
 import { geoItemForPurchase } from '../knowledge/geoItemMap';
@@ -38,7 +38,7 @@ import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds, mealTag
 import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, forGuestsLabel, dietAlternatives, isProteinLine } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
-import { lodgingKitchen } from '../lodgingIntel';
+import { lodgingKitchen, isHostBookedRental } from '../lodgingIntel';
 import { airTravelInviteFloor, AIR_BOOKING } from '../knowledge/travelLeadTime';
 import dinnerParty from './data/dinnerParty';
 import birthday from './data/birthday';
@@ -1433,6 +1433,8 @@ export function modeShown(event, whenMode) {
 // invented-detail failure as a fabricated number. `modeLabel` supplies the
 // honest wording per mode; anything unstated keeps the neutral base label.
 export function taskLabelFor(event, t) {
+  // A house the host rented is booked once, so a room-block step becomes the host telling everyone (audit 2026-12-14).
+  if (t && t.rentalLabel) { try { if (isHostBookedRental(event)) return t.rentalLabel; } catch (_e) { /* the base label stands */ } }
   if (!t || !t.modeLabel) return t ? t.label : '';
   const m = travelModeFor(event);
   return (m && t.modeLabel[m]) || t.label;
@@ -1873,7 +1875,7 @@ export const DESTINATION_TASKS = [
   // app-asserted outcome. A courtesy block a CVB sources is the ZERO-risk
   // lodging model — this task deliberately precedes the room-block one.
   { id: 'dest_t_cvb', forGroup: true, target: 'cvb', facts: [], label: 'Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program', when: 'T-240d' },
-  { id: 'dest_t_lodging', forGroup: true, target: 'stay', facts: [], label: 'Confirm the room block or share group hotel options with guests', when: 'T-210d', kidsLine: 'traveling with little kids? Ask about cribs and connecting rooms in the same call (one ask, not two)' },
+  { id: 'dest_t_lodging', forGroup: true, target: 'stay', facts: [], label: 'Confirm the room block or share group hotel options with guests', rentalLabel: 'Tell everyone where you’re staying and what each person owes', when: 'T-210d', kidsLine: 'traveling with little kids? Ask about cribs and connecting rooms in the same call (one ask, not two)' },
   // DESTINATION-4: an accessibility WALK, not a checkbox — venues answer "are you
   // accessible?" about the room; the trip fails on everything between the car
   // and the chair. Grounded in accessibility-consultant guidance.
@@ -2281,6 +2283,28 @@ export function playbookChecklist(event, asOf) {
     const bv = b.dueInDays == null ? Infinity : b.dueInDays;
     return av - bv;
   });
+  // A TRIP STEP IS NEVER DATED BEFORE THE DAY THE PLAN WAS MADE (lodging audit 2026-12-14, C3/G7). "Book the place to stay" is
+  // authored 210 days out; a trip made 178 days out opened with a step dated weeks ago. A step the runway at creation could not
+  // hold has its lead capped at that runway (due the day the plan was made); one that fits keeps its authored lead. Trips only:
+  // other events keep the doctrine that a late plan still shows the steps it never had time for. Here, in the one generator, so
+  // the checklist reconcile (which refreshes leadDays from this) cannot undo it.
+  const made = event.isDestination === true && event.createdAt ? new Date(event.createdAt) : null;
+  if (made && !Number.isNaN(made.getTime())) {
+    let runway = null;
+    try { runway = daysUntil(event.date, made); } catch (_e) { runway = null; }
+    if (runway != null && runway >= 0) {
+      // The steps that did not fit are spread over the first days (at most 14) instead of piled on one, keeping their
+      // authored order (ties keep their listed order) and never passing the earliest step that did fit.
+      const lead = (r) => (r && typeof r.leadDays === 'number' ? r.leadDays : null);
+      const idx = rows.map((r, i) => i).filter((i) => lead(rows[i]) != null && lead(rows[i]) < -runway).sort((a, b) => lead(rows[a]) - lead(rows[b]) || a - b);
+      if (!idx.length) return rows;
+      const kept = rows.map(lead).filter((l) => l != null && l >= -runway && l <= 0);
+      const end = Math.max(-runway, Math.min(kept.length ? Math.min(...kept) : 0, -runway + 14));
+      const out = rows.slice();
+      idx.forEach((i, j) => { out[i] = { ...rows[i], leadDays: idx.length === 1 ? -runway : -runway + Math.floor((j * (end + runway)) / (idx.length - 1)) }; });
+      return out;
+    }
+  }
   return rows;
 }
 
