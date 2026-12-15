@@ -8,6 +8,7 @@
 // page IS the list (the rail's copy is hidden there on purpose) and that case is asserted too.
 import { test, expect } from '@playwright/test';
 import { settled, dateIn } from './fixtures.mjs';
+import { STATUS } from '../src/statusLegend.js';
 
 const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
 const COOKOUT = { id: 'e2e-plan-list', name: 'Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: dateIn(20), startTime: '15:00', startTimeSource: 'host',
@@ -290,7 +291,7 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     // the page's subtitle says the same words in the same order
     await page.locator('[data-shell-place="plan"]').click();
     await page.waitForTimeout(500);
-    expect(await page.locator('[data-yp-legend]').textContent()).toBe('blue bar = this one · blue line = Next · amber = needs you · grey = open · green = done');
+    expect(await page.locator('[data-yp-legend]').textContent()).toBe([STATUS.next.word, STATUS.needs.word, STATUS.open.word, STATUS.done.word].join(' · '));
     await page.locator('[data-shell-place="next"]').click();
     await page.waitForTimeout(500);
     // fits: Search and the foot stay in view, and nothing in the rail is clipped without a way to scroll to it

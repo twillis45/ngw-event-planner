@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import { test, expect, openSectionByName } from './fixtures.mjs';
 import { settled, dateIn } from './fixtures.mjs';
 import { bootDay } from './theDayParityFixture.mjs';
+import { STATUS } from '../src/statusLegend.js';
 
 const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
 const BRUNCH = { id: 'e2e-score-fixes-brunch', name: 'Winter Brunch', type: 'Brunch', createdAt: '2026-10-01', date: dateIn(20), startTime: '11:00', startTimeSource: 'host',
@@ -47,12 +48,13 @@ for (const [name, ev] of [['Brunch', BRUNCH], ['Couples Trip', TRIP]]) for (cons
     test.skip(ti.project.name !== 'desktop');
     const { ctx, page } = await boot(browser, ev, vp, theme);
     // red-proof hook: REDPROOF_F1=1 puts the old false phrase back in the page, and this test must fail on it
-    if (process.env.REDPROOF_F1) await page.evaluate(() => { const e = document.querySelector('[data-yp-legend]'); e.textContent = e.textContent.replace('green = done', 'green = done, pressed in'); });
+    if (process.env.REDPROOF_F1) await page.evaluate(() => { const e = document.querySelector('[data-yp-legend]'); e.textContent = e.textContent.replace('Done', 'Done, pressed in'); });
     const sub = (await page.locator('[data-yp-legend]').textContent()).replace(/\s+/g, ' ');
-    const entries = sub.slice(sub.indexOf('blue bar')).split(' · ').map((s) => { const [color, ...w] = s.split(' = '); return { color: color.trim(), words: w.join(' = ').trim() }; });
-    const done = entries.find((e) => e.color === 'green');
-    expect(done, 'the subtitle has a green entry: ' + sub).toBeTruthy();
-    expect(entries.map((e) => e.color), 'the legend names its colors').toEqual(expect.arrayContaining(['blue bar', 'amber', 'grey', 'green']));
+    // the key is the STATUS words (its dots carry the colors, thePlanLegendHasDots.spec.mjs); the done entry is the one that starts with STATUS done's word
+    const entries = sub.trim().split(' · ').map((s) => ({ words: s.trim() }));
+    const done = entries.find((e) => e.words.startsWith(STATUS.done.word));
+    expect(done, 'the key has a Done entry: ' + sub).toBeTruthy();
+    expect(entries.map((e) => e.words[0]), 'the legend names every status').toEqual([STATUS.next, STATUS.needs, STATUS.open, STATUS.done].map((x) => x.word[0]));
 
     const facts = await page.evaluate((tile) => {
       const probe = document.createElement('i'); document.body.appendChild(probe);

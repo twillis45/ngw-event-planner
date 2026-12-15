@@ -576,7 +576,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights, keyWord, wxShort, calendarLate, lateItems, queueLate, partsStanding } from './neuMode.js';
-import { planDoorGroups, planLegendLine, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
+import { planDoorGroups, planLegendEntries, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
 import { calendarItems } from '@app/lib/planCalendar';
@@ -14486,7 +14486,7 @@ export default function HostShellV2() {
                           <span className="pp-wc">{handledOpen ? 'What’s counted ▴' : 'What’s counted ▾'}</span>
                         </button>
                       )}
-                      {showProg && <p className="yp-legend neu-yp-hint" data-yp-legend title={planLegendFull()}>{planLegendLine()}</p>}
+                      {showProg && <p className="yp-legend neu-yp-hint" data-yp-legend title={planLegendFull()}>{planLegendEntries().map((e, i) => (<Fragment key={e.state}>{i > 0 && ' · '}<span className="yp-lg" data-yp-legend-entry={e.status}><i className="yp-lgdot" data-yp-legend-dot={e.status} aria-hidden="true" />{e.word}</span></Fragment>))}</p>}
                       {handledOpen && showProg && <div className="wc-slot" ref={setWcSlot} />}
                     </div>
                     {neuMode && roundTwoNoteOpen(event) && (
