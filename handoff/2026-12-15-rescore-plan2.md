@@ -1,0 +1,4 @@
+## 2026-12-15 rescore-plan2: independent re-score of the plan work since 6322a30bf
+
+Read docs/audits/2026-12-15_RESCORE_PLAN2.md. Scored `origin/neu-preview` at `ebc0ba4d5`, scoring only, no product change. Items 1, 5, 6, 7 reach 8.0 (8.2, 8.3, 8.0, 8.0); item 4 (plan legend) 7.7 and item 8 (phone legend legibility) 7.6 do not: the legend renders at 11px, not the claimed 12px, and wraps to 2 lines at 1180, which no spec covers. Door plates stay 7.2 (Messages one row). Dark right and top-right hairline is now 3.13:1 vs light 3.36; dark bottom edge is still 1.05 vs light 2.0 to 3.4.
+Resume: `cd hostv2/review-artifacts/rescore-plan2` and run the committed `capture.mjs`, `dots.mjs`, `edges.mjs` + `edgeStats.mjs`, `legend.mjs`, `edgecrop.mjs`, `renderBoards.mjs` + `composite.mjs` with `OUT=$PWD AFTER=http://localhost:<port>/` against `vite preview` of a build of that SHA.

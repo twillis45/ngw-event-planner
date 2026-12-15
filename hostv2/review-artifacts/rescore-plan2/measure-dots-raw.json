@@ -1,0 +1,1172 @@
+{
+ "dark-D": {
+  "dots": [
+   {
+    "kind": "plan-tile",
+    "state": "done",
+    "px": 7,
+    "body": [
+     104,
+     194,
+     146
+    ],
+    "ground": [
+     30,
+     32,
+     36
+    ],
+    "ratio": 7.58,
+    "edge": [
+     87,
+     176,
+     129
+    ],
+    "edgeRatio": 6.19,
+    "delta": 0.13
+   },
+   {
+    "kind": "plan-tile",
+    "state": "open",
+    "px": 7,
+    "body": [
+     161,
+     167,
+     174
+    ],
+    "ground": [
+     30,
+     32,
+     36
+    ],
+    "ratio": 6.7,
+    "edge": [
+     141,
+     147,
+     154
+    ],
+    "edgeRatio": 5.26,
+    "delta": 0.146
+   },
+   {
+    "kind": "plan-tile",
+    "state": "needs",
+    "px": 7,
+    "body": [
+     229,
+     171,
+     86
+    ],
+    "ground": [
+     31,
+     32,
+     36
+    ],
+    "ratio": 7.99,
+    "edge": [
+     211,
+     154,
+     70
+    ],
+    "edgeRatio": 6.56,
+    "delta": 0.126
+   },
+   {
+    "kind": "light",
+    "state": "now",
+    "px": 9,
+    "body": [
+     91,
+     170,
+     255
+    ],
+    "ground": [
+     32,
+     35,
+     39
+    ],
+    "ratio": 6.51,
+    "edge": [
+     71,
+     146,
+     227
+    ],
+    "edgeRatio": 4.89,
+    "delta": 0.115
+   }
+  ],
+  "comp": {
+   "selected": {
+    "before": {
+     "bg": "rgb(77, 163, 255)",
+     "bgi": "none",
+     "h": "34px",
+     "w": "3px",
+     "bs": "none",
+     "content": "\"\"",
+     "under": [
+      27,
+      29,
+      32,
+      1
+     ]
+    },
+    "after": {
+     "bg": "color(srgb 0.603922 0.627451 0.658824)",
+     "bgi": "radial-gradient(circle at 34% 28%, color",
+     "h": "7px",
+     "w": "7px",
+     "bs": "color(srgb 0.603922 0.627451 0.658824) 0px 0px 0px 1px inset, color(srgb 0.0666667 0.07058",
+     "content": "\"\"",
+     "under": [
+      27,
+      29,
+      32,
+      1
+     ]
+    }
+   },
+   "next": {
+    "before": {
+     "bg": "rgb(77, 163, 255)",
+     "bgi": "none",
+     "h": "34px",
+     "w": "3px",
+     "bs": "none",
+     "content": "\"\"",
+     "under": [
+      27,
+      29,
+      32,
+      1
+     ]
+    },
+    "after": {
+     "bg": "color(srgb 0.603922 0.627451 0.658824)",
+     "bgi": "radial-gradient(circle at 34% 28%, color",
+     "h": "7px",
+     "w": "7px",
+     "bs": "color(srgb 0.603922 0.627451 0.658824) 0px 0px 0px 1px inset, color(srgb 0.0666667 0.07058",
+     "content": "\"\"",
+     "under": [
+      27,
+      29,
+      32,
+      1
+     ]
+    }
+   },
+   "words": [
+    {
+     "cls": "yp-st is-done",
+     "text": "Done",
+     "color": "rgb(201, 205, 210)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      27,
+      29,
+      32,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    }
+   ]
+  }
+ },
+ "dark-P": {
+  "dots": [
+   {
+    "kind": "plan-tile",
+    "state": "done",
+    "px": 7,
+    "body": [
+     104,
+     194,
+     146
+    ],
+    "ground": [
+     30,
+     32,
+     36
+    ],
+    "ratio": 7.58,
+    "edge": [
+     87,
+     176,
+     129
+    ],
+    "edgeRatio": 6.19,
+    "delta": 0.13
+   },
+   {
+    "kind": "plan-tile",
+    "state": "open",
+    "px": 7,
+    "body": [
+     160,
+     165,
+     173
+    ],
+    "ground": [
+     30,
+     32,
+     36
+    ],
+    "ratio": 6.61,
+    "edge": [
+     122,
+     127,
+     134
+    ],
+    "edgeRatio": 4.03,
+    "delta": 0.132
+   },
+   {
+    "kind": "plan-tile",
+    "state": "needs",
+    "px": 7,
+    "body": [
+     229,
+     171,
+     86
+    ],
+    "ground": [
+     31,
+     32,
+     36
+    ],
+    "ratio": 7.99,
+    "edge": [
+     211,
+     154,
+     70
+    ],
+    "edgeRatio": 6.56,
+    "delta": 0.126
+   }
+  ],
+  "comp": {
+   "selected": {
+    "before": {
+     "bg": "rgb(77, 163, 255)",
+     "bgi": "none",
+     "h": "38.5px",
+     "w": "3px",
+     "bs": "none",
+     "content": "\"\"",
+     "under": [
+      27,
+      29,
+      32,
+      1
+     ]
+    },
+    "after": {
+     "bg": "color(srgb 0.603922 0.627451 0.658824)",
+     "bgi": "radial-gradient(circle at 34% 28%, color",
+     "h": "7px",
+     "w": "7px",
+     "bs": "color(srgb 0.603922 0.627451 0.658824) 0px 0px 0px 1px inset, color(srgb 0.0666667 0.07058",
+     "content": "\"\"",
+     "under": [
+      27,
+      29,
+      32,
+      1
+     ]
+    }
+   },
+   "next": {
+    "before": {
+     "bg": "rgb(77, 163, 255)",
+     "bgi": "none",
+     "h": "38.5px",
+     "w": "3px",
+     "bs": "none",
+     "content": "\"\"",
+     "under": [
+      27,
+      29,
+      32,
+      1
+     ]
+    },
+    "after": {
+     "bg": "color(srgb 0.603922 0.627451 0.658824)",
+     "bgi": "radial-gradient(circle at 34% 28%, color",
+     "h": "7px",
+     "w": "7px",
+     "bs": "color(srgb 0.603922 0.627451 0.658824) 0px 0px 0px 1px inset, color(srgb 0.0666667 0.07058",
+     "content": "\"\"",
+     "under": [
+      27,
+      29,
+      32,
+      1
+     ]
+    }
+   },
+   "words": [
+    {
+     "cls": "yp-st is-done",
+     "text": "Done",
+     "color": "rgb(201, 205, 210)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      27,
+      29,
+      32,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(154, 160, 168)",
+     "under": [
+      30,
+      32,
+      36,
+      1
+     ],
+     "px": "14px"
+    }
+   ]
+  }
+ },
+ "light-D": {
+  "dots": [
+   {
+    "kind": "plan-tile",
+    "state": "done",
+    "px": 7,
+    "body": [
+     43,
+     122,
+     84
+    ],
+    "ground": [
+     228,
+     232,
+     235
+    ],
+    "ratio": 4.26,
+    "edge": [
+     42,
+     120,
+     83
+    ],
+    "edgeRatio": 4.34,
+    "delta": 0.161
+   },
+   {
+    "kind": "plan-tile",
+    "state": "open",
+    "px": 7,
+    "body": [
+     90,
+     96,
+     103
+    ],
+    "ground": [
+     230,
+     233,
+     237
+    ],
+    "ratio": 5.23,
+    "edge": [
+     91,
+     97,
+     105
+    ],
+    "edgeRatio": 5.13,
+    "delta": 0.166
+   },
+   {
+    "kind": "plan-tile",
+    "state": "needs",
+    "px": 7,
+    "body": [
+     229,
+     156,
+     52
+    ],
+    "ground": [
+     230,
+     232,
+     235
+    ],
+    "ratio": 1.88,
+    "edge": [
+     181,
+     111,
+     20
+    ],
+    "edgeRatio": 3.24,
+    "delta": 0.189
+   },
+   {
+    "kind": "light",
+    "state": "now",
+    "px": 9,
+    "body": [
+     42,
+     111,
+     189
+    ],
+    "ground": [
+     235,
+     237,
+     241
+    ],
+    "ratio": 4.37,
+    "edge": [
+     48,
+     114,
+     189
+    ],
+    "edgeRatio": 4.18,
+    "delta": 0.134
+   }
+  ],
+  "comp": {
+   "selected": {
+    "before": {
+     "bg": "rgb(77, 163, 255)",
+     "bgi": "none",
+     "h": "34px",
+     "w": "3px",
+     "bs": "none",
+     "content": "\"\"",
+     "under": [
+      223,
+      226,
+      231,
+      1
+     ]
+    },
+    "after": {
+     "bg": "color(srgb 0.305882 0.329412 0.360784)",
+     "bgi": "radial-gradient(circle at 34% 28%, color",
+     "h": "7px",
+     "w": "7px",
+     "bs": "color(srgb 0.305882 0.329412 0.360784) 0px 0px 0px 1px inset, color(srgb 0.764706 0.788235",
+     "content": "\"\"",
+     "under": [
+      223,
+      226,
+      231,
+      1
+     ]
+    }
+   },
+   "next": {
+    "before": {
+     "bg": "rgb(77, 163, 255)",
+     "bgi": "none",
+     "h": "34px",
+     "w": "3px",
+     "bs": "none",
+     "content": "\"\"",
+     "under": [
+      223,
+      226,
+      231,
+      1
+     ]
+    },
+    "after": {
+     "bg": "color(srgb 0.305882 0.329412 0.360784)",
+     "bgi": "radial-gradient(circle at 34% 28%, color",
+     "h": "7px",
+     "w": "7px",
+     "bs": "color(srgb 0.305882 0.329412 0.360784) 0px 0px 0px 1px inset, color(srgb 0.764706 0.788235",
+     "content": "\"\"",
+     "under": [
+      223,
+      226,
+      231,
+      1
+     ]
+    }
+   },
+   "words": [
+    {
+     "cls": "yp-st is-done",
+     "text": "Done",
+     "color": "rgb(46, 50, 56)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      223,
+      226,
+      231,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    }
+   ]
+  }
+ },
+ "light-P": {
+  "dots": [
+   {
+    "kind": "plan-tile",
+    "state": "done",
+    "px": 7,
+    "body": [
+     43,
+     122,
+     84
+    ],
+    "ground": [
+     228,
+     232,
+     235
+    ],
+    "ratio": 4.26,
+    "edge": [
+     42,
+     120,
+     83
+    ],
+    "edgeRatio": 4.34,
+    "delta": 0.161
+   },
+   {
+    "kind": "plan-tile",
+    "state": "open",
+    "px": 7,
+    "body": [
+     88,
+     94,
+     101
+    ],
+    "ground": [
+     230,
+     233,
+     237
+    ],
+    "ratio": 5.38,
+    "edge": [
+     118,
+     123,
+     130
+    ],
+    "edgeRatio": 3.51,
+    "delta": 0.149
+   },
+   {
+    "kind": "plan-tile",
+    "state": "needs",
+    "px": 7,
+    "body": [
+     229,
+     156,
+     52
+    ],
+    "ground": [
+     230,
+     232,
+     235
+    ],
+    "ratio": 1.88,
+    "edge": [
+     181,
+     112,
+     20
+    ],
+    "edgeRatio": 3.24,
+    "delta": 0.189
+   }
+  ],
+  "comp": {
+   "selected": {
+    "before": {
+     "bg": "rgb(77, 163, 255)",
+     "bgi": "none",
+     "h": "38.5px",
+     "w": "3px",
+     "bs": "none",
+     "content": "\"\"",
+     "under": [
+      223,
+      226,
+      231,
+      1
+     ]
+    },
+    "after": {
+     "bg": "color(srgb 0.305882 0.329412 0.360784)",
+     "bgi": "radial-gradient(circle at 34% 28%, color",
+     "h": "7px",
+     "w": "7px",
+     "bs": "color(srgb 0.305882 0.329412 0.360784) 0px 0px 0px 1px inset, color(srgb 0.764706 0.788235",
+     "content": "\"\"",
+     "under": [
+      223,
+      226,
+      231,
+      1
+     ]
+    }
+   },
+   "next": {
+    "before": {
+     "bg": "rgb(77, 163, 255)",
+     "bgi": "none",
+     "h": "38.5px",
+     "w": "3px",
+     "bs": "none",
+     "content": "\"\"",
+     "under": [
+      223,
+      226,
+      231,
+      1
+     ]
+    },
+    "after": {
+     "bg": "color(srgb 0.305882 0.329412 0.360784)",
+     "bgi": "radial-gradient(circle at 34% 28%, color",
+     "h": "7px",
+     "w": "7px",
+     "bs": "color(srgb 0.305882 0.329412 0.360784) 0px 0px 0px 1px inset, color(srgb 0.764706 0.788235",
+     "content": "\"\"",
+     "under": [
+      223,
+      226,
+      231,
+      1
+     ]
+    }
+   },
+   "words": [
+    {
+     "cls": "yp-st is-done",
+     "text": "Done",
+     "color": "rgb(46, 50, 56)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      223,
+      226,
+      231,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    },
+    {
+     "cls": "yp-st is-open",
+     "text": "Open",
+     "color": "rgb(78, 84, 92)",
+     "under": [
+      230,
+      233,
+      237,
+      1
+     ],
+     "px": "14px"
+    }
+   ]
+  }
+ }
+}
