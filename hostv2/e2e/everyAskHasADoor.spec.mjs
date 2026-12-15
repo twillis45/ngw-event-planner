@@ -194,9 +194,8 @@ for (const c of CASES) for (const [vk, look] of [['D', LOOKS[0]], ['IP', LOOKS[1
 for (const c of CASES.filter((x) => x.fault)) {
   test(`[def 6] ${c.k}: the plan-parts strip does not say everything is handled over this open ask`, async ({ browser }) => {
     test.setTimeout(120_000);
-    // F-R4-2 (OPEN, recorded in the R4 audit): with a catering count of 30 against 8 confirmed, or a DJ arriving before the venue opens, the strip still says "9 of 9". Expected to fail until the
-    // part that owns the catering count counts it as open; test.fail() keeps the spec honest (it flips to a failure the day the strip is fixed).
-    if (c.k === 'catering-count' || c.k === 'vendor-conflict') test.fail(true, 'F-R4-2: the parts strip says 9 of 9 over an open vendor conflict or catering count');
+    // F-R4-2 (was OPEN, test.fail until 12/15 hero r4): with a catering count of 30 against 8 confirmed, or a DJ arriving before the venue opens, the strip said "9 of 9". The Vendors part of the
+    // ledger now reads the hero's own conflict raiser and drift rule (lib/phaseProgress), so both cases are plain tests.
     const { ctx, page } = await boot(browser, { vp: VP.D, ev: c.ev(), lead: c.lead, look: LOOKS[0] });
     try {
       const h = await readHero(page);

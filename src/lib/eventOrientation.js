@@ -264,7 +264,7 @@ export function segmentsText(orientationResult) {
 const DOMAIN_PART = Object.freeze({
   food: 'food', menu: 'food', catering: 'food', shopping: 'shopping',
   budget: 'budget', money: 'budget',
-  vendors: 'vendors', vendor: 'vendors',
+  vendors: 'vendors', vendor: 'vendors', caterer: 'vendors',
   guests: 'headcount', attendance: 'headcount', headcount: 'headcount',
   date: 'datetime', datetime: 'datetime',
   venue: 'location', location: 'location',

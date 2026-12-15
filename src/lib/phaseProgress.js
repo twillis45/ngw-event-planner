@@ -33,6 +33,7 @@ import { foodCallQuestion } from './decisionND';
 import { linesLeftToBuy } from './itemCounts';
 import { buildCrabPlan } from './crabPlan';
 import { isVendorSettled } from './workstreams';
+import { cateringDriftVendor } from './confirmedCovers';
 import { chosenCatererUnbooked } from './vendorPlan';
 import { vendorIsCommitted, vendorBalance } from './vendorMoney';
 import { hostSpending } from './hostSpending';
@@ -446,8 +447,15 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
     // Route even when handled — the chip is also review-navigation to the area,
     // not only a fix-the-gap link (host: every area chip should open its area).
     const unsettled = vendors.filter(v => !isVendorSettled(v)).length;
-    add('vendors', true, !gap, gap ? `Follow up with ${gap.name}` : null, gap ? { tab: 'Vendors', vendorId: gap.id } : { tab: 'Vendors' }, 7,
-      { why: `${unsettled} to confirm` });
+    // THE VENDORS PART IS NOT HANDLED WHILE ITS OWN ASKS ARE OPEN (re-score of 6322a30bf, F-R4-2): the strip said "9 of 9" over a vendor
+    // conflict and over "Fix the catering count." The ledger reads the same raiser and the same drift rule the hero reads; no second rule.
+    let vOpen = null;
+    if (!gap) {
+      try { const sf = SURFACES.find((x) => x && x.id === 'vendor-conflicts'); const c = (sf && sf.raise(ev) || [])[0]; if (c) vOpen = { label: String(c.ask || c.title).replace(/\.$/, ''), route: c.route, why: c.title || 'Vendors need untangling' }; } catch (_e) { vOpen = null; }
+      if (!vOpen) { const cv = cateringDriftVendor(ev); if (cv) vOpen = { label: 'Fix the catering count', route: { tab: 'Vendors', vendorId: cv.id }, why: 'Catering count off' }; }
+    }
+    add('vendors', true, !gap && !vOpen, gap ? `Follow up with ${gap.name}` : vOpen ? vOpen.label : null, gap ? { tab: 'Vendors', vendorId: gap.id } : vOpen ? vOpen.route : { tab: 'Vendors' }, 7,
+      { why: vOpen ? vOpen.why : `${unsettled} to confirm` });
   }
 
   // Rain plan — outdoor-relevant events only.

@@ -30,6 +30,7 @@
 // PURE: no I/O, no UI, no storage.
 import { attendanceBand } from './playbooks';
 import { guestCountFor } from './guestCountFor';
+import { isVendorBooked } from './workstreams';
 
 /**
  * Confirmed COVERS for an event — what a caterer, a seating plan or a meal
@@ -94,4 +95,17 @@ export function coversWithWord(event) {
   try { band = attendanceBand(event || {}); } catch (_) { band = null; }
   const replies = !!(band && band.applicable && band.basis === 'rsvp');
   return { n, word: replies ? 'confirmed' : 'planned' };
+}
+
+/**
+ * The booked caterer whose count disagrees with the confirmed headcount, or null. The ONE rule for "the catering count is open":
+ * the hero's ask (CommandCenter catererDrift) and the Vendors part of the plan ledger (phaseProgress) both read it, so the strip
+ * cannot say the plan is handled over "Fix the catering count." (re-score of 6322a30bf, F-R4-2). Null headcount: nothing to disagree with.
+ */
+export function cateringDriftVendor(event) {
+  const ev = event || {};
+  const caterer = (Array.isArray(ev.vendors) ? ev.vendors : []).find((v) => v && v.category === 'Catering' && isVendorBooked(v));
+  if (!caterer || ev.catererCount === undefined || ev.catererCount === null) return null;
+  const covers = confirmedCovers(ev);
+  return covers !== null && ev.catererCount !== covers ? caterer : null;
 }

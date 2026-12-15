@@ -102,7 +102,7 @@ import { daysUntil } from './lib/dates';
 // "Waiting on: You" when it's really "nudge the client" / "Waiting on: Client".
 import { milestoneActionRoute, checklistRouteFor, stepRoute } from './lib/taskRoute';
 import { stepIsSetComposite } from './lib/stepTarget';
-import { confirmedCovers } from './lib/confirmedCovers';
+import { confirmedCovers, cateringDriftVendor } from './lib/confirmedCovers';
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { THE_SCHEDULE, THE_SCHEDULE_CAP } from './lib/scheduleWords';
 export { milestoneActionRoute };
@@ -442,14 +442,9 @@ export function deriveCommandCenterData(event, foodPP = null) {
   // mismatch raised for a caterer the host had already paid. This one is HOST
   // REACHABLE: eventPlan() -> _selectEventNextActionInner reads d.catererDrift
   // and emits the mismatch as a next action in hostv2.
+  // The drift rule lives in lib/confirmedCovers (cateringDriftVendor): the plan ledger's Vendors part reads the same one.
   const cateringVendor = vendors.find(v => v.category === 'Catering' && isVendorBooked(v));
-  const catererDrift = !!cateringVendor
-    && event.catererCount !== undefined
-    && event.catererCount !== null
-    // No number on the guest side at all: there is nothing to disagree WITH, and a
-    // mismatch claimed against an absent count is a claim about nothing.
-    && confirmedHeadcount !== null
-    && event.catererCount !== confirmedHeadcount;
+  const catererDrift = !!cateringDriftVendor(event);
   const cateringDriftDelta = catererDrift ? (confirmedHeadcount - (event.catererCount || 0)) : 0;
 
   const vendorRows = vendors.slice(0, 6).map(v => {
