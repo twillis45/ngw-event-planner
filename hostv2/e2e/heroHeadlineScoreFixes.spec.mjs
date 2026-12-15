@@ -100,6 +100,7 @@ for (const [look, w, h] of CELLS) {
     const NS = []; for (const start of [36, 88, 158]) for (let i = 0; i < 8; i++) NS.push(start + i);
     const sweep = []; for (const n of NS) sweep.push([n, (await measureOne(base.slice(0, n))).fs]);
     for (let i = 1; i < sweep.length; i++) if (sweep[i][0] === sweep[i - 1][0] + 1) expect(Math.abs(sweep[i][1] - sweep[i - 1][1]), `size ${sweep[i - 1][1]} to ${sweep[i][1]} for ${sweep[i - 1][0]} to ${sweep[i][0]} characters`).toBeLessThanOrEqual(Math.max(1.01, 0.05 * sweep[i - 1][1]));
+    if (process.env.HERO_SHOTS) for (const tag of ['longest', 'edge41']) { await measureOne(SEL.find((x) => x.tag === tag).label); await page.screenshot({ path: `${process.env.HERO_SHOTS}/fit2-${look}-${w}x${h}-${tag}.png` }); }
     // (3) 200 unbroken characters wrap inside the card
     const u = await measureOne(URL_LABEL);
     expect.soft(u.right, 'an unbroken address stays inside the card').toBeLessThanOrEqual(u.plateRight + 1);
