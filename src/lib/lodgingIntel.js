@@ -3594,5 +3594,28 @@ export function isHostBookedRental(event) {
  */
 export function isPairTrip(event) {
   const ev = event || {};
-  return /couple/i.test(String(ev.type || '')) || Number(ev.guestCount) === 2;
+  // The count is saved as guestEstimate at creation and guestCount once she settles it: read whichever is there.
+  const n = ev.guestCount != null && ev.guestCount !== '' ? ev.guestCount : ev.guestEstimate;
+  return /couple/i.test(String(ev.type || '')) || Number(n) === 2;
+}
+
+/**
+ * The STAY line a guest reads on the invite (lodging audit round 2, N2). A house the host rented books once, so a guest
+ * sees where it is (and the address when typed) and nothing to book: not the host's own confirmation code, not the whole
+ * house's nightly rate, not a book-by date. A room block or a hotel the host negotiated keeps its rate, code and cutoff.
+ */
+export function inviteStayLine(event) {
+  const lo = (event && event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
+  const name = String(lo.hotelName || '').trim();
+  if (!name) return '';
+  if (isHostBookedRental(event)) {
+    const addr = String(lo.address || '').trim();
+    return name + (addr ? ` · ${addr}` : '');
+  }
+  const from = String(lo.from || '');
+  const fmt = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); } catch { return ''; } };
+  return name
+    + (lo.rate ? ` · $${lo.rate}/night${(from !== STAY_FROM_PICK && from !== STAY_FROM_PLAN) ? ' group rate' : ''}` : '')
+    + (lo.code ? ` · code ${lo.code}` : '')
+    + (lo.deadline ? ` · book by ${fmt(lo.deadline)}` : '');
 }

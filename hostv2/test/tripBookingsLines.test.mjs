@@ -21,3 +21,16 @@ test('a named place is the stay; reservations count when booked; helpers are not
   expect(b.stay).toEqual({ done: true, val: 'Nizuc Resort' });
   expect([b.done, b.of]).toEqual([2, 4]);
 });
+
+// L12b (round 2, N4): the stay saved on the stay screen is an OBJECT (event.lodging), and Bookings read it as a list,
+// so it kept saying "Add it under Where you're going" after the stay was booked and saved.
+test('a stay saved on the stay screen counts as booked, with its name and code', () => {
+  const b = tripBookingLines({ type: 'Group Trip', lodging: { hotelName: 'Lakeside House', code: 'CONF-12345', from: 'typed off the confirmation' } });
+  expect(b.stay).toEqual({ done: true, val: 'Lakeside House' });
+  expect([b.done, b.of]).toEqual([1, 2]);
+});
+test('a picked-not-booked place is named but not counted as booked', () => {
+  const b = tripBookingLines({ type: 'Group Trip', lodging: { hotelName: 'Lakeside House', from: 'the option you picked' } });
+  expect(b.stay.done).toBe(false);
+  expect(b.stay.val).toBe('Lakeside House');
+});

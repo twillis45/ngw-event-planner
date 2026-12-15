@@ -213,7 +213,7 @@ export function venueFor(event) {
       // says its town and state ("VFW Post 3150 — Alexandria, VA") stands alone.
       ? (!fullAddress && (dashTail || (carries(name, city) && (!state || carries(name, state)))) ? zipTail(name)
         : [name, fullAddress || townLine].filter(Boolean).join(' · '))
-      : (isHome && city && !address ? zipTail(`At home in ${joinTown(city, state, '')}`) : (fullAddress || townLine));
+      : (isHome && city && !address && ev.isDestination !== true ? zipTail(`At home in ${joinTown(city, state, '')}`) : (fullAddress || townLine));
   // The maps query names the ZIP too, and a ZIP alone is enough to ask with.
   const mapsQuery = fullAddress
     || (dashTail ? zipTail(name)

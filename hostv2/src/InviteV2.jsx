@@ -14,7 +14,7 @@ import { BRAND } from '@app/lib/brand';
 import { recruitHref } from '@app/lib/acquisition';
 import PhotoStrip from './PhotoStrip.jsx';
 import PolicyLinks from './PolicyLinks.jsx';
-import { photoList, STAY_FROM_PICK, STAY_FROM_PLAN } from '@app/lib/lodgingIntel';
+import { photoList, STAY_FROM_PICK, STAY_FROM_PLAN, inviteStayLine } from '@app/lib/lodgingIntel';
 import { dateOptionsOf, rangeLabel } from '@app/lib/datePoll';
 import { guestSafeText } from '@app/lib/guestFacing';
 import { GUEST_DATA_NOTICE } from '@app/lib/guestDataNotice';
@@ -1156,16 +1156,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                   inferred flag; nothing here is guest data or money. */}
               {!isPast && event.lodging && event.lodging.hotelName && (<><div className="inv2-label lp">Stay</div>
                 <div className="inv2-val lp">
-                  {event.lodging.hotelName}
-                  {/* "group rate" ONLY when the rooms were actually held — the
-                      rate on a picked listing was read off a card, and this is
-                      the most guest-facing artifact the app produces. Same gate
-                      as draftLodgingNote; it was fixed there and missed here. */}
-                  {event.lodging.rate
-                    ? ` · $${event.lodging.rate}/night${(String(event.lodging.from || '') !== STAY_FROM_PICK && String(event.lodging.from || '') !== STAY_FROM_PLAN) ? ' group rate' : ''}`
-                    : ''}
-                  {event.lodging.code ? ` · code ${event.lodging.code}` : ''}
-                  {event.lodging.deadline ? ` · book by ${dfmt(String(event.lodging.deadline).slice(0, 10), { month: 'long', day: 'numeric' })}` : ''}
+                  {inviteStayLine(event)}
                 </div></>)}
               {!isPast && Array.isArray(event.airportOptions) && event.airportOptions.filter(a => a && (a.code || a.name)).length > 0 && (<><div className="inv2-label lp">Fly into</div>
                 <div className="inv2-val lp">{event.airportOptions.filter(a => a && (a.code || a.name)).map(a => [a.code, a.name].filter(Boolean).join(' — ') + (a.note ? ` (${a.note})` : '')).join(' · ')}</div></>)}
