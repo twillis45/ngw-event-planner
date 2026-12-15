@@ -1,0 +1,111 @@
+{
+ "look": "default",
+ "key": "tasks",
+ "vpk": "t820",
+ "steps": [
+  {
+   "n": "opened (portrait)",
+   "layers": [
+    {
+     "label": "Your checklist",
+     "modal": "true",
+     "inert": false,
+     "top": 0,
+     "h": 1180,
+     "left": 0,
+     "w": 820
+    }
+   ],
+   "vw": 820,
+   "focus": "DIV Your checklist"
+  },
+  {
+   "n": "turned to landscape",
+   "layers": [
+    {
+     "label": "Your checklist",
+     "modal": "false",
+     "inert": false,
+     "top": 1,
+     "h": 818,
+     "left": 261,
+     "w": 368
+    },
+    {
+     "label": "If you are going to Europe, check entry ",
+     "modal": "false",
+     "inert": false,
+     "top": 1,
+     "h": 818,
+     "left": 629,
+     "w": 550
+    },
+    {
+     "label": "[data-parts-beside present]"
+    }
+   ],
+   "vw": 1180,
+   "focus": "DIV If you are going to Europe, ch"
+  },
+  {
+   "n": "turned back to portrait",
+   "layers": [
+    {
+     "label": "Your checklist",
+     "modal": "false",
+     "inert": true,
+     "top": 0,
+     "h": 1180,
+     "left": 300,
+     "w": 520
+    },
+    {
+     "label": "Your checklist",
+     "modal": "true",
+     "inert": false,
+     "top": 210,
+     "h": 760,
+     "left": 70,
+     "w": 680
+    }
+   ],
+   "vw": 820,
+   "focus": "DIV Your checklistDoneChecked off1"
+  },
+  {
+   "n": "after Escape",
+   "layers": [
+    {
+     "label": "Your checklist",
+     "modal": "true",
+     "inert": false,
+     "top": 0,
+     "h": 1180,
+     "left": 300,
+     "w": 520
+    }
+   ],
+   "vw": 820,
+   "focus": "DIV Your checklist"
+  },
+  {
+   "n": "after tapping the Back that is really on top",
+   "layers": [],
+   "vw": 820,
+   "focus": "BUTTON Your checklistEvery step, in t"
+  }
+ ],
+ "backButtons": 1,
+ "backBoxes": [
+  {
+   "i": 0,
+   "b": {
+    "x": 324,
+    "y": 6,
+    "width": 107.046875,
+    "height": 44
+   },
+   "hit": "Your plan"
+  }
+ ]
+}

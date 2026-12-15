@@ -1,0 +1,3046 @@
+{
+ "id": "fundraiser-gala-mid-t1180-default-dark-rot",
+ "cell": {
+  "type": "fundraiser-gala",
+  "state": "mid",
+  "vpk": "t1180",
+  "vp": "1180x820 touch",
+  "look": "default",
+  "theme": "dark",
+  "rot": true,
+  "calm": false
+ },
+ "planType": "Fundraiser / Gala",
+ "steps": 0,
+ "boot": {
+  "url": "/?elegant=1&theme=dark",
+  "place": "next",
+  "pane": "Next step",
+  "layerKind": "screen",
+  "layers": 0,
+  "title": "",
+  "heads": [
+   "What is the fundraising target, and what does it fund?"
+  ],
+  "allHeads": [
+   "Next step",
+   "What is the fundraising target, and what does it fund?"
+  ],
+  "h1": "",
+  "scroll": 0,
+  "focus": "body",
+  "focusIn": false,
+  "text": 1742,
+  "textHash": "Icons only Fundraiser / Gala Thursday, June 10 · 51 days , your plans , Search ⌘K Next step Your plan The Day After Your plan · 0 of 11 sections done Date & time Open Venue Open Guests & invite Open Food, drinks & supplies Open Your money Open People you’re hiring Open Space, seats & helpers Open Who sits where Open Your checklist Calendar Calls to make Open Keep it on track What could go wrong Open Messages Split the costs More Make it yours Open Share with family Co-hosts Ask No Guesswork The One-Event Pass · $39 · one event You & settings Elsewhere Feeling stuck? Settings Next step Go with $50k–$150k Thu, Jun 10 · 51 days Fundraiser / Gala Name it What is the fundraising target, and what does it fund? late $50k–$150k our pick Other ways ▸ 3 of 5 · Date & time and Food open this one first Date & time No start time yet Where it happens Guests Food 2 menu choices left · diets Budget Then, in order Resolve 6 decisions late · unblocks 2 more steps 6 5 key vendors are still not booked late · others wait on it 5 Plan the food other steps wait on this What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 3 of 5 parts of your plan handled · 7 need unblocking Your plan, part by part Set the start time Where it happens handled Guests handled Decide what you're serving · 2 open Budget handled Protect the moment: The mission speaker finishes and the room is completely silent for a beat before anyone claps. + 4 more worth protecting Calls to make Worth a look — 7 open Checklist Not set yet — No tasks yet 20 guests Budget set · $8,000 Close what’s counted ▴ ↑ ↓ move · Enter opens · / find · Esc goes back",
+  "states": "aria-expanded:truefalsefalsefalse|aria-pressed:|aria-checked:|aria-selected:|aria-current:pagefalsetruefalsefalse|data-on:|data-open:",
+  "fields": "",
+  "store": "[[\"ngw-evt-qualified-zz-fundraiser-gala\",\"1\"],[\"ngw-hostv2-backup-1808229600000\",\"[{\\\"id\\\":\\\"zz-fundraiser-gala\\\",\\\"name\\\":\\\"Fundraiser / Gala\\\",\\\"type\\\":\\\"Fundraiser / Gala\\\",\\\"date\\\":\\\"2027-06-10\\\",\\\"venueCity\\\":\\\"Asheville, NC\\\",\\\"guestMode\\\":\\\"count\\\",\\\"guestEstimate\\\":20,\\\"guestCount\\\":20,\\\"totalBudget\\\":8000,\\\"budget\\\":[],\\\"vendors\\\":[],\\\"guests\\\":[],\\\"timeline\\\":[]}]\"],[\"ngw-hostv2-durability\",\"{\\\"state\\\":\\\"refused\\\",\\\"asked\\\":true,\\\"at\\\":1808229600000}\"],[\"ngw-hostv2-last-event\",\"zz-fundraiser-gala\"],[\"ngw-hostv2-muted\",\"0\"],[\"ngw-hostv2-store-backups\",\"[\\\"ngw-hostv2-backup-1808229600000\\\"]\"],[\"ngw-hostv2-voice\",\"as-written\"],[\"ngw-hostv2-write-log\",\"[{\\\"at\\\":1808229600000,\\\"reason\\\":\\\"hostshell:customs-state\\\",\\\"refused\\\":false,\\\"count\\\":1,\\\"dropped\\\":[],\\\"backupKey\\\":\\\"ngw-hostv2-backup-1808229600000\\\"}]\"],[\"ngw-last-signal\",\"1808229600000\"],[\"ngw-return-snap-zz-fundraiser-gala\",\"{\\\"seenAt\\\":1808229600000,\\\"phase\\\":\\\"pre_event\\\",\\\"ready\\\":{\\\"done\\\":3,\\\"total\\\":5},\\\"location\\\":true,\\\"parking\\\":false,\\\"rain\\\":false,\\\"countSet\\\":true,\\\"foodLeft\\\":17,\\\"vendorGaps\\\":null,\\\"openTasks\\\":0}\"],[\"ngw-theme\",\"dark\"],[\"ngw-v2-welcomed\",\"1\"],[\"ngw-welcomed\",\"1\"]][]",
+  "doc": "What is the fundraising target, and what does it fund? — No Guesswork Events",
+  "vw": 1180,
+  "vh": 820,
+  "sw": 1180
+ },
+ "doors": [
+  {
+   "key": "tab:next",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "What is the fundraising target, and what does it fund?"
+   ],
+   "moved": true,
+   "title": "What is the fundraising target, and what does it fund?",
+   "layerKind": "screen",
+   "layers": 0,
+   "key2": "screen|what is the fundraising target, and what does it fund?||next",
+   "h1": "",
+   "heads": [
+    "What is the fundraising target, and what does it fund?"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 0,
+    "bottom": 820,
+    "left": 0,
+    "right": 1180,
+    "sw": 1180,
+    "layers": 0,
+    "modal": false,
+    "focusIn": false,
+    "focus": "button[Next step].srail-row.srail-place",
+    "textLen": 1742
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 8,
+   "disabled": [],
+   "exitControls": [
+    "Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "screen|what is the fundraising target, and what does it fund?||next",
+     "screen|what is the fundraising target, and what does it fund?||next",
+     "screen|what is the fundraising target, and what does it fund?||next"
+    ],
+    "layers": [
+     0,
+     0,
+     0
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "next step",
+     "what is the fundraising target, and what"
+    ],
+    "id3": [
+     "next step",
+     "what is the fundraising target, and what"
+    ],
+    "focusIn": [
+     false,
+     false,
+     false
+    ],
+    "focus": [
+     "button[Next step].srail-row.srail-place",
+     "body",
+     "body"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     false,
+     true
+    ],
+    "exits": [
+     1,
+     0,
+     1
+    ],
+    "textLen": [
+     1742,
+     1007,
+     1742
+    ],
+    "scroll": [
+     0,
+     0,
+     0
+    ],
+    "lostExit": true,
+    "stateLost": false
+   },
+   "exit": "n/a (page, not a layer)"
+  },
+  {
+   "key": "tab:plan",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Your plan"
+   ],
+   "moved": true,
+   "title": "Your plan",
+   "layerKind": "screen",
+   "layers": 0,
+   "key2": "screen|your plan||plan",
+   "h1": "",
+   "heads": [
+    "Your plan"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 0,
+    "bottom": 820,
+    "left": 0,
+    "right": 1180,
+    "sw": 1180,
+    "layers": 0,
+    "modal": false,
+    "focusIn": false,
+    "focus": "button[Your plan].srail-row.srail-place",
+    "textLen": 2709
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 27,
+   "disabled": [],
+   "exitControls": [
+    "Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "screen|your plan||plan",
+     "screen|your plan||plan",
+     "screen|your plan||plan"
+    ],
+    "layers": [
+     0,
+     0,
+     0
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "your plan",
+     "your plan"
+    ],
+    "id3": [
+     "your plan"
+    ],
+    "focusIn": [
+     false,
+     false,
+     false
+    ],
+    "focus": [
+     "button[Your plan].srail-row.srail-place",
+     "body",
+     "body"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     false,
+     true
+    ],
+    "exits": [
+     1,
+     0,
+     1
+    ],
+    "textLen": [
+     2709,
+     3080,
+     2709
+    ],
+    "scroll": [
+     0,
+     0,
+     0
+    ],
+    "lostExit": true,
+    "stateLost": false
+   },
+   "exit": "n/a (page, not a layer)"
+  },
+  {
+   "key": "tab:day",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Place cards down."
+   ],
+   "moved": true,
+   "title": "Place cards down.",
+   "layerKind": "screen",
+   "layers": 0,
+   "key2": "screen|place cards down.||day",
+   "h1": "",
+   "heads": [
+    "Place cards down."
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 0,
+    "bottom": 820,
+    "left": 0,
+    "right": 1180,
+    "sw": 1180,
+    "layers": 0,
+    "modal": false,
+    "focusIn": false,
+    "focus": "button[The Day].srail-row.srail-place",
+    "textLen": 3444
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 31,
+   "disabled": [],
+   "exitControls": [
+    "Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "screen|place cards down.||day",
+     "screen|place cards down.||day",
+     "screen|place cards down.||day"
+    ],
+    "layers": [
+     0,
+     0,
+     0
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "the day",
+     "place cards down."
+    ],
+    "id3": [
+     "place cards down."
+    ],
+    "focusIn": [
+     false,
+     false,
+     false
+    ],
+    "focus": [
+     "button[The Day].srail-row.srail-place",
+     "body",
+     "body"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     false,
+     true
+    ],
+    "exits": [
+     1,
+     0,
+     1
+    ],
+    "textLen": [
+     3444,
+     2889,
+     3444
+    ],
+    "scroll": [
+     0,
+     0,
+     0
+    ],
+    "lostExit": true,
+    "stateLost": false
+   },
+   "exit": "n/a (page, not a layer)"
+  },
+  {
+   "key": "tab:after",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "How it’ll land.",
+    "The money"
+   ],
+   "moved": true,
+   "title": "How it’ll land.",
+   "layerKind": "screen",
+   "layers": 0,
+   "key2": "screen|how it’ll land.||after",
+   "h1": "",
+   "heads": [
+    "How it’ll land.",
+    "The money"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 0,
+    "bottom": 820,
+    "left": 0,
+    "right": 1180,
+    "sw": 1180,
+    "layers": 0,
+    "modal": false,
+    "focusIn": false,
+    "focus": "button[After].srail-row.srail-place",
+    "textLen": 921
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 6,
+   "disabled": [],
+   "exitControls": [
+    "Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "screen|how it’ll land.||after",
+     "screen|how it’ll land.||after",
+     "screen|how it’ll land.||after"
+    ],
+    "layers": [
+     0,
+     0,
+     0
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "after",
+     "how it’ll land."
+    ],
+    "id3": [
+     "how it’ll land.",
+     "the money"
+    ],
+    "focusIn": [
+     false,
+     false,
+     false
+    ],
+    "focus": [
+     "button[After].srail-row.srail-place",
+     "body",
+     "body"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     false,
+     true
+    ],
+    "exits": [
+     1,
+     0,
+     1
+    ],
+    "textLen": [
+     921,
+     364,
+     921
+    ],
+    "scroll": [
+     0,
+     0,
+     0
+    ],
+    "lostExit": true,
+    "stateLost": false
+   },
+   "exit": "n/a (page, not a layer)"
+  },
+  {
+   "key": "sec:venue",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Venue",
+    "Where is it?"
+   ],
+   "moved": true,
+   "title": "Venue",
+   "layerKind": "part:venue",
+   "layers": 1,
+   "key2": "part:venue|venue|venue|",
+   "h1": "Venue",
+   "heads": [
+    "Venue",
+    "Where is it?"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Venue].gk.gk-v2",
+    "textLen": 201
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 4,
+   "disabled": [
+    {
+     "name": "Save",
+     "explained": false,
+     "title": "",
+     "near": "The place’s name or street address Save"
+    }
+   ],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "part:venue|venue|venue|",
+     "part:venue|venue|venue|",
+     "part:venue|venue|venue|"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "venue",
+     "your plan"
+    ],
+    "id3": [
+     "venue",
+     "venue"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Venue].gk.gk-v2",
+     "div[Venue].gk.gk-v2",
+     "div[Venue].gk.gk-v2"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     201,
+     201,
+     201
+    ],
+    "scroll": [
+     0,
+     0,
+     0
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:guests",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Guests",
+    "Can guests bring someone?"
+   ],
+   "moved": true,
+   "title": "Guests",
+   "layerKind": "guests",
+   "layers": 1,
+   "key2": "guests|guests|guests|",
+   "h1": "Guests",
+   "heads": [
+    "Guests",
+    "Can guests bring someone?"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": false,
+    "focus": "button[Guests & invite Open].srail-row.on",
+    "textLen": 139
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 3,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "guests|guests|guests|",
+     "guests|guests|guests|",
+     "guests|guests|guests|"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "guests",
+     "your plan"
+    ],
+    "id3": [
+     "guests",
+     "guests"
+    ],
+    "focusIn": [
+     false,
+     false,
+     false
+    ],
+    "focus": [
+     "button[Guests & invite Open].srail-row.on",
+     "body",
+     "body"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     139,
+     99,
+     139
+    ],
+    "scroll": [
+     0,
+     0,
+     0
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:food",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Food, drinks & supplies",
+    "$673–$3,492"
+   ],
+   "moved": true,
+   "title": "Food, drinks & supplies",
+   "layerKind": "part:food",
+   "layers": 1,
+   "key2": "part:food|food, drinks & supplies|food, drinks & supplies|",
+   "h1": "Food, drinks & supplies",
+   "heads": [
+    "Food, drinks & supplies",
+    "$673–$3,492"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Food, drinks & supplies].gk.gk-v2",
+    "textLen": 784
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 13,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "part:food|food, drinks & supplies|food, drinks & supplies|",
+     "part:food|food, drinks & supplies|food, drinks & supplies|",
+     "part:food|food, drinks & supplies|food, drinks & supplies|"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "food, drinks & supplies",
+     "your plan"
+    ],
+    "id3": [
+     "food, drinks & supplies",
+     "food, drinks & supplies"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Food, drinks & supplies].gk.gk-v2",
+     "div[Food, drinks & supplies].gk.gk-v2",
+     "div[Food, drinks & supplies].gk.gk-v2"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     784,
+     784,
+     784
+    ],
+    "scroll": [
+     0,
+     0,
+     0
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:budget",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Your money",
+    "$5,916"
+   ],
+   "moved": true,
+   "title": "Your money",
+   "layerKind": "part:money",
+   "layers": 1,
+   "key2": "part:money|your money|your money|",
+   "h1": "Your money",
+   "heads": [
+    "Your money",
+    "$5,916"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Your money].gk.gk-v2",
+    "textLen": 366
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 10,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "part:money|your money|your money|",
+     "part:money|your money|your money|",
+     "part:money|your money|your money|"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "your money",
+     "your plan"
+    ],
+    "id3": [
+     "your money",
+     "your money"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Your money].gk.gk-v2",
+     "div[Your money].gk.gk-v2",
+     "div[Your money].gk.gk-v2"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     366,
+     366,
+     366
+    ],
+    "scroll": [
+     0,
+     0,
+     0
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:vendors",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "People you’re hiring",
+    "0 of 5"
+   ],
+   "moved": true,
+   "title": "People you’re hiring",
+   "layerKind": "part:vendors",
+   "layers": 1,
+   "key2": "part:vendors|people you’re hiring|people you’re hiring|",
+   "h1": "People you’re hiring",
+   "heads": [
+    "People you’re hiring",
+    "0 of 5"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[People you’re hiring].gk.gk-v2",
+    "textLen": 408
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 5,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "part:vendors|people you’re hiring|people you’re hiring|",
+     "part:vendors|people you’re hiring|people you’re hiring|",
+     "part:vendors|people you’re hiring|people you’re hiring|"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "people you’re hiring",
+     "your plan"
+    ],
+    "id3": [
+     "people you’re hiring",
+     "people you’re hiring"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[People you’re hiring].gk.gk-v2",
+     "div[People you’re hiring].gk.gk-v2",
+     "div[People you’re hiring].gk.gk-v2"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     408,
+     408,
+     408
+    ],
+    "scroll": [
+     0,
+     0,
+     0
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:space",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Space, seats & helpers",
+    "6 still to get"
+   ],
+   "moved": true,
+   "title": "Space, seats & helpers",
+   "layerKind": "part:space",
+   "layers": 1,
+   "key2": "part:space|space, seats & helpers|space, seats & helpers|",
+   "h1": "Space, seats & helpers",
+   "heads": [
+    "Space, seats & helpers",
+    "6 still to get"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Space, seats & helpers].gk.gk-v2",
+    "textLen": 849
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 16,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "part:space|space, seats & helpers|space, seats & helpers|",
+     "part:space|space, seats & helpers|space, seats & helpers|",
+     "part:space|space, seats & helpers|space, seats & helpers|"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "space, seats & helpers",
+     "your plan"
+    ],
+    "id3": [
+     "space, seats & helpers",
+     "space, seats & helpers"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Space, seats & helpers].gk.gk-v2",
+     "div[Space, seats & helpers].gk.gk-v2",
+     "div[Space, seats & helpers].gk.gk-v2"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     849,
+     849,
+     849
+    ],
+    "scroll": [
+     0,
+     0,
+     0
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:seating",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Who sits where",
+    "No one to seat yet"
+   ],
+   "moved": true,
+   "title": "Who sits where",
+   "layerKind": "part:seating",
+   "layers": 1,
+   "key2": "part:seating|who sits where|who sits where|",
+   "h1": "Who sits where",
+   "heads": [
+    "Who sits where",
+    "No one to seat yet"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Who sits where].gk.gk-v2",
+    "textLen": 222
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 7,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "part:seating|who sits where|who sits where|",
+     "part:seating|who sits where|who sits where|",
+     "part:seating|who sits where|who sits where|"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "who sits where",
+     "your plan"
+    ],
+    "id3": [
+     "who sits where",
+     "who sits where"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Who sits where].gk.gk-v2",
+     "div[Who sits where].gk.gk-v2",
+     "div[Who sits where].gk.gk-v2"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     222,
+     222,
+     222
+    ],
+    "scroll": [
+     10,
+     10,
+     10
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:tasks",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Your checklist",
+    "No checklist yet"
+   ],
+   "moved": true,
+   "title": "Your checklist",
+   "layerKind": "part:checklist",
+   "layers": 1,
+   "key2": "part:checklist|your checklist|your checklist|",
+   "h1": "Your checklist",
+   "heads": [
+    "Your checklist",
+    "No checklist yet"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Your checklist].gk.gk-v2",
+    "textLen": 148
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 3,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "part:checklist|your checklist|your checklist|",
+     "part:checklist|your checklist|your checklist|",
+     "part:checklist|your checklist|your checklist|"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "your checklist",
+     "your plan"
+    ],
+    "id3": [
+     "your checklist",
+     "your checklist"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Your checklist].gk.gk-v2",
+     "div[Your checklist].gk.gk-v2",
+     "div[Your checklist].gk.gk-v2"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     148,
+     148,
+     148
+    ],
+    "scroll": [
+     442,
+     422,
+     422
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:calendar",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Calendar",
+    "Keep it in your calendar"
+   ],
+   "moved": true,
+   "title": "Calendar",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|calendar||",
+   "h1": "",
+   "heads": [
+    "Calendar",
+    "Keep it in your calendar"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Calendar Done Your plan by dat].sheet",
+    "textLen": 615
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 7,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "sheet|calendar||",
+     "sheet|calendar||",
+     "sheet|calendar||"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "calendar",
+     "your plan"
+    ],
+    "id3": [
+     "calendar",
+     "calendar"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Calendar Done Your plan by dat].sheet",
+     "div[‹ Sections Calendar Done Your ].sheet",
+     "div[Calendar Done Your plan by dat].sheet"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     2,
+     1
+    ],
+    "textLen": [
+     615,
+     626,
+     615
+    ],
+    "scroll": [
+     488,
+     422,
+     422
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:decisions",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Calls to make",
+    "7 to settle"
+   ],
+   "moved": true,
+   "title": "Which venue, and what date",
+   "layerKind": "sheet",
+   "layers": 2,
+   "key2": "sheet|which venue, and what date|calls to make|",
+   "h1": "Calls to make",
+   "heads": [
+    "Which venue, and what date"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 629,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 2,
+    "modal": false,
+    "focusIn": true,
+    "focus": "div[Which venue, and what date Don].sheet",
+    "textLen": 1022
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 4,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "sheet|which venue, and what date|calls to make|",
+     "sheet|calls to make|calls to make|",
+     "sheet|which venue, and what date|calls to make|"
+    ],
+    "layers": [
+     2,
+     1,
+     2
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": false,
+    "id2": [
+     "calls to make",
+     "your plan"
+    ],
+    "id3": [
+     "which venue, and what date",
+     "which venue, and what date"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Which venue, and what date Don].sheet",
+     "div[Calls to make Done Open now 7 ].sheet",
+     "div[Which venue, and what date Don].sheet"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     1022,
+     1901,
+     1022
+    ],
+    "scroll": [
+     534,
+     422,
+     422
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:risks",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "What could go wrong",
+    "18 open"
+   ],
+   "moved": true,
+   "title": "A guest is over-served across a five-hour evening with an open bar",
+   "layerKind": "sheet",
+   "layers": 2,
+   "key2": "sheet|a guest is over-served across a five-hour evening with an open bar|what could go wrong|",
+   "h1": "What could go wrong",
+   "heads": [
+    "A guest is over-served across a five-hour evening with an op"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 629,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 2,
+    "modal": false,
+    "focusIn": true,
+    "focus": "div[A guest is over-served across ].sheet",
+    "textLen": 396
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 3,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "sheet|a guest is over-served across a five-hour evening with an open bar|what could go wrong|",
+     "sheet|what could go wrong|what could go wrong|",
+     "sheet|a guest is over-served across a five-hour evening with an open bar|what could go wrong|"
+    ],
+    "layers": [
+     2,
+     1,
+     2
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": false,
+    "id2": [
+     "what could go wrong",
+     "your plan"
+    ],
+    "id3": [
+     "a guest is over-served across a five-hou",
+     "a guest is over-served across a five-hou"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[A guest is over-served across ].sheet",
+     "div[What could go wrong Done Eyes ].sheet",
+     "div[A guest is over-served across ].sheet"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     396,
+     4016,
+     396
+    ],
+    "scroll": [
+     624,
+     422,
+     422
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:messages",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Updates and questions",
+    "Everything that went out"
+   ],
+   "moved": true,
+   "title": "Updates and questions",
+   "layerKind": "guests",
+   "layers": 1,
+   "key2": "guests|updates and questions|updates and questions|",
+   "h1": "Updates and questions",
+   "heads": [
+    "Updates and questions",
+    "Everything that went out"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": false,
+    "focus": "button[Messages].srail-row.on",
+    "textLen": 391
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 5,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "guests|updates and questions|updates and questions|",
+     "guests|updates and questions|updates and questions|",
+     "guests|updates and questions|updates and questions|"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "updates and questions",
+     "your plan"
+    ],
+    "id3": [
+     "updates and questions",
+     "updates and questions"
+    ],
+    "focusIn": [
+     false,
+     false,
+     false
+    ],
+    "focus": [
+     "button[Messages].srail-row.on",
+     "body",
+     "body"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     391,
+     288,
+     391
+    ],
+    "scroll": [
+     670,
+     422,
+     422
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:split",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Split the costs"
+   ],
+   "moved": true,
+   "title": "Split the costs",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|split the costs||",
+   "h1": "",
+   "heads": [
+    "Split the costs"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Split the costs Done Splitting].sheet",
+    "textLen": 240
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 3,
+   "disabled": [
+    {
+     "name": "Add",
+     "explained": true,
+     "title": "",
+     "near": "Add someone to the split Add"
+    }
+   ],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "sheet|split the costs||",
+     "sheet|split the costs||",
+     "sheet|split the costs||"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "split the costs",
+     "your plan"
+    ],
+    "id3": [
+     "split the costs",
+     "split the costs"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Split the costs Done Splitting].sheet",
+     "div[‹ Sections Split the costs Don].sheet",
+     "div[Split the costs Done Splitting].sheet"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     2,
+     1
+    ],
+    "textLen": [
+     240,
+     251,
+     240
+    ],
+    "scroll": [
+     716,
+     422,
+     422
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:meaning",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Make it yours",
+    "What matters most about this one?"
+   ],
+   "moved": true,
+   "title": "Make it yours",
+   "layerKind": "part:meaning",
+   "layers": 1,
+   "key2": "part:meaning|make it yours|make it yours|",
+   "h1": "Make it yours",
+   "heads": [
+    "Make it yours",
+    "What matters most about this one?"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Make it yours].gk.gk-v2",
+    "textLen": 198
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 7,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "part:meaning|make it yours|make it yours|",
+     "part:meaning|make it yours|make it yours|",
+     "part:meaning|make it yours|make it yours|"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "make it yours",
+     "your plan"
+    ],
+    "id3": [
+     "make it yours",
+     "make it yours"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Make it yours].gk.gk-v2",
+     "div[Make it yours].gk.gk-v2",
+     "div[Make it yours].gk.gk-v2"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     198,
+     198,
+     198
+    ],
+    "scroll": [
+     806,
+     422,
+     422
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:family",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Share with family"
+   ],
+   "moved": true,
+   "title": "Share with family",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|share with family||",
+   "h1": "",
+   "heads": [
+    "Share with family"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Share with family Done The fam].sheet",
+    "textLen": 392
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 1,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "sheet|share with family||",
+     "sheet|share with family||",
+     "sheet|share with family||"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "share with family",
+     "your plan"
+    ],
+    "id3": [
+     "share with family",
+     "share with family"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Share with family Done The fam].sheet",
+     "div[‹ Sections Share with family D].sheet",
+     "div[Share with family Done The fam].sheet"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     2,
+     1
+    ],
+    "textLen": [
+     392,
+     403,
+     392
+    ],
+    "scroll": [
+     846,
+     422,
+     422
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:cohosts",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Co-hosts"
+   ],
+   "moved": true,
+   "title": "Co-hosts",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|co-hosts||",
+   "h1": "",
+   "heads": [
+    "Co-hosts"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Co-hosts Done Who plans with y].sheet",
+    "textLen": 300
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 1,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "sheet|co-hosts||",
+     "sheet|co-hosts||",
+     "sheet|co-hosts||"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "co-hosts",
+     "your plan"
+    ],
+    "id3": [
+     "co-hosts",
+     "co-hosts"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Co-hosts Done Who plans with y].sheet",
+     "div[‹ Sections Co-hosts Done Who p].sheet",
+     "div[Co-hosts Done Who plans with y].sheet"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     2,
+     1
+    ],
+    "textLen": [
+     300,
+     311,
+     300
+    ],
+    "scroll": [
+     846,
+     422,
+     422
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:ask",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Ask No Guesswork"
+   ],
+   "moved": true,
+   "title": "Ask No Guesswork",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|ask no guesswork||",
+   "h1": "",
+   "heads": [
+    "Ask No Guesswork"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "input[].field.ex-ph",
+    "textLen": 265
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 7,
+   "disabled": [
+    {
+     "name": "Ask",
+     "explained": false,
+     "title": "",
+     "near": "Your question Ask"
+    }
+   ],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "sheet|ask no guesswork||",
+     "sheet|ask no guesswork||",
+     "sheet|ask no guesswork||"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "ask no guesswork",
+     "your plan"
+    ],
+    "id3": [
+     "ask no guesswork",
+     "ask no guesswork"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "input[].field.ex-ph",
+     "input[].field.ex-ph",
+     "input[].field.ex-ph"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     2,
+     1
+    ],
+    "textLen": [
+     265,
+     276,
+     265
+    ],
+    "scroll": [
+     846,
+     422,
+     422
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:pass",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "The One-Event Pass"
+   ],
+   "moved": true,
+   "title": "The One-Event Pass",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|the one-event pass||",
+   "h1": "",
+   "heads": [
+    "The One-Event Pass"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[The One-Event Pass Done One ev].sheet",
+    "textLen": 892
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 1,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "sheet|the one-event pass||",
+     "sheet|the one-event pass||",
+     "sheet|the one-event pass||"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "the one-event pass",
+     "your plan"
+    ],
+    "id3": [
+     "the one-event pass",
+     "the one-event pass"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[The One-Event Pass Done One ev].sheet",
+     "div[‹ Sections The One-Event Pass ].sheet",
+     "div[The One-Event Pass Done One ev].sheet"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     2,
+     1
+    ],
+    "textLen": [
+     892,
+     903,
+     892
+    ],
+    "scroll": [
+     846,
+     422,
+     422
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:settings",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "You & settings"
+   ],
+   "moved": true,
+   "title": "You & settings",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|you & settings||",
+   "h1": "",
+   "heads": [
+    "You & settings"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[You & settings Done Sign in to].sheet",
+    "textLen": 1284
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 16,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "sheet|you & settings||",
+     "sheet|you & settings||",
+     "sheet|you & settings||"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "you & settings",
+     "your plan"
+    ],
+    "id3": [
+     "you & settings",
+     "you & settings"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[You & settings Done Sign in to].sheet",
+     "div[‹ Sections You & settings Done].sheet",
+     "div[You & settings Done Sign in to].sheet"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     2,
+     1
+    ],
+    "textLen": [
+     1284,
+     1295,
+     1284
+    ],
+    "scroll": [
+     846,
+     422,
+     422
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:help",
+   "found": false,
+   "visible": false,
+   "reached": false,
+   "why": "no such door in this cell"
+  },
+  {
+   "key": "part:datetime",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Date & time",
+    "What time do guests arrive?"
+   ],
+   "moved": true,
+   "title": "Date & time",
+   "layerKind": "part:date",
+   "layers": 1,
+   "key2": "part:date|date & time|date & time|",
+   "h1": "Date & time",
+   "heads": [
+    "Date & time",
+    "What time do guests arrive?"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Date & time].gk.gk-v2",
+    "textLen": 253
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 5,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "part:date|date & time|date & time|",
+     "part:date|date & time|date & time|",
+     "part:date|date & time|date & time|"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "date & time",
+     "your plan"
+    ],
+    "id3": [
+     "date & time",
+     "date & time"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Date & time].gk.gk-v2",
+     "div[Date & time].gk.gk-v2",
+     "div[Date & time].gk.gk-v2"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     253,
+     253,
+     253
+    ],
+    "scroll": [
+     0,
+     0,
+     0
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "btn:Search",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Search",
+    "Places in this plan",
+    "Plans"
+   ],
+   "moved": true,
+   "title": "Search",
+   "layerKind": "palette",
+   "layers": 1,
+   "key2": "palette|search||plan",
+   "h1": "",
+   "heads": [
+    "Search",
+    "Places in this plan"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 82,
+    "bottom": 705,
+    "left": 270,
+    "right": 910,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "input[Search places and plans].palette-input",
+    "textLen": 1318
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 30,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "palette|search||plan",
+     "palette|search||plan",
+     "palette|search||plan"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "your plan",
+     "search"
+    ],
+    "id3": [
+     "search",
+     "places in this plan"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "input[Search places and plans].palette-input",
+     "input[Search places and plans].palette-input",
+     "input[Search places and plans].palette-input"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     1318,
+     1318,
+     1318
+    ],
+    "scroll": [
+     0,
+     0,
+     0
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "btn:Settings",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "You & settings"
+   ],
+   "moved": true,
+   "title": "You & settings",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|you & settings||",
+   "h1": "",
+   "heads": [
+    "You & settings"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[You & settings Done Sign in to].sheet",
+    "textLen": 1284
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 16,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "sheet|you & settings||",
+     "sheet|you & settings||",
+     "sheet|you & settings||"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "you & settings",
+     "your plan"
+    ],
+    "id3": [
+     "you & settings",
+     "you & settings"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[You & settings Done Sign in to].sheet",
+     "div[‹ Sections You & settings Done].sheet",
+     "div[You & settings Done Sign in to].sheet"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     2,
+     1
+    ],
+    "textLen": [
+     1284,
+     1295,
+     1284
+    ],
+    "scroll": [
+     846,
+     422,
+     422
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "btn:Feeling stuck?",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Where you stand▾ what’s counted",
+    "Feeling stuck?"
+   ],
+   "moved": true,
+   "title": "Feeling stuck?",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|feeling stuck?||",
+   "h1": "",
+   "heads": [
+    "Feeling stuck?"
+   ],
+   "geo": {
+    "vw": 1180,
+    "vh": 820,
+    "top": 1,
+    "bottom": 819,
+    "left": 261,
+    "right": 1179,
+    "sw": 1180,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Feeling stuck? Done Have a spe].sheet",
+    "textLen": 733
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 3,
+   "disabled": [],
+   "exitControls": [
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "sheet|feeling stuck?||",
+     "sheet|feeling stuck?||",
+     "sheet|feeling stuck?||"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "feeling stuck?",
+     "your plan"
+    ],
+    "id3": [
+     "feeling stuck?",
+     "feeling stuck?"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Feeling stuck? Done Have a spe].sheet",
+     "div[Feeling stuck? Done Have a spe].sheet",
+     "div[Feeling stuck? Done Have a spe].sheet"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     733,
+     733,
+     733
+    ],
+    "scroll": [
+     846,
+     422,
+     422
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  }
+ ],
+ "errors": [],
+ "expected401": [],
+ "doorKeys": [
+  "tab:next",
+  "tab:plan",
+  "tab:day",
+  "tab:after",
+  "sec:venue",
+  "sec:guests",
+  "sec:food",
+  "sec:budget",
+  "sec:vendors",
+  "sec:space",
+  "sec:seating",
+  "sec:tasks",
+  "sec:calendar",
+  "sec:decisions",
+  "sec:risks",
+  "sec:messages",
+  "sec:split",
+  "sec:meaning",
+  "sec:family",
+  "sec:cohosts",
+  "sec:ask",
+  "sec:pass",
+  "sec:settings",
+  "sec:help",
+  "part:datetime",
+  "btn:Search",
+  "btn:Settings",
+  "btn:Feeling stuck?"
+ ],
+ "minutes": 1.8
+}

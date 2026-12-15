@@ -1,0 +1,1392 @@
+{
+ "id": "group-trip-mid-p390-default-dark-rot",
+ "cell": {
+  "type": "group-trip",
+  "state": "mid",
+  "vpk": "p390",
+  "vp": "390x844 touch",
+  "look": "default",
+  "theme": "dark",
+  "rot": true,
+  "calm": false
+ },
+ "planType": "Group Trip",
+ "steps": 20,
+ "boot": {
+  "url": "/?elegant=1&theme=dark",
+  "place": "next",
+  "pane": "",
+  "layerKind": "screen",
+  "layers": 0,
+  "title": "",
+  "heads": [
+   "How much do you want to spend?",
+   "Next step"
+  ],
+  "allHeads": [
+   "How much do you want to spend?",
+   "Next step"
+  ],
+  "h1": "Next step",
+  "scroll": 78,
+  "focus": "body",
+  "focusIn": false,
+  "text": 1051,
+  "textHash": "Mar 6–Mar 9 · 321 days Girls Trip ✎ Rename Group Trip 1 of 5 handled · What’s counted ▾ Today 321 days 10 later How much do you want to spend? $3,200 $400 a head · est. Lean $1,600 $200 a head Mid‑range $3,200 $400 a head All-out $4,800 $600 a head A different amount How we got these · 5 things not included What’s counted Close ▴ Next dated work: Jan 6. Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the top of the board. 1 of 5 parts of your plan handled · 1 needs unblocking Your plan, part by part Confirm the first day’s start time Add your address Guests handled Sort where everyone stays Set your budget Protect the moment: The group chat finally turns into a booked trip. + 2 more worth protecting Calls to make Worth a look — 5 open Checklist Worth a look — 10 of 20 done 8 guests Close what’s counted ▴ Girls Trip Next step Next step Your plan The Day After Plan with $3,200 No Guesswork Events NO GUESSWORK EVENTS the details are ours. the day is yours.",
+  "states": "aria-expanded:false|aria-pressed:|aria-checked:falsetruefalsefalse|aria-selected:|aria-current:pagefalsetruefalsefalse|data-on:|data-open:",
+  "fields": "",
+  "store": "[[\"ngw-evt-qualified-cust-n2ot7sw0-rcs42y\",\"1\"],[\"ngw-hostv2-backup-1808229600000\",\"[{\\\"id\\\":\\\"cust-n2ot7sw0-rcs42y\\\",\\\"rsvpCode\\\":\\\"kgRmvowiQsG8E8OlK2j7lF\\\",\\\"inviteStyle\\\":\\\"auto\\\",\\\"createdAt\\\":\\\"2027-04-20T14:00:00.000Z\\\",\\\"name\\\":\\\"Girls Trip\\\",\\\"honoree\\\":\\\"\\\",\\\"type\\\":\\\"Group Trip\\\",\\\"date\\\":\\\"2028-03-06\\\",\\\"endDate\\\":\\\"2028-03-09\\\",\\\"recordKind\\\":\\\"host_event\\\",\\\"venue\\\":\\\"\\\",\\\"venueKind\\\":\\\"\\\",\\\"venueCity\\\":\\\"\\\",\\\"cityHeard\\\":\\\"Nashville\\\",\\\"guestMode\\\":\\\"count\\\",\\\"guestModeSource\\\":\\\"default\\\",\\\"guestEstimate\\\":8,\\\"guestCountSource\\\":\\\"host\\\",\\\"totalBudget\\\":\\\"\\\",\\\"isDestination\\\":true,\\\"destinationBasis\\\":\\\"travel-language\\\",\\\"guestsStayOvernight\\\":true,\\\"overnightBasis\\\":\\\"multi-day-span\\\",\\\"createdFromText\\\":\\\"Girls trip to Nashville March 6-9 for 8\\\",\\\"budget\\\":[],\\\"guests\\\":[],\\\"vendors\\\":[],\\\"timeline\\\":[{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-dest_t_cvb\\\",\\\"week\\\":\\\"8 months out\\\",\\\"leadDays\\\":-240,\\\"task\\\":\\\"Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program\\\",\\\"done\\\":true,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"dest_t_cvb\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-dest_t_lodging\\\",\\\"week\\\":\\\"7 months out\\\",\\\"leadDays\\\":-210,\\\"task\\\":\\\"Confirm the room block or share group hotel options with guests\\\",\\\"done\\\":true,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"dest_t_lodging\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-t_dates\\\",\\\"week\\\":\\\"4 months out\\\",\\\"leadDays\\\":-120,\\\"task\\\":\\\"Offer two or three date ranges and give everyone three days to answer\\\",\\\"done\\\":true,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"t_dates\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-t_commit\\\",\\\"week\\\":\\\"4 months out\\\",\\\"leadDays\\\":-120,\\\"task\\\":\\\"Ask each person for a firm yes. \\\\\\\"Probably\\\\\\\" and \\\\\\\"I'll try\\\\\\\" are not a yes until the deposit is paid\\\",\\\"done\\\":true,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"guest\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"t_commit\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-t_money\\\",\\\"week\\\":\\\"4 months out\\\",\\\"leadDays\\\":-120,\\\"task\\\":\\\"Put the money plan in writing before anyone books: what is shared, what each person pays on their own, how the place is split, and when you settle up\\\",\\\"done\\\":true,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"t_money\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-t_deposit\\\",\\\"week\\\":\\\"4 months out\\\",\\\"leadDays\\\":-120,\\\"task\\\":\\\"Collect each person's deposit within 48 hours of locking the dates, and tell everyone their share of the total in writing\\\",\\\"done\\\":true,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"t_deposit\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-t_book_stay\\\",\\\"week\\\":\\\"4 months out\\\",\\\"leadDays\\\":-105,\\\"task\\\":\\\"Book the place: check its cancellation policy before you pay, and pay by credit card through the booking site, never by wire transfer, gift card, or a payment app\\\",\\\"done\\\":true,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"logistics\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"t_book_stay\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-t_check_listing\\\",\\\"week\\\":\\\"4 months out\\\",\\\"leadDays\\\":-105,\\\"task\\\":\\\"Before you pay, search the listing's address with the owner's name. If other ads show the same address under a different name, it is probably a scam\\\",\\\"done\\\":true,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"logistics\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"t_check_listing\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-t_send_travel\\\",\\\"week\\\":\\\"4 months out\\\",\\\"leadDays\\\":-105,\\\"task\\\":\\\"Send everyone the dates and the town so each person books their own flight or drive\\\",\\\"done\\\":true,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"guest\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"t_send_travel\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-dest_t_access\\\",\\\"week\\\":\\\"3 months out\\\",\\\"leadDays\\\":-90,\\\"task\\\":\\\"Walk the whole guest path, not just the room — door widths, the ground between rooms and the event space, and the distance from parking\\\",\\\"done\\\":true,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"dest_t_access\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-dest_t_grid\\\",\\\"week\\\":\\\"2 months out\\\",\\\"leadDays\\\":-60,\\\"task\\\":\\\"Build the arrivals/departures grid — who gets in when\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"dest_t_grid\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-dest_t_transport\\\",\\\"week\\\":\\\"2 months out\\\",\\\"leadDays\\\":-45,\\\"task\\\":\\\"Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"dest_t_transport\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-t_details\\\",\\\"week\\\":\\\"1 months out\\\",\\\"leadDays\\\":-35,\\\"task\\\":\\\"Send everyone the trip details: the dates, the address, the few things everyone does together, and what each person owes\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"guest\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"t_details\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-t_rooms\\\",\\\"week\\\":\\\"1 months out\\\",\\\"leadDays\\\":-35,\\\"task\\\":\\\"Settle who sleeps where: draw lots for the best rooms, and keep the early risers apart from the night owls\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"t_rooms\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-t_dinners\\\",\\\"week\\\":\\\"1 months out\\\",\\\"leadDays\\\":-35,\\\"task\\\":\\\"Reserve the group dinners. A table for the whole group needs a booking\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"logistics\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"t_dinners\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-t_balance\\\",\\\"week\\\":\\\"1 month out\\\",\\\"leadDays\\\":-30,\\\"task\\\":\\\"Collect the rest of each person's share\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"t_balance\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-dest_t_info\\\",\\\"week\\\":\\\"1 month out\\\",\\\"leadDays\\\":-30,\\\"task\\\":\\\"Send guests the getting-here info — how to get there, hotel, transport, cutoff dates\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"dest_t_info\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-t_confirm\\\",\\\"week\\\":\\\"2 weeks out\\\",\\\"leadDays\\\":-10,\\\"task\\\":\\\"Confirm every reservation: the place to stay, the dinners, and anything else that is booked\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"logistics\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"t_confirm\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-t_norms\\\",\\\"week\\\":\\\"Week of\\\",\\\"leadDays\\\":-7,\\\"task\\\":\\\"Send a short list of house norms, including the booking site's rule against parties at a rental\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"guest\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"t_norms\\\"}},{\\\"id\\\":\\\"pbt-cust-n2ot7sw0-rcs42y-dest_t_welcome\\\",\\\"week\\\":\\\"Day before\\\",\\\"leadDays\\\":-1,\\\"task\\\":\\\"Drop welcome bags at the hotel for out-of-town guests\\\",\\\"done\\\":false,\\\"owner\\\":\\\"\\\",\\\"category\\\":\\\"planning\\\",\\\"phase\\\":\\\"planning\\\",\\\"provenance\\\":{\\\"source\\\":\\\"Group Trip playbook\\\",\\\"taskId\\\":\\\"dest_t_welcome\\\"}}],\\\"startTime\\\":\\\"15:00\\\",\\\"startTimeSource\\\":\\\"derived\\\",\\\"startTimeWhy\\\":\\\"We set 3:00 PM on the first day as the time everyone arrives, to plan around — this is a starting point, not your plan. Change it to whatever is true.\\\",\\\"startTimeBasis\\\":\\\"rule-of-thumb\\\",\\\"startTimeMeans\\\":\\\"arrival\\\",\\\"passRequired\\\":true,\\\"passReasons\\\":[\\\"destination\\\",\\\"multi-day\\\"],\\\"briefSharedVendorIds\\\":[],\\\"checklistCount\\\":{\\\"done\\\":1,\\\"total\\\":20}}]\"],[\"ngw-hostv2-durability\",\"{\\\"state\\\":\\\"refused\\\",\\\"asked\\\":true,\\\"at\\\":1808229600000}\"],[\"ngw-hostv2-last-event\",\"cust-n2ot7sw0-rcs42y\"],[\"ngw-hostv2-muted\",\"0\"],[\"ngw-hostv2-store-backups\",\"[\\\"ngw-hostv2-backup-1808229600000\\\"]\"],[\"ngw-hostv2-voice\",\"as-written\"],[\"ngw-hostv2-write-log\",\"[{\\\"at\\\":1808229600000,\\\"reason\\\":\\\"hostshell:customs-state\\\",\\\"refused\\\":false,\\\"count\\\":1,\\\"dropped\\\":[],\\\"backupKey\\\":\\\"ngw-hostv2-backup-1808229600000\\\"},{\\\"at\\\":1808229600000,\\\"reason\\\":\\\"hostshell:patch-event\\\",\\\"refused\\\":false,\\\"count\\\":1,\\\"dropped\\\":[],\\\"backupKey\\\":\\\"ngw-hostv2-backup-1808229600000\\\"}]\"],[\"ngw-last-signal\",\"1808229600000\"],[\"ngw-return-snap-cust-n2ot7sw0-rcs42y\",\"{\\\"seenAt\\\":1808229600000,\\\"phase\\\":\\\"pre_event\\\",\\\"ready\\\":{\\\"done\\\":1,\\\"total\\\":5},\\\"location\\\":false,\\\"parking\\\":false,\\\"rain\\\":false,\\\"countSet\\\":true,\\\"foodLeft\\\":0,\\\"vendorGaps\\\":null,\\\"openTasks\\\":10}\"],[\"ngw-theme\",\"dark\"],[\"ngw-v2-welcomed\",\"1\"],[\"ngw-welcomed\",\"1\"]][]",
+  "doc": "How much do you want to spend? — No Guesswork Events",
+  "vw": 390,
+  "vh": 844,
+  "sw": 390
+ },
+ "doors": [
+  {
+   "key": "tab:next",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "How much do you want to spend?"
+   ],
+   "moved": true,
+   "title": "How much do you want to spend?",
+   "layerKind": "screen",
+   "layers": 0,
+   "key2": "screen|how much do you want to spend?||next",
+   "h1": "Next step",
+   "heads": [
+    "How much do you want to spend?",
+    "Next step"
+   ],
+   "geo": {
+    "vw": 390,
+    "vh": 844,
+    "top": 0,
+    "bottom": 844,
+    "left": 0,
+    "right": 390,
+    "sw": 390,
+    "layers": 0,
+    "modal": false,
+    "focusIn": false,
+    "focus": "button[Next step].shell-tab.on",
+    "textLen": 971
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 13,
+   "disabled": [],
+   "exitControls": [
+    "Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "screen|how much do you want to spend?||next",
+     "screen|how much do you want to spend?||next",
+     "screen|how much do you want to spend?||next"
+    ],
+    "layers": [
+     0,
+     0,
+     0
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "next step",
+     "how much do you want to spend?"
+    ],
+    "id3": [
+     "how much do you want to spend?",
+     "next step"
+    ],
+    "focusIn": [
+     false,
+     false,
+     false
+    ],
+    "focus": [
+     "button[Next step].shell-tab.on",
+     "body",
+     "body"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     971,
+     1747,
+     971
+    ],
+    "scroll": [
+     78,
+     78,
+     78
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "n/a (page, not a layer)"
+  },
+  {
+   "key": "tab:plan",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Your plan",
+    "Sections",
+    "Keep it on track"
+   ],
+   "moved": true,
+   "title": "Your plan",
+   "layerKind": "screen",
+   "layers": 0,
+   "key2": "screen|your plan||plan",
+   "h1": "Your plan",
+   "heads": [
+    "Your plan",
+    "Sections"
+   ],
+   "geo": {
+    "vw": 390,
+    "vh": 844,
+    "top": 0,
+    "bottom": 844,
+    "left": 0,
+    "right": 390,
+    "sw": 390,
+    "layers": 0,
+    "modal": false,
+    "focusIn": false,
+    "focus": "button[Your plan].shell-tab.on",
+    "textLen": 2385
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 36,
+   "disabled": [],
+   "exitControls": [
+    "Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "screen|your plan||plan",
+     "screen|your plan||plan",
+     "screen|your plan||plan"
+    ],
+    "layers": [
+     0,
+     0,
+     0
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "your plan",
+     "where you stand"
+    ],
+    "id3": [
+     "your plan",
+     "sections"
+    ],
+    "focusIn": [
+     false,
+     false,
+     false
+    ],
+    "focus": [
+     "button[Your plan].shell-tab.on",
+     "body",
+     "body"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     2385,
+     1725,
+     2385
+    ],
+    "scroll": [
+     0,
+     0,
+     0
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "n/a (page, not a layer)"
+  },
+  {
+   "key": "tab:day",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "The Day",
+    "Send the arrival plan."
+   ],
+   "moved": true,
+   "title": "The Day",
+   "layerKind": "screen",
+   "layers": 0,
+   "key2": "screen|the day||day",
+   "h1": "The Day",
+   "heads": [
+    "The Day",
+    "Send the arrival plan."
+   ],
+   "geo": {
+    "vw": 390,
+    "vh": 844,
+    "top": 0,
+    "bottom": 844,
+    "left": 0,
+    "right": 390,
+    "sw": 390,
+    "layers": 0,
+    "modal": false,
+    "focusIn": false,
+    "focus": "button[The Day].shell-tab.on",
+    "textLen": 2341
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 30,
+   "disabled": [],
+   "exitControls": [
+    "Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "screen|the day||day",
+     "screen|send the arrival plan.||day",
+     "screen|the day||day"
+    ],
+    "layers": [
+     0,
+     0,
+     0
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "send the arrival plan."
+    ],
+    "id3": [
+     "the day",
+     "send the arrival plan."
+    ],
+    "focusIn": [
+     false,
+     false,
+     false
+    ],
+    "focus": [
+     "button[The Day].shell-tab.on",
+     "body",
+     "body"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     2341,
+     2902,
+     2341
+    ],
+    "scroll": [
+     0,
+     0,
+     0
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "n/a (page, not a layer)"
+  },
+  {
+   "key": "tab:after",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "How it’ll land."
+   ],
+   "moved": true,
+   "title": "How it’ll land.",
+   "layerKind": "screen",
+   "layers": 0,
+   "key2": "screen|how it’ll land.||after",
+   "h1": "",
+   "heads": [
+    "How it’ll land."
+   ],
+   "geo": {
+    "vw": 390,
+    "vh": 844,
+    "top": 0,
+    "bottom": 844,
+    "left": 0,
+    "right": 390,
+    "sw": 390,
+    "layers": 0,
+    "modal": false,
+    "focusIn": false,
+    "focus": "button[After].shell-tab.on",
+    "textLen": 164
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 4,
+   "disabled": [],
+   "exitControls": [
+    "Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "screen|how it’ll land.||after",
+     "screen|how it’ll land.||after",
+     "screen|how it’ll land.||after"
+    ],
+    "layers": [
+     0,
+     0,
+     0
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "how it’ll land."
+    ],
+    "id3": [
+     "how it’ll land."
+    ],
+    "focusIn": [
+     false,
+     false,
+     false
+    ],
+    "focus": [
+     "button[After].shell-tab.on",
+     "body",
+     "body"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     164,
+     741,
+     164
+    ],
+    "scroll": [
+     0,
+     0,
+     0
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "n/a (page, not a layer)"
+  },
+  {
+   "key": "sec:venue",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Venue",
+    "Where is it?"
+   ],
+   "moved": true,
+   "title": "Venue",
+   "layerKind": "part:venue",
+   "layers": 1,
+   "key2": "part:venue|venue|your plan|plan",
+   "h1": "Your plan",
+   "heads": [
+    "Venue",
+    "Where is it?"
+   ],
+   "geo": {
+    "vw": 390,
+    "vh": 844,
+    "top": 0,
+    "bottom": 844,
+    "left": 0,
+    "right": 390,
+    "sw": 390,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Venue].gk.gk-v2",
+    "textLen": 240
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 6,
+   "disabled": [
+    {
+     "name": "Save",
+     "explained": false,
+     "title": "",
+     "near": "Your street, city and state Save"
+    }
+   ],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "part:venue|venue|your plan|plan",
+     "part:venue|venue|venue|",
+     "part:venue|venue|your plan|plan"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "venue",
+     "venue"
+    ],
+    "id3": [
+     "venue",
+     "venue"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Venue].gk.gk-v2",
+     "div[Venue].gk.gk-v2",
+     "div[Venue].gk.gk-v2"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     240,
+     240,
+     240
+    ],
+    "scroll": [
+     48,
+     48,
+     48
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:guests",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Guests",
+    "Do you want to track who’s coming by name?"
+   ],
+   "moved": true,
+   "title": "Guests",
+   "layerKind": "guests",
+   "layers": 1,
+   "key2": "guests|guests|your plan|plan",
+   "h1": "Your plan",
+   "heads": [
+    "Guests",
+    "Do you want to track who’s coming by name?"
+   ],
+   "geo": {
+    "vw": 390,
+    "vh": 844,
+    "top": 0,
+    "bottom": 844,
+    "left": 0,
+    "right": 390,
+    "sw": 390,
+    "layers": 1,
+    "modal": true,
+    "focusIn": false,
+    "focus": "button[Who’s going Who’s in, and what].yp-row",
+    "textLen": 123
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 3,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "guests|guests|your plan|plan",
+     "guests|guests|guests|",
+     "guests|guests|your plan|plan"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "guests",
+     "guests"
+    ],
+    "id3": [
+     "guests",
+     "guests"
+    ],
+    "focusIn": [
+     false,
+     false,
+     false
+    ],
+    "focus": [
+     "button[Who’s going Who’s in, and what].yp-row",
+     "body",
+     "body"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     123,
+     123,
+     123
+    ],
+    "scroll": [
+     472,
+     454,
+     806
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:food",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Food, drinks & supplies",
+    "$0"
+   ],
+   "moved": true,
+   "title": "Food, drinks & supplies",
+   "layerKind": "part:food",
+   "layers": 1,
+   "key2": "part:food|food, drinks & supplies|your plan|plan",
+   "h1": "Your plan",
+   "heads": [
+    "Food, drinks & supplies",
+    "$0"
+   ],
+   "geo": {
+    "vw": 390,
+    "vh": 844,
+    "top": 0,
+    "bottom": 844,
+    "left": 0,
+    "right": 390,
+    "sw": 390,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Food, drinks & supplies].gk.gk-v2",
+    "textLen": 256
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 7,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "part:food|food, drinks & supplies|your plan|plan",
+     "part:food|food, drinks & supplies|food, drinks & supplies|",
+     "part:food|food, drinks & supplies|your plan|plan"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "food, drinks & supplies",
+     "food, drinks & supplies"
+    ],
+    "id3": [
+     "food, drinks & supplies",
+     "food, drinks & supplies"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Food, drinks & supplies].gk.gk-v2",
+     "div[Food, drinks & supplies].gk.gk-v2",
+     "div[Food, drinks & supplies].gk.gk-v2"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     256,
+     256,
+     256
+    ],
+    "scroll": [
+     533,
+     515,
+     867
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:budget",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Your money",
+    "How much do you want to spend?"
+   ],
+   "moved": true,
+   "title": "Your money",
+   "layerKind": "part:money",
+   "layers": 1,
+   "key2": "part:money|your money|your plan|plan",
+   "h1": "Your plan",
+   "heads": [
+    "Your money",
+    "How much do you want to spend?"
+   ],
+   "geo": {
+    "vw": 390,
+    "vh": 844,
+    "top": 0,
+    "bottom": 844,
+    "left": 0,
+    "right": 390,
+    "sw": 390,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Your money].gk.gk-v2",
+    "textLen": 236
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 8,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "part:money|your money|your plan|plan",
+     "part:money|your money|your money|",
+     "part:money|your money|your plan|plan"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "your money",
+     "your money"
+    ],
+    "id3": [
+     "your money",
+     "your money"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Your money].gk.gk-v2",
+     "div[Your money].gk.gk-v2",
+     "div[Your money].gk.gk-v2"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     236,
+     236,
+     236
+    ],
+    "scroll": [
+     602,
+     584,
+     936
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:vendors",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "People you’re hiring",
+    "No one hired yet"
+   ],
+   "moved": true,
+   "title": "People you’re hiring",
+   "layerKind": "part:vendors",
+   "layers": 1,
+   "key2": "part:vendors|people you’re hiring|your plan|plan",
+   "h1": "Your plan",
+   "heads": [
+    "People you’re hiring",
+    "No one hired yet"
+   ],
+   "geo": {
+    "vw": 390,
+    "vh": 844,
+    "top": 0,
+    "bottom": 844,
+    "left": 0,
+    "right": 390,
+    "sw": 390,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[People you’re hiring].gk.gk-v2",
+    "textLen": 139
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 5,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "part:vendors|people you’re hiring|your plan|plan",
+     "part:vendors|people you’re hiring|people you’re hiring|",
+     "part:vendors|people you’re hiring|your plan|plan"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "people you’re hiring",
+     "people you’re hiring"
+    ],
+    "id3": [
+     "people you’re hiring",
+     "people you’re hiring"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[People you’re hiring].gk.gk-v2",
+     "div[People you’re hiring].gk.gk-v2",
+     "div[People you’re hiring].gk.gk-v2"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     139,
+     139,
+     139
+    ],
+    "scroll": [
+     679,
+     661,
+     1013
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:space",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Space, seats & helpers",
+    "Who’s helping",
+    "The place and the tables"
+   ],
+   "moved": true,
+   "title": "Space, seats & helpers",
+   "layerKind": "part:space",
+   "layers": 1,
+   "key2": "part:space|space, seats & helpers|your plan|plan",
+   "h1": "Your plan",
+   "heads": [
+    "Space, seats & helpers",
+    "Who’s helping"
+   ],
+   "geo": {
+    "vw": 390,
+    "vh": 844,
+    "top": 0,
+    "bottom": 844,
+    "left": 0,
+    "right": 390,
+    "sw": 390,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Space, seats & helpers].gk.gk-v2",
+    "textLen": 351
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 9,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "part:space|space, seats & helpers|your plan|plan",
+     "part:space|space, seats & helpers|space, seats & helpers|",
+     "part:space|space, seats & helpers|your plan|plan"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "space, seats & helpers",
+     "space, seats & helpers"
+    ],
+    "id3": [
+     "space, seats & helpers",
+     "space, seats & helpers"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Space, seats & helpers].gk.gk-v2",
+     "div[Space, seats & helpers].gk.gk-v2",
+     "div[Space, seats & helpers].gk.gk-v2"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     351,
+     351,
+     351
+    ],
+    "scroll": [
+     756,
+     738,
+     1090
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:days",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Your days"
+   ],
+   "moved": true,
+   "title": "Your days",
+   "layerKind": "sheet",
+   "layers": 1,
+   "key2": "sheet|your days|your plan|plan",
+   "h1": "Your plan",
+   "heads": [
+    "Your days"
+   ],
+   "geo": {
+    "vw": 390,
+    "vh": 844,
+    "top": 0,
+    "bottom": 844,
+    "left": 0,
+    "right": 390,
+    "sw": 390,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[‹ Sections Your days Done 4 da].sheet",
+    "textLen": 1270
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 9,
+   "disabled": [],
+   "exitControls": [
+    "Back to all sections",
+    "Done"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "sheet|your days|your plan|plan",
+     "sheet|your days||",
+     "sheet|your days|your plan|plan"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "your days",
+     "your days"
+    ],
+    "id3": [
+     "your days",
+     "your days"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[‹ Sections Your days Done 4 da].sheet",
+     "div[Your days Done 4 days 0 of 8 m].sheet",
+     "div[‹ Sections Your days Done 4 da].sheet"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     2,
+     1,
+     2
+    ],
+    "textLen": [
+     1270,
+     1259,
+     1270
+    ],
+    "scroll": [
+     825,
+     807,
+     1159
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  },
+  {
+   "key": "sec:tasks",
+   "found": true,
+   "visible": true,
+   "newHeads": [
+    "Your checklist",
+    "10 of 20",
+    "Build the arrivals/departures grid — who gets in when"
+   ],
+   "moved": true,
+   "title": "Your checklist",
+   "layerKind": "part:checklist",
+   "layers": 1,
+   "key2": "part:checklist|your checklist|your plan|plan",
+   "h1": "Your plan",
+   "heads": [
+    "Your checklist",
+    "10 of 20"
+   ],
+   "geo": {
+    "vw": 390,
+    "vh": 844,
+    "top": 0,
+    "bottom": 844,
+    "left": 0,
+    "right": 390,
+    "sw": 390,
+    "layers": 1,
+    "modal": true,
+    "focusIn": true,
+    "focus": "div[Your checklist].gk.gk-v2",
+    "textLen": 455
+   },
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 11,
+   "disabled": [],
+   "exitControls": [
+    "Back to Your plan"
+   ],
+   "exitInView": true,
+   "errors": [],
+   "reached": true,
+   "rot": {
+    "key": [
+     "part:checklist|your checklist|your plan|plan",
+     "part:checklist|your checklist|your checklist|",
+     "part:checklist|your checklist|your plan|plan"
+    ],
+    "layers": [
+     1,
+     1,
+     1
+    ],
+    "stacked": false,
+    "stackTitle": "",
+    "sameScreen": true,
+    "id2": [
+     "your checklist",
+     "your checklist"
+    ],
+    "id3": [
+     "your checklist",
+     "your checklist"
+    ],
+    "focusIn": [
+     true,
+     true,
+     true
+    ],
+    "focus": [
+     "div[Your checklist].gk.gk-v2",
+     "div[Your checklist].gk.gk-v2",
+     "div[Your checklist].gk.gk-v2"
+    ],
+    "clip": [
+     false,
+     false,
+     false
+    ],
+    "hOverflow": [
+     false,
+     false,
+     false
+    ],
+    "exitInView": [
+     true,
+     true,
+     true
+    ],
+    "exits": [
+     1,
+     1,
+     1
+    ],
+    "textLen": [
+     455,
+     455,
+     455
+    ],
+    "scroll": [
+     886,
+     868,
+     1249
+    ],
+    "lostExit": false,
+    "stateLost": false
+   },
+   "exit": "escape"
+  }
+ ],
+ "errors": [],
+ "expected401": [],
+ "doorKeys": [
+  "tab:next",
+  "tab:plan",
+  "tab:day",
+  "tab:after",
+  "sec:venue",
+  "sec:guests",
+  "sec:food",
+  "sec:budget",
+  "sec:vendors",
+  "sec:space",
+  "sec:days",
+  "sec:tasks",
+  "sec:calendar",
+  "sec:decisions",
+  "sec:risks",
+  "sec:messages",
+  "sec:lodging",
+  "sec:air",
+  "sec:ground",
+  "sec:costshare",
+  "sec:meaning",
+  "sec:family",
+  "sec:cohosts",
+  "sec:ask",
+  "sec:help",
+  "sec:settings",
+  "sec:pass",
+  "part:datetime",
+  "btn:Search",
+  "btn:Settings",
+  "btn:Feeling stuck?"
+ ]
+}

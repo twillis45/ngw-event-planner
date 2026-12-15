@@ -2,7 +2,10 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 const D = new URL('../data/', import.meta.url).pathname;
 const inv = JSON.parse(readFileSync(D + 'inventory.json', 'utf8'));
-const cells = readdirSync(D).filter((f) => /^sweep-(?!summary).*\.json$/.test(f)).map((f) => JSON.parse(readFileSync(D + f, 'utf8')));
+// Only files written by the final spec (exit regex, More rows, hamburger, settle waits) count; earlier files of the same name are superseded.
+import { statSync } from 'node:fs';
+const CUTOFF = Number(process.env.DE_CUTOFF || 0) || statSync('/private/tmp/claude-501/s/510490168880/scratchpad/q1.stage').mtimeMs;
+const cells = readdirSync(D).filter((f) => /^sweep-(?!summary|disabled|flags).*\.json$/.test(f) && statSync(D + f).mtimeMs >= CUTOFF).map((f) => JSON.parse(readFileSync(D + f, 'utf8')));
 const VPS = ['d1440', 't1180', 't820', 'p390', 'l844'], LOOKS = ['default', 'neu'], THEMES = ['dark', 'light'];
 const idOf = (d) => (d.title || '').toLowerCase().replace(/\s+/g, ' ').trim();
 const reached = new Set(), perAxis = { vp: {}, look: {}, theme: {}, plan: {}, state: {} };

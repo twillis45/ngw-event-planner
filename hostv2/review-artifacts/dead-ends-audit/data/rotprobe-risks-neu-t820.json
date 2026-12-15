@@ -1,0 +1,118 @@
+{
+ "look": "neu",
+ "key": "risks",
+ "vpk": "t820",
+ "steps": [
+  {
+   "n": "opened (portrait)",
+   "layers": [
+    {
+     "label": "What could go wrong",
+     "modal": "true",
+     "inert": false,
+     "top": 0,
+     "h": 1180,
+     "left": 0,
+     "w": 820
+    }
+   ],
+   "vw": 820,
+   "focus": "DIV What could go wrong"
+  },
+  {
+   "n": "turned to landscape",
+   "layers": [
+    {
+     "label": "What could go wrong",
+     "modal": "false",
+     "inert": true,
+     "top": 0,
+     "h": 820,
+     "left": 318,
+     "w": 862
+    },
+    {
+     "label": "What could go wrong",
+     "modal": "true",
+     "inert": false,
+     "top": -7,
+     "h": 820,
+     "left": 346,
+     "w": 834
+    }
+   ],
+   "vw": 1180,
+   "focus": "DIV What could go wrongDoneEyes op"
+  },
+  {
+   "n": "turned back to portrait",
+   "layers": [
+    {
+     "label": "What could go wrong",
+     "modal": "false",
+     "inert": true,
+     "top": 0,
+     "h": 1180,
+     "left": 0,
+     "w": 820
+    },
+    {
+     "label": "What could go wrong",
+     "modal": "true",
+     "inert": false,
+     "top": 244,
+     "h": 692,
+     "left": 70,
+     "w": 680
+    }
+   ],
+   "vw": 820,
+   "focus": "DIV What could go wrongDoneEyes op"
+  },
+  {
+   "n": "after Escape",
+   "layers": [
+    {
+     "label": "What could go wrong",
+     "modal": "true",
+     "inert": false,
+     "top": 0,
+     "h": 1180,
+     "left": 0,
+     "w": 820
+    }
+   ],
+   "vw": 820,
+   "focus": "DIV What could go wrong"
+  },
+  {
+   "n": "after tapping the Back that is really on top",
+   "layers": [],
+   "vw": 820,
+   "focus": "BUTTON What could go wrongThe risks t"
+  }
+ ],
+ "backButtons": 2,
+ "backBoxes": [
+  {
+   "i": 0,
+   "b": {
+    "x": 274,
+    "y": 1092,
+    "width": 136,
+    "height": 56
+   },
+   "hit": "MAIN"
+  },
+  {
+   "i": 1,
+   "b": {
+    "x": 24,
+    "y": 6,
+    "width": 107.046875,
+    "height": 44
+   },
+   "hit": "Your plan"
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "look": "default",
+ "key": "decisions",
+ "vpk": "p390",
+ "steps": [
+  {
+   "n": "opened (portrait)",
+   "layers": [
+    {
+     "label": "Calls to make",
+     "modal": "true",
+     "inert": false,
+     "top": 0,
+     "h": 844,
+     "left": 0,
+     "w": 390
+    }
+   ],
+   "vw": 390,
+   "focus": "DIV Calls to make"
+  },
+  {
+   "n": "turned to landscape",
+   "layers": [
+    {
+     "label": "Calls to make",
+     "modal": "true",
+     "inert": false,
+     "top": 0,
+     "h": 390,
+     "left": 220,
+     "w": 624
+    }
+   ],
+   "vw": 844,
+   "focus": "DIV Calls to make"
+  },
+  {
+   "n": "turned back to portrait",
+   "layers": [
+    {
+     "label": "Calls to make",
+     "modal": "true",
+     "inert": false,
+     "top": 0,
+     "h": 844,
+     "left": 0,
+     "w": 390
+    }
+   ],
+   "vw": 390,
+   "focus": "DIV Calls to make"
+  },
+  {
+   "n": "after Escape",
+   "layers": [],
+   "vw": 390,
+   "focus": "BUTTON Calls to makeOpen choices the "
+  },
+  {
+   "n": "after tapping the Back that is really on top",
+   "layers": [],
+   "vw": 390,
+   "focus": "BUTTON Your plan"
+  }
+ ],
+ "backButtons": 1,
+ "backBoxes": [
+  {
+   "i": 0,
+   "b": {
+    "x": 101.5,
+    "y": 793,
+    "width": 93.5,
+    "height": 51
+   },
+   "hit": "Your plan"
+  }
+ ]
+}

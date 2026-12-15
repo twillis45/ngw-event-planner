@@ -2,7 +2,7 @@
  {
   "screen": "Ask No Guesswork",
   "control": "Ask",
-  "cells": 43,
+  "cells": 72,
   "explained": 0,
   "near": "Your question Ask"
  },
@@ -16,15 +16,15 @@
  {
   "screen": "Calendar",
   "control": "15 steps done",
-  "cells": 20,
+  "cells": 17,
   "explained": 0,
   "near": "15 steps done Today · Tue, Apr 20 Nothing due today — next is Monday Mon, Apr 26 Confirm t"
  },
  {
   "screen": "Calendar",
   "control": "Save it",
-  "cells": 8,
-  "explained": 8,
+  "cells": 6,
+  "explained": 6,
   "near": "Set your budget $0 your budget Save it Cancel"
  },
  {
@@ -36,29 +36,36 @@
  },
  {
   "screen": "Calendar",
+  "control": "9 steps done",
+  "cells": 1,
+  "explained": 1,
+  "near": "9 steps done Today · Tue, Apr 20 Nothing due today — next is Thursday Thu, Apr 22 Choose a"
+ },
+ {
+  "screen": "Calendar",
   "control": "6 steps done",
-  "cells": 12,
+  "cells": 9,
   "explained": 0,
   "near": "6 steps done Today · Tue, Apr 20 Nothing due today — next is Thursday Thu, Oct 7 Send: the"
  },
  {
   "screen": "Getting here",
   "control": "Read this link",
-  "cells": 32,
+  "cells": 31,
   "explained": 0,
   "near": "Paste a flight link Read this link"
  },
  {
   "screen": "Getting here",
   "control": "Add this fare",
-  "cells": 18,
+  "cells": 17,
   "explained": 0,
   "near": "Fares you are comparing Airline American Delta United Southwest JetBlue Spirit Frontier Al"
  },
  {
   "screen": "Getting here",
   "control": "Save the flights",
-  "cells": 18,
+  "cells": 17,
   "explained": 0,
   "near": "Save the flights"
  },
@@ -93,7 +100,7 @@
  {
   "screen": "How much do you want to spend?",
   "control": "Use it",
-  "cells": 11,
+  "cells": 12,
   "explained": 0,
   "near": "Use it"
  },
@@ -105,25 +112,25 @@
   "near": "Set your budget $0 your budget Save it Cancel"
  },
  {
-  "screen": "Is 3:00 PM right?",
+  "screen": "Is 10:00 AM right?",
   "control": "Earlier",
-  "cells": 6,
-  "explained": 0,
-  "near": "1 of 8 · turn to walk the day"
- },
- {
-  "screen": "Is 6:00 PM right?",
-  "control": "Earlier",
-  "cells": 5,
+  "cells": 1,
   "explained": 0,
   "near": "1 of 13 · turn to walk the day"
  },
  {
-  "screen": "Next step",
-  "control": "Use it",
-  "cells": 2,
+  "screen": "Is 3:00 PM right?",
+  "control": "Earlier",
+  "cells": 17,
   "explained": 0,
-  "near": "Use it"
+  "near": "1 of 10 · turn to walk the day"
+ },
+ {
+  "screen": "Is 6:00 PM right?",
+  "control": "Earlier",
+  "cells": 4,
+  "explained": 0,
+  "near": "1 of 14 · turn to walk the day"
  },
  {
   "screen": "People you’re hiring",
@@ -135,50 +142,43 @@
  {
   "screen": "Split the costs",
   "control": "Add",
-  "cells": 11,
-  "explained": 11,
+  "cells": 40,
+  "explained": 40,
   "near": "Add someone to the split Add"
  },
  {
   "screen": "The Day",
   "control": "Earlier",
-  "cells": 14,
+  "cells": 24,
   "explained": 0,
-  "near": "1 of 8 · turn to walk the day"
+  "near": "1 of 10 · turn to walk the day"
  },
  {
   "screen": "Venue",
   "control": "Save",
-  "cells": 43,
+  "cells": 75,
   "explained": 0,
   "near": "The place’s name or street address Save"
  },
  {
+  "screen": "Who sits where",
+  "control": "One table fewer",
+  "cells": 2,
+  "explained": 0,
+  "near": "− 1 +"
+ },
+ {
   "screen": "Your money",
   "control": "Use it",
-  "cells": 16,
+  "cells": 15,
   "explained": 0,
   "near": "Use it"
  },
  {
   "screen": "Your money",
   "control": "Save it",
-  "cells": 12,
-  "explained": 12,
+  "cells": 11,
+  "explained": 11,
   "near": "Set your budget $0 your budget Save it Cancel"
- },
- {
-  "screen": "Your plan",
-  "control": "15 steps done",
-  "cells": 1,
-  "explained": 0,
-  "near": "15 steps done Today · Tue, Apr 20 Nothing due today — next is Monday Mon, Apr 26 Confirm t"
- },
- {
-  "screen": "Your plan",
-  "control": "6 steps done",
-  "cells": 1,
-  "explained": 0,
-  "near": "6 steps done Today · Tue, Apr 20 Nothing due today — next is Thursday Thu, Oct 7 Send: the"
  }
 ]

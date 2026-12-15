@@ -1,0 +1,80 @@
+{
+ "look": "neu",
+ "key": "tasks",
+ "vpk": "p390",
+ "steps": [
+  {
+   "n": "opened (portrait)",
+   "layers": [
+    {
+     "label": "Your checklist",
+     "modal": "true",
+     "inert": false,
+     "top": 0,
+     "h": 844,
+     "left": 0,
+     "w": 390
+    }
+   ],
+   "vw": 390,
+   "focus": "DIV Your checklist"
+  },
+  {
+   "n": "turned to landscape",
+   "layers": [
+    {
+     "label": "Your checklist",
+     "modal": "true",
+     "inert": false,
+     "top": 0,
+     "h": 390,
+     "left": 318,
+     "w": 526
+    }
+   ],
+   "vw": 844,
+   "focus": "DIV Your checklist"
+  },
+  {
+   "n": "turned back to portrait",
+   "layers": [
+    {
+     "label": "Your checklist",
+     "modal": "true",
+     "inert": false,
+     "top": 0,
+     "h": 844,
+     "left": 0,
+     "w": 390
+    }
+   ],
+   "vw": 390,
+   "focus": "DIV Your checklist"
+  },
+  {
+   "n": "after Escape",
+   "layers": [],
+   "vw": 390,
+   "focus": "BUTTON Your checklistEvery step, in t"
+  },
+  {
+   "n": "after tapping the Back that is really on top",
+   "layers": [],
+   "vw": 390,
+   "focus": "BUTTON Your plan"
+  }
+ ],
+ "backButtons": 1,
+ "backBoxes": [
+  {
+   "i": 0,
+   "b": {
+    "x": 111.5,
+    "y": 776,
+    "width": 83.5,
+    "height": 56
+   },
+   "hit": "Your plan"
+  }
+ ]
+}

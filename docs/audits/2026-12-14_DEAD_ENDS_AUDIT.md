@@ -2,6 +2,8 @@
 
 Independent, read-only audit against the owner requirement "I want no dead ends." No file under `hostv2/src` or `src` was changed. Everything below was measured by driving the LOCAL e2e build (`AUTH_BYPASS=false npm run e2e:build`, `vite preview` on 5233; signed-in and signed-out via the 5277 mock bundle). Production was never touched. Base: `origin/neu-preview` at `0f7849681`.
 
+**Round 2 (12/15/2026) is section 8 at the end: a real denominator, a matrix, per-axis coverage, and the rotation root cause. Read it first.** Sections 1 to 7 are round 1, unchanged except where section 8 says it changed them.
+
 **Is "no dead ends" true today? No.** Measured: 4 dead-control root causes, 1 wrong-landing root cause (the same screen is also the one loop), 0 hard traps, 0 empty ends, 1 unexplained-disabled root cause, plus 3 soft exit/focus defects and 2 rotation anomalies. Details and counts are in section 2. All of it is the neu look except the lodging finder and The Day, which are in both looks.
 
 ## 1. Definitions used
@@ -130,3 +132,551 @@ Not verified: a real iPad (touch emulation only); VoiceOver and any screen-reade
 ## 7. Reproduce
 
 `hostv2/review-artifacts/dead-ends-audit/scripts/` holds the specs and analyzer; copy the `zzDeadEnds*` files to `hostv2/e2e/`, build with `AUTH_BYPASS=false npm run e2e:build`, and run each spec by explicit path under the shared Playwright lock. Data: `data/`. Screenshots: `shots/` (crawl screenshots beyond the ones cited above were not committed, to keep the branch small).
+
+## 8. Round 2: full coverage (12/15/2026)
+
+Same rules as round 1: read-only on product code, local e2e build only, shared Playwright lock only, no port changes, nothing purchased, deleted, sent, signed out or marked paid. Base commit unchanged (`0f7849681`). Specs: `scripts/zzDeadEndsSweep.spec.mjs` (door sweep), `zzDeadEndsTier2.spec.mjs` (one hop past a door), `zzDeadEndsRotProbe.spec.mjs` (rotation root cause), `zzDeadEndsGaps.spec.mjs` (named gaps), `zzDeadEndsEvents.mjs` (plan seeds), `buildInventory.mjs`, `analyzeSweep.mjs`, `coverage.mjs`, `buildRound2Tables.mjs`.
+
+### 8.1 The answer
+
+**Is "no dead ends" true on the local build for the screens reached? Yes for hard dead ends, no for the whole list.** Across 91 sweep cells and 2,509 door opens, no screen was found with no way out: every opened layer closed with Escape or a visible Back, in every cell, after a turn included (the sweep's 36 "needed more than one exit" records are explained in 8.5, not traps). The defects from round 1 (F1 to F10) all still stand: none was re-measured in the new cells except F8 and F9, which section 8.5 sharpens. Two new candidates appear (F11, F12).
+
+**It is not true that every screen was reached.** Of the 110 inventoried screens, 58 were reached by title (53% of the screen population), and the other 52 were not. 52 of 110 is a gap, not a rounding: the unreached list is in 8.7. Pressing every control was done only in round 1 (5,203 presses, 19 configs); round 2 opened doors and recorded controls, it did not press them. Never-coverable items (real iPad and iPhone, VoiceOver, the real server, real signed-in accounts) are in 8.8.
+
+### 8.2 The denominator (Phase 1)
+
+`data/inventory.json` lists what CAN exist, read from source (`HostShellV2.jsx` sheet kinds and overlays, `sectionDirectory.js` doors, `PartsKitV2.jsx` part pages, `GuestsKitV2.jsx` pages, the palette, `stepTarget.js`). Each id has a title, how it is reached, and what state it needs.
+
+| Population | Ids |
+|---|---|
+| Screens (tabs, sheets, part pages, settings sections, guests-kit pages, overlays, pages) | 110 |
+| Shell states (calm, load failure, and so on) | 5 |
+| Guest-facing pages (invite, RSVP, helper, family, vendor brief, preview, ask, updates, photos) | 8 |
+| Step targets (`STEP_TARGETS`) | 55 |
+| **Unique ids** | **178** |
+
+Known weakness: a few ids are one screen drawn two ways (for example `sheet:budget` and `part:money`), so the screen count can be about 10 too high. I did not collapse them; the 52 unreached shrinks by at most the same few. A listed screen that no crawl reaches is reported in 8.7 as unreached, not as dead code, because I did not read the code to prove it unreachable.
+
+### 8.3 The matrix, defined before it was run
+
+Axes: plan type (49 playbook types plus a honeymoon variant of Couples Trip; **the typed-sentence flow was not driven, every plan was seeded by hand** as a stored event, and "honeymoon" is not a separate type in the app, so it is Couples Trip with a honeymoon sentence), state (new, mid, nearly done, done, late, over budget, under budget, no date, no guests; **snoozed was not exercised**, its store key was not found), viewport (1440x900, 1180x820 touch, 820x1180 touch, 390x844 touch, 844x390 sideways touch), look (default and `?neu=1`), theme (dark and light), auth (signed-out only: the e2e seed has no legitimate local signed-in test identity that the app trusts, so **signed-in screens are blocked and untested here**, with one mock-session exception in 8.6 b).
+
+Design: pairwise, plus four hard rules.
+
+| Rule | Plan | Cells run | Result |
+|---|---|---|---|
+| 1. Every inventoried screen in every viewport and both looks at least once | the door sweep on Couples Trip and Wedding at all 10 viewport-look pairs, plus round 1's crawl | 20 anchor cells, 8 rotation | 41 of 110 screens reached at all 10 pairs; 58 at one or more; unreached listed in 8.7. **Rule not met.** |
+| 2. Every plan type reaches every screen it can show | one cell per plan type (50), viewport and look rotated so all 10 pairs occur, both themes | 50 | Every door each type offered opened (see per-type table), except the Date row (`part:datetime`) in the neu look at 1440 and 1180, which the sweep did not find as a visible row (29 cells). **Door level only, one cell per type**: the screens past the door were not walked for each type. |
+| 3. Every state on Next step, calm, checklist and Money | couples trip, 8 states at 1440 default and 390 neu, plus mid | 16 + anchors | Next step, checklist and Money opened and closed in all 9 states. **Calm was not reached in any cell** (8.6 a). |
+| 4. Both themes on every screen at one viewport | couples trip light at 1440 default and neu, 390 default and neu, plus 820, 844 | 6 light anchors, plus 25 light cells in the type sweep | Doors opened at 98.4% (light) against 98.7% (dark). Light was not run on every screen, only on every door. |
+
+### 8.4 Coverage per axis (door sweep, 91 cells)
+
+"Opened / present" counts doors that exist in that cell. No duplicate visit is counted: a door is one open in one cell.
+
+**By viewport**
+
+| vp | cells | doors opened / doors present | per-cell range of doors opened |
+|---|---|---|---|
+| d1440 | 24 | 672 / 680 (98.8%) | 27 to 29 |
+| t1180 | 14 | 387 / 394 (98.2%) | 27 to 29 |
+| t820 | 15 | 369 / 383 (96.3%) | 10 to 29 |
+| p390 | 24 | 639 / 639 (100.0%) | 10 to 30 |
+| l844 | 14 | 370 / 377 (98.1%) | 10 to 29 |
+
+**By look**
+
+| look | cells | doors opened / doors present | per-cell range of doors opened |
+|---|---|---|---|
+| default | 45 | 1189 / 1203 (98.8%) | 10 to 29 |
+| neu | 46 | 1248 / 1270 (98.3%) | 10 to 30 |
+
+**By theme**
+
+| theme | cells | doors opened / doors present | per-cell range of doors opened |
+|---|---|---|---|
+| dark | 60 | 1622 / 1644 (98.7%) | 10 to 30 |
+| light | 31 | 815 / 829 (98.3%) | 10 to 29 |
+
+**By state**
+
+| state | cells | doors opened / doors present | per-cell range of doors opened |
+|---|---|---|---|
+| new | 2 | 58 / 58 (100.0%) | 29 to 29 |
+| mid | 75 | 1977 / 2013 (98.2%) | 10 to 30 |
+| nearly | 2 | 58 / 58 (100.0%) | 29 to 29 |
+| done | 2 | 56 / 56 (100.0%) | 28 to 28 |
+| late | 2 | 58 / 58 (100.0%) | 29 to 29 |
+| over | 2 | 58 / 58 (100.0%) | 29 to 29 |
+| under | 2 | 58 / 58 (100.0%) | 29 to 29 |
+| nodate | 2 | 56 / 56 (100.0%) | 28 to 28 |
+| noguests | 2 | 58 / 58 (100.0%) | 29 to 29 |
+
+**By plan type** (50 types seeded)
+
+| plan | cells | viewport and look | doors opened / present | unreached |
+|---|---|---|---|---|
+| anniversary | 1 | d1440 default dark | 27 / 27 | none |
+| baby-shower | 1 | d1440 neu light | 27 / 28 | part:datetime |
+| bachelor-party | 1 | t1180 neu light | 27 / 28 | part:datetime |
+| bachelorette-party | 1 | t1180 default dark | 27 / 27 | none |
+| birthday | 1 | t820 neu light | 27 / 27 | none |
+| board-meeting | 1 | p390 default dark | 27 / 27 | none |
+| bridal-shower | 1 | p390 neu light | 27 / 27 | none |
+| brunch | 1 | l844 default dark | 27 / 27 | none |
+| card-party | 1 | l844 neu light | 27 / 28 | part:datetime |
+| client-dinner | 1 | d1440 default light | 27 / 27 | none |
+| conference | 1 | d1440 neu dark | 27 / 28 | part:datetime |
+| couples-trip | 33 | d1440 default dark; p390 neu dark; d1440 default light; d1440 neu dark; d1440 neu light; l844 default dark; l844 default light; l844 neu dark; p390 default dark; p390 default light; p390 neu light; t1180 default dark; t1180 default light; t1180 neu dark; t820 default dark; t820 neu dark; t820 neu light | 949 / 955 | part:datetime, sec:help |
+| crab-feast | 1 | t1180 neu dark | 29 / 30 | part:datetime |
+| crawfish-boil | 1 | t820 default light | 24 / 26 | sec:help, part:datetime |
+| day-party | 1 | t820 neu dark | 28 / 28 | none |
+| dinner-party | 1 | p390 default light | 27 / 27 | none |
+| elopement | 1 | p390 neu dark | 30 / 30 | none |
+| engagement-party | 1 | l844 default light | 27 / 27 | none |
+| ethiopian-coffee-ceremony | 1 | l844 neu dark | 27 / 28 | part:datetime |
+| fish-fry | 1 | d1440 default dark | 28 / 28 | none |
+| friendsgiving | 1 | d1440 neu light | 27 / 28 | part:datetime |
+| fundraiser-gala | 1 | t1180 default dark | 27 / 27 | none |
+| game-night | 1 | t1180 neu light | 27 / 28 | part:datetime |
+| gender-reveal | 1 | t820 default dark | 23 / 25 | sec:help, part:datetime |
+| get-together | 1 | t820 default dark | 23 / 25 | sec:help, part:datetime |
+| graduation | 1 | t820 neu light | 10 / 10 | none |
+| group-trip | 1 | p390 default dark | 10 / 10 | none |
+| halloween-party | 1 | p390 neu light | 10 / 10 | none |
+| holiday-party | 1 | l844 default dark | 10 / 10 | none |
+| honeymoon | 1 | l844 neu light | 29 / 30 | part:datetime |
+| housewarming | 1 | l844 neu light | 27 / 28 | part:datetime |
+| juneteenth-cookout | 1 | d1440 default light | 28 / 28 | none |
+| kwanzaa-gathering | 1 | d1440 neu dark | 27 / 28 | part:datetime |
+| low-country-boil | 1 | t1180 default light | 28 / 28 | none |
+| new-year-s-eve-party | 1 | t1180 neu dark | 27 / 28 | part:datetime |
+| pta-booster-fundraiser | 1 | t820 default light | 23 / 25 | sec:help, part:datetime |
+| pupusa-gathering | 1 | t820 neu dark | 27 / 27 | none |
+| quincea-era | 1 | p390 default light | 27 / 27 | none |
+| repast | 1 | p390 neu dark | 27 / 27 | none |
+| retirement-party | 1 | l844 default light | 27 / 27 | none |
+| reunion | 1 | l844 neu dark | 28 / 29 | part:datetime |
+| sunday-dinner | 1 | d1440 default dark | 27 / 27 | none |
+| surprise-proposal | 1 | d1440 neu light | 27 / 28 | part:datetime |
+| sweet-16 | 1 | t1180 default dark | 27 / 27 | none |
+| team-retreat | 1 | t1180 neu light | 27 / 28 | part:datetime |
+| thanksgiving-hosting | 1 | t820 default dark | 23 / 25 | sec:help, part:datetime |
+| the-cookout | 1 | t820 neu light | 28 / 28 | none |
+| vow-renewal | 1 | p390 default dark | 27 / 27 | none |
+| watch-party | 1 | p390 neu light | 27 / 27 | none |
+| wedding | 10 | d1440 default dark; d1440 neu dark; l844 default dark; l844 neu dark; p390 default dark; p390 neu dark; t1180 default dark; t1180 neu dark; t820 default dark; t820 neu dark | 266 / 271 | part:datetime, sec:help |
+
+**Per-cell table** (every cell run; "present" excludes doors that do not exist in that cell, such as Co-hosts on a plan type without it)
+
+| cell | doors present | opened | unreached | controls on opened doors | disabled | rotation: second layer | needed more than one exit |
+|---|---|---|---|---|---|---|---|
+| anniversary-mid-d1440-default-dark | 27 | 27 | - | 239 | 3 | not turned | 0 |
+| baby-shower-mid-d1440-neu-light | 28 | 27 | part:datetime | 608 | 1 | not turned | 0 |
+| bachelor-party-mid-t1180-neu-light-rot | 28 | 27 | part:datetime | 610 | 1 | 0 | 0 |
+| bachelorette-party-mid-t1180-default-dark-rot | 27 | 27 | - | 218 | 3 | 0 | 0 |
+| birthday-mid-t820-neu-light-rot | 27 | 27 | - | 288 | 3 | 2 | 3 |
+| board-meeting-mid-p390-default-dark-rot | 27 | 27 | - | 267 | 3 | 0 | 0 |
+| bridal-shower-mid-p390-neu-light-rot | 27 | 27 | - | 276 | 4 | 0 | 0 |
+| brunch-mid-l844-default-dark-rot | 27 | 27 | - | 228 | 3 | 0 | 0 |
+| card-party-mid-l844-neu-light-rot | 28 | 27 | part:datetime | 287 | 4 | 0 | 0 |
+| client-dinner-mid-d1440-default-light | 27 | 27 | - | 223 | 3 | not turned | 0 |
+| conference-mid-d1440-neu-dark | 28 | 27 | part:datetime | 610 | 1 | not turned | 0 |
+| couples-trip-done-d1440-default-dark | 28 | 28 | - | 289 | 10 | not turned | 0 |
+| couples-trip-done-p390-neu-dark | 28 | 28 | - | 316 | 9 | not turned | 0 |
+| couples-trip-late-d1440-default-dark | 29 | 29 | - | 326 | 9 | not turned | 0 |
+| couples-trip-late-p390-neu-dark | 29 | 29 | - | 361 | 9 | not turned | 0 |
+| couples-trip-mid-d1440-default-dark | 29 | 29 | - | 302 | 9 | not turned | 0 |
+| couples-trip-mid-d1440-default-light | 29 | 29 | - | 302 | 9 | not turned | 0 |
+| couples-trip-mid-d1440-neu-dark | 30 | 29 | part:datetime | 727 | 4 | not turned | 0 |
+| couples-trip-mid-d1440-neu-light | 30 | 29 | part:datetime | 727 | 4 | not turned | 0 |
+| couples-trip-mid-l844-default-dark-rot | 29 | 29 | - | 312 | 9 | 0 | 0 |
+| couples-trip-mid-l844-default-light-rot | 29 | 29 | - | 312 | 9 | 0 | 0 |
+| couples-trip-mid-l844-neu-dark-rot | 30 | 29 | part:datetime | 351 | 11 | 0 | 0 |
+| couples-trip-mid-p390-default-dark-rot | 29 | 29 | - | 354 | 9 | 0 | 0 |
+| couples-trip-mid-p390-default-light-rot | 29 | 29 | - | 354 | 9 | 0 | 0 |
+| couples-trip-mid-p390-neu-dark-rot | 29 | 29 | - | 359 | 10 | 0 | 0 |
+| couples-trip-mid-p390-neu-light-rot | 29 | 29 | - | 359 | 10 | 0 | 0 |
+| couples-trip-mid-t1180-default-dark-rot | 29 | 29 | - | 295 | 9 | 0 | 0 |
+| couples-trip-mid-t1180-default-light-rot | 29 | 29 | - | 295 | 9 | 0 | 0 |
+| couples-trip-mid-t1180-neu-dark-rot | 30 | 29 | part:datetime | 725 | 4 | 0 | 0 |
+| couples-trip-mid-t820-default-dark-rot | 27 | 25 | sec:help, part:datetime | 289 | 9 | 3 | 3 |
+| couples-trip-mid-t820-neu-dark-rot | 29 | 29 | - | 373 | 11 | 2 | 3 |
+| couples-trip-mid-t820-neu-light-rot | 29 | 29 | - | 373 | 11 | 2 | 3 |
+| couples-trip-nearly-d1440-default-dark | 29 | 29 | - | 300 | 9 | not turned | 0 |
+| couples-trip-nearly-p390-neu-dark | 29 | 29 | - | 356 | 10 | not turned | 0 |
+| couples-trip-new-d1440-default-dark | 29 | 29 | - | 300 | 9 | not turned | 0 |
+| couples-trip-new-p390-neu-dark | 29 | 29 | - | 362 | 9 | not turned | 0 |
+| couples-trip-nodate-d1440-default-dark | 28 | 28 | - | 318 | 8 | not turned | 0 |
+| couples-trip-nodate-p390-neu-dark | 28 | 28 | - | 380 | 8 | not turned | 0 |
+| couples-trip-noguests-d1440-default-dark | 29 | 29 | - | 309 | 8 | not turned | 0 |
+| couples-trip-noguests-p390-neu-dark | 29 | 29 | - | 361 | 9 | not turned | 0 |
+| couples-trip-over-d1440-default-dark | 29 | 29 | - | 314 | 7 | not turned | 0 |
+| couples-trip-over-p390-neu-dark | 29 | 29 | - | 365 | 8 | not turned | 0 |
+| couples-trip-under-d1440-default-dark | 29 | 29 | - | 310 | 7 | not turned | 0 |
+| couples-trip-under-p390-neu-dark | 29 | 29 | - | 356 | 8 | not turned | 0 |
+| crab-feast-mid-t1180-neu-dark-rot | 30 | 29 | part:datetime | 704 | 1 | 0 | 0 |
+| crawfish-boil-mid-t820-default-light-rot | 26 | 24 | sec:help, part:datetime | 223 | 3 | 2 | 2 |
+| day-party-mid-t820-neu-dark-rot | 28 | 28 | - | 315 | 4 | 1 | 2 |
+| dinner-party-mid-p390-default-light-rot | 27 | 27 | - | 271 | 3 | 0 | 0 |
+| elopement-mid-p390-neu-dark-rot | 30 | 30 | - | 375 | 7 | 0 | 0 |
+| engagement-party-mid-l844-default-light-rot | 27 | 27 | - | 238 | 3 | 0 | 0 |
+| ethiopian-coffee-ceremony-mid-l844-neu-dark-rot | 28 | 27 | part:datetime | 279 | 4 | 0 | 0 |
+| fish-fry-mid-d1440-default-dark | 28 | 28 | - | 243 | 3 | not turned | 0 |
+| friendsgiving-mid-d1440-neu-light | 28 | 27 | part:datetime | 613 | 1 | not turned | 0 |
+| fundraiser-gala-mid-t1180-default-dark-rot | 27 | 27 | - | 242 | 3 | 0 | 0 |
+| game-night-mid-t1180-neu-light-rot | 28 | 27 | part:datetime | 613 | 1 | 0 | 0 |
+| gender-reveal-mid-t820-default-dark-rot | 25 | 23 | sec:help, part:datetime | 207 | 3 | 2 | 2 |
+| get-together-mid-t820-default-dark-rot | 25 | 23 | sec:help, part:datetime | 203 | 3 | 2 | 2 |
+| graduation-mid-t820-neu-light-rot | 10 | 10 | - | 165 | 2 | 0 | 0 |
+| group-trip-mid-p390-default-dark-rot | 10 | 10 | - | 121 | 1 | 0 | 0 |
+| halloween-party-mid-p390-neu-light-rot | 10 | 10 | - | 160 | 2 | 0 | 0 |
+| holiday-party-mid-l844-default-dark-rot | 10 | 10 | - | 92 | 1 | 0 | 0 |
+| honeymoon-mid-l844-neu-light-rot | 30 | 29 | part:datetime | 324 | 7 | 0 | 0 |
+| housewarming-mid-l844-neu-light-rot | 28 | 27 | part:datetime | 275 | 4 | 0 | 0 |
+| juneteenth-cookout-mid-d1440-default-light | 28 | 28 | - | 240 | 3 | not turned | 0 |
+| kwanzaa-gathering-mid-d1440-neu-dark | 28 | 27 | part:datetime | 612 | 1 | not turned | 0 |
+| low-country-boil-mid-t1180-default-light-rot | 28 | 28 | - | 231 | 3 | 0 | 0 |
+| new-year-s-eve-party-mid-t1180-neu-dark-rot | 28 | 27 | part:datetime | 612 | 1 | 0 | 0 |
+| pta-booster-fundraiser-mid-t820-default-light-rot | 25 | 23 | sec:help, part:datetime | 226 | 3 | 2 | 2 |
+| pupusa-gathering-mid-t820-neu-dark-rot | 27 | 27 | - | 301 | 5 | 1 | 2 |
+| quincea-era-mid-p390-default-light-rot | 27 | 27 | - | 275 | 3 | 0 | 0 |
+| repast-mid-p390-neu-dark-rot | 27 | 27 | - | 274 | 4 | 0 | 0 |
+| retirement-party-mid-l844-default-light-rot | 27 | 27 | - | 241 | 3 | 0 | 0 |
+| reunion-mid-l844-neu-dark-rot | 29 | 28 | part:datetime | 312 | 4 | 0 | 0 |
+| sunday-dinner-mid-d1440-default-dark | 27 | 27 | - | 236 | 3 | not turned | 0 |
+| surprise-proposal-mid-d1440-neu-light | 28 | 27 | part:datetime | 616 | 1 | not turned | 0 |
+| sweet-16-mid-t1180-default-dark-rot | 27 | 27 | - | 227 | 3 | 0 | 0 |
+| team-retreat-mid-t1180-neu-light-rot | 28 | 27 | part:datetime | 621 | 1 | 0 | 0 |
+| thanksgiving-hosting-mid-t820-default-dark-rot | 25 | 23 | sec:help, part:datetime | 210 | 3 | 2 | 2 |
+| the-cookout-mid-t820-neu-light-rot | 28 | 28 | - | 323 | 4 | 1 | 2 |
+| vow-renewal-mid-p390-default-dark-rot | 27 | 27 | - | 292 | 3 | 0 | 0 |
+| watch-party-mid-p390-neu-light-rot | 27 | 27 | - | 294 | 4 | 0 | 0 |
+| wedding-mid-d1440-default-dark | 27 | 27 | - | 232 | 3 | not turned | 0 |
+| wedding-mid-d1440-neu-dark | 28 | 27 | part:datetime | 635 | 3 | not turned | 0 |
+| wedding-mid-l844-default-dark-rot | 27 | 27 | - | 251 | 3 | 0 | 0 |
+| wedding-mid-l844-neu-dark-rot | 28 | 27 | part:datetime | 330 | 6 | 0 | 0 |
+| wedding-mid-p390-default-dark-rot | 27 | 27 | - | 286 | 3 | 0 | 0 |
+| wedding-mid-p390-neu-dark-rot | 27 | 27 | - | 329 | 5 | 0 | 0 |
+| wedding-mid-t1180-default-dark-rot | 27 | 27 | - | 223 | 3 | 0 | 0 |
+| wedding-mid-t1180-neu-dark-rot | 28 | 27 | part:datetime | 633 | 3 | 0 | 0 |
+| wedding-mid-t820-default-dark-rot | 25 | 23 | sec:help, part:datetime | 222 | 3 | 3 | 3 |
+| wedding-mid-t820-neu-dark-rot | 27 | 27 | - | 347 | 6 | 2 | 3 |
+
+**Tier 2 (one hop past a door: Settings sections and deep links)**
+
+| cell | page | opened | title | clipped | h-overflow | controls | exits |
+|---|---|---|---|---|---|---|---|
+| d1440 default | settings:account | no (no such key button in this look/size) |  | no | no |  |  |
+| d1440 default | settings:plan | no (no such key button in this look/size) |  | no | no |  |  |
+| d1440 default | settings:area | no (no such key button in this look/size) |  | no | no |  |  |
+| d1440 default | settings:alerts | no (no such key button in this look/size) |  | no | no |  |  |
+| d1440 default | settings:look | no (no such key button in this look/size) |  | no | no |  |  |
+| d1440 default | settings:data | no (no such key button in this look/size) |  | no | no |  |  |
+| d1440 default | settings:help | no (no such key button in this look/size) |  | no | no |  |  |
+| d1440 default | settings:improve | no (no such key button in this look/size) |  | no | no |  |  |
+| d1440 default | link-settings | yes | You & settings | no | no | 17 | Done |
+| d1440 default | link-invite | yes | Your invite | no | no | 13 |  |
+| d1440 default | link-pass | yes | The One-Event Pass | no | no | 2 | Done |
+| d1440 default | link-air | yes | Getting here | no | no | 19 | Done |
+| d1440 default | link-trim | yes | Food, drinks & supplies | no | no | 10 | Done |
+| d1440 default | link-lodging | yes | Go find some places. | no | no | 34 |  |
+| d1440 default | link-rsvp | yes | This link isn’t live anymore | no | no | 0 |  |
+| d1440 default | link-helper | yes | This link isn’t live anymore | no | no | 0 |  |
+| d1440 default | link-family | yes | The plan didn’t load | no | no | 0 |  |
+| d1440 default | link-vendor | yes | This link isn’t live anymore | no | no | 0 |  |
+| d1440 default | link-invite-preview-edit | yes | Couples Trip | no | no | 2 |  |
+| d1440 default | link-invite-preview-card | yes | Couples Trip | no | no | 2 |  |
+| d1440 neu | settings-account | yes | Your account | no | no | 4 | Done |
+| d1440 neu | settings:plan | no (no such key button in this look/size) |  | no | no |  |  |
+| d1440 neu | settings:area | no (no such key button in this look/size) |  | no | no |  |  |
+| d1440 neu | settings:alerts | no (no such key button in this look/size) |  | no | no |  |  |
+| d1440 neu | settings:look | no (no such key button in this look/size) |  | no | no |  |  |
+| d1440 neu | settings:data | no (no such key button in this look/size) |  | no | no |  |  |
+| d1440 neu | settings:help | no (no such key button in this look/size) |  | no | no |  |  |
+| d1440 neu | settings:improve | no (no such key button in this look/size) |  | no | no |  |  |
+| d1440 neu | link-settings | yes | You & settings | no | no | 11 | Done |
+| d1440 neu | link-invite | yes | Your invite | no | no | 13 |  |
+| d1440 neu | link-pass | yes | The One-Event Pass | no | no | 2 | Done |
+| d1440 neu | link-air | yes | Getting here | no | no | 10 | Done |
+| d1440 neu | link-trim | yes | Food, drinks & supplies | no | no | 10 | Done |
+| d1440 neu | link-lodging | yes | Go find some places. | no | no | 39 |  |
+| d1440 neu | link-rsvp | yes | This link isn’t live anymore | no | no | 0 |  |
+| d1440 neu | link-helper | yes | This link isn’t live anymore | no | no | 0 |  |
+| d1440 neu | link-family | yes | The plan didn’t load | no | no | 0 |  |
+| d1440 neu | link-vendor | yes | This link isn’t live anymore | no | no | 0 |  |
+| d1440 neu | link-invite-preview-edit | yes | Couples Trip | no | no | 2 |  |
+| d1440 neu | link-invite-preview-card | yes | Couples Trip | no | no | 2 |  |
+| l844 default | settings:account | no (no such key button in this look/size) |  | no | no |  |  |
+| l844 default | settings:plan | no (no such key button in this look/size) |  | no | no |  |  |
+| l844 default | settings:area | no (no such key button in this look/size) |  | no | no |  |  |
+| l844 default | settings:alerts | no (no such key button in this look/size) |  | no | no |  |  |
+| l844 default | settings:look | no (no such key button in this look/size) |  | no | no |  |  |
+| l844 default | settings:data | no (no such key button in this look/size) |  | no | no |  |  |
+| l844 default | settings:help | no (no such key button in this look/size) |  | no | no |  |  |
+| l844 default | settings:improve | no (no such key button in this look/size) |  | no | no |  |  |
+| l844 default | link-settings | yes | You & settings | no | no | 17 | Done |
+| l844 default | link-invite | yes | Your invite | no | no | 13 |  |
+| l844 default | link-pass | yes | The One-Event Pass | no | no | 2 | Done |
+| l844 default | link-air | yes | Getting here | no | no | 19 | Done |
+| l844 default | link-trim | yes | Food, drinks & supplies | no | no | 10 | Done |
+| l844 default | link-lodging | yes | Go find some places. | no | no | 34 |  |
+| l844 default | link-rsvp | yes | This link isn’t live anymore | no | no | 0 |  |
+| l844 default | link-helper | yes | This link isn’t live anymore | no | no | 0 |  |
+| l844 default | link-family | yes | The plan didn’t load | no | no | 0 |  |
+| l844 default | link-vendor | yes | This link isn’t live anymore | no | no | 0 |  |
+| l844 default | link-invite-preview-edit | yes | Couples Trip | YES | no | 2 |  |
+| l844 default | link-invite-preview-card | yes | Couples Trip | YES | no | 2 |  |
+| l844 neu | settings-account | yes | Your account | no | no | 4 | Done |
+| l844 neu | settings:plan | no (no such key button in this look/size) |  | no | no |  |  |
+| l844 neu | settings:area | no (no such key button in this look/size) |  | no | no |  |  |
+| l844 neu | settings:alerts | no (no such key button in this look/size) |  | no | no |  |  |
+| l844 neu | settings:look | no (no such key button in this look/size) |  | no | no |  |  |
+| l844 neu | settings:data | no (no such key button in this look/size) |  | no | no |  |  |
+| l844 neu | settings:help | no (no such key button in this look/size) |  | no | no |  |  |
+| l844 neu | settings:improve | no (no such key button in this look/size) |  | no | no |  |  |
+| l844 neu | link-settings | yes | You & settings | no | no | 11 | Done |
+| l844 neu | link-invite | yes | Your invite | no | no | 13 |  |
+| l844 neu | link-pass | yes | The One-Event Pass | no | no | 2 | Done |
+| l844 neu | link-air | yes | Getting here | no | no | 10 | Done |
+| l844 neu | link-trim | yes | Food, drinks & supplies | no | no | 10 | Done |
+| l844 neu | link-lodging | yes | Go find some places. | no | no | 39 |  |
+| l844 neu | link-rsvp | yes | This link isn’t live anymore | no | no | 0 |  |
+| l844 neu | link-helper | yes | This link isn’t live anymore | no | no | 0 |  |
+| l844 neu | link-family | yes | The plan didn’t load | no | no | 0 |  |
+| l844 neu | link-vendor | yes | This link isn’t live anymore | no | no | 0 |  |
+| l844 neu | link-invite-preview-edit | yes | Couples Trip | YES | no | 2 |  |
+| l844 neu | link-invite-preview-card | yes | Couples Trip | YES | no | 2 |  |
+| p390 default | settings:account | no (no such key button in this look/size) |  | no | no |  |  |
+| p390 default | settings:plan | no (no such key button in this look/size) |  | no | no |  |  |
+| p390 default | settings:area | no (no such key button in this look/size) |  | no | no |  |  |
+| p390 default | settings:alerts | no (no such key button in this look/size) |  | no | no |  |  |
+| p390 default | settings:look | no (no such key button in this look/size) |  | no | no |  |  |
+| p390 default | settings:data | no (no such key button in this look/size) |  | no | no |  |  |
+| p390 default | settings:help | no (no such key button in this look/size) |  | no | no |  |  |
+| p390 default | settings:improve | no (no such key button in this look/size) |  | no | no |  |  |
+| p390 default | link-settings | yes | You & settings | no | no | 18 | Done |
+| p390 default | link-invite | yes | Your invite | no | no | 13 |  |
+| p390 default | link-pass | yes | The One-Event Pass | no | no | 3 | Done |
+| p390 default | link-air | yes | Getting here | no | no | 20 | Done |
+| p390 default | link-trim | yes | Food, drinks & supplies | no | no | 11 | Done |
+| p390 default | link-lodging | yes | Go find some places. | no | no | 34 |  |
+| p390 default | link-rsvp | yes | This link isn’t live anymore | no | no | 0 |  |
+| p390 default | link-helper | yes | This link isn’t live anymore | no | no | 0 |  |
+| p390 default | link-family | yes | The plan didn’t load | no | no | 0 |  |
+| p390 default | link-vendor | yes | This link isn’t live anymore | no | no | 0 |  |
+| p390 default | link-invite-preview-edit | yes | Couples Trip | no | no | 2 |  |
+| p390 default | link-invite-preview-card | yes | Couples Trip | no | no | 2 |  |
+| p390 neu | settings-account | yes | Your account | no | no | 4 | Back |
+| p390 neu | settings:plan | no (no such key button in this look/size) |  | no | no |  |  |
+| p390 neu | settings:area | no (no such key button in this look/size) |  | no | no |  |  |
+| p390 neu | settings:alerts | no (no such key button in this look/size) |  | no | no |  |  |
+| p390 neu | settings:look | no (no such key button in this look/size) |  | no | no |  |  |
+| p390 neu | settings:data | no (no such key button in this look/size) |  | no | no |  |  |
+| p390 neu | settings:help | no (no such key button in this look/size) |  | no | no |  |  |
+| p390 neu | settings:improve | no (no such key button in this look/size) |  | no | no |  |  |
+| p390 neu | link-settings | yes | You & settings | no | no | 11 | Back |
+| p390 neu | link-invite | yes | Your invite | no | no | 13 |  |
+| p390 neu | link-pass | yes | The One-Event Pass | no | no | 3 | Done |
+| p390 neu | link-air | yes | Getting here | no | no | 11 | Done |
+| p390 neu | link-trim | yes | Food, drinks & supplies | no | no | 11 | Done |
+| p390 neu | link-lodging | yes | Go find some places. | no | no | 39 |  |
+| p390 neu | link-rsvp | yes | This link isn’t live anymore | no | no | 0 |  |
+| p390 neu | link-helper | yes | This link isn’t live anymore | no | no | 0 |  |
+| p390 neu | link-family | yes | The plan didn’t load | no | no | 0 |  |
+| p390 neu | link-vendor | yes | This link isn’t live anymore | no | no | 0 |  |
+| p390 neu | link-invite-preview-edit | yes | Couples Trip | no | no | 2 |  |
+| p390 neu | link-invite-preview-card | yes | Couples Trip | no | no | 2 |  |
+| t1180 default | settings:account | no (no such key button in this look/size) |  | no | no |  |  |
+| t1180 default | settings:plan | no (no such key button in this look/size) |  | no | no |  |  |
+| t1180 default | settings:area | no (no such key button in this look/size) |  | no | no |  |  |
+| t1180 default | settings:alerts | no (no such key button in this look/size) |  | no | no |  |  |
+| t1180 default | settings:look | no (no such key button in this look/size) |  | no | no |  |  |
+| t1180 default | settings:data | no (no such key button in this look/size) |  | no | no |  |  |
+| t1180 default | settings:help | no (no such key button in this look/size) |  | no | no |  |  |
+| t1180 default | settings:improve | no (no such key button in this look/size) |  | no | no |  |  |
+| t1180 default | link-settings | yes | You & settings | no | no | 17 | Done |
+| t1180 default | link-invite | yes | Your invite | no | no | 13 |  |
+| t1180 default | link-pass | yes | The One-Event Pass | no | no | 2 | Done |
+| t1180 default | link-air | yes | Getting here | no | no | 19 | Done |
+| t1180 default | link-trim | yes | Food, drinks & supplies | no | no | 10 | Done |
+| t1180 default | link-lodging | yes | Go find some places. | no | no | 34 |  |
+| t1180 default | link-rsvp | yes | This link isn’t live anymore | no | no | 0 |  |
+| t1180 default | link-helper | yes | This link isn’t live anymore | no | no | 0 |  |
+| t1180 default | link-family | yes | The plan didn’t load | no | no | 0 |  |
+| t1180 default | link-vendor | yes | This link isn’t live anymore | no | no | 0 |  |
+| t1180 default | link-invite-preview-edit | yes | Couples Trip | no | no | 2 |  |
+| t1180 default | link-invite-preview-card | yes | Couples Trip | no | no | 2 |  |
+| t1180 neu | settings-account | yes | Your account | no | no | 4 | Done |
+| t1180 neu | settings:plan | no (no such key button in this look/size) |  | no | no |  |  |
+| t1180 neu | settings:area | no (no such key button in this look/size) |  | no | no |  |  |
+| t1180 neu | settings:alerts | no (no such key button in this look/size) |  | no | no |  |  |
+| t1180 neu | settings:look | no (no such key button in this look/size) |  | no | no |  |  |
+| t1180 neu | settings:data | no (no such key button in this look/size) |  | no | no |  |  |
+| t1180 neu | settings:help | no (no such key button in this look/size) |  | no | no |  |  |
+| t1180 neu | settings:improve | no (no such key button in this look/size) |  | no | no |  |  |
+| t1180 neu | link-settings | yes | You & settings | no | no | 11 | Done |
+| t1180 neu | link-invite | yes | Your invite | no | no | 13 |  |
+| t1180 neu | link-pass | yes | The One-Event Pass | no | no | 2 | Done |
+| t1180 neu | link-air | yes | Getting here | no | no | 10 | Done |
+| t1180 neu | link-trim | yes | Food, drinks & supplies | no | no | 10 | Done |
+| t1180 neu | link-lodging | yes | Go find some places. | no | no | 39 |  |
+| t1180 neu | link-rsvp | yes | This link isn’t live anymore | no | no | 0 |  |
+| t1180 neu | link-helper | yes | This link isn’t live anymore | no | no | 0 |  |
+| t1180 neu | link-family | yes | The plan didn’t load | no | no | 0 |  |
+| t1180 neu | link-vendor | yes | This link isn’t live anymore | no | no | 0 |  |
+| t1180 neu | link-invite-preview-edit | yes | Couples Trip | no | no | 2 |  |
+| t1180 neu | link-invite-preview-card | yes | Couples Trip | no | no | 2 |  |
+| t820 default | settings:account | no (no such key button in this look/size) |  | no | no |  |  |
+| t820 default | settings:plan | no (no such key button in this look/size) |  | no | no |  |  |
+| t820 default | settings:area | no (no such key button in this look/size) |  | no | no |  |  |
+| t820 default | settings:alerts | no (no such key button in this look/size) |  | no | no |  |  |
+| t820 default | settings:look | no (no such key button in this look/size) |  | no | no |  |  |
+| t820 default | settings:data | no (no such key button in this look/size) |  | no | no |  |  |
+| t820 default | settings:help | no (no such key button in this look/size) |  | no | no |  |  |
+| t820 default | settings:improve | no (no such key button in this look/size) |  | no | no |  |  |
+| t820 default | link-settings | yes | You & settings | no | no | 18 | Done |
+| t820 default | link-invite | yes | Your invite | no | no | 13 |  |
+| t820 default | link-pass | yes | The One-Event Pass | no | no | 3 | Done |
+| t820 default | link-air | yes | Getting here | no | no | 20 | Done |
+| t820 default | link-trim | yes | Food, drinks & supplies | no | no | 11 | Done |
+| t820 default | link-lodging | yes | Go find some places. | no | no | 34 |  |
+| t820 default | link-rsvp | yes | This link isn’t live anymore | no | no | 0 |  |
+| t820 default | link-helper | yes | This link isn’t live anymore | no | no | 0 |  |
+| t820 default | link-family | yes | The plan didn’t load | no | no | 0 |  |
+| t820 default | link-vendor | yes | This link isn’t live anymore | no | no | 0 |  |
+| t820 default | link-invite-preview-edit | yes | Couples Trip | no | no | 2 |  |
+| t820 default | link-invite-preview-card | yes | Couples Trip | no | no | 2 |  |
+| t820 neu | settings-account | yes | Your account | no | no | 5 | Done |
+| t820 neu | settings:plan | no (no such key button in this look/size) |  | no | no |  |  |
+| t820 neu | settings:area | no (no such key button in this look/size) |  | no | no |  |  |
+| t820 neu | settings:alerts | no (no such key button in this look/size) |  | no | no |  |  |
+| t820 neu | settings:look | no (no such key button in this look/size) |  | no | no |  |  |
+| t820 neu | settings:data | no (no such key button in this look/size) |  | no | no |  |  |
+| t820 neu | settings:help | no (no such key button in this look/size) |  | no | no |  |  |
+| t820 neu | settings:improve | no (no such key button in this look/size) |  | no | no |  |  |
+| t820 neu | link-settings | yes | You & settings | no | no | 12 | Done |
+| t820 neu | link-invite | yes | Your invite | no | no | 13 |  |
+| t820 neu | link-pass | yes | The One-Event Pass | no | no | 3 | Done |
+| t820 neu | link-air | yes | Getting here | no | no | 11 | Done |
+| t820 neu | link-trim | yes | Food, drinks & supplies | no | no | 11 | Done |
+| t820 neu | link-lodging | yes | Go find some places. | no | no | 39 |  |
+| t820 neu | link-rsvp | yes | This link isn’t live anymore | no | no | 0 |  |
+| t820 neu | link-helper | yes | This link isn’t live anymore | no | no | 0 |  |
+| t820 neu | link-family | yes | The plan didn’t load | no | no | 0 |  |
+| t820 neu | link-vendor | yes | This link isn’t live anymore | no | no | 0 |  |
+| t820 neu | link-invite-preview-edit | yes | Couples Trip | no | no | 2 |  |
+| t820 neu | link-invite-preview-card | yes | Couples Trip | no | no | 2 |  |
+
+### 8.5 Rotation (Phase 3): root cause of the second layer
+
+Method: for every door in every cell flagged `rot`, open the door at 820x1180 or 390x844 (or 1180x820 or 844x390 for the sideways cells), turn, record layers, focus, clipping and exits, turn back, record again (`scripts/zzDeadEndsSweep.spec.mjs`). Then a dedicated probe on the three screens that stacked (`zzDeadEndsRotProbe.spec.mjs`, `data/rotprobe-*.json`, `shots/rotate/rp-*`).
+
+Measured:
+
+- **Phone, 390x844 to 844x390 and back: clean.** One layer throughout on Your checklist, Calls to make and What could go wrong, in both looks; focus stays on the sheet; no clipping in any of the 24 phone cells.
+- **iPad, 820x1180 to 1180x820, with Your checklist, Calls to make or What could go wrong open: a second layer appears, and one more stays behind after turning back.** Reproduced in up to 15 cells per door (all t820 cells) across plan types, both looks and both themes (`sweep-flags.json`: STACKED 28 records on 3 doors). On the turn to landscape the screen gains the lead item as an extra dialog ("What kind of trip is it?", "If you are going to Europe ...") beside the list, and focus moves to it. Turning back to portrait leaves two layers: the page, inert, and a second copy of the same page on top. Escape closes one, Back or a second Escape closes the other. Tapping the visible "Your plan" Back reaches zero layers in all 5 probes. **So the host is never trapped, but a turn costs them one extra exit, and the sweep recorded 36 of those as "no exit" because it pressed Escape once.** That is a measuring artifact I fixed in the probe, not a dead end.
+- **Cause (read from source, not changed):** `HostShellV2.jsx` around line 18109 passes `auto={!partsBeside && !partsUnder && partsNew && splitWide && (railUp || shellSide) && leadShut !== partPage}` to `PartsKitV2`, and the comment beside it says that from 1194 beside the sidebar "a page with nothing beside it opens its lead item there". At 1180 wide the shell crosses `splitWide` and the page opens its lead item on its own; the open card is then a `role=dialog` on top, and it is not closed when the width falls back below the split. That is the handler. It is designed behavior in landscape, and the defect is the stale layer on the way back. I did not bisect it with a code change (read-only rule), so this is a reading of the source plus the measured layer counts, not a bisect.
+- **Calendar in landscape (F8):** the sweep records a visible Back disappearing between portrait and landscape for Calendar in 8 cells (neu, 820 to 1180). Escape still closes it. Same finding as F8, now seen across plan types.
+- **LOSTEXIT on tabs and Venue, Space and Seating (60 records):** the tab names ("Your plan", "The Day") counted as exits, and at 1180 the tabs are in the sidebar; for Venue, Space and Seating the sidebar replaces the Back button. Not a defect; listed so the count does not look like one.
+- **STATELOST flags (31):** the same cells as STACKED; the added second layer changes the page text length. Not an independent finding.
+- Horizontal overflow and vertical clipping: 0 records in 91 cells.
+
+### 8.6 The named gaps (Phase 4)
+
+| Gap | Result | Trusted? |
+|---|---|---|
+| (a) "See what's below" in the nothing-due state | **Not closed.** 30 seeds tried (5 plans x 3 states x 2 looks). The calm headline ("Quiet until ...") showed in the default look for the done couples and elopement seeds, but the button was absent in all 30, so no press was possible at any of the five viewports. The calm veto needs an empty queue, zero open calls, no overdue rows, no money worry and no steps inside 7 days (`HostShellV2.jsx` 6213 to 6274); a playbook plan always carries open calls, and once the day passes the open calls drop but the screen becomes After. I could not build a state satisfying all five without the call-answer keys. From the source: in the shell, the button only calls `goShellTab('plan')` (line 14819), so it cannot scroll under a header; that is a reading, not a run. | No (not run) |
+| (b) Pass sheet after a signed-out host signs in | **Intent is lost.** On the 5288 bundle, 390x844: the pass sheet shows "Sign in to get the pass"; tapping it lands on "You & settings" (sign-in). After a session lands (simulated by writing the session and firing the storage event; no magic-link email was sent and no account made) the host stays on "You & settings" and the pass sheet does not reopen; after a reload (what a magic link does) they land on Next step ("How much do you want to spend?"), also without the sheet. 0 checkout requests. Not a trap, but the host has to find the pass again. The app stores `ngw-return-snap-<event id>`, which may be meant to restore this on a real sign-in return; I did not drive the real return, so the finding is conditional on a simulated session. | Partly (simulated session) |
+| (c) Load-failure screen | With the `HostShellV2` chunk blocked, at 1440 and 390 the host sees one line, "Couldn't load — please refresh.", and **no button** (`data-app-failed="load"`, zero buttons or links). A host who opened the app from the home screen has no browser refresh control. Listed, not ranked (parked). | Yes |
+| (d) Airports step: does focus reach the airport field | From the round 1 step-button probe (neu, 1440): "Open the airports" on elopement and group trip lands on Getting here with focus on the sheet container, not on the airport field; the team retreat lands on Getting here saying "This is a local event" (see F10). My dedicated re-drive found no rows and recorded nothing, so **no other viewport was driven**. | Yes at 1440 only |
+| (e) 124 versus 119 | Reproduced: `src/__tests__/everyChecklistRowHasADestination.test.js` fails on this base (`Expected <= 119, Received 124`; 4 of 5 pass), across 826 rows in 49 playbooks. The 124 rows are in `data/checklist-no-destination.json` by playbook (Halloween 12, Gala 10, NYE 7, Client Dinner 6, Holiday Party 6, and so on). The ceiling was last changed on 12/10 (116 to 119); later playbook edits (Thanksgiving and Friendsgiving diet steps, copy sweeps) are the likely cause. I did not bisect the commits. **The repo's own check is red on the audited base.** | Yes (jest run) |
+| (f) Share with family, neu, 1440 and 1180 | The door opened in all 15 neu cells at 1440 and 1180 (sweep `sec:family`): reached. The sheet's content (only a Done when signed out) is as in round 1. | Yes |
+| (g) Re-drive F1 (The Day rows), F2 (vendor card), F3 (done rows) at all five viewports, both looks | **Not done.** The sweep opened The Day and the checklist at all five viewports and found no new inert row class, but it does not press the rows, so F1 to F3 were not re-measured. Stated as open. | No |
+| (h) Retreat "Open the stay" | Reproduced only from the round 1 probe (lands on "Not a destination event."); my re-drive found no row. | Round 1 only |
+| (i) F6, F7, F8 at all viewports | F8 seen across plan types (8.5). F6 and F7 were not re-driven. | F8 only |
+| (j) Disabled controls | 26 distinct (screen, control) pairs met in the sweep, 20 never carry a reason. See 8.9. | Yes |
+| Kit false positives | The fixes (own-state check, text fields, 401 bucket, `document.querySelectorAll` stamps) are in the kit but **the round 1 crawl was not re-run to confirm they are gone**; the new sweep does not press controls and does not use them. | No |
+
+### 8.7 Unreached screens (the final list)
+
+58 of 110 screens reached by title. Not reached by any sweep, tier 2 probe or the round 1 crawl (title match; a screen with a different title in the app than in the inventory would be listed here wrongly, so treat this as an upper bound on the gap):
+
+sheet:nav, invite-check, invite-design, invite-sent, sections, draft, celebration, remind, calmer, shop-run, qr, sweep, thanks, guests (default); settings sections plan, area, alerts, look, data, help, improve (7 of 8: the neu key buttons were not found after the first section opened, which may be my selector); guests-kit invite, invite-design, invite-message, invite-rules; overlays calm-entry, calm-top, oaat, round-two, day-board, day-more, vendor-card, vendor-more, receipt, item-sheet, photo-viewer, invite-full, flights-filters, whats-new, calendar-reminders, shell-menu, all-sections; pages create, trip-flights, neu-wrapped, neu-thanks-run, pair-travelers, after, neu-date, neu-calls, neu-seats.
+
+Some of these were reached in round 1 under a different title (round 1 reached the vendor card, the vendor More menu and the calm entry); the title match here does not know that, so the real count is somewhat higher than 58. I did not reconcile the two lists by hand.
+
+Guest-facing pages (8 in inventory): the deep links opened. With the mock API, `?rsvp=`, `?helper=` and `?vendor=` show "This link isn't live anymore ..." and `?family=` shows "The plan didn't load", each with no control (0 buttons), at all five viewports; invite-preview edit and card open. **The live guest pages (the invite itself, its Ask, Updates and Photos) were not seen**, because they need a real invite code.
+
+
+### 8.9 Disabled controls (gap j), every one met in the sweep
+
+"Reason on the page" means a title, `aria-describedby`, or helper text next to the control. Most of these wait for input in the field above them, which a sighted host can infer; none says so.
+
+| Screen | Control | Cells met | Cells with a reason on the page |
+|---|---|---|---|
+| Ask No Guesswork | Ask | 76 | 0 |
+| Calendar | "N steps done" (progress chip as a disabled button) | 29 | 2 |
+| Calendar | Save it | 6 | 6 |
+| Getting here | Read this link | 32 | 0 |
+| Getting here | Add this fare | 18 | 0 |
+| Getting here | Save the flights | 18 | 0 |
+| Go find some places. | The rooms are held | 32 | 0 |
+| Go find some places. | That’s the plan, not booked | 32 | 0 |
+| How it landed. | Preview what guests see | 1 | 0 |
+| How it landed. | Save it | 1 | 0 |
+| How much do you want to spend? | Use it | 12 | 0 |
+| How much do you want to spend? | Save it | 5 | 5 |
+| Is H:MM right? (The Day sheet) | Earlier | 22 | 0 |
+| People you’re hiring | Read this link | 14 | 0 |
+| Split the costs | Add | 43 | 43 |
+| The Day | Earlier | 24 | 0 |
+| Venue | Save | 75 | 0 |
+| Who sits where | One table fewer | 2 | 0 |
+| Your money | Use it | 15 | 0 |
+| Your money | Save it | 11 | 11 |
+
+Totals: 26 distinct (screen, control) pairs by exact title (20 after merging the time and count variants above); 15 of those 20 never carry a reason; the rest carry one in some or all of their cells. The strongest case is the Calendar chip: a progress count drawn as a disabled button. This is F5, widened from round 1's list (it now includes the Calendar chip, "Ask" in 76 cells and "Who sits where: One table fewer").
+
+### 8.10 New and changed findings
+
+| # | Definition | What | Evidence |
+|---|---|---|---|
+| F9 (changed) | 7 (rotation) | Root cause named (8.5): the lead item opens on its own at 1180 wide; the stale layer returns on the way back to 820. Not a trap: Escape then Back reach zero layers. Phone is clean. Affects Your checklist, Calls to make and What could go wrong, both looks, every plan type tried. | `data/rotprobe-*.json`, `shots/rotate/rp-*`, `sweep-flags.json` |
+| F11 (new, candidate) | 1 | At 820x1180 in the default look (menu drawer), the "Feeling stuck?" row did not respond to a tap within 3.5 s in 7 of 7 cells; the 9 rows around it opened. Cause unconfirmed (it may be an actionability problem in my tap, not the product; the screenshot shows the drawer taller than the screen). Needs a direct probe. | `shots/sweep/*-sec-help-nochange.png` |
+| F12 (new) | 2 | The pass sheet does not come back after a signed-out host signs in (simulated session): the host lands on Settings, then Next step. | `data/gap-pass-signin.json`, `shots/gaps/pass-*` |
+| F13 (new, listed not ranked) | 4 (shell state) | The load-failure screen has one line and no button. | `data/gap-loadfail-*.json`, `shots/gaps/loadfail-*.png` |
+| F14 (new) | repo check | `everyChecklistRowHasADestination` fails on the audited base: 124 rows without a destination against a ceiling of 119. | jest run, `data/checklist-no-destination.json` |
+| F5 (widened) | 5 | 26 disabled pairs by exact title, 20 with no reason in any cell (8.9). | `data/sweep-disabled.json` |
+
+Not new and not re-measured: F1 to F4, F6, F7, F10 (8.6 g, h, i).
+
+### 8.11 Ranked fix list, re-ranked
+
+1. **F2 neu vendor card Done and status chip (code).** Unchanged from section 4: machine check, red-proof as given there.
+2. **F4 lodging finder exits (code).** As section 4.
+3. **F14 red checklist-destination test (code, smallest).** The check already exists and fails; either give the 5 newest rows a destination or lift the ceiling with a written reason. Red-proof is the current red run.
+4. **F9 stale layer after turning an iPad back to portrait (code).** Machine check: with Your checklist open at 820x1180, set the viewport to 1180x820 and back; `[role=dialog]` count must equal the count before the turn. Red-proof: restore the `auto` open without its close-on-narrow.
+5. **F1, F3 inert rows (code or owner).** As section 4.
+6. **F12 pass sheet after sign-in (owner question).** Question: after a signed-out host taps "Sign in to get the pass" and signs in, should the pass sheet reopen? Recommendation: yes, using the stored return snapshot; machine check: with a session present and `ngw-return-snap-<id>` set, loading the app opens `#sheet-title` "The One-Event Pass".
+7. **F13 load-failure screen (owner question, parked).** Question: should it carry a "Try again" button? Recommendation: yes; check: `[data-app-failed=load] button` count is at least 1 when the chunk is blocked.
+8. **F5 disabled with no reason (code).** As section 4, widened by 8.9; start with the Calendar chip and Money "Use it".
+9. **F7, F6, F8, F11 (code, after a probe for F11).**
+10. **F10 retreat "Open the stay", Share with family sign-in (owner).** As section 4.
+11. **Real devices, VoiceOver, live server (people).** See 8.12.
+
+### 8.12 Not verified
+
+- A real iPad and iPhone: every turn here is a viewport change with touch emulation; real rotation animation, the iOS address bar and safe areas were not exercised.
+- VoiceOver and any screen reader; real keyboard on a tablet.
+- The live server: billing, real sync, deploy, the production load-failure path.
+- Real signed-in accounts and the real magic-link return (the sign-in return in 8.6 b is simulated).
+- Calm ("Quiet until ...") and its "See what's below" button, at any viewport.
+- Pressing every control in the new cells (round 2 opened doors; round 1 pressed 5,203 controls in 19 configs).
+- Snoozed state; the typed-sentence plan creation flow; the live guest invite pages.
+- 52 of 110 screens (8.7), 7 of 8 neu Settings sections included.
+- Re-running the round 1 crawl after the kit fixes.
+
+### 8.13 Reproduce round 2
+
+Copy `scripts/zzDeadEnds*.spec.mjs`, `zzDeadEndsKit.mjs` and `zzDeadEndsEvents.mjs` to `hostv2/e2e/`. Door sweep: `DE_SWEEP="couples-trip~mid~t820~neu~dark~1" npx playwright test e2e/zzDeadEndsSweep.spec.mjs --config=playwright.deadends.config.mjs --project=desktop` (cell format `plan~state~viewport~look~theme~rotate`). Then `node scripts/analyzeSweep.mjs`, `node scripts/coverage.mjs`, `node scripts/buildRound2Tables.mjs`. The sweep timing cutoff in the analyzers reads a file in the scratchpad (`q1.stage`); set `DE_CUTOFF` to a millisecond timestamp to reproduce it elsewhere. 91 cells, about 3 hours of wall time under a shared lock, of which most was waiting.

@@ -1,0 +1,280 @@
+{
+ "vpk": "d1440",
+ "look": "neu",
+ "pages": [
+  {
+   "name": "settings-account",
+   "title": "Your account",
+   "h1": "",
+   "heads": [
+    "Your account"
+   ],
+   "layers": 1,
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 4,
+   "disabled": [],
+   "exits": [
+    "Done"
+   ],
+   "text": "Couples Trip Thu, Jun 10 , your plans , Search ⌘K Next step Your plan The Day After Your plan Date & time Date Open Where you’re going Going",
+   "reached": true
+  },
+  {
+   "name": "settings:plan",
+   "reached": false,
+   "why": "no such key button in this look/size"
+  },
+  {
+   "name": "settings:area",
+   "reached": false,
+   "why": "no such key button in this look/size"
+  },
+  {
+   "name": "settings:alerts",
+   "reached": false,
+   "why": "no such key button in this look/size"
+  },
+  {
+   "name": "settings:look",
+   "reached": false,
+   "why": "no such key button in this look/size"
+  },
+  {
+   "name": "settings:data",
+   "reached": false,
+   "why": "no such key button in this look/size"
+  },
+  {
+   "name": "settings:help",
+   "reached": false,
+   "why": "no such key button in this look/size"
+  },
+  {
+   "name": "settings:improve",
+   "reached": false,
+   "why": "no such key button in this look/size"
+  },
+  {
+   "name": "link-settings",
+   "title": "You & settings",
+   "h1": "",
+   "heads": [
+    "You & settings"
+   ],
+   "layers": 1,
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 11,
+   "disabled": [],
+   "exits": [
+    "Done"
+   ],
+   "text": "Couples Trip Thu, Jun 10 , your plans , Search ⌘K Next step Your plan The Day After Your plan Date & time Date Open Where you’re going Going",
+   "reached": true,
+   "q": "open=settings"
+  },
+  {
+   "name": "link-invite",
+   "title": "Your invite",
+   "h1": "Your invite",
+   "heads": [
+    "Your invite",
+    "Before it can go out"
+   ],
+   "layers": 1,
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 13,
+   "disabled": [
+    "Send the invite"
+   ],
+   "exits": [],
+   "text": "Couples Trip Thu, Jun 10 , your plans , Search ⌘K Next step Your plan The Day After Your plan Date & time Date Open Where you’re going Going",
+   "reached": true,
+   "q": "open=invite"
+  },
+  {
+   "name": "link-pass",
+   "title": "The One-Event Pass",
+   "h1": "",
+   "heads": [
+    "The One-Event Pass"
+   ],
+   "layers": 1,
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 2,
+   "disabled": [],
+   "exits": [
+    "Done"
+   ],
+   "text": "Couples Trip Thu, Jun 10 , your plans , Search ⌘K Next step Your plan The Day After Your plan Date & time Date Open Where you’re going Going",
+   "reached": true,
+   "q": "open=pass"
+  },
+  {
+   "name": "link-air",
+   "title": "Getting here",
+   "h1": "",
+   "heads": [
+    "Getting here",
+    "Not yet"
+   ],
+   "layers": 1,
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 10,
+   "disabled": [
+    "Read this link"
+   ],
+   "exits": [
+    "Done"
+   ],
+   "text": "Couples Trip Thu, Jun 10 , your plans , Search ⌘K Next step Your plan The Day After Your plan Date & time Date Open Where you’re going Going",
+   "reached": true,
+   "q": "open=air"
+  },
+  {
+   "name": "link-trim",
+   "title": "Food, drinks & supplies",
+   "h1": "",
+   "heads": [
+    "Food, drinks & supplies"
+   ],
+   "layers": 1,
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 10,
+   "disabled": [],
+   "exits": [
+    "Done"
+   ],
+   "text": "Couples Trip Thu, Jun 10 , your plans , Search ⌘K Next step Your plan The Day After Your plan Date & time Date Open Where you’re going Going",
+   "reached": true,
+   "q": "open=trim"
+  },
+  {
+   "name": "link-lodging",
+   "title": "Go find some places.",
+   "h1": "Go find some places.",
+   "heads": [
+    "Go find some places."
+   ],
+   "layers": 0,
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 39,
+   "disabled": [
+    "The rooms are held",
+    "That’s the plan, not booked"
+   ],
+   "exits": [],
+   "text": "The rest of the plan Where you are staying Saved on this device only. Go look 2 of 5 Go find some places. Bring back a link — or the whole r",
+   "reached": true,
+   "q": "demo=lodging"
+  },
+  {
+   "name": "link-rsvp",
+   "title": "This link isn’t live anymore",
+   "h1": "This link isn’t live anymore",
+   "heads": [
+    "This link isn’t live anymore"
+   ],
+   "layers": 0,
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 0,
+   "disabled": [],
+   "exits": [],
+   "text": "Invitation This link isn’t live anymore Ask your host for a fresh invite link — this one doesn’t match an event here.",
+   "reached": true,
+   "q": "rsvp=ZZTEST1"
+  },
+  {
+   "name": "link-helper",
+   "title": "This link isn’t live anymore",
+   "h1": "This link isn’t live anymore",
+   "heads": [
+    "This link isn’t live anymore"
+   ],
+   "layers": 0,
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 0,
+   "disabled": [],
+   "exits": [],
+   "text": "Your job This link isn’t live anymore Ask whoever sent it for a fresh one.",
+   "reached": true,
+   "q": "helper=ZZTEST1"
+  },
+  {
+   "name": "link-family",
+   "title": "The plan didn’t load",
+   "h1": "The plan didn’t load",
+   "heads": [
+    "The plan didn’t load"
+   ],
+   "layers": 0,
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 0,
+   "disabled": [],
+   "exits": [],
+   "text": "The plan The plan didn’t load Check your connection and open the link again.",
+   "reached": true,
+   "q": "family=ZZTEST1"
+  },
+  {
+   "name": "link-vendor",
+   "title": "This link isn’t live anymore",
+   "h1": "This link isn’t live anymore",
+   "heads": [
+    "This link isn’t live anymore"
+   ],
+   "layers": 0,
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 0,
+   "disabled": [],
+   "exits": [],
+   "text": "The details This link isn’t live anymore Ask whoever sent it for a fresh link.",
+   "reached": true,
+   "q": "vendor=ZZTEST1"
+  },
+  {
+   "name": "link-invite-preview-edit",
+   "title": "Couples Trip",
+   "h1": "Couples Trip",
+   "heads": [
+    "Couples Trip"
+   ],
+   "layers": 0,
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 2,
+   "disabled": [],
+   "exits": [],
+   "text": "+ The time guests arriveReplies by ++ How guests reach you+ Hosted by AN INVITATION JUN 2027 Couples Trip It wouldn’t be the same without yo",
+   "reached": true,
+   "q": "invite-preview=zz-couples&edit=1"
+  },
+  {
+   "name": "link-invite-preview-card",
+   "title": "Couples Trip",
+   "h1": "Couples Trip",
+   "heads": [
+    "Couples Trip"
+   ],
+   "layers": 0,
+   "clipped": false,
+   "hOverflow": false,
+   "controls": 2,
+   "disabled": [],
+   "exits": [],
+   "text": "AN INVITATION JUN 2027 Couples Trip It wouldn’t be the same without you WHEN Thursday, June 10 – Monday, June 14 Add to calendar WHERE At ho",
+   "reached": true,
+   "q": "invite-preview=zz-couples&edit=card"
+  }
+ ]
+}
