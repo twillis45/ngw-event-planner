@@ -1,7 +1,25 @@
 {
   "$comment": "THE DEPTH LOOK'S TOKENS, ONE SOURCE (owner, 12/9/2026 9:09 AM: 'make sure we're tokenizing as we build'). The app (theme.js sets --neu-c-* from this file under ?neu=1) and the design canvas (gen/ reads this file and writes :root vars into every board) use the same values. Change a value here and both move. Dark and light from the approved canvas (gen/build.py .rz/.in/.pulse; gen/light.py).",
   "rim": {
-    "$comment": "THE 1PX RIMS (owner 12/11 04:57, light surfaces to the canvas). Each entry is [offset px, colour token]: an inset hairline drawn at that offset. Light canvas Light-YP1: raised plates have a shade line bottom-right and a white line top-left; carved wells have the shade line top-left. Dark keeps its one lit edge.",
+    "$comment": "THE 1PX RIMS (owner 12/11 04:57, light surfaces to the canvas). Each entry is [offset px, colour token]: an inset hairline drawn at that offset. Light canvas Light-YP1: raised plates have a shade line bottom-right and a white line top-left; carved wells have the shade line top-left. Dark keeps its one lit edge. THE FAN (owner 12/15 13:00, 'raised tiles have a sharp corner highlight everywhere'): a rim is drawn as one inset shadow per unit vector in fan, scaled by the offset, instead of one diagonal (d, d) offset; a diagonal offset is d thick on a straight edge but d*1.41 thick at the 45 degree point of a rounded corner. The fan keeps the hairline within 3.5% of d at every angle.",
+    "fan": [
+      [
+        1,
+        0
+      ],
+      [
+        0.866,
+        0.5
+      ],
+      [
+        0.5,
+        0.866
+      ],
+      [
+        0,
+        1
+      ]
+    ],
     "dark": {
       "raise": [
         [
@@ -524,6 +542,25 @@
   "bar": {
     "$why": "THE BAR (owner 12/15/2026: the rail's selected bar was dark blue, the progress strip's current segment light blue; \"same color as the accent, tokenized, quick and easy to update\"). One token, both themes: the NAME of the color key every selection or current bar paints (the rail's 3px bar, the progress strip's current segment, the pager pill, the selected tab's underline, a selected row's left line). It points at accent, so editing color.*.accent moves every bar; point it at another key (or edit this one) to split them. theme.js reads it into --neu-c-bar; a bar reads var(--neu-c-bar) and nothing else (test/everyBarReadsTheBarToken.test.mjs). Text that must clear 4.5:1 on the light plate is accentInk, not a bar.",
     "color": "accent"
+  },
+  "dot": {
+    "$why": "THE STATUS DOT, ONE RECIPE (owner 12/15/2026 12:46, \"dots dont have the dome shape. tokenize single sources.\"; 12:47, amber and blue too). Every status dot is one convex bead: a specular highlight up and left (hlX/hlY, hlSpec % of the spec white, fading out by hlReach %), a darker rim (the rim ring of the gradient: from rimFrom % out, rimMix % of the deep shadow), a hairline edge of the status ring color (edge px), a small cast shadow (castY, castBlur px, castMix %) and a glow (glowBlur, glowSpread px; glowMix % per status, none on the open grey). The recipe takes ONLY a status color: done, needs, now, open (statusLegend.js STATUS names the token and its ring). theme.js builds --neu-dot-bead and --neu-dot-<state> / --neu-dot-<state>-shadow from this block; src/neu-dot.css paints every dot from those and from nothing else. test: e2e/everyStatusDotIsADome.spec.mjs.",
+    "hlX": 34,
+    "hlY": 28,
+    "hlSpec": 90,
+    "hlReach": 22,
+    "rimFrom": 52,
+    "rimMix": 45,
+    "edge": 1,
+    "castY": 1,
+    "castBlur": 2,
+    "castMix": 55,
+    "glowBlur": 6,
+    "glowSpread": 1,
+    "glowMix": { "done": 60, "needs": 70, "now": 75, "open": 0 },
+    "open": { "fillMix": 45, "ringMix": 60 },
+    "minDelta": 0.08,
+    "$minDelta": "The least luminance the lit top-left third of a dot may have over its shaded bottom-right third, measured from pixels (0 to 1). e2e/everyStatusDotIsADome.spec.mjs fails any dot under it."
   },
   "status": {
     "$comment": "STATUS IS COLOUR AGAIN, FROM ONE PLACE (owner 12/9 8:24 PM: \"go with the before in app\"; 9:52 PM: \"make sure we tokenized status, I don't see done and amber updates everywhere\"). Three states, one token each, read by theme.js into --neu-status-*; every done, needs-you and now mark in neu.css reads these, never a colour of its own. Light theme: amber stays a light or a fill, never words ($light).",

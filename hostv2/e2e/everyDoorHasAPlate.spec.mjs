@@ -76,7 +76,8 @@ for (const [name, ev] of EVENTS) for (const vp of SIZES) for (const theme of ['d
       row.plate = await plate.count() ? await plate.first().evaluate((p) => ({
         open: p.getAttribute('data-dp-open'), title: (p.querySelector('[data-dp-title]') || {}).textContent || '', kicker: (p.querySelector('[data-dp-kicker]') || {}).textContent || '',
         lede: (p.querySelector('[data-dp-lede]') || {}).textContent || '', placeholder: !!p.querySelector('[data-dp-plain]'),
-        steps: p.querySelectorAll('[data-step]').length, key: !!p.querySelector('[data-dp-key]') })) : null;
+        steps: p.querySelectorAll('[data-step][data-state]').length, // a path step carries a state; the "On this page" section rows (everyPlateIsFilled) carry none
+         key: !!p.querySelector('[data-dp-key]') })) : null;
       row.selected = await tile.evaluate((e) => ({ sel: e.hasAttribute('data-yp-sel'), pressed: e.getAttribute('aria-pressed'), open: e.hasAttribute('data-yp-open') }));
       if (process.env.DOORS_TABLE) console.log('DOORTABLE ' + JSON.stringify({ ev: name, vp: vp.width, theme, ...row }));
       const why = [];

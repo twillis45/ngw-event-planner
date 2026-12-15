@@ -7,7 +7,7 @@
    a key grows to hold its label instead of spilling it. Phone widths only: the master list on a wide screen has its own keys. */
 @media (max-width:600px){
   [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-panel{
-    grid-template-columns:repeat(auto-fit, minmax(max(var(--neu-sz-keyMin), calc((100% - 3 * var(--neu-sp-gap)) / 4)), 1fr)); gap:var(--neu-sp-gap);
+    grid-template-columns:repeat(auto-fill, minmax(max(var(--neu-sz-keyMin), calc((100% - 3 * var(--neu-sp-gap)) / 4)), 1fr)); gap:var(--neu-sp-gap);
   }
   [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row{ min-height:auto; min-width:0; }
   [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-key{ overflow-wrap:normal; word-break:normal; hyphens:manual; }

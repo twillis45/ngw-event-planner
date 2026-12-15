@@ -1,0 +1,1022 @@
+{
+ "toks": {
+  "done": [
+   27,
+   112,
+   71
+  ],
+  "needs": [
+   240,
+   161,
+   46
+  ],
+  "now": [
+   77,
+   163,
+   255
+  ]
+ },
+ "minDelta": null,
+ "dots": [
+  {
+   "kind": "plan-tile",
+   "state": "done",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "px": {
+    "delta": 0.17203264005099442,
+    "mean": [
+     71.19047619047619,
+     157.14285714285714,
+     111.42857142857143
+    ],
+    "hue": 148.0886426592798,
+    "edge": [
+     67.3125,
+     154.3125,
+     108.5625
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "px": {
+    "delta": -0.16748171387431676,
+    "mean": [
+     216.14285714285714,
+     220.42857142857142,
+     226.42857142857142
+    ],
+    "hue": 215,
+    "edge": [
+     217.5625,
+     221.875,
+     227.8125
+    ]
+   },
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 263,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "px": {
+    "delta": 0.1400437945611026,
+    "mean": [
+     241.23809523809524,
+     169.04761904761904,
+     63.904761904761905
+    ],
+    "hue": 35.57465091299679,
+    "edge": [
+     239.3125,
+     166.1875,
+     59.5
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 353.5,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 263,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 353.5,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 400.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 400.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 524.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 524.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "done",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "px": {
+    "delta": 0.06488685577367104,
+    "mean": [
+     225.8095238095238,
+     228.95238095238096,
+     233.0952380952381
+    ],
+    "hue": 214.11764705882342,
+    "edge": [
+     211.75,
+     215.625,
+     220.9375
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "px": {
+    "delta": 0,
+    "mean": [
+     230,
+     233,
+     237
+    ],
+    "hue": 214.28571428571445,
+    "edge": [
+     230,
+     233,
+     237
+    ]
+   },
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 263,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "px": {
+    "delta": 0,
+    "mean": [
+     230,
+     233,
+     237
+    ],
+    "hue": 214.28571428571445,
+    "edge": [
+     230,
+     233,
+     237
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 353.5,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 263,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 353.5,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 400.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 400.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 524.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 524.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "light",
+   "state": "now",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 22,
+    "y": 111.6875,
+    "w": 9,
+    "h": 9
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "px": {
+    "delta": 0.14862582510422767,
+    "mean": [
+     91.08108108108108,
+     170.24324324324326,
+     255
+    ],
+    "hue": 211.02390766694145,
+    "edge": [
+     89.25,
+     168.66666666666666,
+     253.66666666666666
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "light",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 38,
+    "y": 111.6875,
+    "w": 9,
+    "h": 9
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "px": {
+    "delta": -0.08909307992924376,
+    "mean": [
+     210.40540540540542,
+     215.35135135135135,
+     222.27027027027026
+    ],
+    "hue": 214.98861047835987,
+    "edge": [
+     215.20833333333334,
+     219.33333333333334,
+     225.75
+    ]
+   },
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "light",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 54,
+    "y": 111.6875,
+    "w": 9,
+    "h": 9
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "light",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 70,
+    "y": 111.6875,
+    "w": 9,
+    "h": 9
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "light",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 86,
+    "y": 111.6875,
+    "w": 9,
+    "h": 9
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "light",
+   "state": "now",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 47,
+    "y": 229.6875,
+    "w": 9,
+    "h": 9
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "light",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 30,
+    "y": 397.9375,
+    "w": 9,
+    "h": 9
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "light",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 215,
+    "y": 397.9375,
+    "w": 9,
+    "h": 9
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "done",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "px": {
+    "delta": 0,
+    "mean": [
+     230,
+     233,
+     237
+    ],
+    "hue": 214.28571428571445,
+    "edge": [
+     230,
+     233,
+     237
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "px": {
+    "delta": 0,
+    "mean": [
+     230,
+     233,
+     237
+    ],
+    "hue": 214.28571428571445,
+    "edge": [
+     230,
+     233,
+     237
+    ]
+   },
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 263,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "px": {
+    "delta": 0,
+    "mean": [
+     230,
+     233,
+     237
+    ],
+    "hue": 214.28571428571445,
+    "edge": [
+     230,
+     233,
+     237
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 353.5,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 263,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 353.5,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 400.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 400.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 524.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 524.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "calendar",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 133.421875,
+    "y": 736.5,
+    "w": 6,
+    "h": 6
+   },
+   "scene": "calendar",
+   "hash": "none | none",
+   "px": {
+    "delta": 0,
+    "mean": [
+     78,
+     84,
+     92
+    ],
+    "hue": 214.28571428571433,
+    "edge": [
+     88,
+     94,
+     101
+    ]
+   },
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "calendar",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 141.421875,
+    "y": 736.5,
+    "w": 6,
+    "h": 6
+   },
+   "scene": "calendar",
+   "hash": "none | none",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "calendar",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 149.421875,
+    "y": 736.5,
+    "w": 6,
+    "h": 6
+   },
+   "scene": "calendar",
+   "hash": "none | none",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "calendar",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 177.703125,
+    "y": 736.5,
+    "w": 4.5625,
+    "h": 6
+   },
+   "scene": "calendar",
+   "hash": "none | none",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "calendar",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 184.265625,
+    "y": 736.5,
+    "w": 4.5625,
+    "h": 6
+   },
+   "scene": "calendar",
+   "hash": "none | none",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "calendar",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 190.828125,
+    "y": 736.5,
+    "w": 4.5625,
+    "h": 6
+   },
+   "scene": "calendar",
+   "hash": "none | none",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "calendar",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 242.5625,
+    "y": 736.5,
+    "w": 6,
+    "h": 6
+   },
+   "scene": "calendar",
+   "hash": "none | none",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "calendar",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 152.96875,
+    "y": 870.4375,
+    "w": 6,
+    "h": 6
+   },
+   "scene": "calendar",
+   "hash": "none | none",
+   "bgImage": "none",
+   "shadowN": 1
+  }
+ ]
+}
