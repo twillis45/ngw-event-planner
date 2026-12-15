@@ -1,0 +1,1899 @@
+{
+ "couples": {
+  "id": "cust-n2ot7sw0-keqjnn",
+  "rsvpCode": "AM392dhUw7GwbFW1c0NINw",
+  "inviteStyle": "auto",
+  "createdAt": "2027-04-20T14:00:00.000Z",
+  "name": "Couples Trip",
+  "honoree": "",
+  "type": "Couples Trip",
+  "date": "2027-06-10",
+  "endDate": "2027-06-14",
+  "recordKind": "host_event",
+  "venue": "",
+  "venueKind": "",
+  "venueCity": "Cancun",
+  "venueCountry": "Mexico",
+  "guestMode": "count",
+  "guestModeSource": "default",
+  "guestEstimate": 2,
+  "guestCountSource": "host",
+  "totalBudget": "",
+  "isDestination": true,
+  "destinationBasis": "travel-language",
+  "guestsStayOvernight": true,
+  "overnightBasis": "multi-day-span",
+  "travelMode": "fly",
+  "createdFromText": "Couples trip to Cancun, Mexico for 2, June 10-14, we are flying",
+  "budget": [],
+  "guests": [],
+  "vendors": [],
+  "timeline": [
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_global_entry",
+    "week": "6 months out",
+    "leadDays": -183,
+    "task": "If you want Global Entry, apply now: most applicants without a criminal history get it in 4 to 6 months, 80% are approved to schedule an interview within two weeks, and some applications take 12 months or longer. Each of you needs your own account and in-person interview, and Enrollment on Arrival is the option if no appointment is open before you travel",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "documents",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_global_entry"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_budget",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "Sit down together and decide the budget before you pick the destination: a number you both agree to and will stick to",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_budget"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_advisory",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "Check the State Department travel advisory for where you are going before you book. Level 3 says reconsider travel and Level 4 says do not travel, and at Level 4 the U.S. government may not be able to help in an emergency",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_advisory"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_book_stay",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "Book the place to stay. AvantStay says to book three to six months out for the best selection and rates; Kayak's data says the lowest average hotel prices come within a week of the stay, so use its free-cancellation filter and rebook if the price drops. Via suggests a place that fits the two of you, not a large property crowded with people and kids",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_book_stay"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_cancel_policy",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "If the place is a rental, check its cancellation policy before you pay, and pay by credit card through the booking site, never by wire transfer, gift card, or a payment app",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_cancel_policy"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_check_listing",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "If the place is a rental, search the listing's address with the owner's name before you pay. If other ads show the same address under a different name, it is probably a scam",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_check_listing"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_insure_windows",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "Decide on insurance before you make the first payment, because the windows run from it. NerdWallet: 10 to 21 days, depending on the policy, after buying a nonrefundable trip to add Cancel For Any Reason, and the whole nonrefundable cost must be insured. Squaremouth: a pre-existing condition waiver generally must be bought within 14 to 21 days of your first deposit",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_insure_windows"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_insure_cfar",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "If you add Cancel For Any Reason, know it pays back only part of the cost, 50% to 75% depending on the policy (NerdWallet), and you usually must cancel at least two days before you leave",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_insure_cfar"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_insure_card",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "Check what your credit card already covers. Some cards offer trip cancellation and lost baggage coverage (National Association of Insurance Commissioners), but CDC says not to treat card benefits as a substitute for a travel disruption, health or medical evacuation policy",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_insure_card"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-intl_t_entry",
+    "week": "4 months out",
+    "leadDays": -120,
+    "task": "Look up the country\u2019s entry rules on travel.state.gov (search the destination) \u2014 passport validity, whether you need a visa or an entry form, and local laws worth knowing",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "intl_t_entry"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-intl_t_budget",
+    "week": "4 months out",
+    "leadDays": -120,
+    "task": "Add the trip\u2019s big lines to Your money \u2014 flights, the stay, airport rides, insurance, food, activities, and a cushion for what you did not see coming. You enter the numbers",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "intl_t_budget"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_reserve",
+    "week": "3 months out",
+    "leadDays": -90,
+    "task": "Reserve the dinners, tours and activities that fill up: the must-do restaurant, a private dinner, a tour. AvantStay puts this three months out, and Via says to make reservations ahead for the must-dos",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_reserve"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-intl_t_insurance",
+    "week": "3 months out",
+    "leadDays": -90,
+    "task": "Ask your health insurer whether it covers care abroad; if not, price travel insurance (cancellation, medical, and getting you home) before you pay non-refundable deposits",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "intl_t_insurance"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_passport_time",
+    "week": "2 months out",
+    "leadDays": -70,
+    "task": "Check both passports now. Routine processing takes 4 to 6 weeks and expedited 2 to 3, and mailing adds up to 2 weeks each way, which processing time does not count. Urgent travel within 14 calendar days needs an appointment at a passport agency and proof of travel",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "documents",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_passport_time"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_passport_valid",
+    "week": "2 months out",
+    "leadDays": -70,
+    "task": "Check how long each passport must stay valid. The State Department says some destinations want it valid 6 months beyond your trip and some airlines will not board you without it; its Europe page says 3 months beyond your planned departure from the EU for the Schengen Area; its page for travelers 65 and older says 6 months after you return home. Check the rule for your destination",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "documents",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_passport_valid"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_europe_entry",
+    "week": "2 months out",
+    "leadDays": -70,
+    "task": "If you are going to Europe, check entry before you book. U.S. citizens need no electronic travel authorization for the Schengen Area, but short trips to the United Kingdom need a UK ETA, and entry now includes fingerprints and a facial image. The State Department says Etias plans to launch in late 2026; the EU's own FAQ says it is not in operation and gives no start date",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "documents",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_europe_entry"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-intl_t_health",
+    "week": "2 months out",
+    "leadDays": -60,
+    "task": "Book a travel-health visit 4\u20136 weeks before you leave: routine vaccines, anything the destination calls for, and refills of any prescriptions",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "intl_t_health"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_flights_abroad",
+    "week": "2 months out",
+    "leadDays": -57,
+    "task": "Book the flights. For international flights the sellers disagree: Google Flights puts the low range 50 to 133 days out but says the average drop in it is insignificant, so book as soon as you can; Expedia says 8 to 15 days out for the best value, and Kayak 1 to 2 weeks out, followed by \"Proceed with caution!\"",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_flights_abroad"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_flights_refund",
+    "week": "2 months out",
+    "leadDays": -57,
+    "task": "Book with the airline directly if you can. For a ticket bought at least seven days before departure, the airline must let you cancel for a full refund within 24 hours or hold the fare for 24 hours (it need not offer both), and the rule does not cover tickets bought through an online travel agency or a travel agent",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_flights_refund"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_flights_id",
+    "week": "2 months out",
+    "leadDays": -57,
+    "task": "Check that you both have an ID airport security accepts: a Real ID driver's license or a passport. Licenses that are not Real ID compliant are no longer accepted at airports, and without ID the checkpoint offers a paid ConfirmID option",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "documents",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_flights_id"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-dest_t_transport",
+    "week": "2 months out",
+    "leadDays": -45,
+    "task": "Confirm the ground-transport plan \u2014 shuttle, self-drive, or real rideshare coverage",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "dest_t_transport"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_itinerary",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Finalize the itinerary, and leave room in it. AvantStay says one anchor activity a day at most, and that travel days count as full days. Via says leave unscheduled time and do not start the days too early or end them too late. SmarterTravel says make sure each of you has about as many activities to look forward to",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_itinerary"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_confirm",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Confirm every reservation: the place to stay, the dinners, the tours, and anything else that is booked. Make a packing list",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_confirm"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_step",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Enroll in the free Smart Traveler Enrollment Program, which sends alerts from U.S. embassies and helps the embassy reach you or your emergency contact. One of you can enroll both on one travel plan, and it speeds reporting a lost passport and getting a temporary one",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "documents",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_step"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-intl_t_ground",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Arrange the ride from the airport to where you are staying before you land \u2014 who meets you, what it costs, and how you pay",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "intl_t_ground"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-intl_t_cards",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Tell your bank and card companies you are traveling, check each card\u2019s fee on foreign purchases, and decide how much local cash to carry",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "intl_t_cards"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-intl_t_phone",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Sort your phone for abroad: your carrier\u2019s roaming plan, an eSIM, or a local SIM, so you can reach each other and your ride",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "intl_t_phone"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-intl_t_mexico",
+    "week": "2 weeks out",
+    "leadDays": -14,
+    "task": "Keep your hotel booking and return ticket where you can show them \u2014 Mexican immigration can ask for both \u2014 and check how you will complete the entry form (the FMM)",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "intl_t_mexico"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-intl_t_copies",
+    "week": "2 weeks out",
+    "leadDays": -14,
+    "task": "Keep copies of passports, bookings and insurance where you can reach them without your phone \u2014 one on paper, one in the cloud",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "intl_t_copies"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-intl_t_customs",
+    "week": "2 weeks out",
+    "leadDays": -14,
+    "task": "Before you shop, read CBP\u2019s \u201cKnow Before You Go\u201d \u2014 what you may bring home duty-free and what you must declare",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "intl_t_customs"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-keqjnn-t_documents",
+    "week": "Week of",
+    "leadDays": -7,
+    "task": "Pack, and download your travel documents",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "documents",
+    "provenance": {
+     "source": "Couples Trip playbook",
+     "taskId": "t_documents"
+    }
+   }
+  ],
+  "startTime": "15:00",
+  "startTimeSource": "derived",
+  "startTimeWhy": "We set 3:00 PM on the first day as the time you arrive, to plan around \u2014 this is a starting point, not your plan. Change it to whatever is true.",
+  "startTimeBasis": "rule-of-thumb",
+  "startTimeMeans": "arrival",
+  "passRequired": true,
+  "passReasons": [
+   "destination",
+   "multi-day"
+  ],
+  "briefSharedVendorIds": [],
+  "checklistCount": {
+   "done": 0,
+   "total": 31
+  }
+ },
+ "wedding": {
+  "id": "cust-n2ot7sw0-w7xr17",
+  "rsvpCode": "vNMnV33eWIa1eOvzOMgBnr",
+  "inviteStyle": "auto",
+  "createdAt": "2027-04-20T14:00:00.000Z",
+  "name": "Wedding",
+  "honoree": "",
+  "type": "Wedding",
+  "date": "2027-09-18",
+  "recordKind": "host_event",
+  "venue": "",
+  "venueKind": "",
+  "venueCity": "",
+  "venueState": "VA",
+  "guestMode": "count",
+  "guestModeSource": "default",
+  "guestEstimate": 80,
+  "guestCountSource": "host",
+  "totalBudget": "",
+  "createdFromText": "Wedding for 80 guests on September 18 at a vineyard in Virginia",
+  "budget": [],
+  "guests": [],
+  "vendors": [],
+  "timeline": [
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_budget",
+    "week": "12 months out",
+    "leadDays": -365,
+    "task": "Agree total budget, who pays, and the guest-count target",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_budget"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_vision_brief",
+    "week": "12 months out",
+    "leadDays": -365,
+    "task": "Write the vision brief",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_vision_brief"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_venue",
+    "week": "12 months out",
+    "leadDays": -365,
+    "task": "Tour, compare, sign venue contract + deposit; lock the date",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "venue",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_venue"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_keyvendors",
+    "week": "10 months out",
+    "leadDays": -300,
+    "task": "Sign planner, photographer, caterer, band/DJ (these book a year out)",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "vendor",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_keyvendors"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_attire",
+    "week": "8 months out",
+    "leadDays": -240,
+    "task": "Order dress/attire; schedule alterations runway",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_attire"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_design",
+    "week": "6 months out",
+    "leadDays": -180,
+    "task": "Book florist, rentals, baker, officiant; order stationery; build registry + website",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "vendor",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_design"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_invites",
+    "week": "3 months out",
+    "leadDays": -90,
+    "task": "Mail invitations 6\u20138 wks out; track RSVPs + meal choices",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_invites"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_details",
+    "week": "2 months out",
+    "leadDays": -60,
+    "task": "Menu tasting, hair/makeup trial, build the day\u2019s schedule, draft seating chart",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_details"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_finalcount",
+    "week": "2 weeks out",
+    "leadDays": -14,
+    "task": "Give caterer final headcount; pay remaining vendor balances; prep tip envelopes",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "vendor",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_finalcount"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_runofshow",
+    "week": "Week of",
+    "leadDays": -7,
+    "task": "Send the day\u2019s schedule to every vendor; confirm arrival times; decide the rain plan",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_runofshow"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_rehearsal",
+    "week": "Day before",
+    "leadDays": -1,
+    "task": "Rehearsal + dinner; pack emergency kit; stage welcome bags, favors, signage, seating cards",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "setup",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_rehearsal"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_dayof",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Hair/makeup \u2192 first look \u2192 ceremony \u2192 cocktail \u2192 reception \u2192 toasts \u2192 first dance \u2192 cake \u2192 send-off",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "event",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_dayof"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_after_dress",
+    "week": "2 days after",
+    "leadDays": 2,
+    "task": "Get the dress and the rented suits out of the car: suits back by their return date, and the dress to the cleaner for preservation while the champagne and grass stains are still fresh",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "vendor",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_after_dress"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_after_borrowed",
+    "week": "2 days after",
+    "leadDays": 2,
+    "task": "Give back what family lent you \u2014 the cake stand, the veil, the frames from the memory table, the coolers \u2014 with a note of whose is whose",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "vendor",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_after_borrowed"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_after_preserve",
+    "week": "2 days after",
+    "leadDays": 2,
+    "task": "Deal with the things that spoil: the top tier of the cake wrapped and frozen, and the bouquet to a preserver \u2014 drying and pressing both want the flowers within days, not weeks",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "vendor",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_after_preserve"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_after_balances",
+    "week": "5 days after",
+    "leadDays": 5,
+    "task": "Pay any final balance that came due after the day: overtime hours, the extra bar consumption, the vendor meals nobody counted",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "vendor",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_after_balances"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_after_tips",
+    "week": "5 days after",
+    "leadDays": 5,
+    "task": "Send gratuities to anyone the tip envelopes missed \u2014 the setup crew, the second shooter, the person who parked cars all night",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "vendor",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_after_tips"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_after_deposits",
+    "week": "5 days after",
+    "leadDays": 5,
+    "task": "Chase the money coming back to you: the venue damage deposit and any rental security hold, both of which are refunded only if you ask",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "vendor",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_after_deposits"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_after_giftlog",
+    "week": "7 days after",
+    "leadDays": 7,
+    "task": "Open the card box with the guest list open beside it: write down the giver and the gift as each envelope is opened, and never separate a card from its box first",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_after_giftlog"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_after_shipped",
+    "week": "7 days after",
+    "leadDays": 7,
+    "task": "Add the gifts that came by mail from the registry and from guests who could not travel \u2014 they are the easiest ones to leave off the thank-you list",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_after_shipped"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_after_thanks",
+    "week": "7 days after",
+    "leadDays": 7,
+    "task": "Write the thank-you notes off that log, naming the actual gift, and start with the people who traveled to be there",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_after_thanks"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_after_license",
+    "week": "30 days after",
+    "leadDays": 30,
+    "task": "Confirm the officiant filed the signed license with the county, then order two or three certified copies of the marriage certificate \u2014 every name change asks for an original, not a photocopy",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_after_license"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_after_namechange",
+    "week": "30 days after",
+    "leadDays": 30,
+    "task": "If anyone is changing their name, do it in order: Social Security first, then the driver's license, then passport, banks, and payroll",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_after_namechange"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-w7xr17-t_after_gallery",
+    "week": "30 days after",
+    "leadDays": 30,
+    "task": "Hold the photographer and videographer to the delivery date in their contract, and send them the shortlist of shots you want first for family who are waiting",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Wedding playbook",
+     "taskId": "t_after_gallery"
+    }
+   }
+  ],
+  "startTime": "18:00",
+  "startTimeSource": "derived",
+  "startTimeWhy": "Most weddings are evening gatherings, so we set a 6:00 PM start to plan around \u2014 this is a starting point, not your plan. Change it to whatever is true.",
+  "startTimeBasis": "rule-of-thumb",
+  "startTimeMeans": "arrival",
+  "passRequired": false,
+  "passReasons": [],
+  "briefSharedVendorIds": [],
+  "checklistCount": {
+   "done": 1,
+   "total": 24
+  }
+ },
+ "birthday": {
+  "id": "cust-n2ot7sw0-5wghzm",
+  "rsvpCode": "bi4BAWdZhytYgftIU5Un13",
+  "inviteStyle": "auto",
+  "createdAt": "2027-04-20T14:00:00.000Z",
+  "name": "Daughter\u2019s 8th Birthday",
+  "honoree": "Daughter",
+  "type": "Birthday",
+  "date": "2027-05-15",
+  "recordKind": "host_event",
+  "venue": "Home",
+  "venueKind": "home",
+  "venueCity": "",
+  "guestMode": "count",
+  "guestModeSource": "default",
+  "guestEstimate": 15,
+  "guestCountSource": "host",
+  "totalBudget": "",
+  "createdFromText": "Birthday party for my daughter turning 8, 15 kids, May 15 at our house",
+  "kidsCount": 15,
+  "budget": [],
+  "guests": [],
+  "vendors": [],
+  "timeline": [
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_kid_length",
+    "week": "1 month out",
+    "leadDays": -21,
+    "task": "Plan the length by the youngest guest: under 90 minutes for toddlers, about 2 to 3 hours for school-aged kids, and 10 to 15 minutes for each game or activity. Plan around naptime",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_kid_length"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_invite",
+    "week": "1 month out",
+    "leadDays": -18,
+    "task": "Send invites with the date, time and place, an RSVP-by date, and a request that parents list their child's food allergies when they RSVP",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_invite"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_kid_allergy",
+    "week": "1 month out",
+    "leadDays": -18,
+    "task": "Ask parents to list all of their child's food allergies when they RSVP. For a child who is dropped off, talk to the parents about an action plan and medication, ask how comfortable the child is giving epinephrine, and ask where the medication will be on the day",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_kid_allergy"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_kid_count",
+    "week": "1 month out",
+    "leadDays": -18,
+    "task": "Count the kid guests: The American Academy of Pediatrics' rule of thumb for babies and toddlers is the child's age plus one, and Emily Post calls it still a good one. If you can, invite the whole group rather than leaving out one child, and if you are inviting only some of a class, mail or phone the invitations instead of handing them out at school",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_kid_count"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_rsvp",
+    "week": "Week of",
+    "leadDays": -7,
+    "task": "Chase non-responders; lock the count",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_rsvp"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_kid_adults",
+    "week": "Week of",
+    "leadDays": -7,
+    "task": "Ask a relative or a sitter to help during the party, and line up trusted adults to walk the younger children to the bathroom, since they can wander. If parents are dropping off, confirm each pick-up time and keep a contact number for emergencies",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_kid_adults"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_water_watcher",
+    "week": "Week of",
+    "leadDays": -7,
+    "task": "If anyone will be in or near water, such as a pool or a water table, name an adult Water Watcher whose only job is the children in the water: no phone, no side conversations. A group of adults can take turns, rotating every 15 minutes",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_water_watcher"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_decor_shop",
+    "week": "Week of",
+    "leadDays": -3,
+    "task": "Decor, balloons, drinks, paper goods, favors run",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "shopping",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_decor_shop"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_kid_allergy_food",
+    "week": "Week of",
+    "leadDays": -3,
+    "task": "Give non-food favors (small toys, books, trading cards, bubbles or glow sticks) so nobody has to guess about allergens. Keep the \"safe\" foods in a separate, clean area with their own cloths and utensils, and have everyone wash their hands before and after handling food",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "shopping",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_kid_allergy_food"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_food_shop",
+    "week": "Day before",
+    "leadDays": -1,
+    "task": "Food + pick up the cake",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "shopping",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_food_shop"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_prep_ahead",
+    "week": "Day before",
+    "leadDays": -1,
+    "task": "Prep the make-ahead sides; assemble the favor bags; charge the speaker",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "food",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_prep_ahead"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_choking",
+    "week": "Day before",
+    "leadDays": -1,
+    "task": "If any child under 4 is coming, keep the high-risk foods from them: hot dogs, nuts and seeds, popcorn, whole grapes, hard, gooey or sticky candy, marshmallows, raw carrot sticks, raw fruit chunks, and chunks of meat or cheese. Hot dogs and grapes can be served only if completely chopped into tiny pieces. Children should eat sitting down, with an adult watching",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "food",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_choking"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_kid_clear",
+    "week": "Day before",
+    "leadDays": -1,
+    "task": "Clean the party area and put away anything hazardous or fragile",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "setup",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_kid_clear"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_decorate",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Hang decor and set the table + food station. Balloons pose a choking risk to children up to 8 years old (American Academy of Pediatrics), so decide where they go",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "setup",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_decorate"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_chill",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Chill drinks; set up the drinks station + ice",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "beverage",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_chill"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_cake",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Cake + candles moment; cut + serve",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "food",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_cake"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_reset",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Pack leftovers, hand out favors, bag trash + recycling, deflate/clear decor",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "cleanup",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_reset"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_kid_photos",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Take the photos yourself or name another adult to take them, so you are in the room for the cake",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "photo",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_kid_photos"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_after_giftlog",
+    "week": "The day after",
+    "leadDays": 1,
+    "task": "Go through the gifts with the guest list beside you and write down the giver next to each one \u2014 the cards come off in the unwrapping and this is the last hour anyone remembers",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_after_giftlog"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_after_cashgifts",
+    "week": "The day after",
+    "leadDays": 1,
+    "task": "Record the cash and gift cards separately, with the amount, then put them somewhere that is not the card box on the counter",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_after_cashgifts"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_after_absent",
+    "week": "The day after",
+    "leadDays": 1,
+    "task": "Add the gifts that arrived by mail or came from people who could not make it \u2014 those are the ones that get thanked last, if at all",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_after_absent"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_after_album",
+    "week": "3 days after",
+    "leadDays": 3,
+    "task": "Start a shared album and send the link to everyone who was there, asking them to drop in what they shot \u2014 you will get more in the first two days than in the next two months",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "photo",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_after_album"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_after_bestshots",
+    "week": "3 days after",
+    "leadDays": 3,
+    "task": "Pull out the handful of photos worth printing \u2014 the candles, the whole room together \u2014 and send those to the guest of honor on their own",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "photo",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_after_bestshots"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_after_deposits",
+    "week": "5 days after",
+    "leadDays": 5,
+    "task": "Ask for the refundable deposits back: the venue or clubhouse hold, the rental damage deposit, the bounce-house or equipment security \u2014 none of them return on their own",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "budget",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_after_deposits"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_after_invoices",
+    "week": "5 days after",
+    "leadDays": 5,
+    "task": "Pay the last invoices while the numbers are fresh \u2014 the bartender's hours, anything that ran over",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "budget",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_after_invoices"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_after_thanks",
+    "week": "7 days after",
+    "leadDays": 7,
+    "task": "Write the thank-yous off the gift log, naming the actual gift so it does not read as a form note",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_after_thanks"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-5wghzm-t_after_thanks_help",
+    "week": "7 days after",
+    "leadDays": 7,
+    "task": "Thank the people who did the work rather than brought a box \u2014 whoever picked up the cake, ran the grill, or stayed to clean up",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Birthday playbook",
+     "taskId": "t_after_thanks_help"
+    }
+   }
+  ],
+  "startTime": "15:00",
+  "startTimeSource": "derived",
+  "startTimeWhy": "Most birthdays are afternoon gatherings, so we set a 3:00 PM start to plan around \u2014 this is a starting point, not your plan. Change it to whatever is true.",
+  "startTimeBasis": "rule-of-thumb",
+  "startTimeMeans": "arrival",
+  "foodChoices": {
+   "age_band": "A child, 2 to 12"
+  },
+  "choiceSource": {
+   "age_band": "host"
+  },
+  "passRequired": false,
+  "passReasons": [],
+  "briefSharedVendorIds": [],
+  "checklistCount": {
+   "done": 0,
+   "total": 27
+  }
+ },
+ "elopement": {
+  "id": "cust-n2ot7sw0-9o84ek",
+  "rsvpCode": "uf5A8hPlj3m94rj6nmWbjx",
+  "inviteStyle": "auto",
+  "createdAt": "2027-04-20T14:00:00.000Z",
+  "name": "Elopement",
+  "honoree": "",
+  "type": "Elopement",
+  "date": "2027-06-06",
+  "recordKind": "host_event",
+  "venue": "",
+  "venueKind": "",
+  "venueCity": "Sedona",
+  "venueState": "AZ",
+  "guestMode": "count",
+  "guestModeSource": "default",
+  "guestEstimate": 2,
+  "guestCountSource": "playbook-typical",
+  "totalBudget": "",
+  "isDestination": true,
+  "destinationBasis": "landmark-named",
+  "createdFromText": "Elopement for two in Sedona, Arizona on June 6",
+  "budget": [],
+  "guests": [],
+  "vendors": [],
+  "timeline": [
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-dest_t_cvb",
+    "week": "8 months out",
+    "leadDays": -240,
+    "task": "Call the destination\u2019s visitors bureau \u2014 it\u2019s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "dest_t_cvb"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-dest_t_lodging",
+    "week": "7 months out",
+    "leadDays": -210,
+    "task": "Confirm the room block or share group hotel options with guests",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "dest_t_lodging"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-dest_t_access",
+    "week": "3 months out",
+    "leadDays": -90,
+    "task": "Walk the whole guest path, not just the room \u2014 door widths, the ground between rooms and the event space, and the distance from parking",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "dest_t_access"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-t_research_license",
+    "week": "3 months out",
+    "leadDays": -75,
+    "task": "Decide which county or state issues your marriage license",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "legal",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "t_research_license"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-t_research_clerk",
+    "week": "3 months out",
+    "leadDays": -75,
+    "task": "Look up the county clerk: waiting period, validity window, witness count, ID + fee, whether online-ordained officiants are accepted",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "legal",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "t_research_clerk"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-t_book_photog",
+    "week": "3 months out",
+    "leadDays": -75,
+    "task": "Book elopement photographer (and officiant); confirm they know the location + permit",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "vendor",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "t_book_photog"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-t_permit",
+    "week": "2 months out",
+    "leadDays": -60,
+    "task": "Submit special-use permit for the park/site; note any monitor fee and per-vehicle entrance fee",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "legal",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "t_permit"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-t_travel",
+    "week": "2 months out",
+    "leadDays": -60,
+    "task": "Book flights/drive plan + lodging near the site; build buffer days for weather",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "t_travel"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-dest_t_grid",
+    "week": "2 months out",
+    "leadDays": -60,
+    "task": "Build the arrivals/departures grid \u2014 who gets in when",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "dest_t_grid"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-t_rings",
+    "week": "2 months out",
+    "leadDays": -56,
+    "task": "Order and size the rings \u2014 allow 6\u20138 weeks for making, engraving and any resize",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "t_rings"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-dest_t_transport",
+    "week": "2 months out",
+    "leadDays": -45,
+    "task": "Confirm the ground-transport plan \u2014 shuttle, self-drive, or real rideshare coverage",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "dest_t_transport"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-t_attire_vows",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Choose attire + any alterations; write and practice vows",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "t_attire_vows"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-dest_t_info",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Send guests the getting-here info \u2014 how to get there, hotel, transport, cutoff dates",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "dest_t_info"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-t_get_license",
+    "week": "Week of",
+    "leadDays": -7,
+    "task": "Appear in person at the clerk's office for the license (both parties, valid ID); confirm it covers the ceremony date",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "legal",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "t_get_license"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-t_confirm",
+    "week": "Day before",
+    "leadDays": -1,
+    "task": "Confirm photographer/officiant arrival, check the forecast, set the day-of timeline, order/pick up the small meal + champagne",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "t_confirm"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-dest_t_welcome",
+    "week": "Day before",
+    "leadDays": -1,
+    "task": "Drop welcome bags at the hotel for out-of-town guests",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "dest_t_welcome"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-t_sign",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Sign the license with officiant + witnesses; photographer captures it; mail/return to the clerk",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "legal",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "t_sign"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-9o84ek-t_reset",
+    "week": "Day of",
+    "leadDays": 0,
+    "task": "Pack out everything (leave no trace), recycle bottles, send announcement if telling family after",
+    "done": false,
+    "owner": "",
+    "category": "event-day",
+    "phase": "cleanup",
+    "provenance": {
+     "source": "Elopement playbook",
+     "taskId": "t_reset"
+    }
+   }
+  ],
+  "startTime": "15:00",
+  "startTimeSource": "derived",
+  "startTimeWhy": "Most elopements are afternoon gatherings, so we set a 3:00 PM start to plan around \u2014 this is a starting point, not your plan. Change it to whatever is true.",
+  "startTimeBasis": "rule-of-thumb",
+  "startTimeMeans": "arrival",
+  "passRequired": true,
+  "passReasons": [
+   "destination"
+  ],
+  "briefSharedVendorIds": [],
+  "checklistCount": {
+   "done": 0,
+   "total": 18
+  }
+ },
+ "group": {
+  "id": "cust-n2ot7sw0-omnydp",
+  "rsvpCode": "IjQ3H4MUYnpdkISey4x5uJ",
+  "inviteStyle": "auto",
+  "createdAt": "2027-04-20T14:00:00.000Z",
+  "name": "Group Trip",
+  "honoree": "",
+  "type": "Group Trip",
+  "date": "2027-06-18",
+  "endDate": "2027-06-21",
+  "recordKind": "host_event",
+  "venue": "",
+  "venueKind": "",
+  "venueCity": "",
+  "cityHeard": "Nashville",
+  "guestMode": "count",
+  "guestModeSource": "default",
+  "guestEstimate": 8,
+  "guestCountSource": "host",
+  "totalBudget": "",
+  "isDestination": true,
+  "destinationBasis": "travel-language",
+  "guestsStayOvernight": true,
+  "overnightBasis": "multi-day-span",
+  "createdFromText": "Group trip to Nashville for 8 friends, June 18-21",
+  "budget": [],
+  "guests": [],
+  "vendors": [],
+  "timeline": [
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-dest_t_cvb",
+    "week": "8 months out",
+    "leadDays": -240,
+    "task": "Call the destination\u2019s visitors bureau \u2014 it\u2019s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_cvb"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-dest_t_lodging",
+    "week": "7 months out",
+    "leadDays": -210,
+    "task": "Confirm the room block or share group hotel options with guests",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_lodging"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-t_dates",
+    "week": "4 months out",
+    "leadDays": -120,
+    "task": "Offer two or three date ranges and give everyone three days to answer",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_dates"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-t_commit",
+    "week": "4 months out",
+    "leadDays": -120,
+    "task": "Ask each person for a firm yes. \"Probably\" and \"I'll try\" are not a yes until the deposit is paid",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_commit"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-t_money",
+    "week": "4 months out",
+    "leadDays": -120,
+    "task": "Put the money plan in writing before anyone books: what is shared, what each person pays on their own, how the place is split, and when you settle up",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_money"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-t_deposit",
+    "week": "4 months out",
+    "leadDays": -120,
+    "task": "Collect each person's deposit within 48 hours of locking the dates, and tell everyone their share of the total in writing",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_deposit"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-t_book_stay",
+    "week": "4 months out",
+    "leadDays": -105,
+    "task": "Book the place: check its cancellation policy before you pay, and pay by credit card through the booking site, never by wire transfer, gift card, or a payment app",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_book_stay"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-t_check_listing",
+    "week": "4 months out",
+    "leadDays": -105,
+    "task": "Before you pay, search the listing's address with the owner's name. If other ads show the same address under a different name, it is probably a scam",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_check_listing"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-t_send_travel",
+    "week": "4 months out",
+    "leadDays": -105,
+    "task": "Send everyone the dates and the town so each person books their own flight or drive",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_send_travel"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-dest_t_access",
+    "week": "3 months out",
+    "leadDays": -90,
+    "task": "Walk the whole guest path, not just the room \u2014 door widths, the ground between rooms and the event space, and the distance from parking",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_access"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-dest_t_grid",
+    "week": "2 months out",
+    "leadDays": -60,
+    "task": "Build the arrivals/departures grid \u2014 who gets in when",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_grid"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-dest_t_transport",
+    "week": "2 months out",
+    "leadDays": -45,
+    "task": "Confirm the ground-transport plan \u2014 shuttle, self-drive, or real rideshare coverage",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_transport"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-t_details",
+    "week": "1 months out",
+    "leadDays": -35,
+    "task": "Send everyone the trip details: the dates, the address, the few things everyone does together, and what each person owes",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_details"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-t_rooms",
+    "week": "1 months out",
+    "leadDays": -35,
+    "task": "Settle who sleeps where: draw lots for the best rooms, and keep the early risers apart from the night owls",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_rooms"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-t_dinners",
+    "week": "1 months out",
+    "leadDays": -35,
+    "task": "Reserve the group dinners. A table for the whole group needs a booking",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_dinners"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-t_balance",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Collect the rest of each person's share",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_balance"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-dest_t_info",
+    "week": "1 month out",
+    "leadDays": -30,
+    "task": "Send guests the getting-here info \u2014 how to get there, hotel, transport, cutoff dates",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_info"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-t_confirm",
+    "week": "2 weeks out",
+    "leadDays": -10,
+    "task": "Confirm every reservation: the place to stay, the dinners, and anything else that is booked",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "logistics",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_confirm"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-t_norms",
+    "week": "Week of",
+    "leadDays": -7,
+    "task": "Send a short list of house norms, including the booking site's rule against parties at a rental",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "guest",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "t_norms"
+    }
+   },
+   {
+    "id": "pbt-cust-n2ot7sw0-omnydp-dest_t_welcome",
+    "week": "Day before",
+    "leadDays": -1,
+    "task": "Drop welcome bags at the hotel for out-of-town guests",
+    "done": false,
+    "owner": "",
+    "category": "planning",
+    "phase": "planning",
+    "provenance": {
+     "source": "Group Trip playbook",
+     "taskId": "dest_t_welcome"
+    }
+   }
+  ],
+  "startTime": "15:00",
+  "startTimeSource": "derived",
+  "startTimeWhy": "We set 3:00 PM on the first day as the time everyone arrives, to plan around \u2014 this is a starting point, not your plan. Change it to whatever is true.",
+  "startTimeBasis": "rule-of-thumb",
+  "startTimeMeans": "arrival",
+  "passRequired": true,
+  "passReasons": [
+   "destination",
+   "multi-day"
+  ],
+  "briefSharedVendorIds": [],
+  "checklistCount": {
+   "done": 1,
+   "total": 20
+  }
+ }
+}

@@ -15,7 +15,8 @@
 // zone. PURE except for the optional `now`.
 import { eventClock } from './eventWhen';
 import { localISO, getToday } from './dates';
-import { taskLeadDays, taskIsOverdue } from './taskLead';
+import { taskLeadDays } from './taskLead';
+import { stepIsLate } from './openSteps';
 import { inferPromisesFromVendor, promiseNeedsHost } from './vendorAccountability/derive';
 import { typicalDurationHours } from './startTime';
 import { effectiveRos } from './playbooks';
@@ -136,7 +137,8 @@ export function calendarItems(event, now) {
       continue;
     }
     let overdue = false;
-    try { overdue = taskIsOverdue(t, ev, now); } catch { overdue = false; }
+    // the checklist's own count of late (lib/openSteps), not the blame policy's smaller one
+    try { overdue = stepIsLate(ev, t, now); } catch { overdue = false; }
     // Set aside (gap 14): she extended it (the decision board's Extend), so it is
     // not late until then. Only the step's own snooze counts; a card set down on
     // the home board is not a set-aside step (lib/exhaleGate).
