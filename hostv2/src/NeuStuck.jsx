@@ -4,9 +4,11 @@
 import { Glyph } from './glyphs';
 import { BRAND } from '@app/lib/brand';
 import './neu-stuck.css';
+import { headingMap } from './headingRows.js';
 
 // THE PAGE'S SECTIONS, NAMED ONCE (owner 12/15/2026): the sidebar's right plate lists these same rows (plateSections.js).
-export const STUCK_LABEL = { move: 'Next move', how: 'How ' + BRAND.short + ' works', still: 'Still to set up' };
+export const STUCK_HEADINGS = [{ k: 'move', label: 'Next move' }, { k: 'how', label: 'How ' + BRAND.short + ' works' }, { k: 'still', label: 'Still to set up' }];
+export const STUCK_LABEL = headingMap(STUCK_HEADINGS);
 export default function NeuStuck({ lead, move, standing, howSub, how, foundations, askLabel, onAsk }) {
   return (
     <div className="neu-stuck" data-neu-stuck>

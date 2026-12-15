@@ -11,12 +11,14 @@ import { splitHeadline } from '@app/lib/sectionHeadlines';
 import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
 import { randomId } from '@app/lib/eventIds';
 import { SplitToken } from './NeuMoneySheets.jsx';
+import { headingMap } from './headingRows.js';
 
 const newId = (p) => p + randomId(7);
 
 // THE SHEET'S SECTIONS, ONE LIST (owner 12/15/2026: the right plate lists a page's real sections). The headings below read SPLIT_LABEL, and
 // which of them draw (and their one-line summaries) come from splitSections, the same function the sidebar's plate reads, so they cannot drift.
-export const SPLIT_LABEL = { who: 'Who’s splitting', paid: 'What people paid', result: 'Who pays whom' };
+export const SPLIT_HEADINGS = [{ k: 'who', label: 'Who’s splitting' }, { k: 'paid', label: 'What people paid' }, { k: 'result', label: 'Who pays whom' }];
+export const SPLIT_LABEL = headingMap(SPLIT_HEADINGS);
 export function splitSections(event, plan) {
   const split = readSplit(event, plan);
   const r = settle(split);

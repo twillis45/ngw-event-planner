@@ -16,11 +16,13 @@ import { cohostsHeadline } from '@app/lib/sectionHeadlines';
 import { COHOSTS_HOW } from './CohostsSheet.jsx';
 import { MEAL_PLANS } from '@app/lib/tripMeals';
 import { STUCK_LABEL } from './NeuStuck.jsx';
+import { headingMap } from './headingRows.js';
 
 export const PLATE_ON_PAGE = 'On this page';
 
 // If it rains: the sheet's own headings. `note` is the neu sheet's wording (the plate is only drawn beside the sidebar, which is neu).
-export const RAIN_LABEL = { backup: 'Your backup', note: 'A note to guests about the weather', sky: 'Watch the sky for me' };
+export const RAIN_HEADINGS = [{ k: 'backup', label: 'Your backup' }, { k: 'note', label: 'A note to guests about the weather' }, { k: 'sky', label: 'Watch the sky for me' }];
+export const RAIN_LABEL = headingMap(RAIN_HEADINGS);
 export const rainSizedLabel = (guests) => 'Sized to your ' + (guests || 'crowd');
 export function rainSections({ event, wx, guests, tips }) {
   return [
@@ -32,7 +34,8 @@ export function rainSections({ event, wx, guests, tips }) {
 }
 
 // Your days (a trip): the meals around the dinner. `trip` is the shell's tripModel; null when the destination toolkit is locked (the page then shows its hero alone).
-export const DAYS_LABEL = { meals: 'How do the other meals work?', kitchen: 'Is there a kitchen?', byDay: 'Day by day' };
+export const DAYS_HEADINGS = [{ k: 'meals', label: 'How do the other meals work?' }, { k: 'kitchen', label: 'Is there a kitchen?' }, { k: 'byDay', label: 'Day by day' }];
+export const DAYS_LABEL = headingMap(DAYS_HEADINGS);
 export const daysPlanLabel = (event) => (/couple/i.test(String((event && event.type) || '')) ? 'The trip plan' : 'The weekend plan');
 // `plan` is the shell's read of the day-by-day program block ({ locked, host }), null when the page draws none; the page draws it under daysPlanLabel.
 export function daysSections(trip, daysPlan, event) {

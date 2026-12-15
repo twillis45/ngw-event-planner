@@ -10,10 +10,12 @@ import { useState } from 'react';
 import { track as trackEvent, EVENTS as ANALYTICS } from '@app/lib/analytics';
 import { newFamilyCode } from '@app/lib/api/familyView';
 import { familyHeadline } from '@app/lib/sectionHeadlines';
+import { headingMap } from './headingRows.js';
 
 // THE SHEET'S SECTIONS, ONE LIST (owner 12/15/2026): the headings and their words are drawn from these, and the sidebar's right plate lists
 // the same rows from familySections, so the two cannot drift. `blocked` is the shell's own outward guard (the page then shows only its headline).
-export const FAMILY_LABEL = { see: 'They’ll see', not: 'They won’t see', link: 'The link' };
+export const FAMILY_HEADINGS = [{ k: 'see', label: 'They’ll see' }, { k: 'not', label: 'They won’t see' }, { k: 'link', label: 'The link' }];
+export const FAMILY_LABEL = headingMap(FAMILY_HEADINGS);
 export const FAMILY_SEE = 'When and where, how replies stand, the day’s schedule, the checklist, and who’s been hired.';
 export const FAMILY_NOT = 'Guest names or contact details, any money, or your notes.';
 export function familySections(event, { signedIn = false, blocked = false } = {}) {
