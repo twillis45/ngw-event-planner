@@ -695,11 +695,12 @@ export function applyStudioMatte(override) {
   set('--neu-dot-bead', `radial-gradient(circle at ${D.hlX}% ${D.hlY}%, ${mixOf(spec, D.hlSpec)} 0, ${mixOf(spec, 0)} ${D.hlReach}%), radial-gradient(circle at 50% 50%, ${mixOf(deep, 0)} ${D.rimFrom}%, ${mixOf(deep, D.rimMix)} 100%)`);
   set('--neu-dot-min-delta', String(D.minDelta));
   const dotShadow = (fill, ring, glow) => `inset 0 0 0 ${D.edge}px ${ring}, 0 ${D.castY}px ${D.castBlur}px ${mixOf('var(--neu-c-sh-dark)', D.castMix)}, 0 0 ${D.glowBlur}px ${D.glowSpread}px ${mixOf(fill, glow)}`;
-  const openFill = `color-mix(in srgb, var(--neu-c-sh-dark) ${D.open.fillMix}%, var(--neu-c-well, var(--neu-c-page)))`;
+  // The open grey is the steel (--neu-c-muted) mixed into the tile, so it clears 3:1 against the tile in both themes (it was the shadow color at 45%: 1.04 to 1.27:1).
+  const openFill = `color-mix(in srgb, var(--neu-c-muted) ${D.open.fillMix}%, var(--neu-c-well, var(--neu-c-page)))`;
   for (const st of Object.values(STATUS)) {
     const name = st.key === 'next' ? 'now' : st.key;   // the vocabulary's "next" (blue) is the token's "now"
     const fill = st.token ? `var(${st.token})` : openFill;
-    const ring = st.ring ? `var(${st.ring})` : mixOf('var(--neu-c-sh-dark)', D.open.ringMix);
+    const ring = st.ring ? `var(${st.ring})` : mixOf('var(--neu-c-muted)', D.open.ringMix);
     set('--neu-dot-' + name, fill);
     set('--neu-dot-' + name + '-shadow', dotShadow(fill, ring, D.glowMix[name]));
   }
