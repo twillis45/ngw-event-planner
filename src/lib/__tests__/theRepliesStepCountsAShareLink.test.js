@@ -22,7 +22,7 @@ const EV = {
 const repliesLine = (ev) => guestPath(guestPathState(ev, { now: NOW })).steps.find((s) => s.k === 'replies').val;
 
 test('shared by link, one Yes of three named: "1 of 3", not "0 of 0"', () => {
-  expect(repliesLine(EV)).toBe('1 of 3');
+  expect(repliesLine(EV)).toBe('1 of 3 replied');
 });
 
 test('emailed to two of three: the two count, and a reply from the third counts too', () => {
@@ -31,9 +31,9 @@ test('emailed to two of three: the two count, and a reply from the third counts 
     { ...guests[1], invitedAt: '2026-11-28T11:00:00.000Z' },
     { ...guests[2], rsvp: 'No' },
   ] };
-  expect(repliesLine(ev)).toBe('2 of 3');
+  expect(repliesLine(ev)).toBe('2 of 3 replied');
   const two = { ...ev, guests: [ev.guests[0], ev.guests[1], { ...guests[2] }] };
-  expect(repliesLine(two)).toBe('1 of 2');
+  expect(repliesLine(two)).toBe('1 of 2 replied');
 });
 
 // Not sent: no stamp, no per-guest record and no reply. A reply proves the
