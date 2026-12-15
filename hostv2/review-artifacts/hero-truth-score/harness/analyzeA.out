@@ -1,0 +1,403 @@
+cells live 184 merge 190
+{
+ "live": {
+  "R2": 107,
+  "R1": 23,
+  "R1-SR": 23,
+  "LATE-NOT-SAID": 36,
+  "(no": 6,
+  "ERR": 1
+ },
+ "merge": {
+  "OTHER-COUNTS": 99,
+  "R1": 8,
+  "R1-SR": 8,
+  "ERR": 1
+ }
+}
+calm|birthday|D|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 17
+calm|birthday|IL|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 17
+calm|birthday|W1023|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 17
+calm|birthday|W1024|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 17
+calm|brunch|D|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 6
+calm|cookout|D|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 10
+calm|cookout|D|UTC|10:0|true|light|C
+   live : R2 nothing-due-over-late; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 10
+calm|cookout|IL|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 10
+calm|cookout|W1023|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 10
+calm|cookout|W1024|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 10
+calm|couples|D|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+calm|couples|D|UTC|10:0|true|light|C
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+calm|couples|IL|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+calm|couples|W1023|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+calm|couples|W1024|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+calm|elopement|D|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 14
+calm|elopement|IL|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 14
+calm|elopement|W1023|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 14
+calm|elopement|W1024|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 14
+calm|friendsgiving|D|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 13
+calm|graduation|D|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 13
+calm|group|D|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 18
+calm|group|IL|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 18
+calm|group|W1023|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 18
+calm|group|W1024|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 18
+calm|quiet:late1Snoozed1Late|D|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; LATE-NOT-SAID; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 10; R1 wait-over-late; R1-SR wait read to screen reader over late
+calm|quiet:late1Snoozed1Late|IL|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; LATE-NOT-SAID; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 10; R1 wait-over-late; R1-SR wait read to screen reader over late
+calm|quiet:late1|D|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; LATE-NOT-SAID; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: R1 wait-over-late; R1-SR wait read to screen reader over late
+calm|quiet:late1|IL|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; LATE-NOT-SAID; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: R1 wait-over-late; R1-SR wait read to screen reader over late
+calm|quiet:late2|D|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; LATE-NOT-SAID; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 10; R1 wait-over-late; R1-SR wait read to screen reader over late
+calm|quiet:late2|IL|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; LATE-NOT-SAID; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 10; R1 wait-over-late; R1-SR wait read to screen reader over late
+calm|quiet:lateAndToday|D|UTC|10:0|true|dark|C
+   live : LATE-NOT-SAID; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: R1 wait-over-late; R1-SR wait read to screen reader over late
+calm|quiet:lateAndToday|IL|UTC|10:0|true|dark|C
+   live : LATE-NOT-SAID; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: R1 wait-over-late; R1-SR wait read to screen reader over late
+calm|retreat|D|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: 
+calm|shower|D|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 20
+calm|wedding|D|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 10
+calm|wedding|IL|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 10
+calm|wedding|W1023|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 10
+calm|wedding|W1024|UTC|10:0|true|dark|C
+   live : R2 nothing-due-over-late; R1 wait-over-late; R1-SR wait read to screen reader over late
+   merge: OTHER-COUNTS 10
+next|birthday|D|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 17
+next|birthday|IL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 17
+next|birthday|IP|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 17
+next|birthday|PL2|UTC|10:0|true|dark|N
+   live : (no live cell)
+   merge: OTHER-COUNTS 17
+next|birthday|PL3|UTC|10:0|true|dark|N
+   live : (no live cell)
+   merge: OTHER-COUNTS 17
+next|birthday|PL|UTC|10:0|true|dark|N
+   live : ERR page.goto: Test ended.
+Call log:
+[2m  - navigating to "http
+   merge: OTHER-COUNTS 17
+next|brunch|D|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: ERR page.waitForTimeout: Test ended.
+next|brunch|IL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 6
+next|brunch|PL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 6
+next|cookout|D|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 10
+next|cookout|D|UTC|10:0|true|light|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 10
+next|cookout|IL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 10
+next|cookout|IP|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 10
+next|cookout|PL2|UTC|10:0|true|dark|N
+   live : 
+   merge: OTHER-COUNTS 10
+next|cookout|PL3|UTC|10:0|true|dark|N
+   live : 
+   merge: OTHER-COUNTS 10
+next|cookout|PL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 10
+next|cookout|PL|UTC|10:0|true|light|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 10
+next|couples|D|America/Los_Angeles|0:30|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+next|couples|D|America/Los_Angeles|23:30|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+next|couples|D|Asia/Tokyo|0:30|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+next|couples|D|Asia/Tokyo|23:59|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+next|couples|D|UTC|0:1|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+next|couples|D|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+next|couples|D|UTC|10:0|true|light|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+next|couples|D|UTC|23:59|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+next|couples|IL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+next|couples|IP|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+next|couples|PL2|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+next|couples|PL3|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+next|couples|PL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+next|couples|PL|UTC|10:0|true|light|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 31
+next|elopement|D|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 14
+next|elopement|IL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 14
+next|elopement|IP|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 14
+next|elopement|PL2|UTC|10:0|true|dark|N
+   live : (no live cell)
+   merge: OTHER-COUNTS 14
+next|elopement|PL3|UTC|10:0|true|dark|N
+   live : (no live cell)
+   merge: OTHER-COUNTS 14
+next|elopement|PL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 14
+next|friendsgiving|D|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 13
+next|friendsgiving|IL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 13
+next|friendsgiving|PL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 13
+next|graduation|D|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 13
+next|graduation|IL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 13
+next|graduation|PL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 13
+next|group|D|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 18
+next|group|IL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 18
+next|group|IP|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 18
+next|group|PL2|UTC|10:0|true|dark|N
+   live : (no live cell)
+   merge: OTHER-COUNTS 18
+next|group|PL3|UTC|10:0|true|dark|N
+   live : (no live cell)
+   merge: OTHER-COUNTS 18
+next|group|PL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 18
+next|quiet:late1Snoozed1Late|D|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: OTHER-COUNTS 10
+next|quiet:late1Snoozed1Late|IL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: OTHER-COUNTS 10
+next|quiet:late1Snoozed1Late|IP|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: OTHER-COUNTS 10
+next|quiet:late1Snoozed1Late|PL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: OTHER-COUNTS 10
+next|quiet:late1|D|America/Los_Angeles|0:30|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: 
+next|quiet:late1|D|America/Los_Angeles|23:30|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: 
+next|quiet:late1|D|Asia/Tokyo|0:30|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: 
+next|quiet:late1|D|Asia/Tokyo|23:59|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: 
+next|quiet:late1|D|UTC|0:1|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: 
+next|quiet:late1|D|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: 
+next|quiet:late1|D|UTC|23:59|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: 
+next|quiet:late1|IL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: 
+next|quiet:late1|IP|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: 
+next|quiet:late1|PL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: 
+next|quiet:late2|D|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: OTHER-COUNTS 10
+next|quiet:late2|IL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: OTHER-COUNTS 10
+next|quiet:late2|IP|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: OTHER-COUNTS 10
+next|quiet:late2|PL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late; LATE-NOT-SAID
+   merge: OTHER-COUNTS 10
+next|quiet:lateAndToday|D|America/Los_Angeles|0:30|true|dark|N
+   live : LATE-NOT-SAID
+   merge: 
+next|quiet:lateAndToday|D|America/Los_Angeles|23:30|true|dark|N
+   live : LATE-NOT-SAID
+   merge: 
+next|quiet:lateAndToday|D|Asia/Tokyo|0:30|true|dark|N
+   live : LATE-NOT-SAID
+   merge: 
+next|quiet:lateAndToday|D|Asia/Tokyo|23:59|true|dark|N
+   live : LATE-NOT-SAID
+   merge: 
+next|quiet:lateAndToday|D|UTC|0:1|true|dark|N
+   live : LATE-NOT-SAID
+   merge: 
+next|quiet:lateAndToday|D|UTC|10:0|true|dark|N
+   live : LATE-NOT-SAID
+   merge: 
+next|quiet:lateAndToday|D|UTC|23:59|true|dark|N
+   live : LATE-NOT-SAID
+   merge: 
+next|quiet:lateAndToday|IL|UTC|10:0|true|dark|N
+   live : LATE-NOT-SAID
+   merge: 
+next|quiet:lateAndToday|IP|UTC|10:0|true|dark|N
+   live : LATE-NOT-SAID
+   merge: 
+next|quiet:lateAndToday|PL|UTC|10:0|true|dark|N
+   live : LATE-NOT-SAID
+   merge: 
+next|retreat|D|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: 
+next|retreat|IL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: 
+next|retreat|PL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: 
+next|shower|D|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 20
+next|shower|IL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 20
+next|shower|PL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 20
+next|wedding|D|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 10
+next|wedding|IL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 10
+next|wedding|IP|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 10
+next|wedding|PL2|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 10
+next|wedding|PL3|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 10
+next|wedding|PL|UTC|10:0|true|dark|N
+   live : R2 nothing-due-over-late
+   merge: OTHER-COUNTS 10
