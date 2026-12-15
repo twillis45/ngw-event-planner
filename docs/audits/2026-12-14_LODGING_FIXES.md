@@ -76,7 +76,16 @@ The coordinator's first message called `origin/neu-stay-trip` unmerged; the late
 
 ## Failing names against the known live list
 
-See the final report; results are in the green run files named below.
+Final green at the last build (all L1 to L11 specs, `lodgingReachesTheAccount`, `groupMoneyA`, `theDesktopNextStep`, desktop and mobile, 75 expected, 3 skipped, 2 unexpected). The two unexpected are NOT mine, proved by running the same specs on an unmodified `origin/neu-preview` build: both failed there identically.
+
+- `groupMoneyA` "RK4 rain on the day" (mobile, 30 s timeout): fails on preview too.
+- `theDesktopNextStep` "the sidebar at 1440x900 is the board's" ("at the foot of the card"): fails on preview too (the known `theDesktopNextStep` failure on the live list).
+
+The wider regression run before the last two fixes (413 expected, 14 skipped, 10 unexpected) failed only on: the same two, plus `theHostChoosesTheInvite` x8 ("her message replaces" and "an empty message falls back", both projects, both signed and unsigned variants), all on the known live list. `lodgingReachesTheAccount` crashed ("This screen stopped working") because L6 put a `useState` below the cockpit's early returns; fixed in 9792cba13, then passing.
+
+Jest sweep (`lodging|hostSpending|aTownAnswers|aTripIsNot|aCouplesTrip|planCalendar|calendar|travelPlan|surfaceRegistry|venue|doItForMe|playbook|eventFromSentence|checklistReconcile`): 29 suites failed with my changes, 26 on unmodified preview. The other 3 were mine and are fixed in 476dde76b: the L7 lead cap ran for every event and broke "a late plan still shows the steps it never had time for", "a tight timeline is not a late host", and the structural test that reads `playbookChecklist`'s source. The cap now applies to trips only (`isDestination === true`) and sits inside the exported generator. After that the three suites and `lodgingDatesAreHonest` pass (65 tests). The 26 that fail on preview too were not investigated.
+
+Trade-off recorded: the L7 cap is trips only. A late non-trip plan still opens with steps dated before the day it was made, by existing design.
 
 ## Owner questions still open
 
