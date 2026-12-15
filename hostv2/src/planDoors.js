@@ -1,0 +1,68 @@
+// ─── ONE PLAN LIST (owner, 12/15/2026: "the menu that doesn't match") ─────────────────────────────────────────────────────────
+// The Your plan page, the sidebar's "Your plan" tiles (every view the rail is up on) and the phone's Your plan tab are ONE list.
+// This is where its order, its group structure, its labels and its one-word keys are decided; each renderer only draws what it
+// is handed. Before this, the page walked sectionGroups() itself and the rail walked it again, with its own `.split(' & ')[0]`
+// on the key ("Space & helpers" -> "Space") and CSS that hid every group after the first, so Risks, Messages, Split and More
+// were missing from the rail. See docs/audits/2026-12-15_ONE_PLAN_LIST.md.
+import { keyWord } from './neuMode.js';
+
+/** What a plan door's marks mean, in the order the rail's legend and the page's subtitle say them. Each is read from code, not guessed:
+ *  `here` is the selected tile: a 3px left bar in --neu-c-bar, and the label and icon in the accent ink (the open part; with none open, the tile
+ *  the Next step lands on). `next` is the tile the Next step's ask lands on (heroDoorId below), a small "Next" tag, never a bar or an underline.
+ *  `now`, `open` and `done` are sectionRowStatus (partPathFor.js): Needs you when the board's question is about it, Open while any part is not
+ *  handled yet, Done when every part is (a done tile is pressed in). The lights are painted from the status tokens (neu-states.css), never from this file.
+ *  The next-up tile keeps its own look today (lifted, bold, the blue line under it: owner 12/15 10:22, "they don't clash"). ONE FLAG: PLAN_NEXT_MARK (default false) swaps that look for a quiet "Next" tag, no lip, no lift. */
+export const PLAN_NEXT_MARK = false;
+export const PLAN_STATES = [
+  { state: 'here', color: 'blue bar', word: 'The one you’re looking at' },
+  { state: 'next', color: PLAN_NEXT_MARK ? 'Next tag' : 'blue line under it', word: 'Next', note: 'what the plan does next' },
+  { state: 'now', color: 'amber', word: 'Needs you' },
+  { state: 'open', color: 'grey', word: 'Open', note: 'still to do' },
+  { state: 'done', color: 'green', word: 'Done', note: 'pressed in' },
+];
+const entryText = (s) => s.word + (s.note ? ', ' + s.note : '');
+/** The legend entry's words, "Done, pressed in". */
+export const planLegendWords = (s) => entryText(s);
+/** "blue bar = the one you’re looking at · Next tag = next, ...": the page's subtitle, from the same definition as the rail's legend. */
+export const planLegendLine = () => PLAN_STATES.map((s) => s.color + ' = ' + entryText(s).replace(/^[A-Z](?![A-Z])/, (c) => (s.state === 'next' ? c : c.toLowerCase()))).join(' · ');
+
+/**
+ * @param groups   sectionGroups() output (the one directory)
+ * @param loose    the ledger's parts that have no section (Date, ...), shown first in the first group
+ * @param labelOf  (partId) => the part's full label for this event
+ * @param keyLabelOf (partId) => the label the key word is made from
+ * @param collapseExtras  true on a narrow layout (phone, upright iPad): the extras (the "More" group) are behind ONE tile at the END of the list,
+ *                        "More" closed and "Fewer" open. False where every door fits (the sidebar layouts, 1180 and up): all doors, no More tile.
+ * @param extrasOpen      the narrow layout's More is open
+ * @returns [{ title, heading, extra, doors }] where a door is { id, kind: 'part'|'section'|'help'|'more', k, label, key, part?, row? }
+ */
+export function planDoorGroups({ groups, loose = [], labelOf, keyLabelOf, collapseExtras = false, extrasOpen = false }) {
+  const out = groups.map((g, gi) => {
+    const rows = g.rows.filter((r) => r.k !== 'pass')
+      .flatMap((r) => (r.k === 'ask' ? [r, { k: 'help', label: 'Feeling stuck?', sub: 'Where you stand, and the next move', _help: true }] : [r]));
+    const sectionDoors = rows.map((r) => ({ id: r.k, kind: r._help ? 'help' : 'section', k: r.k, label: r.label, key: keyWord(r.label), row: r }));
+    const partDoors = gi === 0 ? loose.map((p) => ({ id: 'part:' + p.id, kind: 'part', k: 'part:' + p.id, label: labelOf(p.id), key: keyWord(keyLabelOf(p.id)), part: p })) : [];
+    return { title: g.title, heading: g.title === 'Your plan' ? 'Sections' : g.title, extra: g.title === 'More', doors: [...partDoors, ...sectionDoors] };
+  }).filter((g) => g.doors.length);
+  if (!collapseExtras) return out;
+  const hasExtras = out.some((g) => g.extra);
+  const kept = out.filter((g) => !g.extra || extrasOpen);
+  return hasExtras ? [...kept, { title: '__more', heading: null, tail: true, doors: [{ id: 'more', kind: 'more', k: 'more', label: extrasOpen ? 'Fewer' : 'More', key: extrasOpen ? 'Fewer' : 'More' }] }] : kept;
+}
+
+// ─── WHICH TILE IS THE NEXT STEP'S? (owner 12/15/2026: "the Next step is Seat your guests and Your plan points to Venue") ────────
+// The Next step's ask (queue[0], what the hero says) decides. resolveRoute(queue[0].route) says where its button lands; this maps that
+// landing to a door of the one list. Before this, Your plan marked the first not-done section in its own order (nextOpenSection), a second
+// opinion that disagreed with the hero whenever the queue ranked something other than the first open section.
+// Landings with no tile (a draft, the celebration, the sweep, a stage, an unroutable ask) map to nothing: no tile is marked next, and the
+// page says so, rather than pointing at an unrelated part.
+const LANDING_DOOR = { seating: 'seating', budget: 'budget', guests: 'guests', vendors: 'vendors', food: 'food', bringing: 'food', rain: 'rain', crabs: 'crabs',
+  ground: 'ground', air: 'air', costshare: 'costshare', split: 'split', lodging: 'lodging', days: 'days', decisions: 'decisions', risks: 'risks', messages: 'messages',
+  meaning: 'meaning', tasks: 'tasks', space: 'space', venue: 'venue' };
+export function heroDoorId(res, doorIds) {
+  if (!res) return null;
+  let id = LANDING_DOOR[res.kind] || null;
+  if (res.kind === 'date' || (res.kind === 'stage:plan' && /date/i.test(String(res.anchor || '')))) id = doorIds.find((d) => d === 'part:datetime' || d === 'part:date') || null;
+  else if (res.kind === 'stage:plan' && /venue/i.test(String(res.anchor || ''))) id = 'venue';
+  return id && doorIds.includes(id) ? id : null;
+}
