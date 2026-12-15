@@ -52,15 +52,16 @@ function measure(png, box, radius) {
   const corner = metrics((t) => mean([-4, -2, 0, 2, 4].map((deg) => { const a = (-45 + deg) * Math.PI / 180; const d = rad - t; return at(png, cx + d * Math.cos(a), cy + d * Math.sin(a)); })));
   return { top, right, corner };
 }
-// the plate = the largest visible raised element (non-"none" box-shadow, radius >= 8, width >= 240) inside the root; the root itself is not a plate
+// the plate = the largest raised element (first shadow layer is an outer one, radius >= 8, width >= 240) among the root and its descendants
 async function plate(page, sel) {
   await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(200);
   const info = await page.locator(sel).first().evaluate((root) => {
     let best = null;
-    for (const el of root.querySelectorAll('*')) {
+    for (const el of [root, ...root.querySelectorAll('*')]) {
       const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
       if (cs.boxShadow === 'none' || r.width < 240 || r.height < 60 || parseFloat(cs.borderTopRightRadius) < 8) continue;
-      if (r.top < 0 || r.bottom > innerHeight || r.right > innerWidth) continue;
+      const first = cs.boxShadow.slice(0, cs.boxShadow.indexOf(',', cs.boxShadow.indexOf(')'))); if (/inset/.test(first)) continue; // a RAISED plate: first layer is an outer shadow
+      if (r.top < 0 || r.right > innerWidth) continue;
       if (!best || r.width * r.height > best.area) best = { area: r.width * r.height, x: r.x, y: r.y, width: r.width, height: r.height, radius: parseFloat(cs.borderTopRightRadius) || 0, shadow: cs.boxShadow.slice(0, 700), bg: cs.backgroundColor, cls: el.className.toString().slice(0, 80) };
     }
     return best;
@@ -94,4 +95,4 @@ const bootMoney = async (page, th) => {
   await page.waitForTimeout(400); await openSectionByName(page, 'Your money');
 };
 const bootFlights = async (page, th) => { await flBoot(page, { w: 1440, h: 900, trip: withOptions(KEPT4), theme: th }); };
-for (const th of ['dark', 'light']) { run('money', th, bootMoney, '[data-money-card]'); run('flights', th, bootFlights, '[data-neu-flights]'); }
+for (const th of ['dark', 'light']) { run('money', th, bootMoney, 'section[data-part]'); run('flights', th, bootFlights, '[data-neu-flights]'); }
