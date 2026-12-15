@@ -5460,6 +5460,25 @@ export default function HostShellV2() {
     }, 60);
   };
 
+  // THE "SET STATUS" PILL LANDS ON ITS PICKER (dead-ends audit F2, 12/14/2026). The ladder is always on the open card now, so the
+  // pill opened nothing the host could see. It lands the Status tab, brings the ladder to the middle of the view and puts focus on
+  // the current rung (the first when none is set), with the same pulse the "Next:" links give.
+  const landOnStatusPicker = (vendorId) => {
+    if (neuMode) setVendorTab(m => ({ ...m, [vendorId]: 'status' }));
+    setTimeout(() => {
+      try {
+        const card = document.querySelector('.vcard[data-vid="' + CSS.escape(String(vendorId)) + '"]');
+        const pick = card && card.querySelector('.vc-statuspick');
+        if (!pick) return;
+        pick.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        pick.classList.add('vgo-lands');
+        setTimeout(() => { try { pick.classList.remove('vgo-lands'); } catch { /* gone */ } }, 1400);
+        const rung = pick.querySelector('[aria-pressed="true"]') || pick.querySelector('button');
+        if (rung && typeof rung.focus === 'function') rung.focus({ preventScroll: true });
+      } catch { /* a card that unmounted mid-scroll is not an error */ }
+    }, 60);
+  };
+
   const logVendorContact = (id, source = 'host-logged') => {
     const v = (event.vendors || []).find(x => x && x.id === id);
     const name = (v && String(v.name || '').trim()) || 'them';
@@ -7805,7 +7824,9 @@ export default function HostShellV2() {
   sheetNowRef.current = sheet;
   const closeSheet = () => {
     const cur = sheetNowRef.current;
-    if (cur && cur.from && cur.lead) setLeadShut(partOf(cur.from));
+    // A VENDOR'S CARD CLOSED WITH DONE STAYS CLOSED (dead-ends audit F2, 12/14/2026): a card the host opened on a vendor (Hire, a row)
+    // is shut the same way the lead card is. Without this the page's `auto` lead card re-opened at once, so Done looked dead.
+    if (cur && cur.from && (cur.lead || (cur.kind === 'vendors' && cur.focus != null))) setLeadShut(partOf(cur.from));
     setSheet(s => {
       if (s && s.from) {
         if (!overlayPushedRef.current) {
@@ -28883,7 +28904,7 @@ export default function HostShellV2() {
                                every state and taps the real one. */
                             <button data-vaction="booking" className={'vc-pill' + (good ? ' good' : v.status ? ' mid' : '')}
                               data-vstate={vendorDepositOwed(v) ? 'needs' : (good || v.status === 'Deposit Paid') ? 'done' : v.status === 'Contracted' ? 'now' : 'open'}
-                              onClick={ev => { ev.stopPropagation(); setStatusPickFor(v.id); setSheet(s => ({ ...s, focus: v.id })); }}
+                              onClick={ev => { ev.stopPropagation(); setStatusPickFor(v.id); setSheet(s => ({ ...s, focus: v.id })); landOnStatusPicker(v.id); }}
                               aria-expanded={statusPickFor === v.id} aria-haspopup="true"
                               title={v.status ? (VENDOR_STATUS_MEANING[vendorStatusIsCurrent(v, 'Confirmed') ? 'Confirmed' : v.status] || vendorStatusLabel(v.status)) : 'Tap to set where this vendor stands'}
                               aria-label={'Booking status: ' + (v.status ? vendorStatusLabel(v.status) : 'not set') + (v.status && VENDOR_STATUS_MEANING[vendorStatusIsCurrent(v, 'Confirmed') ? 'Confirmed' : v.status] ? ' — ' + VENDOR_STATUS_MEANING[vendorStatusIsCurrent(v, 'Confirmed') ? 'Confirmed' : v.status] : '') + '. Tap to change.'}>
