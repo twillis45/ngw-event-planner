@@ -10,7 +10,7 @@
 [data-neu][data-neu] .lc-rail{ display:none; }
 [data-neu][data-neu] .neu-lc-steps{ display:flex; flex-direction:column; align-items:flex-start; gap:4px; margin:12px 0 0; }
 /* ONE LINE: "Step 2 of 5 · Go look" never wraps (it was a label and a count in a 190px column, broken over three lines) */
-[data-neu] .neu-lc-step-line{ margin:0; font-size:16px; line-height:1.3; font-weight:600; color:var(--neu-c-ink); white-space:nowrap; font-variant-numeric:tabular-nums; }
+[data-neu] .neu-lc-step-line{ margin:0; font-size:var(--t-row); line-height:1.3; font-weight:600; color:var(--neu-c-ink); white-space:nowrap; font-variant-numeric:tabular-nums; }
 /* the five steps: touch-size keys, each holding the shared status dot (.neu-light, the one dome recipe) */
 [data-neu] .neu-lc-dots{ display:inline-flex; gap:0; margin:0 0 0 -10px; }
 [data-neu] .neu-lc-dot{ width:44px; height:44px; padding:0; border:0; background:none; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; border-radius:22px; }
@@ -34,28 +34,35 @@
 [data-neu] .lc-why{ font-size:var(--t-sub); max-width:none; }
 /* text links are keys: the venue line's change key, the notice's key, put-it-back */
 [data-neu][data-neu] .lc-main [data-lc-key]{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:44px; margin:0 0 0 6px; padding:0 18px; border:0; border-radius:22px;
-  background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-weight:600; font-size:15px; line-height:1.2; text-decoration:none; cursor:pointer; }
+  background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-weight:600; font-size:var(--t-label); line-height:1.2; text-decoration:none; cursor:pointer; }
 /* the missing-address notice: a calm card, a dot, the facts, one key */
-[data-neu][data-neu] .lc-venuegap{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:16px 0 0; padding:14px 16px; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font-size:15px; line-height:1.5; color:var(--neu-c-ink2); }
+[data-neu][data-neu] .lc-venuegap{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:16px 0 0; padding:14px 16px; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font-size:var(--t-label); line-height:1.5; color:var(--neu-c-ink2); }
 [data-neu] .lc-venuegap strong{ color:var(--neu-c-ink); }
 [data-neu] .lc-venuegap .lc-venuegap-t{ flex:1 1 320px; min-width:0; }
 [data-neu][data-neu] .lc-venuegap [data-lc-key]{ margin:0; }
-[data-neu] .lc-main .lc-note{ font-size:14px; color:var(--neu-c-muted); }
-[data-neu] .lc-main .lc-label{ font-size:17px; font-weight:700; color:var(--neu-c-ink); margin-bottom:8px; }
+[data-neu] .lc-main .lc-note{ font-size:var(--t-meta); color:var(--neu-c-muted); }
+[data-neu] .lc-main .lc-label{ font-size:var(--t-sub); font-weight:700; color:var(--neu-c-ink); margin-bottom:8px; }
 
-[data-neu] .neu-find{ display:grid; grid-template-columns:minmax(0,1fr); gap:0 40px; align-items:start; }
-@media (min-width:1000px){ [data-neu] .neu-find{ grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr); } [data-neu] .neu-find-back{ position:sticky; top:16px; } }
+/* the step's wrappers add no box: at 1000px and wider the page's own main becomes the two-column grid (search, paste and needs on the left, the venue and
+   what you brought back on the right), so the headline, the notice and the doors keep their source order and the doors sit above the fold */
+[data-neu] .neu-find, [data-neu] .neu-find-do{ display:contents; }
+@media (min-width:1000px){
+  [data-neu][data-neu] .lc-main:has(> .neu-find){ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr); column-gap:40px; align-items:start; align-content:start; }
+  [data-neu][data-neu] .lc-main:has(> .neu-find) > *, [data-neu][data-neu] .lc-main:has(> .neu-find) .neu-find-do > *{ grid-column:1; }
+  [data-neu][data-neu] .lc-main:has(> .neu-find) > [data-stay-party]{ grid-column:2; grid-row:1; align-self:end; margin:0; }
+  [data-neu][data-neu] .lc-main:has(> .neu-find) .neu-find-back{ grid-column:2; grid-row:2 / span 20; }
+}
 [data-neu][data-neu] .neu-find .lc-door{ min-height:48px; border-radius:24px; }
 [data-neu][data-neu] .neu-find .lc-field, [data-neu][data-neu] .neu-find textarea.lc-field{ min-height:72px; }
-[data-neu] .neu-find-count{ margin:0 0 4px; font-size:15px; color:var(--neu-c-ink2); }
+[data-neu] .neu-find-count{ margin:0 0 4px; font-size:var(--t-label); color:var(--neu-c-ink2); }
 [data-neu][data-neu] .neu-find .req-row{ min-height:44px; width:100%; text-align:left; color:var(--neu-c-ink); }
-[data-neu] .neu-find .req-why{ color:var(--neu-c-muted); font-size:14px; }
+[data-neu] .neu-find .req-why{ color:var(--neu-c-muted); font-size:var(--t-meta); }
 [data-neu][data-neu] .neu-find-more{ min-height:44px; margin-top:8px; }
 [data-neu][data-neu] .neu-find .chips .chip{ min-height:44px; padding:0 16px; }
 [data-neu] .neu-find-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
 [data-neu] .neu-find-row{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; align-items:center; padding:12px 14px; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 [data-neu] .neu-find-name{ grid-column:1; font-weight:650; color:var(--neu-c-ink); overflow-wrap:anywhere; }
-[data-neu] .neu-find-meta{ grid-column:1; font-size:14px; color:var(--neu-c-ink2); }
+[data-neu] .neu-find-meta{ grid-column:1; font-size:var(--t-meta); color:var(--neu-c-ink2); }
 [data-neu][data-neu] .neu-find-x{ grid-column:2; grid-row:1 / span 2; min-height:44px; min-width:44px; }
 
 /* the count leads; the page's own headline steps aside only when the count is there */

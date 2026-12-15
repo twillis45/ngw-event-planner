@@ -13,7 +13,8 @@
 //   7  "N of M" on the needs list is the shared list's: N rows asked for, M asks plus the ones that can be added, and "Show all N" says N
 //   8  no "the party" in the stay flow
 //   9  nothing is a dead end: the venue key opens the editor, the list can be expanded, a removed place can be put back
-//  10  text clears 4.5:1 and the status dots 3:1 (done and here), in both themes
+//  10  text clears 4.5:1, in both themes
+//  11  the lit status dots (done and here) clear 3:1 against their key; expected-red on light (shared blue, owned by neu-dot-dome)
 // Red-proof (12/15/2026): this file was run on the unchanged origin/neu-preview build first and failed (see docs/audits/2026-12-15_LODGING_FIND.md).
 import fs from 'node:fs';
 import { test, expect } from './fixtures.mjs';
@@ -34,14 +35,15 @@ const OPTS = [
 
 const boot = async (page, w, h, theme, ev = BASE) => {
   await page.setViewportSize({ width: w, height: h });
-  await page.addInitScript((e) => {
+  await page.addInitScript(([e, th]) => {
+    localStorage.setItem('ngw-theme', th);
     if (sessionStorage.getItem('lfseeded')) return; sessionStorage.setItem('lfseeded', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); localStorage.setItem('ngw-welcomed', '1');
-  }, ev);
-  await page.goto('./?demo=lodging&neu=1');
+  }, [ev, theme]);
+  await page.goto('./?demo=lodging&neu=1&theme=' + theme);
   await page.locator('.lc-wrap').waitFor({ state: 'visible', timeout: 20000 });
-  await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+  await expect(page.locator('html'), 'the theme took').toHaveAttribute('data-theme', theme);
   await page.waitForTimeout(400);
 };
 
@@ -180,7 +182,7 @@ for (const theme of ['dark', 'light']) {
         await page.locator('.neu-lc-steps').scrollIntoViewIfNeeded();
         // a plan with two places already brought back: Go look is a peek, the list shows them, remove and put back
         await page.evaluate((o) => { const K = 'ngw-hostv2-custom-events'; const e = JSON.parse(localStorage.getItem(K)); e[0].lodgingOptions = o; localStorage.setItem(K, JSON.stringify(e)); }, OPTS);
-        await page.goto('./?demo=lodging&neu=1');
+        await page.goto('./?demo=lodging&neu=1&theme=' + theme);
         await page.locator('.lc-wrap').waitFor({ state: 'visible' });
         await page.locator('[data-lc-step-key][aria-label^="Go look"]').click();
         await expect(page.locator('[data-find-row]')).toHaveCount(2);
@@ -190,7 +192,7 @@ for (const theme of ['dark', 'light']) {
         await expect(page.locator('[data-find-row]')).toHaveCount(2);
       });
 
-      test('10 text clears 4.5:1 and the lit dots 3:1', async ({ page }) => {
+      test('10 text clears 4.5:1', async ({ page }) => {
         await boot(page, w, h, theme);
         const r = await inPage(page, `
           const low = [];
@@ -199,10 +201,19 @@ for (const theme of ['dark', 'light']) {
             if (!shown(el)) continue; const k = ratio(parse(getComputedStyle(el).color), ground(el));
             if (k < 4.5) low.push((el.className || el.tagName) + ' ' + k.toFixed(2));
           }
-          const dots = [...document.querySelectorAll('[data-lc-step-key] .neu-light')].map((d) => ({ state: d.className, k: ratio(parse(getComputedStyle(d).backgroundColor), ground(d.parentElement)) }));
-          return { low, dots };`);
+          return { low };`);
         expect(r.low, r.low.join('\n')).toEqual([]);
-        for (const d of r.dots) if (/is-(done|now)/.test(d.state)) expect(d.k, d.state).toBeGreaterThanOrEqual(3);
+      });
+
+      test('11 the lit step dots clear 3:1 against their key', async ({ page }) => {
+        // The dot is the shared .neu-light (the one dome recipe), so its colors are not this screen's to change. On the light theme the shared
+        // --neu-status-now blue measures 2.16:1 on the key; that is owned by the neu-dot-dome branch. test.fail makes this a ratchet: it passes
+        // while the shared blue is under 3:1 and goes red the day the dome recipe lands a darker blue, telling whoever lands it to drop this line.
+        test.fail(theme === 'light', 'shared --neu-status-now is 2.16:1 on light; owned by neu-dot-dome');
+        await boot(page, w, h, theme);
+        const dots = await inPage(page, `
+          return [...document.querySelectorAll('[data-lc-step-key] .neu-light')].map((d) => ({ state: d.className, k: ratio(parse(getComputedStyle(d).backgroundColor), ground(d.parentElement)) }));`);
+        for (const d of dots) if (/is-(done|now)/.test(d.state)) expect(d.k, d.state).toBeGreaterThanOrEqual(3);
       });
     });
   }

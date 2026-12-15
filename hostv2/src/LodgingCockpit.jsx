@@ -546,7 +546,7 @@ export default function LodgingCockpit() {
                   {/* The one place line (formatVenueAddress): a picked address already
                       carries its town, so the town is not said twice. */}
                   {W.place}: <b>{vf.isHome ? W.home : formatVenueAddress(event)}</b>{vf.isHome && vf.townLine ? ` · ${vf.townLine}` : ''}
-                  {' · '}<button type="button" className="lc-link tap-44" data-lc-key onClick={goAddVenue}>{W.change}</button>
+                  {' '}<button type="button" className="lc-link tap-44" data-lc-key onClick={goAddVenue}>{W.change}</button>
                 </p>
                 {partyHotel && (
                   <div className="lc-ctas">
@@ -1673,14 +1673,14 @@ function Looking({ event, patch }) {
           those buttons open. A host was having their search narrowed by a
           list they had never been shown. Same component the shell renders —
           extracted, not copied. */}
-      {neu
-        ? <FindNeeds event={event} onChange={(ids) => patch({ lodgingMustHaves: ids }, { keepPeek: true })} />
-        : (
-          <Panel label="WHAT THE HOUSE NEEDS">
-            <MustHaves event={event} style={{ margin: 0 }}
-              onChange={(ids) => patch({ lodgingMustHaves: ids }, { keepPeek: true })} />
-          </Panel>
-        )}
+      {/* The depth look puts the doors first (the step's job) and the needs list after the paste field; the line saying which needs narrow the
+          doors' own search stays beside the doors (below). The older look keeps the list above them. */}
+      {!neu && (
+        <Panel label="WHAT THE HOUSE NEEDS">
+          <MustHaves event={event} style={{ margin: 0 }}
+            onChange={(ids) => patch({ lodgingMustHaves: ids }, { keepPeek: true })} />
+        </Panel>
+      )}
       <Panel label={neu ? 'Open a search site' : 'THREE DOORS'}>
         <div className="lc-ctas lc-doors">
           {/* THREE ON ONE LINE. "Search Airbnb / Open Vrbo / Search hotels" cannot
@@ -1690,8 +1690,8 @@ function Looking({ event, patch }) {
               is the part that distinguishes them. The full label rides on
               aria-label and title, so nothing is lost to a screen reader or a
               hover. Shortened HERE only — the live sheet's copy is untouched. */}
-          {links.map((l, i) => (
-            <a key={l.id} href={l.href} target="_blank" rel="noreferrer" className={'cta soft lc-door' + (neu && i === 0 ? ' neu-key is-lit' : '')}
+          {links.map((l) => (
+            <a key={l.id} href={l.href} target="_blank" rel="noreferrer" className="cta soft lc-door"
               aria-label={`${l.label} — opens in a new tab`} title={l.label}
               onClick={() => setWentLooking(true)}>{shortDoor(l)} <Glyph name="external" size={12} /></a>
           ))}
@@ -1703,6 +1703,14 @@ function Looking({ event, patch }) {
             AIRBNB'S list, putting its budget and must-have filters into a
             sentence covering doors that never took them. Both halves are fixed
             here from the same source the live sheet uses. */}
+        {neu && (() => {
+          const filtering = mustHavesFor(event).filter((m) => m.search);
+          return filtering.length > 0 && (
+            <p className="lc-note lc-filters-note" data-find-filters>
+              {filtering.map((m) => m.label).join(' and ')} {filtering.length === 1 ? 'narrows' : 'narrow'} the search itself — these open already filtered. The rest of what the house needs sorts what comes back; it hides nothing.
+            </p>
+          );
+        })()}
         {links[0] && (
           <p className="lc-note">
             {links.every((l) => l.carriesDates) ? 'These open' : 'Airbnb and Vrbo open'} with your own answers already in it — {appliedByEveryDoor(links).join(' · ')}.
@@ -1934,15 +1942,16 @@ function Looking({ event, patch }) {
             button rather than a read behind their back); full and it reads what
             is there. Pasting into the box still fires the extraction on its own,
             so this is the fallback for typed or dragged text. */}
-        <button className="cta" onClick={async () => {
+        <button className={neu ? 'cta neu-key is-lit' : 'cta'} onClick={async () => {
           if (text.trim()) { add(); return; }
           try {
             const t = await navigator.clipboard.readText();
             if (!t || !t.trim()) { setReadErr('Nothing copied yet — copy a link first.'); return; }
             setText(t); add(t);
           } catch { setReadErr('I couldn’t read the clipboard — paste into the box instead.'); }
-        }}>{busy ? 'Reading…' : (text.trim() ? 'Read what I pasted' : 'Paste what I copied')}</button>
+        }}>{neu && <i className="neu-light is-now" aria-hidden="true" />}{busy ? 'Reading…' : (text.trim() ? 'Read what I pasted' : 'Paste what I copied')}</button>
       </Panel>
+      {neu && <FindNeeds event={event} onChange={(ids) => patch({ lodgingMustHaves: ids }, { keepPeek: true })} />}
       <AlreadySorted event={event} patch={patch} link={unreadLink} />
       </div>
       {neu && <BroughtBack event={event} patch={patch} />}
@@ -2013,7 +2022,6 @@ function FindNeeds({ event, onChange }) {
   const whyFor = {};
   try { for (const s of suggestedMustHaves(event)) whyFor[s.id] = s.why; } catch (_e) { /* rows still render */ }
   const shown = all ? chosen : chosen.slice(0, 3);
-  const filtering = chosen.filter((m) => m.search);
   return (
     <Panel label="What the house needs">
       <p className="neu-find-count" data-find-count>
@@ -2048,11 +2056,6 @@ function FindNeeds({ event, onChange }) {
             </button>
           ))}
         </div>
-      )}
-      {filtering.length > 0 && (
-        <p className="lc-note lc-filters-note" data-find-filters>
-          {filtering.map((m) => m.label).join(' and ')} {filtering.length === 1 ? 'narrows' : 'narrow'} the search itself — the sites below open already filtered. The rest sort what comes back; they hide nothing.
-        </p>
       )}
     </Panel>
   );
