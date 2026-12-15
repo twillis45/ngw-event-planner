@@ -3236,14 +3236,37 @@ function goToGettingHere() {
 
 // ONE LODGING TOTAL (audit 2026-12-14, G5): the total the host typed, what that comes to a person and a night.
 // Division only (lib stayTotals over perHead.js); nothing is collected from anyone.
-function StayTotal({ event }) {
+function StayTotal({ event, patch }) {
   const t = stayTotals(event);
+  const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
+  // TYPED ONLY (owner Q2A, 12/14/2026): the deposit each person puts down and the day they do it by. The share is the
+  // one stayTotals gives (perHead.js); nothing here collects, charges or sends anything.
+  const [dep, setDep] = useState(stay.depositEach ? String(stay.depositEach) : '');
+  const saveDep = () => {
+    const n = Number(String(dep || '').replace(/[^0-9.]/g, ''));
+    patch({ lodging: { ...stay, depositEach: Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : '' } });
+  };
   if (t.total == null) return null;
+  const by = t.payBy ? new Date(t.payBy + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : null;
   return (
     <Panel label="THE STAY’S COST">
       <p className="lc-strong" data-stay-total>{formatCurrency(t.total)} for the stay</p>
       {t.each != null && <p className="lc-note" data-stay-each>{formatCurrency(t.each)} each · {t.guests} {t.guests === 1 ? 'person' : 'people'}</p>}
       {t.perNight != null && <p className="lc-note" data-stay-night>{formatCurrency(t.perNight)} a night · {t.nights} night{t.nights === 1 ? '' : 's'}</p>}
+      {(t.deposit != null || by) && (
+        <p className="lc-note" data-stay-deposit>
+          {t.deposit != null ? `${formatCurrency(t.deposit)} deposit each` : 'Each person’s share'}{by ? ` · due ${by}` : ''}
+        </p>
+      )}
+      <div className="lc-row-form">
+        <label className="lc-field-label" htmlFor="lc-dep-each">Deposit each person puts down</label>
+        <input className="lc-field lc-field-sm" id="lc-dep-each" inputMode="decimal" placeholder="Amount in dollars" value={dep}
+          onChange={(e) => setDep(e.target.value)} onBlur={saveDep} aria-label="Deposit for each person" />
+        <label className="lc-field-label" htmlFor="lc-pay-by">Each person’s share is due by</label>
+        <input className="lc-field lc-field-sm" id="lc-pay-by" type="date" value={stay.payBy || ''}
+          onChange={(e) => patch({ lodging: { ...stay, payBy: e.target.value } })} aria-label="Date each person’s share is due" />
+      </div>
+      <p className="lc-note" data-stay-collect>You collect these yourself, through your own payment app. This app does not take or track payments.</p>
     </Panel>
   );
 }
@@ -3280,7 +3303,7 @@ function Booked({ event, patch, focus, onDone }) {
             ? `Booking code ${String(stay.code || stay.bookingCode).trim()}`
             : 'No booking code on file'} />
       </Panel>
-      <StayTotal event={event} />
+      <StayTotal event={event} patch={patch} />
       <StayDetails event={event} patch={patch} />
       <Panel label="THE MONEY-SAFE DATES">
         <p className="lc-note">Copy these off the booking confirmation — they are the ones with a deadline.</p>

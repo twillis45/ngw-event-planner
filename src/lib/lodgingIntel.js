@@ -3550,7 +3550,10 @@ export function stayTotals(event) {
   const row = rows.find((r) => r && r.id === 'trip-stay');
   const pos = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null; };
   const total = pos(lo.totalCost) != null ? pos(lo.totalCost) : (row ? pos(row.budgeted) : null);
-  if (total == null) return { total: null, guests: null, each: null, nights: null, perNight: null };
+  // TYPED ONLY (owner Q2A, 12/14/2026): what each person puts down and the day they pay it by. The app collects nothing.
+  const deposit = pos(lo.depositEach);
+  const payBy = /^\d{4}-\d{2}-\d{2}$/.test(String(lo.payBy || '')) ? String(lo.payBy) : null;
+  if (total == null) return { total: null, guests: null, each: null, nights: null, perNight: null, deposit, payBy };
   // The division is perHead.js's (the one per-head rule: whose number is the headcount), never a second one here.
   let ph = null;
   try { ph = perHeadOf(total, ev); } catch (_e) { ph = null; }
@@ -3562,6 +3565,8 @@ export function stayTotals(event) {
     each: ph ? ph.each : null,
     nights,
     perNight: nights ? Math.round(total / nights) : null,
+    deposit,
+    payBy,
   };
 }
 
