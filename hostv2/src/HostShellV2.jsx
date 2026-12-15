@@ -7630,6 +7630,13 @@ export default function HostShellV2() {
   // (Any sheet the page opened: `legacy` one tap down, or `over` it, like Food's diet.)
   const partsUnder = partsNew && !partsBeside && !partsKitPage && sheet && !guestsKitPage && partOf(sheet.from) ? partOf(sheet.from) : null;
   const kitLayer = !!(guestsKitPage || partsKitPage);
+  // A TURNED iPAD LEAVES NO STALE LAYER (dead-ends audit round 2, F9, 12/15/2026): from 1194 beside the sidebar a part page opens its lead
+  // card on its own (`auto`, below). Turn to portrait and the card was left open as a layer the host never asked for. It closes to its page
+  // when the room beside the list goes. Only a lead card: a card the host opened stays.
+  const leadWide = partsNew && splitWide && (railUp || shellSide);
+  useEffect(() => {
+    if (!leadWide) setSheet((s) => (s && s.lead && s.from ? s.from : s));
+  }, [leadWide]);
   // ─── WHEN A SECTION IS DONE, GO TO THE NEXT (owner, 12/5/2026) ────────────
   // "Other than next the section completion should go to the next." Next step
   // already moves on (ADVANCE ON SELECTION). Every section page, the Guests kit
@@ -18143,7 +18150,7 @@ export default function HostShellV2() {
             onBack={partsBeside ? () => setSheet(here.from || null) : closeSheet}
             // From 1194 beside the sidebar the third column is always showing: a
             // page with nothing beside it opens its lead item there (PartsKitV2).
-            auto={!partsBeside && !partsUnder && partsNew && splitWide && (railUp || shellSide) && leadShut !== partPage}
+            auto={!partsBeside && !partsUnder && leadWide && leadShut !== partPage}
             // A docked step card holds the step's action (live check of #393).
             cardOwnsAction={!!besideTask}
             // Under a card (below 1024) the page is out of reach, so the shell keeps the line.
