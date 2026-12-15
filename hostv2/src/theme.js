@@ -557,7 +557,10 @@ export function applyStudioMatte(override) {
   set('--neu-c-rim-lo', isLight ? NEU.edge : 'transparent');
   // THE RIMS (neuTokens.json rim): which side of a plate or a well carries the 1px line, per theme.
   { const R = NEU_TOKENS.rim[isLight ? 'light' : 'dark'];
-    const rim = (list) => list.map(([d, c]) => `inset ${d}px ${d}px 0 ${NEU[c]}`).join(', ');
+    // A rim is a FAN of inset offsets, one per direction in rim.fan (unit vectors), not one (d, d) offset: a single diagonal offset
+    // is d thick on a straight edge but d*sqrt(2) on the diagonal of a rounded corner, so the hairline swelled into a sharp bright
+    // spot at every raised corner. The union of the fan is d*max(cos) thick at every angle (within ~3.5% with the four in rim.fan).
+    const rim = (list) => list.map(([d, c]) => NEU_TOKENS.rim.fan.map(([ux, uy]) => `inset ${+(d * ux).toFixed(3)}px ${+(d * uy).toFixed(3)}px 0 ${NEU[c]}`).join(', ')).join(', ');
     set('--neu-c-rim-raise', rim(R.raise)); set('--neu-c-rim-carve', rim(R.carve)); }
   set('--neu-c-line', NEU.line);
   set('--neu-c-ink', NEU.ink);
