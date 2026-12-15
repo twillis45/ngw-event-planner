@@ -1,0 +1,209 @@
+// ─── THE "GO LOOK" STEP OF THE LODGING COCKPIT, REDESIGNED (?neu=1; owner 12/15/2026 13:15, "needs to be redesigned") ────────────────────────────
+// The screen the owner sent (1440, dark, step 2 of 5): the step label "Go look 2 of 5" wrapped over three lines in a 190px column, the five dots were
+// small and flat, the real job (go find places, bring back a link or a results page) had no control above the fold, the links were bare text, a caps
+// kicker said WHAT THE HOUSE NEEDS, the line said "The party", and about 60 percent of the 1440 width was empty.
+// This MEASURES the fix in a real browser at 1440x900, 1180x820, 820x1180 and 390x844, dark and light, on one seeded plan (a Birthday's stay in a
+// town, venue address not set, so the notice shows). Nothing here is judged by eye:
+//   1  the step label is ONE line ("Step 2 of 5 · Go look"; its box is at most 1.3 line heights tall)
+//   2  the primary action (the first search site) is on screen without scrolling and at least 44px; at 1000px and wider the paste field is too
+//   3  every control is at least 44 by 44, and none is a bare text link (a key, or a full-width row)
+//   4  no uppercase: no text-transform, no all-caps label
+//   5  the five steps are the shared status dot (.neu-light), one of them "here", on touch-size keys; when the dome spec lands its structure hash is compared
+//   6  the content uses at least 70 percent of the plate width (horizontal extent of the content boxes)
+//   7  "N of M" on the needs list is the shared list's: N rows asked for, M asks plus the ones that can be added, and "Show all N" says N
+//   8  no "the party" in the stay flow
+//   9  nothing is a dead end: the venue key opens the editor, the list can be expanded, a removed place can be put back
+//  10  text clears 4.5:1 and the status dots 3:1 (done and here), in both themes
+// Red-proof (12/15/2026): this file was run on the unchanged origin/neu-preview build first and failed (see docs/audits/2026-12-15_LODGING_FIND.md).
+import fs from 'node:fs';
+import { test, expect } from './fixtures.mjs';
+import { dateIn, dateAfter } from './lodgingFixesSeed.mjs';
+
+const SIZES = [['1440x900', 1440, 900], ['1180x820', 1180, 820], ['820x1180', 820, 1180], ['390x844', 390, 844]];
+const START = dateIn(120);
+const BASE = {
+  id: 'e2e-lf-redesign', name: 'Mom’s 80th Birthday', type: 'Birthday', isDestination: true, venueCity: 'Santa Fe', venueState: 'NM',
+  date: START, endDate: dateAfter(START, 3), guestMode: 'count', guestEstimate: 10, guestCount: 10, guestCountSource: 'host',
+  totalBudget: 4800, budget: [], guests: [], vendors: [], timeline: [], createdAt: '2026-11-20', hostName: 'Pat Example',
+  lodgingMustHaves: ['hottub', 'bigtable', 'laundry', 'parking', 'stepfree', 'kids'],
+};
+const OPTS = [
+  { id: 'p1', label: 'Adobe House near the Plaza', url: 'https://www.airbnb.com/rooms/1001', sleeps: 12, beds: 8, totalPrice: 2400, status: 'option' },
+  { id: 'p2', label: 'Canyon Road Casita', url: 'https://www.airbnb.com/rooms/1002', sleeps: 10, beds: 7, totalPrice: 2180, status: 'option' },
+];
+
+const boot = async (page, w, h, theme, ev = BASE) => {
+  await page.setViewportSize({ width: w, height: h });
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('lfseeded')) return; sessionStorage.setItem('lfseeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); localStorage.setItem('ngw-welcomed', '1');
+  }, ev);
+  await page.goto('./?demo=lodging&neu=1');
+  await page.locator('.lc-wrap').waitFor({ state: 'visible', timeout: 20000 });
+  await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+  await page.waitForTimeout(400);
+};
+
+// In-page helpers, passed as source so every check reads the same definitions.
+const HELPERS = `
+  const parse = (c) => { const m = String(c).match(/[\\d.]+/g) || [0,0,0]; const n = m.map(Number); return { r: n[0], g: n[1], b: n[2], a: n.length > 3 ? n[3] : 1 }; };
+  const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const ground = (el) => { const chain = []; for (let n = el; n; n = n.parentElement) chain.push(parse(getComputedStyle(n).backgroundColor));
+    let bg = { r: 255, g: 255, b: 255 }; for (const c of chain.reverse()) if (c.a > 0) bg = { r: c.r * c.a + bg.r * (1 - c.a), g: c.g * c.a + bg.g * (1 - c.a), b: c.b * c.a + bg.b * (1 - c.a) }; return bg; };
+  const ratio = (a, b) => { const x = lum(a) + 0.05, y = lum(b) + 0.05; return Math.max(x, y) / Math.min(x, y); };
+  const shown = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+`;
+const inPage = (page, body, arg) => page.evaluate(`(() => { ${HELPERS} const arg = ${JSON.stringify(arg === undefined ? null : arg)}; ${body} })()`);
+
+for (const theme of ['dark', 'light']) {
+  for (const [size, w, h] of SIZES) {
+    test.describe(`the Go look step, ${size} ${theme}`, () => {
+      test('1 the step label is one line', async ({ page }) => {
+        await boot(page, w, h, theme);
+        const r = await inPage(page, `
+          const el = document.querySelector('[data-lc-step-line], .neu-lc-step-t'); if (!el) return null;
+          const cs = getComputedStyle(el); const lh = cs.lineHeight === 'normal' ? parseFloat(cs.fontSize) * 1.2 : parseFloat(cs.lineHeight);
+          return { text: el.innerText.trim(), h: el.getBoundingClientRect().height, lh, line: !!document.querySelector('[data-lc-step-line]') };`);
+        expect(r, 'the step label exists').not.toBeNull();
+        expect(r.line, 'it is the one-line label, not the old split label and count').toBe(true);
+        expect(r.text).toBe('Step 2 of 5 · Go look');
+        expect(r.h, `label box ${r.h}px against a ${r.lh}px line`).toBeLessThanOrEqual(r.lh * 1.3);
+      });
+
+      test('2 the primary action is above the fold, at least 44px', async ({ page }) => {
+        await boot(page, w, h, theme);
+        const r = await inPage(page, `
+          const d = document.querySelector('.lc-doors a'); if (!d) return null; const b = d.getBoundingClientRect();
+          const f = document.querySelector('textarea.lc-field, .lc-field[aria-label*="Paste"]'); const fb = f ? f.getBoundingClientRect() : null;
+          return { door: { top: b.top, bottom: b.bottom, h: b.height, w: b.width, text: d.innerText.trim() }, field: fb && { top: fb.top, bottom: fb.bottom }, vh: innerHeight };`);
+        expect(r, 'a search-site key exists').not.toBeNull();
+        expect(r.door.bottom, `the first search site ends at ${r.door.bottom}px of a ${r.vh}px screen`).toBeLessThanOrEqual(r.vh);
+        expect(r.door.h).toBeGreaterThanOrEqual(44);
+        expect(r.door.w).toBeGreaterThanOrEqual(44);
+        if (w >= 1000) {
+          expect(r.field, 'the paste field exists').not.toBeNull();
+          expect(r.field.bottom, 'and sits above the fold at wide sizes').toBeLessThanOrEqual(r.vh);
+        }
+      });
+
+      test('3 every control is at least 44px and none is a bare text link', async ({ page }) => {
+        await boot(page, w, h, theme);
+        const r = await inPage(page, `
+          const bad = [];
+          for (const el of document.querySelectorAll('.lc-wrap button, .lc-wrap a[href], .lc-wrap summary, .lc-wrap input, .lc-wrap textarea, .lc-wrap select')) {
+            if (!shown(el)) continue; if (el.closest('.lc-rail')) continue;
+            const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); const name = (el.getAttribute('aria-label') || el.innerText || el.tagName).trim().slice(0, 40);
+            if (r.height < 43.5 || r.width < 43.5) bad.push('small: ' + name + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+            if (el.matches('input,textarea,select')) continue;
+            const bg = parse(cs.backgroundColor).a > 0 || cs.backgroundImage !== 'none' || (cs.boxShadow && cs.boxShadow !== 'none') || parseFloat(cs.borderTopWidth) > 0;
+            const panel = el.closest('.lc-panel, .lc-venuegap, .lc-main') || document.body;
+            const row = r.width >= panel.getBoundingClientRect().width * 0.6;
+            if (!bg && !row && !el.closest('.neu-lc-dots')) bad.push('bare text control: ' + name);
+          }
+          return bad;`);
+        expect(r, r.join('\n')).toEqual([]);
+      });
+
+      test('4 nothing is uppercase', async ({ page }) => {
+        await boot(page, w, h, theme);
+        const r = await inPage(page, `
+          const bad = [];
+          for (const el of document.querySelectorAll('.lc-wrap *')) {
+            if (!shown(el)) continue;
+            if (getComputedStyle(el).textTransform === 'uppercase') bad.push('transform: ' + el.className);
+            for (const n of el.childNodes) if (n.nodeType === 3) { const t = n.textContent.trim(); if (/^[A-Z][A-Z &'’-]{5,}$/.test(t)) bad.push('caps: ' + t); }
+          }
+          return bad;`);
+        expect(r, r.join('\n')).toEqual([]);
+      });
+
+      test('5 the steps are the shared status dot on touch-size keys', async ({ page }) => {
+        await boot(page, w, h, theme);
+        const r = await inPage(page, `
+          return [...document.querySelectorAll('[data-lc-step-key]')].map((k) => { const d = k.querySelector('.neu-light'); const b = k.getBoundingClientRect();
+            return { w: b.width, h: b.height, state: d ? [...d.classList].filter((c) => /^is-/.test(c)).join(' ') : null, here: k.getAttribute('aria-current') === 'step' }; });`);
+        expect(r.length, 'five step keys').toBe(5);
+        for (const k of r) { expect(k.state, 'each holds a .neu-light with a state').toMatch(/^is-(done|now|open)$/); expect(k.w).toBeGreaterThanOrEqual(44); expect(k.h).toBeGreaterThanOrEqual(44); }
+        expect(r.filter((k) => k.here).length, 'exactly one is here').toBe(1);
+        expect(r.find((k) => k.here).state).toBe('is-now');
+        // The dome recipe (branch neu-dot-dome, e2e/everyStatusDotIsADome.spec.mjs) is not on this branch yet. When it lands, these dots must hash the
+        // same as it does: the dot's structure (background-image and box-shadow with every color stripped) is one string for all states.
+        if (fs.existsSync(new URL('./everyStatusDotIsADome.spec.mjs', import.meta.url))) {
+          const hashes = await inPage(page, `
+            const strip = (s) => String(s).replace(/rgba?\\([^)]*\\)/g, 'C').replace(/#[0-9a-f]{3,8}/gi, 'C');
+            return [...new Set([...document.querySelectorAll('[data-lc-step-key] .neu-light')].map((d) => { const cs = getComputedStyle(d); return strip(cs.backgroundImage) + '|' + strip(cs.boxShadow).replace(/\\s+/g, ' '); }))];`);
+          expect(hashes.length, 'one recipe for every state').toBe(1);
+        }
+      });
+
+      test('6 the content uses at least 70 percent of the plate width', async ({ page }) => {
+        await boot(page, w, h, theme);
+        const r = await inPage(page, `
+          const plate = document.querySelector('.lc-grid').getBoundingClientRect();
+          let l = Infinity, rt = -Infinity;
+          for (const el of document.querySelectorAll('.lc-main .lc-h1, .lc-main .lc-panel, .lc-main .lc-venuegap, .lc-main .lc-note[data-stay-party], .neu-find-back')) {
+            if (!shown(el)) continue; const b = el.getBoundingClientRect(); l = Math.min(l, b.left); rt = Math.max(rt, b.right);
+          }
+          return { used: (rt - l) / Math.min(plate.width, innerWidth - 0), plate: plate.width, l, rt };`);
+        expect(r.used, `content spans ${(r.used * 100).toFixed(0)} percent of a ${Math.round(r.plate)}px plate`).toBeGreaterThanOrEqual(0.7);
+      });
+
+      test('7 N of M is the filter list\'s', async ({ page }) => {
+        await boot(page, w, h, theme);
+        const t = (await page.locator('[data-find-count]').first().innerText()).replace(/\s+/g, ' ');
+        const m = t.match(/(\d+) of (\d+)/); expect(m, 'the count reads "N of M": ' + t).not.toBeNull();
+        const N = Number(m[1]), M = Number(m[2]);
+        const more = page.locator('[data-find-more]');
+        if (N > 3) {
+          expect(await page.locator('[data-find-need]').count(), 'collapsed to the top three').toBe(3);
+          await expect(more).toHaveText(`Show all ${N}`);
+          await more.click();
+        }
+        expect(await page.locator('[data-find-need]').count(), 'every one asked for is a row').toBe(N);
+        expect(await page.locator('[data-find-need]').count() + await page.locator('[data-find-add-one]').count(), 'the asks plus what can be added is M').toBe(M);
+      });
+
+      test('8 no party words in the stay flow', async ({ page }) => {
+        await boot(page, w, h, theme);
+        const text = await page.locator('.lc-wrap').innerText();
+        expect(text).not.toMatch(/\bthe party\b/i);
+        expect(text).toMatch(/The venue: /);
+      });
+
+      test('9 no dead end: the venue key, the list, a removed place', async ({ page }) => {
+        await boot(page, w, h, theme);
+        await page.getByRole('button', { name: 'Add the venue address' }).click();
+        await expect(page.locator('#lc-venue[data-venue-field]')).toBeVisible();
+        await page.getByRole('button', { name: 'Not now' }).click();
+        const more = page.locator('[data-find-more]'); await more.click(); await expect(more).toHaveText('Show fewer'); await more.click();
+        await page.locator('.neu-lc-steps').scrollIntoViewIfNeeded();
+        // a plan with two places already brought back: Go look is a peek, the list shows them, remove and put back
+        await page.evaluate((o) => { const K = 'ngw-hostv2-custom-events'; const e = JSON.parse(localStorage.getItem(K)); e[0].lodgingOptions = o; localStorage.setItem(K, JSON.stringify(e)); }, OPTS);
+        await page.goto('./?demo=lodging&neu=1');
+        await page.locator('.lc-wrap').waitFor({ state: 'visible' });
+        await page.locator('[data-lc-step-key][aria-label^="Go look"]').click();
+        await expect(page.locator('[data-find-row]')).toHaveCount(2);
+        await page.locator('[data-find-remove]').first().click();
+        await expect(page.locator('[data-find-row]')).toHaveCount(1);
+        await page.getByRole('button', { name: 'Put it back' }).click();
+        await expect(page.locator('[data-find-row]')).toHaveCount(2);
+      });
+
+      test('10 text clears 4.5:1 and the lit dots 3:1', async ({ page }) => {
+        await boot(page, w, h, theme);
+        const r = await inPage(page, `
+          const low = [];
+          const sel = '.lc-h1, .lc-why, .lc-eyebrow, .lc-savestate, .lc-back, .neu-lc-step-line, .lc-venuegap-t, .lc-venuegap [data-lc-key], .lc-label, .neu-find-count, .req-label, .req-why, .lc-door, .lc-note, [data-stay-party], [data-find-more], .lc-field';
+          for (const el of document.querySelectorAll('.lc-wrap')[0].querySelectorAll(sel)) {
+            if (!shown(el)) continue; const k = ratio(parse(getComputedStyle(el).color), ground(el));
+            if (k < 4.5) low.push((el.className || el.tagName) + ' ' + k.toFixed(2));
+          }
+          const dots = [...document.querySelectorAll('[data-lc-step-key] .neu-light')].map((d) => ({ state: d.className, k: ratio(parse(getComputedStyle(d).backgroundColor), ground(d.parentElement)) }));
+          return { low, dots };`);
+        expect(r.low, r.low.join('\n')).toEqual([]);
+        for (const d of r.dots) if (/is-(done|now)/.test(d.state)) expect(d.k, d.state).toBeGreaterThanOrEqual(3);
+      });
+    });
+  }
+}
