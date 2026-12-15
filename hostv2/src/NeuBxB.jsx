@@ -212,7 +212,8 @@ export function NeuBxSeats({ event, sp, s, n, a, countWhy, basis, save, empty, d
   const pick = pickId != null ? (sp.confirmed || []).find((g) => g.id === pickId) || null : null;
   const tables = sp.tables || [];
   const chosen = sel != null ? tables.find((t) => t.number === sel) : null;
-  const spread = s.canSpread && s.seated === 0 && s.unseated > 0;
+  // the same condition SeatingPartPage's own list reads: the spread places only the unseated and counts the seated heads, so it is offered while anyone needs a seat
+  const spread = s.unseated > 0 && (s.canSpread || (sp.unassigned || []).length > 0);
   return (
     <BxFrame kind="seating">
       <BxPane id="list" label="Who sits where">
