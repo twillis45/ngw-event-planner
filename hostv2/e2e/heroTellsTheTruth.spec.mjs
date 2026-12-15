@@ -170,6 +170,84 @@ test('R1 a late LEAD with nothing late after it keeps "Everything else can wait.
     expect(c.waitShown).toBe(true);
   } finally { await ctx.close(); }
 });
+// ── R3: sideways, the budget answer's primary key is reachable at once ──
+const KEY = '[data-budget-plan], .neu-bd-save';
+const measureKey = (page) => page.evaluate((sel) => {
+  const vis = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+  const k = [...document.querySelectorAll(sel)].find(vis);
+  if (!k) return null;
+  const r = k.getBoundingClientRect();
+  const pe = k.style.pointerEvents; k.style.pointerEvents = 'auto'; // a disabled key ignores hits; what matters is whether anything is drawn over it
+  const hit = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
+  k.style.pointerEvents = pe;
+  // an ancestor that clips the key's own box (vh clipping)
+  let clippedBy = null;
+  for (let e = k.parentElement; e && e !== document.documentElement; e = e.parentElement) {
+    const cs = getComputedStyle(e); if (cs.overflowY === 'visible' && cs.overflowX === 'visible') continue;
+    const er = e.getBoundingClientRect();
+    if (er.height > 0 && (r.bottom > er.bottom + 1 || r.top < er.top - 1) && !(e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(cs.overflowY))) { clippedBy = e.className.toString().slice(0, 40); break; }
+  }
+  const a = document.activeElement;
+  return { text: k.innerText.trim(), top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), vh: innerHeight, vw: innerWidth,
+    belowFold: Math.max(0, Math.round(r.bottom - innerHeight)), aboveFold: Math.max(0, Math.round(-r.top)), covered: !(hit && (k === hit || k.contains(hit))), hit: hit ? String(hit.className).slice(0, 40) : null,
+    focusOnKey: a === k, disabled: !!k.disabled, clippedBy, sw: document.documentElement.scrollWidth };
+}, KEY);
+const R3_TYPES = ['cookout', 'couples', 'wedding', 'birthday', 'elopement', 'group'];
+for (const k of R3_TYPES) for (const v of ['PL', 'PL2', 'PL3']) {
+  test(`R3 ${k} ${VP[v].name}: the budget key is above the fold, uncovered, at first paint`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { ev, today } = PLAN[k];
+    const { ctx, page } = await boot(browser, { vp: VP[v], ev, today, skipCalm: true });
+    try {
+      const m = await measureKey(page);
+      expect(m, 'the budget answer has a primary key on this screen').not.toBeNull();
+      await shot(page, `r3-${k}-${VP[v].name}`);
+      expect(m.belowFold, `the key (${m.text}) bottom ${m.bottom} against a ${m.vh}px fold`).toBe(0);
+      expect(m.aboveFold, 'and not scrolled off the top').toBe(0);
+      expect(m.covered, 'not covered by another element (hit ' + m.hit + ')').toBe(false);
+      expect(m.clippedBy, 'no ancestor clips it').toBeNull();
+      expect(m.h, 'still a real tap target').toBeGreaterThanOrEqual(44);
+      expect(m.sw, 'no sideways scroll').toBeLessThanOrEqual(m.vw + 1);
+    } finally { await ctx.close(); }
+  });
+}
+// the ROTATION itself: portrait, sideways, portrait. The picked answer survives, focus stays on the key, the key is reachable each time.
+for (const k of ['cookout', 'couples', 'wedding']) {
+  test(`R3 rotation ${k}: 390x844 to 844x390 and back keeps the answer, the focus and the key`, async ({ browser }) => {
+    test.setTimeout(150_000);
+    const { ev, today } = PLAN[k];
+    const { ctx, page } = await boot(browser, { vp: VP.P, ev, today, skipCalm: true });
+    try {
+      const rows = page.locator('.board[data-shell-view="next"] .optrow');
+      let picked = null;
+      if (await rows.count() > 1) { await rows.nth(1).tap(); await page.waitForTimeout(300); picked = await page.evaluate(() => [...document.querySelectorAll('.board[data-shell-view="next"] .optrow')].map((o) => o.getAttribute('aria-checked'))); }
+      await page.locator(KEY).first().focus();
+      const m0 = await measureKey(page);
+      await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(900);
+      const m1 = await measureKey(page);
+      await shot(page, `r3-rot-${k}-844x390`);
+      const picked1 = picked && await page.evaluate(() => [...document.querySelectorAll('.board[data-shell-view="next"] .optrow')].map((o) => o.getAttribute('aria-checked')));
+      await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(900);
+      const m2 = await measureKey(page);
+      const picked2 = picked && await page.evaluate(() => [...document.querySelectorAll('.board[data-shell-view="next"] .optrow')].map((o) => o.getAttribute('aria-checked')));
+      expect(m0 && m1 && m2, 'the key exists in all three orientations').toBeTruthy();
+      expect(m1.belowFold, `sideways: key bottom ${m1.bottom} against ${m1.vh}`).toBe(0);
+      expect(m1.covered, 'sideways: not covered (hit ' + m1.hit + ')').toBe(false);
+      expect(m1.clippedBy, 'sideways: no vh clipping').toBeNull();
+      if (!m0.disabled) { // a disabled key (the dial at $0) cannot hold focus at all
+        expect(m1.focusOnKey, 'focus stays on the key sideways').toBe(true);
+        expect(m2.focusOnKey, 'and back in portrait').toBe(true);
+      }
+      // the scroller restores its own offset on the turn back (13 to 15px either way), so compare with a tolerance: the sideways rules must not leave the portrait layout moved
+      expect(Math.abs(m2.bottom - m0.bottom), 'portrait again: the key is where it was (' + m0.bottom + ' then ' + m2.bottom + ')').toBeLessThanOrEqual(16);
+      if (picked) { expect(picked1, 'the picked answer survives turning sideways').toEqual(picked); expect(picked2, 'and turning back').toEqual(picked); }
+      // the key's words follow the pick the same in both orientations
+      expect(m1.text).toBe(m0.text);
+      expect(m2.text).toBe(m0.text);
+    } finally { await ctx.close(); }
+  });
+}
+
 // ── screens for the before/after pixel compare (only when HT_SHOTS is set): the portrait phone, both iPads, the desktop ──
 if (SHOTS) for (const k of ['cookout', 'couples']) for (const v of ['P', 'IP', 'IL', 'D']) {
   test(`shots ${k} ${VP[v].name}`, async ({ browser }) => {
