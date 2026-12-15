@@ -1,0 +1,421 @@
+// ─── ONE PLAN LIST (?neu=1; owner, 12/15/2026: "the menu that doesn't match") ─────────────────────────────────────────────────
+// The Your plan PAGE and the sidebar's "Your plan" tiles are the same doors. Before the fix the rail drew its own subset:
+// the CSS hid every group after the first, the label was cut at " & " ("Space & helpers" -> "Space"), and Risks, Messages, Split
+// and More were not there. Both now read ONE ordered list (src/planDoors.js). This spec reads the ordered doors from each
+// place, for the same seeded plan, and asserts: the same doors, in the same order, with the same one-word key and full label,
+// the same group headings, and that every button's accessible name carries its full label. No omissions are allowed.
+// Views: the rail's tiles are read on Next step, with a section's sheet open, on The Day and on After; on Your plan itself the
+// page IS the list (the rail's copy is hidden there on purpose) and that case is asserted too.
+import { test, expect } from '@playwright/test';
+import { settled, dateIn } from './fixtures.mjs';
+
+const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
+const COOKOUT = { id: 'e2e-plan-list', name: 'Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: dateIn(20), startTime: '15:00', startTimeSource: 'host',
+  venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 12, guestCountSource: 'host',
+  guests: Array.from({ length: 12 }, (_, i) => g(i, i < 7 ? 'Yes' : 'Pending')), vendors: [], timeline: [],
+  budget: [{ id: 'food', category: 'Food', budgeted: 600, actual: 150 }] };
+const TRIP = { id: 'e2e-plan-list-trip', name: 'Anniversary in Cancún', type: 'Couples Trip', date: dateIn(90), endDate: dateIn(95),
+  createdAt: new Date(Date.now() - 30 * 864e5).toISOString(), venueCity: 'Cancún', venueState: '', venueCountry: 'MX',
+  guestMode: 'count', guestEstimate: 2, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [] };
+
+const boot = async (browser, ev, vp, theme) => {
+  const ctx = await browser.newContext({ viewport: vp, hasTouch: vp.width < 1024 });
+  const page = await ctx.newPage();
+  await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
+  await page.addInitScript((e) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, ev);
+  await page.goto('./?neu=1&noanalytics=1' + (theme ? '&theme=' + theme : '')); await settled(page);
+  if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+  return { ctx, page };
+};
+
+const PAGE_BTN = '.board[data-shell-view="plan"] [data-yp-group]:not([aria-label="The One-Event Pass"]) .yp-row';
+const RAIL_SCOPE = '.srail .srail-g:has(.srail-prog)';
+const RAIL_BTN = RAIL_SCOPE + ' > .srail-row';
+
+// the ordered list of one place: groups (title, whether it is drawn) and doors (id, key, label, accessible name)
+const read = async (page, where) => {
+  const btn = where === 'page' ? PAGE_BTN : RAIL_BTN;
+  const raw = await page.evaluate(([w, btnSel, scope]) => {
+    const vis = (e) => { if (!e || !e.getClientRects().length) return false; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+    const id = (e) => e.hasAttribute('data-yp-more') ? 'more' : e.getAttribute('data-yp-part') ? 'part:' + e.getAttribute('data-yp-part') : (e.getAttribute('data-yp-section') || e.getAttribute('data-side-section'));
+    const label = (e) => { const ls = [...e.querySelectorAll(w === 'page' ? '.yp-name' : '.srail-l')]; const l = ls[ls.length - 1]; if (!l) return ''; const c = l.cloneNode(true); c.querySelectorAll('small, .srail-note').forEach((x) => x.remove()); return c.textContent.trim().replace(/\s+/g, ' '); };
+    const doors = [...document.querySelectorAll(btnSel)].filter(vis).map((e) => ({ id: id(e), key: (e.querySelector('.neu-yp-key') || {}).textContent || '', label: label(e), group: null, clipped: (() => { const k = e.querySelector('.neu-yp-key'); if (!k || w !== 'rail') return false; const a = k.getBoundingClientRect(), b = e.getBoundingClientRect(); return k.scrollWidth > k.clientWidth + 1 || a.bottom > b.bottom || a.left < b.left || a.right > b.right + 0.5; })() }));
+    // headings drawn in the list: the page's h3s, the rail's [data-plan-group] headings (the first group's heading is the "Your plan" line / sr-only "Sections")
+    const heads = w === 'page'
+      ? [...document.querySelectorAll('.board[data-shell-view="plan"] [data-yp-group] .yp-gt')].filter(vis).map((h) => h.textContent.trim())
+      : [...document.querySelectorAll(scope + ' [data-plan-group]')].filter(vis).map((h) => h.textContent.trim());
+    return { doors, heads };
+  }, [where, btn, RAIL_SCOPE]);
+  const names = [];
+  const n = await page.locator(btn).count();
+  for (let i = 0; i < n; i++) {
+    const b = page.locator(btn).nth(i);
+    if (!(await b.isVisible())) continue;
+    const snap = await b.ariaSnapshot();
+    names.push((/button "([^"]*)"/.exec(snap) || [])[1] || '');
+  }
+  raw.doors.forEach((d, i) => { d.name = names[i] || ''; });
+  return raw;
+};
+
+const same = (rail, pg, ctx) => {
+  expect(rail.doors.map((d) => d.id), ctx + ': same doors, same order').toEqual(pg.doors.map((d) => d.id));
+  expect(rail.doors.map((d) => d.key), ctx + ': same one-word keys').toEqual(pg.doors.map((d) => d.key));
+  expect(rail.doors.map((d) => d.label), ctx + ': same full labels').toEqual(pg.doors.map((d) => d.label));
+  expect(rail.heads, ctx + ': same group headings').toEqual(pg.heads);
+  rail.doors.forEach((d) => expect(d.name, ctx + ': ' + d.id + ' is named by its full label').toContain(d.label));
+  expect(rail.doors.filter((d) => d.clipped).map((d) => d.label), ctx + ': no door name is cut off in its tile').toEqual([]);
+};
+
+const VPS = [{ width: 1440, height: 900 }, { width: 1180, height: 820 }];
+const THEMES = ['dark', 'light', null];
+
+for (const vp of VPS) for (const theme of THEMES) {
+  test(`the rail tiles and the Your plan page list the same doors, ${vp.width}x${vp.height}, ${theme || 'default'} look`, async ({ browser }, ti) => {
+    test.skip(ti.project.name !== 'desktop');
+    const { ctx, page } = await boot(browser, COOKOUT, vp, theme);
+    // Next step: the rail's tiles
+    await expect(page.locator(RAIL_BTN).first()).toBeVisible({ timeout: 15_000 });
+    const railNext = await read(page, 'rail');
+    // Your plan: the page
+    await page.locator('[data-shell-place="plan"]').click();
+    await expect(page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
+    await page.waitForTimeout(500);
+    const pg = await read(page, 'page');
+    console.log('PLANLIST ' + JSON.stringify({ vp: vp.width, theme, rail: railNext.doors.map((d) => d.key), page: pg.doors.map((d) => d.key), railHeads: railNext.heads, pageHeads: pg.heads }));
+    same(railNext, pg, 'Next step');
+    // on Your plan the rail's copy is hidden on purpose (the page is the list)
+    expect(await page.locator(RAIL_BTN).evaluateAll((els) => els.filter((e) => e.getClientRects().length).length), 'rail tiles hidden on the page itself').toBe(0);
+    // a section open (its sheet): the rail keeps the same list
+    await page.locator(PAGE_BTN).filter({ has: page.locator('.neu-yp-key', { hasText: /^Venue$/ }) }).first().click();
+    await page.waitForTimeout(300);
+    await page.locator(PAGE_BTN).filter({ has: page.locator('.neu-yp-key', { hasText: /^Venue$/ }) }).first().click().catch(() => {});
+    await page.waitForTimeout(700);
+    if (await page.locator(RAIL_BTN).first().isVisible().catch(() => false)) same(await read(page, 'rail'), pg, 'a section open');
+    await ctx.close();
+  });
+}
+
+test('the same list in every rail view: The Day and After', async ({ browser }, ti) => {
+  test.skip(ti.project.name !== 'desktop');
+  const { ctx, page } = await boot(browser, COOKOUT, VPS[0], 'dark');
+  await expect(page.locator(RAIL_BTN).first()).toBeVisible({ timeout: 15_000 });
+  await page.locator('[data-shell-place="plan"]').click();
+  await page.waitForTimeout(600);
+  const pg = await read(page, 'page');
+  const seen = {};
+  for (const view of ['day', 'after', 'next']) {
+    await page.locator('[data-shell-place="' + view + '"]').click();
+    await page.waitForTimeout(700);
+    const shown = await page.locator(RAIL_BTN).first().isVisible().catch(() => false);
+    seen[view] = shown;
+    if (shown) same(await read(page, 'rail'), pg, view);
+  }
+  console.log('PLANLIST views ' + JSON.stringify(seen));
+  await ctx.close();
+});
+
+test('a trip: the same list, including its own doors', async ({ browser }, ti) => {
+  test.skip(ti.project.name !== 'desktop');
+  const { ctx, page } = await boot(browser, TRIP, VPS[0], 'dark');
+  await expect(page.locator(RAIL_BTN).first()).toBeVisible({ timeout: 15_000 });
+  const rail = await read(page, 'rail');
+  await page.locator('[data-shell-place="plan"]').click();
+  await expect(page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(500);
+  same(rail, await read(page, 'page'), 'trip');
+  await ctx.close();
+});
+
+// WIDE (1180 and up, where the sidebar is up and every door fits): every door from the start, and NO More tile. NARROW (the phone, the upright
+// iPad): the extras sit behind ONE tile at the END of the list; open, the same tile reads Fewer, still last; Escape or Fewer puts them away and
+// the focus stays on it. The list is the same list either way: narrow-open minus the tile is the wide list.
+const EXTRAS = ['meaning', 'family', 'cohosts', 'ask', 'help', 'settings'];
+for (const vp of VPS) test(`${vp.width}x${vp.height}: every extra door is there and there is no More tile`, async ({ browser }, ti) => {
+  test.skip(ti.project.name !== 'desktop');
+  const { ctx, page } = await boot(browser, COOKOUT, vp, 'dark');
+  await expect(page.locator(RAIL_BTN).first()).toBeVisible({ timeout: 15_000 });
+  const rail = await read(page, 'rail');
+  await page.locator('[data-shell-place="plan"]').click();
+  await expect(page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(500);
+  const pg = await read(page, 'page');
+  for (const list of [rail, pg]) {
+    expect(list.doors.some((d) => d.id === 'more'), 'no More tile').toBe(false);
+    expect(list.doors.map((d) => d.id), 'every extra door is present, after the others').toEqual(expect.arrayContaining(EXTRAS));
+    expect(list.doors.findIndex((d) => d.id === 'meaning'), 'the extras come last').toBeGreaterThan(list.doors.findIndex((d) => d.id === 'split'));
+  }
+  expect(await page.locator('[data-yp-more]').count()).toBe(0);
+  await ctx.close();
+});
+for (const vp of [{ width: 390, height: 844 }, { width: 820, height: 1180 }]) {
+  test(`${vp.width}x${vp.height}: More puts the extras before a Fewer tile that stays last, and Escape puts them away`, async ({ browser }, ti) => {
+    test.skip(ti.project.name !== 'desktop');
+    const small = await boot(browser, COOKOUT, vp, 'dark');
+    const pg = small.page;
+    await pg.locator(vp.width < 600 ? '[data-shell-tab="plan"]' : '[data-shell-place="plan"], [data-shell-tab="plan"]').first().click();
+    await expect(pg.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
+    await pg.waitForTimeout(500);
+    const closed = (await read(pg, 'page')).doors;
+    expect(closed.at(-1).id, 'More is the last tile').toBe('more');
+    expect(closed.map((d) => d.id).filter((i) => EXTRAS.includes(i)), 'the extras are behind it').toEqual([]);
+    const more = pg.locator('[data-yp-more]');
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await more.click();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    const open = (await read(pg, 'page')).doors;
+    expect(open.at(-1).id, 'the same tile is still last').toBe('more');
+    expect(open.at(-1).label).toBe('Fewer');
+    expect(open.slice(0, closed.length - 1).map((d) => d.id), 'order is stable').toEqual(closed.slice(0, -1).map((d) => d.id));
+    expect(open.map((d) => d.id).filter((i) => EXTRAS.includes(i)), 'every extra, in order').toEqual(EXTRAS);
+    const wide = await boot(browser, COOKOUT, VPS[0], 'dark');
+    await wide.page.locator('[data-shell-place="plan"]').click();
+    await expect(wide.page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
+    await wide.page.waitForTimeout(400);
+    const w = (await read(wide.page, 'page')).doors.map((d) => d.key);
+    expect(open.slice(0, -1).map((d) => d.key), 'open, it is the wide list').toEqual(w);
+    await pg.keyboard.press('Escape');
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await expect(more).toBeFocused();
+    await more.click(); await more.click();
+    await expect(more).toBeFocused();
+    await small.ctx.close(); await wide.ctx.close();
+  });
+}
+
+// ─── THE SELECTED TILE: icon and label in the accent ink, and the 3px bar (owner 12/15/2026) ──────────────────────────────────
+// On Your plan the OPEN tile had a well and no bar (the lit key's bottom lip is removed under an open key); the sidebar's selected tile
+// had the bar. Both now wear the one cue: a >= 3px bar in --neu-c-bar, and icon + label in --neu-c-accent-ink.
+import { ratio, rgbOf } from './a11yKit.mjs';
+const tokenColor = (page, token) => page.evaluate((t) => { const p = document.createElement('i'); p.style.color = 'var(' + t + ')'; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; }, token);
+const tileFacts = (page, sel) => page.locator(sel).evaluate((e) => {
+  const k = e.querySelector('.neu-yp-key'), i = e.querySelector('svg'), b = getComputedStyle(e, '::before'), cs = getComputedStyle(e);
+  return { key: getComputedStyle(k).color, icon: getComputedStyle(i).stroke, bar: { content: b.content, w: parseFloat(b.width) || 0, bg: b.backgroundColor, left: b.left, top: parseFloat(b.top) || 0, bottom: parseFloat(b.bottom) || 0, pos: b.position }, shadow: cs.boxShadow, fill: cs.backgroundColor };
+});
+for (const vp of VPS) for (const theme of ['dark', 'light']) {
+  test(`the open tile on Your plan wears the bar and the accent ink, ${vp.width}x${vp.height}, ${theme}`, async ({ browser }, ti) => {
+    test.skip(ti.project.name !== 'desktop');
+    const { ctx, page } = await boot(browser, COOKOUT, vp, theme);
+    await page.locator('[data-shell-place="plan"]').click();
+    await expect(page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
+    await page.waitForTimeout(600);
+    const open = '.board[data-shell-view="plan"] .yp-row[data-yp-sel]';
+    await expect(page.locator(open), 'exactly one tile is selected the moment Your plan opens').toHaveCount(1);
+    await expect(page.locator(open)).toHaveAttribute('aria-current', 'true');
+    const other = '.board[data-shell-view="plan"] .yp-row:not([data-yp-sel]):not([data-yp-more])';
+    const ink = await tokenColor(page, '--neu-c-accent-ink'), bar = await tokenColor(page, '--neu-c-bar');
+    const sel = await tileFacts(page, open);
+    expect(sel.bar.content, 'a bar is drawn').not.toBe('none');
+    expect(sel.bar.w, 'the bar is 3px or more').toBeGreaterThanOrEqual(3);
+    expect(sel.bar.bg, 'the bar is the one bar token').toBe(bar);
+    expect(sel.bar.left, 'the bar sits on the left edge').toBe('0px');
+    expect(sel.bar.top, 'inset from the top, not the full edge').toBeGreaterThan(0);
+    expect(sel.shadow, 'no cue along the bottom edge').not.toMatch(/-\d+(\.\d+)?px 0px (\d+px )?inset|inset 0px -\d/);
+    expect(sel.key, 'label in the accent ink').toBe(ink);
+    expect(sel.icon, 'icon in the accent ink').toBe(ink);
+    expect(ratio(rgbOf(sel.key), rgbOf(sel.fill)), 'label on its own fill >= 4.5').toBeGreaterThanOrEqual(4.5);
+    await page.locator(other).nth(3).hover();            // a hovered, unselected tile: no bar, ink stays ink
+    const un = await tileFacts(page, other + ' >> nth=3');
+    expect(un.bar.content === 'none' || un.bar.w === 0 || un.bar.content === 'normal', 'a hovered tile has no bar').toBe(true);
+    expect(un.key, 'an unselected label is not the accent ink').not.toBe(ink);
+    expect(un.icon, 'an unselected icon is not the accent ink').not.toBe(ink);
+    // pressing another tile moves the selected look to it, and there is still exactly one
+    const first = await page.locator(open).getAttribute('data-yp-section') || 'part';
+    await page.locator(other).nth(3).click();
+    await expect(page.locator(open)).toHaveCount(1);
+    expect((await page.locator(open).getAttribute('data-yp-section')) || 'part', 'the selected look moved').not.toBe(first);
+    await ctx.close();
+  });
+  test(`the selected sidebar tile wears the accent ink on icon and label, ${vp.width}x${vp.height}, ${theme}`, async ({ browser }, ti) => {
+    test.skip(ti.project.name !== 'desktop');
+    const { ctx, page } = await boot(browser, COOKOUT, vp, theme);
+    await expect(page.locator(RAIL_BTN).first()).toBeVisible({ timeout: 15_000 });
+    await page.locator(RAIL_BTN + '[data-side-section="budget"]').click();
+    await expect(page.locator(RAIL_BTN + '.on')).toHaveCount(1, { timeout: 10_000 });
+    await page.waitForTimeout(500);
+    const ink = await tokenColor(page, '--neu-c-accent-ink');
+    const sel = await tileFacts(page, RAIL_BTN + '.on');
+    expect(sel.key).toBe(ink); expect(sel.icon).toBe(ink);
+    expect(sel.bar.w).toBeGreaterThanOrEqual(3);
+    expect(ratio(rgbOf(sel.key), rgbOf(sel.fill))).toBeGreaterThanOrEqual(4.5);
+    const un = await tileFacts(page, RAIL_BTN + ':not(.on) >> nth=0');
+    expect(un.key).not.toBe(ink); expect(un.icon).not.toBe(ink);
+    await ctx.close();
+  });
+}
+for (const theme of ['dark', 'light']) test(`the phone plan tab opens with exactly one selected tile, ${theme}`, async ({ browser }, ti) => {
+  test.skip(ti.project.name !== 'desktop');
+  const { ctx, page } = await boot(browser, COOKOUT, { width: 390, height: 844 }, theme);
+  await page.locator('[data-shell-tab="plan"]').click();
+  await expect(page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(500);
+  const sel = '.board[data-shell-view="plan"] .yp-row[data-yp-sel]';
+  await expect(page.locator(sel)).toHaveCount(1);
+  await expect(page.locator(sel)).toHaveAttribute('aria-current', 'true');
+  const ink = await tokenColor(page, '--neu-c-accent-ink');
+  const f = await tileFacts(page, sel);
+  expect(f.key).toBe(ink); expect(f.icon).toBe(ink); expect(f.bar.w).toBeGreaterThanOrEqual(3);
+  expect(ratio(rgbOf(f.key), rgbOf(f.fill))).toBeGreaterThanOrEqual(4.5);
+  expect(await page.locator('.board[data-shell-view="plan"] .yp-row[data-yp-open]').count(), 'selecting opened no part').toBe(0);
+  await ctx.close();
+});
+
+// ─── THE LEGEND: what the lights mean, one line, from the one definition (owner 12/15/2026) ────────────────────────────────────
+for (const vp of VPS) for (const theme of ['dark', 'light']) {
+  test(`the rail's legend names every light in use, in the light's own color, and fits, ${vp.width}x${vp.height}, ${theme}`, async ({ browser }, ti) => {
+    test.skip(ti.project.name !== 'desktop');
+    const { ctx, page } = await boot(browser, COOKOUT, vp, theme);
+    await expect(page.locator(RAIL_BTN).first()).toBeVisible({ timeout: 15_000 });
+    const inUse = await page.evaluate((sel) => [...new Set([...document.querySelectorAll(sel + ' .yp-st')].map((s) => s.getAttribute('data-yp-state')))], RAIL_BTN);
+    console.log('PLANLIST states in use ' + JSON.stringify(inUse));
+    expect(inUse.length, 'the seeded plan shows at least two kinds of light').toBeGreaterThanOrEqual(2);
+    const hasNext = (await page.locator(RAIL_BTN + ' [data-yp-nx]').count()) > 0;
+    const legend = await page.evaluate(() => [...document.querySelectorAll('[data-plan-legend] [data-plan-legend-state]')].map((l) => ({ state: l.getAttribute('data-plan-legend-state'), text: l.textContent.trim(), dot: getComputedStyle(l.querySelector('.srail-lgdot')).backgroundColor })));
+    expect(legend.map((l) => l.state), 'one entry per light in use, in the legend\'s order').toEqual(['next', 'now', 'open', 'done'].filter((s) => s === 'next' ? hasNext : inUse.includes(s)));
+    const WORDS = { next: 'Next, what the plan does next', now: 'Needs you', open: 'Open, still to do', done: 'Done, pressed in' };
+    for (const l of legend) {
+      if (l.state === 'next') { expect(l.text).toBe(WORDS.next); continue; }
+      expect(l.text, l.state + ': the legend says it in the subtitle\'s words').toBe(WORDS[l.state]);
+      const tileDot = await page.evaluate(([sel, st]) => { const t = [...document.querySelectorAll(sel)].find((e) => e.querySelector('.yp-st.is-' + st)); return getComputedStyle(t, '::after').backgroundColor; }, [RAIL_BTN, l.state]);
+      expect(l.dot, l.state + ': the legend dot is the tile dot\'s color').toBe(tileDot);
+    }
+    // every tile with a light says it in its accessible name
+    const n = await page.locator(RAIL_BTN).count();
+    for (let i = 0; i < n; i++) {
+      const b = page.locator(RAIL_BTN).nth(i);
+      const st = (await b.locator('.yp-st').count()) ? await b.locator('.yp-st').first().textContent() : null;
+      if (st) expect(await b.ariaSnapshot(), 'the tile names its light: ' + st).toContain(st);
+    }
+    // the page's subtitle says the same words in the same order
+    await page.locator('[data-shell-place="plan"]').click();
+    await page.waitForTimeout(500);
+    expect(await page.locator('[data-yp-prog]').textContent()).toContain('blue bar = the one you’re looking at · blue line under it = next, what the plan does next · amber = needs you · grey = open, still to do · green = done, pressed in');
+    await page.locator('[data-shell-place="next"]').click();
+    await page.waitForTimeout(500);
+    // fits: Search and the foot stay in view, and nothing in the rail is clipped without a way to scroll to it
+    const fit = await page.evaluate(() => { const r = document.querySelector('.srail'), find = document.querySelector('.srail-find'), last = [...document.querySelectorAll('.srail > .srail-g')].pop(), q = (e) => e.getBoundingClientRect();
+      return { vh: innerHeight, rail: { bottom: q(r).bottom, sh: r.scrollHeight, ch: r.clientHeight, oy: getComputedStyle(r).overflowY }, find: q(find).bottom, foot: q(last).bottom }; });
+    console.log('PLANLIST fit ' + JSON.stringify(fit));
+    expect(fit.find, 'Search is in view').toBeLessThanOrEqual(fit.vh);
+    expect(fit.foot, 'the foot is in view').toBeLessThanOrEqual(fit.vh + 1);
+    expect(fit.rail.sh <= fit.rail.ch + 1 || /auto|scroll/.test(fit.rail.oy), 'the rail fits or scrolls').toBe(true);
+    await ctx.close();
+  });
+}
+
+// ─── THE NEXT-UP TILE IS THE ONE THE HERO ASKS ABOUT (owner 12/15/2026: "the Next step listed is Seat your guests and the Your plan button points to Venue") ───
+// ONE source: the Next step's ask decides; Your plan marks the tile that ask lands on. Seed A is the owner's event (date set, no venue, one
+// confirmed guest with no seat): the hero says what it says, and the one selected tile is that ask's tile. Seed B has no guests to seat, so
+// the hero asks for the venue, and the selected tile moves to Venue. The table below is the ask-to-tile mapping under test.
+const ASK_TILE = { 'Seat your guests.': 'seating', 'Add the location.': 'venue', 'Add your address.': 'venue', 'Add who’s coming.': 'guests', 'How much do you want to spend?': 'budget', 'Settle your decisions.': 'decisions', 'Confirm the start time.': 'part:datetime', 'Nudge your RSVPs.': 'guests' };
+const heroOf = async (page) => (await page.locator('.board[data-shell-view="next"] h1, .board[data-shell-view="next"] [data-hero-ask], .board[data-shell-view="next"] .hero-ask').first().innerText().catch(() => '')).trim();
+const SEATED = { ...COOKOUT, id: 'e2e-plan-next-a', venue: '', venueAddress: '', guestMode: 'list', guestEstimate: 1, guests: [{ id: 'g0', name: 'Guest Number0', rsvp: 'Yes', email: 'g0@example.com' }] };
+const UNSEATED_NONE = { ...COOKOUT, id: 'e2e-plan-next-b', venue: '', venueAddress: '', guests: [], guestMode: 'count', guestEstimate: 0 };
+const VENUE_SET = { ...COOKOUT, id: 'e2e-plan-next-c' };
+for (const [name, seed] of [['no venue, one confirmed guest', SEATED], ['venue set, twelve guests, none seated', VENUE_SET], ['no venue, no guests', UNSEATED_NONE]]) {
+  test(`Your plan selects the tile the Next step's ask lands on: ${name}`, async ({ browser }, ti) => {
+    test.skip(ti.project.name !== 'desktop');
+    const { ctx, page } = await boot(browser, seed, VPS[0], 'light');
+    await expect(page.locator(RAIL_BTN).first()).toBeVisible({ timeout: 15_000 });
+    const heroText = await page.locator('body').innerText();
+    await page.locator('[data-shell-place="plan"]').click();
+    await expect(page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
+    await page.waitForTimeout(500);
+    const sel = page.locator('.board[data-shell-view="plan"] .yp-row[data-yp-sel]');
+    const none = await sel.count() === 0;
+    const id = none ? null : ((await sel.getAttribute('data-yp-section')) || 'part:' + (await sel.getAttribute('data-yp-part')));
+    const ask = Object.keys(ASK_TILE).find((a) => heroText.includes(a));
+    console.log('PLANLIST next-up ' + JSON.stringify({ seed: name, id, ask, hero: heroText.replace(/\s+/g, ' ').slice(0, 200) }));
+    expect(ask, 'the hero says an ask this test knows: ' + heroText.replace(/\s+/g, ' ').slice(0, 400)).toBeTruthy();
+    expect(id, 'the selected tile is the hero ask\'s tile').toBe(ASK_TILE[ask]);
+    await expect(sel).toHaveCount(1);
+    await ctx.close();
+  });
+}
+
+// ─── EVERY EVENT TYPE: the doors, labels and groups are the type's own, and both places read them from the one list ────────────────
+// The per-type vocabulary is src/lib/sectionDirectory.js (VOICE, rowVoice, the pair and span rules); the one list reads it through sectionGroups().
+// This does NOT flatten types: it asserts the rail and the page agree for each of the app's 49 playbook types, and that the trips keep theirs.
+const TYPES = ['Bachelorette Party', 'Anniversary', 'Bachelor Party', 'Baby Shower', 'Board Meeting', 'Get-Together', 'Bridal Shower', 'Birthday', 'Client Dinner', 'Brunch', 'Conference', 'Card Party', 'Crawfish Boil', 'Couples Trip', 'Day Party', 'Crab Feast', 'Engagement Party', 'Dinner Party', 'Ethiopian Coffee Ceremony', 'Elopement', 'Fundraiser / Gala', 'Fish Fry', 'Game Night', 'Friendsgiving', 'Group Trip', 'Gender Reveal', 'Halloween Party', 'Graduation', 'Juneteenth Cookout', 'Holiday Party', 'Kwanzaa Gathering', 'Housewarming', 'PTA / Booster Fundraiser', 'Low Country Boil', 'Pupusa Gathering', 'New Year\u2019s Eve Party', 'Retirement Party', 'Quincea\u00f1era', 'Reunion', 'Repast', 'Sweet 16', 'Sunday Dinner', 'Team Retreat', 'Surprise Proposal', 'Vow Renewal', 'Thanksgiving Hosting', 'The Cookout', 'Watch Party', 'Wedding'];
+const seedOf = (type, i) => ({ ...COOKOUT, id: 'e2e-type-' + i, name: type + ' test', type, ...(/trip|retreat|conference/i.test(type) ? { endDate: dateIn(24), venueCity: 'Cancun', venueCountry: 'MX' } : {}) });
+test('every event type: the sidebar tiles and the Your plan page list the same doors, at 1440, 1180 and the phone', async ({ browser }, ti) => {
+  test.skip(ti.project.name !== 'desktop');
+  test.setTimeout(900_000);
+  const failures = [];
+  const table = {};
+  for (const [i, type] of TYPES.entries()) {
+    const { ctx, page } = await boot(browser, seedOf(type, i), VPS[0], 'dark');
+    try {
+      let wideIds = null;
+      for (const vp of VPS) {
+        await page.setViewportSize(vp); await page.waitForTimeout(500);
+        await page.locator('[data-shell-place="next"]').click(); await page.waitForTimeout(500);
+        await expect(page.locator(RAIL_BTN).first()).toBeVisible({ timeout: 15_000 });
+        const rail = await read(page, 'rail');
+        await page.locator('[data-shell-place="plan"]').click();
+        await expect(page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
+        await page.waitForTimeout(400);
+        const pg = await read(page, 'page');
+        same(rail, pg, type + ' ' + vp.width);
+        wideIds = pg.doors.map((d) => d.id);
+        if (vp === VPS[0]) table[type] = pg.doors.filter((d) => !EXTRAS.includes(d.id)).map((d) => d.label);
+      }
+      await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(600);
+      await page.locator('[data-shell-tab="plan"]').click();
+      await expect(page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
+      const ph = (await read(page, 'page')).doors;
+      expect(ph.at(-1).id, type + ' phone: More is last').toBe('more');
+      expect(ph.slice(0, -1).map((d) => d.id), type + ' phone: the closed list is the wide list without the extras').toEqual(wideIds.filter((x) => !EXTRAS.includes(x)));
+      if (/trip/i.test(type) && /couple/i.test(type)) {
+        const l = table[type];
+        expect(l, 'a couples trip has its own doors').toEqual(expect.arrayContaining(['Where you\u2019re going', 'Who\u2019s going', 'Meals & groceries', 'Bookings', 'Your days']));
+        expect(l.some((x) => /Who sits where|Space, seats|People you/.test(x)), 'and none of the party doors').toBe(false);
+      }
+    } catch (e) { failures.push(type + ': ' + String(e.message).split('\n').slice(0, 6).join(' | ')); }
+    await ctx.close();
+  }
+  console.log('PLANLIST per-type ' + JSON.stringify(table));
+  expect(failures, 'types whose rail and page disagree').toEqual([]);
+});
+
+// ─── SELECTED AND NEXT ARE TWO CUES, AS THEY WERE (owner 12/15/2026: "they don't clash") ───────────────────────────────────────────
+// The tile you are looking at wears the blue bar and the accent ink; the tile the Next step's ask lands on keeps its own look (data-yp-next:
+// lifted, bold, the line under it) and has no bar. Seed: no venue, so the Next step asks for the venue. Tap Food: Food gets the bar, Venue keeps
+// data-yp-next. (The optional Next tag is behind PLAN_NEXT_MARK, default off; nothing here expects it.)
+for (const vp of VPS) for (const theme of ['dark', 'light']) test(`Food selected, Venue next: the bar is on Food and Venue keeps its next look, ${vp.width}x${vp.height}, ${theme}`, async ({ browser }, ti) => {
+  test.skip(ti.project.name !== 'desktop');
+  const { ctx, page } = await boot(browser, SEATED, vp, theme);
+  await expect(page.locator(RAIL_BTN).first()).toBeVisible({ timeout: 15_000 });
+  const asks = await page.locator('body').innerText();
+  expect(asks, 'the Next step asks for the venue').toContain('Add your address.');
+  const bar = await tokenColor(page, '--neu-c-bar'), ink = await tokenColor(page, '--neu-c-accent-ink');
+  await page.locator(RAIL_BTN + '[data-side-section="food"]').click();
+  await expect(page.locator(RAIL_BTN + '.on')).toHaveCount(1, { timeout: 10_000 });
+  await page.waitForTimeout(500);
+  const f = await tileFacts(page, RAIL_BTN + '[data-side-section="food"]');
+  expect(f.bar.bg).toBe(bar); expect(f.bar.w).toBeGreaterThanOrEqual(3); expect(f.key).toBe(ink); expect(f.icon).toBe(ink);
+  await page.locator('[data-shell-place="plan"]').click();
+  await expect(page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(500);
+  const food = '.board[data-shell-view="plan"] .yp-row[data-yp-section="food"]', ven = '.board[data-shell-view="plan"] .yp-row[data-yp-section="venue"]';
+  await page.locator(food).click();
+  await expect(page.locator(food)).toHaveAttribute('data-yp-sel', '');
+  const pf = await tileFacts(page, food), pv = await tileFacts(page, ven);
+  expect(pf.bar.bg).toBe(bar); expect(pf.bar.w).toBeGreaterThanOrEqual(3); expect(pf.key).toBe(ink); expect(pf.icon).toBe(ink);
+  await expect(page.locator(ven)).toHaveAttribute('data-yp-next', '');
+  await expect(page.locator('.board[data-shell-view="plan"] [data-yp-next]'), 'exactly one tile is next, and it is the hero ask\'s').toHaveCount(1);
+  expect(pv.bar.content === 'none' || pv.bar.w === 0 || pv.bar.content === 'normal', 'Venue, next, has no bar').toBe(true);
+  expect(pv.key, 'Venue\'s label stays ink').not.toBe(ink);
+  await ctx.close();
+});
+for (const theme of ['dark', 'light']) test(`the phone: nothing tapped, one tile is both selected and next, ${theme}`, async ({ browser }, ti) => {
+  test.skip(ti.project.name !== 'desktop');
+  const { ctx, page } = await boot(browser, SEATED, { width: 390, height: 844 }, theme);
+  await page.locator('[data-shell-tab="plan"]').click();
+  await expect(page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(500);
+  await expect(page.locator('.board[data-shell-view="plan"] .yp-row[data-yp-sel][data-yp-next][data-yp-section="venue"]')).toHaveCount(1);
+  await ctx.close();
+});
