@@ -22,6 +22,8 @@
 // uses. A stage the data has not reached says so plainly.
 import { useMemo, useState, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { landOn } from './focusLanding.js';
+import { occasionRequestText, REQUEST_CAVEAT, OCCASION_CHOICES } from '@app/lib/occasionRequest';
+import { copyToClipboard } from '@app/lib/clipboard';
 import { asksIfAnyoneTravels, TRAVEL_QUESTION } from '@app/lib/destinationAsk';
 // The published rungs of the lodging ladder. Rungs 1-2 are the host's own
 // shortlist and this surface already shows those; 3 and 4 are what there is
@@ -2418,7 +2420,7 @@ function Choices({ opts, event, intel, scores, recPick, basis, onPick, onGone, o
               <div className="lc-card-body">
                 {hist && <p className="lc-card-was">{hist.full}</p>}
                 {sc && sc.met && sc.met.length > 0 && (
-                  <div className="lc-chips">
+                  <div className="chips">
                     {sc.met.slice(0, 3).map((m) => <span className="lc-chip" key={m}>{m}</span>)}
                   </div>
                 )}
@@ -3271,6 +3273,36 @@ function StayTotal({ event, patch }) {
   );
 }
 
+// THE OCCASION NOTE (owner Q3A, 12/14/2026): what the trip is for, typed, and the line to copy to the front desk. Open by
+// default for two people, folded away on a group trip. Nothing is sent; the copy is the host's to paste.
+function OccasionRequest({ event, patch, open }) {
+  const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
+  const note = String(stay.occasion || '');
+  const text = occasionRequestText(note);
+  const [copied, setCopied] = useState('');
+  return (
+    <details className="lc-fold" open={open} data-occasion>
+      <summary className="lc-note" style={{ cursor: 'pointer' }}>An occasion to mention to the hotel</summary>
+      <Panel label="THE OCCASION">
+        <div className="chips">
+          {OCCASION_CHOICES.map((c) => (
+            <button key={c} type="button" className="chip" aria-pressed={note === c} onClick={() => patch({ lodging: { ...stay, occasion: note === c ? '' : c } })}>{c.replace(/^(our|a) /, '')}</button>
+          ))}
+        </div>
+        <label className="lc-field-label" htmlFor="lc-occasion">What are you celebrating?</label>
+        <input className="lc-field" id="lc-occasion" placeholder="our anniversary" value={note}
+          onChange={(e) => patch({ lodging: { ...stay, occasion: e.target.value } })} aria-label="The occasion" />
+        {text && (<>
+          <pre className="lc-draft" data-occasion-text>{text}</pre>
+          <p className="lc-note" data-occasion-caveat>{REQUEST_CAVEAT}</p>
+          <button className="cta" onClick={() => { copyToClipboard(text, 'Copied'); setCopied('Copied. Paste it into your booking or an email to the hotel.'); }}>Copy the wording</button>
+          {copied && <p className="lc-note">{copied}</p>}
+        </>)}
+      </Panel>
+    </details>
+  );
+}
+
 function Booked({ event, patch, focus, onDone }) {
   const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
   const md = (event.moneyDates && typeof event.moneyDates === 'object') ? event.moneyDates : {};
@@ -3304,6 +3336,7 @@ function Booked({ event, patch, focus, onDone }) {
             : 'No booking code on file'} />
       </Panel>
       <StayTotal event={event} patch={patch} />
+      <OccasionRequest event={event} patch={patch} open={pair} />
       <StayDetails event={event} patch={patch} />
       <Panel label="THE MONEY-SAFE DATES">
         <p className="lc-note">Copy these off the booking confirmation — they are the ones with a deadline.</p>
