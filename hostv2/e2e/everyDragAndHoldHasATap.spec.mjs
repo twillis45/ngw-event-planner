@@ -28,9 +28,6 @@ export const INVENTORY = {
   'AllSectionsSheet.jsx': { gesture: 'long-press a section row to hand that part off', alt: null, tag: 'b', why: 'Tap opens the part; hand-off is the hold and nothing else (no tap, no key). A visible "Hand off" control is a design choice.' },
   'CohostsSheet.jsx': { gesture: 'Hold to remove a co-host (a delete)', alt: 'keyboard: Enter or Space held 1.2 s', tag: 'ok' },
   'DayPage.jsx': { gesture: 'drag the grip to move a run-of-show row', alt: 'the grip is a button: ArrowUp and ArrowDown move the row one slot', tag: 'ok' },
-  'GuestsKitV2.jsx': { gesture: 'hold to send (the kit host passes HoldToSend)', alt: 'keyboard activation sends (HoldToSend click with detail 0)', tag: 'ok' },
-  'HoldToConfirm.jsx': { gesture: 'the hold itself', alt: 'keyboard: Enter or Space held (holdKey); a bare assistive click is swallowed (onClick preventDefault)', tag: 'b', why: 'A screen reader double-tap sends a click, not a held key: HoldToSend takes click detail 0 as the keyboard send, HoldToConfirm does not. Whether a money hold may be confirmed by one assistive click is the owner call.' },
-  'HoldToSend.jsx': { gesture: 'the hold itself', alt: 'keyboard activation (click with detail 0) sends at once', tag: 'ok' },
   'HostShellV2.jsx': { gesture: 'drag a guest name or a table puck to seat; swipe a shopping row (bought, skip); swipe the paid field; hold components', alt: 'tap a name then tap a table (seats); the row\'s own controls (shopping); arrow keys and the item sheet (paid)', tag: 'ok' },
   'InviteToTheList.jsx': { gesture: 'Hold to send the invite', alt: 'keyboard activation sends (HoldToSend)', tag: 'ok' },
   'NeuAfterPage.jsx': { gesture: 'swipe a guest token right to thank, left to skip', alt: 'tap the token, then the thank or skip keys; Shift+Arrow on the token', tag: 'ok' },
@@ -46,6 +43,9 @@ export const INVENTORY = {
   'PhotoViewer.jsx': { gesture: 'swipe for the next or previous photo', alt: 'Previous photo and Next photo buttons', tag: 'ok' },
 };
 
+// The hold COMPONENTS bind no move handler (they are pointer-down timers), so the scanner finds them by their users. Their own (b): HoldToConfirm
+// swallows a bare assistive click (onClick preventDefault) while HoldToSend takes click detail 0 as the keyboard send. Whether a money hold may be
+// confirmed by one assistive click is an owner call; PART 3 asserts what exists, not what is missing.
 test('PART 1: every file that binds a gesture is in the inventory with its alternative, and no entry is stale', () => {
   const found = gestureFiles();
   const missing = found.filter((f) => !INVENTORY[f]);

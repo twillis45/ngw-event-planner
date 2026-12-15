@@ -1,0 +1,510 @@
+[pwslot] still waiting for a free slot (120s)
+[pwslot] still waiting for a free slot (240s)
+[pwslot] still waiting for a free slot (360s)
+[pwslot] still waiting for a free slot (480s)
+[pwslot] waited 516s for a slot
+[pwslot] slot 0 ports: base=5233 synctest=5244 gold07=5255 passgate=5266 rsvpsync=5277 passsignin=5288 workers=2
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kBs after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kBs after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kBs after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kBs after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kBs after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+
+Running 72 tests using 2 workers
+
+[1/72] [desktop] › e2e/everyDragAndHoldHasATap.spec.mjs:49:1 › PART 1: every file that binds a gesture is in the inventory with its alternative, and no entry is stale
+[2/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-conflict 1440x900 neu-dark [F-R4-1]: the ask has a door forward
+  1) [desktop] › e2e/everyDragAndHoldHasATap.spec.mjs:49:1 › PART 1: every file that binds a gesture is in the inventory with its alternative, and no entry is stale 
+
+    Error: inventory entries whose file no longer binds a gesture: GuestsKitV2.jsx, HoldToConfirm.jsx, HoldToSend.jsx
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "GuestsKitV2.jsx",
+    +   "HoldToConfirm.jsx",
+    +   "HoldToSend.jsx",
+    + ]
+
+      52 |   const stale = Object.keys(INVENTORY).filter((f) => !found.includes(f));
+      53 |   expect(missing, `a gesture with no recorded alternative: ${missing.join(', ')}. Add it to INVENTORY with the tap or key that does the same job.`).toEqual([]);
+    > 54 |   expect(stale, `inventory entries whose file no longer binds a gesture: ${stale.join(', ')}`).toEqual([]);
+         |                                                                                                ^
+      55 |   for (const [f, e] of Object.entries(INVENTORY)) {
+      56 |     expect(['ok', 'b'], f).toContain(e.tag);
+      57 |     if (e.tag === 'ok') expect(e.alt, `${f} is tagged ok and must name its alternative`).toBeTruthy();
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyDragAndHoldHasATap.spec.mjs:54:96
+
+    Error Context: test-results/everyDragAndHoldHasATap-PA-77432-ative-and-no-entry-is-stale-desktop/error-context.md
+
+
+[3/72] [desktop] › e2e/everyDragAndHoldHasATap.spec.mjs:62:1 › PART 1 red-proof: the scanner flags a gesture file nobody listed
+[4/72] [desktop] › e2e/everyDragAndHoldHasATap.spec.mjs:73:1 › PART 3: both hold components bind the keyboard, and HoldToSend takes a keyboard click
+  2) [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-conflict 1440x900 neu-dark [F-R4-1]: the ask has a door forward 
+
+    Error: the seed reaches the ask this case is about
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^Untangle your vendors\.$/
+    Received string:  ""
+
+      172 |       const h = await readHero(page);
+      173 |       if (process.env.ASKDOOR_SHOTS) await page.screenshot({ path: `${process.env.ASKDOOR_SHOTS}/${c.k}-${vk}-${look.k}.png` });
+    > 174 |       expect(h.ask, 'the seed reaches the ask this case is about').toMatch(c.ask);
+          |                                                                    ^
+      175 |       // def 6: counts the screen states agree with the seed
+      176 |       if (c.seatsUnseated != null) for (const f of seatCounts(h.full)) expect(f.n, `"${f.text}" disagrees with the seed (${c.seatsUnseated} unseated)`).toBe(c.seatsUnseated);
+      177 |       const d = await findDoor(page, c.job || null, c.kind, c.cta || null, c.answer || null);
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:174:68
+
+    Error Context: test-results/everyAskHasADoor-vendor-co-751b3--the-ask-has-a-door-forward-desktop/error-context.md
+
+
+[5/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-conflict 820x1180 neu-light [F-R4-1]: the ask has a door forward
+  3) [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-conflict 820x1180 neu-light [F-R4-1]: the ask has a door forward 
+
+    Error: the seed reaches the ask this case is about
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^Untangle your vendors\.$/
+    Received string:  ""
+
+      172 |       const h = await readHero(page);
+      173 |       if (process.env.ASKDOOR_SHOTS) await page.screenshot({ path: `${process.env.ASKDOOR_SHOTS}/${c.k}-${vk}-${look.k}.png` });
+    > 174 |       expect(h.ask, 'the seed reaches the ask this case is about').toMatch(c.ask);
+          |                                                                    ^
+      175 |       // def 6: counts the screen states agree with the seed
+      176 |       if (c.seatsUnseated != null) for (const f of seatCounts(h.full)) expect(f.n, `"${f.text}" disagrees with the seed (${c.seatsUnseated} unseated)`).toBe(c.seatsUnseated);
+      177 |       const d = await findDoor(page, c.job || null, c.kind, c.cta || null, c.answer || null);
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:174:68
+
+    Error Context: test-results/everyAskHasADoor-vendor-co-ab7b5--the-ask-has-a-door-forward-desktop/error-context.md
+
+
+[6/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-conflict 390x844 neu-dark [F-R4-1]: the ask has a door forward
+  4) [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-conflict 390x844 neu-dark [F-R4-1]: the ask has a door forward 
+
+    Error: the seed reaches the ask this case is about
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^Untangle your vendors\.$/
+    Received string:  ""
+
+      172 |       const h = await readHero(page);
+      173 |       if (process.env.ASKDOOR_SHOTS) await page.screenshot({ path: `${process.env.ASKDOOR_SHOTS}/${c.k}-${vk}-${look.k}.png` });
+    > 174 |       expect(h.ask, 'the seed reaches the ask this case is about').toMatch(c.ask);
+          |                                                                    ^
+      175 |       // def 6: counts the screen states agree with the seed
+      176 |       if (c.seatsUnseated != null) for (const f of seatCounts(h.full)) expect(f.n, `"${f.text}" disagrees with the seed (${c.seatsUnseated} unseated)`).toBe(c.seatsUnseated);
+      177 |       const d = await findDoor(page, c.job || null, c.kind, c.cta || null, c.answer || null);
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:174:68
+
+    Error Context: test-results/everyAskHasADoor-vendor-co-dcc04--the-ask-has-a-door-forward-desktop/error-context.md
+
+
+[7/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-conflict 1440x900 default-dark [F-R4-1]: the ask has a door forward
+  5) [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-conflict 1440x900 default-dark [F-R4-1]: the ask has a door forward 
+
+    Error: the seed reaches the ask this case is about
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^Untangle your vendors\.$/
+    Received string:  ""
+
+      172 |       const h = await readHero(page);
+      173 |       if (process.env.ASKDOOR_SHOTS) await page.screenshot({ path: `${process.env.ASKDOOR_SHOTS}/${c.k}-${vk}-${look.k}.png` });
+    > 174 |       expect(h.ask, 'the seed reaches the ask this case is about').toMatch(c.ask);
+          |                                                                    ^
+      175 |       // def 6: counts the screen states agree with the seed
+      176 |       if (c.seatsUnseated != null) for (const f of seatCounts(h.full)) expect(f.n, `"${f.text}" disagrees with the seed (${c.seatsUnseated} unseated)`).toBe(c.seatsUnseated);
+      177 |       const d = await findDoor(page, c.job || null, c.kind, c.cta || null, c.answer || null);
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:174:68
+
+    Error Context: test-results/everyAskHasADoor-vendor-co-220ae--the-ask-has-a-door-forward-desktop/error-context.md
+
+
+[8/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › catering-count 1440x900 neu-dark [F-R4-1]: the ask has a door forward
+  6) [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › catering-count 1440x900 neu-dark [F-R4-1]: the ask has a door forward 
+
+    Error: the seed reaches the ask this case is about
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^Fix the catering count\.$/
+    Received string:  ""
+
+      172 |       const h = await readHero(page);
+      173 |       if (process.env.ASKDOOR_SHOTS) await page.screenshot({ path: `${process.env.ASKDOOR_SHOTS}/${c.k}-${vk}-${look.k}.png` });
+    > 174 |       expect(h.ask, 'the seed reaches the ask this case is about').toMatch(c.ask);
+          |                                                                    ^
+      175 |       // def 6: counts the screen states agree with the seed
+      176 |       if (c.seatsUnseated != null) for (const f of seatCounts(h.full)) expect(f.n, `"${f.text}" disagrees with the seed (${c.seatsUnseated} unseated)`).toBe(c.seatsUnseated);
+      177 |       const d = await findDoor(page, c.job || null, c.kind, c.cta || null, c.answer || null);
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:174:68
+
+    Error Context: test-results/everyAskHasADoor-catering--58951--the-ask-has-a-door-forward-desktop/error-context.md
+
+
+[9/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › catering-count 820x1180 neu-light [F-R4-1]: the ask has a door forward
+  7) [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › catering-count 820x1180 neu-light [F-R4-1]: the ask has a door forward 
+
+    Error: the seed reaches the ask this case is about
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^Fix the catering count\.$/
+    Received string:  ""
+
+      172 |       const h = await readHero(page);
+      173 |       if (process.env.ASKDOOR_SHOTS) await page.screenshot({ path: `${process.env.ASKDOOR_SHOTS}/${c.k}-${vk}-${look.k}.png` });
+    > 174 |       expect(h.ask, 'the seed reaches the ask this case is about').toMatch(c.ask);
+          |                                                                    ^
+      175 |       // def 6: counts the screen states agree with the seed
+      176 |       if (c.seatsUnseated != null) for (const f of seatCounts(h.full)) expect(f.n, `"${f.text}" disagrees with the seed (${c.seatsUnseated} unseated)`).toBe(c.seatsUnseated);
+      177 |       const d = await findDoor(page, c.job || null, c.kind, c.cta || null, c.answer || null);
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:174:68
+
+    Error Context: test-results/everyAskHasADoor-catering--d1dba--the-ask-has-a-door-forward-desktop/error-context.md
+
+
+[10/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › catering-count 390x844 neu-dark [F-R4-1]: the ask has a door forward
+  8) [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › catering-count 390x844 neu-dark [F-R4-1]: the ask has a door forward 
+
+    Error: the seed reaches the ask this case is about
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^Fix the catering count\.$/
+    Received string:  ""
+
+      172 |       const h = await readHero(page);
+      173 |       if (process.env.ASKDOOR_SHOTS) await page.screenshot({ path: `${process.env.ASKDOOR_SHOTS}/${c.k}-${vk}-${look.k}.png` });
+    > 174 |       expect(h.ask, 'the seed reaches the ask this case is about').toMatch(c.ask);
+          |                                                                    ^
+      175 |       // def 6: counts the screen states agree with the seed
+      176 |       if (c.seatsUnseated != null) for (const f of seatCounts(h.full)) expect(f.n, `"${f.text}" disagrees with the seed (${c.seatsUnseated} unseated)`).toBe(c.seatsUnseated);
+      177 |       const d = await findDoor(page, c.job || null, c.kind, c.cta || null, c.answer || null);
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:174:68
+
+    Error Context: test-results/everyAskHasADoor-catering--49dd9--the-ask-has-a-door-forward-desktop/error-context.md
+
+
+[11/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › catering-count 1440x900 default-dark [F-R4-1]: the ask has a door forward
+  9) [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › catering-count 1440x900 default-dark [F-R4-1]: the ask has a door forward 
+
+    Error: the seed reaches the ask this case is about
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^Fix the catering count\.$/
+    Received string:  ""
+
+      172 |       const h = await readHero(page);
+      173 |       if (process.env.ASKDOOR_SHOTS) await page.screenshot({ path: `${process.env.ASKDOOR_SHOTS}/${c.k}-${vk}-${look.k}.png` });
+    > 174 |       expect(h.ask, 'the seed reaches the ask this case is about').toMatch(c.ask);
+          |                                                                    ^
+      175 |       // def 6: counts the screen states agree with the seed
+      176 |       if (c.seatsUnseated != null) for (const f of seatCounts(h.full)) expect(f.n, `"${f.text}" disagrees with the seed (${c.seatsUnseated} unseated)`).toBe(c.seatsUnseated);
+      177 |       const d = await findDoor(page, c.job || null, c.kind, c.cta || null, c.answer || null);
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:174:68
+
+    Error Context: test-results/everyAskHasADoor-catering--34663--the-ask-has-a-door-forward-desktop/error-context.md
+
+
+[12/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-confirm 1440x900 neu-dark: the ask has a door forward
+[13/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-confirm 820x1180 neu-light: the ask has a door forward
+[14/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-confirm 390x844 neu-dark: the ask has a door forward
+[15/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-confirm 1440x900 default-dark: the ask has a door forward
+  10) [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-confirm 1440x900 default-dark: the ask has a door forward 
+
+    Error: DEFINITION 5: "Confirm your caterer." names a job and no control >= 44px goes anywhere or advances it. candidates: []; elsewhere on the screen: []; pressed: []
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      182 |       expect(d.applicable, 'a hero is on the screen').toBe(true);
+      183 |       if (d.door && d.door.small) test.info().annotations.push({ type: 'small door', description: d.door.name });
+    > 184 |       expect(d.door, `DEFINITION 5: "${d.ask}" names a job and no control >= 44px goes anywhere or advances it. candidates: ${JSON.stringify(d.candidates)}; elsewhere on the screen: ${JSON.stringify(d.elsewhere)}; pressed: ${JSON.stringify(d.pressed)}`).not.toBeNull();
+          |                                                                                                                                                                                                                                                                   ^
+      185 |     } finally { await ctx.close(); }
+      186 |   });
+      187 | }
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:184:259
+
+    Error Context: test-results/everyAskHasADoor-vendor-co-0c501--the-ask-has-a-door-forward-desktop/error-context.md
+
+
+[16/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-reconfirm 1440x900 neu-dark: the ask has a door forward
+[17/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-reconfirm 820x1180 neu-light: the ask has a door forward
+[18/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-reconfirm 390x844 neu-dark: the ask has a door forward
+[19/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-reconfirm 1440x900 default-dark: the ask has a door forward
+  11) [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-reconfirm 1440x900 default-dark: the ask has a door forward 
+
+    Error: DEFINITION 5: "Reconfirm your caterer." names a job and no control >= 44px goes anywhere or advances it. candidates: []; elsewhere on the screen: []; pressed: []
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      182 |       expect(d.applicable, 'a hero is on the screen').toBe(true);
+      183 |       if (d.door && d.door.small) test.info().annotations.push({ type: 'small door', description: d.door.name });
+    > 184 |       expect(d.door, `DEFINITION 5: "${d.ask}" names a job and no control >= 44px goes anywhere or advances it. candidates: ${JSON.stringify(d.candidates)}; elsewhere on the screen: ${JSON.stringify(d.elsewhere)}; pressed: ${JSON.stringify(d.pressed)}`).not.toBeNull();
+          |                                                                                                                                                                                                                                                                   ^
+      185 |     } finally { await ctx.close(); }
+      186 |   });
+      187 | }
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:184:259
+
+    Error Context: test-results/everyAskHasADoor-vendor-re-6704f--the-ask-has-a-door-forward-desktop/error-context.md
+
+
+[20/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › flights 1440x900 neu-dark: the ask has a door forward
+[21/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › flights 820x1180 neu-light: the ask has a door forward
+[22/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › flights 390x844 neu-dark: the ask has a door forward
+[23/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › flights 1440x900 default-dark: the ask has a door forward
+[24/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:193:3 › [def 6] seat: the plan-parts strip does not say everything is handled over this open ask
+[25/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:193:3 › [def 6] seat-one: the plan-parts strip does not say everything is handled over this open ask
+[26/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:193:3 › [def 6] rsvp-nudge: the plan-parts strip does not say everything is handled over this open ask
+[27/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:193:3 › [def 6] vendor-conflict: the plan-parts strip does not say everything is handled over this open ask
+  12) [desktop] › e2e/everyAskHasADoor.spec.mjs:193:3 › [def 6] vendor-conflict: the plan-parts strip does not say everything is handled over this open ask 
+
+    Error: expect(received).toMatch(expected)
+
+    Expected pattern: /^Untangle your vendors\.$/
+    Received string:  ""
+
+      196 |     try {
+      197 |       const h = await readHero(page);
+    > 198 |       expect(h.ask).toMatch(c.ask);
+          |                     ^
+      199 |       const m = /Plan parts\s*·\s*(\d+) of (\d+)/.exec(h.board) || /All (\d+) parts of your plan handled/.exec(h.board);
+      200 |       expect(m, 'the plan-parts strip is on the screen').not.toBeNull();
+      201 |       const all = m.length === 3 ? m[1] === m[2] : true;
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:198:21
+
+    Error Context: test-results/everyAskHasADoor--def-6-ve-28490--handled-over-this-open-ask-desktop/error-context.md
+
+
+[28/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:193:3 › [def 6] catering-count: the plan-parts strip does not say everything is handled over this open ask
+  13) [desktop] › e2e/everyAskHasADoor.spec.mjs:193:3 › [def 6] catering-count: the plan-parts strip does not say everything is handled over this open ask 
+
+    Error: expect(received).toMatch(expected)
+
+    Expected pattern: /^Fix the catering count\.$/
+    Received string:  ""
+
+      196 |     try {
+      197 |       const h = await readHero(page);
+    > 198 |       expect(h.ask).toMatch(c.ask);
+          |                     ^
+      199 |       const m = /Plan parts\s*·\s*(\d+) of (\d+)/.exec(h.board) || /All (\d+) parts of your plan handled/.exec(h.board);
+      200 |       expect(m, 'the plan-parts strip is on the screen').not.toBeNull();
+      201 |       const all = m.length === 3 ? m[1] === m[2] : true;
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:198:21
+
+    Error Context: test-results/everyAskHasADoor--def-6-ca-54fad--handled-over-this-open-ask-desktop/error-context.md
+
+
+[29/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:209:1 › [def 6] calm hero: "All quiet" does not sit over a Calendar that says N late
+[30/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:253:1 › a stepper and a chip are not a door, unless the ask is a count
+  14) [desktop] › e2e/everyAskHasADoor.spec.mjs:253:1 › a stepper and a chip are not a door, unless the ask is a count 
+
+    Error: the same two controls answer a count ask
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      266 |     await strip(b.page);
+      267 |     const d = await findDoor(b.page, null, 'answer', null, 'count');
+    > 268 |     expect(d.door, 'the same two controls answer a count ask').not.toBeNull();
+          |                                                                    ^
+      269 |   } finally { await b.ctx.close(); }
+      270 | });
+      271 |
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:268:68
+
+    Error Context: test-results/everyAskHasADoor-a-stepper-113f8-r-unless-the-ask-is-a-count-desktop/error-context.md
+
+
+[31/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › seat 820x1180 neu-light: every control on the ask is a 44px target
+[32/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › seat 390x844 neu-dark: every control on the ask is a 44px target
+[33/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › seat-one 820x1180 neu-light: every control on the ask is a 44px target
+[34/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › seat-one 390x844 neu-dark: every control on the ask is a 44px target
+[35/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › rsvp-nudge 820x1180 neu-light: every control on the ask is a 44px target
+[36/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › rsvp-nudge 390x844 neu-dark: every control on the ask is a 44px target
+[37/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › confirm-final-count 820x1180 neu-light: every control on the ask is a 44px target
+[38/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › confirm-final-count 390x844 neu-dark: every control on the ask is a 44px target
+[39/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › budget 820x1180 neu-light: every control on the ask is a 44px target
+[40/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › budget 390x844 neu-dark: every control on the ask is a 44px target
+[41/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › date 820x1180 neu-light: every control on the ask is a 44px target
+[42/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › date 390x844 neu-dark: every control on the ask is a 44px target
+[43/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › start-time 820x1180 neu-light: every control on the ask is a 44px target
+[44/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › start-time 390x844 neu-dark: every control on the ask is a 44px target
+[45/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › address 820x1180 neu-light: every control on the ask is a 44px target
+[46/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › address 390x844 neu-dark: every control on the ask is a 44px target
+[47/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › guest-count 820x1180 neu-light: every control on the ask is a 44px target
+[48/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › guest-count 390x844 neu-dark: every control on the ask is a 44px target
+[49/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › food-call 820x1180 neu-light: every control on the ask is a 44px target
+[50/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › food-call 390x844 neu-dark: every control on the ask is a 44px target
+[51/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › allergy 820x1180 neu-light: every control on the ask is a 44px target
+[52/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › allergy 390x844 neu-dark: every control on the ask is a 44px target
+[53/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › budget-over 820x1180 neu-light: every control on the ask is a 44px target
+[54/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › budget-over 390x844 neu-dark: every control on the ask is a 44px target
+[55/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › vendor-pay 820x1180 neu-light: every control on the ask is a 44px target
+[56/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › vendor-pay 390x844 neu-dark: every control on the ask is a 44px target
+[57/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › vendor-coi 820x1180 neu-light: every control on the ask is a 44px target
+[58/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › vendor-coi 390x844 neu-dark: every control on the ask is a 44px target
+[59/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › decisions 820x1180 neu-light: every control on the ask is a 44px target
+[60/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › decisions 390x844 neu-dark: every control on the ask is a 44px target
+[61/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › vendor-conflict 820x1180 neu-light: every control on the ask is a 44px target
+  15) [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › vendor-conflict 820x1180 neu-light: every control on the ask is a 44px target 
+
+    Error: the seed reaches the ask this case is about
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^Untangle your vendors\.$/
+    Received string:  ""
+
+      278 |     try {
+      279 |       const h = await readHero(page);
+    > 280 |       expect(h.ask, 'the seed reaches the ask this case is about').toMatch(c.ask);
+          |                                                                    ^
+      281 |       const bad = await page.evaluate(underFloor, ['.hero', 44, null, true]);
+      282 |       expect(bad, `controls on "${h.ask}" under the 44px floor: ${JSON.stringify(bad)}`).toEqual([]);
+      283 |     } finally { await ctx.close(); }
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:280:68
+
+    Error Context: test-results/everyAskHasADoor-vendor-co-08fab-on-the-ask-is-a-44px-target-desktop/error-context.md
+
+
+[62/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › vendor-conflict 390x844 neu-dark: every control on the ask is a 44px target
+  16) [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › vendor-conflict 390x844 neu-dark: every control on the ask is a 44px target 
+
+    Error: the seed reaches the ask this case is about
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^Untangle your vendors\.$/
+    Received string:  ""
+
+      278 |     try {
+      279 |       const h = await readHero(page);
+    > 280 |       expect(h.ask, 'the seed reaches the ask this case is about').toMatch(c.ask);
+          |                                                                    ^
+      281 |       const bad = await page.evaluate(underFloor, ['.hero', 44, null, true]);
+      282 |       expect(bad, `controls on "${h.ask}" under the 44px floor: ${JSON.stringify(bad)}`).toEqual([]);
+      283 |     } finally { await ctx.close(); }
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:280:68
+
+    Error Context: test-results/everyAskHasADoor-vendor-co-d8d69-on-the-ask-is-a-44px-target-desktop/error-context.md
+
+
+[63/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › catering-count 820x1180 neu-light: every control on the ask is a 44px target
+  17) [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › catering-count 820x1180 neu-light: every control on the ask is a 44px target 
+
+    Error: the seed reaches the ask this case is about
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^Fix the catering count\.$/
+    Received string:  ""
+
+      278 |     try {
+      279 |       const h = await readHero(page);
+    > 280 |       expect(h.ask, 'the seed reaches the ask this case is about').toMatch(c.ask);
+          |                                                                    ^
+      281 |       const bad = await page.evaluate(underFloor, ['.hero', 44, null, true]);
+      282 |       expect(bad, `controls on "${h.ask}" under the 44px floor: ${JSON.stringify(bad)}`).toEqual([]);
+      283 |     } finally { await ctx.close(); }
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:280:68
+
+    Error Context: test-results/everyAskHasADoor-catering--97277-on-the-ask-is-a-44px-target-desktop/error-context.md
+
+
+[64/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › catering-count 390x844 neu-dark: every control on the ask is a 44px target
+  18) [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › catering-count 390x844 neu-dark: every control on the ask is a 44px target 
+
+    Error: the seed reaches the ask this case is about
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^Fix the catering count\.$/
+    Received string:  ""
+
+      278 |     try {
+      279 |       const h = await readHero(page);
+    > 280 |       expect(h.ask, 'the seed reaches the ask this case is about').toMatch(c.ask);
+          |                                                                    ^
+      281 |       const bad = await page.evaluate(underFloor, ['.hero', 44, null, true]);
+      282 |       expect(bad, `controls on "${h.ask}" under the 44px floor: ${JSON.stringify(bad)}`).toEqual([]);
+      283 |     } finally { await ctx.close(); }
+        at /private/tmp/claude-501/s/510490168880/scratchpad/deadends-r4/hostv2/e2e/everyAskHasADoor.spec.mjs:280:68
+
+    Error Context: test-results/everyAskHasADoor-catering--ad356-on-the-ask-is-a-44px-target-desktop/error-context.md
+
+
+[65/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › vendor-confirm 820x1180 neu-light: every control on the ask is a 44px target
+[66/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › vendor-confirm 390x844 neu-dark: every control on the ask is a 44px target
+[67/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › vendor-reconfirm 820x1180 neu-light: every control on the ask is a 44px target
+[68/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › vendor-reconfirm 390x844 neu-dark: every control on the ask is a 44px target
+[69/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › flights 820x1180 neu-light: every control on the ask is a 44px target
+[70/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › flights 390x844 neu-dark: every control on the ask is a 44px target
+[71/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › lodging-call 820x1180 neu-light: every control on the ask is a 44px target
+[72/72] [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › lodging-call 390x844 neu-dark: every control on the ask is a 44px target
+  18 failed
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-conflict 1440x900 neu-dark [F-R4-1]: the ask has a door forward 
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-conflict 820x1180 neu-light [F-R4-1]: the ask has a door forward 
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-conflict 390x844 neu-dark [F-R4-1]: the ask has a door forward 
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-conflict 1440x900 default-dark [F-R4-1]: the ask has a door forward 
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › catering-count 1440x900 neu-dark [F-R4-1]: the ask has a door forward 
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › catering-count 820x1180 neu-light [F-R4-1]: the ask has a door forward 
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › catering-count 390x844 neu-dark [F-R4-1]: the ask has a door forward 
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › catering-count 1440x900 default-dark [F-R4-1]: the ask has a door forward 
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-confirm 1440x900 default-dark: the ask has a door forward 
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:168:3 › vendor-reconfirm 1440x900 default-dark: the ask has a door forward 
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:193:3 › [def 6] vendor-conflict: the plan-parts strip does not say everything is handled over this open ask 
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:193:3 › [def 6] catering-count: the plan-parts strip does not say everything is handled over this open ask 
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:253:1 › a stepper and a chip are not a door, unless the ask is a count 
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › vendor-conflict 820x1180 neu-light: every control on the ask is a 44px target 
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › vendor-conflict 390x844 neu-dark: every control on the ask is a 44px target 
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › catering-count 820x1180 neu-light: every control on the ask is a 44px target 
+    [desktop] › e2e/everyAskHasADoor.spec.mjs:275:3 › catering-count 390x844 neu-dark: every control on the ask is a 44px target 
+    [desktop] › e2e/everyDragAndHoldHasATap.spec.mjs:49:1 › PART 1: every file that binds a gesture is in the inventory with its alternative, and no entry is stale 
+  54 passed (3.6m)
+RUN4 DONE

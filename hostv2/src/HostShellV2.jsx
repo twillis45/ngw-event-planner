@@ -6106,7 +6106,9 @@ export default function HostShellV2() {
   // (App.js) is untouched.
   const _vRollup = plan.vendorReadinessRollup;
   const confirmGating = !!(_vRollup && _vRollup.counts && _vRollup.counts.toConfirm === 1);
-  const isVendorConfirmAction = (a) => !!(a && a.route && a.route.vendorId && !a.route.vendorSection);
+  // Round 4 (F-R4-1): a vendor CONFLICT and a catering COUNT are vendor-routed too, but they are not record-only confirms; demoting them left "All quiet"
+  // over a critical conflict. Only the confirm, reconfirm and chase asks are the record-only kind this ruling demotes.
+  const isVendorConfirmAction = (a) => !!(a && a.route && a.route.vendorId && !a.route.vendorSection && a.askKind !== 'conflict' && a.askKind !== 'catering-count');
   // ROLL-TO-NEXT (host 2026-07-18): a hero decision the host just settled is dropped from the
   // queue so the hero advances — even when its underlying PHASE lingers (e.g. phase:food still
   // has 3 open items after the sourcing pick). Without this the host re-sees the same hero after
