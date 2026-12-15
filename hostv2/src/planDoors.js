@@ -5,6 +5,7 @@
 // on the key ("Space & helpers" -> "Space") and CSS that hid every group after the first, so Risks, Messages, Split and More
 // were missing from the rail. See docs/audits/2026-12-15_ONE_PLAN_LIST.md.
 import { keyWord } from './neuMode.js';
+import { STATUS } from './statusLegend.js';
 
 /** What a plan door's marks mean, in the order the rail's legend and the page's subtitle say them. Each is read from code, not guessed:
  *  `here` is the selected tile: a 3px left bar in --neu-c-bar, and the label and icon in the accent ink (the open part; with none open, the tile
@@ -15,10 +16,10 @@ import { keyWord } from './neuMode.js';
 export const PLAN_NEXT_MARK = false;
 export const PLAN_STATES = [
   { state: 'here', color: 'blue bar', word: 'The one you’re looking at' },
-  { state: 'next', color: PLAN_NEXT_MARK ? 'Next tag' : 'blue line under it', word: 'Next', note: 'what the plan does next' },
-  { state: 'now', color: 'amber', word: 'Needs you' },
-  { state: 'open', color: 'grey', word: 'Open', note: 'still to do' },
-  { state: 'done', color: 'green', word: 'Done', note: 'pressed in' },
+  { state: 'next', color: PLAN_NEXT_MARK ? 'Next tag' : 'blue line under it', word: STATUS.next.word, note: STATUS.next.note },
+  { state: 'now', color: STATUS.needs.color, word: STATUS.needs.word },
+  { state: 'open', color: STATUS.open.color, word: STATUS.open.word, note: STATUS.open.note },
+  { state: 'done', color: STATUS.done.color, word: STATUS.done.word, note: STATUS.done.note },
 ];
 const entryText = (s) => s.word + (s.note ? ', ' + s.note : '');
 /** The legend entry's words, "Done, pressed in". */

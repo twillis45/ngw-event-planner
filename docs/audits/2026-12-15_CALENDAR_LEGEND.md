@@ -53,3 +53,14 @@ See the handoff entry for run counts. Screenshots: `hostv2/review-shots/cal-lege
 - The old sentence's "Tap a day to see its steps" is gone with it. The picked-day list under the grid is the answer to a tap; say if you want the hint back as a sixth key line.
 - **Owner call: late and "needs you" are one amber but two words.** In the key the late mark says "Late · needs you", the plan tiles' amber says "Needs you". Same state, the key carries both words. If you want one word everywhere, say which; it is a one-line change in `statusLegend.js`.
 - **Owner call: the cell's item count includes done steps** while marks show only open ones, so "3 items" can sit over one dot. It was not changed (it would change a count the checklist and Week also read); propose "N open" if you want them to agree.
+
+## One status table (follow-up, coordinator 12/15/2026)
+
+`hostv2/src/statusLegend.js` `STATUS` is now the one table for needs (amber, "Needs you"), next (blue, "Next, what the plan does next"), open (grey, "Open, still to do") and done (green, "Done, pressed in"). `planDoors.js` `PLAN_STATES` reads its words, color names and notes from it, and the Calendar's late entry is `status: 'needs'` plus its own qualifier. Both screens' text is unchanged. Guard: `hostv2/test/theStatusWordsHaveOneSource.test.mjs` (each plan legend status equals its STATUS entry; the Calendar's late entry names a real status and says `STATUS.needs.word`; neither consumer, comments stripped, holds a status word literal). Red-proofed: a changed table word, a literal `'Needs you'` in `planDoors.js`, and a literal `needs you` in `CalendarSheet.jsx` each fail it.
+
+Words that differ between the two screens today, each kept as is:
+- Amber: the plan legend says "Needs you"; the Calendar key says "Late" with "needs you" after it. Same state, the Calendar adds the qualifier "Late".
+- Grey: the plan legend says "Open, still to do"; the Calendar key says "Due, a step on its day" (its own word, not derived: Due is a step's day, not the status). The grey is the same status.
+- Blue: only the plan legend shows it ("Next"). The earlier `STATUS.now` "Next up" was never shown and is gone.
+- The plan legend's "The one you're looking at", the Calendar's "+N", "Today" and "The day" are not statuses and stay in their own files.
+Pre-existing red, not from this change: `singleSourceRatchets` hexInCss (`neu.css` 7 to 9, `styles.css` 174 to 176) is red on origin/neu-preview before this follow-up.
