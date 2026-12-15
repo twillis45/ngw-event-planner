@@ -28,7 +28,7 @@ const EVENT = {
 
 const SEL = JSON.parse(fs.readFileSync(new URL('./heroSizeLabels.json', import.meta.url), 'utf8'));
 const CELLS = process.env.HS_CELLS ? process.env.HS_CELLS.split(',').map((c) => { const [l, v] = c.split(':'); const [w, h] = v.split('x').map(Number); return [l, w, h]; }) : [['neu', 360, 740], ['neu', 390, 844], ['neu', 820, 1180], ['neu', 1180, 820], ['neu', 1280, 720], ['neu', 1440, 900], ['default', 1280, 720], ['default', 1440, 900]];
-const URL_LABEL = 'Buy the turkey: ' + 'https://example.com/a-very-long-unbroken-address/'.repeat(4).slice(0, 190);
+const URL_LABEL = 'Buy the turkey: ' + 'https://example.com/' + 'a1b2c3d4e5'.repeat(17); // no hyphen, so the browser has no break point of its own
 test.setTimeout(240_000);
 
 for (const [look, w, h] of CELLS) {
