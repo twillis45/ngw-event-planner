@@ -35,7 +35,7 @@ import {
   warmUnfurl,
   LODGING_PLATFORM_LABELS,
   lodgingTitleFor, lodgingTitleIsReal, lodgingTrouble, lodgingProvenance, lodgingRankBasis, lodgingPriceHistory,
-  STAY_FROM_CONFIRMATION, STAY_FROM_PLAN, lodgingIsHeld, stayTotals,
+  STAY_FROM_CONFIRMATION, STAY_FROM_PLAN, lodgingIsHeld, stayTotals, isHostBookedRental,
   lookupTargets, needsLookup, isLiveOption,
 } from '@app/lib/lodgingIntel';
 import { buildTravelPlan, nextLodgingStatus, LODGING_STATUS_LABEL } from '@app/lib/travelPlan';
@@ -3222,12 +3222,13 @@ function Booked({ event, patch, focus, onDone }) {
       return lg.notBookedCount;
     } catch { return null; }
   })();
+  const rented = isHostBookedRental(event);   // the host books a house once: the count is beds, not rooms the guests book
   return (
     <>
       {roomCount != null && (
         <div className="neu-lc-count" data-neu-lc-count>
           <p className="neu-lc-count-t">
-            On the books · {roomCount > 0 ? 'still need a room' : (lodgingIsHeld(event) ? 'everyone has a room' : 'everyone says they have a room')}
+            On the books · {roomCount > 0 ? (rented ? 'still need a bed' : 'still need a room') : (rented ? 'everyone has a bed' : (lodgingIsHeld(event) ? 'everyone has a room' : 'everyone says they have a room'))}
           </p>
           {roomCount > 0 && <p className="neu-lc-count-n">{roomCount}</p>}
         </div>
@@ -3254,7 +3255,7 @@ function Booked({ event, patch, focus, onDone }) {
       <StayContact event={event} patch={patch} />
       <Backups event={event} patch={patch} />
       <RoomPlan event={event} patch={patch} focus={focus} />
-      <WhosBooked event={event} patch={patch} focus={focus} />
+      {!rented && <WhosBooked event={event} patch={patch} focus={focus} />}
       <GuestNote event={event} />
       {/* NOT A DEAD END (owner screenshot 12/9 10:56 PM, "Dead end"): the stay is on the books, so the page hands back
           to the plan with one lit key, the same move as "The rest of the plan" above. The dates and the room plan above

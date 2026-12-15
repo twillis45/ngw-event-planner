@@ -3395,7 +3395,7 @@ export default function HostShellV2() {
     // anyone still hasn't booked. Roster mode only — headcount mode has no
     // honest not-booked count (the engine returns null), so no row is claimed.
     try {
-      if (travel.relevant && travel.lodging && travel.lodging.deadline && (travel.lodging.notBookedCount || 0) > 0) {
+      if (travel.relevant && travel.lodging && !travel.lodging.hostBooked && travel.lodging.deadline && (travel.lodging.notBookedCount || 0) > 0) {
         let dd = null; try { dd = daysUntil(travel.lodging.deadline); } catch { dd = null; }
         out.push({
           label: 'Group rate ends — ' + travel.lodging.notBookedCount + ' of ' + travel.lodging.roster.length + ' have no room yet',
@@ -17764,7 +17764,7 @@ export default function HostShellV2() {
                             ? dueSoon[0].label.toLowerCase() + ' in ' + dueSoon[0].daysLeft + (dueSoon[0].daysLeft === 1 ? ' day' : ' days')
                             : (travel.lodging.notBookedCount != null && travel.lodging.roster.length > 0
                               ? (travel.lodging.notBookedCount > 0
-                                  ? travel.lodging.notBookedCount + ' of ' + travel.lodging.roster.length + ' have no room yet'
+                                  ? travel.lodging.notBookedCount + ' of ' + travel.lodging.roster.length + (travel.lodging.hostBooked ? ' have no bed yet' : ' have no room yet')
                                   : (lodgingIsHeld(event) ? 'everyone has a room' : 'everyone has a room lined up · stay not booked'))
                               // A PICK IS NOT A BOOKING (owner ruling, 11/20/2026): the
                               // name alone read as a settled stay over an open part.

@@ -38,7 +38,7 @@ import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds, mealTag
 import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, forGuestsLabel, dietAlternatives, isProteinLine } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
-import { lodgingKitchen } from '../lodgingIntel';
+import { lodgingKitchen, isHostBookedRental } from '../lodgingIntel';
 import { airTravelInviteFloor, AIR_BOOKING } from '../knowledge/travelLeadTime';
 import dinnerParty from './data/dinnerParty';
 import birthday from './data/birthday';
@@ -1433,6 +1433,8 @@ export function modeShown(event, whenMode) {
 // invented-detail failure as a fabricated number. `modeLabel` supplies the
 // honest wording per mode; anything unstated keeps the neutral base label.
 export function taskLabelFor(event, t) {
+  // A house the host rented is booked once, so a room-block step becomes the host telling everyone (audit 2026-12-14).
+  if (t && t.rentalLabel) { try { if (isHostBookedRental(event)) return t.rentalLabel; } catch (_e) { /* the base label stands */ } }
   if (!t || !t.modeLabel) return t ? t.label : '';
   const m = travelModeFor(event);
   return (m && t.modeLabel[m]) || t.label;
@@ -1873,7 +1875,7 @@ export const DESTINATION_TASKS = [
   // app-asserted outcome. A courtesy block a CVB sources is the ZERO-risk
   // lodging model — this task deliberately precedes the room-block one.
   { id: 'dest_t_cvb', forGroup: true, target: 'cvb', facts: [], label: 'Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program', when: 'T-240d' },
-  { id: 'dest_t_lodging', forGroup: true, target: 'stay', facts: [], label: 'Confirm the room block or share group hotel options with guests', when: 'T-210d', kidsLine: 'traveling with little kids? Ask about cribs and connecting rooms in the same call (one ask, not two)' },
+  { id: 'dest_t_lodging', forGroup: true, target: 'stay', facts: [], label: 'Confirm the room block or share group hotel options with guests', rentalLabel: 'Tell everyone where you’re staying and what each person owes', when: 'T-210d', kidsLine: 'traveling with little kids? Ask about cribs and connecting rooms in the same call (one ask, not two)' },
   // DESTINATION-4: an accessibility WALK, not a checkbox — venues answer "are you
   // accessible?" about the room; the trip fails on everything between the car
   // and the chair. Grounded in accessibility-consultant guidance.

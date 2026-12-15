@@ -54,7 +54,8 @@
 //     buildTravelPlan itself stays pure/testable; the clock is only a
 //     fallback default, resolved once at entry.
 
-import { roommatesOf } from './roomPlan';
+import { roommatesOf, roomPlanOf, unplaced } from './roomPlan';
+import { isHostBookedRental } from './lodgingIntel';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const str = (v) => (v == null ? null : String(v).trim() || null);
@@ -325,6 +326,7 @@ export function buildTravelPlan(event, opts = {}) {
       status,
     }];
   });
+  const hostBooked = (() => { try { return isHostBookedRental(ev); } catch (_e) { return false; } })();
   const lodging = {
     hotelName: str(lo.hotelName),
     rate: num(lo.rate) > 0 ? num(lo.rate) : null,
@@ -337,9 +339,16 @@ export function buildTravelPlan(event, opts = {}) {
     roster: lodgingRoster,
     // How many travelers haven't booked yet (booked OR confirmed counts as
     // booked). null in headcount mode — we can't know, so we don't claim 0.
-    notBookedCount: rosterMode
-      ? lodgingRoster.filter((r) => r.status === 'not_started').length
-      : null,
+    //
+    // A HOUSE THE HOST RENTED IS BOOKED ONCE (audit 2026-12-14, G2): guests book nothing, so "hasn't booked a
+    // room" is false for all of them. What is still open is who has a bed, which the room plan holds (drawn lots
+    // and moves change it). Said only once the host has started a room plan; before that nothing is claimed.
+    hostBooked,
+    notBookedCount: hostBooked
+      ? (rosterMode && roomPlanOf(ev).rooms.length ? unplaced(ev).length : null)
+      : (rosterMode
+        ? lodgingRoster.filter((r) => r.status === 'not_started').length
+        : null),
     // Elder + caregiver pairings the host entered — empty when none exist
     // (and always empty in headcount mode: no roster, no pairings to read).
     careUnits,
