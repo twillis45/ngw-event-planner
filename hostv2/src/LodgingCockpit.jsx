@@ -248,6 +248,9 @@ export default function LodgingCockpit() {
   // `viewing` changes only which stage you LOOK at — it never rewrites the
   // event, so this cannot lie about where the host actually is.
   const [viewing, setViewing] = useState(null);
+  // With the other hooks, ABOVE every early return: a hook below them changes the hook count when the event arrives
+  // after the first render, and the page stopped working (found by lodgingReachesTheAccount).
+  const [venueOpen, setVenueOpen] = useState(false);
   // A FOCUS MAY NOT INVENT A STAGE. 'deadline' lives in `picked` and the roster
   // lives in `booked`, but neither screen is honest before a stay is chosen —
   // Picked renders "Nothing picked yet" and WhosBooked has no rate to chase. So
@@ -423,7 +426,6 @@ export default function LodgingCockpit() {
   // "Add the venue address" and "Change it" open the venue field HERE, in this page, and land on it with focus and
   // the halo (focusLanding's landOn, the one landing every go-fill-this-in CTA ends in). They used to reload the whole
   // page onto Next step, where ?focus=event-venue is read by nothing (dead-ends audit F4).
-  const [venueOpen, setVenueOpen] = useState(false);
   const goAddVenue = () => setVenueOpen(true);
 
   return (

@@ -15,6 +15,8 @@ test('L11 typed details show on the stage, in the note, and the address is where
   await page.locator('#lc-arrival-notes').blur();
   await page.locator('#lc-stay-address').fill(ADDR);
   await page.locator('#lc-stay-address').blur();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]')[0]);
+  expect(saved.venueAddress).toBe(ADDR);   // the plan's place, written by the cockpit
   await expect(page.locator('[data-arrival-summary]')).toContainText(/In 4:00 PM · out 11:00 AM · 412 Lakeshore Dr/);
   const note = await page.locator('.lc-draft').first().innerText();
   expect(note).toMatch(/412 Lakeshore Dr/);
@@ -26,8 +28,6 @@ test('L11 typed details show on the stage, in the note, and the address is where
   await page.waitForTimeout(800);
   const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   expect(text).toMatch(/Where it happens\s*handled/i);   // the plan's place is settled by the typed address
-  const ev = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]')[0]);
-  expect(ev.venueAddress).toBe(ADDR);
 });
 
 test('L11 red-proof twin: clearing the address removes it from the stage and the note', async ({ page }) => {
